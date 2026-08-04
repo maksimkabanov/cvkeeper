@@ -1,14 +1,14 @@
 {
   "meta": {
-    "siteName": "ResumePDF",
+    "siteName": "cvkeeper",
     "tagline": "Build, clone, and export professional CVs",
     "description": "A full-featured CV manager for JSON Resume profiles, reusable templates, and instant PDF generation."
   },
   "mail": {
-    "welcomeSubject": "Welcome to ResumePDF!",
+    "welcomeSubject": "Welcome to cvkeeper!",
     "welcomeTitle": "Welcome, {name}!",
     "welcomeText": "You can now create an unlimited number of profiles based on the JSON Resume standard and customize your templates.",
-    "footer": "Best regards,\nThe ResumePDF Team"
+    "footer": "Best regards,\nThe cvkeeper Team"
   },
   "notFound": {
     "title": "Page not found",
@@ -26,7 +26,7 @@
     "loginTitle": "Sign in to your account",
     "loginSubtitle": "Enter your email and password to access your workspace",
     "registerTitle": "Create an account",
-    "registerSubtitle": "Get started with ResumePDF today",
+    "registerSubtitle": "Get started with cvkeeper today",
     "emailLabel": "Email address",
     "passwordLabel": "Password",
     "nameLabel": "Full name",
@@ -67,7 +67,7 @@
       }
     ],
     "anatomyTitle": "The Architecture of a Smarter Resume",
-    "anatomySubtitle": "Traditional builders treat resumes as dead text files. ResumePDF splits data and presentation to grant you maximum operational leverage.",
+    "anatomySubtitle": "Traditional builders treat resumes as dead text files. cvkeeper splits data and presentation to grant you maximum operational leverage.",
     "anatomyDataTitle": "1. Career Data Layer (Profiles)",
     "anatomyDataDesc": "A pure data tree of your work history, skills, and projects. Easily forge or clone custom variants to target discrete backend, fullstack, or leadership positions.",
     "anatomyDesignTitle": "2. Visual Layout Layer (Templates)",
@@ -75,16 +75,16 @@
     "anatomyResultTitle": "3. Live Compiled View (The Resume)",
     "anatomyResultDesc": "The live intersection of your data and visual filters. Edits reflect dynamically on a print-ready PDF preview with pixel-perfect accuracy.",
     "seoBlockTitle": "Built on Git-Like Principles for Your Career Assets",
-    "seoBlockText": "ResumePDF runs on a single powerful idea: your professional timeline should be treated like code. By backing your profile nodes with the global JSON Resume standard and allowing infinite visual forks, you eliminate manual data duplication forever. Update a phone number or degree once—it pushes down across every single compiled target automatically."
+    "seoBlockText": "cvkeeper runs on a single powerful idea: your professional timeline should be treated like code. By backing your profile nodes with the global JSON Resume standard and allowing infinite visual forks, you eliminate manual data duplication forever. Update a phone number or degree once—it pushes down across every single compiled target automatically."
   },
   "about": {
-    "title": "About ResumePDF",
-    "intro": "Most resume builders force a rigid 1:1 relationship — one document, one fixed layout. If you need to tweak your experience for a specific job description, you have to duplicate the entire file or look for external hacks. We built ResumePDF to fix this architectural breakdown.",
+    "title": "About cvkeeper",
+    "intro": "Most resume builders force a rigid 1:1 relationship — one document, one fixed layout. If you need to tweak your experience for a specific job description, you have to duplicate the entire file or look for external hacks. We built cvkeeper to fix this architectural breakdown.",
     "problemTitle": "The Problem with Traditional Builders",
     "problemText": "Typical platforms treat your resume as a dead, flat text file. When you apply to multiple positions, you end up juggling five different documents (Resume_Backend.pdf, Resume_Lead_v2.pdf, etc.). The moment you change your phone number, obtain a certification, or update a degree, you are forced to open and manually edit every single copy.",
     "solutionTitle": "Our Solution: A True CV Manager",
-    "solutionText": "ResumePDF completely decouples your core career dataset (Profiles) from the visual presentation layer (Templates). Your professional history lives as clean, relational data structured on the global JSON Resume open standard, while your designs act as fluid, interchangeable layouts.",
-    "featuresTitle": "The ResumePDF Paradigm Advantage",
+    "solutionText": "cvkeeper completely decouples your core career dataset (Profiles) from the visual presentation layer (Templates). Your professional history lives as clean, relational data structured on the global JSON Resume open standard, while your designs act as fluid, interchangeable layouts.",
+    "featuresTitle": "The cvkeeper Paradigm Advantage",
     "features": [
       "Command multiple independent CV profiles from a single unified dashboard.",
       "Instantly fork and clone data profiles to generate highly targeted, role-specific variants.",

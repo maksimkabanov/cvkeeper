@@ -1,0 +1,22 @@
+{
+  "name": "@repo/database",
+  "version": "0.1.0",
+  "main": "./index.ts",
+  "types": "./index.ts",
+  "dependencies": {
+    "@prisma/client": "^7.9.1",
+    "pg": "^8.22.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.1.2",
+    "@types/pg": "^8.20.0",
+    "dotenv": "^17.4.2",
+    "prisma": "^7.9.1"
+  },
+  "scripts": {
+    "db:init": "ts-node prisma/init-db.ts",
+    "db:generate": "prisma generate",
+    "db:push": "pnpm db:init && prisma db push",
+    "db:migrate": "pnpm db:init && prisma migrate dev"
+  }
+}

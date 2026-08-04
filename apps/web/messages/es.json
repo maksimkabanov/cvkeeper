@@ -1,14 +1,14 @@
 {
   "meta": {
-    "siteName": "ResumePDF",
+    "siteName": "cvkeeper",
     "tagline": "Crea, clona y exporta currículums profesionales",
     "description": "Un gestor completo de CV para perfiles JSON Resume, plantillas reutilizables y generación instantánea de PDF."
   },
   "mail": {
-    "welcomeSubject": "¡Bienvenido a ResumePDF!",
+    "welcomeSubject": "¡Bienvenido a cvkeeper!",
     "welcomeTitle": "¡Te damos la bienvenida, {name}!",
     "welcomeText": "Ya puedes crear un número ilimitado de perfiles basados en el estándar JSON Resume y personalizar tus plantillas.",
-    "footer": "Saludos cordiales,\nEl equipo de ResumePDF"
+    "footer": "Saludos cordiales,\nEl equipo de cvkeeper"
   },
   "nav": {
     "home": "Inicio",
@@ -21,7 +21,7 @@
     "loginTitle": "Iniciar sesión en tu cuenta",
     "loginSubtitle": "Introduce tu correo electrónico y contraseña para acceder a tu espacio de trabajo",
     "registerTitle": "Crear una cuenta",
-    "registerSubtitle": "Comienza сon ResumePDF hoy mismo",
+    "registerSubtitle": "Comienza сon cvkeeper hoy mismo",
     "emailLabel": "Correo electrónico",
     "passwordLabel": "Contraseña",
     "nameLabel": "Nombre completo",
@@ -62,7 +62,7 @@
       }
     ],
     "anatomyTitle": "La arquitectura de un currículum más inteligente",
-    "anatomySubtitle": "Los editores tradicionales tratan los currículums como archivos de texto muertos. ResumePDF divide los datos y la presentación para ofrecerte el máximo control operativo.",
+    "anatomySubtitle": "Los editores tradicionales tratan los currículums como archivos de texto muertos. cvkeeper divide los datos y la presentación para ofrecerte el máximo control operativo.",
     "anatomyDataTitle": "1. Capa de datos profesionales (Perfiles)",
     "anatomyDataDesc": "Un árbol de datos puro con tu historial laboral, habilidades y proyectos. Crea o clona fácilmente variantes personalizadas para apuntar a puestos específicos de backend, fullstack o liderazgo.",
     "anatomyDesignTitle": "2. Capa de diseño visual (Plantillas)",
@@ -70,16 +70,16 @@
     "anatomyResultTitle": "3. Vista compilada en vivo (El Currículum)",
     "anatomyResultDesc": "La intersección en tiempo real de tus datos y filtros visuales. Los cambios se reflejan dinámicamente en una vista previa de PDF lista para imprimir con precisión milimétrica.",
     "seoBlockTitle": "Construido bajo principios similares a Git para tus activos profesionales",
-    "seoBlockText": "ResumePDF se basa en una idea poderosa: tu trayectoria profesional debería tratarse como código. Al respaldar los nodos de tu perfil con el estándar global JSON Resume y permitir infinitas ramificaciones visuales, eliminas la duplicación manual de datos para siempre. Actualiza un número de teléfono o un título una vez, y se aplicará automáticamente a cada uno de los objetivos compilados."
+    "seoBlockText": "cvkeeper se basa en una idea poderosa: tu trayectoria profesional debería tratarse como código. Al respaldar los nodos de tu perfil con el estándar global JSON Resume y permitir infinitas ramificaciones visuales, eliminas la duplicación manual de datos para siempre. Actualiza un número de teléfono o un título una vez, y se aplicará automáticamente a cada uno de los objetivos compilados."
   },
   "about": {
-    "title": "Acerca de ResumePDF",
-    "intro": "La mayoría de los creadores de currículums fuerzan una relación rígida de 1:1 — un documento, un diseño fijo. Si necesitas adaptar tu experiencia para una oferta de trabajo específica, tienes que duplicar todo el archivo o buscar trucos externos. Diseñamos ResumePDF para solucionar este fallo arquitectónico.",
+    "title": "Acerca de cvkeeper",
+    "intro": "La mayoría de los creadores de currículums fuerzan una relación rígida de 1:1 — un documento, un diseño fijo. Si necesitas adaptar tu experiencia para una oferta de trabajo específica, tienes que duplicar todo el archivo o buscar trucos externos. Diseñamos cvkeeper para solucionar este fallo arquitectónico.",
     "problemTitle": "El problema de los editores tradicionales",
     "problemText": "Las plataformas típicas tratan tu currículum como un archivo de texto plano y muerto. Cuando postulas a varios puestos, terminas haciendo malabares con cinco documentos diferentes (CV_Backend.pdf, CV_Lead_v2.pdf, etc.). En el momento en que cambias tu número de teléfono, obtienes una certificación o actualizas un título, te ves obligado a abrir y editar manualmente cada copia.",
     "solutionTitle": "Nuestra solución: un verdadero gestor de CV",
-    "solutionText": "ResumePDF desacopla por completo tu conjunto de datos profesionales (Perfiles) de la capa de presentación visual (Plantillas). Tu historial profesional vive como datos limpios y relacionales estructurados en el estándar abierto global JSON Resume, mientras que tus diseños actúan como plantillas fluidas e intercambiables.",
-    "featuresTitle": "La ventaja del paradigma de ResumePDF",
+    "solutionText": "cvkeeper desacopla por completo tu conjunto de datos profesionales (Perfiles) de la capa de presentación visual (Plantillas). Tu historial profesional vive como datos limpios y relacionales estructurados en el estándar abierto global JSON Resume, mientras que tus diseños actúan como plantillas fluidas e intercambiables.",
+    "featuresTitle": "La ventaja del paradigma de cvkeeper",
     "features": [
       "Controla múltiples perfiles de CV independientes desde un único panel unificado.",
       "Bifurca y clona instantáneamente perfiles de datos para generar variantes muy específicas y adaptadas a cada puesto.",

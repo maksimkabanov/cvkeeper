@@ -9,7 +9,7 @@ export async function GET() {
     if (!fs.existsSync(filePath)) {
       return NextResponse.json({
         openapi: "3.0.0",
-        info: { title: "ResumePDF API", version: "1.0.0" },
+        info: { title: "cvkeeper API", version: "1.0.0" },
       });
     }
 

@@ -2,7 +2,7 @@
   "openapi": "3.0.0",
   "info": {
     "version": "1.0.0",
-    "title": "ResumePDF API",
+    "title": "cvkeeper API",
     "description": "Auto-generated OpenAPI schema"
   },
   "servers": [
@@ -66,17 +66,10 @@
           },
           "tokenType": {
             "type": "string",
-            "enum": [
-              "Bearer"
-            ]
+            "enum": ["Bearer"]
           }
         },
-        "required": [
-          "accessToken",
-          "refreshToken",
-          "expiresIn",
-          "tokenType"
-        ]
+        "required": ["accessToken", "refreshToken", "expiresIn", "tokenType"]
       },
       "AuthResponse": {
         "type": "object",
@@ -100,9 +93,7 @@
           },
           "tokenType": {
             "type": "string",
-            "enum": [
-              "Bearer"
-            ]
+            "enum": ["Bearer"]
           }
         },
         "required": [
@@ -142,10 +133,7 @@
             "minLength": 6
           }
         },
-        "required": [
-          "email",
-          "password"
-        ]
+        "required": ["email", "password"]
       },
       "RegisterRequest": {
         "type": "object",
@@ -163,11 +151,7 @@
             "minLength": 6
           }
         },
-        "required": [
-          "name",
-          "email",
-          "password"
-        ]
+        "required": ["name", "email", "password"]
       },
       "UserProfileResponse": {
         "type": "object",
@@ -186,10 +170,7 @@
             ]
           }
         },
-        "required": [
-          "authenticated",
-          "user"
-        ]
+        "required": ["authenticated", "user"]
       },
       "LogoutResponse": {
         "type": "object",
@@ -198,9 +179,7 @@
             "type": "boolean"
           }
         },
-        "required": [
-          "success"
-        ]
+        "required": ["success"]
       }
     },
     "parameters": {}

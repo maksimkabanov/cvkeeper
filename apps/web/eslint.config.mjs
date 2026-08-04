@@ -10,6 +10,7 @@ export default [
     files: ["**/*.ts", "**/*.tsx", "**/*.js", "**/*.jsx"],
     plugins: {
       "@stylistic": stylistic,
+      "@tailwindcss/postcss": {},
     },
     rules: {
       "@stylistic/indent": ["error", 2],

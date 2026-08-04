@@ -49,12 +49,14 @@ export function WorkspaceApp() {
       }
     }
 
-    checkSession();
+    if (!isAuthenticated) {
+      checkSession();
+    }
 
     return () => {
       cancelled = true;
     };
-  }, [setAuthenticated, setAuthChecked, setUser]);
+  }, [isAuthenticated, setAuthenticated, setAuthChecked, setUser, authChecked]);
 
   if (!authChecked) {
     return (

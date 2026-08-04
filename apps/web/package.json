@@ -9,6 +9,7 @@
     "lint": "eslint",
     "prisma:migrate": "[ -z \"$npm_config_name\" ] && echo \"❌ Error: --name is required. Example: npm run prisma:migrate --name=add_fields\" && exit 1 || npx prisma migrate dev --name \"$npm_config_name\"",
     "prisma:generate": "prisma generate",
+    "db:generate": "npx prisma generate",
     "api:gen": "npx tsx ./lib/generate-swagger-file.ts && npx openapi-typescript-codegen --input ./swagger.json --output ./lib/api/generated --client fetch"
   },
   "dependencies": {
@@ -16,7 +17,7 @@
     "@auth/prisma-adapter": "^2.11.2",
     "@base-ui/react": "^1.5.0",
     "@prisma/adapter-pg": "^7.8.0",
-    "@prisma/client": "^7.8.0",
+    "@prisma/client": "^7.9.1",
     "bcryptjs": "^3.0.3",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
@@ -38,13 +39,14 @@
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
     "@types/bcryptjs": "^2.4.6",
-    "@types/node": "^20",
+    "@types/node": "^20.19.43",
     "@types/pg": "^8.20.0",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "dotenv": "^17.4.2",
     "eslint": "^9.39.4",
     "eslint-config-next": "16.2.6",
-    "prisma": "^7.8.0",
+    "prisma": "^7.9.1",
     "tailwindcss": "^4",
     "tsx": "^4.22.4",
     "typescript": "^5",

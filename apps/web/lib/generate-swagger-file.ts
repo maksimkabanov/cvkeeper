@@ -16,7 +16,7 @@ function buildSwagger() {
     openapi: "3.0.0",
     info: {
       version: "1.0.0",
-      title: "ResumePDF API",
+      title: "cvkeeper API",
       description: "Auto-generated OpenAPI schema",
     },
     servers: [{ url: "" }],
