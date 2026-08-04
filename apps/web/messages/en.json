@@ -1,0 +1,165 @@
+{
+  "meta": {
+    "siteName": "ResumePDF",
+    "tagline": "Build, clone, and export professional CVs",
+    "description": "A full-featured CV manager for JSON Resume profiles, reusable templates, and instant PDF generation."
+  },
+  "mail": {
+    "welcomeSubject": "Welcome to ResumePDF!",
+    "welcomeTitle": "Welcome, {name}!",
+    "welcomeText": "You can now create an unlimited number of profiles based on the JSON Resume standard and customize your templates.",
+    "footer": "Best regards,\nThe ResumePDF Team"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "description": "Sorry, we couldn’t find the page you’re looking for. It might have been moved or deleted.",
+    "button": "Go back home"
+  },
+  "nav": {
+    "home": "Home",
+    "about": "About",
+    "faq": "FAQ",
+    "workspace": "Workspace",
+    "language": "Language"
+  },
+  "auth": {
+    "loginTitle": "Sign in to your account",
+    "loginSubtitle": "Enter your email and password to access your workspace",
+    "registerTitle": "Create an account",
+    "registerSubtitle": "Get started with ResumePDF today",
+    "emailLabel": "Email address",
+    "passwordLabel": "Password",
+    "nameLabel": "Full name",
+    "signInButton": "Sign In",
+    "signUpButton": "Create Account",
+    "loading": "Loading...",
+    "dontHaveAccount": "Don't have an account?",
+    "alreadyHaveAccount": "Already have an account?",
+    "toRegister": "Sign up here",
+    "toLogin": "Sign in here",
+    "backToHome": "Back to home",
+    "backToLogin": "Login",
+    "errorInvalid": "Invalid email or password",
+    "errorEmailExists": "An account with this email already exists",
+    "errorGeneric": "Something went wrong. Please try again."
+  },
+  "home": {
+    "heroTitle": "The Open Standard CV Manager for Developers & Professionals",
+    "heroSubtitle": "Maintain your career data in a single structured JSON Resume profile. Clone targeted variants for different roles, pair them with custom design templates, and export print-ready PDFs instantly.",
+    "ctaSecondary": "How it works",
+    "featuresTitle": "Why choose a CV Manager over a rigid text builder?",
+    "features": [
+      {
+        "title": "Structured JSON Resume Profiles",
+        "description": "Stop wrestling with broken Word docs or hidden HTML grids. Your career assets live as clean, machine-readable data on the open JSON Resume standard. Build once, keep forever, and modify effortlessly."
+      },
+      {
+        "title": "Reusable, Forkable Design Templates",
+        "description": "Adopt professional layout engines and customize constraints like margins, weights, and fonts. Save adjustments directly as your personal workspace templates to render any profile through them later."
+      },
+      {
+        "title": "Live Side-by-Side Editor & PDF Synergy",
+        "description": "Bridge a cloned profile with a design layer. Type your adjustments, toggle visual rules, and watch the output render live directly on a high-fidelity PDF canvas. No save buttons, zero rendering lag."
+      },
+      {
+        "title": "Contextual In-Print Tweaking",
+        "description": "Need a fast, one-off adjustment right before a specific interview? Tweak formatting formulas or change phrasing directly in the active resume view without polluting your master profile data records."
+      }
+    ],
+    "anatomyTitle": "The Architecture of a Smarter Resume",
+    "anatomySubtitle": "Traditional builders treat resumes as dead text files. ResumePDF splits data and presentation to grant you maximum operational leverage.",
+    "anatomyDataTitle": "1. Career Data Layer (Profiles)",
+    "anatomyDataDesc": "A pure data tree of your work history, skills, and projects. Easily forge or clone custom variants to target discrete backend, fullstack, or leadership positions.",
+    "anatomyDesignTitle": "2. Visual Layout Layer (Templates)",
+    "anatomyDesignDesc": "Independent presentation models. Modify typography configs or section ordering once, and apply them across multiple profiles instantly.",
+    "anatomyResultTitle": "3. Live Compiled View (The Resume)",
+    "anatomyResultDesc": "The live intersection of your data and visual filters. Edits reflect dynamically on a print-ready PDF preview with pixel-perfect accuracy.",
+    "seoBlockTitle": "Built on Git-Like Principles for Your Career Assets",
+    "seoBlockText": "ResumePDF runs on a single powerful idea: your professional timeline should be treated like code. By backing your profile nodes with the global JSON Resume standard and allowing infinite visual forks, you eliminate manual data duplication forever. Update a phone number or degree once—it pushes down across every single compiled target automatically."
+  },
+  "about": {
+    "title": "About ResumePDF",
+    "intro": "Most resume builders force a rigid 1:1 relationship — one document, one fixed layout. If you need to tweak your experience for a specific job description, you have to duplicate the entire file or look for external hacks. We built ResumePDF to fix this architectural breakdown.",
+    "problemTitle": "The Problem with Traditional Builders",
+    "problemText": "Typical platforms treat your resume as a dead, flat text file. When you apply to multiple positions, you end up juggling five different documents (Resume_Backend.pdf, Resume_Lead_v2.pdf, etc.). The moment you change your phone number, obtain a certification, or update a degree, you are forced to open and manually edit every single copy.",
+    "solutionTitle": "Our Solution: A True CV Manager",
+    "solutionText": "ResumePDF completely decouples your core career dataset (Profiles) from the visual presentation layer (Templates). Your professional history lives as clean, relational data structured on the global JSON Resume open standard, while your designs act as fluid, interchangeable layouts.",
+    "featuresTitle": "The ResumePDF Paradigm Advantage",
+    "features": [
+      "Command multiple independent CV profiles from a single unified dashboard.",
+      "Instantly fork and clone data profiles to generate highly targeted, role-specific variants.",
+      "Configure fine-grained visual systems (fonts, layout rules, margins) and save them as reusable templates.",
+      "Live Side-by-Side Playground: Refine data props or switch styling constraints with zero-lag PDF sync.",
+      "In-Context Hotfixes: Edit phrasing or toggle block visibility right on the print layout canvas without polluting your production-ready master records."
+    ],
+    "jsonResumeTitle": "Built on the JSON Resume Open Standard",
+    "jsonResume": "JSON Resume is a community-driven open source standard for representing professional profiles as highly structured JSON. By backing your workspace with this standard, your career history stays machine-readable, portable, and completely free from platform lock-in. Move your data in or out whenever you need."
+  },
+  "faq": {
+    "title": "Frequently asked questions",
+    "subtitle": "Quick answers about profiles, templates, and live editing.",
+    "items": [
+      {
+        "question": "What is a CV profile?",
+        "answer": "A CV profile is your raw career dataset (history, skills, metrics) built on the JSON Resume open standard. You can maintain a base profile and multiple cloned variants tailored for distinct roles."
+      },
+      {
+        "question": "How do templates work here?",
+        "answer": "Templates control the visual layout (fonts, margins, sections). You can take a preset, modify its styling parameters, and it saves into your dashboard as a custom template ready to be matched with any profile."
+      },
+      {
+        "question": "What happens in the active resume view?",
+        "answer": "It combines a selected profile and template into a live preview. Any content or design change applies instantly. There is no save button — everything mirrors live on the canvas so you see exactly what will print."
+      },
+      {
+        "question": "Is my data secure and portable?",
+        "answer": "Yes. Since your data strictly follows the JSON Resume specification, you fully own it. You can export the clean JSON or import it into any other compatible tool at any time with no platform lock-in."
+      }
+    ]
+  },
+  "workspace": {
+    "title": "Workspace",
+    "nav": {
+      "dashboard": "Dashboard",
+      "profiles": "Profiles",
+      "templates": "Templates",
+      "resumes": "Resumes"
+    },
+    "dashboard": {
+      "title": "Dashboard",
+      "description": "Central hub to manage your structured career data, modular layouts, and compiled PDF targets.",
+      "cards": [
+        {
+          "title": "CV Profiles",
+          "description": "Manage structured JSON data. Clone variants to easily shift focus between different job descriptions."
+        },
+        {
+          "title": "Design Templates",
+          "description": "Configure layout boundaries, typography, and sections. Save presets for rapid compilation."
+        },
+        {
+          "title": "Active Resumes",
+          "description": "Bridge profiles with templates. Edit in real time and trigger high-fidelity, print-ready PDF exports."
+        }
+      ]
+    },
+    "profiles": {
+      "title": "CV Profiles",
+      "description": "Your career assets in JSON Resume format. Build base nodes and fork targeted variants.",
+      "empty": "No profiles found. Create your first data profile to start mapping your career."
+    },
+    "templates": {
+      "title": "My Templates",
+      "description": "Customized visual styles. Adapt built-in designs and store your personalized layouts.",
+      "empty": "No custom templates yet. Adopt a core layout from the catalog to begin styling."
+    },
+    "resumes": {
+      "title": "Active Resumes",
+      "description": "Live pairs of data and layout. Open to make real-time adjustments and pull ready PDFs.",
+      "empty": "No combined resumes yet. Bridge a profile and a template together to spin up a live preview."
+    }
+  },
+  "footer": {
+    "rights": "All rights reserved."
+  }
+}
