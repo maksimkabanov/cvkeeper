@@ -1,5 +1,3 @@
-version: "3.8"
-
 volumes:
   postgres_data:
 
@@ -35,6 +33,14 @@ services:
       - web
       - auth
       - api
+    networks:
+      - app-network
+
+  docs:
+    image: swaggerapi/swagger-ui
+    container_name: cvkeeper-docs
+    environment:
+      URLS: "[{ url: '/docs/auth/', name: 'Auth Service' }, { url: '/docs/core/', name: 'Core API' }]"
     networks:
       - app-network
 

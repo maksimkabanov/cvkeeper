@@ -1,0 +1,16 @@
+{
+  "info": {
+    "title": "CVKeeper Unified API",
+    "version": "1.0.0"
+  },
+  "apis": [
+    {
+      "url": "http://localhost:3001/docs-json",
+      "paths": { "prefix": "/api/auth" }
+    },
+    {
+      "url": "http://localhost:3002/docs-json",
+      "paths": { "prefix": "/api/v1" }
+    }
+  ]
+}

@@ -1,5 +1,5 @@
-import { HomePage } from "@/components/pages/home-page";
-import { defaultLocale, isLocale } from "@/i18n/config";
+import { HomePage } from "@repo/ui/components/pages/home-page";
+import { defaultLocale, isLocale } from "@repo/i18n";
 
 type Props = {
   params: Promise<{ locale: string }>;

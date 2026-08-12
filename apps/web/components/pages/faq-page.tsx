@@ -1,12 +1,12 @@
-import type { Locale } from "@/i18n/config";
+import type { Locale } from "@repo/i18n";
 import { getTranslations } from "next-intl/server";
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
-} from "@/components/ui/accordion";
-import { Badge } from "@/components/ui/badge";
+} from "@repo/ui/components/ui/accordion";
+import { Badge } from "@repo/ui/components/ui/badge";
 
 type FaqPageProps = {
   locale: Locale;

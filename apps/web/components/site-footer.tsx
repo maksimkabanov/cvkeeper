@@ -1,5 +1,5 @@
 import { getTranslations } from "next-intl/server";
-import { type Locale } from "@/i18n/config";
+import { type Locale } from "@repo/i18n";
 
 type SiteFooterProps = {
   locale: Locale;

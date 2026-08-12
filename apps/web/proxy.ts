@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import { defaultLocale, isLocale, locales } from "@/i18n/config";
+import { defaultLocale, isLocale, locales } from "@repo/i18n";
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;

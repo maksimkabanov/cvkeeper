@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { LanguageSelector } from "@/components/language-selector";
-import { Button } from "@/components/ui/button";
+import { LanguageSelector } from "@repo/ui/components/language-selector";
+import { Button } from "@repo/ui/components/ui/button";
 import { FileText } from "lucide-react";
-import { getLocalizedHref, type Locale } from "@/i18n/config";
+import { getLocalizedHref, type Locale } from "@repo/i18n";
 import { getWorkspacePath } from "@/lib/utils";
 
 type SiteHeaderProps = {

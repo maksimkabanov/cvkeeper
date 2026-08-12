@@ -1,0 +1,16 @@
+{
+  "name": "@repo/api-client",
+  "version": "1.0.0",
+  "private": true,
+  "main": "./src/generated/index.ts",
+  "types": "./src/generated/index.ts",
+  "exports": {
+    ".": "./src/generated/index.ts",
+    "./*": "./src/generated/*"
+  },
+  "scripts": {
+    "build": "tsc",
+    "generate": "pnpm fetch-schemas && openapi-typescript-codegen --input ./swagger.json --output ./src/generated --client axios",
+    "fetch-schemas": "swagger-combine ./swagger-config.json -o ./swagger.json"
+  }
+}

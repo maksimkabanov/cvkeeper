@@ -1,14 +1,13 @@
 import Link from "next/link";
 import { headers } from "next/headers";
-import { getTranslations } from "next-intl/server";
-import { defaultLocale, type Locale } from "@/i18n/config";
-import { getRootPath } from "@/lib/utils";
+import { defaultLocale, getTranslations, type Locale } from "@repo/i18n";
 
 export default async function NotFound() {
   const headersList = await headers();
   const locale = (headersList.get("X-NEXT-INTL-LOCALE") ||
     defaultLocale) as Locale;
-  const homePath = getRootPath(locale);
+
+  const homePath = locale === defaultLocale ? "/" : `/${locale}`;
 
   let title = "Page not found";
   let description =
@@ -21,7 +20,7 @@ export default async function NotFound() {
     description = t("description");
     buttonText = t("button");
   } catch (error) {
-    console.log("Not Found rendered in global fallback mode");
+    console.log("Not Found rendered in global fallback mode", error);
   }
 
   return (
@@ -34,14 +33,14 @@ export default async function NotFound() {
         {title}
       </h2>
 
-      <p className="mt-3 text-base text-muted-foreground max-w-md">
+      <p className="mt-3 max-w-md text-base text-muted-foreground">
         {description}
       </p>
 
       <div className="mt-8">
         <Link
           href={homePath}
-          className="rounded-md bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm hover:bg-primary/90 transition-colors"
+          className="rounded-md bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90"
         >
           {buttonText}
         </Link>

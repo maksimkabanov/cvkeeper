@@ -1,6 +1,6 @@
-import { SiteHeader } from "@/components/site-header";
-import { SiteFooter } from "@/components/site-footer";
-import { defaultLocale, isLocale } from "@/i18n/config";
+import { SiteHeader } from "@repo/ui/components/site-header";
+import { SiteFooter } from "@repo/ui/components/site-footer";
+import { defaultLocale, isLocale } from "@repo/i18n";
 
 type Props = {
   children: React.ReactNode;
