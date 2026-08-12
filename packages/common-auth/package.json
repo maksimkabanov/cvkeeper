@@ -1,0 +1,21 @@
+{
+  "name": "@repo/common-auth",
+  "version": "0.1.0",
+  "description": "To create and check JWT keys",
+  "main": "./index.ts",
+  "types": "./index.ts",
+  "dependencies": {
+    "@nestjs/common": "^11.1.29",
+    "@nestjs/jwt": "^11.0.2",
+    "@nestjs/passport": "^11.0.5",
+    "passport": "^0.7.0",
+    "passport-jwt": "^4.0.1"
+  },
+  "devDependencies": {
+    "@nestjs/swagger": "^11.4.6",
+    "@repo/typescript-config": "workspace:*",
+    "@types/express": "^5.0.0",
+    "@types/node": "^26.2.0",
+    "@types/passport-jwt": "^4.0.1"
+  }
+}

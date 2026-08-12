@@ -20,8 +20,15 @@
     "forceConsistentCasingInFileNames": true,
     "noImplicitAny": false,
     "strictBindCallApply": false,
-    "noFallthroughCasesInSwitch": false
+    "noFallthroughCasesInSwitch": false,
+    "types": ["node"]
   },
-  "include": ["src/**/*"],
+  "include": [
+    "src/**/*",
+    "./prisma/**/*",
+    "src/auth.controller.ts",
+    "src/auth.module.ts",
+    "src/auth.service.ts"
+  ],
   "exclude": ["node_modules", "dist"]
 }

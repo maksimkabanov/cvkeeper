@@ -1,0 +1,18 @@
+import { createParamDecorator, ExecutionContext } from "@nestjs/common";
+
+// Декоратор для извлечения пользователя (заполняется через validate())
+export const CurrentUser = createParamDecorator(
+  (data: string | undefined, ctx: ExecutionContext) => {
+    const request = ctx.switchToHttp().getRequest();
+    const user = request.user;
+    return data ? user?.[data] : user;
+  },
+);
+
+// Удобный алиас для быстрого получения userId
+export const CurrentUserId = createParamDecorator(
+  (_data: unknown, ctx: ExecutionContext): string => {
+    const request = ctx.switchToHttp().getRequest();
+    return request.user?.userId;
+  },
+);

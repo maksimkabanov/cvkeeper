@@ -8,13 +8,14 @@
     "pg": "^8.22.0"
   },
   "devDependencies": {
-    "@types/node": "^26.1.2",
+    "@nestjs/swagger": "^11.4.6",
+    "@repo/typescript-config": "workspace:*",
+    "@types/node": "^26.2.0",
     "@types/pg": "^8.20.0",
-    "dotenv": "^17.4.2",
-    "prisma": "^7.9.1"
+    "prisma-class-generator": "^0.2.11"
   },
   "scripts": {
-    "db:init": "ts-node prisma/init-db.ts",
+    "db:init": "ts-node init-db.ts",
     "db:generate": "prisma generate",
     "db:push": "pnpm db:init && prisma db push",
     "db:migrate": "pnpm db:init && prisma migrate dev"

@@ -1,0 +1,70 @@
+version: "3.8"
+
+volumes:
+  postgres_data:
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: postgres_db
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${API_DB_NAME}
+    # Open  5432 only if we need external access from host machine, otherwise it's not needed
+    ports:
+      - "5432:5432"
+    volumes:
+      # Database data volume to persist data across container restarts
+      - postgres_data:/var/lib/postgresql/data
+      # Automatically initialize the database with SQL scripts (if needed)
+      - ./init-dbs.sql:/docker-entrypoint-initdb.d/init-dbs.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U admin -d default_db"]
+      interval: 3s
+      timeout: 3s
+      retries: 5
+    networks:
+      - app-network
+
+  gateway:
+    build: ./gateway
+    ports:
+      - "80:80"
+    depends_on:
+      - web
+      - auth
+      - api
+    networks:
+      - app-network
+
+  auth:
+    build: ./apps/auth
+    environment:
+      # Connect to the "postgres" container and port 5432 inside the Docker network
+      - DATABASE_URL=postgresql://${POSTGRES_USER:-admin}:${POSTGRES_PASSWORD}@postgres:5432/auth_db
+    depends_on:
+      postgres:
+        condition: service_healthy # Wait for Postgres to be fully ready!
+    networks:
+      - app-network
+
+  core-api:
+    build: ./apps/api
+    environment:
+      # Connect to the "postgres" container and port 5432 inside the Docker network
+      - DATABASE_URL=postgresql://${POSTGRES_USER:-admin}:${POSTGRES_PASSWORD}@postgres:5432/auth_db
+    depends_on:
+      postgres:
+        condition: service_healthy # Wait for Postgres to be fully ready!
+    networks:
+      - app-network
+
+  web:
+    build: ./apps/web
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge

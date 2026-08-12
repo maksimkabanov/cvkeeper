@@ -1,9 +1,11 @@
+import { nextJsConfig } from "@repo/eslint-config/next-js";
 import nextVitals from "eslint-config-next/core-web-vitals.js";
 import nextTs from "eslint-config-next/typescript.js";
 import stylistic from "@eslint/stylistic";
 
 /** @type {import('eslint').Linter.Config[]} */
 export default [
+  ...nextJsConfig,
   ...nextVitals,
   ...nextTs,
   {
