@@ -18,6 +18,13 @@
     "dev": {
       "cache": false,
       "persistent": true
+    },
+    "generate-swagger": {
+      "outputs": ["../../packages/api-client/schemas/**"]
+    },
+    "@repo/api-client#generate": {
+      "dependsOn": ["^generate-swagger"],
+      "outputs": ["src/generated/**", "swagger.json"]
     }
   }
 }

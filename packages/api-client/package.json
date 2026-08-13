@@ -9,8 +9,9 @@
     "./*": "./src/generated/*"
   },
   "scripts": {
-    "build": "tsc",
-    "generate": "pnpm fetch-schemas && openapi-typescript-codegen --input ./swagger.json --output ./src/generated --client axios",
-    "fetch-schemas": "swagger-combine ./swagger-config.json -o ./swagger.json"
+    "build:schemas": "pnpm --filter api generate-swagger && pnpm --filter auth generate-swagger",
+    "combine": "swagger-combine ./swagger-config.json -o ./swagger.json",
+    "codegen": "openapi-typescript-codegen --input ./swagger.json --output ./src/generated --client axios",
+    "generate": "pnpm build:schemas && pnpm combine && pnpm codegen"
   }
 }

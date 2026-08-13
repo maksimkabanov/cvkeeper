@@ -5,7 +5,8 @@
     "strictPropertyInitialization": false,
     "experimentalDecorators": true,
     "emitDecoratorMetadata": true,
+    "moduleResolution": "node",
     "types": ["node"]
   },
-  "include": ["./**/*"]
+  "include": ["./src/**/*", "./prisma.config.ts"]
 }

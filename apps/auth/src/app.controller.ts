@@ -10,8 +10,8 @@ import {
 } from '@nestjs/common';
 import express from 'express';
 import { ApiTags, ApiOperation, ApiResponse, ApiBody } from '@nestjs/swagger';
-import { AuthService } from './auth.service';
-import { LoginResult, LoginDto } from './dto/auth.dto';
+import { AuthService } from './app.service';
+import { LoginResult, LoginDto, RegisterDto } from './dto/auth.dto';
 import {
   CommonJwtRefreshGuard,
   CurrentUserId,
@@ -41,6 +41,24 @@ export class AuthController {
     @Body() loginDto: LoginDto,
   ) {
     return await this.authService.login(loginDto);
+  }
+
+  @Post('register')
+  @ApiOperation({ summary: 'User registration' })
+  @ApiResponse({
+    status: 201,
+    description: 'User successfully registered',
+    type: LoginResult,
+  })
+  async register(@Body() registerDto: RegisterDto) {
+    return this.authService.register(registerDto);
+  }
+
+  @Post('logout')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'User logout' })
+  async logout(@Body('refreshToken') refreshToken: string) {
+    return this.authService.logout(refreshToken);
   }
 
   @UseGuards(CommonJwtRefreshGuard)

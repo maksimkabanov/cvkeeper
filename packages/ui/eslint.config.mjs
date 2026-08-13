@@ -1,4 +1,16 @@
-import { config } from "@repo/eslint-config/react-internal";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 
-/** @type {import("eslint").Linter.Config} */
-export default config;
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+export default [
+  {
+    languageOptions: {
+      parserOptions: {
+        projectService: true,
+        tsconfigRootDir: __dirname, // Указывает на корень, где лежит конфигурация
+      },
+    },
+  },
+];

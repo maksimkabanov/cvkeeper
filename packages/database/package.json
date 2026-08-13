@@ -1,26 +1,32 @@
 {
   "name": "@repo/database",
   "version": "0.1.0",
-  "main": "./index.ts",
-  "types": "./index.ts",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
   "exports": {
-    ".": "./index.ts"
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
   },
   "dependencies": {
+    "@prisma/adapter-pg": "^7.9.1",
     "@prisma/client": "^7.9.1",
     "pg": "^8.22.0"
   },
   "devDependencies": {
     "@nestjs/swagger": "^11.4.6",
+    "@prisma/config": "^7.9.1",
     "@repo/typescript-config": "workspace:*",
     "@types/node": "^26.2.0",
     "@types/pg": "^8.20.0",
-    "prisma-class-generator": "^0.2.11"
+    "prisma": "^7.9.1",
+    "prisma-class-generator": "^0.2.11",
+    "tsx": "^4.23.12"
   },
   "scripts": {
-    "db:init": "ts-node init-db.ts",
     "db:generate": "prisma generate",
-    "db:push": "pnpm db:init && prisma db push",
-    "db:migrate": "pnpm db:init && prisma migrate dev"
+    "db:push": "prisma db push",
+    "db:migrate": "prisma migrate dev"
   }
 }

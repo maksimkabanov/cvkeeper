@@ -1,16 +1,15 @@
 {
+  "swagger": "2.0",
   "info": {
-    "title": "CVKeeper Unified API",
+    "title": "Combined API",
     "version": "1.0.0"
   },
   "apis": [
     {
-      "url": "http://localhost:3001/docs-json",
-      "paths": { "prefix": "/api/auth" }
+      "file": "./swagger-api.json"
     },
     {
-      "url": "http://localhost:3002/docs-json",
-      "paths": { "prefix": "/api/v1" }
+      "file": "./swagger-auth.json"
     }
   ]
 }
