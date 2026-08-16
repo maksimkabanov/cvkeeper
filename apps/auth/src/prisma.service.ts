@@ -4,7 +4,7 @@ import {
   OnModuleDestroy,
   Logger,
 } from '@nestjs/common';
-import { PrismaClient } from '@repo/database';
+import { PrismaClient } from './generated/client';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { Pool } from 'pg';
 
@@ -16,20 +16,20 @@ export class PrismaService
   private readonly logger = new Logger(PrismaService.name);
 
   constructor() {
-    // 1. Формируем строку подключения (если нет - берем заглушку)
+    // 1. Берем строку подключения из env или ставим безопасный fallback для CI/Swagger/Build
     const connectionString =
       process.env.DATABASE_URL || 'postgresql://noop:noop@localhost:5432/noop';
 
-    // 2. Инициализируем пул и адаптер
+    // 2. Инициализируем пул соединений node-postgres и адаптер Prisma 7
     const pool = new Pool({ connectionString });
     const adapter = new PrismaPg(pool);
 
-    // 3. Единственный вызов super() на корневом уровне конструктора
+    // 3. Передаем адаптер в конструктор родительского класса PrismaClient
     super({ adapter });
   }
 
   async onModuleInit() {
-    // Подключаемся только если есть реальный DATABASE_URL
+    // Подключаемся только при реальном наличии DATABASE_URL
     if (process.env.DATABASE_URL) {
       try {
         await this.$connect();
@@ -39,7 +39,7 @@ export class PrismaService
       }
     } else {
       this.logger.warn(
-        'DATABASE_URL is missing. Skipping Prisma connection (Swagger/Build mode).',
+        'DATABASE_URL is missing. Skipping Prisma connection (Build/Swagger mode).',
       );
     }
   }

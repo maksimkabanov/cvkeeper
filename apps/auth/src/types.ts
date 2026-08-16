@@ -1,3 +1,5 @@
+import { User } from './generated/client';
+
 export type AuthTokens = {
   accessToken: string;
   refreshToken: string;
@@ -18,3 +20,5 @@ export class AuthError extends Error {
     this.name = 'AuthError';
   }
 }
+
+export type SafeUser = Omit<User, 'passwordHash'>;

@@ -7,15 +7,12 @@ import {
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
+import * as crypto from 'crypto';
 
 import { LoginDto, LoginResult, RegisterDto } from './dto/auth.dto';
-import type { User } from '@repo/database';
-import { Prisma } from '@repo/database';
+import { User } from './generated/client';
 import { PrismaService } from './prisma.service';
-
-type RefreshTokenWithUser = Prisma.RefreshTokenGetPayload<{
-  include: { user: true };
-}>;
+import { SafeUser } from './types';
 
 @Injectable()
 export class AuthService {
@@ -48,7 +45,7 @@ export class AuthService {
     const tokens = await this.generateAndSaveTokens(user.id, user.email);
 
     return {
-      user,
+      user: this.cleanUser(user),
       tokens,
     };
   }
@@ -73,7 +70,7 @@ export class AuthService {
     const tokens = await this.generateAndSaveTokens(user.id, user.email);
 
     return {
-      user: { ...user, passwordHash: null },
+      user: this.cleanUser(user),
       tokens,
     };
   }
@@ -82,36 +79,38 @@ export class AuthService {
   // REFRESH TOKENS WITH ROTATION
   // ==========================================
   async refresh(userId: string, refreshToken: string): Promise<LoginResult> {
-    const userTokens = await this.prisma.refreshToken.findMany({
+    const tokenHash = this.hashToken(refreshToken);
+
+    // 1. Быстрый поиск токена прямо в базе по SHA-256 хэшу
+    const matchedTokenRecord = await this.prisma.refreshToken.findFirst({
       where: {
+        tokenHash,
         userId,
         revokedAt: null,
         expiresAt: { gt: new Date() },
       },
-      include: { user: true },
     });
 
-    // Задаем правильный тип переменной
-    let matchedTokenRecord: RefreshTokenWithUser | null = null;
-
-    for (const record of userTokens) {
-      const isMatch = await bcrypt.compare(refreshToken, record.tokenHash);
-      if (isMatch) {
-        matchedTokenRecord = record;
-        break;
-      }
-    }
-
-    if (!matchedTokenRecord || !matchedTokenRecord.user) {
+    if (!matchedTokenRecord) {
       throw new UnauthorizedException('Invalid or expired refresh token');
     }
 
-    // 4. Генерируем новую пару токенов
-    const user = matchedTokenRecord.user;
+    // 2. Отозвать старый токен (Критично для Refresh Token Rotation!)
+    await this.prisma.refreshToken.update({
+      where: { id: matchedTokenRecord.id },
+      data: { revokedAt: new Date() },
+    });
+
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!user) {
+      throw new UnauthorizedException('User not found');
+    }
+
+    // 3. Генерируем и сохраняем новую пару токенов
     const tokens = await this.generateAndSaveTokens(user.id, user.email);
 
     return {
-      user: { ...user, passwordHash: null },
+      user: this.cleanUser(user),
       tokens,
     };
   }
@@ -120,20 +119,18 @@ export class AuthService {
   // LOGOUT
   // ==========================================
   async logout(refreshToken: string): Promise<{ success: boolean }> {
-    const activeTokens = await this.prisma.refreshToken.findMany({
+    const tokenHash = this.hashToken(refreshToken);
+
+    // Теперь это сработает, так как хэши совпадают
+    await this.prisma.refreshToken.updateMany({
       where: {
+        tokenHash,
         revokedAt: null,
-        expiresAt: { gt: new Date() },
+      },
+      data: {
+        revokedAt: new Date(),
       },
     });
-
-    for (const record of activeTokens) {
-      const isMatch = await bcrypt.compare(refreshToken, record.tokenHash);
-      if (isMatch) {
-        await this.revokeRefreshToken(record.tokenHash);
-        break;
-      }
-    }
 
     return { success: true };
   }
@@ -178,8 +175,8 @@ export class AuthService {
       }),
     ]);
 
-    // Hash the refresh token before saving
-    const tokenHash = await bcrypt.hash(refreshToken, 10);
+    // Быстрый и детерминированный SHA-256 хэш вместо bcrypt
+    const tokenHash = this.hashToken(refreshToken);
     const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000); // 7 days
 
     await this.saveRefreshToken(userId, tokenHash, expiresAt);
@@ -201,26 +198,8 @@ export class AuthService {
     });
   }
 
-  private async findValidRefreshToken(tokenHash: string) {
-    return this.prisma.refreshToken.findFirst({
-      where: {
-        tokenHash,
-        revokedAt: null,
-        expiresAt: {
-          gt: new Date(),
-        },
-      },
-      include: {
-        user: true,
-      },
-    });
-  }
-
-  async revokeRefreshToken(tokenHash: string) {
-    return this.prisma.refreshToken.update({
-      where: { tokenHash },
-      data: { revokedAt: new Date() },
-    });
+  private hashToken(token: string): string {
+    return crypto.createHash('sha256').update(token).digest('hex');
   }
 
   async revokeAllUserTokens(userId: string) {
@@ -237,5 +216,10 @@ export class AuthService {
     return this.prisma.user.findUnique({
       where: { email },
     });
+  }
+
+  private cleanUser(user: User): SafeUser {
+    const { passwordHash: _passwordHash, ...cleanUser } = user;
+    return cleanUser;
   }
 }

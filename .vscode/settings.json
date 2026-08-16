@@ -1,5 +1,23 @@
 {
   "json.schemaDownload.trustedDomains": {
     "https://turborepo.dev/schema.json": true
-  }
+  },
+  // 1. Скрываем ненужные файлы библиотек из поиска и дерева VS Code
+  "files.watcherExclude": {
+    "**/node_modules/**": true,
+    "**/.pnpm/**": true
+  },
+
+  // 2. Исключаем node_modules из проверки и поиска по файлам
+  "search.exclude": {
+    "**/node_modules": true,
+    "**/.pnpm": true
+  },
+
+  // 3. Запрещаем расширению Prisma валидировать схемы внутри node_modules
+  "prisma.fileMatch": [
+    "apps/**/*.prisma",
+    "packages/**/*.prisma",
+    "prisma/**/*.prisma"
+  ]
 }

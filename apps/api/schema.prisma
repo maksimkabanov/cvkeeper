@@ -1,0 +1,41 @@
+datasource db {
+  provider = "postgresql"
+}
+generator client {
+  provider = "prisma-client-js"
+  output   = "./src/generated/client"
+}
+
+generator prismaClassGenerator {
+  provider = "prisma-class-generator"
+  output   = "./src/generated/dto"
+  dryRun   = false
+  makeRelationImportsOptional = "true" 
+}
+
+model ProfileData {
+  id        String   @id @default(cuid())
+  title     String
+  content   Json  @db.JsonB
+  userId    String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+
+  @@index([content], type: Gin)
+  @@index([userId])
+}
+
+model Template {
+  id        String   @id @default(cuid())
+  title     String
+  
+  basePreset String
+  handlebarsCode String?  @db.Text
+
+  userId    String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+}

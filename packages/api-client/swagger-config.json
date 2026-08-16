@@ -1,15 +1,15 @@
 {
   "swagger": "2.0",
   "info": {
-    "title": "Combined API",
+    "title": "CVKeeper Combined API",
     "version": "1.0.0"
   },
   "apis": [
     {
-      "file": "./swagger-api.json"
+      "url": "./swagger-api.json"
     },
     {
-      "file": "./swagger-auth.json"
+      "url": "./swagger-auth.json"
     }
   ]
 }
