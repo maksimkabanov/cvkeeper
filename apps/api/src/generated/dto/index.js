@@ -1,15 +1,12 @@
-"use strict";
-Object.defineProperty(exports, "__esModule", { value: true });
-exports.PrismaModel = void 0;
-const profile_data_1 = require("./profile_data");
-const template_1 = require("./template");
-var PrismaModel;
+import { ProfileData as _ProfileData } from './profile_data';
+import { Template as _Template } from './template';
+export var PrismaModel;
 (function (PrismaModel) {
-    class ProfileData extends profile_data_1.ProfileData {
+    class ProfileData extends _ProfileData {
     }
     PrismaModel.ProfileData = ProfileData;
-    class Template extends template_1.Template {
+    class Template extends _Template {
     }
     PrismaModel.Template = Template;
     PrismaModel.extraModels = [ProfileData, Template];
-})(PrismaModel || (exports.PrismaModel = PrismaModel = {}));
+})(PrismaModel || (PrismaModel = {}));

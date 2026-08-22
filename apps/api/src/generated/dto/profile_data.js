@@ -1,4 +1,3 @@
-"use strict";
 var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
     var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
     if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
@@ -8,10 +7,8 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
-Object.defineProperty(exports, "__esModule", { value: true });
-exports.ProfileData = void 0;
-const swagger_1 = require("@nestjs/swagger");
-class ProfileData {
+import { ApiProperty } from '@nestjs/swagger';
+export class ProfileData {
     id;
     title;
     content;
@@ -19,28 +16,27 @@ class ProfileData {
     createdAt;
     updatedAt;
 }
-exports.ProfileData = ProfileData;
 __decorate([
-    (0, swagger_1.ApiProperty)({ type: String }),
+    ApiProperty({ type: String }),
     __metadata("design:type", String)
 ], ProfileData.prototype, "id", void 0);
 __decorate([
-    (0, swagger_1.ApiProperty)({ type: String }),
+    ApiProperty({ type: String }),
     __metadata("design:type", String)
 ], ProfileData.prototype, "title", void 0);
 __decorate([
-    (0, swagger_1.ApiProperty)({ type: Object }),
+    ApiProperty({ type: Object }),
     __metadata("design:type", Object)
 ], ProfileData.prototype, "content", void 0);
 __decorate([
-    (0, swagger_1.ApiProperty)({ type: String }),
+    ApiProperty({ type: String }),
     __metadata("design:type", String)
 ], ProfileData.prototype, "userId", void 0);
 __decorate([
-    (0, swagger_1.ApiProperty)({ type: Date }),
+    ApiProperty({ type: Date }),
     __metadata("design:type", Date)
 ], ProfileData.prototype, "createdAt", void 0);
 __decorate([
-    (0, swagger_1.ApiProperty)({ type: Date }),
+    ApiProperty({ type: Date }),
     __metadata("design:type", Date)
 ], ProfileData.prototype, "updatedAt", void 0);
