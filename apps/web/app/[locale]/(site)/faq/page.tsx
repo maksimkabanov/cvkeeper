@@ -1,4 +1,4 @@
-import { FaqPage } from "@repo/ui/components/pages/faq-page";
+import { FaqPage } from "../../../../components/pages/faq-page";
 import { defaultLocale, isLocale } from "@repo/i18n";
 
 type Props = {

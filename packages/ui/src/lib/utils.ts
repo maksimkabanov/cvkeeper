@@ -8,12 +8,13 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 export const getWorkspacePath = (locale: string, path: string = "") => {
-  if (locale === defaultLocale) {
-    return `/${CONSTANTS.WORKPLACE_URL}${path}`;
-  }
   return `/${locale}/${CONSTANTS.WORKPLACE_URL}${path}`;
 };
 
 export const getRootPath = (locale: string) => {
-  return locale === defaultLocale ? "/" : `/${locale}`;
+  return `/${locale}`;
 };
+
+export function getLocalizedHref(path: string, locale: string) {
+  return `/${locale}${path.startsWith("/") ? path : `/${path}`}`;
+}

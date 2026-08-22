@@ -3,8 +3,8 @@ import { getTranslations } from "next-intl/server";
 import { LanguageSelector } from "@repo/ui/components/language-selector";
 import { Button } from "@repo/ui/components/ui/button";
 import { FileText } from "lucide-react";
-import { getLocalizedHref, type Locale } from "@repo/i18n";
-import { getWorkspacePath } from "@/lib/utils";
+import { getLocalizedHref, getWorkspacePath } from "@repo/ui/lib/utils";
+import { Locale } from "@repo/i18n";
 
 type SiteHeaderProps = {
   locale: Locale;
@@ -24,7 +24,7 @@ export async function SiteHeader({ locale }: SiteHeaderProps) {
     <header className="sticky top-0 z-50 border-b border-border/60 bg-background/80 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
         <Link
-          href={getLocalizedHref("/")}
+          href={getLocalizedHref(locale, "/")}
           className="flex items-center gap-2 font-semibold tracking-tight"
         >
           <FileText className="size-5 text-primary" />
@@ -35,7 +35,7 @@ export async function SiteHeader({ locale }: SiteHeaderProps) {
           {navItems.map((item) => (
             <Link
               key={item.href}
-              href={getLocalizedHref(item.href)}
+              href={getLocalizedHref(locale, item.href)}
               className="text-sm transition-colors hover:text-foreground text-muted-foreground"
             >
               {item.label}
@@ -44,14 +44,12 @@ export async function SiteHeader({ locale }: SiteHeaderProps) {
         </nav>
 
         <div className="flex items-center gap-2">
-          <LanguageSelector locale={locale} label={tNav("language")} />
+          <LanguageSelector currentLocale={locale} label={tNav("language")} />
 
           <Button
             size="sm"
             nativeButton={false}
-            render={
-              <Link href={getLocalizedHref(getWorkspacePath(locale, ""))} />
-            }
+            render={<Link href={getWorkspacePath(locale, "")} />}
           >
             {tNav("workspace")}
           </Button>
@@ -62,7 +60,7 @@ export async function SiteHeader({ locale }: SiteHeaderProps) {
         {navItems.map((item) => (
           <Link
             key={item.href}
-            href={getLocalizedHref(item.href)}
+            href={getLocalizedHref(locale, item.href)}
             className="whitespace-nowrap text-sm transition-colors hover:text-foreground text-muted-foreground"
           >
             {item.label}

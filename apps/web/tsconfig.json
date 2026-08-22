@@ -9,6 +9,8 @@
     "esModuleInterop": true,
     "module": "esnext",
     "moduleResolution": "bundler",
+    "rootDir": "",
+    "outDir": "./dist",
     "verbatimModuleSyntax": false,
     "resolveJsonModule": true,
     "isolatedModules": true,
