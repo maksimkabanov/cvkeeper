@@ -9,6 +9,7 @@
     "./styles": "./src/styles.css"
   },
   "dependencies": {
+    "@repo/api-client": "workspace:*",
     "@base-ui/react": "^1.7.0",
     "@repo/i18n": "workspace:*",
     "@repo/typescript-config": "workspace:*",

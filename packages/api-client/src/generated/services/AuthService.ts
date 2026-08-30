@@ -8,13 +8,41 @@ import { request as __request } from '../core/request';
 export class AuthService {
     /**
      * User authentication
+     * @param requestBody
      * @returns any Successfully authenticated
      * @throws ApiError
      */
-    public static authControllerLogin(): CancelablePromise<any> {
+    public static authControllerLogin(
+        requestBody: {
+            /**
+             * User email
+             */
+            email: string;
+            /**
+             * User password
+             */
+            password: string;
+        },
+    ): CancelablePromise<{
+        user: {
+            id: string;
+            name: string;
+            email: string;
+            emailVerified?: string;
+            passwordHash?: string;
+            createdAt: string;
+            updatedAt: string;
+        } | null;
+        tokens: {
+            accessToken: string;
+            refreshToken: string;
+        };
+    }> {
         return __request(OpenAPI, {
             method: 'POST',
             url: '/api/auth/login',
+            body: requestBody,
+            mediaType: 'application/json',
             errors: {
                 400: `Bad Request`,
                 401: `Invalid credentials`,
@@ -24,13 +52,36 @@ export class AuthService {
     }
     /**
      * User registration
+     * @param requestBody
      * @returns any User successfully registered
      * @throws ApiError
      */
-    public static authControllerRegister(): CancelablePromise<any> {
+    public static authControllerRegister(
+        requestBody: {
+            name: string;
+            email: string;
+            password: string;
+        },
+    ): CancelablePromise<{
+        user: {
+            id: string;
+            name: string;
+            email: string;
+            emailVerified?: string;
+            passwordHash?: string;
+            createdAt: string;
+            updatedAt: string;
+        } | null;
+        tokens: {
+            accessToken: string;
+            refreshToken: string;
+        };
+    }> {
         return __request(OpenAPI, {
             method: 'POST',
             url: '/api/auth/register',
+            body: requestBody,
+            mediaType: 'application/json',
         });
     }
     /**

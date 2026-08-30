@@ -44,6 +44,7 @@ export class AuthController {
   }
 
   @Post('register')
+  @ApiBody({ type: RegisterDto })
   @ApiOperation({ summary: 'User registration' })
   @ApiResponse({
     status: 201,

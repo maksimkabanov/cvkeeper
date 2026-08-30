@@ -7,15 +7,15 @@
     },
     "@repo/api-client#generate": {
       "dependsOn": ["^generate-swagger"],
-      "inputs": ["schemas/**"],
+      "inputs": ["schemas/**", "swagger-config.json"],
       "outputs": ["src/generated/**", "swagger.json"]
     },
     "@repo/api-client#build": {
       "dependsOn": ["@repo/api-client#generate"],
-      "outputs": ["dist/**"]
+      "outputs": ["dist/**", "src/generated/**"]
     },
     "build": {
-      "dependsOn": ["^generate-swagger", "@repo/api-client#build", "^build"],
+      "dependsOn": ["@repo/api-client#build", "^build"],
       "inputs": ["$TURBO_DEFAULT$", ".env*"],
       "outputs": ["dist/**", ".next/**", "!.next/cache/**"]
     },
@@ -29,7 +29,7 @@
       "dependsOn": ["^lint"]
     },
     "dev": {
-      "dependsOn": ["@repo/api-client#build"],
+      "dependsOn": ["@repo/api-client#generate"],
       "cache": false,
       "persistent": true
     }

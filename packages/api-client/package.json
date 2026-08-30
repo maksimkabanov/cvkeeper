@@ -10,8 +10,8 @@
   },
   "scripts": {
     "build:schemas": "pnpm --filter api generate-swagger && pnpm --filter auth generate-swagger",
-    "combine": "swagger-combine ./swagger-config.json -o ./swagger.json",
-    "codegen": "npx openapi-typescript-codegen --input ./swagger.json --output ./src/generated --client axios",
+    "combine": "pnpm exec swagger-combine ./swagger-config.json -o ./swagger.json",
+    "codegen": "openapi --input ./swagger.json --output ./src/generated --client axios",
     "generate": "pnpm build:schemas && pnpm combine && pnpm codegen"
   },
   "devDependencies": {

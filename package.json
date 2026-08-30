@@ -2,8 +2,9 @@
   "name": "my-turborepo",
   "private": true,
   "scripts": {
-    "build": "turbo run build",
-    "dev": "turbo run dev",
+    "dev": "turbo dev",
+    "build": "turbo build",
+    "api:generate": "pnpm --filter @repo/api-client generate",
     "lint": "turbo run lint",
     "format": "prettier --write \"**/*.{ts,tsx,md}\"",
     "check-types": "turbo run check-types",
@@ -12,7 +13,9 @@
   },
   "devDependencies": {
     "dotenv-cli": "^11.0.0",
+    "openapi-typescript-codegen": "^0.31.0",
     "prettier": "^3.7.4",
+    "swagger-combine": "^1.4.0",
     "turbo": "^2.10.8",
     "typescript": "5.9.2"
   },
