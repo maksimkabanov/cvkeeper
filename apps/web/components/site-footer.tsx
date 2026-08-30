@@ -1,13 +1,14 @@
-import { getTranslations, type Locale } from "@repo/i18n";
+import { type Locale } from "@repo/i18n";
+import { getTranslations } from "../lib/i18n";
 
 type SiteFooterProps = {
   locale: Locale;
 };
 
 export async function SiteFooter({ locale }: SiteFooterProps) {
-  const tHome = await getTranslations({ locale, namespace: "home" });
-  const tMeta = await getTranslations({ locale, namespace: "meta" });
-  const tFooter = await getTranslations({ locale, namespace: "footer" });
+  const tHome = getTranslations({ locale, namespace: "home" });
+  const tMeta = getTranslations({ locale, namespace: "meta" });
+  const tFooter = getTranslations({ locale, namespace: "footer" });
 
   const year = new Date().getFullYear();
 

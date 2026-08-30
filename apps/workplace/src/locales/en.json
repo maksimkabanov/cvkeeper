@@ -1,0 +1,44 @@
+{
+  "workspace": {
+    "title": "Workspace",
+    "nav": {
+      "dashboard": "Dashboard",
+      "profiles": "Profiles",
+      "templates": "Templates",
+      "resumes": "Resumes"
+    },
+    "dashboard": {
+      "title": "Dashboard",
+      "description": "Central hub to manage your structured career data, modular layouts, and compiled PDF targets.",
+      "cards": [
+        {
+          "title": "CV Profiles",
+          "description": "Manage structured JSON data. Clone variants to easily shift focus between different job descriptions."
+        },
+        {
+          "title": "Design Templates",
+          "description": "Configure layout boundaries, typography, and sections. Save presets for rapid compilation."
+        },
+        {
+          "title": "Active Resumes",
+          "description": "Bridge profiles with templates. Edit in real time and trigger high-fidelity, print-ready PDF exports."
+        }
+      ]
+    },
+    "profiles": {
+      "title": "CV Profiles",
+      "description": "Your career assets in JSON Resume format. Build base nodes and fork targeted variants.",
+      "empty": "No profiles found. Create your first data profile to start mapping your career."
+    },
+    "templates": {
+      "title": "My Templates",
+      "description": "Customized visual styles. Adapt built-in designs and store your personalized layouts.",
+      "empty": "No custom templates yet. Adopt a core layout from the catalog to begin styling."
+    },
+    "resumes": {
+      "title": "Active Resumes",
+      "description": "Live pairs of data and layout. Open to make real-time adjustments and pull ready PDFs.",
+      "empty": "No combined resumes yet. Bridge a profile and a template together to spin up a live preview."
+    }
+  }
+}

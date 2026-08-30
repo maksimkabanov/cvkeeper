@@ -5,7 +5,8 @@ import {
   CardHeader,
   CardTitle,
 } from "@repo/ui/components/ui/card";
-import { getTranslations, type Locale } from "@repo/i18n";
+import { type Locale } from "@repo/i18n";
+import { getTranslations } from "../../lib/i18n";
 import {
   FileJson,
   Layers,
@@ -21,8 +22,8 @@ type HomePageProps = {
 };
 
 export async function HomePage({ locale }: HomePageProps) {
-  const tHome = await getTranslations({ locale, namespace: "home" });
-  const tMeta = await getTranslations({ locale, namespace: "meta" });
+  const tHome = getTranslations({ locale, namespace: "home" });
+  const tMeta = getTranslations({ locale, namespace: "meta" });
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-24">

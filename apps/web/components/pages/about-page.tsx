@@ -1,4 +1,5 @@
-import { getRawTranslations, getTranslations, type Locale } from "@repo/i18n";
+import { type Locale } from "@repo/i18n";
+import { getRawTranslations, getTranslations } from "../../lib/i18n";
 import { Badge } from "@repo/ui/components/ui/badge";
 import {
   Card,
@@ -13,8 +14,8 @@ type AboutPageProps = {
 };
 
 export async function AboutPage({ locale }: AboutPageProps) {
-  const tRaw = await getRawTranslations({ locale, namespace: "about" });
-  const t = await getTranslations({ locale, namespace: "about" });
+  const tRaw = getRawTranslations({ locale, namespace: "about" });
+  const t = getTranslations({ locale, namespace: "about" });
 
   const features = tRaw("features") as string[];
 

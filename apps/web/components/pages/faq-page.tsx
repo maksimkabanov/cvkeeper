@@ -1,4 +1,5 @@
-import { getRawTranslations, getTranslations, type Locale } from "@repo/i18n";
+import { type Locale } from "@repo/i18n";
+import { getRawTranslations, getTranslations } from "../../lib/i18n";
 import {
   Accordion,
   AccordionContent,
@@ -12,8 +13,8 @@ type FaqPageProps = {
 };
 
 export async function FaqPage({ locale }: FaqPageProps) {
-  const t = await getTranslations({ locale, namespace: "faq" });
-  const tRaw = await getRawTranslations({ locale, namespace: "faq" });
+  const t = getTranslations({ locale, namespace: "faq" });
+  const tRaw = getRawTranslations({ locale, namespace: "faq" });
 
   const items = tRaw("items") as Array<{ question: string; answer: string }>;
 

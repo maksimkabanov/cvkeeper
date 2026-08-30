@@ -1,0 +1,44 @@
+{
+  "workplace": {
+    "title": "Espacio de trabajo",
+    "nav": {
+      "dashboard": "Panel de control",
+      "profiles": "Perfiles",
+      "templates": "Plantillas",
+      "resumes": "Currículums"
+    },
+    "dashboard": {
+      "title": "Panel de control",
+      "description": "Centro neurálgico para gestionar tus datos profesionales estructurados, diseños modulares y PDFs finales compilados.",
+      "cards": [
+        {
+          "title": "Perfiles de Datos",
+          "description": "Gestiona tus datos en formato JSON Resume"
+        },
+        {
+          "title": "Plantillas",
+          "description": "Selecciona y personaliza plantillas visuales"
+        },
+        {
+          "title": "Variantes de CV",
+          "description": "Crea, clona y exporta tus currículums a PDF"
+        }
+      ]
+    },
+    "profiles": {
+      "title": "Perfiles de CV",
+      "description": "Tus activos profesionales en formato JSON Resume. Crea nodos base y bifurca variantes específicas.",
+      "empty": "No se encontraron perfiles. Crea tu primer perfil de datos para empezar a mapear tu carrera."
+    },
+    "templates": {
+      "title": "Mis plantillas",
+      "description": "Estilos visuales personalizados. Adapta diseños integrados y almacena tus propias composiciones.",
+      "empty": "Aún no tienes plantillas personalizadas. Elige un diseño base del catálogo para empezar a darle estilo."
+    },
+    "resumes": {
+      "title": "Currículums activos",
+      "description": "Pares en vivo de datos y diseño. Ábrelos para hacer ajustes en tiempo real y descargar PDFs listos.",
+      "empty": "Aún no hay currículums combinados. Conecta un perfil y una plantilla para activar una vista previa en vivo."
+    }
+  }
+}

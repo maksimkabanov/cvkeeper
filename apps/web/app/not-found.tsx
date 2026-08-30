@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { headers } from "next/headers";
-import { defaultLocale, getTranslations, type Locale } from "@repo/i18n";
+import { defaultLocale, type Locale } from "@repo/i18n";
+import { getTranslations } from "../lib/i18n";
 
 export default async function NotFound() {
   const headersList = await headers();
@@ -15,7 +16,7 @@ export default async function NotFound() {
   let buttonText = "Go back home";
 
   try {
-    const t = await getTranslations({ locale, namespace: "notFound" });
+    const t = getTranslations({ locale, namespace: "notFound" });
     title = t("title");
     description = t("description");
     buttonText = t("button");

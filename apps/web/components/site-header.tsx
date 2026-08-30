@@ -2,7 +2,8 @@ import Link from "next/link";
 import { Button } from "@repo/ui/components/ui/button";
 import { FileText } from "lucide-react";
 import { getLocalizedHref, getWorkspacePath } from "@repo/ui/lib/utils";
-import { getTranslations, Locale } from "@repo/i18n";
+import { type Locale } from "@repo/i18n";
+import { getTranslations } from "../lib/i18n";
 import { NextLanguageSelector } from "./next-language-selector";
 
 type SiteHeaderProps = {
@@ -10,8 +11,8 @@ type SiteHeaderProps = {
 };
 
 export async function SiteHeader({ locale }: SiteHeaderProps) {
-  const tNav = await getTranslations({ locale, namespace: "nav" });
-  const tMeta = await getTranslations({ locale, namespace: "meta" });
+  const tNav = getTranslations({ locale, namespace: "nav" });
+  const tMeta = getTranslations({ locale, namespace: "meta" });
 
   const navItems = [
     { href: "/", label: tNav("home") },

@@ -1,7 +1,14 @@
 "use client";
 
 import React, { createContext, useContext, useState } from "react";
-import { defaultLocale, resources, type Locale } from "./core";
+import {
+  defaultLocale,
+  isLocale,
+  getNestedTranslation,
+  type Locale,
+} from "./core";
+
+type TranslationDictionary = Record<string, any>;
 
 type I18nContextType = {
   locale: Locale;
@@ -11,30 +18,25 @@ type I18nContextType = {
 
 const I18nContext = createContext<I18nContextType | null>(null);
 
+type I18nProviderProps = {
+  children: React.ReactNode;
+  initialLocale?: Locale;
+  resources: Record<Locale, TranslationDictionary>;
+};
+
 export function I18nProvider({
   children,
   initialLocale = defaultLocale,
-}: {
-  children: React.ReactNode;
-  initialLocale?: Locale;
-}) {
-  const [locale, setLocale] = useState<Locale>(initialLocale);
+  resources,
+}: I18nProviderProps) {
+  const [locale, setLocale] = useState<Locale>(
+    isLocale(initialLocale) ? initialLocale : defaultLocale,
+  );
 
   const t = (key: string, fallback?: string): string => {
-    const translations = resources[locale]?.translation;
-    const keys = key.split(".");
-    let result: any = translations;
-
-    for (const k of keys) {
-      if (result && typeof result === "object") {
-        result = result[k];
-      } else {
-        result = undefined;
-        break;
-      }
-    }
-
-    return typeof result === "string" ? result : fallback || key;
+    const translations = resources[locale] || {};
+    const value = getNestedTranslation(translations, key);
+    return typeof value === "string" ? value : fallback || key;
   };
 
   return (
