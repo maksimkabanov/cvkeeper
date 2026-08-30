@@ -1,5 +1,4 @@
-import { NextIntlClientProvider } from "next-intl";
-import { getMessages } from "next-intl/server";
+import { I18nProvider, isLocale, defaultLocale, type Locale } from "@repo/i18n";
 
 type Props = {
   children: React.ReactNode;
@@ -7,12 +6,8 @@ type Props = {
 };
 
 export default async function LocaleLayout({ children, params }: Props) {
-  const { locale } = await params;
-  const messages = await getMessages({ locale });
+  const { locale: rawLocale } = await params;
+  const locale: Locale = isLocale(rawLocale) ? rawLocale : defaultLocale;
 
-  return (
-    <NextIntlClientProvider messages={messages} locale={locale}>
-      {children}
-    </NextIntlClientProvider>
-  );
+  return <I18nProvider initialLocale={locale}>{children}</I18nProvider>;
 }

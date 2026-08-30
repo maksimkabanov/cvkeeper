@@ -1,3 +1,5 @@
+"use client";
+
 import { locales, useTranslation, type Locale } from "@repo/i18n";
 import {
   DropdownMenu,
@@ -24,15 +26,13 @@ export function LanguageSelector({
   onLanguageChange,
 }: LanguageSelectorProps) {
   const { locale: contextLocale, setLocale } = useTranslation();
-
-  // Берем локаль из внешних пропсов или из внутреннего React Context
   const activeLocale: Locale = currentLocale || contextLocale || "ru";
 
   const handleSelect = (newLocale: Locale) => {
-    // 1. Обновляем состояние в клиентском i18n контексте
+    // 1. Меняем в контексте SPA/i18n
     setLocale(newLocale);
 
-    // 2. Уведомляем внешний родительский компонент (например, для смены роута в Next.js)
+    // 2. Если мы в Next.js — сработает переданный редирект
     if (onLanguageChange) {
       onLanguageChange(newLocale);
     }

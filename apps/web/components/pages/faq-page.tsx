@@ -1,5 +1,4 @@
-import type { Locale } from "@repo/i18n";
-import { getTranslations } from "next-intl/server";
+import { getRawTranslations, getTranslations, type Locale } from "@repo/i18n";
 import {
   Accordion,
   AccordionContent,
@@ -14,8 +13,9 @@ type FaqPageProps = {
 
 export async function FaqPage({ locale }: FaqPageProps) {
   const t = await getTranslations({ locale, namespace: "faq" });
+  const tRaw = await getRawTranslations({ locale, namespace: "faq" });
 
-  const items = t.raw("items") as Array<{ question: string; answer: string }>;
+  const items = tRaw("items") as Array<{ question: string; answer: string }>;
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6 sm:py-20">

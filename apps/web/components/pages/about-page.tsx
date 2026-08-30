@@ -1,4 +1,4 @@
-import type { Locale } from "@repo/i18n";
+import { getRawTranslations, getTranslations, type Locale } from "@repo/i18n";
 import { Badge } from "@repo/ui/components/ui/badge";
 import {
   Card,
@@ -7,16 +7,16 @@ import {
   CardTitle,
 } from "@repo/ui/components/ui/card";
 import { Code2, Cpu, AlertTriangle, Blocks, CheckCircle2 } from "lucide-react";
-import { getTranslations } from "next-intl/server";
 
 type AboutPageProps = {
   locale: Locale;
 };
 
 export async function AboutPage({ locale }: AboutPageProps) {
+  const tRaw = await getRawTranslations({ locale, namespace: "about" });
   const t = await getTranslations({ locale, namespace: "about" });
 
-  const features = t.raw("features") as string[];
+  const features = tRaw("features") as string[];
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 sm:py-24">

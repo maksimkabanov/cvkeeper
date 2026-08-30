@@ -14,16 +14,7 @@
     "jsx": "react-jsx",
     "noEmit": true,
 
-    "outDir": "./dist",
-
-    /* Paths Aliases */
-    "paths": {
-      "@/*": ["./src/*"],
-      "@repo/ui/components/*": ["../../packages/ui/src/components/*"],
-      "@repo/ui/lib/*": ["../../packages/ui/src/lib/*"],
-      "@repo/api-client": ["../../packages/api-client/src/index.ts"],
-      "@repo/api-client/*": ["../../packages/api-client/src/*"]
-    }
+    "outDir": "./dist"
   },
   "include": ["src"]
 }

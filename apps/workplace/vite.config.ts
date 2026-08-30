@@ -4,7 +4,8 @@ import path from "path";
 
 export default defineConfig({
   plugins: [react()],
-  base: "/workspace/",
+  // Префикс приложения
+  base: "/workplace/",
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
@@ -13,5 +14,12 @@ export default defineConfig({
   server: {
     port: 3003,
     host: true,
+    cors: true,
+    // Принудительно заставляем Vite отдавать полный URL для своих скриптов
+    origin: "http://localhost:3003",
+    hmr: {
+      host: "localhost",
+      port: 3003,
+    },
   },
 });

@@ -1,4 +1,3 @@
-import { getTranslations } from "next-intl/server";
 import { Badge } from "@repo/ui/components/ui/badge";
 import {
   Card,
@@ -6,7 +5,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@repo/ui/components/ui/card";
-import type { Locale } from "@repo/i18n";
+import { getTranslations, type Locale } from "@repo/i18n";
 import {
   FileJson,
   Layers,

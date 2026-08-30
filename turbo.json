@@ -29,6 +29,7 @@
       "dependsOn": ["^lint"]
     },
     "dev": {
+      "dependsOn": ["@repo/api-client#build"],
       "cache": false,
       "persistent": true
     }
