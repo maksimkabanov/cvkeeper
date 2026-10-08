@@ -3,6 +3,7 @@
   "private": true,
   "scripts": {
     "dev": "turbo dev",
+    "gateway": "docker start dev-gateway || docker run -d --name dev-gateway -p 80:80 --add-host=host.docker.internal:host-gateway -v $(pwd)/nginx.dev.conf:/etc/nginx/nginx.conf:ro nginx:alpine",
     "build": "turbo build",
     "api:generate": "pnpm --filter @repo/api-client generate",
     "lint": "turbo run lint",
