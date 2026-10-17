@@ -17,27 +17,6 @@
     "workspace": "Espacio de trabajo",
     "language": "Idioma"
   },
-  "auth": {
-    "loginTitle": "Iniciar sesión en tu cuenta",
-    "loginSubtitle": "Introduce tu correo electrónico y contraseña para acceder a tu espacio de trabajo",
-    "registerTitle": "Crear una cuenta",
-    "registerSubtitle": "Comienza сon cvkeeper hoy mismo",
-    "emailLabel": "Correo electrónico",
-    "passwordLabel": "Contraseña",
-    "nameLabel": "Nombre completo",
-    "signInButton": "Iniciar sesión",
-    "signUpButton": "Crear cuenta",
-    "loading": "Cargando...",
-    "dontHaveAccount": "¿No tienes una cuenta?",
-    "alreadyHaveAccount": "¿Ya tienes una cuenta?",
-    "toRegister": "Regístrate aquí",
-    "linkToLogin": "Inicia sesión aquí",
-    "backToHome": "Volver al inicio",
-    "toLogin": "Autorizarse",
-    "errorInvalid": "Correo electrónico o contraseña incorrectos",
-    "errorEmailExists": "Ya existe una cuenta con este correo electrónico",
-    "errorGeneric": "Algo salió mal. Por favor, inténtalo de nuevo."
-  },
   "home": {
     "heroTitle": "El gestor de CV de código abierto para desarrolladores y profesionales",
     "heroSubtitle": "Mantén los datos de tu carrera en un único perfil estructurado de JSON Resume. Clona variantes específicas para diferentes roles, combínalas con plantillas de diseño personalizadas y exporta PDF listos para imprimir al instante.",

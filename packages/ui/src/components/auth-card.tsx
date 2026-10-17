@@ -1,5 +1,4 @@
 import React, { useState } from "react";
-import { AuthService } from "@repo/api-client";
 import { useTranslation } from "@repo/i18n";
 import { Button } from "./ui/button";
 import {
@@ -10,15 +9,22 @@ import {
   CardTitle,
 } from "./ui/card";
 
+export interface AuthSubmitData {
+  email: string;
+  password: string;
+  name?: string;
+}
+
 export interface AuthCardProps {
-  onSuccess: () => void;
+  // Вся сетевая логика передается снаружи
+  onSubmit: (data: AuthSubmitData, isLogin: boolean) => Promise<void>;
   onBackToHome?: () => void;
   homeUrl?: string;
   defaultMode?: "login" | "register";
 }
 
 export function AuthCard({
-  onSuccess,
+  onSubmit,
   onBackToHome,
   homeUrl = "/",
   defaultMode = "login",
@@ -26,7 +32,6 @@ export function AuthCard({
   const { t } = useTranslation();
   const [mode, setMode] = useState<"login" | "register">(defaultMode);
 
-  // Form State
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -46,26 +51,10 @@ export function AuthCard({
     setLoading(true);
 
     try {
-      if (isLogin) {
-        await AuthService.authControllerLogin({ email, password });
-      } else {
-        await AuthService.authControllerRegister({ name, email, password });
-      }
-      onSuccess();
+      await onSubmit({ email, password, name }, isLogin);
     } catch (err: any) {
-      if (isLogin) {
-        setError(
-          err?.status === 401
-            ? t("auth.errorInvalid", "Неверный логин или пароль")
-            : t("auth.errorGeneric", "Ошибка входа"),
-        );
-      } else {
-        setError(
-          err?.status === 409
-            ? t("auth.errorEmailExists", "Email уже зарегистрирован")
-            : t("auth.errorGeneric", "Ошибка регистрации"),
-        );
-      }
+      // Приложение выбрасывает ошибку с ключом перевода или текстом
+      setError(err.message || t("authCard.errorGeneric"));
     } finally {
       setLoading(false);
     }
@@ -75,14 +64,12 @@ export function AuthCard({
     <Card className="w-full max-w-md shadow-md">
       <CardHeader>
         <CardTitle className="text-2xl font-bold text-center">
-          {isLogin
-            ? t("auth.loginTitle", "Вход в систему")
-            : t("auth.registerTitle", "Регистрация")}
+          {isLogin ? t("authCard.loginTitle") : t("authCard.registerTitle")}
         </CardTitle>
         <CardDescription className="text-center">
           {isLogin
-            ? t("auth.loginSubtitle", "Введите данные для входа в свой аккаунт")
-            : t("auth.registerSubtitle", "Создайте учетную запись")}
+            ? t("authCard.loginSubtitle")
+            : t("authCard.registerSubtitle")}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -96,7 +83,7 @@ export function AuthCard({
           {!isLogin && (
             <div className="space-y-2">
               <label className="text-sm font-medium">
-                {t("auth.nameLabel", "Имя")}
+                {t("authCard.nameLabel")}
               </label>
               <input
                 type="text"
@@ -104,7 +91,6 @@ export function AuthCard({
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
-                placeholder="Иван"
                 disabled={loading}
               />
             </div>
@@ -112,7 +98,7 @@ export function AuthCard({
 
           <div className="space-y-2">
             <label className="text-sm font-medium">
-              {t("auth.emailLabel", "Email")}
+              {t("authCard.emailLabel")}
             </label>
             <input
               type="email"
@@ -120,14 +106,13 @@ export function AuthCard({
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
-              placeholder="name@example.com"
               disabled={loading}
             />
           </div>
 
           <div className="space-y-2">
             <label className="text-sm font-medium">
-              {t("auth.passwordLabel", "Пароль")}
+              {t("authCard.passwordLabel")}
             </label>
             <input
               type="password"
@@ -145,25 +130,23 @@ export function AuthCard({
             disabled={loading}
           >
             {loading
-              ? t("auth.loading", "Загрузка...")
+              ? t("authCard.loading")
               : isLogin
-                ? t("auth.signInButton", "Войти")
-                : t("auth.signUpButton", "Зарегистрироваться")}
+                ? t("authCard.signInButton")
+                : t("authCard.signUpButton")}
           </Button>
         </form>
 
         <div className="mt-6 text-center text-sm text-muted-foreground">
           {isLogin
-            ? t("auth.dontHaveAccount", "Нет аккаунта?")
-            : t("auth.alreadyHaveAccount", "Уже есть аккаунт?")}{" "}
+            ? t("authCard.dontHaveAccount")
+            : t("authCard.alreadyHaveAccount")}{" "}
           <button
             type="button"
             onClick={toggleMode}
             className="font-medium text-primary underline cursor-pointer"
           >
-            {isLogin
-              ? t("auth.toRegister", "Зарегистрироваться")
-              : t("auth.toLogin", "Войти")}
+            {isLogin ? t("authCard.toRegister") : t("authCard.toLogin")}
           </button>
         </div>
 
@@ -174,14 +157,14 @@ export function AuthCard({
               onClick={onBackToHome}
               className="inline-flex items-center gap-1 text-xs transition-colors hover:text-foreground cursor-pointer bg-transparent border-0"
             >
-              ← {t("auth.backToHome", "На главную")}
+              ← {t("authCard.backToHome")}
             </button>
           ) : (
             <a
               href={homeUrl}
               className="inline-flex items-center gap-1 text-xs transition-colors hover:text-foreground"
             >
-              ← {t("auth.backToHome", "На главную")}
+              ← {t("authCard.backToHome")}
             </a>
           )}
         </div>

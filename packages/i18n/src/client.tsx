@@ -1,10 +1,18 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect } from "react";
+import React, {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  useCallback,
+  useMemo,
+} from "react";
 import {
   defaultLocale,
   isLocale,
   getNestedTranslation,
+  mergeDictionaries,
   type Locale,
 } from "./core";
 
@@ -18,12 +26,12 @@ type I18nContextType = {
 
 const I18nContext = createContext<I18nContextType | null>(null);
 
-// Вспомогательная функция для получения локали из текущего window.location
+// Ищет локаль в любом месте пути (решает проблему с /workplace/ru)
 function getLocaleFromUrl(): Locale {
   if (typeof window === "undefined") return defaultLocale;
-
-  const pathFirstSegment = window.location.pathname.split("/")[1];
-  return isLocale(pathFirstSegment) ? pathFirstSegment : defaultLocale;
+  const segments = window.location.pathname.split("/").filter(Boolean);
+  const found = segments.find(isLocale);
+  return (found as Locale) || defaultLocale;
 }
 
 export function I18nProvider({
@@ -35,45 +43,62 @@ export function I18nProvider({
   initialLocale?: Locale;
   resources: Record<Locale, TranslationDictionary>;
 }) {
+  // Подмешиваем словари UI компонентов
+  const mergedResources = useMemo(
+    () => mergeDictionaries(resources),
+    [resources],
+  );
+
   const [locale, setLocaleState] = useState<Locale>(() => {
-    // Priority: initialLocale -> URL -> defaultLocale
     if (initialLocale && isLocale(initialLocale)) return initialLocale;
     return getLocaleFromUrl();
   });
 
-  // Синхронизируем локаль при изменении URL (например, при нажатии "Назад" в браузере)
   useEffect(() => {
-    const handlePopState = () => {
-      setLocaleState(getLocaleFromUrl());
-    };
+    const handlePopState = () => setLocaleState(getLocaleFromUrl());
     window.addEventListener("popstate", handlePopState);
     return () => window.removeEventListener("popstate", handlePopState);
   }, []);
 
-  const setLocale = (newLocale: Locale) => {
-    if (newLocale === locale) return;
+  const setLocale = useCallback(
+    (newLocale: Locale) => {
+      if (!isLocale(newLocale) || newLocale === locale) return;
 
-    setLocaleState(newLocale);
+      setLocaleState(newLocale);
 
-    // Обновляем URL в браузере без перезагрузки страницы
-    const pathname = window.location.pathname;
-    const segments = pathname.split("/");
+      if (typeof window !== "undefined") {
+        const pathname = window.location.pathname;
+        const segments = pathname.split("/").filter(Boolean);
+        const existingLocaleIndex = segments.findIndex(isLocale);
 
-    if (isLocale(segments[1])) {
-      segments[1] = newLocale;
-    } else {
-      segments.splice(1, 0, newLocale);
-    }
+        if (existingLocaleIndex !== -1) {
+          segments[existingLocaleIndex] = newLocale;
+        } else {
+          segments.unshift(newLocale);
+        }
 
-    const newPath = segments.join("/") || "/";
-    window.history.pushState({}, "", newPath + window.location.search);
-  };
+        const newPath = "/" + segments.join("/");
+        window.history.pushState({}, "", newPath + window.location.search);
+        window.dispatchEvent(new Event("localeChange"));
+      }
+    },
+    [locale],
+  );
 
-  const t = (key: string, fallback?: string): string => {
-    const translations = resources[locale] || {};
-    const value = getNestedTranslation(translations, key);
-    return typeof value === "string" ? value : fallback || key;
-  };
+  const t = useCallback(
+    (key: string, fallback?: string): string => {
+      const activeDict = mergedResources[locale] || {};
+      const value = getNestedTranslation(activeDict, key);
+      if (typeof value === "string") return value;
+
+      const fallbackDict = mergedResources[defaultLocale] || {};
+      const fallbackValue = getNestedTranslation(fallbackDict, key);
+      if (typeof fallbackValue === "string") return fallbackValue;
+
+      return fallback || key;
+    },
+    [locale, mergedResources],
+  );
 
   return (
     <I18nContext.Provider value={{ locale, setLocale, t }}>
@@ -84,14 +109,12 @@ export function I18nProvider({
 
 export function useTranslation() {
   const context = useContext(I18nContext);
-
   if (!context) {
     return {
       locale: defaultLocale,
       setLocale: () => {},
-      t: (key: string, fallback?: string) => key,
+      t: (key: string, fallback?: string) => fallback || key,
     };
   }
-
   return context;
 }

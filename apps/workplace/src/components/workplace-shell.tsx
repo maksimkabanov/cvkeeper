@@ -1,6 +1,5 @@
 import React from "react";
 import { Link, useLocation } from "react-router-dom";
-import { useTranslation } from "@repo/i18n";
 import { cn } from "@repo/ui/lib/utils";
 import { LanguageSelector } from "@repo/ui/components/language-selector";
 import {
@@ -11,6 +10,7 @@ import {
   FileOutput,
 } from "lucide-react";
 import { AuthGuard } from "./auth-guard";
+import { useTranslation } from "@repo/i18n";
 
 type WorkplaceShellProps = {
   children: React.ReactNode;
@@ -30,22 +30,22 @@ export function WorkplaceShell({ children }: WorkplaceShellProps) {
   const navItems = [
     {
       route: "/editor",
-      label: t("workspace.nav.dashboard", "Дашборд"),
+      label: t("workspace.nav.dashboard"),
       icon: navIcons.dashboard,
     },
     {
       route: "/profiles",
-      label: t("workspace.nav.profiles", "Профили"),
+      label: t("workspace.nav.profiles"),
       icon: navIcons.profiles,
     },
     {
       route: "/templates",
-      label: t("workspace.nav.templates", "Шаблоны"),
+      label: t("workspace.nav.templates"),
       icon: navIcons.templates,
     },
     {
       route: "/resumes",
-      label: t("workspace.nav.resumes", "Резюме"),
+      label: t("workspace.nav.resumes"),
       icon: navIcons.resumes,
     },
   ];
@@ -91,14 +91,14 @@ export function WorkplaceShell({ children }: WorkplaceShellProps) {
           </nav>
 
           <div className="hidden p-4 md:block">
-            <LanguageSelector label={t("nav.language", "Язык")} />
+            <LanguageSelector label={t("nav.language")} />
           </div>
         </aside>
 
         {/* Основная область контента */}
         <div className="flex flex-1 flex-col">
           <header className="flex h-14 items-center justify-end border-b border-border/40 px-4 md:hidden">
-            <LanguageSelector label={t("nav.language", "Язык")} />
+            <LanguageSelector label={t("nav.language")} />
           </header>
           <main className="flex-1 p-4 sm:p-6">{children}</main>
         </div>
