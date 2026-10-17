@@ -6,13 +6,11 @@ import React, {
   useState,
   useEffect,
   useCallback,
-  useMemo,
 } from "react";
 import {
   defaultLocale,
   isLocale,
   getNestedTranslation,
-  mergeDictionaries,
   type Locale,
 } from "./core";
 
@@ -43,12 +41,6 @@ export function I18nProvider({
   initialLocale?: Locale;
   resources: Record<Locale, TranslationDictionary>;
 }) {
-  // Подмешиваем словари UI компонентов
-  const mergedResources = useMemo(
-    () => mergeDictionaries(resources),
-    [resources],
-  );
-
   const [locale, setLocaleState] = useState<Locale>(() => {
     if (initialLocale && isLocale(initialLocale)) return initialLocale;
     return getLocaleFromUrl();
@@ -87,17 +79,17 @@ export function I18nProvider({
 
   const t = useCallback(
     (key: string, fallback?: string): string => {
-      const activeDict = mergedResources[locale] || {};
+      const activeDict = resources[locale] || {};
       const value = getNestedTranslation(activeDict, key);
       if (typeof value === "string") return value;
 
-      const fallbackDict = mergedResources[defaultLocale] || {};
+      const fallbackDict = resources[defaultLocale] || {};
       const fallbackValue = getNestedTranslation(fallbackDict, key);
       if (typeof fallbackValue === "string") return fallbackValue;
 
       return fallback || key;
     },
-    [locale, mergedResources],
+    [locale, resources],
   );
 
   return (

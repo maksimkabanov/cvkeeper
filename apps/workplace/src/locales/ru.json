@@ -1,4 +1,25 @@
 {
+  "authCard": {
+    "loginTitle": "Войти в аккаунт",
+    "loginSubtitle": "Введите email и пароль для доступа к рабочему пространству",
+    "registerTitle": "Создать аккаунт",
+    "registerSubtitle": "Начните работу с cvkeeper уже сегодня",
+    "emailLabel": "Электронная почта",
+    "passwordLabel": "Пароль",
+    "nameLabel": "Имя и фамилия",
+    "signInButton": "Войти",
+    "signUpButton": "Создать аккаунт",
+    "loading": "Загрузка...",
+    "dontHaveAccount": "Нет аккаунта?",
+    "alreadyHaveAccount": "Уже есть аккаунт?",
+    "toRegister": "Зарегистрироваться",
+    "linkToLogin": "Войти здесь",
+    "backToHome": "На главную",
+    "toLogin": "Авторизация",
+    "errorInvalid": "Неверный email или пароль",
+    "errorEmailExists": "Аккаунт с таким email уже существует",
+    "errorGeneric": "Что-то пошло не так. Пожалуйста, попробуйте еще раз."
+  },
   "workplace": {
     "title": "Рабочая область",
     "nav": {
