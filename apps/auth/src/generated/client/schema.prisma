@@ -12,6 +12,8 @@ generator prismaClassGenerator {
   output                      = "./src/generated/dto"
   dryRun                      = false
   makeRelationImportsOptional = "true"
+  useUndefinedDefault         = "false"
+  useNullAsDefault            = "true"
 }
 
 model User {

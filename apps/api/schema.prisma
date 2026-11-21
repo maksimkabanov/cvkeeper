@@ -9,8 +9,9 @@ generator client {
 generator prismaClassGenerator {
   provider = "prisma-class-generator"
   output   = "./src/generated/dto"
-  dryRun   = false
-  makeRelationImportsOptional = "true" 
+  dryRun                      = false
+  makeRelationImportsOptional = "true"
+  useNullAsDefault            = "true"
 }
 
 model ProfileData {

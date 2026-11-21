@@ -6,7 +6,7 @@ import {
   IsString,
   MinLength,
 } from 'class-validator';
-import { PrismaModel } from '../generated/dto';
+import { User } from '../generated/dto/user';
 import { SafeUser } from '../types';
 
 // ==========================================
@@ -102,7 +102,7 @@ export class TokensDto {
 
 export class LoginResult {
   @ApiProperty({
-    type: () => PrismaModel.User,
+    type: () => User,
     nullable: true,
   })
   user!: SafeUser | null;
@@ -116,7 +116,7 @@ export class UserProfileResponseDto {
   authenticated!: boolean;
 
   @ApiPropertyOptional({
-    type: () => PrismaModel.User,
+    type: () => User,
     nullable: true,
   })
   user!: SafeUser | null;
