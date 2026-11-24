@@ -8,7 +8,7 @@ services:
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-admin}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      POSTGRES_DB: ${API_DB_NAME}
+      POSTGRES_DB: ${POSTGRES_DB}
     # Open  5432 only if we need external access from host machine, otherwise it's not needed
     ports:
       - "5432:5432"
@@ -26,7 +26,7 @@ services:
       - app-network
 
   gateway:
-    build: ./gateway
+    build: ./apps/gateway
     ports:
       - "80:80"
     depends_on:
@@ -55,7 +55,7 @@ services:
     networks:
       - app-network
 
-  core-api:
+  api:
     build: ./apps/api
     environment:
       # Connect to the "postgres" container and port 5432 inside the Docker network

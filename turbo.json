@@ -1,6 +1,10 @@
 {
   "$schema": "https://turbo.build/schema.json",
   "tasks": {
+    "prisma:generate": {
+      "inputs": ["schema.prisma", "prisma.config.ts"],
+      "outputs": ["src/generated/**"]
+    },
     "generate-swagger": {
       "inputs": ["src/**", "package.json"],
       "outputs": ["../../packages/api-client/schemas/**"]

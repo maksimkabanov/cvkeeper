@@ -7,7 +7,7 @@
     "assets": [
       {
         "include": "generated/client/**/*",
-        "outDir": "dist/src"
+        "outDir": "dist"
       }
     ]
   }
