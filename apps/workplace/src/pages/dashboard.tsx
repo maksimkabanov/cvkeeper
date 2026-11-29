@@ -8,7 +8,7 @@ import {
 } from "@repo/ui/components/ui/card";
 
 export function DashboardPage() {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
 
   const cards = [
     {
@@ -61,7 +61,7 @@ export function DashboardPage() {
 
       <p className="text-sm text-muted-foreground">
         <a
-          href="/"
+          href={`/${locale}`}
           className="inline-flex items-center gap-1 underline-offset-4 hover:underline"
         >
           ← {t("nav.main")}
