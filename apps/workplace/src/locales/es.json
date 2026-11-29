@@ -1,4 +1,10 @@
 {
+  "common": {
+    "delete": "eliminar"
+  },
+  "nav": {
+    "main": "Main"
+  },
   "authCard": {
     "loginTitle": "Iniciar sesión en tu cuenta",
     "loginSubtitle": "Introduce tu correo electrónico y contraseña para acceder a tu espacio de trabajo",
@@ -31,20 +37,20 @@
     "dashboard": {
       "title": "Panel de control",
       "description": "Centro neurálgico para gestionar tus datos profesionales estructurados, diseños modulares y PDFs finales compilados.",
-      "cards": [
-        {
+      "cards": {
+        "profiles": {
           "title": "Perfiles de Datos",
           "description": "Gestiona tus datos en formato JSON Resume"
         },
-        {
+        "templates": {
           "title": "Plantillas",
           "description": "Selecciona y personaliza plantillas visuales"
         },
-        {
+        "resumes": {
           "title": "Variantes de CV",
           "description": "Crea, clona y exporta tus currículums a PDF"
         }
-      ]
+      }
     },
     "profiles": {
       "title": "Perfiles de CV",

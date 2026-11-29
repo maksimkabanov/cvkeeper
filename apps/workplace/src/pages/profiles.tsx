@@ -41,18 +41,15 @@ export function ProfilesPage() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">
-            {t("workspace.profiles.title", "Профили резюме")}
+            {t("workplace.profiles.title")}
           </h1>
           <p className="mt-2 text-muted-foreground">
-            {t(
-              "workspace.profiles.description",
-              "Управляйте вашими профилями для генерации резюме",
-            )}
+            {t("workplace.profiles.description")}
           </p>
         </div>
         <Button size="sm" className="gap-2">
           <Plus className="size-4" />
-          {t("workspace.profiles.new", "Новый профиль")}
+          {t("workplace.profiles.new")}
         </Button>
       </div>
 
@@ -60,7 +57,7 @@ export function ProfilesPage() {
         <Card>
           <CardHeader>
             <CardTitle className="text-base font-medium text-muted-foreground">
-              {t("workspace.profiles.empty", "Нет созданных профилей")}
+              {t("workplace.profiles.empty")}
             </CardTitle>
             <CardDescription>
               JSON Resume · basics, work, education, skills
@@ -108,7 +105,7 @@ export function ProfilesPage() {
                       className="text-destructive cursor-pointer"
                     >
                       <Trash2 className="size-4 mr-2" />
-                      {t("common.delete", "Удалить")}
+                      {t("common.delete")}
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>

@@ -41,18 +41,15 @@ export function ResumesPage() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">
-            {t("workspace.resumes.title", "Готовые резюме")}
+            {t("workplace.resumes.title")}
           </h1>
           <p className="mt-2 text-muted-foreground">
-            {t(
-              "workspace.resumes.description",
-              "Экспортированные версии вашего резюме",
-            )}
+            {t("workplace.resumes.description")}
           </p>
         </div>
         <Button size="sm" className="gap-2">
           <Plus className="size-4" />
-          {t("workspace.resumes.new", "Создать резюме")}
+          {t("workplace.resumes.new")}
         </Button>
       </div>
 
@@ -60,7 +57,7 @@ export function ResumesPage() {
         <Card>
           <CardHeader>
             <CardTitle className="text-base font-medium text-muted-foreground">
-              {t("workspace.resumes.empty", "Нет созданных резюме")}
+              {t("workplace.resumes.empty")}
             </CardTitle>
             <CardDescription>
               Profile + template → preview → export PDF
@@ -108,7 +105,7 @@ export function ResumesPage() {
                       className="text-destructive cursor-pointer"
                     >
                       <Trash2 className="size-4 mr-2" />
-                      {t("common.delete", "Удалить")}
+                      {t("common.delete")}
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>

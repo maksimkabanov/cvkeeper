@@ -24,30 +24,49 @@ type I18nContextType = {
 
 const I18nContext = createContext<I18nContextType | null>(null);
 
-// Ищет локаль в любом месте пути (решает проблему с /workplace/ru)
-function getLocaleFromUrl(): Locale {
-  if (typeof window === "undefined") return defaultLocale;
+function getLocaleFromUrl(): Locale | null {
+  if (typeof window === "undefined") return null;
   const segments = window.location.pathname.split("/").filter(Boolean);
   const found = segments.find(isLocale);
-  return (found as Locale) || defaultLocale;
+  return found && isLocale(found) ? found : null;
+}
+
+function resolveLocale(initialLocale?: string): Locale {
+  const urlLocale = getLocaleFromUrl();
+  if (urlLocale) return urlLocale;
+  if (initialLocale && isLocale(initialLocale)) return initialLocale;
+  return defaultLocale;
 }
 
 export function I18nProvider({
   children,
   initialLocale,
   resources,
+  basePath = "",
+  onNavigate,
 }: {
   children: React.ReactNode;
   initialLocale?: Locale;
   resources: Record<Locale, TranslationDictionary>;
+  basePath?: string; // Например, "/workplace" для SPA
+  onNavigate?: (newPath: string, newLocale: Locale) => void;
 }) {
-  const [locale, setLocaleState] = useState<Locale>(() => {
-    if (initialLocale && isLocale(initialLocale)) return initialLocale;
-    return getLocaleFromUrl();
-  });
+  const [locale, setLocaleState] = useState<Locale>(() =>
+    resolveLocale(initialLocale),
+  );
+
+  // Синхронизация, если initialLocale обновился сверху (например, при навигации в Next.js)
+  useEffect(() => {
+    if (initialLocale && isLocale(initialLocale) && initialLocale !== locale) {
+      setLocaleState(initialLocale);
+    }
+  }, [initialLocale, locale]);
 
   useEffect(() => {
-    const handlePopState = () => setLocaleState(getLocaleFromUrl());
+    const handlePopState = () => {
+      const urlLocale = getLocaleFromUrl();
+      if (urlLocale) setLocaleState(urlLocale);
+    };
     window.addEventListener("popstate", handlePopState);
     return () => window.removeEventListener("popstate", handlePopState);
   }, []);
@@ -59,22 +78,29 @@ export function I18nProvider({
       setLocaleState(newLocale);
 
       if (typeof window !== "undefined") {
-        const pathname = window.location.pathname;
-        const segments = pathname.split("/").filter(Boolean);
+        const cleanBase = basePath.replace(/^\/|\/$/g, "");
+        const segments = window.location.pathname.split("/").filter(Boolean);
         const existingLocaleIndex = segments.findIndex(isLocale);
 
         if (existingLocaleIndex !== -1) {
           segments[existingLocaleIndex] = newLocale;
+        } else if (cleanBase && segments[0] === cleanBase) {
+          segments.splice(1, 0, newLocale);
         } else {
           segments.unshift(newLocale);
         }
 
-        const newPath = "/" + segments.join("/");
-        window.history.pushState({}, "", newPath + window.location.search);
-        window.dispatchEvent(new Event("localeChange"));
+        const newPath = "/" + segments.join("/") + window.location.search;
+
+        if (onNavigate) {
+          onNavigate(newPath, newLocale);
+        } else {
+          window.history.pushState({}, "", newPath);
+          window.dispatchEvent(new Event("localeChange"));
+        }
       }
     },
-    [locale],
+    [locale, basePath, onNavigate],
   );
 
   const t = useCallback(

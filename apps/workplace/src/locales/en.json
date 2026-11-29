@@ -1,7 +1,13 @@
 {
+  "common": {
+    "delete": "delete"
+  },
+  "nav": {
+    "main": "Main"
+  },
   "authCard": {
     "loginTitle": "Sign in to your account",
-    "loginSubtitle": "Enter your email and password to access your workspace",
+    "loginSubtitle": "Enter your email and password to access your workplace",
     "registerTitle": "Create an account",
     "registerSubtitle": "Get started with cvkeeper today",
     "emailLabel": "Email address",
@@ -20,8 +26,8 @@
     "errorEmailExists": "An account with this email already exists",
     "errorGeneric": "Something went wrong. Please try again."
   },
-  "workspace": {
-    "title": "Workspace",
+  "workplace": {
+    "title": "Workplace",
     "nav": {
       "dashboard": "Dashboard",
       "profiles": "Profiles",
@@ -31,20 +37,20 @@
     "dashboard": {
       "title": "Dashboard",
       "description": "Central hub to manage your structured career data, modular layouts, and compiled PDF targets.",
-      "cards": [
-        {
+      "cards": {
+        "profiles": {
           "title": "CV Profiles",
           "description": "Manage structured JSON data. Clone variants to easily shift focus between different job descriptions."
         },
-        {
+        "templates": {
           "title": "Design Templates",
           "description": "Configure layout boundaries, typography, and sections. Save presets for rapid compilation."
         },
-        {
+        "resumes": {
           "title": "Active Resumes",
           "description": "Bridge profiles with templates. Edit in real time and trigger high-fidelity, print-ready PDF exports."
         }
-      ]
+      }
     },
     "profiles": {
       "title": "CV Profiles",

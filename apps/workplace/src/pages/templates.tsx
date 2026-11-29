@@ -41,18 +41,15 @@ export function TemplatesPage() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">
-            {t("workspace.templates.title", "Шаблоны оформления")}
+            {t("workplace.templates.title")}
           </h1>
           <p className="mt-2 text-muted-foreground">
-            {t(
-              "workspace.templates.description",
-              "Выбирайте и кастомизируйте визуальные шаблоны",
-            )}
+            {t("workplace.templates.description")}
           </p>
         </div>
         <Button size="sm" className="gap-2">
           <Plus className="size-4" />
-          {t("workspace.templates.new", "Новый шаблон")}
+          {t("workplace.templates.new")}
         </Button>
       </div>
 
@@ -60,7 +57,7 @@ export function TemplatesPage() {
         <Card>
           <CardHeader>
             <CardTitle className="text-base font-medium text-muted-foreground">
-              {t("workspace.templates.empty", "Нет доступных шаблонов")}
+              {t("workplace.templates.empty")}
             </CardTitle>
             <CardDescription>
               Layout · typography · sections · one-off or reusable
@@ -108,7 +105,7 @@ export function TemplatesPage() {
                       className="text-destructive cursor-pointer"
                     >
                       <Trash2 className="size-4 mr-2" />
-                      {t("common.delete", "Удалить")}
+                      {t("common.delete")}
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>

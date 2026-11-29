@@ -14,29 +14,20 @@ export function DashboardPage() {
     {
       id: "profiles",
       to: "/profiles",
-      title: t("workspace.cards.profiles.title", "CV Profiles"),
-      description: t(
-        "workspace.cards.profiles.description",
-        "Управляйте вашими профилями резюме",
-      ),
+      title: t("workplace.dashboard.cards.profiles.title"),
+      description: t("workplace.dashboard.cards.profiles.description"),
     },
     {
       id: "templates",
       to: "/templates",
-      title: t("workspace.cards.templates.title", "Design Templates"),
-      description: t(
-        "workspace.cards.templates.description",
-        "Выберите подходящий шаблон оформления",
-      ),
+      title: t("workplace.dashboard.cards.templates.title"),
+      description: t("workplace.dashboard.cards.templates.description"),
     },
     {
       id: "resumes",
       to: "/resumes",
-      title: t("workspace.cards.resumes.title", "Active Resumes"),
-      description: t(
-        "workspace.cards.resumes.description",
-        "Созданные и готовые к экспорту резюме",
-      ),
+      title: t("workplace.dashboard.cards.resumes.title"),
+      description: t("workplace.dashboard.cards.resumes.description"),
     },
   ];
 
@@ -44,13 +35,10 @@ export function DashboardPage() {
     <div className="space-y-8">
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">
-          {t("workspace.dashboard.title", "Дашборд")}
+          {t("workplace.dashboard.title")}
         </h1>
         <p className="mt-2 text-muted-foreground">
-          {t(
-            "workspace.dashboard.description",
-            "Добро пожаловать в рабочую область",
-          )}
+          {t("workplace.dashboard.description")}
         </p>
       </div>
 
@@ -76,7 +64,7 @@ export function DashboardPage() {
           href="/"
           className="inline-flex items-center gap-1 underline-offset-4 hover:underline"
         >
-          ← {t("nav.home", "На главную")}
+          ← {t("nav.main")}
         </a>
       </p>
     </div>

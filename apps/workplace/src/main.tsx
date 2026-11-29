@@ -22,7 +22,14 @@ const getBasename = () => {
 function AppRouter() {
   const { locale } = useTranslation();
   return (
-    <BrowserRouter key={locale} basename={getBasename()}>
+    <BrowserRouter
+      key={locale}
+      future={{
+        v7_startTransition: true,
+        v7_relativeSplatPath: true,
+      }}
+      basename={getBasename()}
+    >
       <App />
     </BrowserRouter>
   );

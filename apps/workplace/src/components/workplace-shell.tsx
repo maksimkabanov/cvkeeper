@@ -30,22 +30,22 @@ export function WorkplaceShell({ children }: WorkplaceShellProps) {
   const navItems = [
     {
       route: "/editor",
-      label: t("workspace.nav.dashboard"),
+      label: t("workplace.nav.dashboard"),
       icon: navIcons.dashboard,
     },
     {
       route: "/profiles",
-      label: t("workspace.nav.profiles"),
+      label: t("workplace.nav.profiles"),
       icon: navIcons.profiles,
     },
     {
       route: "/templates",
-      label: t("workspace.nav.templates"),
+      label: t("workplace.nav.templates"),
       icon: navIcons.templates,
     },
     {
       route: "/resumes",
-      label: t("workspace.nav.resumes"),
+      label: t("workplace.nav.resumes"),
       icon: navIcons.resumes,
     },
   ];
