@@ -10,7 +10,8 @@
     "format": "prettier --write \"**/*.{ts,tsx,md}\"",
     "check-types": "turbo run check-types",
     "create-app": "nest generate app",
-    "create-nest-app": "nest new --package-manager pnpm apps/"
+    "create-nest-app": "nest new --package-manager pnpm apps/",
+    "test": "turbo test"
   },
   "devDependencies": {
     "dotenv-cli": "^11.0.0",

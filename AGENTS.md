@@ -34,7 +34,8 @@ This repository (`cvkeeper`) is a Turborepo monorepo managed with `pnpm`.
 ### 2. NestJS Microservices & Prisma Rules
 
 - Microservices run using NestJS.
-- `apps/auth` utilizes Prisma ORM. ALWAYS run `prisma generate` or ensure `db:generate` is executed before starting the dev server.
+- `apps/api` and `apps/auth` both use Prisma ORM, each with its own `schema.prisma` and database. After changing a schema, run `pnpm --filter <app> db:generate`.
+- The generated Prisma client and DTOs (`src/generated/**`) are committed to git, so builds and CI do not need a database.
 - Module resolution in NestJS apps MUST use `Node16` / `nodenext` with matching `module` settings in `tsconfig.json`.
 
 ### 3. API & Nginx Gateway Routing
@@ -49,5 +50,9 @@ This repository (`cvkeeper`) is a Turborepo monorepo managed with `pnpm`.
 
 - Start development environment: `pnpm dev`
 - Build all apps and packages: `pnpm build`
-- Generate Prisma Client: `pnpm --filter auth prisma generate`
+- Run all unit tests: `pnpm test` (builds dependencies first)
+- Unit tests of one app: `pnpm --filter api test` (Jest, `*.spec.ts` next to the code, config in the app's `package.json` + `tsconfig.spec.json`)
+- E2E tests (need a running database): `pnpm --filter api test:e2e`
+- Generate Prisma Client: `pnpm --filter api db:generate` / `pnpm --filter auth db:generate`
+- Regenerate the API client after changing controllers or DTOs: `pnpm api:generate`
 - Clean build artifacts: `rm -rf apps/*/dist packages/*/dist`

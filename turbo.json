@@ -10,9 +10,13 @@
       "outputs": ["../../packages/api-client/schemas/**"]
     },
     "@repo/api-client#generate": {
-      "dependsOn": ["^generate-swagger"],
+      "dependsOn": ["^generate-swagger", "@repo/common-auth#build"],
       "inputs": ["schemas/**", "swagger-config.json"],
       "outputs": ["src/generated/**", "swagger.json"]
+    },
+    "@repo/common-auth#build": {
+      "dependsOn": [],
+      "outputs": ["dist/**"]
     },
     "@repo/api-client#build": {
       "dependsOn": ["@repo/api-client#generate"],
@@ -31,6 +35,10 @@
     },
     "lint": {
       "dependsOn": ["^lint"]
+    },
+    "test": {
+      "dependsOn": ["^build"],
+      "outputs": []
     },
     "dev": {
       "dependsOn": ["@repo/api-client#generate"],
