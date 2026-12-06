@@ -2,6 +2,12 @@
 
 # Working agreement for agents
 
+## Language
+
+Everything in the project is in English: code, identifiers, comments, commit messages, branch names, PR titles and descriptions, review comments, docs and config files. Tasks may be given in another language (e.g. Russian); translate them, never copy them into the project.
+
+The only exception is translation files (locale dictionaries under `packages/i18n`), which hold text in their target language.
+
 ## Git workflow
 
 - One task = one branch, created from up-to-date `main`: `git switch main && git pull && git switch -c <type>/<short-name>`.

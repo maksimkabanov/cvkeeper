@@ -1,22 +1,23 @@
-## Задача
+## Task
 
-<!-- Что и зачем меняется, одним-двумя предложениями. -->
+<!-- What changes and why, in one or two sentences. -->
 
-## Критерии приёмки
+## Acceptance criteria
 
-<!-- Проверяемые утверждения. Для каждого — как проверено (тест, команда, ручная проверка). -->
+<!-- Verifiable statements. For each one, say how it was verified (test, command, manual check). -->
 
-- [ ] Критерий 1 — проверено: ...
-- [ ] Критерий 2 — проверено: ...
+- [ ] Criterion 1 — verified by: ...
+- [ ] Criterion 2 — verified by: ...
 
-## Чек-лист
+## Checklist
 
-- [ ] `pnpm build` проходит
-- [ ] `pnpm test` проходит
-- [ ] Для новой/изменённой логики бэкенда есть unit-тесты
-- [ ] Проверки не ослаблены (нет пропущенных тестов, `any`, `@ts-ignore`)
-- [ ] `AGENTS.md` обновлён, если поменялись команды, соглашения или архитектура
+- [ ] `pnpm build` passes
+- [ ] `pnpm test` passes
+- [ ] New or changed backend logic has unit tests
+- [ ] No checks were weakened (no skipped tests, `any`, `@ts-ignore`)
+- [ ] `AGENTS.md` is updated if commands, conventions or architecture changed
+- [ ] All text is in English (except translation files)
 
-## Что осталось / риски
+## Remaining work / risks
 
-<!-- Известные ограничения, что сознательно не сделано. -->
+<!-- Known limitations and what was deliberately left out. -->
