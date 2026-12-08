@@ -1,13 +1,19 @@
 import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { generateKeyPairSync } from 'crypto';
 import * as fs from 'fs/promises';
 import * as path from 'path';
 import { AppModule } from './app.module';
 
 // Swagger generation builds the module graph but never signs or verifies
-// tokens, so it must not depend on real secrets being configured.
-process.env.JWT_SECRET ||= 'swagger-generation-only';
-process.env.JWT_REFRESH_SECRET ||= 'swagger-generation-only';
+// tokens, so it must not depend on real keys being configured: use a
+// throwaway key pair that lives only in this process.
+const throwawayKeys = generateKeyPairSync('rsa', {
+  modulusLength: 2048,
+  publicKeyEncoding: { type: 'spki', format: 'pem' },
+  privateKeyEncoding: { type: 'pkcs8', format: 'pem' },
+});
+process.env.JWT_PUBLIC_KEY ||= throwawayKeys.publicKey;
 
 async function generateSwagger() {
   // Создаем приложение в режиме standalone (без запуска HTTP-сервера)

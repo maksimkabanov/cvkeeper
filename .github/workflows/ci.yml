@@ -16,10 +16,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
-      # Builds do not touch a database; these placeholders only satisfy config loading.
+      # Builds do not touch a database; this placeholder only satisfies config loading.
+      # JWT keys are not needed: tests and Swagger generation create throwaway ones.
       DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
-      JWT_SECRET: ci-placeholder
-      JWT_REFRESH_SECRET: ci-placeholder
       TURBO_TELEMETRY_DISABLED: 1
     steps:
       - uses: actions/checkout@v4

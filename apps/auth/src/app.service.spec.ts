@@ -1,15 +1,28 @@
+import { generateKeyPairSync } from 'node:crypto';
 import { JwtService } from '@nestjs/jwt';
 import {
-  CommonJwtRefreshStrategy,
   CommonJwtStrategy,
+  getJwtPrivateKey,
+  getJwtPublicKey,
   getRequiredSecret,
 } from '@repo/common-auth';
 
 import { AuthService } from './app.service';
+import { JwtRefreshStrategy } from './jwt-refresh.strategy';
 import { PrismaService } from './prisma.service';
 
-const ACCESS_SECRET = 'test-access-secret';
 const REFRESH_SECRET = 'test-refresh-secret';
+
+function rsaKeyPair() {
+  return generateKeyPairSync('rsa', {
+    modulusLength: 2048,
+    publicKeyEncoding: { type: 'spki', format: 'pem' },
+    privateKeyEncoding: { type: 'pkcs8', format: 'pem' },
+  });
+}
+
+const keys = rsaKeyPair();
+const otherKeys = rsaKeyPair();
 
 const createdUser = {
   id: 'user-1',
@@ -42,11 +55,12 @@ const registerDto = {
   password: 'password123',
 };
 
-describe('JWT secrets', () => {
-  const saved = {
-    access: process.env.JWT_SECRET,
-    refresh: process.env.JWT_REFRESH_SECRET,
-  };
+const ENV_NAMES = ['JWT_PUBLIC_KEY', 'JWT_PRIVATE_KEY', 'JWT_REFRESH_SECRET'];
+
+describe('JWT keys', () => {
+  const saved = Object.fromEntries(
+    ENV_NAMES.map((name) => [name, process.env[name]]),
+  );
 
   function restore(name: string, value: string | undefined) {
     if (value === undefined) delete process.env[name];
@@ -54,18 +68,18 @@ describe('JWT secrets', () => {
   }
 
   beforeEach(() => {
-    process.env.JWT_SECRET = ACCESS_SECRET;
+    process.env.JWT_PUBLIC_KEY = keys.publicKey;
+    process.env.JWT_PRIVATE_KEY = keys.privateKey;
     process.env.JWT_REFRESH_SECRET = REFRESH_SECRET;
   });
 
   afterAll(() => {
-    restore('JWT_SECRET', saved.access);
-    restore('JWT_REFRESH_SECRET', saved.refresh);
+    for (const name of ENV_NAMES) restore(name, saved[name]);
   });
 
   describe('getRequiredSecret', () => {
     it('returns the configured value', () => {
-      expect(getRequiredSecret('JWT_SECRET')).toBe(ACCESS_SECRET);
+      expect(getRequiredSecret('JWT_REFRESH_SECRET')).toBe(REFRESH_SECRET);
     });
 
     it.each([
@@ -73,42 +87,100 @@ describe('JWT secrets', () => {
       ['empty', ''],
       ['blank', '   '],
     ])('throws when the variable is %s', (_label, value) => {
-      restore('JWT_SECRET', value);
-      expect(() => getRequiredSecret('JWT_SECRET')).toThrow(
-        'Environment variable JWT_SECRET is required',
+      restore('JWT_REFRESH_SECRET', value);
+      expect(() => getRequiredSecret('JWT_REFRESH_SECRET')).toThrow(
+        'Environment variable JWT_REFRESH_SECRET is required',
       );
+    });
+  });
+
+  describe('PEM keys from the environment', () => {
+    it('accepts keys written on one line with escaped line breaks', () => {
+      process.env.JWT_PUBLIC_KEY = keys.publicKey.replace(/\n/g, '\\n');
+      process.env.JWT_PRIVATE_KEY = keys.privateKey.replace(/\n/g, '\\n');
+
+      expect(getJwtPublicKey()).toBe(keys.publicKey.trim());
+      expect(getJwtPrivateKey()).toBe(keys.privateKey.trim());
+    });
+
+    it('refuses a private key in place of the public key', () => {
+      process.env.JWT_PUBLIC_KEY = keys.privateKey;
+      expect(() => getJwtPublicKey()).toThrow('holds a private key');
+    });
+
+    it('refuses a value that is not a PEM key', () => {
+      process.env.JWT_PUBLIC_KEY = 'not-a-key';
+      process.env.JWT_PRIVATE_KEY = 'not-a-key';
+
+      expect(() => getJwtPublicKey()).toThrow('not a valid PEM public key');
+      expect(() => getJwtPrivateKey()).toThrow('not a valid PEM private key');
+    });
+
+    it('refuses a non-RSA key', () => {
+      const ec = generateKeyPairSync('ec', {
+        namedCurve: 'P-256',
+        publicKeyEncoding: { type: 'spki', format: 'pem' },
+        privateKeyEncoding: { type: 'pkcs8', format: 'pem' },
+      });
+      process.env.JWT_PUBLIC_KEY = ec.publicKey;
+      process.env.JWT_PRIVATE_KEY = ec.privateKey;
+
+      expect(() => getJwtPublicKey()).toThrow('must be an RSA key');
+      expect(() => getJwtPrivateKey()).toThrow('must be an RSA key');
     });
   });
 
   describe('verification strategies', () => {
-    it('refuse to start without JWT_SECRET', () => {
-      delete process.env.JWT_SECRET;
-      expect(() => new CommonJwtStrategy()).toThrow('JWT_SECRET');
+    it('access strategy refuses to start without JWT_PUBLIC_KEY', () => {
+      delete process.env.JWT_PUBLIC_KEY;
+      expect(() => new CommonJwtStrategy()).toThrow('JWT_PUBLIC_KEY');
     });
 
-    it('refuse to start without JWT_REFRESH_SECRET', () => {
+    it('access strategy does not need the private key', () => {
+      delete process.env.JWT_PRIVATE_KEY;
+      expect(() => new CommonJwtStrategy()).not.toThrow();
+    });
+
+    it('refresh strategy refuses to start without JWT_REFRESH_SECRET', () => {
       delete process.env.JWT_REFRESH_SECRET;
-      expect(() => new CommonJwtRefreshStrategy()).toThrow(
-        'JWT_REFRESH_SECRET',
-      );
+      expect(() => new JwtRefreshStrategy()).toThrow('JWT_REFRESH_SECRET');
     });
   });
 
   describe('AuthService token signing', () => {
-    it('signs tokens with the configured secrets', async () => {
-      const { tokens } = await createService().register(registerDto);
-      const jwt = new JwtService({});
+    const jwt = new JwtService({});
 
+    it('signs the access token with RS256 and the private key', async () => {
+      const { tokens } = await createService().register(registerDto);
+
+      expect(jwt.decode(tokens.accessToken, { complete: true })).toMatchObject({
+        header: { alg: 'RS256' },
+      });
       const access = await jwt.verifyAsync<{ sub: string }>(
         tokens.accessToken,
-        { secret: ACCESS_SECRET },
+        { publicKey: keys.publicKey, algorithms: ['RS256'] },
       );
+      expect(access.sub).toBe(createdUser.id);
+    });
+
+    it('produces access tokens that another key pair cannot verify', async () => {
+      const { tokens } = await createService().register(registerDto);
+
+      await expect(
+        jwt.verifyAsync(tokens.accessToken, {
+          publicKey: otherKeys.publicKey,
+          algorithms: ['RS256'],
+        }),
+      ).rejects.toThrow();
+    });
+
+    it('signs the refresh token with the auth-only HS256 secret', async () => {
+      const { tokens } = await createService().register(registerDto);
+
       const refresh = await jwt.verifyAsync<{ sub: string }>(
         tokens.refreshToken,
-        { secret: REFRESH_SECRET },
+        { secret: REFRESH_SECRET, algorithms: ['HS256'] },
       );
-
-      expect(access.sub).toBe(createdUser.id);
       expect(refresh.sub).toBe(createdUser.id);
     });
 
@@ -116,17 +188,18 @@ describe('JWT secrets', () => {
       const { tokens } = await createService().register(registerDto);
 
       await expect(
-        new JwtService({}).verifyAsync(tokens.accessToken, {
+        jwt.verifyAsync(tokens.accessToken, {
           secret: REFRESH_SECRET,
+          algorithms: ['HS256'],
         }),
       ).rejects.toThrow();
     });
 
-    it('fails instead of signing with a default secret', async () => {
-      delete process.env.JWT_SECRET;
+    it('fails instead of signing without a private key', async () => {
+      delete process.env.JWT_PRIVATE_KEY;
 
       await expect(createService().register(registerDto)).rejects.toThrow(
-        'JWT_SECRET',
+        'JWT_PRIVATE_KEY',
       );
     });
   });

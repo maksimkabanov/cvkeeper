@@ -1,17 +1,15 @@
 import { Module } from "@nestjs/common";
 import { PassportModule } from "@nestjs/passport";
 import { CommonJwtStrategy } from "./jwt.strategy";
-import { CommonJwtRefreshStrategy } from "./jwt-refresh.strategy";
-import { CommonJwtAuthGuard, CommonJwtRefreshGuard } from "./guards";
+import { CommonJwtAuthGuard } from "./guards";
 
+/**
+ * Verifies access tokens. Every service imports it; it needs only the
+ * public key. Refresh tokens are handled by the auth service alone.
+ */
 @Module({
   imports: [PassportModule.register({ defaultStrategy: "jwt" })],
-  providers: [
-    CommonJwtStrategy,
-    CommonJwtRefreshStrategy,
-    CommonJwtAuthGuard,
-    CommonJwtRefreshGuard,
-  ],
-  exports: [PassportModule, CommonJwtAuthGuard, CommonJwtRefreshGuard],
+  providers: [CommonJwtStrategy, CommonJwtAuthGuard],
+  exports: [PassportModule, CommonJwtAuthGuard],
 })
 export class CommonAuthModule {}

@@ -6,13 +6,14 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import { getJwtRefreshSecret, getJwtSecret } from '@repo/common-auth';
+import { getJwtPrivateKey, JWT_ALGORITHM } from '@repo/common-auth';
 import * as bcrypt from 'bcrypt';
 import * as crypto from 'crypto';
 
 import { LoginDto, LoginResult, RegisterDto } from './dto/auth.dto';
 import { User } from './generated/client';
 import { PrismaService } from './prisma.service';
+import { getJwtRefreshSecret, JWT_REFRESH_ALGORITHM } from './refresh-secret';
 import { SafeUser } from './types';
 
 @Injectable()
@@ -167,11 +168,13 @@ export class AuthService {
 
     const [accessToken, refreshToken] = await Promise.all([
       this.jwtService.signAsync(payload, {
-        secret: getJwtSecret(),
+        privateKey: getJwtPrivateKey(),
+        algorithm: JWT_ALGORITHM,
         expiresIn: '15m',
       }),
       this.jwtService.signAsync(payload, {
         secret: getJwtRefreshSecret(),
+        algorithm: JWT_REFRESH_ALGORITHM,
         expiresIn: '7d',
       }),
     ]);

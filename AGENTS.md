@@ -13,7 +13,7 @@ This repository (`cvkeeper`) is a Turborepo monorepo managed with `pnpm`.
   - `gateway`: Local/Docker Nginx gateway configuration (Port 80/8000).
   - `workplace`: Additional frontend/microservice application.
 - **`packages/`**:
-  - `@repo/common-auth`: Shared auth logic, guards, strategies (bundled via `tsup` into `dist/`).
+  - `@repo/common-auth`: Verification of RS256 access tokens (strategy, guard, decorators, key loading), bundled via `tsup` into `dist/`.
   - `@repo/api-client`: Auto-generated API client.
   - `@repo/i18n`: Internationalization helpers and dictionaries.
   - `@repo/ui`: Shared UI component library.
@@ -38,7 +38,9 @@ This repository (`cvkeeper`) is a Turborepo monorepo managed with `pnpm`.
 - The generated Prisma client and DTOs (`src/generated/**`) are committed to git, so builds and CI do not need a database.
 - App-wide HTTP setup of `apps/api` (cookie parser, global `ValidationPipe` with `whitelist` + `forbidNonWhitelisted`) lives in `src/configure-app.ts` and is applied by both `main.ts` and tests. Put new global middleware/pipes there, not in `main.ts`.
 - Protected `api` controllers use `@UseGuards(CommonJwtAuthGuard)` and `@CurrentUserId()` from `@repo/common-auth`; the JWT comes from the `access_token` cookie or a Bearer header.
-- JWT secrets (`JWT_SECRET`, `JWT_REFRESH_SECRET`) have no defaults: read them only via `getJwtSecret()` / `getJwtRefreshSecret()` from `@repo/common-auth`, which throw when a variable is unset, so a service fails at startup instead of running with a guessable key. Both values must be identical for `auth` and `api`. Locally they live in `apps/<app>/.env` (see `apps/<app>/.env.example`); docker-compose takes them from the root `.env` (see `.env.example`) and refuses to start without them. CI uses placeholders because build and unit tests need no real keys; real values belong only in the deployment environment (e.g. GitHub Environment secrets for a deploy job).
+- Access tokens are signed with **RS256**: only `auth` holds the private key (`JWT_PRIVATE_KEY`) and can issue tokens; every other service gets only the public key (`JWT_PUBLIC_KEY`) and can only verify them. `CommonJwtStrategy` pins `algorithms: ['RS256']`, so HS256 tokens forged with the public key and `alg: none` tokens are rejected. Never give a service other than `auth` the private key.
+- Refresh tokens are issued and verified only by `auth`, with an HS256 secret (`JWT_REFRESH_SECRET`) that no other service has. Their strategy and guard live in `apps/auth/src/jwt-refresh.strategy.ts`, not in `@repo/common-auth`.
+- JWT keys have no defaults: read them only via `getJwtPublicKey()` / `getJwtPrivateKey()` from `@repo/common-auth` and `getJwtRefreshSecret()` from `apps/auth/src/refresh-secret.ts`. They throw when a variable is unset or holds the wrong kind of key (e.g. a private key in `JWT_PUBLIC_KEY`), so a service fails at startup. PEM keys are stored on one line with `\n` for line breaks; generate a full set with `pnpm keys:generate`. Locally they live in `apps/<app>/.env` (see `apps/<app>/.env.example`); docker-compose takes them from the root `.env` (see `.env.example`), passes the private key and refresh secret only to `auth`, and refuses to start without them. CI sets no keys: unit tests and Swagger generation create throwaway key pairs. Real values belong only in the deployment environment (e.g. GitHub Environment secrets for a deploy job).
 - HTTP-level tests of `api` boot the real `AppModule` with `PrismaService` overridden by an in-memory fake (see `src/profile-data/profile-data.http.spec.ts`), so they run without a database.
 - Module resolution in NestJS apps MUST use `Node16` / `nodenext` with matching `module` settings in `tsconfig.json`.
 
@@ -57,6 +59,7 @@ This repository (`cvkeeper`) is a Turborepo monorepo managed with `pnpm`.
 - Run all unit tests: `pnpm test` (builds dependencies first)
 - Unit tests of one app: `pnpm --filter api test` (Jest, `*.spec.ts` next to the code, config in the app's `package.json` + `tsconfig.spec.json`)
 - E2E tests (need a running database): `pnpm --filter api test:e2e`
+- Generate JWT keys for `.env`: `pnpm keys:generate`
 - Generate Prisma Client: `pnpm --filter api db:generate` / `pnpm --filter auth db:generate`
 - Regenerate the API client after changing controllers or DTOs: `pnpm api:generate`
 - Clean build artifacts: `rm -rf apps/*/dist packages/*/dist`
