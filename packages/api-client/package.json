@@ -6,17 +6,20 @@
   "types": "./src/generated/index.ts",
   "exports": {
     ".": "./src/generated/index.ts",
+    "./refresh-on-unauthorized": "./src/refresh-on-unauthorized.ts",
     "./*": "./src/generated/*"
   },
   "scripts": {
     "build:schemas": "pnpm --filter api generate-swagger && pnpm --filter auth generate-swagger",
     "combine": "pnpm exec swagger-combine ./swagger-config.json -o ./swagger.json",
     "codegen": "openapi --input ./swagger.json --output ./src/generated --client axios",
-    "generate": "pnpm build:schemas && pnpm combine && pnpm codegen"
+    "generate": "pnpm build:schemas && pnpm combine && pnpm codegen",
+    "test": "vitest run"
   },
   "devDependencies": {
     "openapi-typescript-codegen": "^0.31.0",
-    "swagger-combine": "^1.4.0"
+    "swagger-combine": "^1.4.0",
+    "vitest": "^2.1.9"
   },
   "dependencies": {
     "axios": "^1.19.0",
