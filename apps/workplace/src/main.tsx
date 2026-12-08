@@ -2,6 +2,7 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import { I18nProvider, useTranslation } from "@repo/i18n";
+import { installRefreshOnUnauthorized } from "@repo/api-client/refresh-on-unauthorized";
 import App from "./App";
 import "./index.css";
 
@@ -10,6 +11,9 @@ import en from "./locales/en.json";
 import es from "./locales/es.json";
 
 const resources = { ru, en, es };
+
+// Access tokens live 15 minutes: renew them via the refresh cookie on 401.
+installRefreshOnUnauthorized();
 
 const getBasename = () => {
   const pathname = window.location.pathname;

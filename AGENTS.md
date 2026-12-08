@@ -14,7 +14,9 @@ This repository (`cvkeeper`) is a Turborepo monorepo managed with `pnpm`.
   - `workplace`: Additional frontend/microservice application.
 - **`packages/`**:
   - `@repo/common-auth`: Verification of RS256 access tokens (strategy, guard, decorators, key loading), bundled via `tsup` into `dist/`.
-  - `@repo/api-client`: Auto-generated API client.
+  - `@repo/api-client`: Auto-generated API client (`src/generated/**`), plus hand-written `src/refresh-on-unauthorized.ts`
+    (exported as `@repo/api-client/refresh-on-unauthorized`): an axios interceptor that, on a 401, calls `/api/auth/refresh`
+    once and retries the request. Frontends install it at startup; its tests run with Vitest.
   - `@repo/i18n`: Internationalization helpers and dictionaries.
   - `@repo/ui`: Shared UI component library.
   - `@repo/typescript-config`: Shared `tsconfig.json` bases.
@@ -58,6 +60,7 @@ This repository (`cvkeeper`) is a Turborepo monorepo managed with `pnpm`.
 - Build all apps and packages: `pnpm build`
 - Run all unit tests: `pnpm test` (builds dependencies first)
 - Unit tests of one app: `pnpm --filter api test` (Jest, `*.spec.ts` next to the code, config in the app's `package.json` + `tsconfig.spec.json`)
+- Unit tests of the API client: `pnpm --filter @repo/api-client test` (Vitest, `*.spec.ts` next to the code)
 - E2E tests (need a running database): `pnpm --filter api test:e2e`
 - Generate JWT keys for `.env`: `pnpm keys:generate`
 - Generate Prisma Client: `pnpm --filter api db:generate` / `pnpm --filter auth db:generate`
