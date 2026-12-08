@@ -214,8 +214,8 @@ export namespace Prisma {
   export import Exact = $Public.Exact
 
   /**
-   * Prisma Client JS version: 7.9.1
-   * Query Engine version: e922089b7d7502aff4249d5da3420f6fa55fc6ad
+   * Prisma Client JS version: 7.10.1
+   * Query Engine version: d1b3f377ca835d73fd50954a5e22128b9ebdd6b8
    */
   export type PrismaVersion = {
     client: string
@@ -2030,6 +2030,7 @@ export namespace Prisma {
     userId: string | null
     expiresAt: Date | null
     revokedAt: Date | null
+    persistent: boolean | null
     createdAt: Date | null
   }
 
@@ -2039,6 +2040,7 @@ export namespace Prisma {
     userId: string | null
     expiresAt: Date | null
     revokedAt: Date | null
+    persistent: boolean | null
     createdAt: Date | null
   }
 
@@ -2048,6 +2050,7 @@ export namespace Prisma {
     userId: number
     expiresAt: number
     revokedAt: number
+    persistent: number
     createdAt: number
     _all: number
   }
@@ -2059,6 +2062,7 @@ export namespace Prisma {
     userId?: true
     expiresAt?: true
     revokedAt?: true
+    persistent?: true
     createdAt?: true
   }
 
@@ -2068,6 +2072,7 @@ export namespace Prisma {
     userId?: true
     expiresAt?: true
     revokedAt?: true
+    persistent?: true
     createdAt?: true
   }
 
@@ -2077,6 +2082,7 @@ export namespace Prisma {
     userId?: true
     expiresAt?: true
     revokedAt?: true
+    persistent?: true
     createdAt?: true
     _all?: true
   }
@@ -2159,6 +2165,7 @@ export namespace Prisma {
     userId: string
     expiresAt: Date
     revokedAt: Date | null
+    persistent: boolean
     createdAt: Date
     _count: RefreshTokenCountAggregateOutputType | null
     _min: RefreshTokenMinAggregateOutputType | null
@@ -2185,6 +2192,7 @@ export namespace Prisma {
     userId?: boolean
     expiresAt?: boolean
     revokedAt?: boolean
+    persistent?: boolean
     createdAt?: boolean
   }, ExtArgs["result"]["refreshToken"]>
 
@@ -2194,6 +2202,7 @@ export namespace Prisma {
     userId?: boolean
     expiresAt?: boolean
     revokedAt?: boolean
+    persistent?: boolean
     createdAt?: boolean
   }, ExtArgs["result"]["refreshToken"]>
 
@@ -2203,6 +2212,7 @@ export namespace Prisma {
     userId?: boolean
     expiresAt?: boolean
     revokedAt?: boolean
+    persistent?: boolean
     createdAt?: boolean
   }, ExtArgs["result"]["refreshToken"]>
 
@@ -2212,10 +2222,11 @@ export namespace Prisma {
     userId?: boolean
     expiresAt?: boolean
     revokedAt?: boolean
+    persistent?: boolean
     createdAt?: boolean
   }
 
-  export type RefreshTokenOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "tokenHash" | "userId" | "expiresAt" | "revokedAt" | "createdAt", ExtArgs["result"]["refreshToken"]>
+  export type RefreshTokenOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "tokenHash" | "userId" | "expiresAt" | "revokedAt" | "persistent" | "createdAt", ExtArgs["result"]["refreshToken"]>
 
   export type $RefreshTokenPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "RefreshToken"
@@ -2229,6 +2240,10 @@ export namespace Prisma {
       userId: string
       expiresAt: Date
       revokedAt: Date | null
+      /**
+       * Issued with "remember me": long-lived token in a persistent cookie
+       */
+      persistent: boolean
       createdAt: Date
     }, ExtArgs["result"]["refreshToken"]>
     composites: {}
@@ -2658,6 +2673,7 @@ export namespace Prisma {
     readonly userId: FieldRef<"RefreshToken", 'String'>
     readonly expiresAt: FieldRef<"RefreshToken", 'DateTime'>
     readonly revokedAt: FieldRef<"RefreshToken", 'DateTime'>
+    readonly persistent: FieldRef<"RefreshToken", 'Boolean'>
     readonly createdAt: FieldRef<"RefreshToken", 'DateTime'>
   }
     
@@ -3063,6 +3079,7 @@ export namespace Prisma {
     userId: 'userId',
     expiresAt: 'expiresAt',
     revokedAt: 'revokedAt',
+    persistent: 'persistent',
     createdAt: 'createdAt'
   };
 
@@ -3123,6 +3140,13 @@ export namespace Prisma {
    * Reference to a field of type 'DateTime[]'
    */
   export type ListDateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DateTime[]'>
+    
+
+
+  /**
+   * Reference to a field of type 'Boolean'
+   */
+  export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
     
 
 
@@ -3214,6 +3238,7 @@ export namespace Prisma {
     userId?: StringFilter<"RefreshToken"> | string
     expiresAt?: DateTimeFilter<"RefreshToken"> | Date | string
     revokedAt?: DateTimeNullableFilter<"RefreshToken"> | Date | string | null
+    persistent?: BoolFilter<"RefreshToken"> | boolean
     createdAt?: DateTimeFilter<"RefreshToken"> | Date | string
   }
 
@@ -3223,6 +3248,7 @@ export namespace Prisma {
     userId?: SortOrder
     expiresAt?: SortOrder
     revokedAt?: SortOrderInput | SortOrder
+    persistent?: SortOrder
     createdAt?: SortOrder
   }
 
@@ -3235,6 +3261,7 @@ export namespace Prisma {
     userId?: StringFilter<"RefreshToken"> | string
     expiresAt?: DateTimeFilter<"RefreshToken"> | Date | string
     revokedAt?: DateTimeNullableFilter<"RefreshToken"> | Date | string | null
+    persistent?: BoolFilter<"RefreshToken"> | boolean
     createdAt?: DateTimeFilter<"RefreshToken"> | Date | string
   }, "id" | "tokenHash">
 
@@ -3244,6 +3271,7 @@ export namespace Prisma {
     userId?: SortOrder
     expiresAt?: SortOrder
     revokedAt?: SortOrderInput | SortOrder
+    persistent?: SortOrder
     createdAt?: SortOrder
     _count?: RefreshTokenCountOrderByAggregateInput
     _max?: RefreshTokenMaxOrderByAggregateInput
@@ -3259,6 +3287,7 @@ export namespace Prisma {
     userId?: StringWithAggregatesFilter<"RefreshToken"> | string
     expiresAt?: DateTimeWithAggregatesFilter<"RefreshToken"> | Date | string
     revokedAt?: DateTimeNullableWithAggregatesFilter<"RefreshToken"> | Date | string | null
+    persistent?: BoolWithAggregatesFilter<"RefreshToken"> | boolean
     createdAt?: DateTimeWithAggregatesFilter<"RefreshToken"> | Date | string
   }
 
@@ -3338,6 +3367,7 @@ export namespace Prisma {
     userId: string
     expiresAt: Date | string
     revokedAt?: Date | string | null
+    persistent?: boolean
     createdAt?: Date | string
   }
 
@@ -3347,6 +3377,7 @@ export namespace Prisma {
     userId: string
     expiresAt: Date | string
     revokedAt?: Date | string | null
+    persistent?: boolean
     createdAt?: Date | string
   }
 
@@ -3356,6 +3387,7 @@ export namespace Prisma {
     userId?: StringFieldUpdateOperationsInput | string
     expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
     revokedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    persistent?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -3365,6 +3397,7 @@ export namespace Prisma {
     userId?: StringFieldUpdateOperationsInput | string
     expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
     revokedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    persistent?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -3374,6 +3407,7 @@ export namespace Prisma {
     userId: string
     expiresAt: Date | string
     revokedAt?: Date | string | null
+    persistent?: boolean
     createdAt?: Date | string
   }
 
@@ -3383,6 +3417,7 @@ export namespace Prisma {
     userId?: StringFieldUpdateOperationsInput | string
     expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
     revokedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    persistent?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -3392,6 +3427,7 @@ export namespace Prisma {
     userId?: StringFieldUpdateOperationsInput | string
     expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
     revokedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    persistent?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -3546,12 +3582,18 @@ export namespace Prisma {
     _max?: NestedDateTimeFilter<$PrismaModel>
   }
 
+  export type BoolFilter<$PrismaModel = never> = {
+    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
+    not?: NestedBoolFilter<$PrismaModel> | boolean
+  }
+
   export type RefreshTokenCountOrderByAggregateInput = {
     id?: SortOrder
     tokenHash?: SortOrder
     userId?: SortOrder
     expiresAt?: SortOrder
     revokedAt?: SortOrder
+    persistent?: SortOrder
     createdAt?: SortOrder
   }
 
@@ -3561,6 +3603,7 @@ export namespace Prisma {
     userId?: SortOrder
     expiresAt?: SortOrder
     revokedAt?: SortOrder
+    persistent?: SortOrder
     createdAt?: SortOrder
   }
 
@@ -3570,7 +3613,16 @@ export namespace Prisma {
     userId?: SortOrder
     expiresAt?: SortOrder
     revokedAt?: SortOrder
+    persistent?: SortOrder
     createdAt?: SortOrder
+  }
+
+  export type BoolWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
+    not?: NestedBoolWithAggregatesFilter<$PrismaModel> | boolean
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedBoolFilter<$PrismaModel>
+    _max?: NestedBoolFilter<$PrismaModel>
   }
 
   export type StringFieldUpdateOperationsInput = {
@@ -3587,6 +3639,10 @@ export namespace Prisma {
 
   export type DateTimeFieldUpdateOperationsInput = {
     set?: Date | string
+  }
+
+  export type BoolFieldUpdateOperationsInput = {
+    set?: boolean
   }
 
   export type NestedStringFilter<$PrismaModel = never> = {
@@ -3721,6 +3777,19 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedDateTimeFilter<$PrismaModel>
     _max?: NestedDateTimeFilter<$PrismaModel>
+  }
+
+  export type NestedBoolFilter<$PrismaModel = never> = {
+    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
+    not?: NestedBoolFilter<$PrismaModel> | boolean
+  }
+
+  export type NestedBoolWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
+    not?: NestedBoolWithAggregatesFilter<$PrismaModel> | boolean
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedBoolFilter<$PrismaModel>
+    _max?: NestedBoolFilter<$PrismaModel>
   }
 
 

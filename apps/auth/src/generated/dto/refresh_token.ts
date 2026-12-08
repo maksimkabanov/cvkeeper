@@ -16,6 +16,9 @@ export class RefreshToken {
   @ApiPropertyOptional({ type: Date })
   revokedAt?: Date;
 
+  @ApiProperty({ type: Boolean })
+  persistent: boolean;
+
   @ApiProperty({ type: Date })
   createdAt: Date;
 }
