@@ -1,3 +1,4 @@
+import { createHmac, generateKeyPairSync } from 'node:crypto';
 import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { sign } from 'jsonwebtoken';
@@ -13,7 +14,39 @@ import { PrismaService } from '../prisma.service';
  * without a database.
  */
 
-const JWT_SECRET = 'test-secret';
+function rsaKeyPair() {
+  return generateKeyPairSync('rsa', {
+    modulusLength: 2048,
+    publicKeyEncoding: { type: 'spki', format: 'pem' },
+    privateKeyEncoding: { type: 'pkcs8', format: 'pem' },
+  });
+}
+
+// Stands in for the auth service: the test signs with the private key, the
+// app under test only gets the public key.
+const keys = rsaKeyPair();
+const otherKeys = rsaKeyPair();
+
+const base64url = (value: string | Buffer) =>
+  Buffer.from(value).toString('base64url');
+
+/** Builds a token by hand, for algorithms jsonwebtoken refuses to sign with. */
+function handMadeToken(
+  header: Record<string, string>,
+  payload: Record<string, unknown>,
+  signature: (signingInput: string) => string,
+) {
+  const signingInput = `${base64url(JSON.stringify(header))}.${base64url(
+    JSON.stringify(payload),
+  )}`;
+  return `${signingInput}.${signature(signingInput)}`;
+}
+
+const validPayload = () => ({
+  sub: 'user-a',
+  email: 'user-a@example.com',
+  exp: Math.floor(Date.now() / 1000) + 300,
+});
 
 type Row = {
   id: string;
@@ -79,7 +112,8 @@ function createInMemoryPrisma() {
 }
 
 const tokenFor = (userId: string) =>
-  sign({ sub: userId, email: `${userId}@example.com` }, JWT_SECRET, {
+  sign({ sub: userId, email: `${userId}@example.com` }, keys.privateKey, {
+    algorithm: 'RS256',
     expiresIn: '5m',
   });
 
@@ -87,14 +121,16 @@ describe('profile-data HTTP API', () => {
   let app: INestApplication<App>;
   const prisma = createInMemoryPrisma();
   const previousSecrets = {
-    JWT_SECRET: process.env.JWT_SECRET,
+    JWT_PUBLIC_KEY: process.env.JWT_PUBLIC_KEY,
+    JWT_PRIVATE_KEY: process.env.JWT_PRIVATE_KEY,
     JWT_REFRESH_SECRET: process.env.JWT_REFRESH_SECRET,
   };
 
   beforeAll(async () => {
-    // Both strategies are registered by the module and refuse to start without their secret.
-    process.env.JWT_SECRET = JWT_SECRET;
-    process.env.JWT_REFRESH_SECRET = 'test-refresh-secret';
+    // api verifies tokens and must start with the public key alone.
+    process.env.JWT_PUBLIC_KEY = keys.publicKey;
+    delete process.env.JWT_PRIVATE_KEY;
+    delete process.env.JWT_REFRESH_SECRET;
 
     const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
       .overrideProvider(PrismaService)
@@ -132,12 +168,40 @@ describe('profile-data HTTP API', () => {
     await request(app.getHttpServer()).get('/api/profile-data').expect(401);
   });
 
-  it('rejects a token signed with another secret', async () => {
-    const forged = sign({ sub: 'user-a' }, 'wrong-secret');
-    await request(app.getHttpServer())
+  const expectRejected = (token: string) =>
+    request(app.getHttpServer())
       .get('/api/profile-data')
-      .set('Authorization', `Bearer ${forged}`)
+      .set('Authorization', `Bearer ${token}`)
       .expect(401);
+
+  it('rejects a token signed with another private key', async () => {
+    await expectRejected(
+      sign(validPayload(), otherKeys.privateKey, { algorithm: 'RS256' }),
+    );
+  });
+
+  it('rejects an HS256 token signed with the public key as the secret', async () => {
+    await expectRejected(
+      handMadeToken({ alg: 'HS256', typ: 'JWT' }, validPayload(), (input) =>
+        createHmac('sha256', keys.publicKey).update(input).digest('base64url'),
+      ),
+    );
+  });
+
+  it('rejects an unsigned token (alg: none)', async () => {
+    await expectRejected(
+      handMadeToken({ alg: 'none', typ: 'JWT' }, validPayload(), () => ''),
+    );
+  });
+
+  it('rejects an expired token', async () => {
+    await expectRejected(
+      sign(
+        { ...validPayload(), exp: Math.floor(Date.now() / 1000) - 10 },
+        keys.privateKey,
+        { algorithm: 'RS256' },
+      ),
+    );
   });
 
   it('accepts the access token from the access_token cookie', async () => {

@@ -14,11 +14,11 @@ import { ApiTags, ApiOperation, ApiResponse, ApiBody } from '@nestjs/swagger';
 import { AuthService } from './app.service';
 import { LoginResult, LoginDto, RegisterDto } from './dto/auth.dto';
 import {
-  CommonJwtRefreshGuard,
   CurrentUserId,
   CurrentUser,
   CommonJwtAuthGuard,
 } from '@repo/common-auth';
+import { JwtRefreshGuard } from './jwt-refresh.strategy';
 
 @ApiTags('auth')
 @Controller('api/auth')
@@ -101,7 +101,7 @@ export class AuthController {
     return { success: true };
   }
 
-  @UseGuards(CommonJwtRefreshGuard)
+  @UseGuards(JwtRefreshGuard)
   @Post('refresh')
   async refresh(
     @Res({ passthrough: true }) res: express.Response,

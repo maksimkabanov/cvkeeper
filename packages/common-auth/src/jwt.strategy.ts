@@ -2,7 +2,7 @@ import { Injectable } from "@nestjs/common";
 import { PassportStrategy } from "@nestjs/passport";
 import { ExtractJwt, Strategy } from "passport-jwt";
 import { Request } from "express";
-import { getJwtSecret } from "./secrets";
+import { getJwtPublicKey, JWT_ALGORITHM } from "./keys";
 
 @Injectable()
 export class CommonJwtStrategy extends PassportStrategy(Strategy, "jwt") {
@@ -13,7 +13,10 @@ export class CommonJwtStrategy extends PassportStrategy(Strategy, "jwt") {
         ExtractJwt.fromAuthHeaderAsBearerToken(),
       ]),
       ignoreExpiration: false,
-      secretOrKey: getJwtSecret(),
+      secretOrKey: getJwtPublicKey(),
+      // Pin the algorithm so a token signed with HS256 using the public key
+      // as the HMAC secret (algorithm confusion) is rejected.
+      algorithms: [JWT_ALGORITHM],
     });
   }
 
