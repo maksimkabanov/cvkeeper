@@ -11,8 +11,17 @@
     },
     "@repo/api-client#generate": {
       "dependsOn": ["^generate-swagger", "@repo/common-auth#build"],
-      "inputs": ["schemas/**", "swagger-config.json"],
-      "outputs": ["src/generated/**", "swagger.json"]
+      "inputs": [
+        "swagger-config.json",
+        "$TURBO_ROOT$/apps/api/src/**",
+        "$TURBO_ROOT$/apps/auth/src/**"
+      ],
+      "outputs": [
+        "src/generated/**",
+        "swagger.json",
+        "swagger-api.json",
+        "swagger-auth.json"
+      ]
     },
     "@repo/common-auth#build": {
       "dependsOn": [],
