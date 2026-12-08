@@ -8,8 +8,8 @@ This repository (`cvkeeper`) is a Turborepo monorepo managed with `pnpm`.
 
 - **`apps/`**:
   - `web`: Next.js frontend with URL-based i18n support.
-  - `api`: NestJS Core API service (Port 3001).
-  - `auth`: NestJS Auth service with Prisma (Port 3002).
+  - `api`: NestJS Core API service with Prisma (Port 3002).
+  - `auth`: NestJS Auth service with Prisma (Port 3001).
   - `gateway`: Local/Docker Nginx gateway configuration (Port 80/8000).
   - `workplace`: Additional frontend/microservice application.
 - **`packages/`**:
@@ -36,6 +36,9 @@ This repository (`cvkeeper`) is a Turborepo monorepo managed with `pnpm`.
 - Microservices run using NestJS.
 - `apps/api` and `apps/auth` both use Prisma ORM, each with its own `schema.prisma` and database. After changing a schema, run `pnpm --filter <app> db:generate`.
 - The generated Prisma client and DTOs (`src/generated/**`) are committed to git, so builds and CI do not need a database.
+- App-wide HTTP setup of `apps/api` (cookie parser, global `ValidationPipe` with `whitelist` + `forbidNonWhitelisted`) lives in `src/configure-app.ts` and is applied by both `main.ts` and tests. Put new global middleware/pipes there, not in `main.ts`.
+- Protected `api` controllers use `@UseGuards(CommonJwtAuthGuard)` and `@CurrentUserId()` from `@repo/common-auth`; the JWT comes from the `access_token` cookie or a Bearer header.
+- HTTP-level tests of `api` boot the real `AppModule` with `PrismaService` overridden by an in-memory fake (see `src/profile-data/profile-data.http.spec.ts`), so they run without a database.
 - Module resolution in NestJS apps MUST use `Node16` / `nodenext` with matching `module` settings in `tsconfig.json`.
 
 ### 3. API & Nginx Gateway Routing
