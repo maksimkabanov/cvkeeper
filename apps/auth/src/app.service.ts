@@ -6,6 +6,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
+import { getJwtRefreshSecret, getJwtSecret } from '@repo/common-auth';
 import * as bcrypt from 'bcrypt';
 import * as crypto from 'crypto';
 
@@ -166,11 +167,11 @@ export class AuthService {
 
     const [accessToken, refreshToken] = await Promise.all([
       this.jwtService.signAsync(payload, {
-        secret: process.env.JWT_SECRET || 'ACCESS_SECRET',
+        secret: getJwtSecret(),
         expiresIn: '15m',
       }),
       this.jwtService.signAsync(payload, {
-        secret: process.env.JWT_REFRESH_SECRET || 'REFRESH_SECRET',
+        secret: getJwtRefreshSecret(),
         expiresIn: '7d',
       }),
     ]);

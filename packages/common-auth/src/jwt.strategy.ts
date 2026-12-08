@@ -2,6 +2,7 @@ import { Injectable } from "@nestjs/common";
 import { PassportStrategy } from "@nestjs/passport";
 import { ExtractJwt, Strategy } from "passport-jwt";
 import { Request } from "express";
+import { getJwtSecret } from "./secrets";
 
 @Injectable()
 export class CommonJwtStrategy extends PassportStrategy(Strategy, "jwt") {
@@ -12,8 +13,7 @@ export class CommonJwtStrategy extends PassportStrategy(Strategy, "jwt") {
         ExtractJwt.fromAuthHeaderAsBearerToken(),
       ]),
       ignoreExpiration: false,
-      secretOrKey:
-        process.env.JWT_SECRET || "SUPER_SECRET_KEY_FOR_THIS_APP_LI_CATION",
+      secretOrKey: getJwtSecret(),
     });
   }
 
