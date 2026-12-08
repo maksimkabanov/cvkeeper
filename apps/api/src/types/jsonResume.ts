@@ -1,4 +1,4 @@
-export type Iso8601 = string; // Например: "2024-05-12", "2024-05" или "2024"
+export type Iso8601 = string; // e.g. "2024-05-12", "2024-05" or "2024"
 
 export type ResumeSchema = {
   $schema?: string;
@@ -17,7 +17,7 @@ export type ResumeSchema = {
   meta?: Meta;
 };
 
-export interface Basics {
+export type Basics = {
   name?: string;
   label?: string;
   image?: string;
@@ -27,23 +27,23 @@ export interface Basics {
   summary?: string;
   location?: Location;
   profiles?: Profile[];
-}
+};
 
-export interface Location {
+export type Location = {
   address?: string;
   postalCode?: string;
   city?: string;
-  countryCode?: string; // ISO-3166-1 ALPHA-2, например "ES" или "US"
+  countryCode?: string; // ISO 3166-1 alpha-2, e.g. "ES" or "US"
   region?: string;
-}
+};
 
-export interface Profile {
+export type Profile = {
   network?: string;
   username?: string;
   url?: string;
-}
+};
 
-export interface Work {
+export type Work = {
   name?: string;
   location?: string;
   description?: string;
@@ -53,9 +53,9 @@ export interface Work {
   endDate?: Iso8601;
   summary?: string;
   highlights?: string[];
-}
+};
 
-export interface Volunteer {
+export type Volunteer = {
   organization?: string;
   position?: string;
   url?: string;
@@ -63,9 +63,9 @@ export interface Volunteer {
   endDate?: Iso8601;
   summary?: string;
   highlights?: string[];
-}
+};
 
-export interface Education {
+export type Education = {
   institution?: string;
   url?: string;
   area?: string;
@@ -74,52 +74,52 @@ export interface Education {
   endDate?: Iso8601;
   score?: string;
   courses?: string[];
-}
+};
 
-export interface Award {
+export type Award = {
   title?: string;
   date?: Iso8601;
   awarder?: string;
   summary?: string;
-}
+};
 
-export interface Certificate {
+export type Certificate = {
   name?: string;
   date?: Iso8601;
   url?: string;
   issuer?: string;
-}
+};
 
-export interface Publication {
+export type Publication = {
   name?: string;
   publisher?: string;
   releaseDate?: Iso8601;
   url?: string;
   summary?: string;
-}
+};
 
-export interface Skill {
+export type Skill = {
   name?: string;
   level?: string;
   keywords?: string[];
-}
+};
 
-export interface Language {
+export type Language = {
   language?: string;
   fluency?: string;
-}
+};
 
-export interface Interest {
+export type Interest = {
   name?: string;
   keywords?: string[];
-}
+};
 
-export interface Reference {
+export type Reference = {
   name?: string;
   reference?: string;
-}
+};
 
-export interface Project {
+export type Project = {
   name?: string;
   description?: string;
   highlights?: string[];
@@ -130,10 +130,10 @@ export interface Project {
   roles?: string[];
   entity?: string;
   type?: string;
-}
+};
 
-export interface Meta {
+export type Meta = {
   canonical?: string;
   version?: string;
   lastModified?: string; // ISO-8601
-}
+};
