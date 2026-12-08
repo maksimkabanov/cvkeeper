@@ -1,0 +1,37 @@
+@AGENTS.md
+
+# Working agreement for agents
+
+## Language
+
+Everything in the project is in English: code, identifiers, comments, commit messages, branch names, PR titles and descriptions, review comments, docs and config files. Tasks may be given in another language (e.g. Russian); translate them, never copy them into the project.
+
+The only exception is translation files (locale dictionaries under `packages/i18n`), which hold text in their target language.
+
+## Git workflow
+
+- One task = one branch, created from up-to-date `main`: `git switch main && git pull && git switch -c <type>/<short-name>`.
+  Types: `feat/`, `fix/`, `chore/`, `test/`, `docs/`.
+- Never commit or push to `main`. Changes reach `main` only through a pull request with green CI.
+- Small, focused commits with imperative messages (`add template CRUD`, not `fixes`).
+- Before opening a PR, rebase on `origin/main` if it moved.
+- Open PRs with `gh pr create`, filling in `.github/pull_request_template.md`.
+
+## Definition of done
+
+A task is done only when all of these hold:
+
+1. `pnpm build` passes.
+2. `pnpm test` passes.
+3. New or changed backend logic has unit tests (`*.spec.ts` next to the code).
+4. The PR description lists the acceptance criteria and how each was verified.
+5. If a convention, command or architecture fact changed, `AGENTS.md` is updated in the same PR.
+
+Never weaken a check to make it pass: no skipped tests, no `any` or `@ts-ignore` to silence errors, no edits to CI to dodge a failure. If something cannot be made to pass, stop and say why.
+
+## How to work
+
+- For anything larger than a small fix, propose a short plan first and wait for approval.
+- Follow an existing module as the pattern instead of inventing a new structure (e.g. `apps/api/src/profile-data` for a CRUD module).
+- Do not read or edit generated code (`src/generated/**`, `packages/api-client/swagger*.json`); regenerate it with the commands in `AGENTS.md`.
+- Do not read `.env` files; they hold local secrets.
