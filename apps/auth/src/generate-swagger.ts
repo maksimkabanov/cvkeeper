@@ -6,6 +6,11 @@ import * as fs from 'fs/promises';
 import * as path from 'path';
 import { AppModule } from './app.module';
 
+// Swagger generation builds the module graph but never signs or verifies
+// tokens, so it must not depend on real secrets being configured.
+process.env.JWT_SECRET ||= 'swagger-generation-only';
+process.env.JWT_REFRESH_SECRET ||= 'swagger-generation-only';
+
 async function generateSwagger() {
   console.log('⏳ Starting Swagger generation for Auth service...');
 

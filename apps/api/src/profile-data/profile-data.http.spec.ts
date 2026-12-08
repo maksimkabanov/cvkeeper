@@ -86,10 +86,15 @@ const tokenFor = (userId: string) =>
 describe('profile-data HTTP API', () => {
   let app: INestApplication<App>;
   const prisma = createInMemoryPrisma();
-  const previousSecret = process.env.JWT_SECRET;
+  const previousSecrets = {
+    JWT_SECRET: process.env.JWT_SECRET,
+    JWT_REFRESH_SECRET: process.env.JWT_REFRESH_SECRET,
+  };
 
   beforeAll(async () => {
+    // Both strategies are registered by the module and refuse to start without their secret.
     process.env.JWT_SECRET = JWT_SECRET;
+    process.env.JWT_REFRESH_SECRET = 'test-refresh-secret';
 
     const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
       .overrideProvider(PrismaService)
@@ -104,7 +109,10 @@ describe('profile-data HTTP API', () => {
 
   afterAll(async () => {
     await app.close();
-    process.env.JWT_SECRET = previousSecret;
+    for (const [name, value] of Object.entries(previousSecrets)) {
+      if (value === undefined) delete process.env[name];
+      else process.env[name] = value;
+    }
   });
 
   beforeEach(() => prisma.reset());
