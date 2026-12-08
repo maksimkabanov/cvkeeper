@@ -21,12 +21,14 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
         await AuthService.authControllerLogin({
           email: data.email,
           password: data.password,
+          rememberMe: data.rememberMe,
         });
       } else {
         await AuthService.authControllerRegister({
           name: data.name || "",
           email: data.email,
           password: data.password,
+          rememberMe: data.rememberMe,
         });
       }
       // Если всё успешно — пускаем пользователя

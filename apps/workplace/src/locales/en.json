@@ -12,6 +12,7 @@
     "registerSubtitle": "Get started with cvkeeper today",
     "emailLabel": "Email address",
     "passwordLabel": "Password",
+    "rememberMe": "Remember me",
     "nameLabel": "Full name",
     "signInButton": "Sign In",
     "signUpButton": "Create Account",
