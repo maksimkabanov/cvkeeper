@@ -99,6 +99,26 @@ export class ProfileDataController {
     return this.profileDataService.update(id, orgId, updateProfileDataDto);
   }
 
+  @Post(':id/duplicate')
+  @ApiOperation({
+    summary: 'Duplicate a profile data record',
+    description:
+      'Creates a copy in the same organization, titled "<title> (copy)", authored by the current user.',
+  })
+  @ApiResponse({
+    status: 201,
+    description: 'The new copy',
+    type: ProfileDataDto,
+  })
+  @ApiResponse({ status: 404, description: 'Profile data not found' })
+  async duplicate(
+    @CurrentOrgId() orgId: string,
+    @CurrentUserId() userId: string,
+    @Param('id') id: string,
+  ) {
+    return this.profileDataService.duplicate(id, orgId, userId);
+  }
+
   @Delete(':id')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Delete profile data record by ID' })
