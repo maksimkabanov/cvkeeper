@@ -7,6 +7,7 @@ import {
   type ResetPasswordData,
 } from "@repo/ui/components/auth-card";
 import { useTranslation } from "@repo/i18n";
+import { forgetPersonalOrg } from "../features/profile-data/api";
 
 type AuthContextValue = {
   /** Ends the session on the server and returns to the sign-in card. */
@@ -134,6 +135,7 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
     try {
       await AuthService.authControllerLogout();
     } finally {
+      forgetPersonalOrg();
       // Even if the request failed, leave the workplace: the cookies may be gone
       setIsAuthenticated(false);
     }

@@ -1,0 +1,411 @@
+import { useRef, useState, type ReactNode } from "react";
+import {
+  closestCenter,
+  DndContext,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+} from "@dnd-kit/core";
+import {
+  SortableContext,
+  sortableKeyboardCoordinates,
+  useSortable,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
+import {
+  ActionIcon,
+  Badge,
+  Button,
+  Collapse,
+  Group,
+  Paper,
+  Stack,
+  Text,
+  Tooltip,
+  UnstyledButton,
+} from "@mantine/core";
+import {
+  ChevronDown,
+  ChevronRight,
+  ChevronsDown,
+  ChevronsUp,
+  ChevronUp,
+  GripVertical,
+  Plus,
+  Trash2,
+} from "lucide-react";
+import { moveItem } from "../model/document";
+import { schemaAt } from "../model/schema";
+import type { Path } from "../model/types";
+import { useProfileT } from "../i18n";
+import { useHasIssuesBelow, useResumeField } from "./resume-form";
+
+let nextId = 0;
+const newId = () => `item-${++nextId}`;
+
+/**
+ * Stable keys for the items of a list, kept in step with the moves this
+ * editor makes. When the list is replaced from outside (import, reset)
+ * and its length changes, fresh keys are made.
+ */
+function useItemIds(length: number) {
+  const ids = useRef<string[]>([]);
+  let replaced = false;
+  if (ids.current.length !== length) {
+    ids.current = Array.from({ length }, newId);
+    replaced = true;
+  }
+  return { ids, replaced };
+}
+
+/** Long lists of cards start collapsed, so they are easy to reorder. */
+const COLLAPSE_FROM = 4;
+
+type ArrayEditorProps<T> = {
+  /** Where the list lives in the resume; its limits come from the API schema. */
+  path: Path;
+  createItem: () => T;
+  /** Fields of one item. */
+  renderItem: (index: number) => ReactNode;
+  addLabel: string;
+  /**
+   * Header of a card item: shown next to the controls, and while the card
+   * is collapsed. Without it, items are compact rows (e.g. highlights).
+   */
+  itemTitle?: (item: T, index: number) => { title: string; subtitle?: string };
+  /** Text shown when the list is empty. */
+  emptyText?: string;
+};
+
+export function ArrayEditor<T>({
+  path,
+  createItem,
+  renderItem,
+  addLabel,
+  itemTitle,
+  emptyText,
+}: ArrayEditorProps<T>) {
+  const { tr } = useProfileT();
+  const field = useResumeField<T[]>(path);
+  const items = field.value ?? [];
+  const { ids, replaced } = useItemIds(items.length);
+  const maxItems = schemaAt(path)?.maxItems;
+  const full = maxItems !== undefined && items.length >= maxItems;
+
+  // Cards of a long list start collapsed; a new card opens
+  const collapseAll = () =>
+    new Set(itemTitle && items.length >= COLLAPSE_FROM ? ids.current : []);
+  const [collapsed, setCollapsed] = useState<Set<string>>(collapseAll);
+  if (replaced && items.length > 0) {
+    // The list came from outside (import, discard): start over
+    setCollapsed(collapseAll());
+  }
+  const allCollapsed =
+    items.length > 0 && ids.current.every((id) => collapsed.has(id));
+
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    }),
+  );
+
+  const move = (from: number, to: number) => {
+    if (to < 0 || to >= items.length || from === to) return;
+    ids.current = moveItem(ids.current, from, to);
+    field.set(moveItem(items, from, to));
+  };
+
+  const remove = (index: number) => {
+    ids.current = ids.current.filter((_, i) => i !== index);
+    const next = items.filter((_, i) => i !== index);
+    field.set(next.length > 0 ? next : undefined);
+  };
+
+  const add = () => {
+    if (full) return;
+    ids.current = [...ids.current, newId()];
+    field.set([...items, createItem()]);
+  };
+
+  const onDragEnd = ({ active, over }: DragEndEvent) => {
+    if (!over || active.id === over.id) return;
+    move(
+      ids.current.indexOf(String(active.id)),
+      ids.current.indexOf(String(over.id)),
+    );
+  };
+
+  const toggle = (id: string) =>
+    setCollapsed((current) => {
+      const next = new Set(current);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+
+  return (
+    <Stack gap="xs">
+      {itemTitle && items.length > 1 && (
+        <Group justify="flex-end" mb={-4}>
+          <Button
+            variant="subtle"
+            color="gray"
+            size="compact-xs"
+            onClick={() =>
+              setCollapsed(allCollapsed ? new Set() : new Set(ids.current))
+            }
+          >
+            {allCollapsed
+              ? tr("profileEditor.array.expandAll")
+              : tr("profileEditor.array.collapseAll")}
+          </Button>
+        </Group>
+      )}
+      {items.length === 0 && emptyText && (
+        <Text size="sm" c="dimmed">
+          {emptyText}
+        </Text>
+      )}
+
+      <DndContext
+        sensors={sensors}
+        collisionDetection={closestCenter}
+        onDragEnd={onDragEnd}
+      >
+        <SortableContext
+          items={ids.current}
+          strategy={verticalListSortingStrategy}
+        >
+          <Stack gap={itemTitle ? "sm" : 6}>
+            {items.map((item, index) => {
+              const id = ids.current[index];
+              const heading = itemTitle?.(item, index);
+              return (
+                <SortableItem
+                  key={id}
+                  id={id}
+                  path={[...path, index]}
+                  index={index}
+                  count={items.length}
+                  heading={heading}
+                  untitled={tr("profileEditor.array.untitled")}
+                  collapsed={collapsed.has(id)}
+                  onToggle={() => toggle(id)}
+                  onMove={(to) => move(index, to)}
+                  onRemove={() => remove(index)}
+                >
+                  {renderItem(index)}
+                </SortableItem>
+              );
+            })}
+          </Stack>
+        </SortableContext>
+      </DndContext>
+
+      <Group justify="space-between" gap="xs">
+        <Button
+          variant="light"
+          size="xs"
+          leftSection={<Plus size={14} />}
+          onClick={add}
+          disabled={full}
+        >
+          {addLabel}
+        </Button>
+        {maxItems !== undefined && items.length > 0 && (
+          <Text size="xs" c={full ? "orange" : "dimmed"}>
+            {items.length} / {maxItems}
+          </Text>
+        )}
+      </Group>
+    </Stack>
+  );
+}
+
+type SortableItemProps = {
+  id: string;
+  path: Path;
+  index: number;
+  count: number;
+  heading?: { title: string; subtitle?: string };
+  untitled: string;
+  collapsed: boolean;
+  onToggle: () => void;
+  onMove: (to: number) => void;
+  onRemove: () => void;
+  children: ReactNode;
+};
+
+function SortableItem({
+  id,
+  path,
+  index,
+  count,
+  heading,
+  untitled,
+  collapsed,
+  onToggle,
+  onMove,
+  onRemove,
+  children,
+}: SortableItemProps) {
+  const { tr } = useProfileT();
+  const hasIssues = useHasIssuesBelow(path);
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    setActivatorNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id });
+
+  const style = {
+    transform: CSS.Translate.toString(transform),
+    transition,
+    zIndex: isDragging ? 10 : undefined,
+    position: "relative" as const,
+  };
+
+  const handle = (
+    <ActionIcon
+      ref={setActivatorNodeRef}
+      variant="subtle"
+      color="gray"
+      size="sm"
+      style={{ cursor: isDragging ? "grabbing" : "grab", touchAction: "none" }}
+      aria-label={tr("profileEditor.array.drag")}
+      {...attributes}
+      {...listeners}
+    >
+      <GripVertical size={16} />
+    </ActionIcon>
+  );
+
+  const controls = (
+    <ItemControls
+      index={index}
+      count={count}
+      onMove={onMove}
+      onRemove={onRemove}
+    />
+  );
+
+  if (!heading) {
+    // A compact row: the handle, the field, the controls
+    return (
+      <Group
+        ref={setNodeRef}
+        style={style}
+        gap={6}
+        wrap="nowrap"
+        align="flex-start"
+        className={isDragging ? "shadow-lg" : undefined}
+      >
+        <div style={{ paddingTop: 6 }}>{handle}</div>
+        <div style={{ flex: 1, minWidth: 0 }}>{children}</div>
+        <div style={{ paddingTop: 4 }}>{controls}</div>
+      </Group>
+    );
+  }
+
+  return (
+    <Paper
+      ref={setNodeRef}
+      style={style}
+      withBorder
+      radius="md"
+      shadow={isDragging ? "lg" : undefined}
+      bd={hasIssues ? "1px solid var(--mantine-color-red-4)" : undefined}
+    >
+      <Group gap={6} wrap="nowrap" px="xs" py={6}>
+        {handle}
+        <UnstyledButton
+          onClick={onToggle}
+          style={{ flex: 1, minWidth: 0 }}
+          aria-expanded={!collapsed}
+        >
+          <Group gap={6} wrap="nowrap">
+            {collapsed ? (
+              <ChevronRight size={16} className="shrink-0 text-muted-foreground" />
+            ) : (
+              <ChevronDown size={16} className="shrink-0 text-muted-foreground" />
+            )}
+            <div style={{ minWidth: 0 }}>
+              <Text size="sm" fw={600} truncate>
+                {heading.title || untitled}
+              </Text>
+              {heading.subtitle && (
+                <Text size="xs" c="dimmed" truncate>
+                  {heading.subtitle}
+                </Text>
+              )}
+            </div>
+            {hasIssues && (
+              <Badge size="xs" color="red" variant="light" className="shrink-0">
+                {tr("profileEditor.array.hasIssues")}
+              </Badge>
+            )}
+          </Group>
+        </UnstyledButton>
+        {controls}
+      </Group>
+      <Collapse expanded={!collapsed} keepMounted={false}>
+        <div className="border-t border-border/60 p-3">{children}</div>
+      </Collapse>
+    </Paper>
+  );
+}
+
+function ItemControls({
+  index,
+  count,
+  onMove,
+  onRemove,
+}: {
+  index: number;
+  count: number;
+  onMove: (to: number) => void;
+  onRemove: () => void;
+}) {
+  const { tr } = useProfileT();
+  const first = index === 0;
+  const last = index === count - 1;
+
+  const button = (
+    label: string,
+    icon: ReactNode,
+    onClick: () => void,
+    disabled = false,
+    color = "gray",
+  ) => (
+    <Tooltip label={label} openDelay={400} withArrow>
+      <ActionIcon
+        variant="subtle"
+        color={color}
+        size="sm"
+        onClick={onClick}
+        disabled={disabled}
+        aria-label={label}
+        className="data-disabled:bg-transparent data-disabled:opacity-30"
+      >
+        {icon}
+      </ActionIcon>
+    </Tooltip>
+  );
+
+  return (
+    <Group gap={0} wrap="nowrap" className="shrink-0">
+      {button(tr("profileEditor.array.moveTop"), <ChevronsUp size={15} />, () => onMove(0), first)}
+      {button(tr("profileEditor.array.moveUp"), <ChevronUp size={15} />, () => onMove(index - 1), first)}
+      {button(tr("profileEditor.array.moveDown"), <ChevronDown size={15} />, () => onMove(index + 1), last)}
+      {button(tr("profileEditor.array.moveBottom"), <ChevronsDown size={15} />, () => onMove(count - 1), last)}
+      {button(tr("profileEditor.array.remove"), <Trash2 size={15} />, onRemove, false, "red")}
+    </Group>
+  );
+}

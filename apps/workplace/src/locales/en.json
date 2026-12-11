@@ -74,7 +74,8 @@
     "profiles": {
       "title": "CV Profiles",
       "description": "Your career assets in JSON Resume format. Build base nodes and fork targeted variants.",
-      "empty": "No profiles found. Create your first data profile to start mapping your career."
+      "empty": "No profiles found. Create your first data profile to start mapping your career.",
+      "new": "New profile"
     },
     "templates": {
       "title": "My Templates",
@@ -87,5 +88,269 @@
       "empty": "No combined resumes yet. Bridge a profile and a template together to spin up a live preview."
     },
     "logout": "Sign out"
+  },
+  "profiles": {
+    "titleLabel": "Profile title",
+    "cancel": "Cancel",
+    "create": "Create",
+    "save": "Save",
+    "newTitle": "New profile",
+    "renameTitle": "Rename profile",
+    "rename": "Rename",
+    "duplicate": "Duplicate",
+    "duplicated": "Created “{title}”",
+    "export": "Export JSON",
+    "import": "Import JSON",
+    "delete": "Delete",
+    "deleteTitle": "Delete profile?",
+    "deleteText": "“{title}” will be deleted for good. Export it first if you may need it.",
+    "actions": "Actions",
+    "noName": "No name yet",
+    "emptyProfile": "Nothing filled in yet",
+    "updated": "Updated {date}",
+    "errorGeneric": "Something went wrong. Please try again.",
+    "loadFailed": "Could not load profiles",
+    "retry": "Try again"
+  },
+  "profileEditor": {
+    "saved": "Saved",
+    "saveFailed": "Could not save. Please try again.",
+    "unsaved": "Unsaved",
+    "allSaved": "Saved",
+    "unsavedTitle": "Discard unsaved changes?",
+    "unsavedText": "Your changes since the last save will be lost.",
+    "discard": "Discard changes",
+    "back": "Back to profiles",
+    "notFound": "This profile does not exist or was deleted",
+    "failed": "Could not load the profile",
+    "titleRequired": "Enter a title",
+    "fixIssues": "Fix {count} problem(s) to save",
+    "rejected": "The server rejected the profile",
+    "present": "present",
+    "hints": {
+      "date": "YYYY-MM-DD, YYYY-MM or YYYY",
+      "countryCode": "Two-letter code, e.g. US, DE, ES"
+    },
+    "photo": {
+      "upload": "Upload photo",
+      "replace": "Replace",
+      "link": "Link",
+      "remove": "Remove",
+      "hint": "PNG, JPEG or WebP. Saved inside the resume, shrunk to 400 px.",
+      "tooLarge": "The image is too large",
+      "unreadable": "Could not read this image"
+    },
+    "tags": {
+      "tooMany": "At most {limit} items",
+      "tooLong": "An item can have at most {limit} characters",
+      "duplicate": "“{tag}” is already in the list",
+      "remove": "Remove {tag}",
+      "addMore": "Add more…"
+    },
+    "array": {
+      "untitled": "Untitled",
+      "drag": "Drag to reorder",
+      "hasIssues": "check",
+      "moveTop": "Move to top",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "moveBottom": "Move to bottom",
+      "remove": "Remove",
+      "emptyList": "Nothing here yet",
+      "addLine": "Add line",
+      "collapseAll": "Collapse all",
+      "expandAll": "Expand all"
+    },
+    "issues": {
+      "unknownField": "Not a JSON Resume field",
+      "wrongType": "Wrong type of value",
+      "tooLong": "At most {limit} characters",
+      "tooMany": "At most {limit} items",
+      "invalidUrl": "Enter a full link starting with http:// or https://",
+      "invalidImage": "Only a link or a PNG/JPEG image is allowed",
+      "invalidEmail": "Enter a valid email",
+      "invalidDate": "Use YYYY-MM-DD, YYYY-MM or YYYY",
+      "invalidCountry": "Use a two-letter country code, e.g. US",
+      "invalidDateTime": "Use an ISO 8601 date, e.g. 2024-05-12T10:00:00"
+    },
+    "import": {
+      "failedTitle": "Cannot import this file",
+      "invalid": "{count} value(s) do not fit the limits. Fix them in the file and try again:",
+      "invalidJson": "The file is not valid JSON.",
+      "notObject": "The file must contain a JSON Resume object.",
+      "removedTitle": "{count} field(s) were left out",
+      "removedText": "They are not part of JSON Resume:",
+      "andMore": "and {count} more",
+      "replaceTitle": "Replace the profile content?",
+      "replaceText": "The content of this profile will be replaced with the file. Nothing is saved until you press Save.",
+      "replace": "Replace"
+    },
+    "fields": {
+      "name": "Name",
+      "label": "Headline",
+      "image": "Photo",
+      "email": "Email",
+      "phone": "Phone",
+      "url": "Website",
+      "summary": "Summary",
+      "position": "Position",
+      "location": "Location",
+      "description": "Description",
+      "startDate": "Start date",
+      "endDate": "End date",
+      "highlights": "Highlights",
+      "organization": "Organization",
+      "institution": "Institution",
+      "area": "Field of study",
+      "studyType": "Degree",
+      "score": "Score",
+      "courses": "Courses",
+      "title": "Title",
+      "awarder": "Awarded by",
+      "date": "Date",
+      "issuer": "Issuer",
+      "publisher": "Publisher",
+      "releaseDate": "Release date",
+      "keywords": "Keywords",
+      "language": "Language",
+      "fluency": "Fluency",
+      "reference": "Reference",
+      "entity": "Company or client",
+      "type": "Type",
+      "roles": "Roles",
+      "network": "Network",
+      "username": "Username",
+      "city": "City",
+      "region": "Region",
+      "postalCode": "Postal code",
+      "address": "Address",
+      "countryCode": "Country"
+    },
+    "sections": {
+      "basics": {
+        "title": "Basics",
+        "description": "Who you are and how to reach you.",
+        "location": "Location",
+        "profiles": "Online profiles",
+        "addProfile": "Add profile",
+        "labels": {
+          "name": "Full name"
+        },
+        "placeholders": {
+          "label": "Senior Backend Engineer",
+          "url": "https://"
+        }
+      },
+      "location": {},
+      "profiles": {
+        "placeholders": {
+          "network": "GitHub",
+          "url": "https://"
+        }
+      },
+      "work": {
+        "title": "Work",
+        "description": "Jobs, newest first. Drag cards or use the arrows to change the order.",
+        "add": "Add job",
+        "empty": "No jobs yet.",
+        "labels": {
+          "name": "Company",
+          "description": "About the company",
+          "summary": "Your role",
+          "highlights": "Achievements"
+        },
+        "placeholders": {
+          "url": "https://"
+        },
+        "hints": {
+          "endDate": "Empty means you still work here"
+        }
+      },
+      "volunteer": {
+        "title": "Volunteering",
+        "description": "Unpaid work and community roles.",
+        "add": "Add volunteering",
+        "empty": "No volunteering yet."
+      },
+      "education": {
+        "title": "Education",
+        "description": "Schools, universities and programs.",
+        "add": "Add education",
+        "empty": "No education yet.",
+        "placeholders": {
+          "studyType": "Bachelor",
+          "area": "Computer Science"
+        }
+      },
+      "skills": {
+        "title": "Skills",
+        "description": "Group skills under a heading, the way they appear in a resume: “Frontend” — React, TypeScript, Vite. For other professions, e.g. “Accounting” — IFRS, SAP.",
+        "add": "Add skill group",
+        "empty": "No skills yet.",
+        "labels": {
+          "name": "Group",
+          "keywords": "Skills in this group"
+        },
+        "placeholders": {
+          "name": "Frontend",
+          "keywords": "React, TypeScript, Vite"
+        },
+        "hints": {
+          "keywords": "Enter or a comma adds a skill, a pasted list is split, drag to reorder, double-click to edit."
+        }
+      },
+      "projects": {
+        "title": "Projects",
+        "description": "Projects worth showing on their own.",
+        "add": "Add project",
+        "empty": "No projects yet.",
+        "labels": {
+          "keywords": "Technologies"
+        },
+        "placeholders": {
+          "type": "application"
+        }
+      },
+      "awards": {
+        "title": "Awards",
+        "description": "Prizes and recognition.",
+        "add": "Add award",
+        "empty": "No awards yet."
+      },
+      "certificates": {
+        "title": "Certificates",
+        "description": "Certifications and licenses.",
+        "add": "Add certificate",
+        "empty": "No certificates yet."
+      },
+      "publications": {
+        "title": "Publications",
+        "description": "Articles, papers and books.",
+        "add": "Add publication",
+        "empty": "No publications yet."
+      },
+      "languages": {
+        "title": "Languages",
+        "description": "Languages you speak.",
+        "add": "Add language",
+        "empty": "No languages yet.",
+        "placeholders": {
+          "language": "English",
+          "fluency": "Fluent"
+        }
+      },
+      "interests": {
+        "title": "Interests",
+        "description": "What you enjoy outside work.",
+        "add": "Add interest",
+        "empty": "No interests yet."
+      },
+      "references": {
+        "title": "References",
+        "description": "What people you worked with say about you.",
+        "add": "Add reference",
+        "empty": "No references yet."
+      }
+    }
   }
 }

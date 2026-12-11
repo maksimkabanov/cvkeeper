@@ -1,0 +1,281 @@
+import { useMemo, useState } from "react";
+import {
+  Avatar,
+  Button,
+  FileButton,
+  Group,
+  Stack,
+  Text,
+  Textarea,
+  TextInput,
+} from "@mantine/core";
+import { ImageUp, Link2, Trash2 } from "lucide-react";
+import { photoToDataUrl, PhotoTooLargeError } from "../model/image";
+import { schemaAt } from "../model/schema";
+import type { Path } from "../model/types";
+import { useProfileT } from "../i18n";
+import { ArrayEditor } from "./array-editor";
+import { useResumeField } from "./resume-form";
+
+type FieldProps = {
+  path: Path;
+  label: string;
+  description?: string;
+  placeholder?: string;
+};
+
+/** Shows `used / max` once the text gets close to its limit. */
+function Counter({ length, max }: { length: number; max?: number }) {
+  if (max === undefined || length < max * 0.8) return null;
+  return (
+    <Text size="xs" c={length >= max ? "orange" : "dimmed"} ta="right" mt={2}>
+      {length} / {max}
+    </Text>
+  );
+}
+
+/** The issue of a field, shown once the user leaves it. */
+function useShownError(path: Path) {
+  const { issueText } = useProfileT();
+  const { issue } = useResumeField(path);
+  const [focused, setFocused] = useState(false);
+  return {
+    error: issue && !focused ? issueText(issue) : undefined,
+    onFocus: () => setFocused(true),
+    onBlur: () => setFocused(false),
+  };
+}
+
+/** One-line text: names, titles, emails, URLs, dates. */
+export function TextField({ path, label, description, placeholder }: FieldProps) {
+  const field = useResumeField<string>(path);
+  const schema = schemaAt(path);
+  const shown = useShownError(path);
+  const value = field.value ?? "";
+  const example = typeof schema?.example === "string" ? schema.example : undefined;
+
+  return (
+    <div>
+      <TextInput
+        label={label}
+        description={description}
+        placeholder={placeholder ?? example}
+        value={value}
+        onChange={(event) => field.set(event.currentTarget.value)}
+        maxLength={schema?.maxLength}
+        type={schema?.format === "email" ? "email" : schema?.format === "uri" ? "url" : "text"}
+        {...shown}
+      />
+      <Counter length={value.length} max={schema?.maxLength} />
+    </div>
+  );
+}
+
+/** Multi-line text that grows with its content: summaries, descriptions. */
+export function LongTextField({
+  path,
+  label,
+  description,
+  placeholder,
+  minRows = 3,
+}: FieldProps & { minRows?: number }) {
+  const field = useResumeField<string>(path);
+  const schema = schemaAt(path);
+  const shown = useShownError(path);
+  const value = field.value ?? "";
+
+  return (
+    <div>
+      <Textarea
+        label={label}
+        description={description}
+        placeholder={placeholder}
+        value={value}
+        onChange={(event) => field.set(event.currentTarget.value)}
+        maxLength={schema?.maxLength}
+        autosize
+        minRows={minRows}
+        maxRows={16}
+        {...shown}
+      />
+      <Counter length={value.length} max={schema?.maxLength} />
+    </div>
+  );
+}
+
+/** `YYYY-MM-DD`, `YYYY-MM` or `YYYY`, as JSON Resume dates are. */
+export function DateField(props: FieldProps) {
+  const { tr } = useProfileT();
+  return (
+    <TextField
+      {...props}
+      description={props.description ?? tr("profileEditor.hints.date")}
+    />
+  );
+}
+
+/** ISO 3166-1 alpha-2 code with the country name next to it. */
+export function CountryField({ path, label }: FieldProps) {
+  const { tr, locale } = useProfileT();
+  const field = useResumeField<string>(path);
+  const shown = useShownError(path);
+  const value = field.value ?? "";
+
+  const names = useMemo(() => {
+    try {
+      return new Intl.DisplayNames([locale], { type: "region" });
+    } catch {
+      return undefined;
+    }
+  }, [locale]);
+
+  let country: string | undefined;
+  if (/^[A-Za-z]{2}$/.test(value)) {
+    try {
+      const name = names?.of(value.toUpperCase());
+      country = name && name !== value.toUpperCase() ? name : undefined;
+    } catch {
+      country = undefined;
+    }
+  }
+
+  return (
+    <TextInput
+      label={label}
+      description={country ?? tr("profileEditor.hints.countryCode")}
+      placeholder="US"
+      value={value}
+      onChange={(event) => field.set(event.currentTarget.value.toUpperCase())}
+      maxLength={2}
+      {...shown}
+    />
+  );
+}
+
+/**
+ * A photo: uploaded files are shrunk in the browser and stored in the
+ * resume as a base64 data URL; a link to an image is accepted too.
+ */
+export function ImageField({ path, label }: FieldProps) {
+  const { tr } = useProfileT();
+  const field = useResumeField<string>(path);
+  const shown = useShownError(path);
+  const maxLength = schemaAt(path)?.maxLength ?? 0;
+  const value = field.value ?? "";
+  const isData = value.startsWith("data:");
+  const [linkMode, setLinkMode] = useState(value !== "" && !isData);
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState<string>();
+
+  const upload = async (file: File | null) => {
+    if (!file) return;
+    setBusy(true);
+    setProblem(undefined);
+    try {
+      field.set(await photoToDataUrl(file, maxLength));
+      setLinkMode(false);
+    } catch (error) {
+      setProblem(
+        error instanceof PhotoTooLargeError
+          ? tr("profileEditor.photo.tooLarge")
+          : tr("profileEditor.photo.unreadable"),
+      );
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Stack gap={6}>
+      <Text size="sm" fw={500}>
+        {label}
+      </Text>
+      <Group gap="md" align="center" wrap="nowrap">
+        <Avatar src={value || null} size={88} radius="md" />
+        <Stack gap={6}>
+          <Group gap="xs">
+            <FileButton onChange={upload} accept="image/png,image/jpeg,image/webp">
+              {(props) => (
+                <Button
+                  {...props}
+                  size="xs"
+                  variant="light"
+                  leftSection={<ImageUp size={14} />}
+                  loading={busy}
+                >
+                  {value ? tr("profileEditor.photo.replace") : tr("profileEditor.photo.upload")}
+                </Button>
+              )}
+            </FileButton>
+            <Button
+              size="xs"
+              variant="subtle"
+              color="gray"
+              leftSection={<Link2 size={14} />}
+              onClick={() => setLinkMode((current) => !current)}
+            >
+              {tr("profileEditor.photo.link")}
+            </Button>
+            {value && (
+              <Button
+                size="xs"
+                variant="subtle"
+                color="red"
+                leftSection={<Trash2 size={14} />}
+                onClick={() => {
+                  field.set(undefined);
+                  setProblem(undefined);
+                }}
+              >
+                {tr("profileEditor.photo.remove")}
+              </Button>
+            )}
+          </Group>
+          <Text size="xs" c={problem ? "red" : "dimmed"}>
+            {problem ?? tr("profileEditor.photo.hint")}
+          </Text>
+        </Stack>
+      </Group>
+      {linkMode && (
+        <TextInput
+          placeholder="https://example.com/photo.jpg"
+          value={isData ? "" : value}
+          onChange={(event) => field.set(event.currentTarget.value)}
+          type="url"
+          {...shown}
+        />
+      )}
+    </Stack>
+  );
+}
+
+/** Sentences such as highlights: sortable rows of growing text areas. */
+export function StringListField({
+  path,
+  label,
+  addLabel,
+  placeholder,
+}: FieldProps & { addLabel: string }) {
+  const { tr } = useProfileT();
+  return (
+    <Stack gap={4}>
+      <Text size="sm" fw={500}>
+        {label}
+      </Text>
+      <ArrayEditor<string>
+        path={path}
+        createItem={() => ""}
+        addLabel={addLabel}
+        emptyText={tr("profileEditor.array.emptyList")}
+        renderItem={(index) => (
+          <LongTextField
+            path={[...path, index]}
+            label=""
+            placeholder={placeholder}
+            minRows={1}
+          />
+        )}
+      />
+    </Stack>
+  );
+}
