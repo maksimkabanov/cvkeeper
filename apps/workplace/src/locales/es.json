@@ -26,6 +26,7 @@
     "errorInvalid": "Correo electrónico o contraseña incorrectos",
     "errorEmailExists": "Ya existe una cuenta con este correo electrónico",
     "errorGeneric": "Algo salió mal. Por favor, inténtalo de nuevo.",
+    "errorTooManyAttempts": "Demasiados intentos. Espera un minuto e inténtalo de nuevo.",
     "forgotPassword": "¿Olvidaste tu contraseña?",
     "forgotTitle": "Restablecer contraseña",
     "forgotSubtitle": "Introduce tu email y te enviaremos un código de 6 dígitos",

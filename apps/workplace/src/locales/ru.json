@@ -26,6 +26,7 @@
     "errorInvalid": "Неверный email или пароль",
     "errorEmailExists": "Аккаунт с таким email уже существует",
     "errorGeneric": "Что-то пошло не так. Пожалуйста, попробуйте еще раз.",
+    "errorTooManyAttempts": "Слишком много попыток. Подождите минуту и попробуйте снова.",
     "forgotPassword": "Забыли пароль?",
     "forgotTitle": "Восстановление пароля",
     "forgotSubtitle": "Введите email, и мы пришлём 6-значный код",
