@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseResumeFile, resumeFile, titleForImport } from "./transfer";
+import { foldPaths, parseResumeFile, resumeFile, titleForImport } from "./transfer";
 
 describe("parseResumeFile", () => {
   it("rejects text that is not JSON or not an object", () => {
@@ -18,20 +18,55 @@ describe("parseResumeFile", () => {
       status: "ok",
       content: { basics: { name: "Jane" }, work: [{ name: "Acme" }] },
       removed: ["basics.age", "work[0].accomplishments"],
+      repairs: [],
     });
   });
 
-  it("returns issues for values the API would reject", () => {
+  it("imports a file from another tool, fixing what it can and leaving out the rest", () => {
     const result = parseResumeFile(
-      JSON.stringify({ basics: { email: "nope", name: "n".repeat(201) } }),
+      JSON.stringify({
+        id: "d8225f73",
+        basics: { name: "Jane", email: "nope", url: "github.com/jane" },
+        work: [
+          { id: "1", name: "Acme", startDate: "Apr 2022", endDate: "Present", technologies: [] },
+          { id: "2", name: "Globex", startDate: "03/04/2020", endDate: "sometime" },
+        ],
+      }),
     );
-    expect(result).toMatchObject({
-      status: "invalid",
-      issues: [
-        { path: "basics.email", code: "invalidEmail" },
-        { path: "basics.name", code: "tooLong", limit: 200 },
+    expect(result).toEqual({
+      status: "ok",
+      content: {
+        basics: { name: "Jane", url: "https://github.com/jane" },
+        work: [
+          { name: "Acme", startDate: "2022-04" },
+          { name: "Globex", startDate: "2020" },
+        ],
+      },
+      removed: ["id", "work[0].id", "work[0].technologies", "work[1].id"],
+      repairs: [
+        { path: "basics.email", kind: "dropped", code: "invalidEmail", from: "nope" },
+        {
+          path: "basics.url",
+          kind: "fixed",
+          from: "github.com/jane",
+          to: "https://github.com/jane",
+        },
+        { path: "work[0].startDate", kind: "fixed", from: "Apr 2022", to: "2022-04" },
+        { path: "work[0].endDate", kind: "dropped", code: "invalidDate", from: "Present" },
+        { path: "work[1].startDate", kind: "yearOnly", from: "03/04/2020", to: "2020" },
+        { path: "work[1].endDate", kind: "dropped", code: "invalidDate", from: "sometime" },
       ],
     });
+  });
+});
+
+describe("foldPaths", () => {
+  it("lists a field of every item once, with a count", () => {
+    expect(foldPaths(["id", "work[0].id", "work[1].id", "work[1].projects[2].id"])).toEqual([
+      { path: "id", count: 1 },
+      { path: "work[].id", count: 2 },
+      { path: "work[].projects[].id", count: 1 },
+    ]);
   });
 });
 
@@ -53,6 +88,7 @@ describe("resumeFile", () => {
       status: "ok",
       content,
       removed: [],
+      repairs: [],
     });
   });
 });

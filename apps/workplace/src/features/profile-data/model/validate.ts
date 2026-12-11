@@ -37,7 +37,7 @@ const EXTRA_FORMATS: Record<string, { pattern: RegExp; code: IssueCode }> = {
   lastModified: { pattern: ISO_DATE_TIME, code: "invalidDateTime" },
 };
 
-function isHttpUrl(value: string): boolean {
+export function isHttpUrl(value: string): boolean {
   try {
     const url = new URL(value);
     return (

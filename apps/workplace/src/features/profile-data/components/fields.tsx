@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ClipboardEvent } from "react";
 import {
   Avatar,
   Button,
@@ -11,11 +11,24 @@ import {
 } from "@mantine/core";
 import { ImageUp, Link2, Trash2 } from "lucide-react";
 import { photoToDataUrl, PhotoTooLargeError } from "../model/image";
+import { normalizeDateInput } from "../model/dates";
+import { splitListItems } from "../model/lines";
 import { schemaAt } from "../model/schema";
 import type { Path } from "../model/types";
 import { useProfileT } from "../i18n";
 import { ArrayEditor } from "./array-editor";
 import { useResumeField } from "./resume-form";
+
+/**
+ * Hints go under the input, so fields side by side stay aligned whether
+ * or not they have a hint.
+ */
+export const HINT_BELOW: ("label" | "input" | "description" | "error")[] = [
+  "label",
+  "input",
+  "description",
+  "error",
+];
 
 type FieldProps = {
   path: Path;
@@ -47,7 +60,16 @@ function useShownError(path: Path) {
 }
 
 /** One-line text: names, titles, emails, URLs, dates. */
-export function TextField({ path, label, description, placeholder }: FieldProps) {
+export function TextField({
+  path,
+  label,
+  description,
+  placeholder,
+  normalize,
+}: FieldProps & {
+  /** Rewrites the value when the user leaves the field; `undefined` clears it. */
+  normalize?: (value: string) => string | undefined;
+}) {
   const field = useResumeField<string>(path);
   const schema = schemaAt(path);
   const shown = useShownError(path);
@@ -59,12 +81,20 @@ export function TextField({ path, label, description, placeholder }: FieldProps)
       <TextInput
         label={label}
         description={description}
+        inputWrapperOrder={HINT_BELOW}
         placeholder={placeholder ?? example}
         value={value}
         onChange={(event) => field.set(event.currentTarget.value)}
         maxLength={schema?.maxLength}
         type={schema?.format === "email" ? "email" : schema?.format === "uri" ? "url" : "text"}
         {...shown}
+        onBlur={() => {
+          shown.onBlur();
+          if (normalize && value) {
+            const next = normalize(value);
+            if (next !== value) field.set(next);
+          }
+        }}
       />
       <Counter length={value.length} max={schema?.maxLength} />
     </div>
@@ -78,7 +108,11 @@ export function LongTextField({
   description,
   placeholder,
   minRows = 3,
-}: FieldProps & { minRows?: number }) {
+  onPaste,
+}: FieldProps & {
+  minRows?: number;
+  onPaste?: (event: ClipboardEvent<HTMLTextAreaElement>) => void;
+}) {
   const field = useResumeField<string>(path);
   const schema = schemaAt(path);
   const shown = useShownError(path);
@@ -89,9 +123,11 @@ export function LongTextField({
       <Textarea
         label={label}
         description={description}
+        inputWrapperOrder={HINT_BELOW}
         placeholder={placeholder}
         value={value}
         onChange={(event) => field.set(event.currentTarget.value)}
+        onPaste={onPaste}
         maxLength={schema?.maxLength}
         autosize
         minRows={minRows}
@@ -110,6 +146,7 @@ export function DateField(props: FieldProps) {
     <TextField
       {...props}
       description={props.description ?? tr("profileEditor.hints.date")}
+      normalize={normalizeDateInput}
     />
   );
 }
@@ -143,6 +180,7 @@ export function CountryField({ path, label }: FieldProps) {
     <TextInput
       label={label}
       description={country ?? tr("profileEditor.hints.countryCode")}
+      inputWrapperOrder={HINT_BELOW}
       placeholder="US"
       value={value}
       onChange={(event) => field.set(event.currentTarget.value.toUpperCase())}
@@ -253,15 +291,40 @@ export function ImageField({ path, label }: FieldProps) {
 export function StringListField({
   path,
   label,
+  description,
   addLabel,
   placeholder,
 }: FieldProps & { addLabel: string }) {
   const { tr } = useProfileT();
+  const list = useResumeField<string[]>(path);
+
+  /** A pasted list, e.g. bullets copied from a resume, becomes several items. */
+  const pasteInto = (index: number) => (event: ClipboardEvent<HTMLTextAreaElement>) => {
+    const pasted = event.clipboardData.getData("text");
+    const parts = splitListItems(pasted);
+    if (parts.length <= 1 && parts[0] === pasted.trim()) return;
+
+    event.preventDefault();
+    const items = list.value ?? [];
+    const current = items[index] ?? "";
+    const { selectionStart, selectionEnd } = event.currentTarget;
+    const composed =
+      current.slice(0, selectionStart) + pasted + current.slice(selectionEnd);
+    const next = [...items];
+    next.splice(index, 1, ...splitListItems(composed));
+    list.set(next);
+  };
+
   return (
     <Stack gap={4}>
       <Text size="sm" fw={500}>
         {label}
       </Text>
+      {description && (
+        <Text size="xs" c="dimmed">
+          {description}
+        </Text>
+      )}
       <ArrayEditor<string>
         path={path}
         createItem={() => ""}
@@ -273,6 +336,7 @@ export function StringListField({
             label=""
             placeholder={placeholder}
             minRows={1}
+            onPaste={pasteInto(index)}
           />
         )}
       />

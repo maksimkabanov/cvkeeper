@@ -128,7 +128,7 @@
     "rejected": "El servidor rechazó el perfil",
     "present": "actualidad",
     "hints": {
-      "date": "AAAA-MM-DD, AAAA-MM o AAAA",
+      "date": "AAAA-MM-DD, AAAA-MM, AAAA o p. ej. abr 2022",
       "countryCode": "Código de dos letras, p. ej. ES, MX, US"
     },
     "photo": {
@@ -175,15 +175,20 @@
     },
     "import": {
       "failedTitle": "No se puede importar este archivo",
-      "invalid": "{count} valor(es) no cumplen los límites. Corrígelos en el archivo e inténtalo de nuevo:",
       "invalidJson": "El archivo no es un JSON válido.",
       "notObject": "El archivo debe contener un objeto JSON Resume.",
-      "removedTitle": "Se omitieron {count} campo(s)",
-      "removedText": "No forman parte de JSON Resume:",
-      "andMore": "y {count} más",
+      "removedTitle": "Omitido: no forma parte de JSON Resume ({count})",
+      "removedText": "El editor y la API solo aceptan campos del estándar JSON Resume.",
       "replaceTitle": "¿Reemplazar el contenido del perfil?",
       "replaceText": "El contenido de este perfil se reemplazará con el archivo. No se guarda nada hasta que pulses Guardar.",
-      "replace": "Reemplazar"
+      "replace": "Reemplazar",
+      "reportTitle": "Importado con cambios",
+      "reportText": "Todo lo demás se importó tal cual.",
+      "fixedTitle": "Corregido ({count})",
+      "droppedTitle": "No importado: no se pudo leer ({count})",
+      "yearOnly": "{from} → {to}: no se distingue el día del mes",
+      "truncated": "acortado a {limit} caracteres",
+      "limited": "se mantienen los primeros {limit}"
     },
     "fields": {
       "name": "Nombre",
@@ -260,17 +265,22 @@
           "highlights": "Logros"
         },
         "placeholders": {
-          "url": "https://"
+          "url": "https://",
+          "description": "Startup fintech, 50 personas"
         },
         "hints": {
-          "endDate": "Vacío si sigues trabajando aquí"
+          "endDate": "Vacío si sigues trabajando aquí",
+          "highlights": "Pega una lista con viñetas y se dividirá en líneas separadas; las viñetas las pone la plantilla."
         }
       },
       "volunteer": {
         "title": "Voluntariado",
         "description": "Trabajo no remunerado y funciones comunitarias.",
         "add": "Añadir voluntariado",
-        "empty": "Aún no hay voluntariado."
+        "empty": "Aún no hay voluntariado.",
+        "hints": {
+          "highlights": "Pega una lista con viñetas y se dividirá en líneas separadas; las viñetas las pone la plantilla."
+        }
       },
       "education": {
         "title": "Educación",
@@ -309,6 +319,9 @@
         },
         "placeholders": {
           "type": "aplicación"
+        },
+        "hints": {
+          "highlights": "Pega una lista con viñetas y se dividirá en líneas separadas; las viñetas las pone la plantilla."
         }
       },
       "awards": {

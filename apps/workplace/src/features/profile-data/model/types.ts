@@ -20,3 +20,12 @@ export function pathKey(path: Path): string {
     return key ? `${key}.${part}` : part;
   }, "");
 }
+
+/** The path of a key made by `pathKey`: `work[2].name` → `["work", 2, "name"]`. */
+export function parsePath(key: string): Path {
+  const path: (string | number)[] = [];
+  for (const [, name, index] of key.matchAll(/([^.[\]]+)|\[(\d+)\]/g)) {
+    path.push(index !== undefined ? Number(index) : name);
+  }
+  return path;
+}
