@@ -7,9 +7,10 @@ import { CommonAuthModule } from '@repo/common-auth';
 import { JwtRefreshGuard, JwtRefreshStrategy } from './jwt-refresh.strategy';
 import { EmailCodeService } from './email-codes/email-code.service';
 import { MailService } from './mail/mail.service';
+import { RateLimitModule } from './rate-limits';
 
 @Module({
-  imports: [JwtModule.register({}), CommonAuthModule],
+  imports: [JwtModule.register({}), CommonAuthModule, RateLimitModule],
   controllers: [AuthController],
   providers: [
     AuthService,

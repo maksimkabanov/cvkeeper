@@ -9,6 +9,7 @@ import {
   MinLength,
 } from 'class-validator';
 import { EMAIL_CODE_PATTERN } from '../email-codes/email-code.service';
+import { NormalizeEmail } from '../email';
 import { User } from '../generated/dto/user';
 import { SafeUser } from '../types';
 
@@ -22,6 +23,7 @@ export class LoginDto {
     description: 'User email',
     example: 'user@example.com',
   })
+  @NormalizeEmail()
   @IsEmail()
   email!: string;
 
@@ -61,6 +63,7 @@ export class RegisterDto {
     type: String,
     example: 'user@example.com',
   })
+  @NormalizeEmail()
   @IsEmail()
   email!: string;
 
@@ -76,6 +79,7 @@ export class RegisterDto {
 
 export class EmailDto {
   @ApiProperty({ type: String, example: 'user@example.com' })
+  @NormalizeEmail()
   @IsEmail()
   email!: string;
 }
@@ -89,6 +93,7 @@ const codeProperty = {
 
 export class VerifyEmailDto {
   @ApiProperty({ type: String, example: 'user@example.com' })
+  @NormalizeEmail()
   @IsEmail()
   email!: string;
 
@@ -110,6 +115,7 @@ export class VerifyEmailDto {
 
 export class ResetPasswordDto {
   @ApiProperty({ type: String, example: 'user@example.com' })
+  @NormalizeEmail()
   @IsEmail()
   email!: string;
 
@@ -154,29 +160,10 @@ export class LogoutDto {
 // RESPONSE DTOs
 // ==========================================
 
-export class TokensDto {
-  @ApiProperty({
-    type: String,
-    example: 'eyJhbGciOiJIUzI1NiIsIn...',
-  })
-  accessToken!: string;
-
-  @ApiProperty({
-    type: String,
-    example: 'dGhpcy1pcy1hLXJlZnJlc2gtdG9rZW4=',
-  })
-  refreshToken!: string;
-}
-
+/** Body of a sign-in answer. The tokens travel only in httpOnly cookies. */
 export class LoginResult {
-  @ApiProperty({
-    type: () => User,
-    nullable: true,
-  })
-  user!: SafeUser | null;
-
-  @ApiProperty({ type: () => TokensDto })
-  tokens!: TokensDto;
+  @ApiProperty({ type: () => User })
+  user!: SafeUser;
 }
 
 export class UserProfileResponseDto {

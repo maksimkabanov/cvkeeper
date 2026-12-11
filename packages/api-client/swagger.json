@@ -1630,68 +1630,44 @@
                   "type": "object",
                   "properties": {
                     "user": {
-                      "nullable": true,
-                      "type": "object",
-                      "allOf": [
-                        {
-                          "type": "object",
-                          "properties": {
-                            "id": {
-                              "type": "string"
-                            },
-                            "name": {
-                              "type": "string"
-                            },
-                            "email": {
-                              "type": "string"
-                            },
-                            "emailVerified": {
-                              "format": "date-time",
-                              "type": "string"
-                            },
-                            "passwordHash": {
-                              "type": "string"
-                            },
-                            "createdAt": {
-                              "format": "date-time",
-                              "type": "string"
-                            },
-                            "updatedAt": {
-                              "format": "date-time",
-                              "type": "string"
-                            }
-                          },
-                          "required": [
-                            "id",
-                            "name",
-                            "email",
-                            "createdAt",
-                            "updatedAt"
-                          ]
-                        }
-                      ]
-                    },
-                    "tokens": {
                       "type": "object",
                       "properties": {
-                        "accessToken": {
-                          "type": "string",
-                          "example": "eyJhbGciOiJIUzI1NiIsIn..."
+                        "id": {
+                          "type": "string"
                         },
-                        "refreshToken": {
-                          "type": "string",
-                          "example": "dGhpcy1pcy1hLXJlZnJlc2gtdG9rZW4="
+                        "name": {
+                          "type": "string"
+                        },
+                        "email": {
+                          "type": "string"
+                        },
+                        "emailVerified": {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "passwordHash": {
+                          "type": "string"
+                        },
+                        "createdAt": {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "updatedAt": {
+                          "format": "date-time",
+                          "type": "string"
                         }
                       },
                       "required": [
-                        "accessToken",
-                        "refreshToken"
+                        "id",
+                        "name",
+                        "email",
+                        "createdAt",
+                        "updatedAt"
                       ]
                     }
                   },
                   "required": [
-                    "user",
-                    "tokens"
+                    "user"
                   ]
                 }
               }
@@ -1705,6 +1681,9 @@
           },
           "403": {
             "description": "Email is not verified; a new verification code is sent (at most once a minute)"
+          },
+          "429": {
+            "description": "Too many requests from this IP; try again in a minute"
           },
           "500": {
             "description": "Internal Server Error"
@@ -1775,6 +1754,9 @@
           },
           "409": {
             "description": "Email already registered"
+          },
+          "429": {
+            "description": "Too many requests from this IP; try again in a minute"
           }
         },
         "summary": "User registration",
@@ -1827,68 +1809,44 @@
                   "type": "object",
                   "properties": {
                     "user": {
-                      "nullable": true,
-                      "type": "object",
-                      "allOf": [
-                        {
-                          "type": "object",
-                          "properties": {
-                            "id": {
-                              "type": "string"
-                            },
-                            "name": {
-                              "type": "string"
-                            },
-                            "email": {
-                              "type": "string"
-                            },
-                            "emailVerified": {
-                              "format": "date-time",
-                              "type": "string"
-                            },
-                            "passwordHash": {
-                              "type": "string"
-                            },
-                            "createdAt": {
-                              "format": "date-time",
-                              "type": "string"
-                            },
-                            "updatedAt": {
-                              "format": "date-time",
-                              "type": "string"
-                            }
-                          },
-                          "required": [
-                            "id",
-                            "name",
-                            "email",
-                            "createdAt",
-                            "updatedAt"
-                          ]
-                        }
-                      ]
-                    },
-                    "tokens": {
                       "type": "object",
                       "properties": {
-                        "accessToken": {
-                          "type": "string",
-                          "example": "eyJhbGciOiJIUzI1NiIsIn..."
+                        "id": {
+                          "type": "string"
                         },
-                        "refreshToken": {
-                          "type": "string",
-                          "example": "dGhpcy1pcy1hLXJlZnJlc2gtdG9rZW4="
+                        "name": {
+                          "type": "string"
+                        },
+                        "email": {
+                          "type": "string"
+                        },
+                        "emailVerified": {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "passwordHash": {
+                          "type": "string"
+                        },
+                        "createdAt": {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "updatedAt": {
+                          "format": "date-time",
+                          "type": "string"
                         }
                       },
                       "required": [
-                        "accessToken",
-                        "refreshToken"
+                        "id",
+                        "name",
+                        "email",
+                        "createdAt",
+                        "updatedAt"
                       ]
                     }
                   },
                   "required": [
-                    "user",
-                    "tokens"
+                    "user"
                   ]
                 }
               }
@@ -1896,6 +1854,9 @@
           },
           "400": {
             "description": "Invalid or expired code"
+          },
+          "429": {
+            "description": "Too many requests from this IP; try again in a minute"
           }
         },
         "summary": "Confirm the email with a code and sign in",
@@ -1947,6 +1908,9 @@
                 }
               }
             }
+          },
+          "429": {
+            "description": "Too many requests from this IP; try again in a minute"
           }
         },
         "summary": "Send a new email verification code",
@@ -1998,6 +1962,9 @@
                 }
               }
             }
+          },
+          "429": {
+            "description": "Too many requests from this IP; try again in a minute"
           }
         },
         "summary": "Send a password reset code",
@@ -2066,6 +2033,9 @@
           },
           "400": {
             "description": "Invalid or expired code"
+          },
+          "429": {
+            "description": "Too many requests from this IP; try again in a minute"
           }
         },
         "summary": "Set a new password with a reset code",
@@ -2095,9 +2065,61 @@
         "parameters": [],
         "responses": {
           "201": {
-            "description": ""
+            "description": "New cookies set",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "user": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "email": {
+                          "type": "string"
+                        },
+                        "emailVerified": {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "passwordHash": {
+                          "type": "string"
+                        },
+                        "createdAt": {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "updatedAt": {
+                          "format": "date-time",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name",
+                        "email",
+                        "createdAt",
+                        "updatedAt"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "user"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid or expired refresh token"
           }
         },
+        "summary": "Rotate the refresh token and issue a new access token",
         "tags": [
           "auth"
         ]

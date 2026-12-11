@@ -1,11 +1,24 @@
-import { INestApplication, ValidationPipe } from '@nestjs/common';
+import { ValidationPipe } from '@nestjs/common';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import cookieParser from 'cookie-parser';
+
+/**
+ * Proxies whose `X-Forwarded-For` is believed: the gateway runs on the same
+ * host or in a private (Docker) network. Then `req.ip`, which rate limits
+ * count by, is the client's address rather than the gateway's. A client
+ * cannot spoof it: the gateway appends the real address it sees.
+ */
+export const TRUSTED_PROXIES = 'loopback, linklocal, uniquelocal';
 
 /**
  * App-wide HTTP setup shared by `main.ts` and tests, so tests exercise the
  * same pipeline as production.
  */
-export function configureApp(app: INestApplication): INestApplication {
+export function configureApp(
+  app: NestExpressApplication,
+): NestExpressApplication {
+  app.set('trust proxy', TRUSTED_PROXIES);
+
   // The refresh strategy and logout read tokens from `req.cookies`
   app.use(cookieParser());
 

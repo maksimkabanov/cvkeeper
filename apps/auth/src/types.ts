@@ -1,32 +1,19 @@
 import { User } from './generated/client';
-import type { LoginResult } from './dto/auth.dto';
+
+export type SafeUser = Omit<User, 'passwordHash'>;
 
 export type AuthTokens = {
   accessToken: string;
   refreshToken: string;
-  expiresIn: number;
-  tokenType: 'Bearer';
 };
 
-export class AuthError extends Error {
-  constructor(
-    message: string,
-    readonly code:
-      | 'INVALID_CREDENTIALS'
-      | 'EMAIL_EXISTS'
-      | 'INVALID_REFRESH'
-      | 'USER_NOT_FOUND',
-  ) {
-    super(message);
-    this.name = 'AuthError';
-  }
-}
-
-export type SafeUser = Omit<User, 'passwordHash'>;
-
 /**
- * Result of login, register and refresh inside the auth service. `persistent`
- * is the "remember me" choice: the controller uses it to pick cookie lifetimes
- * and does not send it to the client.
+ * Result of a sign-in inside the auth service. The controller puts `tokens`
+ * into httpOnly cookies, picks their lifetimes by `persistent` (the "remember
+ * me" choice) and sends only `user` in the body.
  */
-export type AuthSession = LoginResult & { persistent: boolean };
+export type AuthSession = {
+  user: SafeUser;
+  tokens: AuthTokens;
+  persistent: boolean;
+};

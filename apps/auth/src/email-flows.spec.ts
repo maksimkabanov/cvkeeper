@@ -7,11 +7,18 @@ import {
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
+import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';
 
 import { createFakePrisma } from '../test/fake-prisma';
 import { AuthService } from './app.service';
-import { ResetPasswordDto, VerifyEmailDto } from './dto/auth.dto';
+import {
+  EmailDto,
+  LoginDto,
+  RegisterDto,
+  ResetPasswordDto,
+  VerifyEmailDto,
+} from './dto/auth.dto';
 import {
   EMAIL_CODE_RESEND_COOLDOWN_MS,
   EmailCodeService,
@@ -356,6 +363,98 @@ describe('email verification and password reset', () => {
       });
 
       expect(await validate(dto)).toHaveLength(0);
+    });
+
+    it.each([
+      LoginDto,
+      RegisterDto,
+      EmailDto,
+      VerifyEmailDto,
+      ResetPasswordDto,
+    ])('%p trims and lower-cases the email', (Dto) => {
+      const dto = plainToInstance(Dto, { email: '  User@Example.COM ' });
+
+      expect(dto.email).toBe(EMAIL);
+    });
+  });
+
+  describe('email case', () => {
+    it('stores the email lower-cased and signs in with any case', async () => {
+      const { fake, service, lastCode } = setup();
+      await service.register({
+        name: 'Test User',
+        email: 'User@Example.com',
+        password: PASSWORD,
+      });
+      await service.verifyEmail({
+        email: 'USER@example.com',
+        code: lastCode(),
+      });
+
+      expect(fake.user.rows[0].email).toBe(EMAIL);
+      await expect(
+        service.login({ email: 'User@EXAMPLE.com', password: PASSWORD }),
+      ).resolves.toHaveProperty('user.email', EMAIL);
+    });
+
+    it('refuses an email that differs from a registered one only by case', async () => {
+      const { service } = setup();
+      await register(service);
+
+      await expect(
+        service.register({
+          name: 'Other',
+          email: 'USER@EXAMPLE.COM',
+          password: PASSWORD,
+        }),
+      ).rejects.toThrow(ConflictException);
+    });
+  });
+
+  describe('refresh', () => {
+    it('rotates a refresh token for only one of two parallel requests', async () => {
+      const { service } = await verifiedUser();
+      const { tokens, user } = await service.login({
+        email: EMAIL,
+        password: PASSWORD,
+      });
+      const userId = user.id;
+
+      const results = await Promise.allSettled([
+        service.refresh(userId, tokens.refreshToken),
+        service.refresh(userId, tokens.refreshToken),
+      ]);
+
+      expect(results.map((result) => result.status).sort()).toEqual([
+        'fulfilled',
+        'rejected',
+      ]);
+      const failure = results.find((result) => result.status === 'rejected');
+      expect(failure?.reason).toBeInstanceOf(UnauthorizedException);
+    });
+
+    it('rejects a token that was already rotated', async () => {
+      const { service } = await verifiedUser();
+      const { tokens, user } = await service.login({
+        email: EMAIL,
+        password: PASSWORD,
+      });
+      await service.refresh(user.id, tokens.refreshToken);
+
+      await expect(
+        service.refresh(user.id, tokens.refreshToken),
+      ).rejects.toThrow(UnauthorizedException);
+    });
+
+    it('issues distinct refresh tokens within the same second', async () => {
+      const { fake, service } = await verifiedUser();
+
+      const first = await service.login({ email: EMAIL, password: PASSWORD });
+      const second = await service.login({ email: EMAIL, password: PASSWORD });
+
+      expect(first.tokens.refreshToken).not.toBe(second.tokens.refreshToken);
+      const hashes = fake.refreshToken.rows.map((row) => row.tokenHash);
+      expect(new Set(hashes).size).toBe(hashes.length);
     });
   });
 });

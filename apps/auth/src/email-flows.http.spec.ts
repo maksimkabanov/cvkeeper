@@ -1,12 +1,12 @@
 import { generateKeyPairSync } from 'node:crypto';
-import { INestApplication } from '@nestjs/common';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
-import type { App } from 'supertest/types';
 
 import { createFakePrisma } from '../test/fake-prisma';
 import { AppModule } from './app.module';
 import { configureApp } from './configure-app';
+import { CREDENTIAL_ATTEMPTS_PER_WINDOW } from './rate-limits';
 import { MailMessage, MailService } from './mail/mail.service';
 import { PrismaService } from './prisma.service';
 
@@ -17,7 +17,7 @@ describe('email flows over HTTP', () => {
   const saved = Object.fromEntries(
     ENV_NAMES.map((name) => [name, process.env[name]]),
   );
-  let app: INestApplication<App>;
+  let app: NestExpressApplication;
   const sent: MailMessage[] = [];
 
   beforeAll(async () => {
@@ -41,7 +41,9 @@ describe('email flows over HTTP', () => {
         },
       })
       .compile();
-    app = configureApp(moduleRef.createNestApplication());
+    app = configureApp(
+      moduleRef.createNestApplication<NestExpressApplication>(),
+    );
     await app.init();
   });
 
@@ -71,7 +73,23 @@ describe('email flows over HTTP', () => {
       .post('/api/auth/verify-email')
       .send({ email: EMAIL, code })
       .expect(200);
-    expect(String(verified.headers['set-cookie'])).toContain('access_token=');
+    const cookies = String(verified.headers['set-cookie']);
+    expect(cookies).toContain('access_token=');
+    expect(cookies).toContain('refresh_token=');
+    expect(cookies).toContain('HttpOnly');
+    // The tokens travel only in httpOnly cookies, never in the body
+    expect(verified.body).toEqual({
+      user: expect.objectContaining({ email: EMAIL }),
+    });
+    expect(JSON.stringify(verified.body)).not.toContain('Token');
+  });
+
+  it('treats the email case-insensitively', async () => {
+    const response = await request(app.getHttpServer())
+      .post('/api/auth/login')
+      .send({ email: '  USER@Example.com', password: 'password123' })
+      .expect(200);
+    expect(response.body.user.email).toBe(EMAIL);
   });
 
   it('rejects a malformed code with 400', async () => {
@@ -94,5 +112,21 @@ describe('email flows over HTTP', () => {
       .send({ email: 'nobody@example.com' })
       .expect(200);
     expect(response.body).toEqual({ success: true });
+  });
+
+  // Last: it uses up the login limit of the test client's address
+  it('limits sign-in attempts per client address', async () => {
+    const attempt = (ip: string) =>
+      request(app.getHttpServer())
+        .post('/api/auth/login')
+        .set('X-Forwarded-For', ip)
+        .send({ email: EMAIL, password: 'wrong-password' });
+
+    for (let i = 0; i < CREDENTIAL_ATTEMPTS_PER_WINDOW; i++) {
+      expect((await attempt('203.0.113.7')).status).toBe(401);
+    }
+    expect((await attempt('203.0.113.7')).status).toBe(429);
+    // Behind the gateway each client has its own counter
+    expect((await attempt('203.0.113.8')).status).toBe(401);
   });
 });
