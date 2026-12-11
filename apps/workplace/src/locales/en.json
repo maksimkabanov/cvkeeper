@@ -25,7 +25,25 @@
     "backToLogin": "Login",
     "errorInvalid": "Invalid email or password",
     "errorEmailExists": "An account with this email already exists",
-    "errorGeneric": "Something went wrong. Please try again."
+    "errorGeneric": "Something went wrong. Please try again.",
+    "forgotPassword": "Forgot password?",
+    "forgotTitle": "Reset your password",
+    "forgotSubtitle": "Enter your email and we will send you a 6-digit code",
+    "sendCodeButton": "Send code",
+    "verifyTitle": "Confirm your email",
+    "codeSentTo": "We sent a 6-digit code to {email}",
+    "codeLabel": "Code from the email",
+    "verifyButton": "Confirm",
+    "resendCode": "Send a new code",
+    "resendIn": "You can request a new code in {seconds} s",
+    "codeResent": "A new code has been sent",
+    "resetTitle": "Set a new password",
+    "newPasswordLabel": "New password",
+    "repeatPasswordLabel": "Repeat the new password",
+    "resetButton": "Save password",
+    "backToSignIn": "Back to sign in",
+    "errorInvalidCode": "Invalid or expired code",
+    "errorPasswordsDiffer": "Passwords do not match"
   },
   "workplace": {
     "title": "Workplace",
@@ -67,6 +85,7 @@
       "title": "Active Resumes",
       "description": "Live pairs of data and layout. Open to make real-time adjustments and pull ready PDFs.",
       "empty": "No combined resumes yet. Bridge a profile and a template together to spin up a live preview."
-    }
+    },
+    "logout": "Sign out"
   }
 }

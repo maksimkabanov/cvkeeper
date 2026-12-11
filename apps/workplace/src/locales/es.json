@@ -25,7 +25,25 @@
     "toLogin": "Autorizarse",
     "errorInvalid": "Correo electrónico o contraseña incorrectos",
     "errorEmailExists": "Ya existe una cuenta con este correo electrónico",
-    "errorGeneric": "Algo salió mal. Por favor, inténtalo de nuevo."
+    "errorGeneric": "Algo salió mal. Por favor, inténtalo de nuevo.",
+    "forgotPassword": "¿Olvidaste tu contraseña?",
+    "forgotTitle": "Restablecer contraseña",
+    "forgotSubtitle": "Introduce tu email y te enviaremos un código de 6 dígitos",
+    "sendCodeButton": "Enviar código",
+    "verifyTitle": "Confirma tu email",
+    "codeSentTo": "Hemos enviado un código de 6 dígitos a {email}",
+    "codeLabel": "Código del email",
+    "verifyButton": "Confirmar",
+    "resendCode": "Enviar un código nuevo",
+    "resendIn": "Podrás pedir un código nuevo en {seconds} s",
+    "codeResent": "Se ha enviado un código nuevo",
+    "resetTitle": "Nueva contraseña",
+    "newPasswordLabel": "Nueva contraseña",
+    "repeatPasswordLabel": "Repite la nueva contraseña",
+    "resetButton": "Guardar contraseña",
+    "backToSignIn": "Volver a iniciar sesión",
+    "errorInvalidCode": "Código incorrecto o caducado",
+    "errorPasswordsDiffer": "Las contraseñas no coinciden"
   },
   "workplace": {
     "title": "Espacio de trabajo",
@@ -67,6 +85,7 @@
       "title": "Currículums activos",
       "description": "Pares en vivo de datos y diseño. Ábrelos para hacer ajustes en tiempo real y descargar PDFs listos.",
       "empty": "Aún no hay currículums combinados. Conecta un perfil y una plantilla para activar una vista previa en vivo."
-    }
+    },
+    "logout": "Cerrar sesión"
   }
 }

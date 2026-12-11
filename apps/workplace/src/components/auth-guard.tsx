@@ -1,21 +1,52 @@
-import React, { useEffect, useState } from "react";
+import React, { createContext, useContext, useEffect, useState } from "react";
 import { AuthService } from "@repo/api-client";
-import { AuthCard, type AuthSubmitData } from "@repo/ui/components/auth-card";
+import {
+  AuthCard,
+  type AuthSubmitData,
+  type AuthSubmitResult,
+  type ResetPasswordData,
+} from "@repo/ui/components/auth-card";
 import { useTranslation } from "@repo/i18n";
+
+type AuthContextValue = {
+  /** Ends the session on the server and returns to the sign-in card. */
+  logout: () => Promise<void>;
+};
+
+const AuthContext = createContext<AuthContextValue | null>(null);
+
+export function useAuth(): AuthContextValue {
+  const context = useContext(AuthContext);
+  if (!context) throw new Error("useAuth must be used inside AuthGuard");
+  return context;
+}
+
+/** HTTP status of a failed API call, if it has one. */
+function statusOf(err: unknown): number | undefined {
+  const e = err as { status?: number; response?: { status?: number } } | null;
+  return e?.status ?? e?.response?.status;
+}
 
 export function AuthGuard({ children }: { children: React.ReactNode }) {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
   const { t } = useTranslation();
 
-  // 1. Проверяем текущую сессию при загрузке
+  // Check the current session on load
   useEffect(() => {
     AuthService.authControllerMe()
       .then(() => setIsAuthenticated(true))
       .catch(() => setIsAuthenticated(false));
   }, []);
 
-  // 2. Обрабатываем сабмит из "глупого" AuthCard
-  const handleAuthSubmit = async (data: AuthSubmitData, isLogin: boolean) => {
+  const generic = () =>
+    new Error(t("authCard.errorGeneric", "Something went wrong."));
+  const invalidCode = () =>
+    new Error(t("authCard.errorInvalidCode", "Invalid or expired code"));
+
+  const handleAuthSubmit = async (
+    data: AuthSubmitData,
+    isLogin: boolean,
+  ): Promise<AuthSubmitResult> => {
     try {
       if (isLogin) {
         await AuthService.authControllerLogin({
@@ -23,38 +54,92 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
           password: data.password,
           rememberMe: data.rememberMe,
         });
-      } else {
-        await AuthService.authControllerRegister({
-          name: data.name || "",
-          email: data.email,
-          password: data.password,
-          rememberMe: data.rememberMe,
-        });
+        setIsAuthenticated(true);
+        return;
       }
-      // Если всё успешно — пускаем пользователя
-      setIsAuthenticated(true);
-    } catch (err: any) {
-      // 3. Обработка ошибок. Вытаскиваем статус из клиента (Axios / Fetch)
-      const status = err?.status || err?.response?.status;
-
-      if (isLogin) {
-        // Пробрасываем ошибку дальше в AuthCard с нужным переводом
+      await AuthService.authControllerRegister({
+        name: data.name || "",
+        email: data.email,
+        password: data.password,
+      });
+      // "Remember me" is applied when the code is confirmed
+      return "verify";
+    } catch (err) {
+      const status = statusOf(err);
+      // The email is not verified yet: the server has sent a new code
+      if (isLogin && status === 403) return "verify";
+      if (isLogin && status === 401) {
         throw new Error(
-          status === 401
-            ? t("authCard.errorInvalid", "Неверный email или пароль")
-            : t("authCard.errorGeneric", "Произошла ошибка. Попробуйте позже."),
-        );
-      } else {
-        throw new Error(
-          status === 409
-            ? t("authCard.errorEmailExists", "Email уже занят")
-            : t("authCard.errorGeneric", "Произошла ошибка. Попробуйте позже."),
+          t("authCard.errorInvalid", "Invalid email or password"),
         );
       }
+      if (!isLogin && status === 409) {
+        throw new Error(t("authCard.errorEmailExists", "Email already taken"));
+      }
+      throw generic();
     }
   };
 
-  // Пока проверяем авторизацию — крутим спиннер
+  const handleVerifyEmail = async (
+    email: string,
+    code: string,
+    rememberMe: boolean,
+  ) => {
+    try {
+      await AuthService.authControllerVerifyEmail({ email, code, rememberMe });
+    } catch (err) {
+      throw statusOf(err) === 400 ? invalidCode() : generic();
+    }
+    setIsAuthenticated(true);
+  };
+
+  const handleResendCode = async (email: string) => {
+    try {
+      await AuthService.authControllerResendVerification({ email });
+    } catch {
+      throw generic();
+    }
+  };
+
+  const handleForgotPassword = async (email: string) => {
+    try {
+      await AuthService.authControllerForgotPassword({ email });
+    } catch {
+      throw generic();
+    }
+  };
+
+  const handleResetPassword = async (data: ResetPasswordData) => {
+    try {
+      await AuthService.authControllerResetPassword({
+        email: data.email,
+        code: data.code,
+        password: data.password,
+      });
+    } catch (err) {
+      throw statusOf(err) === 400 ? invalidCode() : generic();
+    }
+    // The reset signs out every device: sign in here with the new password
+    await handleAuthSubmit(
+      {
+        email: data.email,
+        password: data.password,
+        rememberMe: data.rememberMe,
+      },
+      true,
+    );
+  };
+
+  const logout = async () => {
+    try {
+      await AuthService.authControllerLogout();
+    } finally {
+      // Even if the request failed, leave the workplace: the cookies may be gone
+      setIsAuthenticated(false);
+    }
+  };
+
+  // Spinner while the session is being checked
   if (isAuthenticated === null) {
     return (
       <div className="flex h-screen items-center justify-center">
@@ -63,15 +148,22 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
     );
   }
 
-  // Если не авторизован — показываем карточку входа
   if (!isAuthenticated) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-muted/30 p-4">
-        <AuthCard onSubmit={handleAuthSubmit} homeUrl="/" />
+        <AuthCard
+          onSubmit={handleAuthSubmit}
+          onVerifyEmail={handleVerifyEmail}
+          onResendCode={handleResendCode}
+          onForgotPassword={handleForgotPassword}
+          onResetPassword={handleResetPassword}
+          homeUrl="/"
+        />
       </div>
     );
   }
 
-  // Если всё ок — рендерим защищенный контент (рабочее место)
-  return <>{children}</>;
+  return (
+    <AuthContext.Provider value={{ logout }}>{children}</AuthContext.Provider>
+  );
 }
