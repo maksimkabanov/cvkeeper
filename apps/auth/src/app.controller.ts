@@ -9,7 +9,7 @@ import {
   UseGuards,
   Get,
 } from '@nestjs/common';
-import express from 'express';
+import type express from 'express';
 import { ApiTags, ApiOperation, ApiResponse, ApiBody } from '@nestjs/swagger';
 import { AuthService } from './app.service';
 import {
