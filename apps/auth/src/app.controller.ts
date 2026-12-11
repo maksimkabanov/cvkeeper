@@ -9,10 +9,19 @@ import {
   UseGuards,
   Get,
 } from '@nestjs/common';
-import express from 'express';
+import type express from 'express';
 import { ApiTags, ApiOperation, ApiResponse, ApiBody } from '@nestjs/swagger';
 import { AuthService } from './app.service';
-import { LoginResult, LoginDto, RegisterDto } from './dto/auth.dto';
+import {
+  EmailDto,
+  LoginDto,
+  LoginResult,
+  RegisterDto,
+  RegisterResult,
+  ResetPasswordDto,
+  SuccessResponseDto,
+  VerifyEmailDto,
+} from './dto/auth.dto';
 import {
   CurrentUserId,
   CurrentUser,
@@ -63,6 +72,11 @@ export class AuthController {
   })
   @ApiResponse({ status: 400, description: 'Bad Request' })
   @ApiResponse({ status: 401, description: 'Invalid credentials' })
+  @ApiResponse({
+    status: 403,
+    description:
+      'Email is not verified; a new verification code is sent (at most once a minute)',
+  })
   @ApiResponse({ status: 500, description: 'Internal Server Error' })
   async login(
     @Res({ passthrough: true }) res: express.Response,
@@ -74,18 +88,74 @@ export class AuthController {
 
   @Post('register')
   @ApiBody({ type: RegisterDto })
-  @ApiOperation({ summary: 'User registration' })
+  @ApiOperation({
+    summary: 'User registration',
+    description:
+      'Creates an account and emails a verification code. Sign-in happens on verify-email.',
+  })
   @ApiResponse({
     status: 201,
-    description: 'User successfully registered',
-    type: LoginResult,
+    description: 'User registered, verification code sent',
+    type: RegisterResult,
   })
-  async register(
+  @ApiResponse({ status: 409, description: 'Email already registered' })
+  async register(@Body() registerDto: RegisterDto): Promise<RegisterResult> {
+    return this.authService.register(registerDto);
+  }
+
+  @Post('verify-email')
+  @HttpCode(HttpStatus.OK)
+  @ApiBody({ type: VerifyEmailDto })
+  @ApiOperation({ summary: 'Confirm the email with a code and sign in' })
+  @ApiResponse({ status: 200, description: 'Signed in', type: LoginResult })
+  @ApiResponse({ status: 400, description: 'Invalid or expired code' })
+  async verifyEmail(
     @Res({ passthrough: true }) res: express.Response,
-    @Body() registerDto: RegisterDto,
+    @Body() dto: VerifyEmailDto,
   ) {
-    const session = await this.authService.register(registerDto);
+    const session = await this.authService.verifyEmail(dto);
     return this.sendSession(res, session);
+  }
+
+  @Post('resend-verification')
+  @HttpCode(HttpStatus.OK)
+  @ApiBody({ type: EmailDto })
+  @ApiOperation({
+    summary: 'Send a new email verification code',
+    description:
+      'Always answers success, whether or not the account exists. At most one code a minute.',
+  })
+  @ApiResponse({ status: 200, type: SuccessResponseDto })
+  async resendVerification(@Body() dto: EmailDto): Promise<SuccessResponseDto> {
+    return this.authService.resendVerification(dto.email);
+  }
+
+  @Post('forgot-password')
+  @HttpCode(HttpStatus.OK)
+  @ApiBody({ type: EmailDto })
+  @ApiOperation({
+    summary: 'Send a password reset code',
+    description:
+      'Always answers success, whether or not the account exists. At most one code a minute.',
+  })
+  @ApiResponse({ status: 200, type: SuccessResponseDto })
+  async forgotPassword(@Body() dto: EmailDto): Promise<SuccessResponseDto> {
+    return this.authService.forgotPassword(dto.email);
+  }
+
+  @Post('reset-password')
+  @HttpCode(HttpStatus.OK)
+  @ApiBody({ type: ResetPasswordDto })
+  @ApiOperation({
+    summary: 'Set a new password with a reset code',
+    description: 'Signs the user out on every device.',
+  })
+  @ApiResponse({ status: 200, type: SuccessResponseDto })
+  @ApiResponse({ status: 400, description: 'Invalid or expired code' })
+  async resetPassword(
+    @Body() dto: ResetPasswordDto,
+  ): Promise<SuccessResponseDto> {
+    return this.authService.resetPassword(dto);
   }
 
   @Post('logout')

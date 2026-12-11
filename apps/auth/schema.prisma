@@ -40,3 +40,20 @@ model RefreshToken {
 
   @@index([userId])
 }
+/// One-time 6-digit code sent by email. Only the latest unconsumed code of a
+/// user and purpose is valid.
+model EmailCode {
+  id         String           @id @default(cuid())
+  userId     String
+  /// VERIFY_EMAIL or RESET_PASSWORD (see EmailCodePurpose in src/email-codes)
+  purpose    String
+  /// @DtoHide
+  codeHash   String
+  /// Wrong guesses so far; the code stops working at the limit
+  attempts   Int              @default(0)
+  expiresAt  DateTime
+  consumedAt DateTime?
+  createdAt  DateTime         @default(now())
+
+  @@index([userId, purpose])
+}

@@ -1,0 +1,118 @@
+import { Injectable } from '@nestjs/common';
+import * as crypto from 'crypto';
+
+import { PrismaService } from '../prisma.service';
+
+/** What a code is for; stored in `EmailCode.purpose`. */
+export const EmailCodePurpose = {
+  VERIFY_EMAIL: 'VERIFY_EMAIL',
+  RESET_PASSWORD: 'RESET_PASSWORD',
+} as const;
+export type EmailCodePurpose =
+  (typeof EmailCodePurpose)[keyof typeof EmailCodePurpose];
+
+/** A code works for 15 minutes. */
+export const EMAIL_CODE_TTL_MS = 15 * 60 * 1000;
+/** After this many wrong guesses the code stops working. */
+export const EMAIL_CODE_MAX_ATTEMPTS = 5;
+/** A new code of the same purpose can be sent once a minute. */
+export const EMAIL_CODE_RESEND_COOLDOWN_MS = 60 * 1000;
+
+export const EMAIL_CODE_PATTERN = /^\d{6}$/;
+
+/**
+ * One-time 6-digit codes sent by email (email verification, password reset).
+ * Only a SHA-256 hash is stored; a new code replaces the previous one.
+ */
+@Injectable()
+export class EmailCodeService {
+  constructor(private readonly prisma: PrismaService) {}
+
+  /**
+   * Creates a code and returns it in plain text for the email, or `null` when
+   * the previous code of this purpose was sent less than a minute ago (that
+   * code stays valid).
+   */
+  async issue(
+    userId: string,
+    purpose: EmailCodePurpose,
+  ): Promise<string | null> {
+    const now = new Date();
+
+    const latest = await this.prisma.emailCode.findFirst({
+      where: { userId, purpose },
+      orderBy: { createdAt: 'desc' },
+    });
+    if (
+      latest &&
+      now.getTime() - latest.createdAt.getTime() < EMAIL_CODE_RESEND_COOLDOWN_MS
+    ) {
+      return null;
+    }
+
+    await this.prisma.emailCode.updateMany({
+      where: { userId, purpose, consumedAt: null },
+      data: { consumedAt: now },
+    });
+
+    const code = crypto.randomInt(0, 1_000_000).toString().padStart(6, '0');
+    await this.prisma.emailCode.create({
+      data: {
+        userId,
+        purpose,
+        codeHash: this.hash(userId, purpose, code),
+        expiresAt: new Date(now.getTime() + EMAIL_CODE_TTL_MS),
+      },
+    });
+
+    return code;
+  }
+
+  /**
+   * Checks a code and uses it up. Returns `false` for a wrong, expired, used
+   * or over-guessed code. Every check counts as an attempt.
+   */
+  async consume(
+    userId: string,
+    purpose: EmailCodePurpose,
+    code: string,
+  ): Promise<boolean> {
+    if (!EMAIL_CODE_PATTERN.test(code)) return false;
+
+    const now = new Date();
+    const record = await this.prisma.emailCode.findFirst({
+      where: { userId, purpose, consumedAt: null, expiresAt: { gt: now } },
+      orderBy: { createdAt: 'desc' },
+    });
+    if (!record) return false;
+
+    // Count the attempt atomically, so parallel guesses cannot exceed the limit
+    const counted = await this.prisma.emailCode.updateMany({
+      where: {
+        id: record.id,
+        consumedAt: null,
+        attempts: { lt: EMAIL_CODE_MAX_ATTEMPTS },
+      },
+      data: { attempts: { increment: 1 } },
+    });
+    if (counted.count === 0) return false;
+
+    const expected = Buffer.from(record.codeHash, 'hex');
+    const actual = Buffer.from(this.hash(userId, purpose, code), 'hex');
+    if (!crypto.timingSafeEqual(expected, actual)) return false;
+
+    // Only one request may use the code
+    const used = await this.prisma.emailCode.updateMany({
+      where: { id: record.id, consumedAt: null },
+      data: { consumedAt: now },
+    });
+    return used.count === 1;
+  }
+
+  private hash(userId: string, purpose: EmailCodePurpose, code: string) {
+    return crypto
+      .createHash('sha256')
+      .update(`${userId}:${purpose}:${code}`)
+      .digest('hex');
+  }
+}

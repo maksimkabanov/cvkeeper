@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useTranslation } from "@repo/i18n";
 import { Button } from "./ui/button";
 import {
@@ -16,151 +16,374 @@ export interface AuthSubmitData {
   rememberMe: boolean;
 }
 
+export interface ResetPasswordData {
+  email: string;
+  code: string;
+  password: string;
+  rememberMe: boolean;
+}
+
+/**
+ * What the card should show after login or registration: `"verify"` when the
+ * email still needs a code (the server has sent one).
+ */
+export type AuthSubmitResult = "verify" | void;
+
 export interface AuthCardProps {
-  // Вся сетевая логика передается снаружи
-  onSubmit: (data: AuthSubmitData, isLogin: boolean) => Promise<void>;
+  // All network logic comes from outside; callbacks throw an Error whose
+  // message is the text to show.
+  onSubmit: (
+    data: AuthSubmitData,
+    isLogin: boolean,
+  ) => Promise<AuthSubmitResult>;
+  onVerifyEmail: (
+    email: string,
+    code: string,
+    rememberMe: boolean,
+  ) => Promise<void>;
+  onResendCode: (email: string) => Promise<void>;
+  onForgotPassword: (email: string) => Promise<void>;
+  onResetPassword: (data: ResetPasswordData) => Promise<void>;
   onBackToHome?: () => void;
   homeUrl?: string;
   defaultMode?: "login" | "register";
 }
 
+type Mode = "login" | "register" | "verify" | "forgot" | "reset";
+
+/** Seconds before another code can be requested; matches the server. */
+const RESEND_COOLDOWN_S = 60;
+
+const inputClass =
+  "flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm";
+
+function Field({
+  label,
+  children,
+}: {
+  label: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <label className="block space-y-2">
+      <span className="text-sm font-medium">{label}</span>
+      {children}
+    </label>
+  );
+}
+
 export function AuthCard({
   onSubmit,
+  onVerifyEmail,
+  onResendCode,
+  onForgotPassword,
+  onResetPassword,
   onBackToHome,
   homeUrl = "/",
   defaultMode = "login",
 }: AuthCardProps) {
   const { t } = useTranslation();
-  const [mode, setMode] = useState<"login" | "register">(defaultMode);
+  const [mode, setMode] = useState<Mode>(defaultMode);
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [passwordRepeat, setPasswordRepeat] = useState("");
+  const [code, setCode] = useState("");
   const [rememberMe, setRememberMe] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [cooldown, setCooldown] = useState(0);
 
-  const isLogin = mode === "login";
+  useEffect(() => {
+    if (cooldown <= 0) return;
+    const timer = setTimeout(() => setCooldown((s) => s - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [cooldown]);
 
-  const toggleMode = () => {
+  function switchMode(next: Mode) {
     setError(null);
-    setMode((prev) => (prev === "login" ? "register" : "login"));
-  };
+    setNotice(null);
+    setCode("");
+    if (next === "reset" || next === "login" || next === "register") {
+      setPassword("");
+      setPasswordRepeat("");
+    }
+    if (next === "verify" || next === "reset") setCooldown(RESEND_COOLDOWN_S);
+    setMode(next);
+  }
 
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
+  /** Runs a request with the loading state; shows its error, if any. */
+  async function run(action: () => Promise<void>) {
     setError(null);
+    setNotice(null);
     setLoading(true);
-
     try {
-      await onSubmit({ email, password, name, rememberMe }, isLogin);
-    } catch (err: any) {
-      // Приложение выбрасывает ошибку с ключом перевода или текстом
-      setError(err.message || t("authCard.errorGeneric"));
+      await action();
+    } catch (err) {
+      setError(
+        err instanceof Error && err.message
+          ? err.message
+          : t("authCard.errorGeneric"),
+      );
     } finally {
       setLoading(false);
     }
   }
 
+  function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+
+    switch (mode) {
+      case "login":
+      case "register":
+        return run(async () => {
+          const result = await onSubmit(
+            { email, password, name, rememberMe },
+            mode === "login",
+          );
+          if (result === "verify") switchMode("verify");
+        });
+      case "verify":
+        return run(() => onVerifyEmail(email, code, rememberMe));
+      case "forgot":
+        return run(async () => {
+          await onForgotPassword(email);
+          switchMode("reset");
+        });
+      case "reset":
+        if (password !== passwordRepeat) {
+          setError(t("authCard.errorPasswordsDiffer"));
+          return;
+        }
+        return run(() =>
+          onResetPassword({ email, code, password, rememberMe }),
+        );
+    }
+  }
+
+  function resendCode() {
+    return run(async () => {
+      await (mode === "reset" ? onForgotPassword(email) : onResendCode(email));
+      setCooldown(RESEND_COOLDOWN_S);
+      setNotice(t("authCard.codeResent"));
+    });
+  }
+
+  const titles: Record<Mode, [string, string]> = {
+    login: [t("authCard.loginTitle"), t("authCard.loginSubtitle")],
+    register: [t("authCard.registerTitle"), t("authCard.registerSubtitle")],
+    verify: [
+      t("authCard.verifyTitle"),
+      t("authCard.codeSentTo").replace("{email}", email),
+    ],
+    forgot: [t("authCard.forgotTitle"), t("authCard.forgotSubtitle")],
+    reset: [
+      t("authCard.resetTitle"),
+      t("authCard.codeSentTo").replace("{email}", email),
+    ],
+  };
+  const buttons: Record<Mode, string> = {
+    login: t("authCard.signInButton"),
+    register: t("authCard.signUpButton"),
+    verify: t("authCard.verifyButton"),
+    forgot: t("authCard.sendCodeButton"),
+    reset: t("authCard.resetButton"),
+  };
+  const [title, subtitle] = titles[mode];
+  const usesCode = mode === "verify" || mode === "reset";
+
   return (
     <Card className="w-full max-w-md shadow-md">
       <CardHeader>
         <CardTitle className="text-2xl font-bold text-center">
-          {isLogin ? t("authCard.loginTitle") : t("authCard.registerTitle")}
+          {title}
         </CardTitle>
-        <CardDescription className="text-center">
-          {isLogin
-            ? t("authCard.loginSubtitle")
-            : t("authCard.registerSubtitle")}
-        </CardDescription>
+        <CardDescription className="text-center">{subtitle}</CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit} className="space-y-4">
           {error && (
-            <div className="rounded-lg bg-destructive/10 p-3 text-center text-sm font-medium text-destructive">
+            <div
+              role="alert"
+              className="rounded-lg bg-destructive/10 p-3 text-center text-sm font-medium text-destructive"
+            >
               {error}
             </div>
           )}
-
-          {!isLogin && (
-            <div className="space-y-2">
-              <label className="text-sm font-medium">
-                {t("authCard.nameLabel")}
-              </label>
-              <input
-                type="text"
-                required
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
-                disabled={loading}
-              />
+          {notice && (
+            <div
+              role="status"
+              className="rounded-lg bg-primary/10 p-3 text-center text-sm font-medium text-primary"
+            >
+              {notice}
             </div>
           )}
 
-          <div className="space-y-2">
-            <label className="text-sm font-medium">
-              {t("authCard.emailLabel")}
-            </label>
-            <input
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
-              disabled={loading}
-            />
-          </div>
+          {mode === "register" && (
+            <Field label={t("authCard.nameLabel")}>
+              <input
+                type="text"
+                required
+                autoComplete="name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                className={inputClass}
+                disabled={loading}
+              />
+            </Field>
+          )}
 
-          <div className="space-y-2">
-            <label className="text-sm font-medium">
-              {t("authCard.passwordLabel")}
-            </label>
-            <input
-              type="password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
-              disabled={loading}
-            />
-          </div>
+          {(mode === "login" || mode === "register" || mode === "forgot") && (
+            <Field label={t("authCard.emailLabel")}>
+              <input
+                type="email"
+                required
+                autoComplete="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className={inputClass}
+                disabled={loading}
+              />
+            </Field>
+          )}
 
-          <label className="flex cursor-pointer items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              checked={rememberMe}
-              onChange={(e) => setRememberMe(e.target.checked)}
-              className="size-4 cursor-pointer accent-primary"
-              disabled={loading}
-            />
-            {t("authCard.rememberMe")}
-          </label>
+          {usesCode && (
+            <Field label={t("authCard.codeLabel")}>
+              <input
+                type="text"
+                required
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                pattern="\d{6}"
+                maxLength={6}
+                placeholder="000000"
+                value={code}
+                onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
+                className={`${inputClass} text-center font-mono text-lg tracking-[0.5em]`}
+                disabled={loading}
+                autoFocus
+              />
+            </Field>
+          )}
+
+          {(mode === "login" || mode === "register" || mode === "reset") && (
+            <Field
+              label={
+                mode === "reset"
+                  ? t("authCard.newPasswordLabel")
+                  : t("authCard.passwordLabel")
+              }
+            >
+              <input
+                type="password"
+                required
+                minLength={6}
+                autoComplete={
+                  mode === "login" ? "current-password" : "new-password"
+                }
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className={inputClass}
+                disabled={loading}
+              />
+            </Field>
+          )}
+
+          {mode === "reset" && (
+            <Field label={t("authCard.repeatPasswordLabel")}>
+              <input
+                type="password"
+                required
+                minLength={6}
+                autoComplete="new-password"
+                value={passwordRepeat}
+                onChange={(e) => setPasswordRepeat(e.target.value)}
+                className={inputClass}
+                disabled={loading}
+              />
+            </Field>
+          )}
+
+          {mode === "login" && (
+            <div className="text-right text-sm">
+              <button
+                type="button"
+                onClick={() => switchMode("forgot")}
+                className="font-medium text-primary underline cursor-pointer"
+              >
+                {t("authCard.forgotPassword")}
+              </button>
+            </div>
+          )}
+
+          {mode !== "forgot" && (
+            <label className="flex cursor-pointer items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={rememberMe}
+                onChange={(e) => setRememberMe(e.target.checked)}
+                className="size-4 cursor-pointer accent-primary"
+                disabled={loading}
+              />
+              {t("authCard.rememberMe")}
+            </label>
+          )}
 
           <Button
             type="submit"
             className="w-full h-10 mt-2 cursor-pointer"
             disabled={loading}
           >
-            {loading
-              ? t("authCard.loading")
-              : isLogin
-                ? t("authCard.signInButton")
-                : t("authCard.signUpButton")}
+            {loading ? t("authCard.loading") : buttons[mode]}
           </Button>
+
+          {usesCode && (
+            <div className="text-center text-sm text-muted-foreground">
+              {cooldown > 0 ? (
+                t("authCard.resendIn").replace("{seconds}", String(cooldown))
+              ) : (
+                <button
+                  type="button"
+                  onClick={resendCode}
+                  className="font-medium text-primary underline cursor-pointer"
+                  disabled={loading}
+                >
+                  {t("authCard.resendCode")}
+                </button>
+              )}
+            </div>
+          )}
         </form>
 
         <div className="mt-6 text-center text-sm text-muted-foreground">
-          {isLogin
-            ? t("authCard.dontHaveAccount")
-            : t("authCard.alreadyHaveAccount")}{" "}
-          <button
-            type="button"
-            onClick={toggleMode}
-            className="font-medium text-primary underline cursor-pointer"
-          >
-            {isLogin ? t("authCard.toRegister") : t("authCard.toLogin")}
-          </button>
+          {mode === "login" || mode === "register" ? (
+            <>
+              {mode === "login"
+                ? t("authCard.dontHaveAccount")
+                : t("authCard.alreadyHaveAccount")}{" "}
+              <button
+                type="button"
+                onClick={() =>
+                  switchMode(mode === "login" ? "register" : "login")
+                }
+                className="font-medium text-primary underline cursor-pointer"
+              >
+                {mode === "login"
+                  ? t("authCard.toRegister")
+                  : t("authCard.toLogin")}
+              </button>
+            </>
+          ) : (
+            <button
+              type="button"
+              onClick={() => switchMode("login")}
+              className="font-medium text-primary underline cursor-pointer"
+            >
+              {t("authCard.backToSignIn")}
+            </button>
+          )}
         </div>
 
         <div className="mt-2 text-center text-sm text-muted-foreground">

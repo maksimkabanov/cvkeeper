@@ -5,8 +5,10 @@ import {
   IsNotEmpty,
   IsOptional,
   IsString,
+  Matches,
   MinLength,
 } from 'class-validator';
+import { EMAIL_CODE_PATTERN } from '../email-codes/email-code.service';
 import { User } from '../generated/dto/user';
 import { SafeUser } from '../types';
 
@@ -70,6 +72,30 @@ export class RegisterDto {
   @IsString()
   @MinLength(6)
   password!: string;
+}
+
+export class EmailDto {
+  @ApiProperty({ type: String, example: 'user@example.com' })
+  @IsEmail()
+  email!: string;
+}
+
+const codeProperty = {
+  type: String,
+  description: '6-digit code from the email',
+  example: '123456',
+  pattern: '^\\d{6}$',
+} as const;
+
+export class VerifyEmailDto {
+  @ApiProperty({ type: String, example: 'user@example.com' })
+  @IsEmail()
+  email!: string;
+
+  @ApiProperty(codeProperty)
+  @IsString()
+  @Matches(EMAIL_CODE_PATTERN)
+  code!: string;
 
   @ApiPropertyOptional({
     type: Boolean,
@@ -80,6 +106,27 @@ export class RegisterDto {
   @IsOptional()
   @IsBoolean()
   rememberMe?: boolean;
+}
+
+export class ResetPasswordDto {
+  @ApiProperty({ type: String, example: 'user@example.com' })
+  @IsEmail()
+  email!: string;
+
+  @ApiProperty(codeProperty)
+  @IsString()
+  @Matches(EMAIL_CODE_PATTERN)
+  code!: string;
+
+  @ApiProperty({
+    type: String,
+    description: 'New password',
+    minLength: 6,
+    example: 'newPassword123',
+  })
+  @IsString()
+  @MinLength(6)
+  password!: string;
 }
 
 export class RefreshDto {
@@ -141,6 +188,20 @@ export class UserProfileResponseDto {
     nullable: true,
   })
   user!: SafeUser | null;
+}
+
+export class RegisterResult {
+  @ApiProperty({
+    type: String,
+    description: 'Where the verification code was sent',
+    example: 'user@example.com',
+  })
+  email!: string;
+}
+
+export class SuccessResponseDto {
+  @ApiProperty({ example: true })
+  success!: boolean;
 }
 
 export class LogoutResponseDto {

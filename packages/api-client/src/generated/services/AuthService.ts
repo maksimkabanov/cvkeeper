@@ -50,14 +50,16 @@ export class AuthService {
             errors: {
                 400: `Bad Request`,
                 401: `Invalid credentials`,
+                403: `Email is not verified; a new verification code is sent (at most once a minute)`,
                 500: `Internal Server Error`,
             },
         });
     }
     /**
      * User registration
+     * Creates an account and emails a verification code. Sign-in happens on verify-email.
      * @param requestBody
-     * @returns any User successfully registered
+     * @returns any User registered, verification code sent
      * @throws ApiError
      */
     public static authControllerRegister(
@@ -65,6 +67,36 @@ export class AuthService {
             name: string;
             email: string;
             password: string;
+        },
+    ): CancelablePromise<{
+        /**
+         * Where the verification code was sent
+         */
+        email: string;
+    }> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/auth/register',
+            body: requestBody,
+            mediaType: 'application/json',
+            errors: {
+                409: `Email already registered`,
+            },
+        });
+    }
+    /**
+     * Confirm the email with a code and sign in
+     * @param requestBody
+     * @returns any Signed in
+     * @throws ApiError
+     */
+    public static authControllerVerifyEmail(
+        requestBody: {
+            email: string;
+            /**
+             * 6-digit code from the email
+             */
+            code: string;
             /**
              * Keep the session on this device: long-lived refresh token in a persistent cookie. Otherwise session cookies are used.
              */
@@ -87,9 +119,86 @@ export class AuthService {
     }> {
         return __request(OpenAPI, {
             method: 'POST',
-            url: '/api/auth/register',
+            url: '/api/auth/verify-email',
             body: requestBody,
             mediaType: 'application/json',
+            errors: {
+                400: `Invalid or expired code`,
+            },
+        });
+    }
+    /**
+     * Send a new email verification code
+     * Always answers success, whether or not the account exists. At most one code a minute.
+     * @param requestBody
+     * @returns any
+     * @throws ApiError
+     */
+    public static authControllerResendVerification(
+        requestBody: {
+            email: string;
+        },
+    ): CancelablePromise<{
+        success: boolean;
+    }> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/auth/resend-verification',
+            body: requestBody,
+            mediaType: 'application/json',
+        });
+    }
+    /**
+     * Send a password reset code
+     * Always answers success, whether or not the account exists. At most one code a minute.
+     * @param requestBody
+     * @returns any
+     * @throws ApiError
+     */
+    public static authControllerForgotPassword(
+        requestBody: {
+            email: string;
+        },
+    ): CancelablePromise<{
+        success: boolean;
+    }> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/auth/forgot-password',
+            body: requestBody,
+            mediaType: 'application/json',
+        });
+    }
+    /**
+     * Set a new password with a reset code
+     * Signs the user out on every device.
+     * @param requestBody
+     * @returns any
+     * @throws ApiError
+     */
+    public static authControllerResetPassword(
+        requestBody: {
+            email: string;
+            /**
+             * 6-digit code from the email
+             */
+            code: string;
+            /**
+             * New password
+             */
+            password: string;
+        },
+    ): CancelablePromise<{
+        success: boolean;
+    }> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/auth/reset-password',
+            body: requestBody,
+            mediaType: 'application/json',
+            errors: {
+                400: `Invalid or expired code`,
+            },
         });
     }
     /**
