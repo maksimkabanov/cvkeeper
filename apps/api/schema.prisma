@@ -12,31 +12,79 @@ generator prismaClassGenerator {
   dryRun                      = false
   makeRelationImportsOptional = "true"
   useNullAsDefault            = "true"
+  clientImportPath            = "../client"
+  separateRelationFields      = "true"
+}
+
+enum OrganizationType {
+  PERSONAL
+  COMPANY
+}
+
+enum MembershipRole {
+  OWNER
+  ADMIN
+  MEMBER
+}
+
+/// Owner of all user data. Every user gets one PERSONAL organization;
+/// companies are COMPANY organizations with several members.
+model Organization {
+  id              String           @id @default(cuid())
+  name            String
+  type            OrganizationType
+  /// Set only for a PERSONAL organization: its user. Being unique, it allows
+  /// at most one personal organization per user.
+  personalOwnerId String?          @unique
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  memberships Membership[]
+  profileData ProfileData[]
+  templates   Template[]
+}
+
+/// A user (an id issued by the auth service) belonging to an organization.
+model Membership {
+  orgId     String
+  userId    String
+  role      MembershipRole
+  createdAt DateTime       @default(now())
+
+  organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  @@id([orgId, userId])
+  @@index([userId])
 }
 
 model ProfileData {
-  id        String   @id @default(cuid())
-  title     String
-  content   Json  @db.JsonB
-  userId    String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id          String   @id @default(cuid())
+  title       String
+  content     Json     @db.JsonB
+  orgId       String
+  createdById String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 
+  organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
 
   @@index([content], type: Gin)
-  @@index([userId])
+  @@index([orgId])
 }
 
 model Template {
-  id        String   @id @default(cuid())
-  title     String
-  
-  basePreset String
-  handlebarsCode String?  @db.Text
+  id    String @id @default(cuid())
+  title String
 
-  userId    String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  basePreset     String
+  handlebarsCode String? @db.Text
 
-  @@index([userId])
+  orgId       String
+  createdById String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  @@index([orgId])
 }

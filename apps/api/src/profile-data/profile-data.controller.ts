@@ -15,8 +15,11 @@ import {
   ApiOperation,
   ApiResponse,
   ApiBearerAuth,
+  ApiParam,
 } from '@nestjs/swagger';
 import { CommonJwtAuthGuard, CurrentUserId } from '@repo/common-auth';
+import { CurrentOrgId } from '../organizations/current-org.decorator';
+import { OrgMemberGuard } from '../organizations/org-member.guard';
 import { ProfileDataService } from './profile-data.service';
 import {
   CreateProfileDataDto,
@@ -26,8 +29,17 @@ import { ProfileData as ProfileDataDto } from '../generated/dto/profile_data';
 
 @ApiTags('profile-data')
 @ApiBearerAuth()
-@UseGuards(CommonJwtAuthGuard)
-@Controller('api/profile-data')
+@ApiParam({
+  name: 'orgId',
+  type: String,
+  description: 'Organization that owns the records, from GET /api/orgs',
+})
+@ApiResponse({
+  status: 404,
+  description: 'The user is not a member of the organization',
+})
+@UseGuards(CommonJwtAuthGuard, OrgMemberGuard)
+@Controller('api/orgs/:orgId/profile-data')
 export class ProfileDataController {
   constructor(private readonly profileDataService: ProfileDataService) {}
 
@@ -39,23 +51,24 @@ export class ProfileDataController {
     type: ProfileDataDto,
   })
   async create(
+    @CurrentOrgId() orgId: string,
     @CurrentUserId() userId: string,
     @Body() createProfileDataDto: CreateProfileDataDto,
   ) {
-    return this.profileDataService.create(userId, createProfileDataDto);
+    return this.profileDataService.create(orgId, userId, createProfileDataDto);
   }
 
   @Get()
   @ApiOperation({
-    summary: 'Get all profile data records for authenticated user',
+    summary: 'Get all profile data records of the organization',
   })
   @ApiResponse({
     status: 200,
     description: 'List of profile data records',
     type: [ProfileDataDto],
   })
-  async findAll(@CurrentUserId() userId: string) {
-    return this.profileDataService.findAll(userId);
+  async findAll(@CurrentOrgId() orgId: string) {
+    return this.profileDataService.findAll(orgId);
   }
 
   @Get(':id')
@@ -66,8 +79,8 @@ export class ProfileDataController {
     type: ProfileDataDto,
   })
   @ApiResponse({ status: 404, description: 'Profile data not found' })
-  async findOne(@CurrentUserId() userId: string, @Param('id') id: string) {
-    return this.profileDataService.findOne(id, userId);
+  async findOne(@CurrentOrgId() orgId: string, @Param('id') id: string) {
+    return this.profileDataService.findOne(id, orgId);
   }
 
   @Patch(':id')
@@ -79,11 +92,11 @@ export class ProfileDataController {
   })
   @ApiResponse({ status: 404, description: 'Profile data not found' })
   async update(
-    @CurrentUserId() userId: string,
+    @CurrentOrgId() orgId: string,
     @Param('id') id: string,
     @Body() updateProfileDataDto: UpdateProfileDataDto,
   ) {
-    return this.profileDataService.update(id, userId, updateProfileDataDto);
+    return this.profileDataService.update(id, orgId, updateProfileDataDto);
   }
 
   @Delete(':id')
@@ -94,7 +107,7 @@ export class ProfileDataController {
     description: 'Profile data successfully deleted',
   })
   @ApiResponse({ status: 404, description: 'Profile data not found' })
-  async remove(@CurrentUserId() userId: string, @Param('id') id: string) {
-    return this.profileDataService.remove(id, userId);
+  async remove(@CurrentOrgId() orgId: string, @Param('id') id: string) {
+    return this.profileDataService.remove(id, orgId);
   }
 }

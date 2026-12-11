@@ -16,10 +16,50 @@
         ]
       }
     },
-    "/api/profile-data": {
+    "/api/orgs": {
+      "get": {
+        "operationId": "OrganizationsController_findMine",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/OrganizationSummaryDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List organizations of the authenticated user; creates the personal one on first call",
+        "tags": [
+          "organizations"
+        ]
+      }
+    },
+    "/api/orgs/{orgId}/profile-data": {
       "post": {
         "operationId": "ProfileDataController_create",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "orgId",
+            "required": true,
+            "in": "path",
+            "description": "Organization that owns the records, from GET /api/orgs",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -40,6 +80,9 @@
                 }
               }
             }
+          },
+          "404": {
+            "description": "The user is not a member of the organization"
           }
         },
         "security": [
@@ -54,7 +97,17 @@
       },
       "get": {
         "operationId": "ProfileDataController_findAll",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "orgId",
+            "required": true,
+            "in": "path",
+            "description": "Organization that owns the records, from GET /api/orgs",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "List of profile data records",
@@ -68,6 +121,9 @@
                 }
               }
             }
+          },
+          "404": {
+            "description": "The user is not a member of the organization"
           }
         },
         "security": [
@@ -75,13 +131,13 @@
             "bearer": []
           }
         ],
-        "summary": "Get all profile data records for authenticated user",
+        "summary": "Get all profile data records of the organization",
         "tags": [
           "profile-data"
         ]
       }
     },
-    "/api/profile-data/{id}": {
+    "/api/orgs/{orgId}/profile-data/{id}": {
       "get": {
         "operationId": "ProfileDataController_findOne",
         "parameters": [
@@ -89,6 +145,15 @@
             "name": "id",
             "required": true,
             "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "orgId",
+            "required": true,
+            "in": "path",
+            "description": "Organization that owns the records, from GET /api/orgs",
             "schema": {
               "type": "string"
             }
@@ -126,6 +191,15 @@
             "name": "id",
             "required": true,
             "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "orgId",
+            "required": true,
+            "in": "path",
+            "description": "Organization that owns the records, from GET /api/orgs",
             "schema": {
               "type": "string"
             }
@@ -176,6 +250,15 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "orgId",
+            "required": true,
+            "in": "path",
+            "description": "Organization that owns the records, from GET /api/orgs",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -208,6 +291,41 @@
   "servers": [],
   "components": {
     "schemas": {
+      "OrganizationSummaryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "clx0org000001"
+          },
+          "name": {
+            "type": "string",
+            "example": "Personal"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "PERSONAL",
+              "COMPANY"
+            ]
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "OWNER",
+              "ADMIN",
+              "MEMBER"
+            ],
+            "description": "Role of the current user in the organization"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "type",
+          "role"
+        ]
+      },
       "CreateProfileDataDto": {
         "type": "object",
         "properties": {
@@ -243,7 +361,10 @@
           "content": {
             "type": "object"
           },
-          "userId": {
+          "orgId": {
+            "type": "string"
+          },
+          "createdById": {
             "type": "string"
           },
           "createdAt": {
@@ -259,7 +380,8 @@
           "id",
           "title",
           "content",
-          "userId",
+          "orgId",
+          "createdById",
           "createdAt",
           "updatedAt"
         ]

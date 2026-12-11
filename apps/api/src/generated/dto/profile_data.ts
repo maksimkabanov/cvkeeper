@@ -11,7 +11,10 @@ export class ProfileData {
   content: object;
 
   @ApiProperty({ type: String })
-  userId: string;
+  orgId: string;
+
+  @ApiProperty({ type: String })
+  createdById: string;
 
   @ApiProperty({ type: Date })
   createdAt: Date;

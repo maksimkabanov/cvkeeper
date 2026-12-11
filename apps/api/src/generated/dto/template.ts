@@ -14,7 +14,10 @@ export class Template {
   handlebarsCode?: string;
 
   @ApiProperty({ type: String })
-  userId: string;
+  orgId: string;
+
+  @ApiProperty({ type: String })
+  createdById: string;
 
   @ApiProperty({ type: Date })
   createdAt: Date;

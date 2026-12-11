@@ -120,11 +120,28 @@ exports.Prisma.TransactionIsolationLevel = makeStrictEnum({
   Serializable: 'Serializable'
 });
 
+exports.Prisma.OrganizationScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  type: 'type',
+  personalOwnerId: 'personalOwnerId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.MembershipScalarFieldEnum = {
+  orgId: 'orgId',
+  userId: 'userId',
+  role: 'role',
+  createdAt: 'createdAt'
+};
+
 exports.Prisma.ProfileDataScalarFieldEnum = {
   id: 'id',
   title: 'title',
   content: 'content',
-  userId: 'userId',
+  orgId: 'orgId',
+  createdById: 'createdById',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };
@@ -134,7 +151,8 @@ exports.Prisma.TemplateScalarFieldEnum = {
   title: 'title',
   basePreset: 'basePreset',
   handlebarsCode: 'handlebarsCode',
-  userId: 'userId',
+  orgId: 'orgId',
+  createdById: 'createdById',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };
@@ -153,19 +171,30 @@ exports.Prisma.QueryMode = {
   insensitive: 'insensitive'
 };
 
-exports.Prisma.JsonNullValueFilter = {
-  DbNull: Prisma.DbNull,
-  JsonNull: Prisma.JsonNull,
-  AnyNull: Prisma.AnyNull
-};
-
 exports.Prisma.NullsOrder = {
   first: 'first',
   last: 'last'
 };
 
+exports.Prisma.JsonNullValueFilter = {
+  DbNull: Prisma.DbNull,
+  JsonNull: Prisma.JsonNull,
+  AnyNull: Prisma.AnyNull
+};
+exports.OrganizationType = exports.$Enums.OrganizationType = {
+  PERSONAL: 'PERSONAL',
+  COMPANY: 'COMPANY'
+};
+
+exports.MembershipRole = exports.$Enums.MembershipRole = {
+  OWNER: 'OWNER',
+  ADMIN: 'ADMIN',
+  MEMBER: 'MEMBER'
+};
 
 exports.Prisma.ModelName = {
+  Organization: 'Organization',
+  Membership: 'Membership',
   ProfileData: 'ProfileData',
   Template: 'Template'
 };

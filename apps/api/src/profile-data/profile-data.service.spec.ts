@@ -3,14 +3,16 @@ import { Test } from '@nestjs/testing';
 import { PrismaService } from '../prisma.service';
 import { ProfileDataService } from './profile-data.service';
 
-const OWNER = 'user-owner';
-const STRANGER = 'user-stranger';
+const ORG = 'org-1';
+const OTHER_ORG = 'org-2';
+const AUTHOR = 'user-author';
 
 const record = {
   id: 'pd-1',
   title: 'Backend CV',
   content: { basics: { name: 'Jane Doe' } },
-  userId: OWNER,
+  orgId: ORG,
+  createdById: AUTHOR,
   createdAt: new Date('2026-01-01'),
   updatedAt: new Date('2026-01-02'),
 };
@@ -39,46 +41,51 @@ describe('ProfileDataService', () => {
   });
 
   describe('create', () => {
-    it('stores the record under the given user', async () => {
+    it('stores the record in the organization with its author', async () => {
       profileData.create.mockResolvedValue(record);
 
-      await service.create(OWNER, {
+      await service.create(ORG, AUTHOR, {
         title: record.title,
         content: record.content,
       });
 
       expect(profileData.create).toHaveBeenCalledWith({
-        data: { title: record.title, content: record.content, userId: OWNER },
+        data: {
+          title: record.title,
+          content: record.content,
+          orgId: ORG,
+          createdById: AUTHOR,
+        },
       });
     });
   });
 
   describe('findAll', () => {
-    it('returns only the user records, most recently updated first', async () => {
+    it('returns only the organization records, most recently updated first', async () => {
       profileData.findMany.mockResolvedValue([record]);
 
-      await expect(service.findAll(OWNER)).resolves.toEqual([record]);
+      await expect(service.findAll(ORG)).resolves.toEqual([record]);
       expect(profileData.findMany).toHaveBeenCalledWith({
-        where: { userId: OWNER },
+        where: { orgId: ORG },
         orderBy: { updatedAt: 'desc' },
       });
     });
   });
 
   describe('findOne', () => {
-    it('looks the record up by id and owner', async () => {
+    it('looks the record up by id and organization', async () => {
       profileData.findFirst.mockResolvedValue(record);
 
-      await expect(service.findOne(record.id, OWNER)).resolves.toBe(record);
+      await expect(service.findOne(record.id, ORG)).resolves.toBe(record);
       expect(profileData.findFirst).toHaveBeenCalledWith({
-        where: { id: record.id, userId: OWNER },
+        where: { id: record.id, orgId: ORG },
       });
     });
 
-    it('throws NotFoundException for a record of another user', async () => {
+    it('throws NotFoundException for a record of another organization', async () => {
       profileData.findFirst.mockResolvedValue(null);
 
-      await expect(service.findOne(record.id, STRANGER)).rejects.toThrow(
+      await expect(service.findOne(record.id, OTHER_ORG)).rejects.toThrow(
         NotFoundException,
       );
     });
@@ -89,7 +96,7 @@ describe('ProfileDataService', () => {
       profileData.findFirst.mockResolvedValue(record);
       profileData.update.mockResolvedValue({ ...record, title: 'New title' });
 
-      await service.update(record.id, OWNER, { title: 'New title' });
+      await service.update(record.id, ORG, { title: 'New title' });
 
       expect(profileData.update).toHaveBeenCalledWith({
         where: { id: record.id },
@@ -97,32 +104,32 @@ describe('ProfileDataService', () => {
       });
     });
 
-    it('does not touch a record of another user', async () => {
+    it('does not touch a record of another organization', async () => {
       profileData.findFirst.mockResolvedValue(null);
 
       await expect(
-        service.update(record.id, STRANGER, { title: 'Hijacked' }),
+        service.update(record.id, OTHER_ORG, { title: 'Hijacked' }),
       ).rejects.toThrow(NotFoundException);
       expect(profileData.update).not.toHaveBeenCalled();
     });
   });
 
   describe('remove', () => {
-    it('deletes a record of the owner', async () => {
+    it('deletes a record of the organization', async () => {
       profileData.findFirst.mockResolvedValue(record);
       profileData.delete.mockResolvedValue(record);
 
-      await service.remove(record.id, OWNER);
+      await service.remove(record.id, ORG);
 
       expect(profileData.delete).toHaveBeenCalledWith({
         where: { id: record.id },
       });
     });
 
-    it('does not delete a record of another user', async () => {
+    it('does not delete a record of another organization', async () => {
       profileData.findFirst.mockResolvedValue(null);
 
-      await expect(service.remove(record.id, STRANGER)).rejects.toThrow(
+      await expect(service.remove(record.id, OTHER_ORG)).rejects.toThrow(
         NotFoundException,
       );
       expect(profileData.delete).not.toHaveBeenCalled();
