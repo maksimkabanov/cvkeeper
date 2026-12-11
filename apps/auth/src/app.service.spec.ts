@@ -8,6 +8,8 @@ import {
 } from '@repo/common-auth';
 
 import { AuthService } from './app.service';
+import { EmailCodeService } from './email-codes/email-code.service';
+import { MailService } from './mail/mail.service';
 import { JwtRefreshStrategy } from './jwt-refresh.strategy';
 import { PrismaService } from './prisma.service';
 
@@ -29,31 +31,33 @@ const createdUser = {
   email: 'user@example.com',
   name: 'Test User',
   passwordHash: 'hash',
+  emailVerified: new Date(),
   createdAt: new Date(),
   updatedAt: new Date(),
 };
 
-function createService(): AuthService {
+/** Signs in the way a new user does: by confirming the email code. */
+function signIn() {
   const prisma = {
     user: {
-      findUnique: jest.fn().mockResolvedValue(null),
-      create: jest.fn().mockResolvedValue(createdUser),
+      findUnique: jest
+        .fn()
+        .mockResolvedValue({ ...createdUser, emailVerified: null }),
+      update: jest.fn().mockResolvedValue(createdUser),
     },
     refreshToken: {
       create: jest.fn().mockResolvedValue({}),
     },
   };
-  return new AuthService(
+  const emailCodes = { consume: jest.fn().mockResolvedValue(true) };
+  const service = new AuthService(
     prisma as unknown as PrismaService,
     new JwtService({}),
+    emailCodes as unknown as EmailCodeService,
+    {} as MailService,
   );
+  return service.verifyEmail({ email: createdUser.email, code: '123456' });
 }
-
-const registerDto = {
-  email: createdUser.email,
-  name: createdUser.name,
-  password: 'password123',
-};
 
 const ENV_NAMES = ['JWT_PUBLIC_KEY', 'JWT_PRIVATE_KEY', 'JWT_REFRESH_SECRET'];
 
@@ -151,7 +155,7 @@ describe('JWT keys', () => {
     const jwt = new JwtService({});
 
     it('signs the access token with RS256 and the private key', async () => {
-      const { tokens } = await createService().register(registerDto);
+      const { tokens } = await signIn();
 
       expect(jwt.decode(tokens.accessToken, { complete: true })).toMatchObject({
         header: { alg: 'RS256' },
@@ -164,7 +168,7 @@ describe('JWT keys', () => {
     });
 
     it('produces access tokens that another key pair cannot verify', async () => {
-      const { tokens } = await createService().register(registerDto);
+      const { tokens } = await signIn();
 
       await expect(
         jwt.verifyAsync(tokens.accessToken, {
@@ -175,7 +179,7 @@ describe('JWT keys', () => {
     });
 
     it('signs the refresh token with the auth-only HS256 secret', async () => {
-      const { tokens } = await createService().register(registerDto);
+      const { tokens } = await signIn();
 
       const refresh = await jwt.verifyAsync<{ sub: string }>(
         tokens.refreshToken,
@@ -185,7 +189,7 @@ describe('JWT keys', () => {
     });
 
     it('does not accept an access token as a refresh token', async () => {
-      const { tokens } = await createService().register(registerDto);
+      const { tokens } = await signIn();
 
       await expect(
         jwt.verifyAsync(tokens.accessToken, {
@@ -198,9 +202,7 @@ describe('JWT keys', () => {
     it('fails instead of signing without a private key', async () => {
       delete process.env.JWT_PRIVATE_KEY;
 
-      await expect(createService().register(registerDto)).rejects.toThrow(
-        'JWT_PRIVATE_KEY',
-      );
+      await expect(signIn()).rejects.toThrow('JWT_PRIVATE_KEY');
     });
   });
 });

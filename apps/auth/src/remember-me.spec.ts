@@ -6,6 +6,8 @@ import type express from 'express';
 
 import { AuthController } from './app.controller';
 import { AuthService } from './app.service';
+import { EmailCodeService } from './email-codes/email-code.service';
+import { MailService } from './mail/mail.service';
 import { LoginDto } from './dto/auth.dto';
 import { PrismaService } from './prisma.service';
 import {
@@ -29,7 +31,7 @@ const user = {
   id: 'user-1',
   email: 'user@example.com',
   name: 'Test User',
-  emailVerified: null,
+  emailVerified: new Date() as Date | null,
   passwordHash: '',
   createdAt: new Date(),
   updatedAt: new Date(),
@@ -50,6 +52,7 @@ function createService() {
     user: {
       findUnique: jest.fn().mockResolvedValue(user),
       create: jest.fn().mockResolvedValue(user),
+      update: jest.fn().mockResolvedValue(user),
     },
     refreshToken: {
       create: jest.fn(({ data }: { data: Omit<StoredToken, 'id'> }) => {
@@ -60,9 +63,12 @@ function createService() {
       update: jest.fn().mockResolvedValue({}),
     },
   };
+  const emailCodes = { consume: jest.fn().mockResolvedValue(true) };
   const service = new AuthService(
     prisma as unknown as PrismaService,
     new JwtService({}),
+    emailCodes as unknown as EmailCodeService,
+    {} as MailService,
   );
   return {
     service,
@@ -147,14 +153,16 @@ describe('remember me', () => {
       },
     );
 
-    it('applies rememberMe on register too', async () => {
+    it('applies rememberMe on email verification too', async () => {
       const { service, prisma, created } = createService();
-      prisma.user.findUnique.mockResolvedValueOnce(null);
+      prisma.user.findUnique.mockResolvedValueOnce({
+        ...user,
+        emailVerified: null,
+      });
 
-      const session = await service.register({
-        name: user.name,
+      const session = await service.verifyEmail({
         email: user.email,
-        password: PASSWORD,
+        code: '123456',
         rememberMe: true,
       });
 
@@ -213,7 +221,10 @@ describe('remember me', () => {
       expect(cookie).toHaveBeenCalledWith(
         'access_token',
         'access',
-        expect.objectContaining({ httpOnly: true, maxAge: ACCESS_TOKEN_TTL_MS }),
+        expect.objectContaining({
+          httpOnly: true,
+          maxAge: ACCESS_TOKEN_TTL_MS,
+        }),
       );
       expect(cookie).toHaveBeenCalledWith(
         'refresh_token',

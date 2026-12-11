@@ -1,0 +1,136 @@
+import { createFakePrisma } from '../../test/fake-prisma';
+import {
+  EMAIL_CODE_MAX_ATTEMPTS,
+  EMAIL_CODE_RESEND_COOLDOWN_MS,
+  EMAIL_CODE_TTL_MS,
+  EmailCodePurpose,
+  EmailCodeService,
+} from './email-code.service';
+
+const USER = 'user-1';
+const { VERIFY_EMAIL, RESET_PASSWORD } = EmailCodePurpose;
+
+function setup() {
+  const { fake, prisma } = createFakePrisma();
+  return { fake, codes: new EmailCodeService(prisma) };
+}
+
+/** A code that differs from `code` in its last digit. */
+function wrong(code: string) {
+  return code.slice(0, 5) + ((Number(code[5]) + 1) % 10);
+}
+
+describe('EmailCodeService', () => {
+  afterEach(() => jest.useRealTimers());
+
+  it('issues a 6-digit code and stores only its hash', async () => {
+    const { fake, codes } = setup();
+
+    const code = await codes.issue(USER, VERIFY_EMAIL);
+
+    expect(code).toMatch(/^\d{6}$/);
+    expect(fake.emailCode.rows).toHaveLength(1);
+    expect(fake.emailCode.rows[0].codeHash).not.toContain(code);
+    expect(fake.emailCode.rows[0].codeHash).toMatch(/^[0-9a-f]{64}$/);
+  });
+
+  it('accepts the right code once', async () => {
+    const { codes } = setup();
+    const code = (await codes.issue(USER, VERIFY_EMAIL))!;
+
+    expect(await codes.consume(USER, VERIFY_EMAIL, code)).toBe(true);
+    expect(await codes.consume(USER, VERIFY_EMAIL, code)).toBe(false);
+  });
+
+  it('rejects a wrong code', async () => {
+    const { codes } = setup();
+    const code = (await codes.issue(USER, VERIFY_EMAIL))!;
+
+    expect(await codes.consume(USER, VERIFY_EMAIL, wrong(code))).toBe(false);
+  });
+
+  it('does not accept a code for another purpose or user', async () => {
+    const { codes } = setup();
+    const code = (await codes.issue(USER, VERIFY_EMAIL))!;
+
+    expect(await codes.consume(USER, RESET_PASSWORD, code)).toBe(false);
+    expect(await codes.consume('user-2', VERIFY_EMAIL, code)).toBe(false);
+  });
+
+  it.each(['12345', '1234567', 'abcdef', ''])(
+    'rejects the malformed code "%s"',
+    async (bad) => {
+      const { codes } = setup();
+      await codes.issue(USER, VERIFY_EMAIL);
+
+      expect(await codes.consume(USER, VERIFY_EMAIL, bad)).toBe(false);
+    },
+  );
+
+  it(`stops accepting the code after ${EMAIL_CODE_MAX_ATTEMPTS} wrong guesses`, async () => {
+    const { codes } = setup();
+    const code = (await codes.issue(USER, VERIFY_EMAIL))!;
+
+    for (let i = 0; i < EMAIL_CODE_MAX_ATTEMPTS; i++) {
+      expect(await codes.consume(USER, VERIFY_EMAIL, wrong(code))).toBe(false);
+    }
+
+    expect(await codes.consume(USER, VERIFY_EMAIL, code)).toBe(false);
+  });
+
+  it('accepts the right code after fewer wrong guesses than the limit', async () => {
+    const { codes } = setup();
+    const code = (await codes.issue(USER, VERIFY_EMAIL))!;
+
+    for (let i = 0; i < EMAIL_CODE_MAX_ATTEMPTS - 1; i++) {
+      await codes.consume(USER, VERIFY_EMAIL, wrong(code));
+    }
+
+    expect(await codes.consume(USER, VERIFY_EMAIL, code)).toBe(true);
+  });
+
+  it('rejects an expired code', async () => {
+    jest.useFakeTimers({ now: new Date('2026-12-11T10:00:00Z') });
+    const { codes } = setup();
+    const code = (await codes.issue(USER, VERIFY_EMAIL))!;
+
+    jest.setSystemTime(Date.now() + EMAIL_CODE_TTL_MS + 1);
+
+    expect(await codes.consume(USER, VERIFY_EMAIL, code)).toBe(false);
+  });
+
+  it('sends no new code within the resend cooldown', async () => {
+    jest.useFakeTimers({ now: new Date('2026-12-11T10:00:00Z') });
+    const { codes } = setup();
+    const first = (await codes.issue(USER, VERIFY_EMAIL))!;
+
+    jest.setSystemTime(Date.now() + EMAIL_CODE_RESEND_COOLDOWN_MS - 1);
+
+    expect(await codes.issue(USER, VERIFY_EMAIL)).toBeNull();
+    expect(await codes.consume(USER, VERIFY_EMAIL, first)).toBe(true);
+  });
+
+  it('cooldown is per purpose', async () => {
+    const { codes } = setup();
+    await codes.issue(USER, VERIFY_EMAIL);
+
+    expect(await codes.issue(USER, RESET_PASSWORD)).toMatch(/^\d{6}$/);
+  });
+
+  it('a new code replaces the previous one', async () => {
+    jest.useFakeTimers({ now: new Date('2026-12-11T10:00:00Z') });
+    const { codes } = setup();
+    const first = (await codes.issue(USER, VERIFY_EMAIL))!;
+
+    jest.setSystemTime(Date.now() + EMAIL_CODE_RESEND_COOLDOWN_MS);
+    let second = (await codes.issue(USER, VERIFY_EMAIL))!;
+    // Codes are random: make sure the two differ for this check
+    while (second === first) {
+      jest.setSystemTime(Date.now() + EMAIL_CODE_RESEND_COOLDOWN_MS);
+      second = (await codes.issue(USER, VERIFY_EMAIL))!;
+    }
+
+    expect(await codes.consume(USER, VERIFY_EMAIL, first)).toBe(false);
+    expect(await codes.consume(USER, VERIFY_EMAIL, second)).toBe(true);
+  });
+});
