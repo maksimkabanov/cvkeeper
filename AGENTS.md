@@ -37,6 +37,7 @@ This repository (`cvkeeper`) is a Turborepo monorepo managed with `pnpm`.
 
 - Microservices run using NestJS.
 - `apps/api` and `apps/auth` both use Prisma ORM, each with its own `schema.prisma` and database. After changing a schema, run `pnpm --filter <app> db:generate`.
+- The generated Prisma client imports `@prisma/client-runtime-utils` at runtime, so every app with Prisma lists it as a dependency next to `@prisma/client`.
 - The generated Prisma client and DTOs (`src/generated/**`) are committed to git, so builds and CI do not need a database.
 - App-wide HTTP setup of `apps/api` (cookie parser, global `ValidationPipe` with `whitelist` + `forbidNonWhitelisted`) lives in `src/configure-app.ts` and is applied by both `main.ts` and tests. Put new global middleware/pipes there, not in `main.ts`.
 - Protected `api` controllers use `@UseGuards(CommonJwtAuthGuard)` and `@CurrentUserId()` from `@repo/common-auth`; the JWT comes from the `access_token` cookie or a Bearer header.
@@ -74,6 +75,8 @@ This repository (`cvkeeper`) is a Turborepo monorepo managed with `pnpm`.
 - Generate JWT keys for `.env`: `pnpm keys:generate`
 - Local mail catcher for verification and reset codes: `docker compose -f docker-compose.dev.yml up -d mailpit` (inbox at `http://localhost:8025`)
 - Generate Prisma Client: `pnpm --filter api db:generate` / `pnpm --filter auth db:generate`
+- Apply all migrations to the Postgres in each app's `DATABASE_URL`: `pnpm db:migrate` (`prisma migrate deploy` in every app that has migrations); see what is applied: `pnpm db:status`
+- Local databases: `docker compose -f docker-compose.dev.yml up -d postgres` (creates `cvkeeper_api` and `cvkeeper_auth`), then `pnpm db:migrate`
 - Prisma migrations live in `apps/<app>/migrations/`; without a database, write the SQL by hand and check it with `npx prisma migrate diff --from-schema <old schema> --to-schema schema.prisma --script` in the app folder
 - Regenerate the API client after changing controllers or DTOs: `pnpm api:generate`
 - Clean build artifacts: `rm -rf apps/*/dist packages/*/dist`
