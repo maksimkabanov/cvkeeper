@@ -35,7 +35,7 @@ export class ProfileDataService {
                      */
                     label?: string;
                     /**
-                     * URL of the image, in JPEG or PNG
+                     * Photo: an http(s) URL of a JPEG or PNG image, or the image itself as a base64 data URL
                      */
                     image?: string;
                     email?: string;
@@ -306,7 +306,7 @@ export class ProfileDataService {
                      */
                     label?: string;
                     /**
-                     * URL of the image, in JPEG or PNG
+                     * Photo: an http(s) URL of a JPEG or PNG image, or the image itself as a base64 data URL
                      */
                     image?: string;
                     email?: string;

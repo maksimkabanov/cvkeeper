@@ -1,6 +1,9 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
+import { createTheme, MantineProvider } from "@mantine/core";
+import { ModalsProvider } from "@mantine/modals";
+import { Notifications } from "@mantine/notifications";
 import { I18nProvider, useTranslation } from "@repo/i18n";
 import { installRefreshOnUnauthorized } from "@repo/api-client/refresh-on-unauthorized";
 import App from "./App";
@@ -11,6 +14,13 @@ import en from "./locales/en.json";
 import es from "./locales/es.json";
 
 const resources = { ru, en, es };
+
+// Close to the shadcn look of the shell: neutral primary and the same radius
+const theme = createTheme({
+  primaryColor: "dark",
+  defaultRadius: "md",
+  cursorType: "pointer",
+});
 
 // Access tokens live 15 minutes: renew them via the refresh cookie on 401.
 installRefreshOnUnauthorized();
@@ -41,8 +51,13 @@ function AppRouter() {
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
-    <I18nProvider resources={resources}>
-      <AppRouter />
-    </I18nProvider>
+    <MantineProvider theme={theme} defaultColorScheme="light">
+      <ModalsProvider>
+        <Notifications position="bottom-right" />
+        <I18nProvider resources={resources}>
+          <AppRouter />
+        </I18nProvider>
+      </ModalsProvider>
+    </MantineProvider>
   </React.StrictMode>,
 );

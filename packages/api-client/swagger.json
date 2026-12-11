@@ -141,8 +141,9 @@
                               "image": {
                                 "type": "string",
                                 "format": "uri",
-                                "maxLength": 2048,
-                                "description": "URL of the image, in JPEG or PNG"
+                                "maxLength": 300000,
+                                "pattern": "^(https?://|data:image/(png|jpeg);base64,)",
+                                "description": "Photo: an http(s) URL of a JPEG or PNG image, or the image itself as a base64 data URL"
                               },
                               "email": {
                                 "type": "string",
@@ -914,8 +915,9 @@
                               "image": {
                                 "type": "string",
                                 "format": "uri",
-                                "maxLength": 2048,
-                                "description": "URL of the image, in JPEG or PNG"
+                                "maxLength": 300000,
+                                "pattern": "^(https?://|data:image/(png|jpeg);base64,)",
+                                "description": "Photo: an http(s) URL of a JPEG or PNG image, or the image itself as a base64 data URL"
                               },
                               "email": {
                                 "type": "string",

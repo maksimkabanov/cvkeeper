@@ -74,7 +74,8 @@
     "profiles": {
       "title": "Perfiles de CV",
       "description": "Tus activos profesionales en formato JSON Resume. Crea nodos base y bifurca variantes específicas.",
-      "empty": "No se encontraron perfiles. Crea tu primer perfil de datos para empezar a mapear tu carrera."
+      "empty": "No se encontraron perfiles. Crea tu primer perfil de datos para empezar a mapear tu carrera.",
+      "new": "Nuevo perfil"
     },
     "templates": {
       "title": "Mis plantillas",
@@ -87,5 +88,269 @@
       "empty": "Aún no hay currículums combinados. Conecta un perfil y una plantilla para activar una vista previa en vivo."
     },
     "logout": "Cerrar sesión"
+  },
+  "profiles": {
+    "titleLabel": "Título del perfil",
+    "cancel": "Cancelar",
+    "create": "Crear",
+    "save": "Guardar",
+    "newTitle": "Nuevo perfil",
+    "renameTitle": "Renombrar perfil",
+    "rename": "Renombrar",
+    "duplicate": "Duplicar",
+    "duplicated": "Se creó «{title}»",
+    "export": "Exportar JSON",
+    "import": "Importar JSON",
+    "delete": "Eliminar",
+    "deleteTitle": "¿Eliminar el perfil?",
+    "deleteText": "«{title}» se eliminará para siempre. Expórtalo antes si puedes necesitarlo.",
+    "actions": "Acciones",
+    "noName": "Aún sin nombre",
+    "emptyProfile": "Aún no hay nada",
+    "updated": "Actualizado {date}",
+    "errorGeneric": "Algo salió mal. Inténtalo de nuevo.",
+    "loadFailed": "No se pudieron cargar los perfiles",
+    "retry": "Reintentar"
+  },
+  "profileEditor": {
+    "saved": "Guardado",
+    "saveFailed": "No se pudo guardar. Inténtalo de nuevo.",
+    "unsaved": "Sin guardar",
+    "allSaved": "Guardado",
+    "unsavedTitle": "¿Descartar los cambios sin guardar?",
+    "unsavedText": "Se perderán los cambios desde el último guardado.",
+    "discard": "Descartar cambios",
+    "back": "Volver a perfiles",
+    "notFound": "Este perfil no existe o fue eliminado",
+    "failed": "No se pudo cargar el perfil",
+    "titleRequired": "Escribe un título",
+    "fixIssues": "Corrige {count} problema(s) para guardar",
+    "rejected": "El servidor rechazó el perfil",
+    "present": "actualidad",
+    "hints": {
+      "date": "AAAA-MM-DD, AAAA-MM o AAAA",
+      "countryCode": "Código de dos letras, p. ej. ES, MX, US"
+    },
+    "photo": {
+      "upload": "Subir foto",
+      "replace": "Cambiar",
+      "link": "Enlace",
+      "remove": "Quitar",
+      "hint": "PNG, JPEG o WebP. Se guarda dentro del currículum, reducida a 400 px.",
+      "tooLarge": "La imagen es demasiado grande",
+      "unreadable": "No se pudo leer la imagen"
+    },
+    "tags": {
+      "tooMany": "Como máximo {limit} elementos",
+      "tooLong": "Un elemento admite como máximo {limit} caracteres",
+      "duplicate": "«{tag}» ya está en la lista",
+      "remove": "Quitar {tag}",
+      "addMore": "Añadir más…"
+    },
+    "array": {
+      "untitled": "Sin título",
+      "drag": "Arrastra para reordenar",
+      "hasIssues": "revisar",
+      "moveTop": "Al principio",
+      "moveUp": "Subir",
+      "moveDown": "Bajar",
+      "moveBottom": "Al final",
+      "remove": "Quitar",
+      "emptyList": "Aún vacío",
+      "addLine": "Añadir línea",
+      "collapseAll": "Contraer todo",
+      "expandAll": "Expandir todo"
+    },
+    "issues": {
+      "unknownField": "No es un campo de JSON Resume",
+      "wrongType": "Tipo de valor incorrecto",
+      "tooLong": "Como máximo {limit} caracteres",
+      "tooMany": "Como máximo {limit} elementos",
+      "invalidUrl": "Escribe un enlace completo que empiece por http:// o https://",
+      "invalidImage": "Solo se admite un enlace o una imagen PNG/JPEG",
+      "invalidEmail": "Escribe un email válido",
+      "invalidDate": "Usa AAAA-MM-DD, AAAA-MM o AAAA",
+      "invalidCountry": "Usa un código de país de dos letras, p. ej. ES",
+      "invalidDateTime": "Usa una fecha ISO 8601, p. ej. 2024-05-12T10:00:00"
+    },
+    "import": {
+      "failedTitle": "No se puede importar este archivo",
+      "invalid": "{count} valor(es) no cumplen los límites. Corrígelos en el archivo e inténtalo de nuevo:",
+      "invalidJson": "El archivo no es un JSON válido.",
+      "notObject": "El archivo debe contener un objeto JSON Resume.",
+      "removedTitle": "Se omitieron {count} campo(s)",
+      "removedText": "No forman parte de JSON Resume:",
+      "andMore": "y {count} más",
+      "replaceTitle": "¿Reemplazar el contenido del perfil?",
+      "replaceText": "El contenido de este perfil se reemplazará con el archivo. No se guarda nada hasta que pulses Guardar.",
+      "replace": "Reemplazar"
+    },
+    "fields": {
+      "name": "Nombre",
+      "label": "Titular",
+      "image": "Foto",
+      "email": "Email",
+      "phone": "Teléfono",
+      "url": "Sitio web",
+      "summary": "Resumen",
+      "position": "Puesto",
+      "location": "Ubicación",
+      "description": "Descripción",
+      "startDate": "Inicio",
+      "endDate": "Fin",
+      "highlights": "Puntos clave",
+      "organization": "Organización",
+      "institution": "Institución",
+      "area": "Área de estudio",
+      "studyType": "Titulación",
+      "score": "Calificación",
+      "courses": "Cursos",
+      "title": "Título",
+      "awarder": "Otorgado por",
+      "date": "Fecha",
+      "issuer": "Emisor",
+      "publisher": "Editorial",
+      "releaseDate": "Fecha de publicación",
+      "keywords": "Palabras clave",
+      "language": "Idioma",
+      "fluency": "Nivel",
+      "reference": "Referencia",
+      "entity": "Empresa o cliente",
+      "type": "Tipo",
+      "roles": "Roles",
+      "network": "Red",
+      "username": "Usuario",
+      "city": "Ciudad",
+      "region": "Región",
+      "postalCode": "Código postal",
+      "address": "Dirección",
+      "countryCode": "País"
+    },
+    "sections": {
+      "basics": {
+        "title": "Datos básicos",
+        "description": "Quién eres y cómo contactarte.",
+        "location": "Ubicación",
+        "profiles": "Perfiles en línea",
+        "addProfile": "Añadir perfil",
+        "labels": {
+          "name": "Nombre completo"
+        },
+        "placeholders": {
+          "label": "Senior Backend Engineer",
+          "url": "https://"
+        }
+      },
+      "location": {},
+      "profiles": {
+        "placeholders": {
+          "network": "GitHub",
+          "url": "https://"
+        }
+      },
+      "work": {
+        "title": "Experiencia",
+        "description": "Empleos, primero los más recientes. Arrastra las tarjetas o usa las flechas para cambiar el orden.",
+        "add": "Añadir empleo",
+        "empty": "Aún no hay empleos.",
+        "labels": {
+          "name": "Empresa",
+          "description": "Sobre la empresa",
+          "summary": "Tu función",
+          "highlights": "Logros"
+        },
+        "placeholders": {
+          "url": "https://"
+        },
+        "hints": {
+          "endDate": "Vacío si sigues trabajando aquí"
+        }
+      },
+      "volunteer": {
+        "title": "Voluntariado",
+        "description": "Trabajo no remunerado y funciones comunitarias.",
+        "add": "Añadir voluntariado",
+        "empty": "Aún no hay voluntariado."
+      },
+      "education": {
+        "title": "Educación",
+        "description": "Escuelas, universidades y programas.",
+        "add": "Añadir educación",
+        "empty": "Aún no hay educación.",
+        "placeholders": {
+          "studyType": "Grado",
+          "area": "Informática"
+        }
+      },
+      "skills": {
+        "title": "Habilidades",
+        "description": "Agrupa las habilidades bajo un encabezado, tal como aparecen en un currículum: «Frontend» — React, TypeScript, Vite. Para otras profesiones, p. ej. «Contabilidad» — NIIF, SAP.",
+        "add": "Añadir grupo de habilidades",
+        "empty": "Aún no hay habilidades.",
+        "labels": {
+          "name": "Grupo",
+          "keywords": "Habilidades del grupo"
+        },
+        "placeholders": {
+          "name": "Frontend",
+          "keywords": "React, TypeScript, Vite"
+        },
+        "hints": {
+          "keywords": "Enter o una coma añade una habilidad, una lista pegada se divide, arrastra para ordenar, doble clic para editar."
+        }
+      },
+      "projects": {
+        "title": "Proyectos",
+        "description": "Proyectos que merecen mostrarse por separado.",
+        "add": "Añadir proyecto",
+        "empty": "Aún no hay proyectos.",
+        "labels": {
+          "keywords": "Tecnologías"
+        },
+        "placeholders": {
+          "type": "aplicación"
+        }
+      },
+      "awards": {
+        "title": "Premios",
+        "description": "Premios y reconocimientos.",
+        "add": "Añadir premio",
+        "empty": "Aún no hay premios."
+      },
+      "certificates": {
+        "title": "Certificados",
+        "description": "Certificaciones y licencias.",
+        "add": "Añadir certificado",
+        "empty": "Aún no hay certificados."
+      },
+      "publications": {
+        "title": "Publicaciones",
+        "description": "Artículos, trabajos y libros.",
+        "add": "Añadir publicación",
+        "empty": "Aún no hay publicaciones."
+      },
+      "languages": {
+        "title": "Idiomas",
+        "description": "Idiomas que hablas.",
+        "add": "Añadir idioma",
+        "empty": "Aún no hay idiomas.",
+        "placeholders": {
+          "language": "Inglés",
+          "fluency": "Fluido"
+        }
+      },
+      "interests": {
+        "title": "Intereses",
+        "description": "Lo que disfrutas fuera del trabajo.",
+        "add": "Añadir interés",
+        "empty": "Aún no hay intereses."
+      },
+      "references": {
+        "title": "Referencias",
+        "description": "Lo que dicen de ti las personas con las que trabajaste.",
+        "add": "Añadir referencia",
+        "empty": "Aún no hay referencias."
+      }
+    }
   }
 }

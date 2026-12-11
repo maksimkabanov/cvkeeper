@@ -10,8 +10,10 @@ import {
   IsObject,
   IsString,
   IsUrl,
+  isURL,
   Matches,
   MaxLength,
+  ValidateBy,
   ValidateIf,
   ValidateNested,
 } from 'class-validator';
@@ -55,6 +57,11 @@ export const JSON_RESUME_LIMITS = {
   phone: 50,
   email: 254,
   url: 2048,
+  /**
+   * `basics.image` as a `data:` URL: about 220 KB of image. Clients shrink
+   * photos before saving, so a typical one takes a fraction of this.
+   */
+  imageDataUrl: 300_000,
   version: 50,
   /** Entries of a top-level section such as `work` or `education`. */
   sectionItems: 50,
@@ -107,6 +114,45 @@ const ResumeDate = (description?: string) =>
     IsString(),
     Matches(RESUME_DATE_PATTERN, {
       message: '$property must be a date as YYYY-MM-DD, YYYY-MM or YYYY',
+    }),
+  );
+
+/** A photo embedded as base64: PNG or JPEG only, as the spec says. */
+export const IMAGE_DATA_URL_PATTERN =
+  /^data:image\/(png|jpeg);base64,[A-Za-z0-9+/]+={0,2}$/;
+
+/** An http(s) URL of an image, or the image itself as a `data:` URL. */
+export const isResumeImage = (value: unknown): boolean => {
+  if (typeof value !== 'string') return false;
+  if (value.startsWith('data:')) {
+    return (
+      value.length <= L.imageDataUrl && IMAGE_DATA_URL_PATTERN.test(value)
+    );
+  }
+  return (
+    value.length <= L.url &&
+    isURL(value, { protocols: ['http', 'https'], require_protocol: true })
+  );
+};
+
+const ResumeImage = (description: string) =>
+  applyDecorators(
+    ApiPropertyOptional({
+      type: String,
+      format: 'uri',
+      maxLength: L.imageDataUrl,
+      pattern: '^(https?://|data:image/(png|jpeg);base64,)',
+      description,
+    }),
+    WhenPresent(),
+    IsString(),
+    ValidateBy({
+      name: 'isResumeImage',
+      validator: {
+        validate: isResumeImage,
+        defaultMessage: () =>
+          `$property must be an http(s) URL of at most ${L.url} characters or a PNG/JPEG data URL of at most ${L.imageDataUrl} characters`,
+      },
     }),
   );
 
@@ -188,7 +234,9 @@ export class JsonResumeBasicsDto implements Basics {
   @Text(L.shortText, 'e.g. Web Developer')
   label?: string;
 
-  @Url('URL of the image, in JPEG or PNG')
+  @ResumeImage(
+    'Photo: an http(s) URL of a JPEG or PNG image, or the image itself as a base64 data URL',
+  )
   image?: string;
 
   @ApiPropertyOptional({ type: String, format: 'email', maxLength: L.email })

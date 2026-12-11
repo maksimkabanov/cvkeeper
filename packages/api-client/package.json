@@ -7,6 +7,7 @@
   "exports": {
     ".": "./src/generated/index.ts",
     "./refresh-on-unauthorized": "./src/refresh-on-unauthorized.ts",
+    "./openapi-schema.json": "./swagger-api.json",
     "./*": "./src/generated/*"
   },
   "scripts": {

@@ -81,7 +81,7 @@ function WorkplaceLayout({ children }: WorkplaceShellProps) {
   return (
     <div className="flex min-h-screen flex-col md:flex-row">
       {/* Боковая панель навигации */}
-      <aside className="border-b border-border/60 bg-muted/20 md:w-56 md:border-b-0 md:border-r">
+      <aside className="border-b border-border/60 bg-muted/20 md:w-56 md:shrink-0 md:border-b-0 md:border-r">
         <div className="flex h-14 items-center gap-2 border-b border-border/40 px-4 md:h-16">
           {/* Ссылка на главную страницу основного сайта */}
           <a
@@ -124,7 +124,7 @@ function WorkplaceLayout({ children }: WorkplaceShellProps) {
       </aside>
 
       {/* Основная область контента */}
-      <div className="flex flex-1 flex-col">
+      <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex h-14 items-center justify-end gap-2 border-b border-border/40 px-4 md:hidden">
           <LanguageSelector label={t("nav.language")} />
           <LogoutButton />

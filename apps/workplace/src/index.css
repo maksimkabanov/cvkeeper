@@ -1,2 +1,6 @@
+/* Mantine sits above Tailwind's preflight and below its utilities */
+@layer theme, base, mantine, components, utilities;
+@import "@mantine/core/styles.layer.css";
+@import "@mantine/notifications/styles.layer.css";
 @import "@repo/ui/styles";
 @source "./**/*.{ts,tsx}";
