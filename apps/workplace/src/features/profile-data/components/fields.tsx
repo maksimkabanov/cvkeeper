@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ClipboardEvent } from "react";
 import {
   Avatar,
   Button,
@@ -11,6 +11,7 @@ import {
 } from "@mantine/core";
 import { ImageUp, Link2, Trash2 } from "lucide-react";
 import { photoToDataUrl, PhotoTooLargeError } from "../model/image";
+import { splitListItems } from "../model/lines";
 import { schemaAt } from "../model/schema";
 import type { Path } from "../model/types";
 import { useProfileT } from "../i18n";
@@ -78,7 +79,11 @@ export function LongTextField({
   description,
   placeholder,
   minRows = 3,
-}: FieldProps & { minRows?: number }) {
+  onPaste,
+}: FieldProps & {
+  minRows?: number;
+  onPaste?: (event: ClipboardEvent<HTMLTextAreaElement>) => void;
+}) {
   const field = useResumeField<string>(path);
   const schema = schemaAt(path);
   const shown = useShownError(path);
@@ -92,6 +97,7 @@ export function LongTextField({
         placeholder={placeholder}
         value={value}
         onChange={(event) => field.set(event.currentTarget.value)}
+        onPaste={onPaste}
         maxLength={schema?.maxLength}
         autosize
         minRows={minRows}
@@ -253,15 +259,40 @@ export function ImageField({ path, label }: FieldProps) {
 export function StringListField({
   path,
   label,
+  description,
   addLabel,
   placeholder,
 }: FieldProps & { addLabel: string }) {
   const { tr } = useProfileT();
+  const list = useResumeField<string[]>(path);
+
+  /** A pasted list, e.g. bullets copied from a resume, becomes several items. */
+  const pasteInto = (index: number) => (event: ClipboardEvent<HTMLTextAreaElement>) => {
+    const pasted = event.clipboardData.getData("text");
+    const parts = splitListItems(pasted);
+    if (parts.length <= 1 && parts[0] === pasted.trim()) return;
+
+    event.preventDefault();
+    const items = list.value ?? [];
+    const current = items[index] ?? "";
+    const { selectionStart, selectionEnd } = event.currentTarget;
+    const composed =
+      current.slice(0, selectionStart) + pasted + current.slice(selectionEnd);
+    const next = [...items];
+    next.splice(index, 1, ...splitListItems(composed));
+    list.set(next);
+  };
+
   return (
     <Stack gap={4}>
       <Text size="sm" fw={500}>
         {label}
       </Text>
+      {description && (
+        <Text size="xs" c="dimmed">
+          {description}
+        </Text>
+      )}
       <ArrayEditor<string>
         path={path}
         createItem={() => ""}
@@ -273,6 +304,7 @@ export function StringListField({
             label=""
             placeholder={placeholder}
             minRows={1}
+            onPaste={pasteInto(index)}
           />
         )}
       />

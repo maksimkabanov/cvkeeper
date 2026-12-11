@@ -260,17 +260,22 @@
           "highlights": "Achievements"
         },
         "placeholders": {
-          "url": "https://"
+          "url": "https://",
+          "description": "Fintech startup, 50 people"
         },
         "hints": {
-          "endDate": "Empty means you still work here"
+          "endDate": "Empty means you still work here",
+          "highlights": "Paste a bulleted list and it becomes separate lines; bullets are added by the template."
         }
       },
       "volunteer": {
         "title": "Volunteering",
         "description": "Unpaid work and community roles.",
         "add": "Add volunteering",
-        "empty": "No volunteering yet."
+        "empty": "No volunteering yet.",
+        "hints": {
+          "highlights": "Paste a bulleted list and it becomes separate lines; bullets are added by the template."
+        }
       },
       "education": {
         "title": "Education",
@@ -309,6 +314,9 @@
         },
         "placeholders": {
           "type": "application"
+        },
+        "hints": {
+          "highlights": "Paste a bulleted list and it becomes separate lines; bullets are added by the template."
         }
       },
       "awards": {

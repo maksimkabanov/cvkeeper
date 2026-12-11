@@ -260,17 +260,22 @@
           "highlights": "Logros"
         },
         "placeholders": {
-          "url": "https://"
+          "url": "https://",
+          "description": "Startup fintech, 50 personas"
         },
         "hints": {
-          "endDate": "Vacío si sigues trabajando aquí"
+          "endDate": "Vacío si sigues trabajando aquí",
+          "highlights": "Pega una lista con viñetas y se dividirá en líneas separadas; las viñetas las pone la plantilla."
         }
       },
       "volunteer": {
         "title": "Voluntariado",
         "description": "Trabajo no remunerado y funciones comunitarias.",
         "add": "Añadir voluntariado",
-        "empty": "Aún no hay voluntariado."
+        "empty": "Aún no hay voluntariado.",
+        "hints": {
+          "highlights": "Pega una lista con viñetas y se dividirá en líneas separadas; las viñetas las pone la plantilla."
+        }
       },
       "education": {
         "title": "Educación",
@@ -309,6 +314,9 @@
         },
         "placeholders": {
           "type": "aplicación"
+        },
+        "hints": {
+          "highlights": "Pega una lista con viñetas y se dividirá en líneas separadas; las viñetas las pone la plantilla."
         }
       },
       "awards": {
