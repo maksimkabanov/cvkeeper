@@ -1,10 +1,13 @@
 import { NotFoundException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { PrismaService } from '../prisma.service';
-import { ProfileDataService } from './profile-data.service';
+import { JsonResumeDto } from './dto/json-resume.dto';
+import { PROFILE_DATA_TITLE_MAX_LENGTH } from './dto/profile-data.dto';
+import { copyTitle, ProfileDataService } from './profile-data.service';
 
 const ORG = 'org-1';
 const OTHER_ORG = 'org-2';
+const MEMBER = 'user-member';
 const AUTHOR = 'user-author';
 
 const record = {
@@ -60,6 +63,21 @@ describe('ProfileDataService', () => {
     });
   });
 
+  it('stores content as plain JSON without absent fields', async () => {
+    profileData.create.mockResolvedValue(record);
+    const content = Object.assign(new JsonResumeDto(), {
+      basics: { name: 'Jane Doe' },
+      work: undefined,
+    });
+
+    await service.create(ORG, AUTHOR, { title: 'CV', content });
+
+    const stored = profileData.create.mock.calls[0][0].data.content;
+    expect(stored).toEqual({ basics: { name: 'Jane Doe' } });
+    expect(stored).not.toBeInstanceOf(JsonResumeDto);
+    expect(Object.keys(stored)).toEqual(['basics']);
+  });
+
   describe('findAll', () => {
     it('returns only the organization records, most recently updated first', async () => {
       profileData.findMany.mockResolvedValue([record]);
@@ -111,6 +129,49 @@ describe('ProfileDataService', () => {
         service.update(record.id, OTHER_ORG, { title: 'Hijacked' }),
       ).rejects.toThrow(NotFoundException);
       expect(profileData.update).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('duplicate', () => {
+    it('copies the record into the same organization, authored by the caller', async () => {
+      profileData.findFirst.mockResolvedValue(record);
+      profileData.create.mockResolvedValue({ ...record, id: 'pd-2' });
+
+      await service.duplicate(record.id, ORG, MEMBER);
+
+      expect(profileData.findFirst).toHaveBeenCalledWith({
+        where: { id: record.id, orgId: ORG },
+      });
+      expect(profileData.create).toHaveBeenCalledWith({
+        data: {
+          title: 'Backend CV (copy)',
+          content: record.content,
+          orgId: ORG,
+          createdById: MEMBER,
+        },
+      });
+    });
+
+    it('does not copy a record of another organization', async () => {
+      profileData.findFirst.mockResolvedValue(null);
+
+      await expect(
+        service.duplicate(record.id, OTHER_ORG, MEMBER),
+      ).rejects.toThrow(NotFoundException);
+      expect(profileData.create).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('copyTitle', () => {
+    it('appends " (copy)"', () => {
+      expect(copyTitle('CV')).toBe('CV (copy)');
+    });
+
+    it('keeps the copy title within the title limit', () => {
+      const title = copyTitle('t'.repeat(PROFILE_DATA_TITLE_MAX_LENGTH));
+
+      expect(title).toHaveLength(PROFILE_DATA_TITLE_MAX_LENGTH);
+      expect(title.endsWith(' (copy)')).toBe(true);
     });
   });
 
