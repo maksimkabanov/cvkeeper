@@ -11,7 +11,10 @@ This repository (`cvkeeper`) is a Turborepo monorepo managed with `pnpm`.
   - `api`: NestJS Core API service with Prisma (Port 3002).
   - `auth`: NestJS Auth service with Prisma (Port 3001).
   - `gateway`: Local/Docker Nginx gateway configuration (Port 80/8000).
-  - `workplace`: Additional frontend/microservice application.
+  - `workplace`: The signed-in app (Vite + React, served under `/workplace`). Its pages use shadcn components from `@repo/ui`;
+    the profile editor (`src/features/profile-data`, pages `profiles` and `profile-editor`) uses Mantine (`@mantine/core`,
+    `modals`, `notifications`, loaded as the CSS layer `mantine` between Tailwind's `base` and `utilities`) and `@dnd-kit`
+    for sortable lists and tags.
 - **`packages/`**:
   - `@repo/common-auth`: Verification of RS256 access tokens (strategy, guard, decorators, key loading), bundled via `tsup` into `dist/`.
   - `@repo/api-client`: Auto-generated API client (`src/generated/**`), plus hand-written `src/refresh-on-unauthorized.ts`
@@ -39,10 +42,11 @@ This repository (`cvkeeper`) is a Turborepo monorepo managed with `pnpm`.
 - `apps/api` and `apps/auth` both use Prisma ORM, each with its own `schema.prisma` and database. After changing a schema, run `pnpm --filter <app> db:generate`.
 - The generated Prisma client imports `@prisma/client-runtime-utils` at runtime, so every app with Prisma lists it as a dependency next to `@prisma/client`.
 - The generated Prisma client and DTOs (`src/generated/**`) are committed to git, so builds and CI do not need a database.
-- App-wide HTTP setup of `apps/api` (cookie parser, global `ValidationPipe` with `whitelist` + `forbidNonWhitelisted`) lives in `src/configure-app.ts` and is applied by both `main.ts` and tests. Put new global middleware/pipes there, not in `main.ts`.
+- App-wide HTTP setup of `apps/api` (cookie parser, JSON body limit `REQUEST_BODY_LIMIT` = 1 MB, global `ValidationPipe` with `whitelist` + `forbidNonWhitelisted`) lives in `src/configure-app.ts` and is applied by both `main.ts` and tests. Put new global middleware/pipes there, not in `main.ts`.
 - Protected `api` controllers use `@UseGuards(CommonJwtAuthGuard)` and `@CurrentUserId()` from `@repo/common-auth`; the JWT comes from the `access_token` cookie or a Bearer header.
 - Data in `api` belongs to an **organization**, never directly to a user. Every user has one `PERSONAL` organization (created on the first `GET /api/orgs`); companies are `COMPANY` organizations with several members (`Membership`: `OWNER` / `ADMIN` / `MEMBER`). A new entity gets `orgId` (FK to `Organization`) plus `createdById`, its routes live under `api/orgs/:orgId/...` with `@UseGuards(CommonJwtAuthGuard, OrgMemberGuard)` and `@ApiParam({ name: 'orgId', type: String })`, and handlers take the org from `@CurrentOrgId()`, not from the raw param. Queries filter by `orgId`. A non-member gets 404. See `src/profile-data` and `src/organizations`.
-- `ProfileData.content` is a JSON Resume v1.0.0 document, validated field by field by the DTOs in `src/profile-data/dto/json-resume.dto.ts` (with length and item-count limits in `JSON_RESUME_LIMITS`). Only fields of the specification are accepted: anything else, at any depth, gets 400. Do not add custom fields to these DTOs. `PATCH` replaces `content` as a whole; `POST .../profile-data/:id/duplicate` copies a record within its organization.
+- The workplace profile editor takes every limit of a JSON Resume document (lengths, item counts, URL/email formats, date patterns) from the API's OpenAPI document, exported as `@repo/api-client/openapi-schema.json` (`swagger-api.json`), so a change to the DTOs reaches the client with `pnpm api:generate`. Do not copy the limits into frontend code; add a rule to `EXTRA_FORMATS` in `src/features/profile-data/model/validate.ts` only for what OpenAPI cannot express. Before saving, the client drops blank strings, `null` and empty objects/arrays (`cleanResume`), because the API rejects them.
+- `ProfileData.content` is a JSON Resume v1.0.0 document, validated field by field by the DTOs in `src/profile-data/dto/json-resume.dto.ts` (with length and item-count limits in `JSON_RESUME_LIMITS`). Only fields of the specification are accepted: anything else, at any depth, gets 400. Do not add custom fields to these DTOs. `PATCH` replaces `content` as a whole; `POST .../profile-data/:id/duplicate` copies a record within its organization. `basics.image` takes an http(s) URL or the photo itself as a PNG/JPEG base64 `data:` URL of at most `JSON_RESUME_LIMITS.imageDataUrl` characters; the workplace shrinks uploads to 400 px JPEG before saving.
 - Nested request DTOs need `@ValidateNested()` + `@Type(() => Dto)` so the global pipe checks and whitelists their fields. For a lazy Swagger type write `type: () => Dto` inline in the options object: `nestjs/swagger` recognizes a lazy type only by the function name `type`, and an anonymous thunk produces an empty `$ref` that breaks `pnpm api:generate`.
 - `PrismaService` is provided once by the global `PrismaModule`; feature modules must not list it in their own `providers`.
 - Generated Prisma DTOs (`src/generated/dto`) hold scalar fields only (`separateRelationFields`); relation fields are in `*_relations.ts` and must not be used as Swagger response types, because circular relations break `pnpm api:generate`.
@@ -60,7 +64,8 @@ This repository (`cvkeeper`) is a Turborepo monorepo managed with `pnpm`.
 
 - All client-side network requests MUST go through the Gateway (`http://localhost/api/...` or relative `/api/...`).
 - NEVER hardcode backend ports (`3001`, `3002`) inside frontend application code.
-- Nginx routes `/api/auth/*` to the `auth` service and `/api/*` to the `api` service.
+- Nginx routes `/api/auth/*` to the `auth` service and `/api/*` to the `api` service. Its `client_max_body_size` (1 MB) must match `REQUEST_BODY_LIMIT` of `api`.
+- `apps/api/nest-cli.json` copies `src/generated/client` into `dist` (as `auth` does): the generated Prisma client is JavaScript, which `tsc` does not emit.
 
 ---
 
@@ -71,6 +76,7 @@ This repository (`cvkeeper`) is a Turborepo monorepo managed with `pnpm`.
 - Run all unit tests: `pnpm test` (builds dependencies first)
 - Unit tests of one app: `pnpm --filter api test` (Jest, `*.spec.ts` next to the code, config in the app's `package.json` + `tsconfig.spec.json`)
 - Unit tests of the API client: `pnpm --filter @repo/api-client test` (Vitest, `*.spec.ts` next to the code)
+- Unit tests of the workplace app: `pnpm --filter workplace test` (Vitest, `*.spec.ts` next to the code)
 - E2E tests (need a running database): `pnpm --filter api test:e2e`
 - Generate JWT keys for `.env`: `pnpm keys:generate`
 - Local mail catcher for verification and reset codes: `docker compose -f docker-compose.dev.yml up -d mailpit` (inbox at `http://localhost:8025`)
