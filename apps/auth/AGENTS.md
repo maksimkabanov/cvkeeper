@@ -1,0 +1,30 @@
+# apps/auth
+
+NestJS auth service with Prisma (port 3001). The only service that issues tokens. Repository-wide rules, including key handling, are in the root `AGENTS.md`.
+
+## HTTP setup and tests
+
+- `src/configure-app.ts`: trusted proxies, cookie parser, global `ValidationPipe` with `whitelist` + `forbidNonWhitelisted`.
+- Tests use the in-memory Prisma fake in `test/fake-prisma.ts` (see `src/email-flows.http.spec.ts`).
+
+## Tokens and cookies
+
+- `CommonJwtStrategy` (in `@repo/common-auth`) pins `algorithms: ['RS256']`, so HS256 tokens forged with the public key and `alg: none` tokens are rejected.
+- Refresh tokens are issued and verified only here, with an HS256 secret (`JWT_REFRESH_SECRET`, read via `getJwtRefreshSecret()` in `src/refresh-secret.ts`). Their strategy and guard live in `src/jwt-refresh.strategy.ts`, not in `@repo/common-auth`.
+- Lifetimes live in `src/token-lifetimes.ts`: access tokens 15 minutes; refresh tokens 7 days, or 400 days with "remember me" (`rememberMe` on login/register). Without it both auth cookies are session cookies (no `maxAge`); with it they are persistent. The choice is stored in `RefreshToken.persistent` and carried over on every refresh rotation.
+- Tokens travel only in the httpOnly `access_token` / `refresh_token` cookies (options in `src/auth-cookies.ts`, `Secure` when `NODE_ENV=production`); sign-in answers carry only `user` in the body, never tokens.
+- `refresh` revokes the old token with a conditional update, so of two parallel requests with one token only one gets a new pair. Every refresh token has a random `jti`, so its hash (a unique column) never repeats.
+
+## Emails and accounts
+
+- Emails are stored and looked up trimmed and lower-cased: `normalizeEmail` / `@NormalizeEmail()` in `src/email.ts`, applied in every DTO with an email and in `AuthService`.
+- A new account must confirm its email before it gets a session: `register` only creates the user and emails a 6-digit code; `POST /api/auth/verify-email` checks it and signs in. `login` of an unverified user answers 403 and emails a fresh code.
+- `forgot-password` + `reset-password` set a new password with a code and revoke all refresh tokens.
+- Codes live in `EmailCode` (SHA-256 hash only), managed by `src/email-codes/email-code.service.ts`: 15 minutes, 5 attempts, one new code per user and purpose a minute.
+- `resend-verification` and `forgot-password` answer success whether or not the account exists; keep it that way.
+- Mail goes over SMTP (`nodemailer`, `src/mail`), configured by `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM`. Without `SMTP_HOST` the emails are only logged, and in production (`NODE_ENV=production`) the service refuses to start. Locally use Mailpit from `docker-compose.dev.yml` (SMTP on `localhost:1025`).
+
+## Rate limits
+
+- Public routes are rate-limited per client IP and route with `@nestjs/throttler` (`src/rate-limits.ts`): `login`, `verify-email`, `reset-password` 10 a minute; `register`, `resend-verification`, `forgot-password` 5 a minute; over the limit they answer 429. Counters live in memory of one process.
+- `X-Forwarded-For` is trusted from loopback and private networks (`TRUSTED_PROXIES` in `configure-app.ts`).

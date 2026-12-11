@@ -25,7 +25,7 @@ A task is done only when all of these hold:
 2. `pnpm test` passes.
 3. New or changed backend logic has unit tests (`*.spec.ts` next to the code).
 4. The PR description lists the acceptance criteria and how each was verified.
-5. If a convention, command or architecture fact changed, `AGENTS.md` is updated in the same PR.
+5. If a convention, command or architecture fact changed, the nearest `AGENTS.md` that covers it (root or app) is updated in the same PR.
 
 Never weaken a check to make it pass: no skipped tests, no `any` or `@ts-ignore` to silence errors, no edits to CI to dodge a failure. If something cannot be made to pass, stop and say why.
 
