@@ -9,16 +9,12 @@ export type Repair =
   | { path: string; kind: "fixed"; from: string; to: string }
   /** A date whose day and month could not be told apart: only the year is kept. */
   | { path: string; kind: "yearOnly"; from: string; to: string }
-  /** An end date such as "Present", stored as no date. */
-  | { path: string; kind: "present"; from: string }
   /** Text cut to its maximum length. */
   | { path: string; kind: "truncated"; limit: number }
   /** A list cut to its maximum number of items. */
   | { path: string; kind: "limited"; limit: number }
   /** A value that could not be fixed and was left out. */
   | { path: string; kind: "dropped"; code: IssueCode; from?: string };
-
-const END_DATES = new Set(["endDate"]);
 
 /** A link written without its scheme: `github.com/jane`, `www.site.org`. */
 function withScheme(value: string): string | undefined {
@@ -39,14 +35,7 @@ function repairIssue(
 
   if (code === "invalidDate" && text !== undefined) {
     const fix = normalizeDate(text);
-    const parts = parsePath(path);
-    const key = String(parts[parts.length - 1]);
-    if (fix?.kind === "present") {
-      return END_DATES.has(key)
-        ? { value: undefined, repair: { path, kind: "present", from: text } }
-        : drop;
-    }
-    if (fix?.kind === "date") {
+    if (fix) {
       const kind = fix.partial ? "yearOnly" : "fixed";
       return { value: fix.value, repair: { path, kind, from: text, to: fix.value } };
     }

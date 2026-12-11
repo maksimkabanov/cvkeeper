@@ -187,7 +187,6 @@
       "fixedTitle": "Corregido ({count})",
       "droppedTitle": "No importado: no se pudo leer ({count})",
       "yearOnly": "{from} → {to}: no se distingue el día del mes",
-      "present": "{from} → sin fecha de fin, sigue en curso",
       "truncated": "acortado a {limit} caracteres",
       "limited": "se mantienen los primeros {limit}"
     },

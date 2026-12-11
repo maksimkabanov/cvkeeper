@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { normalizeDate, normalizeDateInput } from "./dates";
 
-const date = (value: string) => ({ kind: "date", value });
+const date = (value: string) => ({ value });
 
 describe("normalizeDate", () => {
   it.each([
@@ -43,16 +43,8 @@ describe("normalizeDate", () => {
     expect(normalizeDate(raw)).toEqual(date(expected));
   });
 
-  it.each(["Present", "now", "по настоящее время", "Actualidad"])(
-    "takes %j as an end date still to come",
-    (raw) => {
-      expect(normalizeDate(raw)).toEqual({ kind: "present" });
-    },
-  );
-
   it("keeps only the year when day and month cannot be told apart", () => {
     expect(normalizeDate("03/04/2022")).toEqual({
-      kind: "date",
       value: "2022",
       partial: true,
     });
@@ -60,6 +52,8 @@ describe("normalizeDate", () => {
 
   it.each([
     "",
+    "Present",
+    "по настоящее время",
     "soon",
     "Foo 2022",
     "2022-13",
@@ -78,17 +72,12 @@ describe("normalizeDate", () => {
 
 describe("normalizeDateInput", () => {
   it("rewrites a date the user typed in another format", () => {
-    expect(normalizeDateInput("Apr 2022", false)).toBe("2022-04");
-    expect(normalizeDateInput("2022-04", false)).toBe("2022-04");
-  });
-
-  it("clears an end date that is still to come, but not a start date", () => {
-    expect(normalizeDateInput("Present", true)).toBeUndefined();
-    expect(normalizeDateInput("Present", false)).toBe("Present");
+    expect(normalizeDateInput("Apr 2022")).toBe("2022-04");
+    expect(normalizeDateInput("2022-04")).toBe("2022-04");
   });
 
   it("keeps text it cannot read or would have to guess", () => {
-    expect(normalizeDateInput("soon", false)).toBe("soon");
-    expect(normalizeDateInput("03/04/2022", false)).toBe("03/04/2022");
+    expect(normalizeDateInput("Present")).toBe("Present");
+    expect(normalizeDateInput("03/04/2022")).toBe("03/04/2022");
   });
 });

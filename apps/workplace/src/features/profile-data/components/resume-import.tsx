@@ -52,8 +52,6 @@ export function useResumeImport() {
             from: quote(repair.from),
             to: quote(repair.to),
           });
-        case "present":
-          return tr("profileEditor.import.present", { from: quote(repair.from) });
         case "truncated":
           return tr("profileEditor.import.truncated", { limit: repair.limit });
         case "limited":

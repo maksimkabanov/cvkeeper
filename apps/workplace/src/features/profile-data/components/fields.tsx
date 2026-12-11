@@ -142,12 +142,11 @@ export function LongTextField({
 /** `YYYY-MM-DD`, `YYYY-MM` or `YYYY`, as JSON Resume dates are. */
 export function DateField(props: FieldProps) {
   const { tr } = useProfileT();
-  const isEnd = String(props.path[props.path.length - 1]) === "endDate";
   return (
     <TextField
       {...props}
       description={props.description ?? tr("profileEditor.hints.date")}
-      normalize={(value) => normalizeDateInput(value, isEnd)}
+      normalize={normalizeDateInput}
     />
   );
 }

@@ -1,13 +1,13 @@
 /**
  * Turns the dates other resume tools write (`Apr 2022`, `04/2022`,
- * `15.04.2022`, `Present`) into JSON Resume dates: `YYYY-MM-DD`, `YYYY-MM`
- * or `YYYY`.
+ * `15.04.2022`) into JSON Resume dates: `YYYY-MM-DD`, `YYYY-MM` or `YYYY`.
+ * Words such as "Present" are not dates: an ongoing period has no end date.
  */
-export type DateFix =
-  /** `partial`: day and month could not be told apart, only the year is kept. */
-  | { kind: "date"; value: string; partial?: boolean }
-  /** "Present", "now": an end date that has not come, stored as no date. */
-  | { kind: "present" };
+export type DateFix = {
+  value: string;
+  /** Day and month could not be told apart, only the year is kept. */
+  partial?: boolean;
+};
 
 /** Month names by the first three letters, in English, Russian and Spanish. */
 const MONTHS: Record<string, number> = {};
@@ -27,27 +27,6 @@ const NAMES = [
 ];
 NAMES.forEach((names, index) => names.forEach((name) => (MONTHS[name] = index + 1)));
 
-const PRESENT = new Set([
-  "present",
-  "current",
-  "currently",
-  "now",
-  "today",
-  "ongoing",
-  "till now",
-  "to date",
-  "сейчас",
-  "настоящее время",
-  "по настоящее время",
-  "наст. время",
-  "по наст. время",
-  "н.в.",
-  "по н.в.",
-  "actualidad",
-  "presente",
-  "actual",
-  "hoy",
-]);
 
 const pad = (value: number) => String(value).padStart(2, "0");
 
@@ -70,12 +49,11 @@ function build(year: number, month?: number, day?: number): string | null {
 }
 
 const asDate = (value: string | null): DateFix | null =>
-  value === null ? null : { kind: "date", value };
+  value === null ? null : { value };
 
 /** Reads a date written by people or other tools; `null` if it cannot. */
 export function normalizeDate(raw: string): DateFix | null {
   const text = raw.trim().replace(/\s+/g, " ");
-  if (PRESENT.has(text.toLowerCase())) return { kind: "present" };
 
   // ISO dates, also with a time or without leading zeros: 2022-4-5T10:00
   let match = /^(\d{4})(?:-(\d{1,2})(?:-(\d{1,2}))?)?(?:[T ]\d.*)?$/.exec(text);
@@ -104,7 +82,7 @@ export function normalizeDate(raw: string): DateFix | null {
     if (+second > 12) return asDate(build(+year, +first, +second));
     if (first === second) return asDate(build(+year, +first, +first));
     const value = build(+year);
-    return value === null ? null : { kind: "date", value, partial: true };
+    return value === null ? null : { value, partial: true };
   }
 
   // Month names: Apr 2022, April, 2022, 15 Apr 2022, Apr 15, 2022, 2022 Apr
@@ -121,13 +99,11 @@ export function normalizeDate(raw: string): DateFix | null {
 }
 
 /**
- * The date of a field as the user left it: `Apr 2022` becomes `2022-04`,
- * "Present" in an end date clears it. Text whose day and month cannot be
- * told apart is kept as typed, so the user sees the issue and decides.
+ * The date of a field as the user left it: `Apr 2022` becomes `2022-04`.
+ * Text that is not a date, or whose day and month cannot be told apart, is
+ * kept as typed, so the user sees the issue and decides.
  */
-export function normalizeDateInput(value: string, isEnd: boolean): string | undefined {
+export function normalizeDateInput(value: string): string {
   const fix = normalizeDate(value);
-  if (fix?.kind === "present") return isEnd ? undefined : value;
-  if (fix?.kind === "date" && !fix.partial) return fix.value;
-  return value;
+  return fix && !fix.partial ? fix.value : value;
 }

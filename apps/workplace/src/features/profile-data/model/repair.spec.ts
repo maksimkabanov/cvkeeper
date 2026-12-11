@@ -30,11 +30,11 @@ describe("repairResume", () => {
     );
   });
 
-  it("does not take a start date for an ongoing one", () => {
-    const { content, repairs } = repairResume({ work: [{ startDate: "Present" }] });
-    expect(content.work?.[0].startDate).toBeUndefined();
+  it("leaves out words that are not dates", () => {
+    const { content, repairs } = repairResume({ work: [{ endDate: "Present" }] });
+    expect(content.work?.[0].endDate).toBeUndefined();
     expect(repairs).toEqual([
-      { path: "work[0].startDate", kind: "dropped", code: "invalidDate", from: "Present" },
+      { path: "work[0].endDate", kind: "dropped", code: "invalidDate", from: "Present" },
     ]);
   });
 

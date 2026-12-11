@@ -52,7 +52,7 @@ describe("parseResumeFile", () => {
           to: "https://github.com/jane",
         },
         { path: "work[0].startDate", kind: "fixed", from: "Apr 2022", to: "2022-04" },
-        { path: "work[0].endDate", kind: "present", from: "Present" },
+        { path: "work[0].endDate", kind: "dropped", code: "invalidDate", from: "Present" },
         { path: "work[1].startDate", kind: "yearOnly", from: "03/04/2020", to: "2020" },
         { path: "work[1].endDate", kind: "dropped", code: "invalidDate", from: "sometime" },
       ],

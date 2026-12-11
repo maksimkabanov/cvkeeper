@@ -187,7 +187,6 @@
       "fixedTitle": "Fixed ({count})",
       "droppedTitle": "Not imported: could not be read ({count})",
       "yearOnly": "{from} → {to}: day and month could not be told apart",
-      "present": "{from} → no end date, still ongoing",
       "truncated": "shortened to {limit} characters",
       "limited": "kept the first {limit} items"
     },
