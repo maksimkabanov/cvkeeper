@@ -20,6 +20,7 @@ import { moveItem } from "../model/document";
 import { schemaAt } from "../model/schema";
 import type { Path } from "../model/types";
 import { useProfileT } from "../i18n";
+import { HINT_BELOW } from "./fields";
 import { useResumeField } from "./resume-form";
 
 /** Splits pasted text into tags: commas, semicolons and new lines. */
@@ -131,7 +132,7 @@ export function TagInput({ path, label, description, placeholder }: TagInputProp
       description={description}
       error={warning}
       onBlur={commitDraft}
-      inputWrapperOrder={["label", "description", "input", "error"]}
+      inputWrapperOrder={HINT_BELOW}
     >
       <Pill.Group>
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>

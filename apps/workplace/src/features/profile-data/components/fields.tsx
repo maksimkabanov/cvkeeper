@@ -18,6 +18,17 @@ import { useProfileT } from "../i18n";
 import { ArrayEditor } from "./array-editor";
 import { useResumeField } from "./resume-form";
 
+/**
+ * Hints go under the input, so fields side by side stay aligned whether
+ * or not they have a hint.
+ */
+export const HINT_BELOW: ("label" | "input" | "description" | "error")[] = [
+  "label",
+  "input",
+  "description",
+  "error",
+];
+
 type FieldProps = {
   path: Path;
   label: string;
@@ -60,6 +71,7 @@ export function TextField({ path, label, description, placeholder }: FieldProps)
       <TextInput
         label={label}
         description={description}
+        inputWrapperOrder={HINT_BELOW}
         placeholder={placeholder ?? example}
         value={value}
         onChange={(event) => field.set(event.currentTarget.value)}
@@ -94,6 +106,7 @@ export function LongTextField({
       <Textarea
         label={label}
         description={description}
+        inputWrapperOrder={HINT_BELOW}
         placeholder={placeholder}
         value={value}
         onChange={(event) => field.set(event.currentTarget.value)}
@@ -149,6 +162,7 @@ export function CountryField({ path, label }: FieldProps) {
     <TextInput
       label={label}
       description={country ?? tr("profileEditor.hints.countryCode")}
+      inputWrapperOrder={HINT_BELOW}
       placeholder="US"
       value={value}
       onChange={(event) => field.set(event.currentTarget.value.toUpperCase())}
