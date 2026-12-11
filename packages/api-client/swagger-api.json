@@ -279,6 +279,55 @@
           "profile-data"
         ]
       }
+    },
+    "/api/orgs/{orgId}/profile-data/{id}/duplicate": {
+      "post": {
+        "description": "Creates a copy in the same organization, titled \"<title> (copy)\", authored by the current user.",
+        "operationId": "ProfileDataController_duplicate",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "orgId",
+            "required": true,
+            "in": "path",
+            "description": "Organization that owns the records, from GET /api/orgs",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "The new copy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileData"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Profile data not found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Duplicate a profile data record",
+        "tags": [
+          "profile-data"
+        ]
+      }
     }
   },
   "info": {
@@ -326,22 +375,576 @@
           "role"
         ]
       },
+      "JsonResumeLocationDto": {
+        "type": "object",
+        "properties": {
+          "address": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "Street address, may span several lines"
+          },
+          "postalCode": {
+            "type": "string",
+            "maxLength": 20
+          },
+          "city": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "countryCode": {
+            "type": "string",
+            "description": "ISO 3166-1 alpha-2 code, e.g. US, ES",
+            "example": "US"
+          },
+          "region": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "State, province or region"
+          }
+        }
+      },
+      "JsonResumeProfileDto": {
+        "type": "object",
+        "properties": {
+          "network": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "e.g. Twitter, GitHub"
+          },
+          "username": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "maxLength": 2048
+          }
+        }
+      },
+      "JsonResumeBasicsDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "e.g. Web Developer"
+          },
+          "image": {
+            "type": "string",
+            "format": "uri",
+            "maxLength": 2048,
+            "description": "URL of the image, in JPEG or PNG"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 254
+          },
+          "phone": {
+            "type": "string",
+            "maxLength": 50
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "maxLength": 2048,
+            "description": "Personal website or blog"
+          },
+          "summary": {
+            "type": "string",
+            "maxLength": 5000
+          },
+          "location": {
+            "$ref": "#/components/schemas/JsonResumeLocationDto"
+          },
+          "profiles": {
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JsonResumeProfileDto"
+            }
+          }
+        }
+      },
+      "JsonResumeWorkDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "Company name"
+          },
+          "location": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 5000
+          },
+          "position": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "maxLength": 2048
+          },
+          "startDate": {
+            "type": "string",
+            "pattern": "^([1-2][0-9]{3}-[0-1][0-9]-[0-3][0-9]|[1-2][0-9]{3}-[0-1][0-9]|[1-2][0-9]{3})$",
+            "example": "2024-05"
+          },
+          "endDate": {
+            "type": "string",
+            "pattern": "^([1-2][0-9]{3}-[0-1][0-9]-[0-3][0-9]|[1-2][0-9]{3}-[0-1][0-9]|[1-2][0-9]{3})$",
+            "example": "2024-05"
+          },
+          "summary": {
+            "type": "string",
+            "maxLength": 5000
+          },
+          "highlights": {
+            "maxItems": 30,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 1000
+            }
+          }
+        }
+      },
+      "JsonResumeVolunteerDto": {
+        "type": "object",
+        "properties": {
+          "organization": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "position": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "maxLength": 2048
+          },
+          "startDate": {
+            "type": "string",
+            "pattern": "^([1-2][0-9]{3}-[0-1][0-9]-[0-3][0-9]|[1-2][0-9]{3}-[0-1][0-9]|[1-2][0-9]{3})$",
+            "example": "2024-05"
+          },
+          "endDate": {
+            "type": "string",
+            "pattern": "^([1-2][0-9]{3}-[0-1][0-9]-[0-3][0-9]|[1-2][0-9]{3}-[0-1][0-9]|[1-2][0-9]{3})$",
+            "example": "2024-05"
+          },
+          "summary": {
+            "type": "string",
+            "maxLength": 5000
+          },
+          "highlights": {
+            "maxItems": 30,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 1000
+            }
+          }
+        }
+      },
+      "JsonResumeEducationDto": {
+        "type": "object",
+        "properties": {
+          "institution": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "maxLength": 2048
+          },
+          "area": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "e.g. Arts, Computer Science"
+          },
+          "studyType": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "e.g. Bachelor"
+          },
+          "startDate": {
+            "type": "string",
+            "pattern": "^([1-2][0-9]{3}-[0-1][0-9]-[0-3][0-9]|[1-2][0-9]{3}-[0-1][0-9]|[1-2][0-9]{3})$",
+            "example": "2024-05"
+          },
+          "endDate": {
+            "type": "string",
+            "pattern": "^([1-2][0-9]{3}-[0-1][0-9]-[0-3][0-9]|[1-2][0-9]{3}-[0-1][0-9]|[1-2][0-9]{3})$",
+            "example": "2024-05"
+          },
+          "score": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "Grade point average, e.g. 3.67/4.0"
+          },
+          "courses": {
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 100
+            }
+          }
+        }
+      },
+      "JsonResumeAwardDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "date": {
+            "type": "string",
+            "pattern": "^([1-2][0-9]{3}-[0-1][0-9]-[0-3][0-9]|[1-2][0-9]{3}-[0-1][0-9]|[1-2][0-9]{3})$",
+            "example": "2024-05"
+          },
+          "awarder": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "summary": {
+            "type": "string",
+            "maxLength": 5000
+          }
+        }
+      },
+      "JsonResumeCertificateDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "date": {
+            "type": "string",
+            "pattern": "^([1-2][0-9]{3}-[0-1][0-9]-[0-3][0-9]|[1-2][0-9]{3}-[0-1][0-9]|[1-2][0-9]{3})$",
+            "example": "2024-05"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "maxLength": 2048
+          },
+          "issuer": {
+            "type": "string",
+            "maxLength": 200
+          }
+        }
+      },
+      "JsonResumePublicationDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "publisher": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "releaseDate": {
+            "type": "string",
+            "pattern": "^([1-2][0-9]{3}-[0-1][0-9]-[0-3][0-9]|[1-2][0-9]{3}-[0-1][0-9]|[1-2][0-9]{3})$",
+            "example": "2024-05"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "maxLength": 2048
+          },
+          "summary": {
+            "type": "string",
+            "maxLength": 5000
+          }
+        }
+      },
+      "JsonResumeSkillDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "e.g. Web Development"
+          },
+          "level": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "e.g. Master"
+          },
+          "keywords": {
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 100
+            }
+          }
+        }
+      },
+      "JsonResumeLanguageDto": {
+        "type": "object",
+        "properties": {
+          "language": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "e.g. English, Spanish"
+          },
+          "fluency": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "e.g. Fluent, Beginner"
+          }
+        }
+      },
+      "JsonResumeInterestDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "keywords": {
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 100
+            }
+          }
+        }
+      },
+      "JsonResumeReferenceDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "reference": {
+            "type": "string",
+            "maxLength": 5000
+          }
+        }
+      },
+      "JsonResumeProjectDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 5000
+          },
+          "highlights": {
+            "maxItems": 30,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 1000
+            }
+          },
+          "keywords": {
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 100
+            }
+          },
+          "startDate": {
+            "type": "string",
+            "pattern": "^([1-2][0-9]{3}-[0-1][0-9]-[0-3][0-9]|[1-2][0-9]{3}-[0-1][0-9]|[1-2][0-9]{3})$",
+            "example": "2024-05"
+          },
+          "endDate": {
+            "type": "string",
+            "pattern": "^([1-2][0-9]{3}-[0-1][0-9]-[0-3][0-9]|[1-2][0-9]{3}-[0-1][0-9]|[1-2][0-9]{3})$",
+            "example": "2024-05"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "maxLength": 2048
+          },
+          "roles": {
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 100
+            }
+          },
+          "entity": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "Relevant company or entity affiliation"
+          },
+          "type": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "e.g. volunteering, presentation, talk, application"
+          }
+        }
+      },
+      "JsonResumeMetaDto": {
+        "type": "object",
+        "properties": {
+          "canonical": {
+            "type": "string",
+            "format": "uri",
+            "maxLength": 2048,
+            "description": "URL (as per RFC 3986) to latest version of this document"
+          },
+          "version": {
+            "type": "string",
+            "maxLength": 50,
+            "description": "A version field which follows semver, e.g. v1.0.0"
+          },
+          "lastModified": {
+            "type": "string",
+            "description": "Last modification time, ISO 8601",
+            "example": "2024-05-12T10:00:00"
+          }
+        }
+      },
+      "JsonResumeDto": {
+        "type": "object",
+        "properties": {
+          "$schema": {
+            "type": "string",
+            "format": "uri",
+            "maxLength": 2048,
+            "description": "Link to the version of the schema that can validate the resume"
+          },
+          "basics": {
+            "$ref": "#/components/schemas/JsonResumeBasicsDto"
+          },
+          "work": {
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JsonResumeWorkDto"
+            }
+          },
+          "volunteer": {
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JsonResumeVolunteerDto"
+            }
+          },
+          "education": {
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JsonResumeEducationDto"
+            }
+          },
+          "awards": {
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JsonResumeAwardDto"
+            }
+          },
+          "certificates": {
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JsonResumeCertificateDto"
+            }
+          },
+          "publications": {
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JsonResumePublicationDto"
+            }
+          },
+          "skills": {
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JsonResumeSkillDto"
+            }
+          },
+          "languages": {
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JsonResumeLanguageDto"
+            }
+          },
+          "interests": {
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JsonResumeInterestDto"
+            }
+          },
+          "references": {
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JsonResumeReferenceDto"
+            }
+          },
+          "projects": {
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JsonResumeProjectDto"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/JsonResumeMetaDto"
+          }
+        }
+      },
       "CreateProfileDataDto": {
         "type": "object",
         "properties": {
           "title": {
             "type": "string",
             "description": "Title of the profile data",
-            "example": "Software Engineer Resume Data"
+            "example": "Software Engineer Resume Data",
+            "maxLength": 200
           },
           "content": {
-            "type": "object",
-            "description": "JSON content of profile data",
+            "description": "A JSON Resume document (https://jsonresume.org/schema). Fields outside the specification are rejected.",
             "example": {
               "basics": {
                 "name": "John Doe"
               }
-            }
+            },
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/JsonResumeDto"
+              }
+            ]
           }
         },
         "required": [
@@ -392,16 +995,21 @@
           "title": {
             "type": "string",
             "description": "Title of the profile data",
-            "example": "Updated Resume Data"
+            "example": "Updated Resume Data",
+            "maxLength": 200
           },
           "content": {
-            "type": "object",
-            "description": "JSON content of profile data",
+            "description": "A JSON Resume document that replaces the stored one as a whole (no merge). Fields outside the specification are rejected.",
             "example": {
               "basics": {
                 "name": "John Doe Jr."
               }
-            }
+            },
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/JsonResumeDto"
+              }
+            ]
           }
         }
       }

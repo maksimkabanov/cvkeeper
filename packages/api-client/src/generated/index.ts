@@ -9,4 +9,5 @@ export type { OpenAPIConfig } from './core/OpenAPI';
 
 export { AuthService } from './services/AuthService';
 export { HealthService } from './services/HealthService';
+export { OrganizationsService } from './services/OrganizationsService';
 export { ProfileDataService } from './services/ProfileDataService';
