@@ -32,6 +32,9 @@
           "401": {
             "description": "Invalid credentials"
           },
+          "403": {
+            "description": "Email is not verified; a new verification code is sent (at most once a minute)"
+          },
           "500": {
             "description": "Internal Server Error"
           }
@@ -44,6 +47,7 @@
     },
     "/api/auth/register": {
       "post": {
+        "description": "Creates an account and emails a verification code. Sign-in happens on verify-email.",
         "operationId": "AuthController_register",
         "parameters": [],
         "requestBody": {
@@ -58,7 +62,42 @@
         },
         "responses": {
           "201": {
-            "description": "User successfully registered",
+            "description": "User registered, verification code sent",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegisterResult"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Email already registered"
+          }
+        },
+        "summary": "User registration",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/auth/verify-email": {
+      "post": {
+        "operationId": "AuthController_verifyEmail",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyEmailDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Signed in",
             "content": {
               "application/json": {
                 "schema": {
@@ -66,9 +105,114 @@
                 }
               }
             }
+          },
+          "400": {
+            "description": "Invalid or expired code"
           }
         },
-        "summary": "User registration",
+        "summary": "Confirm the email with a code and sign in",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/auth/resend-verification": {
+      "post": {
+        "description": "Always answers success, whether or not the account exists. At most one code a minute.",
+        "operationId": "AuthController_resendVerification",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Send a new email verification code",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/auth/forgot-password": {
+      "post": {
+        "description": "Always answers success, whether or not the account exists. At most one code a minute.",
+        "operationId": "AuthController_forgotPassword",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Send a password reset code",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/auth/reset-password": {
+      "post": {
+        "description": "Signs the user out on every device.",
+        "operationId": "AuthController_resetPassword",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResetPasswordDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid or expired code"
+          }
+        },
+        "summary": "Set a new password with a reset code",
         "tags": [
           "auth"
         ]
@@ -253,6 +397,93 @@
         "required": [
           "name",
           "email",
+          "password"
+        ]
+      },
+      "RegisterResult": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "Where the verification code was sent",
+            "example": "user@example.com"
+          }
+        },
+        "required": [
+          "email"
+        ]
+      },
+      "VerifyEmailDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "example": "user@example.com"
+          },
+          "code": {
+            "type": "string",
+            "description": "6-digit code from the email",
+            "example": "123456",
+            "pattern": "^\\d{6}$"
+          },
+          "rememberMe": {
+            "type": "boolean",
+            "description": "Keep the session on this device: long-lived refresh token in a persistent cookie. Otherwise session cookies are used.",
+            "default": false
+          }
+        },
+        "required": [
+          "email",
+          "code"
+        ]
+      },
+      "EmailDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "example": "user@example.com"
+          }
+        },
+        "required": [
+          "email"
+        ]
+      },
+      "SuccessResponseDto": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true
+          }
+        },
+        "required": [
+          "success"
+        ]
+      },
+      "ResetPasswordDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "example": "user@example.com"
+          },
+          "code": {
+            "type": "string",
+            "description": "6-digit code from the email",
+            "example": "123456",
+            "pattern": "^\\d{6}$"
+          },
+          "password": {
+            "type": "string",
+            "description": "New password",
+            "minLength": 6,
+            "example": "newPassword123"
+          }
+        },
+        "required": [
+          "email",
+          "code",
           "password"
         ]
       }
