@@ -128,7 +128,7 @@
     "rejected": "The server rejected the profile",
     "present": "present",
     "hints": {
-      "date": "YYYY-MM-DD, YYYY-MM or YYYY",
+      "date": "YYYY-MM-DD, YYYY-MM, YYYY or e.g. Apr 2022",
       "countryCode": "Two-letter code, e.g. US, DE, ES"
     },
     "photo": {
@@ -175,15 +175,21 @@
     },
     "import": {
       "failedTitle": "Cannot import this file",
-      "invalid": "{count} value(s) do not fit the limits. Fix them in the file and try again:",
       "invalidJson": "The file is not valid JSON.",
       "notObject": "The file must contain a JSON Resume object.",
-      "removedTitle": "{count} field(s) were left out",
-      "removedText": "They are not part of JSON Resume:",
-      "andMore": "and {count} more",
+      "removedTitle": "Left out: not part of JSON Resume ({count})",
+      "removedText": "The editor and the API take only fields of the JSON Resume standard.",
       "replaceTitle": "Replace the profile content?",
       "replaceText": "The content of this profile will be replaced with the file. Nothing is saved until you press Save.",
-      "replace": "Replace"
+      "replace": "Replace",
+      "reportTitle": "Imported with changes",
+      "reportText": "Everything else was imported as it is.",
+      "fixedTitle": "Fixed ({count})",
+      "droppedTitle": "Not imported: could not be read ({count})",
+      "yearOnly": "{from} → {to}: day and month could not be told apart",
+      "present": "{from} → no end date, still ongoing",
+      "truncated": "shortened to {limit} characters",
+      "limited": "kept the first {limit} items"
     },
     "fields": {
       "name": "Name",

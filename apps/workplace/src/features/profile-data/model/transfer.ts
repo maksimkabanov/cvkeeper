@@ -1,11 +1,8 @@
 import { cleanResume } from "./document";
+import { repairResume, type Repair } from "./repair";
 import { titleSchema } from "./schema";
 import type { JsonResume } from "./types";
-import {
-  stripUnknownFields,
-  validateResume,
-  type ResumeIssue,
-} from "./validate";
+import { stripUnknownFields } from "./validate";
 
 export type ImportResult =
   | {
@@ -13,14 +10,17 @@ export type ImportResult =
       content: JsonResume;
       /** Fields outside JSON Resume that were dropped, e.g. `work[0].salary`. */
       removed: string[];
+      /** Values that broke a rule: fixed, cut or left out. */
+      repairs: Repair[];
     }
-  | { status: "invalidJson" | "notObject" }
-  | { status: "invalid"; issues: ResumeIssue[] };
+  | { status: "invalidJson" | "notObject" };
 
 /**
- * Reads a JSON Resume file. Fields the API does not accept are dropped and
- * listed, blank values and `null` are removed, and whatever still breaks a
- * limit is returned as issues, so nothing is sent that the API would reject.
+ * Reads a JSON Resume file without rejecting it for a few bad values.
+ * Fields the API does not accept are dropped, blank values and `null` are
+ * removed, and values that break a rule are fixed where their meaning is
+ * clear (dates, links) or left out. Everything dropped or changed is
+ * listed, so nothing is sent that the API would reject.
  */
 export function parseResumeFile(text: string): ImportResult {
   let parsed: unknown;
@@ -34,10 +34,26 @@ export function parseResumeFile(text: string): ImportResult {
   }
 
   const { value, removed } = stripUnknownFields(parsed);
-  const content = cleanResume(value);
-  const issues = validateResume(content);
-  if (issues.length > 0) return { status: "invalid", issues };
-  return { status: "ok", content, removed };
+  const repaired = repairResume(cleanResume(value));
+  return {
+    status: "ok",
+    content: cleanResume(repaired.content),
+    removed,
+    repairs: repaired.repairs,
+  };
+}
+
+/**
+ * Paths of dropped fields with the item indexes folded, so a field that
+ * every item has is listed once: `work[0].id`, `work[1].id` → `work[].id` ×2.
+ */
+export function foldPaths(paths: string[]): { path: string; count: number }[] {
+  const counts = new Map<string, number>();
+  for (const path of paths) {
+    const folded = path.replace(/\[\d+\]/g, "[]");
+    counts.set(folded, (counts.get(folded) ?? 0) + 1);
+  }
+  return [...counts].map(([path, count]) => ({ path, count }));
 }
 
 /** The file a profile is exported to: a plain JSON Resume document. */

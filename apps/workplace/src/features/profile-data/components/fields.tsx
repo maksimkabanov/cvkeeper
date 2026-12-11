@@ -11,6 +11,7 @@ import {
 } from "@mantine/core";
 import { ImageUp, Link2, Trash2 } from "lucide-react";
 import { photoToDataUrl, PhotoTooLargeError } from "../model/image";
+import { normalizeDateInput } from "../model/dates";
 import { splitListItems } from "../model/lines";
 import { schemaAt } from "../model/schema";
 import type { Path } from "../model/types";
@@ -59,7 +60,16 @@ function useShownError(path: Path) {
 }
 
 /** One-line text: names, titles, emails, URLs, dates. */
-export function TextField({ path, label, description, placeholder }: FieldProps) {
+export function TextField({
+  path,
+  label,
+  description,
+  placeholder,
+  normalize,
+}: FieldProps & {
+  /** Rewrites the value when the user leaves the field; `undefined` clears it. */
+  normalize?: (value: string) => string | undefined;
+}) {
   const field = useResumeField<string>(path);
   const schema = schemaAt(path);
   const shown = useShownError(path);
@@ -78,6 +88,13 @@ export function TextField({ path, label, description, placeholder }: FieldProps)
         maxLength={schema?.maxLength}
         type={schema?.format === "email" ? "email" : schema?.format === "uri" ? "url" : "text"}
         {...shown}
+        onBlur={() => {
+          shown.onBlur();
+          if (normalize && value) {
+            const next = normalize(value);
+            if (next !== value) field.set(next);
+          }
+        }}
       />
       <Counter length={value.length} max={schema?.maxLength} />
     </div>
@@ -125,10 +142,12 @@ export function LongTextField({
 /** `YYYY-MM-DD`, `YYYY-MM` or `YYYY`, as JSON Resume dates are. */
 export function DateField(props: FieldProps) {
   const { tr } = useProfileT();
+  const isEnd = String(props.path[props.path.length - 1]) === "endDate";
   return (
     <TextField
       {...props}
       description={props.description ?? tr("profileEditor.hints.date")}
+      normalize={(value) => normalizeDateInput(value, isEnd)}
     />
   );
 }

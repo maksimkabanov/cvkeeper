@@ -128,7 +128,7 @@
     "rejected": "El servidor rechazó el perfil",
     "present": "actualidad",
     "hints": {
-      "date": "AAAA-MM-DD, AAAA-MM o AAAA",
+      "date": "AAAA-MM-DD, AAAA-MM, AAAA o p. ej. abr 2022",
       "countryCode": "Código de dos letras, p. ej. ES, MX, US"
     },
     "photo": {
@@ -175,15 +175,21 @@
     },
     "import": {
       "failedTitle": "No se puede importar este archivo",
-      "invalid": "{count} valor(es) no cumplen los límites. Corrígelos en el archivo e inténtalo de nuevo:",
       "invalidJson": "El archivo no es un JSON válido.",
       "notObject": "El archivo debe contener un objeto JSON Resume.",
-      "removedTitle": "Se omitieron {count} campo(s)",
-      "removedText": "No forman parte de JSON Resume:",
-      "andMore": "y {count} más",
+      "removedTitle": "Omitido: no forma parte de JSON Resume ({count})",
+      "removedText": "El editor y la API solo aceptan campos del estándar JSON Resume.",
       "replaceTitle": "¿Reemplazar el contenido del perfil?",
       "replaceText": "El contenido de este perfil se reemplazará con el archivo. No se guarda nada hasta que pulses Guardar.",
-      "replace": "Reemplazar"
+      "replace": "Reemplazar",
+      "reportTitle": "Importado con cambios",
+      "reportText": "Todo lo demás se importó tal cual.",
+      "fixedTitle": "Corregido ({count})",
+      "droppedTitle": "No importado: no se pudo leer ({count})",
+      "yearOnly": "{from} → {to}: no se distingue el día del mes",
+      "present": "{from} → sin fecha de fin, sigue en curso",
+      "truncated": "acortado a {limit} caracteres",
+      "limited": "se mantienen los primeros {limit}"
     },
     "fields": {
       "name": "Nombre",
