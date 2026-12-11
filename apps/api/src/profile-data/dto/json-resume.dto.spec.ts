@@ -283,6 +283,37 @@ describe('JSON Resume validation of profile-data bodies', () => {
     });
   });
 
+  describe('basics.image', () => {
+    /** A data URL of the given total length. */
+    const dataUrl = (length: number, type = 'jpeg') => {
+      const prefix = `data:image/${type};base64,`;
+      return prefix + 'A'.repeat(length - prefix.length);
+    };
+
+    it.each([
+      ['an https URL', 'https://example.com/photo.jpg'],
+      ['a JPEG data URL', dataUrl(1000)],
+      ['a PNG data URL', dataUrl(1000, 'png')],
+      ['a data URL exactly at the limit', dataUrl(L.imageDataUrl)],
+      ['a data URL with padding', 'data:image/png;base64,iVBORw0KGgo='],
+    ])('accepts %s', async (_case, image) => {
+      await expect(create({ basics: { image } })).resolves.toBeDefined();
+    });
+
+    it.each([
+      ['a data URL over the limit', dataUrl(L.imageDataUrl + 1)],
+      ['an SVG data URL', 'data:image/svg+xml;base64,PHN2Zz4='],
+      ['a non-base64 data URL', 'data:image/png,raw'],
+      ['broken base64', 'data:image/png;base64,abc$def'],
+      ['a URL without a scheme', 'example.com/photo.jpg'],
+      ['a non-http URL', 'javascript:alert(1)'],
+      ['a long http URL', `https://example.com/${'a'.repeat(L.url)}`],
+      ['an empty string', ''],
+    ])('rejects %s', async (_case, image) => {
+      await errorsOf(create({ basics: { image } }));
+    });
+  });
+
   describe('update body', () => {
     it('accepts a title alone', async () => {
       await expect(

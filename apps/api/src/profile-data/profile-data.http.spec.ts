@@ -1,5 +1,6 @@
 import { createHmac, generateKeyPairSync } from 'node:crypto';
 import { INestApplication } from '@nestjs/common';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
 import { sign } from 'jsonwebtoken';
 import request from 'supertest';
@@ -7,6 +8,7 @@ import { App } from 'supertest/types';
 import { AppModule } from '../app.module';
 import { configureApp } from '../configure-app';
 import { PrismaService } from '../prisma.service';
+import { JSON_RESUME_LIMITS } from './dto/json-resume.dto';
 
 /**
  * HTTP-level tests that boot the real AppModule (routing, auth guard,
@@ -225,7 +227,7 @@ describe('organizations and profile-data HTTP API', () => {
       .compile();
 
     app = configureApp(
-      moduleRef.createNestApplication(),
+      moduleRef.createNestApplication<NestExpressApplication>(),
     ) as INestApplication<App>;
     await app.init();
   });
@@ -420,6 +422,30 @@ describe('organizations and profile-data HTTP API', () => {
       expect(JSON.stringify(body)).toContain(
         'property salary should not exist',
       );
+    });
+
+    it('accepts a photo embedded as a data URL beyond the default 100 KB body', async () => {
+      const orgId = await personalOrgOf('user-a');
+      const prefix = 'data:image/jpeg;base64,';
+      const image =
+        prefix + 'A'.repeat(JSON_RESUME_LIMITS.imageDataUrl - prefix.length);
+
+      const { body } = await request(app.getHttpServer())
+        .post(profilesUrl(orgId))
+        .set(asUser('user-a'))
+        .send({ title: 'CV', content: { basics: { image } } })
+        .expect(201);
+
+      expect(body.content.basics.image).toBe(image);
+    });
+
+    it('rejects a body over the size limit with 413', async () => {
+      const orgId = await personalOrgOf('user-a');
+      await request(app.getHttpServer())
+        .post(profilesUrl(orgId))
+        .set(asUser('user-a'))
+        .send({ title: 'CV', content: { padding: 'x'.repeat(1_100_000) } })
+        .expect(413);
     });
 
     it('stores only the given JSON Resume fields', async () => {
