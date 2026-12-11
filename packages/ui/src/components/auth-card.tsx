@@ -13,6 +13,7 @@ export interface AuthSubmitData {
   email: string;
   password: string;
   name?: string;
+  rememberMe: boolean;
 }
 
 export interface AuthCardProps {
@@ -35,6 +36,7 @@ export function AuthCard({
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [rememberMe, setRememberMe] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -51,7 +53,7 @@ export function AuthCard({
     setLoading(true);
 
     try {
-      await onSubmit({ email, password, name }, isLogin);
+      await onSubmit({ email, password, name, rememberMe }, isLogin);
     } catch (err: any) {
       // Приложение выбрасывает ошибку с ключом перевода или текстом
       setError(err.message || t("authCard.errorGeneric"));
@@ -123,6 +125,17 @@ export function AuthCard({
               disabled={loading}
             />
           </div>
+
+          <label className="flex cursor-pointer items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={rememberMe}
+              onChange={(e) => setRememberMe(e.target.checked)}
+              className="size-4 cursor-pointer accent-primary"
+              disabled={loading}
+            />
+            {t("authCard.rememberMe")}
+          </label>
 
           <Button
             type="submit"

@@ -19,29 +19,37 @@ import {
   CommonJwtAuthGuard,
 } from '@repo/common-auth';
 import { JwtRefreshGuard } from './jwt-refresh.strategy';
+import { ACCESS_TOKEN_TTL_MS, refreshTokenTtlMs } from './token-lifetimes';
+import { AuthSession } from './types';
 
 @ApiTags('auth')
 @Controller('api/auth')
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
-  private setAuthCookies(
+  /**
+   * Sets the auth cookies and returns the response body. With "remember me"
+   * the cookies are persistent; otherwise they are session cookies (no
+   * maxAge), which the browser drops when it closes.
+   */
+  private sendSession(
     res: express.Response,
-    tokens: { accessToken: string; refreshToken: string },
-  ) {
-    res.cookie('access_token', tokens.accessToken, {
-      httpOnly: true,
-      sameSite: 'lax',
-      path: '/',
-      maxAge: 15 * 60 * 1000, // 15 минут
-    });
+    { tokens, user, persistent }: AuthSession,
+  ): LoginResult {
+    const base = { httpOnly: true, sameSite: 'lax', path: '/' } as const;
 
-    res.cookie('refresh_token', tokens.refreshToken, {
-      httpOnly: true,
-      sameSite: 'lax',
-      path: '/',
-      maxAge: 7 * 24 * 60 * 60 * 1000, // 7 дней
-    });
+    res.cookie(
+      'access_token',
+      tokens.accessToken,
+      persistent ? { ...base, maxAge: ACCESS_TOKEN_TTL_MS } : base,
+    );
+    res.cookie(
+      'refresh_token',
+      tokens.refreshToken,
+      persistent ? { ...base, maxAge: refreshTokenTtlMs(true) } : base,
+    );
+
+    return { user, tokens };
   }
 
   @Post('login')
@@ -60,9 +68,8 @@ export class AuthController {
     @Res({ passthrough: true }) res: express.Response,
     @Body() loginDto: LoginDto,
   ) {
-    const result = await this.authService.login(loginDto);
-    this.setAuthCookies(res, result.tokens);
-    return result;
+    const session = await this.authService.login(loginDto);
+    return this.sendSession(res, session);
   }
 
   @Post('register')
@@ -77,9 +84,8 @@ export class AuthController {
     @Res({ passthrough: true }) res: express.Response,
     @Body() registerDto: RegisterDto,
   ) {
-    const result = await this.authService.register(registerDto);
-    this.setAuthCookies(res, result.tokens);
-    return result;
+    const session = await this.authService.register(registerDto);
+    return this.sendSession(res, session);
   }
 
   @Post('logout')
@@ -108,9 +114,8 @@ export class AuthController {
     @CurrentUserId() userId: string,
     @CurrentUser('refreshToken') refreshToken: string,
   ) {
-    const result = await this.authService.refresh(userId, refreshToken);
-    this.setAuthCookies(res, result.tokens);
-    return result;
+    const session = await this.authService.refresh(userId, refreshToken);
+    return this.sendSession(res, session);
   }
 
   @UseGuards(CommonJwtAuthGuard)

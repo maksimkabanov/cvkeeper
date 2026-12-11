@@ -10,11 +10,12 @@ import { getJwtPrivateKey, JWT_ALGORITHM } from '@repo/common-auth';
 import * as bcrypt from 'bcrypt';
 import * as crypto from 'crypto';
 
-import { LoginDto, LoginResult, RegisterDto } from './dto/auth.dto';
+import { LoginDto, RegisterDto } from './dto/auth.dto';
 import { User } from './generated/client';
 import { PrismaService } from './prisma.service';
 import { getJwtRefreshSecret, JWT_REFRESH_ALGORITHM } from './refresh-secret';
-import { SafeUser } from './types';
+import { ACCESS_TOKEN_TTL_MS, refreshTokenTtlMs } from './token-lifetimes';
+import { AuthSession, SafeUser } from './types';
 
 @Injectable()
 export class AuthService {
@@ -28,7 +29,7 @@ export class AuthService {
   // ==========================================
   // REGISTER
   // ==========================================
-  async register(dto: RegisterDto): Promise<LoginResult> {
+  async register(dto: RegisterDto): Promise<AuthSession> {
     const existingUser = await this.findUserByEmail(dto.email);
     if (existingUser) {
       throw new ConflictException('User with this email already exists');
@@ -44,18 +45,24 @@ export class AuthService {
       },
     });
 
-    const tokens = await this.generateAndSaveTokens(user.id, user.email);
+    const persistent = dto.rememberMe ?? false;
+    const tokens = await this.generateAndSaveTokens(
+      user.id,
+      user.email,
+      persistent,
+    );
 
     return {
       user: this.cleanUser(user),
       tokens,
+      persistent,
     };
   }
 
   // ==========================================
   // LOGIN
   // ==========================================
-  async login(dto: LoginDto): Promise<LoginResult> {
+  async login(dto: LoginDto): Promise<AuthSession> {
     const user = await this.findUserByEmail(dto.email);
     if (!user || !user.passwordHash) {
       throw new UnauthorizedException('Неверный email или пароль');
@@ -69,18 +76,24 @@ export class AuthService {
       throw new UnauthorizedException('Неверный email или пароль');
     }
 
-    const tokens = await this.generateAndSaveTokens(user.id, user.email);
+    const persistent = dto.rememberMe ?? false;
+    const tokens = await this.generateAndSaveTokens(
+      user.id,
+      user.email,
+      persistent,
+    );
 
     return {
       user: this.cleanUser(user),
       tokens,
+      persistent,
     };
   }
 
   // ==========================================
   // REFRESH TOKENS WITH ROTATION
   // ==========================================
-  async refresh(userId: string, refreshToken: string): Promise<LoginResult> {
+  async refresh(userId: string, refreshToken: string): Promise<AuthSession> {
     const tokenHash = this.hashToken(refreshToken);
 
     // 1. Быстрый поиск токена прямо в базе по SHA-256 хэшу
@@ -108,12 +121,18 @@ export class AuthService {
       throw new UnauthorizedException('User not found');
     }
 
-    // 3. Генерируем и сохраняем новую пару токенов
-    const tokens = await this.generateAndSaveTokens(user.id, user.email);
+    // 3. Issue a new pair, keeping the "remember me" choice of the old token
+    const { persistent } = matchedTokenRecord;
+    const tokens = await this.generateAndSaveTokens(
+      user.id,
+      user.email,
+      persistent,
+    );
 
     return {
       user: this.cleanUser(user),
       tokens,
+      persistent,
     };
   }
 
@@ -163,27 +182,32 @@ export class AuthService {
   // ==========================================
   // HELPER METHODS
   // ==========================================
-  private async generateAndSaveTokens(userId: string, email: string) {
+  private async generateAndSaveTokens(
+    userId: string,
+    email: string,
+    persistent: boolean,
+  ) {
     const payload = { sub: userId, email };
+    const refreshTtlMs = refreshTokenTtlMs(persistent);
 
     const [accessToken, refreshToken] = await Promise.all([
       this.jwtService.signAsync(payload, {
         privateKey: getJwtPrivateKey(),
         algorithm: JWT_ALGORITHM,
-        expiresIn: '15m',
+        expiresIn: Math.floor(ACCESS_TOKEN_TTL_MS / 1000),
       }),
       this.jwtService.signAsync(payload, {
         secret: getJwtRefreshSecret(),
         algorithm: JWT_REFRESH_ALGORITHM,
-        expiresIn: '7d',
+        expiresIn: Math.floor(refreshTtlMs / 1000),
       }),
     ]);
 
     // Быстрый и детерминированный SHA-256 хэш вместо bcrypt
     const tokenHash = this.hashToken(refreshToken);
-    const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000); // 7 days
+    const expiresAt = new Date(Date.now() + refreshTtlMs);
 
-    await this.saveRefreshToken(userId, tokenHash, expiresAt);
+    await this.saveRefreshToken(userId, tokenHash, expiresAt, persistent);
 
     return { accessToken, refreshToken };
   }
@@ -192,12 +216,14 @@ export class AuthService {
     userId: string,
     tokenHash: string,
     expiresAt: Date,
+    persistent: boolean,
   ) {
     return this.prisma.refreshToken.create({
       data: {
         userId,
         tokenHash,
         expiresAt,
+        persistent,
       },
     });
   }

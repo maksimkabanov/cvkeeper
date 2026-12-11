@@ -1,5 +1,5 @@
 {
-  "name": "prisma-client-e1cd56e1970547c9a09e0121786080a95ab683f2a87694f6a2ba0ea27a5b8600",
+  "name": "prisma-client-c60347d32f67b63a694e42f7d267892b431265a880c1bcb4ccf529df00e92d0e",
   "main": "index.js",
   "types": "index.d.ts",
   "browser": "default.js",
@@ -104,10 +104,10 @@
     },
     "./*": "./*"
   },
-  "version": "7.9.1",
+  "version": "7.10.1",
   "sideEffects": false,
   "dependencies": {
-    "@prisma/client-runtime-utils": "7.9.1"
+    "@prisma/client-runtime-utils": "7.10.1"
   },
   "imports": {
     "#wasm-compiler-loader": {

@@ -34,6 +34,8 @@ model RefreshToken {
   userId    String
   expiresAt DateTime
   revokedAt DateTime?
+  /// Issued with "remember me": long-lived token in a persistent cookie
+  persistent Boolean  @default(false)
   createdAt DateTime  @default(now())
 
   @@index([userId])
