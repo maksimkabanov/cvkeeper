@@ -1,0 +1,22 @@
+import type { ProfileDataService } from "@repo/api-client";
+
+/** A profile data record as the API returns it. */
+export type ProfileData = Awaited<
+  ReturnType<typeof ProfileDataService.profileDataControllerFindOne>
+>;
+
+/** A JSON Resume document, typed by the generated API client. */
+export type JsonResume = Parameters<
+  typeof ProfileDataService.profileDataControllerCreate
+>[1]["content"];
+
+/** A path into a JSON document: object keys and array indexes. */
+export type Path = readonly (string | number)[];
+
+/** `work[2].highlights[0]`: the way issues are keyed and shown. */
+export function pathKey(path: Path): string {
+  return path.reduce<string>((key, part) => {
+    if (typeof part === "number") return `${key}[${part}]`;
+    return key ? `${key}.${part}` : part;
+  }, "");
+}
