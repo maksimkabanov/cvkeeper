@@ -72,16 +72,6 @@ export class RegisterDto {
   @IsString()
   @MinLength(6)
   password!: string;
-
-  @ApiPropertyOptional({
-    type: Boolean,
-    description:
-      'Keep the session on this device: long-lived refresh token in a persistent cookie. Otherwise session cookies are used.',
-    default: false,
-  })
-  @IsOptional()
-  @IsBoolean()
-  rememberMe?: boolean;
 }
 
 export class EmailDto {

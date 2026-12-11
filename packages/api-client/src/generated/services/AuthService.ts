@@ -67,10 +67,6 @@ export class AuthService {
             name: string;
             email: string;
             password: string;
-            /**
-             * Keep the session on this device: long-lived refresh token in a persistent cookie. Otherwise session cookies are used.
-             */
-            rememberMe?: boolean;
         },
     ): CancelablePromise<{
         /**

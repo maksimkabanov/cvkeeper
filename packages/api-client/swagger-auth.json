@@ -387,11 +387,6 @@
             "type": "string",
             "example": "password123",
             "minLength": 6
-          },
-          "rememberMe": {
-            "type": "boolean",
-            "description": "Keep the session on this device: long-lived refresh token in a persistent cookie. Otherwise session cookies are used.",
-            "default": false
           }
         },
         "required": [
