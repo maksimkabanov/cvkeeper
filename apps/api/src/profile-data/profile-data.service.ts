@@ -9,26 +9,27 @@ import {
 export class ProfileDataService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async create(userId: string, dto: CreateProfileDataDto) {
+  async create(orgId: string, createdById: string, dto: CreateProfileDataDto) {
     return await this.prisma.profileData.create({
       data: {
         title: dto.title,
         content: dto.content,
-        userId,
+        orgId,
+        createdById,
       },
     });
   }
 
-  async findAll(userId: string) {
+  async findAll(orgId: string) {
     return await this.prisma.profileData.findMany({
-      where: { userId },
+      where: { orgId },
       orderBy: { updatedAt: 'desc' },
     });
   }
 
-  async findOne(id: string, userId: string) {
+  async findOne(id: string, orgId: string) {
     const profileData = await this.prisma.profileData.findFirst({
-      where: { id, userId },
+      where: { id, orgId },
     });
 
     if (!profileData) {
@@ -38,8 +39,8 @@ export class ProfileDataService {
     return profileData;
   }
 
-  async update(id: string, userId: string, dto: UpdateProfileDataDto) {
-    await this.findOne(id, userId); // Ensures existence and ownership
+  async update(id: string, orgId: string, dto: UpdateProfileDataDto) {
+    await this.findOne(id, orgId); // Ensures existence and ownership
 
     return this.prisma.profileData.update({
       where: { id },
@@ -52,8 +53,8 @@ export class ProfileDataService {
     });
   }
 
-  async remove(id: string, userId: string) {
-    await this.findOne(id, userId); // Ensures existence and ownership
+  async remove(id: string, orgId: string) {
+    await this.findOne(id, orgId); // Ensures existence and ownership
 
     return this.prisma.profileData.delete({
       where: { id },

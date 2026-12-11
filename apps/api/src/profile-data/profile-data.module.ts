@@ -1,11 +1,12 @@
 import { Module } from '@nestjs/common';
+import { OrganizationsModule } from '../organizations/organizations.module';
 import { ProfileDataService } from './profile-data.service';
 import { ProfileDataController } from './profile-data.controller';
-import { PrismaService } from '../prisma.service';
 
 @Module({
+  imports: [OrganizationsModule],
   controllers: [ProfileDataController],
-  providers: [ProfileDataService, PrismaService],
+  providers: [ProfileDataService],
   exports: [ProfileDataService],
 })
 export class ProfileDataModule {}

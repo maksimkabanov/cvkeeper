@@ -48,34 +48,121 @@ const validPayload = () => ({
   exp: Math.floor(Date.now() / 1000) + 300,
 });
 
-type Row = {
+type OrgRow = {
   id: string;
-  title: string;
-  content: unknown;
-  userId: string;
+  name: string;
+  type: 'PERSONAL' | 'COMPANY';
+  personalOwnerId: string | null;
   createdAt: Date;
   updatedAt: Date;
 };
 
+type MembershipRow = {
+  orgId: string;
+  userId: string;
+  role: 'OWNER' | 'ADMIN' | 'MEMBER';
+  createdAt: Date;
+};
+
+type ProfileRow = {
+  id: string;
+  title: string;
+  content: unknown;
+  orgId: string;
+  createdById: string;
+  createdAt: Date;
+  updatedAt: Date;
+};
+
+const matches = <T extends object>(row: T, where: Partial<T>) =>
+  Object.entries(where).every(([key, value]) => row[key as keyof T] === value);
+
+/** Implements just the Prisma calls the api makes, over in-memory arrays. */
 function createInMemoryPrisma() {
-  let rows: Row[] = [];
+  let orgs: OrgRow[] = [];
+  let memberships: MembershipRow[] = [];
+  let profiles: ProfileRow[] = [];
   let nextId = 1;
 
-  const matches = (row: Row, where: Partial<Row>) =>
-    Object.entries(where).every(
-      ([key, value]) => row[key as keyof Row] === value,
-    );
+  const findOrg = (where: Partial<OrgRow>) =>
+    orgs.find((org) => matches(org, where)) ?? null;
 
   return {
     reset: () => {
-      rows = [];
+      orgs = [];
+      memberships = [];
+      profiles = [];
       nextId = 1;
+    },
+    /** Test setup helper: a company organization with the given members. */
+    seedCompany: (memberIds: string[]) => {
+      const now = new Date();
+      const org: OrgRow = {
+        id: `org-${nextId++}`,
+        name: 'Acme Outsourcing',
+        type: 'COMPANY',
+        personalOwnerId: null,
+        createdAt: now,
+        updatedAt: now,
+      };
+      orgs.push(org);
+      memberIds.forEach((userId, index) =>
+        memberships.push({
+          orgId: org.id,
+          userId,
+          role: index === 0 ? 'OWNER' : 'MEMBER',
+          createdAt: now,
+        }),
+      );
+      return org.id;
+    },
+    organization: {
+      findUnique: ({ where }: { where: Partial<OrgRow> }) =>
+        Promise.resolve(findOrg(where)),
+      findUniqueOrThrow: ({ where }: { where: Partial<OrgRow> }) =>
+        Promise.resolve(findOrg(where)!),
+      create: ({
+        data: { memberships: nested, ...data },
+      }: {
+        data: Omit<OrgRow, 'id' | 'createdAt' | 'updatedAt'> & {
+          memberships: {
+            create: Pick<MembershipRow, 'userId' | 'role'>;
+          };
+        };
+      }) => {
+        const now = new Date();
+        const org = {
+          ...data,
+          id: `org-${nextId++}`,
+          createdAt: now,
+          updatedAt: now,
+        };
+        orgs.push(org);
+        memberships.push({ ...nested.create, orgId: org.id, createdAt: now });
+        return Promise.resolve(org);
+      },
+    },
+    membership: {
+      findUnique: ({
+        where: { orgId_userId },
+      }: {
+        where: { orgId_userId: { orgId: string; userId: string } };
+      }) =>
+        Promise.resolve(
+          memberships.find((m) => matches(m, orgId_userId)) ?? null,
+        ),
+      findMany: ({ where }: { where: { userId: string } }) =>
+        Promise.resolve(
+          memberships
+            .filter((m) => matches(m, where))
+            .map((m) => ({ ...m, organization: findOrg({ id: m.orgId })! })),
+        ),
     },
     profileData: {
       create: ({
         data,
       }: {
-        data: Omit<Row, 'id' | 'createdAt' | 'updatedAt'>;
+        data: Omit<ProfileRow, 'id' | 'createdAt' | 'updatedAt'>;
       }) => {
         const now = new Date();
         const row = {
@@ -84,27 +171,27 @@ function createInMemoryPrisma() {
           createdAt: now,
           updatedAt: now,
         };
-        rows.push(row);
+        profiles.push(row);
         return Promise.resolve(row);
       },
-      findMany: ({ where }: { where: Partial<Row> }) =>
-        Promise.resolve(rows.filter((row) => matches(row, where))),
-      findFirst: ({ where }: { where: Partial<Row> }) =>
-        Promise.resolve(rows.find((row) => matches(row, where)) ?? null),
+      findMany: ({ where }: { where: Partial<ProfileRow> }) =>
+        Promise.resolve(profiles.filter((row) => matches(row, where))),
+      findFirst: ({ where }: { where: Partial<ProfileRow> }) =>
+        Promise.resolve(profiles.find((row) => matches(row, where)) ?? null),
       update: ({
         where,
         data,
       }: {
         where: { id: string };
-        data: Partial<Row>;
+        data: Partial<ProfileRow>;
       }) => {
-        const row = rows.find((r) => r.id === where.id)!;
+        const row = profiles.find((r) => r.id === where.id)!;
         Object.assign(row, data, { updatedAt: new Date() });
         return Promise.resolve(row);
       },
       delete: ({ where }: { where: { id: string } }) => {
-        const row = rows.find((r) => r.id === where.id)!;
-        rows = rows.filter((r) => r.id !== where.id);
+        const row = profiles.find((r) => r.id === where.id)!;
+        profiles = profiles.filter((r) => r.id !== where.id);
         return Promise.resolve(row);
       },
     },
@@ -117,7 +204,7 @@ const tokenFor = (userId: string) =>
     expiresIn: '5m',
   });
 
-describe('profile-data HTTP API', () => {
+describe('organizations and profile-data HTTP API', () => {
   let app: INestApplication<App>;
   const prisma = createInMemoryPrisma();
   const previousSecrets = {
@@ -157,143 +244,263 @@ describe('profile-data HTTP API', () => {
     Authorization: `Bearer ${tokenFor(userId)}`,
   });
 
-  const createFor = (userId: string, title = 'Backend CV') =>
+  /** The user's personal organization id, as the frontend would get it. */
+  const personalOrgOf = async (userId: string): Promise<string> => {
+    const { body } = await request(app.getHttpServer())
+      .get('/api/orgs')
+      .set(asUser(userId))
+      .expect(200);
+    return (body as { id: string; type: string }[]).find(
+      (org) => org.type === 'PERSONAL',
+    )!.id;
+  };
+
+  const profilesUrl = (orgId: string) => `/api/orgs/${orgId}/profile-data`;
+
+  const createIn = (orgId: string, userId: string, title = 'Backend CV') =>
     request(app.getHttpServer())
-      .post('/api/profile-data')
+      .post(profilesUrl(orgId))
       .set(asUser(userId))
       .send({ title, content: { basics: { name: 'Jane Doe' } } })
       .expect(201);
 
-  it('rejects requests without a token', async () => {
-    await request(app.getHttpServer()).get('/api/profile-data').expect(401);
-  });
-
-  const expectRejected = (token: string) =>
-    request(app.getHttpServer())
-      .get('/api/profile-data')
-      .set('Authorization', `Bearer ${token}`)
-      .expect(401);
-
-  it('rejects a token signed with another private key', async () => {
-    await expectRejected(
-      sign(validPayload(), otherKeys.privateKey, { algorithm: 'RS256' }),
-    );
-  });
-
-  it('rejects an HS256 token signed with the public key as the secret', async () => {
-    await expectRejected(
-      handMadeToken({ alg: 'HS256', typ: 'JWT' }, validPayload(), (input) =>
-        createHmac('sha256', keys.publicKey).update(input).digest('base64url'),
-      ),
-    );
-  });
-
-  it('rejects an unsigned token (alg: none)', async () => {
-    await expectRejected(
-      handMadeToken({ alg: 'none', typ: 'JWT' }, validPayload(), () => ''),
-    );
-  });
-
-  it('rejects an expired token', async () => {
-    await expectRejected(
-      sign(
-        { ...validPayload(), exp: Math.floor(Date.now() / 1000) - 10 },
-        keys.privateKey,
-        { algorithm: 'RS256' },
-      ),
-    );
-  });
-
-  it('accepts the access token from the access_token cookie', async () => {
-    await request(app.getHttpServer())
-      .get('/api/profile-data')
-      .set('Cookie', `access_token=${tokenFor('user-a')}`)
-      .expect(200, []);
-  });
-
-  it('creates a record and returns it in the owner list', async () => {
-    const { body: created } = await createFor('user-a');
-
-    expect(created).toMatchObject({
-      title: 'Backend CV',
-      content: { basics: { name: 'Jane Doe' } },
-      userId: 'user-a',
+  describe('authentication', () => {
+    it('rejects requests without a token', async () => {
+      await request(app.getHttpServer()).get('/api/orgs').expect(401);
+      await request(app.getHttpServer()).get(profilesUrl('org-1')).expect(401);
     });
 
-    const { body: list } = await request(app.getHttpServer())
-      .get('/api/profile-data')
-      .set(asUser('user-a'))
-      .expect(200);
+    const expectRejected = (token: string) =>
+      request(app.getHttpServer())
+        .get('/api/orgs')
+        .set('Authorization', `Bearer ${token}`)
+        .expect(401);
 
-    expect(list).toHaveLength(1);
-    expect(list[0].id).toBe(created.id);
-  });
+    it('rejects a token signed with another private key', async () => {
+      await expectRejected(
+        sign(validPayload(), otherKeys.privateKey, { algorithm: 'RS256' }),
+      );
+    });
 
-  it('rejects an invalid body', async () => {
-    await request(app.getHttpServer())
-      .post('/api/profile-data')
-      .set(asUser('user-a'))
-      .send({ title: '', content: 'not an object' })
-      .expect(400);
-  });
+    it('rejects an HS256 token signed with the public key as the secret', async () => {
+      await expectRejected(
+        handMadeToken({ alg: 'HS256', typ: 'JWT' }, validPayload(), (input) =>
+          createHmac('sha256', keys.publicKey)
+            .update(input)
+            .digest('base64url'),
+        ),
+      );
+    });
 
-  it('rejects unknown fields instead of saving them', async () => {
-    await request(app.getHttpServer())
-      .post('/api/profile-data')
-      .set(asUser('user-a'))
-      .send({ title: 'CV', content: {}, userId: 'user-b' })
-      .expect(400);
-  });
+    it('rejects an unsigned token (alg: none)', async () => {
+      await expectRejected(
+        handMadeToken({ alg: 'none', typ: 'JWT' }, validPayload(), () => ''),
+      );
+    });
 
-  it('updates only the provided fields', async () => {
-    const { body: created } = await createFor('user-a');
+    it('rejects an expired token', async () => {
+      await expectRejected(
+        sign(
+          { ...validPayload(), exp: Math.floor(Date.now() / 1000) - 10 },
+          keys.privateKey,
+          { algorithm: 'RS256' },
+        ),
+      );
+    });
 
-    const { body: updated } = await request(app.getHttpServer())
-      .patch(`/api/profile-data/${created.id}`)
-      .set(asUser('user-a'))
-      .send({ title: 'Renamed' })
-      .expect(200);
-
-    expect(updated).toMatchObject({
-      title: 'Renamed',
-      content: { basics: { name: 'Jane Doe' } },
+    it('accepts the access token from the access_token cookie', async () => {
+      await request(app.getHttpServer())
+        .get('/api/orgs')
+        .set('Cookie', `access_token=${tokenFor('user-a')}`)
+        .expect(200);
     });
   });
 
-  it('hides records of other users', async () => {
-    const { body: created } = await createFor('user-a');
-    const stranger = asUser('user-b');
-    const url = `/api/profile-data/${created.id}`;
+  describe('GET /api/orgs', () => {
+    it('creates the personal organization once, with the user as owner', async () => {
+      const first = await request(app.getHttpServer())
+        .get('/api/orgs')
+        .set(asUser('user-a'))
+        .expect(200);
+      const second = await request(app.getHttpServer())
+        .get('/api/orgs')
+        .set(asUser('user-a'))
+        .expect(200);
 
-    await request(app.getHttpServer())
-      .get('/api/profile-data')
-      .set(stranger)
-      .expect(200, []);
-    await request(app.getHttpServer()).get(url).set(stranger).expect(404);
-    await request(app.getHttpServer())
-      .patch(url)
-      .set(stranger)
-      .send({ title: 'Hijacked' })
-      .expect(404);
-    await request(app.getHttpServer()).delete(url).set(stranger).expect(404);
+      expect(first.body).toEqual([
+        {
+          id: expect.any(String),
+          name: 'Personal',
+          type: 'PERSONAL',
+          role: 'OWNER',
+        },
+      ]);
+      expect(second.body).toEqual(first.body);
+    });
 
-    await request(app.getHttpServer())
-      .get(url)
-      .set(asUser('user-a'))
-      .expect(200);
+    it('lists company organizations the user is a member of', async () => {
+      const companyId = prisma.seedCompany(['user-a', 'user-b']);
+
+      const { body } = await request(app.getHttpServer())
+        .get('/api/orgs')
+        .set(asUser('user-b'))
+        .expect(200);
+
+      expect(body).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({ type: 'PERSONAL', role: 'OWNER' }),
+          expect.objectContaining({
+            id: companyId,
+            type: 'COMPANY',
+            role: 'MEMBER',
+          }),
+        ]),
+      );
+    });
+
+    it('gives different users different personal organizations', async () => {
+      expect(await personalOrgOf('user-a')).not.toBe(
+        await personalOrgOf('user-b'),
+      );
+    });
   });
 
-  it('deletes a record of the owner', async () => {
-    const { body: created } = await createFor('user-a');
-    const url = `/api/profile-data/${created.id}`;
+  describe('profile-data in an organization', () => {
+    it('creates a record and returns it in the organization list', async () => {
+      const orgId = await personalOrgOf('user-a');
+      const { body: created } = await createIn(orgId, 'user-a');
 
-    await request(app.getHttpServer())
-      .delete(url)
-      .set(asUser('user-a'))
-      .expect(200);
-    await request(app.getHttpServer())
-      .get(url)
-      .set(asUser('user-a'))
-      .expect(404);
+      expect(created).toMatchObject({
+        title: 'Backend CV',
+        content: { basics: { name: 'Jane Doe' } },
+        orgId,
+        createdById: 'user-a',
+      });
+
+      const { body: list } = await request(app.getHttpServer())
+        .get(profilesUrl(orgId))
+        .set(asUser('user-a'))
+        .expect(200);
+
+      expect(list).toHaveLength(1);
+      expect(list[0].id).toBe(created.id);
+    });
+
+    it('rejects an invalid body', async () => {
+      const orgId = await personalOrgOf('user-a');
+      await request(app.getHttpServer())
+        .post(profilesUrl(orgId))
+        .set(asUser('user-a'))
+        .send({ title: '', content: 'not an object' })
+        .expect(400);
+    });
+
+    it('rejects owner fields in the body instead of saving them', async () => {
+      const orgId = await personalOrgOf('user-a');
+      for (const field of ['orgId', 'createdById', 'userId']) {
+        await request(app.getHttpServer())
+          .post(profilesUrl(orgId))
+          .set(asUser('user-a'))
+          .send({ title: 'CV', content: {}, [field]: 'user-b' })
+          .expect(400);
+      }
+    });
+
+    it('updates only the provided fields', async () => {
+      const orgId = await personalOrgOf('user-a');
+      const { body: created } = await createIn(orgId, 'user-a');
+
+      const { body: updated } = await request(app.getHttpServer())
+        .patch(`${profilesUrl(orgId)}/${created.id}`)
+        .set(asUser('user-a'))
+        .send({ title: 'Renamed' })
+        .expect(200);
+
+      expect(updated).toMatchObject({
+        title: 'Renamed',
+        content: { basics: { name: 'Jane Doe' } },
+      });
+    });
+
+    it('deletes a record', async () => {
+      const orgId = await personalOrgOf('user-a');
+      const { body: created } = await createIn(orgId, 'user-a');
+      const url = `${profilesUrl(orgId)}/${created.id}`;
+
+      await request(app.getHttpServer())
+        .delete(url)
+        .set(asUser('user-a'))
+        .expect(200);
+      await request(app.getHttpServer())
+        .get(url)
+        .set(asUser('user-a'))
+        .expect(404);
+    });
+
+    it('answers 404 to a user who is not a member of the organization', async () => {
+      const orgId = await personalOrgOf('user-a');
+      const { body: created } = await createIn(orgId, 'user-a');
+      const stranger = asUser('user-b');
+      const url = `${profilesUrl(orgId)}/${created.id}`;
+
+      await request(app.getHttpServer())
+        .get(profilesUrl(orgId))
+        .set(stranger)
+        .expect(404);
+      await request(app.getHttpServer())
+        .post(profilesUrl(orgId))
+        .set(stranger)
+        .send({ title: 'Planted', content: {} })
+        .expect(404);
+      await request(app.getHttpServer()).get(url).set(stranger).expect(404);
+      await request(app.getHttpServer())
+        .patch(url)
+        .set(stranger)
+        .send({ title: 'Hijacked' })
+        .expect(404);
+      await request(app.getHttpServer()).delete(url).set(stranger).expect(404);
+
+      const { body: stillThere } = await request(app.getHttpServer())
+        .get(url)
+        .set(asUser('user-a'))
+        .expect(200);
+      expect(stillThere.title).toBe('Backend CV');
+    });
+
+    it('answers 404 for an organization that does not exist', async () => {
+      await request(app.getHttpServer())
+        .get(profilesUrl('org-missing'))
+        .set(asUser('user-a'))
+        .expect(404);
+    });
+
+    it('does not reach a record of another organization through own one', async () => {
+      const orgA = await personalOrgOf('user-a');
+      const orgB = await personalOrgOf('user-b');
+      const { body: created } = await createIn(orgA, 'user-a');
+
+      await request(app.getHttpServer())
+        .get(`${profilesUrl(orgB)}/${created.id}`)
+        .set(asUser('user-b'))
+        .expect(404);
+      await request(app.getHttpServer())
+        .delete(`${profilesUrl(orgB)}/${created.id}`)
+        .set(asUser('user-b'))
+        .expect(404);
+    });
+
+    it('shares records between members of a company organization', async () => {
+      const companyId = prisma.seedCompany(['user-a', 'user-b']);
+      const { body: created } = await createIn(companyId, 'user-a');
+
+      const { body: list } = await request(app.getHttpServer())
+        .get(profilesUrl(companyId))
+        .set(asUser('user-b'))
+        .expect(200);
+
+      expect(list).toEqual([
+        expect.objectContaining({ id: created.id, createdById: 'user-a' }),
+      ]);
+    });
   });
 });
