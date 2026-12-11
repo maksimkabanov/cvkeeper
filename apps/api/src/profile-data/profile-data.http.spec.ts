@@ -406,6 +406,90 @@ describe('organizations and profile-data HTTP API', () => {
       }
     });
 
+    it('rejects a field outside JSON Resume deep inside content', async () => {
+      const orgId = await personalOrgOf('user-a');
+      const { body } = await request(app.getHttpServer())
+        .post(profilesUrl(orgId))
+        .set(asUser('user-a'))
+        .send({
+          title: 'CV',
+          content: { work: [{ name: 'Acme', salary: 100 }] },
+        })
+        .expect(400);
+
+      expect(JSON.stringify(body)).toContain(
+        'property salary should not exist',
+      );
+    });
+
+    it('stores only the given JSON Resume fields', async () => {
+      const orgId = await personalOrgOf('user-a');
+      const content = {
+        basics: { name: 'Jane Doe', location: { countryCode: 'ES' } },
+        work: [{ name: 'Acme', startDate: '2024-05' }],
+      };
+
+      const { body } = await request(app.getHttpServer())
+        .post(profilesUrl(orgId))
+        .set(asUser('user-a'))
+        .send({ title: 'CV', content })
+        .expect(201);
+
+      expect(body.content).toEqual(content);
+    });
+
+    it('replaces content as a whole on update', async () => {
+      const orgId = await personalOrgOf('user-a');
+      const { body: created } = await createIn(orgId, 'user-a');
+
+      const { body: updated } = await request(app.getHttpServer())
+        .patch(`${profilesUrl(orgId)}/${created.id}`)
+        .set(asUser('user-a'))
+        .send({ content: { skills: [{ name: 'TypeScript' }] } })
+        .expect(200);
+
+      expect(updated.content).toEqual({ skills: [{ name: 'TypeScript' }] });
+    });
+
+    it('duplicates a record within the organization', async () => {
+      const companyId = prisma.seedCompany(['user-a', 'user-b']);
+      const { body: source } = await createIn(companyId, 'user-a');
+
+      const { body: copy } = await request(app.getHttpServer())
+        .post(`${profilesUrl(companyId)}/${source.id}/duplicate`)
+        .set(asUser('user-b'))
+        .expect(201);
+
+      expect(copy).toMatchObject({
+        title: 'Backend CV (copy)',
+        content: source.content,
+        orgId: companyId,
+        createdById: 'user-b',
+      });
+      expect(copy.id).not.toBe(source.id);
+
+      const { body: list } = await request(app.getHttpServer())
+        .get(profilesUrl(companyId))
+        .set(asUser('user-a'))
+        .expect(200);
+      expect(list).toHaveLength(2);
+    });
+
+    it('does not duplicate a record of another organization', async () => {
+      const orgA = await personalOrgOf('user-a');
+      const orgB = await personalOrgOf('user-b');
+      const { body: created } = await createIn(orgA, 'user-a');
+
+      await request(app.getHttpServer())
+        .post(`${profilesUrl(orgA)}/${created.id}/duplicate`)
+        .set(asUser('user-b'))
+        .expect(404);
+      await request(app.getHttpServer())
+        .post(`${profilesUrl(orgB)}/${created.id}/duplicate`)
+        .set(asUser('user-b'))
+        .expect(404);
+    });
+
     it('updates only the provided fields', async () => {
       const orgId = await personalOrgOf('user-a');
       const { body: created } = await createIn(orgId, 'user-a');
