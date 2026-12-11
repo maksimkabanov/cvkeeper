@@ -1,0 +1,27 @@
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+
+export class EmailCode {
+  @ApiProperty({ type: String })
+  id: string;
+
+  @ApiProperty({ type: String })
+  userId: string;
+
+  @ApiProperty({ type: String })
+  purpose: string;
+
+  @ApiProperty({ type: String })
+  codeHash: string;
+
+  @ApiProperty({ type: Number })
+  attempts: number;
+
+  @ApiProperty({ type: Date })
+  expiresAt: Date;
+
+  @ApiPropertyOptional({ type: Date })
+  consumedAt?: Date;
+
+  @ApiProperty({ type: Date })
+  createdAt: Date;
+}
