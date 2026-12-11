@@ -28,6 +28,8 @@ import {
   CommonJwtAuthGuard,
 } from '@repo/common-auth';
 import { JwtRefreshGuard } from './jwt-refresh.strategy';
+import { authCookieOptions } from './auth-cookies';
+import { CredentialRateLimit, MailRateLimit } from './rate-limits';
 import { ACCESS_TOKEN_TTL_MS, refreshTokenTtlMs } from './token-lifetimes';
 import { AuthSession } from './types';
 
@@ -37,15 +39,16 @@ export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
   /**
-   * Sets the auth cookies and returns the response body. With "remember me"
-   * the cookies are persistent; otherwise they are session cookies (no
-   * maxAge), which the browser drops when it closes.
+   * Sets the auth cookies and returns the response body. The tokens travel
+   * only in httpOnly cookies, never in the body, so page scripts cannot read
+   * them. With "remember me" the cookies are persistent; otherwise they are
+   * session cookies (no maxAge), which the browser drops when it closes.
    */
   private sendSession(
     res: express.Response,
     { tokens, user, persistent }: AuthSession,
   ): LoginResult {
-    const base = { httpOnly: true, sameSite: 'lax', path: '/' } as const;
+    const base = authCookieOptions();
 
     res.cookie(
       'access_token',
@@ -58,10 +61,11 @@ export class AuthController {
       persistent ? { ...base, maxAge: refreshTokenTtlMs(true) } : base,
     );
 
-    return { user, tokens };
+    return { user };
   }
 
   @Post('login')
+  @CredentialRateLimit()
   @HttpCode(HttpStatus.OK) // Change the status code to 200 OK for successful login
   @ApiBody({ type: LoginDto })
   @ApiOperation({ summary: 'User authentication' })
@@ -87,6 +91,7 @@ export class AuthController {
   }
 
   @Post('register')
+  @MailRateLimit()
   @ApiBody({ type: RegisterDto })
   @ApiOperation({
     summary: 'User registration',
@@ -104,6 +109,7 @@ export class AuthController {
   }
 
   @Post('verify-email')
+  @CredentialRateLimit()
   @HttpCode(HttpStatus.OK)
   @ApiBody({ type: VerifyEmailDto })
   @ApiOperation({ summary: 'Confirm the email with a code and sign in' })
@@ -118,6 +124,7 @@ export class AuthController {
   }
 
   @Post('resend-verification')
+  @MailRateLimit()
   @HttpCode(HttpStatus.OK)
   @ApiBody({ type: EmailDto })
   @ApiOperation({
@@ -131,6 +138,7 @@ export class AuthController {
   }
 
   @Post('forgot-password')
+  @MailRateLimit()
   @HttpCode(HttpStatus.OK)
   @ApiBody({ type: EmailDto })
   @ApiOperation({
@@ -144,6 +152,7 @@ export class AuthController {
   }
 
   @Post('reset-password')
+  @CredentialRateLimit()
   @HttpCode(HttpStatus.OK)
   @ApiBody({ type: ResetPasswordDto })
   @ApiOperation({
@@ -169,8 +178,8 @@ export class AuthController {
     const cookies = req.cookies as
       Record<string, string | undefined> | undefined;
     const refreshToken = cookies?.refresh_token || bodyRefreshToken;
-    res.clearCookie('access_token', { path: '/' });
-    res.clearCookie('refresh_token', { path: '/' });
+    res.clearCookie('access_token', authCookieOptions());
+    res.clearCookie('refresh_token', authCookieOptions());
     if (refreshToken) {
       return this.authService.logout(refreshToken);
     }
@@ -179,6 +188,15 @@ export class AuthController {
 
   @UseGuards(JwtRefreshGuard)
   @Post('refresh')
+  @ApiOperation({
+    summary: 'Rotate the refresh token and issue a new access token',
+  })
+  @ApiResponse({
+    status: 201,
+    description: 'New cookies set',
+    type: LoginResult,
+  })
+  @ApiResponse({ status: 401, description: 'Invalid or expired refresh token' })
   async refresh(
     @Res({ passthrough: true }) res: express.Response,
     @CurrentUserId() userId: string,

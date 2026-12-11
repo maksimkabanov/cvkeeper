@@ -60,7 +60,7 @@ function createService() {
         return Promise.resolve({});
       }),
       findFirst: jest.fn(() => Promise.resolve(storedToken)),
-      update: jest.fn().mockResolvedValue({}),
+      updateMany: jest.fn().mockResolvedValue({ count: 1 }),
     },
   };
   const emailCodes = { consume: jest.fn().mockResolvedValue(true) };
@@ -197,8 +197,9 @@ describe('remember me', () => {
 
   describe('AuthController cookies', () => {
     function loginWith(persistent: boolean) {
+      const { passwordHash: _passwordHash, ...safeUser } = user;
       const session: AuthSession = {
-        user: null,
+        user: safeUser,
         tokens: { accessToken: 'access', refreshToken: 'refresh' },
         persistent,
       };
@@ -252,13 +253,13 @@ describe('remember me', () => {
       }
     });
 
-    it('does not send the persistent flag to the client', async () => {
+    it('sends neither the tokens nor the persistent flag in the body', async () => {
       const { body } = loginWith(true);
 
       expect(await body).toEqual({
-        user: null,
-        tokens: { accessToken: 'access', refreshToken: 'refresh' },
+        user: expect.objectContaining({ id: user.id }),
       });
+      expect(await body).not.toHaveProperty('tokens');
     });
   });
 

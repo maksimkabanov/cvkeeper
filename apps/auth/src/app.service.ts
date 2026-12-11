@@ -25,6 +25,7 @@ import {
   EmailCodeService,
 } from './email-codes/email-code.service';
 import { User } from './generated/client';
+import { normalizeEmail } from './email';
 import { codeEmail } from './mail/code-emails';
 import { MailService } from './mail/mail.service';
 import { PrismaService } from './prisma.service';
@@ -60,7 +61,7 @@ export class AuthService {
 
     const user = await this.prisma.user.create({
       data: {
-        email: dto.email,
+        email: normalizeEmail(dto.email),
         name: dto.name,
         passwordHash,
       },
@@ -155,7 +156,7 @@ export class AuthService {
   async login(dto: LoginDto): Promise<AuthSession> {
     const user = await this.findUserByEmail(dto.email);
     if (!user || !user.passwordHash) {
-      throw new UnauthorizedException('Неверный email или пароль');
+      throw new UnauthorizedException('Invalid email or password');
     }
 
     const isPasswordValid = await bcrypt.compare(
@@ -163,7 +164,7 @@ export class AuthService {
       user.passwordHash,
     );
     if (!isPasswordValid) {
-      throw new UnauthorizedException('Неверный email или пароль');
+      throw new UnauthorizedException('Invalid email or password');
     }
 
     // Checked only after the password, so it reveals nothing to strangers.
@@ -181,14 +182,14 @@ export class AuthService {
   // ==========================================
   async refresh(userId: string, refreshToken: string): Promise<AuthSession> {
     const tokenHash = this.hashToken(refreshToken);
+    const now = new Date();
 
-    // 1. Быстрый поиск токена прямо в базе по SHA-256 хэшу
     const matchedTokenRecord = await this.prisma.refreshToken.findFirst({
       where: {
         tokenHash,
         userId,
         revokedAt: null,
-        expiresAt: { gt: new Date() },
+        expiresAt: { gt: now },
       },
     });
 
@@ -196,18 +197,22 @@ export class AuthService {
       throw new UnauthorizedException('Invalid or expired refresh token');
     }
 
-    // 2. Отозвать старый токен (Критично для Refresh Token Rotation!)
-    await this.prisma.refreshToken.update({
-      where: { id: matchedTokenRecord.id },
-      data: { revokedAt: new Date() },
+    // Revoke the old token only if it is still active, in the same query:
+    // of two parallel requests with one token, only one gets a new pair.
+    const revoked = await this.prisma.refreshToken.updateMany({
+      where: { id: matchedTokenRecord.id, revokedAt: null },
+      data: { revokedAt: now },
     });
+    if (revoked.count !== 1) {
+      throw new UnauthorizedException('Invalid or expired refresh token');
+    }
 
     const user = await this.prisma.user.findUnique({ where: { id: userId } });
     if (!user) {
       throw new UnauthorizedException('User not found');
     }
 
-    // 3. Issue a new pair, keeping the "remember me" choice of the old token
+    // Issue a new pair, keeping the "remember me" choice of the old token
     const { persistent } = matchedTokenRecord;
     const tokens = await this.generateAndSaveTokens(
       user.id,
@@ -228,7 +233,6 @@ export class AuthService {
   async logout(refreshToken: string): Promise<{ success: boolean }> {
     const tokenHash = this.hashToken(refreshToken);
 
-    // Теперь это сработает, так как хэши совпадают
     await this.prisma.refreshToken.updateMany({
       where: {
         tokenHash,
@@ -313,14 +317,19 @@ export class AuthService {
         algorithm: JWT_ALGORITHM,
         expiresIn: Math.floor(ACCESS_TOKEN_TTL_MS / 1000),
       }),
-      this.jwtService.signAsync(payload, {
-        secret: getJwtRefreshSecret(),
-        algorithm: JWT_REFRESH_ALGORITHM,
-        expiresIn: Math.floor(refreshTtlMs / 1000),
-      }),
+      // A random id makes every refresh token unique, even two issued to one
+      // user in the same second (its hash is a unique column)
+      this.jwtService.signAsync(
+        { ...payload, jti: crypto.randomUUID() },
+        {
+          secret: getJwtRefreshSecret(),
+          algorithm: JWT_REFRESH_ALGORITHM,
+          expiresIn: Math.floor(refreshTtlMs / 1000),
+        },
+      ),
     ]);
 
-    // Быстрый и детерминированный SHA-256 хэш вместо bcrypt
+    // A refresh token is a signed, high-entropy JWT: SHA-256 is enough
     const tokenHash = this.hashToken(refreshToken);
     const expiresAt = new Date(Date.now() + refreshTtlMs);
 
@@ -361,7 +370,7 @@ export class AuthService {
 
   private async findUserByEmail(email: string): Promise<User | null> {
     return this.prisma.user.findUnique({
-      where: { email },
+      where: { email: normalizeEmail(email) },
     });
   }
 

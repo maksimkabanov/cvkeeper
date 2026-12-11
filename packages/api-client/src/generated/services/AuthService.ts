@@ -36,10 +36,6 @@ export class AuthService {
             passwordHash?: string;
             createdAt: string;
             updatedAt: string;
-        } | null;
-        tokens: {
-            accessToken: string;
-            refreshToken: string;
         };
     }> {
         return __request(OpenAPI, {
@@ -51,6 +47,7 @@ export class AuthService {
                 400: `Bad Request`,
                 401: `Invalid credentials`,
                 403: `Email is not verified; a new verification code is sent (at most once a minute)`,
+                429: `Too many requests from this IP; try again in a minute`,
                 500: `Internal Server Error`,
             },
         });
@@ -81,6 +78,7 @@ export class AuthService {
             mediaType: 'application/json',
             errors: {
                 409: `Email already registered`,
+                429: `Too many requests from this IP; try again in a minute`,
             },
         });
     }
@@ -111,10 +109,6 @@ export class AuthService {
             passwordHash?: string;
             createdAt: string;
             updatedAt: string;
-        } | null;
-        tokens: {
-            accessToken: string;
-            refreshToken: string;
         };
     }> {
         return __request(OpenAPI, {
@@ -124,6 +118,7 @@ export class AuthService {
             mediaType: 'application/json',
             errors: {
                 400: `Invalid or expired code`,
+                429: `Too many requests from this IP; try again in a minute`,
             },
         });
     }
@@ -146,6 +141,9 @@ export class AuthService {
             url: '/api/auth/resend-verification',
             body: requestBody,
             mediaType: 'application/json',
+            errors: {
+                429: `Too many requests from this IP; try again in a minute`,
+            },
         });
     }
     /**
@@ -167,6 +165,9 @@ export class AuthService {
             url: '/api/auth/forgot-password',
             body: requestBody,
             mediaType: 'application/json',
+            errors: {
+                429: `Too many requests from this IP; try again in a minute`,
+            },
         });
     }
     /**
@@ -198,6 +199,7 @@ export class AuthService {
             mediaType: 'application/json',
             errors: {
                 400: `Invalid or expired code`,
+                429: `Too many requests from this IP; try again in a minute`,
             },
         });
     }
@@ -213,13 +215,27 @@ export class AuthService {
         });
     }
     /**
-     * @returns any
+     * Rotate the refresh token and issue a new access token
+     * @returns any New cookies set
      * @throws ApiError
      */
-    public static authControllerRefresh(): CancelablePromise<any> {
+    public static authControllerRefresh(): CancelablePromise<{
+        user: {
+            id: string;
+            name: string;
+            email: string;
+            emailVerified?: string;
+            passwordHash?: string;
+            createdAt: string;
+            updatedAt: string;
+        };
+    }> {
         return __request(OpenAPI, {
             method: 'POST',
             url: '/api/auth/refresh',
+            errors: {
+                401: `Invalid or expired refresh token`,
+            },
         });
     }
     /**

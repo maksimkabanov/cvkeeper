@@ -39,8 +39,16 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
       .catch(() => setIsAuthenticated(false));
   }, []);
 
-  const generic = () =>
-    new Error(t("authCard.errorGeneric", "Something went wrong."));
+  /** Error for a failed call: rate limited, or something went wrong. */
+  const generic = (err?: unknown) =>
+    statusOf(err) === 429
+      ? new Error(
+          t(
+            "authCard.errorTooManyAttempts",
+            "Too many attempts. Please wait a minute and try again.",
+          ),
+        )
+      : new Error(t("authCard.errorGeneric", "Something went wrong."));
   const invalidCode = () =>
     new Error(t("authCard.errorInvalidCode", "Invalid or expired code"));
 
@@ -77,7 +85,7 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
       if (!isLogin && status === 409) {
         throw new Error(t("authCard.errorEmailExists", "Email already taken"));
       }
-      throw generic();
+      throw generic(err);
     }
   };
 
@@ -89,7 +97,7 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
     try {
       await AuthService.authControllerVerifyEmail({ email, code, rememberMe });
     } catch (err) {
-      throw statusOf(err) === 400 ? invalidCode() : generic();
+      throw statusOf(err) === 400 ? invalidCode() : generic(err);
     }
     setIsAuthenticated(true);
   };
@@ -97,16 +105,16 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
   const handleResendCode = async (email: string) => {
     try {
       await AuthService.authControllerResendVerification({ email });
-    } catch {
-      throw generic();
+    } catch (err) {
+      throw generic(err);
     }
   };
 
   const handleForgotPassword = async (email: string) => {
     try {
       await AuthService.authControllerForgotPassword({ email });
-    } catch {
-      throw generic();
+    } catch (err) {
+      throw generic(err);
     }
   };
 
@@ -118,7 +126,7 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
         password: data.password,
       });
     } catch (err) {
-      throw statusOf(err) === 400 ? invalidCode() : generic();
+      throw statusOf(err) === 400 ? invalidCode() : generic(err);
     }
     // The reset signs out every device: sign in here with the new password
     await handleAuthSubmit(

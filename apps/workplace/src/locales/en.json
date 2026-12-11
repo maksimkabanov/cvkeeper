@@ -26,6 +26,7 @@
     "errorInvalid": "Invalid email or password",
     "errorEmailExists": "An account with this email already exists",
     "errorGeneric": "Something went wrong. Please try again.",
+    "errorTooManyAttempts": "Too many attempts. Please wait a minute and try again.",
     "forgotPassword": "Forgot password?",
     "forgotTitle": "Reset your password",
     "forgotSubtitle": "Enter your email and we will send you a 6-digit code",
