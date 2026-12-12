@@ -524,6 +524,15 @@
               "type": "string",
               "maxLength": 1000
             }
+          },
+          "keywords": {
+            "maxItems": 50,
+            "description": "cvkeeper extension: technologies used at this place of work, e.g. React, TypeScript",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 100
+            }
           }
         }
       },

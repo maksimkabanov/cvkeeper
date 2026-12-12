@@ -17,7 +17,7 @@ NestJS core API with Prisma (port 3002). Repository-wide rules are in the root `
 
 ## JSON Resume content
 
-- `ProfileData.content` is a JSON Resume v1.0.0 document, validated field by field by the DTOs in `src/profile-data/dto/json-resume.dto.ts` (length and item-count limits in `JSON_RESUME_LIMITS`). Only fields of the specification are accepted: anything else, at any depth, gets 400. The one exception is the link between projects and work (the spec allows additional properties): `work[].id` (unique in the document) and `projects[].workId` (must name a `work[].id`), both `[A-Za-z0-9_-]` of at most `JSON_RESUME_LIMITS.linkId` characters. Do not add other custom fields to these DTOs.
+- `ProfileData.content` is a JSON Resume v1.0.0 document, validated field by field by the DTOs in `src/profile-data/dto/json-resume.dto.ts` (length and item-count limits in `JSON_RESUME_LIMITS`). Only fields of the specification are accepted: anything else, at any depth, gets 400. The exceptions are cvkeeper fields the spec allows as additional properties: the link between projects and work, `work[].id` (unique in the document) and `projects[].workId` (must name a `work[].id`), both `[A-Za-z0-9_-]` of at most `JSON_RESUME_LIMITS.linkId` characters; and `work[].keywords`, the technologies used at a place of work (same limits as other `keywords`). Do not add other custom fields to these DTOs.
 - `PATCH` replaces `content` as a whole; `POST .../profile-data/:id/duplicate` copies a record within its organization.
 - `basics.image` takes an http(s) URL or the photo itself as a PNG/JPEG base64 `data:` URL of at most `JSON_RESUME_LIMITS.imageDataUrl` characters.
 - The workplace reads these limits from the OpenAPI document, so changing a DTO means running `pnpm api:generate`.

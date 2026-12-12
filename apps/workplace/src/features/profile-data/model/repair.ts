@@ -13,6 +13,8 @@ export type Repair =
   | { path: string; kind: "truncated"; limit: number }
   /** A list cut to its maximum number of items. */
   | { path: string; kind: "limited"; limit: number }
+  /** A field another tool names differently, moved to ours, e.g. `technologies` → `keywords`. */
+  | { path: string; kind: "renamed"; to: string }
   /** A value that could not be fixed and was left out. */
   | { path: string; kind: "dropped"; code: IssueCode; from?: string };
 

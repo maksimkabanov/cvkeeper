@@ -1,3 +1,4 @@
+import { renameAliases } from "./aliases";
 import { cleanResume } from "./document";
 import { linkProjects } from "./employer-projects";
 import { repairResume, type Repair } from "./repair";
@@ -11,7 +12,7 @@ export type ImportResult =
       content: JsonResume;
       /** Fields outside JSON Resume that were dropped, e.g. `work[0].salary`. */
       removed: string[];
-      /** Values that broke a rule: fixed, cut or left out. */
+      /** Fields moved to their JSON Resume name, then values that broke a rule: fixed, cut or left out. */
       repairs: Repair[];
       /** Projects put under a work entry by their `entity`. */
       linked: number;
@@ -20,7 +21,9 @@ export type ImportResult =
 
 /**
  * Reads a JSON Resume file without rejecting it for a few bad values.
- * Fields the API does not accept are dropped, blank values and `null` are
+ * Fields other tools name differently are moved to their JSON Resume name
+ * (e.g. `work[].technologies` → `work[].keywords`), fields the API does not
+ * accept are dropped, blank values and `null` are
  * removed, and values that break a rule are fixed where their meaning is
  * clear (dates, links) or left out. Everything dropped or changed is
  * listed, so nothing is sent that the API would reject. Projects are
@@ -37,14 +40,18 @@ export function parseResumeFile(text: string): ImportResult {
     return { status: "notObject" };
   }
 
-  const { value, removed } = stripUnknownFields(parsed);
+  const aliased = renameAliases(parsed);
+  const { value, removed } = stripUnknownFields(aliased.value);
   const repaired = repairResume(cleanResume(value));
   const { content, linked } = linkProjects(cleanResume(repaired.content));
   return {
     status: "ok",
     content,
     removed,
-    repairs: repaired.repairs,
+    repairs: [
+      ...aliased.renamed.map(({ path, to }): Repair => ({ path, kind: "renamed", to })),
+      ...repaired.repairs,
+    ],
     linked,
   };
 }

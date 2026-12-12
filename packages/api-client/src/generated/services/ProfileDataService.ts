@@ -87,6 +87,10 @@ export class ProfileDataService {
                     endDate?: string;
                     summary?: string;
                     highlights?: Array<string>;
+                    /**
+                     * cvkeeper extension: technologies used at this place of work, e.g. React, TypeScript
+                     */
+                    keywords?: Array<string>;
                 }>;
                 volunteer?: Array<{
                     organization?: string;
@@ -366,6 +370,10 @@ export class ProfileDataService {
                     endDate?: string;
                     summary?: string;
                     highlights?: Array<string>;
+                    /**
+                     * cvkeeper extension: technologies used at this place of work, e.g. React, TypeScript
+                     */
+                    keywords?: Array<string>;
                 }>;
                 volunteer?: Array<{
                     organization?: string;

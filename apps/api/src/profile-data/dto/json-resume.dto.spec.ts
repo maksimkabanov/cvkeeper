@@ -343,6 +343,51 @@ describe('JSON Resume validation of profile-data bodies', () => {
     });
   });
 
+  describe('work keywords', () => {
+    it('accepts the technologies of a work entry', async () => {
+      const content = {
+        work: [{ id: 'w1', name: 'Acme', keywords: ['React', 'TypeScript'] }],
+      };
+      const dto = (await create(content)) as CreateProfileDataDto;
+
+      expect(JSON.parse(JSON.stringify(dto.content))).toEqual(content);
+    });
+
+    it('accepts keywords exactly at the limits', async () => {
+      await expect(
+        create({
+          work: [
+            {
+              keywords: Array.from({ length: L.tags }, () => 'k'.repeat(L.tag)),
+            },
+          ],
+        }),
+      ).resolves.toBeDefined();
+    });
+
+    it.each([
+      ['a non-string keyword', { work: [{ keywords: [1] }] }],
+      ['null keywords', { work: [{ keywords: null }] }],
+      ['a string instead of a list', { work: [{ keywords: 'React' }] }],
+      [
+        'too many keywords',
+        { work: [{ keywords: Array.from({ length: L.tags + 1 }, () => 'k') }] },
+      ],
+      ['a long keyword', { work: [{ keywords: ['k'.repeat(L.tag + 1)] }] }],
+    ])('rejects %s', async (_case, content) => {
+      await errorsOf(create(content));
+    });
+
+    it('still rejects technologies, which is not a field', async () => {
+      const errors = await errorsOf(
+        create({ work: [{ technologies: ['React'] }] }),
+      );
+      expect(errors.join('\n')).toContain(
+        'property technologies should not exist',
+      );
+    });
+  });
+
   describe('basics.image', () => {
     /** A data URL of the given total length. */
     const dataUrl = (length: number, type = 'jpeg') => {

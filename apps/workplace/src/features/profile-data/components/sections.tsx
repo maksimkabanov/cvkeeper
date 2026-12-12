@@ -98,6 +98,7 @@ export const LIST_SECTIONS: ListSection[] = [
       { key: "endDate", kind: "date" },
       { key: "summary", kind: "long" },
       { key: "highlights", kind: "list" },
+      { key: "keywords", kind: "tags" },
     ],
     heading: (item, present) => ({
       title: join([item.position, item.name]),

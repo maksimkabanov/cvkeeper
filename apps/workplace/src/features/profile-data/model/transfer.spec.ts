@@ -23,6 +23,28 @@ describe("parseResumeFile", () => {
     });
   });
 
+  it("keeps the technologies of work entries and projects as keywords", () => {
+    const result = parseResumeFile(
+      JSON.stringify({
+        work: [{ id: "w1", name: "Acme", technologies: ["React", "Redux"] }],
+        projects: [{ name: "Shop", workId: "w1", technologies: ["Angular"] }],
+      }),
+    );
+    expect(result).toEqual({
+      status: "ok",
+      content: {
+        work: [{ id: "w1", name: "Acme", keywords: ["React", "Redux"] }],
+        projects: [{ name: "Shop", workId: "w1", entity: "Acme", keywords: ["Angular"] }],
+      },
+      removed: [],
+      repairs: [
+        { path: "work[0].technologies", kind: "renamed", to: "work[0].keywords" },
+        { path: "projects[0].technologies", kind: "renamed", to: "projects[0].keywords" },
+      ],
+      linked: 0,
+    });
+  });
+
   it("imports a file from another tool, fixing what it can and leaving out the rest", () => {
     const result = parseResumeFile(
       JSON.stringify({
@@ -43,7 +65,7 @@ describe("parseResumeFile", () => {
           { id: "2", name: "Globex", startDate: "2020" },
         ],
       },
-      removed: ["id", "work[0].technologies"],
+      removed: ["id"],
       repairs: [
         { path: "basics.email", kind: "dropped", code: "invalidEmail", from: "nope" },
         {

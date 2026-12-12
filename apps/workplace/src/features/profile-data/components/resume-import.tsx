@@ -56,6 +56,8 @@ export function useResumeImport() {
           return tr("profileEditor.import.truncated", { limit: repair.limit });
         case "limited":
           return tr("profileEditor.import.limited", { limit: repair.limit });
+        case "renamed":
+          return tr("profileEditor.import.renamed", { to: repair.to });
         case "dropped":
           return [repair.from !== undefined && quote(repair.from), issueText(repair)]
             .filter(Boolean)
