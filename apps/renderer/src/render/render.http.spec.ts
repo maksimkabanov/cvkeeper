@@ -1,0 +1,111 @@
+import { generateKeyPairSync } from 'node:crypto';
+import type { INestApplication } from '@nestjs/common';
+import type { NestExpressApplication } from '@nestjs/platform-express';
+import { Test } from '@nestjs/testing';
+import { sign } from 'jsonwebtoken';
+import request from 'supertest';
+import type { App } from 'supertest/types';
+import { AppModule } from '../app.module';
+import { configureApp } from '../configure-app';
+import { SAMPLE_RESUME } from './sample-resume';
+
+/** Boots the real app; the test stands in for auth and signs tokens. */
+const keys = generateKeyPairSync('rsa', {
+  modulusLength: 2048,
+  publicKeyEncoding: { type: 'spki', format: 'pem' },
+  privateKeyEncoding: { type: 'pkcs8', format: 'pem' },
+});
+
+const token = () =>
+  sign({ sub: 'user-a', email: 'user-a@example.com' }, keys.privateKey, {
+    algorithm: 'RS256',
+    expiresIn: 300,
+  });
+
+describe('renderer HTTP', () => {
+  let app: INestApplication<App>;
+  const previousKey = process.env.JWT_PUBLIC_KEY;
+
+  beforeAll(async () => {
+    process.env.JWT_PUBLIC_KEY = keys.publicKey;
+    const moduleRef = await Test.createTestingModule({
+      imports: [AppModule],
+    }).compile();
+    app = moduleRef.createNestApplication<NestExpressApplication>();
+    configureApp(app as unknown as NestExpressApplication);
+    await app.init();
+  });
+
+  afterAll(async () => {
+    await app.close();
+    process.env.JWT_PUBLIC_KEY = previousKey;
+  });
+
+  const server = () => app.getHttpServer();
+
+  it('lists templates with the settings they offer', async () => {
+    const response = await request(server())
+      .get('/api/render/templates')
+      .set('Authorization', `Bearer ${token()}`)
+      .expect(200);
+    expect(response.body).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          id: 'classic',
+          settings: expect.objectContaining({ showPhoto: true }),
+        }),
+      ]),
+    );
+  });
+
+  it('renders a preview as HTML', async () => {
+    const response = await request(server())
+      .post('/api/render/preview')
+      .set('Cookie', `access_token=${token()}`)
+      .send({ templateId: 'highlight', data: SAMPLE_RESUME })
+      .expect(200);
+    expect(response.headers['content-type']).toMatch(/^text\/html/);
+    expect(response.text).toContain('Alex Morgan');
+  });
+
+  it('requires a valid token', async () => {
+    await request(server())
+      .post('/api/render/preview')
+      .send({ templateId: 'classic', data: {} })
+      .expect(401);
+    await request(server()).get('/api/render/templates').expect(401);
+  });
+
+  it('validates the request', async () => {
+    const send = (body: object) =>
+      request(server())
+        .post('/api/render/preview')
+        .set('Authorization', `Bearer ${token()}`)
+        .send(body);
+    await send({ templateId: 'classic' }).expect(400);
+    await send({ templateId: 'classic', data: [] }).expect(400);
+    await send({
+      templateId: 'classic',
+      data: {},
+      settings: { accentColor: 'red' },
+    }).expect(400);
+    await send({
+      templateId: 'classic',
+      data: {},
+      settings: { language: 'de' },
+    }).expect(400);
+    await send({ templateId: 'classic', data: {}, extra: 1 }).expect(400);
+    await send({ templateId: 'missing', data: {} }).expect(404);
+  });
+
+  it('serves template fonts to the sandboxed preview', async () => {
+    const response = await request(server())
+      .get('/api/render/fonts/roboto/roboto-latin-400-normal.woff2')
+      .expect(200);
+    expect(response.headers['access-control-allow-origin']).toBe('*');
+    expect(response.headers['content-type']).toBe('font/woff2');
+    await request(server())
+      .get('/api/render/fonts/roboto/missing.woff2')
+      .expect(404);
+  });
+});

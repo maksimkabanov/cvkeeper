@@ -1,0 +1,36 @@
+/* generated using openapi-typescript-codegen -- do not edit */
+/* istanbul ignore file */
+/* tslint:disable */
+/* eslint-disable */
+import type { CancelablePromise } from '../core/CancelablePromise';
+import { OpenAPI } from '../core/OpenAPI';
+import { request as __request } from '../core/request';
+export class RenderTemplatesService {
+    /**
+     * List the built-in resume templates
+     * @returns any
+     * @throws ApiError
+     */
+    public static templatesControllerList(): CancelablePromise<Array<{
+        id: string;
+        name: string;
+        description: string;
+        /**
+         * Settings the template offers, each with its default
+         */
+        settings: {
+            /**
+             * Default of text splitting
+             */
+            splitText?: boolean;
+            tagStyle?: 'plain' | 'pill';
+            accentColor?: string;
+            showPhoto?: boolean;
+        };
+    }>> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/render/templates',
+        });
+    }
+}

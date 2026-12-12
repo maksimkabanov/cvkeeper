@@ -1,0 +1,43 @@
+# apps/renderer
+
+NestJS service that turns resume data and a built-in template into an HTML document laid out on A4 pages (port 3004,
+gateway path `/api/render/`). It has no database: callers send the data, saved or not, with every request.
+Repository-wide rules are in the root `AGENTS.md`.
+
+## Routes
+
+- `GET /api/render/templates`: the built-in templates with the settings each offers and their defaults.
+- `POST /api/render/preview` with `{ templateId, settings?, data }`: the HTML document (`text/html`). Both need an access
+  token (`CommonJwtAuthGuard`).
+- `GET /api/render/fonts/:family/:file`: font files of `@fontsource` packages, public, with CORS `*` (the preview runs in a
+  sandboxed iframe with an opaque origin). Excluded from Swagger.
+
+## How a page is built
+
+- `src/render/view-model.ts` reads `data` leniently (wrong types are left out, never a 400), nests projects under work
+  entries by `projects[].workId`, formats dates and totals in the resume language (`labels.ts`, `dates.ts`), and allows
+  only http(s)/mailto/tel links and https or PNG/JPEG `data:` photos.
+- `src/render/settings.ts`: a setting the template does not offer in its `meta.json` gets the base default, whatever was
+  requested; `splitText` and `language` apply to every template.
+- `RenderService` inlines the template's fonts, `PAGE_CSS` and the browser script of `@repo/resume-paginator`, the
+  accent colour as `--accent`, a CSP that allows no requests other than fonts and the photo, and the filled template
+  inside `.pg-page.pg-measure > .pg-body`. The script then copies it onto pages and posts
+  `{ type: "cvkeeper:paginated", pages, height }` to the parent window.
+
+## Templates
+
+- One folder per template in `src/library/<id>/`: `meta.json` (id, name, description, font variants per family,
+  offered settings with defaults), `template.hbs`, `style.css`. The folder name is the id. `nest-cli.json` copies the
+  folder to `dist/library`.
+- Templates are loaded once when `NODE_ENV=production`, otherwise read again on every request, so edits show up
+  without a restart.
+- Handlebars runs with `knownHelpersOnly`: the only helpers are `icon` (SVG by name from `src/render/icons.ts`) and `eq`.
+  Never add a helper that returns unescaped data.
+- The template's root is one element with `class="cv {{rootClass}}"` (`cv--tags-plain` / `cv--tags-pill`). Page
+  margins come from `--pg-margin-*` in `style.css`.
+- Steer page breaks with attributes (see `packages/resume-paginator/src/dom-host.ts`): `data-pg-avoid` keeps an element
+  on one page when it fits on one (work entries, projects); `data-pg-keep` keeps it with the start of the next element
+  (headings `h1`–`h6` do this anyway); `data-pg="block"` makes an element unbreakable (tag rows, flex rows are
+  already). Copies that continue on a new page get `data-pg-continued`: style them (no top padding, no list bullet).
+- `src/render/sample-resume.ts` is a made-up resume that uses every part; render it with every template after a
+  change.

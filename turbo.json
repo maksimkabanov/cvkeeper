@@ -14,13 +14,15 @@
       "inputs": [
         "swagger-config.json",
         "$TURBO_ROOT$/apps/api/src/**",
-        "$TURBO_ROOT$/apps/auth/src/**"
+        "$TURBO_ROOT$/apps/auth/src/**",
+        "$TURBO_ROOT$/apps/renderer/src/**"
       ],
       "outputs": [
         "src/generated/**",
         "swagger.json",
         "swagger-api.json",
-        "swagger-auth.json"
+        "swagger-auth.json",
+        "swagger-renderer.json"
       ]
     },
     "@repo/common-auth#build": {
