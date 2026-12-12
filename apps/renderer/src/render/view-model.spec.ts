@@ -1,0 +1,152 @@
+import { SAMPLE_RESUME } from './sample-resume';
+import { resolveSettings } from './settings';
+import { buildView, safeUrl } from './view-model';
+
+const settings = resolveSettings({ showPhoto: true, tagStyle: 'pill' });
+const now = new Date(Date.UTC(2026, 11, 12));
+
+describe('buildView', () => {
+  it('nests linked projects in their work entry and keeps the rest apart', () => {
+    const view = buildView(SAMPLE_RESUME, settings, now);
+    expect(view.work.map((w) => w.projects.map((p) => p.name))).toEqual([
+      ['Report Viewer', 'Scheduling Dashboard'],
+      ['Branch Appointments'],
+      [],
+    ]);
+    expect(view.projects.map((p) => p.name)).toEqual([
+      'Open-source error boundary kit',
+    ]);
+  });
+
+  it('formats dates and the total experience', () => {
+    const view = buildView(SAMPLE_RESUME, settings, now);
+    expect(view.work[0]?.dates).toBe('Apr 2021 - Present');
+    expect(view.work[2]?.dates).toBe('Sep 2013 - Jan 2016');
+    // Sep 2013 to Dec 2026, no gaps: 13 years 4 months.
+    expect(view.workDuration).toBe('13 years 4 months');
+    expect(view.education[0]?.dates).toBe('2009 - 2013');
+  });
+
+  it('shows skills without keywords as one tag list', () => {
+    const view = buildView(SAMPLE_RESUME, settings, now);
+    expect(view.skillTags).toContain('React');
+    expect(view.skillGroups).toEqual([]);
+
+    const grouped = buildView(
+      { skills: [{ name: 'Frontend', keywords: ['React'] }, { name: 'Go' }] },
+      settings,
+      now,
+    );
+    expect(grouped.skillTags).toEqual([]);
+    expect(grouped.skillGroups).toEqual([
+      { name: 'Frontend', level: '', keywords: ['React'] },
+      { name: 'Go', level: '', keywords: [] },
+    ]);
+  });
+
+  it('gives profiles a brand icon and a label', () => {
+    const view = buildView(
+      {
+        basics: {
+          profiles: [
+            { network: 'LinkedIn', url: 'https://www.linkedin.com/in/x/' },
+            { network: 'Twitter', username: 'x' },
+            { network: 'Mastodon', url: 'https://example.social/@x' },
+            { network: 'Empty' },
+          ],
+        },
+      },
+      settings,
+      now,
+    );
+    expect(view.basics.profiles).toEqual([
+      expect.objectContaining({ icon: 'linkedin', label: 'linkedin.com/in/x' }),
+      expect.objectContaining({ icon: 'x', label: 'x', url: null }),
+      expect.objectContaining({ icon: 'website', label: 'example.social/@x' }),
+    ]);
+  });
+
+  it('drops links and photos with unsafe schemes', () => {
+    expect(safeUrl('javascript:alert(1)')).toBeNull();
+    expect(safeUrl('https://example.com')).toBe('https://example.com');
+    expect(safeUrl('mailto:a@example.com')).toBe('mailto:a@example.com');
+
+    const photo = (image: string, showPhoto = true) =>
+      buildView({ basics: { image } }, { ...settings, showPhoto }, now).basics
+        .image;
+    expect(photo('data:image/png;base64,AAAA')).toBe(
+      'data:image/png;base64,AAAA',
+    );
+    expect(photo('data:image/svg+xml;base64,AAAA')).toBeNull();
+    expect(photo('http://example.com/a.png')).toBeNull();
+    expect(photo('data:image/png;base64,AAAA', false)).toBeNull();
+  });
+
+  it('leaves out values of the wrong type instead of failing', () => {
+    const view = buildView(
+      {
+        basics: { name: 42, profiles: 'none', location: [] },
+        work: [null, 'x', { name: 'Kept', highlights: [1, ' ', 'Yes'] }],
+        languages: [
+          { language: 'English', fluency: 'Native' },
+          { fluency: 'B2' },
+        ],
+      },
+      settings,
+      now,
+    );
+    expect(view.basics.name).toBe('');
+    expect(view.basics.profiles).toEqual([]);
+    expect(view.work).toHaveLength(1);
+    expect(view.work[0]?.highlights).toEqual(['Yes']);
+    expect(view.languages).toEqual(['English (Native)']);
+    expect(buildView('nonsense', settings, now).work).toEqual([]);
+  });
+
+  it('lists only the extra sections that have entries', () => {
+    const view = buildView(SAMPLE_RESUME, settings, now);
+    expect(view.extras.map((section) => section.key)).toEqual(['certificates']);
+    expect(view.extras[0]?.items[0]).toEqual(
+      expect.objectContaining({
+        title: 'Professional Scrum Master I',
+        subtitle: 'Scrum.org',
+        dates: 'Jun 2019',
+      }),
+    );
+  });
+});
+
+describe('resolveSettings', () => {
+  it('takes requested values the template offers, else its defaults', () => {
+    const offered = { tagStyle: 'pill', accentColor: '#0f766e' } as const;
+    expect(resolveSettings(offered)).toEqual({
+      splitText: false,
+      tagStyle: 'pill',
+      accentColor: '#0f766e',
+      showPhoto: false,
+      language: 'en',
+    });
+    expect(
+      resolveSettings(offered, {
+        tagStyle: 'plain',
+        showPhoto: true,
+        splitText: true,
+        language: 'ru',
+      }),
+    ).toEqual({
+      splitText: true,
+      tagStyle: 'plain',
+      accentColor: '#0f766e',
+      // The template has no place for a photo.
+      showPhoto: false,
+      language: 'ru',
+    });
+  });
+
+  it('never lets an invalid colour through', () => {
+    expect(
+      resolveSettings({ accentColor: '#000000' }, { accentColor: 'red;}' })
+        .accentColor,
+    ).toBe('#1f2937');
+  });
+});

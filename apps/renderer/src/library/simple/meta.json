@@ -1,0 +1,10 @@
+{
+  "id": "simple",
+  "name": "Simple",
+  "description": "One plain column without photo or colour: name and contacts on top, compact sections, tags as text.",
+  "fonts": { "inter": ["400", "400-italic", "600"] },
+  "settings": {
+    "splitText": true,
+    "tagStyle": "plain"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "id": "highlight",
+  "name": "Highlight",
+  "description": "Accent colour throughout: section headings on colour bars, jobs and projects in tinted cards, pill tags.",
+  "fonts": { "inter": ["400", "500", "600", "700"] },
+  "settings": {
+    "splitText": false,
+    "tagStyle": "pill",
+    "accentColor": "#0f766e",
+    "showPhoto": true
+  }
+}

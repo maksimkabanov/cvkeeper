@@ -1,0 +1,27 @@
+{
+  "name": "@repo/resume-paginator",
+  "version": "0.1.0",
+  "private": true,
+  "type": "commonjs",
+  "description": "Lays a rendered resume out on fixed-size pages, choosing page breaks the way the printed PDF will have them",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./browser": "./dist/browser.global.js"
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsup",
+    "dev": "tsup --watch",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@repo/typescript-config": "workspace:*",
+    "tsup": "^8.5.1",
+    "typescript": "^5.0.0",
+    "vitest": "^2.1.9"
+  }
+}

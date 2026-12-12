@@ -1,0 +1,12 @@
+{
+  "id": "classic",
+  "name": "Classic",
+  "description": "Header band with photo and profile icons, centered title, ruled section headings, projects nested in their jobs.",
+  "fonts": { "roboto": ["400", "400-italic", "500", "500-italic", "700-italic"] },
+  "settings": {
+    "splitText": false,
+    "tagStyle": "pill",
+    "accentColor": "#1f2937",
+    "showPhoto": true
+  }
+}

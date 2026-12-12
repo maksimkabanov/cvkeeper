@@ -1,0 +1,46 @@
+import {
+  Body,
+  Controller,
+  Header,
+  HttpCode,
+  HttpStatus,
+  Post,
+  UseGuards,
+} from '@nestjs/common';
+import {
+  ApiBearerAuth,
+  ApiNotFoundResponse,
+  ApiOkResponse,
+  ApiOperation,
+  ApiProduces,
+  ApiTags,
+} from '@nestjs/swagger';
+import { CommonJwtAuthGuard } from '@repo/common-auth';
+import { RenderRequestDto } from './dto/render-request.dto';
+import { RenderService } from './render.service';
+
+@ApiTags('render')
+@ApiBearerAuth()
+@UseGuards(CommonJwtAuthGuard)
+@Controller('api/render')
+export class RenderController {
+  constructor(private readonly renderer: RenderService) {}
+
+  @Post('preview')
+  @HttpCode(HttpStatus.OK)
+  @Header('Content-Type', 'text/html; charset=utf-8')
+  @ApiOperation({
+    summary: 'Render resume data with a template as a paged HTML document',
+    description:
+      'The document lays itself out on A4 pages in the browser and posts ' +
+      '`{ type: "cvkeeper:paginated", pages, height }` to its parent window. ' +
+      'Show it in a sandboxed iframe (`sandbox="allow-scripts"`, no ' +
+      '`allow-same-origin`); printing it gives the same pages as the preview.',
+  })
+  @ApiProduces('text/html')
+  @ApiOkResponse({ type: String, description: 'The HTML document' })
+  @ApiNotFoundResponse({ description: 'No template with this id' })
+  preview(@Body() request: RenderRequestDto): string {
+    return this.renderer.render(request);
+  }
+}

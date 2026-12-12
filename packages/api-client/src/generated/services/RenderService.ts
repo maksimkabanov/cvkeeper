@@ -1,0 +1,45 @@
+/* generated using openapi-typescript-codegen -- do not edit */
+/* istanbul ignore file */
+/* tslint:disable */
+/* eslint-disable */
+import type { CancelablePromise } from '../core/CancelablePromise';
+import { OpenAPI } from '../core/OpenAPI';
+import { request as __request } from '../core/request';
+export class RenderService {
+    /**
+     * Render resume data with a template as a paged HTML document
+     * The document lays itself out on A4 pages in the browser and posts `{ type: "cvkeeper:paginated", pages, height }` to its parent window. Show it in a sandboxed iframe (`sandbox="allow-scripts"`, no `allow-same-origin`); printing it gives the same pages as the preview.
+     * @param requestBody
+     * @returns string The HTML document
+     * @throws ApiError
+     */
+    public static renderControllerPreview(
+        requestBody: {
+            templateId: string;
+            settings?: {
+                /**
+                 * Allow page breaks between lines of a paragraph
+                 */
+                splitText?: boolean;
+                tagStyle?: 'plain' | 'pill';
+                accentColor?: string;
+                showPhoto?: boolean;
+                language?: 'en' | 'es' | 'ru';
+            };
+            /**
+             * JSON Resume document, saved or not. Read leniently: fields of the wrong type are left out
+             */
+            data: Record<string, any>;
+        },
+    ): CancelablePromise<string> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/render/preview',
+            body: requestBody,
+            mediaType: 'application/json',
+            errors: {
+                404: `No template with this id`,
+            },
+        });
+    }
+}

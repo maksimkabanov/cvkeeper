@@ -5,6 +5,7 @@ This file holds what applies to the whole repository. Rules of one app or packag
 
 - `apps/api/AGENTS.md`: organizations, JSON Resume validation, DTO and Swagger rules, HTTP tests.
 - `apps/auth/AGENTS.md`: tokens and cookies, email codes, SMTP, rate limits.
+- `apps/renderer/AGENTS.md`: resume templates, the preview document, page-break attributes.
 - `apps/workplace/AGENTS.md`: the profile editor and its validation.
 - `apps/web/AGENTS.md`: the Next.js version notice.
 
@@ -18,6 +19,8 @@ This repository (`cvkeeper`) is a Turborepo monorepo managed with `pnpm`.
   - `web`: Next.js frontend with URL-based i18n support.
   - `api`: NestJS Core API service with Prisma (Port 3002).
   - `auth`: NestJS Auth service with Prisma (Port 3001).
+  - `renderer`: NestJS service without a database that renders resume data with a built-in template into a paged HTML
+    document (Port 3004).
   - `gateway`: Local/Docker Nginx gateway configuration (Port 80/8000).
   - `workplace`: The signed-in app (Vite + React, served under `/workplace`).
 - **`packages/`**:
@@ -25,6 +28,8 @@ This repository (`cvkeeper`) is a Turborepo monorepo managed with `pnpm`.
   - `@repo/api-client`: Auto-generated API client (`src/generated/**`), plus hand-written `src/refresh-on-unauthorized.ts`
     (exported as `@repo/api-client/refresh-on-unauthorized`): an axios interceptor that, on a 401, calls `/api/auth/refresh`
     once and retries the request. Frontends install it at startup.
+  - `@repo/resume-paginator`: Lays a rendered resume out on A4 pages in the browser (pure algorithm in `paginate.ts`,
+    DOM side in `dom-host.ts`), bundled via `tsup` into `dist/browser.global.js`, which `renderer` inlines into its pages.
   - `@repo/i18n`: Internationalization helpers and dictionaries.
   - `@repo/ui`: Shared UI component library.
   - `@repo/typescript-config`: Shared `tsconfig.json` bases.
@@ -58,8 +63,8 @@ This repository (`cvkeeper`) is a Turborepo monorepo managed with `pnpm`.
 ### API & Nginx Gateway Routing
 
 - All client-side network requests MUST go through the Gateway (`http://localhost/api/...` or relative `/api/...`).
-- NEVER hardcode backend ports (`3001`, `3002`) inside frontend application code.
-- Nginx routes `/api/auth/*` to the `auth` service and `/api/*` to the `api` service. Its `client_max_body_size` (1 MB) must match `REQUEST_BODY_LIMIT` of `api`, and it must pass `X-Forwarded-For` (`proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for`), which the rate limits of `auth` rely on.
+- NEVER hardcode backend ports (`3001`, `3002`, `3004`) inside frontend application code.
+- Nginx routes `/api/auth/*` to the `auth` service, `/api/render/*` to `renderer` and `/api/*` to the `api` service. Its `client_max_body_size` (1 MB) must match `REQUEST_BODY_LIMIT` of `api` and `renderer`, and it must pass `X-Forwarded-For` (`proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for`), which the rate limits of `auth` rely on.
 
 ---
 
@@ -71,6 +76,8 @@ This repository (`cvkeeper`) is a Turborepo monorepo managed with `pnpm`.
 - Unit tests of one app: `pnpm --filter api test` (Jest, `*.spec.ts` next to the code, config in the app's `package.json` + `tsconfig.spec.json`)
 - Unit tests of the API client: `pnpm --filter @repo/api-client test` (Vitest, `*.spec.ts` next to the code)
 - Unit tests of the workplace app: `pnpm --filter workplace test` (Vitest, `*.spec.ts` next to the code)
+- Unit tests of the paginator: `pnpm --filter @repo/resume-paginator test` (Vitest; the DOM side has no unit tests, check
+  page breaks in a browser)
 - E2E tests (need a running database): `pnpm --filter api test:e2e`
 - Generate JWT keys for `.env`: `pnpm keys:generate`
 - Local mail catcher for verification and reset codes: `docker compose -f docker-compose.dev.yml up -d mailpit` (inbox at `http://localhost:8025`)

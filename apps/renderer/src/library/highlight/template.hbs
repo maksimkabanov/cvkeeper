@@ -1,0 +1,140 @@
+{{#*inline "tags"}}
+<ul class="cv-tags">{{#each items}}<li class="cv-tag">{{this}}</li>{{/each}}</ul>
+{{/inline}}
+{{#*inline "technologies"}}
+{{#if keywords.length}}
+<div class="cv-tech" data-pg="block">{{> tags items=keywords}}</div>
+{{/if}}
+{{/inline}}
+{{#*inline "highlights"}}
+{{#if items.length}}
+<ul class="cv-highlights">{{#each items}}<li>{{this}}</li>{{/each}}</ul>
+{{/if}}
+{{/inline}}
+<main class="cv cv-highlight {{rootClass}}">
+  <header class="cv-header">
+    <div class="cv-identity">
+      {{#if basics.name}}<h1 class="cv-name">{{basics.name}}</h1>{{/if}}
+      {{#if basics.label}}<div class="cv-label">{{basics.label}}</div>{{/if}}
+      <ul class="cv-contacts">
+        {{#if basics.email}}<li>{{icon "email"}}<a href="mailto:{{basics.email}}">{{basics.email}}</a></li>{{/if}}
+        {{#if basics.phone}}<li>{{icon "phone"}}<span>{{basics.phone}}</span></li>{{/if}}
+        {{#if basics.location}}<li>{{icon "location"}}<span>{{basics.location}}</span></li>{{/if}}
+        {{#if basics.url}}<li>{{icon "website"}}<a href="{{basics.url}}">{{basics.urlLabel}}</a></li>{{/if}}
+        {{#each basics.profiles}}<li>{{icon icon}}{{#if url}}<a href="{{url}}">{{label}}</a>{{else}}<span>{{label}}</span>{{/if}}</li>{{/each}}
+      </ul>
+    </div>
+    {{#if basics.image}}<img class="cv-photo" src="{{basics.image}}" alt="">{{/if}}
+  </header>
+
+  {{#if basics.summary}}
+  <section class="cv-section">
+    <h2>{{labels.summary}}</h2>
+    <p class="cv-summary">{{basics.summary}}</p>
+  </section>
+  {{/if}}
+
+  {{#if skillTags.length}}
+  <section class="cv-section">
+    <h2>{{labels.skills}}</h2>
+    <div data-pg="block">{{> tags items=skillTags}}</div>
+  </section>
+  {{/if}}
+  {{#if skillGroups.length}}
+  <section class="cv-section">
+    <h2>{{labels.skills}}</h2>
+    {{#each skillGroups}}
+    <div class="cv-skill-group" data-pg="block"><div class="cv-skill-name">{{name}}{{#if level}} · {{level}}{{/if}}</div>{{> tags items=keywords}}</div>
+    {{/each}}
+  </section>
+  {{/if}}
+
+  {{#if work.length}}
+  <section class="cv-section">
+    <h2>{{labels.work}}{{#if workDuration}}<span class="cv-heading-note">{{workDuration}}</span>{{/if}}</h2>
+    {{#each work}}
+    <article class="cv-card" data-pg-avoid>
+      <div class="cv-card-head" data-pg-keep>
+        <div>
+          <div class="cv-position">{{position}}</div>
+          {{#if name}}<div class="cv-org">{{#if url}}<a href="{{url}}">{{name}}</a>{{else}}{{name}}{{/if}}{{#if location}} · {{location}}{{/if}}</div>{{/if}}
+        </div>
+        {{#if dates}}<div class="cv-dates">{{dates}}</div>{{/if}}
+      </div>
+      {{#if summary}}<p class="cv-text">{{summary}}</p>{{/if}}
+      {{> highlights items=highlights}}
+      {{> technologies keywords=keywords}}
+      {{#each projects}}
+      <div class="cv-project" data-pg-avoid>
+        <h3 class="cv-project-name">{{#if url}}<a href="{{url}}">{{name}}</a>{{else}}{{name}}{{/if}}</h3>
+        {{#if description}}<p class="cv-text">{{description}}</p>{{/if}}
+        {{> highlights items=highlights}}
+        {{> technologies keywords=keywords}}
+      </div>
+      {{/each}}
+    </article>
+    {{/each}}
+  </section>
+  {{/if}}
+
+  {{#if projects.length}}
+  <section class="cv-section">
+    <h2>{{labels.projects}}</h2>
+    {{#each projects}}
+    <article class="cv-card" data-pg-avoid>
+      <div class="cv-card-head" data-pg-keep>
+        <div class="cv-position">{{#if url}}<a href="{{url}}">{{name}}</a>{{else}}{{name}}{{/if}}</div>
+        {{#if dates}}<div class="cv-dates">{{dates}}</div>{{/if}}
+      </div>
+      {{#if description}}<p class="cv-text">{{description}}</p>{{/if}}
+      {{> highlights items=highlights}}
+      {{> technologies keywords=keywords}}
+    </article>
+    {{/each}}
+  </section>
+  {{/if}}
+
+  {{#if education.length}}
+  <section class="cv-section">
+    <h2>{{labels.education}}</h2>
+    {{#each education}}
+    <div class="cv-item" data-pg="block">
+      <div class="cv-card-head">
+        <div>
+          <div class="cv-position">{{institution}}</div>
+          {{#if studyType}}<div class="cv-org">{{studyType}}{{#if area}}, {{area}}{{/if}}</div>{{else}}{{#if area}}<div class="cv-org">{{area}}</div>{{/if}}{{/if}}
+        </div>
+        {{#if dates}}<div class="cv-dates">{{dates}}</div>{{/if}}
+      </div>
+      {{#if score}}<p class="cv-text">{{score}}</p>{{/if}}
+    </div>
+    {{/each}}
+  </section>
+  {{/if}}
+
+  {{#each extras}}
+  <section class="cv-section">
+    <h2>{{title}}</h2>
+    {{#each items}}
+    <div class="cv-item" data-pg-avoid>
+      <div class="cv-card-head" data-pg-keep>
+        <div>
+          <div class="cv-position">{{#if url}}<a href="{{url}}">{{title}}</a>{{else}}{{title}}{{/if}}</div>
+          {{#if subtitle}}<div class="cv-org">{{subtitle}}</div>{{/if}}
+        </div>
+        {{#if dates}}<div class="cv-dates">{{dates}}</div>{{/if}}
+      </div>
+      {{#if summary}}<p class="cv-text">{{summary}}</p>{{/if}}
+      {{> highlights items=highlights}}
+    </div>
+    {{/each}}
+  </section>
+  {{/each}}
+
+  {{#if languages.length}}
+  <section class="cv-section">
+    <h2>{{labels.languages}}</h2>
+    <div data-pg="block">{{> tags items=languages}}</div>
+  </section>
+  {{/if}}
+</main>
