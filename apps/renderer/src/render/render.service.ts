@@ -1,0 +1,87 @@
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { PAGE_CSS } from '@repo/resume-paginator';
+import { readFileSync } from 'node:fs';
+import { TemplateLibrary } from '../templates/template-library';
+import type { RenderRequestDto } from './dto/render-request.dto';
+import { resolveSettings } from './settings';
+import { buildView } from './view-model';
+
+/**
+ * The script that lays the page out, from `@repo/resume-paginator`. Kept in
+ * memory in production; read again elsewhere, so `pnpm dev` picks up a
+ * rebuilt paginator without a restart.
+ */
+let paginatorScript: string | null = null;
+function paginator(): string {
+  if (paginatorScript !== null) return paginatorScript;
+  const script = readFileSync(
+    require.resolve('@repo/resume-paginator/browser'),
+    'utf8',
+  );
+  if (process.env.NODE_ENV === 'production') paginatorScript = script;
+  return script;
+}
+
+/**
+ * What a rendered page may load: inline styles and the inline paginator, fonts
+ * from this service, and the photo as an https or `data:` URL. Nothing else,
+ * so data shown in the page cannot make it reach out anywhere.
+ */
+const CSP = [
+  "default-src 'none'",
+  "style-src 'unsafe-inline'",
+  "script-src 'unsafe-inline'",
+  'font-src *',
+  'img-src data: https:',
+].join('; ');
+
+/** Keeps text from closing the element it is inlined into. */
+const inline = (content: string, tag: 'style' | 'script') =>
+  content.replace(new RegExp(`</${tag}`, 'gi'), `<\\/${tag}`);
+
+const escapeHtml = (value: string) =>
+  value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+
+@Injectable()
+export class RenderService {
+  constructor(private readonly library: TemplateLibrary) {}
+
+  /**
+   * A complete HTML document: the template filled with the data, laid out on
+   * A4 pages by the inlined paginator once fonts and images have loaded.
+   */
+  render(request: RenderRequestDto, now: Date = new Date()): string {
+    const template = this.library.get(request.templateId);
+    if (!template) {
+      throw new NotFoundException(
+        `Template "${request.templateId}" does not exist`,
+      );
+    }
+    const settings = resolveSettings(template.meta.settings, request.settings);
+    const view = buildView(request.data, settings, now);
+    const title = view.basics.name || template.meta.name;
+
+    return `<!DOCTYPE html>
+<html lang="${settings.language}" data-split-text="${settings.splitText}">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="${CSP}">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${escapeHtml(title)}</title>
+<style>${inline(template.fontCss, 'style')}</style>
+<style>${inline(PAGE_CSS, 'style')}</style>
+<style>:root { --accent: ${settings.accentColor}; }</style>
+<style>${inline(template.css, 'style')}</style>
+</head>
+<body>
+<div class="pg-page pg-measure"><div class="pg-body">${template.render(view)}</div></div>
+<script>${inline(paginator(), 'script')}</script>
+</body>
+</html>
+`;
+  }
+}

@@ -1,0 +1,65 @@
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { Type } from 'class-transformer';
+import {
+  IsBoolean,
+  IsIn,
+  IsObject,
+  IsOptional,
+  IsString,
+  Matches,
+  MaxLength,
+  ValidateNested,
+} from 'class-validator';
+import { RESUME_LANGUAGES, type ResumeLanguage } from '../labels';
+import { HEX_COLOR, TAG_STYLES, type TagStyle } from '../settings';
+
+export class RenderSettingsDto {
+  @ApiPropertyOptional({
+    description: 'Allow page breaks between lines of a paragraph',
+  })
+  @IsOptional()
+  @IsBoolean()
+  splitText?: boolean;
+
+  @ApiPropertyOptional({ enum: TAG_STYLES })
+  @IsOptional()
+  @IsIn(TAG_STYLES)
+  tagStyle?: TagStyle;
+
+  @ApiPropertyOptional({ example: '#1f2937', pattern: HEX_COLOR.source })
+  @IsOptional()
+  @Matches(HEX_COLOR)
+  accentColor?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  showPhoto?: boolean;
+
+  @ApiPropertyOptional({ enum: RESUME_LANGUAGES, default: 'en' })
+  @IsOptional()
+  @IsIn(RESUME_LANGUAGES)
+  language?: ResumeLanguage;
+}
+
+export class RenderRequestDto {
+  @ApiProperty({ example: 'classic' })
+  @IsString()
+  @MaxLength(64)
+  templateId: string;
+
+  @ApiPropertyOptional({ type: () => RenderSettingsDto })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => RenderSettingsDto)
+  settings?: RenderSettingsDto;
+
+  @ApiProperty({
+    type: 'object',
+    additionalProperties: true,
+    description:
+      'JSON Resume document, saved or not. Read leniently: fields of the wrong type are left out',
+  })
+  @IsObject()
+  data: Record<string, unknown>;
+}

@@ -1,0 +1,110 @@
+import { Injectable } from '@nestjs/common';
+import Handlebars from 'handlebars';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fontFaceCss, isFontFamily } from '../fonts/fonts';
+import { iconSvg } from '../render/icons';
+import type { TemplateSettings } from '../render/settings';
+import type { ResumeView } from '../render/view-model';
+
+/** Folder of the built-in templates: `src/library` (copied to `dist/library`). */
+export const LIBRARY_DIR = join(__dirname, '..', 'library');
+
+/** `meta.json` of a template. */
+export interface TemplateMeta {
+  id: string;
+  name: string;
+  description: string;
+  /** Font variants to load, per family: `{ "roboto": ["400", "500-italic"] }`. */
+  fonts: Record<string, string[]>;
+  /** Settings the template offers, with its defaults. */
+  settings: TemplateSettings;
+}
+
+export interface LoadedTemplate {
+  meta: TemplateMeta;
+  css: string;
+  fontCss: string;
+  render(view: ResumeView): string;
+}
+
+const ID = /^[a-z0-9-]+$/;
+
+/** Helpers templates may use; nothing else is allowed in them. */
+function createHandlebars(): typeof Handlebars {
+  const hbs = Handlebars.create();
+  hbs.registerHelper(
+    'icon',
+    (name: unknown) => new hbs.SafeString(iconSvg(name)),
+  );
+  hbs.registerHelper('eq', (a: unknown, b: unknown) => a === b);
+  return hbs;
+}
+
+function load(dir: string, id: string, hbs: typeof Handlebars): LoadedTemplate {
+  const meta = JSON.parse(
+    readFileSync(join(dir, 'meta.json'), 'utf8'),
+  ) as TemplateMeta;
+  if (meta.id !== id) {
+    throw new Error(`Template folder "${id}" holds meta of "${meta.id}"`);
+  }
+  const fontCss = Object.entries(meta.fonts ?? {})
+    .map(([family, variants]) => {
+      if (!isFontFamily(family)) {
+        throw new Error(`Template "${id}" uses unknown font "${family}"`);
+      }
+      return fontFaceCss(family, variants);
+    })
+    .join('\n');
+  const render = hbs.compile<ResumeView>(
+    readFileSync(join(dir, 'template.hbs'), 'utf8'),
+    {
+      knownHelpers: { icon: true, eq: true },
+      knownHelpersOnly: true,
+      preventIndent: true,
+    },
+  );
+  return {
+    meta,
+    css: readFileSync(join(dir, 'style.css'), 'utf8'),
+    fontCss,
+    render: (view) => render(view),
+  };
+}
+
+/**
+ * The built-in templates: one folder per template under `library/` with
+ * `meta.json`, `template.hbs` and `style.css`. Loaded once in production;
+ * read again on every call elsewhere, so template edits show up without a
+ * restart.
+ */
+@Injectable()
+export class TemplateLibrary {
+  private cache: Map<string, LoadedTemplate> | null = null;
+
+  constructor() {
+    // Fail at startup, not on the first request, when a template is broken.
+    this.templates();
+  }
+
+  list(): LoadedTemplate[] {
+    return [...this.templates().values()];
+  }
+
+  get(id: string): LoadedTemplate | undefined {
+    return this.templates().get(id);
+  }
+
+  private templates(): Map<string, LoadedTemplate> {
+    if (this.cache) return this.cache;
+    const hbs = createHandlebars();
+    const templates = new Map<string, LoadedTemplate>();
+    for (const id of readdirSync(LIBRARY_DIR).sort()) {
+      const dir = join(LIBRARY_DIR, id);
+      if (!ID.test(id) || !existsSync(join(dir, 'meta.json'))) continue;
+      templates.set(id, load(dir, id, hbs));
+    }
+    if (process.env.NODE_ENV === 'production') this.cache = templates;
+    return templates;
+  }
+}
