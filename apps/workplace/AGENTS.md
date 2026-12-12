@@ -13,6 +13,7 @@ The signed-in app (Vite + React, served under `/workplace`). Repository-wide rul
 - Before saving, the client drops blank strings, `null` and empty objects/arrays (`cleanResume`), because the API rejects them.
 - Uploaded photos are shrunk to a 400 px JPEG before saving.
 - Import never rejects a file for its values: `repairResume` (`model/repair.ts`) rewrites dates such as `Apr 2022` and links without a scheme, cuts texts and lists to their limits, leaves out what it cannot fix, and the import dialog reports every change.
+- Before that, `renameAliases` (`model/aliases.ts`) moves fields other tools name differently to their JSON Resume name instead of dropping them: `technologies` of `work[]` and `projects[]` becomes `keywords` (for `work[]` a cvkeeper extension, shown as Technologies in the work card). Add new aliases to its `ALIASES` list.
 
 ## Projects of a work entry
 

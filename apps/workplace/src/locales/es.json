@@ -193,7 +193,8 @@
       "truncated": "acortado a {limit} caracteres",
       "limited": "se mantienen los primeros {limit}",
       "linkedTitle": "Proyectos asignados a sus empresas ({count})",
-      "linkedText": "Su empresa coincidía con un empleo, así que ahora aparecen dentro de su tarjeta."
+      "linkedText": "Su empresa coincidía con un empleo, así que ahora aparecen dentro de su tarjeta.",
+      "renamed": "movido a {to}"
     },
     "fields": {
       "name": "Nombre",
@@ -267,15 +268,18 @@
           "name": "Empresa",
           "description": "Sobre la empresa",
           "summary": "Tu función",
-          "highlights": "Logros"
+          "highlights": "Logros",
+          "keywords": "Tecnologías"
         },
         "placeholders": {
           "url": "https://",
-          "description": "Startup fintech, 50 personas"
+          "description": "Startup fintech, 50 personas",
+          "keywords": "React, TypeScript, Vite"
         },
         "hints": {
           "endDate": "Vacío si sigues trabajando aquí",
-          "highlights": "Pega una lista con viñetas y se dividirá en líneas separadas; las viñetas las pone la plantilla."
+          "highlights": "Pega una lista con viñetas y se dividirá en líneas separadas; las viñetas las pone la plantilla.",
+          "keywords": "Enter o una coma añade una tecnología, una lista pegada se divide, arrastra para ordenar, doble clic para editar."
         },
         "projects": "Proyectos",
         "projectsHint": "Proyectos que hiciste en esta empresa: el cliente, tu rol, las tecnologías y los resultados.",

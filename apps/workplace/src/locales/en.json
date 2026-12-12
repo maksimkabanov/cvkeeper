@@ -193,7 +193,8 @@
       "truncated": "shortened to {limit} characters",
       "limited": "kept the first {limit} items",
       "linkedTitle": "Projects put under their companies ({count})",
-      "linkedText": "Their company matched a place of work, so they now show inside its card."
+      "linkedText": "Their company matched a place of work, so they now show inside its card.",
+      "renamed": "moved to {to}"
     },
     "fields": {
       "name": "Name",
@@ -267,15 +268,18 @@
           "name": "Company",
           "description": "About the company",
           "summary": "Your role",
-          "highlights": "Achievements"
+          "highlights": "Achievements",
+          "keywords": "Technologies"
         },
         "placeholders": {
           "url": "https://",
-          "description": "Fintech startup, 50 people"
+          "description": "Fintech startup, 50 people",
+          "keywords": "React, TypeScript, Vite"
         },
         "hints": {
           "endDate": "Empty means you still work here",
-          "highlights": "Paste a bulleted list and it becomes separate lines; bullets are added by the template."
+          "highlights": "Paste a bulleted list and it becomes separate lines; bullets are added by the template.",
+          "keywords": "Enter or a comma adds a technology, a pasted list is split, drag to reorder, double-click to edit."
         },
         "projects": "Projects",
         "projectsHint": "Projects you did at this company: the client, your role, the stack and the results.",
