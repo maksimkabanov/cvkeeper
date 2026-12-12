@@ -83,7 +83,8 @@ export function useResumeImport() {
       const dropped = result.repairs.filter((repair) => repair.kind === "dropped");
       const removed = foldPaths(result.removed);
 
-      if (fixed.length + dropped.length + removed.length + result.linked > 0) {
+      const hoisted = result.hoisted;
+      if (fixed.length + dropped.length + removed.length + hoisted.length + result.linked > 0) {
         const toItem = (repair: Repair) => ({ path: repair.path, text: repairText(repair) });
         modals.open({
           title: tr("profileEditor.import.reportTitle"),
@@ -101,6 +102,21 @@ export function useResumeImport() {
                   title={tr("profileEditor.import.droppedTitle", { count: dropped.length })}
                 >
                   <PathList items={dropped.map(toItem)} />
+                </ReportGroup>
+              )}
+              {hoisted.length > 0 && (
+                <ReportGroup title={tr("profileEditor.import.hoistedTitle", { count: hoisted.length })}>
+                  <Text size="xs" c="dimmed">
+                    {tr("profileEditor.import.hoistedText")}
+                  </Text>
+                  <PathList
+                    items={hoisted.map(({ path, name, company }) => ({
+                      path,
+                      text:
+                        [name && quote(name), company && `→ ${company}`].filter(Boolean).join(" ") ||
+                        undefined,
+                    }))}
+                  />
                 </ReportGroup>
               )}
               {result.linked > 0 && (

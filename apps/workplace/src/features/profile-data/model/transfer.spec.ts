@@ -20,6 +20,7 @@ describe("parseResumeFile", () => {
       removed: ["basics.age", "work[0].accomplishments"],
       repairs: [],
       linked: 0,
+      hoisted: [],
     });
   });
 
@@ -42,6 +43,7 @@ describe("parseResumeFile", () => {
         { path: "projects[0].technologies", kind: "renamed", to: "projects[0].keywords" },
       ],
       linked: 0,
+      hoisted: [],
     });
   });
 
@@ -80,6 +82,7 @@ describe("parseResumeFile", () => {
         { path: "work[1].endDate", kind: "dropped", code: "invalidDate", from: "sometime" },
       ],
       linked: 0,
+      hoisted: [],
     });
   });
 });
@@ -114,6 +117,7 @@ describe("resumeFile", () => {
       removed: [],
       repairs: [],
       linked: 0,
+      hoisted: [],
     });
   });
 
@@ -164,5 +168,50 @@ describe("titleForImport", () => {
       titleForImport("cv.json", { basics: { name: "Jane", label: "Dev" } }),
     ).toBe("Jane — Dev");
     expect(titleForImport("backend-cv.JSON", {})).toBe("backend-cv");
+  });
+
+  it("keeps projects other tools nest in work entries, with technologies as keywords", () => {
+    const acme = "6f1c2a4e-8b3d-4c5e-9f70-1a2b3c4d5e6f";
+    const result = parseResumeFile(
+      JSON.stringify({
+        work: [
+          {
+            id: acme,
+            name: "Acme",
+            projects: [{ id: "p1", name: "Shop", technologies: ["React", "Redux"] }],
+          },
+          { name: "Globex" },
+        ],
+        projects: [{ name: "Blog" }],
+      }),
+    );
+    if (result.status !== "ok") throw new Error(result.status);
+    expect(result.content.work?.[0]).toEqual({ id: acme, name: "Acme" });
+    expect(result.content.projects).toEqual([
+      { name: "Blog" },
+      { name: "Shop", keywords: ["React", "Redux"], workId: acme, entity: "Acme" },
+    ]);
+    expect(result.hoisted).toEqual([{ path: "work[0].projects[0]", name: "Shop", company: "Acme" }]);
+    expect(result.removed).toEqual(["projects[1].id"]);
+    expect(result.repairs).toEqual([
+      { path: "projects[1].technologies", kind: "renamed", to: "projects[1].keywords" },
+    ]);
+  });
+
+  it("still links other projects by name when a file's work entries had no ids", () => {
+    const result = parseResumeFile(
+      JSON.stringify({
+        work: [{ name: "Acme", projects: [{ name: "Shop" }] }, { name: "Globex" }],
+        projects: [{ name: "Bank", entity: "Globex" }],
+      }),
+    );
+    if (result.status !== "ok") throw new Error(result.status);
+    const [acme, globex] = result.content.work?.map((item) => item.id) ?? [];
+    expect(result.content.projects).toEqual([
+      { name: "Bank", entity: "Globex", workId: globex },
+      { name: "Shop", workId: acme, entity: "Acme" },
+    ]);
+    expect(result.linked).toBe(1);
+    expect(result.hoisted).toHaveLength(1);
   });
 });

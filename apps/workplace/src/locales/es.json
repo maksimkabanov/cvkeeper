@@ -194,7 +194,9 @@
       "limited": "se mantienen los primeros {limit}",
       "linkedTitle": "Proyectos asignados a sus empresas ({count})",
       "linkedText": "Su empresa coincidía con un empleo, así que ahora aparecen dentro de su tarjeta.",
-      "renamed": "movido a {to}"
+      "renamed": "movido a {to}",
+      "hoistedTitle": "Proyectos sacados de los empleos ({count})",
+      "hoistedText": "El archivo los guardaba dentro de un empleo. Ahora son proyectos de esa empresa y aparecen dentro de su tarjeta."
     },
     "fields": {
       "name": "Nombre",

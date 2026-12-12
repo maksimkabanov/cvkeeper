@@ -99,6 +99,27 @@ describe("linkProjects", () => {
     expect(linked).toBe(0);
   });
 
+  it("still links by name when the only ids are ones the import assigned", () => {
+    const { content, linked } = linkProjects(
+      {
+        work: [{ id: "new1", name: "Acme" }, { name: "Globex" }],
+        projects: [
+          { name: "Shop", workId: "new1", entity: "Acme" },
+          { name: "Bank", entity: "Globex" },
+        ],
+      },
+      ["new1"],
+    );
+    const globex = content.work?.[1].id;
+    expect(content.work?.[0].id).toBe("new1");
+    expect(content.projects).toEqual([
+      { name: "Shop", workId: "new1", entity: "Acme" },
+      { name: "Bank", workId: globex, entity: "Globex" },
+    ]);
+    // Only the project linked by its company name counts
+    expect(linked).toBe(1);
+  });
+
   it("gives new ids to entries without one, with a bad one or with a taken one", () => {
     const { content } = linkProjects({
       work: [{ id: "acme" }, {}, { id: "acme" }, { id: "a b" }],

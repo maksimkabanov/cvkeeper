@@ -1,6 +1,7 @@
 import { renameAliases } from "./aliases";
 import { cleanResume } from "./document";
 import { linkProjects } from "./employer-projects";
+import { hoistNestedProjects, type Hoisted } from "./nested-projects";
 import { repairResume, type Repair } from "./repair";
 import { titleSchema } from "./schema";
 import type { JsonResume } from "./types";
@@ -16,11 +17,15 @@ export type ImportResult =
       repairs: Repair[];
       /** Projects put under a work entry by their `entity`. */
       linked: number;
+      /** Projects that were nested in a work entry, moved to `projects[]`. */
+      hoisted: Hoisted[];
     }
   | { status: "invalidJson" | "notObject" };
 
 /**
  * Reads a JSON Resume file without rejecting it for a few bad values.
+ * Projects other tools nest in work entries (`work[].projects`) are moved
+ * to `projects[]`, linked to their entry (see `hoistNestedProjects`).
  * Fields other tools name differently are moved to their JSON Resume name
  * (e.g. `work[].technologies` → `work[].keywords`), fields the API does not
  * accept are dropped, blank values and `null` are
@@ -40,10 +45,14 @@ export function parseResumeFile(text: string): ImportResult {
     return { status: "notObject" };
   }
 
-  const aliased = renameAliases(parsed);
+  const nested = hoistNestedProjects(parsed);
+  const aliased = renameAliases(nested.value);
   const { value, removed } = stripUnknownFields(aliased.value);
   const repaired = repairResume(cleanResume(value));
-  const { content, linked } = linkProjects(cleanResume(repaired.content));
+  const { content, linked } = linkProjects(
+    cleanResume(repaired.content),
+    nested.assignedIds,
+  );
   return {
     status: "ok",
     content,
@@ -53,6 +62,7 @@ export function parseResumeFile(text: string): ImportResult {
       ...repaired.repairs,
     ],
     linked,
+    hoisted: nested.hoisted,
   };
 }
 
