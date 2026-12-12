@@ -18,12 +18,6 @@ export function DashboardPage() {
       description: t("workplace.dashboard.cards.profiles.description"),
     },
     {
-      id: "templates",
-      to: "/templates",
-      title: t("workplace.dashboard.cards.templates.title"),
-      description: t("workplace.dashboard.cards.templates.description"),
-    },
-    {
       id: "resumes",
       to: "/resumes",
       title: t("workplace.dashboard.cards.resumes.title"),
@@ -42,7 +36,7 @@ export function DashboardPage() {
         </p>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2">
         {cards.map((card) => (
           <Link
             key={card.id}

@@ -5,7 +5,8 @@ The signed-in app (Vite + React, served under `/workplace`). Repository-wide rul
 ## UI
 
 - Pages use shadcn components from `@repo/ui`.
-- The profile editor (`src/features/profile-data`, pages `profiles` and `profile-editor`) uses Mantine (`@mantine/core`, `modals`, `notifications`, loaded as the CSS layer `mantine` between Tailwind's `base` and `utilities`) and `@dnd-kit` for sortable lists and tags.
+- The profile editor (`src/features/profile-data`, pages `profiles` and `profile-editor`) and the resumes
+  (`src/features/resumes`, pages `resumes` and `resume-editor`) use Mantine (`@mantine/core`, `modals`, `notifications`, loaded as the CSS layer `mantine` between Tailwind's `base` and `utilities`) and `@dnd-kit` for sortable lists and tags.
 
 ## Profile editor validation
 
@@ -20,3 +21,18 @@ The signed-in app (Vite + React, served under `/workplace`). Repository-wide rul
 - Projects done at a place of work stay in `projects[]` (as JSON Resume keeps them) and point at their entry by `projects[].workId` = `work[].id`; `entity` mirrors the company name for other JSON Resume tools. Projects without `workId` are the user's own ("My projects").
 - Every change that touches the link goes through `src/features/profile-data/model/employer-projects.ts` (`renameWork`, `addWorkProject`, `removeWork`, `moveProject`), so ids stay unique and no `workId` points nowhere; the API rejects both.
 - `linkProjects` runs on load and on import: it gives work entries ids and drops broken links. Only a document whose work entries have no ids at all (another tool, or saved before the link existed) has its projects linked by company name; after that `workId` alone decides.
+
+## Resumes
+
+- A resume (api `Resume`) is profile data + a template id + settings. `/resumes` lists them; `/resumes/new`
+  (optionally `?profile=<id>`) and `/resumes/:id` open the editor: pick profile data, a template and its settings,
+  with a live preview beside them.
+- Templates come only from the renderer's catalog (`GET /api/render/templates`, cached per session in
+  `src/features/resumes/api.ts`); their names and descriptions are in the catalog's `locales`, picked by the interface
+  language (`templateText`). Do not hard-code template names or settings in the workplace.
+- `src/features/resumes/model/settings.ts` decides which settings a template offers (`offers`), what the editor shows
+  (`resolveSettings`, same precedence as the renderer) and what is saved (`settingsToSave`: only values the user set
+  that the chosen template offers).
+- The preview (`components/resume-preview.tsx`) posts to `/api/render/preview` after a 400 ms pause and shows the
+  document in an iframe with `sandbox="allow-scripts"` only; it takes the height the page reports in its
+  `cvkeeper:paginated` message.

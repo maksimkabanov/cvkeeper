@@ -32,7 +32,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { ProfileDataService } from "@repo/api-client";
-import { downloadText, personalOrgId } from "../features/profile-data/api";
+import { downloadText, personalOrgId, statusOf } from "../features/profile-data/api";
 import { useResumeImport } from "../features/profile-data/components/resume-import";
 import { LIST_SECTIONS } from "../features/profile-data/components/sections";
 import { useProfileT } from "../features/profile-data/i18n";
@@ -296,8 +296,12 @@ export function ProfilesPage() {
         try {
           await ProfileDataService.profileDataControllerRemove(profile.id, orgId);
           setProfiles((list) => list?.filter((item) => item.id !== profile.id));
-        } catch {
-          fail();
+        } catch (error) {
+          if (statusOf(error) === 409) {
+            notifications.show({ color: "yellow", message: tr("profiles.inUse") });
+          } else {
+            fail();
+          }
         }
       },
     });
