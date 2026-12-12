@@ -1,0 +1,226 @@
+import { describe, expect, it } from "vitest";
+import { paginate, type NodeKind, type PaginationHost } from "./paginate";
+
+/** A source node with made-up heights: no layout engine needed. */
+interface Src {
+  name: string;
+  kind: NodeKind;
+  /** Own height of a block; the box (padding) of a container or text. */
+  size: number;
+  children?: Src[];
+  lines?: number;
+  avoid?: boolean;
+  keep?: boolean;
+}
+
+interface Copy {
+  src: Src;
+  deep: boolean;
+  children: Copy[];
+  lines?: [number, number];
+  continued: boolean;
+}
+
+const LINE = 10;
+
+const block = (name: string, size: number, keep = false): Src => ({
+  name,
+  kind: "block",
+  size,
+  keep,
+});
+const text = (name: string, lines: number): Src => ({
+  name,
+  kind: "text",
+  size: 0,
+  lines,
+});
+const box = (
+  name: string,
+  children: Src[],
+  options: { avoid?: boolean; size?: number } = {},
+): Src => ({
+  name,
+  kind: "container",
+  size: options.size ?? 0,
+  children,
+  avoid: options.avoid,
+});
+
+function srcHeight(node: Src): number {
+  if (node.kind === "block") return node.size;
+  if (node.kind === "text") return node.size + (node.lines ?? 0) * LINE;
+  return (
+    node.size + (node.children ?? []).reduce((s, c) => s + srcHeight(c), 0)
+  );
+}
+
+function copyHeight(copy: Copy): number {
+  if (copy.lines) return copy.src.size + (copy.lines[1] - copy.lines[0]) * LINE;
+  if (copy.deep) return srcHeight(copy.src);
+  return copy.src.size + copy.children.reduce((s, c) => s + copyHeight(c), 0);
+}
+
+/** Runs the layout and describes each page as a list of what landed on it. */
+function layout(
+  roots: Src[],
+  pageHeight: number,
+  splitText = true,
+): string[][] {
+  const pages: Copy[] = [];
+  const parents = new Map<Copy, Copy>();
+  const host: PaginationHost<Src, Copy> = {
+    pageHeight,
+    kind: (node) => node.kind,
+    children: (node) => node.children ?? [],
+    avoidBreak: (node) => node.avoid ?? false,
+    keepWithNext: (node) => node.keep ?? false,
+    height: srcHeight,
+    lineCount: (node) => node.lines ?? 0,
+    linesHeight: (node, count) => node.size + count * LINE,
+    newPage() {
+      const root: Copy = {
+        src: box("page", []),
+        deep: false,
+        children: [],
+        continued: false,
+      };
+      pages.push(root);
+      return root;
+    },
+    appendCopy(node, parent, deep) {
+      const copy: Copy = { src: node, deep, children: [], continued: false };
+      parent.children.push(copy);
+      parents.set(copy, parent);
+      return copy;
+    },
+    appendLines(node, parent, from, to) {
+      const copy: Copy = {
+        src: node,
+        deep: false,
+        children: [],
+        lines: [from, to],
+        continued: false,
+      };
+      parent.children.push(copy);
+      parents.set(copy, parent);
+      return copy;
+    },
+    markContinued(copy) {
+      copy.continued = true;
+    },
+    remove(copy) {
+      const parent = parents.get(copy)!;
+      parent.children.splice(parent.children.indexOf(copy), 1);
+    },
+    usedHeight: () => copyHeight(pages[pages.length - 1]!),
+  };
+
+  const count = paginate(host, roots, { splitText });
+  expect(count).toBe(pages.length);
+
+  const describe = (copy: Copy): string[] => {
+    const name = copy.continued ? `${copy.src.name}*` : copy.src.name;
+    if (copy.lines) return [`${name}[${copy.lines[0]}-${copy.lines[1]})`];
+    if (copy.deep) return [name];
+    return copy.children.flatMap((child) =>
+      describe(child).map((inner) => `${name}/${inner}`),
+    );
+  };
+  return pages.map((page) => page.children.flatMap(describe));
+}
+
+describe("paginate", () => {
+  it("keeps everything on one page when it fits", () => {
+    expect(layout([block("a", 40), block("b", 50)], 100)).toEqual([
+      ["a", "b"],
+    ]);
+  });
+
+  it("moves a work entry that fits on a page to the next page whole", () => {
+    const work = box("work", [block("head", 20), text("summary", 4)], {
+      avoid: true,
+    });
+    expect(layout([block("intro", 50), work], 100)).toEqual([
+      ["intro"],
+      ["work"],
+    ]);
+  });
+
+  it("splits a work entry taller than a page between its projects", () => {
+    const project = (name: string) =>
+      box(name, [block(`${name}-title`, 10), text(`${name}-text`, 3)], {
+        avoid: true,
+      });
+    const work = box(
+      "work",
+      [block("head", 20), project("p1"), project("p2"), project("p3")],
+      { avoid: true },
+    );
+    // 20 + 3 * 40 = 140 > 100: the entry breaks, but never inside a project.
+    expect(layout([work], 100)).toEqual([
+      ["work/head", "work/p1", "work/p2"],
+      ["work*/p3"],
+    ]);
+  });
+
+  it("splits a paragraph between lines when nothing else helps", () => {
+    expect(layout([block("intro", 50), text("long", 12)], 100)).toEqual([
+      ["intro", "long[0-5)"],
+      ["long[5-12)"],
+    ]);
+  });
+
+  it("moves a paragraph whole when text splitting is off", () => {
+    expect(layout([block("intro", 50), text("long", 8)], 100, false)).toEqual(
+      [["intro"], ["long"]],
+    );
+  });
+
+  it("leaves at least two lines on either page", () => {
+    // 3 free lines: 3 lines here would leave a single widow, so 2 stay.
+    expect(layout([block("intro", 70), text("p", 4)], 100)).toEqual([
+      ["intro", "p[0-2)"],
+      ["p[2-4)"],
+    ]);
+    // 1 free line: an orphan line is not allowed, the paragraph moves.
+    expect(layout([block("intro", 90), text("p", 4)], 100)).toEqual([
+      ["intro"],
+      ["p"],
+    ]);
+  });
+
+  it("keeps a heading with the start of what follows it", () => {
+    const section = box("section", [
+      block("h2", 10, true),
+      box("entry", [block("e-head", 30)], { avoid: true }),
+    ]);
+    expect(layout([block("intro", 70), section], 100)).toEqual([
+      ["intro"],
+      ["section/h2", "section/entry"],
+    ]);
+  });
+
+  it("repeats the box of a split container on the next page", () => {
+    const list = box("list", [text("li1", 4), text("li2", 4), text("li3", 4)], {
+      size: 6,
+    });
+    expect(layout([list], 100)).toEqual([
+      ["list/li1", "list/li2"],
+      ["list*/li3"],
+    ]);
+  });
+
+  it("does not leave an empty container box at the bottom of a page", () => {
+    const card = box("card", [text("t", 2)], { size: 20 });
+    expect(layout([block("intro", 85), card], 100)).toEqual([
+      ["intro"],
+      ["card/t"],
+    ]);
+  });
+
+  it("puts a block taller than a page on a page of its own", () => {
+    expect(layout([block("a", 30), block("huge", 150), block("b", 30)], 100))
+      .toEqual([["a"], ["huge"], ["b"]]);
+  });
+});
