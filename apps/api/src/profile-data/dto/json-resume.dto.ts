@@ -38,10 +38,12 @@ import type {
 
 /**
  * Request DTOs for a JSON Resume document (https://jsonresume.org/schema,
- * v1.0.0). Only the fields of the specification are accepted: with the
- * global `whitelist` + `forbidNonWhitelisted` pipe any other field, at any
- * depth, is rejected with 400. Every field is optional, as in the spec, but
- * when present it must not be `null` and must fit the limits below.
+ * v1.0.0). Only the fields of the specification are accepted, plus two
+ * link fields of cvkeeper (`work[].id` and `projects[].workId`, which the
+ * spec allows as additional properties): with the global `whitelist` +
+ * `forbidNonWhitelisted` pipe any other field, at any depth, is rejected
+ * with 400. Every field is optional, as in the spec, but when present it
+ * must not be `null` and must fit the limits below.
  */
 export const JSON_RESUME_LIMITS = {
   /** Names, titles, positions and other one-line values. */
@@ -63,6 +65,8 @@ export const JSON_RESUME_LIMITS = {
    */
   imageDataUrl: 300_000,
   version: 50,
+  /** `work[].id` and `projects[].workId`. */
+  linkId: 40,
   /** Entries of a top-level section such as `work` or `education`. */
   sectionItems: 50,
   profiles: 20,
@@ -155,6 +159,80 @@ const ResumeImage = (description: string) =>
       },
     }),
   );
+
+/** `work[].id` and `projects[].workId`: letters, digits, `_` and `-`. */
+export const LINK_ID_PATTERN = /^[A-Za-z0-9_-]+$/;
+
+const LinkId = (description: string) =>
+  applyDecorators(
+    ApiPropertyOptional({
+      type: String,
+      maxLength: L.linkId,
+      pattern: LINK_ID_PATTERN.source,
+      description,
+    }),
+    WhenPresent(),
+    IsString(),
+    MaxLength(L.linkId),
+    Matches(LINK_ID_PATTERN, {
+      message: '$property may hold only letters, digits, _ and -',
+    }),
+  );
+
+/** Ids of `work` that appear more than once. */
+export function duplicateWorkIds(work: unknown): string[] {
+  if (!Array.isArray(work)) return [];
+  const seen = new Set<string>();
+  const duplicates = new Set<string>();
+  for (const item of work as unknown[]) {
+    const id = (item as { id?: unknown } | null)?.id;
+    if (typeof id !== 'string') continue;
+    if (seen.has(id)) duplicates.add(id);
+    seen.add(id);
+  }
+  return [...duplicates];
+}
+
+/** `workId`s of `projects` that name no item of `work`. */
+export function danglingWorkIds(projects: unknown, work: unknown): string[] {
+  if (!Array.isArray(projects)) return [];
+  const ids = new Set(
+    Array.isArray(work)
+      ? (work as unknown[])
+          .map((item) => (item as { id?: unknown } | null)?.id)
+          .filter((id): id is string => typeof id === 'string')
+      : [],
+  );
+  const dangling = (projects as unknown[])
+    .map((item) => (item as { workId?: unknown } | null)?.workId)
+    .filter((id): id is string => typeof id === 'string' && !ids.has(id));
+  return [...new Set(dangling)];
+}
+
+const UniqueWorkIds = () =>
+  ValidateBy({
+    name: 'uniqueWorkIds',
+    validator: {
+      validate: (work: unknown) => duplicateWorkIds(work).length === 0,
+      defaultMessage: (args) =>
+        `$property has duplicate ids: ${duplicateWorkIds(args?.value).join(', ')}`,
+    },
+  });
+
+const KnownWorkIds = () =>
+  ValidateBy({
+    name: 'knownWorkIds',
+    validator: {
+      validate: (projects: unknown, args) =>
+        danglingWorkIds(projects, (args?.object as { work?: unknown }).work)
+          .length === 0,
+      defaultMessage: (args) =>
+        `$property refer to missing work ids: ${danglingWorkIds(
+          args?.value,
+          (args?.object as { work?: unknown }).work,
+        ).join(', ')}`,
+    },
+  });
 
 const TextList = (maxItems: number, maxLength: number) =>
   applyDecorators(
@@ -263,6 +341,11 @@ export class JsonResumeBasicsDto implements Basics {
 }
 
 export class JsonResumeWorkDto implements Work {
+  @LinkId(
+    'cvkeeper extension: id of this entry, unique in the document; projects refer to it by workId',
+  )
+  id?: string;
+
   @Text(L.shortText, 'Company name')
   name?: string;
 
@@ -450,6 +533,11 @@ export class JsonResumeProjectDto implements Project {
 
   @Text(L.shortText, 'e.g. volunteering, presentation, talk, application')
   type?: string;
+
+  @LinkId(
+    'cvkeeper extension: id of the work entry this project was done at',
+  )
+  workId?: string;
 }
 
 export class JsonResumeMetaDto implements Meta {
@@ -478,6 +566,7 @@ export class JsonResumeDto implements ResumeSchema {
   basics?: JsonResumeBasicsDto;
 
   @NestedList(() => JsonResumeWorkDto, L.sectionItems)
+  @UniqueWorkIds()
   work?: JsonResumeWorkDto[];
 
   @NestedList(() => JsonResumeVolunteerDto, L.sectionItems)
@@ -508,6 +597,7 @@ export class JsonResumeDto implements ResumeSchema {
   references?: JsonResumeReferenceDto[];
 
   @NestedList(() => JsonResumeProjectDto, L.sectionItems)
+  @KnownWorkIds()
   projects?: JsonResumeProjectDto[];
 
   @NestedObject(() => JsonResumeMetaDto)
