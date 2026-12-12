@@ -63,7 +63,7 @@ export class RenderService {
     }
     const settings = resolveSettings(template.meta.settings, request.settings);
     const view = buildView(request.data, settings, now);
-    const title = view.basics.name || template.meta.name;
+    const title = view.basics.name || template.locales[settings.language].name;
 
     return `<!DOCTYPE html>
 <html lang="${settings.language}" data-split-text="${settings.splitText}">

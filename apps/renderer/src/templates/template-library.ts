@@ -4,6 +4,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fontFaceCss, isFontFamily } from '../fonts/fonts';
 import { iconSvg } from '../render/icons';
+import { RESUME_LANGUAGES, type ResumeLanguage } from '../render/labels';
 import type { TemplateSettings } from '../render/settings';
 import type { ResumeView } from '../render/view-model';
 
@@ -13,16 +14,22 @@ export const LIBRARY_DIR = join(__dirname, '..', 'library');
 /** `meta.json` of a template. */
 export interface TemplateMeta {
   id: string;
-  name: string;
-  description: string;
   /** Font variants to load, per family: `{ "roboto": ["400", "500-italic"] }`. */
   fonts: Record<string, string[]>;
   /** Settings the template offers, with its defaults. */
   settings: TemplateSettings;
 }
 
+/** `locales/<language>.json` of a template: how pickers show it. */
+export interface TemplateLocale {
+  name: string;
+  description: string;
+}
+
 export interface LoadedTemplate {
   meta: TemplateMeta;
+  /** Name and description in every language of `RESUME_LANGUAGES`. */
+  locales: Record<ResumeLanguage, TemplateLocale>;
   css: string;
   fontCss: string;
   render(view: ResumeView): string;
@@ -39,6 +46,35 @@ function createHandlebars(): typeof Handlebars {
   );
   hbs.registerHelper('eq', (a: unknown, b: unknown) => a === b);
   return hbs;
+}
+
+const isText = (value: unknown): value is string =>
+  typeof value === 'string' && value.trim().length > 0;
+
+/** Reads `locales/<language>.json` for every language; all are required. */
+export function loadLocales(
+  dir: string,
+  id: string,
+): Record<ResumeLanguage, TemplateLocale> {
+  const entries = RESUME_LANGUAGES.map((language) => {
+    const file = join(dir, 'locales', `${language}.json`);
+    if (!existsSync(file)) {
+      throw new Error(`Template "${id}" has no locales/${language}.json`);
+    }
+    const locale = JSON.parse(readFileSync(file, 'utf8')) as Partial<
+      Record<keyof TemplateLocale, unknown>
+    >;
+    if (!isText(locale.name) || !isText(locale.description)) {
+      throw new Error(
+        `locales/${language}.json of template "${id}" needs a name and a description`,
+      );
+    }
+    return [
+      language,
+      { name: locale.name, description: locale.description },
+    ] as const;
+  });
+  return Object.fromEntries(entries) as Record<ResumeLanguage, TemplateLocale>;
 }
 
 function load(dir: string, id: string, hbs: typeof Handlebars): LoadedTemplate {
@@ -66,6 +102,7 @@ function load(dir: string, id: string, hbs: typeof Handlebars): LoadedTemplate {
   );
   return {
     meta,
+    locales: loadLocales(dir, id),
     css: readFileSync(join(dir, 'style.css'), 'utf8'),
     fontCss,
     render: (view) => render(view),
@@ -74,7 +111,7 @@ function load(dir: string, id: string, hbs: typeof Handlebars): LoadedTemplate {
 
 /**
  * The built-in templates: one folder per template under `library/` with
- * `meta.json`, `template.hbs` and `style.css`. Loaded once in production;
+ * `meta.json`, `template.hbs`, `style.css` and `locales/<language>.json`. Loaded once in production;
  * read again on every call elsewhere, so template edits show up without a
  * restart.
  */

@@ -16,15 +16,35 @@ export class TemplateSettingsDto {
   showPhoto?: boolean;
 }
 
-export class TemplateDto {
-  @ApiProperty({ example: 'classic' })
-  id: string;
-
+export class TemplateLocaleDto {
   @ApiProperty({ example: 'Classic' })
   name: string;
 
   @ApiProperty()
   description: string;
+}
+
+/** Name and description of a template in every resume language. */
+export class TemplateLocalesDto {
+  @ApiProperty({ type: () => TemplateLocaleDto })
+  en: TemplateLocaleDto;
+
+  @ApiProperty({ type: () => TemplateLocaleDto })
+  es: TemplateLocaleDto;
+
+  @ApiProperty({ type: () => TemplateLocaleDto })
+  ru: TemplateLocaleDto;
+}
+
+export class TemplateDto {
+  @ApiProperty({ example: 'classic' })
+  id: string;
+
+  @ApiProperty({
+    type: () => TemplateLocalesDto,
+    description: 'Name and description per language',
+  })
+  locales: TemplateLocalesDto;
 
   @ApiProperty({
     type: () => TemplateSettingsDto,

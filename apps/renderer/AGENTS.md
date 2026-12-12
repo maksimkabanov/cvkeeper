@@ -6,7 +6,9 @@ Repository-wide rules are in the root `AGENTS.md`.
 
 ## Routes
 
-- `GET /api/render/templates`: the built-in templates with the settings each offers and their defaults.
+- `GET /api/render/templates`: the built-in templates with their name and description in every resume language
+  (`locales`) and the settings each offers with their defaults. This is the template catalog: the workplace picks
+  templates from it and the api stores only the chosen id.
 - `POST /api/render/preview` with `{ templateId, settings?, data }`: the HTML document (`text/html`). Both need an access
   token (`CommonJwtAuthGuard`).
 - `GET /api/render/fonts/:family/:file`: font files of `@fontsource` packages, public, with CORS `*` (the preview runs in a
@@ -26,9 +28,13 @@ Repository-wide rules are in the root `AGENTS.md`.
 
 ## Templates
 
-- One folder per template in `src/library/<id>/`: `meta.json` (id, name, description, font variants per family,
-  offered settings with defaults), `template.hbs`, `style.css`. The folder name is the id. `nest-cli.json` copies the
-  folder to `dist/library`.
+- One folder per template in `src/library/<id>/`: `meta.json` (id, font variants per family, offered settings with
+  defaults), `template.hbs`, `style.css` and `locales/<language>.json` with `{ name, description }` for every language
+  of `RESUME_LANGUAGES`. The folder name is the id. Adding a template means adding its folder: there is no other
+  registry. A missing or blank locale fails the service at startup. `nest-cli.json` copies the folder to
+  `dist/library`.
+- A template id is stored in saved resumes (api `Resume.templateId`): never rename or delete a template folder
+  without migrating those rows.
 - Templates are loaded once when `NODE_ENV=production`, otherwise read again on every request, so edits show up
   without a restart.
 - Handlebars runs with `knownHelpersOnly`: the only helpers are `icon` (SVG by name from `src/render/icons.ts`) and `eq`.

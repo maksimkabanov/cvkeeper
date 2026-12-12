@@ -43,7 +43,7 @@ describe('renderer HTTP', () => {
 
   const server = () => app.getHttpServer();
 
-  it('lists templates with the settings they offer', async () => {
+  it('lists templates with their names and the settings they offer', async () => {
     const response = await request(server())
       .get('/api/render/templates')
       .set('Authorization', `Bearer ${token()}`)
@@ -52,6 +52,10 @@ describe('renderer HTTP', () => {
       expect.arrayContaining([
         expect.objectContaining({
           id: 'classic',
+          locales: expect.objectContaining({
+            en: expect.objectContaining({ name: 'Classic' }),
+            ru: expect.objectContaining({ name: 'Классический' }),
+          }),
           settings: expect.objectContaining({ showPhoto: true }),
         }),
       ]),
