@@ -21,7 +21,7 @@ This repository (`cvkeeper`) is a Turborepo monorepo managed with `pnpm`.
   - `auth`: NestJS Auth service with Prisma (Port 3001).
   - `renderer`: NestJS service without a database that renders resume data with a built-in template into a paged HTML
     document (Port 3004).
-  - `gateway`: Local/Docker Nginx gateway configuration (Port 80/8000).
+  - `gateway`: Nginx gateway configuration (Port 80): `nginx.conf` for the Docker stack, `nginx.dev.conf` for local dev.
   - `workplace`: The signed-in app (Vite + React, served under `/workplace`).
 - **`packages/`**:
   - `@repo/common-auth`: Verification of RS256 access tokens (strategy, guard, decorators, key loading), bundled via `tsup` into `dist/`.
@@ -80,6 +80,10 @@ This repository (`cvkeeper`) is a Turborepo monorepo managed with `pnpm`.
   page breaks in a browser)
 - E2E tests (need a running database): `pnpm --filter api test:e2e`
 - Generate JWT keys for `.env`: `pnpm keys:generate`
+- Local gateway on port 80: `docker compose -f docker-compose.dev.yml up -d gateway`; it proxies to the apps of `pnpm dev`
+  on the host via `host.docker.internal`. Its `apps/gateway/nginx.dev.conf` is bind-mounted as a single file, which goes
+  stale when git or an editor replaces the file: after changing it, run
+  `docker compose -f docker-compose.dev.yml up -d --force-recreate gateway`
 - Local mail catcher for verification and reset codes: `docker compose -f docker-compose.dev.yml up -d mailpit` (inbox at `http://localhost:8025`)
 - Generate Prisma Client: `pnpm --filter api db:generate` / `pnpm --filter auth db:generate`
 - Apply all migrations to the Postgres in each app's `DATABASE_URL`: `pnpm db:migrate` (`prisma migrate deploy` in every app that has migrations); see what is applied: `pnpm db:status`
