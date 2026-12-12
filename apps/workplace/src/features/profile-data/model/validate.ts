@@ -11,7 +11,8 @@ export type IssueCode =
   | "invalidEmail"
   | "invalidDate"
   | "invalidCountry"
-  | "invalidDateTime";
+  | "invalidDateTime"
+  | "invalidId";
 
 export type ResumeIssue = {
   /** e.g. `work[2].name` */
@@ -36,6 +37,9 @@ const EXTRA_FORMATS: Record<string, { pattern: RegExp; code: IssueCode }> = {
   countryCode: { pattern: /^[A-Za-z]{2}$/, code: "invalidCountry" },
   lastModified: { pattern: ISO_DATE_TIME, code: "invalidDateTime" },
 };
+
+/** Fields that link projects to work: `work[].id`, `projects[].workId`. */
+const LINK_ID_FIELDS = new Set(["id", "workId"]);
 
 export function isHttpUrl(value: string): boolean {
   try {
@@ -70,9 +74,9 @@ function checkString(
   if (schema.format === "email") {
     return EMAIL.test(value) ? undefined : "invalidEmail";
   }
-  // The API gives a pattern only to JSON Resume dates
+  // The API gives a pattern to JSON Resume dates and to link ids
   if (schema.pattern && !new RegExp(schema.pattern).test(value)) {
-    return "invalidDate";
+    return LINK_ID_FIELDS.has(String(path[path.length - 1])) ? "invalidId" : "invalidDate";
   }
   const extra = EXTRA_FORMATS[String(path[path.length - 1])];
   if (extra && !extra.pattern.test(value)) return extra.code;
