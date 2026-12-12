@@ -38,9 +38,10 @@ import type {
 
 /**
  * Request DTOs for a JSON Resume document (https://jsonresume.org/schema,
- * v1.0.0). Only the fields of the specification are accepted, plus two
- * link fields of cvkeeper (`work[].id` and `projects[].workId`, which the
- * spec allows as additional properties): with the global `whitelist` +
+ * v1.0.0). Only the fields of the specification are accepted, plus three
+ * fields of cvkeeper, which the spec allows as additional properties: the
+ * links `work[].id` and `projects[].workId`, and `work[].keywords`, the
+ * technologies used at a place of work. With the global `whitelist` +
  * `forbidNonWhitelisted` pipe any other field, at any depth, is rejected
  * with 400. Every field is optional, as in the spec, but when present it
  * must not be `null` and must fit the limits below.
@@ -234,13 +235,14 @@ const KnownWorkIds = () =>
     },
   });
 
-const TextList = (maxItems: number, maxLength: number) =>
+const TextList = (maxItems: number, maxLength: number, description?: string) =>
   applyDecorators(
     ApiPropertyOptional({
       type: String,
       isArray: true,
       maxItems,
       maxLength,
+      description,
     }),
     WhenPresent(),
     IsArray(),
@@ -372,6 +374,13 @@ export class JsonResumeWorkDto implements Work {
 
   @TextList(L.highlights, L.highlight)
   highlights?: string[];
+
+  @TextList(
+    L.tags,
+    L.tag,
+    'cvkeeper extension: technologies used at this place of work, e.g. React, TypeScript',
+  )
+  keywords?: string[];
 }
 
 export class JsonResumeVolunteerDto implements Volunteer {
