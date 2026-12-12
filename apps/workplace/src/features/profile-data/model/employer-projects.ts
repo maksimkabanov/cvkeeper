@@ -205,3 +205,24 @@ export function moveProject(
   rest.splice(at, 0, moved);
   return { ...content, projects: rest };
 }
+
+/**
+ * Items a section of the editor shows: "projects" holds only the user's
+ * own projects, as the projects of a work entry show inside it.
+ */
+export function sectionItemCount(content: JsonResume, section: keyof JsonResume): number {
+  if (section === "projects") return ownProjects(content).length;
+  const items = content[section];
+  return Array.isArray(items) ? items.length : 0;
+}
+
+/**
+ * The editor section an issue shows in, by its path (`projects[3].url`): an
+ * issue of a project done at a work entry shows under "work".
+ */
+export function sectionOfIssue(content: JsonResume, issuePath: string): string {
+  const section = issuePath.match(/^[^.[]+/)?.[0] ?? "";
+  const project = issuePath.match(/^projects\[(\d+)\]/);
+  if (project && !ownProjects(content).includes(Number(project[1]))) return "work";
+  return section;
+}

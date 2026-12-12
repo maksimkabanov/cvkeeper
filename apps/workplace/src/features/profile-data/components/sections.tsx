@@ -1,6 +1,8 @@
 import { Fragment } from "react";
-import { SimpleGrid, Stack, Text, Title } from "@mantine/core";
+import { ActionIcon, Button, Group, Menu, SimpleGrid, Stack, Text, Title, Tooltip } from "@mantine/core";
+import { modals } from "@mantine/modals";
 import {
+  ArrowRightLeft,
   Award,
   BadgeCheck,
   BookOpen,
@@ -15,9 +17,19 @@ import {
   Wrench,
   type LucideIcon,
 } from "lucide-react";
+import {
+  addWorkProject,
+  moveProject,
+  newWorkId,
+  ownProjects,
+  projectsOf,
+  removeWork,
+  renameWork,
+} from "../model/employer-projects";
 import type { JsonResume, Path } from "../model/types";
 import { useProfileT } from "../i18n";
 import { ArrayEditor } from "./array-editor";
+import { useResumeDocument } from "./resume-form";
 import {
   CountryField,
   DateField,
@@ -239,7 +251,20 @@ function useFieldText() {
   };
 }
 
-function Field({ section, base, def }: { section: string; base: Path; def: FieldDef }) {
+/** Stores the value of a field another way than at its path, by field key. */
+type FieldHandlers = Partial<Record<string, (value: string | undefined) => void>>;
+
+function Field({
+  section,
+  base,
+  def,
+  onChange,
+}: {
+  section: string;
+  base: Path;
+  def: FieldDef;
+  onChange?: (value: string | undefined) => void;
+}) {
   const { tr } = useProfileT();
   const text = useFieldText();
   const path = [...base, def.key];
@@ -252,7 +277,7 @@ function Field({ section, base, def }: { section: string; base: Path; def: Field
 
   switch (def.kind) {
     case "text":
-      return <TextField {...props} />;
+      return <TextField {...props} onChange={onChange} />;
     case "date":
       return <DateField {...props} />;
     case "long":
@@ -267,7 +292,17 @@ function Field({ section, base, def }: { section: string; base: Path; def: Field
 const isFull = (def: FieldDef) => def.full || def.kind !== "text" && def.kind !== "date";
 
 /** Fields of one item: short ones two per row, long ones on their own row. */
-function ItemFields({ section, base, fields }: { section: string; base: Path; fields: FieldDef[] }) {
+function ItemFields({
+  section,
+  base,
+  fields,
+  handlers = {},
+}: {
+  section: string;
+  base: Path;
+  fields: FieldDef[];
+  handlers?: FieldHandlers;
+}) {
   const groups: FieldDef[][] = [];
   for (const def of fields) {
     const last = groups[groups.length - 1];
@@ -278,11 +313,23 @@ function ItemFields({ section, base, fields }: { section: string; base: Path; fi
     <Stack gap="sm">
       {groups.map((group) =>
         isFull(group[0]) ? (
-          <Field key={group[0].key} section={section} base={base} def={group[0]} />
+          <Field
+            key={group[0].key}
+            section={section}
+            base={base}
+            def={group[0]}
+            onChange={handlers[group[0].key]}
+          />
         ) : (
           <SimpleGrid key={group[0].key} cols={{ base: 1, sm: 2 }} spacing="sm" verticalSpacing="sm">
             {group.map((def) => (
-              <Field key={def.key} section={section} base={base} def={def} />
+              <Field
+                key={def.key}
+                section={section}
+                base={base}
+                def={def}
+                onChange={handlers[def.key]}
+              />
             ))}
           </SimpleGrid>
         ),
@@ -316,6 +363,202 @@ function ListSectionForm({ section }: { section: ListSection }) {
         itemTitle={(item) => section.heading(item, tr("profileEditor.present"))}
         renderItem={(index) => (
           <ItemFields section={section.id} base={[section.id, index]} fields={section.fields} />
+        )}
+      />
+    </Stack>
+  );
+}
+
+const sectionOf = (id: ListSectionId) => {
+  const section = LIST_SECTIONS.find((candidate) => candidate.id === id);
+  if (!section) throw new Error(`Unknown section ${id}`);
+  return section;
+};
+
+/** Fields of a project done at a work entry: its company is the entry. */
+const WORK_PROJECT_FIELDS = sectionOf("projects").fields.filter((def) => def.key !== "entity");
+
+/** Moves a project to another work entry or to the user's own projects. */
+function MoveProjectMenu({ index }: { index: number }) {
+  const { tr } = useProfileT();
+  const { content, update } = useResumeDocument();
+  const current = content.projects?.[index]?.workId;
+  const work = content.work ?? [];
+  const targets = work.filter((item) => item.id && item.id !== current);
+  if (targets.length === 0 && !current) return null;
+
+  const label = tr("profileEditor.array.moveTo");
+  return (
+    <Menu position="bottom-end" withinPortal>
+      <Menu.Target>
+        <Tooltip label={label} openDelay={400} withArrow>
+          <ActionIcon variant="subtle" color="gray" size="sm" aria-label={label}>
+            <ArrowRightLeft size={15} />
+          </ActionIcon>
+        </Tooltip>
+      </Menu.Target>
+      <Menu.Dropdown>
+        <Menu.Label>{label}</Menu.Label>
+        {targets.map((item) => (
+          <Menu.Item
+            key={item.id}
+            leftSection={<Briefcase size={14} />}
+            onClick={() => update((doc) => moveProject(doc, index, item.id))}
+          >
+            {join([item.name, item.position]) || tr("profileEditor.array.untitled")}
+          </Menu.Item>
+        ))}
+        {current && (
+          <Menu.Item
+            leftSection={<FolderGit2 size={14} />}
+            onClick={() => update((doc) => moveProject(doc, index, undefined))}
+          >
+            {tr("profileEditor.sections.projects.title")}
+          </Menu.Item>
+        )}
+      </Menu.Dropdown>
+    </Menu>
+  );
+}
+
+/** Heading of a project card inside its work entry: no company again. */
+const workProjectHeading = (item: Item, present: string) => ({
+  title: str(item.name),
+  subtitle: join([period(item, present), item.type]),
+});
+
+/** The projects of one work entry, inside its card. */
+function WorkProjects({ workIndex }: { workIndex: number }) {
+  const { tr } = useProfileT();
+  const { content, update } = useResumeDocument();
+  const workId = content.work?.[workIndex]?.id;
+  if (!workId) return null;
+
+  return (
+    <Stack gap="xs" mt="lg">
+      <div>
+        <Title order={5}>{tr("profileEditor.sections.work.projects")}</Title>
+        <Text size="xs" c="dimmed" mt={2}>
+          {tr("profileEditor.sections.work.projectsHint")}
+        </Text>
+      </div>
+      <ArrayEditor<Item>
+        path={["projects"]}
+        indexes={projectsOf(content, workId)}
+        createItem={() => ({})}
+        onAdd={() => update((doc) => addWorkProject(doc, workIndex).content)}
+        addLabel={tr("profileEditor.sections.work.addProject")}
+        itemTitle={(item) => workProjectHeading(item, tr("profileEditor.present"))}
+        itemActions={(index) => <MoveProjectMenu index={index} />}
+        renderItem={(index) => (
+          <ItemFields section="projects" base={["projects", index]} fields={WORK_PROJECT_FIELDS} />
+        )}
+      />
+    </Stack>
+  );
+}
+
+/** Asks whether the projects of a work entry go with it or stay. */
+function useRemoveWork() {
+  const { tr } = useProfileT();
+  const { content, update } = useResumeDocument();
+
+  return (index: number, forget: () => void) => {
+    const remove = (withProjects: boolean) => {
+      forget();
+      update((doc) => removeWork(doc, index, withProjects));
+    };
+    const count = projectsOf(content, content.work?.[index]?.id).length;
+    if (count === 0) return remove(false);
+
+    const modalId = modals.open({
+      title: tr("profileEditor.sections.work.removeTitle"),
+      children: (
+        <Stack gap="md">
+          <Text size="sm">{tr("profileEditor.sections.work.removeText", { count })}</Text>
+          <Group justify="flex-end" gap="xs">
+            <Button variant="default" onClick={() => modals.close(modalId)}>
+              {tr("profiles.cancel")}
+            </Button>
+            <Button
+              variant="light"
+              onClick={() => {
+                modals.close(modalId);
+                remove(false);
+              }}
+            >
+              {tr("profileEditor.sections.work.keepProjects")}
+            </Button>
+            <Button
+              color="red"
+              onClick={() => {
+                modals.close(modalId);
+                remove(true);
+              }}
+            >
+              {tr("profileEditor.sections.work.removeWithProjects")}
+            </Button>
+          </Group>
+        </Stack>
+      ),
+    });
+  };
+}
+
+function WorkSectionForm() {
+  const { tr } = useProfileT();
+  const { content, update } = useResumeDocument();
+  const removeWithPrompt = useRemoveWork();
+  const section = sectionOf("work");
+
+  return (
+    <Stack gap="md">
+      <SectionHeader id="work" />
+      <ArrayEditor<Item>
+        path={["work"]}
+        createItem={() => ({ id: newWorkId() })}
+        addLabel={tr("profileEditor.sections.work.add")}
+        emptyText={tr("profileEditor.sections.work.empty")}
+        itemTitle={(item) => section.heading(item, tr("profileEditor.present"))}
+        onRemove={removeWithPrompt}
+        issuePaths={(index) =>
+          projectsOf(content, content.work?.[index]?.id).map((project) => ["projects", project])
+        }
+        renderItem={(index) => (
+          <>
+            <ItemFields
+              section="work"
+              base={["work", index]}
+              fields={section.fields}
+              handlers={{ name: (name) => update((doc) => renameWork(doc, index, name)) }}
+            />
+            <WorkProjects workIndex={index} />
+          </>
+        )}
+      />
+    </Stack>
+  );
+}
+
+/** The user's own projects: those done at no work entry of the resume. */
+function OwnProjectsForm() {
+  const { tr } = useProfileT();
+  const { content } = useResumeDocument();
+  const section = sectionOf("projects");
+
+  return (
+    <Stack gap="md">
+      <SectionHeader id="projects" />
+      <ArrayEditor<Item>
+        path={["projects"]}
+        indexes={ownProjects(content)}
+        createItem={() => ({})}
+        addLabel={tr("profileEditor.sections.projects.add")}
+        emptyText={tr("profileEditor.sections.projects.empty")}
+        itemTitle={(item) => section.heading(item, tr("profileEditor.present"))}
+        itemActions={(index) => <MoveProjectMenu index={index} />}
+        renderItem={(index) => (
+          <ItemFields section="projects" base={["projects", index]} fields={section.fields} />
         )}
       />
     </Stack>
@@ -391,6 +634,8 @@ function BasicsForm() {
 
 export function SectionForm({ id }: { id: SectionId }) {
   if (id === "basics") return <BasicsForm />;
+  if (id === "work") return <WorkSectionForm />;
+  if (id === "projects") return <OwnProjectsForm />;
   const section = LIST_SECTIONS.find((candidate) => candidate.id === id);
   return section ? <ListSectionForm key={id} section={section} /> : null;
 }

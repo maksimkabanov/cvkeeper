@@ -8,6 +8,8 @@ import {
   projectsOf,
   removeWork,
   renameWork,
+  sectionItemCount,
+  sectionOfIssue,
 } from "./employer-projects";
 import type { JsonResume } from "./types";
 import { validateResume } from "./validate";
@@ -229,5 +231,18 @@ describe("moveProject", () => {
   it("ignores an unknown work entry", () => {
     const start = resume();
     expect(moveProject(start, 0, "gone")).toBe(start);
+  });
+});
+
+describe("sectionItemCount and sectionOfIssue", () => {
+  it("count and flag projects of a work entry under work", () => {
+    const content = resume();
+    expect(sectionItemCount(content, "projects")).toBe(1);
+    expect(sectionItemCount(content, "work")).toBe(2);
+    expect(sectionItemCount(content, "skills")).toBe(0);
+    expect(sectionOfIssue(content, "projects[0].url")).toBe("work");
+    expect(sectionOfIssue(content, "projects[2].url")).toBe("projects");
+    expect(sectionOfIssue(content, "projects")).toBe("projects");
+    expect(sectionOfIssue(content, "basics.email")).toBe("basics");
   });
 });

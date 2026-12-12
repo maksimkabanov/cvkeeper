@@ -78,6 +78,24 @@ type ArrayEditorProps<T> = {
   itemTitle?: (item: T, index: number) => { title: string; subtitle?: string };
   /** Text shown when the list is empty. */
   emptyText?: string;
+  /**
+   * Indexes of the items to show, when the editor shows part of the list
+   * (e.g. the projects of one work entry). Moves reorder these items among
+   * their own places; `renderItem`, `itemActions` and `issuePaths` get the
+   * index in the whole list. Default: every item.
+   */
+  indexes?: number[];
+  /** Adds an item in place of appending `createItem()`, e.g. with links. */
+  onAdd?: () => void;
+  /**
+   * Asks before removing an item, or removes it with other changes. Call
+   * `forget` right before changing the document, to keep the editor's keys.
+   */
+  onRemove?: (index: number, forget: () => void) => void;
+  /** Extra buttons of an item, before its move and remove buttons. */
+  itemActions?: (index: number) => ReactNode;
+  /** Other places whose issues mark an item, besides the item itself. */
+  issuePaths?: (index: number) => Path[];
 };
 
 export function ArrayEditor<T>({
@@ -87,13 +105,20 @@ export function ArrayEditor<T>({
   addLabel,
   itemTitle,
   emptyText,
+  indexes,
+  onAdd,
+  onRemove,
+  itemActions,
+  issuePaths,
 }: ArrayEditorProps<T>) {
   const { tr } = useProfileT();
   const field = useResumeField<T[]>(path);
-  const items = field.value ?? [];
+  const all = field.value ?? [];
+  const places = indexes ?? all.map((_, index) => index);
+  const items = places.map((index) => all[index]);
   const { ids, replaced } = useItemIds(items.length);
   const maxItems = schemaAt(path)?.maxItems;
-  const full = maxItems !== undefined && items.length >= maxItems;
+  const full = maxItems !== undefined && all.length >= maxItems;
 
   // Cards of a long list start collapsed; a new card opens
   const collapseAll = () =>
@@ -116,19 +141,30 @@ export function ArrayEditor<T>({
   const move = (from: number, to: number) => {
     if (to < 0 || to >= items.length || from === to) return;
     ids.current = moveItem(ids.current, from, to);
-    field.set(moveItem(items, from, to));
+    const reordered = moveItem(items, from, to);
+    const next = [...all];
+    places.forEach((place, position) => {
+      next[place] = reordered[position];
+    });
+    field.set(next);
   };
 
-  const remove = (index: number) => {
-    ids.current = ids.current.filter((_, i) => i !== index);
-    const next = items.filter((_, i) => i !== index);
+  const remove = (position: number) => {
+    const place = places[position];
+    const forget = () => {
+      ids.current = ids.current.filter((_, i) => i !== position);
+    };
+    if (onRemove) return onRemove(place, forget);
+    forget();
+    const next = all.filter((_, i) => i !== place);
     field.set(next.length > 0 ? next : undefined);
   };
 
   const add = () => {
     if (full) return;
     ids.current = [...ids.current, newId()];
-    field.set([...items, createItem()]);
+    if (onAdd) onAdd();
+    else field.set([...all, createItem()]);
   };
 
   const onDragEnd = ({ active, over }: DragEndEvent) => {
@@ -183,12 +219,15 @@ export function ArrayEditor<T>({
           <Stack gap={itemTitle ? "sm" : 6}>
             {items.map((item, index) => {
               const id = ids.current[index];
-              const heading = itemTitle?.(item, index);
+              const place = places[index];
+              const heading = itemTitle?.(item, place);
               return (
                 <SortableItem
                   key={id}
                   id={id}
-                  path={[...path, index]}
+                  path={[...path, place]}
+                  issuePaths={issuePaths?.(place)}
+                  actions={itemActions?.(place)}
                   index={index}
                   count={items.length}
                   heading={heading}
@@ -198,7 +237,7 @@ export function ArrayEditor<T>({
                   onMove={(to) => move(index, to)}
                   onRemove={() => remove(index)}
                 >
-                  {renderItem(index)}
+                  {renderItem(place)}
                 </SortableItem>
               );
             })}
@@ -216,9 +255,9 @@ export function ArrayEditor<T>({
         >
           {addLabel}
         </Button>
-        {maxItems !== undefined && items.length > 0 && (
+        {maxItems !== undefined && all.length > 0 && (!indexes || full) && (
           <Text size="xs" c={full ? "orange" : "dimmed"}>
-            {items.length} / {maxItems}
+            {all.length} / {maxItems}
           </Text>
         )}
       </Group>
@@ -229,6 +268,8 @@ export function ArrayEditor<T>({
 type SortableItemProps = {
   id: string;
   path: Path;
+  issuePaths?: Path[];
+  actions?: ReactNode;
   index: number;
   count: number;
   heading?: { title: string; subtitle?: string };
@@ -243,6 +284,8 @@ type SortableItemProps = {
 function SortableItem({
   id,
   path,
+  issuePaths = [],
+  actions,
   index,
   count,
   heading,
@@ -254,7 +297,7 @@ function SortableItem({
   children,
 }: SortableItemProps) {
   const { tr } = useProfileT();
-  const hasIssues = useHasIssuesBelow(path);
+  const hasIssues = useHasIssuesBelow(path, ...issuePaths);
   const {
     attributes,
     listeners,
@@ -288,12 +331,15 @@ function SortableItem({
   );
 
   const controls = (
-    <ItemControls
-      index={index}
-      count={count}
-      onMove={onMove}
-      onRemove={onRemove}
-    />
+    <Group gap={0} wrap="nowrap" className="shrink-0">
+      {actions}
+      <ItemControls
+        index={index}
+        count={count}
+        onMove={onMove}
+        onRemove={onRemove}
+      />
+    </Group>
   );
 
   if (!heading) {
