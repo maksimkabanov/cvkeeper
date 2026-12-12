@@ -10,6 +10,9 @@
     },
     {
       "url": "./swagger-auth.json"
+    },
+    {
+      "url": "./swagger-renderer.json"
     }
   ]
 }

@@ -2180,6 +2180,172 @@
           "auth"
         ]
       }
+    },
+    "/api/render/templates": {
+      "get": {
+        "operationId": "TemplatesController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "example": "classic"
+                      },
+                      "name": {
+                        "type": "string",
+                        "example": "Classic"
+                      },
+                      "description": {
+                        "type": "string"
+                      },
+                      "settings": {
+                        "description": "Settings the template offers, each with its default",
+                        "allOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "splitText": {
+                                "type": "boolean",
+                                "description": "Default of text splitting"
+                              },
+                              "tagStyle": {
+                                "type": "string",
+                                "enum": [
+                                  "plain",
+                                  "pill"
+                                ]
+                              },
+                              "accentColor": {
+                                "type": "string",
+                                "example": "#1f2937"
+                              },
+                              "showPhoto": {
+                                "type": "boolean"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "name",
+                      "description",
+                      "settings"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List the built-in resume templates",
+        "tags": [
+          "render-templates"
+        ]
+      }
+    },
+    "/api/render/preview": {
+      "post": {
+        "description": "The document lays itself out on A4 pages in the browser and posts `{ type: \"cvkeeper:paginated\", pages, height }` to its parent window. Show it in a sandboxed iframe (`sandbox=\"allow-scripts\"`, no `allow-same-origin`); printing it gives the same pages as the preview.",
+        "operationId": "RenderController_preview",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "templateId": {
+                    "type": "string",
+                    "example": "classic"
+                  },
+                  "settings": {
+                    "type": "object",
+                    "properties": {
+                      "splitText": {
+                        "type": "boolean",
+                        "description": "Allow page breaks between lines of a paragraph"
+                      },
+                      "tagStyle": {
+                        "type": "string",
+                        "enum": [
+                          "plain",
+                          "pill"
+                        ]
+                      },
+                      "accentColor": {
+                        "type": "string",
+                        "example": "#1f2937",
+                        "pattern": "^#[0-9a-fA-F]{6}$"
+                      },
+                      "showPhoto": {
+                        "type": "boolean"
+                      },
+                      "language": {
+                        "type": "string",
+                        "enum": [
+                          "en",
+                          "es",
+                          "ru"
+                        ],
+                        "default": "en"
+                      }
+                    }
+                  },
+                  "data": {
+                    "type": "object",
+                    "additionalProperties": true,
+                    "description": "JSON Resume document, saved or not. Read leniently: fields of the wrong type are left out"
+                  }
+                },
+                "required": [
+                  "templateId",
+                  "data"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The HTML document",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No template with this id"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Render resume data with a template as a paged HTML document",
+        "tags": [
+          "render"
+        ]
+      }
     }
   }
 }

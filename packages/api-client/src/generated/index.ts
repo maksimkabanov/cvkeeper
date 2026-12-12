@@ -11,3 +11,5 @@ export { AuthService } from './services/AuthService';
 export { HealthService } from './services/HealthService';
 export { OrganizationsService } from './services/OrganizationsService';
 export { ProfileDataService } from './services/ProfileDataService';
+export { RenderService } from './services/RenderService';
+export { RenderTemplatesService } from './services/RenderTemplatesService';
