@@ -16,7 +16,7 @@ const idSchema = schemaAt(["work", 0, "id"]);
 const ID_PATTERN = new RegExp(idSchema?.pattern ?? "^[A-Za-z0-9_-]+$");
 const ID_MAX_LENGTH = idSchema?.maxLength ?? 40;
 
-const isValidId = (id: unknown): id is string =>
+export const isValidId = (id: unknown): id is string =>
   typeof id === "string" && id.length > 0 && id.length <= ID_MAX_LENGTH && ID_PATTERN.test(id);
 
 /** A new id for a work entry: 10 random letters and digits. */
@@ -57,12 +57,20 @@ function employerByName(project: Project, work: Work[]): Work | undefined {
  * that names no entry is dropped, and linked projects get the company name
  * as `entity`. A document whose work entries have no ids at all (made by
  * another tool, or before projects were linked) has its projects linked by
- * `entity`, once; after that `workId` alone decides.
+ * `entity`, once; after that `workId` alone decides. `assignedIds` are ids
+ * the import gave to work entries (see `hoistNestedProjects`): they do not
+ * count as ids of the document, and projects linked by them stay linked.
  */
-export function linkProjects(content: JsonResume): { content: JsonResume; linked: number } {
+export function linkProjects(
+  content: JsonResume,
+  assignedIds: readonly string[] = [],
+): { content: JsonResume; linked: number } {
   const work = content.work ?? [];
   const projects = content.projects;
-  const byName = work.length > 0 && work.every((item) => item.id === undefined);
+  const assigned = new Set(assignedIds);
+  const byName =
+    work.length > 0 &&
+    work.every((item) => item.id === undefined || assigned.has(item.id));
 
   const seen = new Set<string>();
   const nextWork = work.map((item) => {
@@ -80,9 +88,12 @@ export function linkProjects(content: JsonResume): { content: JsonResume; linked
   const nextProjects = projects?.map((project) => {
     let employer: Work | undefined;
     if (byName) {
-      const match = employerByName(project, work);
-      employer = match && nextWork[work.indexOf(match)];
-      if (employer) linked += 1;
+      employer = assignedEmployer(project, nextWork, assigned);
+      if (!employer) {
+        const match = employerByName(project, work);
+        employer = match && nextWork[work.indexOf(match)];
+        if (employer) linked += 1;
+      }
     } else if (project.workId !== undefined) {
       // Of duplicate ids, the first entry keeps the id and its projects
       employer = nextWork.find((item) => item.id === project.workId);
@@ -98,6 +109,12 @@ export function linkProjects(content: JsonResume): { content: JsonResume; linked
     },
     linked,
   };
+}
+
+/** The work entry a project points at by an id the import assigned. */
+function assignedEmployer(project: Project, work: Work[], assigned: Set<string>): Work | undefined {
+  const id = project.workId;
+  return id !== undefined && assigned.has(id) ? work.find((item) => item.id === id) : undefined;
 }
 
 /** A project linked to `employer`, or unlinked when there is none. */

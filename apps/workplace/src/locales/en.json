@@ -194,7 +194,9 @@
       "limited": "kept the first {limit} items",
       "linkedTitle": "Projects put under their companies ({count})",
       "linkedText": "Their company matched a place of work, so they now show inside its card.",
-      "renamed": "moved to {to}"
+      "renamed": "moved to {to}",
+      "hoistedTitle": "Projects taken out of work entries ({count})",
+      "hoistedText": "The file kept them inside a place of work. They are now projects of that company and show inside its card."
     },
     "fields": {
       "name": "Name",
