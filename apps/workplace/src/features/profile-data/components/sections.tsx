@@ -26,6 +26,7 @@ import {
   removeWork,
   renameWork,
 } from "../model/employer-projects";
+import { fieldRows, isFullRow, type FieldDef } from "../model/field-rows";
 import type { JsonResume, Path } from "../model/types";
 import { useProfileT } from "../i18n";
 import { ArrayEditor } from "./array-editor";
@@ -40,8 +41,6 @@ import {
 } from "./fields";
 import { TagInput } from "./tag-input";
 
-type Kind = "text" | "long" | "date" | "tags" | "list";
-type FieldDef = { key: string; kind: Kind; full?: boolean };
 
 /** Sections that are lists of items. */
 export type ListSectionId = Exclude<keyof JsonResume, "$schema" | "basics" | "meta">;
@@ -290,9 +289,7 @@ function Field({
   }
 }
 
-const isFull = (def: FieldDef) => def.full || def.kind !== "text" && def.kind !== "date";
-
-/** Fields of one item: short ones two per row, long ones on their own row. */
+/** Fields of one item, laid out in the rows of `fieldRows`. */
 function ItemFields({
   section,
   base,
@@ -304,16 +301,11 @@ function ItemFields({
   fields: FieldDef[];
   handlers?: FieldHandlers;
 }) {
-  const groups: FieldDef[][] = [];
-  for (const def of fields) {
-    const last = groups[groups.length - 1];
-    if (!isFull(def) && last && !isFull(last[0])) last.push(def);
-    else groups.push([def]);
-  }
+  const groups = fieldRows(fields);
   return (
     <Stack gap="sm">
       {groups.map((group) =>
-        isFull(group[0]) ? (
+        isFullRow(group) ? (
           <Field
             key={group[0].key}
             section={section}
