@@ -267,6 +267,9 @@
           },
           "404": {
             "description": "Profile data not found"
+          },
+          "409": {
+            "description": "The profile data is used by resumes"
           }
         },
         "security": [
@@ -326,6 +329,292 @@
         "summary": "Duplicate a profile data record",
         "tags": [
           "profile-data"
+        ]
+      }
+    },
+    "/api/orgs/{orgId}/resumes": {
+      "post": {
+        "operationId": "ResumesController_create",
+        "parameters": [
+          {
+            "name": "orgId",
+            "required": true,
+            "in": "path",
+            "description": "Organization that owns the resumes, from GET /api/orgs",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateResumeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResumeDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid body, or profile data of another organization"
+          },
+          "404": {
+            "description": "The user is not a member of the organization"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a resume",
+        "tags": [
+          "resumes"
+        ]
+      },
+      "get": {
+        "operationId": "ResumesController_findAll",
+        "parameters": [
+          {
+            "name": "orgId",
+            "required": true,
+            "in": "path",
+            "description": "Organization that owns the resumes, from GET /api/orgs",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ResumeDto"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The user is not a member of the organization"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get all resumes of the organization",
+        "tags": [
+          "resumes"
+        ]
+      }
+    },
+    "/api/orgs/{orgId}/resumes/{id}": {
+      "get": {
+        "operationId": "ResumesController_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "orgId",
+            "required": true,
+            "in": "path",
+            "description": "Organization that owns the resumes, from GET /api/orgs",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResumeDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resume not found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get a resume by ID",
+        "tags": [
+          "resumes"
+        ]
+      },
+      "patch": {
+        "operationId": "ResumesController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "orgId",
+            "required": true,
+            "in": "path",
+            "description": "Organization that owns the resumes, from GET /api/orgs",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateResumeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResumeDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resume not found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update a resume by ID",
+        "tags": [
+          "resumes"
+        ]
+      },
+      "delete": {
+        "operationId": "ResumesController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "orgId",
+            "required": true,
+            "in": "path",
+            "description": "Organization that owns the resumes, from GET /api/orgs",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resume deleted"
+          },
+          "404": {
+            "description": "Resume not found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete a resume by ID",
+        "tags": [
+          "resumes"
+        ]
+      }
+    },
+    "/api/orgs/{orgId}/resumes/{id}/duplicate": {
+      "post": {
+        "description": "Creates a copy in the same organization, titled \"<title> (copy)\", authored by the current user.",
+        "operationId": "ResumesController_duplicate",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "orgId",
+            "required": true,
+            "in": "path",
+            "description": "Organization that owns the resumes, from GET /api/orgs",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResumeDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resume not found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Duplicate a resume",
+        "tags": [
+          "resumes"
         ]
       }
     }
@@ -1030,6 +1319,137 @@
             "allOf": [
               {
                 "$ref": "#/components/schemas/JsonResumeDto"
+              }
+            ]
+          }
+        }
+      },
+      "ResumeSettingsDto": {
+        "type": "object",
+        "properties": {
+          "splitText": {
+            "type": "boolean",
+            "description": "Allow page breaks between lines of a paragraph"
+          },
+          "tagStyle": {
+            "type": "string",
+            "enum": [
+              "plain",
+              "pill"
+            ]
+          },
+          "accentColor": {
+            "type": "string",
+            "example": "#1f2937",
+            "pattern": "^#[0-9a-fA-F]{6}$"
+          },
+          "showPhoto": {
+            "type": "boolean"
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "es",
+              "ru"
+            ],
+            "description": "Language of headings, dates and durations"
+          }
+        }
+      },
+      "CreateResumeDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "example": "Backend engineer, Acme",
+            "maxLength": 200
+          },
+          "profileDataId": {
+            "type": "string",
+            "description": "Profile data of the same organization the resume shows"
+          },
+          "templateId": {
+            "type": "string",
+            "example": "classic",
+            "pattern": "^[a-z0-9-]{1,64}$",
+            "description": "Id of a template from GET /api/render/templates"
+          },
+          "settings": {
+            "$ref": "#/components/schemas/ResumeSettingsDto"
+          }
+        },
+        "required": [
+          "title",
+          "profileDataId",
+          "templateId"
+        ]
+      },
+      "ResumeDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "profileDataId": {
+            "type": "string"
+          },
+          "templateId": {
+            "type": "string"
+          },
+          "orgId": {
+            "type": "string"
+          },
+          "createdById": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "settings": {
+            "$ref": "#/components/schemas/ResumeSettingsDto"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "profileDataId",
+          "templateId",
+          "orgId",
+          "createdById",
+          "createdAt",
+          "updatedAt",
+          "settings"
+        ]
+      },
+      "UpdateResumeDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "profileDataId": {
+            "type": "string"
+          },
+          "templateId": {
+            "type": "string",
+            "example": "classic",
+            "pattern": "^[a-z0-9-]{1,64}$"
+          },
+          "settings": {
+            "description": "Replaces the stored settings as a whole (no merge)",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ResumeSettingsDto"
               }
             ]
           }
