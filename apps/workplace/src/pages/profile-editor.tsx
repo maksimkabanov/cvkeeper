@@ -335,7 +335,7 @@ export function ProfileEditorPage() {
           withBorder
           radius="lg"
           p={6}
-          className="md:sticky md:top-20 md:w-60 md:shrink-0"
+          className="md:sticky md:top-20 md:max-h-[calc(100vh-6rem)] md:w-60 md:shrink-0 md:overflow-y-auto"
         >
           <div className="flex gap-1 overflow-x-auto md:flex-col">
             {SECTION_IDS.map((sectionId) => {
