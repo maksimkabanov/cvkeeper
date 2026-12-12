@@ -286,7 +286,10 @@ describe('JSON Resume validation of profile-data bodies', () => {
   describe('links between projects and work', () => {
     it('accepts work ids and projects that refer to them', async () => {
       const content = {
-        work: [{ id: 'w1', name: 'Acme' }, { id: 'w_2-B', name: 'Globex' }],
+        work: [
+          { id: 'w1', name: 'Acme' },
+          { id: 'w_2-B', name: 'Globex' },
+        ],
         projects: [
           { name: 'Shop', workId: 'w1', entity: 'Acme' },
           { name: 'Bank', workId: 'w_2-B' },
@@ -325,12 +328,16 @@ describe('JSON Resume validation of profile-data bodies', () => {
           projects: [{ workId: 'w1' }, { workId: 'gone' }],
         }),
       );
-      expect(errors).toContain('content.projects refer to missing work ids: gone');
+      expect(errors).toContain(
+        'content.projects refer to missing work ids: gone',
+      );
     });
 
     it('rejects a workId when there is no work section', async () => {
       const errors = await errorsOf(create({ projects: [{ workId: 'w1' }] }));
-      expect(errors).toContain('content.projects refer to missing work ids: w1');
+      expect(errors).toContain(
+        'content.projects refer to missing work ids: w1',
+      );
     });
 
     it('keeps rejecting other fields in work and projects', async () => {

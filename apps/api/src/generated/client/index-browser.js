@@ -146,11 +146,12 @@ exports.Prisma.ProfileDataScalarFieldEnum = {
   updatedAt: 'updatedAt'
 };
 
-exports.Prisma.TemplateScalarFieldEnum = {
+exports.Prisma.ResumeScalarFieldEnum = {
   id: 'id',
   title: 'title',
-  basePreset: 'basePreset',
-  handlebarsCode: 'handlebarsCode',
+  profileDataId: 'profileDataId',
+  templateId: 'templateId',
+  settings: 'settings',
   orgId: 'orgId',
   createdById: 'createdById',
   createdAt: 'createdAt',
@@ -196,7 +197,7 @@ exports.Prisma.ModelName = {
   Organization: 'Organization',
   Membership: 'Membership',
   ProfileData: 'ProfileData',
-  Template: 'Template'
+  Resume: 'Resume'
 };
 
 /**

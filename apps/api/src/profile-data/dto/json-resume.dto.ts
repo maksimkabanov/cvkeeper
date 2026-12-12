@@ -130,9 +130,7 @@ export const IMAGE_DATA_URL_PATTERN =
 export const isResumeImage = (value: unknown): boolean => {
   if (typeof value !== 'string') return false;
   if (value.startsWith('data:')) {
-    return (
-      value.length <= L.imageDataUrl && IMAGE_DATA_URL_PATTERN.test(value)
-    );
+    return value.length <= L.imageDataUrl && IMAGE_DATA_URL_PATTERN.test(value);
   }
   return (
     value.length <= L.url &&
@@ -543,9 +541,7 @@ export class JsonResumeProjectDto implements Project {
   @Text(L.shortText, 'e.g. volunteering, presentation, talk, application')
   type?: string;
 
-  @LinkId(
-    'cvkeeper extension: id of the work entry this project was done at',
-  )
+  @LinkId('cvkeeper extension: id of the work entry this project was done at')
   workId?: string;
 }
 

@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { Prisma } from '../generated/client';
 import { PrismaService } from '../prisma.service';
 import {
@@ -11,8 +15,11 @@ import { JsonResumeDto } from './dto/json-resume.dto';
 const COPY_SUFFIX = ' (copy)';
 
 /** Title of a duplicate: `<title> (copy)`, cut to fit the title limit. */
-export function copyTitle(title: string): string {
-  const room = PROFILE_DATA_TITLE_MAX_LENGTH - COPY_SUFFIX.length;
+export function copyTitle(
+  title: string,
+  maxLength = PROFILE_DATA_TITLE_MAX_LENGTH,
+): string {
+  const room = maxLength - COPY_SUFFIX.length;
   return `${title.slice(0, room)}${COPY_SUFFIX}`;
 }
 
@@ -84,11 +91,30 @@ export class ProfileDataService {
     });
   }
 
+  /** Deletes a record that no resume shows; one in use gets 409. */
   async remove(id: string, orgId: string) {
     await this.findOne(id, orgId); // Ensures existence and ownership
 
-    return this.prisma.profileData.delete({
-      where: { id },
-    });
+    const inUse = () =>
+      new ConflictException(
+        'This profile data is used by resumes; delete them or pick other data first',
+      );
+    if (
+      (await this.prisma.resume.count({ where: { profileDataId: id } })) > 0
+    ) {
+      throw inUse();
+    }
+    try {
+      return await this.prisma.profileData.delete({ where: { id } });
+    } catch (error) {
+      // A resume made between the check and the delete.
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === 'P2003'
+      ) {
+        throw inUse();
+      }
+      throw error;
+    }
   }
 }

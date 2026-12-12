@@ -41,7 +41,7 @@ model Organization {
 
   memberships Membership[]
   profileData ProfileData[]
-  templates   Template[]
+  resumes     Resume[]
 }
 
 /// A user (an id issued by the auth service) belonging to an organization.
@@ -67,24 +67,32 @@ model ProfileData {
   updatedAt   DateTime @updatedAt
 
   organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  resumes      Resume[]
 
   @@index([content], type: Gin)
   @@index([orgId])
 }
 
-model Template {
-  id    String @id @default(cuid())
-  title String
-
-  basePreset     String
-  handlebarsCode String? @db.Text
-
-  orgId       String
-  createdById String
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+/// A resume: profile data shown with a built-in template of the renderer
+/// (`templateId` is the template's folder name) and its settings.
+model Resume {
+  id            String   @id @default(cuid())
+  title         String
+  /// Profile data the resume shows. A profile used by resumes cannot be
+  /// deleted (NoAction, checked at the end of the statement, so deleting the
+  /// organization still cascades): the api answers 409 instead.
+  profileDataId String
+  templateId    String
+  /// Render settings (accent colour, tag style, ...), see ResumeSettingsDto.
+  settings      Json     @default("{}") @db.JsonB
+  orgId         String
+  createdById   String
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 
   organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  profileData  ProfileData  @relation(fields: [profileDataId], references: [id], onDelete: NoAction)
 
   @@index([orgId])
+  @@index([profileDataId])
 }

@@ -76,6 +76,18 @@ type ProfileRow = {
   updatedAt: Date;
 };
 
+type ResumeRow = {
+  id: string;
+  title: string;
+  profileDataId: string;
+  templateId: string;
+  settings: unknown;
+  orgId: string;
+  createdById: string;
+  createdAt: Date;
+  updatedAt: Date;
+};
+
 const matches = <T extends object>(row: T, where: Partial<T>) =>
   Object.entries(where).every(([key, value]) => row[key as keyof T] === value);
 
@@ -84,6 +96,7 @@ function createInMemoryPrisma() {
   let orgs: OrgRow[] = [];
   let memberships: MembershipRow[] = [];
   let profiles: ProfileRow[] = [];
+  let resumes: ResumeRow[] = [];
   let nextId = 1;
 
   const findOrg = (where: Partial<OrgRow>) =>
@@ -94,6 +107,7 @@ function createInMemoryPrisma() {
       orgs = [];
       memberships = [];
       profiles = [];
+      resumes = [];
       nextId = 1;
     },
     /** Test setup helper: a company organization with the given members. */
@@ -197,6 +211,45 @@ function createInMemoryPrisma() {
         return Promise.resolve(row);
       },
     },
+    resume: {
+      create: ({
+        data,
+      }: {
+        data: Omit<ResumeRow, 'id' | 'createdAt' | 'updatedAt'>;
+      }) => {
+        const now = new Date();
+        const row = {
+          ...data,
+          id: `rs-${nextId++}`,
+          createdAt: now,
+          updatedAt: now,
+        };
+        resumes.push(row);
+        return Promise.resolve(row);
+      },
+      findMany: ({ where }: { where: Partial<ResumeRow> }) =>
+        Promise.resolve(resumes.filter((row) => matches(row, where))),
+      findFirst: ({ where }: { where: Partial<ResumeRow> }) =>
+        Promise.resolve(resumes.find((row) => matches(row, where)) ?? null),
+      count: ({ where }: { where: Partial<ResumeRow> }) =>
+        Promise.resolve(resumes.filter((row) => matches(row, where)).length),
+      update: ({
+        where,
+        data,
+      }: {
+        where: { id: string };
+        data: Partial<ResumeRow>;
+      }) => {
+        const row = resumes.find((r) => r.id === where.id)!;
+        Object.assign(row, data, { updatedAt: new Date() });
+        return Promise.resolve(row);
+      },
+      delete: ({ where }: { where: { id: string } }) => {
+        const row = resumes.find((r) => r.id === where.id)!;
+        resumes = resumes.filter((r) => r.id !== where.id);
+        return Promise.resolve(row);
+      },
+    },
   };
 }
 
@@ -206,7 +259,7 @@ const tokenFor = (userId: string) =>
     expiresIn: '5m',
   });
 
-describe('organizations and profile-data HTTP API', () => {
+describe('organizations, profile-data and resumes HTTP API', () => {
   let app: INestApplication<App>;
   const prisma = createInMemoryPrisma();
   const previousSecrets = {
@@ -611,6 +664,196 @@ describe('organizations and profile-data HTTP API', () => {
       expect(list).toEqual([
         expect.objectContaining({ id: created.id, createdById: 'user-a' }),
       ]);
+    });
+  });
+
+  describe('resumes in an organization', () => {
+    const resumesUrl = (orgId: string) => `/api/orgs/${orgId}/resumes`;
+
+    const createResume = (
+      orgId: string,
+      userId: string,
+      profileDataId: string,
+      extra: object = {},
+    ) =>
+      request(app.getHttpServer())
+        .post(resumesUrl(orgId))
+        .set(asUser(userId))
+        .send({
+          title: 'Backend, Acme',
+          profileDataId,
+          templateId: 'classic',
+          ...extra,
+        });
+
+    it('creates a resume and lists it', async () => {
+      const orgId = await personalOrgOf('user-a');
+      const { body: profile } = await createIn(orgId, 'user-a');
+
+      const { body: created } = await createResume(
+        orgId,
+        'user-a',
+        profile.id,
+        {
+          settings: {
+            accentColor: '#0f766e',
+            tagStyle: 'pill',
+            language: 'ru',
+          },
+        },
+      ).expect(201);
+
+      expect(created).toEqual(
+        expect.objectContaining({
+          title: 'Backend, Acme',
+          profileDataId: profile.id,
+          templateId: 'classic',
+          settings: {
+            accentColor: '#0f766e',
+            tagStyle: 'pill',
+            language: 'ru',
+          },
+          orgId,
+          createdById: 'user-a',
+        }),
+      );
+      const { body: list } = await request(app.getHttpServer())
+        .get(resumesUrl(orgId))
+        .set(asUser('user-a'))
+        .expect(200);
+      expect(list).toEqual([expect.objectContaining({ id: created.id })]);
+    });
+
+    it('stores empty settings when none are given', async () => {
+      const orgId = await personalOrgOf('user-a');
+      const { body: profile } = await createIn(orgId, 'user-a');
+
+      const { body } = await createResume(orgId, 'user-a', profile.id).expect(
+        201,
+      );
+      expect(body.settings).toEqual({});
+    });
+
+    it.each([
+      ['an unknown setting', { settings: { font: 'Arial' } }],
+      ['a colour that is not #rrggbb', { settings: { accentColor: 'red' } }],
+      ['an unknown tag style', { settings: { tagStyle: 'boxed' } }],
+      ['an unknown language', { settings: { language: 'de' } }],
+      ['a template id with odd characters', { templateId: '../classic' }],
+      ['a blank title', { title: '' }],
+    ])('rejects %s', async (_name, extra) => {
+      const orgId = await personalOrgOf('user-a');
+      const { body: profile } = await createIn(orgId, 'user-a');
+
+      await createResume(orgId, 'user-a', profile.id, extra).expect(400);
+    });
+
+    it('rejects profile data of another organization', async () => {
+      const orgA = await personalOrgOf('user-a');
+      const orgB = await personalOrgOf('user-b');
+      const { body: foreign } = await createIn(orgB, 'user-b');
+
+      await createResume(orgA, 'user-a', foreign.id).expect(400);
+    });
+
+    it('updates the given fields and replaces settings as a whole', async () => {
+      const orgId = await personalOrgOf('user-a');
+      const { body: profile } = await createIn(orgId, 'user-a');
+      const { body: other } = await createIn(orgId, 'user-a', 'Frontend CV');
+      const { body: created } = await createResume(
+        orgId,
+        'user-a',
+        profile.id,
+        {
+          settings: { accentColor: '#0f766e', showPhoto: true },
+        },
+      ).expect(201);
+
+      const { body: updated } = await request(app.getHttpServer())
+        .patch(`${resumesUrl(orgId)}/${created.id}`)
+        .set(asUser('user-a'))
+        .send({
+          profileDataId: other.id,
+          templateId: 'simple',
+          settings: { splitText: true },
+        })
+        .expect(200);
+
+      expect(updated).toEqual(
+        expect.objectContaining({
+          title: 'Backend, Acme',
+          profileDataId: other.id,
+          templateId: 'simple',
+          settings: { splitText: true },
+        }),
+      );
+    });
+
+    it('duplicates a resume', async () => {
+      const orgId = await personalOrgOf('user-a');
+      const { body: profile } = await createIn(orgId, 'user-a');
+      const { body: created } = await createResume(
+        orgId,
+        'user-a',
+        profile.id,
+      ).expect(201);
+
+      const { body: copy } = await request(app.getHttpServer())
+        .post(`${resumesUrl(orgId)}/${created.id}/duplicate`)
+        .set(asUser('user-a'))
+        .expect(201);
+
+      expect(copy).toEqual(
+        expect.objectContaining({
+          title: 'Backend, Acme (copy)',
+          profileDataId: profile.id,
+          templateId: 'classic',
+        }),
+      );
+      expect(copy.id).not.toBe(created.id);
+    });
+
+    it('keeps profile data a resume shows until the resume is gone', async () => {
+      const orgId = await personalOrgOf('user-a');
+      const { body: profile } = await createIn(orgId, 'user-a');
+      const { body: created } = await createResume(
+        orgId,
+        'user-a',
+        profile.id,
+      ).expect(201);
+
+      await request(app.getHttpServer())
+        .delete(`${profilesUrl(orgId)}/${profile.id}`)
+        .set(asUser('user-a'))
+        .expect(409);
+      await request(app.getHttpServer())
+        .delete(`${resumesUrl(orgId)}/${created.id}`)
+        .set(asUser('user-a'))
+        .expect(200);
+      await request(app.getHttpServer())
+        .delete(`${profilesUrl(orgId)}/${profile.id}`)
+        .set(asUser('user-a'))
+        .expect(200);
+    });
+
+    it('does not reach a resume of another organization', async () => {
+      const orgA = await personalOrgOf('user-a');
+      const orgB = await personalOrgOf('user-b');
+      const { body: profile } = await createIn(orgA, 'user-a');
+      const { body: created } = await createResume(
+        orgA,
+        'user-a',
+        profile.id,
+      ).expect(201);
+
+      await request(app.getHttpServer())
+        .get(`${resumesUrl(orgB)}/${created.id}`)
+        .set(asUser('user-b'))
+        .expect(404);
+      await request(app.getHttpServer())
+        .get(resumesUrl(orgA))
+        .set(asUser('user-b'))
+        .expect(404);
     });
   });
 });
