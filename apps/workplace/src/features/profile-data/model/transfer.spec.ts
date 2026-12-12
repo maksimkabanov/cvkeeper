@@ -16,9 +16,10 @@ describe("parseResumeFile", () => {
     );
     expect(result).toEqual({
       status: "ok",
-      content: { basics: { name: "Jane" }, work: [{ name: "Acme" }] },
+      content: { basics: { name: "Jane" }, work: [{ name: "Acme", id: expect.any(String) }] },
       removed: ["basics.age", "work[0].accomplishments"],
       repairs: [],
+      linked: 0,
     });
   });
 
@@ -38,11 +39,11 @@ describe("parseResumeFile", () => {
       content: {
         basics: { name: "Jane", url: "https://github.com/jane" },
         work: [
-          { name: "Acme", startDate: "2022-04" },
-          { name: "Globex", startDate: "2020" },
+          { id: "1", name: "Acme", startDate: "2022-04" },
+          { id: "2", name: "Globex", startDate: "2020" },
         ],
       },
-      removed: ["id", "work[0].id", "work[0].technologies", "work[1].id"],
+      removed: ["id", "work[0].technologies"],
       repairs: [
         { path: "basics.email", kind: "dropped", code: "invalidEmail", from: "nope" },
         {
@@ -56,6 +57,7 @@ describe("parseResumeFile", () => {
         { path: "work[1].startDate", kind: "yearOnly", from: "03/04/2020", to: "2020" },
         { path: "work[1].endDate", kind: "dropped", code: "invalidDate", from: "sometime" },
       ],
+      linked: 0,
     });
   });
 });
@@ -89,7 +91,48 @@ describe("resumeFile", () => {
       content,
       removed: [],
       repairs: [],
+      linked: 0,
     });
+  });
+
+  it("links the projects of a file from another tool to work by company name", () => {
+    const result = parseResumeFile(
+      JSON.stringify({
+        work: [{ name: "Acme" }],
+        projects: [
+          { name: "Shop", entity: " acme " },
+          { name: "Blog", entity: "Open Source" },
+        ],
+      }),
+    );
+    if (result.status !== "ok") throw new Error(result.status);
+    const id = result.content.work?.[0].id;
+    expect(id).toEqual(expect.any(String));
+    expect(result.content.projects).toEqual([
+      { name: "Shop", entity: "Acme", workId: id },
+      { name: "Blog", entity: "Open Source" },
+    ]);
+    expect(result.linked).toBe(1);
+  });
+
+  it("keeps the links of a cvkeeper export and drops a broken one", () => {
+    const result = parseResumeFile(
+      JSON.stringify({
+        work: [{ id: "w1", name: "Acme" }],
+        projects: [
+          { name: "Shop", workId: "w1", entity: "Acme" },
+          { name: "Bank", workId: "gone", entity: "Globex" },
+          { name: "Blog", entity: "Acme" },
+        ],
+      }),
+    );
+    if (result.status !== "ok") throw new Error(result.status);
+    expect(result.content.projects).toEqual([
+      { name: "Shop", workId: "w1", entity: "Acme" },
+      { name: "Bank", entity: "Globex" },
+      { name: "Blog", entity: "Acme" },
+    ]);
+    expect(result.linked).toBe(0);
   });
 });
 

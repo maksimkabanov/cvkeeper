@@ -223,6 +223,12 @@
                             "items": {
                               "type": "object",
                               "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "maxLength": 40,
+                                  "pattern": "^[A-Za-z0-9_-]+$",
+                                  "description": "cvkeeper extension: id of this entry, unique in the document; projects refer to it by workId"
+                                },
                                 "name": {
                                   "type": "string",
                                   "maxLength": 200,
@@ -595,6 +601,12 @@
                                   "type": "string",
                                   "maxLength": 200,
                                   "description": "e.g. volunteering, presentation, talk, application"
+                                },
+                                "workId": {
+                                  "type": "string",
+                                  "maxLength": 40,
+                                  "pattern": "^[A-Za-z0-9_-]+$",
+                                  "description": "cvkeeper extension: id of the work entry this project was done at"
                                 }
                               }
                             }
@@ -997,6 +1009,12 @@
                             "items": {
                               "type": "object",
                               "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "maxLength": 40,
+                                  "pattern": "^[A-Za-z0-9_-]+$",
+                                  "description": "cvkeeper extension: id of this entry, unique in the document; projects refer to it by workId"
+                                },
                                 "name": {
                                   "type": "string",
                                   "maxLength": 200,
@@ -1369,6 +1387,12 @@
                                   "type": "string",
                                   "maxLength": 200,
                                   "description": "e.g. volunteering, presentation, talk, application"
+                                },
+                                "workId": {
+                                  "type": "string",
+                                  "maxLength": 40,
+                                  "pattern": "^[A-Za-z0-9_-]+$",
+                                  "description": "cvkeeper extension: id of the work entry this project was done at"
                                 }
                               }
                             }

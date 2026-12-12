@@ -6,6 +6,8 @@ import type { ResumeIssue } from "../model/validate";
 type ResumeFormValue = {
   content: JsonResume;
   change: (path: Path, value: unknown) => void;
+  /** Changes the whole document at once, e.g. a work entry with its projects. */
+  update: (edit: (content: JsonResume) => JsonResume) => void;
   /** Issues keyed by path, e.g. `work[2].name`. */
   issues: ReadonlyMap<string, ResumeIssue>;
 };
@@ -15,11 +17,13 @@ const ResumeFormContext = createContext<ResumeFormValue | null>(null);
 export function ResumeFormProvider({
   content,
   change,
+  update,
   issues,
   children,
 }: {
   content: JsonResume;
   change: (path: Path, value: unknown) => void;
+  update: (edit: (content: JsonResume) => JsonResume) => void;
   issues: readonly ResumeIssue[];
   children: ReactNode;
 }) {
@@ -27,9 +31,10 @@ export function ResumeFormProvider({
     () => ({
       content,
       change,
+      update,
       issues: new Map(issues.map((issue) => [issue.path, issue])),
     }),
-    [content, change, issues],
+    [content, change, update, issues],
   );
   return (
     <ResumeFormContext.Provider value={value}>
@@ -55,17 +60,25 @@ export function useResumeField<T>(path: Path) {
   };
 }
 
-/** Whether anything at or below `path` has an issue. */
-export function useHasIssuesBelow(path: Path): boolean {
+/** The whole document and a way to change it in one step. */
+export function useResumeDocument() {
+  const { content, update } = useResumeForm();
+  return { content, update };
+}
+
+/** Whether anything at or below any of `paths` has an issue. */
+export function useHasIssuesBelow(...paths: Path[]): boolean {
   const { issues } = useResumeForm();
-  const key = pathKey(path);
+  const keys = paths.map(pathKey);
   for (const issuePath of issues.keys()) {
-    if (
-      issuePath === key ||
-      issuePath.startsWith(`${key}.`) ||
-      issuePath.startsWith(`${key}[`)
-    ) {
-      return true;
+    for (const key of keys) {
+      if (
+        issuePath === key ||
+        issuePath.startsWith(`${key}.`) ||
+        issuePath.startsWith(`${key}[`)
+      ) {
+        return true;
+      }
     }
   }
   return false;

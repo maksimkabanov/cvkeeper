@@ -1,4 +1,5 @@
 import { cleanResume } from "./document";
+import { linkProjects } from "./employer-projects";
 import { repairResume, type Repair } from "./repair";
 import { titleSchema } from "./schema";
 import type { JsonResume } from "./types";
@@ -12,6 +13,8 @@ export type ImportResult =
       removed: string[];
       /** Values that broke a rule: fixed, cut or left out. */
       repairs: Repair[];
+      /** Projects put under a work entry by their `entity`. */
+      linked: number;
     }
   | { status: "invalidJson" | "notObject" };
 
@@ -20,7 +23,8 @@ export type ImportResult =
  * Fields the API does not accept are dropped, blank values and `null` are
  * removed, and values that break a rule are fixed where their meaning is
  * clear (dates, links) or left out. Everything dropped or changed is
- * listed, so nothing is sent that the API would reject.
+ * listed, so nothing is sent that the API would reject. Projects are
+ * linked to their work entries (see `linkProjects`).
  */
 export function parseResumeFile(text: string): ImportResult {
   let parsed: unknown;
@@ -35,11 +39,13 @@ export function parseResumeFile(text: string): ImportResult {
 
   const { value, removed } = stripUnknownFields(parsed);
   const repaired = repairResume(cleanResume(value));
+  const { content, linked } = linkProjects(cleanResume(repaired.content));
   return {
     status: "ok",
-    content: cleanResume(repaired.content),
+    content,
     removed,
     repairs: repaired.repairs,
+    linked,
   };
 }
 

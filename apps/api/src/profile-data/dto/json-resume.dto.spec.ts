@@ -283,6 +283,66 @@ describe('JSON Resume validation of profile-data bodies', () => {
     });
   });
 
+  describe('links between projects and work', () => {
+    it('accepts work ids and projects that refer to them', async () => {
+      const content = {
+        work: [{ id: 'w1', name: 'Acme' }, { id: 'w_2-B', name: 'Globex' }],
+        projects: [
+          { name: 'Shop', workId: 'w1', entity: 'Acme' },
+          { name: 'Bank', workId: 'w_2-B' },
+          { name: 'Blog' },
+        ],
+      };
+      const dto = (await create(content)) as CreateProfileDataDto;
+
+      expect(JSON.parse(JSON.stringify(dto.content))).toEqual(content);
+    });
+
+    it.each([
+      ['an id with other characters', { work: [{ id: 'w 1' }] }],
+      ['a numeric id', { work: [{ id: 1 }] }],
+      ['an empty id', { work: [{ id: '' }] }],
+      ['a long id', { work: [{ id: 'i'.repeat(L.linkId + 1) }] }],
+      [
+        'a workId with other characters',
+        { work: [{ id: 'w1' }], projects: [{ workId: 'w1/' }] },
+      ],
+    ])('rejects %s', async (_case, content) => {
+      await errorsOf(create(content));
+    });
+
+    it('rejects duplicate work ids', async () => {
+      const errors = await errorsOf(
+        create({ work: [{ id: 'w1' }, { id: 'w2' }, { id: 'w1' }] }),
+      );
+      expect(errors).toContain('content.work has duplicate ids: w1');
+    });
+
+    it('rejects a workId that names no work entry', async () => {
+      const errors = await errorsOf(
+        create({
+          work: [{ id: 'w1' }],
+          projects: [{ workId: 'w1' }, { workId: 'gone' }],
+        }),
+      );
+      expect(errors).toContain('content.projects refer to missing work ids: gone');
+    });
+
+    it('rejects a workId when there is no work section', async () => {
+      const errors = await errorsOf(create({ projects: [{ workId: 'w1' }] }));
+      expect(errors).toContain('content.projects refer to missing work ids: w1');
+    });
+
+    it('keeps rejecting other fields in work and projects', async () => {
+      const errors = await errorsOf(
+        create({ work: [{ id: 'w1', employerId: 'x' }] }),
+      );
+      expect(errors.join('\n')).toContain(
+        'property employerId should not exist',
+      );
+    });
+  });
+
   describe('basics.image', () => {
     /** A data URL of the given total length. */
     const dataUrl = (length: number, type = 'jpeg') => {

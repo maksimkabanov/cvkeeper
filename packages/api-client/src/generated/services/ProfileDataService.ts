@@ -72,6 +72,10 @@ export class ProfileDataService {
                 };
                 work?: Array<{
                     /**
+                     * cvkeeper extension: id of this entry, unique in the document; projects refer to it by workId
+                     */
+                    id?: string;
+                    /**
                      * Company name
                      */
                     name?: string;
@@ -177,6 +181,10 @@ export class ProfileDataService {
                      * e.g. volunteering, presentation, talk, application
                      */
                     type?: string;
+                    /**
+                     * cvkeeper extension: id of the work entry this project was done at
+                     */
+                    workId?: string;
                 }>;
                 meta?: {
                     /**
@@ -343,6 +351,10 @@ export class ProfileDataService {
                 };
                 work?: Array<{
                     /**
+                     * cvkeeper extension: id of this entry, unique in the document; projects refer to it by workId
+                     */
+                    id?: string;
+                    /**
                      * Company name
                      */
                     name?: string;
@@ -448,6 +460,10 @@ export class ProfileDataService {
                      * e.g. volunteering, presentation, talk, application
                      */
                     type?: string;
+                    /**
+                     * cvkeeper extension: id of the work entry this project was done at
+                     */
+                    workId?: string;
                 }>;
                 meta?: {
                     /**

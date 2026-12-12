@@ -24,6 +24,7 @@ const ISSUE_CODES: IssueCode[] = [
   "invalidDate",
   "invalidCountry",
   "invalidDateTime",
+  "invalidId",
 ];
 
 describe("profile editor translations", () => {

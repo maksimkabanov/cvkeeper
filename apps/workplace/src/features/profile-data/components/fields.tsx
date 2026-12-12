@@ -66,11 +66,15 @@ export function TextField({
   description,
   placeholder,
   normalize,
+  onChange,
 }: FieldProps & {
   /** Rewrites the value when the user leaves the field; `undefined` clears it. */
   normalize?: (value: string) => string | undefined;
+  /** Stores a new value instead of writing it at `path`, e.g. with other changes. */
+  onChange?: (value: string | undefined) => void;
 }) {
-  const field = useResumeField<string>(path);
+  const resumeField = useResumeField<string>(path);
+  const field = onChange ? { ...resumeField, set: onChange } : resumeField;
   const schema = schemaAt(path);
   const shown = useShownError(path);
   const value = field.value ?? "";

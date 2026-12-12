@@ -160,7 +160,8 @@
       "emptyList": "Aún vacío",
       "addLine": "Añadir línea",
       "collapseAll": "Contraer todo",
-      "expandAll": "Expandir todo"
+      "expandAll": "Expandir todo",
+      "moveTo": "Mover a…"
     },
     "issues": {
       "unknownField": "No es un campo de JSON Resume",
@@ -172,7 +173,8 @@
       "invalidEmail": "Escribe un email válido",
       "invalidDate": "Usa AAAA-MM-DD, AAAA-MM o AAAA",
       "invalidCountry": "Usa un código de país de dos letras, p. ej. ES",
-      "invalidDateTime": "Usa una fecha ISO 8601, p. ej. 2024-05-12T10:00:00"
+      "invalidDateTime": "Usa una fecha ISO 8601, p. ej. 2024-05-12T10:00:00",
+      "invalidId": "Usa solo letras, dígitos, _ y -"
     },
     "import": {
       "failedTitle": "No se puede importar este archivo",
@@ -189,7 +191,9 @@
       "droppedTitle": "No importado: no se pudo leer ({count})",
       "yearOnly": "{from} → {to}: no se distingue el día del mes",
       "truncated": "acortado a {limit} caracteres",
-      "limited": "se mantienen los primeros {limit}"
+      "limited": "se mantienen los primeros {limit}",
+      "linkedTitle": "Proyectos asignados a sus empresas ({count})",
+      "linkedText": "Su empresa coincidía con un empleo, así que ahora aparecen dentro de su tarjeta."
     },
     "fields": {
       "name": "Nombre",
@@ -272,7 +276,14 @@
         "hints": {
           "endDate": "Vacío si sigues trabajando aquí",
           "highlights": "Pega una lista con viñetas y se dividirá en líneas separadas; las viñetas las pone la plantilla."
-        }
+        },
+        "projects": "Proyectos",
+        "projectsHint": "Proyectos que hiciste en esta empresa: el cliente, tu rol, las tecnologías y los resultados.",
+        "addProject": "Añadir proyecto",
+        "removeTitle": "¿Eliminar este empleo?",
+        "removeText": "Tiene {count} proyecto(s). ¿Eliminarlos también o mantenerlos en Mis proyectos?",
+        "keepProjects": "Mantener proyectos",
+        "removeWithProjects": "Eliminar con proyectos"
       },
       "volunteer": {
         "title": "Voluntariado",
@@ -311,8 +322,8 @@
         }
       },
       "projects": {
-        "title": "Proyectos",
-        "description": "Proyectos que merecen mostrarse por separado.",
+        "title": "Mis proyectos",
+        "description": "Proyectos fuera de los empleos: propios, open source, freelance. Los proyectos hechos en una empresa van en su tarjeta, en Experiencia laboral.",
         "add": "Añadir proyecto",
         "empty": "Aún no hay proyectos.",
         "labels": {

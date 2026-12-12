@@ -36,6 +36,7 @@ import { downloadText, personalOrgId } from "../features/profile-data/api";
 import { useResumeImport } from "../features/profile-data/components/resume-import";
 import { LIST_SECTIONS } from "../features/profile-data/components/sections";
 import { useProfileT } from "../features/profile-data/i18n";
+import { linkProjects, sectionItemCount } from "../features/profile-data/model/employer-projects";
 import { titleSchema } from "../features/profile-data/model/schema";
 import { resumeFile } from "../features/profile-data/model/transfer";
 import type { JsonResume, ProfileData } from "../features/profile-data/model/types";
@@ -124,11 +125,11 @@ function ProfileCard({
   onDelete: () => void;
 }) {
   const { tr, locale } = useProfileT();
-  const content = profile.content as JsonResume;
+  const content = linkProjects(profile.content as JsonResume).content;
   const who = [content.basics?.name, content.basics?.label].filter(Boolean).join(" — ");
   const filled = LIST_SECTIONS.map((section) => ({
     id: section.id,
-    count: Array.isArray(content[section.id]) ? (content[section.id] as unknown[]).length : 0,
+    count: sectionItemCount(content, section.id),
   })).filter((section) => section.count > 0);
   const updated = new Intl.DateTimeFormat(locale, {
     dateStyle: "medium",

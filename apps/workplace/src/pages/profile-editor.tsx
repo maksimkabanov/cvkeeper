@@ -47,6 +47,11 @@ import {
 } from "../features/profile-data/components/sections";
 import { useProfileT } from "../features/profile-data/i18n";
 import { cleanResume, setAt } from "../features/profile-data/model/document";
+import {
+  linkProjects,
+  sectionItemCount,
+  sectionOfIssue,
+} from "../features/profile-data/model/employer-projects";
 import { titleSchema } from "../features/profile-data/model/schema";
 import { resumeFile } from "../features/profile-data/model/transfer";
 import type { JsonResume, Path, ProfileData } from "../features/profile-data/model/types";
@@ -79,7 +84,8 @@ export function ProfileEditorPage() {
   const [serverErrors, setServerErrors] = useState<string[]>([]);
 
   const accept = useCallback((record: ProfileData) => {
-    const recordContent = record.content as JsonResume;
+    // Records saved before projects were linked get their links here
+    const recordContent = linkProjects(record.content as JsonResume).content;
     setProfile(record);
     setTitle(record.title);
     setContent(recordContent);
@@ -106,6 +112,10 @@ export function ProfileEditorPage() {
 
   const change = useCallback((path: Path, value: unknown) => {
     setContent((current) => setAt(current, path, value));
+  }, []);
+
+  const update = useCallback((edit: (content: JsonResume) => JsonResume) => {
+    setContent((current) => edit(current));
   }, []);
 
   const issues = useMemo(() => validateResume(content), [content]);
@@ -207,16 +217,10 @@ export function ProfileEditorPage() {
 
   const sectionCount = (sectionId: SectionId) => {
     if (sectionId === "basics") return undefined;
-    const items = content[sectionId];
-    return Array.isArray(items) && items.length > 0 ? items.length : undefined;
+    return sectionItemCount(content, sectionId) || undefined;
   };
   const sectionHasIssues = (sectionId: SectionId) =>
-    issues.some(
-      (issue) =>
-        issue.path === sectionId ||
-        issue.path.startsWith(`${sectionId}.`) ||
-        issue.path.startsWith(`${sectionId}[`),
-    );
+    issues.some((issue) => sectionOfIssue(content, issue.path) === sectionId);
 
   return (
     <Stack gap="md" maw={1200}>
@@ -370,7 +374,7 @@ export function ProfileEditorPage() {
 
         {/* The selected section */}
         <Paper withBorder radius="lg" p={{ base: "md", sm: "lg" }} className="min-w-0 flex-1">
-          <ResumeFormProvider content={content} change={change} issues={issues}>
+          <ResumeFormProvider content={content} change={change} update={update} issues={issues}>
             <SectionForm key={section} id={section} />
           </ResumeFormProvider>
         </Paper>

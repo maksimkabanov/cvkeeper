@@ -160,7 +160,8 @@
       "emptyList": "Nothing here yet",
       "addLine": "Add line",
       "collapseAll": "Collapse all",
-      "expandAll": "Expand all"
+      "expandAll": "Expand all",
+      "moveTo": "Move to…"
     },
     "issues": {
       "unknownField": "Not a JSON Resume field",
@@ -172,7 +173,8 @@
       "invalidEmail": "Enter a valid email",
       "invalidDate": "Use YYYY-MM-DD, YYYY-MM or YYYY",
       "invalidCountry": "Use a two-letter country code, e.g. US",
-      "invalidDateTime": "Use an ISO 8601 date, e.g. 2024-05-12T10:00:00"
+      "invalidDateTime": "Use an ISO 8601 date, e.g. 2024-05-12T10:00:00",
+      "invalidId": "Use only letters, digits, _ and -"
     },
     "import": {
       "failedTitle": "Cannot import this file",
@@ -189,7 +191,9 @@
       "droppedTitle": "Not imported: could not be read ({count})",
       "yearOnly": "{from} → {to}: day and month could not be told apart",
       "truncated": "shortened to {limit} characters",
-      "limited": "kept the first {limit} items"
+      "limited": "kept the first {limit} items",
+      "linkedTitle": "Projects put under their companies ({count})",
+      "linkedText": "Their company matched a place of work, so they now show inside its card."
     },
     "fields": {
       "name": "Name",
@@ -272,7 +276,14 @@
         "hints": {
           "endDate": "Empty means you still work here",
           "highlights": "Paste a bulleted list and it becomes separate lines; bullets are added by the template."
-        }
+        },
+        "projects": "Projects",
+        "projectsHint": "Projects you did at this company: the client, your role, the stack and the results.",
+        "addProject": "Add project",
+        "removeTitle": "Remove this place of work?",
+        "removeText": "It has {count} project(s). Remove them too, or keep them under My projects?",
+        "keepProjects": "Keep projects",
+        "removeWithProjects": "Remove with projects"
       },
       "volunteer": {
         "title": "Volunteering",
@@ -311,8 +322,8 @@
         }
       },
       "projects": {
-        "title": "Projects",
-        "description": "Projects worth showing on their own.",
+        "title": "My projects",
+        "description": "Projects done outside the places of work: your own, open source, freelance. Projects done at a company go into its card under Work experience.",
         "add": "Add project",
         "empty": "No projects yet.",
         "labels": {
