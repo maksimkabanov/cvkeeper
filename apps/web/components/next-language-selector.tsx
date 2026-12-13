@@ -20,7 +20,7 @@ export function NextLanguageSelector({
     if (!pathname) return;
 
     const segments = pathname.split("/");
-    segments[1] = newLocale; // меняем сегмент локали в URL
+    segments[1] = newLocale;
 
     router.push(segments.join("/"));
   };

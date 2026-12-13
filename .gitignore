@@ -39,3 +39,6 @@ yarn-error.log*
 
 # Database dumps of the deployed stack
 deploy/backups/
+
+# TypeScript incremental build info
+*.tsbuildinfo

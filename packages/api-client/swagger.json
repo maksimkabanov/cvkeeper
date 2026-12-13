@@ -7,11 +7,11 @@
   "paths": {
     "/": {
       "get": {
-        "operationId": "AppController_getHello",
+        "operationId": "AppController_health",
         "parameters": [],
         "responses": {
           "200": {
-            "description": "Return greeting"
+            "description": "The service is up"
           }
         },
         "summary": "Health check endpoint",

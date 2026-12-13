@@ -16,7 +16,6 @@ const throwawayKeys = generateKeyPairSync('rsa', {
 process.env.JWT_PUBLIC_KEY ||= throwawayKeys.publicKey;
 
 async function generateSwagger() {
-  // Создаем приложение в режиме standalone (без запуска HTTP-сервера)
   const app = await NestFactory.create(AppModule, { logger: false });
 
   const config = new DocumentBuilder()
@@ -26,7 +25,6 @@ async function generateSwagger() {
 
   const document = SwaggerModule.createDocument(app, config);
 
-  // Путь, куда сохранить схему (например, в packages/api-client/schemas)
   const outputPath = path.resolve(
     process.cwd(),
     '../../packages/api-client/swagger-api.json',

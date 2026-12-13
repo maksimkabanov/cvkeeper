@@ -36,7 +36,6 @@
     "class-validator": "^0.15.1",
     "cookie-parser": "^1.4.7",
     "dotenv": "^17.4.2",
-    "jose": "^6.2.3",
     "pg": "^8.23.0",
     "prisma": "^7.10.1",
     "prisma-class-generator": "^0.2.11",

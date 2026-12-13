@@ -5,7 +5,7 @@ import { getTranslations } from "../lib/i18n";
 
 export default async function NotFound() {
   const headersList = await headers();
-  const locale = (headersList.get("X-NEXT-INTL-LOCALE") ||
+  const locale = (headersList.get("X-Locale") ||
     defaultLocale) as Locale;
 
   const homePath = locale === defaultLocale ? "/" : `/${locale}`;

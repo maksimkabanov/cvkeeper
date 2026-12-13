@@ -29,7 +29,6 @@ COPY --from=pruner /app/out/json/ .
 RUN pnpm install --prod --frozen-lockfile \
  && rm -rf /root/.cache /root/.local/share/pnpm
 COPY --from=builder /app/apps/web/next.config.mjs apps/web/
-COPY --from=builder /app/apps/web/public apps/web/public
 COPY --from=builder --chown=node:node /app/apps/web/.next apps/web/.next
 
 USER node

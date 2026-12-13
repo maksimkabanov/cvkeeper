@@ -2,7 +2,8 @@
 const nextConfig = {
   async rewrites() {
     return [
-      // Служебные скрипты и стили Vite
+      // In dev the gateway sends /workplace to web, which forwards it to the
+      // Vite dev server of workplace: first Vite's own scripts and styles,
       {
         source: "/@vite/:path*",
         destination: "http://localhost:3003/@vite/:path*",
@@ -20,7 +21,7 @@ const nextConfig = {
         destination: "http://localhost:3003/node_modules/:path*",
       },
 
-      // Основные правила проксирования приложений
+      // then the app itself
       {
         source: "/workplace",
         destination: "http://localhost:3003/workplace/",

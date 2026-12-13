@@ -17,7 +17,7 @@ export function proxy(request: NextRequest) {
 
   if (pathname.startsWith("/api/")) {
     const requestHeaders = new Headers(request.headers);
-    requestHeaders.set("X-NEXT-INTL-LOCALE", preferredLocale);
+    requestHeaders.set("X-Locale", preferredLocale);
     return NextResponse.next({
       request: {
         headers: requestHeaders,

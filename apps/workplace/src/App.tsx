@@ -18,7 +18,7 @@ export function App() {
         <Route path="resumes/new" element={<ResumeEditorPage />} />
         <Route path="resumes/:id" element={<ResumeEditorPage />} />
         <Route path="templates" element={<TemplatesPage />} />
-        {/* Редирект или 404 для неизвестных путей */}
+        {/* Unknown paths go back to the dashboard */}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </WorkplaceShell>
