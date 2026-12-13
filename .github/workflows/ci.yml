@@ -42,3 +42,60 @@ jobs:
 
       - name: Unit tests
         run: pnpm test
+
+      - name: Check the deploy compose file
+        # Placeholders only: the real values live in deploy/.env on the server.
+        working-directory: deploy
+        env:
+          DEPLOY_ROOT: /srv/cvkeeper
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci
+          JWT_PUBLIC_KEY: ci
+          JWT_PRIVATE_KEY: ci
+          JWT_REFRESH_SECRET: ci
+          TUNNEL_TOKEN: ci
+        run: docker compose config --quiet
+
+  # After every green push to main: arm64 images to GHCR, which the deployer on the server pulls (deploy/README.md).
+  images:
+    name: images (${{ matrix.app }})
+    needs: build-and-test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { app: auth, context: ., file: apps/auth/Dockerfile }
+          - { app: api, context: ., file: apps/api/Dockerfile }
+          - { app: renderer, context: ., file: apps/renderer/Dockerfile }
+          - { app: web, context: ., file: apps/web/Dockerfile }
+          - { app: workplace, context: ., file: apps/workplace/Dockerfile }
+          - { app: gateway, context: apps/gateway, file: apps/gateway/Dockerfile }
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: ${{ matrix.context }}
+          file: ${{ matrix.file }}
+          platforms: linux/arm64
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository_owner }}/cvkeeper-${{ matrix.app }}:main
+            ghcr.io/${{ github.repository_owner }}/cvkeeper-${{ matrix.app }}:sha-${{ github.sha }}
+          labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
+          cache-from: type=gha,scope=${{ matrix.app }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.app }}
