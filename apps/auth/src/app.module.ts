@@ -1,25 +1,30 @@
 import { Module } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
 import { AuthController } from './app.controller';
-import { AuthService } from './app.service';
 import { PrismaService } from './prisma.service';
 import { CommonAuthModule } from '@repo/common-auth';
 import { JwtRefreshGuard, JwtRefreshStrategy } from './jwt-refresh.strategy';
 import { EmailCodeService } from './email-codes/email-code.service';
+import { CodeMailService } from './mail/code-mail.service';
 import { MailService } from './mail/mail.service';
+import { PasswordResetService } from './password-reset/password-reset.service';
 import { RateLimitModule } from './rate-limits';
+import { SignInService } from './sign-in/sign-in.service';
+import { TokenService } from './tokens/token.service';
 
 @Module({
   imports: [JwtModule.register({}), CommonAuthModule, RateLimitModule],
   controllers: [AuthController],
   providers: [
-    AuthService,
+    SignInService,
+    PasswordResetService,
+    TokenService,
     PrismaService,
     JwtRefreshStrategy,
     JwtRefreshGuard,
     EmailCodeService,
+    CodeMailService,
     MailService,
   ],
-  exports: [AuthService],
 })
 export class AppModule {}
