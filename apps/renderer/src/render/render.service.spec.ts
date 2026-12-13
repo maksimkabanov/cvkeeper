@@ -30,6 +30,37 @@ describe('RenderService', () => {
     },
   );
 
+  it.each(['classic', 'highlight', 'simple'])(
+    'shows every section and field of the sample resume with "%s"',
+    (templateId) => {
+      const html = service.render({ templateId, data: SAMPLE_RESUME });
+      for (const shown of [
+        'href="tel:+34600000000"',
+        'Barcelona, Catalonia, Spain',
+        'Business intelligence software',
+        'Madrid, Spain',
+        'Author, Maintainer · Frontend Tools Collective · library',
+        'Tech lead',
+        'TypeScript (Expert)',
+        'href="https://www.upc.edu"',
+        'Computer Graphics',
+        'GPA 8.7 / 10',
+        'Code Club Barcelona',
+        'Engineering Excellence Award',
+        'Rendering huge tables in the browser',
+        'Photography',
+        'Jordan Lee, Engineering Manager at Northwind Analytics',
+        'Professional Scrum Master I',
+        'alexmorgan',
+      ]) {
+        expect(html).toContain(shown);
+      }
+      // The street address stays private.
+      expect(html).not.toContain('Carrer de Mallorca');
+      expect(html).not.toContain('08036');
+    },
+  );
+
   it('applies settings to the document', () => {
     const html = service.render({
       templateId: 'classic',

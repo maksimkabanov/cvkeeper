@@ -98,6 +98,12 @@
   padding: 0.3mm 2.5mm;
 }
 .cv-text { margin-top: 1.5mm; }
+.cv-muted { color: #57606a; }
+.cv-tech-label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.5mm;
+}
 .cv-highlights { padding-left: 4.5mm; margin-top: 1.5mm; }
 .cv-highlights > li::marker { color: var(--accent); }
 .cv-highlights > li[data-pg-continued] { list-style: none; }

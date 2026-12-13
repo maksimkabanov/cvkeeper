@@ -14,7 +14,9 @@ export interface Labels {
   awards: string;
   publications: string;
   interests: string;
+  references: string;
   technologies: string;
+  courses: string;
   present: string;
   months: readonly string[];
   years: Record<Intl.LDMLPluralRule, string>;
@@ -37,7 +39,9 @@ export const LABELS: Record<ResumeLanguage, Labels> = {
     awards: 'Awards',
     publications: 'Publications',
     interests: 'Interests',
+    references: 'References',
     technologies: 'Technologies',
+    courses: 'Courses',
     present: 'Present',
     months: [
       'Jan',
@@ -68,7 +72,9 @@ export const LABELS: Record<ResumeLanguage, Labels> = {
     awards: 'Premios',
     publications: 'Publicaciones',
     interests: 'Intereses',
+    references: 'Referencias',
     technologies: 'Tecnologías',
+    courses: 'Cursos',
     present: 'Actualidad',
     months: [
       'ene',
@@ -99,7 +105,9 @@ export const LABELS: Record<ResumeLanguage, Labels> = {
     awards: 'Награды',
     publications: 'Публикации',
     interests: 'Интересы',
+    references: 'Рекомендации',
     technologies: 'Технологии',
+    courses: 'Курсы',
     present: 'н. в.',
     months: [
       'янв',

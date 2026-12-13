@@ -27,6 +27,12 @@ export interface ProjectView {
   url: string | null;
   dates: string | null;
   roles: string[];
+  /** Organization the project was done for (`entity`). */
+  entity: string;
+  /** Kind of project, e.g. `application` (`type`). */
+  type: string;
+  /** Roles, entity and type in one line, e.g. `Maintainer · Acme · library`. */
+  details: string;
   highlights: string[];
   keywords: string[];
 }
@@ -36,6 +42,8 @@ export interface WorkView {
   position: string;
   url: string | null;
   location: string;
+  /** What the company does (`description`). */
+  description: string;
   dates: string | null;
   summary: string;
   highlights: string[];
@@ -47,6 +55,7 @@ export interface WorkView {
 
 export interface EducationView {
   institution: string;
+  url: string | null;
   area: string;
   studyType: string;
   dates: string | null;
@@ -78,16 +87,22 @@ export interface ResumeView {
     image: string | null;
     email: string;
     phone: string;
+    /** `tel:` link of the phone, digits and a leading `+` only. */
+    phoneUrl: string | null;
     url: string | null;
     /** The website without its scheme, to show as text. */
     urlLabel: string;
     summary: string;
+    /** City, region and country name; the street address is left out. */
     location: string;
     profiles: Profile[];
   };
-  /** Skill names, when no skill has keywords: shown as one list of tags. */
+  /**
+   * Skill names with their level, `React (Expert)`, when no skill has
+   * keywords: shown as one list of tags.
+   */
   skillTags: string[];
-  /** Skills with keywords: shown as groups. */
+  /** Skills, when some have keywords: shown as groups, some without tags. */
   skillGroups: { name: string; level: string; keywords: string[] }[];
   work: WorkView[];
   /** Total work experience, e.g. `15 years 1 month`. */
@@ -133,6 +148,30 @@ const SAFE_IMAGE = /^(https:\/\/|data:image\/(png|jpe?g);base64,)/i;
 const displayUrl = (url: string) =>
   url.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, '');
 
+/** `+34 600-000` → `tel:+34600000`; `null` without digits. */
+export function phoneUrl(value: unknown): string | null {
+  const phone = text(value);
+  if (!/\d/.test(phone)) return null;
+  const digits = phone.replace(/\D/g, '');
+  return `tel:${phone.startsWith('+') ? '+' : ''}${digits}`;
+}
+
+/** `ES` → `Spain` / `España` / `Испания`; an unknown code stays as it is. */
+export function countryName(value: unknown, language: string): string {
+  const code = text(value).toUpperCase();
+  if (!/^[A-Z]{2}$/.test(code)) return code;
+  try {
+    return (
+      new Intl.DisplayNames([language], { type: 'region' }).of(code) ?? code
+    );
+  } catch {
+    return code;
+  }
+}
+
+const withNote = (name: string, note: string) =>
+  note ? `${name} (${note})` : name;
+
 export function buildView(
   data: unknown,
   settings: RenderSettings,
@@ -143,15 +182,27 @@ export function buildView(
   const basics: Data = isRecord(resume.basics) ? resume.basics : {};
   const location: Data = isRecord(basics.location) ? basics.location : {};
 
-  const project = (item: Data): ProjectView => ({
-    name: text(item.name),
-    description: text(item.description),
-    url: safeUrl(item.url),
-    dates: formatRange(item.startDate, item.endDate, language),
-    roles: texts(item.roles),
-    highlights: texts(item.highlights),
-    keywords: texts(item.keywords),
-  });
+  /**
+   * A project; `employer` is the name of the work entry it is nested in,
+   * whose repetition as the project's entity is left out.
+   */
+  const project = (item: Data, employer = ''): ProjectView => {
+    const roles = texts(item.roles);
+    const entity = text(item.entity) === employer ? '' : text(item.entity);
+    const type = text(item.type);
+    return {
+      name: text(item.name),
+      description: text(item.description),
+      url: safeUrl(item.url),
+      dates: formatRange(item.startDate, item.endDate, language),
+      roles,
+      entity,
+      type,
+      details: join([join(roles), entity, type], ' · '),
+      highlights: texts(item.highlights),
+      keywords: texts(item.keywords),
+    };
+  };
 
   const allProjects = records(resume.projects);
   const workItems = records(resume.work);
@@ -164,13 +215,14 @@ export function buildView(
     position: text(item.position),
     url: safeUrl(item.url),
     location: text(item.location),
+    description: text(item.description),
     dates: formatRange(item.startDate, item.endDate, language),
     summary: text(item.summary),
     highlights: texts(item.highlights),
     keywords: texts(item.keywords),
     projects: allProjects
       .filter((p) => text(item.id) !== '' && text(p.workId) === text(item.id))
-      .map(project),
+      .map((p) => project(p, text(item.name))),
   }));
 
   const skills = records(resume.skills).filter((skill) => text(skill.name));
@@ -261,6 +313,13 @@ export function buildView(
         summary: join(texts(entry.keywords)),
       })),
     },
+    {
+      key: 'references',
+      title: labels.references,
+      items: records(resume.references).map((entry) =>
+        item(entry, { title: 'name', summary: 'reference' }, null),
+      ),
+    },
   ]
     .map((section) => ({
       ...section,
@@ -275,17 +334,20 @@ export function buildView(
       image: settings.showPhoto && SAFE_IMAGE.test(image) ? image : null,
       email: text(basics.email),
       phone: text(basics.phone),
+      phoneUrl: phoneUrl(basics.phone),
       url: website,
       urlLabel: website ? displayUrl(website) : '',
       summary: text(basics.summary),
       location: join([
         text(location.city),
         text(location.region),
-        text(location.countryCode),
+        countryName(location.countryCode, language),
       ]),
       profiles,
     },
-    skillTags: grouped ? [] : skills.map((skill) => text(skill.name)),
+    skillTags: grouped
+      ? []
+      : skills.map((skill) => withNote(text(skill.name), text(skill.level))),
     skillGroups: grouped
       ? skills.map((skill) => ({
           name: text(skill.name),
@@ -297,9 +359,10 @@ export function buildView(
     workDuration: formatDuration(totalMonths(workItems, now), language),
     projects: allProjects
       .filter((p) => !workIds.has(text(p.workId)))
-      .map(project),
+      .map((p) => project(p)),
     education: records(resume.education).map((entry) => ({
       institution: text(entry.institution),
+      url: safeUrl(entry.url),
       area: text(entry.area),
       studyType: text(entry.studyType),
       dates: formatRange(entry.startDate, entry.endDate, language, {
@@ -310,11 +373,7 @@ export function buildView(
     })),
     languages: records(resume.languages)
       .filter((entry) => text(entry.language))
-      .map((entry) =>
-        text(entry.fluency)
-          ? `${text(entry.language)} (${text(entry.fluency)})`
-          : text(entry.language),
-      ),
+      .map((entry) => withNote(text(entry.language), text(entry.fluency))),
     extras,
     labels,
     settings,
