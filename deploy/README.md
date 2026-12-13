@@ -22,7 +22,8 @@ So a merge goes live a few minutes after CI turns green. `docker compose logs -f
 | ------------- | ------------------------------------------------------------------------------ |
 | `postgres`    | The production database (volume `cvkeeper-prod_postgres_data`), not published   |
 | `backup`      | Daily dumps of `cvkeeper_api` and `cvkeeper_auth` into `deploy/backups/`       |
-| `mailpit`     | Catches mail while no `SMTP_HOST` is set; inbox at http://localhost:8026        |
+| `mail`        | The stack's mail server (Postfix): queues auth's mail and relays it on          |
+| `mailpit`     | Catches mail while no relay is set; inbox at http://localhost:8026              |
 | `auth`, `api`, `renderer`, `web`, `workplace`, `docs`, `gateway` | The app, as in `docker-compose.prod.yml` |
 | `cloudflared` | The tunnel; sends all its traffic to `http://gateway:80`                       |
 | `deployer`    | Keeps everything above at the latest `main`                                    |
@@ -75,13 +76,37 @@ Keep the Mac serving:
 - System Settings > Energy > **Prevent automatic sleeping when the display is off**
   (or `sudo pmset -a sleep 0 disksleep 0`), and turn on **Start up automatically after a power failure**.
 
+## Mail
+
+`auth` sends verification and reset codes to the `mail` container, a Postfix server that queues them and retries
+for days. It cannot deliver them to mailboxes itself: the home IP is on the Spamhaus PBL, so Gmail and others refuse
+mail from it. Postfix relays through `MAIL_RELAYHOST` instead; while that is unset, mail lands in Mailpit.
+
+To deliver real mail through iCloud, which already hosts the `maxkab.com` mail (its SPF record includes
+`icloud.com`):
+
+1. In iCloud settings (Custom Email Domain), make sure the sender address, e.g. `no-reply@maxkab.com`, exists.
+2. At account.apple.com > Sign-In and Security > App-Specific Passwords, create one for `cvkeeper`.
+3. Add to `deploy/.env`:
+
+   ```bash
+   MAIL_RELAYHOST=[smtp.mail.me.com]:587
+   MAIL_RELAYHOST_USERNAME=<Apple Account email>
+   MAIL_RELAYHOST_PASSWORD=<app-specific password>
+   MAIL_RELAYHOST_TLS_LEVEL=encrypt
+   MAIL_FROM=CVKeeper <no-reply@maxkab.com>
+   ```
+
+4. `docker compose up -d mail auth`.
+
+Any other SMTP service works the same way; a sender on another domain also needs `MAIL_SENDER_DOMAIN`. To see what
+happened to a message: `docker compose logs mail | grep status=`.
+
 ## Day to day
 
 Run these in `~/cvkeeper-deploy/deploy`:
 
 - Status: `docker compose ps`; logs: `docker compose logs -f <service>`.
-- Real mail: set `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` and `MAIL_FROM` in `.env`, then
-  `docker compose up -d auth`.
 - Roll back: set `IMAGE_TAG=sha-<commit>` in `.env`; the deployer applies it within a minute. Remove it to follow
   `main` again.
 - After a change to the `deployer` service itself: `docker compose up -d deployer` (it never recreates itself).
