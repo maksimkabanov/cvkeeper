@@ -1,0 +1,168 @@
+# The production stack on the home server, published at https://cvkeeper.maxkab.com through a Cloudflare Tunnel.
+# Runs the images CI pushes to GHCR on every green push to main; the deployer service keeps them current.
+# Set up once with deploy/setup.sh (see deploy/README.md); never touches the dev databases or docker-compose*.yml stacks.
+
+name: cvkeeper-prod
+
+volumes:
+  postgres_data:
+
+services:
+  # The production database: its own container and volume. Not published to the host.
+  # init-dbs.sql creates cvkeeper_api and cvkeeper_auth on first start only.
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?POSTGRES_USER is required}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ../init-dbs.sql:/docker-entrypoint-initdb.d/init-dbs.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\""]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+    networks:
+      - app-network
+
+  # Daily dumps of both databases into deploy/backups/ (kept 7 days, 4 weeks, 6 months)
+  backup:
+    image: prodrigestivill/postgres-backup-local:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_DB: cvkeeper_api,cvkeeper_auth
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      SCHEDULE: "@daily"
+      BACKUP_KEEP_DAYS: 7
+      BACKUP_KEEP_WEEKS: 4
+      BACKUP_KEEP_MONTHS: 6
+    volumes:
+      - ./backups:/backups
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - app-network
+
+  # Catches outgoing mail until SMTP_HOST is set; inbox on this machine only: http://localhost:8026
+  mailpit:
+    image: axllent/mailpit:latest
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8026:8025"
+    networks:
+      - app-network
+
+  # Applies its migrations on start
+  auth:
+    image: ghcr.io/maksimkabanov/cvkeeper-auth:${IMAGE_TAG:-main}
+    restart: unless-stopped
+    environment:
+      - DATABASE_URL=postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/cvkeeper_auth
+      - JWT_PUBLIC_KEY=${JWT_PUBLIC_KEY:?JWT_PUBLIC_KEY is required}
+      - JWT_PRIVATE_KEY=${JWT_PRIVATE_KEY:?JWT_PRIVATE_KEY is required}
+      - JWT_REFRESH_SECRET=${JWT_REFRESH_SECRET:?JWT_REFRESH_SECRET is required}
+      - SMTP_HOST=${SMTP_HOST:-mailpit}
+      - SMTP_PORT=${SMTP_PORT:-1025}
+      - SMTP_SECURE=${SMTP_SECURE:-}
+      - SMTP_USER=${SMTP_USER:-}
+      - SMTP_PASS=${SMTP_PASS:-}
+      - MAIL_FROM=${MAIL_FROM:-CVKeeper <no-reply@maxkab.com>}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - app-network
+
+  # Applies its migrations on start
+  api:
+    image: ghcr.io/maksimkabanov/cvkeeper-api:${IMAGE_TAG:-main}
+    restart: unless-stopped
+    environment:
+      - DATABASE_URL=postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/cvkeeper_api
+      - JWT_PUBLIC_KEY=${JWT_PUBLIC_KEY:?JWT_PUBLIC_KEY is required}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - app-network
+
+  # Resume pages and PDFs; prints with the headless Chromium in its image.
+  renderer:
+    image: ghcr.io/maksimkabanov/cvkeeper-renderer:${IMAGE_TAG:-main}
+    restart: unless-stopped
+    # Reaps the processes Chromium leaves behind.
+    init: true
+    environment:
+      - JWT_PUBLIC_KEY=${JWT_PUBLIC_KEY:?JWT_PUBLIC_KEY is required}
+    networks:
+      - app-network
+
+  web:
+    image: ghcr.io/maksimkabanov/cvkeeper-web:${IMAGE_TAG:-main}
+    restart: unless-stopped
+    networks:
+      - app-network
+
+  workplace:
+    image: ghcr.io/maksimkabanov/cvkeeper-workplace:${IMAGE_TAG:-main}
+    restart: unless-stopped
+    networks:
+      - app-network
+
+  # Swagger UI of auth and api at /docs/; the gateway expects it
+  docs:
+    image: swaggerapi/swagger-ui
+    restart: unless-stopped
+    environment:
+      URLS: "[{ url: '/docs/auth/', name: 'Auth Service' }, { url: '/docs/core/', name: 'Core API' }]"
+    networks:
+      - app-network
+
+  # Not published to the host: only the tunnel reaches it.
+  gateway:
+    image: ghcr.io/maksimkabanov/cvkeeper-gateway:${IMAGE_TAG:-main}
+    restart: unless-stopped
+    depends_on:
+      - web
+      - workplace
+      - auth
+      - api
+      - renderer
+      - docs
+    networks:
+      - app-network
+
+  # Outbound-only connection to Cloudflare that sends all traffic of the tunnel to the gateway.
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      - TUNNEL_TOKEN=${TUNNEL_TOKEN:?TUNNEL_TOKEN is required, see deploy/README.md}
+      - TUNNEL_URL=http://gateway:80
+    depends_on:
+      - gateway
+    networks:
+      - app-network
+
+  # Every minute: pulls main into this checkout and new images from GHCR, then recreates what changed.
+  # The checkout is mounted at its own host path, so compose inside resolves bind mounts as on the host.
+  deployer:
+    image: docker:cli
+    restart: unless-stopped
+    working_dir: ${DEPLOY_ROOT:?DEPLOY_ROOT is required}/deploy
+    entrypoint: ["sh", "./deployer.sh"]
+    environment:
+      - DEPLOY_INTERVAL=${DEPLOY_INTERVAL:-60}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ${DEPLOY_ROOT}:${DEPLOY_ROOT}
+
+networks:
+  app-network:
+    driver: bridge

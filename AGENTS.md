@@ -115,4 +115,8 @@ This repository (`cvkeeper`) is a Turborepo monorepo managed with `pnpm`.
 - Local databases: `docker compose -f docker-compose.dev.yml up -d postgres` (creates `cvkeeper_api` and `cvkeeper_auth`), then `pnpm db:migrate`
 - Prisma migrations live in `apps/<app>/migrations/`; without a database, write the SQL by hand and check it with `npx prisma migrate diff --from-schema <old schema> --to-schema schema.prisma --script` in the app folder
 - Regenerate the API client after changing controllers or DTOs: `pnpm api:generate`
+- Production: `deploy/docker-compose.yml` on the home server, at https://cvkeeper.maxkab.com via a Cloudflare
+  Tunnel. CI pushes arm64 images to GHCR after every green push to `main` and the stack's `deployer` container rolls
+  them out within a minute; setup and operations in `deploy/README.md`. A new app service needs its image in the
+  `images` matrix of `ci.yml` and a service in `deploy/docker-compose.yml`.
 - Clean build artifacts: `rm -rf apps/*/dist packages/*/dist`
