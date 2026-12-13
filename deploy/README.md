@@ -22,8 +22,6 @@ So a merge goes live a few minutes after CI turns green. `docker compose logs -f
 | ------------- | ------------------------------------------------------------------------------ |
 | `postgres`    | The production database (volume `cvkeeper-prod_postgres_data`), not published   |
 | `backup`      | Daily dumps of `cvkeeper_api` and `cvkeeper_auth` into `deploy/backups/`       |
-| `mail`        | The stack's mail server (Postfix): queues auth's mail and relays it on          |
-| `mailpit`     | Catches mail while no relay is set; inbox at http://localhost:8026              |
 | `auth`, `api`, `renderer`, `web`, `workplace`, `docs`, `gateway` | The app, as in `docker-compose.prod.yml` |
 | `cloudflared` | The tunnel; sends all its traffic to `http://gateway:80`                       |
 | `deployer`    | Keeps everything above at the latest `main`                                    |
@@ -66,8 +64,8 @@ git clone https://github.com/maksimkabanov/cvkeeper.git ~/cvkeeper-deploy
 ```
 
 Use a separate clone, not a working copy: the deployer resets it to `origin/main`. The first run writes
-`deploy/.env` with a fresh database password and JWT keys. Put the tunnel token into `TUNNEL_TOKEN=` there and run
-`setup.sh` again: it pulls the images and starts the stack. Keep a copy of `deploy/.env` somewhere safe; without it
+`deploy/.env` with a fresh database password and JWT keys. Put the tunnel token into `TUNNEL_TOKEN=` and the Resend
+API key into `SMTP_PASS=` there (see [Mail](#mail)) and run `setup.sh` again: it pulls the images and starts the stack. Keep a copy of `deploy/.env` somewhere safe; without it
 the database and issued tokens cannot be used.
 
 Keep the Mac serving:
@@ -78,29 +76,32 @@ Keep the Mac serving:
 
 ## Mail
 
-`auth` sends verification and reset codes to the `mail` container, a Postfix server that queues them and retries
-for days. It cannot deliver them to mailboxes itself: the home IP is on the Spamhaus PBL, so Gmail and others refuse
-mail from it. Postfix relays through `MAIL_RELAYHOST` instead; while that is unset, mail lands in Mailpit.
+`auth` sends verification and reset codes straight to [Resend](https://resend.com) over SMTP. The server cannot
+deliver mail itself (the home IP is on the Spamhaus PBL, so Gmail and others refuse it), and Resend queues and
+retries delivery on its side. The free plan sends 3,000 emails a month, at most 100 a day, from one domain.
 
-To deliver real mail through iCloud, which already hosts the `maxkab.com` mail (its SPF record includes
-`icloud.com`):
-
-1. In iCloud settings (Custom Email Domain), make sure the sender address, e.g. `no-reply@maxkab.com`, exists.
-2. At account.apple.com > Sign-In and Security > App-Specific Passwords, create one for `cvkeeper`.
-3. Add to `deploy/.env`:
+1. At resend.com > Domains, add `maxkab.com` and create the DNS records it lists in Cloudflare (it can do that
+   itself): a DKIM `TXT` record `resend._domainkey` and an `MX` + SPF `TXT` record on `send.maxkab.com`. They live
+   beside the iCloud records of `maxkab.com` and do not touch them. Wait until the domain shows **Verified**.
+2. At API Keys, create a key with **Sending access** for `maxkab.com` only.
+3. In `deploy/.env` set `SMTP_PASS=<the API key>`; `setup.sh` already wrote the rest:
 
    ```bash
-   MAIL_RELAYHOST=[smtp.mail.me.com]:587
-   MAIL_RELAYHOST_USERNAME=<Apple Account email>
-   MAIL_RELAYHOST_PASSWORD=<app-specific password>
-   MAIL_RELAYHOST_TLS_LEVEL=encrypt
+   SMTP_HOST=smtp.resend.com
+   SMTP_PORT=465
+   SMTP_USER=resend
+   SMTP_PASS=re_...
    MAIL_FROM=CVKeeper <no-reply@maxkab.com>
    ```
 
-4. `docker compose up -d mail auth`.
+4. `docker compose up -d auth`.
 
-Any other SMTP service works the same way; a sender on another domain also needs `MAIL_SENDER_DOMAIN`. To see what
-happened to a message: `docker compose logs mail | grep status=`.
+All five are required: without them `docker compose` refuses to start the stack. The sender in `MAIL_FROM` must be
+on the verified domain. Resend > Emails shows what happened to every message. Any other SMTP service (Brevo, for
+instance, sends 300 a day for free) works by changing these variables only.
+
+The stack used to run its own Postfix relay; after upgrading, its queue volume can go:
+`docker volume rm cvkeeper-prod_mail_queue`.
 
 ## Day to day
 

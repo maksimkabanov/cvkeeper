@@ -4,7 +4,7 @@
 #
 #   deploy/setup.sh
 #
-# The first run writes deploy/.env with fresh secrets and stops; put TUNNEL_TOKEN in it and run again.
+# The first run writes deploy/.env with fresh secrets and stops; put TUNNEL_TOKEN and SMTP_PASS in it and run again.
 set -eu
 
 cd "$(dirname "$0")"
@@ -22,13 +22,12 @@ if [ ! -f .env ]; then
     echo "# Token of the Cloudflare Tunnel (Zero Trust > Networks > Tunnels)"
     echo "TUNNEL_TOKEN="
     echo
-    echo "# Optional: the SMTP service the stack's mail server relays through (deploy/README.md);"
-    echo "# without it mail goes to Mailpit (http://localhost:8026)"
-    echo "# MAIL_RELAYHOST=[smtp.mail.me.com]:587"
-    echo "# MAIL_RELAYHOST_USERNAME="
-    echo "# MAIL_RELAYHOST_PASSWORD="
-    echo "# MAIL_RELAYHOST_TLS_LEVEL=encrypt"
-    echo "# MAIL_FROM=CVKeeper <no-reply@maxkab.com>"
+    echo "# Resend SMTP for verification and reset codes (deploy/README.md, Mail): the API key goes into SMTP_PASS"
+    echo "SMTP_HOST=smtp.resend.com"
+    echo "SMTP_PORT=465"
+    echo "SMTP_USER=resend"
+    echo "SMTP_PASS="
+    echo "MAIL_FROM=CVKeeper <no-reply@maxkab.com>"
     echo
     echo "# Optional: pin every app image to one build, e.g. sha-<commit>, to roll back"
     echo "# IMAGE_TAG=main"
@@ -38,6 +37,11 @@ fi
 
 if ! grep -Eq '^TUNNEL_TOKEN=.+' .env; then
   echo "Put the Cloudflare Tunnel token into $(pwd)/.env (TUNNEL_TOKEN=...), then run this script again."
+  exit 1
+fi
+
+if ! grep -Eq '^SMTP_PASS=.+' .env; then
+  echo "Put the Resend API key into $(pwd)/.env (SMTP_PASS=...), then run this script again."
   exit 1
 fi
 

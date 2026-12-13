@@ -6,7 +6,6 @@ name: cvkeeper-prod
 
 volumes:
   postgres_data:
-  mail_queue:
 
 services:
   # The production database: its own container and volume. Not published to the host.
@@ -49,36 +48,6 @@ services:
     networks:
       - app-network
 
-  # The stack's mail server (Postfix). auth hands it every message; it queues them, retries for days and passes them
-  # on to MAIL_RELAYHOST, an SMTP service that mailbox providers accept mail from (see deploy/README.md).
-  # A home IP cannot deliver mail itself: it is on the Spamhaus PBL. Without a relay, mail goes to Mailpit.
-  mail:
-    image: boky/postfix:latest
-    restart: unless-stopped
-    environment:
-      POSTFIX_myhostname: cvkeeper.maxkab.com
-      # Only the stack's own sender domain; MAIL_FROM must be on it
-      ALLOWED_SENDER_DOMAINS: ${MAIL_SENDER_DOMAIN:-maxkab.com}
-      # Plain SMTP inside the Docker network, so auth needs no certificate for it
-      POSTFIX_smtpd_tls_security_level: none
-      RELAYHOST: ${MAIL_RELAYHOST:-[mailpit]:1025}
-      RELAYHOST_USERNAME: ${MAIL_RELAYHOST_USERNAME:-}
-      RELAYHOST_PASSWORD: ${MAIL_RELAYHOST_PASSWORD:-}
-      RELAYHOST_TLS_LEVEL: ${MAIL_RELAYHOST_TLS_LEVEL:-may}
-    volumes:
-      - mail_queue:/var/spool/postfix
-    networks:
-      - app-network
-
-  # Catches the mail while no MAIL_RELAYHOST is set; inbox on this machine only: http://localhost:8026
-  mailpit:
-    image: axllent/mailpit:latest
-    restart: unless-stopped
-    ports:
-      - "127.0.0.1:8026:8025"
-    networks:
-      - app-network
-
   # Applies its migrations on start
   auth:
     image: ghcr.io/maksimkabanov/cvkeeper-auth:${IMAGE_TAG:-main}
@@ -88,16 +57,16 @@ services:
       - JWT_PUBLIC_KEY=${JWT_PUBLIC_KEY:?JWT_PUBLIC_KEY is required}
       - JWT_PRIVATE_KEY=${JWT_PRIVATE_KEY:?JWT_PRIVATE_KEY is required}
       - JWT_REFRESH_SECRET=${JWT_REFRESH_SECRET:?JWT_REFRESH_SECRET is required}
-      # Through the stack's mail server
-      - SMTP_HOST=mail
-      - SMTP_PORT=587
-      - SMTP_SECURE=false
-      - MAIL_FROM=${MAIL_FROM:-CVKeeper <no-reply@maxkab.com>}
+      # Straight to the transactional mail service (Resend, see deploy/README.md)
+      - SMTP_HOST=${SMTP_HOST:?SMTP_HOST is required}
+      - SMTP_PORT=${SMTP_PORT:-465}
+      - SMTP_SECURE=${SMTP_SECURE:-}
+      - SMTP_USER=${SMTP_USER:?SMTP_USER is required}
+      - SMTP_PASS=${SMTP_PASS:?SMTP_PASS is required}
+      - MAIL_FROM=${MAIL_FROM:?MAIL_FROM is required}
     depends_on:
       postgres:
         condition: service_healthy
-      mail:
-        condition: service_started
     networks:
       - app-network
 
