@@ -229,8 +229,10 @@ export function ResumeEditorPage() {
   }
 
   return (
-    <Stack gap="lg">
-      <Group justify="space-between" gap="md" wrap="nowrap">
+    // On wide screens the editor fills the viewport (minus the shell's padding)
+    // and the settings and the preview scroll on their own.
+    <Stack gap="lg" className="lg:h-[calc(100dvh-3rem)]">
+      <Group justify="space-between" gap="md" wrap="nowrap" className="shrink-0">
         <Group gap="sm" wrap="nowrap" className="min-w-0">
           <ActionIcon
             component={Link}
@@ -260,8 +262,8 @@ export function ResumeEditorPage() {
         </Button>
       </Group>
 
-      <div className="grid items-start gap-6 lg:grid-cols-[360px_minmax(0,1fr)]">
-        <Stack gap="md" className="lg:sticky lg:top-4">
+      <div className="grid items-start gap-6 lg:min-h-0 lg:flex-1 lg:grid-cols-[360px_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)] lg:items-stretch">
+        <Stack gap="md" className="lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain">
           <Paper withBorder radius="lg" p="md">
             <Stack gap="sm">
               <TextInput
@@ -369,19 +371,21 @@ export function ResumeEditorPage() {
           )}
         </Stack>
 
-        {template && profile && (
-          <ResumePreview
-            templateId={template.id}
-            settings={{
-              ...settingsToSave(template, draft.settings),
-              // A resume without a language is shown as the editor shows it.
-              language: shown?.language,
-            }}
-            data={profile.content}
-            title={tr("resumeEditor.previewTitle")}
-            failedText={tr("resumeEditor.previewFailed")}
-          />
-        )}
+        <div className="lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain">
+          {template && profile && (
+            <ResumePreview
+              templateId={template.id}
+              settings={{
+                ...settingsToSave(template, draft.settings),
+                // A resume without a language is shown as the editor shows it.
+                language: shown?.language,
+              }}
+              data={profile.content}
+              title={tr("resumeEditor.previewTitle")}
+              failedText={tr("resumeEditor.previewFailed")}
+            />
+          )}
+        </div>
       </div>
     </Stack>
   );
