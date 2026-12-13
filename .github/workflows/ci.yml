@@ -54,6 +54,10 @@ jobs:
           JWT_PRIVATE_KEY: ci
           JWT_REFRESH_SECRET: ci
           TUNNEL_TOKEN: ci
+          SMTP_HOST: ci
+          SMTP_USER: ci
+          SMTP_PASS: ci
+          MAIL_FROM: ci
         run: docker compose config --quiet
 
   # After every green push to main: arm64 images to GHCR, which the deployer on the server pulls (deploy/README.md).
