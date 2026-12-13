@@ -9,8 +9,9 @@ Repository-wide rules are in the root `AGENTS.md`.
 - `GET /api/render/templates`: the built-in templates with their name and description in every resume language
   (`locales`) and the settings each offers with their defaults. This is the template catalog: the workplace picks
   templates from it and the api stores only the chosen id.
-- `POST /api/render/preview` with `{ templateId, settings?, data }`: the HTML document (`text/html`). Both need an access
-  token (`CommonJwtAuthGuard`).
+- `POST /api/render/preview` with `{ templateId, settings?, data }`: the HTML document (`text/html`).
+- `GET /api/render/sample`: the sample resume (`src/render/sample-resume.ts`) as JSON, which the workplace's templates
+  page shows every template with. These three need an access token (`CommonJwtAuthGuard`).
 - `GET /api/render/fonts/:family/:file`: font files of `@fontsource` packages, public, with CORS `*` (the preview runs in a
   sandboxed iframe with an opaque origin). Excluded from Swagger.
 
@@ -45,10 +46,12 @@ Repository-wide rules are in the root `AGENTS.md`.
 - Steer page breaks with attributes (see `packages/resume-paginator/src/dom-host.ts`): `data-pg-avoid` keeps an element
   on one page when it fits on one (work entries, projects); `data-pg-keep` keeps it with the start of the next element
   (headings `h1`–`h6` do this anyway); `data-pg="block"` makes an element unbreakable (tag rows, flex rows are
-  already). Copies that continue on a new page get `data-pg-continued`: style them (no top padding, no list bullet).
+  already). An element with `data-pg-avoid` that holds others with it (a work entry with its projects) is not moved
+  whole: it is split between them and only they move, so a long first entry stays beside the summary. Copies that continue on a new page get `data-pg-continued`: style them (no top padding, no list bullet).
 - Every template shows every field of JSON Resume v1.0.0 and the cvkeeper additions (`work[].keywords`, projects
   nested by `workId`), including volunteer, awards, certificates, publications, interests and references (the
   `extras` sections). The exceptions on purpose: `basics.location.address` and `postalCode` (private, the view
   model does not expose them) and `meta`. A field added to the view model goes into all templates at once.
-- `src/render/sample-resume.ts` is a made-up resume that fills every field; `render.service.spec.ts` checks that each
-  template shows them. Render it with every template after a change and look at the page breaks.
+- `src/render/sample-resume.ts` is a made-up English resume that fills every field, with work entries with two projects,
+  one and none, and grouped skills; `render.service.spec.ts` checks that each template shows them. It is also the
+  public example of the templates, so keep it realistic. Render it with every template after a change and look at the page breaks.
