@@ -131,8 +131,12 @@
       "link": "Link",
       "remove": "Remove",
       "hint": "PNG, JPEG or WebP. Saved inside the resume, shrunk to 400 px.",
-      "tooLarge": "The image is too large",
-      "unreadable": "Could not read this image"
+      "problems": {
+        "unsupported": "{format} files are not supported: use PNG, JPEG or WebP",
+        "tooBig": "The file is {sizeMb} MB; the limit is {maxMb} MB",
+        "unreadable": "The file is damaged or is not an image",
+        "cannotShrink": "Could not shrink this image enough: try a smaller one"
+      }
     },
     "tags": {
       "tooMany": "At most {limit} items",

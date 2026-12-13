@@ -10,7 +10,12 @@ import {
   TextInput,
 } from "@mantine/core";
 import { ImageUp, Link2, Trash2 } from "lucide-react";
-import { photoToDataUrl, PhotoTooLargeError } from "../model/image";
+import {
+  PHOTO_TYPES,
+  PhotoError,
+  photoToDataUrl,
+  type PhotoProblem,
+} from "../model/image";
 import { normalizeDateInput } from "../model/dates";
 import { splitListItems } from "../model/lines";
 import { schemaAt } from "../model/schema";
@@ -217,11 +222,10 @@ export function ImageField({ path, label }: FieldProps) {
       field.set(await photoToDataUrl(file, maxLength));
       setLinkMode(false);
     } catch (error) {
-      setProblem(
-        error instanceof PhotoTooLargeError
-          ? tr("profileEditor.photo.tooLarge")
-          : tr("profileEditor.photo.unreadable"),
-      );
+      const problem: PhotoProblem =
+        error instanceof PhotoError ? error.problem : { kind: "unreadable" };
+      if (!(error instanceof PhotoError)) console.error(error);
+      setProblem(tr(`profileEditor.photo.problems.${problem.kind}`, problem));
     } finally {
       setBusy(false);
     }
@@ -236,7 +240,7 @@ export function ImageField({ path, label }: FieldProps) {
         <Avatar src={value || null} size={88} radius="md" />
         <Stack gap={6}>
           <Group gap="xs">
-            <FileButton onChange={upload} accept="image/png,image/jpeg,image/webp">
+            <FileButton onChange={upload} accept={PHOTO_TYPES.join(",")}>
               {(props) => (
                 <Button
                   {...props}
