@@ -22,7 +22,7 @@ NestJS auth service with Prisma (port 3001). The only service that issues tokens
 - `forgot-password` + `reset-password` set a new password with a code and revoke all refresh tokens.
 - Codes live in `EmailCode` (SHA-256 hash only), managed by `src/email-codes/email-code.service.ts`: 15 minutes, 5 attempts, one new code per user and purpose a minute.
 - `resend-verification` and `forgot-password` answer success whether or not the account exists; keep it that way.
-- Mail goes over SMTP (`nodemailer`, `src/mail`), configured by `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM`. Without `SMTP_HOST` the emails are only logged, and in production (`NODE_ENV=production`) the service refuses to start. Locally use Mailpit from `docker-compose.dev.yml` (SMTP on `localhost:1025`).
+- Mail goes over SMTP (`nodemailer`, `src/mail`), configured by `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM`. Without `SMTP_HOST` the emails are only logged, and in production (`NODE_ENV=production`) the service refuses to start. Locally use Mailpit from `docker-compose.dev.yml` (SMTP on `localhost:1025`). Production (`deploy/docker-compose.yml`) sends straight to Resend's SMTP (`deploy/README.md`, Mail).
 
 ## Rate limits
 
