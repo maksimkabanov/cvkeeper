@@ -1,55 +1,46 @@
+# The whole stack, built from this checkout: docker compose up --build
+# Needs a root .env (see .env.example). Site: http://localhost, mail: http://localhost:8025.
+# For a server use docker-compose.prod.yml.
+
+# Its own project name, so it never touches the containers and volume of docker-compose.dev.yml
+name: cvkeeper-stack
+
 volumes:
   postgres_data:
 
 services:
+  # One server with the databases cvkeeper_api and cvkeeper_auth (init-dbs.sql, run on first start only)
   postgres:
     image: postgres:16-alpine
-    container_name: postgres_db
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-admin}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      POSTGRES_DB: ${POSTGRES_DB}
-    # Open  5432 only if we need external access from host machine, otherwise it's not needed
-    ports:
-      - "5432:5432"
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
     volumes:
-      # Database data volume to persist data across container restarts
       - postgres_data:/var/lib/postgresql/data
-      # Automatically initialize the database with SQL scripts (if needed)
       - ./init-dbs.sql:/docker-entrypoint-initdb.d/init-dbs.sql:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U admin -d default_db"]
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\""]
       interval: 3s
       timeout: 3s
-      retries: 5
+      retries: 10
     networks:
       - app-network
 
-  gateway:
-    build: ./apps/gateway
+  # Catches all outgoing mail: http://localhost:8025
+  mailpit:
+    image: axllent/mailpit:latest
     ports:
-      - "80:80"
-    depends_on:
-      - web
-      - auth
-      - api
-      - renderer
+      - "8025:8025" # Web UI
     networks:
       - app-network
 
-  docs:
-    image: swaggerapi/swagger-ui
-    container_name: cvkeeper-docs
-    environment:
-      URLS: "[{ url: '/docs/auth/', name: 'Auth Service' }, { url: '/docs/core/', name: 'Core API' }]"
-    networks:
-      - app-network
-
+  # Applies its migrations on start
   auth:
-    build: ./apps/auth
+    build:
+      context: .
+      dockerfile: ./apps/auth/Dockerfile
     environment:
-      # Connect to the "postgres" container and port 5432 inside the Docker network
-      - DATABASE_URL=postgresql://${POSTGRES_USER:-admin}:${POSTGRES_PASSWORD}@postgres:5432/auth_db
+      - DATABASE_URL=postgresql://${POSTGRES_USER:-admin}:${POSTGRES_PASSWORD}@postgres:5432/cvkeeper_auth
       - JWT_PUBLIC_KEY=${JWT_PUBLIC_KEY:?JWT_PUBLIC_KEY is required}
       - JWT_PRIVATE_KEY=${JWT_PRIVATE_KEY:?JWT_PRIVATE_KEY is required}
       - JWT_REFRESH_SECRET=${JWT_REFRESH_SECRET:?JWT_REFRESH_SECRET is required}
@@ -62,29 +53,23 @@ services:
       - MAIL_FROM=${MAIL_FROM:-}
     depends_on:
       postgres:
-        condition: service_healthy # Wait for Postgres to be fully ready!
+        condition: service_healthy
       mailpit:
         condition: service_started
     networks:
       - app-network
 
-  # Catches all outgoing mail: http://localhost:8025
-  mailpit:
-    image: axllent/mailpit:latest
-    ports:
-      - "8025:8025" # Web UI
-    networks:
-      - app-network
-
+  # Applies its migrations on start
   api:
-    build: ./apps/api
+    build:
+      context: .
+      dockerfile: ./apps/api/Dockerfile
     environment:
-      # Connect to the "postgres" container and port 5432 inside the Docker network
-      - DATABASE_URL=postgresql://${POSTGRES_USER:-admin}:${POSTGRES_PASSWORD}@postgres:5432/auth_db
+      - DATABASE_URL=postgresql://${POSTGRES_USER:-admin}:${POSTGRES_PASSWORD}@postgres:5432/cvkeeper_api
       - JWT_PUBLIC_KEY=${JWT_PUBLIC_KEY:?JWT_PUBLIC_KEY is required}
     depends_on:
       postgres:
-        condition: service_healthy # Wait for Postgres to be fully ready!
+        condition: service_healthy
     networks:
       - app-network
 
@@ -101,7 +86,38 @@ services:
       - app-network
 
   web:
-    build: ./apps/web
+    build:
+      context: .
+      dockerfile: ./apps/web/Dockerfile
+    networks:
+      - app-network
+
+  workplace:
+    build:
+      context: .
+      dockerfile: ./apps/workplace/Dockerfile
+    networks:
+      - app-network
+
+  # Swagger UI of auth and api at http://localhost/docs/
+  docs:
+    image: swaggerapi/swagger-ui
+    environment:
+      URLS: "[{ url: '/docs/auth/', name: 'Auth Service' }, { url: '/docs/core/', name: 'Core API' }]"
+    networks:
+      - app-network
+
+  gateway:
+    build: ./apps/gateway
+    ports:
+      - "80:80"
+    depends_on:
+      - web
+      - workplace
+      - auth
+      - api
+      - renderer
+      - docs
     networks:
       - app-network
 
