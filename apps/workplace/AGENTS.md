@@ -8,6 +8,10 @@ The signed-in app (Vite + React, served under `/workplace`). Repository-wide rul
 - The profile editor (`src/features/profile-data`, pages `profiles` and `profile-editor`) and the resumes
   (`src/features/resumes`, pages `resumes` and `resume-editor`) use Mantine (`@mantine/core`, `modals`, `notifications`, loaded as the CSS layer `mantine` between Tailwind's `base` and `utilities`) and `@dnd-kit` for sortable lists and tags.
 
+- The profile editor's section forms live in `src/features/profile-data/components/sections/`: plain list sections are
+  entries of `LIST_SECTIONS` (`definitions.ts`) drawn by one generic form; `basics`, `work` and `projects` have their
+  own files. Add a plain list section as a `LIST_SECTIONS` entry, not a new file.
+
 ## Profile editor validation
 
 - Every limit of a JSON Resume document (lengths, item counts, URL/email formats, date patterns) comes from the API's OpenAPI document, exported as `@repo/api-client/openapi-schema.json` (`swagger-api.json`), so a change to the DTOs reaches the client with `pnpm api:generate`. Do not copy the limits into frontend code; add a rule to `EXTRA_FORMATS` in `src/features/profile-data/model/validate.ts` only for what OpenAPI cannot express.
