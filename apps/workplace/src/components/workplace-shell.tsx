@@ -80,10 +80,8 @@ function WorkplaceLayout({ children }: WorkplaceShellProps) {
 
   return (
     <div className="flex min-h-screen flex-col md:flex-row">
-      {/* Боковая панель навигации */}
       <aside className="border-b border-border/60 bg-muted/20 md:sticky md:top-0 md:h-screen md:w-56 md:shrink-0 md:overflow-y-auto md:border-b-0 md:border-r">
         <div className="flex h-14 items-center gap-2 border-b border-border/40 px-4 md:h-16">
-          {/* Ссылка на главную страницу основного сайта */}
           <a
             href="/"
             className="flex items-center gap-2 rounded-sm transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -123,7 +121,6 @@ function WorkplaceLayout({ children }: WorkplaceShellProps) {
         </div>
       </aside>
 
-      {/* Основная область контента */}
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex h-14 items-center justify-end gap-2 border-b border-border/40 px-4 md:hidden">
           <LanguageSelector label={t("nav.language")} />

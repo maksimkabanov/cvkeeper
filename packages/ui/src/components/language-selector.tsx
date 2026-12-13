@@ -29,13 +29,9 @@ export function LanguageSelector({
   const activeLocale: Locale = currentLocale || contextLocale || "ru";
 
   const handleSelect = (newLocale: Locale) => {
-    // 1. Меняем в контексте SPA/i18n
     setLocale(newLocale);
-
-    // 2. Если мы в Next.js — сработает переданный редирект
-    if (onLanguageChange) {
-      onLanguageChange(newLocale);
-    }
+    // Lets the host app react too, e.g. Next.js moving to the new locale's URL.
+    onLanguageChange?.(newLocale);
   };
 
   return (

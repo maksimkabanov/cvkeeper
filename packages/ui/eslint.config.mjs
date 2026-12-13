@@ -9,7 +9,7 @@ export default [
     languageOptions: {
       parserOptions: {
         projectService: true,
-        tsconfigRootDir: __dirname, // Указывает на корень, где лежит конфигурация
+        tsconfigRootDir: __dirname,
       },
     },
   },
