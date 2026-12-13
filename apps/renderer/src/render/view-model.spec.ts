@@ -44,6 +44,27 @@ describe('buildView', () => {
     ]);
   });
 
+  it('shows only the keywords of a single skill', () => {
+    const view = buildView(
+      {
+        skills: [
+          { name: 'Frontend', level: 'Expert', keywords: ['React', 'CSS'] },
+        ],
+      },
+      settings,
+      now,
+    );
+    expect(view.skillTags).toEqual(['React', 'CSS']);
+    expect(view.skillGroups).toEqual([]);
+
+    const nameOnly = buildView(
+      { skills: [{ name: 'Go', level: 'Junior' }] },
+      settings,
+      now,
+    );
+    expect(nameOnly.skillTags).toEqual(['Go (Junior)']);
+  });
+
   it('gives profiles a brand icon and a label', () => {
     const view = buildView(
       {

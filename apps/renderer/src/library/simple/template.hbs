@@ -36,6 +36,21 @@
   </section>
   {{/if}}
 
+  {{#if skillTags.length}}
+  <section class="cv-section">
+    <h2>{{labels.skills}}</h2>
+    <div data-pg="block">{{> tags items=skillTags}}</div>
+  </section>
+  {{/if}}
+  {{#if skillGroups.length}}
+  <section class="cv-section">
+    <h2>{{labels.skills}}</h2>
+    {{#each skillGroups}}
+    <div class="cv-skill-group" data-pg="block"><span class="cv-strong">{{name}}{{#if level}} ({{level}}){{/if}}{{#if keywords.length}}:{{/if}}</span>{{#if keywords.length}} {{> tags items=keywords}}{{/if}}</div>
+    {{/each}}
+  </section>
+  {{/if}}
+
   {{#if work.length}}
   <section class="cv-section">
     <h2>{{labels.work}}{{#if workDuration}} · {{workDuration}}{{/if}}</h2>
@@ -91,21 +106,6 @@
       {{#if score}}<div>{{score}}</div>{{/if}}
       {{> courses items=courses}}
     </div>
-    {{/each}}
-  </section>
-  {{/if}}
-
-  {{#if skillTags.length}}
-  <section class="cv-section">
-    <h2>{{labels.skills}}</h2>
-    <div data-pg="block">{{> tags items=skillTags}}</div>
-  </section>
-  {{/if}}
-  {{#if skillGroups.length}}
-  <section class="cv-section">
-    <h2>{{labels.skills}}</h2>
-    {{#each skillGroups}}
-    <div class="cv-skill-group" data-pg="block"><span class="cv-strong">{{name}}{{#if level}} ({{level}}){{/if}}{{#if keywords.length}}:{{/if}}</span>{{#if keywords.length}} {{> tags items=keywords}}{{/if}}</div>
     {{/each}}
   </section>
   {{/if}}
