@@ -1,6 +1,6 @@
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { ApiProperty } from '@nestjs/swagger';
 
-export class Template {
+export class Resume {
   @ApiProperty({ type: String })
   id: string;
 
@@ -8,10 +8,13 @@ export class Template {
   title: string;
 
   @ApiProperty({ type: String })
-  basePreset: string;
+  profileDataId: string;
 
-  @ApiPropertyOptional({ type: String })
-  handlebarsCode?: string;
+  @ApiProperty({ type: String })
+  templateId: string;
+
+  @ApiProperty({ type: Object })
+  settings: object = {};
 
   @ApiProperty({ type: String })
   orgId: string;

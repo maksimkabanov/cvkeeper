@@ -30,10 +30,11 @@ export type Membership = $Result.DefaultSelection<Prisma.$MembershipPayload>
  */
 export type ProfileData = $Result.DefaultSelection<Prisma.$ProfileDataPayload>
 /**
- * Model Template
- * 
+ * Model Resume
+ * A resume: profile data shown with a built-in template of the renderer
+ * (`templateId` is the template's folder name) and its settings.
  */
-export type Template = $Result.DefaultSelection<Prisma.$TemplatePayload>
+export type Resume = $Result.DefaultSelection<Prisma.$ResumePayload>
 
 /**
  * Enums
@@ -217,14 +218,14 @@ export class PrismaClient<
   get profileData(): Prisma.ProfileDataDelegate<ExtArgs, ClientOptions>;
 
   /**
-   * `prisma.template`: Exposes CRUD operations for the **Template** model.
+   * `prisma.resume`: Exposes CRUD operations for the **Resume** model.
     * Example usage:
     * ```ts
-    * // Fetch zero or more Templates
-    * const templates = await prisma.template.findMany()
+    * // Fetch zero or more Resumes
+    * const resumes = await prisma.resume.findMany()
     * ```
     */
-  get template(): Prisma.TemplateDelegate<ExtArgs, ClientOptions>;
+  get resume(): Prisma.ResumeDelegate<ExtArgs, ClientOptions>;
 }
 
 export namespace Prisma {
@@ -675,7 +676,7 @@ export namespace Prisma {
     Organization: 'Organization',
     Membership: 'Membership',
     ProfileData: 'ProfileData',
-    Template: 'Template'
+    Resume: 'Resume'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -691,7 +692,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "organization" | "membership" | "profileData" | "template"
+      modelProps: "organization" | "membership" | "profileData" | "resume"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -917,77 +918,77 @@ export namespace Prisma {
           }
         }
       }
-      Template: {
-        payload: Prisma.$TemplatePayload<ExtArgs>
-        fields: Prisma.TemplateFieldRefs
+      Resume: {
+        payload: Prisma.$ResumePayload<ExtArgs>
+        fields: Prisma.ResumeFieldRefs
         operations: {
           findUnique: {
-            args: Prisma.TemplateFindUniqueArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$TemplatePayload> | null
+            args: Prisma.ResumeFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ResumePayload> | null
           }
           findUniqueOrThrow: {
-            args: Prisma.TemplateFindUniqueOrThrowArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$TemplatePayload>
+            args: Prisma.ResumeFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ResumePayload>
           }
           findFirst: {
-            args: Prisma.TemplateFindFirstArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$TemplatePayload> | null
+            args: Prisma.ResumeFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ResumePayload> | null
           }
           findFirstOrThrow: {
-            args: Prisma.TemplateFindFirstOrThrowArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$TemplatePayload>
+            args: Prisma.ResumeFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ResumePayload>
           }
           findMany: {
-            args: Prisma.TemplateFindManyArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$TemplatePayload>[]
+            args: Prisma.ResumeFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ResumePayload>[]
           }
           create: {
-            args: Prisma.TemplateCreateArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$TemplatePayload>
+            args: Prisma.ResumeCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ResumePayload>
           }
           createMany: {
-            args: Prisma.TemplateCreateManyArgs<ExtArgs>
+            args: Prisma.ResumeCreateManyArgs<ExtArgs>
             result: BatchPayload
           }
           createManyAndReturn: {
-            args: Prisma.TemplateCreateManyAndReturnArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$TemplatePayload>[]
+            args: Prisma.ResumeCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ResumePayload>[]
           }
           delete: {
-            args: Prisma.TemplateDeleteArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$TemplatePayload>
+            args: Prisma.ResumeDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ResumePayload>
           }
           update: {
-            args: Prisma.TemplateUpdateArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$TemplatePayload>
+            args: Prisma.ResumeUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ResumePayload>
           }
           deleteMany: {
-            args: Prisma.TemplateDeleteManyArgs<ExtArgs>
+            args: Prisma.ResumeDeleteManyArgs<ExtArgs>
             result: BatchPayload
           }
           updateMany: {
-            args: Prisma.TemplateUpdateManyArgs<ExtArgs>
+            args: Prisma.ResumeUpdateManyArgs<ExtArgs>
             result: BatchPayload
           }
           updateManyAndReturn: {
-            args: Prisma.TemplateUpdateManyAndReturnArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$TemplatePayload>[]
+            args: Prisma.ResumeUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ResumePayload>[]
           }
           upsert: {
-            args: Prisma.TemplateUpsertArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$TemplatePayload>
+            args: Prisma.ResumeUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ResumePayload>
           }
           aggregate: {
-            args: Prisma.TemplateAggregateArgs<ExtArgs>
-            result: $Utils.Optional<AggregateTemplate>
+            args: Prisma.ResumeAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateResume>
           }
           groupBy: {
-            args: Prisma.TemplateGroupByArgs<ExtArgs>
-            result: $Utils.Optional<TemplateGroupByOutputType>[]
+            args: Prisma.ResumeGroupByArgs<ExtArgs>
+            result: $Utils.Optional<ResumeGroupByOutputType>[]
           }
           count: {
-            args: Prisma.TemplateCountArgs<ExtArgs>
-            result: $Utils.Optional<TemplateCountAggregateOutputType> | number
+            args: Prisma.ResumeCountArgs<ExtArgs>
+            result: $Utils.Optional<ResumeCountAggregateOutputType> | number
           }
         }
       }
@@ -1117,7 +1118,7 @@ export namespace Prisma {
     organization?: OrganizationOmit
     membership?: MembershipOmit
     profileData?: ProfileDataOmit
-    template?: TemplateOmit
+    resume?: ResumeOmit
   }
 
   /* Types for Logging */
@@ -1200,13 +1201,13 @@ export namespace Prisma {
   export type OrganizationCountOutputType = {
     memberships: number
     profileData: number
-    templates: number
+    resumes: number
   }
 
   export type OrganizationCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     memberships?: boolean | OrganizationCountOutputTypeCountMembershipsArgs
     profileData?: boolean | OrganizationCountOutputTypeCountProfileDataArgs
-    templates?: boolean | OrganizationCountOutputTypeCountTemplatesArgs
+    resumes?: boolean | OrganizationCountOutputTypeCountResumesArgs
   }
 
   // Custom InputTypes
@@ -1237,8 +1238,39 @@ export namespace Prisma {
   /**
    * OrganizationCountOutputType without action
    */
-  export type OrganizationCountOutputTypeCountTemplatesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    where?: TemplateWhereInput
+  export type OrganizationCountOutputTypeCountResumesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: ResumeWhereInput
+  }
+
+
+  /**
+   * Count Type ProfileDataCountOutputType
+   */
+
+  export type ProfileDataCountOutputType = {
+    resumes: number
+  }
+
+  export type ProfileDataCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    resumes?: boolean | ProfileDataCountOutputTypeCountResumesArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * ProfileDataCountOutputType without action
+   */
+  export type ProfileDataCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ProfileDataCountOutputType
+     */
+    select?: ProfileDataCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * ProfileDataCountOutputType without action
+   */
+  export type ProfileDataCountOutputTypeCountResumesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: ResumeWhereInput
   }
 
 
@@ -1420,7 +1452,7 @@ export namespace Prisma {
     updatedAt?: boolean
     memberships?: boolean | Organization$membershipsArgs<ExtArgs>
     profileData?: boolean | Organization$profileDataArgs<ExtArgs>
-    templates?: boolean | Organization$templatesArgs<ExtArgs>
+    resumes?: boolean | Organization$resumesArgs<ExtArgs>
     _count?: boolean | OrganizationCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["organization"]>
 
@@ -1455,7 +1487,7 @@ export namespace Prisma {
   export type OrganizationInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     memberships?: boolean | Organization$membershipsArgs<ExtArgs>
     profileData?: boolean | Organization$profileDataArgs<ExtArgs>
-    templates?: boolean | Organization$templatesArgs<ExtArgs>
+    resumes?: boolean | Organization$resumesArgs<ExtArgs>
     _count?: boolean | OrganizationCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type OrganizationIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
@@ -1466,7 +1498,7 @@ export namespace Prisma {
     objects: {
       memberships: Prisma.$MembershipPayload<ExtArgs>[]
       profileData: Prisma.$ProfileDataPayload<ExtArgs>[]
-      templates: Prisma.$TemplatePayload<ExtArgs>[]
+      resumes: Prisma.$ResumePayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -1875,7 +1907,7 @@ export namespace Prisma {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     memberships<T extends Organization$membershipsArgs<ExtArgs> = {}>(args?: Subset<T, Organization$membershipsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$MembershipPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     profileData<T extends Organization$profileDataArgs<ExtArgs> = {}>(args?: Subset<T, Organization$profileDataArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ProfileDataPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-    templates<T extends Organization$templatesArgs<ExtArgs> = {}>(args?: Subset<T, Organization$templatesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TemplatePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    resumes<T extends Organization$resumesArgs<ExtArgs> = {}>(args?: Subset<T, Organization$resumesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ResumePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2352,27 +2384,27 @@ export namespace Prisma {
   }
 
   /**
-   * Organization.templates
+   * Organization.resumes
    */
-  export type Organization$templatesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type Organization$resumesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
-     * Select specific fields to fetch from the Template
+     * Select specific fields to fetch from the Resume
      */
-    select?: TemplateSelect<ExtArgs> | null
+    select?: ResumeSelect<ExtArgs> | null
     /**
-     * Omit specific fields from the Template
+     * Omit specific fields from the Resume
      */
-    omit?: TemplateOmit<ExtArgs> | null
+    omit?: ResumeOmit<ExtArgs> | null
     /**
      * Choose, which related nodes to fetch as well
      */
-    include?: TemplateInclude<ExtArgs> | null
-    where?: TemplateWhereInput
-    orderBy?: TemplateOrderByWithRelationInput | TemplateOrderByWithRelationInput[]
-    cursor?: TemplateWhereUniqueInput
+    include?: ResumeInclude<ExtArgs> | null
+    where?: ResumeWhereInput
+    orderBy?: ResumeOrderByWithRelationInput | ResumeOrderByWithRelationInput[]
+    cursor?: ResumeWhereUniqueInput
     take?: number
     skip?: number
-    distinct?: TemplateScalarFieldEnum | TemplateScalarFieldEnum[]
+    distinct?: ResumeScalarFieldEnum | ResumeScalarFieldEnum[]
   }
 
   /**
@@ -3621,6 +3653,8 @@ export namespace Prisma {
     createdAt?: boolean
     updatedAt?: boolean
     organization?: boolean | OrganizationDefaultArgs<ExtArgs>
+    resumes?: boolean | ProfileData$resumesArgs<ExtArgs>
+    _count?: boolean | ProfileDataCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["profileData"]>
 
   export type ProfileDataSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -3658,6 +3692,8 @@ export namespace Prisma {
   export type ProfileDataOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "title" | "content" | "orgId" | "createdById" | "createdAt" | "updatedAt", ExtArgs["result"]["profileData"]>
   export type ProfileDataInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     organization?: boolean | OrganizationDefaultArgs<ExtArgs>
+    resumes?: boolean | ProfileData$resumesArgs<ExtArgs>
+    _count?: boolean | ProfileDataCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type ProfileDataIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     organization?: boolean | OrganizationDefaultArgs<ExtArgs>
@@ -3670,6 +3706,7 @@ export namespace Prisma {
     name: "ProfileData"
     objects: {
       organization: Prisma.$OrganizationPayload<ExtArgs>
+      resumes: Prisma.$ResumePayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -4074,6 +4111,7 @@ export namespace Prisma {
   export interface Prisma__ProfileDataClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     organization<T extends OrganizationDefaultArgs<ExtArgs> = {}>(args?: Subset<T, OrganizationDefaultArgs<ExtArgs>>): Prisma__OrganizationClient<$Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    resumes<T extends ProfileData$resumesArgs<ExtArgs> = {}>(args?: Subset<T, ProfileData$resumesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ResumePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -4511,6 +4549,30 @@ export namespace Prisma {
   }
 
   /**
+   * ProfileData.resumes
+   */
+  export type ProfileData$resumesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Resume
+     */
+    select?: ResumeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Resume
+     */
+    omit?: ResumeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ResumeInclude<ExtArgs> | null
+    where?: ResumeWhereInput
+    orderBy?: ResumeOrderByWithRelationInput | ResumeOrderByWithRelationInput[]
+    cursor?: ResumeWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: ResumeScalarFieldEnum | ResumeScalarFieldEnum[]
+  }
+
+  /**
    * ProfileData without action
    */
   export type ProfileDataDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -4530,42 +4592,43 @@ export namespace Prisma {
 
 
   /**
-   * Model Template
+   * Model Resume
    */
 
-  export type AggregateTemplate = {
-    _count: TemplateCountAggregateOutputType | null
-    _min: TemplateMinAggregateOutputType | null
-    _max: TemplateMaxAggregateOutputType | null
+  export type AggregateResume = {
+    _count: ResumeCountAggregateOutputType | null
+    _min: ResumeMinAggregateOutputType | null
+    _max: ResumeMaxAggregateOutputType | null
   }
 
-  export type TemplateMinAggregateOutputType = {
+  export type ResumeMinAggregateOutputType = {
     id: string | null
     title: string | null
-    basePreset: string | null
-    handlebarsCode: string | null
+    profileDataId: string | null
+    templateId: string | null
     orgId: string | null
     createdById: string | null
     createdAt: Date | null
     updatedAt: Date | null
   }
 
-  export type TemplateMaxAggregateOutputType = {
+  export type ResumeMaxAggregateOutputType = {
     id: string | null
     title: string | null
-    basePreset: string | null
-    handlebarsCode: string | null
+    profileDataId: string | null
+    templateId: string | null
     orgId: string | null
     createdById: string | null
     createdAt: Date | null
     updatedAt: Date | null
   }
 
-  export type TemplateCountAggregateOutputType = {
+  export type ResumeCountAggregateOutputType = {
     id: number
     title: number
-    basePreset: number
-    handlebarsCode: number
+    profileDataId: number
+    templateId: number
+    settings: number
     orgId: number
     createdById: number
     createdAt: number
@@ -4574,33 +4637,34 @@ export namespace Prisma {
   }
 
 
-  export type TemplateMinAggregateInputType = {
+  export type ResumeMinAggregateInputType = {
     id?: true
     title?: true
-    basePreset?: true
-    handlebarsCode?: true
+    profileDataId?: true
+    templateId?: true
     orgId?: true
     createdById?: true
     createdAt?: true
     updatedAt?: true
   }
 
-  export type TemplateMaxAggregateInputType = {
+  export type ResumeMaxAggregateInputType = {
     id?: true
     title?: true
-    basePreset?: true
-    handlebarsCode?: true
+    profileDataId?: true
+    templateId?: true
     orgId?: true
     createdById?: true
     createdAt?: true
     updatedAt?: true
   }
 
-  export type TemplateCountAggregateInputType = {
+  export type ResumeCountAggregateInputType = {
     id?: true
     title?: true
-    basePreset?: true
-    handlebarsCode?: true
+    profileDataId?: true
+    templateId?: true
+    settings?: true
     orgId?: true
     createdById?: true
     createdAt?: true
@@ -4608,308 +4672,329 @@ export namespace Prisma {
     _all?: true
   }
 
-  export type TemplateAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type ResumeAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
-     * Filter which Template to aggregate.
+     * Filter which Resume to aggregate.
      */
-    where?: TemplateWhereInput
+    where?: ResumeWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
      * 
-     * Determine the order of Templates to fetch.
+     * Determine the order of Resumes to fetch.
      */
-    orderBy?: TemplateOrderByWithRelationInput | TemplateOrderByWithRelationInput[]
+    orderBy?: ResumeOrderByWithRelationInput | ResumeOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
      * 
      * Sets the start position
      */
-    cursor?: TemplateWhereUniqueInput
+    cursor?: ResumeWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
      * 
-     * Take `±n` Templates from the position of the cursor.
+     * Take `±n` Resumes from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
      * 
-     * Skip the first `n` Templates.
+     * Skip the first `n` Resumes.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
      * 
-     * Count returned Templates
+     * Count returned Resumes
     **/
-    _count?: true | TemplateCountAggregateInputType
+    _count?: true | ResumeCountAggregateInputType
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
      * 
      * Select which fields to find the minimum value
     **/
-    _min?: TemplateMinAggregateInputType
+    _min?: ResumeMinAggregateInputType
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
      * 
      * Select which fields to find the maximum value
     **/
-    _max?: TemplateMaxAggregateInputType
+    _max?: ResumeMaxAggregateInputType
   }
 
-  export type GetTemplateAggregateType<T extends TemplateAggregateArgs> = {
-        [P in keyof T & keyof AggregateTemplate]: P extends '_count' | 'count'
+  export type GetResumeAggregateType<T extends ResumeAggregateArgs> = {
+        [P in keyof T & keyof AggregateResume]: P extends '_count' | 'count'
       ? T[P] extends true
         ? number
-        : GetScalarType<T[P], AggregateTemplate[P]>
-      : GetScalarType<T[P], AggregateTemplate[P]>
+        : GetScalarType<T[P], AggregateResume[P]>
+      : GetScalarType<T[P], AggregateResume[P]>
   }
 
 
 
 
-  export type TemplateGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    where?: TemplateWhereInput
-    orderBy?: TemplateOrderByWithAggregationInput | TemplateOrderByWithAggregationInput[]
-    by: TemplateScalarFieldEnum[] | TemplateScalarFieldEnum
-    having?: TemplateScalarWhereWithAggregatesInput
+  export type ResumeGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: ResumeWhereInput
+    orderBy?: ResumeOrderByWithAggregationInput | ResumeOrderByWithAggregationInput[]
+    by: ResumeScalarFieldEnum[] | ResumeScalarFieldEnum
+    having?: ResumeScalarWhereWithAggregatesInput
     take?: number
     skip?: number
-    _count?: TemplateCountAggregateInputType | true
-    _min?: TemplateMinAggregateInputType
-    _max?: TemplateMaxAggregateInputType
+    _count?: ResumeCountAggregateInputType | true
+    _min?: ResumeMinAggregateInputType
+    _max?: ResumeMaxAggregateInputType
   }
 
-  export type TemplateGroupByOutputType = {
+  export type ResumeGroupByOutputType = {
     id: string
     title: string
-    basePreset: string
-    handlebarsCode: string | null
+    profileDataId: string
+    templateId: string
+    settings: JsonValue
     orgId: string
     createdById: string
     createdAt: Date
     updatedAt: Date
-    _count: TemplateCountAggregateOutputType | null
-    _min: TemplateMinAggregateOutputType | null
-    _max: TemplateMaxAggregateOutputType | null
+    _count: ResumeCountAggregateOutputType | null
+    _min: ResumeMinAggregateOutputType | null
+    _max: ResumeMaxAggregateOutputType | null
   }
 
-  type GetTemplateGroupByPayload<T extends TemplateGroupByArgs> = Prisma.PrismaPromise<
+  type GetResumeGroupByPayload<T extends ResumeGroupByArgs> = Prisma.PrismaPromise<
     Array<
-      PickEnumerable<TemplateGroupByOutputType, T['by']> &
+      PickEnumerable<ResumeGroupByOutputType, T['by']> &
         {
-          [P in ((keyof T) & (keyof TemplateGroupByOutputType))]: P extends '_count'
+          [P in ((keyof T) & (keyof ResumeGroupByOutputType))]: P extends '_count'
             ? T[P] extends boolean
               ? number
-              : GetScalarType<T[P], TemplateGroupByOutputType[P]>
-            : GetScalarType<T[P], TemplateGroupByOutputType[P]>
+              : GetScalarType<T[P], ResumeGroupByOutputType[P]>
+            : GetScalarType<T[P], ResumeGroupByOutputType[P]>
         }
       >
     >
 
 
-  export type TemplateSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+  export type ResumeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
     title?: boolean
-    basePreset?: boolean
-    handlebarsCode?: boolean
+    profileDataId?: boolean
+    templateId?: boolean
+    settings?: boolean
     orgId?: boolean
     createdById?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     organization?: boolean | OrganizationDefaultArgs<ExtArgs>
-  }, ExtArgs["result"]["template"]>
+    profileData?: boolean | ProfileDataDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["resume"]>
 
-  export type TemplateSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+  export type ResumeSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
     title?: boolean
-    basePreset?: boolean
-    handlebarsCode?: boolean
+    profileDataId?: boolean
+    templateId?: boolean
+    settings?: boolean
     orgId?: boolean
     createdById?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     organization?: boolean | OrganizationDefaultArgs<ExtArgs>
-  }, ExtArgs["result"]["template"]>
+    profileData?: boolean | ProfileDataDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["resume"]>
 
-  export type TemplateSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+  export type ResumeSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
     title?: boolean
-    basePreset?: boolean
-    handlebarsCode?: boolean
+    profileDataId?: boolean
+    templateId?: boolean
+    settings?: boolean
     orgId?: boolean
     createdById?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     organization?: boolean | OrganizationDefaultArgs<ExtArgs>
-  }, ExtArgs["result"]["template"]>
+    profileData?: boolean | ProfileDataDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["resume"]>
 
-  export type TemplateSelectScalar = {
+  export type ResumeSelectScalar = {
     id?: boolean
     title?: boolean
-    basePreset?: boolean
-    handlebarsCode?: boolean
+    profileDataId?: boolean
+    templateId?: boolean
+    settings?: boolean
     orgId?: boolean
     createdById?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type TemplateOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "title" | "basePreset" | "handlebarsCode" | "orgId" | "createdById" | "createdAt" | "updatedAt", ExtArgs["result"]["template"]>
-  export type TemplateInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type ResumeOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "title" | "profileDataId" | "templateId" | "settings" | "orgId" | "createdById" | "createdAt" | "updatedAt", ExtArgs["result"]["resume"]>
+  export type ResumeInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     organization?: boolean | OrganizationDefaultArgs<ExtArgs>
+    profileData?: boolean | ProfileDataDefaultArgs<ExtArgs>
   }
-  export type TemplateIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type ResumeIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     organization?: boolean | OrganizationDefaultArgs<ExtArgs>
+    profileData?: boolean | ProfileDataDefaultArgs<ExtArgs>
   }
-  export type TemplateIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type ResumeIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     organization?: boolean | OrganizationDefaultArgs<ExtArgs>
+    profileData?: boolean | ProfileDataDefaultArgs<ExtArgs>
   }
 
-  export type $TemplatePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    name: "Template"
+  export type $ResumePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "Resume"
     objects: {
       organization: Prisma.$OrganizationPayload<ExtArgs>
+      profileData: Prisma.$ProfileDataPayload<ExtArgs>
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
       title: string
-      basePreset: string
-      handlebarsCode: string | null
+      /**
+       * Profile data the resume shows. A profile used by resumes cannot be
+       * deleted (NoAction, checked at the end of the statement, so deleting the
+       * organization still cascades): the api answers 409 instead.
+       */
+      profileDataId: string
+      templateId: string
+      /**
+       * Render settings (accent colour, tag style, ...), see ResumeSettingsDto.
+       */
+      settings: Prisma.JsonValue
       orgId: string
       createdById: string
       createdAt: Date
       updatedAt: Date
-    }, ExtArgs["result"]["template"]>
+    }, ExtArgs["result"]["resume"]>
     composites: {}
   }
 
-  type TemplateGetPayload<S extends boolean | null | undefined | TemplateDefaultArgs> = $Result.GetResult<Prisma.$TemplatePayload, S>
+  type ResumeGetPayload<S extends boolean | null | undefined | ResumeDefaultArgs> = $Result.GetResult<Prisma.$ResumePayload, S>
 
-  type TemplateCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
-    Omit<TemplateFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
-      select?: TemplateCountAggregateInputType | true
+  type ResumeCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<ResumeFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: ResumeCountAggregateInputType | true
     }
 
-  export interface TemplateDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
-    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['Template'], meta: { name: 'Template' } }
+  export interface ResumeDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['Resume'], meta: { name: 'Resume' } }
     /**
-     * Find zero or one Template that matches the filter.
-     * @param {TemplateFindUniqueArgs} args - Arguments to find a Template
+     * Find zero or one Resume that matches the filter.
+     * @param {ResumeFindUniqueArgs} args - Arguments to find a Resume
      * @example
-     * // Get one Template
-     * const template = await prisma.template.findUnique({
+     * // Get one Resume
+     * const resume = await prisma.resume.findUnique({
      *   where: {
      *     // ... provide filter here
      *   }
      * })
      */
-    findUnique<T extends TemplateFindUniqueArgs>(args: SelectSubset<T, TemplateFindUniqueArgs<ExtArgs>>): Prisma__TemplateClient<$Result.GetResult<Prisma.$TemplatePayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    findUnique<T extends ResumeFindUniqueArgs>(args: SelectSubset<T, ResumeFindUniqueArgs<ExtArgs>>): Prisma__ResumeClient<$Result.GetResult<Prisma.$ResumePayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
 
     /**
-     * Find one Template that matches the filter or throw an error with `error.code='P2025'`
+     * Find one Resume that matches the filter or throw an error with `error.code='P2025'`
      * if no matches were found.
-     * @param {TemplateFindUniqueOrThrowArgs} args - Arguments to find a Template
+     * @param {ResumeFindUniqueOrThrowArgs} args - Arguments to find a Resume
      * @example
-     * // Get one Template
-     * const template = await prisma.template.findUniqueOrThrow({
+     * // Get one Resume
+     * const resume = await prisma.resume.findUniqueOrThrow({
      *   where: {
      *     // ... provide filter here
      *   }
      * })
      */
-    findUniqueOrThrow<T extends TemplateFindUniqueOrThrowArgs>(args: SelectSubset<T, TemplateFindUniqueOrThrowArgs<ExtArgs>>): Prisma__TemplateClient<$Result.GetResult<Prisma.$TemplatePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+    findUniqueOrThrow<T extends ResumeFindUniqueOrThrowArgs>(args: SelectSubset<T, ResumeFindUniqueOrThrowArgs<ExtArgs>>): Prisma__ResumeClient<$Result.GetResult<Prisma.$ResumePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
-     * Find the first Template that matches the filter.
+     * Find the first Resume that matches the filter.
      * Note, that providing `undefined` is treated as the value not being there.
      * Read more here: https://pris.ly/d/null-undefined
-     * @param {TemplateFindFirstArgs} args - Arguments to find a Template
+     * @param {ResumeFindFirstArgs} args - Arguments to find a Resume
      * @example
-     * // Get one Template
-     * const template = await prisma.template.findFirst({
+     * // Get one Resume
+     * const resume = await prisma.resume.findFirst({
      *   where: {
      *     // ... provide filter here
      *   }
      * })
      */
-    findFirst<T extends TemplateFindFirstArgs>(args?: SelectSubset<T, TemplateFindFirstArgs<ExtArgs>>): Prisma__TemplateClient<$Result.GetResult<Prisma.$TemplatePayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    findFirst<T extends ResumeFindFirstArgs>(args?: SelectSubset<T, ResumeFindFirstArgs<ExtArgs>>): Prisma__ResumeClient<$Result.GetResult<Prisma.$ResumePayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
 
     /**
-     * Find the first Template that matches the filter or
+     * Find the first Resume that matches the filter or
      * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
      * Note, that providing `undefined` is treated as the value not being there.
      * Read more here: https://pris.ly/d/null-undefined
-     * @param {TemplateFindFirstOrThrowArgs} args - Arguments to find a Template
+     * @param {ResumeFindFirstOrThrowArgs} args - Arguments to find a Resume
      * @example
-     * // Get one Template
-     * const template = await prisma.template.findFirstOrThrow({
+     * // Get one Resume
+     * const resume = await prisma.resume.findFirstOrThrow({
      *   where: {
      *     // ... provide filter here
      *   }
      * })
      */
-    findFirstOrThrow<T extends TemplateFindFirstOrThrowArgs>(args?: SelectSubset<T, TemplateFindFirstOrThrowArgs<ExtArgs>>): Prisma__TemplateClient<$Result.GetResult<Prisma.$TemplatePayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+    findFirstOrThrow<T extends ResumeFindFirstOrThrowArgs>(args?: SelectSubset<T, ResumeFindFirstOrThrowArgs<ExtArgs>>): Prisma__ResumeClient<$Result.GetResult<Prisma.$ResumePayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
-     * Find zero or more Templates that matches the filter.
+     * Find zero or more Resumes that matches the filter.
      * Note, that providing `undefined` is treated as the value not being there.
      * Read more here: https://pris.ly/d/null-undefined
-     * @param {TemplateFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @param {ResumeFindManyArgs} args - Arguments to filter and select certain fields only.
      * @example
-     * // Get all Templates
-     * const templates = await prisma.template.findMany()
+     * // Get all Resumes
+     * const resumes = await prisma.resume.findMany()
      * 
-     * // Get first 10 Templates
-     * const templates = await prisma.template.findMany({ take: 10 })
+     * // Get first 10 Resumes
+     * const resumes = await prisma.resume.findMany({ take: 10 })
      * 
      * // Only select the `id`
-     * const templateWithIdOnly = await prisma.template.findMany({ select: { id: true } })
+     * const resumeWithIdOnly = await prisma.resume.findMany({ select: { id: true } })
      * 
      */
-    findMany<T extends TemplateFindManyArgs>(args?: SelectSubset<T, TemplateFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TemplatePayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+    findMany<T extends ResumeFindManyArgs>(args?: SelectSubset<T, ResumeFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ResumePayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
 
     /**
-     * Create a Template.
-     * @param {TemplateCreateArgs} args - Arguments to create a Template.
+     * Create a Resume.
+     * @param {ResumeCreateArgs} args - Arguments to create a Resume.
      * @example
-     * // Create one Template
-     * const Template = await prisma.template.create({
+     * // Create one Resume
+     * const Resume = await prisma.resume.create({
      *   data: {
-     *     // ... data to create a Template
+     *     // ... data to create a Resume
      *   }
      * })
      * 
      */
-    create<T extends TemplateCreateArgs>(args: SelectSubset<T, TemplateCreateArgs<ExtArgs>>): Prisma__TemplateClient<$Result.GetResult<Prisma.$TemplatePayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+    create<T extends ResumeCreateArgs>(args: SelectSubset<T, ResumeCreateArgs<ExtArgs>>): Prisma__ResumeClient<$Result.GetResult<Prisma.$ResumePayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
-     * Create many Templates.
-     * @param {TemplateCreateManyArgs} args - Arguments to create many Templates.
+     * Create many Resumes.
+     * @param {ResumeCreateManyArgs} args - Arguments to create many Resumes.
      * @example
-     * // Create many Templates
-     * const template = await prisma.template.createMany({
+     * // Create many Resumes
+     * const resume = await prisma.resume.createMany({
      *   data: [
      *     // ... provide data here
      *   ]
      * })
      *     
      */
-    createMany<T extends TemplateCreateManyArgs>(args?: SelectSubset<T, TemplateCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+    createMany<T extends ResumeCreateManyArgs>(args?: SelectSubset<T, ResumeCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
 
     /**
-     * Create many Templates and returns the data saved in the database.
-     * @param {TemplateCreateManyAndReturnArgs} args - Arguments to create many Templates.
+     * Create many Resumes and returns the data saved in the database.
+     * @param {ResumeCreateManyAndReturnArgs} args - Arguments to create many Resumes.
      * @example
-     * // Create many Templates
-     * const template = await prisma.template.createManyAndReturn({
+     * // Create many Resumes
+     * const resume = await prisma.resume.createManyAndReturn({
      *   data: [
      *     // ... provide data here
      *   ]
      * })
      * 
-     * // Create many Templates and only return the `id`
-     * const templateWithIdOnly = await prisma.template.createManyAndReturn({
+     * // Create many Resumes and only return the `id`
+     * const resumeWithIdOnly = await prisma.resume.createManyAndReturn({
      *   select: { id: true },
      *   data: [
      *     // ... provide data here
@@ -4919,28 +5004,28 @@ export namespace Prisma {
      * Read more here: https://pris.ly/d/null-undefined
      * 
      */
-    createManyAndReturn<T extends TemplateCreateManyAndReturnArgs>(args?: SelectSubset<T, TemplateCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TemplatePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+    createManyAndReturn<T extends ResumeCreateManyAndReturnArgs>(args?: SelectSubset<T, ResumeCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ResumePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
 
     /**
-     * Delete a Template.
-     * @param {TemplateDeleteArgs} args - Arguments to delete one Template.
+     * Delete a Resume.
+     * @param {ResumeDeleteArgs} args - Arguments to delete one Resume.
      * @example
-     * // Delete one Template
-     * const Template = await prisma.template.delete({
+     * // Delete one Resume
+     * const Resume = await prisma.resume.delete({
      *   where: {
-     *     // ... filter to delete one Template
+     *     // ... filter to delete one Resume
      *   }
      * })
      * 
      */
-    delete<T extends TemplateDeleteArgs>(args: SelectSubset<T, TemplateDeleteArgs<ExtArgs>>): Prisma__TemplateClient<$Result.GetResult<Prisma.$TemplatePayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+    delete<T extends ResumeDeleteArgs>(args: SelectSubset<T, ResumeDeleteArgs<ExtArgs>>): Prisma__ResumeClient<$Result.GetResult<Prisma.$ResumePayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
-     * Update one Template.
-     * @param {TemplateUpdateArgs} args - Arguments to update one Template.
+     * Update one Resume.
+     * @param {ResumeUpdateArgs} args - Arguments to update one Resume.
      * @example
-     * // Update one Template
-     * const template = await prisma.template.update({
+     * // Update one Resume
+     * const resume = await prisma.resume.update({
      *   where: {
      *     // ... provide filter here
      *   },
@@ -4950,30 +5035,30 @@ export namespace Prisma {
      * })
      * 
      */
-    update<T extends TemplateUpdateArgs>(args: SelectSubset<T, TemplateUpdateArgs<ExtArgs>>): Prisma__TemplateClient<$Result.GetResult<Prisma.$TemplatePayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+    update<T extends ResumeUpdateArgs>(args: SelectSubset<T, ResumeUpdateArgs<ExtArgs>>): Prisma__ResumeClient<$Result.GetResult<Prisma.$ResumePayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
-     * Delete zero or more Templates.
-     * @param {TemplateDeleteManyArgs} args - Arguments to filter Templates to delete.
+     * Delete zero or more Resumes.
+     * @param {ResumeDeleteManyArgs} args - Arguments to filter Resumes to delete.
      * @example
-     * // Delete a few Templates
-     * const { count } = await prisma.template.deleteMany({
+     * // Delete a few Resumes
+     * const { count } = await prisma.resume.deleteMany({
      *   where: {
      *     // ... provide filter here
      *   }
      * })
      * 
      */
-    deleteMany<T extends TemplateDeleteManyArgs>(args?: SelectSubset<T, TemplateDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+    deleteMany<T extends ResumeDeleteManyArgs>(args?: SelectSubset<T, ResumeDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
 
     /**
-     * Update zero or more Templates.
+     * Update zero or more Resumes.
      * Note, that providing `undefined` is treated as the value not being there.
      * Read more here: https://pris.ly/d/null-undefined
-     * @param {TemplateUpdateManyArgs} args - Arguments to update one or more rows.
+     * @param {ResumeUpdateManyArgs} args - Arguments to update one or more rows.
      * @example
-     * // Update many Templates
-     * const template = await prisma.template.updateMany({
+     * // Update many Resumes
+     * const resume = await prisma.resume.updateMany({
      *   where: {
      *     // ... provide filter here
      *   },
@@ -4983,14 +5068,14 @@ export namespace Prisma {
      * })
      * 
      */
-    updateMany<T extends TemplateUpdateManyArgs>(args: SelectSubset<T, TemplateUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+    updateMany<T extends ResumeUpdateManyArgs>(args: SelectSubset<T, ResumeUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
 
     /**
-     * Update zero or more Templates and returns the data updated in the database.
-     * @param {TemplateUpdateManyAndReturnArgs} args - Arguments to update many Templates.
+     * Update zero or more Resumes and returns the data updated in the database.
+     * @param {ResumeUpdateManyAndReturnArgs} args - Arguments to update many Resumes.
      * @example
-     * // Update many Templates
-     * const template = await prisma.template.updateManyAndReturn({
+     * // Update many Resumes
+     * const resume = await prisma.resume.updateManyAndReturn({
      *   where: {
      *     // ... provide filter here
      *   },
@@ -4999,8 +5084,8 @@ export namespace Prisma {
      *   ]
      * })
      * 
-     * // Update zero or more Templates and only return the `id`
-     * const templateWithIdOnly = await prisma.template.updateManyAndReturn({
+     * // Update zero or more Resumes and only return the `id`
+     * const resumeWithIdOnly = await prisma.resume.updateManyAndReturn({
      *   select: { id: true },
      *   where: {
      *     // ... provide filter here
@@ -5013,56 +5098,56 @@ export namespace Prisma {
      * Read more here: https://pris.ly/d/null-undefined
      * 
      */
-    updateManyAndReturn<T extends TemplateUpdateManyAndReturnArgs>(args: SelectSubset<T, TemplateUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TemplatePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+    updateManyAndReturn<T extends ResumeUpdateManyAndReturnArgs>(args: SelectSubset<T, ResumeUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ResumePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
     /**
-     * Create or update one Template.
-     * @param {TemplateUpsertArgs} args - Arguments to update or create a Template.
+     * Create or update one Resume.
+     * @param {ResumeUpsertArgs} args - Arguments to update or create a Resume.
      * @example
-     * // Update or create a Template
-     * const template = await prisma.template.upsert({
+     * // Update or create a Resume
+     * const resume = await prisma.resume.upsert({
      *   create: {
-     *     // ... data to create a Template
+     *     // ... data to create a Resume
      *   },
      *   update: {
      *     // ... in case it already exists, update
      *   },
      *   where: {
-     *     // ... the filter for the Template we want to update
+     *     // ... the filter for the Resume we want to update
      *   }
      * })
      */
-    upsert<T extends TemplateUpsertArgs>(args: SelectSubset<T, TemplateUpsertArgs<ExtArgs>>): Prisma__TemplateClient<$Result.GetResult<Prisma.$TemplatePayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+    upsert<T extends ResumeUpsertArgs>(args: SelectSubset<T, ResumeUpsertArgs<ExtArgs>>): Prisma__ResumeClient<$Result.GetResult<Prisma.$ResumePayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
 
     /**
-     * Count the number of Templates.
+     * Count the number of Resumes.
      * Note, that providing `undefined` is treated as the value not being there.
      * Read more here: https://pris.ly/d/null-undefined
-     * @param {TemplateCountArgs} args - Arguments to filter Templates to count.
+     * @param {ResumeCountArgs} args - Arguments to filter Resumes to count.
      * @example
-     * // Count the number of Templates
-     * const count = await prisma.template.count({
+     * // Count the number of Resumes
+     * const count = await prisma.resume.count({
      *   where: {
-     *     // ... the filter for the Templates we want to count
+     *     // ... the filter for the Resumes we want to count
      *   }
      * })
     **/
-    count<T extends TemplateCountArgs>(
-      args?: Subset<T, TemplateCountArgs>,
+    count<T extends ResumeCountArgs>(
+      args?: Subset<T, ResumeCountArgs>,
     ): Prisma.PrismaPromise<
       T extends $Utils.Record<'select', any>
         ? T['select'] extends true
           ? number
-          : GetScalarType<T['select'], TemplateCountAggregateOutputType>
+          : GetScalarType<T['select'], ResumeCountAggregateOutputType>
         : number
     >
 
     /**
-     * Allows you to perform aggregations operations on a Template.
+     * Allows you to perform aggregations operations on a Resume.
      * Note, that providing `undefined` is treated as the value not being there.
      * Read more here: https://pris.ly/d/null-undefined
-     * @param {TemplateAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @param {ResumeAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
      * @example
      * // Ordered by age ascending
      * // Where email contains prisma.io
@@ -5082,13 +5167,13 @@ export namespace Prisma {
      *   take: 10,
      * })
     **/
-    aggregate<T extends TemplateAggregateArgs>(args: Subset<T, TemplateAggregateArgs>): Prisma.PrismaPromise<GetTemplateAggregateType<T>>
+    aggregate<T extends ResumeAggregateArgs>(args: Subset<T, ResumeAggregateArgs>): Prisma.PrismaPromise<GetResumeAggregateType<T>>
 
     /**
-     * Group by Template.
+     * Group by Resume.
      * Note, that providing `undefined` is treated as the value not being there.
      * Read more here: https://pris.ly/d/null-undefined
-     * @param {TemplateGroupByArgs} args - Group by arguments.
+     * @param {ResumeGroupByArgs} args - Group by arguments.
      * @example
      * // Group by city, order by createdAt, get count
      * const result = await prisma.user.groupBy({
@@ -5103,14 +5188,14 @@ export namespace Prisma {
      * 
     **/
     groupBy<
-      T extends TemplateGroupByArgs,
+      T extends ResumeGroupByArgs,
       HasSelectOrTake extends Or<
         Extends<'skip', Keys<T>>,
         Extends<'take', Keys<T>>
       >,
       OrderByArg extends True extends HasSelectOrTake
-        ? { orderBy: TemplateGroupByArgs['orderBy'] }
-        : { orderBy?: TemplateGroupByArgs['orderBy'] },
+        ? { orderBy: ResumeGroupByArgs['orderBy'] }
+        : { orderBy?: ResumeGroupByArgs['orderBy'] },
       OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
       ByFields extends MaybeTupleToUnion<T['by']>,
       ByValid extends Has<ByFields, OrderFields>,
@@ -5159,22 +5244,23 @@ export namespace Prisma {
             ? never
             : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
         }[OrderFields]
-    >(args: SubsetIntersection<T, TemplateGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetTemplateGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+    >(args: SubsetIntersection<T, ResumeGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetResumeGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
   /**
-   * Fields of the Template model
+   * Fields of the Resume model
    */
-  readonly fields: TemplateFieldRefs;
+  readonly fields: ResumeFieldRefs;
   }
 
   /**
-   * The delegate class that acts as a "Promise-like" for Template.
+   * The delegate class that acts as a "Promise-like" for Resume.
    * Why is this prefixed with `Prisma__`?
    * Because we want to prevent naming conflicts as mentioned in
    * https://github.com/prisma/prisma-client-js/issues/707
    */
-  export interface Prisma__TemplateClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+  export interface Prisma__ResumeClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     organization<T extends OrganizationDefaultArgs<ExtArgs> = {}>(args?: Subset<T, OrganizationDefaultArgs<ExtArgs>>): Prisma__OrganizationClient<$Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    profileData<T extends ProfileDataDefaultArgs<ExtArgs> = {}>(args?: Subset<T, ProfileDataDefaultArgs<ExtArgs>>): Prisma__ProfileDataClient<$Result.GetResult<Prisma.$ProfileDataPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -5201,433 +5287,434 @@ export namespace Prisma {
 
 
   /**
-   * Fields of the Template model
+   * Fields of the Resume model
    */
-  interface TemplateFieldRefs {
-    readonly id: FieldRef<"Template", 'String'>
-    readonly title: FieldRef<"Template", 'String'>
-    readonly basePreset: FieldRef<"Template", 'String'>
-    readonly handlebarsCode: FieldRef<"Template", 'String'>
-    readonly orgId: FieldRef<"Template", 'String'>
-    readonly createdById: FieldRef<"Template", 'String'>
-    readonly createdAt: FieldRef<"Template", 'DateTime'>
-    readonly updatedAt: FieldRef<"Template", 'DateTime'>
+  interface ResumeFieldRefs {
+    readonly id: FieldRef<"Resume", 'String'>
+    readonly title: FieldRef<"Resume", 'String'>
+    readonly profileDataId: FieldRef<"Resume", 'String'>
+    readonly templateId: FieldRef<"Resume", 'String'>
+    readonly settings: FieldRef<"Resume", 'Json'>
+    readonly orgId: FieldRef<"Resume", 'String'>
+    readonly createdById: FieldRef<"Resume", 'String'>
+    readonly createdAt: FieldRef<"Resume", 'DateTime'>
+    readonly updatedAt: FieldRef<"Resume", 'DateTime'>
   }
     
 
   // Custom InputTypes
   /**
-   * Template findUnique
+   * Resume findUnique
    */
-  export type TemplateFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type ResumeFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
-     * Select specific fields to fetch from the Template
+     * Select specific fields to fetch from the Resume
      */
-    select?: TemplateSelect<ExtArgs> | null
+    select?: ResumeSelect<ExtArgs> | null
     /**
-     * Omit specific fields from the Template
+     * Omit specific fields from the Resume
      */
-    omit?: TemplateOmit<ExtArgs> | null
+    omit?: ResumeOmit<ExtArgs> | null
     /**
      * Choose, which related nodes to fetch as well
      */
-    include?: TemplateInclude<ExtArgs> | null
+    include?: ResumeInclude<ExtArgs> | null
     /**
-     * Filter, which Template to fetch.
+     * Filter, which Resume to fetch.
      */
-    where: TemplateWhereUniqueInput
+    where: ResumeWhereUniqueInput
   }
 
   /**
-   * Template findUniqueOrThrow
+   * Resume findUniqueOrThrow
    */
-  export type TemplateFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type ResumeFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
-     * Select specific fields to fetch from the Template
+     * Select specific fields to fetch from the Resume
      */
-    select?: TemplateSelect<ExtArgs> | null
+    select?: ResumeSelect<ExtArgs> | null
     /**
-     * Omit specific fields from the Template
+     * Omit specific fields from the Resume
      */
-    omit?: TemplateOmit<ExtArgs> | null
+    omit?: ResumeOmit<ExtArgs> | null
     /**
      * Choose, which related nodes to fetch as well
      */
-    include?: TemplateInclude<ExtArgs> | null
+    include?: ResumeInclude<ExtArgs> | null
     /**
-     * Filter, which Template to fetch.
+     * Filter, which Resume to fetch.
      */
-    where: TemplateWhereUniqueInput
+    where: ResumeWhereUniqueInput
   }
 
   /**
-   * Template findFirst
+   * Resume findFirst
    */
-  export type TemplateFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type ResumeFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
-     * Select specific fields to fetch from the Template
+     * Select specific fields to fetch from the Resume
      */
-    select?: TemplateSelect<ExtArgs> | null
+    select?: ResumeSelect<ExtArgs> | null
     /**
-     * Omit specific fields from the Template
+     * Omit specific fields from the Resume
      */
-    omit?: TemplateOmit<ExtArgs> | null
+    omit?: ResumeOmit<ExtArgs> | null
     /**
      * Choose, which related nodes to fetch as well
      */
-    include?: TemplateInclude<ExtArgs> | null
+    include?: ResumeInclude<ExtArgs> | null
     /**
-     * Filter, which Template to fetch.
+     * Filter, which Resume to fetch.
      */
-    where?: TemplateWhereInput
+    where?: ResumeWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
      * 
-     * Determine the order of Templates to fetch.
+     * Determine the order of Resumes to fetch.
      */
-    orderBy?: TemplateOrderByWithRelationInput | TemplateOrderByWithRelationInput[]
+    orderBy?: ResumeOrderByWithRelationInput | ResumeOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
      * 
-     * Sets the position for searching for Templates.
+     * Sets the position for searching for Resumes.
      */
-    cursor?: TemplateWhereUniqueInput
+    cursor?: ResumeWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
      * 
-     * Take `±n` Templates from the position of the cursor.
+     * Take `±n` Resumes from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
      * 
-     * Skip the first `n` Templates.
+     * Skip the first `n` Resumes.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
      * 
-     * Filter by unique combinations of Templates.
+     * Filter by unique combinations of Resumes.
      */
-    distinct?: TemplateScalarFieldEnum | TemplateScalarFieldEnum[]
+    distinct?: ResumeScalarFieldEnum | ResumeScalarFieldEnum[]
   }
 
   /**
-   * Template findFirstOrThrow
+   * Resume findFirstOrThrow
    */
-  export type TemplateFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type ResumeFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
-     * Select specific fields to fetch from the Template
+     * Select specific fields to fetch from the Resume
      */
-    select?: TemplateSelect<ExtArgs> | null
+    select?: ResumeSelect<ExtArgs> | null
     /**
-     * Omit specific fields from the Template
+     * Omit specific fields from the Resume
      */
-    omit?: TemplateOmit<ExtArgs> | null
+    omit?: ResumeOmit<ExtArgs> | null
     /**
      * Choose, which related nodes to fetch as well
      */
-    include?: TemplateInclude<ExtArgs> | null
+    include?: ResumeInclude<ExtArgs> | null
     /**
-     * Filter, which Template to fetch.
+     * Filter, which Resume to fetch.
      */
-    where?: TemplateWhereInput
+    where?: ResumeWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
      * 
-     * Determine the order of Templates to fetch.
+     * Determine the order of Resumes to fetch.
      */
-    orderBy?: TemplateOrderByWithRelationInput | TemplateOrderByWithRelationInput[]
+    orderBy?: ResumeOrderByWithRelationInput | ResumeOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
      * 
-     * Sets the position for searching for Templates.
+     * Sets the position for searching for Resumes.
      */
-    cursor?: TemplateWhereUniqueInput
+    cursor?: ResumeWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
      * 
-     * Take `±n` Templates from the position of the cursor.
+     * Take `±n` Resumes from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
      * 
-     * Skip the first `n` Templates.
+     * Skip the first `n` Resumes.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
      * 
-     * Filter by unique combinations of Templates.
+     * Filter by unique combinations of Resumes.
      */
-    distinct?: TemplateScalarFieldEnum | TemplateScalarFieldEnum[]
+    distinct?: ResumeScalarFieldEnum | ResumeScalarFieldEnum[]
   }
 
   /**
-   * Template findMany
+   * Resume findMany
    */
-  export type TemplateFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type ResumeFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
-     * Select specific fields to fetch from the Template
+     * Select specific fields to fetch from the Resume
      */
-    select?: TemplateSelect<ExtArgs> | null
+    select?: ResumeSelect<ExtArgs> | null
     /**
-     * Omit specific fields from the Template
+     * Omit specific fields from the Resume
      */
-    omit?: TemplateOmit<ExtArgs> | null
+    omit?: ResumeOmit<ExtArgs> | null
     /**
      * Choose, which related nodes to fetch as well
      */
-    include?: TemplateInclude<ExtArgs> | null
+    include?: ResumeInclude<ExtArgs> | null
     /**
-     * Filter, which Templates to fetch.
+     * Filter, which Resumes to fetch.
      */
-    where?: TemplateWhereInput
+    where?: ResumeWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
      * 
-     * Determine the order of Templates to fetch.
+     * Determine the order of Resumes to fetch.
      */
-    orderBy?: TemplateOrderByWithRelationInput | TemplateOrderByWithRelationInput[]
+    orderBy?: ResumeOrderByWithRelationInput | ResumeOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
      * 
-     * Sets the position for listing Templates.
+     * Sets the position for listing Resumes.
      */
-    cursor?: TemplateWhereUniqueInput
+    cursor?: ResumeWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
      * 
-     * Take `±n` Templates from the position of the cursor.
+     * Take `±n` Resumes from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
      * 
-     * Skip the first `n` Templates.
+     * Skip the first `n` Resumes.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
      * 
-     * Filter by unique combinations of Templates.
+     * Filter by unique combinations of Resumes.
      */
-    distinct?: TemplateScalarFieldEnum | TemplateScalarFieldEnum[]
+    distinct?: ResumeScalarFieldEnum | ResumeScalarFieldEnum[]
   }
 
   /**
-   * Template create
+   * Resume create
    */
-  export type TemplateCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type ResumeCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
-     * Select specific fields to fetch from the Template
+     * Select specific fields to fetch from the Resume
      */
-    select?: TemplateSelect<ExtArgs> | null
+    select?: ResumeSelect<ExtArgs> | null
     /**
-     * Omit specific fields from the Template
+     * Omit specific fields from the Resume
      */
-    omit?: TemplateOmit<ExtArgs> | null
+    omit?: ResumeOmit<ExtArgs> | null
     /**
      * Choose, which related nodes to fetch as well
      */
-    include?: TemplateInclude<ExtArgs> | null
+    include?: ResumeInclude<ExtArgs> | null
     /**
-     * The data needed to create a Template.
+     * The data needed to create a Resume.
      */
-    data: XOR<TemplateCreateInput, TemplateUncheckedCreateInput>
+    data: XOR<ResumeCreateInput, ResumeUncheckedCreateInput>
   }
 
   /**
-   * Template createMany
+   * Resume createMany
    */
-  export type TemplateCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type ResumeCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
-     * The data used to create many Templates.
+     * The data used to create many Resumes.
      */
-    data: TemplateCreateManyInput | TemplateCreateManyInput[]
+    data: ResumeCreateManyInput | ResumeCreateManyInput[]
     skipDuplicates?: boolean
   }
 
   /**
-   * Template createManyAndReturn
+   * Resume createManyAndReturn
    */
-  export type TemplateCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type ResumeCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
-     * Select specific fields to fetch from the Template
+     * Select specific fields to fetch from the Resume
      */
-    select?: TemplateSelectCreateManyAndReturn<ExtArgs> | null
+    select?: ResumeSelectCreateManyAndReturn<ExtArgs> | null
     /**
-     * Omit specific fields from the Template
+     * Omit specific fields from the Resume
      */
-    omit?: TemplateOmit<ExtArgs> | null
+    omit?: ResumeOmit<ExtArgs> | null
     /**
-     * The data used to create many Templates.
+     * The data used to create many Resumes.
      */
-    data: TemplateCreateManyInput | TemplateCreateManyInput[]
+    data: ResumeCreateManyInput | ResumeCreateManyInput[]
     skipDuplicates?: boolean
     /**
      * Choose, which related nodes to fetch as well
      */
-    include?: TemplateIncludeCreateManyAndReturn<ExtArgs> | null
+    include?: ResumeIncludeCreateManyAndReturn<ExtArgs> | null
   }
 
   /**
-   * Template update
+   * Resume update
    */
-  export type TemplateUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type ResumeUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
-     * Select specific fields to fetch from the Template
+     * Select specific fields to fetch from the Resume
      */
-    select?: TemplateSelect<ExtArgs> | null
+    select?: ResumeSelect<ExtArgs> | null
     /**
-     * Omit specific fields from the Template
+     * Omit specific fields from the Resume
      */
-    omit?: TemplateOmit<ExtArgs> | null
+    omit?: ResumeOmit<ExtArgs> | null
     /**
      * Choose, which related nodes to fetch as well
      */
-    include?: TemplateInclude<ExtArgs> | null
+    include?: ResumeInclude<ExtArgs> | null
     /**
-     * The data needed to update a Template.
+     * The data needed to update a Resume.
      */
-    data: XOR<TemplateUpdateInput, TemplateUncheckedUpdateInput>
+    data: XOR<ResumeUpdateInput, ResumeUncheckedUpdateInput>
     /**
-     * Choose, which Template to update.
+     * Choose, which Resume to update.
      */
-    where: TemplateWhereUniqueInput
+    where: ResumeWhereUniqueInput
   }
 
   /**
-   * Template updateMany
+   * Resume updateMany
    */
-  export type TemplateUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type ResumeUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
-     * The data used to update Templates.
+     * The data used to update Resumes.
      */
-    data: XOR<TemplateUpdateManyMutationInput, TemplateUncheckedUpdateManyInput>
+    data: XOR<ResumeUpdateManyMutationInput, ResumeUncheckedUpdateManyInput>
     /**
-     * Filter which Templates to update
+     * Filter which Resumes to update
      */
-    where?: TemplateWhereInput
+    where?: ResumeWhereInput
     /**
-     * Limit how many Templates to update.
+     * Limit how many Resumes to update.
      */
     limit?: number
   }
 
   /**
-   * Template updateManyAndReturn
+   * Resume updateManyAndReturn
    */
-  export type TemplateUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type ResumeUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
-     * Select specific fields to fetch from the Template
+     * Select specific fields to fetch from the Resume
      */
-    select?: TemplateSelectUpdateManyAndReturn<ExtArgs> | null
+    select?: ResumeSelectUpdateManyAndReturn<ExtArgs> | null
     /**
-     * Omit specific fields from the Template
+     * Omit specific fields from the Resume
      */
-    omit?: TemplateOmit<ExtArgs> | null
+    omit?: ResumeOmit<ExtArgs> | null
     /**
-     * The data used to update Templates.
+     * The data used to update Resumes.
      */
-    data: XOR<TemplateUpdateManyMutationInput, TemplateUncheckedUpdateManyInput>
+    data: XOR<ResumeUpdateManyMutationInput, ResumeUncheckedUpdateManyInput>
     /**
-     * Filter which Templates to update
+     * Filter which Resumes to update
      */
-    where?: TemplateWhereInput
+    where?: ResumeWhereInput
     /**
-     * Limit how many Templates to update.
+     * Limit how many Resumes to update.
      */
     limit?: number
     /**
      * Choose, which related nodes to fetch as well
      */
-    include?: TemplateIncludeUpdateManyAndReturn<ExtArgs> | null
+    include?: ResumeIncludeUpdateManyAndReturn<ExtArgs> | null
   }
 
   /**
-   * Template upsert
+   * Resume upsert
    */
-  export type TemplateUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type ResumeUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
-     * Select specific fields to fetch from the Template
+     * Select specific fields to fetch from the Resume
      */
-    select?: TemplateSelect<ExtArgs> | null
+    select?: ResumeSelect<ExtArgs> | null
     /**
-     * Omit specific fields from the Template
+     * Omit specific fields from the Resume
      */
-    omit?: TemplateOmit<ExtArgs> | null
+    omit?: ResumeOmit<ExtArgs> | null
     /**
      * Choose, which related nodes to fetch as well
      */
-    include?: TemplateInclude<ExtArgs> | null
+    include?: ResumeInclude<ExtArgs> | null
     /**
-     * The filter to search for the Template to update in case it exists.
+     * The filter to search for the Resume to update in case it exists.
      */
-    where: TemplateWhereUniqueInput
+    where: ResumeWhereUniqueInput
     /**
-     * In case the Template found by the `where` argument doesn't exist, create a new Template with this data.
+     * In case the Resume found by the `where` argument doesn't exist, create a new Resume with this data.
      */
-    create: XOR<TemplateCreateInput, TemplateUncheckedCreateInput>
+    create: XOR<ResumeCreateInput, ResumeUncheckedCreateInput>
     /**
-     * In case the Template was found with the provided `where` argument, update it with this data.
+     * In case the Resume was found with the provided `where` argument, update it with this data.
      */
-    update: XOR<TemplateUpdateInput, TemplateUncheckedUpdateInput>
+    update: XOR<ResumeUpdateInput, ResumeUncheckedUpdateInput>
   }
 
   /**
-   * Template delete
+   * Resume delete
    */
-  export type TemplateDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type ResumeDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
-     * Select specific fields to fetch from the Template
+     * Select specific fields to fetch from the Resume
      */
-    select?: TemplateSelect<ExtArgs> | null
+    select?: ResumeSelect<ExtArgs> | null
     /**
-     * Omit specific fields from the Template
+     * Omit specific fields from the Resume
      */
-    omit?: TemplateOmit<ExtArgs> | null
+    omit?: ResumeOmit<ExtArgs> | null
     /**
      * Choose, which related nodes to fetch as well
      */
-    include?: TemplateInclude<ExtArgs> | null
+    include?: ResumeInclude<ExtArgs> | null
     /**
-     * Filter which Template to delete.
+     * Filter which Resume to delete.
      */
-    where: TemplateWhereUniqueInput
+    where: ResumeWhereUniqueInput
   }
 
   /**
-   * Template deleteMany
+   * Resume deleteMany
    */
-  export type TemplateDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type ResumeDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
-     * Filter which Templates to delete
+     * Filter which Resumes to delete
      */
-    where?: TemplateWhereInput
+    where?: ResumeWhereInput
     /**
-     * Limit how many Templates to delete.
+     * Limit how many Resumes to delete.
      */
     limit?: number
   }
 
   /**
-   * Template without action
+   * Resume without action
    */
-  export type TemplateDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type ResumeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
-     * Select specific fields to fetch from the Template
+     * Select specific fields to fetch from the Resume
      */
-    select?: TemplateSelect<ExtArgs> | null
+    select?: ResumeSelect<ExtArgs> | null
     /**
-     * Omit specific fields from the Template
+     * Omit specific fields from the Resume
      */
-    omit?: TemplateOmit<ExtArgs> | null
+    omit?: ResumeOmit<ExtArgs> | null
     /**
      * Choose, which related nodes to fetch as well
      */
-    include?: TemplateInclude<ExtArgs> | null
+    include?: ResumeInclude<ExtArgs> | null
   }
 
 
@@ -5680,18 +5767,19 @@ export namespace Prisma {
   export type ProfileDataScalarFieldEnum = (typeof ProfileDataScalarFieldEnum)[keyof typeof ProfileDataScalarFieldEnum]
 
 
-  export const TemplateScalarFieldEnum: {
+  export const ResumeScalarFieldEnum: {
     id: 'id',
     title: 'title',
-    basePreset: 'basePreset',
-    handlebarsCode: 'handlebarsCode',
+    profileDataId: 'profileDataId',
+    templateId: 'templateId',
+    settings: 'settings',
     orgId: 'orgId',
     createdById: 'createdById',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
   };
 
-  export type TemplateScalarFieldEnum = (typeof TemplateScalarFieldEnum)[keyof typeof TemplateScalarFieldEnum]
+  export type ResumeScalarFieldEnum = (typeof ResumeScalarFieldEnum)[keyof typeof ResumeScalarFieldEnum]
 
 
   export const SortOrder: {
@@ -5838,7 +5926,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFilter<"Organization"> | Date | string
     memberships?: MembershipListRelationFilter
     profileData?: ProfileDataListRelationFilter
-    templates?: TemplateListRelationFilter
+    resumes?: ResumeListRelationFilter
   }
 
   export type OrganizationOrderByWithRelationInput = {
@@ -5850,7 +5938,7 @@ export namespace Prisma {
     updatedAt?: SortOrder
     memberships?: MembershipOrderByRelationAggregateInput
     profileData?: ProfileDataOrderByRelationAggregateInput
-    templates?: TemplateOrderByRelationAggregateInput
+    resumes?: ResumeOrderByRelationAggregateInput
   }
 
   export type OrganizationWhereUniqueInput = Prisma.AtLeast<{
@@ -5865,7 +5953,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFilter<"Organization"> | Date | string
     memberships?: MembershipListRelationFilter
     profileData?: ProfileDataListRelationFilter
-    templates?: TemplateListRelationFilter
+    resumes?: ResumeListRelationFilter
   }, "id" | "personalOwnerId">
 
   export type OrganizationOrderByWithAggregationInput = {
@@ -5955,6 +6043,7 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"ProfileData"> | Date | string
     updatedAt?: DateTimeFilter<"ProfileData"> | Date | string
     organization?: XOR<OrganizationScalarRelationFilter, OrganizationWhereInput>
+    resumes?: ResumeListRelationFilter
   }
 
   export type ProfileDataOrderByWithRelationInput = {
@@ -5966,6 +6055,7 @@ export namespace Prisma {
     createdAt?: SortOrder
     updatedAt?: SortOrder
     organization?: OrganizationOrderByWithRelationInput
+    resumes?: ResumeOrderByRelationAggregateInput
   }
 
   export type ProfileDataWhereUniqueInput = Prisma.AtLeast<{
@@ -5980,6 +6070,7 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"ProfileData"> | Date | string
     updatedAt?: DateTimeFilter<"ProfileData"> | Date | string
     organization?: XOR<OrganizationScalarRelationFilter, OrganizationWhereInput>
+    resumes?: ResumeListRelationFilter
   }, "id">
 
   export type ProfileDataOrderByWithAggregationInput = {
@@ -6008,74 +6099,82 @@ export namespace Prisma {
     updatedAt?: DateTimeWithAggregatesFilter<"ProfileData"> | Date | string
   }
 
-  export type TemplateWhereInput = {
-    AND?: TemplateWhereInput | TemplateWhereInput[]
-    OR?: TemplateWhereInput[]
-    NOT?: TemplateWhereInput | TemplateWhereInput[]
-    id?: StringFilter<"Template"> | string
-    title?: StringFilter<"Template"> | string
-    basePreset?: StringFilter<"Template"> | string
-    handlebarsCode?: StringNullableFilter<"Template"> | string | null
-    orgId?: StringFilter<"Template"> | string
-    createdById?: StringFilter<"Template"> | string
-    createdAt?: DateTimeFilter<"Template"> | Date | string
-    updatedAt?: DateTimeFilter<"Template"> | Date | string
+  export type ResumeWhereInput = {
+    AND?: ResumeWhereInput | ResumeWhereInput[]
+    OR?: ResumeWhereInput[]
+    NOT?: ResumeWhereInput | ResumeWhereInput[]
+    id?: StringFilter<"Resume"> | string
+    title?: StringFilter<"Resume"> | string
+    profileDataId?: StringFilter<"Resume"> | string
+    templateId?: StringFilter<"Resume"> | string
+    settings?: JsonFilter<"Resume">
+    orgId?: StringFilter<"Resume"> | string
+    createdById?: StringFilter<"Resume"> | string
+    createdAt?: DateTimeFilter<"Resume"> | Date | string
+    updatedAt?: DateTimeFilter<"Resume"> | Date | string
     organization?: XOR<OrganizationScalarRelationFilter, OrganizationWhereInput>
+    profileData?: XOR<ProfileDataScalarRelationFilter, ProfileDataWhereInput>
   }
 
-  export type TemplateOrderByWithRelationInput = {
+  export type ResumeOrderByWithRelationInput = {
     id?: SortOrder
     title?: SortOrder
-    basePreset?: SortOrder
-    handlebarsCode?: SortOrderInput | SortOrder
+    profileDataId?: SortOrder
+    templateId?: SortOrder
+    settings?: SortOrder
     orgId?: SortOrder
     createdById?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     organization?: OrganizationOrderByWithRelationInput
+    profileData?: ProfileDataOrderByWithRelationInput
   }
 
-  export type TemplateWhereUniqueInput = Prisma.AtLeast<{
+  export type ResumeWhereUniqueInput = Prisma.AtLeast<{
     id?: string
-    AND?: TemplateWhereInput | TemplateWhereInput[]
-    OR?: TemplateWhereInput[]
-    NOT?: TemplateWhereInput | TemplateWhereInput[]
-    title?: StringFilter<"Template"> | string
-    basePreset?: StringFilter<"Template"> | string
-    handlebarsCode?: StringNullableFilter<"Template"> | string | null
-    orgId?: StringFilter<"Template"> | string
-    createdById?: StringFilter<"Template"> | string
-    createdAt?: DateTimeFilter<"Template"> | Date | string
-    updatedAt?: DateTimeFilter<"Template"> | Date | string
+    AND?: ResumeWhereInput | ResumeWhereInput[]
+    OR?: ResumeWhereInput[]
+    NOT?: ResumeWhereInput | ResumeWhereInput[]
+    title?: StringFilter<"Resume"> | string
+    profileDataId?: StringFilter<"Resume"> | string
+    templateId?: StringFilter<"Resume"> | string
+    settings?: JsonFilter<"Resume">
+    orgId?: StringFilter<"Resume"> | string
+    createdById?: StringFilter<"Resume"> | string
+    createdAt?: DateTimeFilter<"Resume"> | Date | string
+    updatedAt?: DateTimeFilter<"Resume"> | Date | string
     organization?: XOR<OrganizationScalarRelationFilter, OrganizationWhereInput>
+    profileData?: XOR<ProfileDataScalarRelationFilter, ProfileDataWhereInput>
   }, "id">
 
-  export type TemplateOrderByWithAggregationInput = {
+  export type ResumeOrderByWithAggregationInput = {
     id?: SortOrder
     title?: SortOrder
-    basePreset?: SortOrder
-    handlebarsCode?: SortOrderInput | SortOrder
+    profileDataId?: SortOrder
+    templateId?: SortOrder
+    settings?: SortOrder
     orgId?: SortOrder
     createdById?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
-    _count?: TemplateCountOrderByAggregateInput
-    _max?: TemplateMaxOrderByAggregateInput
-    _min?: TemplateMinOrderByAggregateInput
+    _count?: ResumeCountOrderByAggregateInput
+    _max?: ResumeMaxOrderByAggregateInput
+    _min?: ResumeMinOrderByAggregateInput
   }
 
-  export type TemplateScalarWhereWithAggregatesInput = {
-    AND?: TemplateScalarWhereWithAggregatesInput | TemplateScalarWhereWithAggregatesInput[]
-    OR?: TemplateScalarWhereWithAggregatesInput[]
-    NOT?: TemplateScalarWhereWithAggregatesInput | TemplateScalarWhereWithAggregatesInput[]
-    id?: StringWithAggregatesFilter<"Template"> | string
-    title?: StringWithAggregatesFilter<"Template"> | string
-    basePreset?: StringWithAggregatesFilter<"Template"> | string
-    handlebarsCode?: StringNullableWithAggregatesFilter<"Template"> | string | null
-    orgId?: StringWithAggregatesFilter<"Template"> | string
-    createdById?: StringWithAggregatesFilter<"Template"> | string
-    createdAt?: DateTimeWithAggregatesFilter<"Template"> | Date | string
-    updatedAt?: DateTimeWithAggregatesFilter<"Template"> | Date | string
+  export type ResumeScalarWhereWithAggregatesInput = {
+    AND?: ResumeScalarWhereWithAggregatesInput | ResumeScalarWhereWithAggregatesInput[]
+    OR?: ResumeScalarWhereWithAggregatesInput[]
+    NOT?: ResumeScalarWhereWithAggregatesInput | ResumeScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"Resume"> | string
+    title?: StringWithAggregatesFilter<"Resume"> | string
+    profileDataId?: StringWithAggregatesFilter<"Resume"> | string
+    templateId?: StringWithAggregatesFilter<"Resume"> | string
+    settings?: JsonWithAggregatesFilter<"Resume">
+    orgId?: StringWithAggregatesFilter<"Resume"> | string
+    createdById?: StringWithAggregatesFilter<"Resume"> | string
+    createdAt?: DateTimeWithAggregatesFilter<"Resume"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"Resume"> | Date | string
   }
 
   export type OrganizationCreateInput = {
@@ -6087,7 +6186,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     memberships?: MembershipCreateNestedManyWithoutOrganizationInput
     profileData?: ProfileDataCreateNestedManyWithoutOrganizationInput
-    templates?: TemplateCreateNestedManyWithoutOrganizationInput
+    resumes?: ResumeCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateInput = {
@@ -6099,7 +6198,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     memberships?: MembershipUncheckedCreateNestedManyWithoutOrganizationInput
     profileData?: ProfileDataUncheckedCreateNestedManyWithoutOrganizationInput
-    templates?: TemplateUncheckedCreateNestedManyWithoutOrganizationInput
+    resumes?: ResumeUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUpdateInput = {
@@ -6111,7 +6210,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     memberships?: MembershipUpdateManyWithoutOrganizationNestedInput
     profileData?: ProfileDataUpdateManyWithoutOrganizationNestedInput
-    templates?: TemplateUpdateManyWithoutOrganizationNestedInput
+    resumes?: ResumeUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateInput = {
@@ -6123,7 +6222,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     memberships?: MembershipUncheckedUpdateManyWithoutOrganizationNestedInput
     profileData?: ProfileDataUncheckedUpdateManyWithoutOrganizationNestedInput
-    templates?: TemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+    resumes?: ResumeUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationCreateManyInput = {
@@ -6209,6 +6308,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     organization: OrganizationCreateNestedOneWithoutProfileDataInput
+    resumes?: ResumeCreateNestedManyWithoutProfileDataInput
   }
 
   export type ProfileDataUncheckedCreateInput = {
@@ -6219,6 +6319,7 @@ export namespace Prisma {
     createdById: string
     createdAt?: Date | string
     updatedAt?: Date | string
+    resumes?: ResumeUncheckedCreateNestedManyWithoutProfileDataInput
   }
 
   export type ProfileDataUpdateInput = {
@@ -6229,6 +6330,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     organization?: OrganizationUpdateOneRequiredWithoutProfileDataNestedInput
+    resumes?: ResumeUpdateManyWithoutProfileDataNestedInput
   }
 
   export type ProfileDataUncheckedUpdateInput = {
@@ -6239,6 +6341,7 @@ export namespace Prisma {
     createdById?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    resumes?: ResumeUncheckedUpdateManyWithoutProfileDataNestedInput
   }
 
   export type ProfileDataCreateManyInput = {
@@ -6270,76 +6373,82 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
-  export type TemplateCreateInput = {
+  export type ResumeCreateInput = {
     id?: string
     title: string
-    basePreset: string
-    handlebarsCode?: string | null
+    templateId: string
+    settings?: JsonNullValueInput | InputJsonValue
     createdById: string
     createdAt?: Date | string
     updatedAt?: Date | string
-    organization: OrganizationCreateNestedOneWithoutTemplatesInput
+    organization: OrganizationCreateNestedOneWithoutResumesInput
+    profileData: ProfileDataCreateNestedOneWithoutResumesInput
   }
 
-  export type TemplateUncheckedCreateInput = {
+  export type ResumeUncheckedCreateInput = {
     id?: string
     title: string
-    basePreset: string
-    handlebarsCode?: string | null
+    profileDataId: string
+    templateId: string
+    settings?: JsonNullValueInput | InputJsonValue
     orgId: string
     createdById: string
     createdAt?: Date | string
     updatedAt?: Date | string
   }
 
-  export type TemplateUpdateInput = {
+  export type ResumeUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
-    basePreset?: StringFieldUpdateOperationsInput | string
-    handlebarsCode?: NullableStringFieldUpdateOperationsInput | string | null
+    templateId?: StringFieldUpdateOperationsInput | string
+    settings?: JsonNullValueInput | InputJsonValue
     createdById?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    organization?: OrganizationUpdateOneRequiredWithoutTemplatesNestedInput
+    organization?: OrganizationUpdateOneRequiredWithoutResumesNestedInput
+    profileData?: ProfileDataUpdateOneRequiredWithoutResumesNestedInput
   }
 
-  export type TemplateUncheckedUpdateInput = {
+  export type ResumeUncheckedUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
-    basePreset?: StringFieldUpdateOperationsInput | string
-    handlebarsCode?: NullableStringFieldUpdateOperationsInput | string | null
+    profileDataId?: StringFieldUpdateOperationsInput | string
+    templateId?: StringFieldUpdateOperationsInput | string
+    settings?: JsonNullValueInput | InputJsonValue
     orgId?: StringFieldUpdateOperationsInput | string
     createdById?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
-  export type TemplateCreateManyInput = {
+  export type ResumeCreateManyInput = {
     id?: string
     title: string
-    basePreset: string
-    handlebarsCode?: string | null
+    profileDataId: string
+    templateId: string
+    settings?: JsonNullValueInput | InputJsonValue
     orgId: string
     createdById: string
     createdAt?: Date | string
     updatedAt?: Date | string
   }
 
-  export type TemplateUpdateManyMutationInput = {
+  export type ResumeUpdateManyMutationInput = {
     id?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
-    basePreset?: StringFieldUpdateOperationsInput | string
-    handlebarsCode?: NullableStringFieldUpdateOperationsInput | string | null
+    templateId?: StringFieldUpdateOperationsInput | string
+    settings?: JsonNullValueInput | InputJsonValue
     createdById?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
-  export type TemplateUncheckedUpdateManyInput = {
+  export type ResumeUncheckedUpdateManyInput = {
     id?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
-    basePreset?: StringFieldUpdateOperationsInput | string
-    handlebarsCode?: NullableStringFieldUpdateOperationsInput | string | null
+    profileDataId?: StringFieldUpdateOperationsInput | string
+    templateId?: StringFieldUpdateOperationsInput | string
+    settings?: JsonNullValueInput | InputJsonValue
     orgId?: StringFieldUpdateOperationsInput | string
     createdById?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -6406,10 +6515,10 @@ export namespace Prisma {
     none?: ProfileDataWhereInput
   }
 
-  export type TemplateListRelationFilter = {
-    every?: TemplateWhereInput
-    some?: TemplateWhereInput
-    none?: TemplateWhereInput
+  export type ResumeListRelationFilter = {
+    every?: ResumeWhereInput
+    some?: ResumeWhereInput
+    none?: ResumeWhereInput
   }
 
   export type SortOrderInput = {
@@ -6425,7 +6534,7 @@ export namespace Prisma {
     _count?: SortOrder
   }
 
-  export type TemplateOrderByRelationAggregateInput = {
+  export type ResumeOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -6641,33 +6750,39 @@ export namespace Prisma {
     _max?: NestedJsonFilter<$PrismaModel>
   }
 
-  export type TemplateCountOrderByAggregateInput = {
+  export type ProfileDataScalarRelationFilter = {
+    is?: ProfileDataWhereInput
+    isNot?: ProfileDataWhereInput
+  }
+
+  export type ResumeCountOrderByAggregateInput = {
     id?: SortOrder
     title?: SortOrder
-    basePreset?: SortOrder
-    handlebarsCode?: SortOrder
+    profileDataId?: SortOrder
+    templateId?: SortOrder
+    settings?: SortOrder
     orgId?: SortOrder
     createdById?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
 
-  export type TemplateMaxOrderByAggregateInput = {
+  export type ResumeMaxOrderByAggregateInput = {
     id?: SortOrder
     title?: SortOrder
-    basePreset?: SortOrder
-    handlebarsCode?: SortOrder
+    profileDataId?: SortOrder
+    templateId?: SortOrder
     orgId?: SortOrder
     createdById?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
 
-  export type TemplateMinOrderByAggregateInput = {
+  export type ResumeMinOrderByAggregateInput = {
     id?: SortOrder
     title?: SortOrder
-    basePreset?: SortOrder
-    handlebarsCode?: SortOrder
+    profileDataId?: SortOrder
+    templateId?: SortOrder
     orgId?: SortOrder
     createdById?: SortOrder
     createdAt?: SortOrder
@@ -6688,11 +6803,11 @@ export namespace Prisma {
     connect?: ProfileDataWhereUniqueInput | ProfileDataWhereUniqueInput[]
   }
 
-  export type TemplateCreateNestedManyWithoutOrganizationInput = {
-    create?: XOR<TemplateCreateWithoutOrganizationInput, TemplateUncheckedCreateWithoutOrganizationInput> | TemplateCreateWithoutOrganizationInput[] | TemplateUncheckedCreateWithoutOrganizationInput[]
-    connectOrCreate?: TemplateCreateOrConnectWithoutOrganizationInput | TemplateCreateOrConnectWithoutOrganizationInput[]
-    createMany?: TemplateCreateManyOrganizationInputEnvelope
-    connect?: TemplateWhereUniqueInput | TemplateWhereUniqueInput[]
+  export type ResumeCreateNestedManyWithoutOrganizationInput = {
+    create?: XOR<ResumeCreateWithoutOrganizationInput, ResumeUncheckedCreateWithoutOrganizationInput> | ResumeCreateWithoutOrganizationInput[] | ResumeUncheckedCreateWithoutOrganizationInput[]
+    connectOrCreate?: ResumeCreateOrConnectWithoutOrganizationInput | ResumeCreateOrConnectWithoutOrganizationInput[]
+    createMany?: ResumeCreateManyOrganizationInputEnvelope
+    connect?: ResumeWhereUniqueInput | ResumeWhereUniqueInput[]
   }
 
   export type MembershipUncheckedCreateNestedManyWithoutOrganizationInput = {
@@ -6709,11 +6824,11 @@ export namespace Prisma {
     connect?: ProfileDataWhereUniqueInput | ProfileDataWhereUniqueInput[]
   }
 
-  export type TemplateUncheckedCreateNestedManyWithoutOrganizationInput = {
-    create?: XOR<TemplateCreateWithoutOrganizationInput, TemplateUncheckedCreateWithoutOrganizationInput> | TemplateCreateWithoutOrganizationInput[] | TemplateUncheckedCreateWithoutOrganizationInput[]
-    connectOrCreate?: TemplateCreateOrConnectWithoutOrganizationInput | TemplateCreateOrConnectWithoutOrganizationInput[]
-    createMany?: TemplateCreateManyOrganizationInputEnvelope
-    connect?: TemplateWhereUniqueInput | TemplateWhereUniqueInput[]
+  export type ResumeUncheckedCreateNestedManyWithoutOrganizationInput = {
+    create?: XOR<ResumeCreateWithoutOrganizationInput, ResumeUncheckedCreateWithoutOrganizationInput> | ResumeCreateWithoutOrganizationInput[] | ResumeUncheckedCreateWithoutOrganizationInput[]
+    connectOrCreate?: ResumeCreateOrConnectWithoutOrganizationInput | ResumeCreateOrConnectWithoutOrganizationInput[]
+    createMany?: ResumeCreateManyOrganizationInputEnvelope
+    connect?: ResumeWhereUniqueInput | ResumeWhereUniqueInput[]
   }
 
   export type StringFieldUpdateOperationsInput = {
@@ -6760,18 +6875,18 @@ export namespace Prisma {
     deleteMany?: ProfileDataScalarWhereInput | ProfileDataScalarWhereInput[]
   }
 
-  export type TemplateUpdateManyWithoutOrganizationNestedInput = {
-    create?: XOR<TemplateCreateWithoutOrganizationInput, TemplateUncheckedCreateWithoutOrganizationInput> | TemplateCreateWithoutOrganizationInput[] | TemplateUncheckedCreateWithoutOrganizationInput[]
-    connectOrCreate?: TemplateCreateOrConnectWithoutOrganizationInput | TemplateCreateOrConnectWithoutOrganizationInput[]
-    upsert?: TemplateUpsertWithWhereUniqueWithoutOrganizationInput | TemplateUpsertWithWhereUniqueWithoutOrganizationInput[]
-    createMany?: TemplateCreateManyOrganizationInputEnvelope
-    set?: TemplateWhereUniqueInput | TemplateWhereUniqueInput[]
-    disconnect?: TemplateWhereUniqueInput | TemplateWhereUniqueInput[]
-    delete?: TemplateWhereUniqueInput | TemplateWhereUniqueInput[]
-    connect?: TemplateWhereUniqueInput | TemplateWhereUniqueInput[]
-    update?: TemplateUpdateWithWhereUniqueWithoutOrganizationInput | TemplateUpdateWithWhereUniqueWithoutOrganizationInput[]
-    updateMany?: TemplateUpdateManyWithWhereWithoutOrganizationInput | TemplateUpdateManyWithWhereWithoutOrganizationInput[]
-    deleteMany?: TemplateScalarWhereInput | TemplateScalarWhereInput[]
+  export type ResumeUpdateManyWithoutOrganizationNestedInput = {
+    create?: XOR<ResumeCreateWithoutOrganizationInput, ResumeUncheckedCreateWithoutOrganizationInput> | ResumeCreateWithoutOrganizationInput[] | ResumeUncheckedCreateWithoutOrganizationInput[]
+    connectOrCreate?: ResumeCreateOrConnectWithoutOrganizationInput | ResumeCreateOrConnectWithoutOrganizationInput[]
+    upsert?: ResumeUpsertWithWhereUniqueWithoutOrganizationInput | ResumeUpsertWithWhereUniqueWithoutOrganizationInput[]
+    createMany?: ResumeCreateManyOrganizationInputEnvelope
+    set?: ResumeWhereUniqueInput | ResumeWhereUniqueInput[]
+    disconnect?: ResumeWhereUniqueInput | ResumeWhereUniqueInput[]
+    delete?: ResumeWhereUniqueInput | ResumeWhereUniqueInput[]
+    connect?: ResumeWhereUniqueInput | ResumeWhereUniqueInput[]
+    update?: ResumeUpdateWithWhereUniqueWithoutOrganizationInput | ResumeUpdateWithWhereUniqueWithoutOrganizationInput[]
+    updateMany?: ResumeUpdateManyWithWhereWithoutOrganizationInput | ResumeUpdateManyWithWhereWithoutOrganizationInput[]
+    deleteMany?: ResumeScalarWhereInput | ResumeScalarWhereInput[]
   }
 
   export type MembershipUncheckedUpdateManyWithoutOrganizationNestedInput = {
@@ -6802,18 +6917,18 @@ export namespace Prisma {
     deleteMany?: ProfileDataScalarWhereInput | ProfileDataScalarWhereInput[]
   }
 
-  export type TemplateUncheckedUpdateManyWithoutOrganizationNestedInput = {
-    create?: XOR<TemplateCreateWithoutOrganizationInput, TemplateUncheckedCreateWithoutOrganizationInput> | TemplateCreateWithoutOrganizationInput[] | TemplateUncheckedCreateWithoutOrganizationInput[]
-    connectOrCreate?: TemplateCreateOrConnectWithoutOrganizationInput | TemplateCreateOrConnectWithoutOrganizationInput[]
-    upsert?: TemplateUpsertWithWhereUniqueWithoutOrganizationInput | TemplateUpsertWithWhereUniqueWithoutOrganizationInput[]
-    createMany?: TemplateCreateManyOrganizationInputEnvelope
-    set?: TemplateWhereUniqueInput | TemplateWhereUniqueInput[]
-    disconnect?: TemplateWhereUniqueInput | TemplateWhereUniqueInput[]
-    delete?: TemplateWhereUniqueInput | TemplateWhereUniqueInput[]
-    connect?: TemplateWhereUniqueInput | TemplateWhereUniqueInput[]
-    update?: TemplateUpdateWithWhereUniqueWithoutOrganizationInput | TemplateUpdateWithWhereUniqueWithoutOrganizationInput[]
-    updateMany?: TemplateUpdateManyWithWhereWithoutOrganizationInput | TemplateUpdateManyWithWhereWithoutOrganizationInput[]
-    deleteMany?: TemplateScalarWhereInput | TemplateScalarWhereInput[]
+  export type ResumeUncheckedUpdateManyWithoutOrganizationNestedInput = {
+    create?: XOR<ResumeCreateWithoutOrganizationInput, ResumeUncheckedCreateWithoutOrganizationInput> | ResumeCreateWithoutOrganizationInput[] | ResumeUncheckedCreateWithoutOrganizationInput[]
+    connectOrCreate?: ResumeCreateOrConnectWithoutOrganizationInput | ResumeCreateOrConnectWithoutOrganizationInput[]
+    upsert?: ResumeUpsertWithWhereUniqueWithoutOrganizationInput | ResumeUpsertWithWhereUniqueWithoutOrganizationInput[]
+    createMany?: ResumeCreateManyOrganizationInputEnvelope
+    set?: ResumeWhereUniqueInput | ResumeWhereUniqueInput[]
+    disconnect?: ResumeWhereUniqueInput | ResumeWhereUniqueInput[]
+    delete?: ResumeWhereUniqueInput | ResumeWhereUniqueInput[]
+    connect?: ResumeWhereUniqueInput | ResumeWhereUniqueInput[]
+    update?: ResumeUpdateWithWhereUniqueWithoutOrganizationInput | ResumeUpdateWithWhereUniqueWithoutOrganizationInput[]
+    updateMany?: ResumeUpdateManyWithWhereWithoutOrganizationInput | ResumeUpdateManyWithWhereWithoutOrganizationInput[]
+    deleteMany?: ResumeScalarWhereInput | ResumeScalarWhereInput[]
   }
 
   export type OrganizationCreateNestedOneWithoutMembershipsInput = {
@@ -6840,6 +6955,20 @@ export namespace Prisma {
     connect?: OrganizationWhereUniqueInput
   }
 
+  export type ResumeCreateNestedManyWithoutProfileDataInput = {
+    create?: XOR<ResumeCreateWithoutProfileDataInput, ResumeUncheckedCreateWithoutProfileDataInput> | ResumeCreateWithoutProfileDataInput[] | ResumeUncheckedCreateWithoutProfileDataInput[]
+    connectOrCreate?: ResumeCreateOrConnectWithoutProfileDataInput | ResumeCreateOrConnectWithoutProfileDataInput[]
+    createMany?: ResumeCreateManyProfileDataInputEnvelope
+    connect?: ResumeWhereUniqueInput | ResumeWhereUniqueInput[]
+  }
+
+  export type ResumeUncheckedCreateNestedManyWithoutProfileDataInput = {
+    create?: XOR<ResumeCreateWithoutProfileDataInput, ResumeUncheckedCreateWithoutProfileDataInput> | ResumeCreateWithoutProfileDataInput[] | ResumeUncheckedCreateWithoutProfileDataInput[]
+    connectOrCreate?: ResumeCreateOrConnectWithoutProfileDataInput | ResumeCreateOrConnectWithoutProfileDataInput[]
+    createMany?: ResumeCreateManyProfileDataInputEnvelope
+    connect?: ResumeWhereUniqueInput | ResumeWhereUniqueInput[]
+  }
+
   export type OrganizationUpdateOneRequiredWithoutProfileDataNestedInput = {
     create?: XOR<OrganizationCreateWithoutProfileDataInput, OrganizationUncheckedCreateWithoutProfileDataInput>
     connectOrCreate?: OrganizationCreateOrConnectWithoutProfileDataInput
@@ -6848,18 +6977,60 @@ export namespace Prisma {
     update?: XOR<XOR<OrganizationUpdateToOneWithWhereWithoutProfileDataInput, OrganizationUpdateWithoutProfileDataInput>, OrganizationUncheckedUpdateWithoutProfileDataInput>
   }
 
-  export type OrganizationCreateNestedOneWithoutTemplatesInput = {
-    create?: XOR<OrganizationCreateWithoutTemplatesInput, OrganizationUncheckedCreateWithoutTemplatesInput>
-    connectOrCreate?: OrganizationCreateOrConnectWithoutTemplatesInput
+  export type ResumeUpdateManyWithoutProfileDataNestedInput = {
+    create?: XOR<ResumeCreateWithoutProfileDataInput, ResumeUncheckedCreateWithoutProfileDataInput> | ResumeCreateWithoutProfileDataInput[] | ResumeUncheckedCreateWithoutProfileDataInput[]
+    connectOrCreate?: ResumeCreateOrConnectWithoutProfileDataInput | ResumeCreateOrConnectWithoutProfileDataInput[]
+    upsert?: ResumeUpsertWithWhereUniqueWithoutProfileDataInput | ResumeUpsertWithWhereUniqueWithoutProfileDataInput[]
+    createMany?: ResumeCreateManyProfileDataInputEnvelope
+    set?: ResumeWhereUniqueInput | ResumeWhereUniqueInput[]
+    disconnect?: ResumeWhereUniqueInput | ResumeWhereUniqueInput[]
+    delete?: ResumeWhereUniqueInput | ResumeWhereUniqueInput[]
+    connect?: ResumeWhereUniqueInput | ResumeWhereUniqueInput[]
+    update?: ResumeUpdateWithWhereUniqueWithoutProfileDataInput | ResumeUpdateWithWhereUniqueWithoutProfileDataInput[]
+    updateMany?: ResumeUpdateManyWithWhereWithoutProfileDataInput | ResumeUpdateManyWithWhereWithoutProfileDataInput[]
+    deleteMany?: ResumeScalarWhereInput | ResumeScalarWhereInput[]
+  }
+
+  export type ResumeUncheckedUpdateManyWithoutProfileDataNestedInput = {
+    create?: XOR<ResumeCreateWithoutProfileDataInput, ResumeUncheckedCreateWithoutProfileDataInput> | ResumeCreateWithoutProfileDataInput[] | ResumeUncheckedCreateWithoutProfileDataInput[]
+    connectOrCreate?: ResumeCreateOrConnectWithoutProfileDataInput | ResumeCreateOrConnectWithoutProfileDataInput[]
+    upsert?: ResumeUpsertWithWhereUniqueWithoutProfileDataInput | ResumeUpsertWithWhereUniqueWithoutProfileDataInput[]
+    createMany?: ResumeCreateManyProfileDataInputEnvelope
+    set?: ResumeWhereUniqueInput | ResumeWhereUniqueInput[]
+    disconnect?: ResumeWhereUniqueInput | ResumeWhereUniqueInput[]
+    delete?: ResumeWhereUniqueInput | ResumeWhereUniqueInput[]
+    connect?: ResumeWhereUniqueInput | ResumeWhereUniqueInput[]
+    update?: ResumeUpdateWithWhereUniqueWithoutProfileDataInput | ResumeUpdateWithWhereUniqueWithoutProfileDataInput[]
+    updateMany?: ResumeUpdateManyWithWhereWithoutProfileDataInput | ResumeUpdateManyWithWhereWithoutProfileDataInput[]
+    deleteMany?: ResumeScalarWhereInput | ResumeScalarWhereInput[]
+  }
+
+  export type OrganizationCreateNestedOneWithoutResumesInput = {
+    create?: XOR<OrganizationCreateWithoutResumesInput, OrganizationUncheckedCreateWithoutResumesInput>
+    connectOrCreate?: OrganizationCreateOrConnectWithoutResumesInput
     connect?: OrganizationWhereUniqueInput
   }
 
-  export type OrganizationUpdateOneRequiredWithoutTemplatesNestedInput = {
-    create?: XOR<OrganizationCreateWithoutTemplatesInput, OrganizationUncheckedCreateWithoutTemplatesInput>
-    connectOrCreate?: OrganizationCreateOrConnectWithoutTemplatesInput
-    upsert?: OrganizationUpsertWithoutTemplatesInput
+  export type ProfileDataCreateNestedOneWithoutResumesInput = {
+    create?: XOR<ProfileDataCreateWithoutResumesInput, ProfileDataUncheckedCreateWithoutResumesInput>
+    connectOrCreate?: ProfileDataCreateOrConnectWithoutResumesInput
+    connect?: ProfileDataWhereUniqueInput
+  }
+
+  export type OrganizationUpdateOneRequiredWithoutResumesNestedInput = {
+    create?: XOR<OrganizationCreateWithoutResumesInput, OrganizationUncheckedCreateWithoutResumesInput>
+    connectOrCreate?: OrganizationCreateOrConnectWithoutResumesInput
+    upsert?: OrganizationUpsertWithoutResumesInput
     connect?: OrganizationWhereUniqueInput
-    update?: XOR<XOR<OrganizationUpdateToOneWithWhereWithoutTemplatesInput, OrganizationUpdateWithoutTemplatesInput>, OrganizationUncheckedUpdateWithoutTemplatesInput>
+    update?: XOR<XOR<OrganizationUpdateToOneWithWhereWithoutResumesInput, OrganizationUpdateWithoutResumesInput>, OrganizationUncheckedUpdateWithoutResumesInput>
+  }
+
+  export type ProfileDataUpdateOneRequiredWithoutResumesNestedInput = {
+    create?: XOR<ProfileDataCreateWithoutResumesInput, ProfileDataUncheckedCreateWithoutResumesInput>
+    connectOrCreate?: ProfileDataCreateOrConnectWithoutResumesInput
+    upsert?: ProfileDataUpsertWithoutResumesInput
+    connect?: ProfileDataWhereUniqueInput
+    update?: XOR<XOR<ProfileDataUpdateToOneWithWhereWithoutResumesInput, ProfileDataUpdateWithoutResumesInput>, ProfileDataUncheckedUpdateWithoutResumesInput>
   }
 
   export type NestedStringFilter<$PrismaModel = never> = {
@@ -7057,6 +7228,7 @@ export namespace Prisma {
     createdById: string
     createdAt?: Date | string
     updatedAt?: Date | string
+    resumes?: ResumeCreateNestedManyWithoutProfileDataInput
   }
 
   export type ProfileDataUncheckedCreateWithoutOrganizationInput = {
@@ -7066,6 +7238,7 @@ export namespace Prisma {
     createdById: string
     createdAt?: Date | string
     updatedAt?: Date | string
+    resumes?: ResumeUncheckedCreateNestedManyWithoutProfileDataInput
   }
 
   export type ProfileDataCreateOrConnectWithoutOrganizationInput = {
@@ -7078,33 +7251,35 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
-  export type TemplateCreateWithoutOrganizationInput = {
+  export type ResumeCreateWithoutOrganizationInput = {
     id?: string
     title: string
-    basePreset: string
-    handlebarsCode?: string | null
+    templateId: string
+    settings?: JsonNullValueInput | InputJsonValue
+    createdById: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    profileData: ProfileDataCreateNestedOneWithoutResumesInput
+  }
+
+  export type ResumeUncheckedCreateWithoutOrganizationInput = {
+    id?: string
+    title: string
+    profileDataId: string
+    templateId: string
+    settings?: JsonNullValueInput | InputJsonValue
     createdById: string
     createdAt?: Date | string
     updatedAt?: Date | string
   }
 
-  export type TemplateUncheckedCreateWithoutOrganizationInput = {
-    id?: string
-    title: string
-    basePreset: string
-    handlebarsCode?: string | null
-    createdById: string
-    createdAt?: Date | string
-    updatedAt?: Date | string
+  export type ResumeCreateOrConnectWithoutOrganizationInput = {
+    where: ResumeWhereUniqueInput
+    create: XOR<ResumeCreateWithoutOrganizationInput, ResumeUncheckedCreateWithoutOrganizationInput>
   }
 
-  export type TemplateCreateOrConnectWithoutOrganizationInput = {
-    where: TemplateWhereUniqueInput
-    create: XOR<TemplateCreateWithoutOrganizationInput, TemplateUncheckedCreateWithoutOrganizationInput>
-  }
-
-  export type TemplateCreateManyOrganizationInputEnvelope = {
-    data: TemplateCreateManyOrganizationInput | TemplateCreateManyOrganizationInput[]
+  export type ResumeCreateManyOrganizationInputEnvelope = {
+    data: ResumeCreateManyOrganizationInput | ResumeCreateManyOrganizationInput[]
     skipDuplicates?: boolean
   }
 
@@ -7163,34 +7338,35 @@ export namespace Prisma {
     updatedAt?: DateTimeFilter<"ProfileData"> | Date | string
   }
 
-  export type TemplateUpsertWithWhereUniqueWithoutOrganizationInput = {
-    where: TemplateWhereUniqueInput
-    update: XOR<TemplateUpdateWithoutOrganizationInput, TemplateUncheckedUpdateWithoutOrganizationInput>
-    create: XOR<TemplateCreateWithoutOrganizationInput, TemplateUncheckedCreateWithoutOrganizationInput>
+  export type ResumeUpsertWithWhereUniqueWithoutOrganizationInput = {
+    where: ResumeWhereUniqueInput
+    update: XOR<ResumeUpdateWithoutOrganizationInput, ResumeUncheckedUpdateWithoutOrganizationInput>
+    create: XOR<ResumeCreateWithoutOrganizationInput, ResumeUncheckedCreateWithoutOrganizationInput>
   }
 
-  export type TemplateUpdateWithWhereUniqueWithoutOrganizationInput = {
-    where: TemplateWhereUniqueInput
-    data: XOR<TemplateUpdateWithoutOrganizationInput, TemplateUncheckedUpdateWithoutOrganizationInput>
+  export type ResumeUpdateWithWhereUniqueWithoutOrganizationInput = {
+    where: ResumeWhereUniqueInput
+    data: XOR<ResumeUpdateWithoutOrganizationInput, ResumeUncheckedUpdateWithoutOrganizationInput>
   }
 
-  export type TemplateUpdateManyWithWhereWithoutOrganizationInput = {
-    where: TemplateScalarWhereInput
-    data: XOR<TemplateUpdateManyMutationInput, TemplateUncheckedUpdateManyWithoutOrganizationInput>
+  export type ResumeUpdateManyWithWhereWithoutOrganizationInput = {
+    where: ResumeScalarWhereInput
+    data: XOR<ResumeUpdateManyMutationInput, ResumeUncheckedUpdateManyWithoutOrganizationInput>
   }
 
-  export type TemplateScalarWhereInput = {
-    AND?: TemplateScalarWhereInput | TemplateScalarWhereInput[]
-    OR?: TemplateScalarWhereInput[]
-    NOT?: TemplateScalarWhereInput | TemplateScalarWhereInput[]
-    id?: StringFilter<"Template"> | string
-    title?: StringFilter<"Template"> | string
-    basePreset?: StringFilter<"Template"> | string
-    handlebarsCode?: StringNullableFilter<"Template"> | string | null
-    orgId?: StringFilter<"Template"> | string
-    createdById?: StringFilter<"Template"> | string
-    createdAt?: DateTimeFilter<"Template"> | Date | string
-    updatedAt?: DateTimeFilter<"Template"> | Date | string
+  export type ResumeScalarWhereInput = {
+    AND?: ResumeScalarWhereInput | ResumeScalarWhereInput[]
+    OR?: ResumeScalarWhereInput[]
+    NOT?: ResumeScalarWhereInput | ResumeScalarWhereInput[]
+    id?: StringFilter<"Resume"> | string
+    title?: StringFilter<"Resume"> | string
+    profileDataId?: StringFilter<"Resume"> | string
+    templateId?: StringFilter<"Resume"> | string
+    settings?: JsonFilter<"Resume">
+    orgId?: StringFilter<"Resume"> | string
+    createdById?: StringFilter<"Resume"> | string
+    createdAt?: DateTimeFilter<"Resume"> | Date | string
+    updatedAt?: DateTimeFilter<"Resume"> | Date | string
   }
 
   export type OrganizationCreateWithoutMembershipsInput = {
@@ -7201,7 +7377,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     profileData?: ProfileDataCreateNestedManyWithoutOrganizationInput
-    templates?: TemplateCreateNestedManyWithoutOrganizationInput
+    resumes?: ResumeCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutMembershipsInput = {
@@ -7212,7 +7388,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     profileData?: ProfileDataUncheckedCreateNestedManyWithoutOrganizationInput
-    templates?: TemplateUncheckedCreateNestedManyWithoutOrganizationInput
+    resumes?: ResumeUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutMembershipsInput = {
@@ -7239,7 +7415,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     profileData?: ProfileDataUpdateManyWithoutOrganizationNestedInput
-    templates?: TemplateUpdateManyWithoutOrganizationNestedInput
+    resumes?: ResumeUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutMembershipsInput = {
@@ -7250,7 +7426,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     profileData?: ProfileDataUncheckedUpdateManyWithoutOrganizationNestedInput
-    templates?: TemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+    resumes?: ResumeUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationCreateWithoutProfileDataInput = {
@@ -7261,7 +7437,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     memberships?: MembershipCreateNestedManyWithoutOrganizationInput
-    templates?: TemplateCreateNestedManyWithoutOrganizationInput
+    resumes?: ResumeCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutProfileDataInput = {
@@ -7272,12 +7448,44 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     memberships?: MembershipUncheckedCreateNestedManyWithoutOrganizationInput
-    templates?: TemplateUncheckedCreateNestedManyWithoutOrganizationInput
+    resumes?: ResumeUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutProfileDataInput = {
     where: OrganizationWhereUniqueInput
     create: XOR<OrganizationCreateWithoutProfileDataInput, OrganizationUncheckedCreateWithoutProfileDataInput>
+  }
+
+  export type ResumeCreateWithoutProfileDataInput = {
+    id?: string
+    title: string
+    templateId: string
+    settings?: JsonNullValueInput | InputJsonValue
+    createdById: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    organization: OrganizationCreateNestedOneWithoutResumesInput
+  }
+
+  export type ResumeUncheckedCreateWithoutProfileDataInput = {
+    id?: string
+    title: string
+    templateId: string
+    settings?: JsonNullValueInput | InputJsonValue
+    orgId: string
+    createdById: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type ResumeCreateOrConnectWithoutProfileDataInput = {
+    where: ResumeWhereUniqueInput
+    create: XOR<ResumeCreateWithoutProfileDataInput, ResumeUncheckedCreateWithoutProfileDataInput>
+  }
+
+  export type ResumeCreateManyProfileDataInputEnvelope = {
+    data: ResumeCreateManyProfileDataInput | ResumeCreateManyProfileDataInput[]
+    skipDuplicates?: boolean
   }
 
   export type OrganizationUpsertWithoutProfileDataInput = {
@@ -7299,7 +7507,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     memberships?: MembershipUpdateManyWithoutOrganizationNestedInput
-    templates?: TemplateUpdateManyWithoutOrganizationNestedInput
+    resumes?: ResumeUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutProfileDataInput = {
@@ -7310,10 +7518,26 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     memberships?: MembershipUncheckedUpdateManyWithoutOrganizationNestedInput
-    templates?: TemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+    resumes?: ResumeUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
-  export type OrganizationCreateWithoutTemplatesInput = {
+  export type ResumeUpsertWithWhereUniqueWithoutProfileDataInput = {
+    where: ResumeWhereUniqueInput
+    update: XOR<ResumeUpdateWithoutProfileDataInput, ResumeUncheckedUpdateWithoutProfileDataInput>
+    create: XOR<ResumeCreateWithoutProfileDataInput, ResumeUncheckedCreateWithoutProfileDataInput>
+  }
+
+  export type ResumeUpdateWithWhereUniqueWithoutProfileDataInput = {
+    where: ResumeWhereUniqueInput
+    data: XOR<ResumeUpdateWithoutProfileDataInput, ResumeUncheckedUpdateWithoutProfileDataInput>
+  }
+
+  export type ResumeUpdateManyWithWhereWithoutProfileDataInput = {
+    where: ResumeScalarWhereInput
+    data: XOR<ResumeUpdateManyMutationInput, ResumeUncheckedUpdateManyWithoutProfileDataInput>
+  }
+
+  export type OrganizationCreateWithoutResumesInput = {
     id?: string
     name: string
     type: $Enums.OrganizationType
@@ -7324,7 +7548,7 @@ export namespace Prisma {
     profileData?: ProfileDataCreateNestedManyWithoutOrganizationInput
   }
 
-  export type OrganizationUncheckedCreateWithoutTemplatesInput = {
+  export type OrganizationUncheckedCreateWithoutResumesInput = {
     id?: string
     name: string
     type: $Enums.OrganizationType
@@ -7335,23 +7559,48 @@ export namespace Prisma {
     profileData?: ProfileDataUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
-  export type OrganizationCreateOrConnectWithoutTemplatesInput = {
+  export type OrganizationCreateOrConnectWithoutResumesInput = {
     where: OrganizationWhereUniqueInput
-    create: XOR<OrganizationCreateWithoutTemplatesInput, OrganizationUncheckedCreateWithoutTemplatesInput>
+    create: XOR<OrganizationCreateWithoutResumesInput, OrganizationUncheckedCreateWithoutResumesInput>
   }
 
-  export type OrganizationUpsertWithoutTemplatesInput = {
-    update: XOR<OrganizationUpdateWithoutTemplatesInput, OrganizationUncheckedUpdateWithoutTemplatesInput>
-    create: XOR<OrganizationCreateWithoutTemplatesInput, OrganizationUncheckedCreateWithoutTemplatesInput>
+  export type ProfileDataCreateWithoutResumesInput = {
+    id?: string
+    title: string
+    content: JsonNullValueInput | InputJsonValue
+    createdById: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    organization: OrganizationCreateNestedOneWithoutProfileDataInput
+  }
+
+  export type ProfileDataUncheckedCreateWithoutResumesInput = {
+    id?: string
+    title: string
+    content: JsonNullValueInput | InputJsonValue
+    orgId: string
+    createdById: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type ProfileDataCreateOrConnectWithoutResumesInput = {
+    where: ProfileDataWhereUniqueInput
+    create: XOR<ProfileDataCreateWithoutResumesInput, ProfileDataUncheckedCreateWithoutResumesInput>
+  }
+
+  export type OrganizationUpsertWithoutResumesInput = {
+    update: XOR<OrganizationUpdateWithoutResumesInput, OrganizationUncheckedUpdateWithoutResumesInput>
+    create: XOR<OrganizationCreateWithoutResumesInput, OrganizationUncheckedCreateWithoutResumesInput>
     where?: OrganizationWhereInput
   }
 
-  export type OrganizationUpdateToOneWithWhereWithoutTemplatesInput = {
+  export type OrganizationUpdateToOneWithWhereWithoutResumesInput = {
     where?: OrganizationWhereInput
-    data: XOR<OrganizationUpdateWithoutTemplatesInput, OrganizationUncheckedUpdateWithoutTemplatesInput>
+    data: XOR<OrganizationUpdateWithoutResumesInput, OrganizationUncheckedUpdateWithoutResumesInput>
   }
 
-  export type OrganizationUpdateWithoutTemplatesInput = {
+  export type OrganizationUpdateWithoutResumesInput = {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     type?: EnumOrganizationTypeFieldUpdateOperationsInput | $Enums.OrganizationType
@@ -7362,7 +7611,7 @@ export namespace Prisma {
     profileData?: ProfileDataUpdateManyWithoutOrganizationNestedInput
   }
 
-  export type OrganizationUncheckedUpdateWithoutTemplatesInput = {
+  export type OrganizationUncheckedUpdateWithoutResumesInput = {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     type?: EnumOrganizationTypeFieldUpdateOperationsInput | $Enums.OrganizationType
@@ -7371,6 +7620,37 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     memberships?: MembershipUncheckedUpdateManyWithoutOrganizationNestedInput
     profileData?: ProfileDataUncheckedUpdateManyWithoutOrganizationNestedInput
+  }
+
+  export type ProfileDataUpsertWithoutResumesInput = {
+    update: XOR<ProfileDataUpdateWithoutResumesInput, ProfileDataUncheckedUpdateWithoutResumesInput>
+    create: XOR<ProfileDataCreateWithoutResumesInput, ProfileDataUncheckedCreateWithoutResumesInput>
+    where?: ProfileDataWhereInput
+  }
+
+  export type ProfileDataUpdateToOneWithWhereWithoutResumesInput = {
+    where?: ProfileDataWhereInput
+    data: XOR<ProfileDataUpdateWithoutResumesInput, ProfileDataUncheckedUpdateWithoutResumesInput>
+  }
+
+  export type ProfileDataUpdateWithoutResumesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    content?: JsonNullValueInput | InputJsonValue
+    createdById?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    organization?: OrganizationUpdateOneRequiredWithoutProfileDataNestedInput
+  }
+
+  export type ProfileDataUncheckedUpdateWithoutResumesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    content?: JsonNullValueInput | InputJsonValue
+    orgId?: StringFieldUpdateOperationsInput | string
+    createdById?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type MembershipCreateManyOrganizationInput = {
@@ -7388,11 +7668,12 @@ export namespace Prisma {
     updatedAt?: Date | string
   }
 
-  export type TemplateCreateManyOrganizationInput = {
+  export type ResumeCreateManyOrganizationInput = {
     id?: string
     title: string
-    basePreset: string
-    handlebarsCode?: string | null
+    profileDataId: string
+    templateId: string
+    settings?: JsonNullValueInput | InputJsonValue
     createdById: string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -7423,6 +7704,7 @@ export namespace Prisma {
     createdById?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    resumes?: ResumeUpdateManyWithoutProfileDataNestedInput
   }
 
   export type ProfileDataUncheckedUpdateWithoutOrganizationInput = {
@@ -7432,6 +7714,7 @@ export namespace Prisma {
     createdById?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    resumes?: ResumeUncheckedUpdateManyWithoutProfileDataNestedInput
   }
 
   export type ProfileDataUncheckedUpdateManyWithoutOrganizationInput = {
@@ -7443,31 +7726,78 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
-  export type TemplateUpdateWithoutOrganizationInput = {
+  export type ResumeUpdateWithoutOrganizationInput = {
     id?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
-    basePreset?: StringFieldUpdateOperationsInput | string
-    handlebarsCode?: NullableStringFieldUpdateOperationsInput | string | null
+    templateId?: StringFieldUpdateOperationsInput | string
+    settings?: JsonNullValueInput | InputJsonValue
+    createdById?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    profileData?: ProfileDataUpdateOneRequiredWithoutResumesNestedInput
+  }
+
+  export type ResumeUncheckedUpdateWithoutOrganizationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    profileDataId?: StringFieldUpdateOperationsInput | string
+    templateId?: StringFieldUpdateOperationsInput | string
+    settings?: JsonNullValueInput | InputJsonValue
     createdById?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
-  export type TemplateUncheckedUpdateWithoutOrganizationInput = {
+  export type ResumeUncheckedUpdateManyWithoutOrganizationInput = {
     id?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
-    basePreset?: StringFieldUpdateOperationsInput | string
-    handlebarsCode?: NullableStringFieldUpdateOperationsInput | string | null
+    profileDataId?: StringFieldUpdateOperationsInput | string
+    templateId?: StringFieldUpdateOperationsInput | string
+    settings?: JsonNullValueInput | InputJsonValue
     createdById?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
-  export type TemplateUncheckedUpdateManyWithoutOrganizationInput = {
+  export type ResumeCreateManyProfileDataInput = {
+    id?: string
+    title: string
+    templateId: string
+    settings?: JsonNullValueInput | InputJsonValue
+    orgId: string
+    createdById: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type ResumeUpdateWithoutProfileDataInput = {
     id?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
-    basePreset?: StringFieldUpdateOperationsInput | string
-    handlebarsCode?: NullableStringFieldUpdateOperationsInput | string | null
+    templateId?: StringFieldUpdateOperationsInput | string
+    settings?: JsonNullValueInput | InputJsonValue
+    createdById?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    organization?: OrganizationUpdateOneRequiredWithoutResumesNestedInput
+  }
+
+  export type ResumeUncheckedUpdateWithoutProfileDataInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    templateId?: StringFieldUpdateOperationsInput | string
+    settings?: JsonNullValueInput | InputJsonValue
+    orgId?: StringFieldUpdateOperationsInput | string
+    createdById?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ResumeUncheckedUpdateManyWithoutProfileDataInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    templateId?: StringFieldUpdateOperationsInput | string
+    settings?: JsonNullValueInput | InputJsonValue
+    orgId?: StringFieldUpdateOperationsInput | string
     createdById?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string

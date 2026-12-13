@@ -51,7 +51,6 @@
     "nav": {
       "dashboard": "Panel de control",
       "profiles": "Perfiles",
-      "templates": "Plantillas",
       "resumes": "Currículums"
     },
     "dashboard": {
@@ -62,13 +61,9 @@
           "title": "Perfiles de Datos",
           "description": "Gestiona tus datos en formato JSON Resume"
         },
-        "templates": {
-          "title": "Plantillas",
-          "description": "Selecciona y personaliza plantillas visuales"
-        },
         "resumes": {
-          "title": "Variantes de CV",
-          "description": "Crea, clona y exporta tus currículums a PDF"
+          "title": "Currículums",
+          "description": "Combina datos de perfil con una plantilla, ajusta los colores y mira las páginas listas para imprimir."
         }
       }
     },
@@ -78,15 +73,11 @@
       "empty": "No se encontraron perfiles. Crea tu primer perfil de datos para empezar a mapear tu carrera.",
       "new": "Nuevo perfil"
     },
-    "templates": {
-      "title": "Mis plantillas",
-      "description": "Estilos visuales personalizados. Adapta diseños integrados y almacena tus propias composiciones.",
-      "empty": "Aún no tienes plantillas personalizadas. Elige un diseño base del catálogo para empezar a darle estilo."
-    },
     "resumes": {
-      "title": "Currículums activos",
-      "description": "Pares en vivo de datos y diseño. Ábrelos para hacer ajustes en tiempo real y descargar PDFs listos.",
-      "empty": "Aún no hay currículums combinados. Conecta un perfil y una plantilla para activar una vista previa en vivo."
+      "title": "Currículums",
+      "description": "Datos de perfil mostrados con una plantilla y tus ajustes. Abre uno para ajustarlo y ver las páginas que se imprimirán.",
+      "empty": "Aún no hay currículums. Crea uno: elige datos de perfil y una plantilla y míralos juntos.",
+      "new": "Nuevo currículum"
     },
     "logout": "Cerrar sesión"
   },
@@ -111,7 +102,8 @@
     "updated": "Actualizado {date}",
     "errorGeneric": "Algo salió mal. Inténtalo de nuevo.",
     "loadFailed": "No se pudieron cargar los perfiles",
-    "retry": "Reintentar"
+    "retry": "Reintentar",
+    "inUse": "Hay currículums que usan este perfil. Elimínalos o cámbialos a otros datos primero."
   },
   "profileEditor": {
     "saved": "Guardado",
@@ -381,5 +373,53 @@
         "empty": "Aún no hay referencias."
       }
     }
+  },
+  "resumes": {
+    "open": "Abrir",
+    "duplicate": "Duplicar",
+    "duplicated": "Se creó «{title}»",
+    "delete": "Eliminar",
+    "deleteTitle": "¿Eliminar el currículum?",
+    "deleteText": "«{title}» se eliminará. Sus datos de perfil se conservan.",
+    "cancel": "Cancelar",
+    "actions": "Acciones",
+    "updated": "Actualizado {date}",
+    "unknownTemplate": "La plantilla ya no está disponible",
+    "errorGeneric": "Algo salió mal. Inténtalo de nuevo.",
+    "loadFailed": "No se pudieron cargar los currículums",
+    "retry": "Reintentar"
+  },
+  "resumeEditor": {
+    "newTitle": "Nuevo currículum",
+    "back": "Volver a currículums",
+    "create": "Crear currículum",
+    "save": "Guardar",
+    "created": "Currículum creado",
+    "saved": "Cambios guardados",
+    "saveFailed": "No se pudo guardar. Inténtalo de nuevo.",
+    "unsaved": "Cambios sin guardar",
+    "notFound": "Currículum no encontrado",
+    "failed": "No se pudo cargar el currículum",
+    "noProfiles": "Aún no hay perfiles",
+    "noProfilesText": "Un currículum muestra uno de tus perfiles. Crea un perfil primero.",
+    "toProfiles": "Ir a perfiles",
+    "titleLabel": "Título del currículum",
+    "titleRequired": "Ponle un título al currículum",
+    "profileLabel": "Datos de perfil",
+    "profileHint": "Lo que muestra el currículum",
+    "templateLabel": "Plantilla",
+    "unknownTemplate": "La plantilla guardada ya no está disponible. Elige otra.",
+    "settingsTitle": "Ajustes",
+    "accentColor": "Color de acento",
+    "tagStyle": "Habilidades y tecnologías",
+    "tagStylePlain": "Texto",
+    "tagStylePill": "Píldoras",
+    "showPhoto": "Mostrar foto",
+    "splitText": "Dividir párrafos entre páginas",
+    "splitTextHint": "Llena las páginas por completo; si no, el párrafo pasa entero a la página siguiente",
+    "language": "Idioma del currículum",
+    "languageHint": "Encabezados, fechas y duraciones",
+    "previewTitle": "Vista previa del currículum",
+    "previewFailed": "No se pudo generar la vista previa. Se reintentará con el próximo cambio."
   }
 }

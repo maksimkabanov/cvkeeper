@@ -532,6 +532,7 @@ export class ProfileDataService {
             },
             errors: {
                 404: `Profile data not found`,
+                409: `The profile data is used by resumes`,
             },
         });
     }

@@ -1,4 +1,5 @@
-import { NotFoundException } from '@nestjs/common';
+import { ConflictException, NotFoundException } from '@nestjs/common';
+import { Prisma } from '../generated/client';
 import { Test } from '@nestjs/testing';
 import { PrismaService } from '../prisma.service';
 import { JsonResumeDto } from './dto/json-resume.dto';
@@ -29,6 +30,7 @@ describe('ProfileDataService', () => {
     update: jest.fn(),
     delete: jest.fn(),
   };
+  const resume = { count: jest.fn() };
 
   beforeEach(async () => {
     jest.resetAllMocks();
@@ -36,7 +38,7 @@ describe('ProfileDataService', () => {
     const moduleRef = await Test.createTestingModule({
       providers: [
         ProfileDataService,
-        { provide: PrismaService, useValue: { profileData } },
+        { provide: PrismaService, useValue: { profileData, resume } },
       ],
     }).compile();
 
@@ -163,6 +165,10 @@ describe('ProfileDataService', () => {
   });
 
   describe('copyTitle', () => {
+    it('fits a given title limit', () => {
+      expect(copyTitle('x'.repeat(20), 12)).toBe('xxxxx (copy)');
+    });
+
     it('appends " (copy)"', () => {
       expect(copyTitle('CV')).toBe('CV (copy)');
     });
@@ -178,6 +184,7 @@ describe('ProfileDataService', () => {
   describe('remove', () => {
     it('deletes a record of the organization', async () => {
       profileData.findFirst.mockResolvedValue(record);
+      resume.count.mockResolvedValue(0);
       profileData.delete.mockResolvedValue(record);
 
       await service.remove(record.id, ORG);
@@ -194,6 +201,34 @@ describe('ProfileDataService', () => {
         NotFoundException,
       );
       expect(profileData.delete).not.toHaveBeenCalled();
+    });
+
+    it('does not delete a record resumes show', async () => {
+      profileData.findFirst.mockResolvedValue(record);
+      resume.count.mockResolvedValue(2);
+
+      await expect(service.remove(record.id, ORG)).rejects.toThrow(
+        ConflictException,
+      );
+      expect(resume.count).toHaveBeenCalledWith({
+        where: { profileDataId: record.id },
+      });
+      expect(profileData.delete).not.toHaveBeenCalled();
+    });
+
+    it('answers 409 when a resume appears between the check and the delete', async () => {
+      profileData.findFirst.mockResolvedValue(record);
+      resume.count.mockResolvedValue(0);
+      profileData.delete.mockRejectedValue(
+        new Prisma.PrismaClientKnownRequestError('FK violated', {
+          code: 'P2003',
+          clientVersion: 'test',
+        }),
+      );
+
+      await expect(service.remove(record.id, ORG)).rejects.toThrow(
+        ConflictException,
+      );
     });
   });
 });

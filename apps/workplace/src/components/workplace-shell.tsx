@@ -6,7 +6,6 @@ import {
   FileText,
   LayoutDashboard,
   User,
-  LayoutTemplate,
   FileOutput,
   LogOut,
 } from "lucide-react";
@@ -20,7 +19,6 @@ type WorkplaceShellProps = {
 const navIcons = {
   dashboard: LayoutDashboard,
   profiles: User,
-  templates: LayoutTemplate,
   resumes: FileOutput,
 } as const;
 
@@ -65,11 +63,6 @@ function WorkplaceLayout({ children }: WorkplaceShellProps) {
       route: "/profiles",
       label: t("workplace.nav.profiles"),
       icon: navIcons.profiles,
-    },
-    {
-      route: "/templates",
-      label: t("workplace.nav.templates"),
-      icon: navIcons.templates,
     },
     {
       route: "/resumes",

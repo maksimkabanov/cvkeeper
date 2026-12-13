@@ -1,119 +1,219 @@
-import { useMemo, useState } from "react";
-import { useTranslation } from "@repo/i18n";
-import { Button } from "@repo/ui/components/ui/button";
+import { useCallback, useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@repo/ui/components/ui/dropdown-menu";
-import {
+  ActionIcon,
+  Alert,
+  Button,
   Card,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@repo/ui/components/ui/card";
-import { FileText, MoreHorizontal, Plus, Trash2 } from "lucide-react";
+  Center,
+  Group,
+  Loader,
+  Menu,
+  SimpleGrid,
+  Stack,
+  Text,
+  Title,
+} from "@mantine/core";
+import { modals } from "@mantine/modals";
+import { notifications } from "@mantine/notifications";
+import { Copy, FileOutput, MoreHorizontal, Pencil, Plus, Trash2 } from "lucide-react";
+import { ProfileDataService, ResumesService } from "@repo/api-client";
+import { personalOrgId } from "../features/profile-data/api";
+import { useProfileT } from "../features/profile-data/i18n";
+import { templateCatalog } from "../features/resumes/api";
+import {
+  templateText,
+  type CatalogTemplate,
+  type Resume,
+} from "../features/resumes/model/settings";
 
-const initialResumes = [
-  {
-    id: "resume-1",
-    name: "Senior Platform Engineer",
-    subtitle: "Profile + template → preview → export PDF",
-    accent: "from-rose-500 to-pink-500",
-  },
-  {
-    id: "resume-2",
-    name: "Lead Product Designer",
-    subtitle: "Profile + template → polished PDF export",
-    accent: "from-indigo-500 to-blue-500",
-  },
-];
-
-export function ResumesPage() {
-  const { t } = useTranslation();
-  const [resumes, setResumes] = useState(initialResumes);
-
-  const empty = useMemo(() => resumes.length === 0, [resumes.length]);
+function ResumeCard({
+  resume,
+  template,
+  profileTitle,
+  onOpen,
+  onDuplicate,
+  onDelete,
+}: {
+  resume: Resume;
+  template: CatalogTemplate | undefined;
+  profileTitle: string | undefined;
+  onOpen: () => void;
+  onDuplicate: () => void;
+  onDelete: () => void;
+}) {
+  const { tr, locale } = useProfileT();
+  const accent =
+    resume.settings.accentColor ?? template?.settings.accentColor ?? "#9ca3af";
+  const updated = new Intl.DateTimeFormat(locale, {
+    dateStyle: "medium",
+    timeStyle: "short",
+  }).format(new Date(resume.updatedAt));
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">
-            {t("workplace.resumes.title")}
-          </h1>
-          <p className="mt-2 text-muted-foreground">
-            {t("workplace.resumes.description")}
-          </p>
-        </div>
-        <Button size="sm" className="gap-2">
-          <Plus className="size-4" />
-          {t("workplace.resumes.new")}
-        </Button>
-      </div>
+    <Card withBorder radius="lg" padding={0} className="overflow-hidden transition-shadow hover:shadow-md">
+      <div className="h-1.5" style={{ background: accent }} />
+      <Group justify="space-between" align="flex-start" wrap="nowrap" gap="sm" p="lg">
+        <button
+          type="button"
+          onClick={onOpen}
+          className="flex min-w-0 flex-1 cursor-pointer items-start gap-3 text-left"
+        >
+          <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+            <FileOutput className="size-5" />
+          </div>
+          <div className="min-w-0">
+            <Text fw={600} size="lg" truncate>
+              {resume.title}
+            </Text>
+            <Text size="sm" c="dimmed" truncate>
+              {template
+                ? templateText(template, locale).name
+                : tr("resumes.unknownTemplate")}
+              {profileTitle ? ` · ${profileTitle}` : ""}
+            </Text>
+            <Text size="xs" c="dimmed" mt="xs">
+              {tr("resumes.updated", { date: updated })}
+            </Text>
+          </div>
+        </button>
+        <Menu position="bottom-end" withinPortal shadow="md">
+          <Menu.Target>
+            <ActionIcon variant="subtle" color="gray" aria-label={tr("resumes.actions")}>
+              <MoreHorizontal size={18} />
+            </ActionIcon>
+          </Menu.Target>
+          <Menu.Dropdown>
+            <Menu.Item leftSection={<Pencil size={14} />} onClick={onOpen}>
+              {tr("resumes.open")}
+            </Menu.Item>
+            <Menu.Item leftSection={<Copy size={14} />} onClick={onDuplicate}>
+              {tr("resumes.duplicate")}
+            </Menu.Item>
+            <Menu.Divider />
+            <Menu.Item color="red" leftSection={<Trash2 size={14} />} onClick={onDelete}>
+              {tr("resumes.delete")}
+            </Menu.Item>
+          </Menu.Dropdown>
+        </Menu>
+      </Group>
+    </Card>
+  );
+}
 
-      {empty ? (
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base font-medium text-muted-foreground">
-              {t("workplace.resumes.empty")}
-            </CardTitle>
-            <CardDescription>
-              Profile + template → preview → export PDF
-            </CardDescription>
-          </CardHeader>
+export function ResumesPage() {
+  const { tr } = useProfileT();
+  const navigate = useNavigate();
+  const [orgId, setOrgId] = useState<string>();
+  const [resumes, setResumes] = useState<Resume[]>();
+  const [templates, setTemplates] = useState<CatalogTemplate[]>([]);
+  const [profileTitles, setProfileTitles] = useState<Map<string, string>>(new Map());
+  const [failed, setFailed] = useState(false);
+
+  const load = useCallback(async () => {
+    setFailed(false);
+    try {
+      const id = await personalOrgId();
+      setOrgId(id);
+      const [list, catalog, profiles] = await Promise.all([
+        ResumesService.resumesControllerFindAll(id),
+        templateCatalog(),
+        ProfileDataService.profileDataControllerFindAll(id),
+      ]);
+      setTemplates(catalog);
+      setProfileTitles(new Map(profiles.map((profile) => [profile.id, profile.title])));
+      setResumes([...list].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)));
+    } catch {
+      setFailed(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const fail = () =>
+    notifications.show({ color: "red", message: tr("resumes.errorGeneric") });
+
+  const onDuplicate = async (resume: Resume) => {
+    if (!orgId) return;
+    try {
+      const copy = await ResumesService.resumesControllerDuplicate(resume.id, orgId);
+      setResumes((list) => (list ? [copy, ...list] : [copy]));
+      notifications.show({ color: "green", message: tr("resumes.duplicated", { title: copy.title }) });
+    } catch {
+      fail();
+    }
+  };
+
+  const onDelete = (resume: Resume) => {
+    if (!orgId) return;
+    modals.openConfirmModal({
+      title: tr("resumes.deleteTitle"),
+      children: <Text size="sm">{tr("resumes.deleteText", { title: resume.title })}</Text>,
+      labels: { confirm: tr("resumes.delete"), cancel: tr("resumes.cancel") },
+      confirmProps: { color: "red" },
+      onConfirm: async () => {
+        try {
+          await ResumesService.resumesControllerRemove(resume.id, orgId);
+          setResumes((list) => list?.filter((item) => item.id !== resume.id));
+        } catch {
+          fail();
+        }
+      },
+    });
+  };
+
+  const templateById = new Map(templates.map((template) => [template.id, template]));
+
+  return (
+    <Stack gap="lg" maw={1100}>
+      <Group justify="space-between" align="flex-end" gap="md">
+        <div>
+          <Title order={2}>{tr("workplace.resumes.title")}</Title>
+          <Text c="dimmed" mt={4}>
+            {tr("workplace.resumes.description")}
+          </Text>
+        </div>
+        <Button leftSection={<Plus size={16} />} onClick={() => navigate("/resumes/new")}>
+          {tr("workplace.resumes.new")}
+        </Button>
+      </Group>
+
+      {failed ? (
+        <Alert color="red" title={tr("resumes.loadFailed")}>
+          <Button size="xs" variant="light" color="red" onClick={() => void load()}>
+            {tr("resumes.retry")}
+          </Button>
+        </Alert>
+      ) : !resumes ? (
+        <Center py="xl">
+          <Loader />
+        </Center>
+      ) : resumes.length === 0 ? (
+        <Card withBorder radius="lg" padding="xl">
+          <Stack align="center" gap="sm" py="lg">
+            <FileOutput className="size-10 text-muted-foreground" />
+            <Text c="dimmed" ta="center" maw={420}>
+              {tr("workplace.resumes.empty")}
+            </Text>
+          </Stack>
         </Card>
       ) : (
-        <div className="grid gap-4 md:grid-cols-2">
+        <SimpleGrid cols={{ base: 1, md: 2 }} spacing="md">
           {resumes.map((resume) => (
-            <Card
+            <ResumeCard
               key={resume.id}
-              className="group overflow-hidden border-border/60"
-            >
-              <div className={`h-2 bg-gradient-to-r ${resume.accent}`} />
-              <CardHeader className="flex flex-row items-start justify-between gap-4">
-                <button className="flex flex-1 items-start gap-3 text-left cursor-pointer">
-                  <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                    <FileText className="size-5" />
-                  </div>
-                  <div>
-                    <CardTitle className="text-lg">{resume.name}</CardTitle>
-                    <CardDescription className="mt-1">
-                      {resume.subtitle}
-                    </CardDescription>
-                  </div>
-                </button>
-                <DropdownMenu>
-                  <DropdownMenuTrigger>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="size-8"
-                      aria-label={`Open actions for ${resume.name}`}
-                    >
-                      <MoreHorizontal className="size-4" />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">
-                    <DropdownMenuItem
-                      onClick={() =>
-                        setResumes((current) =>
-                          current.filter((item) => item.id !== resume.id),
-                        )
-                      }
-                      className="text-destructive cursor-pointer"
-                    >
-                      <Trash2 className="size-4 mr-2" />
-                      {t("common.delete")}
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              </CardHeader>
-            </Card>
+              resume={resume}
+              template={templateById.get(resume.templateId)}
+              profileTitle={profileTitles.get(resume.profileDataId)}
+              onOpen={() => navigate(`/resumes/${resume.id}`)}
+              onDuplicate={() => void onDuplicate(resume)}
+              onDelete={() => onDelete(resume)}
+            />
           ))}
-        </div>
+        </SimpleGrid>
       )}
-    </div>
+    </Stack>
   );
 }

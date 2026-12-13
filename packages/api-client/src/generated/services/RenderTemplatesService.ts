@@ -13,8 +13,23 @@ export class RenderTemplatesService {
      */
     public static templatesControllerList(): CancelablePromise<Array<{
         id: string;
-        name: string;
-        description: string;
+        /**
+         * Name and description per language
+         */
+        locales: {
+            en: {
+                name: string;
+                description: string;
+            };
+            es: {
+                name: string;
+                description: string;
+            };
+            ru: {
+                name: string;
+                description: string;
+            };
+        };
         /**
          * Settings the template offers, each with its default
          */

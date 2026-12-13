@@ -1,0 +1,52 @@
+import { ApiPropertyOptional } from '@nestjs/swagger';
+import { IsBoolean, IsIn, IsOptional, Matches } from 'class-validator';
+
+/*
+ * The same settings and rules as `RenderSettingsDto` of the renderer
+ * (apps/renderer/src/render/settings.ts), which reads them back when the
+ * resume is shown: change both together.
+ */
+export const TAG_STYLES = ['plain', 'pill'] as const;
+export type TagStyle = (typeof TAG_STYLES)[number];
+
+export const RESUME_LANGUAGES = ['en', 'es', 'ru'] as const;
+export type ResumeLanguage = (typeof RESUME_LANGUAGES)[number];
+
+/** `#rrggbb`. */
+export const HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
+
+/**
+ * How a resume is rendered. Every field is optional: one left out takes the
+ * template's default.
+ */
+export class ResumeSettingsDto {
+  @ApiPropertyOptional({
+    description: 'Allow page breaks between lines of a paragraph',
+  })
+  @IsOptional()
+  @IsBoolean()
+  splitText?: boolean;
+
+  @ApiPropertyOptional({ enum: TAG_STYLES })
+  @IsOptional()
+  @IsIn(TAG_STYLES)
+  tagStyle?: TagStyle;
+
+  @ApiPropertyOptional({ example: '#1f2937', pattern: HEX_COLOR.source })
+  @IsOptional()
+  @Matches(HEX_COLOR)
+  accentColor?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  showPhoto?: boolean;
+
+  @ApiPropertyOptional({
+    enum: RESUME_LANGUAGES,
+    description: 'Language of headings, dates and durations',
+  })
+  @IsOptional()
+  @IsIn(RESUME_LANGUAGES)
+  language?: ResumeLanguage;
+}

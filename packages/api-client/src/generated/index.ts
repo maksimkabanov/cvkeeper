@@ -13,3 +13,4 @@ export { OrganizationsService } from './services/OrganizationsService';
 export { ProfileDataService } from './services/ProfileDataService';
 export { RenderService } from './services/RenderService';
 export { RenderTemplatesService } from './services/RenderTemplatesService';
+export { ResumesService } from './services/ResumesService';

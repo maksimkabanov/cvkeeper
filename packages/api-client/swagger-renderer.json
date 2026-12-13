@@ -83,6 +83,41 @@
   "servers": [],
   "components": {
     "schemas": {
+      "TemplateLocaleDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Classic"
+          },
+          "description": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "description"
+        ]
+      },
+      "TemplateLocalesDto": {
+        "type": "object",
+        "properties": {
+          "en": {
+            "$ref": "#/components/schemas/TemplateLocaleDto"
+          },
+          "es": {
+            "$ref": "#/components/schemas/TemplateLocaleDto"
+          },
+          "ru": {
+            "$ref": "#/components/schemas/TemplateLocaleDto"
+          }
+        },
+        "required": [
+          "en",
+          "es",
+          "ru"
+        ]
+      },
       "TemplateSettingsDto": {
         "type": "object",
         "properties": {
@@ -113,12 +148,13 @@
             "type": "string",
             "example": "classic"
           },
-          "name": {
-            "type": "string",
-            "example": "Classic"
-          },
-          "description": {
-            "type": "string"
+          "locales": {
+            "description": "Name and description per language",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TemplateLocalesDto"
+              }
+            ]
           },
           "settings": {
             "description": "Settings the template offers, each with its default",
@@ -131,8 +167,7 @@
         },
         "required": [
           "id",
-          "name",
-          "description",
+          "locales",
           "settings"
         ]
       },

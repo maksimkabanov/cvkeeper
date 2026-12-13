@@ -51,7 +51,6 @@
     "nav": {
       "dashboard": "Dashboard",
       "profiles": "Profiles",
-      "templates": "Templates",
       "resumes": "Resumes"
     },
     "dashboard": {
@@ -62,13 +61,9 @@
           "title": "CV Profiles",
           "description": "Manage structured JSON data. Clone variants to easily shift focus between different job descriptions."
         },
-        "templates": {
-          "title": "Design Templates",
-          "description": "Configure layout boundaries, typography, and sections. Save presets for rapid compilation."
-        },
         "resumes": {
-          "title": "Active Resumes",
-          "description": "Bridge profiles with templates. Edit in real time and trigger high-fidelity, print-ready PDF exports."
+          "title": "Resumes",
+          "description": "Pair profile data with a template, tune colours and see the print-ready pages."
         }
       }
     },
@@ -78,15 +73,11 @@
       "empty": "No profiles found. Create your first data profile to start mapping your career.",
       "new": "New profile"
     },
-    "templates": {
-      "title": "My Templates",
-      "description": "Customized visual styles. Adapt built-in designs and store your personalized layouts.",
-      "empty": "No custom templates yet. Adopt a core layout from the catalog to begin styling."
-    },
     "resumes": {
-      "title": "Active Resumes",
-      "description": "Live pairs of data and layout. Open to make real-time adjustments and pull ready PDFs.",
-      "empty": "No combined resumes yet. Bridge a profile and a template together to spin up a live preview."
+      "title": "Resumes",
+      "description": "Profile data shown with a template and your settings. Open one to adjust it and see the pages it prints.",
+      "empty": "No resumes yet. Create one: pick profile data and a template, and see them together.",
+      "new": "New resume"
     },
     "logout": "Sign out"
   },
@@ -111,7 +102,8 @@
     "updated": "Updated {date}",
     "errorGeneric": "Something went wrong. Please try again.",
     "loadFailed": "Could not load profiles",
-    "retry": "Try again"
+    "retry": "Try again",
+    "inUse": "Resumes use this profile. Delete them or switch them to other data first."
   },
   "profileEditor": {
     "saved": "Saved",
@@ -381,5 +373,53 @@
         "empty": "No references yet."
       }
     }
+  },
+  "resumes": {
+    "open": "Open",
+    "duplicate": "Duplicate",
+    "duplicated": "Created “{title}”",
+    "delete": "Delete",
+    "deleteTitle": "Delete resume?",
+    "deleteText": "“{title}” will be deleted. Its profile data stays.",
+    "cancel": "Cancel",
+    "actions": "Actions",
+    "updated": "Updated {date}",
+    "unknownTemplate": "Template no longer available",
+    "errorGeneric": "Something went wrong. Please try again.",
+    "loadFailed": "Could not load resumes",
+    "retry": "Try again"
+  },
+  "resumeEditor": {
+    "newTitle": "New resume",
+    "back": "Back to resumes",
+    "create": "Create resume",
+    "save": "Save",
+    "created": "Resume created",
+    "saved": "Changes saved",
+    "saveFailed": "Could not save. Please try again.",
+    "unsaved": "Unsaved changes",
+    "notFound": "Resume not found",
+    "failed": "Could not load the resume",
+    "noProfiles": "No profile data yet",
+    "noProfilesText": "A resume shows one of your profiles. Create a profile first.",
+    "toProfiles": "Go to profiles",
+    "titleLabel": "Resume title",
+    "titleRequired": "Give the resume a title",
+    "profileLabel": "Profile data",
+    "profileHint": "What the resume shows",
+    "templateLabel": "Template",
+    "unknownTemplate": "The saved template is no longer available. Pick another one.",
+    "settingsTitle": "Settings",
+    "accentColor": "Accent colour",
+    "tagStyle": "Skills and technologies",
+    "tagStylePlain": "Text",
+    "tagStylePill": "Pills",
+    "showPhoto": "Show photo",
+    "splitText": "Split paragraphs between pages",
+    "splitTextHint": "Fills pages fully; otherwise a paragraph moves to the next page whole",
+    "language": "Resume language",
+    "languageHint": "Headings, dates and durations",
+    "previewTitle": "Resume preview",
+    "previewFailed": "Could not render the preview. It will retry on the next change."
   }
 }

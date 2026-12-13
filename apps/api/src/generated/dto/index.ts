@@ -1,30 +1,30 @@
 import { OrganizationRelations as _OrganizationRelations } from './organization_relations';
 import { MembershipRelations as _MembershipRelations } from './membership_relations';
 import { ProfileDataRelations as _ProfileDataRelations } from './profile_data_relations';
-import { TemplateRelations as _TemplateRelations } from './template_relations';
+import { ResumeRelations as _ResumeRelations } from './resume_relations';
 import { Organization as _Organization } from './organization';
 import { Membership as _Membership } from './membership';
 import { ProfileData as _ProfileData } from './profile_data';
-import { Template as _Template } from './template';
+import { Resume as _Resume } from './resume';
 
 export namespace PrismaModel {
   export class OrganizationRelations extends _OrganizationRelations {}
   export class MembershipRelations extends _MembershipRelations {}
   export class ProfileDataRelations extends _ProfileDataRelations {}
-  export class TemplateRelations extends _TemplateRelations {}
+  export class ResumeRelations extends _ResumeRelations {}
   export class Organization extends _Organization {}
   export class Membership extends _Membership {}
   export class ProfileData extends _ProfileData {}
-  export class Template extends _Template {}
+  export class Resume extends _Resume {}
 
   export const extraModels = [
     OrganizationRelations,
     MembershipRelations,
     ProfileDataRelations,
-    TemplateRelations,
+    ResumeRelations,
     Organization,
     Membership,
     ProfileData,
-    Template,
+    Resume,
   ];
 }

@@ -20,10 +20,9 @@ export class TemplatesController {
   @ApiOperation({ summary: 'List the built-in resume templates' })
   @ApiOkResponse({ type: [TemplateDto] })
   list(): TemplateDto[] {
-    return this.library.list().map(({ meta }) => ({
+    return this.library.list().map(({ meta, locales }) => ({
       id: meta.id,
-      name: meta.name,
-      description: meta.description,
+      locales,
       settings: meta.settings,
     }));
   }
