@@ -20,7 +20,7 @@ This repository (`cvkeeper`) is a Turborepo monorepo managed with `pnpm`.
   - `api`: NestJS Core API service with Prisma (Port 3002).
   - `auth`: NestJS Auth service with Prisma (Port 3001).
   - `renderer`: NestJS service without a database that renders resume data with a built-in template into a paged HTML
-    document (Port 3004).
+    document and prints it to PDF with headless Chromium (Port 3004).
   - `gateway`: Nginx gateway configuration: `nginx.conf` for the Docker stack (Port 80), `nginx.dev.conf` for local dev
     (Port 8000).
   - `workplace`: The signed-in app (Vite + React, served under `/workplace`).
@@ -81,6 +81,8 @@ This repository (`cvkeeper`) is a Turborepo monorepo managed with `pnpm`.
 - Unit tests of the paginator: `pnpm --filter @repo/resume-paginator test` (Vitest; the DOM side has no unit tests, check
   page breaks in a browser)
 - E2E tests (need a running database): `pnpm --filter api test:e2e`
+- Headless Chromium for PDF printing and the renderer's tests (once per machine, after `pnpm install`):
+  `pnpm --filter renderer exec playwright-core install chromium-headless-shell`
 - Generate JWT keys for `.env`: `pnpm keys:generate`
 - Local gateway: `pnpm dev` also starts it, with the host's nginx (`brew install nginx`) and `apps/gateway/nginx.dev.conf`,
   at `http://localhost:8000` (macOS lets only root bind ports below 1024). It proxies to the apps on `127.0.0.1`.

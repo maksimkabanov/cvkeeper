@@ -1,3 +1,4 @@
+import axios from "axios";
 import { RenderService, RenderTemplatesService } from "@repo/api-client";
 import type { CatalogTemplate } from "./model/settings";
 
@@ -29,4 +30,19 @@ export function sampleResume(): Promise<object> {
     throw error;
   });
   return sample;
+}
+
+/** What the renderer prints: the same body as the preview. */
+export type PrintRequest = Parameters<typeof RenderService.renderControllerPreview>[0];
+
+/**
+ * The resume as an A4 PDF from the renderer (`POST /api/render/pdf`). Asked
+ * with axios itself: the generated client reads every answer as text, which
+ * breaks binary data. The global axios instance still refreshes the session.
+ */
+export async function printResume(request: PrintRequest): Promise<Blob> {
+  const response = await axios.post<Blob>("/api/render/pdf", request, {
+    responseType: "blob",
+  });
+  return response.data;
 }

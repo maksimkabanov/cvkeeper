@@ -3186,6 +3186,99 @@
           "render"
         ]
       }
+    },
+    "/api/render/pdf": {
+      "post": {
+        "description": "Takes the same body as `POST /api/render/preview` and gives the pages the preview shows. The page is printed without network access: a photo must be a `data:` URL, an https photo is left out.",
+        "operationId": "PrintController_pdf",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "templateId": {
+                    "type": "string",
+                    "example": "classic"
+                  },
+                  "settings": {
+                    "type": "object",
+                    "properties": {
+                      "splitText": {
+                        "type": "boolean",
+                        "description": "Allow page breaks between lines of a paragraph"
+                      },
+                      "tagStyle": {
+                        "type": "string",
+                        "enum": [
+                          "plain",
+                          "pill"
+                        ]
+                      },
+                      "accentColor": {
+                        "type": "string",
+                        "example": "#1f2937",
+                        "pattern": "^#[0-9a-fA-F]{6}$"
+                      },
+                      "showPhoto": {
+                        "type": "boolean"
+                      },
+                      "language": {
+                        "type": "string",
+                        "enum": [
+                          "en",
+                          "es",
+                          "ru"
+                        ],
+                        "default": "en"
+                      }
+                    }
+                  },
+                  "data": {
+                    "type": "object",
+                    "additionalProperties": true,
+                    "description": "JSON Resume document, saved or not. Read leniently: fields of the wrong type are left out"
+                  }
+                },
+                "required": [
+                  "templateId",
+                  "data"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The PDF, as an attachment named after the person",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No template with this id"
+          },
+          "503": {
+            "description": "Too many prints at once, or the print took too long"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Print resume data with a template to an A4 PDF",
+        "tags": [
+          "render"
+        ]
+      }
     }
   }
 }

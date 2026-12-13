@@ -399,6 +399,8 @@
     "back": "Back to resumes",
     "create": "Create resume",
     "save": "Save",
+    "downloadPdf": "Download PDF",
+    "pdfFailed": "Could not create the PDF. Please try again.",
     "created": "Resume created",
     "saved": "Changes saved",
     "saveFailed": "Could not save. Please try again.",

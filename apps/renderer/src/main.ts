@@ -11,6 +11,8 @@ async function bootstrap() {
     await NestFactory.create<NestExpressApplication>(AppModule),
   );
   setupSwagger(app);
+  // Closes the print browser when the process is stopped.
+  app.enableShutdownHooks();
 
   const port = process.env.PORT ?? 3004;
   await app.listen(port);

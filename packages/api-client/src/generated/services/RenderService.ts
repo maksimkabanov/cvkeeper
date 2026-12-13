@@ -54,4 +54,41 @@ export class RenderService {
             url: '/api/render/sample',
         });
     }
+    /**
+     * Print resume data with a template to an A4 PDF
+     * Takes the same body as `POST /api/render/preview` and gives the pages the preview shows. The page is printed without network access: a photo must be a `data:` URL, an https photo is left out.
+     * @param requestBody
+     * @returns binary The PDF, as an attachment named after the person
+     * @throws ApiError
+     */
+    public static printControllerPdf(
+        requestBody: {
+            templateId: string;
+            settings?: {
+                /**
+                 * Allow page breaks between lines of a paragraph
+                 */
+                splitText?: boolean;
+                tagStyle?: 'plain' | 'pill';
+                accentColor?: string;
+                showPhoto?: boolean;
+                language?: 'en' | 'es' | 'ru';
+            };
+            /**
+             * JSON Resume document, saved or not. Read leniently: fields of the wrong type are left out
+             */
+            data: Record<string, any>;
+        },
+    ): CancelablePromise<Blob> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/render/pdf',
+            body: requestBody,
+            mediaType: 'application/json',
+            errors: {
+                404: `No template with this id`,
+                503: `Too many prints at once, or the print took too long`,
+            },
+        });
+    }
 }
