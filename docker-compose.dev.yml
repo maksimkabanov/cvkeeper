@@ -20,19 +20,6 @@ services:
       timeout: 3s
       retries: 5
 
-  gateway:
-    build:
-      context: ./apps/gateway
-      dockerfile: Dockerfile
-    container_name: gateway_nginx
-    ports:
-      - "80:80"
-    volumes:
-      - ./apps/gateway/nginx.dev.conf:/etc/nginx/nginx.conf:ro
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
-    restart: unless-stopped
-
   # Catches all outgoing mail in development: nothing leaves the machine.
   # Web UI with the received emails: http://localhost:8025
   mailpit:

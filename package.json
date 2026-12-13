@@ -3,7 +3,6 @@
   "private": true,
   "scripts": {
     "dev": "turbo dev",
-    "gateway": "docker compose -f docker-compose.dev.yml up -d gateway",
     "build": "turbo build",
     "api:generate": "pnpm --filter @repo/api-client generate",
     "lint": "turbo run lint",
