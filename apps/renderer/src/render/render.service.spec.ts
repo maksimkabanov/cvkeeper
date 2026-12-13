@@ -42,7 +42,7 @@ describe('RenderService', () => {
         'Madrid, Spain',
         'Author, Maintainer · Frontend Tools Collective · library',
         'Tech lead',
-        'Frontend (Expert):',
+        'Frontend:',
         'Accessibility audits',
         'Lumen Health',
         'Pixel &amp; Pine Studio',
@@ -61,6 +61,8 @@ describe('RenderService', () => {
       ]) {
         expect(html).toContain(shown);
       }
+      // Skill levels are not supported yet.
+      expect(html).not.toContain('(Expert)');
       // The street address stays private.
       expect(html).not.toContain('Carrer de Mallorca');
       expect(html).not.toContain('08036');

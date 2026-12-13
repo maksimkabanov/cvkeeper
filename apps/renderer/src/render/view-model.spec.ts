@@ -36,7 +36,7 @@ describe('buildView', () => {
       settings,
       now,
     );
-    expect(view.skillTags).toEqual(['React (Expert)', 'Go']);
+    expect(view.skillTags).toEqual(['React', 'Go']);
     expect(view.skillGroups).toEqual([]);
 
     const grouped = buildView(
@@ -46,8 +46,8 @@ describe('buildView', () => {
     );
     expect(grouped.skillTags).toEqual([]);
     expect(grouped.skillGroups).toEqual([
-      { name: 'Frontend', level: '', keywords: ['React'] },
-      { name: 'Go', level: '', keywords: [] },
+      { name: 'Frontend', keywords: ['React'] },
+      { name: 'Go', keywords: [] },
     ]);
   });
 
@@ -69,7 +69,7 @@ describe('buildView', () => {
       settings,
       now,
     );
-    expect(nameOnly.skillTags).toEqual(['Go (Junior)']);
+    expect(nameOnly.skillTags).toEqual(['Go']);
   });
 
   it('gives profiles a brand icon and a label', () => {
@@ -161,7 +161,7 @@ describe('buildView', () => {
         courses: ['Compilers'],
       }),
     );
-    expect(view.skillTags).toEqual(['React (Expert)', 'Go']);
+    expect(view.skillTags).toEqual(['React', 'Go']);
     expect(view.extras).toEqual([
       expect.objectContaining({
         key: 'references',

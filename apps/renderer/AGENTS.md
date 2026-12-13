@@ -51,7 +51,7 @@ Repository-wide rules are in the root `AGENTS.md`.
 - Every template shows every field of JSON Resume v1.0.0 and the cvkeeper additions (`work[].keywords`, projects
   nested by `workId`), including volunteer, awards, certificates, publications, interests and references (the
   `extras` sections). The exceptions on purpose: `basics.location.address` and `postalCode` (private, the view
-  model does not expose them) and `meta`. A field added to the view model goes into all templates at once.
+  model does not expose them), `skills[].level` (not supported yet) and `meta`. A field added to the view model goes into all templates at once.
 - `src/render/sample-resume.ts` is a made-up English resume that fills every field, with work entries with two projects,
   one and none, and grouped skills; `render.service.spec.ts` checks that each template shows them. It is also the
   public example of the templates, so keep it realistic. Render it with every template after a change and look at the page breaks.
