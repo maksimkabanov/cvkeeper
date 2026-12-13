@@ -38,6 +38,8 @@ The signed-in app (Vite + React, served under `/workplace`). Repository-wide rul
 - `src/features/resumes/model/settings.ts` decides which settings a template offers (`offers`), what the editor shows
   (`resolveSettings`, same precedence as the renderer) and what is saved (`settingsToSave`: only values the user set
   that the chosen template offers).
+- "Download PDF" in the editor prints the draft as the preview shows it, saved or not (`POST /api/render/pdf`), and
+  names the file after the resume title.
 - The preview (`components/resume-preview.tsx`) posts to `/api/render/preview` after a 400 ms pause and shows the
   document in an iframe with `sandbox="allow-scripts"` only; it takes the height the page reports in its
   `cvkeeper:paginated` message.

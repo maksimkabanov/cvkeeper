@@ -20,14 +20,15 @@ import {
 } from "@mantine/core";
 import { useHotkeys } from "@mantine/hooks";
 import { notifications } from "@mantine/notifications";
-import { ArrowLeft, Save } from "lucide-react";
+import { ArrowLeft, FileDown, Save } from "lucide-react";
 import { ProfileDataService, ResumesService } from "@repo/api-client";
-import { personalOrgId, statusOf } from "../features/profile-data/api";
+import { downloadBlob, personalOrgId, statusOf } from "../features/profile-data/api";
 import { useProfileT } from "../features/profile-data/i18n";
 import type { ProfileData } from "../features/profile-data/model/types";
-import { templateCatalog } from "../features/resumes/api";
+import { printResume, templateCatalog, type PrintRequest } from "../features/resumes/api";
 import { ResumePreview } from "../features/resumes/components/resume-preview";
 import { TemplatePicker } from "../features/resumes/components/template-picker";
+import { pdfFileName } from "../features/resumes/model/file-name";
 import {
   draftSnapshot,
   LANGUAGE_NAMES,
@@ -73,6 +74,7 @@ export function ResumeEditorPage() {
   const [saved, setSaved] = useState("");
   const [titleEdited, setTitleEdited] = useState(!isNew);
   const [saving, setSaving] = useState(false);
+  const [printing, setPrinting] = useState(false);
   // What seeds a new resume, taken once: changing the interface language
   // later must not reset the draft.
   const [seedLanguage] = useState(() => resumeLanguageOf(locale));
@@ -194,6 +196,32 @@ export function ResumeEditorPage() {
     }
   };
 
+  /** What the preview shows and the PDF prints: the draft, saved or not. */
+  const rendered: PrintRequest | undefined =
+    template && profile && draft
+      ? {
+          templateId: template.id,
+          settings: {
+            ...settingsToSave(template, draft.settings),
+            // A resume without a language is shown as the editor shows it.
+            language: shown?.language,
+          },
+          data: profile.content,
+        }
+      : undefined;
+
+  const downloadPdf = async () => {
+    if (!rendered || printing) return;
+    setPrinting(true);
+    try {
+      downloadBlob(pdfFileName(title), await printResume(rendered));
+    } catch {
+      notifications.show({ color: "red", message: tr("resumeEditor.pdfFailed") });
+    } finally {
+      setPrinting(false);
+    }
+  };
+
   useHotkeys([["mod+S", () => void save()]], []);
 
   if (loadError) {
@@ -253,14 +281,37 @@ export function ResumeEditorPage() {
             </Badge>
           )}
         </Group>
-        <Button
-          leftSection={<Save size={16} />}
-          onClick={() => void save()}
-          disabled={!canSave}
-          loading={saving}
-        >
-          {isNew ? tr("resumeEditor.create") : tr("resumeEditor.save")}
-        </Button>
+        <Group gap="sm" wrap="nowrap" className="shrink-0">
+          <Button
+            variant="default"
+            leftSection={<FileDown size={16} />}
+            onClick={() => void downloadPdf()}
+            disabled={!rendered}
+            loading={printing}
+            visibleFrom="sm"
+          >
+            {tr("resumeEditor.downloadPdf")}
+          </Button>
+          <ActionIcon
+            variant="default"
+            size="input-sm"
+            onClick={() => void downloadPdf()}
+            disabled={!rendered}
+            loading={printing}
+            aria-label={tr("resumeEditor.downloadPdf")}
+            hiddenFrom="sm"
+          >
+            <FileDown size={16} />
+          </ActionIcon>
+          <Button
+            leftSection={<Save size={16} />}
+            onClick={() => void save()}
+            disabled={!canSave}
+            loading={saving}
+          >
+            {isNew ? tr("resumeEditor.create") : tr("resumeEditor.save")}
+          </Button>
+        </Group>
       </Group>
 
       <div className="grid items-start gap-6 lg:min-h-0 lg:flex-1 lg:grid-cols-[360px_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)] lg:items-stretch">
@@ -373,15 +424,11 @@ export function ResumeEditorPage() {
         </Stack>
 
         <div className="lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain">
-          {template && profile && (
+          {rendered && (
             <ResumePreview
-              templateId={template.id}
-              settings={{
-                ...settingsToSave(template, draft.settings),
-                // A resume without a language is shown as the editor shows it.
-                language: shown?.language,
-              }}
-              data={profile.content}
+              templateId={rendered.templateId}
+              settings={rendered.settings ?? {}}
+              data={rendered.data}
               title={tr("resumeEditor.previewTitle")}
               failedText={tr("resumeEditor.previewFailed")}
             />

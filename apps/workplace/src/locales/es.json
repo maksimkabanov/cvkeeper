@@ -399,6 +399,8 @@
     "back": "Volver a currículums",
     "create": "Crear currículum",
     "save": "Guardar",
+    "downloadPdf": "Descargar PDF",
+    "pdfFailed": "No se pudo crear el PDF. Inténtalo de nuevo.",
     "created": "Currículum creado",
     "saved": "Cambios guardados",
     "saveFailed": "No se pudo guardar. Inténtalo de nuevo.",
