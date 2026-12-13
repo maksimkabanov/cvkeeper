@@ -42,4 +42,16 @@ export class RenderService {
             },
         });
     }
+    /**
+     * A made-up resume in English that fills every field
+     * JSON Resume data to show templates with: send it as `data` to `POST /api/render/preview`.
+     * @returns any JSON Resume data
+     * @throws ApiError
+     */
+    public static renderControllerSample(): CancelablePromise<Record<string, any>> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/render/sample',
+        });
+    }
 }

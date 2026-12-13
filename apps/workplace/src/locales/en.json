@@ -51,7 +51,8 @@
     "nav": {
       "dashboard": "Dashboard",
       "profiles": "Profiles",
-      "resumes": "Resumes"
+      "resumes": "Resumes",
+      "templates": "Templates"
     },
     "dashboard": {
       "title": "Dashboard",
@@ -421,5 +422,14 @@
     "languageHint": "Headings, dates and durations",
     "previewTitle": "Resume preview",
     "previewFailed": "Could not render the preview. It will retry on the next change."
+  },
+  "templates": {
+    "title": "Templates",
+    "description": "How each template lays out a full resume. The example is made up and fills every field.",
+    "previewTitle": "Template example",
+    "previewFailed": "Could not render the example.",
+    "loadFailed": "Could not load the templates",
+    "retry": "Try again",
+    "use": "Create a resume with this template"
   }
 }

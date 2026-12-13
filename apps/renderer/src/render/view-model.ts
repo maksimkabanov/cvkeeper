@@ -98,11 +98,14 @@ export interface ResumeView {
     profiles: Profile[];
   };
   /**
-   * Skill names with their level, `React (Expert)`, when no skill has
-   * keywords: shown as one list of tags.
+   * One list of tags: skill names with their level, `React (Expert)`, when no
+   * skill has keywords, or the keywords of the only skill.
    */
   skillTags: string[];
-  /** Skills, when some have keywords: shown as groups, some without tags. */
+  /**
+   * Skills, when there are several and some have keywords: shown as
+   * `Name: keyword, keyword`, some without keywords.
+   */
   skillGroups: { name: string; level: string; keywords: string[] }[];
   work: WorkView[];
   /** Total work experience, e.g. `15 years 1 month`. */
@@ -227,6 +230,7 @@ export function buildView(
 
   const skills = records(resume.skills).filter((skill) => text(skill.name));
   const grouped = skills.some((skill) => texts(skill.keywords).length > 0);
+  const onlySkill = skills.length === 1 ? skills[0] : undefined;
 
   const image = text(basics.image);
   const website = safeUrl(basics.url);
@@ -345,16 +349,19 @@ export function buildView(
       ]),
       profiles,
     },
-    skillTags: grouped
-      ? []
-      : skills.map((skill) => withNote(text(skill.name), text(skill.level))),
-    skillGroups: grouped
-      ? skills.map((skill) => ({
-          name: text(skill.name),
-          level: text(skill.level),
-          keywords: texts(skill.keywords),
-        }))
-      : [],
+    skillTags: !grouped
+      ? skills.map((skill) => withNote(text(skill.name), text(skill.level)))
+      : onlySkill
+        ? texts(onlySkill.keywords)
+        : [],
+    skillGroups:
+      grouped && !onlySkill
+        ? skills.map((skill) => ({
+            name: text(skill.name),
+            level: text(skill.level),
+            keywords: texts(skill.keywords),
+          }))
+        : [],
     work,
     workDuration: formatDuration(totalMonths(workItems, now), language),
     projects: allProjects

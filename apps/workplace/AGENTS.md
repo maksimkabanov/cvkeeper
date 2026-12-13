@@ -25,12 +25,14 @@ The signed-in app (Vite + React, served under `/workplace`). Repository-wide rul
 ## Resumes
 
 - A resume (api `Resume`) is profile data + a template id + settings. `/resumes` lists them; `/resumes/new`
-  (optionally `?profile=<id>`) and `/resumes/:id` open the editor: pick profile data, a template and its settings,
+  (optionally `?profile=<id>` and `?template=<id>`) and `/resumes/:id` open the editor: pick profile data, a template and its settings,
   with a live preview beside them. On wide screens (`lg`) the editor fills the viewport and the settings column and
   the preview scroll independently.
 - Templates come only from the renderer's catalog (`GET /api/render/templates`, cached per session in
   `src/features/resumes/api.ts`); their names and descriptions are in the catalog's `locales`, picked by the interface
   language (`templateText`). Do not hard-code template names or settings in the workplace.
+- `/templates` shows each template of the catalog with the renderer's sample resume (`GET /api/render/sample`,
+  cached per session in `src/features/resumes/api.ts`) in its default settings; `?template=<id>` keeps the choice.
 - `src/features/resumes/model/settings.ts` decides which settings a template offers (`offers`), what the editor shows
   (`resolveSettings`, same precedence as the renderer) and what is saved (`settingsToSave`: only values the user set
   that the chosen template offers).

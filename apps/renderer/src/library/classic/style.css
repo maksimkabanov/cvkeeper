@@ -129,7 +129,7 @@
 }
 .cv-tech-label { font-style: italic; }
 .cv-skill-group + .cv-skill-group { margin-top: 1.5mm; }
-.cv-skill-name { font-weight: 500; }
+.cv-skill-name { font-weight: 700; }
 .cv-item + .cv-item { margin-top: 2.5mm; }
 
 /* Tags: a line of comma-separated words, or pills. */
