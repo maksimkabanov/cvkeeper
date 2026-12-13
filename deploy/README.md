@@ -54,8 +54,8 @@ traffic to the gateway (`TUNNEL_URL` in `docker-compose.yml`), so the tunnel nee
 
 ### 2. GHCR images
 
-After the first green CI run on `main`, make the six packages `cvkeeper-*` public once
-(GitHub > Packages > package > Package settings > Change visibility), so the server pulls them without a login.
+The `cvkeeper-*` packages are linked to the public repository and are public too, so the server pulls them without
+a login. If a pull ever answers `denied`, check the package's visibility in GitHub > Packages > Package settings.
 
 ### 3. The server
 
