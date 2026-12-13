@@ -1,5 +1,5 @@
 {
-  "name": "my-turborepo",
+  "name": "cvkeeper",
   "private": true,
   "scripts": {
     "dev": "turbo dev",
@@ -8,18 +8,13 @@
     "lint": "turbo run lint",
     "format": "prettier --write \"**/*.{ts,tsx,md}\"",
     "check-types": "turbo run check-types",
-    "create-app": "nest generate app",
-    "create-nest-app": "nest new --package-manager pnpm apps/",
     "test": "turbo test",
     "keys:generate": "node scripts/generate-jwt-keys.mjs",
     "db:migrate": "pnpm -r --workspace-concurrency=1 db:migrate",
     "db:status": "pnpm -r --workspace-concurrency=1 --no-bail db:status"
   },
   "devDependencies": {
-    "dotenv-cli": "^11.0.0",
-    "openapi-typescript-codegen": "^0.31.0",
     "prettier": "^3.7.4",
-    "swagger-combine": "^1.4.0",
     "turbo": "^2.10.8",
     "typescript": "5.9.2"
   },
