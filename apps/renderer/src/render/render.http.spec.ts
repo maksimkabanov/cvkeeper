@@ -72,12 +72,21 @@ describe('renderer HTTP', () => {
     expect(response.text).toContain('Alex Morgan');
   });
 
+  it('serves the sample resume', async () => {
+    const response = await request(server())
+      .get('/api/render/sample')
+      .set('Authorization', `Bearer ${token()}`)
+      .expect(200);
+    expect(response.body).toEqual(SAMPLE_RESUME);
+  });
+
   it('requires a valid token', async () => {
     await request(server())
       .post('/api/render/preview')
       .send({ templateId: 'classic', data: {} })
       .expect(401);
     await request(server()).get('/api/render/templates').expect(401);
+    await request(server()).get('/api/render/sample').expect(401);
   });
 
   it('validates the request', async () => {

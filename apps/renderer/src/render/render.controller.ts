@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Get,
   Header,
   HttpCode,
   HttpStatus,
@@ -18,6 +19,7 @@ import {
 import { CommonJwtAuthGuard } from '@repo/common-auth';
 import { RenderRequestDto } from './dto/render-request.dto';
 import { RenderService } from './render.service';
+import { SAMPLE_RESUME } from './sample-resume';
 
 @ApiTags('render')
 @ApiBearerAuth()
@@ -42,5 +44,20 @@ export class RenderController {
   @ApiNotFoundResponse({ description: 'No template with this id' })
   preview(@Body() request: RenderRequestDto): string {
     return this.renderer.render(request);
+  }
+
+  @Get('sample')
+  @ApiOperation({
+    summary: 'A made-up resume in English that fills every field',
+    description:
+      'JSON Resume data to show templates with: send it as `data` to ' +
+      '`POST /api/render/preview`.',
+  })
+  @ApiOkResponse({
+    description: 'JSON Resume data',
+    schema: { type: 'object', additionalProperties: true },
+  })
+  sample(): object {
+    return SAMPLE_RESUME;
   }
 }

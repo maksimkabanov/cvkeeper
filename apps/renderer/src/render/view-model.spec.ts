@@ -12,24 +12,31 @@ describe('buildView', () => {
       ['Report Viewer', 'Scheduling Dashboard'],
       ['Branch Appointments'],
       [],
+      [],
+      [],
     ]);
     expect(view.projects.map((p) => p.name)).toEqual([
       'Open-source error boundary kit',
+      'Trail Notes',
     ]);
   });
 
   it('formats dates and the total experience', () => {
     const view = buildView(SAMPLE_RESUME, settings, now);
     expect(view.work[0]?.dates).toBe('Apr 2021 - Present');
-    expect(view.work[2]?.dates).toBe('Sep 2013 - Jan 2016');
-    // Sep 2013 to Dec 2026, no gaps: 13 years 4 months.
-    expect(view.workDuration).toBe('13 years 4 months');
+    expect(view.work[3]?.dates).toBe('Sep 2013 - Dec 2014');
+    // Jun 2012 to Dec 2026, no gaps: 14 years 7 months.
+    expect(view.workDuration).toBe('14 years 7 months');
     expect(view.education[0]?.dates).toBe('2009 - 2013');
   });
 
   it('shows skills without keywords as one tag list', () => {
-    const view = buildView(SAMPLE_RESUME, settings, now);
-    expect(view.skillTags).toContain('React');
+    const view = buildView(
+      { skills: [{ name: 'React', level: 'Expert' }, { name: 'Go' }] },
+      settings,
+      now,
+    );
+    expect(view.skillTags).toEqual(['React (Expert)', 'Go']);
     expect(view.skillGroups).toEqual([]);
 
     const grouped = buildView(
