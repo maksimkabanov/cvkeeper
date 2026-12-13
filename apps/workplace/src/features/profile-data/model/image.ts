@@ -1,10 +1,13 @@
-/** Longest side of a resume photo after shrinking, in pixels. */
+/** Side of the square resume photo after shrinking, in pixels. */
 export const PHOTO_MAX_SIDE = 400;
 
-/** Larger files are not even opened. */
-export const PHOTO_MAX_SOURCE_BYTES = 15 * 1024 * 1024;
+/** The photo is not shrunk below this side to fit the limit, in pixels. */
+export const PHOTO_MIN_SIDE = 100;
 
-/** Formats a photo can be uploaded in; it is always saved as JPEG. */
+/** Larger files are not even opened. */
+export const PHOTO_MAX_SOURCE_BYTES = 5 * 1024 * 1024;
+
+/** Formats a photo can be uploaded in; it is always saved as PNG. */
 export const PHOTO_TYPES = ["image/png", "image/jpeg", "image/webp"] as const;
 
 /** Why a file could not become a resume photo, to tell the user. */
@@ -76,11 +79,23 @@ export async function decodeImage(file: Blob): Promise<HTMLImageElement> {
   }
 }
 
+/** The part of an image that is kept: a square, a rectangle in source pixels. */
+export type CropArea = { x: number; y: number; side: number };
+
 /**
- * Turns an image file into a JPEG `data:` URL that fits `maxLength`:
- * scaled down to `PHOTO_MAX_SIDE`, on white (JPEG has no transparency),
- * with quality lowered until it fits. A typical photo ends up at 20–60 KB.
- * Fails with a `PhotoError` that says what is wrong with the file.
+ * The square cut out of a `width` × `height` image: as big as the shorter
+ * side, from the top of a portrait image (where the face usually is) and
+ * from the left of a landscape one.
+ */
+export function squareCrop(width: number, height: number): CropArea {
+  return { x: 0, y: 0, side: Math.min(width, height) };
+}
+
+/**
+ * Turns an image file into a square PNG `data:` URL that fits `maxLength`:
+ * cropped with `squareCrop`, scaled down to `PHOTO_MAX_SIDE` and made
+ * smaller until it fits. Fails with a `PhotoError` that says what is wrong
+ * with the file.
  */
 export async function photoToDataUrl(
   file: File,
@@ -97,29 +112,21 @@ export async function photoToDataUrl(
     throw new PhotoError({ kind: "unreadable" });
   }
 
-  let side = PHOTO_MAX_SIDE;
-  while (side >= 100) {
-    const scale = Math.min(
-      1,
-      side / Math.max(image.naturalWidth, image.naturalHeight),
-    );
-    const width = Math.max(1, Math.round(image.naturalWidth * scale));
-    const height = Math.max(1, Math.round(image.naturalHeight * scale));
-
+  const crop = squareCrop(image.naturalWidth, image.naturalHeight);
+  let side = Math.min(PHOTO_MAX_SIDE, crop.side);
+  for (;;) {
     const canvas = document.createElement("canvas");
-    canvas.width = width;
-    canvas.height = height;
+    canvas.width = side;
+    canvas.height = side;
     const context = canvas.getContext("2d");
     if (!context) throw new Error("Canvas is not available");
-    context.fillStyle = "#ffffff";
-    context.fillRect(0, 0, width, height);
-    context.drawImage(image, 0, 0, width, height);
+    context.imageSmoothingQuality = "high";
+    context.drawImage(image, crop.x, crop.y, crop.side, crop.side, 0, 0, side, side);
 
-    for (const quality of [0.88, 0.8, 0.7, 0.6, 0.5]) {
-      const url = canvas.toDataURL("image/jpeg", quality);
-      if (url.length <= maxLength) return url;
-    }
-    side = Math.floor(side * 0.75);
+    const url = canvas.toDataURL("image/png");
+    if (url.length <= maxLength) return url;
+    if (side <= PHOTO_MIN_SIDE) break;
+    side = Math.max(PHOTO_MIN_SIDE, Math.floor(side * 0.8));
   }
   throw new PhotoError({ kind: "cannotShrink" });
 }

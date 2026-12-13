@@ -130,7 +130,7 @@
       "replace": "Cambiar",
       "link": "Enlace",
       "remove": "Quitar",
-      "hint": "PNG, JPEG o WebP. Se guarda dentro del currículum, reducida a 400 px.",
+      "hint": "PNG, JPEG o WebP de hasta 5 MB. Se recorta a un cuadrado y se guarda dentro del currículum a 400 px.",
       "problems": {
         "unsupported": "Los archivos {format} no son compatibles: usa PNG, JPEG o WebP",
         "tooBig": "El archivo pesa {sizeMb} MB; el límite es {maxMb} MB",
