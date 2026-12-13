@@ -46,7 +46,7 @@
   <section class="cv-section">
     <h2>{{labels.skills}}</h2>
     {{#each skillGroups}}
-    <div class="cv-skill-group" data-pg="block"><span class="cv-strong">{{name}}{{#if level}} ({{level}}){{/if}}{{#if keywords.length}}:{{/if}}</span>{{#if keywords.length}} {{> tags items=keywords}}{{/if}}</div>
+    <div class="cv-skill-group" data-pg="block"><span class="cv-strong">{{name}}{{#if keywords.length}}:{{/if}}</span>{{#if keywords.length}} {{> tags items=keywords}}{{/if}}</div>
     {{/each}}
   </section>
   {{/if}}

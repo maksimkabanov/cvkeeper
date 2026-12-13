@@ -98,15 +98,15 @@ export interface ResumeView {
     profiles: Profile[];
   };
   /**
-   * One list of tags: skill names with their level, `React (Expert)`, when no
-   * skill has keywords, or the keywords of the only skill.
+   * One list of tags: skill names when no skill has keywords, or the keywords
+   * of the only skill. The skill level is not shown yet.
    */
   skillTags: string[];
   /**
    * Skills, when there are several and some have keywords: shown as
    * `Name: keyword, keyword`, some without keywords.
    */
-  skillGroups: { name: string; level: string; keywords: string[] }[];
+  skillGroups: { name: string; keywords: string[] }[];
   work: WorkView[];
   /** Total work experience, e.g. `15 years 1 month`. */
   workDuration: string | null;
@@ -350,7 +350,7 @@ export function buildView(
       profiles,
     },
     skillTags: !grouped
-      ? skills.map((skill) => withNote(text(skill.name), text(skill.level)))
+      ? skills.map((skill) => text(skill.name))
       : onlySkill
         ? texts(onlySkill.keywords)
         : [],
@@ -358,7 +358,6 @@ export function buildView(
       grouped && !onlySkill
         ? skills.map((skill) => ({
             name: text(skill.name),
-            level: text(skill.level),
             keywords: texts(skill.keywords),
           }))
         : [],
