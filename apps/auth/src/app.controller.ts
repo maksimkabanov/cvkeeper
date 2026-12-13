@@ -11,7 +11,6 @@ import {
 } from '@nestjs/common';
 import type express from 'express';
 import { ApiTags, ApiOperation, ApiResponse, ApiBody } from '@nestjs/swagger';
-import { AuthService } from './app.service';
 import {
   EmailDto,
   LoginDto,
@@ -31,12 +30,19 @@ import { JwtRefreshGuard } from './jwt-refresh.strategy';
 import { authCookieOptions } from './auth-cookies';
 import { CredentialRateLimit, MailRateLimit } from './rate-limits';
 import { ACCESS_TOKEN_TTL_MS, refreshTokenTtlMs } from './token-lifetimes';
+import { PasswordResetService } from './password-reset/password-reset.service';
+import { SignInService } from './sign-in/sign-in.service';
+import { TokenService } from './tokens/token.service';
 import { AuthSession } from './types';
 
 @ApiTags('auth')
 @Controller('api/auth')
 export class AuthController {
-  constructor(private readonly authService: AuthService) {}
+  constructor(
+    private readonly signIn: SignInService,
+    private readonly passwordReset: PasswordResetService,
+    private readonly tokenService: TokenService,
+  ) {}
 
   /**
    * Sets the auth cookies and returns the response body. The tokens travel
@@ -86,7 +92,7 @@ export class AuthController {
     @Res({ passthrough: true }) res: express.Response,
     @Body() loginDto: LoginDto,
   ) {
-    const session = await this.authService.login(loginDto);
+    const session = await this.signIn.login(loginDto);
     return this.sendSession(res, session);
   }
 
@@ -105,7 +111,7 @@ export class AuthController {
   })
   @ApiResponse({ status: 409, description: 'Email already registered' })
   async register(@Body() registerDto: RegisterDto): Promise<RegisterResult> {
-    return this.authService.register(registerDto);
+    return this.signIn.register(registerDto);
   }
 
   @Post('verify-email')
@@ -119,7 +125,7 @@ export class AuthController {
     @Res({ passthrough: true }) res: express.Response,
     @Body() dto: VerifyEmailDto,
   ) {
-    const session = await this.authService.verifyEmail(dto);
+    const session = await this.signIn.verifyEmail(dto);
     return this.sendSession(res, session);
   }
 
@@ -134,7 +140,7 @@ export class AuthController {
   })
   @ApiResponse({ status: 200, type: SuccessResponseDto })
   async resendVerification(@Body() dto: EmailDto): Promise<SuccessResponseDto> {
-    return this.authService.resendVerification(dto.email);
+    return this.signIn.resendVerification(dto.email);
   }
 
   @Post('forgot-password')
@@ -148,7 +154,7 @@ export class AuthController {
   })
   @ApiResponse({ status: 200, type: SuccessResponseDto })
   async forgotPassword(@Body() dto: EmailDto): Promise<SuccessResponseDto> {
-    return this.authService.forgotPassword(dto.email);
+    return this.passwordReset.forgotPassword(dto.email);
   }
 
   @Post('reset-password')
@@ -164,7 +170,7 @@ export class AuthController {
   async resetPassword(
     @Body() dto: ResetPasswordDto,
   ): Promise<SuccessResponseDto> {
-    return this.authService.resetPassword(dto);
+    return this.passwordReset.resetPassword(dto);
   }
 
   @Post('logout')
@@ -181,7 +187,7 @@ export class AuthController {
     res.clearCookie('access_token', authCookieOptions());
     res.clearCookie('refresh_token', authCookieOptions());
     if (refreshToken) {
-      return this.authService.logout(refreshToken);
+      return this.tokenService.logout(refreshToken);
     }
     return { success: true };
   }
@@ -202,13 +208,13 @@ export class AuthController {
     @CurrentUserId() userId: string,
     @CurrentUser('refreshToken') refreshToken: string,
   ) {
-    const session = await this.authService.refresh(userId, refreshToken);
+    const session = await this.tokenService.refresh(userId, refreshToken);
     return this.sendSession(res, session);
   }
 
   @UseGuards(CommonJwtAuthGuard)
   @Get('me')
   async me(@CurrentUserId() userId: string) {
-    return this.authService.me(userId);
+    return this.signIn.me(userId);
   }
 }

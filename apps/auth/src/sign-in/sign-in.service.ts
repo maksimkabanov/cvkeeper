@@ -1,0 +1,152 @@
+import {
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+  UnauthorizedException,
+} from '@nestjs/common';
+import * as bcrypt from 'bcrypt';
+
+import {
+  LoginDto,
+  RegisterDto,
+  RegisterResult,
+  VerifyEmailDto,
+} from '../dto/auth.dto';
+import {
+  EmailCodePurpose,
+  EmailCodeService,
+} from '../email-codes/email-code.service';
+import { normalizeEmail } from '../email';
+import { CodeMailService } from '../mail/code-mail.service';
+import { PrismaService } from '../prisma.service';
+import { TokenService } from '../tokens/token.service';
+import { AuthSession } from '../types';
+import { findUserByEmail } from '../users';
+
+/** Accounts and sign-in: registration, email verification, login, profile. */
+@Injectable()
+export class SignInService {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly tokens: TokenService,
+    private readonly emailCodes: EmailCodeService,
+    private readonly codeMail: CodeMailService,
+  ) {}
+
+  // ==========================================
+  // REGISTER
+  // ==========================================
+  /**
+   * Creates an account with an unverified email and sends a verification
+   * code. No session yet: it is issued by `verifyEmail`.
+   */
+  async register(dto: RegisterDto): Promise<RegisterResult> {
+    const existingUser = await findUserByEmail(this.prisma, dto.email);
+    if (existingUser) {
+      throw new ConflictException('User with this email already exists');
+    }
+
+    const passwordHash = await bcrypt.hash(dto.password, 10);
+
+    const user = await this.prisma.user.create({
+      data: {
+        email: normalizeEmail(dto.email),
+        name: dto.name,
+        passwordHash,
+      },
+    });
+
+    await this.codeMail.sendCode(user, EmailCodePurpose.VERIFY_EMAIL);
+
+    return { email: user.email };
+  }
+
+  // ==========================================
+  // EMAIL VERIFICATION
+  // ==========================================
+  async verifyEmail(dto: VerifyEmailDto): Promise<AuthSession> {
+    const user = await findUserByEmail(this.prisma, dto.email);
+    if (
+      !user ||
+      user.emailVerified ||
+      !(await this.emailCodes.consume(
+        user.id,
+        EmailCodePurpose.VERIFY_EMAIL,
+        dto.code,
+      ))
+    ) {
+      throw new BadRequestException('Invalid or expired code');
+    }
+
+    const verified = await this.prisma.user.update({
+      where: { id: user.id },
+      data: { emailVerified: new Date() },
+    });
+
+    return this.tokens.createSession(verified, dto.rememberMe ?? false);
+  }
+
+  /**
+   * Sends a new verification code. Answers the same whether or not the
+   * account exists, so it cannot be used to probe emails.
+   */
+  async resendVerification(email: string): Promise<{ success: boolean }> {
+    const user = await findUserByEmail(this.prisma, email);
+    if (user && !user.emailVerified) {
+      await this.codeMail.sendCode(user, EmailCodePurpose.VERIFY_EMAIL);
+    }
+    return { success: true };
+  }
+
+  // ==========================================
+  // LOGIN
+  // ==========================================
+  async login(dto: LoginDto): Promise<AuthSession> {
+    const user = await findUserByEmail(this.prisma, dto.email);
+    if (!user || !user.passwordHash) {
+      throw new UnauthorizedException('Invalid email or password');
+    }
+
+    const isPasswordValid = await bcrypt.compare(
+      dto.password,
+      user.passwordHash,
+    );
+    if (!isPasswordValid) {
+      throw new UnauthorizedException('Invalid email or password');
+    }
+
+    // Checked only after the password, so it reveals nothing to strangers.
+    // A fresh code goes out, so the client can show the code form at once.
+    if (!user.emailVerified) {
+      await this.codeMail.sendCode(user, EmailCodePurpose.VERIFY_EMAIL);
+      throw new ForbiddenException('Email is not verified');
+    }
+
+    return this.tokens.createSession(user, dto.rememberMe ?? false);
+  }
+
+  // ==========================================
+  // GET CURRENT USER PROFILE
+  // ==========================================
+  async me(userId: string) {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: {
+        id: true,
+        email: true,
+        name: true,
+        emailVerified: true,
+        createdAt: true,
+        updatedAt: true,
+      },
+    });
+
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+
+    return user;
+  }
+}

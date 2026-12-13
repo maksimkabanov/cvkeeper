@@ -2,6 +2,17 @@
 
 NestJS auth service with Prisma (port 3001). The only service that issues tokens. Repository-wide rules, including key handling, are in the root `AGENTS.md`.
 
+## Layout
+
+`src/app.controller.ts` holds every route; the logic lives in one service per concern, all provided by `AppModule`:
+
+- `src/sign-in/sign-in.service.ts`: register, email verification, login, current user.
+- `src/password-reset/password-reset.service.ts`: forgot and reset password.
+- `src/tokens/token.service.ts`: issuing sessions, refresh rotation, logout, revoking all of a user's tokens.
+- `src/mail/code-mail.service.ts`: issuing an email code and mailing it.
+
+Specs that exercise several services together (`src/email-flows.spec.ts`, `src/remember-me.spec.ts`) wire them with `test/auth-services.ts`.
+
 ## HTTP setup and tests
 
 - `src/configure-app.ts`: trusted proxies, cookie parser, global `ValidationPipe` with `whitelist` + `forbidNonWhitelisted`.
@@ -17,7 +28,7 @@ NestJS auth service with Prisma (port 3001). The only service that issues tokens
 
 ## Emails and accounts
 
-- Emails are stored and looked up trimmed and lower-cased: `normalizeEmail` / `@NormalizeEmail()` in `src/email.ts`, applied in every DTO with an email and in `AuthService`.
+- Emails are stored and looked up trimmed and lower-cased: `normalizeEmail` / `@NormalizeEmail()` in `src/email.ts`, applied in every DTO with an email and in `findUserByEmail` (`src/users.ts`).
 - A new account must confirm its email before it gets a session: `register` only creates the user and emails a 6-digit code; `POST /api/auth/verify-email` checks it and signs in. `login` of an unverified user answers 403 and emails a fresh code.
 - `forgot-password` + `reset-password` set a new password with a code and revoke all refresh tokens.
 - Codes live in `EmailCode` (SHA-256 hash only), managed by `src/email-codes/email-code.service.ts`: 15 minutes, 5 attempts, one new code per user and purpose a minute.

@@ -1,0 +1,67 @@
+import {
+  EmailCodePurpose,
+  EmailCodeService,
+} from '../email-codes/email-code.service';
+import { CodeMailService } from './code-mail.service';
+import { MailService } from './mail.service';
+
+const user = {
+  id: 'user-1',
+  email: 'user@example.com',
+  name: 'Test User',
+  passwordHash: 'hash',
+  emailVerified: null,
+  createdAt: new Date(),
+  updatedAt: new Date(),
+};
+
+function setup(code: string | null, send: jest.Mock) {
+  const emailCodes = { issue: jest.fn().mockResolvedValue(code) };
+  const service = new CodeMailService(
+    emailCodes as unknown as EmailCodeService,
+    { send } as unknown as MailService,
+  );
+  return { service, emailCodes };
+}
+
+describe('CodeMailService', () => {
+  it('emails a freshly issued code to the user', async () => {
+    const send = jest.fn().mockResolvedValue(undefined);
+    const { service, emailCodes } = setup('123456', send);
+
+    await service.sendCode(user, EmailCodePurpose.VERIFY_EMAIL);
+
+    expect(emailCodes.issue).toHaveBeenCalledWith(
+      user.id,
+      EmailCodePurpose.VERIFY_EMAIL,
+    );
+    expect(send).toHaveBeenCalledWith(
+      expect.objectContaining({
+        to: user.email,
+        text: expect.stringContaining('123456') as unknown,
+      }),
+    );
+  });
+
+  it('sends nothing within the resend cooldown', async () => {
+    const send = jest.fn();
+    const { service } = setup(null, send);
+
+    await service.sendCode(user, EmailCodePurpose.RESET_PASSWORD);
+
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it('logs a mail failure instead of throwing', async () => {
+    const send = jest.fn().mockRejectedValue(new Error('SMTP down'));
+    const { service } = setup('123456', send);
+    const logError = jest
+      .spyOn(service['logger'], 'error')
+      .mockImplementation(() => undefined);
+
+    await expect(
+      service.sendCode(user, EmailCodePurpose.VERIFY_EMAIL),
+    ).resolves.toBeUndefined();
+    expect(logError).toHaveBeenCalled();
+  });
+});

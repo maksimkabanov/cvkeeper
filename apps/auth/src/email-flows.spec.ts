@@ -5,13 +5,12 @@ import {
   ForbiddenException,
   UnauthorizedException,
 } from '@nestjs/common';
-import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';
 
+import { createAuthServices } from '../test/auth-services';
 import { createFakePrisma } from '../test/fake-prisma';
-import { AuthService } from './app.service';
 import {
   EmailDto,
   LoginDto,
@@ -24,6 +23,7 @@ import {
   EmailCodeService,
 } from './email-codes/email-code.service';
 import { MailMessage, MailService } from './mail/mail.service';
+import { SignInService } from './sign-in/sign-in.service';
 
 const ENV_NAMES = ['JWT_PUBLIC_KEY', 'JWT_PRIVATE_KEY', 'JWT_REFRESH_SECRET'];
 const EMAIL = 'user@example.com';
@@ -43,12 +43,15 @@ function setup() {
     sent.push(message);
     return Promise.resolve();
   });
-  const service = new AuthService(
+  const {
+    signIn,
+    passwordReset,
+    tokens: tokenService,
+  } = createAuthServices({
     prisma,
-    new JwtService({}),
-    new EmailCodeService(prisma),
-    { send } as unknown as MailService,
-  );
+    emailCodes: new EmailCodeService(prisma),
+    mail: { send } as unknown as MailService,
+  });
 
   /** The code from the latest email. */
   const lastCode = () => {
@@ -61,17 +64,26 @@ function setup() {
   const waitForCooldown = () =>
     jest.setSystemTime(Date.now() + EMAIL_CODE_RESEND_COOLDOWN_MS);
 
-  return { fake, service, sent, send, lastCode, waitForCooldown };
+  return {
+    fake,
+    signIn,
+    passwordReset,
+    tokenService,
+    sent,
+    send,
+    lastCode,
+    waitForCooldown,
+  };
 }
 
-const register = (service: AuthService) =>
-  service.register({ name: 'Test User', email: EMAIL, password: PASSWORD });
+const register = (signIn: SignInService) =>
+  signIn.register({ name: 'Test User', email: EMAIL, password: PASSWORD });
 
 /** A verified account with an active session; returns the setup. */
 async function verifiedUser() {
   const ctx = setup();
-  await register(ctx.service);
-  await ctx.service.verifyEmail({ email: EMAIL, code: ctx.lastCode() });
+  await register(ctx.signIn);
+  await ctx.signIn.verifyEmail({ email: EMAIL, code: ctx.lastCode() });
   return ctx;
 }
 
@@ -104,9 +116,9 @@ describe('email verification and password reset', () => {
 
   describe('register', () => {
     it('creates an unverified user, emails a code and issues no tokens', async () => {
-      const { fake, service, sent } = setup();
+      const { fake, signIn, sent } = setup();
 
-      const result = await register(service);
+      const result = await register(signIn);
 
       expect(result).toEqual({ email: EMAIL });
       expect(fake.user.rows[0].emailVerified).toBeNull();
@@ -118,26 +130,26 @@ describe('email verification and password reset', () => {
     });
 
     it('refuses an email that is already registered', async () => {
-      const { service } = setup();
-      await register(service);
+      const { signIn } = setup();
+      await register(signIn);
 
-      await expect(register(service)).rejects.toBeInstanceOf(ConflictException);
+      await expect(register(signIn)).rejects.toBeInstanceOf(ConflictException);
     });
 
     it('still succeeds when the mail cannot be sent', async () => {
-      const { service, send } = setup();
+      const { signIn, send } = setup();
       send.mockRejectedValueOnce(new Error('SMTP down'));
 
-      await expect(register(service)).resolves.toEqual({ email: EMAIL });
+      await expect(register(signIn)).resolves.toEqual({ email: EMAIL });
     });
   });
 
   describe('verifyEmail', () => {
     it('marks the email verified and signs the user in', async () => {
-      const { fake, service, lastCode } = setup();
-      await register(service);
+      const { fake, signIn, lastCode } = setup();
+      await register(signIn);
 
-      const session = await service.verifyEmail({
+      const session = await signIn.verifyEmail({
         email: EMAIL,
         code: lastCode(),
         rememberMe: true,
@@ -150,61 +162,61 @@ describe('email verification and password reset', () => {
     });
 
     it('rejects a wrong code', async () => {
-      const { service, lastCode } = setup();
-      await register(service);
+      const { signIn, lastCode } = setup();
+      await register(signIn);
       const wrong = lastCode() === '000000' ? '111111' : '000000';
 
       await expect(
-        service.verifyEmail({ email: EMAIL, code: wrong }),
+        signIn.verifyEmail({ email: EMAIL, code: wrong }),
       ).rejects.toBeInstanceOf(BadRequestException);
     });
 
     it('rejects an unknown email with the same error', async () => {
-      const { service } = setup();
+      const { signIn } = setup();
 
       await expect(
-        service.verifyEmail({ email: 'nobody@example.com', code: '123456' }),
+        signIn.verifyEmail({ email: 'nobody@example.com', code: '123456' }),
       ).rejects.toBeInstanceOf(BadRequestException);
     });
 
     it('does not accept a password reset code', async () => {
-      const { service, lastCode, waitForCooldown } = setup();
-      await register(service);
+      const { signIn, passwordReset, lastCode, waitForCooldown } = setup();
+      await register(signIn);
       waitForCooldown();
-      await service.forgotPassword(EMAIL);
+      await passwordReset.forgotPassword(EMAIL);
 
       await expect(
-        service.verifyEmail({ email: EMAIL, code: lastCode() }),
+        signIn.verifyEmail({ email: EMAIL, code: lastCode() }),
       ).rejects.toBeInstanceOf(BadRequestException);
     });
   });
 
   describe('login', () => {
     it('refuses an unverified user with 403 and emails a new code', async () => {
-      const { service, sent, waitForCooldown } = setup();
-      await register(service);
+      const { signIn, sent, waitForCooldown } = setup();
+      await register(signIn);
       waitForCooldown();
 
       await expect(
-        service.login({ email: EMAIL, password: PASSWORD }),
+        signIn.login({ email: EMAIL, password: PASSWORD }),
       ).rejects.toBeInstanceOf(ForbiddenException);
       expect(sent).toHaveLength(2);
     });
 
     it('does not reveal the verification state to a wrong password', async () => {
-      const { service, sent } = setup();
-      await register(service);
+      const { signIn, sent } = setup();
+      await register(signIn);
 
       await expect(
-        service.login({ email: EMAIL, password: 'wrong-password' }),
+        signIn.login({ email: EMAIL, password: 'wrong-password' }),
       ).rejects.toBeInstanceOf(UnauthorizedException);
       expect(sent).toHaveLength(1);
     });
 
     it('signs in a verified user', async () => {
-      const { service } = await verifiedUser();
+      const { signIn } = await verifiedUser();
 
-      const session = await service.login({ email: EMAIL, password: PASSWORD });
+      const session = await signIn.login({ email: EMAIL, password: PASSWORD });
 
       expect(session.tokens.accessToken).toBeTruthy();
     });
@@ -212,35 +224,35 @@ describe('email verification and password reset', () => {
 
   describe('resendVerification', () => {
     it('sends a new code that works', async () => {
-      const { fake, service, sent, lastCode, waitForCooldown } = setup();
-      await register(service);
+      const { fake, signIn, sent, lastCode, waitForCooldown } = setup();
+      await register(signIn);
       waitForCooldown();
 
-      await service.resendVerification(EMAIL);
-      await service.verifyEmail({ email: EMAIL, code: lastCode() });
+      await signIn.resendVerification(EMAIL);
+      await signIn.verifyEmail({ email: EMAIL, code: lastCode() });
 
       expect(sent).toHaveLength(2);
       expect(fake.user.rows[0].emailVerified).toBeInstanceOf(Date);
     });
 
     it('sends nothing within the cooldown', async () => {
-      const { service, sent } = setup();
-      await register(service);
+      const { signIn, sent } = setup();
+      await register(signIn);
 
-      await service.resendVerification(EMAIL);
+      await signIn.resendVerification(EMAIL);
 
       expect(sent).toHaveLength(1);
     });
 
     it('answers success for an unknown or verified email without mail', async () => {
-      const { service, sent, waitForCooldown } = await verifiedUser();
+      const { signIn, sent, waitForCooldown } = await verifiedUser();
       waitForCooldown();
 
-      await expect(service.resendVerification(EMAIL)).resolves.toEqual({
+      await expect(signIn.resendVerification(EMAIL)).resolves.toEqual({
         success: true,
       });
       await expect(
-        service.resendVerification('nobody@example.com'),
+        signIn.resendVerification('nobody@example.com'),
       ).resolves.toEqual({ success: true });
       expect(sent).toHaveLength(1);
     });
@@ -248,21 +260,22 @@ describe('email verification and password reset', () => {
 
   describe('forgotPassword and resetPassword', () => {
     it('answers success for an unknown email without mail', async () => {
-      const { service, sent } = setup();
+      const { passwordReset, sent } = setup();
 
       await expect(
-        service.forgotPassword('nobody@example.com'),
+        passwordReset.forgotPassword('nobody@example.com'),
       ).resolves.toEqual({ success: true });
       expect(sent).toHaveLength(0);
     });
 
     it('sets the new password and signs out every session', async () => {
-      const { fake, service, sent, lastCode } = await verifiedUser();
+      const { fake, signIn, passwordReset, sent, lastCode } =
+        await verifiedUser();
       expect(fake.refreshToken.rows).toHaveLength(1);
 
-      await service.forgotPassword(EMAIL);
+      await passwordReset.forgotPassword(EMAIL);
       expect(sent.at(-1)!.subject).toContain('password reset');
-      await service.resetPassword({
+      await passwordReset.resetPassword({
         email: EMAIL,
         code: lastCode(),
         password: NEW_PASSWORD,
@@ -274,20 +287,21 @@ describe('email verification and password reset', () => {
       ).toBe(true);
       expect(fake.refreshToken.rows[0].revokedAt).toBeInstanceOf(Date);
       await expect(
-        service.login({ email: EMAIL, password: PASSWORD }),
+        signIn.login({ email: EMAIL, password: PASSWORD }),
       ).rejects.toBeInstanceOf(UnauthorizedException);
       await expect(
-        service.login({ email: EMAIL, password: NEW_PASSWORD }),
+        signIn.login({ email: EMAIL, password: NEW_PASSWORD }),
       ).resolves.toHaveProperty('tokens');
     });
 
     it('verifies the email of an unverified account', async () => {
-      const { fake, service, lastCode, waitForCooldown } = setup();
-      await register(service);
+      const { fake, signIn, passwordReset, lastCode, waitForCooldown } =
+        setup();
+      await register(signIn);
       waitForCooldown();
 
-      await service.forgotPassword(EMAIL);
-      await service.resetPassword({
+      await passwordReset.forgotPassword(EMAIL);
+      await passwordReset.resetPassword({
         email: EMAIL,
         code: lastCode(),
         password: NEW_PASSWORD,
@@ -297,13 +311,13 @@ describe('email verification and password reset', () => {
     });
 
     it('rejects a wrong code and keeps the old password', async () => {
-      const { fake, service, lastCode } = await verifiedUser();
-      await service.forgotPassword(EMAIL);
+      const { fake, passwordReset, lastCode } = await verifiedUser();
+      await passwordReset.forgotPassword(EMAIL);
       const wrong = lastCode() === '000000' ? '111111' : '000000';
       const oldHash = fake.user.rows[0].passwordHash;
 
       await expect(
-        service.resetPassword({
+        passwordReset.resetPassword({
           email: EMAIL,
           code: wrong,
           password: NEW_PASSWORD,
@@ -313,11 +327,11 @@ describe('email verification and password reset', () => {
     });
 
     it('does not accept an email verification code', async () => {
-      const { service, lastCode } = setup();
-      await register(service);
+      const { signIn, passwordReset, lastCode } = setup();
+      await register(signIn);
 
       await expect(
-        service.resetPassword({
+        passwordReset.resetPassword({
           email: EMAIL,
           code: lastCode(),
           password: NEW_PASSWORD,
@@ -380,29 +394,29 @@ describe('email verification and password reset', () => {
 
   describe('email case', () => {
     it('stores the email lower-cased and signs in with any case', async () => {
-      const { fake, service, lastCode } = setup();
-      await service.register({
+      const { fake, signIn, lastCode } = setup();
+      await signIn.register({
         name: 'Test User',
         email: 'User@Example.com',
         password: PASSWORD,
       });
-      await service.verifyEmail({
+      await signIn.verifyEmail({
         email: 'USER@example.com',
         code: lastCode(),
       });
 
       expect(fake.user.rows[0].email).toBe(EMAIL);
       await expect(
-        service.login({ email: 'User@EXAMPLE.com', password: PASSWORD }),
+        signIn.login({ email: 'User@EXAMPLE.com', password: PASSWORD }),
       ).resolves.toHaveProperty('user.email', EMAIL);
     });
 
     it('refuses an email that differs from a registered one only by case', async () => {
-      const { service } = setup();
-      await register(service);
+      const { signIn } = setup();
+      await register(signIn);
 
       await expect(
-        service.register({
+        signIn.register({
           name: 'Other',
           email: 'USER@EXAMPLE.COM',
           password: PASSWORD,
@@ -413,16 +427,16 @@ describe('email verification and password reset', () => {
 
   describe('refresh', () => {
     it('rotates a refresh token for only one of two parallel requests', async () => {
-      const { service } = await verifiedUser();
-      const { tokens, user } = await service.login({
+      const { signIn, tokenService } = await verifiedUser();
+      const { tokens, user } = await signIn.login({
         email: EMAIL,
         password: PASSWORD,
       });
       const userId = user.id;
 
       const results = await Promise.allSettled([
-        service.refresh(userId, tokens.refreshToken),
-        service.refresh(userId, tokens.refreshToken),
+        tokenService.refresh(userId, tokens.refreshToken),
+        tokenService.refresh(userId, tokens.refreshToken),
       ]);
 
       expect(results.map((result) => result.status).sort()).toEqual([
@@ -434,23 +448,23 @@ describe('email verification and password reset', () => {
     });
 
     it('rejects a token that was already rotated', async () => {
-      const { service } = await verifiedUser();
-      const { tokens, user } = await service.login({
+      const { signIn, tokenService } = await verifiedUser();
+      const { tokens, user } = await signIn.login({
         email: EMAIL,
         password: PASSWORD,
       });
-      await service.refresh(user.id, tokens.refreshToken);
+      await tokenService.refresh(user.id, tokens.refreshToken);
 
       await expect(
-        service.refresh(user.id, tokens.refreshToken),
+        tokenService.refresh(user.id, tokens.refreshToken),
       ).rejects.toThrow(UnauthorizedException);
     });
 
     it('issues distinct refresh tokens within the same second', async () => {
-      const { fake, service } = await verifiedUser();
+      const { fake, signIn } = await verifiedUser();
 
-      const first = await service.login({ email: EMAIL, password: PASSWORD });
-      const second = await service.login({ email: EMAIL, password: PASSWORD });
+      const first = await signIn.login({ email: EMAIL, password: PASSWORD });
+      const second = await signIn.login({ email: EMAIL, password: PASSWORD });
 
       expect(first.tokens.refreshToken).not.toBe(second.tokens.refreshToken);
       const hashes = fake.refreshToken.rows.map((row) => row.tokenHash);

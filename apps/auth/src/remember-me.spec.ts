@@ -4,17 +4,20 @@ import * as bcrypt from 'bcrypt';
 import { validate } from 'class-validator';
 import type express from 'express';
 
+import { createAuthServices } from '../test/auth-services';
 import { AuthController } from './app.controller';
-import { AuthService } from './app.service';
 import { EmailCodeService } from './email-codes/email-code.service';
 import { MailService } from './mail/mail.service';
 import { LoginDto } from './dto/auth.dto';
+import { PasswordResetService } from './password-reset/password-reset.service';
 import { PrismaService } from './prisma.service';
+import { SignInService } from './sign-in/sign-in.service';
 import {
   ACCESS_TOKEN_TTL_MS,
   PERSISTENT_REFRESH_TOKEN_TTL_MS,
   SESSION_REFRESH_TOKEN_TTL_MS,
 } from './token-lifetimes';
+import { TokenService } from './tokens/token.service';
 import { AuthSession } from './types';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -64,14 +67,14 @@ function createService() {
     },
   };
   const emailCodes = { consume: jest.fn().mockResolvedValue(true) };
-  const service = new AuthService(
-    prisma as unknown as PrismaService,
-    new JwtService({}),
-    emailCodes as unknown as EmailCodeService,
-    {} as MailService,
-  );
+  const { signIn, tokens } = createAuthServices({
+    prisma: prisma as unknown as PrismaService,
+    emailCodes: emailCodes as unknown as EmailCodeService,
+    mail: {} as MailService,
+  });
   return {
-    service,
+    signIn,
+    tokenService: tokens,
     prisma,
     created,
     storeToken: (token: StoredToken) => {
@@ -106,11 +109,11 @@ describe('remember me', () => {
     }
   });
 
-  describe('AuthService', () => {
+  describe('SignInService and TokenService', () => {
     it('issues a 400-day persistent refresh token with rememberMe', async () => {
-      const { service, created } = createService();
+      const { signIn, created } = createService();
 
-      const session = await service.login({
+      const session = await signIn.login({
         email: user.email,
         password: PASSWORD,
         rememberMe: true,
@@ -134,9 +137,9 @@ describe('remember me', () => {
     ])(
       'issues a 7-day session refresh token when rememberMe is %s',
       async (_label, rememberMe) => {
-        const { service, created } = createService();
+        const { signIn, created } = createService();
 
-        const session = await service.login({
+        const session = await signIn.login({
           email: user.email,
           password: PASSWORD,
           rememberMe,
@@ -154,13 +157,13 @@ describe('remember me', () => {
     );
 
     it('applies rememberMe on email verification too', async () => {
-      const { service, prisma, created } = createService();
+      const { signIn, prisma, created } = createService();
       prisma.user.findUnique.mockResolvedValueOnce({
         ...user,
         emailVerified: null,
       });
 
-      const session = await service.verifyEmail({
+      const session = await signIn.verifyEmail({
         email: user.email,
         code: '123456',
         rememberMe: true,
@@ -173,7 +176,7 @@ describe('remember me', () => {
     it.each([true, false])(
       'keeps persistent=%s across refresh token rotation',
       async (persistent) => {
-        const { service, created, storeToken } = createService();
+        const { tokenService, created, storeToken } = createService();
         storeToken({
           id: 'old',
           userId: user.id,
@@ -182,7 +185,10 @@ describe('remember me', () => {
           persistent,
         });
 
-        const session = await service.refresh(user.id, 'old-refresh-token');
+        const session = await tokenService.refresh(
+          user.id,
+          'old-refresh-token',
+        );
 
         expect(session.persistent).toBe(persistent);
         expect(created[0].persistent).toBe(persistent);
@@ -203,12 +209,16 @@ describe('remember me', () => {
         tokens: { accessToken: 'access', refreshToken: 'refresh' },
         persistent,
       };
-      const service = {
+      const signIn = {
         login: jest.fn().mockResolvedValue(session),
-      } as unknown as AuthService;
+      } as unknown as SignInService;
       const cookie = jest.fn();
       const res = { cookie } as unknown as express.Response;
-      const body = new AuthController(service).login(res, {
+      const body = new AuthController(
+        signIn,
+        {} as PasswordResetService,
+        {} as TokenService,
+      ).login(res, {
         email: user.email,
         password: PASSWORD,
       });
