@@ -130,7 +130,7 @@
       "replace": "Replace",
       "link": "Link",
       "remove": "Remove",
-      "hint": "PNG, JPEG or WebP. Saved inside the resume, shrunk to 400 px.",
+      "hint": "PNG, JPEG or WebP up to 5 MB. Cropped to a square and saved inside the resume at 400 px.",
       "problems": {
         "unsupported": "{format} files are not supported: use PNG, JPEG or WebP",
         "tooBig": "The file is {sizeMb} MB; the limit is {maxMb} MB",
