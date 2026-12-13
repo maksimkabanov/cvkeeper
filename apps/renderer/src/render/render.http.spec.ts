@@ -72,6 +72,25 @@ describe('renderer HTTP', () => {
     expect(response.text).toContain('Alex Morgan');
   });
 
+  it('prints a resume to PDF', async () => {
+    const response = await request(server())
+      .post('/api/render/pdf')
+      .set('Cookie', `access_token=${token()}`)
+      .send({ templateId: 'classic', data: SAMPLE_RESUME })
+      .buffer(true)
+      .parse((res, done) => {
+        const chunks: Buffer[] = [];
+        res.on('data', (chunk: Buffer) => chunks.push(chunk));
+        res.on('end', () => done(null, Buffer.concat(chunks)));
+      })
+      .expect(200);
+    expect(response.headers['content-type']).toBe('application/pdf');
+    expect(response.headers['content-disposition']).toBe(
+      `attachment; filename="Alex Morgan.pdf"; filename*=UTF-8''Alex%20Morgan.pdf`,
+    );
+    expect((response.body as Buffer).subarray(0, 5).toString()).toBe('%PDF-');
+  }, 60_000);
+
   it('serves the sample resume', async () => {
     const response = await request(server())
       .get('/api/render/sample')
@@ -83,6 +102,10 @@ describe('renderer HTTP', () => {
   it('requires a valid token', async () => {
     await request(server())
       .post('/api/render/preview')
+      .send({ templateId: 'classic', data: {} })
+      .expect(401);
+    await request(server())
+      .post('/api/render/pdf')
       .send({ templateId: 'classic', data: {} })
       .expect(401);
     await request(server()).get('/api/render/templates').expect(401);
@@ -109,6 +132,11 @@ describe('renderer HTTP', () => {
     }).expect(400);
     await send({ templateId: 'classic', data: {}, extra: 1 }).expect(400);
     await send({ templateId: 'missing', data: {} }).expect(404);
+    await request(server())
+      .post('/api/render/pdf')
+      .set('Authorization', `Bearer ${token()}`)
+      .send({ templateId: 'missing', data: {} })
+      .expect(404);
   });
 
   it('serves template fonts to the sandboxed preview', async () => {

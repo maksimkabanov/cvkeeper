@@ -55,6 +55,14 @@ export class RenderService {
    * A4 pages by the inlined paginator once fonts and images have loaded.
    */
   render(request: RenderRequestDto, now: Date = new Date()): string {
+    return this.document(request, now).html;
+  }
+
+  /** The HTML document with the name of the person whose resume it is. */
+  document(
+    request: RenderRequestDto,
+    now: Date = new Date(),
+  ): { html: string; name: string } {
     const template = this.library.get(request.templateId);
     if (!template) {
       throw new NotFoundException(
@@ -65,7 +73,7 @@ export class RenderService {
     const view = buildView(request.data, settings, now);
     const title = view.basics.name || template.locales[settings.language].name;
 
-    return `<!DOCTYPE html>
+    const html = `<!DOCTYPE html>
 <html lang="${settings.language}" data-split-text="${settings.splitText}">
 <head>
 <meta charset="utf-8">
@@ -83,5 +91,6 @@ export class RenderService {
 </body>
 </html>
 `;
+    return { html, name: view.basics.name };
   }
 }

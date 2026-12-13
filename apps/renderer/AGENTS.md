@@ -1,7 +1,7 @@
 # apps/renderer
 
-NestJS service that turns resume data and a built-in template into an HTML document laid out on A4 pages (port 3004,
-gateway path `/api/render/`). It has no database: callers send the data, saved or not, with every request.
+NestJS service that turns resume data and a built-in template into an HTML document laid out on A4 pages, and prints
+that document to PDF (port 3004, gateway path `/api/render/`). It has no database: callers send the data, saved or not, with every request.
 Repository-wide rules are in the root `AGENTS.md`.
 
 ## Routes
@@ -10,8 +10,9 @@ Repository-wide rules are in the root `AGENTS.md`.
   (`locales`) and the settings each offers with their defaults. This is the template catalog: the workplace picks
   templates from it and the api stores only the chosen id.
 - `POST /api/render/preview` with `{ templateId, settings?, data }`: the HTML document (`text/html`).
+- `POST /api/render/pdf` with the same body: the A4 PDF (`application/pdf`, an attachment named after the person).
 - `GET /api/render/sample`: the sample resume (`src/render/sample-resume.ts`) as JSON, which the workplace's templates
-  page shows every template with. These three need an access token (`CommonJwtAuthGuard`).
+  page shows every template with. These four need an access token (`CommonJwtAuthGuard`).
 - `GET /api/render/fonts/:family/:file`: font files of `@fontsource` packages, public, with CORS `*` (the preview runs in a
   sandboxed iframe with an opaque origin). Excluded from Swagger.
 
@@ -27,6 +28,20 @@ Repository-wide rules are in the root `AGENTS.md`.
   accent colour as `--accent`, a CSP that allows no requests other than fonts and the photo, and the filled template
   inside `.pg-page.pg-measure > .pg-body`. The script then copies it onto pages and posts
   `{ type: "cvkeeper:paginated", pages, height }` to the parent window.
+
+## Printing to PDF
+
+- `src/print/`: `PrintService` opens the preview document in headless Chromium (`playwright-core`), waits for the
+  paginator's `cvkeeper:paginated` message and prints with the page's own `@page` rules, so the PDF has the pages the
+  preview shows. One browser (`PrintBrowser`) is shared, launched on the first print and again after a crash;
+  `CHROMIUM_PATH` points at a system Chromium, otherwise Playwright's build is used (install command in the root
+  `AGENTS.md`). The renderer's tests print with the real browser, so they need it too.
+- The printed page has no network: it is opened at `http://print.invalid/` and every request is answered in-process
+  (`print-requests.ts`): the document, font files from disk, nothing else. So resume data cannot make the server fetch
+  a URL, and an https photo is left out of the PDF (the workplace stores photos as `data:` URLs). Keep it that way.
+- At most 2 prints run at once and 16 wait; more get a 503, as does a print that takes over 20 s.
+- The generated API client reads binary answers as text, so the workplace asks for the PDF with axios
+  (`responseType: "blob"`) in `src/features/resumes/api.ts`.
 
 ## Templates
 

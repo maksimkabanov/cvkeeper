@@ -1,0 +1,67 @@
+import {
+  NotFoundException,
+  ServiceUnavailableException,
+} from '@nestjs/common';
+import { RenderService } from '../render/render.service';
+import { SAMPLE_RESUME } from '../render/sample-resume';
+import { TemplateLibrary } from '../templates/template-library';
+import { PrintBrowser } from './print-browser';
+import { PrintService } from './print.service';
+
+/**
+ * Prints with a real headless Chromium (`pnpm --filter renderer exec
+ * playwright-core install chromium-headless-shell`).
+ */
+jest.setTimeout(60_000);
+
+/** Pages of a PDF as Chromium writes it: one `/Type /Page` object each. */
+const pdfPages = (pdf: Buffer) =>
+  pdf.toString('latin1').match(/\/Type\s*\/Page(?!s)/g)?.length ?? 0;
+
+describe('PrintService', () => {
+  const browser = new PrintBrowser();
+  const service = new PrintService(
+    new RenderService(new TemplateLibrary()),
+    browser,
+  );
+
+  afterAll(() => browser.onModuleDestroy());
+
+  it.each(['classic', 'highlight', 'simple'])(
+    'prints the sample resume with "%s" on the pages of the preview',
+    async (templateId) => {
+      const printed = await service.print({ templateId, data: SAMPLE_RESUME });
+      expect(printed.fileName).toBe('Alex Morgan.pdf');
+      expect(printed.pdf.subarray(0, 5).toString()).toBe('%PDF-');
+      expect(printed.pages).toBeGreaterThan(1);
+      expect(pdfPages(printed.pdf)).toBe(printed.pages);
+      // The template's fonts were served to the page and embedded.
+      expect(printed.pdf.toString('latin1')).toMatch(
+        /\/FontName\s*\/[A-Z]{6}\+(Roboto|Inter)/,
+      );
+    },
+  );
+
+  it('refuses an unknown template before printing', async () => {
+    await expect(
+      service.print({ templateId: 'missing', data: {} }),
+    ).rejects.toBeInstanceOf(NotFoundException);
+  });
+
+  it('gives up on a page that never finishes its layout', async () => {
+    await expect(
+      service.printHtml('<!DOCTYPE html><p>no paginator</p>', 500),
+    ).rejects.toBeInstanceOf(ServiceUnavailableException);
+  });
+
+  it('keeps printing after Chromium has crashed', async () => {
+    const running = await browser.get();
+    await running.close();
+    const printed = await service.print({
+      templateId: 'simple',
+      data: { basics: { name: 'Анна' } },
+    });
+    expect(printed.fileName).toBe('Анна.pdf');
+    expect(printed.pages).toBe(1);
+  });
+});

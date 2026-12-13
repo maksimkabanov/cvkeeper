@@ -33,6 +33,10 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Install headless Chromium
+        # The renderer's tests print PDFs with a real browser.
+        run: pnpm --filter renderer exec playwright-core install --with-deps chromium-headless-shell
+
       - name: Build
         run: pnpm build
 

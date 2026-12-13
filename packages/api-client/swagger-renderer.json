@@ -100,6 +100,51 @@
           "render"
         ]
       }
+    },
+    "/api/render/pdf": {
+      "post": {
+        "description": "Takes the same body as `POST /api/render/preview` and gives the pages the preview shows. The page is printed without network access: a photo must be a `data:` URL, an https photo is left out.",
+        "operationId": "PrintController_pdf",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RenderRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The PDF, as an attachment named after the person",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No template with this id"
+          },
+          "503": {
+            "description": "Too many prints at once, or the print took too long"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Print resume data with a template to an A4 PDF",
+        "tags": [
+          "render"
+        ]
+      }
     }
   },
   "info": {
