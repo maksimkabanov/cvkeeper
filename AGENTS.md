@@ -80,9 +80,9 @@ This repository (`cvkeeper`) is a Turborepo monorepo managed with `pnpm`.
   page breaks in a browser)
 - E2E tests (need a running database): `pnpm --filter api test:e2e`
 - Generate JWT keys for `.env`: `pnpm keys:generate`
-- Local gateway on port 80: `docker compose -f docker-compose.dev.yml up -d gateway`; it proxies to the apps of `pnpm dev`
-  on the host via `host.docker.internal`. Its `apps/gateway/nginx.dev.conf` is bind-mounted as a single file, which goes
-  stale when git or an editor replaces the file: after changing it, run
+- Local gateway on port 80: `pnpm gateway` (`docker compose -f docker-compose.dev.yml up -d gateway`); `pnpm dev` does not
+  start it. It proxies to the apps of `pnpm dev` on the host via `host.docker.internal`. Its `apps/gateway/nginx.dev.conf`
+  is bind-mounted as a single file, which goes stale when git or an editor replaces the file: after changing it, run
   `docker compose -f docker-compose.dev.yml up -d --force-recreate gateway`
 - Local mail catcher for verification and reset codes: `docker compose -f docker-compose.dev.yml up -d mailpit` (inbox at `http://localhost:8025`)
 - Generate Prisma Client: `pnpm --filter api db:generate` / `pnpm --filter auth db:generate`

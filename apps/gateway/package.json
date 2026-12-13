@@ -1,8 +1,5 @@
 {
   "name": "@repo/gateway",
   "version": "0.0.0",
-  "private": true,
-  "scripts": {
-    "dev": "nginx -p . -c nginx.dev.conf -g 'daemon off;'"
-  }
+  "private": true
 }
