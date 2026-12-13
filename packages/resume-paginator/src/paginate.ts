@@ -68,7 +68,10 @@ interface OpenContainer<S, D> {
  * measured heights only guide decisions and never cause an overflow:
  * 1. A node that fits on the current page stays there whole.
  * 2. A `block`, or a node with `avoidBreak` that fits on an empty page,
- *    moves to the next page whole.
+ *    moves to the next page whole. A node with `avoidBreak` that holds
+ *    others with it (a work entry with its projects) does not: it is split
+ *    between them, and only those parts move whole, so a long entry does
+ *    not leave the page before it half empty.
  * 3. Otherwise a `container` is split between its children, each placed by
  *    the same rules, and a `text` between its lines.
  * A node marked `keepWithNext` moves to the next page when the start of the
@@ -91,6 +94,7 @@ class Paginator<S, D> {
   private pageHasContent = false;
   private readonly open: OpenContainer<S, D>[] = [];
   private readonly minLines: number;
+  private readonly nestedAvoid = new Map<S, boolean>();
 
   constructor(
     private readonly host: PaginationHost<S, D>,
@@ -134,9 +138,7 @@ class Paginator<S, D> {
           Math.min(this.minLines, this.host.lineCount(node)),
         );
       case "container": {
-        if (this.host.avoidBreak(node) && height <= this.host.pageHeight) {
-          return height;
-        }
+        if (this.keepsWhole(node)) return height;
         const children = this.host.children(node);
         const first = children[0];
         if (first === undefined) return height;
@@ -154,7 +156,7 @@ class Paginator<S, D> {
     const keepWhole =
       kind === "block" ||
       (kind === "text" && !this.options.splitText) ||
-      (this.host.avoidBreak(node) && fitsEmptyPage);
+      this.keepsWhole(node);
 
     if (this.tryAppend((parent) => this.host.appendCopy(node, parent, true))) {
       return;
@@ -177,6 +179,31 @@ class Paginator<S, D> {
       if (this.pageHasContent) this.nextPage();
       this.forceAppend((parent) => this.host.appendCopy(node, parent, true));
     }
+  }
+
+  /** A node with `avoidBreak` that fits on a page and holds no such node. */
+  private keepsWhole(node: S): boolean {
+    return (
+      this.host.avoidBreak(node) &&
+      this.host.height(node) <= this.host.pageHeight &&
+      !this.holdsAvoid(node)
+    );
+  }
+
+  /** Whether a node has a descendant with `avoidBreak`. */
+  private holdsAvoid(node: S): boolean {
+    let holds = this.nestedAvoid.get(node);
+    if (holds === undefined) {
+      holds =
+        this.host.kind(node) === "container" &&
+        this.host
+          .children(node)
+          .some(
+            (child) => this.host.avoidBreak(child) || this.holdsAvoid(child),
+          );
+      this.nestedAvoid.set(node, holds);
+    }
+    return holds;
   }
 
   private placeContainer(node: S): void {

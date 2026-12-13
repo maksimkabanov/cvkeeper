@@ -164,6 +164,29 @@ describe("paginate", () => {
     ]);
   });
 
+  it("splits a work entry with projects instead of moving it whole", () => {
+    const project = (name: string) =>
+      box(name, [block(`${name}-title`, 10), text(`${name}-text`, 3)], {
+        avoid: true,
+      });
+    const work = box(
+      "work",
+      [
+        block("head", 20, true),
+        text("summary", 2),
+        project("p1"),
+        project("p2"),
+      ],
+      { avoid: true },
+    );
+    // The entry (120) would fit on an empty page, but only its projects move:
+    // the head and summary stay beside the intro.
+    expect(layout([block("intro", 50), work], 100)).toEqual([
+      ["intro", "work/head", "work/summary"],
+      ["work*/p1", "work*/p2"],
+    ]);
+  });
+
   it("splits a paragraph between lines when nothing else helps", () => {
     expect(layout([block("intro", 50), text("long", 12)], 100)).toEqual([
       ["intro", "long[0-5)"],
