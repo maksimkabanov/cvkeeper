@@ -61,12 +61,29 @@ This repository (`cvkeeper`) is a Turborepo monorepo managed with `pnpm`.
 - JWT keys have no defaults: read them only via `getJwtPublicKey()` / `getJwtPrivateKey()` from `@repo/common-auth` (and `getJwtRefreshSecret()` in `auth`). They throw when a variable is unset or holds the wrong kind of key, so a service fails at startup.
 - PEM keys are stored on one line with `\n` for line breaks; generate a full set with `pnpm keys:generate`. Locally they live in `apps/<app>/.env` (see `apps/<app>/.env.example`); docker-compose takes them from the root `.env` (see `.env.example`) and refuses to start without them. CI sets no keys: unit tests and Swagger generation create throwaway key pairs. Real values belong only in the deployment environment.
 
+### Docker images
+
+- Every app image except the gateway builds from the repository root (`docker build -f apps/<app>/Dockerfile .`) the
+  way `apps/renderer/Dockerfile` does: `turbo prune <app> --docker`, `pnpm install`, `pnpm --filter "<app>..." run build`
+  (not turbo: the root `turbo.json` names packages the pruned repository lacks), then a Debian slim runner with a
+  production-only install and the build output, running as `node`. So whatever an app imports at runtime (`dotenv`
+  included) must be in `dependencies`, not `devDependencies`. The root `.dockerignore` keeps `node_modules`, build
+  output and `.env` files out of every image.
+- `api` and `auth` run `prisma migrate deploy` on start, then the app: the compose stacks need no separate migration
+  step (`pnpm db:migrate` is for databases on the host). `init-dbs.sql` creates both databases on Postgres' first start.
+- `workplace` is the static Vite build served by nginx on 8080 (`apps/workplace/nginx.conf`), which answers every app
+  route with `index.html`. `web` runs `next start` on 3000.
+- `docker-compose.yml` (project `cvkeeper-stack`, with Mailpit) and `docker-compose.prod.yml` (project `cvkeeper`, real
+  SMTP) list the same services; change both together.
+
 ### API & Nginx Gateway Routing
 
 - All client-side network requests MUST go through the Gateway (relative `/api/...`; in local dev the gateway is
   `http://localhost:8000`).
 - NEVER hardcode backend ports (`3001`, `3002`, `3004`) inside frontend application code.
-- Nginx routes `/api/auth/*` to the `auth` service, `/api/render/*` to `renderer` and `/api/*` to the `api` service. Its `client_max_body_size` (1 MB) must match `REQUEST_BODY_LIMIT` of `api` and `renderer`, and it must pass `X-Forwarded-For` (`proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for`), which the rate limits of `auth` rely on.
+- Nginx routes `/api/auth/*` to the `auth` service, `/api/render/*` to `renderer`, `/api/*` to the `api` service,
+  `/workplace/*` and `/<locale>/workplace/*` to `workplace` and the rest to `web`. The Docker stack's gateway
+  (`apps/gateway/nginx.conf`) reaches them by compose service name; `nginx.dev.conf` by `127.0.0.1` ports. Its `client_max_body_size` (1 MB) must match `REQUEST_BODY_LIMIT` of `api` and `renderer`, and it must pass `X-Forwarded-For` (`proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for`), which the rate limits of `auth` rely on.
 
 ---
 
@@ -83,6 +100,12 @@ This repository (`cvkeeper`) is a Turborepo monorepo managed with `pnpm`.
 - E2E tests (need a running database): `pnpm --filter api test:e2e`
 - Headless Chromium for PDF printing and the renderer's tests (once per machine, after `pnpm install`):
   `pnpm --filter renderer exec playwright-core install chromium-headless-shell`
+- Whole stack in Docker: root `.env` from `.env.example` (keys from `pnpm keys:generate`), then `docker compose up --build`;
+  site at `http://localhost`, Mailpit at `http://localhost:8025`, Swagger UI at `http://localhost/docs/`. Stop the
+  containers of `docker-compose.dev.yml` first: both publish port 8025. Wipe its database: `docker compose down -v`.
+- Server: `docker compose -f docker-compose.prod.yml up -d --build` (real SMTP, no Mailpit, TLS in front of port 80).
+- One image: `docker build -f apps/<app>/Dockerfile -t cvkeeper-<app> .` from the root (`api`, `auth`, `renderer`, `web`,
+  `workplace`; the gateway builds from `apps/gateway`).
 - Generate JWT keys for `.env`: `pnpm keys:generate`
 - Local gateway: `pnpm dev` also starts it, with the host's nginx (`brew install nginx`) and `apps/gateway/nginx.dev.conf`,
   at `http://localhost:8000` (macOS lets only root bind ports below 1024). It proxies to the apps on `127.0.0.1`.

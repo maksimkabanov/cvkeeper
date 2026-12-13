@@ -1,57 +1,41 @@
-# ==========================================
-# STAGE 1: Prune (Изоляция сервиса auth)
-# ==========================================
-FROM node:20-alpine AS builder
-RUN apk add --no-cache libc6-compat
-RUN npm install -g pnpm turbo
+# auth image. Build from the repository root: docker build -f apps/auth/Dockerfile .
+# On start it applies pending Prisma migrations to DATABASE_URL, then serves on port 3001.
 
+# 1. Cut the monorepo down to auth and the packages it uses.
+FROM node:22-bookworm-slim AS pruner
 WORKDIR /app
 COPY . .
+RUN npx --yes turbo@2.10.8 prune auth --docker
 
-# Вырезаем из монорепо только сервис auth и его локальные зависимости
-RUN turbo prune --scope=auth --docker
-
-# ==========================================
-# STAGE 2: Build (Установка и сборка)
-# ==========================================
-FROM node:20-alpine AS installer
-RUN apk add --no-cache libc6-compat
-RUN npm install -g pnpm
-
+# 2. Install everything and build auth with its packages.
+FROM node:22-bookworm-slim AS builder
+RUN corepack enable
 WORKDIR /app
-
-# Сначала копируем json-файлы и pnpm-lock для эффективного кэширования слоев
-COPY --from=builder /app/out/json/ .
-COPY --from=builder /app/out/pnpm-lock.yaml ./pnpm-lock.yaml
-
-# Устанавливаем зависимости
+COPY --from=pruner /app/out/json/ .
 RUN pnpm install --frozen-lockfile
+COPY --from=pruner /app/out/full/ .
+# pnpm, not turbo: the root turbo.json names packages the pruned repo lacks.
+RUN pnpm --filter "auth..." run build
 
-# Копируем исходный код
-COPY --from=builder /app/out/full/ .
-
-# Генерация Prisma Client (если используется @repo/database)
-RUN pnpm --filter @repo/database exec prisma generate
-
-# Собираем сервис auth
-RUN pnpm --filter auth build
-
-# ==========================================
-# STAGE 3: Runner (Продакшен запуск)
-# ==========================================
-FROM node:20-alpine AS runner
+# 3. Production dependencies (the Prisma CLI among them), the build output and the migrations.
+FROM node:22-bookworm-slim AS runner
+# Prisma's schema engine, which applies migrations, needs OpenSSL.
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends openssl \
+ && rm -rf /var/lib/apt/lists/*
+RUN corepack enable
 WORKDIR /app
+ENV NODE_ENV=production \
+    PORT=3001
+COPY --from=pruner /app/out/json/ .
+RUN pnpm install --prod --frozen-lockfile \
+ && rm -rf /root/.cache /root/.local/share/pnpm
+COPY --from=builder /app/packages/common-auth/dist packages/common-auth/dist
+COPY --from=builder /app/apps/auth/dist apps/auth/dist
+COPY --from=pruner /app/out/full/apps/auth/schema.prisma /app/out/full/apps/auth/prisma.config.ts apps/auth/
+COPY --from=pruner /app/out/full/apps/auth/migrations apps/auth/migrations
 
-# Создаем не-root пользователя для безопасности
-RUN addgroup --system --gid 1001 nodejs
-RUN adduser --system --uid 1001 nestjs
-USER nestjs
-
-# Копируем только скомпилированные файлы и node_modules
-COPY --from=installer --chown=nestjs:nestjs /app .
-
-ENV NODE_ENV=production
-EXPOSE 3000
-
-# Запускаем скомпилированный NestJS
-CMD ["node", "apps/auth/dist/main.js"]
+USER node
+WORKDIR /app/apps/auth
+EXPOSE 3001
+CMD ["sh", "-c", "node_modules/.bin/prisma migrate deploy && exec node dist/main.js"]

@@ -1,32 +1,41 @@
+# The stack for a server: docker compose -f docker-compose.prod.yml up -d --build
+# Same services as docker-compose.yml, but mail goes to a real SMTP server (SMTP_HOST and MAIL_FROM are required),
+# there is no Mailpit and every service restarts with Docker. Needs a root .env (see .env.example).
+# The gateway speaks plain HTTP on port 80: put a TLS-terminating proxy in front of it, since the auth cookies are
+# Secure and browsers send them over HTTPS only (except on localhost).
+
+name: cvkeeper
+
 volumes:
   postgres_data:
 
 services:
+  # Not published to the host. init-dbs.sql creates cvkeeper_api and cvkeeper_auth on first start only.
   postgres:
     image: postgres:16-alpine
-    container_name: postgres_db
+    restart: unless-stopped
     environment:
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      POSTGRES_DB: ${POSTGRES_DB}
-    # Порты наружу НЕ пробрасываем для безопасности
+      POSTGRES_USER: ${POSTGRES_USER:?POSTGRES_USER is required}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./init-dbs.sql:/docker-entrypoint-initdb.d/init-dbs.sql:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER}"]
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\""]
       interval: 3s
       timeout: 3s
-      retries: 5
+      retries: 10
     networks:
       - app-network
 
+  # Applies its migrations on start
   auth:
     build:
-      context: . # Контекст сборки — КОРЕНЬ монорепо, чтобы видеть packages/
+      context: .
       dockerfile: ./apps/auth/Dockerfile
+    restart: unless-stopped
     environment:
-      - DATABASE_URL=postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/auth_db
+      - DATABASE_URL=postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/cvkeeper_auth
       - JWT_PUBLIC_KEY=${JWT_PUBLIC_KEY:?JWT_PUBLIC_KEY is required}
       - JWT_PRIVATE_KEY=${JWT_PRIVATE_KEY:?JWT_PRIVATE_KEY is required}
       - JWT_REFRESH_SECRET=${JWT_REFRESH_SECRET:?JWT_REFRESH_SECRET is required}
@@ -42,4 +51,74 @@ services:
     networks:
       - app-network
 
-  # ... остальное аналогично с context: .
+  # Applies its migrations on start
+  api:
+    build:
+      context: .
+      dockerfile: ./apps/api/Dockerfile
+    restart: unless-stopped
+    environment:
+      - DATABASE_URL=postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/cvkeeper_api
+      - JWT_PUBLIC_KEY=${JWT_PUBLIC_KEY:?JWT_PUBLIC_KEY is required}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - app-network
+
+  # Resume pages and PDFs; prints with the headless Chromium in its image.
+  renderer:
+    build:
+      context: .
+      dockerfile: ./apps/renderer/Dockerfile
+    restart: unless-stopped
+    # Reaps the processes Chromium leaves behind.
+    init: true
+    environment:
+      - JWT_PUBLIC_KEY=${JWT_PUBLIC_KEY:?JWT_PUBLIC_KEY is required}
+    networks:
+      - app-network
+
+  web:
+    build:
+      context: .
+      dockerfile: ./apps/web/Dockerfile
+    restart: unless-stopped
+    networks:
+      - app-network
+
+  workplace:
+    build:
+      context: .
+      dockerfile: ./apps/workplace/Dockerfile
+    restart: unless-stopped
+    networks:
+      - app-network
+
+  # Swagger UI of auth and api at /docs/; the gateway expects it
+  docs:
+    image: swaggerapi/swagger-ui
+    restart: unless-stopped
+    environment:
+      URLS: "[{ url: '/docs/auth/', name: 'Auth Service' }, { url: '/docs/core/', name: 'Core API' }]"
+    networks:
+      - app-network
+
+  gateway:
+    build: ./apps/gateway
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    depends_on:
+      - web
+      - workplace
+      - auth
+      - api
+      - renderer
+      - docs
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge
