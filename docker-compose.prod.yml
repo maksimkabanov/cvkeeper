@@ -42,4 +42,16 @@ services:
     networks:
       - app-network
 
+  # Resume pages and PDFs; prints with the headless Chromium in its image.
+  renderer:
+    build:
+      context: .
+      dockerfile: ./apps/renderer/Dockerfile
+    # Reaps the processes Chromium leaves behind.
+    init: true
+    environment:
+      - JWT_PUBLIC_KEY=${JWT_PUBLIC_KEY:?JWT_PUBLIC_KEY is required}
+    networks:
+      - app-network
+
   # ... остальное аналогично с context: .

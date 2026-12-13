@@ -83,6 +83,8 @@ This repository (`cvkeeper`) is a Turborepo monorepo managed with `pnpm`.
 - E2E tests (need a running database): `pnpm --filter api test:e2e`
 - Headless Chromium for PDF printing and the renderer's tests (once per machine, after `pnpm install`):
   `pnpm --filter renderer exec playwright-core install chromium-headless-shell`
+- Renderer image (with Chromium): `docker build -f apps/renderer/Dockerfile -t cvkeeper-renderer .` from the root; the
+  root `.dockerignore` keeps `node_modules`, build output and `.env` files out of every root-context image.
 - Generate JWT keys for `.env`: `pnpm keys:generate`
 - Local gateway: `pnpm dev` also starts it, with the host's nginx (`brew install nginx`) and `apps/gateway/nginx.dev.conf`,
   at `http://localhost:8000` (macOS lets only root bind ports below 1024). It proxies to the apps on `127.0.0.1`.

@@ -39,6 +39,10 @@ Repository-wide rules are in the root `AGENTS.md`.
 - The printed page has no network: it is opened at `http://print.invalid/` and every request is answered in-process
   (`print-requests.ts`): the document, font files from disk, nothing else. So resume data cannot make the server fetch
   a URL, and an https photo is left out of the PDF (the workplace stores photos as `data:` URLs). Keep it that way.
+- `Dockerfile` (built from the repository root) installs production dependencies and Playwright's Chromium with its
+  system libraries (Debian, not Alpine) and runs as `node` on port 3004; run it with `init: true` / `--init` so
+  Chromium's child processes are reaped. It builds with `pnpm --filter "renderer..."`, not turbo: the root `turbo.json`
+  names `@repo/api-client`, which the pruned repository lacks.
 - At most 2 prints run at once and 16 wait; more get a 503, as does a print that takes over 20 s.
 - The generated API client reads binary answers as text, so the workplace asks for the PDF with axios
   (`responseType: "blob"`) in `src/features/resumes/api.ts`.

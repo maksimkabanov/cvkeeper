@@ -1,0 +1,10 @@
+# Images build from the repository root: dependencies and build output are
+# made inside the image, and local secrets never go in.
+**/node_modules
+**/dist
+**/.turbo
+**/coverage
+.git
+**/.env
+**/.env.*
+!**/.env.example
