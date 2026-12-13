@@ -12,7 +12,9 @@ The signed-in app (Vite + React, served under `/workplace`). Repository-wide rul
 
 - Every limit of a JSON Resume document (lengths, item counts, URL/email formats, date patterns) comes from the API's OpenAPI document, exported as `@repo/api-client/openapi-schema.json` (`swagger-api.json`), so a change to the DTOs reaches the client with `pnpm api:generate`. Do not copy the limits into frontend code; add a rule to `EXTRA_FORMATS` in `src/features/profile-data/model/validate.ts` only for what OpenAPI cannot express.
 - Before saving, the client drops blank strings, `null` and empty objects/arrays (`cleanResume`), because the API rejects them.
-- Uploaded photos are shrunk to a 400 px JPEG before saving.
+- Uploaded photos are shrunk to a 400 px JPEG before saving (`model/image.ts`). They are decoded with an `<img>`, not
+  `createImageBitmap`, which fails in Chromium on some ordinary JPEGs. A rejected file gets a `PhotoProblem` (format,
+  size, unreadable, cannot shrink) with its own message under `profileEditor.photo.problems`.
 - Import never rejects a file for its values: `repairResume` (`model/repair.ts`) rewrites dates such as `Apr 2022` and links without a scheme, cuts texts and lists to their limits, leaves out what it cannot fix, and the import dialog reports every change.
 - Before that, `renameAliases` (`model/aliases.ts`) moves fields other tools name differently to their JSON Resume name instead of dropping them: `technologies` of `work[]` and `projects[]` becomes `keywords` (for `work[]` a cvkeeper extension, shown as Technologies in the work card). Add new aliases to its `ALIASES` list.
 

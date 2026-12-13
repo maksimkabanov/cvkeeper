@@ -1,6 +1,7 @@
 import { NotFoundException } from '@nestjs/common';
 import { TemplateLibrary } from '../templates/template-library';
 import { RenderService } from './render.service';
+import { SAMPLE_PHOTO } from './sample-photo';
 import { SAMPLE_RESUME } from './sample-resume';
 
 describe('RenderService', () => {
@@ -63,6 +64,16 @@ describe('RenderService', () => {
       // The street address stays private.
       expect(html).not.toContain('Carrer de Mallorca');
       expect(html).not.toContain('08036');
+    },
+  );
+
+  it.each(['classic', 'highlight'])(
+    'shows the photo of the sample resume with "%s"',
+    (templateId) => {
+      const html = service.render({ templateId, data: SAMPLE_RESUME });
+      // Handlebars escapes the base64 padding; the browser reads it back.
+      const src = SAMPLE_PHOTO.replaceAll('=', '&#x3D;');
+      expect(html).toContain(`class="cv-photo" src="${src}"`);
     },
   );
 

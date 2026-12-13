@@ -1,3 +1,5 @@
+import { SAMPLE_PHOTO } from './sample-photo';
+
 /**
  * A made-up resume, in English, that fills every field of JSON Resume v1.0.0
  * and the cvkeeper additions (linked work projects, `work[].keywords`), with
@@ -11,6 +13,7 @@ export const SAMPLE_RESUME = {
   basics: {
     name: 'Alex Morgan',
     label: 'Senior Frontend Engineer',
+    image: SAMPLE_PHOTO,
     email: 'alex.morgan@example.com',
     phone: '+34 600 000 000',
     url: 'https://alexmorgan.example.com',
