@@ -7,6 +7,7 @@ import {
   LayoutDashboard,
   User,
   FileOutput,
+  LayoutTemplate,
   LogOut,
 } from "lucide-react";
 import { AuthGuard, useAuth } from "./auth-guard";
@@ -20,6 +21,7 @@ const navIcons = {
   dashboard: LayoutDashboard,
   profiles: User,
   resumes: FileOutput,
+  templates: LayoutTemplate,
 } as const;
 
 export function WorkplaceShell({ children }: WorkplaceShellProps) {
@@ -68,6 +70,11 @@ function WorkplaceLayout({ children }: WorkplaceShellProps) {
       route: "/resumes",
       label: t("workplace.nav.resumes"),
       icon: navIcons.resumes,
+    },
+    {
+      route: "/templates",
+      label: t("workplace.nav.templates"),
+      icon: navIcons.templates,
     },
   ];
 

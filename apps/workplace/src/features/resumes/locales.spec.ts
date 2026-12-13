@@ -11,14 +11,16 @@ const keysOf = (value: unknown, prefix = ""): string[] =>
     : [prefix.slice(0, -1)];
 
 describe("resume translations", () => {
-  type Dictionary = Pick<typeof en, "resumes" | "resumeEditor"> & {
-    workplace: Pick<(typeof en)["workplace"], "resumes">;
+  type Dictionary = Pick<typeof en, "resumes" | "resumeEditor" | "templates"> & {
+    workplace: Pick<(typeof en)["workplace"], "resumes" | "nav">;
   };
   const resumeKeys = (dictionary: Dictionary) =>
     keysOf({
       resumes: dictionary.resumes,
       resumeEditor: dictionary.resumeEditor,
+      templates: dictionary.templates,
       workplaceResumes: dictionary.workplace.resumes,
+      nav: dictionary.workplace.nav,
     }).sort();
 
   it.each([
@@ -26,15 +28,5 @@ describe("resume translations", () => {
     ["es", es],
   ])("%s has the same resume keys as en", (_locale, dictionary) => {
     expect(resumeKeys(dictionary)).toEqual(resumeKeys(en));
-  });
-
-  it.each([
-    ["en", en],
-    ["ru", ru],
-    ["es", es],
-  ])("%s no longer mentions the templates page", (_locale, dictionary) => {
-    expect(dictionary.workplace).not.toHaveProperty("templates");
-    expect(dictionary.workplace.nav).not.toHaveProperty("templates");
-    expect(dictionary.workplace.dashboard.cards).not.toHaveProperty("templates");
   });
 });

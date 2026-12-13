@@ -77,6 +77,7 @@ export function ResumeEditorPage() {
   // later must not reset the draft.
   const [seedLanguage] = useState(() => resumeLanguageOf(locale));
   const [seedProfile] = useState(() => searchParams.get("profile"));
+  const [seedTemplate] = useState(() => searchParams.get("template"));
 
   const accept = useCallback((resume: Resume, templates: CatalogTemplate[]) => {
     const next: ResumeDraft = {
@@ -110,7 +111,7 @@ export function ResumeEditorPage() {
           setDraft({
             title: profile?.title ?? "",
             profileDataId: profile?.id ?? "",
-            templateId: templates[0]?.id ?? "",
+            templateId: (templates.find((t) => t.id === seedTemplate) ?? templates[0])?.id ?? "",
             settings: { language: seedLanguage },
           });
           setSaved("");
@@ -123,7 +124,7 @@ export function ResumeEditorPage() {
     return () => {
       cancelled = true;
     };
-  }, [id, accept, seedLanguage, seedProfile]);
+  }, [id, accept, seedLanguage, seedProfile, seedTemplate]);
 
   const template = loaded?.templates.find((t) => t.id === draft?.templateId);
   const profile = loaded?.profiles.find((p) => p.id === draft?.profileDataId);
