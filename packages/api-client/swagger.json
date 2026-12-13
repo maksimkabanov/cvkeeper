@@ -3157,6 +3157,35 @@
           "render"
         ]
       }
+    },
+    "/api/render/sample": {
+      "get": {
+        "description": "JSON Resume data to show templates with: send it as `data` to `POST /api/render/preview`.",
+        "operationId": "RenderController_sample",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "JSON Resume data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "A made-up resume in English that fills every field",
+        "tags": [
+          "render"
+        ]
+      }
     }
   }
 }
