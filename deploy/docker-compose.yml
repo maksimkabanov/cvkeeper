@@ -137,13 +137,14 @@ services:
     networks:
       - app-network
 
-  # Outbound-only connection to Cloudflare; the tunnel's public hostname points at http://gateway:80.
+  # Outbound-only connection to Cloudflare that sends all traffic of the tunnel to the gateway.
   cloudflared:
     image: cloudflare/cloudflared:latest
     restart: unless-stopped
     command: tunnel --no-autoupdate run
     environment:
       - TUNNEL_TOKEN=${TUNNEL_TOKEN:?TUNNEL_TOKEN is required, see deploy/README.md}
+      - TUNNEL_URL=http://gateway:80
     depends_on:
       - gateway
     networks:

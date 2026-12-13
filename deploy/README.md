@@ -24,7 +24,7 @@ So a merge goes live a few minutes after CI turns green. `docker compose logs -f
 | `backup`      | Daily dumps of `cvkeeper_api` and `cvkeeper_auth` into `deploy/backups/`       |
 | `mailpit`     | Catches mail while no `SMTP_HOST` is set; inbox at http://localhost:8026        |
 | `auth`, `api`, `renderer`, `web`, `workplace`, `docs`, `gateway` | The app, as in `docker-compose.prod.yml` |
-| `cloudflared` | The tunnel; its public hostname points at `http://gateway:80`                  |
+| `cloudflared` | The tunnel; sends all its traffic to `http://gateway:80`                       |
 | `deployer`    | Keeps everything above at the latest `main`                                    |
 
 The dev stack (`docker-compose.dev.yml`, `docker-compose.yml`) uses other project names and volumes, so it never
@@ -34,12 +34,23 @@ touches the production data.
 
 ### 1. Cloudflare Tunnel
 
-In the Cloudflare dashboard, **Zero Trust > Networks > Tunnels > Create a tunnel**:
+With `cloudflared` on the server (`brew install cloudflared`):
 
-1. Type **Cloudflared**, name `cvkeeper`.
-2. On the install step pick **Docker** and copy the token: the long string after `--token`. Do not run the command.
-3. **Public hostname**: subdomain `cvkeeper`, domain `maxkab.com`, service type `HTTP`, URL `gateway:80`.
-   Cloudflare creates the DNS record itself.
+```bash
+cloudflared tunnel login
+```
+
+```bash
+cloudflared tunnel create cvkeeper
+```
+
+```bash
+cloudflared tunnel route dns cvkeeper cvkeeper.maxkab.com
+```
+
+`login` opens the Cloudflare dashboard to authorize the `maxkab.com` zone; `route dns` adds the CNAME record.
+`cloudflared tunnel token cvkeeper` prints the token for `TUNNEL_TOKEN` below. The container sends all tunnel
+traffic to the gateway (`TUNNEL_URL` in `docker-compose.yml`), so the tunnel needs no ingress rules.
 
 ### 2. GHCR images
 
