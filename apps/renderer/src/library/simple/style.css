@@ -47,6 +47,7 @@
   gap: 6mm;
 }
 .cv-dates { color: #555; white-space: nowrap; }
+.cv-muted { color: #555; }
 .cv-entry p { margin-top: 0.8mm; }
 .cv-highlights { padding-left: 4.5mm; margin-top: 1mm; }
 .cv-highlights > li[data-pg-continued] { list-style: none; }

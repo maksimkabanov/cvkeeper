@@ -1,6 +1,6 @@
 import { SAMPLE_RESUME } from './sample-resume';
 import { resolveSettings } from './settings';
-import { buildView, safeUrl } from './view-model';
+import { buildView, countryName, phoneUrl, safeUrl } from './view-model';
 
 const settings = resolveSettings({ showPhoto: true, tagStyle: 'pill' });
 const now = new Date(Date.UTC(2026, 11, 12));
@@ -66,6 +66,94 @@ describe('buildView', () => {
     ]);
   });
 
+  it('reads every field of the specification the templates show', () => {
+    const view = buildView(
+      {
+        basics: {
+          phone: '+34 600-000-000',
+          location: {
+            address: 'Carrer Gran 1',
+            postalCode: '08001',
+            city: 'Barcelona',
+            countryCode: 'es',
+          },
+        },
+        work: [
+          {
+            id: 'acme',
+            name: 'Acme',
+            location: 'Madrid',
+            description: 'Logistics software',
+          },
+        ],
+        projects: [
+          { workId: 'acme', name: 'Nested', entity: 'Acme', roles: ['Lead'] },
+          {
+            name: 'Own',
+            entity: 'Foundation',
+            type: 'library',
+            roles: ['Author', 'Maintainer'],
+          },
+        ],
+        education: [
+          {
+            institution: 'UPC',
+            url: 'https://upc.edu',
+            courses: ['Compilers', ' '],
+          },
+        ],
+        skills: [{ name: 'React', level: 'Expert' }, { name: 'Go' }],
+        references: [
+          { name: 'Jane Doe', reference: 'Great to work with.' },
+          { reference: 'No name, left out.' },
+        ],
+      },
+      settings,
+      now,
+    );
+    expect(view.basics.phoneUrl).toBe('tel:+34600000000');
+    // The street address and postal code stay private.
+    expect(view.basics.location).toBe('Barcelona, Spain');
+    expect(view.work[0]).toEqual(
+      expect.objectContaining({
+        location: 'Madrid',
+        description: 'Logistics software',
+      }),
+    );
+    // The employer's name is not repeated as the entity of its project.
+    expect(view.work[0]?.projects[0]).toEqual(
+      expect.objectContaining({ entity: '', details: 'Lead' }),
+    );
+    expect(view.projects[0]?.details).toBe(
+      'Author, Maintainer · Foundation · library',
+    );
+    expect(view.education[0]).toEqual(
+      expect.objectContaining({
+        url: 'https://upc.edu',
+        courses: ['Compilers'],
+      }),
+    );
+    expect(view.skillTags).toEqual(['React (Expert)', 'Go']);
+    expect(view.extras).toEqual([
+      expect.objectContaining({
+        key: 'references',
+        items: [
+          expect.objectContaining({
+            title: 'Jane Doe',
+            summary: 'Great to work with.',
+          }),
+        ],
+      }),
+    ]);
+  });
+
+  it('names the country in the resume language', () => {
+    expect(countryName('ES', 'ru')).toBe('Испания');
+    expect(countryName('ES', 'es')).toBe('España');
+    expect(countryName('Spain', 'en')).toBe('SPAIN');
+    expect(phoneUrl('call me')).toBeNull();
+  });
+
   it('drops links and photos with unsafe schemes', () => {
     expect(safeUrl('javascript:alert(1)')).toBeNull();
     expect(safeUrl('https://example.com')).toBe('https://example.com');
@@ -105,8 +193,18 @@ describe('buildView', () => {
 
   it('lists only the extra sections that have entries', () => {
     const view = buildView(SAMPLE_RESUME, settings, now);
-    expect(view.extras.map((section) => section.key)).toEqual(['certificates']);
-    expect(view.extras[0]?.items[0]).toEqual(
+    expect(view.extras.map((section) => section.key)).toEqual([
+      'volunteer',
+      'certificates',
+      'awards',
+      'publications',
+      'interests',
+      'references',
+    ]);
+    expect(
+      buildView({ awards: [{ summary: 'No title' }] }, settings, now).extras,
+    ).toEqual([]);
+    expect(view.extras[1]?.items[0]).toEqual(
       expect.objectContaining({
         title: 'Professional Scrum Master I',
         subtitle: 'Scrum.org',

@@ -6,6 +6,11 @@
 <div class="cv-tech" data-pg="block"><span class="cv-tech-label">{{@root.labels.technologies}}:</span> {{> tags items=keywords}}</div>
 {{/if}}
 {{/inline}}
+{{#*inline "courses"}}
+{{#if items.length}}
+<div class="cv-tech" data-pg="block"><span class="cv-tech-label">{{@root.labels.courses}}:</span> {{> tags items=items}}</div>
+{{/if}}
+{{/inline}}
 {{#*inline "highlights"}}
 {{#if items.length}}
 <ul class="cv-highlights">{{#each items}}<li>{{this}}</li>{{/each}}</ul>
@@ -17,14 +22,14 @@
     {{#if basics.profiles.length}}
     <ul class="cv-profiles">
       {{#each basics.profiles}}
-      <li>{{#if url}}<a href="{{url}}" title="{{network}}">{{icon icon}}</a>{{else}}<span title="{{network}}">{{icon icon}}</span>{{/if}}</li>
+      <li><span class="cv-profile-icon">{{icon icon}}</span>{{#if url}}<a href="{{url}}" title="{{network}}">{{label}}</a>{{else}}<span title="{{network}}">{{label}}</span>{{/if}}</li>
       {{/each}}
     </ul>
     {{/if}}
     <div class="cv-contacts">
       {{#if basics.name}}<div class="cv-name">{{basics.name}}</div>{{/if}}
       {{#if basics.email}}<a class="cv-email" href="mailto:{{basics.email}}">{{basics.email}}</a>{{/if}}
-      {{#if basics.phone}}<div>{{basics.phone}}</div>{{/if}}
+      {{#if basics.phone}}<div>{{#if basics.phoneUrl}}<a href="{{basics.phoneUrl}}">{{basics.phone}}</a>{{else}}{{basics.phone}}{{/if}}</div>{{/if}}
       {{#if basics.url}}<a href="{{basics.url}}">{{basics.urlLabel}}</a>{{/if}}
       {{#if basics.location}}<div>{{basics.location}}</div>{{/if}}
     </div>
@@ -49,7 +54,7 @@
   <section class="cv-section">
     <h2>{{labels.skills}}</h2>
     {{#each skillGroups}}
-    <div class="cv-skill-group" data-pg="block"><span class="cv-skill-name">{{name}}{{#if level}} ({{level}}){{/if}}:</span> {{> tags items=keywords}}</div>
+    <div class="cv-skill-group" data-pg="block"><span class="cv-skill-name">{{name}}{{#if level}} ({{level}}){{/if}}{{#if keywords.length}}:{{/if}}</span>{{#if keywords.length}} {{> tags items=keywords}}{{/if}}</div>
     {{/each}}
   </section>
   {{/if}}
@@ -59,16 +64,18 @@
     <h2>{{labels.work}}{{#if workDuration}} <span class="cv-heading-note">({{workDuration}})</span>{{/if}}</h2>
     {{#each work}}
     <article class="cv-entry" data-pg-avoid>
-      {{#if name}}<h3 class="cv-company">{{#if url}}<a href="{{url}}">{{name}}</a>{{else}}{{name}}{{/if}}</h3>{{/if}}
+      {{#if name}}<h3 class="cv-company" data-pg-keep>{{#if url}}<a href="{{url}}">{{name}}</a>{{else}}{{name}}{{/if}}{{#if location}} <span class="cv-company-location">{{location}}</span>{{/if}}</h3>{{/if}}
       <div class="cv-row" data-pg-keep>
         <span class="cv-position">{{position}}</span>
         {{#if dates}}<span class="cv-dates">{{dates}}</span>{{/if}}
       </div>
+      {{#if description}}<p class="cv-text cv-muted">{{description}}</p>{{/if}}
       {{#if summary}}<p class="cv-text">{{summary}}</p>{{/if}}
       {{> highlights items=highlights}}
       {{#each projects}}
       <div class="cv-project" data-pg-avoid>
         <h4 class="cv-project-name">{{#if url}}<a href="{{url}}">{{name}}</a>{{else}}{{name}}{{/if}}</h4>
+        {{#if details}}<p class="cv-text cv-muted">{{details}}</p>{{/if}}
         {{#if description}}<p class="cv-text">{{description}}</p>{{/if}}
         {{> highlights items=highlights}}
         {{> technologies keywords=keywords}}
@@ -89,6 +96,7 @@
         <h3 class="cv-company">{{#if url}}<a href="{{url}}">{{name}}</a>{{else}}{{name}}{{/if}}</h3>
         {{#if dates}}<span class="cv-dates">{{dates}}</span>{{/if}}
       </div>
+      {{#if details}}<p class="cv-text cv-muted">{{details}}</p>{{/if}}
       {{#if description}}<p class="cv-text">{{description}}</p>{{/if}}
       {{> highlights items=highlights}}
       {{> technologies keywords=keywords}}
@@ -101,10 +109,11 @@
   <section class="cv-section">
     <h2>{{labels.education}}</h2>
     {{#each education}}
-    <div class="cv-item" data-pg="block">
-      <div class="cv-row"><span>{{institution}}</span>{{#if dates}}<span>{{dates}}</span>{{/if}}</div>
+    <div class="cv-item" data-pg-avoid>
+      <div class="cv-row" data-pg-keep><span>{{#if url}}<a href="{{url}}">{{institution}}</a>{{else}}{{institution}}{{/if}}</span>{{#if dates}}<span>{{dates}}</span>{{/if}}</div>
       {{#if studyType}}<div>{{studyType}}{{#if area}}, {{area}}{{/if}}</div>{{else}}{{#if area}}<div>{{area}}</div>{{/if}}{{/if}}
       {{#if score}}<div>{{score}}</div>{{/if}}
+      {{> courses items=courses}}
     </div>
     {{/each}}
   </section>

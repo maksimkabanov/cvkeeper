@@ -1,6 +1,7 @@
 /**
- * A made-up resume that uses every part templates show: linked work projects,
- * own projects, keywords, profiles. Long enough to take more than one page.
+ * A made-up resume that fills every field of JSON Resume v1.0.0 and the
+ * cvkeeper additions (linked work projects, `work[].keywords`). Long enough
+ * to take more than one page.
  * Used by tests and for looking at templates while working on them.
  */
 export const SAMPLE_RESUME = {
@@ -12,7 +13,13 @@ export const SAMPLE_RESUME = {
     url: 'https://alexmorgan.example.com',
     summary:
       'Frontend engineer with twelve years of building data-heavy web applications for retail, banking and analytics. Comfortable owning a feature from the first sketch to production monitoring, and at home on the backend side when an API needs to change with it. Known for calm debugging of hard rendering and performance problems, for clear writing in distributed teams, and for leaving codebases easier to work in than I found them.',
-    location: { city: 'Barcelona', countryCode: 'ES' },
+    location: {
+      address: 'Carrer de Mallorca 100',
+      postalCode: '08036',
+      city: 'Barcelona',
+      region: 'Catalonia',
+      countryCode: 'ES',
+    },
     profiles: [
       {
         network: 'LinkedIn',
@@ -32,6 +39,8 @@ export const SAMPLE_RESUME = {
       name: 'Northwind Analytics',
       position: 'Senior Frontend Engineer',
       url: 'https://northwind.example.com',
+      location: 'Remote',
+      description: 'Business intelligence software',
       startDate: '2021-04',
       summary:
         'Product company building a self-service reporting suite used by large enterprises.',
@@ -45,6 +54,8 @@ export const SAMPLE_RESUME = {
       id: 'harbor',
       name: 'Harbor Systems',
       position: 'Frontend Engineer',
+      location: 'Madrid, Spain',
+      description: 'IT outsourcing',
       startDate: '2016-02',
       endDate: '2021-03',
       summary:
@@ -55,6 +66,7 @@ export const SAMPLE_RESUME = {
       id: 'tidewater',
       name: 'Tidewater Retail',
       position: 'Full-Stack Developer',
+      location: 'Barcelona, Spain',
       startDate: '2013-09',
       endDate: '2016-01',
       summary:
@@ -71,6 +83,7 @@ export const SAMPLE_RESUME = {
       workId: 'northwind',
       entity: 'Northwind Analytics',
       name: 'Report Viewer',
+      roles: ['Tech lead'],
       description:
         'The component that renders every report of the suite, from small tables to dashboards with tens of thousands of cells.',
       highlights: [
@@ -104,6 +117,9 @@ export const SAMPLE_RESUME = {
     },
     {
       name: 'Open-source error boundary kit',
+      entity: 'Frontend Tools Collective',
+      type: 'library',
+      roles: ['Author', 'Maintainer'],
       description:
         'A small library that stops errors from being reported twice when micro-frontends each install their own handlers.',
       url: 'https://github.com/alexmorgan/boundary-kit',
@@ -114,7 +130,7 @@ export const SAMPLE_RESUME = {
   ],
   skills: [
     { name: 'React' },
-    { name: 'TypeScript' },
+    { name: 'TypeScript', level: 'Expert' },
     { name: 'Angular' },
     { name: 'Micro-frontends' },
     { name: 'Performance optimization' },
@@ -128,8 +144,50 @@ export const SAMPLE_RESUME = {
       institution: 'Polytechnic University of Catalonia',
       area: 'Computer Science',
       studyType: 'Bachelor',
+      url: 'https://www.upc.edu',
       startDate: '2009',
       endDate: '2013',
+      score: 'GPA 8.7 / 10',
+      courses: ['Compilers', 'Computer Graphics', 'Distributed Systems'],
+    },
+  ],
+  volunteer: [
+    {
+      organization: 'Code Club Barcelona',
+      position: 'Mentor',
+      url: 'https://codeclub.example.org',
+      startDate: '2018-09',
+      endDate: '2020-06',
+      summary: 'Weekly programming lessons for children aged 9 to 13.',
+      highlights: ['Prepared a course on building games in the browser.'],
+    },
+  ],
+  awards: [
+    {
+      title: 'Engineering Excellence Award',
+      date: '2023-12',
+      awarder: 'Northwind Analytics',
+      summary: 'For the virtualized table engine of the report viewer.',
+    },
+  ],
+  publications: [
+    {
+      name: 'Rendering huge tables in the browser',
+      publisher: 'Frontend Weekly',
+      releaseDate: '2022-10',
+      url: 'https://frontendweekly.example.com/huge-tables',
+      summary: 'How virtualization and merged cells can live together.',
+    },
+  ],
+  interests: [
+    { name: 'Photography', keywords: ['Film', 'Street'] },
+    { name: 'Climbing' },
+  ],
+  references: [
+    {
+      name: 'Jordan Lee, Engineering Manager at Northwind Analytics',
+      reference:
+        'Alex took the report viewer from our slowest screen to our fastest, and taught the team how along the way.',
     },
   ],
   certificates: [
@@ -137,10 +195,12 @@ export const SAMPLE_RESUME = {
       name: 'Professional Scrum Master I',
       issuer: 'Scrum.org',
       date: '2019-06',
+      url: 'https://www.scrum.org/certificates/example',
     },
   ],
   languages: [
     { language: 'English', fluency: 'Fluent' },
     { language: 'Spanish', fluency: 'Native' },
   ],
+  meta: { version: 'v1.0.0', lastModified: '2026-12-01T10:00:00' },
 };

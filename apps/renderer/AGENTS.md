@@ -18,7 +18,8 @@ Repository-wide rules are in the root `AGENTS.md`.
 
 - `src/render/view-model.ts` reads `data` leniently (wrong types are left out, never a 400), nests projects under work
   entries by `projects[].workId`, formats dates and totals in the resume language (`labels.ts`, `dates.ts`), and allows
-  only http(s)/mailto/tel links and https or PNG/JPEG `data:` photos.
+  only http(s)/mailto/tel links and https or PNG/JPEG `data:` photos. It also names the country of
+  `basics.location.countryCode` in the resume language and makes a `tel:` link of the phone.
 - `src/render/settings.ts`: a setting the template does not offer in its `meta.json` gets the base default, whatever was
   requested; `splitText` and `language` apply to every template.
 - `RenderService` inlines the template's fonts, `PAGE_CSS` and the browser script of `@repo/resume-paginator`, the
@@ -45,5 +46,9 @@ Repository-wide rules are in the root `AGENTS.md`.
   on one page when it fits on one (work entries, projects); `data-pg-keep` keeps it with the start of the next element
   (headings `h1`–`h6` do this anyway); `data-pg="block"` makes an element unbreakable (tag rows, flex rows are
   already). Copies that continue on a new page get `data-pg-continued`: style them (no top padding, no list bullet).
-- `src/render/sample-resume.ts` is a made-up resume that uses every part; render it with every template after a
-  change.
+- Every template shows every field of JSON Resume v1.0.0 and the cvkeeper additions (`work[].keywords`, projects
+  nested by `workId`), including volunteer, awards, certificates, publications, interests and references (the
+  `extras` sections). The exceptions on purpose: `basics.location.address` and `postalCode` (private, the view
+  model does not expose them) and `meta`. A field added to the view model goes into all templates at once.
+- `src/render/sample-resume.ts` is a made-up resume that fills every field; `render.service.spec.ts` checks that each
+  template shows them. Render it with every template after a change and look at the page breaks.
