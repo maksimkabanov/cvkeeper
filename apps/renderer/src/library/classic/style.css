@@ -135,13 +135,17 @@
 /* Tags: a line of comma-separated words, or pills. */
 .cv-tags { display: inline; padding: 0; list-style: none; }
 .cv-tag { display: inline; }
-.cv--tags-plain .cv-tag:not(:last-child)::after { content: ', '; }
+/*
+ * The comma between tags is text in the page, so a resume parser reads
+ * `a, b` in either style. Pills keep it, invisible and taking no space.
+ */
+.cv--tags-pill .cv-sep { display: inline-block; width: 0; color: transparent; }
 .cv--tags-pill .cv-tags { line-height: 2; }
 .cv--tags-pill .cv-tag {
   display: inline-block;
   line-height: 1.4;
   padding: 0 1.6mm;
-  margin-right: 1.6mm;
+  margin-right: 0.6mm;
   border-radius: 2mm;
   background: color-mix(in srgb, var(--accent) 10%, #eef0f3);
   white-space: nowrap;

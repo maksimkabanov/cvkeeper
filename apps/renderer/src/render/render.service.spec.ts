@@ -69,6 +69,43 @@ describe('RenderService', () => {
     },
   );
 
+  describe.each(['classic', 'highlight', 'simple'])(
+    'text that resume parsers read with "%s"',
+    (templateId) => {
+      it.each(['plain', 'pill'])(
+        'separates %s tags with commas in the text',
+        (tagStyle) => {
+          const html = service.render({
+            templateId,
+            settings: { tagStyle },
+            data: SAMPLE_RESUME,
+          });
+          expect(html).toContain(
+            'React<span class="cv-sep">,</span></li> <li class="cv-tag">TypeScript',
+          );
+          // The last tag of a list has no comma after it.
+          expect(html).toContain(
+            '<li class="cv-tag">Micro-frontends</li></ul>',
+          );
+        },
+      );
+
+      it('keeps the commas between pills in the printed text', () => {
+        const css = library.get(templateId)?.css ?? '';
+        const rule = /\.cv-sep\s*\{([^}]*)\}/.exec(css)?.[1] ?? '';
+        expect(rule).toContain('color: transparent');
+        // Each of these drops the comma from the text of the PDF.
+        expect(rule).not.toMatch(/display:\s*none|opacity|font-size|overflow/);
+      });
+
+      it('names the network of every profile', () => {
+        const html = service.render({ templateId, data: SAMPLE_RESUME });
+        expect(html).toContain('linkedin.com/in/alexmorgan');
+        expect(html).toContain('github.com/alexmorgan');
+      });
+    },
+  );
+
   it.each(['classic', 'highlight'])(
     'shows the photo of the sample resume with "%s"',
     (templateId) => {

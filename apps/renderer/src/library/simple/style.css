@@ -30,7 +30,8 @@
 .cv-section > h2 {
   font-size: 8.5pt;
   font-weight: 600;
-  letter-spacing: 0.12em;
+  /* Wider spacing makes PDF text read as `S U M M A R Y`. */
+  letter-spacing: 0.05em;
   text-transform: uppercase;
   color: #555;
   border-bottom: 0.75pt solid #bbb;
@@ -38,6 +39,7 @@
   margin-bottom: 2.5mm;
 }
 
+.cv-heading-note { letter-spacing: 0; text-transform: none; }
 .cv-section[data-pg-continued] { margin-top: 0; }
 .cv-entry + .cv-entry { margin-top: 3.5mm; }
 .cv-row {
@@ -49,8 +51,15 @@
 .cv-dates { color: #555; white-space: nowrap; }
 .cv-muted { color: #555; }
 .cv-entry p { margin-top: 0.8mm; }
-.cv-highlights { padding-left: 4.5mm; margin-top: 1mm; }
-.cv-highlights > li[data-pg-continued] { list-style: none; }
+.cv-highlights { list-style: none; padding-left: 4.5mm; margin-top: 1mm; }
+/* A bullet in the text, not a list marker, so parsers see where each starts. */
+.cv-highlights > li::before {
+  content: '\2022';
+  display: inline-block;
+  width: 3.5mm;
+  margin-left: -3.5mm;
+}
+.cv-highlights > li[data-pg-continued]::before { content: none; }
 .cv-project { margin-top: 2mm; padding-left: 3mm; border-left: 0.75pt solid #ccc; }
 .cv-project-name { font-style: italic; }
 .cv-tech { margin-top: 1mm; color: #333; }
@@ -59,13 +68,17 @@
 
 .cv-tags { display: inline; padding: 0; list-style: none; }
 .cv-tag { display: inline; }
-.cv--tags-plain .cv-tag:not(:last-child)::after { content: ', '; }
+/*
+ * The comma between tags is text in the page, so a resume parser reads
+ * `a, b` in either style. Pills keep it, invisible and taking no space.
+ */
+.cv--tags-pill .cv-sep { display: inline-block; width: 0; color: transparent; }
 .cv--tags-pill .cv-tags { line-height: 1.9; }
 .cv--tags-pill .cv-tag {
   display: inline-block;
   line-height: 1.4;
   padding: 0 1.5mm;
-  margin-right: 1.2mm;
+  margin-right: 0.5mm;
   border: 0.75pt solid #bbb;
   border-radius: 999px;
   white-space: nowrap;

@@ -15,7 +15,10 @@ export interface Profile {
   network: string;
   username: string;
   url: string | null;
-  /** Text to show: the username, else the link without its scheme. */
+  /**
+   * Text to show: the link without its scheme, else `Network: username`, so
+   * that a resume parser can tell the networks apart without the icon.
+   */
   label: string;
   /** Icon name for the `icon` helper. */
   icon: string;
@@ -237,12 +240,15 @@ export function buildView(
   const profiles = records(basics.profiles)
     .map((profile): Profile => {
       const url = safeUrl(profile.url);
+      const network = text(profile.network);
       const username = text(profile.username);
       return {
-        network: text(profile.network),
+        network,
         username,
         url,
-        label: username || (url ? displayUrl(url) : ''),
+        label: url
+          ? displayUrl(url)
+          : username && join([network, username], ': '),
         icon: networkIcon(profile.network) ?? 'website',
       };
     })
