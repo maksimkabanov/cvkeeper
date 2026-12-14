@@ -71,6 +71,10 @@ This repository (`cvkeeper`) is a Turborepo monorepo managed with `pnpm`.
   output and `.env` files out of every image.
 - `api` and `auth` run `prisma migrate deploy` on start, then the app: the compose stacks need no separate migration
   step (`pnpm db:migrate` is for databases on the host). `init-dbs.sql` creates both databases on Postgres' first start.
+- Production deploys are rolling (`deploy/deployer.sh`, see `deploy/README.md`): the new container starts next to the
+  old one and the old one stops once the new one is healthy. So every app service has a healthcheck in
+  `deploy/docker-compose.yml` (a new service needs one too), and a migration must work with the previous release's
+  code: add in one release, drop in a later one.
 - `workplace` is the static Vite build served by nginx on 8080 (`apps/workplace/nginx.conf`), which answers every app
   route with `index.html`. `web` runs `next start` on 3000.
 - `docker-compose.yml` (project `cvkeeper-stack`, with Mailpit) and `docker-compose.prod.yml` (project `cvkeeper`, real
