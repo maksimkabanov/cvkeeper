@@ -1,5 +1,5 @@
 {{#*inline "tags"}}
-<ul class="cv-tags">{{#each items}}<li class="cv-tag">{{this}}</li>{{/each}}</ul>
+<ul class="cv-tags">{{#each items}}<li class="cv-tag">{{this}}{{#unless @last}}<span class="cv-sep">,</span>{{/unless}}</li>{{#unless @last}} {{/unless}}{{/each}}</ul>
 {{/inline}}
 {{#*inline "technologies"}}
 {{#if keywords.length}}
@@ -64,7 +64,7 @@
     <h2>{{labels.work}}{{#if workDuration}} <span class="cv-heading-note">({{workDuration}})</span>{{/if}}</h2>
     {{#each work}}
     <article class="cv-entry" data-pg-avoid>
-      {{#if name}}<h3 class="cv-company" data-pg-keep>{{#if url}}<a href="{{url}}">{{name}}</a>{{else}}{{name}}{{/if}}{{#if location}} <span class="cv-company-location">{{location}}</span>{{/if}}</h3>{{/if}}
+      {{#if name}}<h3 class="cv-company" data-pg-keep>{{#if url}}<a href="{{url}}">{{name}}</a>{{else}}{{name}}{{/if}}{{#if location}} <span class="cv-company-location">· {{location}}</span>{{/if}}</h3>{{/if}}
       <div class="cv-row" data-pg-keep>
         <span class="cv-position">{{position}}</span>
         {{#if dates}}<span class="cv-dates">{{dates}}</span>{{/if}}

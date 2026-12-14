@@ -72,13 +72,19 @@ describe('buildView', () => {
     expect(nameOnly.skillTags).toEqual(['Go']);
   });
 
-  it('gives profiles a brand icon and a label', () => {
+  it('labels profiles with their link, else the network and username', () => {
     const view = buildView(
       {
         basics: {
           profiles: [
             { network: 'LinkedIn', url: 'https://www.linkedin.com/in/x/' },
             { network: 'Twitter', username: 'x' },
+            {
+              network: 'GitHub',
+              username: 'x',
+              url: 'https://github.com/x',
+            },
+            { username: 'x' },
             { network: 'Mastodon', url: 'https://example.social/@x' },
             { network: 'Empty' },
           ],
@@ -89,7 +95,9 @@ describe('buildView', () => {
     );
     expect(view.basics.profiles).toEqual([
       expect.objectContaining({ icon: 'linkedin', label: 'linkedin.com/in/x' }),
-      expect.objectContaining({ icon: 'x', label: 'x', url: null }),
+      expect.objectContaining({ icon: 'x', label: 'Twitter: x', url: null }),
+      expect.objectContaining({ icon: 'github', label: 'github.com/x' }),
+      expect.objectContaining({ icon: 'website', label: 'x' }),
       expect.objectContaining({ icon: 'website', label: 'example.social/@x' }),
     ]);
   });

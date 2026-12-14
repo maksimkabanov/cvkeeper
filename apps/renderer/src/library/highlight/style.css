@@ -104,9 +104,16 @@
   font-weight: 600;
   margin-bottom: 0.5mm;
 }
-.cv-highlights { padding-left: 4.5mm; margin-top: 1.5mm; }
-.cv-highlights > li::marker { color: var(--accent); }
-.cv-highlights > li[data-pg-continued] { list-style: none; }
+.cv-highlights { list-style: none; padding-left: 4.5mm; margin-top: 1.5mm; }
+/* A bullet in the text, not a list marker, so parsers see where each starts. */
+.cv-highlights > li::before {
+  content: '\2022';
+  display: inline-block;
+  width: 3.5mm;
+  margin-left: -3.5mm;
+  color: var(--accent);
+}
+.cv-highlights > li[data-pg-continued]::before { content: none; }
 .cv-tech { margin-top: 2mm; }
 .cv-project {
   margin-top: 2.5mm;
@@ -121,10 +128,16 @@
 
 .cv-tags { display: inline; padding: 0; list-style: none; }
 .cv-tag { display: inline; }
-.cv--tags-plain .cv-tag:not(:last-child)::after { content: ', '; }
-.cv--tags-pill .cv-tags { display: flex; flex-wrap: wrap; gap: 1.2mm; }
+/*
+ * The comma between tags is text in the page, so a resume parser reads
+ * `a, b` in either style. Pills keep it, invisible and taking no space.
+ */
+.cv--tags-pill .cv-sep { display: inline-block; width: 0; color: transparent; }
+.cv--tags-pill .cv-tags { line-height: 1.75; }
 .cv--tags-pill .cv-tag {
   display: inline-block;
+  line-height: 1.5;
+  margin-right: 0.2mm;
   padding: 0.3mm 2.2mm;
   border-radius: 999px;
   background: var(--tint-strong);
@@ -133,6 +146,3 @@
   font-size: 8.5pt;
   white-space: nowrap;
 }
-/* A skill's name and its pills wrap as one row. */
-.cv--tags-pill .cv-skill-group { display: flex; flex-wrap: wrap; align-items: baseline; gap: 1.2mm; }
-.cv--tags-pill .cv-skill-group .cv-tags { display: contents; }

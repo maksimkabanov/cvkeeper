@@ -1,5 +1,5 @@
 {{#*inline "tags"}}
-<ul class="cv-tags">{{#each items}}<li class="cv-tag">{{this}}</li>{{/each}}</ul>
+<ul class="cv-tags">{{#each items}}<li class="cv-tag">{{this}}{{#unless @last}}<span class="cv-sep">,</span>{{/unless}}</li>{{#unless @last}} {{/unless}}{{/each}}</ul>
 {{/inline}}
 {{#*inline "technologies"}}
 {{#if keywords.length}}
@@ -25,7 +25,7 @@
       {{#if basics.email}}<li><a href="mailto:{{basics.email}}">{{basics.email}}</a></li>{{/if}}
       {{#if basics.phone}}<li>{{#if basics.phoneUrl}}<a href="{{basics.phoneUrl}}">{{basics.phone}}</a>{{else}}{{basics.phone}}{{/if}}</li>{{/if}}
       {{#if basics.url}}<li><a href="{{basics.url}}">{{basics.urlLabel}}</a></li>{{/if}}
-      {{#each basics.profiles}}<li>{{#if url}}<a href="{{url}}">{{network}}{{#if username}}: {{username}}{{/if}}</a>{{else}}{{network}}: {{username}}{{/if}}</li>{{/each}}
+      {{#each basics.profiles}}<li>{{#if url}}<a href="{{url}}">{{label}}</a>{{else}}{{label}}{{/if}}</li>{{/each}}
     </ul>
   </header>
 
@@ -53,7 +53,7 @@
 
   {{#if work.length}}
   <section class="cv-section">
-    <h2>{{labels.work}}{{#if workDuration}} · {{workDuration}}{{/if}}</h2>
+    <h2>{{labels.work}}{{#if workDuration}} <span class="cv-heading-note">· {{workDuration}}</span>{{/if}}</h2>
     {{#each work}}
     <article class="cv-entry" data-pg-avoid>
       <div class="cv-row" data-pg-keep>

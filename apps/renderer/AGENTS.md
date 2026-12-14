@@ -71,6 +71,13 @@ Repository-wide rules are in the root `AGENTS.md`.
   nested by `workId`), including volunteer, awards, certificates, publications, interests and references (the
   `extras` sections). The exceptions on purpose: `basics.location.address` and `postalCode` (private, the view
   model does not expose them), `skills[].level` (not supported yet) and `meta`. A field added to the view model goes into all templates at once.
+- Templates are read by applicant tracking systems from the PDF's text, so whatever a parser needs must be text in
+  the page, not CSS: tags (skills, technologies, courses, languages) have a real comma in a `.cv-sep` span after
+  every tag but the last, which pills keep as `color: transparent` with no width (`display: none`, `opacity`,
+  `font-size: 0` and clipping drop it from the PDF); list bullets are a `•` in `::before`, not a list marker;
+  profiles show their link without the scheme, else `Network: username`, never a bare username next to an icon;
+  section headings carry no wide `letter-spacing`, which turns `SUMMARY` into `S U M M A R Y`. After a change, print
+  the sample resume and read it back with `pdftotext` (poppler).
 - `src/render/sample-resume.ts` is a made-up English resume that fills every field, with work entries with two projects,
   one and none, and grouped skills; `render.service.spec.ts` checks that each template shows them. It is also the
   public example of the templates, so keep it realistic. Render it with every template after a change and look at the page breaks.
