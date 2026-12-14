@@ -12,6 +12,16 @@ The signed-in app (Vite + React, served under `/workplace`). Repository-wide rul
   entries of `LIST_SECTIONS` (`definitions.ts`) drawn by one generic form; `basics`, `work` and `projects` have their
   own files. Add a plain list section as a `LIST_SECTIONS` entry, not a new file.
 
+## Lists
+
+- Lists of api records are infinite: `useInfiniteList` (`src/features/lists/infinite-list.ts`) reads the paged
+  endpoint page by page and `LoadMore` (`load-more.tsx`) at the end of the list asks for the next page as it scrolls
+  into view, with a button as a fallback. After a change the user makes, update the shown items with `update` (build
+  the summary from the record the api returned: `summaryOf`, `resumeSummaryOf`) instead of loading the list again.
+- List items are summaries without the document: load the whole record by id where it is needed (export, the
+  resume preview). The resume editor picks profile data with `ProfilePicker`, which scrolls and searches on the
+  server.
+
 ## Profile editor validation
 
 - Every limit of a JSON Resume document (lengths, item counts, URL/email formats, date patterns) comes from the API's OpenAPI document, exported as `@repo/api-client/openapi-schema.json` (`swagger-api.json`), so a change to the DTOs reaches the client with `pnpm api:generate`. Do not copy the limits into frontend code; add a rule to `EXTRA_FORMATS` in `src/features/profile-data/model/validate.ts` only for what OpenAPI cannot express.

@@ -427,7 +427,9 @@
     "language": "Idioma del currículum",
     "languageHint": "Encabezados, fechas y duraciones",
     "previewTitle": "Vista previa del currículum",
-    "previewFailed": "No se pudo generar la vista previa. Se reintentará con el próximo cambio."
+    "previewFailed": "No se pudo generar la vista previa. Se reintentará con el próximo cambio.",
+    "noProfileMatch": "No hay datos de perfil con este título",
+    "profileFailed": "No se pudieron cargar los datos del perfil"
   },
   "templates": {
     "title": "Plantillas",
@@ -437,5 +439,10 @@
     "loadFailed": "No se pudieron cargar las plantillas",
     "retry": "Reintentar",
     "use": "Crear un currículum con esta plantilla"
+  },
+  "lists": {
+    "loadMore": "Mostrar más",
+    "loadMoreFailed": "No se pudo cargar más",
+    "retry": "Reintentar"
   }
 }

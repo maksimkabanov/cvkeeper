@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   ActionIcon,
@@ -34,12 +34,14 @@ import {
 import { ProfileDataService } from "@repo/api-client";
 import { downloadText, personalOrgId, statusOf } from "../features/profile-data/api";
 import { useResumeImport } from "../features/profile-data/components/resume-import";
+import { useInfiniteList, type FetchPage } from "../features/lists/infinite-list";
+import { LoadMore } from "../features/lists/load-more";
 import { LIST_SECTIONS } from "../features/profile-data/components/sections";
 import { useProfileT } from "../features/profile-data/i18n";
-import { linkProjects, sectionItemCount } from "../features/profile-data/model/employer-projects";
 import { titleSchema } from "../features/profile-data/model/schema";
+import { summaryOf } from "../features/profile-data/model/summary";
 import { resumeFile } from "../features/profile-data/model/transfer";
-import type { JsonResume, ProfileData } from "../features/profile-data/model/types";
+import type { JsonResume, ProfileDataSummary } from "../features/profile-data/model/types";
 
 type TitleRequest = {
   heading: string;
@@ -117,7 +119,7 @@ function ProfileCard({
   onExport,
   onDelete,
 }: {
-  profile: ProfileData;
+  profile: ProfileDataSummary;
   onOpen: () => void;
   onRename: () => void;
   onDuplicate: () => void;
@@ -125,11 +127,10 @@ function ProfileCard({
   onDelete: () => void;
 }) {
   const { tr, locale } = useProfileT();
-  const content = linkProjects(profile.content as JsonResume).content;
-  const who = [content.basics?.name, content.basics?.label].filter(Boolean).join(" — ");
+  const who = [profile.name, profile.label].filter(Boolean).join(" — ");
   const filled = LIST_SECTIONS.map((section) => ({
     id: section.id,
-    count: sectionItemCount(content, section.id),
+    count: profile.sectionCounts[section.id as keyof typeof profile.sectionCounts] ?? 0,
   })).filter((section) => section.count > 0);
   const updated = new Intl.DateTimeFormat(locale, {
     dateStyle: "medium",
@@ -144,8 +145,8 @@ function ProfileCard({
           onClick={onOpen}
           className="flex min-w-0 flex-1 cursor-pointer items-start gap-3 text-left"
         >
-          {content.basics?.image ? (
-            <Avatar src={content.basics.image} size={44} radius="md" className="shrink-0" />
+          {profile.imageUrl ? (
+            <Avatar src={profile.imageUrl} size={44} radius="md" className="shrink-0" />
           ) : (
             <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
               <FileJson className="size-5" />
@@ -210,26 +211,27 @@ export function ProfilesPage() {
   const { ask: askTitle, dialog: titleDialog } = useTitlePrompt();
   const importResume = useResumeImport();
   const [orgId, setOrgId] = useState<string>();
-  const [profiles, setProfiles] = useState<ProfileData[]>();
-  const [failed, setFailed] = useState(false);
+  const [orgFailed, setOrgFailed] = useState(false);
 
-  const load = useCallback(async () => {
-    setFailed(false);
-    try {
-      const id = await personalOrgId();
-      setOrgId(id);
-      const list = await ProfileDataService.profileDataControllerFindAll(id);
-      setProfiles(
-        [...list].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)),
-      );
-    } catch {
-      setFailed(true);
-    }
+  const findOrg = useCallback(() => {
+    setOrgFailed(false);
+    personalOrgId().then(setOrgId, () => setOrgFailed(true));
   }, []);
 
-  useEffect(() => {
-    void load();
-  }, [load]);
+  useEffect(findOrg, [findOrg]);
+
+  const fetchPage = useMemo<FetchPage<ProfileDataSummary> | undefined>(
+    () =>
+      orgId
+        ? (cursor) => ProfileDataService.profileDataControllerFindPage(orgId, undefined, cursor)
+        : undefined,
+    [orgId],
+  );
+  const list = useInfiniteList(fetchPage);
+  const profiles = list.items;
+  // Only a failed first page replaces the list; a later one fails at its end.
+  const failed = orgFailed || (list.failed && profiles === undefined);
+  const retry = orgId ? list.reload : findOrg;
 
   const fail = () =>
     notifications.show({ color: "red", message: tr("profiles.errorGeneric") });
@@ -258,7 +260,7 @@ export function ProfilesPage() {
     if (imported) await create(imported.title, imported.content);
   };
 
-  const onRename = async (profile: ProfileData) => {
+  const onRename = async (profile: ProfileDataSummary) => {
     if (!orgId) return;
     const title = await askTitle(tr("profiles.renameTitle"), profile.title, tr("profiles.save"));
     if (!title || title === profile.title) return;
@@ -266,24 +268,24 @@ export function ProfilesPage() {
       const updated = await ProfileDataService.profileDataControllerUpdate(profile.id, orgId, {
         title,
       });
-      setProfiles((list) => list?.map((item) => (item.id === updated.id ? updated : item)));
+      list.update((items) => items.map((item) => (item.id === updated.id ? summaryOf(updated) : item)));
     } catch {
       fail();
     }
   };
 
-  const onDuplicate = async (profile: ProfileData) => {
+  const onDuplicate = async (profile: ProfileDataSummary) => {
     if (!orgId) return;
     try {
       const copy = await ProfileDataService.profileDataControllerDuplicate(profile.id, orgId);
-      setProfiles((list) => (list ? [copy, ...list] : [copy]));
+      list.update((items) => [summaryOf(copy), ...items]);
       notifications.show({ color: "green", message: tr("profiles.duplicated", { title: copy.title }) });
     } catch {
       fail();
     }
   };
 
-  const onDelete = (profile: ProfileData) => {
+  const onDelete = (profile: ProfileDataSummary) => {
     if (!orgId) return;
     modals.openConfirmModal({
       title: tr("profiles.deleteTitle"),
@@ -295,7 +297,7 @@ export function ProfilesPage() {
       onConfirm: async () => {
         try {
           await ProfileDataService.profileDataControllerRemove(profile.id, orgId);
-          setProfiles((list) => list?.filter((item) => item.id !== profile.id));
+          list.update((items) => items.filter((item) => item.id !== profile.id));
         } catch (error) {
           if (statusOf(error) === 409) {
             notifications.show({ color: "yellow", message: tr("profiles.inUse") });
@@ -307,9 +309,16 @@ export function ProfilesPage() {
     });
   };
 
-  const onExport = (profile: ProfileData) => {
-    const { fileName, text } = resumeFile(profile.title, profile.content);
-    downloadText(fileName, text);
+  /** The list has no documents: the whole record is loaded to export it. */
+  const onExport = async (profile: ProfileDataSummary) => {
+    if (!orgId) return;
+    try {
+      const record = await ProfileDataService.profileDataControllerFindOne(profile.id, orgId);
+      const { fileName, text } = resumeFile(record.title, record.content);
+      downloadText(fileName, text);
+    } catch {
+      fail();
+    }
   };
 
   return (
@@ -338,7 +347,7 @@ export function ProfilesPage() {
 
       {failed ? (
         <Alert color="red" title={tr("profiles.loadFailed")}>
-          <Button size="xs" variant="light" color="red" onClick={() => void load()}>
+          <Button size="xs" variant="light" color="red" onClick={retry}>
             {tr("profiles.retry")}
           </Button>
         </Alert>
@@ -364,11 +373,19 @@ export function ProfilesPage() {
               onOpen={() => navigate(`/profiles/${profile.id}`)}
               onRename={() => void onRename(profile)}
               onDuplicate={() => void onDuplicate(profile)}
-              onExport={() => onExport(profile)}
+              onExport={() => void onExport(profile)}
               onDelete={() => onDelete(profile)}
             />
           ))}
         </SimpleGrid>
+      )}
+      {profiles && profiles.length > 0 && (
+        <LoadMore
+          hasMore={list.hasMore}
+          loading={list.loading}
+          failed={list.failed}
+          onLoadMore={list.loadMore}
+        />
       )}
     </Stack>
   );

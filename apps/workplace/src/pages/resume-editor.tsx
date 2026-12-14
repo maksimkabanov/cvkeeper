@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import {
   ActionIcon,
@@ -26,6 +26,7 @@ import { downloadBlob, personalOrgId, statusOf } from "../features/profile-data/
 import { useProfileT } from "../features/profile-data/i18n";
 import type { ProfileData } from "../features/profile-data/model/types";
 import { printResume, templateCatalog, type PrintRequest } from "../features/resumes/api";
+import { ProfilePicker, type PickedProfile } from "../features/resumes/components/profile-picker";
 import { ResumePreview } from "../features/resumes/components/resume-preview";
 import { TemplatePicker } from "../features/resumes/components/template-picker";
 import { pdfFileName } from "../features/resumes/model/file-name";
@@ -51,10 +52,26 @@ const HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
 type Loaded = {
   orgId: string;
   templates: CatalogTemplate[];
-  profiles: ProfileData[];
   /** The stored resume; absent while creating one. */
   resume?: Resume;
 };
+
+/**
+ * The profile a new resume starts from: the one in `?profile=` when it is
+ * there, else the latest changed; undefined when the organization has none.
+ */
+async function firstProfile(orgId: string, seed: string | null): Promise<ProfileData | undefined> {
+  if (seed) {
+    try {
+      return await ProfileDataService.profileDataControllerFindOne(seed, orgId);
+    } catch (error) {
+      if (statusOf(error) !== 404) throw error;
+    }
+  }
+  const { items } = await ProfileDataService.profileDataControllerFindPage(orgId, 1);
+  const latest = items[0];
+  return latest && ProfileDataService.profileDataControllerFindOne(latest.id, orgId);
+}
 
 /**
  * Creates a resume (`/resumes/new`, optionally `?profile=<id>`) or edits one
@@ -80,6 +97,16 @@ export function ResumeEditorPage() {
   const [seedLanguage] = useState(() => resumeLanguageOf(locale));
   const [seedProfile] = useState(() => searchParams.get("profile"));
   const [seedTemplate] = useState(() => searchParams.get("template"));
+  /** The profile data the draft shows, as the picker names it. */
+  const [picked, setPicked] = useState<PickedProfile>();
+  /** Whole records of the profiles picked so far, for the preview. */
+  const [records, setRecords] = useState<Record<string, ProfileData>>({});
+  const asked = useRef(new Set<string>());
+
+  const remember = useCallback((record: ProfileData) => {
+    asked.current.add(record.id);
+    setRecords((current) => ({ ...current, [record.id]: record }));
+  }, []);
 
   const accept = useCallback((resume: Resume, templates: CatalogTemplate[]) => {
     const next: ResumeDraft = {
@@ -98,21 +125,26 @@ export function ResumeEditorPage() {
     void (async () => {
       try {
         const orgId = await personalOrgId();
-        const [templates, profiles, resume] = await Promise.all([
+        const [templates, resume] = await Promise.all([
           templateCatalog(),
-          ProfileDataService.profileDataControllerFindAll(orgId),
           id === undefined ? undefined : ResumesService.resumesControllerFindOne(id, orgId),
         ]);
+        // The list has no documents: the profile shown is loaded whole.
+        const record = resume
+          ? await ProfileDataService.profileDataControllerFindOne(resume.profileDataId, orgId)
+          : await firstProfile(orgId, seedProfile);
         if (cancelled) return;
-        const sorted = [...profiles].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
-        setLoaded({ orgId, templates, profiles: sorted, resume });
+        setLoaded({ orgId, templates, resume });
+        if (record) {
+          remember(record);
+          setPicked({ id: record.id, title: record.title });
+        }
         if (resume) {
           accept(resume, templates);
         } else {
-          const profile = sorted.find((p) => p.id === seedProfile) ?? sorted[0];
           setDraft({
-            title: profile?.title ?? "",
-            profileDataId: profile?.id ?? "",
+            title: record?.title ?? "",
+            profileDataId: record?.id ?? "",
             templateId: (templates.find((t) => t.id === seedTemplate) ?? templates[0])?.id ?? "",
             settings: { language: seedLanguage },
           });
@@ -126,10 +158,21 @@ export function ResumeEditorPage() {
     return () => {
       cancelled = true;
     };
-  }, [id, accept, seedLanguage, seedProfile, seedTemplate]);
+  }, [id, accept, remember, seedLanguage, seedProfile, seedTemplate]);
+
+  // Loads the whole record of a profile picked from the list.
+  const profileDataId = draft?.profileDataId;
+  useEffect(() => {
+    if (!loaded || !profileDataId || asked.current.has(profileDataId)) return;
+    asked.current.add(profileDataId);
+    ProfileDataService.profileDataControllerFindOne(profileDataId, loaded.orgId).then(remember, () => {
+      asked.current.delete(profileDataId);
+      notifications.show({ color: "red", message: tr("resumeEditor.profileFailed") });
+    });
+  }, [loaded, profileDataId, remember, tr]);
 
   const template = loaded?.templates.find((t) => t.id === draft?.templateId);
-  const profile = loaded?.profiles.find((p) => p.id === draft?.profileDataId);
+  const profile = profileDataId ? records[profileDataId] : undefined;
   const fallbackLanguage = resumeLanguageOf(locale);
   const shown = useMemo(
     () => (template && draft ? resolveSettings(template, draft.settings, fallbackLanguage) : undefined),
@@ -156,9 +199,8 @@ export function ResumeEditorPage() {
   const setSetting = <K extends keyof ResumeSettings>(key: K, value: ResumeSettings[K]) =>
     setDraft((current) => current && { ...current, settings: { ...current.settings, [key]: value } });
 
-  const chooseProfile = (profileDataId: string | null) => {
-    const next = loaded?.profiles.find((p) => p.id === profileDataId);
-    if (!next) return;
+  const chooseProfile = (next: PickedProfile) => {
+    setPicked(next);
     setDraft((current) =>
       current && {
         ...current,
@@ -246,7 +288,7 @@ export function ResumeEditorPage() {
     );
   }
 
-  if (loaded.profiles.length === 0) {
+  if (!picked) {
     return (
       <Alert color="yellow" title={tr("resumeEditor.noProfiles")} maw={600}>
         <Text size="sm">{tr("resumeEditor.noProfilesText")}</Text>
@@ -330,15 +372,7 @@ export function ResumeEditorPage() {
                   setDraft((current) => current && { ...current, title: value });
                 }}
               />
-              <Select
-                label={tr("resumeEditor.profileLabel")}
-                description={tr("resumeEditor.profileHint")}
-                data={loaded.profiles.map((p) => ({ value: p.id, label: p.title }))}
-                value={draft.profileDataId}
-                onChange={chooseProfile}
-                allowDeselect={false}
-                searchable
-              />
+              <ProfilePicker orgId={loaded.orgId} value={picked} onChange={chooseProfile} />
             </Stack>
           </Paper>
 

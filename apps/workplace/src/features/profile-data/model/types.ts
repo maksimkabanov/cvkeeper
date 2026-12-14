@@ -5,6 +5,11 @@ export type ProfileData = Awaited<
   ReturnType<typeof ProfileDataService.profileDataControllerFindOne>
 >;
 
+/** What the list of profile data shows of a record (`GET .../profile-data`). */
+export type ProfileDataSummary = Awaited<
+  ReturnType<typeof ProfileDataService.profileDataControllerFindPage>
+>["items"][number];
+
 /** A JSON Resume document, typed by the generated API client. */
 export type JsonResume = Parameters<
   typeof ProfileDataService.profileDataControllerCreate
