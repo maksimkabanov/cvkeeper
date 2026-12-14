@@ -10,6 +10,8 @@ async function bootstrap() {
   const app = configureApp(
     await NestFactory.create<NestExpressApplication>(AppModule),
   );
+  // On SIGTERM (a deploy stopping the old container) finish open requests and close the database pool.
+  app.enableShutdownHooks();
 
   const config = new DocumentBuilder()
     .setTitle('CVKeeper API')

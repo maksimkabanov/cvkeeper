@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
 import { AuthController } from './app.controller';
+import { HealthController } from './health.controller';
 import { PrismaService } from './prisma.service';
 import { CommonAuthModule } from '@repo/common-auth';
 import { JwtRefreshGuard, JwtRefreshStrategy } from './jwt-refresh.strategy';
@@ -14,7 +15,7 @@ import { TokenService } from './tokens/token.service';
 
 @Module({
   imports: [JwtModule.register({}), CommonAuthModule, RateLimitModule],
-  controllers: [AuthController],
+  controllers: [AuthController, HealthController],
   providers: [
     SignInService,
     PasswordResetService,
