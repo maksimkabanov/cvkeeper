@@ -10,11 +10,15 @@ Nothing on the server listens to the internet: a Cloudflare Tunnel connects out 
 2. CI (`.github/workflows/ci.yml`) builds and tests it, then the `images` job builds arm64 images of `auth`, `api`,
    `renderer`, `web`, `workplace` and `gateway` and pushes them to GHCR as
    `ghcr.io/maksimkabanov/cvkeeper-<app>:main` and `:sha-<commit>`.
-3. The `deployer` container on the server checks every minute: it resets its checkout to `origin/main`, pulls the
-   images and updates every service whose image or configuration changed, one at a time, without downtime (below).
-   `auth` and `api` apply their Prisma migrations on start.
+3. The `deployer` container on the server checks every minute: once GHCR has the `sha-<commit>` images of the
+   latest `origin/main`, it resets its checkout to that commit, pulls those images and updates every service whose
+   image or configuration changed, one at a time, without downtime (below). `auth` and `api` apply their Prisma
+   migrations on start.
 
-So a merge goes live a few minutes after CI turns green. `docker compose logs -f deployer` shows each deploy.
+So a merge goes live within a minute or two after CI turns green. `docker compose logs -f deployer` shows each
+deploy. Until then the server keeps the previous commit, compose file included: the compose file and the images
+always come from the same commit, so a new healthcheck or variable never meets an image that predates it. If the
+`images` job of a commit fails, the server stays on the previous commit until a later one has its images.
 
 ### Deploys without downtime
 
@@ -135,10 +139,12 @@ The stack used to run its own Postfix relay; after upgrading, its queue volume c
 Run these in `~/cvkeeper-deploy/deploy`:
 
 - Status: `docker compose ps`; logs: `docker compose logs -f <service>`.
-- Roll back: set `IMAGE_TAG=sha-<commit>` in `.env`; the deployer applies it within a minute. Remove it to follow
-  `main` again.
+- Roll back: set `IMAGE_TAG=sha-<commit>` in `.env`; the deployer applies it within a minute. While it is set the
+  checkout follows `origin/main` without waiting for images. Remove it to follow `main` again.
+- By hand, outside the deployer, `docker compose up` runs the `:main` images; the deployer moves the services back to
+  the `sha-<commit>` images of its checkout (a rolling update) on its next deploy.
 - After a change to the `deployer` service itself: `docker compose up -d deployer` (it never recreates itself).
-  `deployer.sh` is read when the container starts, so a change to it needs `docker compose restart deployer`.
+  A change to `deployer.sh` needs nothing: the deployer restarts the script once its checkout has the new version.
 - Restore a dump, e.g. of the api database (stop the apps first with `docker compose stop deployer auth api`):
 
   ```bash
