@@ -3,7 +3,8 @@
     "delete": "удалить"
   },
   "nav": {
-    "main": "Главная"
+    "main": "Главная",
+    "language": "Язык"
   },
   "authCard": {
     "loginTitle": "Войти в аккаунт",
@@ -158,7 +159,8 @@
       "addLine": "Добавить строку",
       "collapseAll": "Свернуть все",
       "expandAll": "Развернуть все",
-      "moveTo": "Перенести в…"
+      "moveTo": "Перенести в…",
+      "actions": "Действия"
     },
     "issues": {
       "unknownField": "Такого поля нет в JSON Resume",
@@ -379,6 +381,11 @@
         "add": "Добавить рекомендацию",
         "empty": "Рекомендаций пока нет."
       }
+    },
+    "sectionNav": {
+      "label": "Раздел",
+      "previous": "Предыдущий раздел",
+      "next": "Дальше: {section}"
     }
   },
   "resumes": {

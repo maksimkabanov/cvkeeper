@@ -303,8 +303,9 @@ export function ResumeEditorPage() {
     // On wide screens the editor fills the viewport (minus the shell's padding)
     // and the settings and the preview scroll on their own.
     <Stack gap="lg" className="lg:h-[calc(100dvh-3rem)]">
-      <Group justify="space-between" gap="md" wrap="nowrap" className="shrink-0">
-        <Group gap="sm" wrap="nowrap" className="min-w-0">
+      {/* On phones the buttons move under the title, so the title stays readable */}
+      <Group justify="space-between" gap="md" className="shrink-0 gap-y-2">
+        <Group gap="sm" wrap="nowrap" className="min-w-0 flex-[1_1_14rem]">
           <ActionIcon
             component={Link}
             to="/resumes"
@@ -323,7 +324,7 @@ export function ResumeEditorPage() {
             </Badge>
           )}
         </Group>
-        <Group gap="sm" wrap="nowrap" className="shrink-0">
+        <Group gap="sm" wrap="nowrap" ml="auto" className="shrink-0">
           <Button
             variant="default"
             leftSection={<FileDown size={16} />}

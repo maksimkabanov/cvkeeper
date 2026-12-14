@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from "react";
+import { Fragment, useRef, useState, type ReactNode } from "react";
 import {
   closestCenter,
   DndContext,
@@ -21,6 +21,7 @@ import {
   Button,
   Collapse,
   Group,
+  Menu,
   Paper,
   Stack,
   Text,
@@ -34,6 +35,7 @@ import {
   ChevronsUp,
   ChevronUp,
   GripVertical,
+  MoreVertical,
   Plus,
   Trash2,
 } from "lucide-react";
@@ -445,13 +447,54 @@ function ItemControls({
     </Tooltip>
   );
 
+  const moves = [
+    { label: tr("profileEditor.array.moveTop"), icon: ChevronsUp, to: 0, disabled: first },
+    { label: tr("profileEditor.array.moveUp"), icon: ChevronUp, to: index - 1, disabled: first },
+    { label: tr("profileEditor.array.moveDown"), icon: ChevronDown, to: index + 1, disabled: last },
+    { label: tr("profileEditor.array.moveBottom"), icon: ChevronsDown, to: count - 1, disabled: last },
+  ];
+  const removeLabel = tr("profileEditor.array.remove");
+  const menuLabel = tr("profileEditor.array.actions");
+
   return (
-    <Group gap={0} wrap="nowrap" className="shrink-0">
-      {button(tr("profileEditor.array.moveTop"), <ChevronsUp size={15} />, () => onMove(0), first)}
-      {button(tr("profileEditor.array.moveUp"), <ChevronUp size={15} />, () => onMove(index - 1), first)}
-      {button(tr("profileEditor.array.moveDown"), <ChevronDown size={15} />, () => onMove(index + 1), last)}
-      {button(tr("profileEditor.array.moveBottom"), <ChevronsDown size={15} />, () => onMove(count - 1), last)}
-      {button(tr("profileEditor.array.remove"), <Trash2 size={15} />, onRemove, false, "red")}
-    </Group>
+    <>
+      {/* Wider screens: a button for each move */}
+      <Group gap={0} wrap="nowrap" className="shrink-0" visibleFrom="sm">
+        {moves.map(({ label, icon: Icon, to, disabled }) => (
+          <Fragment key={label}>{button(label, <Icon size={15} />, () => onMove(to), disabled)}</Fragment>
+        ))}
+        {button(removeLabel, <Trash2 size={15} />, onRemove, false, "red")}
+      </Group>
+      {/* Phones: one menu, so the item's title and fields keep their width */}
+      <Menu position="bottom-end" shadow="md" withinPortal>
+        <Menu.Target>
+          <ActionIcon
+            variant="subtle"
+            color="gray"
+            size="md"
+            aria-label={menuLabel}
+            hiddenFrom="sm"
+          >
+            <MoreVertical size={16} />
+          </ActionIcon>
+        </Menu.Target>
+        <Menu.Dropdown>
+          {moves.map(({ label, icon: Icon, to, disabled }) => (
+            <Menu.Item
+              key={label}
+              leftSection={<Icon size={14} />}
+              onClick={() => onMove(to)}
+              disabled={disabled}
+            >
+              {label}
+            </Menu.Item>
+          ))}
+          <Menu.Divider />
+          <Menu.Item color="red" leftSection={<Trash2 size={14} />} onClick={onRemove}>
+            {removeLabel}
+          </Menu.Item>
+        </Menu.Dropdown>
+      </Menu>
+    </>
   );
 }
