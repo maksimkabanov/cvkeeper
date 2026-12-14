@@ -130,19 +130,20 @@
 .cv-tag { display: inline; }
 /*
  * The comma between tags is text in the page, so a resume parser reads
- * `a, b` in either style. Pills keep it, invisible and taking no space.
+ * `a, b` in either style. With pills the pill is the tag's text, and the
+ * comma follows it outside, pale but visible, so a reader that looks at the
+ * page instead of its text also sees where one tag ends.
  */
-.cv--tags-pill .cv-sep { display: inline-block; width: 0; color: transparent; }
+.cv--tags-pill .cv-sep { margin-left: 0.4mm; color: #6b7280; font-weight: 400; }
+.cv--tags-pill .cv-tag { white-space: nowrap; }
 .cv--tags-pill .cv-tags { line-height: 1.75; }
-.cv--tags-pill .cv-tag {
+.cv--tags-pill .cv-tag-text {
   display: inline-block;
   line-height: 1.5;
-  margin-right: 0.2mm;
   padding: 0.3mm 2.2mm;
   border-radius: 999px;
   background: var(--tint-strong);
   color: color-mix(in srgb, var(--accent) 75%, #000);
   font-weight: 500;
   font-size: 8.5pt;
-  white-space: nowrap;
 }
