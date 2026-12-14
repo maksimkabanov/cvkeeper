@@ -9,7 +9,9 @@ Repository-wide rules are in the root `AGENTS.md`.
 - `GET /api/render/templates`: the built-in templates with their name and description in every resume language
   (`locales`) and the settings each offers with their defaults. This is the template catalog: the workplace picks
   templates from it and the api stores only the chosen id.
-- `POST /api/render/preview` with `{ templateId, settings?, data }`: the HTML document (`text/html`).
+- `POST /api/render/preview` with `{ templateId, settings?, data }`: the HTML document (`text/html`), sent with
+  `Cache-Control: no-transform` so Cloudflare in front of production leaves it as is: its Email Address Obfuscation
+  would show emails as `[email protected]`, since its decoding script cannot load in the sandboxed iframe.
 - `POST /api/render/pdf` with the same body: the A4 PDF (`application/pdf`, an attachment named after the person).
 - `GET /api/render/sample`: the sample resume (`src/render/sample-resume.ts`) as JSON, which the workplace's templates
   page shows every template with. These four need an access token (`CommonJwtAuthGuard`).

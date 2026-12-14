@@ -69,6 +69,7 @@ describe('renderer HTTP', () => {
       .send({ templateId: 'highlight', data: SAMPLE_RESUME })
       .expect(200);
     expect(response.headers['content-type']).toMatch(/^text\/html/);
+    expect(response.headers['cache-control']).toContain('no-transform');
     expect(response.text).toContain('Alex Morgan');
   });
 
