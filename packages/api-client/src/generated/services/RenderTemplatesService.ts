@@ -41,6 +41,10 @@ export class RenderTemplatesService {
             tagStyle?: 'plain' | 'pill';
             accentColor?: string;
             showPhoto?: boolean;
+            /**
+             * Default of showing skill levels
+             */
+            showSkillLevel?: boolean;
         };
     }>> {
         return __request(OpenAPI, {

@@ -43,6 +43,13 @@ export class ResumeSettingsDto {
   showPhoto?: boolean;
 
   @ApiPropertyOptional({
+    description: 'Show the level of each skill after its name',
+  })
+  @IsOptional()
+  @IsBoolean()
+  showSkillLevel?: boolean;
+
+  @ApiPropertyOptional({
     enum: RESUME_LANGUAGES,
     description: 'Language of headings, dates and durations',
   })

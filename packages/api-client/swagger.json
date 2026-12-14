@@ -1856,6 +1856,10 @@
                       "showPhoto": {
                         "type": "boolean"
                       },
+                      "showSkillLevel": {
+                        "type": "boolean",
+                        "description": "Show the level of each skill after its name"
+                      },
                       "language": {
                         "type": "string",
                         "enum": [
@@ -1932,6 +1936,10 @@
                         },
                         "showPhoto": {
                           "type": "boolean"
+                        },
+                        "showSkillLevel": {
+                          "type": "boolean",
+                          "description": "Show the level of each skill after its name"
                         },
                         "language": {
                           "type": "string",
@@ -2174,6 +2182,10 @@
                         "showPhoto": {
                           "type": "boolean"
                         },
+                        "showSkillLevel": {
+                          "type": "boolean",
+                          "description": "Show the level of each skill after its name"
+                        },
                         "language": {
                           "type": "string",
                           "enum": [
@@ -2280,6 +2292,10 @@
                           "showPhoto": {
                             "type": "boolean"
                           },
+                          "showSkillLevel": {
+                            "type": "boolean",
+                            "description": "Show the level of each skill after its name"
+                          },
                           "language": {
                             "type": "string",
                             "enum": [
@@ -2353,6 +2369,10 @@
                         },
                         "showPhoto": {
                           "type": "boolean"
+                        },
+                        "showSkillLevel": {
+                          "type": "boolean",
+                          "description": "Show the level of each skill after its name"
                         },
                         "language": {
                           "type": "string",
@@ -2513,6 +2533,10 @@
                         },
                         "showPhoto": {
                           "type": "boolean"
+                        },
+                        "showSkillLevel": {
+                          "type": "boolean",
+                          "description": "Show the level of each skill after its name"
                         },
                         "language": {
                           "type": "string",
@@ -3214,6 +3238,10 @@
                               },
                               "showPhoto": {
                                 "type": "boolean"
+                              },
+                              "showSkillLevel": {
+                                "type": "boolean",
+                                "description": "Default of showing skill levels"
                               }
                             }
                           }
@@ -3279,6 +3307,10 @@
                       },
                       "showPhoto": {
                         "type": "boolean"
+                      },
+                      "showSkillLevel": {
+                        "type": "boolean",
+                        "description": "Show the level of each skill after its name"
                       },
                       "language": {
                         "type": "string",
@@ -3397,6 +3429,10 @@
                       },
                       "showPhoto": {
                         "type": "boolean"
+                      },
+                      "showSkillLevel": {
+                        "type": "boolean",
+                        "description": "Show the level of each skill after its name"
                       },
                       "language": {
                         "type": "string",

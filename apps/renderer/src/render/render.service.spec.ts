@@ -34,7 +34,11 @@ describe('RenderService', () => {
   it.each(['classic', 'highlight', 'simple'])(
     'shows every section and field of the sample resume with "%s"',
     (templateId) => {
-      const html = service.render({ templateId, data: SAMPLE_RESUME });
+      const html = service.render({
+        templateId,
+        settings: { showSkillLevel: true },
+        data: SAMPLE_RESUME,
+      });
       for (const shown of [
         'href="tel:+34600000000"',
         'Barcelona, Catalonia, Spain',
@@ -42,13 +46,22 @@ describe('RenderService', () => {
         'Madrid, Spain',
         'Author, Maintainer · Frontend Tools Collective · library',
         'Tech lead',
-        'Frontend:',
+        'Frontend (Expert):',
+        'Backend (Intermediate):',
         'Accessibility audits',
         'Lumen Health',
         'Pixel &amp; Pine Studio',
         'Trail Notes',
         'Marta Ruiz, CTO at Lumen Health',
         'href="https://www.upc.edu"',
+        // Links of entries are shown as text, not only behind their name.
+        '>northwind.example.com</a>',
+        '>github.com/alexmorgan/boundary-kit</a>',
+        '>harbor.example.com/branch-appointments</a>',
+        '>upc.edu</a>',
+        '>codeclub.example.org</a>',
+        '>scrum.org/certificates/example</a>',
+        '>frontendweekly.example.com/huge-tables</a>',
         'Computer Graphics',
         'GPA 8.7 / 10',
         'Code Club Barcelona',
@@ -61,8 +74,6 @@ describe('RenderService', () => {
       ]) {
         expect(html).toContain(shown);
       }
-      // Skill levels are not supported yet.
-      expect(html).not.toContain('(Expert)');
       // The street address stays private.
       expect(html).not.toContain('Carrer de Mallorca');
       expect(html).not.toContain('08036');
@@ -118,6 +129,15 @@ describe('RenderService', () => {
       // Handlebars escapes the base64 padding; the browser reads it back.
       const src = SAMPLE_PHOTO.replaceAll('=', '&#x3D;');
       expect(html).toContain(`class="cv-photo" src="${src}"`);
+    },
+  );
+
+  it.each(['classic', 'highlight', 'simple'])(
+    'hides skill levels unless asked with "%s"',
+    (templateId) => {
+      const html = service.render({ templateId, data: SAMPLE_RESUME });
+      expect(html).toContain('Frontend:');
+      expect(html).not.toContain('(Expert)');
     },
   );
 

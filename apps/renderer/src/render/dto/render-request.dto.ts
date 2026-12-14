@@ -36,6 +36,13 @@ export class RenderSettingsDto {
   @IsBoolean()
   showPhoto?: boolean;
 
+  @ApiPropertyOptional({
+    description: 'Show the level of each skill after its name',
+  })
+  @IsOptional()
+  @IsBoolean()
+  showSkillLevel?: boolean;
+
   @ApiPropertyOptional({ enum: RESUME_LANGUAGES, default: 'en' })
   @IsOptional()
   @IsIn(RESUME_LANGUAGES)

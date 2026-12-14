@@ -222,6 +222,7 @@
       "keywords": "Ключевые слова",
       "language": "Язык",
       "fluency": "Уровень",
+      "level": "Уровень",
       "reference": "Отзыв",
       "entity": "Компания или заказчик",
       "type": "Тип",
@@ -315,6 +316,7 @@
           "keywords": "Навыки в группе"
         },
         "placeholders": {
+          "level": "Эксперт",
           "name": "Frontend",
           "keywords": "React, TypeScript, Vite"
         },
@@ -422,6 +424,8 @@
     "tagStylePlain": "Текстом",
     "tagStylePill": "Плашками",
     "showPhoto": "Показывать фото",
+    "showSkillLevel": "Показывать уровень навыков",
+    "showSkillLevelHint": "Например, Frontend (Эксперт)",
     "splitText": "Разрывать абзацы между страницами",
     "splitTextHint": "Страницы заполняются целиком; иначе абзац переносится на следующую страницу полностью",
     "language": "Язык резюме",

@@ -24,6 +24,10 @@ export class RenderService {
                 tagStyle?: 'plain' | 'pill';
                 accentColor?: string;
                 showPhoto?: boolean;
+                /**
+                 * Show the level of each skill after its name
+                 */
+                showSkillLevel?: boolean;
                 language?: 'en' | 'es' | 'ru';
             };
             /**
@@ -72,6 +76,10 @@ export class RenderService {
                 tagStyle?: 'plain' | 'pill';
                 accentColor?: string;
                 showPhoto?: boolean;
+                /**
+                 * Show the level of each skill after its name
+                 */
+                showSkillLevel?: boolean;
                 language?: 'en' | 'es' | 'ru';
             };
             /**

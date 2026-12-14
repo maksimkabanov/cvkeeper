@@ -11,6 +11,9 @@
 <div class="cv-tech" data-pg="block"><span class="cv-tech-label">{{@root.labels.courses}}</span>{{> tags items=items}}</div>
 {{/if}}
 {{/inline}}
+{{#*inline "link"}}
+{{#if url}}<div class="cv-link"><a href="{{url}}">{{urlLabel}}</a></div>{{/if}}
+{{/inline}}
 {{#*inline "highlights"}}
 {{#if items.length}}
 <ul class="cv-highlights">{{#each items}}<li>{{this}}</li>{{/each}}</ul>
@@ -62,18 +65,20 @@
       <div class="cv-card-head" data-pg-keep>
         <div>
           <div class="cv-position">{{position}}</div>
-          {{#if name}}<div class="cv-org">{{#if url}}<a href="{{url}}">{{name}}</a>{{else}}{{name}}{{/if}}{{#if location}} · {{location}}{{/if}}</div>{{/if}}
+          {{#if name}}<div class="cv-org">{{name}}{{#if location}} · {{location}}{{/if}}</div>{{/if}}
         </div>
         {{#if dates}}<div class="cv-dates">{{dates}}</div>{{/if}}
       </div>
+      {{> link}}
       {{#if description}}<p class="cv-text cv-muted">{{description}}</p>{{/if}}
       {{#if summary}}<p class="cv-text">{{summary}}</p>{{/if}}
       {{> highlights items=highlights}}
       {{> technologies keywords=keywords}}
       {{#each projects}}
       <div class="cv-project" data-pg-avoid>
-        <h3 class="cv-project-name">{{#if url}}<a href="{{url}}">{{name}}</a>{{else}}{{name}}{{/if}}</h3>
+        <h3 class="cv-project-name">{{name}}</h3>
         {{#if details}}<div class="cv-muted">{{details}}</div>{{/if}}
+        {{> link}}
         {{#if description}}<p class="cv-text">{{description}}</p>{{/if}}
         {{> highlights items=highlights}}
         {{> technologies keywords=keywords}}
@@ -91,11 +96,12 @@
     <article class="cv-card" data-pg-avoid>
       <div class="cv-card-head" data-pg-keep>
         <div>
-          <div class="cv-position">{{#if url}}<a href="{{url}}">{{name}}</a>{{else}}{{name}}{{/if}}</div>
+          <div class="cv-position">{{name}}</div>
           {{#if details}}<div class="cv-org">{{details}}</div>{{/if}}
         </div>
         {{#if dates}}<div class="cv-dates">{{dates}}</div>{{/if}}
       </div>
+      {{> link}}
       {{#if description}}<p class="cv-text">{{description}}</p>{{/if}}
       {{> highlights items=highlights}}
       {{> technologies keywords=keywords}}
@@ -111,11 +117,12 @@
     <div class="cv-item" data-pg-avoid>
       <div class="cv-card-head" data-pg-keep>
         <div>
-          <div class="cv-position">{{#if url}}<a href="{{url}}">{{institution}}</a>{{else}}{{institution}}{{/if}}</div>
+          <div class="cv-position">{{institution}}</div>
           {{#if studyType}}<div class="cv-org">{{studyType}}{{#if area}}, {{area}}{{/if}}</div>{{else}}{{#if area}}<div class="cv-org">{{area}}</div>{{/if}}{{/if}}
         </div>
         {{#if dates}}<div class="cv-dates">{{dates}}</div>{{/if}}
       </div>
+      {{> link}}
       {{#if score}}<p class="cv-text">{{score}}</p>{{/if}}
       {{> courses items=courses}}
     </div>
@@ -130,11 +137,12 @@
     <div class="cv-item" data-pg-avoid>
       <div class="cv-card-head" data-pg-keep>
         <div>
-          <div class="cv-position">{{#if url}}<a href="{{url}}">{{title}}</a>{{else}}{{title}}{{/if}}</div>
+          <div class="cv-position">{{title}}</div>
           {{#if subtitle}}<div class="cv-org">{{subtitle}}</div>{{/if}}
         </div>
         {{#if dates}}<div class="cv-dates">{{dates}}</div>{{/if}}
       </div>
+      {{> link}}
       {{#if summary}}<p class="cv-text">{{summary}}</p>{{/if}}
       {{> highlights items=highlights}}
     </div>

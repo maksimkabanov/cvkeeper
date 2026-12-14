@@ -222,6 +222,7 @@
       "keywords": "Keywords",
       "language": "Language",
       "fluency": "Fluency",
+      "level": "Level",
       "reference": "Reference",
       "entity": "Company or client",
       "type": "Type",
@@ -315,6 +316,7 @@
           "keywords": "Skills in this group"
         },
         "placeholders": {
+          "level": "Expert",
           "name": "Frontend",
           "keywords": "React, TypeScript, Vite"
         },
@@ -422,6 +424,8 @@
     "tagStylePlain": "Text",
     "tagStylePill": "Pills",
     "showPhoto": "Show photo",
+    "showSkillLevel": "Show skill levels",
+    "showSkillLevelHint": "For example, Frontend (Expert)",
     "splitText": "Split paragraphs between pages",
     "splitTextHint": "Fills pages fully; otherwise a paragraph moves to the next page whole",
     "language": "Resume language",

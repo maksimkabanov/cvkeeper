@@ -16,6 +16,8 @@ export interface RenderSettings {
   accentColor: string;
   /** Show the photo of `basics.image`, when the template has a place for it. */
   showPhoto: boolean;
+  /** Show `skills[].level` after the skill name, `Frontend (Expert)`. */
+  showSkillLevel: boolean;
   /** Language of headings, dates and durations. */
   language: ResumeLanguage;
 }
@@ -28,14 +30,15 @@ const BASE_DEFAULTS: RenderSettings = {
   tagStyle: 'plain',
   accentColor: '#1f2937',
   showPhoto: false,
+  showSkillLevel: false,
   language: 'en',
 };
 
 /**
  * The settings a page is rendered with: the request's, then the template's
  * defaults, then the base defaults. A setting the template does not offer
- * gets the base default whatever was requested; text splitting and the
- * language apply to every template.
+ * gets the base default whatever was requested; text splitting, skill
+ * levels and the language apply to every template.
  */
 export function resolveSettings(
   offered: TemplateSettings,
@@ -56,6 +59,10 @@ export function resolveSettings(
       ? accentColor
       : BASE_DEFAULTS.accentColor,
     showPhoto: pick('showPhoto'),
+    showSkillLevel:
+      requested.showSkillLevel ??
+      offered.showSkillLevel ??
+      BASE_DEFAULTS.showSkillLevel,
     language: RESUME_LANGUAGES.includes(language)
       ? language
       : BASE_DEFAULTS.language,

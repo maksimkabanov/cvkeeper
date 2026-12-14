@@ -50,6 +50,8 @@
 }
 .cv-dates { color: #555; white-space: nowrap; }
 .cv-muted { color: #555; }
+/* The link of an entry, as text: on paper and to a parser it is the link. */
+.cv-link { color: #555; overflow-wrap: anywhere; }
 .cv-entry p { margin-top: 0.8mm; }
 .cv-highlights { list-style: none; padding-left: 4.5mm; margin-top: 1mm; }
 /* A bullet in the text, not a list marker, so parsers see where each starts. */

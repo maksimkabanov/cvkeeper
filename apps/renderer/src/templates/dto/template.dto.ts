@@ -14,6 +14,9 @@ export class TemplateSettingsDto {
 
   @ApiPropertyOptional()
   showPhoto?: boolean;
+
+  @ApiPropertyOptional({ description: 'Default of showing skill levels' })
+  showSkillLevel?: boolean;
 }
 
 export class TemplateLocaleDto {
