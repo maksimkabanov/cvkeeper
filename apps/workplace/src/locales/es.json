@@ -222,6 +222,7 @@
       "keywords": "Palabras clave",
       "language": "Idioma",
       "fluency": "Nivel",
+      "level": "Nivel",
       "reference": "Referencia",
       "entity": "Empresa o cliente",
       "type": "Tipo",
@@ -315,6 +316,7 @@
           "keywords": "Habilidades del grupo"
         },
         "placeholders": {
+          "level": "Experto",
           "name": "Frontend",
           "keywords": "React, TypeScript, Vite"
         },

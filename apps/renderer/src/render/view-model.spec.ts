@@ -36,23 +36,36 @@ describe('buildView', () => {
       settings,
       now,
     );
-    expect(view.skillTags).toEqual(['React', 'Go']);
+    expect(view.skillTags).toEqual(['React (Expert)', 'Go']);
     expect(view.skillGroups).toEqual([]);
 
     const grouped = buildView(
-      { skills: [{ name: 'Frontend', keywords: ['React'] }, { name: 'Go' }] },
+      {
+        skills: [
+          { name: 'Frontend', level: 'Expert', keywords: ['React'] },
+          { name: 'Go' },
+        ],
+      },
       settings,
       now,
     );
     expect(grouped.skillTags).toEqual([]);
     expect(grouped.skillGroups).toEqual([
-      { name: 'Frontend', keywords: ['React'] },
+      { name: 'Frontend (Expert)', keywords: ['React'] },
       { name: 'Go', keywords: [] },
     ]);
   });
 
-  it('shows only the keywords of a single skill', () => {
+  it('shows only the keywords of a single skill without a level', () => {
     const view = buildView(
+      { skills: [{ name: 'Frontend', keywords: ['React', 'CSS'] }] },
+      settings,
+      now,
+    );
+    expect(view.skillTags).toEqual(['React', 'CSS']);
+    expect(view.skillGroups).toEqual([]);
+
+    const leveled = buildView(
       {
         skills: [
           { name: 'Frontend', level: 'Expert', keywords: ['React', 'CSS'] },
@@ -61,15 +74,17 @@ describe('buildView', () => {
       settings,
       now,
     );
-    expect(view.skillTags).toEqual(['React', 'CSS']);
-    expect(view.skillGroups).toEqual([]);
+    expect(leveled.skillTags).toEqual([]);
+    expect(leveled.skillGroups).toEqual([
+      { name: 'Frontend (Expert)', keywords: ['React', 'CSS'] },
+    ]);
 
     const nameOnly = buildView(
       { skills: [{ name: 'Go', level: 'Junior' }] },
       settings,
       now,
     );
-    expect(nameOnly.skillTags).toEqual(['Go']);
+    expect(nameOnly.skillTags).toEqual(['Go (Junior)']);
   });
 
   it('labels profiles with their link, else the network and username', () => {
@@ -118,6 +133,7 @@ describe('buildView', () => {
           {
             id: 'acme',
             name: 'Acme',
+            url: 'https://www.acme.example/',
             location: 'Madrid',
             description: 'Logistics software',
           },
@@ -126,6 +142,7 @@ describe('buildView', () => {
           { workId: 'acme', name: 'Nested', entity: 'Acme', roles: ['Lead'] },
           {
             name: 'Own',
+            url: 'http://github.com/x/own',
             entity: 'Foundation',
             type: 'library',
             roles: ['Author', 'Maintainer'],
@@ -139,6 +156,9 @@ describe('buildView', () => {
           },
         ],
         skills: [{ name: 'React', level: 'Expert' }, { name: 'Go' }],
+        certificates: [
+          { name: 'PSM I', url: 'https://www.scrum.org/certificates/1' },
+        ],
         references: [
           { name: 'Jane Doe', reference: 'Great to work with.' },
           { reference: 'No name, left out.' },
@@ -154,23 +174,35 @@ describe('buildView', () => {
       expect.objectContaining({
         location: 'Madrid',
         description: 'Logistics software',
+        urlLabel: 'acme.example',
       }),
     );
     // The employer's name is not repeated as the entity of its project.
     expect(view.work[0]?.projects[0]).toEqual(
       expect.objectContaining({ entity: '', details: 'Lead' }),
     );
+    expect(view.projects[0]?.urlLabel).toBe('github.com/x/own');
     expect(view.projects[0]?.details).toBe(
       'Author, Maintainer · Foundation · library',
     );
     expect(view.education[0]).toEqual(
       expect.objectContaining({
         url: 'https://upc.edu',
+        urlLabel: 'upc.edu',
         courses: ['Compilers'],
       }),
     );
-    expect(view.skillTags).toEqual(['React', 'Go']);
+    expect(view.skillTags).toEqual(['React (Expert)', 'Go']);
     expect(view.extras).toEqual([
+      expect.objectContaining({
+        key: 'certificates',
+        items: [
+          expect.objectContaining({
+            url: 'https://www.scrum.org/certificates/1',
+            urlLabel: 'scrum.org/certificates/1',
+          }),
+        ],
+      }),
       expect.objectContaining({
         key: 'references',
         items: [

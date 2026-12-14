@@ -48,11 +48,12 @@ export const LIST_SECTIONS: ListSection[] = [
     id: "skills",
     icon: Wrench,
     fields: [
-      { key: "name", kind: "text", full: true },
+      { key: "name", kind: "text" },
+      { key: "level", kind: "text" },
       { key: "keywords", kind: "tags" },
     ],
     heading: (item) => ({
-      title: str(item.name),
+      title: join([item.name, item.level]),
       subtitle: Array.isArray(item.keywords)
         ? item.keywords.map(str).filter(Boolean).join(", ")
         : undefined,

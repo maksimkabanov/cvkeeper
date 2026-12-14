@@ -11,6 +11,9 @@
 <div class="cv-tech" data-pg="block"><span class="cv-tech-label">{{@root.labels.courses}}:</span> {{> tags items=items}}</div>
 {{/if}}
 {{/inline}}
+{{#*inline "link"}}
+{{#if url}}<div class="cv-link"><a href="{{url}}">{{urlLabel}}</a></div>{{/if}}
+{{/inline}}
 {{#*inline "highlights"}}
 {{#if items.length}}
 <ul class="cv-highlights">{{#each items}}<li>{{this}}</li>{{/each}}</ul>
@@ -25,7 +28,7 @@
       {{#if basics.email}}<li><a href="mailto:{{basics.email}}">{{basics.email}}</a></li>{{/if}}
       {{#if basics.phone}}<li>{{#if basics.phoneUrl}}<a href="{{basics.phoneUrl}}">{{basics.phone}}</a>{{else}}{{basics.phone}}{{/if}}</li>{{/if}}
       {{#if basics.url}}<li><a href="{{basics.url}}">{{basics.urlLabel}}</a></li>{{/if}}
-      {{#each basics.profiles}}<li>{{#if url}}<a href="{{url}}">{{label}}</a>{{else}}{{label}}{{/if}}</li>{{/each}}
+      {{#each basics.profiles}}<li>{{label}}</li>{{/each}}
     </ul>
   </header>
 
@@ -57,15 +60,17 @@
     {{#each work}}
     <article class="cv-entry" data-pg-avoid>
       <div class="cv-row" data-pg-keep>
-        <div><span class="cv-strong">{{position}}</span>{{#if name}}{{#if position}}, {{/if}}{{#if url}}<a href="{{url}}">{{name}}</a>{{else}}{{name}}{{/if}}{{/if}}</div>
+        <div><span class="cv-strong">{{position}}</span>{{#if name}}{{#if position}}, {{/if}}{{name}}{{/if}}</div>
         {{#if dates}}<div class="cv-dates">{{dates}}</div>{{/if}}
       </div>
+      {{> link}}
       {{#if location}}<div class="cv-muted">{{location}}{{#if description}} · {{description}}{{/if}}</div>{{else}}{{#if description}}<div class="cv-muted">{{description}}</div>{{/if}}{{/if}}
       {{#if summary}}<p>{{summary}}</p>{{/if}}
       {{> highlights items=highlights}}
       {{#each projects}}
       <div class="cv-project" data-pg-avoid>
-        <div class="cv-project-name" data-pg-keep>{{#if url}}<a href="{{url}}">{{name}}</a>{{else}}{{name}}{{/if}}{{#if details}}<span class="cv-muted"> · {{details}}</span>{{/if}}</div>
+        <div class="cv-project-name" data-pg-keep>{{name}}{{#if details}}<span class="cv-muted"> · {{details}}</span>{{/if}}</div>
+        {{> link}}
         {{#if description}}<p>{{description}}</p>{{/if}}
         {{> highlights items=highlights}}
         {{> technologies keywords=keywords}}
@@ -83,9 +88,10 @@
     {{#each projects}}
     <article class="cv-entry" data-pg-avoid>
       <div class="cv-row" data-pg-keep>
-        <div><span class="cv-strong">{{#if url}}<a href="{{url}}">{{name}}</a>{{else}}{{name}}{{/if}}</span>{{#if details}}<span class="cv-muted"> · {{details}}</span>{{/if}}</div>
+        <div><span class="cv-strong">{{name}}</span>{{#if details}}<span class="cv-muted"> · {{details}}</span>{{/if}}</div>
         {{#if dates}}<div class="cv-dates">{{dates}}</div>{{/if}}
       </div>
+      {{> link}}
       {{#if description}}<p>{{description}}</p>{{/if}}
       {{> highlights items=highlights}}
       {{> technologies keywords=keywords}}
@@ -100,9 +106,10 @@
     {{#each education}}
     <div class="cv-entry" data-pg-avoid>
       <div class="cv-row" data-pg-keep>
-        <div><span class="cv-strong">{{#if url}}<a href="{{url}}">{{institution}}</a>{{else}}{{institution}}{{/if}}</span>{{#if studyType}}, {{studyType}}{{/if}}{{#if area}}, {{area}}{{/if}}</div>
+        <div><span class="cv-strong">{{institution}}</span>{{#if studyType}}, {{studyType}}{{/if}}{{#if area}}, {{area}}{{/if}}</div>
         {{#if dates}}<div class="cv-dates">{{dates}}</div>{{/if}}
       </div>
+      {{> link}}
       {{#if score}}<div>{{score}}</div>{{/if}}
       {{> courses items=courses}}
     </div>
@@ -116,9 +123,10 @@
     {{#each items}}
     <div class="cv-entry" data-pg-avoid>
       <div class="cv-row" data-pg-keep>
-        <div><span class="cv-strong">{{#if url}}<a href="{{url}}">{{title}}</a>{{else}}{{title}}{{/if}}</span>{{#if subtitle}}, {{subtitle}}{{/if}}</div>
+        <div><span class="cv-strong">{{title}}</span>{{#if subtitle}}, {{subtitle}}{{/if}}</div>
         {{#if dates}}<div class="cv-dates">{{dates}}</div>{{/if}}
       </div>
+      {{> link}}
       {{#if summary}}<p>{{summary}}</p>{{/if}}
       {{> highlights items=highlights}}
     </div>

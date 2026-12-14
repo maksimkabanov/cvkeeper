@@ -28,6 +28,8 @@ export interface ProjectView {
   name: string;
   description: string;
   url: string | null;
+  /** The link without its scheme, to show as text. */
+  urlLabel: string;
   dates: string | null;
   roles: string[];
   /** Organization the project was done for (`entity`). */
@@ -44,6 +46,7 @@ export interface WorkView {
   name: string;
   position: string;
   url: string | null;
+  urlLabel: string;
   location: string;
   /** What the company does (`description`). */
   description: string;
@@ -59,6 +62,7 @@ export interface WorkView {
 export interface EducationView {
   institution: string;
   url: string | null;
+  urlLabel: string;
   area: string;
   studyType: string;
   dates: string | null;
@@ -73,6 +77,7 @@ export interface ItemView {
   dates: string | null;
   summary: string;
   url: string | null;
+  urlLabel: string;
   highlights: string[];
 }
 
@@ -101,13 +106,15 @@ export interface ResumeView {
     profiles: Profile[];
   };
   /**
-   * One list of tags: skill names when no skill has keywords, or the keywords
-   * of the only skill. The skill level is not shown yet.
+   * One list of tags: skill names with their level, `React (Expert)`, when
+   * no skill has keywords, or the keywords of the only skill when it has no
+   * level.
    */
   skillTags: string[];
   /**
-   * Skills, when there are several and some have keywords: shown as
-   * `Name: keyword, keyword`, some without keywords.
+   * Skills, when some have keywords and there are several or the only one
+   * has a level: shown as `Name (level): keyword, keyword`, some without
+   * keywords.
    */
   skillGroups: { name: string; keywords: string[] }[];
   work: WorkView[];
@@ -154,6 +161,12 @@ const SAFE_IMAGE = /^(https:\/\/|data:image\/(png|jpe?g);base64,)/i;
 const displayUrl = (url: string) =>
   url.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, '');
 
+/** A safe link and its text without the scheme; empty when unsafe. */
+const link = (value: unknown) => {
+  const url = safeUrl(value);
+  return { url, urlLabel: url ? displayUrl(url) : '' };
+};
+
 /** `+34 600-000` → `tel:+34600000`; `null` without digits. */
 export function phoneUrl(value: unknown): string | null {
   const phone = text(value);
@@ -199,7 +212,7 @@ export function buildView(
     return {
       name: text(item.name),
       description: text(item.description),
-      url: safeUrl(item.url),
+      ...link(item.url),
       dates: formatRange(item.startDate, item.endDate, language),
       roles,
       entity,
@@ -219,7 +232,7 @@ export function buildView(
   const work = workItems.map((item): WorkView => ({
     name: text(item.name),
     position: text(item.position),
-    url: safeUrl(item.url),
+    ...link(item.url),
     location: text(item.location),
     description: text(item.description),
     dates: formatRange(item.startDate, item.endDate, language),
@@ -233,10 +246,13 @@ export function buildView(
 
   const skills = records(resume.skills).filter((skill) => text(skill.name));
   const grouped = skills.some((skill) => texts(skill.keywords).length > 0);
-  const onlySkill = skills.length === 1 ? skills[0] : undefined;
+  const skillName = (skill: Data) =>
+    withNote(text(skill.name), text(skill.level));
+  const onlySkill =
+    skills.length === 1 && !text(skills[0]?.level) ? skills[0] : undefined;
 
   const image = text(basics.image);
-  const website = safeUrl(basics.url);
+  const website = link(basics.url);
   const profiles = records(basics.profiles)
     .map((profile): Profile => {
       const url = safeUrl(profile.url);
@@ -264,7 +280,7 @@ export function buildView(
     subtitle: fields.subtitle ? text(entry[fields.subtitle]) : '',
     dates,
     summary: fields.summary ? text(entry[fields.summary]) : '',
-    url: safeUrl(entry.url),
+    ...link(entry.url),
     highlights: texts(entry.highlights),
   });
 
@@ -345,8 +361,7 @@ export function buildView(
       email: text(basics.email),
       phone: text(basics.phone),
       phoneUrl: phoneUrl(basics.phone),
-      url: website,
-      urlLabel: website ? displayUrl(website) : '',
+      ...website,
       summary: text(basics.summary),
       location: join([
         text(location.city),
@@ -356,14 +371,14 @@ export function buildView(
       profiles,
     },
     skillTags: !grouped
-      ? skills.map((skill) => text(skill.name))
+      ? skills.map(skillName)
       : onlySkill
         ? texts(onlySkill.keywords)
         : [],
     skillGroups:
       grouped && !onlySkill
         ? skills.map((skill) => ({
-            name: text(skill.name),
+            name: skillName(skill),
             keywords: texts(skill.keywords),
           }))
         : [],
@@ -374,7 +389,7 @@ export function buildView(
       .map((p) => project(p)),
     education: records(resume.education).map((entry) => ({
       institution: text(entry.institution),
-      url: safeUrl(entry.url),
+      ...link(entry.url),
       area: text(entry.area),
       studyType: text(entry.studyType),
       dates: formatRange(entry.startDate, entry.endDate, language, {

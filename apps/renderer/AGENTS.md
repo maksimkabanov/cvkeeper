@@ -70,7 +70,10 @@ Repository-wide rules are in the root `AGENTS.md`.
 - Every template shows every field of JSON Resume v1.0.0 and the cvkeeper additions (`work[].keywords`, projects
   nested by `workId`), including volunteer, awards, certificates, publications, interests and references (the
   `extras` sections). The exceptions on purpose: `basics.location.address` and `postalCode` (private, the view
-  model does not expose them), `skills[].level` (not supported yet) and `meta`. A field added to the view model goes into all templates at once.
+  model does not expose them) and `meta`. A field added to the view model goes into all templates at once.
+- Every link is printed as text (`urlLabel`, the link without its scheme), not only put behind a name: on paper and to a
+  parser a hidden link is lost. Entries show it on a line of its own (the `link` partial, `.cv-link`). Skill levels
+  follow the name in brackets, `Frontend (Expert)`, as language fluency does.
 - Templates are read by applicant tracking systems from the PDF's text, so whatever a parser needs must be text in
   the page, not CSS: tags (skills, technologies, courses, languages) have a real comma in a `.cv-sep` span after
   every tag but the last. With pills the pill is the inner `.cv-tag-text` and the comma stays visible after it, since

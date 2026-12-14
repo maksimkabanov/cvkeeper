@@ -110,6 +110,9 @@
   text-decoration: none;
 }
 .cv-text { padding-left: 5mm; margin-top: 1mm; }
+/* The link of an entry, as text: on paper and to a parser it is the link. */
+.cv-link { color: var(--muted); overflow-wrap: anywhere; }
+.cv-entry .cv-link { padding-left: 5mm; }
 .cv-highlights {
   list-style: none;
   padding-left: 5mm;

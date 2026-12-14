@@ -99,6 +99,8 @@
 }
 .cv-text { margin-top: 1.5mm; }
 .cv-muted { color: #57606a; }
+/* The link of an entry, as text: on paper and to a parser it is the link. */
+.cv-link { margin-top: 0.5mm; color: #57606a; overflow-wrap: anywhere; }
 .cv-tech-label {
   display: block;
   font-weight: 600;

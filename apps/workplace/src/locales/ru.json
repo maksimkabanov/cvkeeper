@@ -222,6 +222,7 @@
       "keywords": "Ключевые слова",
       "language": "Язык",
       "fluency": "Уровень",
+      "level": "Уровень",
       "reference": "Отзыв",
       "entity": "Компания или заказчик",
       "type": "Тип",
@@ -315,6 +316,7 @@
           "keywords": "Навыки в группе"
         },
         "placeholders": {
+          "level": "Эксперт",
           "name": "Frontend",
           "keywords": "React, TypeScript, Vite"
         },

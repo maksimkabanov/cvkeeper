@@ -42,13 +42,22 @@ describe('RenderService', () => {
         'Madrid, Spain',
         'Author, Maintainer · Frontend Tools Collective · library',
         'Tech lead',
-        'Frontend:',
+        'Frontend (Expert):',
+        'Backend (Intermediate):',
         'Accessibility audits',
         'Lumen Health',
         'Pixel &amp; Pine Studio',
         'Trail Notes',
         'Marta Ruiz, CTO at Lumen Health',
         'href="https://www.upc.edu"',
+        // Links of entries are shown as text, not only behind their name.
+        '>northwind.example.com</a>',
+        '>github.com/alexmorgan/boundary-kit</a>',
+        '>harbor.example.com/branch-appointments</a>',
+        '>upc.edu</a>',
+        '>codeclub.example.org</a>',
+        '>scrum.org/certificates/example</a>',
+        '>frontendweekly.example.com/huge-tables</a>',
         'Computer Graphics',
         'GPA 8.7 / 10',
         'Code Club Barcelona',
@@ -61,8 +70,6 @@ describe('RenderService', () => {
       ]) {
         expect(html).toContain(shown);
       }
-      // Skill levels are not supported yet.
-      expect(html).not.toContain('(Expert)');
       // The street address stays private.
       expect(html).not.toContain('Carrer de Mallorca');
       expect(html).not.toContain('08036');

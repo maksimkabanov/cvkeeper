@@ -140,6 +140,7 @@ export const SAMPLE_RESUME = {
       workId: 'harbor',
       entity: 'Harbor Systems',
       name: 'Branch Appointments',
+      url: 'https://harbor.example.com/branch-appointments',
       description:
         'Web and mobile apps for booking and handling appointments in bank branches.',
       highlights: [
