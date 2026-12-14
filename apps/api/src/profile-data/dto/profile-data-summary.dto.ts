@@ -1,0 +1,88 @@
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { IsOptional, IsString, MaxLength } from 'class-validator';
+import { PageQueryDto } from '../../pagination/pagination';
+import { PROFILE_DATA_TITLE_MAX_LENGTH } from './profile-data.dto';
+
+/** List sections of a JSON Resume document whose items a summary counts. */
+export const SUMMARY_SECTIONS = [
+  'skills',
+  'work',
+  'projects',
+  'education',
+  'languages',
+  'certificates',
+  'awards',
+  'volunteer',
+  'publications',
+  'interests',
+  'references',
+] as const;
+
+export type SummarySection = (typeof SUMMARY_SECTIONS)[number];
+
+export class ProfileDataQueryDto extends PageQueryDto {
+  @ApiPropertyOptional({
+    maxLength: PROFILE_DATA_TITLE_MAX_LENGTH,
+    description: 'Only records whose title contains this text, case ignored',
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(PROFILE_DATA_TITLE_MAX_LENGTH)
+  q?: string;
+}
+
+export class SectionCountsDto {
+  @ApiProperty() skills: number;
+  @ApiProperty() work: number;
+  @ApiProperty({ description: 'Projects linked to no work entry' })
+  projects: number;
+  @ApiProperty() education: number;
+  @ApiProperty() languages: number;
+  @ApiProperty() certificates: number;
+  @ApiProperty() awards: number;
+  @ApiProperty() volunteer: number;
+  @ApiProperty() publications: number;
+  @ApiProperty() interests: number;
+  @ApiProperty() references: number;
+}
+
+/** What a list shows of a profile data record, without its document. */
+export class ProfileDataSummaryDto {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  title: string;
+
+  @ApiProperty({ type: 'string', format: 'date-time' })
+  updatedAt: Date;
+
+  @ApiProperty({ type: String, nullable: true, description: 'basics.name' })
+  name: string | null;
+
+  @ApiProperty({ type: String, nullable: true, description: 'basics.label' })
+  label: string | null;
+
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description:
+      'Where to load basics.image from: its own http(s) URL, or for an uploaded photo the GET .../photo endpoint (versioned by updatedAt, so it can be cached)',
+  })
+  imageUrl: string | null;
+
+  @ApiProperty({ type: () => SectionCountsDto })
+  sectionCounts: SectionCountsDto;
+}
+
+export class ProfileDataPageDto {
+  @ApiProperty({ type: () => [ProfileDataSummaryDto] })
+  items: ProfileDataSummaryDto[];
+
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description: 'Pass as `cursor` for the next page; null on the last page',
+  })
+  nextCursor: string | null;
+}

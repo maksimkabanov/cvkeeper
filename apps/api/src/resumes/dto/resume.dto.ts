@@ -87,3 +87,43 @@ export class ResumeDto extends OmitType(Resume, ['settings'] as const) {
   @ApiProperty({ type: () => ResumeSettingsDto })
   settings: ResumeSettingsDto;
 }
+
+/** What a list shows of a resume. */
+export class ResumeSummaryDto {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  title: string;
+
+  @ApiProperty({ example: 'classic' })
+  templateId: string;
+
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description: 'settings.accentColor; null when the template default is used',
+  })
+  accentColor: string | null;
+
+  @ApiProperty({ type: 'string', format: 'date-time' })
+  updatedAt: Date;
+
+  @ApiProperty()
+  profileDataId: string;
+
+  @ApiProperty({ description: 'Title of the profile data the resume shows' })
+  profileDataTitle: string;
+}
+
+export class ResumePageDto {
+  @ApiProperty({ type: () => [ResumeSummaryDto] })
+  items: ResumeSummaryDto[];
+
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description: 'Pass as `cursor` for the next page; null on the last page',
+  })
+  nextCursor: string | null;
+}

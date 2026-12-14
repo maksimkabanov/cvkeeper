@@ -123,7 +123,10 @@ describe('OrganizationsService', () => {
       ]);
       expect(membership.findMany).toHaveBeenCalledWith({
         where: { userId: USER },
-        include: { organization: true },
+        select: {
+          role: true,
+          organization: { select: { id: true, name: true, type: true } },
+        },
         orderBy: { createdAt: 'asc' },
       });
     });

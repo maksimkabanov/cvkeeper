@@ -4,11 +4,20 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { Prisma } from '../generated/client';
+import {
+  afterCursor,
+  LIST_ORDER,
+  Page,
+  PageQueryDto,
+  pageArgs,
+  toPage,
+} from '../pagination/pagination';
 import { PrismaService } from '../prisma.service';
 import { copyTitle } from '../profile-data/profile-data.service';
 import {
   CreateResumeDto,
   RESUME_TITLE_MAX_LENGTH,
+  ResumeSummaryDto,
   UpdateResumeDto,
 } from './dto/resume.dto';
 import { ResumeSettingsDto } from './dto/resume-settings.dto';
@@ -16,6 +25,15 @@ import { ResumeSettingsDto } from './dto/resume-settings.dto';
 /** The validated settings as plain JSON with only the given fields. */
 function toJson(settings: ResumeSettingsDto = {}): Prisma.InputJsonObject {
   return JSON.parse(JSON.stringify(settings)) as Prisma.InputJsonObject;
+}
+
+/** `settings.accentColor` of a stored resume, if set. */
+function accentColorOf(settings: Prisma.JsonValue): string | null {
+  if (settings && typeof settings === 'object' && !Array.isArray(settings)) {
+    const color = settings.accentColor;
+    if (typeof color === 'string') return color;
+  }
+  return null;
 }
 
 /**
@@ -42,11 +60,34 @@ export class ResumesService {
     });
   }
 
-  async findAll(orgId: string) {
-    return this.prisma.resume.findMany({
-      where: { orgId },
-      orderBy: { updatedAt: 'desc' },
+  /** A page of summaries of the organization's resumes, newest first. */
+  async findPage(
+    orgId: string,
+    query: PageQueryDto,
+  ): Promise<Page<ResumeSummaryDto>> {
+    const { limit, take, after } = pageArgs(query);
+    const rows = await this.prisma.resume.findMany({
+      where: { orgId, ...afterCursor(after) },
+      orderBy: LIST_ORDER,
+      take,
+      select: {
+        id: true,
+        title: true,
+        templateId: true,
+        settings: true,
+        updatedAt: true,
+        profileDataId: true,
+        profileData: { select: { title: true } },
+      },
     });
+    return toPage(
+      rows.map(({ settings, profileData, ...row }) => ({
+        ...row,
+        accentColor: accentColorOf(settings),
+        profileDataTitle: profileData.title,
+      })),
+      limit,
+    );
   }
 
   async findOne(id: string, orgId: string) {

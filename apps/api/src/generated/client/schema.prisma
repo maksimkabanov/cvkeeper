@@ -71,7 +71,8 @@ model ProfileData {
   resumes      Resume[]
 
   @@index([content], type: Gin)
-  @@index([orgId])
+  /// Lists are paged newest first: `updatedAt desc, id desc` within an org.
+  @@index([orgId, updatedAt(sort: Desc), id(sort: Desc)])
 }
 
 /// A resume: profile data shown with a built-in template of the renderer
@@ -94,6 +95,7 @@ model Resume {
   organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
   profileData  ProfileData  @relation(fields: [profileDataId], references: [id], onDelete: NoAction)
 
-  @@index([orgId])
+  /// Lists are paged newest first: `updatedAt desc, id desc` within an org.
+  @@index([orgId, updatedAt(sort: Desc), id(sort: Desc)])
   @@index([profileDataId])
 }

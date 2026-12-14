@@ -4,6 +4,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { Prisma } from '../generated/client';
+import { Cursor, Page, pageArgs, toPage } from '../pagination/pagination';
 import { PrismaService } from '../prisma.service';
 import {
   CreateProfileDataDto,
@@ -11,6 +12,12 @@ import {
   UpdateProfileDataDto,
 } from './dto/profile-data.dto';
 import { JsonResumeDto } from './dto/json-resume.dto';
+import {
+  ProfileDataQueryDto,
+  ProfileDataSummaryDto,
+  SectionCountsDto,
+  SUMMARY_SECTIONS,
+} from './dto/profile-data-summary.dto';
 
 const COPY_SUFFIX = ' (copy)';
 
@@ -31,6 +38,118 @@ function toJson(content: JsonResumeDto): Prisma.InputJsonObject {
   return JSON.parse(JSON.stringify(content)) as Prisma.InputJsonObject;
 }
 
+/** Escapes `%`, `_` and `\\` for a LIKE pattern. */
+export function likePattern(text: string): string {
+  return `%${text.replace(/[\\%_]/g, '\\$&')}%`;
+}
+
+/** Path of the endpoint that serves an uploaded photo, versioned for caching. */
+export function photoPath(orgId: string, id: string, updatedAt: Date): string {
+  return `/api/orgs/${orgId}/profile-data/${id}/photo?v=${updatedAt.getTime()}`;
+}
+
+/** A photo stored as a `data:` URL, decoded. */
+export function decodePhoto(
+  image: unknown,
+): { type: string; bytes: Buffer } | undefined {
+  if (typeof image !== 'string') return undefined;
+  const match = /^data:(image\/(?:png|jpeg));base64,([A-Za-z0-9+/=]+)$/.exec(
+    image,
+  );
+  if (!match) return undefined;
+  return { type: match[1], bytes: Buffer.from(match[2], 'base64') };
+}
+
+/** A row of the summary query. */
+export type SummaryRow = {
+  id: string;
+  title: string;
+  updatedAt: Date;
+  name: string | null;
+  label: string | null;
+  /** basics.image when it is a link; null for an uploaded photo or none. */
+  imageLink: string | null;
+  hasPhoto: boolean;
+  sectionCounts: Record<string, number>;
+};
+
+/** A constant section name as an SQL literal: no parameter for it. */
+const key = (section: string) => Prisma.raw(`'${section}'`);
+
+/** Items in a list section of `content`, 0 when it is not an array. */
+const arrayLength = (section: string) =>
+  Prisma.sql`CASE WHEN jsonb_typeof(content -> ${key(section)}) = 'array'
+    THEN jsonb_array_length(content -> ${key(section)}) ELSE 0 END`;
+
+/**
+ * Counts of every summary section, built in SQL. Projects count only those
+ * linked to no work entry (the API guarantees a `workId` names one).
+ */
+const SECTION_COUNTS = Prisma.sql`jsonb_build_object(${Prisma.join(
+  SUMMARY_SECTIONS.map((section) =>
+    section === 'projects'
+      ? Prisma.sql`${key(section)}, (SELECT count(*)::int FROM jsonb_array_elements(
+          CASE WHEN jsonb_typeof(content -> 'projects') = 'array'
+            THEN content -> 'projects' ELSE '[]'::jsonb END) AS project
+          WHERE NOT (project ? 'workId'))`
+      : Prisma.sql`${key(section)}, ${arrayLength(section)}`,
+  ),
+)})`;
+
+/**
+ * Summaries of an organization's records, newest first, read field by field
+ * from the document in the database: neither the document nor an uploaded
+ * photo leaves it.
+ */
+export function summaryQuery(
+  orgId: string,
+  take: number,
+  after: Cursor | undefined,
+  q: string | undefined,
+): Prisma.Sql {
+  const image = Prisma.sql`content #>> '{basics,image}'`;
+  return Prisma.sql`
+    SELECT id, title, "updatedAt",
+      content #>> '{basics,name}' AS name,
+      content #>> '{basics,label}' AS label,
+      CASE WHEN left(${image}, 5) = 'data:' THEN NULL ELSE ${image} END AS "imageLink",
+      coalesce(left(${image}, 5) = 'data:', false) AS "hasPhoto",
+      ${SECTION_COUNTS} AS "sectionCounts"
+    FROM "ProfileData"
+    WHERE "orgId" = ${orgId}
+      ${q ? Prisma.sql`AND title ILIKE ${likePattern(q)}` : Prisma.empty}
+      ${
+        after
+          ? Prisma.sql`AND ("updatedAt", id) < (${after.updatedAt}, ${after.id})`
+          : Prisma.empty
+      }
+    ORDER BY "updatedAt" DESC, id DESC
+    LIMIT ${take}`;
+}
+
+export function toSummary(
+  orgId: string,
+  row: SummaryRow,
+): ProfileDataSummaryDto {
+  const sectionCounts = Object.fromEntries(
+    SUMMARY_SECTIONS.map((section) => [
+      section,
+      Number(row.sectionCounts[section] ?? 0),
+    ]),
+  ) as unknown as SectionCountsDto;
+  return {
+    id: row.id,
+    title: row.title,
+    updatedAt: row.updatedAt,
+    name: row.name,
+    label: row.label,
+    imageUrl: row.hasPhoto
+      ? photoPath(orgId, row.id, row.updatedAt)
+      : row.imageLink,
+    sectionCounts,
+  };
+}
+
 @Injectable()
 export class ProfileDataService {
   constructor(private readonly prisma: PrismaService) {}
@@ -46,11 +165,34 @@ export class ProfileDataService {
     });
   }
 
-  async findAll(orgId: string) {
-    return await this.prisma.profileData.findMany({
-      where: { orgId },
-      orderBy: { updatedAt: 'desc' },
+  /** A page of summaries of the organization's records, newest first. */
+  async findPage(
+    orgId: string,
+    query: ProfileDataQueryDto,
+  ): Promise<Page<ProfileDataSummaryDto>> {
+    const { limit, take, after } = pageArgs(query);
+    const q = query.q?.trim();
+    const rows = await this.prisma.$queryRaw<SummaryRow[]>(
+      summaryQuery(orgId, take, after, q || undefined),
+    );
+    return toPage(
+      rows.map((row) => toSummary(orgId, row)),
+      limit,
+    );
+  }
+
+  /** The uploaded photo of a record; 404 when it has none. */
+  async findPhoto(id: string, orgId: string) {
+    const record = await this.prisma.profileData.findFirst({
+      where: { id, orgId },
+      select: { content: true },
     });
+    const content = record?.content as { basics?: { image?: unknown } } | null;
+    const photo = decodePhoto(content?.basics?.image);
+    if (!photo) {
+      throw new NotFoundException(`ProfileData with ID ${id} has no photo`);
+    }
+    return photo;
   }
 
   async findOne(id: string, orgId: string) {
