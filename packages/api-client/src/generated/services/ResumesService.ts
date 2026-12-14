@@ -34,6 +34,10 @@ export class ResumesService {
                 accentColor?: string;
                 showPhoto?: boolean;
                 /**
+                 * Show the level of each skill after its name
+                 */
+                showSkillLevel?: boolean;
+                /**
                  * Language of headings, dates and durations
                  */
                 language?: 'en' | 'es' | 'ru';
@@ -56,6 +60,10 @@ export class ResumesService {
             tagStyle?: 'plain' | 'pill';
             accentColor?: string;
             showPhoto?: boolean;
+            /**
+             * Show the level of each skill after its name
+             */
+            showSkillLevel?: boolean;
             /**
              * Language of headings, dates and durations
              */
@@ -154,6 +162,10 @@ export class ResumesService {
             accentColor?: string;
             showPhoto?: boolean;
             /**
+             * Show the level of each skill after its name
+             */
+            showSkillLevel?: boolean;
+            /**
              * Language of headings, dates and durations
              */
             language?: 'en' | 'es' | 'ru';
@@ -198,6 +210,10 @@ export class ResumesService {
                 accentColor?: string;
                 showPhoto?: boolean;
                 /**
+                 * Show the level of each skill after its name
+                 */
+                showSkillLevel?: boolean;
+                /**
                  * Language of headings, dates and durations
                  */
                 language?: 'en' | 'es' | 'ru';
@@ -220,6 +236,10 @@ export class ResumesService {
             tagStyle?: 'plain' | 'pill';
             accentColor?: string;
             showPhoto?: boolean;
+            /**
+             * Show the level of each skill after its name
+             */
+            showSkillLevel?: boolean;
             /**
              * Language of headings, dates and durations
              */
@@ -291,6 +311,10 @@ export class ResumesService {
             tagStyle?: 'plain' | 'pill';
             accentColor?: string;
             showPhoto?: boolean;
+            /**
+             * Show the level of each skill after its name
+             */
+            showSkillLevel?: boolean;
             /**
              * Language of headings, dates and durations
              */

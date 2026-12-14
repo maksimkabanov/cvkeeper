@@ -23,7 +23,7 @@ Repository-wide rules are in the root `AGENTS.md`.
   only http(s)/mailto/tel links and https or PNG/JPEG `data:` photos. It also names the country of
   `basics.location.countryCode` in the resume language and makes a `tel:` link of the phone.
 - `src/render/settings.ts`: a setting the template does not offer in its `meta.json` gets the base default, whatever was
-  requested; `splitText` and `language` apply to every template.
+  requested; `splitText`, `showSkillLevel` and `language` apply to every template.
 - `RenderService` inlines the template's fonts, `PAGE_CSS` and the browser script of `@repo/resume-paginator`, the
   accent colour as `--accent`, a CSP that allows no requests other than fonts and the photo, and the filled template
   inside `.pg-page.pg-measure > .pg-body`. The script then copies it onto pages and posts
@@ -73,7 +73,8 @@ Repository-wide rules are in the root `AGENTS.md`.
   model does not expose them) and `meta`. A field added to the view model goes into all templates at once.
 - Every link is printed as text (`urlLabel`, the link without its scheme), not only put behind a name: on paper and to a
   parser a hidden link is lost. Entries show it on a line of its own (the `link` partial, `.cv-link`). Skill levels
-  follow the name in brackets, `Frontend (Expert)`, as language fluency does.
+  follow the name in brackets, `Frontend (Expert)`, as language fluency does, only with the `showSkillLevel` setting
+  (off by default).
 - Templates are read by applicant tracking systems from the PDF's text, so whatever a parser needs must be text in
   the page, not CSS: tags (skills, technologies, courses, languages) have a real comma in a `.cv-sep` span after
   every tag but the last. With pills the pill is the inner `.cv-tag-text` and the comma stays visible after it, since

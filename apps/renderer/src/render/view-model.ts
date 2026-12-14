@@ -106,14 +106,14 @@ export interface ResumeView {
     profiles: Profile[];
   };
   /**
-   * One list of tags: skill names with their level, `React (Expert)`, when
-   * no skill has keywords, or the keywords of the only skill when it has no
-   * level.
+   * One list of tags: skill names, with their level when it is shown,
+   * `React (Expert)`, when no skill has keywords, or the keywords of the
+   * only skill when no level of it is shown.
    */
   skillTags: string[];
   /**
-   * Skills, when some have keywords and there are several or the only one
-   * has a level: shown as `Name (level): keyword, keyword`, some without
+   * Skills, when some have keywords and there are several or the level of
+   * the only one is shown: shown as `Name (level): keyword, keyword`, some without
    * keywords.
    */
   skillGroups: { name: string; keywords: string[] }[];
@@ -246,10 +246,13 @@ export function buildView(
 
   const skills = records(resume.skills).filter((skill) => text(skill.name));
   const grouped = skills.some((skill) => texts(skill.keywords).length > 0);
-  const skillName = (skill: Data) =>
-    withNote(text(skill.name), text(skill.level));
+  const level = (skill: Data) =>
+    settings.showSkillLevel ? text(skill.level) : '';
+  const skillName = (skill: Data) => withNote(text(skill.name), level(skill));
   const onlySkill =
-    skills.length === 1 && !text(skills[0]?.level) ? skills[0] : undefined;
+    skills.length === 1 && skills[0] && !level(skills[0])
+      ? skills[0]
+      : undefined;
 
   const image = text(basics.image);
   const website = link(basics.url);

@@ -424,6 +424,8 @@
     "tagStylePlain": "Text",
     "tagStylePill": "Pills",
     "showPhoto": "Show photo",
+    "showSkillLevel": "Show skill levels",
+    "showSkillLevelHint": "For example, Frontend (Expert)",
     "splitText": "Split paragraphs between pages",
     "splitTextHint": "Fills pages fully; otherwise a paragraph moves to the next page whole",
     "language": "Resume language",

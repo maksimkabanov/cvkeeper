@@ -436,6 +436,12 @@ export function ResumeEditorPage() {
                   />
                 )}
                 <Switch
+                  label={tr("resumeEditor.showSkillLevel")}
+                  description={tr("resumeEditor.showSkillLevelHint")}
+                  checked={shown.showSkillLevel}
+                  onChange={(event) => setSetting("showSkillLevel", event.currentTarget.checked)}
+                />
+                <Switch
                   label={tr("resumeEditor.splitText")}
                   description={tr("resumeEditor.splitTextHint")}
                   checked={shown.splitText}

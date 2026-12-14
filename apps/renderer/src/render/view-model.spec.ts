@@ -3,6 +3,7 @@ import { resolveSettings } from './settings';
 import { buildView, countryName, phoneUrl, safeUrl } from './view-model';
 
 const settings = resolveSettings({ showPhoto: true, tagStyle: 'pill' });
+const withLevels = { ...settings, showSkillLevel: true };
 const now = new Date(Date.UTC(2026, 11, 12));
 
 describe('buildView', () => {
@@ -33,11 +34,16 @@ describe('buildView', () => {
   it('shows skills without keywords as one tag list', () => {
     const view = buildView(
       { skills: [{ name: 'React', level: 'Expert' }, { name: 'Go' }] },
-      settings,
+      withLevels,
       now,
     );
     expect(view.skillTags).toEqual(['React (Expert)', 'Go']);
     expect(view.skillGroups).toEqual([]);
+    // Levels are shown only when the setting asks for them.
+    expect(
+      buildView({ skills: [{ name: 'React', level: 'Expert' }] }, settings, now)
+        .skillTags,
+    ).toEqual(['React']);
 
     const grouped = buildView(
       {
@@ -46,7 +52,7 @@ describe('buildView', () => {
           { name: 'Go' },
         ],
       },
-      settings,
+      withLevels,
       now,
     );
     expect(grouped.skillTags).toEqual([]);
@@ -59,7 +65,7 @@ describe('buildView', () => {
   it('shows only the keywords of a single skill without a level', () => {
     const view = buildView(
       { skills: [{ name: 'Frontend', keywords: ['React', 'CSS'] }] },
-      settings,
+      withLevels,
       now,
     );
     expect(view.skillTags).toEqual(['React', 'CSS']);
@@ -71,17 +77,29 @@ describe('buildView', () => {
           { name: 'Frontend', level: 'Expert', keywords: ['React', 'CSS'] },
         ],
       },
-      settings,
+      withLevels,
       now,
     );
     expect(leveled.skillTags).toEqual([]);
     expect(leveled.skillGroups).toEqual([
       { name: 'Frontend (Expert)', keywords: ['React', 'CSS'] },
     ]);
+    // With levels hidden, the level does not keep the skill a group.
+    expect(
+      buildView(
+        {
+          skills: [
+            { name: 'Frontend', level: 'Expert', keywords: ['React', 'CSS'] },
+          ],
+        },
+        settings,
+        now,
+      ).skillTags,
+    ).toEqual(['React', 'CSS']);
 
     const nameOnly = buildView(
       { skills: [{ name: 'Go', level: 'Junior' }] },
-      settings,
+      withLevels,
       now,
     );
     expect(nameOnly.skillTags).toEqual(['Go (Junior)']);
@@ -164,7 +182,7 @@ describe('buildView', () => {
           { reference: 'No name, left out.' },
         ],
       },
-      settings,
+      withLevels,
       now,
     );
     expect(view.basics.phoneUrl).toBe('tel:+34600000000');
@@ -290,6 +308,7 @@ describe('resolveSettings', () => {
       tagStyle: 'pill',
       accentColor: '#0f766e',
       showPhoto: false,
+      showSkillLevel: false,
       language: 'en',
     });
     expect(
@@ -297,6 +316,7 @@ describe('resolveSettings', () => {
         tagStyle: 'plain',
         showPhoto: true,
         splitText: true,
+        showSkillLevel: true,
         language: 'ru',
       }),
     ).toEqual({
@@ -305,6 +325,8 @@ describe('resolveSettings', () => {
       accentColor: '#0f766e',
       // The template has no place for a photo.
       showPhoto: false,
+      // Skill levels apply to every template.
+      showSkillLevel: true,
       language: 'ru',
     });
   });

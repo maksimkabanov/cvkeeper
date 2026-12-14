@@ -1580,6 +1580,10 @@
           "showPhoto": {
             "type": "boolean"
           },
+          "showSkillLevel": {
+            "type": "boolean",
+            "description": "Show the level of each skill after its name"
+          },
           "language": {
             "type": "string",
             "enum": [

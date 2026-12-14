@@ -34,7 +34,11 @@ describe('RenderService', () => {
   it.each(['classic', 'highlight', 'simple'])(
     'shows every section and field of the sample resume with "%s"',
     (templateId) => {
-      const html = service.render({ templateId, data: SAMPLE_RESUME });
+      const html = service.render({
+        templateId,
+        settings: { showSkillLevel: true },
+        data: SAMPLE_RESUME,
+      });
       for (const shown of [
         'href="tel:+34600000000"',
         'Barcelona, Catalonia, Spain',
@@ -125,6 +129,15 @@ describe('RenderService', () => {
       // Handlebars escapes the base64 padding; the browser reads it back.
       const src = SAMPLE_PHOTO.replaceAll('=', '&#x3D;');
       expect(html).toContain(`class="cv-photo" src="${src}"`);
+    },
+  );
+
+  it.each(['classic', 'highlight', 'simple'])(
+    'hides skill levels unless asked with "%s"',
+    (templateId) => {
+      const html = service.render({ templateId, data: SAMPLE_RESUME });
+      expect(html).toContain('Frontend:');
+      expect(html).not.toContain('(Expert)');
     },
   );
 

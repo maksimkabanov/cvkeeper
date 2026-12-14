@@ -48,10 +48,11 @@ describe("templateText", () => {
 });
 
 describe("offers", () => {
-  it("knows what a template offers; text splitting and language always", () => {
+  it("knows what a template offers; text splitting, skill levels and language always", () => {
     expect(offers(simple, "accentColor")).toBe(false);
     expect(offers(simple, "language")).toBe(true);
     expect(offers(simple, "splitText")).toBe(true);
+    expect(offers(simple, "showSkillLevel")).toBe(true);
     expect(offers(classic, "showPhoto")).toBe(true);
   });
 });
@@ -65,18 +66,25 @@ describe("resolveSettings", () => {
       tagStyle: "pill",
       accentColor: "#0f766e",
       showPhoto: true,
+      showSkillLevel: false,
       language: "ru",
     });
   });
 
   it("gives settings a template does not offer the renderer's defaults", () => {
     expect(
-      resolveSettings(simple, { accentColor: "#0f766e", showPhoto: true }, "es"),
+      resolveSettings(
+        simple,
+        { accentColor: "#0f766e", showPhoto: true, showSkillLevel: true },
+        "es",
+      ),
     ).toEqual({
       splitText: true,
       tagStyle: "plain",
       accentColor: "#1f2937",
       showPhoto: false,
+      // Every template takes skill levels.
+      showSkillLevel: true,
       language: "es",
     });
   });
