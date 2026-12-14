@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   ActionIcon,
@@ -17,34 +17,35 @@ import {
 import { modals } from "@mantine/modals";
 import { notifications } from "@mantine/notifications";
 import { Copy, FileOutput, MoreHorizontal, Pencil, Plus, Trash2 } from "lucide-react";
-import { ProfileDataService, ResumesService } from "@repo/api-client";
+import { ResumesService } from "@repo/api-client";
+import { useInfiniteList, type FetchPage } from "../features/lists/infinite-list";
+import { LoadMore } from "../features/lists/load-more";
 import { personalOrgId } from "../features/profile-data/api";
 import { useProfileT } from "../features/profile-data/i18n";
 import { templateCatalog } from "../features/resumes/api";
 import {
+  resumeSummaryOf,
   templateText,
   type CatalogTemplate,
-  type Resume,
+  type ResumeSummary,
 } from "../features/resumes/model/settings";
 
 function ResumeCard({
   resume,
   template,
-  profileTitle,
   onOpen,
   onDuplicate,
   onDelete,
 }: {
-  resume: Resume;
+  resume: ResumeSummary;
   template: CatalogTemplate | undefined;
-  profileTitle: string | undefined;
   onOpen: () => void;
   onDuplicate: () => void;
   onDelete: () => void;
 }) {
   const { tr, locale } = useProfileT();
   const accent =
-    resume.settings.accentColor ?? template?.settings.accentColor ?? "#9ca3af";
+    resume.accentColor ?? template?.settings.accentColor ?? "#9ca3af";
   const updated = new Intl.DateTimeFormat(locale, {
     dateStyle: "medium",
     timeStyle: "short",
@@ -70,7 +71,7 @@ function ResumeCard({
               {template
                 ? templateText(template, locale).name
                 : tr("resumes.unknownTemplate")}
-              {profileTitle ? ` · ${profileTitle}` : ""}
+              {resume.profileDataTitle ? ` · ${resume.profileDataTitle}` : ""}
             </Text>
             <Text size="xs" c="dimmed" mt="xs">
               {tr("resumes.updated", { date: updated })}
@@ -105,48 +106,48 @@ export function ResumesPage() {
   const { tr } = useProfileT();
   const navigate = useNavigate();
   const [orgId, setOrgId] = useState<string>();
-  const [resumes, setResumes] = useState<Resume[]>();
   const [templates, setTemplates] = useState<CatalogTemplate[]>([]);
-  const [profileTitles, setProfileTitles] = useState<Map<string, string>>(new Map());
-  const [failed, setFailed] = useState(false);
+  const [setupFailed, setSetupFailed] = useState(false);
 
-  const load = useCallback(async () => {
-    setFailed(false);
-    try {
-      const id = await personalOrgId();
-      setOrgId(id);
-      const [list, catalog, profiles] = await Promise.all([
-        ResumesService.resumesControllerFindAll(id),
-        templateCatalog(),
-        ProfileDataService.profileDataControllerFindAll(id),
-      ]);
-      setTemplates(catalog);
-      setProfileTitles(new Map(profiles.map((profile) => [profile.id, profile.title])));
-      setResumes([...list].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)));
-    } catch {
-      setFailed(true);
-    }
+  const setUp = useCallback(() => {
+    setSetupFailed(false);
+    Promise.all([personalOrgId(), templateCatalog()]).then(
+      ([id, catalog]) => {
+        setTemplates(catalog);
+        setOrgId(id);
+      },
+      () => setSetupFailed(true),
+    );
   }, []);
 
-  useEffect(() => {
-    void load();
-  }, [load]);
+  useEffect(setUp, [setUp]);
+
+  const fetchPage = useMemo<FetchPage<ResumeSummary> | undefined>(
+    () =>
+      orgId ? (cursor) => ResumesService.resumesControllerFindPage(orgId, undefined, cursor) : undefined,
+    [orgId],
+  );
+  const list = useInfiniteList(fetchPage);
+  const resumes = list.items;
+  // Only a failed first page replaces the list; a later one fails at its end.
+  const failed = setupFailed || (list.failed && resumes === undefined);
+  const retry = orgId ? list.reload : setUp;
 
   const fail = () =>
     notifications.show({ color: "red", message: tr("resumes.errorGeneric") });
 
-  const onDuplicate = async (resume: Resume) => {
+  const onDuplicate = async (resume: ResumeSummary) => {
     if (!orgId) return;
     try {
       const copy = await ResumesService.resumesControllerDuplicate(resume.id, orgId);
-      setResumes((list) => (list ? [copy, ...list] : [copy]));
+      list.update((items) => [resumeSummaryOf(copy, resume.profileDataTitle), ...items]);
       notifications.show({ color: "green", message: tr("resumes.duplicated", { title: copy.title }) });
     } catch {
       fail();
     }
   };
 
-  const onDelete = (resume: Resume) => {
+  const onDelete = (resume: ResumeSummary) => {
     if (!orgId) return;
     modals.openConfirmModal({
       title: tr("resumes.deleteTitle"),
@@ -156,7 +157,7 @@ export function ResumesPage() {
       onConfirm: async () => {
         try {
           await ResumesService.resumesControllerRemove(resume.id, orgId);
-          setResumes((list) => list?.filter((item) => item.id !== resume.id));
+          list.update((items) => items.filter((item) => item.id !== resume.id));
         } catch {
           fail();
         }
@@ -182,7 +183,7 @@ export function ResumesPage() {
 
       {failed ? (
         <Alert color="red" title={tr("resumes.loadFailed")}>
-          <Button size="xs" variant="light" color="red" onClick={() => void load()}>
+          <Button size="xs" variant="light" color="red" onClick={retry}>
             {tr("resumes.retry")}
           </Button>
         </Alert>
@@ -206,13 +207,20 @@ export function ResumesPage() {
               key={resume.id}
               resume={resume}
               template={templateById.get(resume.templateId)}
-              profileTitle={profileTitles.get(resume.profileDataId)}
               onOpen={() => navigate(`/resumes/${resume.id}`)}
               onDuplicate={() => void onDuplicate(resume)}
               onDelete={() => onDelete(resume)}
             />
           ))}
         </SimpleGrid>
+      )}
+      {resumes && resumes.length > 0 && (
+        <LoadMore
+          hasMore={list.hasMore}
+          loading={list.loading}
+          failed={list.failed}
+          onLoadMore={list.loadMore}
+        />
       )}
     </Stack>
   );

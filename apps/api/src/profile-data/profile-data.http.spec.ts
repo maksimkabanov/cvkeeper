@@ -91,6 +91,75 @@ type ResumeRow = {
 const matches = <T extends object>(row: T, where: Partial<T>) =>
   Object.entries(where).every(([key, value]) => row[key as keyof T] === value);
 
+type Keyset = { updatedAt: Date; id: string };
+
+/** Newest first, as every list query orders: `updatedAt desc, id desc`. */
+const byListOrder = (a: Keyset, b: Keyset) =>
+  b.updatedAt.getTime() - a.updatedAt.getTime() || b.id.localeCompare(a.id);
+
+const isAfter = (row: Keyset, after: Keyset) => byListOrder(after, row) < 0;
+
+/** Rows of an org after a cursor, in list order, at most `take` of them. */
+function pageOf<T extends Keyset & { orgId: string }>(
+  rows: T[],
+  orgId: string,
+  after: Keyset | undefined,
+  take: number,
+) {
+  return rows
+    .filter((row) => row.orgId === orgId && (!after || isAfter(row, after)))
+    .sort(byListOrder)
+    .slice(0, take);
+}
+
+/** Reads the keyset back out of the `OR` that `afterCursor` builds. */
+const keysetOf = (where: {
+  OR?: [unknown, { updatedAt: Date; id: { lt: string } }];
+}) => where.OR && { updatedAt: where.OR[1].updatedAt, id: where.OR[1].id.lt };
+
+const SECTIONS = [
+  'skills',
+  'work',
+  'projects',
+  'education',
+  'languages',
+  'certificates',
+  'awards',
+  'volunteer',
+  'publications',
+  'interests',
+  'references',
+];
+
+/** What the summary SQL computes from a document, done in JavaScript. */
+function summaryOf(row: ProfileRow) {
+  const content = (row.content ?? {}) as Record<string, unknown> & {
+    basics?: { name?: string; label?: string; image?: string };
+  };
+  const image = content.basics?.image ?? null;
+  const items = (section: string) => {
+    const value = content[section];
+    return Array.isArray(value) ? (value as Record<string, unknown>[]) : [];
+  };
+  return {
+    id: row.id,
+    title: row.title,
+    updatedAt: row.updatedAt,
+    name: content.basics?.name ?? null,
+    label: content.basics?.label ?? null,
+    imageLink: image?.startsWith('data:') ? null : image,
+    hasPhoto: image?.startsWith('data:') ?? false,
+    sectionCounts: Object.fromEntries(
+      SECTIONS.map((section) => [
+        section,
+        section === 'projects'
+          ? items(section).filter((project) => !('workId' in project)).length
+          : items(section).length,
+      ]),
+    ),
+  };
+}
+
 /** Implements just the Prisma calls the api makes, over in-memory arrays. */
 function createInMemoryPrisma() {
   let orgs: OrgRow[] = [];
@@ -171,8 +240,35 @@ function createInMemoryPrisma() {
         Promise.resolve(
           memberships
             .filter((m) => matches(m, where))
-            .map((m) => ({ ...m, organization: findOrg({ id: m.orgId })! })),
+            .map(({ role, orgId }) => {
+              const { id, name, type } = findOrg({ id: orgId })!;
+              return { role, organization: { id, name, type } };
+            }),
         ),
+    },
+    /**
+     * The profile data summary query, read from its parameters in order:
+     * orgId, then the title pattern (with ILIKE), then the cursor's
+     * updatedAt and id, then the row count.
+     */
+    $queryRaw: ({ sql, values }: { sql: string; values: unknown[] }) => {
+      const rest = [...values];
+      const orgId = rest.shift() as string;
+      const take = rest.pop() as number;
+      const pattern = sql.includes('ILIKE') ? (rest.shift() as string) : '';
+      const after =
+        rest.length === 2
+          ? { updatedAt: rest[0] as Date, id: rest[1] as string }
+          : undefined;
+      const needle = pattern.slice(1, -1).replace(/\\(.)/g, '$1').toLowerCase();
+      return Promise.resolve(
+        pageOf(
+          profiles.filter((row) => row.title.toLowerCase().includes(needle)),
+          orgId,
+          after,
+          take,
+        ).map(summaryOf),
+      );
     },
     profileData: {
       create: ({
@@ -190,8 +286,6 @@ function createInMemoryPrisma() {
         profiles.push(row);
         return Promise.resolve(row);
       },
-      findMany: ({ where }: { where: Partial<ProfileRow> }) =>
-        Promise.resolve(profiles.filter((row) => matches(row, where))),
       findFirst: ({ where }: { where: Partial<ProfileRow> }) =>
         Promise.resolve(profiles.find((row) => matches(row, where)) ?? null),
       update: ({
@@ -227,8 +321,32 @@ function createInMemoryPrisma() {
         resumes.push(row);
         return Promise.resolve(row);
       },
-      findMany: ({ where }: { where: Partial<ResumeRow> }) =>
-        Promise.resolve(resumes.filter((row) => matches(row, where))),
+      findMany: ({
+        where,
+        take,
+        select,
+      }: {
+        where: {
+          orgId: string;
+          OR?: [unknown, { updatedAt: Date; id: { lt: string } }];
+        };
+        take: number;
+        select: Record<string, unknown>;
+      }) =>
+        Promise.resolve(
+          pageOf(resumes, where.orgId, keysetOf(where), take).map((row) => {
+            const full: Record<string, unknown> = {
+              ...row,
+              profileData: {
+                title: profiles.find((p) => p.id === row.profileDataId)!.title,
+              },
+            };
+            // Only the selected fields, as Prisma returns them.
+            return Object.fromEntries(
+              Object.keys(select).map((field) => [field, full[field]]),
+            );
+          }),
+        ),
       findFirst: ({ where }: { where: Partial<ResumeRow> }) =>
         Promise.resolve(resumes.find((row) => matches(row, where)) ?? null),
       count: ({ where }: { where: Partial<ResumeRow> }) =>
@@ -437,8 +555,135 @@ describe('organizations, profile-data and resumes HTTP API', () => {
         .set(asUser('user-a'))
         .expect(200);
 
-      expect(list).toHaveLength(1);
-      expect(list[0].id).toBe(created.id);
+      expect(list).toEqual({
+        items: [
+          {
+            id: created.id,
+            title: 'Backend CV',
+            updatedAt: created.updatedAt,
+            name: 'Jane Doe',
+            label: null,
+            imageUrl: null,
+            sectionCounts: expect.objectContaining({ work: 0, projects: 0 }),
+          },
+        ],
+        nextCursor: null,
+      });
+      expect(list.items[0]).not.toHaveProperty('content');
+    });
+
+    it('pages the list newest first by cursor', async () => {
+      const orgId = await personalOrgOf('user-a');
+      const ids: string[] = [];
+      for (let index = 0; index < 3; index += 1) {
+        const { body } = await createIn(orgId, 'user-a');
+        ids.push(body.id);
+      }
+
+      const { body: first } = await request(app.getHttpServer())
+        .get(profilesUrl(orgId))
+        .query({ limit: 2 })
+        .set(asUser('user-a'))
+        .expect(200);
+      const { body: second } = await request(app.getHttpServer())
+        .get(profilesUrl(orgId))
+        .query({ limit: 2, cursor: first.nextCursor })
+        .set(asUser('user-a'))
+        .expect(200);
+
+      // Every record exactly once across the pages, none skipped or repeated.
+      const seen = [...first.items, ...second.items].map(
+        (item: { id: string }) => item.id,
+      );
+      expect([...seen].sort()).toEqual([...ids].sort());
+      expect(first.items).toHaveLength(2);
+      expect(second.items).toHaveLength(1);
+      expect(second.nextCursor).toBeNull();
+    });
+
+    it.each([
+      [{ limit: 0 }],
+      [{ limit: 101 }],
+      [{ limit: 'ten' }],
+      [{ cursor: 'not-a-cursor' }],
+      [{ unknown: 'x' }],
+    ])('rejects list query %j with 400', async (query) => {
+      const orgId = await personalOrgOf('user-a');
+
+      await request(app.getHttpServer())
+        .get(profilesUrl(orgId))
+        .query(query)
+        .set(asUser('user-a'))
+        .expect(400);
+    });
+
+    it('filters the list by title', async () => {
+      const orgId = await personalOrgOf('user-a');
+      await createIn(orgId, 'user-a');
+      const { body: other } = await request(app.getHttpServer())
+        .post(profilesUrl(orgId))
+        .set(asUser('user-a'))
+        .send({ title: 'Frontend 100% CV', content: {} })
+        .expect(201);
+
+      const { body: list } = await request(app.getHttpServer())
+        .get(profilesUrl(orgId))
+        .query({ q: '100%' })
+        .set(asUser('user-a'))
+        .expect(200);
+
+      expect(list.items.map((item: { id: string }) => item.id)).toEqual([
+        other.id,
+      ]);
+    });
+
+    it('links an uploaded photo from the list and serves it', async () => {
+      const orgId = await personalOrgOf('user-a');
+      const png = Buffer.from('fake png bytes');
+      const { body: created } = await request(app.getHttpServer())
+        .post(profilesUrl(orgId))
+        .set(asUser('user-a'))
+        .send({
+          title: 'With photo',
+          content: {
+            basics: {
+              image: `data:image/png;base64,${png.toString('base64')}`,
+            },
+          },
+        })
+        .expect(201);
+
+      const { body: list } = await request(app.getHttpServer())
+        .get(profilesUrl(orgId))
+        .set(asUser('user-a'))
+        .expect(200);
+      const { imageUrl } = list.items[0] as { imageUrl: string };
+      expect(imageUrl).toBe(
+        `${profilesUrl(orgId)}/${created.id}/photo?v=${new Date(created.updatedAt).getTime()}`,
+      );
+
+      const photo = await request(app.getHttpServer())
+        .get(imageUrl)
+        .set(asUser('user-a'))
+        .expect(200);
+      expect(photo.headers['content-type']).toBe('image/png');
+      expect(photo.headers['cache-control']).toContain('immutable');
+      expect(photo.body).toEqual(png);
+
+      await request(app.getHttpServer())
+        .get(imageUrl)
+        .set(asUser('user-b'))
+        .expect(404);
+    });
+
+    it('answers 404 for the photo of a record without an uploaded one', async () => {
+      const orgId = await personalOrgOf('user-a');
+      const { body: created } = await createIn(orgId, 'user-a');
+
+      await request(app.getHttpServer())
+        .get(`${profilesUrl(orgId)}/${created.id}/photo`)
+        .set(asUser('user-a'))
+        .expect(404);
     });
 
     it('rejects an invalid body', async () => {
@@ -551,7 +796,7 @@ describe('organizations, profile-data and resumes HTTP API', () => {
         .get(profilesUrl(companyId))
         .set(asUser('user-a'))
         .expect(200);
-      expect(list).toHaveLength(2);
+      expect(list.items).toHaveLength(2);
     });
 
     it('does not duplicate a record of another organization', async () => {
@@ -661,8 +906,8 @@ describe('organizations, profile-data and resumes HTTP API', () => {
         .set(asUser('user-b'))
         .expect(200);
 
-      expect(list).toEqual([
-        expect.objectContaining({ id: created.id, createdById: 'user-a' }),
+      expect(list.items).toEqual([
+        expect.objectContaining({ id: created.id, title: created.title }),
       ]);
     });
   });
@@ -721,7 +966,20 @@ describe('organizations, profile-data and resumes HTTP API', () => {
         .get(resumesUrl(orgId))
         .set(asUser('user-a'))
         .expect(200);
-      expect(list).toEqual([expect.objectContaining({ id: created.id })]);
+      expect(list).toEqual({
+        items: [
+          {
+            id: created.id,
+            title: created.title,
+            templateId: created.templateId,
+            accentColor: created.settings.accentColor ?? null,
+            updatedAt: created.updatedAt,
+            profileDataId: created.profileDataId,
+            profileDataTitle: 'Backend CV',
+          },
+        ],
+        nextCursor: null,
+      });
     });
 
     it('stores empty settings when none are given', async () => {

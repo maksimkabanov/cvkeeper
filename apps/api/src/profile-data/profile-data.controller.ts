@@ -9,6 +9,9 @@ import {
   UseGuards,
   HttpCode,
   HttpStatus,
+  Query,
+  Header,
+  StreamableFile,
 } from '@nestjs/common';
 import {
   ApiTags,
@@ -16,6 +19,8 @@ import {
   ApiResponse,
   ApiBearerAuth,
   ApiParam,
+  ApiProduces,
+  ApiQuery,
 } from '@nestjs/swagger';
 import { CommonJwtAuthGuard, CurrentUserId } from '@repo/common-auth';
 import { CurrentOrgId } from '../organizations/current-org.decorator';
@@ -25,6 +30,10 @@ import {
   CreateProfileDataDto,
   UpdateProfileDataDto,
 } from './dto/profile-data.dto';
+import {
+  ProfileDataPageDto,
+  ProfileDataQueryDto,
+} from './dto/profile-data-summary.dto';
 import { ProfileData as ProfileDataDto } from '../generated/dto/profile_data';
 
 @ApiTags('profile-data')
@@ -60,15 +69,47 @@ export class ProfileDataController {
 
   @Get()
   @ApiOperation({
-    summary: 'Get all profile data records of the organization',
+    summary: 'List profile data records of the organization, newest first',
+    description:
+      'Paged by cursor. Items are summaries without the document: GET /:id for the whole record.',
   })
   @ApiResponse({
     status: 200,
-    description: 'List of profile data records',
-    type: [ProfileDataDto],
+    description: 'A page of summaries',
+    type: ProfileDataPageDto,
   })
-  async findAll(@CurrentOrgId() orgId: string) {
-    return this.profileDataService.findAll(orgId);
+  @ApiResponse({ status: 400, description: 'Invalid limit, cursor or q' })
+  async findPage(
+    @CurrentOrgId() orgId: string,
+    @Query() query: ProfileDataQueryDto,
+  ): Promise<ProfileDataPageDto> {
+    return this.profileDataService.findPage(orgId, query);
+  }
+
+  @Get(':id/photo')
+  @Header('Cache-Control', 'private, max-age=31536000, immutable')
+  @ApiOperation({
+    summary: 'Get the uploaded photo (basics.image) of a profile data record',
+    description:
+      'Lists link here with ?v=<updatedAt>, so a changed record gets a new URL and the answer can be cached.',
+  })
+  @ApiQuery({ name: 'v', required: false, type: String })
+  @ApiProduces('image/png', 'image/jpeg')
+  @ApiResponse({
+    status: 200,
+    description: 'The photo',
+    schema: { type: 'string', format: 'binary' },
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'Profile data not found, or it has no uploaded photo',
+  })
+  async findPhoto(
+    @CurrentOrgId() orgId: string,
+    @Param('id') id: string,
+  ): Promise<StreamableFile> {
+    const photo = await this.profileDataService.findPhoto(id, orgId);
+    return new StreamableFile(photo.bytes, { type: photo.type });
   }
 
   @Get(':id')

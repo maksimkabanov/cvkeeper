@@ -427,7 +427,9 @@
     "language": "Resume language",
     "languageHint": "Headings, dates and durations",
     "previewTitle": "Resume preview",
-    "previewFailed": "Could not render the preview. It will retry on the next change."
+    "previewFailed": "Could not render the preview. It will retry on the next change.",
+    "noProfileMatch": "No profile data with this title",
+    "profileFailed": "Could not load the profile data"
   },
   "templates": {
     "title": "Templates",
@@ -437,5 +439,10 @@
     "loadFailed": "Could not load the templates",
     "retry": "Try again",
     "use": "Create a resume with this template"
+  },
+  "lists": {
+    "loadMore": "Show more",
+    "loadMoreFailed": "Could not load more",
+    "retry": "Try again"
   }
 }

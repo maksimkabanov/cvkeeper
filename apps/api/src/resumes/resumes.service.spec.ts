@@ -1,5 +1,6 @@
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
+import { PAGE_LIMIT_DEFAULT } from '../pagination/pagination';
 import { PrismaService } from '../prisma.service';
 import { ResumeSettingsDto } from './dto/resume-settings.dto';
 import { ResumesService } from './resumes.service';
@@ -118,15 +119,91 @@ describe('ResumesService', () => {
     });
   });
 
-  describe('findAll', () => {
-    it('lists resumes of the organization, latest change first', async () => {
-      resume.findMany.mockResolvedValue([record]);
+  describe('findPage', () => {
+    const summaryRow = (id: string, updatedAt: string) => ({
+      id,
+      title: `Resume ${id}`,
+      templateId: 'classic',
+      settings: { accentColor: '#0f766e', tagStyle: 'pill' },
+      updatedAt: new Date(updatedAt),
+      profileDataId: 'pd-1',
+      profileData: { title: 'Backend CV' },
+    });
 
-      await expect(service.findAll(ORG)).resolves.toEqual([record]);
+    it('selects only what a list shows, latest change first', async () => {
+      resume.findMany.mockResolvedValue([
+        summaryRow('rs-2', '2026-01-03'),
+        { ...summaryRow('rs-1', '2026-01-02'), settings: {} },
+      ]);
+
+      await expect(service.findPage(ORG, {})).resolves.toEqual({
+        items: [
+          {
+            id: 'rs-2',
+            title: 'Resume rs-2',
+            templateId: 'classic',
+            accentColor: '#0f766e',
+            updatedAt: new Date('2026-01-03'),
+            profileDataId: 'pd-1',
+            profileDataTitle: 'Backend CV',
+          },
+          expect.objectContaining({ id: 'rs-1', accentColor: null }),
+        ],
+        nextCursor: null,
+      });
       expect(resume.findMany).toHaveBeenCalledWith({
         where: { orgId: ORG },
-        orderBy: { updatedAt: 'desc' },
+        orderBy: [{ updatedAt: 'desc' }, { id: 'desc' }],
+        take: PAGE_LIMIT_DEFAULT + 1,
+        select: {
+          id: true,
+          title: true,
+          templateId: true,
+          settings: true,
+          updatedAt: true,
+          profileDataId: true,
+          profileData: { select: { title: true } },
+        },
       });
+    });
+
+    it('returns a cursor when there are more rows, and continues after it', async () => {
+      resume.findMany.mockResolvedValueOnce([
+        summaryRow('rs-3', '2026-01-04'),
+        summaryRow('rs-2', '2026-01-03'),
+      ]);
+
+      const first = await service.findPage(ORG, { limit: 1 });
+
+      expect(first.items.map((item) => item.id)).toEqual(['rs-3']);
+      expect(first.nextCursor).toEqual(expect.any(String));
+
+      resume.findMany.mockResolvedValueOnce([summaryRow('rs-2', '2026-01-03')]);
+      const second = await service.findPage(ORG, {
+        limit: 1,
+        cursor: first.nextCursor!,
+      });
+
+      expect(second.nextCursor).toBeNull();
+      expect(resume.findMany).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          where: {
+            orgId: ORG,
+            OR: [
+              { updatedAt: { lt: new Date('2026-01-04') } },
+              { updatedAt: new Date('2026-01-04'), id: { lt: 'rs-3' } },
+            ],
+          },
+          take: 2,
+        }),
+      );
+    });
+
+    it('rejects a malformed cursor', async () => {
+      await expect(
+        service.findPage(ORG, { cursor: 'not-a-cursor' }),
+      ).rejects.toBeInstanceOf(BadRequestException);
+      expect(resume.findMany).not.toHaveBeenCalled();
     });
   });
 

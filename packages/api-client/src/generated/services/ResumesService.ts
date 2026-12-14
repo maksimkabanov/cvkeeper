@@ -77,43 +77,51 @@ export class ResumesService {
         });
     }
     /**
-     * Get all resumes of the organization
+     * List resumes of the organization, newest first
+     * Paged by cursor. Items are summaries: GET /:id for the whole resume.
      * @param orgId Organization that owns the resumes, from GET /api/orgs
+     * @param limit Most items to return
+     * @param cursor `nextCursor` of the previous page; omit for the first page
      * @returns any
      * @throws ApiError
      */
-    public static resumesControllerFindAll(
+    public static resumesControllerFindPage(
         orgId: string,
-    ): CancelablePromise<Array<{
-        id: string;
-        title: string;
-        profileDataId: string;
-        templateId: string;
-        orgId: string;
-        createdById: string;
-        createdAt: string;
-        updatedAt: string;
-        settings: {
+        limit: number = 50,
+        cursor?: string,
+    ): CancelablePromise<{
+        items: Array<{
+            id: string;
+            title: string;
+            templateId: string;
             /**
-             * Allow page breaks between lines of a paragraph
+             * settings.accentColor; null when the template default is used
              */
-            splitText?: boolean;
-            tagStyle?: 'plain' | 'pill';
-            accentColor?: string;
-            showPhoto?: boolean;
+            accentColor: string | null;
+            updatedAt: string;
+            profileDataId: string;
             /**
-             * Language of headings, dates and durations
+             * Title of the profile data the resume shows
              */
-            language?: 'en' | 'es' | 'ru';
-        };
-    }>> {
+            profileDataTitle: string;
+        }>;
+        /**
+         * Pass as `cursor` for the next page; null on the last page
+         */
+        nextCursor: string | null;
+    }> {
         return __request(OpenAPI, {
             method: 'GET',
             url: '/api/orgs/{orgId}/resumes',
             path: {
                 'orgId': orgId,
             },
+            query: {
+                'limit': limit,
+                'cursor': cursor,
+            },
             errors: {
+                400: `Invalid limit or cursor`,
                 404: `The user is not a member of the organization`,
             },
         });

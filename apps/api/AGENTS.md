@@ -15,6 +15,22 @@ NestJS core API with Prisma (port 3002). Repository-wide rules are in the root `
 - Protected controllers use `@UseGuards(CommonJwtAuthGuard)` and `@CurrentUserId()` from `@repo/common-auth`; the JWT comes from the `access_token` cookie or a Bearer header.
 - Patterns to follow: `src/profile-data` (CRUD module) and `src/organizations`.
 
+## Lists
+
+- Every list endpoint of something a user can have many of is paged by cursor with `src/pagination/pagination.ts`:
+  query `PageQueryDto` (`limit`, default `PAGE_LIMIT_DEFAULT` = 50, at most `PAGE_LIMIT_MAX` = 100; `cursor`),
+  answer `{ items, nextCursor }` (`nextCursor` null on the last page). The order is always `updatedAt desc, id desc`
+  (`LIST_ORDER`, `afterCursor`, `toPage`), backed by an `(orgId, updatedAt desc, id desc)` index. A malformed cursor
+  gets 400.
+- List items are summaries: select only the fields a list shows, never the whole row (`GET /:id` gives that).
+  `GET .../profile-data` reads its summary fields out of the JSONB document in SQL (`summaryQuery`), so neither the
+  document nor the photo leaves the database; keep the parameters of that query in the order the HTTP test's fake
+  reads them (orgId, title pattern, cursor, row count). It also takes `q`, a case-insensitive title search.
+- An uploaded photo (`basics.image` as a `data:` URL) is served by `GET .../profile-data/:id/photo`; the list links
+  it as `imageUrl` with `?v=<updatedAt>` and the answer is cached as immutable. A photo given as a link stays the
+  link.
+- `GET /api/orgs` is not paged: a user belongs to a handful of organizations.
+
 ## JSON Resume content
 
 - `ProfileData.content` is a JSON Resume v1.0.0 document, validated field by field by the DTOs in `src/profile-data/dto/json-resume.dto.ts` (length and item-count limits in `JSON_RESUME_LIMITS`). Only fields of the specification are accepted: anything else, at any depth, gets 400. The exceptions are cvkeeper fields the spec allows as additional properties: the link between projects and work, `work[].id` (unique in the document) and `projects[].workId` (must name a `work[].id`), both `[A-Za-z0-9_-]` of at most `JSON_RESUME_LIMITS.linkId` characters; and `work[].keywords`, the technologies used at a place of work (same limits as other `keywords`). Do not add other custom fields to these DTOs.

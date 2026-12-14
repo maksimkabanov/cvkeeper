@@ -8,6 +8,7 @@ import {
   Param,
   Patch,
   Post,
+  Query,
   UseGuards,
 } from '@nestjs/common';
 import {
@@ -20,7 +21,13 @@ import {
 import { CommonJwtAuthGuard, CurrentUserId } from '@repo/common-auth';
 import { CurrentOrgId } from '../organizations/current-org.decorator';
 import { OrgMemberGuard } from '../organizations/org-member.guard';
-import { CreateResumeDto, ResumeDto, UpdateResumeDto } from './dto/resume.dto';
+import { PageQueryDto } from '../pagination/pagination';
+import {
+  CreateResumeDto,
+  ResumeDto,
+  ResumePageDto,
+  UpdateResumeDto,
+} from './dto/resume.dto';
 import { ResumesService } from './resumes.service';
 
 @ApiTags('resumes')
@@ -55,10 +62,18 @@ export class ResumesController {
   }
 
   @Get()
-  @ApiOperation({ summary: 'Get all resumes of the organization' })
-  @ApiResponse({ status: 200, type: [ResumeDto] })
-  async findAll(@CurrentOrgId() orgId: string) {
-    return this.resumes.findAll(orgId);
+  @ApiOperation({
+    summary: 'List resumes of the organization, newest first',
+    description:
+      'Paged by cursor. Items are summaries: GET /:id for the whole resume.',
+  })
+  @ApiResponse({ status: 200, type: ResumePageDto })
+  @ApiResponse({ status: 400, description: 'Invalid limit or cursor' })
+  async findPage(
+    @CurrentOrgId() orgId: string,
+    @Query() query: PageQueryDto,
+  ): Promise<ResumePageDto> {
+    return this.resumes.findPage(orgId, query);
   }
 
   @Get(':id')

@@ -229,30 +229,102 @@ export class ProfileDataService {
         });
     }
     /**
-     * Get all profile data records of the organization
+     * List profile data records of the organization, newest first
+     * Paged by cursor. Items are summaries without the document: GET /:id for the whole record.
      * @param orgId Organization that owns the records, from GET /api/orgs
-     * @returns any List of profile data records
+     * @param limit Most items to return
+     * @param cursor `nextCursor` of the previous page; omit for the first page
+     * @param q Only records whose title contains this text, case ignored
+     * @returns any A page of summaries
      * @throws ApiError
      */
-    public static profileDataControllerFindAll(
+    public static profileDataControllerFindPage(
         orgId: string,
-    ): CancelablePromise<Array<{
-        id: string;
-        title: string;
-        content: Record<string, any>;
-        orgId: string;
-        createdById: string;
-        createdAt: string;
-        updatedAt: string;
-    }>> {
+        limit: number = 50,
+        cursor?: string,
+        q?: string,
+    ): CancelablePromise<{
+        items: Array<{
+            id: string;
+            title: string;
+            updatedAt: string;
+            /**
+             * basics.name
+             */
+            name: string | null;
+            /**
+             * basics.label
+             */
+            label: string | null;
+            /**
+             * Where to load basics.image from: its own http(s) URL, or for an uploaded photo the GET .../photo endpoint (versioned by updatedAt, so it can be cached)
+             */
+            imageUrl: string | null;
+            sectionCounts: {
+                skills: number;
+                work: number;
+                /**
+                 * Projects linked to no work entry
+                 */
+                projects: number;
+                education: number;
+                languages: number;
+                certificates: number;
+                awards: number;
+                volunteer: number;
+                publications: number;
+                interests: number;
+                references: number;
+            };
+        }>;
+        /**
+         * Pass as `cursor` for the next page; null on the last page
+         */
+        nextCursor: string | null;
+    }> {
         return __request(OpenAPI, {
             method: 'GET',
             url: '/api/orgs/{orgId}/profile-data',
             path: {
                 'orgId': orgId,
             },
+            query: {
+                'limit': limit,
+                'cursor': cursor,
+                'q': q,
+            },
             errors: {
+                400: `Invalid limit, cursor or q`,
                 404: `The user is not a member of the organization`,
+            },
+        });
+    }
+    /**
+     * Get the uploaded photo (basics.image) of a profile data record
+     * Lists link here with ?v=<updatedAt>, so a changed record gets a new URL and the answer can be cached.
+     * @param id
+     * @param orgId Organization that owns the records, from GET /api/orgs
+     * @param v
+     * @returns binary The photo
+     * @throws ApiError
+     */
+    public static profileDataControllerFindPhoto(
+        id: string,
+        orgId: string,
+        v?: string,
+    ): CancelablePromise<Blob> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/orgs/{orgId}/profile-data/{id}/photo',
+            path: {
+                'id': id,
+                'orgId': orgId,
+            },
+            query: {
+                'v': v,
+            },
+            errors: {
+                404: `Profile data not found, or it has no uploaded photo`,
             },
         });
     }

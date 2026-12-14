@@ -96,8 +96,41 @@
         ]
       },
       "get": {
-        "operationId": "ProfileDataController_findAll",
+        "description": "Paged by cursor. Items are summaries without the document: GET /:id for the whole record.",
+        "operationId": "ProfileDataController_findPage",
         "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Most items to return",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50,
+              "type": "number"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "`nextCursor` of the previous page; omit for the first page",
+            "schema": {
+              "maxLength": 200,
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "Only records whose title contains this text, case ignored",
+            "schema": {
+              "maxLength": 200,
+              "type": "string"
+            }
+          },
           {
             "name": "orgId",
             "required": true,
@@ -110,17 +143,17 @@
         ],
         "responses": {
           "200": {
-            "description": "List of profile data records",
+            "description": "A page of summaries",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/ProfileData"
-                  }
+                  "$ref": "#/components/schemas/ProfileDataPageDto"
                 }
               }
             }
+          },
+          "400": {
+            "description": "Invalid limit, cursor or q"
           },
           "404": {
             "description": "The user is not a member of the organization"
@@ -131,7 +164,71 @@
             "bearer": []
           }
         ],
-        "summary": "Get all profile data records of the organization",
+        "summary": "List profile data records of the organization, newest first",
+        "tags": [
+          "profile-data"
+        ]
+      }
+    },
+    "/api/orgs/{orgId}/profile-data/{id}/photo": {
+      "get": {
+        "description": "Lists link here with ?v=<updatedAt>, so a changed record gets a new URL and the answer can be cached.",
+        "operationId": "ProfileDataController_findPhoto",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "v",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "orgId",
+            "required": true,
+            "in": "path",
+            "description": "Organization that owns the records, from GET /api/orgs",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The photo",
+            "content": {
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/jpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Profile data not found, or it has no uploaded photo"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get the uploaded photo (basics.image) of a profile data record",
         "tags": [
           "profile-data"
         ]
@@ -385,8 +482,31 @@
         ]
       },
       "get": {
-        "operationId": "ResumesController_findAll",
+        "description": "Paged by cursor. Items are summaries: GET /:id for the whole resume.",
+        "operationId": "ResumesController_findPage",
         "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Most items to return",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50,
+              "type": "number"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "`nextCursor` of the previous page; omit for the first page",
+            "schema": {
+              "maxLength": 200,
+              "type": "string"
+            }
+          },
           {
             "name": "orgId",
             "required": true,
@@ -403,13 +523,13 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/ResumeDto"
-                  }
+                  "$ref": "#/components/schemas/ResumePageDto"
                 }
               }
             }
+          },
+          "400": {
+            "description": "Invalid limit or cursor"
           },
           "404": {
             "description": "The user is not a member of the organization"
@@ -420,7 +540,7 @@
             "bearer": []
           }
         ],
-        "summary": "Get all resumes of the organization",
+        "summary": "List resumes of the organization, newest first",
         "tags": [
           "resumes"
         ]
@@ -1300,6 +1420,120 @@
           "updatedAt"
         ]
       },
+      "SectionCountsDto": {
+        "type": "object",
+        "properties": {
+          "skills": {
+            "type": "number"
+          },
+          "work": {
+            "type": "number"
+          },
+          "projects": {
+            "type": "number",
+            "description": "Projects linked to no work entry"
+          },
+          "education": {
+            "type": "number"
+          },
+          "languages": {
+            "type": "number"
+          },
+          "certificates": {
+            "type": "number"
+          },
+          "awards": {
+            "type": "number"
+          },
+          "volunteer": {
+            "type": "number"
+          },
+          "publications": {
+            "type": "number"
+          },
+          "interests": {
+            "type": "number"
+          },
+          "references": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "skills",
+          "work",
+          "projects",
+          "education",
+          "languages",
+          "certificates",
+          "awards",
+          "volunteer",
+          "publications",
+          "interests",
+          "references"
+        ]
+      },
+      "ProfileDataSummaryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "name": {
+            "type": "string",
+            "nullable": true,
+            "description": "basics.name"
+          },
+          "label": {
+            "type": "string",
+            "nullable": true,
+            "description": "basics.label"
+          },
+          "imageUrl": {
+            "type": "string",
+            "nullable": true,
+            "description": "Where to load basics.image from: its own http(s) URL, or for an uploaded photo the GET .../photo endpoint (versioned by updatedAt, so it can be cached)"
+          },
+          "sectionCounts": {
+            "$ref": "#/components/schemas/SectionCountsDto"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "updatedAt",
+          "name",
+          "label",
+          "imageUrl",
+          "sectionCounts"
+        ]
+      },
+      "ProfileDataPageDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProfileDataSummaryDto"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true,
+            "description": "Pass as `cursor` for the next page; null on the last page"
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ]
+      },
       "UpdateProfileDataDto": {
         "type": "object",
         "properties": {
@@ -1428,6 +1662,66 @@
           "createdAt",
           "updatedAt",
           "settings"
+        ]
+      },
+      "ResumeSummaryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "templateId": {
+            "type": "string",
+            "example": "classic"
+          },
+          "accentColor": {
+            "type": "string",
+            "nullable": true,
+            "description": "settings.accentColor; null when the template default is used"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "profileDataId": {
+            "type": "string"
+          },
+          "profileDataTitle": {
+            "type": "string",
+            "description": "Title of the profile data the resume shows"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "templateId",
+          "accentColor",
+          "updatedAt",
+          "profileDataId",
+          "profileDataTitle"
+        ]
+      },
+      "ResumePageDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ResumeSummaryDto"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true,
+            "description": "Pass as `cursor` for the next page; null on the last page"
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
         ]
       },
       "UpdateResumeDto": {

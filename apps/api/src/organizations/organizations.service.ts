@@ -50,7 +50,10 @@ export class OrganizationsService {
 
     const memberships = await this.prisma.membership.findMany({
       where: { userId },
-      include: { organization: true },
+      select: {
+        role: true,
+        organization: { select: { id: true, name: true, type: true } },
+      },
       orderBy: { createdAt: 'asc' },
     });
 

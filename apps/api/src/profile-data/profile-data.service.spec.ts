@@ -1,10 +1,19 @@
-import { ConflictException, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  NotFoundException,
+} from '@nestjs/common';
 import { Prisma } from '../generated/client';
 import { Test } from '@nestjs/testing';
+import { PAGE_LIMIT_DEFAULT } from '../pagination/pagination';
 import { PrismaService } from '../prisma.service';
 import { JsonResumeDto } from './dto/json-resume.dto';
 import { PROFILE_DATA_TITLE_MAX_LENGTH } from './dto/profile-data.dto';
-import { copyTitle, ProfileDataService } from './profile-data.service';
+import {
+  copyTitle,
+  likePattern,
+  ProfileDataService,
+} from './profile-data.service';
 
 const ORG = 'org-1';
 const OTHER_ORG = 'org-2';
@@ -31,6 +40,7 @@ describe('ProfileDataService', () => {
     delete: jest.fn(),
   };
   const resume = { count: jest.fn() };
+  const $queryRaw = jest.fn();
 
   beforeEach(async () => {
     jest.resetAllMocks();
@@ -38,7 +48,10 @@ describe('ProfileDataService', () => {
     const moduleRef = await Test.createTestingModule({
       providers: [
         ProfileDataService,
-        { provide: PrismaService, useValue: { profileData, resume } },
+        {
+          provide: PrismaService,
+          useValue: { profileData, resume, $queryRaw },
+        },
       ],
     }).compile();
 
@@ -80,15 +93,146 @@ describe('ProfileDataService', () => {
     expect(Object.keys(stored)).toEqual(['basics']);
   });
 
-  describe('findAll', () => {
-    it('returns only the organization records, most recently updated first', async () => {
-      profileData.findMany.mockResolvedValue([record]);
+  describe('findPage', () => {
+    const counts = (overrides: Record<string, number> = {}) => ({
+      skills: 0,
+      work: 0,
+      projects: 0,
+      education: 0,
+      languages: 0,
+      certificates: 0,
+      awards: 0,
+      volunteer: 0,
+      publications: 0,
+      interests: 0,
+      references: 0,
+      ...overrides,
+    });
+    const summaryRow = (id: string, updatedAt: string) => ({
+      id,
+      title: `CV ${id}`,
+      updatedAt: new Date(updatedAt),
+      name: 'Jane Doe',
+      label: 'Engineer',
+      imageLink: null,
+      hasPhoto: false,
+      sectionCounts: counts({ work: 2 }),
+    });
+    const sqlOf = () => ($queryRaw.mock.calls[0] as [Prisma.Sql])[0];
 
-      await expect(service.findAll(ORG)).resolves.toEqual([record]);
-      expect(profileData.findMany).toHaveBeenCalledWith({
-        where: { orgId: ORG },
-        orderBy: { updatedAt: 'desc' },
+    it('reads summaries in SQL, without the document', async () => {
+      $queryRaw.mockResolvedValue([summaryRow('pd-1', '2026-01-02')]);
+
+      await expect(service.findPage(ORG, {})).resolves.toEqual({
+        items: [
+          {
+            id: 'pd-1',
+            title: 'CV pd-1',
+            updatedAt: new Date('2026-01-02'),
+            name: 'Jane Doe',
+            label: 'Engineer',
+            imageUrl: null,
+            sectionCounts: counts({ work: 2 }),
+          },
+        ],
+        nextCursor: null,
       });
+      const sql = sqlOf();
+      expect(sql.text).toContain(`"orgId" = $1`);
+      expect(sql.sql).toContain('ORDER BY "updatedAt" DESC, id DESC');
+      expect(sql.sql).not.toMatch(/SELECT \*|SELECT content\b/);
+      expect(sql.values[0]).toBe(ORG);
+      expect(sql.values.at(-1)).toBe(PAGE_LIMIT_DEFAULT + 1);
+    });
+
+    it('links an uploaded photo to the photo endpoint and keeps a link as is', async () => {
+      $queryRaw.mockResolvedValue([
+        { ...summaryRow('pd-2', '2026-01-03'), hasPhoto: true },
+        {
+          ...summaryRow('pd-1', '2026-01-02'),
+          imageLink: 'https://example.com/me.png',
+        },
+      ]);
+
+      const page = await service.findPage(ORG, {});
+
+      expect(page.items.map((item) => item.imageUrl)).toEqual([
+        `/api/orgs/${ORG}/profile-data/pd-2/photo?v=${new Date('2026-01-03').getTime()}`,
+        'https://example.com/me.png',
+      ]);
+    });
+
+    it('pages by cursor', async () => {
+      $queryRaw.mockResolvedValueOnce([
+        summaryRow('pd-3', '2026-01-04'),
+        summaryRow('pd-2', '2026-01-03'),
+      ]);
+      const first = await service.findPage(ORG, { limit: 1 });
+      expect(first.items).toHaveLength(1);
+      expect(first.nextCursor).toEqual(expect.any(String));
+
+      $queryRaw.mockResolvedValueOnce([]);
+      await service.findPage(ORG, { limit: 1, cursor: first.nextCursor! });
+      const sql = ($queryRaw.mock.calls[1] as [Prisma.Sql])[0];
+      expect(sql.sql).toContain('("updatedAt", id) <');
+      expect(sql.values).toEqual(
+        expect.arrayContaining([new Date('2026-01-04'), 'pd-3', 2]),
+      );
+    });
+
+    it('filters by title with LIKE wildcards escaped', async () => {
+      $queryRaw.mockResolvedValue([]);
+
+      await service.findPage(ORG, { q: ' 100%_ ' });
+
+      const sql = sqlOf();
+      expect(sql.sql).toContain('title ILIKE');
+      expect(sql.values).toContain('%100\\%\\_%');
+    });
+
+    it('rejects a malformed cursor', async () => {
+      await expect(
+        service.findPage(ORG, { cursor: 'bm90LWpzb24' }),
+      ).rejects.toBeInstanceOf(BadRequestException);
+      expect($queryRaw).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('likePattern', () => {
+    it('escapes wildcards and backslashes', () => {
+      expect(likePattern('a%b_c\\d')).toBe('%a\\%b\\_c\\\\d%');
+    });
+  });
+
+  describe('findPhoto', () => {
+    it('decodes an uploaded photo of the organization record', async () => {
+      profileData.findFirst.mockResolvedValue({
+        content: { basics: { image: 'data:image/png;base64,iVBORw==' } },
+      });
+
+      const photo = await service.findPhoto('pd-1', ORG);
+
+      expect(photo.type).toBe('image/png');
+      expect(photo.bytes).toEqual(Buffer.from('iVBORw==', 'base64'));
+      expect(profileData.findFirst).toHaveBeenCalledWith({
+        where: { id: 'pd-1', orgId: ORG },
+        select: { content: true },
+      });
+    });
+
+    it.each([
+      ['a missing record', null],
+      ['no image', { content: { basics: {} } }],
+      [
+        'an image link',
+        { content: { basics: { image: 'https://example.com/me.png' } } },
+      ],
+    ])('answers 404 for %s', async (_case, found) => {
+      profileData.findFirst.mockResolvedValue(found);
+
+      await expect(service.findPhoto('pd-1', ORG)).rejects.toBeInstanceOf(
+        NotFoundException,
+      );
     });
   });
 

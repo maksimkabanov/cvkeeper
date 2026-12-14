@@ -4,6 +4,28 @@ import type { RenderTemplatesService, ResumesService } from "@repo/api-client";
 export type Resume = Awaited<
   ReturnType<typeof ResumesService.resumesControllerFindOne>
 >;
+
+/** What the list of resumes shows of one (`GET .../resumes`). */
+export type ResumeSummary = Awaited<
+  ReturnType<typeof ResumesService.resumesControllerFindPage>
+>["items"][number];
+
+/**
+ * The list summary of a whole resume the api returned after a change
+ * (duplicate), so the list updates without loading again.
+ */
+export function resumeSummaryOf(resume: Resume, profileDataTitle: string): ResumeSummary {
+  return {
+    id: resume.id,
+    title: resume.title,
+    templateId: resume.templateId,
+    accentColor: resume.settings.accentColor ?? null,
+    updatedAt: resume.updatedAt,
+    profileDataId: resume.profileDataId,
+    profileDataTitle,
+  } as ResumeSummary;
+}
+
 export type ResumeSettings = Resume["settings"];
 
 /** A template of the renderer's catalog (`GET /api/render/templates`). */
