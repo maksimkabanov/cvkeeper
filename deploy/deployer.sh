@@ -2,7 +2,12 @@
 # Entry point of the deployer service (deploy/docker-compose.yml). Every DEPLOY_INTERVAL seconds it
 # fast-forwards this checkout to origin/main, pulls the images and updates every service whose image or
 # configuration changed. It leaves itself out: after a change to the deployer service run
-# `docker compose up -d deployer` by hand.
+# `docker compose up -d deployer` by hand. A change to this script takes effect on its own: the deployer
+# restarts it once the checkout has the new version.
+#
+# The checkout moves to a commit only once CI has pushed that commit's images (`sha-<commit>`), and the
+# services run exactly those images, so the compose file and the images always come from the same commit.
+# IMAGE_TAG in .env (a rollback) overrides that: the checkout then follows origin/main right away.
 #
 # A service is updated without downtime (a rolling update): a container of the new version starts next to the
 # old one, and only once it is healthy does the old one stop. The gateway and the tunnel find both through
@@ -131,9 +136,45 @@ remove_orphans() {
     done
 }
 
+# Whether .env pins the images to a tag (a rollback, see deploy/README.md)
+pinned() {
+  grep -q '^IMAGE_TAG=..*' .env 2>/dev/null
+}
+
+# The images of a commit's compose file that CI builds (tagged sha-<commit>) and GHCR does not have yet
+missing_images() {
+  git -C .. show "$1:deploy/docker-compose.yml" |
+    IMAGE_TAG="sha-$1" docker compose --project-directory . -f - config --images |
+    grep ":sha-$1\$" |
+    while read -r image; do
+      docker manifest inspect "$image" >/dev/null 2>&1 || echo "$image"
+    done
+}
+
+# Moves the checkout to origin/main, unless CI has not pushed the images of that commit yet
+waiting_for=""
+follow_main() {
+  git -C .. fetch --quiet origin main || { log "git fetch failed"; return; }
+  target=$(git -C .. rev-parse origin/main)
+  if [ "$target" != "$(git -C .. rev-parse HEAD)" ] && ! pinned; then
+    missing=$(missing_images "$target")
+    if [ -n "$missing" ]; then
+      # shellcheck disable=SC2086
+      [ "$target" = "$waiting_for" ] \
+        || log "waiting for the images of $(git -C .. rev-parse --short "$target"):" $missing
+      waiting_for=$target
+      return
+    fi
+  fi
+  git -C .. reset --quiet --hard "$target" || log "git reset failed"
+}
+
 apk add --no-cache git >/dev/null || { log "cannot install git"; exit 1; }
 # The checkout belongs to the host user
 git config --global --add safe.directory '*'
+
+# This script as it started; once the checkout has another version, the deployer restarts with it
+script=$(cat "$0")
 
 last=""
 failed=""
@@ -142,8 +183,17 @@ retry_rounds=${DEPLOY_RETRY_ROUNDS:-10}
 skipped=0
 
 while true; do
-  git -C .. fetch --quiet origin main && git -C .. reset --quiet --hard origin/main \
-    || log "git update failed"
+  follow_main
+  if [ "$(cat "$0")" != "$script" ]; then
+    log "deployer.sh changed, restarting it"
+    exec sh "$0"
+  fi
+  # The images of the checked-out commit, unless .env pins a tag
+  if pinned; then
+    unset IMAGE_TAG
+  else
+    export IMAGE_TAG="sha-$(git -C .. rev-parse HEAD)"
+  fi
 
   # In the order compose starts them, so dependencies are updated first
   services=$(docker compose config --services | grep -vx deployer)
