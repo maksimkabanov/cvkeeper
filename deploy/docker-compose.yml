@@ -7,6 +7,16 @@ name: cvkeeper-prod
 volumes:
   postgres_data:
 
+# Timing of the app healthchecks. The deployer starts a new container next to the old one and stops the old one only
+# once the new one is healthy (deploy/deployer.sh), so a deploy never leaves a service without a running container.
+x-health: &health
+  interval: 5s
+  timeout: 3s
+  retries: 3
+  # auth and api apply their migrations before they listen
+  start_period: 120s
+  start_interval: 2s
+
 services:
   # The production database: its own container and volume. Not published to the host.
   # init-dbs.sql creates cvkeeper_api and cvkeeper_auth on first start only.
@@ -64,6 +74,9 @@ services:
       - SMTP_USER=${SMTP_USER:?SMTP_USER is required}
       - SMTP_PASS=${SMTP_PASS:?SMTP_PASS is required}
       - MAIL_FROM=${MAIL_FROM:?MAIL_FROM is required}
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/health').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      <<: *health
     depends_on:
       postgres:
         condition: service_healthy
@@ -77,6 +90,9 @@ services:
     environment:
       - DATABASE_URL=postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/cvkeeper_api
       - JWT_PUBLIC_KEY=${JWT_PUBLIC_KEY:?JWT_PUBLIC_KEY is required}
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3002/').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      <<: *health
     depends_on:
       postgres:
         condition: service_healthy
@@ -91,18 +107,27 @@ services:
     init: true
     environment:
       - JWT_PUBLIC_KEY=${JWT_PUBLIC_KEY:?JWT_PUBLIC_KEY is required}
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3004/health').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      <<: *health
     networks:
       - app-network
 
   web:
     image: ghcr.io/maksimkabanov/cvkeeper-web:${IMAGE_TAG:-main}
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      <<: *health
     networks:
       - app-network
 
   workplace:
     image: ghcr.io/maksimkabanov/cvkeeper-workplace:${IMAGE_TAG:-main}
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8080/workplace/"]
+      <<: *health
     networks:
       - app-network
 
@@ -112,6 +137,9 @@ services:
     restart: unless-stopped
     environment:
       URLS: "[{ url: '/docs/auth/', name: 'Auth Service' }, { url: '/docs/core/', name: 'Core API' }]"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8080/"]
+      <<: *health
     networks:
       - app-network
 
@@ -119,6 +147,9 @@ services:
   gateway:
     image: ghcr.io/maksimkabanov/cvkeeper-gateway:${IMAGE_TAG:-main}
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1/gateway-health"]
+      <<: *health
     depends_on:
       - web
       - workplace
@@ -130,13 +161,22 @@ services:
       - app-network
 
   # Outbound-only connection to Cloudflare that sends all traffic of the tunnel to the gateway.
+  # Pinned: every new image restarts the tunnel connector, so update it on purpose. During a deploy a second connector
+  # runs next to the old one; Cloudflare sends traffic to both until the old one drains and stops.
   cloudflared:
-    image: cloudflare/cloudflared:latest
+    image: cloudflare/cloudflared:2026.12.0
     restart: unless-stopped
     command: tunnel --no-autoupdate run
+    # Lets the old connector drain open requests (its default grace period is 30 s)
+    stop_grace_period: 40s
     environment:
       - TUNNEL_TOKEN=${TUNNEL_TOKEN:?TUNNEL_TOKEN is required, see deploy/README.md}
       - TUNNEL_URL=http://gateway:80
+      # The /ready endpoint the healthcheck asks: healthy once the connector is registered with Cloudflare
+      - TUNNEL_METRICS=127.0.0.1:20241
+    healthcheck:
+      test: ["CMD", "cloudflared", "tunnel", "ready"]
+      <<: *health
     depends_on:
       - gateway
     networks:

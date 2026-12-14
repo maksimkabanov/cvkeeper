@@ -11,10 +11,37 @@ Nothing on the server listens to the internet: a Cloudflare Tunnel connects out 
    `renderer`, `web`, `workplace` and `gateway` and pushes them to GHCR as
    `ghcr.io/maksimkabanov/cvkeeper-<app>:main` and `:sha-<commit>`.
 3. The `deployer` container on the server checks every minute: it resets its checkout to `origin/main`, pulls the
-   images and, when something changed, runs `docker compose up -d`, which recreates only the changed services.
+   images and updates every service whose image or configuration changed, one at a time, without downtime (below).
    `auth` and `api` apply their Prisma migrations on start.
 
 So a merge goes live a few minutes after CI turns green. `docker compose logs -f deployer` shows each deploy.
+
+### Deploys without downtime
+
+`docker compose up -d` stops a container before it starts its replacement, so the site would be down for a few
+seconds on every deploy. `deployer.sh` does a rolling update instead:
+
+1. It starts a container of the new version next to the old one (`docker compose up --no-recreate --scale <service>=2`).
+2. It waits until the new one passes its healthcheck (every service in `docker-compose.yml` has one). If it does not
+   within 3 minutes, the new container is removed, the old one keeps serving, the log shows why, and the version is
+   tried again after 10 rounds or on the next change.
+3. It waits 10 s, longer than the gateway caches a name, then stops the old container (gracefully, then removes it).
+
+Meanwhile a name resolves to both containers: the gateway retries a request on the other one if it hits the stopped
+container (`apps/gateway/nginx.conf`), and `cloudflared` finds both gateways. A second tunnel connector is fine too:
+Cloudflare sends traffic to every connected one. `postgres` and `backup` must never run twice, so they are recreated
+the plain way; a change to them still means a short outage.
+
+Two rules follow from it:
+
+- **Migrations must be backward compatible.** For a few seconds the old and the new `api` (or `auth`) run against the
+  migrated database together. Add first (a nullable column, a new table), remove in a later release once no running
+  code uses it.
+- **`cloudflared` is pinned** to a version: a new image restarts the connector, so update its tag on purpose.
+
+Measured on a copy of the stack under constant load through the gateway: the rolling update of all seven app services
+dropped none of 44,713 requests; recreating `web`, `gateway` and `api` the old way failed 109 requests (502, 504,
+refused connections).
 
 ## Containers
 
@@ -111,6 +138,7 @@ Run these in `~/cvkeeper-deploy/deploy`:
 - Roll back: set `IMAGE_TAG=sha-<commit>` in `.env`; the deployer applies it within a minute. Remove it to follow
   `main` again.
 - After a change to the `deployer` service itself: `docker compose up -d deployer` (it never recreates itself).
+  `deployer.sh` is read when the container starts, so a change to it needs `docker compose restart deployer`.
 - Restore a dump, e.g. of the api database (stop the apps first with `docker compose stop deployer auth api`):
 
   ```bash
