@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "@repo/i18n";
 import { Button } from "./ui/button";
+import { Input } from "./ui/input";
 import {
   Card,
   CardContent,
@@ -54,8 +55,8 @@ type Mode = "login" | "register" | "verify" | "forgot" | "reset";
 /** Seconds before another code can be requested; matches the server. */
 const RESEND_COOLDOWN_S = 60;
 
-const inputClass =
-  "flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm";
+/** As tall as the submit button */
+const inputClass = "h-10";
 
 function Field({
   label,
@@ -223,7 +224,7 @@ export function AuthCard({
 
           {mode === "register" && (
             <Field label={t("authCard.nameLabel")}>
-              <input
+              <Input
                 type="text"
                 required
                 autoComplete="name"
@@ -237,7 +238,7 @@ export function AuthCard({
 
           {(mode === "login" || mode === "register" || mode === "forgot") && (
             <Field label={t("authCard.emailLabel")}>
-              <input
+              <Input
                 type="email"
                 required
                 autoComplete="email"
@@ -251,7 +252,7 @@ export function AuthCard({
 
           {usesCode && (
             <Field label={t("authCard.codeLabel")}>
-              <input
+              <Input
                 type="text"
                 required
                 inputMode="numeric"
@@ -261,7 +262,7 @@ export function AuthCard({
                 placeholder="000000"
                 value={code}
                 onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
-                className={`${inputClass} text-center font-mono text-lg tracking-[0.5em]`}
+                className={`${inputClass} text-center font-mono text-lg tracking-[0.5em] md:text-lg`}
                 disabled={loading}
                 autoFocus
               />
@@ -276,7 +277,7 @@ export function AuthCard({
                   : t("authCard.passwordLabel")
               }
             >
-              <input
+              <Input
                 type="password"
                 required
                 minLength={6}
@@ -293,7 +294,7 @@ export function AuthCard({
 
           {mode === "reset" && (
             <Field label={t("authCard.repeatPasswordLabel")}>
-              <input
+              <Input
                 type="password"
                 required
                 minLength={6}
