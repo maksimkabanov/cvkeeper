@@ -81,21 +81,26 @@ describe('RenderService', () => {
             data: SAMPLE_RESUME,
           });
           expect(html).toContain(
-            'React<span class="cv-sep">,</span></li> <li class="cv-tag">TypeScript',
+            'React</span><span class="cv-sep">,</span></li> <li class="cv-tag"><span class="cv-tag-text">TypeScript',
           );
           // The last tag of a list has no comma after it.
           expect(html).toContain(
-            '<li class="cv-tag">Micro-frontends</li></ul>',
+            '<span class="cv-tag-text">Micro-frontends</span></li></ul>',
           );
         },
       );
 
-      it('keeps the commas between pills in the printed text', () => {
+      it('shows the commas between pills on the page', () => {
         const css = library.get(templateId)?.css ?? '';
-        const rule = /\.cv-sep\s*\{([^}]*)\}/.exec(css)?.[1] ?? '';
-        expect(rule).toContain('color: transparent');
-        // Each of these drops the comma from the text of the PDF.
-        expect(rule).not.toMatch(/display:\s*none|opacity|font-size|overflow/);
+        const rules = [...css.matchAll(/\.cv-sep\s*\{([^}]*)\}/g)]
+          .map((match) => match[1])
+          .join(';');
+        expect(rules).toContain('color');
+        // Each of these hides the comma on the page, and some drop it from
+        // the text of the PDF too.
+        expect(rules).not.toMatch(
+          /transparent|width:\s*0|display:\s*none|opacity|font-size|overflow|transform/,
+        );
       });
 
       it('names the network of every profile', () => {

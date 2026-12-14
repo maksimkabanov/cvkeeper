@@ -73,8 +73,9 @@ Repository-wide rules are in the root `AGENTS.md`.
   model does not expose them), `skills[].level` (not supported yet) and `meta`. A field added to the view model goes into all templates at once.
 - Templates are read by applicant tracking systems from the PDF's text, so whatever a parser needs must be text in
   the page, not CSS: tags (skills, technologies, courses, languages) have a real comma in a `.cv-sep` span after
-  every tag but the last, which pills keep as `color: transparent` with no width (`display: none`, `opacity`,
-  `font-size: 0` and clipping drop it from the PDF); list bullets are a `•` in `::before`, not a list marker;
+  every tag but the last. With pills the pill is the inner `.cv-tag-text` and the comma stays visible after it, since
+  some readers (AI screeners) look at the page as an image; never hide it (`transparent`, `display: none`,
+  `opacity`, `font-size: 0` and clipping hide it or drop it from the PDF). List bullets are a `•` in `::before`, not a list marker;
   profiles show their link without the scheme, else `Network: username`, never a bare username next to an icon;
   section headings carry no wide `letter-spacing`, which turns `SUMMARY` into `S U M M A R Y`. After a change, print
   the sample resume and read it back with `pdftotext` (poppler).
