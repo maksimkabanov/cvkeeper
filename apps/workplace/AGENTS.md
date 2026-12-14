@@ -7,6 +7,8 @@ The signed-in app (Vite + React, served under `/workplace`). Repository-wide rul
 - Pages use shadcn components from `@repo/ui`.
 - The profile editor (`src/features/profile-data`, pages `profiles` and `profile-editor`) and the resumes
   (`src/features/resumes`, pages `resumes` and `resume-editor`) use Mantine (`@mantine/core`, `modals`, `notifications`, loaded as the CSS layer `mantine` between Tailwind's `base` and `utilities`) and `@dnd-kit` for sortable lists and tags.
+- Mantine's theme is `src/theme.ts`. It gives every text field the `md` size (16px font): iOS Safari zooms the page in
+  on focus of a smaller one, which also misplaces the caret in modals. Do not set `size="xs"` or `"sm"` on a text field.
 
 - The profile editor's section forms live in `src/features/profile-data/components/sections/`: plain list sections are
   entries of `LIST_SECTIONS` (`definitions.ts`) drawn by one generic form; `basics`, `work` and `projects` have their
