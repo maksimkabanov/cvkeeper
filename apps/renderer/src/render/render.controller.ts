@@ -31,6 +31,10 @@ export class RenderController {
   @Post('preview')
   @HttpCode(HttpStatus.OK)
   @Header('Content-Type', 'text/html; charset=utf-8')
+  // Keeps proxies from rewriting the document: Cloudflare's Email Address
+  // Obfuscation would replace emails with "[email protected]" and a decoding
+  // script that cannot load in the sandboxed preview iframe.
+  @Header('Cache-Control', 'no-transform')
   @ApiOperation({
     summary: 'Render resume data with a template as a paged HTML document',
     description:
