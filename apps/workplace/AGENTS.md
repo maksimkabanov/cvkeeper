@@ -12,6 +12,11 @@ The signed-in app (Vite + React, served under `/workplace`). Repository-wide rul
   On the shadcn side the same comes from `Input` of `@repo/ui` (16px below `md`, 14px above): use it rather than a
   styled `<input>`.
 
+- Every page must work on a 375 px phone. Mantine's breakpoints (`sm` 48em, `md` 62em, `lg` 75em) differ from
+  Tailwind's (`md` 768 px, `lg` 1024 px): when one layout switches at a breakpoint, show and hide its parts with the
+  same system's classes, not Tailwind's `md:` for one part and Mantine's `visibleFrom="md"` for the other.
+- On phones and tablets (below `lg`) the profile editor picks its section with a `Select` and previous/next buttons;
+  the column of sections appears from `lg`. The move and remove buttons of a list item become one menu below `sm`.
 - The profile editor's section forms live in `src/features/profile-data/components/sections/`: plain list sections are
   entries of `LIST_SECTIONS` (`definitions.ts`) drawn by one generic form; `basics`, `work` and `projects` have their
   own files. Add a plain list section as a `LIST_SECTIONS` entry, not a new file.

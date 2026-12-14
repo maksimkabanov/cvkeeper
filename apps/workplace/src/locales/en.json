@@ -3,7 +3,8 @@
     "delete": "delete"
   },
   "nav": {
-    "main": "Main"
+    "main": "Main",
+    "language": "Language"
   },
   "authCard": {
     "loginTitle": "Sign in to your account",
@@ -158,7 +159,8 @@
       "addLine": "Add line",
       "collapseAll": "Collapse all",
       "expandAll": "Expand all",
-      "moveTo": "Move to…"
+      "moveTo": "Move to…",
+      "actions": "Actions"
     },
     "issues": {
       "unknownField": "Not a JSON Resume field",
@@ -379,6 +381,11 @@
         "add": "Add reference",
         "empty": "No references yet."
       }
+    },
+    "sectionNav": {
+      "label": "Section",
+      "previous": "Previous section",
+      "next": "Next: {section}"
     }
   },
   "resumes": {

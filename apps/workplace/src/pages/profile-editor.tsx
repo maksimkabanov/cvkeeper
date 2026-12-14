@@ -14,6 +14,7 @@ import {
   Menu,
   NavLink,
   Paper,
+  Select,
   Stack,
   Text,
   TextInput,
@@ -24,6 +25,9 @@ import { modals } from "@mantine/modals";
 import { notifications } from "@mantine/notifications";
 import {
   ArrowLeft,
+  ArrowRight,
+  ChevronLeft,
+  ChevronRight,
   Download,
   FileUp,
   MoreHorizontal,
@@ -190,8 +194,11 @@ export function ProfileEditorPage() {
     downloadText(fileName, text);
   };
 
-  const selectSection = (next: SectionId) =>
+  const selectSection = (next: SectionId) => {
     setSearchParams(next === "basics" ? {} : { section: next }, { replace: true });
+    // The new section starts at its top, not where the last one was scrolled to
+    window.scrollTo({ top: 0 });
+  };
 
   if (loadError) {
     return (
@@ -222,6 +229,18 @@ export function ProfileEditorPage() {
   const sectionHasIssues = (sectionId: SectionId) =>
     issues.some((issue) => sectionOfIssue(content, issue.path) === sectionId);
 
+  const position = SECTION_IDS.indexOf(section);
+  const previous = SECTION_IDS[position - 1];
+  const next = SECTION_IDS[position + 1];
+  const sectionTitle = (sectionId: SectionId) =>
+    tr(`profileEditor.sections.${sectionId}.title`);
+  const sectionNext = next ? tr("profileEditor.sectionNav.next", { section: sectionTitle(next) }) : "";
+  const sectionOptions = SECTION_IDS.map((sectionId) => ({
+    value: sectionId,
+    label: sectionTitle(sectionId),
+  }));
+  const CurrentIcon = SECTION_ICONS[section];
+
   return (
     <Stack gap="md" maw={1200}>
       {/* Toolbar: back, title, state, actions */}
@@ -231,40 +250,43 @@ export function ProfileEditorPage() {
         p="sm"
         className="sticky top-0 z-20 bg-background/95 backdrop-blur"
       >
-        <Group gap="sm" wrap="nowrap">
-          <Tooltip label={tr("profileEditor.back")}>
-            <ActionIcon
-              variant="subtle"
-              color="gray"
+        {/* On phones the actions move under the title, so the title stays readable */}
+        <Group gap="sm" className="gap-y-1.5">
+          <Group gap="sm" wrap="nowrap" className="min-w-0 flex-[1_1_14rem]">
+            <Tooltip label={tr("profileEditor.back")}>
+              <ActionIcon
+                variant="subtle"
+                color="gray"
+                size="lg"
+                onClick={() => confirmDiscard(() => navigate("/profiles"))}
+                aria-label={tr("profileEditor.back")}
+              >
+                <ArrowLeft size={18} />
+              </ActionIcon>
+            </Tooltip>
+            <TextInput
+              value={title}
+              onChange={(event) => setTitle(event.currentTarget.value)}
+              maxLength={titleSchema.maxLength}
+              variant="unstyled"
               size="lg"
-              onClick={() => confirmDiscard(() => navigate("/profiles"))}
-              aria-label={tr("profileEditor.back")}
-            >
-              <ArrowLeft size={18} />
-            </ActionIcon>
-          </Tooltip>
-          <TextInput
-            value={title}
-            onChange={(event) => setTitle(event.currentTarget.value)}
-            maxLength={titleSchema.maxLength}
-            variant="unstyled"
-            size="lg"
-            fw={600}
-            placeholder={tr("profiles.titleLabel")}
-            error={titleMissing ? tr("profileEditor.titleRequired") : undefined}
-            aria-label={tr("profiles.titleLabel")}
-            style={{ flex: 1, minWidth: 0 }}
-          />
-          {dirty ? (
-            <Badge color="orange" variant="light" className="shrink-0">
-              {tr("profileEditor.unsaved")}
-            </Badge>
-          ) : (
-            <Badge color="green" variant="light" className="shrink-0">
-              {tr("profileEditor.allSaved")}
-            </Badge>
-          )}
-          <Group gap={6} wrap="nowrap" className="shrink-0">
+              fw={600}
+              placeholder={tr("profiles.titleLabel")}
+              error={titleMissing ? tr("profileEditor.titleRequired") : undefined}
+              aria-label={tr("profiles.titleLabel")}
+              style={{ flex: 1, minWidth: 0 }}
+            />
+          </Group>
+          <Group gap={6} wrap="nowrap" ml="auto" className="shrink-0">
+            {dirty ? (
+              <Badge color="orange" variant="light" className="shrink-0">
+                {tr("profileEditor.unsaved")}
+              </Badge>
+            ) : (
+              <Badge color="green" variant="light" className="shrink-0">
+                {tr("profileEditor.allSaved")}
+              </Badge>
+            )}
             <FileButton onChange={onImport} accept="application/json,.json">
               {(props) => (
                 <Button {...props} variant="default" size="sm" leftSection={<FileUp size={15} />} visibleFrom="sm">
@@ -329,15 +351,70 @@ export function ProfileEditorPage() {
         </Alert>
       )}
 
-      <div className="flex flex-col gap-4 md:flex-row md:items-start">
-        {/* Section navigation */}
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-start">
+        {/* Section navigation on phones and tablets: a picker with the previous and next section */}
+        <Group gap={6} wrap="nowrap" className="lg:hidden">
+          <ActionIcon
+            variant="default"
+            size="input-md"
+            onClick={() => previous && selectSection(previous)}
+            disabled={!previous}
+            aria-label={tr("profileEditor.sectionNav.previous")}
+          >
+            <ChevronLeft size={18} />
+          </ActionIcon>
+          <Select
+            data={sectionOptions}
+            value={section}
+            onChange={(value) => isSection(value) && selectSection(value)}
+            allowDeselect={false}
+            withCheckIcon={false}
+            aria-label={tr("profileEditor.sectionNav.label")}
+            leftSection={<CurrentIcon size={16} />}
+            renderOption={({ option }) => {
+              const sectionId = option.value as SectionId;
+              const Icon = SECTION_ICONS[sectionId];
+              const count = sectionCount(sectionId);
+              return (
+                <Group gap="sm" wrap="nowrap" w="100%">
+                  <Indicator color="red" size={7} offset={2} disabled={!sectionHasIssues(sectionId)}>
+                    <Icon size={16} />
+                  </Indicator>
+                  <Text size="sm" style={{ flex: 1 }}>
+                    {option.label}
+                  </Text>
+                  {count !== undefined && (
+                    <Badge size="xs" variant="light" color="gray" circle>
+                      {count}
+                    </Badge>
+                  )}
+                </Group>
+              );
+            }}
+            comboboxProps={{ shadow: "md" }}
+            maxDropdownHeight={400}
+            style={{ flex: 1, minWidth: 0 }}
+            error={sectionHasIssues(section) || undefined}
+          />
+          <ActionIcon
+            variant="default"
+            size="input-md"
+            onClick={() => next && selectSection(next)}
+            disabled={!next}
+            aria-label={sectionNext || tr("profileEditor.sectionNav.label")}
+          >
+            <ChevronRight size={18} />
+          </ActionIcon>
+        </Group>
+
+        {/* Section navigation on wide screens: a column of every section */}
         <Paper
           withBorder
           radius="lg"
           p={6}
-          className="md:sticky md:top-20 md:max-h-[calc(100vh-6rem)] md:w-60 md:shrink-0 md:overflow-y-auto"
+          className="sticky top-20 hidden max-h-[calc(100vh-6rem)] w-60 shrink-0 overflow-y-auto lg:block"
         >
-          <div className="flex gap-1 overflow-x-auto md:flex-col">
+          <div className="flex flex-col gap-1">
             {SECTION_IDS.map((sectionId) => {
               const Icon = SECTION_ICONS[sectionId];
               const count = sectionCount(sectionId);
@@ -364,7 +441,7 @@ export function ProfileEditorPage() {
                       </Badge>
                     )
                   }
-                  className="shrink-0 rounded-md md:shrink"
+                  className="rounded-md"
                   style={{ whiteSpace: "nowrap" }}
                 />
               );
@@ -377,6 +454,17 @@ export function ProfileEditorPage() {
           <ResumeFormProvider content={content} change={change} update={update} issues={issues}>
             <SectionForm key={section} id={section} />
           </ResumeFormProvider>
+          {next && (
+            <Group justify="flex-end" mt="lg" className="lg:hidden">
+              <Button
+                variant="light"
+                rightSection={<ArrowRight size={16} />}
+                onClick={() => selectSection(next)}
+              >
+                {sectionNext}
+              </Button>
+            </Group>
+          )}
         </Paper>
       </div>
     </Stack>

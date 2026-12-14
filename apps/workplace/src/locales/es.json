@@ -3,7 +3,8 @@
     "delete": "eliminar"
   },
   "nav": {
-    "main": "Main"
+    "main": "Main",
+    "language": "Idioma"
   },
   "authCard": {
     "loginTitle": "Iniciar sesión en tu cuenta",
@@ -158,7 +159,8 @@
       "addLine": "Añadir línea",
       "collapseAll": "Contraer todo",
       "expandAll": "Expandir todo",
-      "moveTo": "Mover a…"
+      "moveTo": "Mover a…",
+      "actions": "Acciones"
     },
     "issues": {
       "unknownField": "No es un campo de JSON Resume",
@@ -379,6 +381,11 @@
         "add": "Añadir referencia",
         "empty": "Aún no hay referencias."
       }
+    },
+    "sectionNav": {
+      "label": "Sección",
+      "previous": "Sección anterior",
+      "next": "Siguiente: {section}"
     }
   },
   "resumes": {
