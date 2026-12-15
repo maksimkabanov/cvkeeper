@@ -11,7 +11,7 @@ import { useProfileT } from "../../i18n";
 import { ArrayEditor } from "../array-editor";
 import { useResumeDocument } from "../resume-form";
 import { join, period, sectionOf, str, type Item } from "./definitions";
-import { ItemFields, SectionHeader } from "./item-fields";
+import { ItemFields } from "./item-fields";
 import { MoveProjectMenu } from "./projects-section";
 
 /** Fields of a project done at a work entry: its company is the entry. */
@@ -108,30 +108,27 @@ export function WorkSectionForm() {
   const section = sectionOf("work");
 
   return (
-    <Stack gap="md">
-      <SectionHeader id="work" />
-      <ArrayEditor<Item>
-        path={["work"]}
-        createItem={() => ({ id: newWorkId() })}
-        addLabel={tr("profileEditor.sections.work.add")}
-        emptyText={tr("profileEditor.sections.work.empty")}
-        itemTitle={(item) => section.heading(item, tr("profileEditor.present"))}
-        onRemove={removeWithPrompt}
-        issuePaths={(index) =>
-          projectsOf(content, content.work?.[index]?.id).map((project) => ["projects", project])
-        }
-        renderItem={(index) => (
-          <>
-            <ItemFields
-              section="work"
-              base={["work", index]}
-              fields={section.fields}
-              handlers={{ name: (name) => update((doc) => renameWork(doc, index, name)) }}
-            />
-            <WorkProjects workIndex={index} />
-          </>
-        )}
-      />
-    </Stack>
+    <ArrayEditor<Item>
+      path={["work"]}
+      createItem={() => ({ id: newWorkId() })}
+      addLabel={tr("profileEditor.sections.work.add")}
+      emptyText={tr("profileEditor.sections.work.empty")}
+      itemTitle={(item) => section.heading(item, tr("profileEditor.present"))}
+      onRemove={removeWithPrompt}
+      issuePaths={(index) =>
+        projectsOf(content, content.work?.[index]?.id).map((project) => ["projects", project])
+      }
+      renderItem={(index) => (
+        <>
+          <ItemFields
+            section="work"
+            base={["work", index]}
+            fields={section.fields}
+            handlers={{ name: (name) => update((doc) => renameWork(doc, index, name)) }}
+          />
+          <WorkProjects workIndex={index} />
+        </>
+      )}
+    />
   );
 }

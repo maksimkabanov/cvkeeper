@@ -386,6 +386,20 @@
       "label": "Section",
       "previous": "Previous section",
       "next": "Next: {section}"
+    },
+    "json": {
+      "edit": "Edit as JSON",
+      "label": "JSON editor",
+      "syntax": "Not valid JSON: line {line}, column {column}",
+      "invalid": "Not saved: fix the errors",
+      "more": "And {count} more",
+      "photoHidden": "The uploaded photo is not shown here and stays as it is. Change it in the form.",
+      "loadFailed": "Could not load the JSON editor. Check the connection or reload the page.",
+      "finishFirst": "Save or cancel the JSON changes first",
+      "leaveTitle": "Leave without saving the JSON?",
+      "leaveText": "The changes you made in the JSON editor will be lost.",
+      "leave": "Leave",
+      "stay": "Stay"
     }
   },
   "resumes": {

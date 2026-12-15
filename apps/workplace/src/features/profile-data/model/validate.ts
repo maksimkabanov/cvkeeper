@@ -149,6 +149,16 @@ export function validateResume(value: unknown): ResumeIssue[] {
 }
 
 /**
+ * Checks one part of a resume, e.g. a section or an item of it, against the
+ * schema of that part. Issue paths start at the part: `[2].name`, `name`.
+ */
+export function validatePart(value: unknown, schema: SchemaObject): ResumeIssue[] {
+  const issues: ResumeIssue[] = [];
+  walk(value, schema, [], issues);
+  return issues;
+}
+
+/**
  * Removes fields the API does not know, at any depth, and lists their paths.
  * Used on import, so a file from another tool can still be brought in.
  */

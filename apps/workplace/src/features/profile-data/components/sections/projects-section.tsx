@@ -1,11 +1,11 @@
-import { ActionIcon, Menu, Stack, Tooltip } from "@mantine/core";
+import { ActionIcon, Menu, Tooltip } from "@mantine/core";
 import { ArrowRightLeft, Briefcase, FolderGit2 } from "lucide-react";
 import { moveProject, ownProjects } from "../../model/employer-projects";
 import { useProfileT } from "../../i18n";
 import { ArrayEditor } from "../array-editor";
 import { useResumeDocument } from "../resume-form";
 import { join, sectionOf, type Item } from "./definitions";
-import { ItemFields, SectionHeader } from "./item-fields";
+import { ItemFields } from "./item-fields";
 
 /** Moves a project to another work entry or to the user's own projects. */
 export function MoveProjectMenu({ index }: { index: number }) {
@@ -57,20 +57,17 @@ export function OwnProjectsForm() {
   const section = sectionOf("projects");
 
   return (
-    <Stack gap="md">
-      <SectionHeader id="projects" />
-      <ArrayEditor<Item>
-        path={["projects"]}
-        indexes={ownProjects(content)}
-        createItem={() => ({})}
-        addLabel={tr("profileEditor.sections.projects.add")}
-        emptyText={tr("profileEditor.sections.projects.empty")}
-        itemTitle={(item) => section.heading(item, tr("profileEditor.present"))}
-        itemActions={(index) => <MoveProjectMenu index={index} />}
-        renderItem={(index) => (
-          <ItemFields section="projects" base={["projects", index]} fields={section.fields} />
-        )}
-      />
-    </Stack>
+    <ArrayEditor<Item>
+      path={["projects"]}
+      indexes={ownProjects(content)}
+      createItem={() => ({})}
+      addLabel={tr("profileEditor.sections.projects.add")}
+      emptyText={tr("profileEditor.sections.projects.empty")}
+      itemTitle={(item) => section.heading(item, tr("profileEditor.present"))}
+      itemActions={(index) => <MoveProjectMenu index={index} />}
+      renderItem={(index) => (
+        <ItemFields section="projects" base={["projects", index]} fields={section.fields} />
+      )}
+    />
   );
 }

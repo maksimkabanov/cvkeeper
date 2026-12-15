@@ -386,6 +386,20 @@
       "label": "Sección",
       "previous": "Sección anterior",
       "next": "Siguiente: {section}"
+    },
+    "json": {
+      "edit": "Editar como JSON",
+      "label": "Editor JSON",
+      "syntax": "JSON no válido: línea {line}, columna {column}",
+      "invalid": "No se ha guardado: corrige los errores",
+      "more": "Y {count} más",
+      "photoHidden": "La foto subida no se muestra aquí y se queda como está. Cámbiala en el formulario.",
+      "loadFailed": "No se pudo cargar el editor JSON. Comprueba la conexión o recarga la página.",
+      "finishFirst": "Primero guarda o cancela los cambios del JSON",
+      "leaveTitle": "¿Salir sin guardar el JSON?",
+      "leaveText": "Se perderán los cambios hechos en el editor JSON.",
+      "leave": "Salir",
+      "stay": "Quedarse"
     }
   },
   "resumes": {

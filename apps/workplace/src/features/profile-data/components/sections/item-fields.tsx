@@ -1,4 +1,5 @@
-import { SimpleGrid, Stack, Text, Title } from "@mantine/core";
+import type { ReactNode } from "react";
+import { Group, SimpleGrid, Stack, Text, Title } from "@mantine/core";
 import { fieldRows, isFullRow, type FieldDef } from "../../model/field-rows";
 import type { Path } from "../../model/types";
 import { useProfileT } from "../../i18n";
@@ -99,14 +100,17 @@ export function ItemFields({
   );
 }
 
-export function SectionHeader({ id }: { id: SectionId }) {
+export function SectionHeader({ id, action }: { id: SectionId; action?: ReactNode }) {
   const { tr } = useProfileT();
   return (
-    <div>
-      <Title order={3}>{tr(`profileEditor.sections.${id}.title`)}</Title>
-      <Text size="sm" c="dimmed" mt={4}>
-        {tr(`profileEditor.sections.${id}.description`)}
-      </Text>
-    </div>
+    <Group justify="space-between" align="flex-start" gap="xs" wrap="nowrap">
+      <div className="min-w-0">
+        <Title order={3}>{tr(`profileEditor.sections.${id}.title`)}</Title>
+        <Text size="sm" c="dimmed" mt={4}>
+          {tr(`profileEditor.sections.${id}.description`)}
+        </Text>
+      </div>
+      {action}
+    </Group>
   );
 }

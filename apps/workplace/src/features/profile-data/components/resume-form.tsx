@@ -1,4 +1,4 @@
-import { createContext, useContext, useMemo, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useMemo, type ReactNode } from "react";
 import { getAt } from "../model/document";
 import { pathKey, type JsonResume, type Path } from "../model/types";
 import type { ResumeIssue } from "../model/validate";
@@ -10,6 +10,8 @@ type ResumeFormValue = {
   update: (edit: (content: JsonResume) => JsonResume) => void;
   /** Issues keyed by path, e.g. `work[2].name`. */
   issues: ReadonlyMap<string, ResumeIssue>;
+  /** Counts a JSON editor with text not put into the document yet; returns how to take it back. */
+  trackJsonDraft: () => () => void;
 };
 
 const ResumeFormContext = createContext<ResumeFormValue | null>(null);
@@ -19,12 +21,14 @@ export function ResumeFormProvider({
   change,
   update,
   issues,
+  trackJsonDraft,
   children,
 }: {
   content: JsonResume;
   change: (path: Path, value: unknown) => void;
   update: (edit: (content: JsonResume) => JsonResume) => void;
   issues: readonly ResumeIssue[];
+  trackJsonDraft: () => () => void;
   children: ReactNode;
 }) {
   const value = useMemo(
@@ -33,8 +37,9 @@ export function ResumeFormProvider({
       change,
       update,
       issues: new Map(issues.map((issue) => [issue.path, issue])),
+      trackJsonDraft,
     }),
-    [content, change, update, issues],
+    [content, change, update, issues, trackJsonDraft],
   );
   return (
     <ResumeFormContext.Provider value={value}>
@@ -64,6 +69,12 @@ export function useResumeField<T>(path: Path) {
 export function useResumeDocument() {
   const { content, update } = useResumeForm();
   return { content, update };
+}
+
+/** Marks the document as having unfinished JSON edits while `dirty`. */
+export function useJsonDraft(dirty: boolean) {
+  const { trackJsonDraft } = useResumeForm();
+  useEffect(() => (dirty ? trackJsonDraft() : undefined), [dirty, trackJsonDraft]);
 }
 
 /** Whether anything at or below any of `paths` has an issue. */

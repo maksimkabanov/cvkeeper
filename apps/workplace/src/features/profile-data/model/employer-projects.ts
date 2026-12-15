@@ -207,6 +207,66 @@ export function moveProject(
 }
 
 /**
+ * Replaces the whole work section. An entry without an id takes the one of
+ * a former entry with the same company name (the same start date first) that
+ * no other entry uses, so its projects stay with it; any other gets a new
+ * id. Projects of entries that are gone become the user's own.
+ */
+export function replaceWork(content: JsonResume, work: Work[]): JsonResume {
+  const used = new Set(work.map((item) => item.id).filter(Boolean));
+  const free = (content.work ?? []).filter((item) => item.id && !used.has(item.id));
+  const next = work.map((item) => {
+    if (item.id) return item;
+    const key = nameKey(item.name);
+    const candidates = key ? free.filter((former) => nameKey(former.name) === key) : [];
+    const former =
+      candidates.find((candidate) => candidate.startDate === item.startDate) ?? candidates[0];
+    if (!former) return { ...item, id: newWorkId() };
+    free.splice(free.indexOf(former), 1);
+    return { ...item, id: former.id };
+  });
+  return linkProjects({ ...content, work: next.length > 0 ? next : undefined }).content;
+}
+
+/** Replaces one work entry, which keeps its id and so its projects. */
+export function replaceWorkEntry(content: JsonResume, index: number, entry: Work): JsonResume {
+  const current = content.work?.[index];
+  if (!current) return content;
+  const renamed = renameWork(content, index, entry.name);
+  const work = [...(renamed.work ?? [])];
+  work[index] = { ...entry, id: current.id };
+  return { ...renamed, work };
+}
+
+/** Replaces one project, which stays at its work entry, if it has one. */
+export function replaceProject(content: JsonResume, index: number, project: Project): JsonResume {
+  const current = content.projects?.[index];
+  if (!current) return content;
+  const employer = current.workId
+    ? content.work?.find((item) => item.id === current.workId)
+    : undefined;
+  const projects = [...(content.projects ?? [])];
+  projects[index] = withEmployer(project, employer);
+  return { ...content, projects };
+}
+
+/**
+ * Replaces the user's own projects, in the places they have in `projects`;
+ * more of them go to the end. Projects of work entries stay as they are.
+ */
+export function replaceOwnProjects(content: JsonResume, own: Project[]): JsonResume {
+  const places = new Set(ownProjects(content));
+  const rest = own.map((project) => withEmployer(project, undefined));
+  const projects = (content.projects ?? []).flatMap((project, index) => {
+    if (!places.has(index)) return [project];
+    const next = rest.shift();
+    return next ? [next] : [];
+  });
+  projects.push(...rest);
+  return { ...content, projects: projects.length > 0 ? projects : undefined };
+}
+
+/**
  * Items a section of the editor shows: "projects" holds only the user's
  * own projects, as the projects of a work entry show inside it.
  */
