@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   ActionIcon,
   Alert,
@@ -29,6 +29,7 @@ import {
   MoreHorizontal,
   Pencil,
   Plus,
+  Replace,
   Trash2,
 } from "lucide-react";
 import { ProfileDataService } from "@repo/api-client";
@@ -332,6 +333,16 @@ export function ProfilesPage() {
           </Text>
         </div>
         <Group gap="xs">
+          {profiles && profiles.length > 0 && (
+            <Button
+              component={Link}
+              to="/profiles/replace"
+              variant="default"
+              leftSection={<Replace size={16} />}
+            >
+              {tr("profileReplace.open")}
+            </Button>
+          )}
           <FileButton onChange={onImport} accept="application/json,.json">
             {(props) => (
               <Button {...props} variant="default" leftSection={<FileUp size={16} />} disabled={!orgId}>

@@ -380,6 +380,117 @@
         ]
       }
     },
+    "/api/orgs/{orgId}/profile-data/replace/preview": {
+      "post": {
+        "description": "Shows what POST .../replace would change; stores nothing. Only text is searched, not links, emails, phones, dates or ids.",
+        "operationId": "ProfileDataController_previewReplace",
+        "parameters": [
+          {
+            "name": "orgId",
+            "required": true,
+            "in": "path",
+            "description": "Organization that owns the records, from GET /api/orgs",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReplacePreviewDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The matches by record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReplacePreviewResultDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid find or replacement"
+          },
+          "404": {
+            "description": "The user is not a member of the organization"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Find a text in all profile data of the organization",
+        "tags": [
+          "profile-data"
+        ]
+      }
+    },
+    "/api/orgs/{orgId}/profile-data/replace": {
+      "post": {
+        "description": "Takes the same text and options as the preview and the values to change from its answer. Changes all of them or none.",
+        "operationId": "ProfileDataController_replace",
+        "parameters": [
+          {
+            "name": "orgId",
+            "required": true,
+            "in": "path",
+            "description": "Organization that owns the records, from GET /api/orgs",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReplaceTextDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "How much was changed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReplaceResultDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A path has no match, or its new value would not be valid"
+          },
+          "404": {
+            "description": "The user is not a member of the organization"
+          },
+          "409": {
+            "description": "A record was changed or deleted since the preview"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Replace a text in the chosen values of profile data",
+        "tags": [
+          "profile-data"
+        ]
+      }
+    },
     "/api/orgs/{orgId}/profile-data/{id}/duplicate": {
       "post": {
         "description": "Creates a copy in the same organization, titled \"<title> (copy)\", authored by the current user.",
@@ -1557,6 +1668,224 @@
             ]
           }
         }
+      },
+      "ReplacePreviewDto": {
+        "type": "object",
+        "properties": {
+          "find": {
+            "type": "string",
+            "maxLength": 200,
+            "example": "Microfrontends",
+            "description": "Text to find, taken literally"
+          },
+          "replacement": {
+            "type": "string",
+            "maxLength": 200,
+            "example": "Micro-Frontends",
+            "description": "Text to put in its place; an empty one deletes the text"
+          },
+          "matchCase": {
+            "type": "boolean",
+            "default": false,
+            "description": "Tell upper and lower case apart"
+          },
+          "wholeWords": {
+            "type": "boolean",
+            "default": true,
+            "description": "Skip matches inside a longer word"
+          }
+        },
+        "required": [
+          "find",
+          "replacement"
+        ]
+      },
+      "TextSegmentDto": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "match": {
+            "type": "boolean",
+            "description": "Whether this piece is to be replaced"
+          }
+        },
+        "required": [
+          "text",
+          "match"
+        ]
+      },
+      "TextChangeDto": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "example": "work.0.highlights.2"
+          },
+          "entry": {
+            "type": "string",
+            "nullable": true,
+            "description": "Name of the list entry the value is in, e.g. the company"
+          },
+          "segments": {
+            "description": "The current value, cut at the matches",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TextSegmentDto"
+            }
+          },
+          "removal": {
+            "type": "string",
+            "enum": [
+              "duplicate",
+              "empty"
+            ],
+            "nullable": true,
+            "description": "Why the value is removed instead of changed: its list already holds the new one, or nothing is left of it"
+          },
+          "invalid": {
+            "type": "boolean",
+            "description": "The new value breaks a limit of the document, e.g. it is too long, so it cannot be replaced"
+          }
+        },
+        "required": [
+          "path",
+          "entry",
+          "segments",
+          "removal",
+          "invalid"
+        ]
+      },
+      "ProfileChangesDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "changes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TextChangeDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "updatedAt",
+          "changes"
+        ]
+      },
+      "ReplacePreviewResultDto": {
+        "type": "object",
+        "properties": {
+          "profiles": {
+            "description": "Records with matches, newest first",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProfileChangesDto"
+            }
+          },
+          "truncated": {
+            "type": "boolean",
+            "description": "There are more matches than one preview shows"
+          }
+        },
+        "required": [
+          "profiles",
+          "truncated"
+        ]
+      },
+      "ReplaceProfileDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 50
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "`updatedAt` from the preview: a record changed since then gets 409"
+          },
+          "paths": {
+            "maxItems": 500,
+            "description": "Paths from the preview of the values to change",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "updatedAt",
+          "paths"
+        ]
+      },
+      "ReplaceTextDto": {
+        "type": "object",
+        "properties": {
+          "find": {
+            "type": "string",
+            "maxLength": 200,
+            "example": "Microfrontends",
+            "description": "Text to find, taken literally"
+          },
+          "replacement": {
+            "type": "string",
+            "maxLength": 200,
+            "example": "Micro-Frontends",
+            "description": "Text to put in its place; an empty one deletes the text"
+          },
+          "matchCase": {
+            "type": "boolean",
+            "default": false,
+            "description": "Tell upper and lower case apart"
+          },
+          "wholeWords": {
+            "type": "boolean",
+            "default": true,
+            "description": "Skip matches inside a longer word"
+          },
+          "profiles": {
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReplaceProfileDto"
+            }
+          }
+        },
+        "required": [
+          "find",
+          "replacement",
+          "profiles"
+        ]
+      },
+      "ReplaceResultDto": {
+        "type": "object",
+        "properties": {
+          "profiles": {
+            "type": "number",
+            "description": "Records changed"
+          },
+          "changes": {
+            "type": "number",
+            "description": "Values changed"
+          }
+        },
+        "required": [
+          "profiles",
+          "changes"
+        ]
       },
       "ResumeSettingsDto": {
         "type": "object",

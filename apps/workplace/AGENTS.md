@@ -41,6 +41,12 @@ The signed-in app (Vite + React, served under `/workplace`). Repository-wide rul
 - Import never rejects a file for its values: `repairResume` (`model/repair.ts`) rewrites dates such as `Apr 2022` and links without a scheme, cuts texts and lists to their limits, leaves out what it cannot fix, and the import dialog reports every change.
 - Before that, `renameAliases` (`model/aliases.ts`) moves fields other tools name differently to their JSON Resume name instead of dropping them: `technologies` of `work[]` and `projects[]` becomes `keywords` (for `work[]` a cvkeeper extension, shown as Technologies in the work card). Add new aliases to its `ALIASES` list.
 
+## Find and replace
+
+- `/profiles/replace` (`src/pages/profile-replace.tsx`, `model/replace.ts`) shows the matches the API finds in all
+  profiles and sends back the ones the user kept, with the query they were found with. Changing the query drops the
+  matches; a 409 (a profile changed meanwhile) loads them again.
+
 ## Editing as JSON
 
 - The `</>` button of a section and of a card (`useJsonMode`, `components/json-mode.tsx`) puts a JSON editor in place of

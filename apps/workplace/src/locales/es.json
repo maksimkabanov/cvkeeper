@@ -107,6 +107,28 @@
     "retry": "Reintentar",
     "inUse": "Hay currículums que usan este perfil. Elimínalos o cámbialos a otros datos primero."
   },
+  "profileReplace": {
+    "open": "Buscar y reemplazar",
+    "title": "Buscar y reemplazar",
+    "description": "Cambia una palabra o frase en todos tus perfiles a la vez y, con ello, en todos los currículums que los muestran. Los enlaces, correos, teléfonos y fechas no se tocan.",
+    "find": "Buscar",
+    "replacement": "Reemplazar por",
+    "wholeWords": "Solo palabras completas",
+    "matchCase": "Distinguir mayúsculas",
+    "search": "Buscar",
+    "nothing": "No hay coincidencias en tus perfiles",
+    "truncated": "Hay más coincidencias de las que caben aquí. Reemplaza estas y vuelve a buscar.",
+    "deletes": "El reemplazo está vacío: el texto encontrado se eliminará.",
+    "invalid": "No se puede reemplazar: el texto nuevo sería demasiado largo",
+    "removal": {
+      "duplicate": "Se quitará: ya está en esta lista",
+      "empty": "Se quitará: no queda texto"
+    },
+    "chosen": "Valores por cambiar: {changes}, perfiles: {profiles}",
+    "replace": "Reemplazar",
+    "done": "Valores cambiados: {changes}, perfiles: {profiles}",
+    "stale": "Los perfiles cambiaron mientras tanto y no se reemplazó nada. Revisa las coincidencias otra vez."
+  },
   "profileEditor": {
     "saved": "Guardado",
     "saveFailed": "No se pudo guardar. Inténtalo de nuevo.",
