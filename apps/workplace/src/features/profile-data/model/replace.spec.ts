@@ -3,6 +3,8 @@ import {
   bySection,
   chosenChanges,
   placeKeys,
+  profileIdsOf,
+  resumeTitlesByProfile,
   shorten,
   withChosen,
   type ProfileChanges,
@@ -25,6 +27,32 @@ const profile: ProfileChanges = {
 };
 
 const none: Skipped = new Set();
+
+describe("profileIdsOf", () => {
+  const chosen = new Set(["p1", "p2"]);
+
+  it("names the chosen profiles, and none to search all", () => {
+    expect(profileIdsOf({ all: false, chosen })).toEqual(["p1", "p2"]);
+    expect(profileIdsOf({ all: true, chosen })).toBeUndefined();
+  });
+
+  it("never turns an empty choice into all profiles", () => {
+    expect(profileIdsOf({ all: false, chosen: new Set() })).toEqual([]);
+  });
+});
+
+describe("resumeTitlesByProfile", () => {
+  it("groups the resumes by the profile they show", () => {
+    const titles = resumeTitlesByProfile([
+      { title: "A", profileDataId: "p1" },
+      { title: "B", profileDataId: "p2" },
+      { title: "C", profileDataId: "p1" },
+    ]);
+    expect(titles.get("p1")).toEqual(["A", "C"]);
+    expect(titles.get("p2")).toEqual(["B"]);
+    expect(titles.get("p3")).toBeUndefined();
+  });
+});
 
 describe("chosenChanges", () => {
   it("takes every change but the impossible ones", () => {

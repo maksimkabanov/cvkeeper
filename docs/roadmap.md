@@ -299,6 +299,8 @@ every profile by hand.
 
 - A resume has no text of its own: it shows a profile (`ProfileData.content`). So the replacement runs over the
   profiles of the organization, and every resume that shows them changes with them.
+- The user searches all profiles or only the ones they choose. They choose profiles, not resumes: two resumes may show
+  the same profile, so each profile lists the resumes that change with it.
 - The user enters the text to find and its replacement and sees every match first: the profile, the field, before and
   after. They can leave out single matches, and nothing is saved until they confirm.
 - Only text is changed: names, summaries, highlights, keywords and the like. Links, emails, dates, the photo and the

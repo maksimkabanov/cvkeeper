@@ -110,7 +110,19 @@
   "profileReplace": {
     "open": "Find and replace",
     "title": "Find and replace",
-    "description": "Changes a word or phrase in all your profiles at once, and so in every resume that shows them. Links, emails, phones and dates are not touched.",
+    "description": "Changes a word or phrase in all your profiles at once, or in the ones you choose, and so in every resume that shows them. Links, emails, phones and dates are not touched.",
+    "scope": {
+      "label": "Where to search",
+      "all": "In all profiles",
+      "chosen": "In chosen profiles",
+      "search": "Search profiles by title",
+      "noProfiles": "No profiles found",
+      "resumes": "Resumes: {titles}",
+      "noResumes": "Not used in any resume",
+      "count": "Profiles chosen: {count}",
+      "nothing": "No matches in the chosen profiles",
+      "gone": "A chosen profile no longer exists. Choose the profiles again."
+    },
     "find": "Find",
     "replacement": "Replace with",
     "wholeWords": "Whole words only",

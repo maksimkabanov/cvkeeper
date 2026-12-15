@@ -18,6 +18,7 @@ import { notifications } from "@mantine/notifications";
 import { ArrowLeft, Search } from "lucide-react";
 import { ProfileDataService } from "@repo/api-client";
 import { personalOrgId, statusOf } from "../features/profile-data/api";
+import { ReplaceScopePicker } from "../features/profile-data/components/replace-scope";
 import { SECTION_IDS } from "../features/profile-data/components/sections";
 import { useProfileT } from "../features/profile-data/i18n";
 import {
@@ -26,11 +27,13 @@ import {
   chosenChanges,
   placeKeys,
   possibleChanges,
+  profileIdsOf,
   shorten,
   withChosen,
   type ProfileChanges,
   type ReplacePreview,
   type ReplaceQuery,
+  type ReplaceScope,
   type Skipped,
   type TextChange,
 } from "../features/profile-data/model/replace";
@@ -125,7 +128,7 @@ function ProfileMatches({
   );
 }
 
-/** Finds a text in all profiles, shows every match and replaces the chosen ones. */
+/** Finds a text in all or chosen profiles, shows every match and replaces the chosen ones. */
 export function ProfileReplacePage() {
   const { tr } = useProfileT();
   const [query, setQuery] = useState<ReplaceQuery>({
@@ -134,8 +137,15 @@ export function ProfileReplacePage() {
     matchCase: false,
     wholeWords: true,
   });
-  /** The matches with the query they were found with. */
-  const [found, setFound] = useState<{ query: ReplaceQuery; preview: ReplacePreview }>();
+  const [scope, setScope] = useState<ReplaceScope>({ all: true, chosen: new Set() });
+  /** A new one loads the list of profiles to choose from again. */
+  const [listVersion, setListVersion] = useState(0);
+  /** The matches with the query and the scope they were found with. */
+  const [found, setFound] = useState<{
+    query: ReplaceQuery;
+    scope: ReplaceScope;
+    preview: ReplacePreview;
+  }>();
   const [skipped, setSkipped] = useState<Skipped>(new Set());
   const [busy, setBusy] = useState<"find" | "replace">();
 
@@ -145,29 +155,45 @@ export function ProfileReplacePage() {
     setFound(undefined);
   };
 
+  const changeScope = (next: ReplaceScope) => {
+    setScope(next);
+    setFound(undefined);
+  };
+
+  const ready = query.find.trim() !== "" && (scope.all || scope.chosen.size > 0);
+
   const fail = () =>
     notifications.show({ color: "red", message: tr("profiles.errorGeneric") });
 
-  const load = async (asked: ReplaceQuery) => {
-    const preview = await ProfileDataService.profileDataControllerPreviewReplace(
-      await personalOrgId(),
-      asked,
-    );
-    setSkipped(new Set());
-    setFound({ query: asked, preview });
+  /** Shows the matches, or says why it cannot. */
+  const load = async (askedQuery: ReplaceQuery, askedScope: ReplaceScope) => {
+    try {
+      const preview = await ProfileDataService.profileDataControllerPreviewReplace(
+        await personalOrgId(),
+        { ...askedQuery, profileIds: profileIdsOf(askedScope) },
+      );
+      setSkipped(new Set());
+      setFound({ query: askedQuery, scope: askedScope, preview });
+    } catch (error) {
+      setFound(undefined);
+      if (statusOf(error) === 404 && !askedScope.all) {
+        // A chosen profile was deleted: choose again from a fresh list. Not
+        // back to all profiles, which the user did not ask for.
+        setScope({ all: false, chosen: new Set() });
+        setListVersion((version) => version + 1);
+        notifications.show({ color: "yellow", message: tr("profileReplace.scope.gone") });
+      } else {
+        fail();
+      }
+    }
   };
 
   const onFind = async (event: FormEvent) => {
     event.preventDefault();
-    if (busy || !query.find.trim()) return;
+    if (busy || !ready) return;
     setBusy("find");
-    try {
-      await load(query);
-    } catch {
-      fail();
-    } finally {
-      setBusy(undefined);
-    }
+    await load(query, scope);
+    setBusy(undefined);
   };
 
   const chosen = found ? chosenChanges(found.preview.profiles, skipped) : [];
@@ -189,7 +215,7 @@ export function ProfileReplacePage() {
     } catch (error) {
       if (statusOf(error) === 409) {
         notifications.show({ color: "yellow", message: tr("profileReplace.stale") });
-        await load(found.query).catch(() => setFound(undefined));
+        await load(found.query, found.scope);
       } else {
         fail();
       }
@@ -239,6 +265,14 @@ export function ProfileReplacePage() {
               spellCheck={false}
             />
           </SimpleGrid>
+          <div className="mt-4">
+            <ReplaceScopePicker
+              key={listVersion}
+              scope={scope}
+              disabled={busy !== undefined}
+              onChange={changeScope}
+            />
+          </div>
           <Group justify="space-between" mt="md" gap="md">
             <Group gap="md">
               <Checkbox
@@ -256,7 +290,7 @@ export function ProfileReplacePage() {
               type="submit"
               leftSection={<Search size={16} />}
               loading={busy === "find"}
-              disabled={!query.find.trim()}
+              disabled={!ready}
             >
               {tr("profileReplace.search")}
             </Button>
@@ -265,7 +299,7 @@ export function ProfileReplacePage() {
       </form>
 
       {found && found.preview.profiles.length === 0 && (
-        <Alert color="gray">{tr("profileReplace.nothing")}</Alert>
+        <Alert color="gray">{tr(found.scope.all ? "profileReplace.nothing" : "profileReplace.scope.nothing")}</Alert>
       )}
 
       {found && found.preview.profiles.length > 0 && (

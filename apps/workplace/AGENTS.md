@@ -44,8 +44,8 @@ The signed-in app (Vite + React, served under `/workplace`). Repository-wide rul
 ## Find and replace
 
 - `/profiles/replace` (`src/pages/profile-replace.tsx`, `model/replace.ts`) shows the matches the API finds in all
-  profiles and sends back the ones the user kept, with the query they were found with. Changing the query drops the
-  matches; a 409 (a profile changed meanwhile) loads them again.
+  profiles, or in the ones checked in `ReplaceScopePicker` (with the resumes that show each), and
+  sends back the ones the user kept, with the query they were found with. Changing the query or the profiles drops the matches; a 409 (a profile changed meanwhile) loads them again.
 
 ## Editing as JSON
 

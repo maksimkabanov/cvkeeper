@@ -2,8 +2,30 @@ import type { ProfileDataService } from "@repo/api-client";
 
 /** What to find and what to put in its place. */
 export type ReplaceQuery = Required<
-  Parameters<typeof ProfileDataService.profileDataControllerPreviewReplace>[1]
+  Omit<
+    Parameters<typeof ProfileDataService.profileDataControllerPreviewReplace>[1],
+    "profileIds"
+  >
 >;
+
+/** Where to search. The chosen profiles are kept while `all` is on. */
+export type ReplaceScope = { all: boolean; chosen: ReadonlySet<string> };
+
+/** The scope as the API takes it: no ids mean all profiles. */
+export const profileIdsOf = (scope: ReplaceScope): string[] | undefined =>
+  scope.all ? undefined : [...scope.chosen];
+
+/** Titles of the resumes that show each profile, by profile id. */
+export function resumeTitlesByProfile(
+  resumes: { title: string; profileDataId: string }[],
+): Map<string, string[]> {
+  const titles = new Map<string, string[]>();
+  for (const { title, profileDataId } of resumes) {
+    titles.set(profileDataId, [...(titles.get(profileDataId) ?? []), title]);
+  }
+  return titles;
+}
+
 export type ReplacePreview = Awaited<
   ReturnType<typeof ProfileDataService.profileDataControllerPreviewReplace>
 >;
