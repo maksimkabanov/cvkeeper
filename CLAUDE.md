@@ -27,6 +27,8 @@ A task is done only when all of these hold:
 4. The PR description lists the acceptance criteria and how each was verified.
 5. If a convention, command or architecture fact changed, the nearest `AGENTS.md` that covers it (root or app) is updated in the same PR.
 
+Run `/verify` (`.claude/skills/verify`) to check all of this before opening a PR.
+
 Never weaken a check to make it pass: no skipped tests, no `any` or `@ts-ignore` to silence errors, no edits to CI to dodge a failure. If something cannot be made to pass, stop and say why.
 
 ## How to work
@@ -35,3 +37,9 @@ Never weaken a check to make it pass: no skipped tests, no `any` or `@ts-ignore`
 - Follow an existing module as the pattern instead of inventing a new structure (e.g. `apps/api/src/profile-data` for a CRUD module).
 - Do not read or edit generated code (`src/generated/**`, `packages/api-client/swagger*.json`); regenerate it with the commands in `AGENTS.md`.
 - Do not read `.env` files; they hold local secrets.
+
+## Guard hook
+
+`.claude/settings.json` runs `.claude/hooks/guard.mjs` before shell and file tools. It blocks commits and pushes to `main`,
+reading `.env` files and editing generated code. When it blocks a call, follow the reason it prints instead of looking for
+a way around it. It knows only the common forms of these commands, so the rules above hold even where it stays silent.
