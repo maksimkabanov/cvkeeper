@@ -417,10 +417,10 @@
             }
           },
           "400": {
-            "description": "Invalid find or replacement"
+            "description": "Invalid find, replacement or profileIds"
           },
           "404": {
-            "description": "The user is not a member of the organization"
+            "description": "The user is not a member of the organization, or a record of profileIds is not in it"
           }
         },
         "security": [
@@ -428,7 +428,7 @@
             "bearer": []
           }
         ],
-        "summary": "Find a text in all profile data of the organization",
+        "summary": "Find a text in all or chosen profile data of the organization",
         "tags": [
           "profile-data"
         ]
@@ -1693,6 +1693,15 @@
             "type": "boolean",
             "default": true,
             "description": "Skip matches inside a longer word"
+          },
+          "profileIds": {
+            "minItems": 1,
+            "maxItems": 100,
+            "description": "Records to search; omit to search all of the organization",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "required": [

@@ -12,6 +12,7 @@ import {
   IsString,
   Matches,
   MaxLength,
+  ValidateIf,
   ValidateNested,
 } from 'class-validator';
 
@@ -27,7 +28,7 @@ export const REPLACE_LIMITS = {
 } as const;
 
 /** What to find and what to put in its place. */
-export class ReplacePreviewDto {
+export class ReplaceQueryDto {
   @ApiProperty({
     maxLength: REPLACE_LIMITS.text,
     example: 'Microfrontends',
@@ -64,6 +65,26 @@ export class ReplacePreviewDto {
   wholeWords?: boolean;
 }
 
+export class ReplacePreviewDto extends ReplaceQueryDto {
+  @ApiPropertyOptional({
+    type: String,
+    isArray: true,
+    minItems: 1,
+    maxItems: REPLACE_LIMITS.profiles,
+    description: 'Records to search; omit to search all of the organization',
+  })
+  // Not IsOptional: it lets `null` through, which would search everything.
+  @ValidateIf((_object, value) => value !== undefined)
+  @IsArray()
+  @ArrayMinSize(1)
+  @ArrayMaxSize(REPLACE_LIMITS.profiles)
+  @ArrayUnique()
+  @IsString({ each: true })
+  @IsNotEmpty({ each: true })
+  @MaxLength(REPLACE_LIMITS.id, { each: true })
+  profileIds?: string[];
+}
+
 export class ReplaceProfileDto {
   @ApiProperty({ maxLength: REPLACE_LIMITS.id })
   @IsString()
@@ -95,7 +116,7 @@ export class ReplaceProfileDto {
   paths: string[];
 }
 
-export class ReplaceTextDto extends ReplacePreviewDto {
+export class ReplaceTextDto extends ReplaceQueryDto {
   @ApiProperty({
     type: () => [ReplaceProfileDto],
     maxItems: REPLACE_LIMITS.profiles,

@@ -40,9 +40,9 @@ NestJS core API with Prisma (port 3002). Repository-wide rules are in the root `
 
 ## Find and replace
 
-- `POST .../profile-data/replace/preview` lists the matches of a text in all profile data of the organization and
-  stores nothing; `POST .../profile-data/replace` takes the same text plus the records (`id`, `updatedAt`) and paths
-  to change, and changes all of them in one transaction or none. A record changed since the preview gives 409.
+- `POST .../profile-data/replace/preview` lists the matches of a text in all profile data of the organization, or only
+  in the records of `profileIds` (404 when one is missing, 400 for an empty list), and stores nothing;
+  `POST .../profile-data/replace` takes the same text plus the records (`id`, `updatedAt`) and paths to change, and changes all of them in one transaction or none. A record changed since the preview gives 409.
 - `src/profile-data/replace-text.ts` does the replacing (pure functions). It searches only the fields named there
   (`TEXT_FIELDS`, `LINE_LISTS`, `TAG_LISTS`): add a new text field of the JSON Resume DTOs to one of them, or to the
   list of unsearched fields in `replace-text.spec.ts`, which fails until you do.

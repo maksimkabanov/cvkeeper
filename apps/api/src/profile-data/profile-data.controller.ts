@@ -153,7 +153,7 @@ export class ProfileDataController {
   @Post('replace/preview')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
-    summary: 'Find a text in all profile data of the organization',
+    summary: 'Find a text in all or chosen profile data of the organization',
     description:
       'Shows what POST .../replace would change; stores nothing. Only text is searched, not links, emails, phones, dates or ids.',
   })
@@ -162,7 +162,15 @@ export class ProfileDataController {
     description: 'The matches by record',
     type: ReplacePreviewResultDto,
   })
-  @ApiResponse({ status: 400, description: 'Invalid find or replacement' })
+  @ApiResponse({
+    status: 400,
+    description: 'Invalid find, replacement or profileIds',
+  })
+  @ApiResponse({
+    status: 404,
+    description:
+      'The user is not a member of the organization, or a record of profileIds is not in it',
+  })
   async previewReplace(
     @CurrentOrgId() orgId: string,
     @Body() dto: ReplacePreviewDto,
