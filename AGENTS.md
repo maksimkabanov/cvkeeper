@@ -11,6 +11,9 @@ This file holds what applies to the whole repository. Rules of one app or packag
 
 Put a new rule in the nearest file that covers every place it applies to.
 
+Planned features, their order and the decisions already made are in [`docs/roadmap.md`](docs/roadmap.md); read the
+item a task belongs to before planning it, and update the roadmap when a decision changes.
+
 ## Project Architecture Overview
 
 This repository (`cvkeeper`) is a Turborepo monorepo managed with `pnpm`.
