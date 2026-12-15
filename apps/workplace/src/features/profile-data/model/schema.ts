@@ -59,6 +59,11 @@ export const titleSchema = resolveSchema(
   resolveSchema(named("CreateProfileDataDto")).properties?.title ?? {},
 );
 
+/** Schema of the text to find and of its replacement: the same limit for both. */
+export const replaceTextSchema = resolveSchema(
+  resolveSchema(named("ReplacePreviewDto")).properties?.find ?? {},
+);
+
 /** Schema of the value at `path` inside a resume, if the API defines one. */
 export function schemaAt(path: Path): SchemaObject | undefined {
   let schema: SchemaObject | undefined = resumeSchema;

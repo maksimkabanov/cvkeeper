@@ -28,13 +28,14 @@ const ISSUE_CODES: IssueCode[] = [
 ];
 
 describe("profile editor translations", () => {
-  /** Keys of the profile pages: the profile list and the editor. */
-  type Dictionary = Pick<typeof en, "profiles" | "profileEditor"> & {
+  /** Keys of the profile pages: the profile list, find and replace, and the editor. */
+  type Dictionary = Pick<typeof en, "profiles" | "profileReplace" | "profileEditor"> & {
     workplace: Pick<(typeof en)["workplace"], "profiles">;
   };
   const profileKeys = (dictionary: Dictionary) =>
     keysOf({
       profiles: dictionary.profiles,
+      profileReplace: dictionary.profileReplace,
       profileEditor: dictionary.profileEditor,
       workplaceProfiles: dictionary.workplace.profiles,
     }).sort();

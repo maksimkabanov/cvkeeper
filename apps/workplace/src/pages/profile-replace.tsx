@@ -1,0 +1,311 @@
+import { useState, type FormEvent } from "react";
+import { Link } from "react-router-dom";
+import {
+  Alert,
+  Anchor,
+  Badge,
+  Button,
+  Card,
+  Checkbox,
+  Group,
+  SimpleGrid,
+  Stack,
+  Text,
+  TextInput,
+  Title,
+} from "@mantine/core";
+import { notifications } from "@mantine/notifications";
+import { ArrowLeft, Search } from "lucide-react";
+import { ProfileDataService } from "@repo/api-client";
+import { personalOrgId, statusOf } from "../features/profile-data/api";
+import { SECTION_IDS } from "../features/profile-data/components/sections";
+import { useProfileT } from "../features/profile-data/i18n";
+import {
+  bySection,
+  changeKey,
+  chosenChanges,
+  placeKeys,
+  possibleChanges,
+  shorten,
+  withChosen,
+  type ProfileChanges,
+  type ReplacePreview,
+  type ReplaceQuery,
+  type Skipped,
+  type TextChange,
+} from "../features/profile-data/model/replace";
+import { replaceTextSchema } from "../features/profile-data/model/schema";
+
+/** The text of one change: what goes is struck through, what comes follows it. */
+function ChangeText({ change, replacement }: { change: TextChange; replacement: string }) {
+  return (
+    <Text size="sm" className="whitespace-pre-line [overflow-wrap:anywhere]">
+      {shorten(change.segments).map((segment, index) =>
+        segment.match ? (
+          <span key={index}>
+            <del className="rounded-sm bg-red-100 px-0.5 text-red-800">{segment.text}</del>
+            {replacement && !change.removal && (
+              <ins className="ml-0.5 rounded-sm bg-green-100 px-0.5 text-green-800 no-underline">
+                {replacement}
+              </ins>
+            )}
+          </span>
+        ) : (
+          <span key={index}>{segment.text}</span>
+        ),
+      )}
+    </Text>
+  );
+}
+
+function ProfileMatches({
+  profile,
+  replacement,
+  skipped,
+  disabled,
+  onChoose,
+}: {
+  profile: ProfileChanges;
+  replacement: string;
+  skipped: Skipped;
+  disabled: boolean;
+  onChoose: (paths: string[], chosen: boolean) => void;
+}) {
+  const { tr } = useProfileT();
+  const possible = possibleChanges(profile).map(({ path }) => path);
+  const chosen = possible.filter((path) => !skipped.has(changeKey(profile.id, path)));
+
+  return (
+    <Card withBorder radius="lg" padding="md">
+      <Checkbox
+        checked={possible.length > 0 && chosen.length === possible.length}
+        indeterminate={chosen.length > 0 && chosen.length < possible.length}
+        disabled={disabled || possible.length === 0}
+        onChange={(event) => onChoose(possible, event.currentTarget.checked)}
+        label={
+          <Text fw={600} component="span" className="[overflow-wrap:anywhere]">
+            {profile.title}
+          </Text>
+        }
+      />
+      <Stack gap="sm" mt="sm" className="border-t border-border/60 pt-3">
+        {bySection(profile.changes, SECTION_IDS).map((change) => {
+          const place = placeKeys(change.path);
+          return (
+            <Checkbox
+              key={change.path}
+              checked={!change.invalid && !skipped.has(changeKey(profile.id, change.path))}
+              disabled={disabled || change.invalid}
+              onChange={(event) => onChoose([change.path], event.currentTarget.checked)}
+              styles={{ labelWrapper: { minWidth: 0, flex: 1 } }}
+              label={
+                <>
+                  <Text size="xs" c="dimmed" className="[overflow-wrap:anywhere]">
+                    {[tr(place.section), change.entry, tr(place.field)].filter(Boolean).join(" · ")}
+                  </Text>
+                  <ChangeText change={change} replacement={replacement} />
+                  {change.invalid ? (
+                    <Badge color="red" variant="light" tt="none" mt={4}>
+                      {tr("profileReplace.invalid")}
+                    </Badge>
+                  ) : (
+                    change.removal && (
+                      <Badge color="gray" variant="light" tt="none" mt={4}>
+                        {tr(`profileReplace.removal.${change.removal}`)}
+                      </Badge>
+                    )
+                  )}
+                </>
+              }
+            />
+          );
+        })}
+      </Stack>
+    </Card>
+  );
+}
+
+/** Finds a text in all profiles, shows every match and replaces the chosen ones. */
+export function ProfileReplacePage() {
+  const { tr } = useProfileT();
+  const [query, setQuery] = useState<ReplaceQuery>({
+    find: "",
+    replacement: "",
+    matchCase: false,
+    wholeWords: true,
+  });
+  /** The matches with the query they were found with. */
+  const [found, setFound] = useState<{ query: ReplaceQuery; preview: ReplacePreview }>();
+  const [skipped, setSkipped] = useState<Skipped>(new Set());
+  const [busy, setBusy] = useState<"find" | "replace">();
+
+  /** Another query makes the matches on the screen stale. */
+  const change = (part: Partial<ReplaceQuery>) => {
+    setQuery((current) => ({ ...current, ...part }));
+    setFound(undefined);
+  };
+
+  const fail = () =>
+    notifications.show({ color: "red", message: tr("profiles.errorGeneric") });
+
+  const load = async (asked: ReplaceQuery) => {
+    const preview = await ProfileDataService.profileDataControllerPreviewReplace(
+      await personalOrgId(),
+      asked,
+    );
+    setSkipped(new Set());
+    setFound({ query: asked, preview });
+  };
+
+  const onFind = async (event: FormEvent) => {
+    event.preventDefault();
+    if (busy || !query.find.trim()) return;
+    setBusy("find");
+    try {
+      await load(query);
+    } catch {
+      fail();
+    } finally {
+      setBusy(undefined);
+    }
+  };
+
+  const chosen = found ? chosenChanges(found.preview.profiles, skipped) : [];
+  const count = chosen.reduce((sum, { paths }) => sum + paths.length, 0);
+
+  const onReplace = async () => {
+    if (!found || busy || count === 0) return;
+    setBusy("replace");
+    try {
+      const done = await ProfileDataService.profileDataControllerReplace(await personalOrgId(), {
+        ...found.query,
+        profiles: chosen,
+      });
+      setFound(undefined);
+      notifications.show({
+        color: "green",
+        message: tr("profileReplace.done", { changes: done.changes, profiles: done.profiles }),
+      });
+    } catch (error) {
+      if (statusOf(error) === 409) {
+        notifications.show({ color: "yellow", message: tr("profileReplace.stale") });
+        await load(found.query).catch(() => setFound(undefined));
+      } else {
+        fail();
+      }
+    } finally {
+      setBusy(undefined);
+    }
+  };
+
+  return (
+    <Stack gap="lg" maw={900}>
+      <div>
+        <Anchor component={Link} to="/profiles" size="sm" c="dimmed">
+          <span className="inline-flex items-center gap-1">
+            <ArrowLeft className="size-4" />
+            {tr("profileEditor.back")}
+          </span>
+        </Anchor>
+        <Title order={2} mt="xs">
+          {tr("profileReplace.title")}
+        </Title>
+        <Text c="dimmed" mt={4}>
+          {tr("profileReplace.description")}
+        </Text>
+      </div>
+
+      <form onSubmit={(event) => void onFind(event)}>
+        <fieldset disabled={busy !== undefined} className="m-0 min-w-0 border-0 p-0">
+          <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md">
+            <TextInput
+              label={tr("profileReplace.find")}
+              placeholder="Microfrontends"
+              value={query.find}
+              onChange={(event) => change({ find: event.currentTarget.value })}
+              maxLength={replaceTextSchema.maxLength}
+              autoCapitalize="off"
+              autoCorrect="off"
+              spellCheck={false}
+            />
+            <TextInput
+              label={tr("profileReplace.replacement")}
+              placeholder="Micro-Frontends"
+              value={query.replacement}
+              onChange={(event) => change({ replacement: event.currentTarget.value })}
+              maxLength={replaceTextSchema.maxLength}
+              autoCapitalize="off"
+              autoCorrect="off"
+              spellCheck={false}
+            />
+          </SimpleGrid>
+          <Group justify="space-between" mt="md" gap="md">
+            <Group gap="md">
+              <Checkbox
+                label={tr("profileReplace.wholeWords")}
+                checked={query.wholeWords}
+                onChange={(event) => change({ wholeWords: event.currentTarget.checked })}
+              />
+              <Checkbox
+                label={tr("profileReplace.matchCase")}
+                checked={query.matchCase}
+                onChange={(event) => change({ matchCase: event.currentTarget.checked })}
+              />
+            </Group>
+            <Button
+              type="submit"
+              leftSection={<Search size={16} />}
+              loading={busy === "find"}
+              disabled={!query.find.trim()}
+            >
+              {tr("profileReplace.search")}
+            </Button>
+          </Group>
+        </fieldset>
+      </form>
+
+      {found && found.preview.profiles.length === 0 && (
+        <Alert color="gray">{tr("profileReplace.nothing")}</Alert>
+      )}
+
+      {found && found.preview.profiles.length > 0 && (
+        <>
+          {found.preview.truncated && (
+            <Alert color="yellow">{tr("profileReplace.truncated")}</Alert>
+          )}
+          {!found.query.replacement && (
+            <Alert color="yellow">{tr("profileReplace.deletes")}</Alert>
+          )}
+          <Stack gap="md">
+            {found.preview.profiles.map((profile) => (
+              <ProfileMatches
+                key={profile.id}
+                profile={profile}
+                replacement={found.query.replacement}
+                skipped={skipped}
+                disabled={busy !== undefined}
+                onChoose={(paths, isChosen) =>
+                  setSkipped((current) => withChosen(current, profile.id, paths, isChosen))
+                }
+              />
+            ))}
+          </Stack>
+          <div className="sticky bottom-0 border-t border-border/60 bg-background py-3">
+            <Group justify="space-between" gap="sm">
+              <Text size="sm" c="dimmed">
+                {tr("profileReplace.chosen", { changes: count, profiles: chosen.length })}
+              </Text>
+              <Button
+                onClick={() => void onReplace()}
+                loading={busy === "replace"}
+                disabled={count === 0}
+              >
+                {tr("profileReplace.replace")}
+              </Button>
+            </Group>
+          </div>
+        </>
+      )}
+    </Stack>
+  );
+}
