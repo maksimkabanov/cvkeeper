@@ -41,10 +41,20 @@ The signed-in app (Vite + React, served under `/workplace`). Repository-wide rul
 - Import never rejects a file for its values: `repairResume` (`model/repair.ts`) rewrites dates such as `Apr 2022` and links without a scheme, cuts texts and lists to their limits, leaves out what it cannot fix, and the import dialog reports every change.
 - Before that, `renameAliases` (`model/aliases.ts`) moves fields other tools name differently to their JSON Resume name instead of dropping them: `technologies` of `work[]` and `projects[]` becomes `keywords` (for `work[]` a cvkeeper extension, shown as Technologies in the work card). Add new aliases to its `ALIASES` list.
 
+## Editing as JSON
+
+- The `</>` button of a section and of a card (`useJsonMode`, `components/json-mode.tsx`) puts a JSON editor in place of
+  the form. `components/json-editor.tsx` (CodeMirror 6) and `model/json-edit.ts` are loaded only then: import them
+  nowhere else, apart from types, or CodeMirror lands in the main bundle.
+- "Save" there changes the document of the form, not the server's, and only when the text is JSON and fits the API
+  schema of that part (`applyPartJson`). Until then the profile cannot be saved (`useJsonDraft`).
+- What the form manages itself is left out of the text and kept: `workId` of projects, `entity` of linked ones, `id` of
+  a single work entry, an uploaded photo. The projects section shows only the user's own projects.
+
 ## Projects of a work entry
 
 - Projects done at a place of work stay in `projects[]` (as JSON Resume keeps them) and point at their entry by `projects[].workId` = `work[].id`; `entity` mirrors the company name for other JSON Resume tools. Projects without `workId` are the user's own ("My projects").
-- Every change that touches the link goes through `src/features/profile-data/model/employer-projects.ts` (`renameWork`, `addWorkProject`, `removeWork`, `moveProject`), so ids stay unique and no `workId` points nowhere; the API rejects both.
+- Every change that touches the link goes through `src/features/profile-data/model/employer-projects.ts` (`renameWork`, `addWorkProject`, `removeWork`, `moveProject`, `replaceWork`, ...), so ids stay unique and no `workId` points nowhere; the API rejects both.
 - `linkProjects` runs on load and on import: it gives work entries ids and drops broken links. Only a document whose work entries have no ids at all (another tool, or saved before the link existed) has its projects linked by company name; after that `workId` alone decides.
 
 ## Resumes

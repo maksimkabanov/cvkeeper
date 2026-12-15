@@ -18,6 +18,7 @@ import { CSS } from "@dnd-kit/utilities";
 import {
   ActionIcon,
   Badge,
+  Box,
   Button,
   Collapse,
   Group,
@@ -34,6 +35,7 @@ import {
   ChevronsDown,
   ChevronsUp,
   ChevronUp,
+  CodeXml,
   GripVertical,
   MoreVertical,
   Plus,
@@ -43,6 +45,7 @@ import { moveItem } from "../model/document";
 import { schemaAt } from "../model/schema";
 import type { Path } from "../model/types";
 import { useProfileT } from "../i18n";
+import { JsonModeButton, useJsonMode, type JsonMode } from "./json-mode";
 import { useHasIssuesBelow, useResumeField } from "./resume-form";
 
 let nextId = 0;
@@ -300,6 +303,13 @@ function SortableItem({
 }: SortableItemProps) {
   const { tr } = useProfileT();
   const hasIssues = useHasIssuesBelow(path, ...issuePaths);
+  const json = useJsonMode(path);
+  // A card with a JSON editor inside stays open, as closing it would lose the text
+  const expanded = !collapsed || json.busy;
+  const openJson = () => {
+    if (collapsed) onToggle();
+    json.open();
+  };
   const {
     attributes,
     listeners,
@@ -334,8 +344,15 @@ function SortableItem({
 
   const controls = (
     <Group gap={0} wrap="nowrap" className="shrink-0">
-      {actions}
+      {/* Moving a card to another list would lose the text of its JSON editor */}
+      {!json.busy && actions}
+      {heading && (
+        <Box visibleFrom="sm">
+          <JsonModeButton mode={{ ...json, open: openJson }} />
+        </Box>
+      )}
       <ItemControls
+        json={heading && { ...json, open: openJson }}
         index={index}
         count={count}
         onMove={onMove}
@@ -374,12 +391,12 @@ function SortableItem({
       <Group gap={6} wrap="nowrap" px="xs" py={6}>
         {handle}
         <UnstyledButton
-          onClick={onToggle}
+          onClick={json.busy ? undefined : onToggle}
           style={{ flex: 1, minWidth: 0 }}
-          aria-expanded={!collapsed}
+          aria-expanded={expanded}
         >
           <Group gap={6} wrap="nowrap">
-            {collapsed ? (
+            {!expanded ? (
               <ChevronRight size={16} className="shrink-0 text-muted-foreground" />
             ) : (
               <ChevronDown size={16} className="shrink-0 text-muted-foreground" />
@@ -403,19 +420,22 @@ function SortableItem({
         </UnstyledButton>
         {controls}
       </Group>
-      <Collapse expanded={!collapsed} keepMounted={false}>
-        <div className="border-t border-border/60 p-3">{children}</div>
+      <Collapse expanded={expanded} keepMounted={false}>
+        <div className="border-t border-border/60 p-3">{json.render(children)}</div>
       </Collapse>
     </Paper>
   );
 }
 
 function ItemControls({
+  json,
   index,
   count,
   onMove,
   onRemove,
 }: {
+  /** The JSON editor of a card; compact rows have none. */
+  json?: JsonMode;
   index: number;
   count: number;
   onMove: (to: number) => void;
@@ -489,6 +509,18 @@ function ItemControls({
               {label}
             </Menu.Item>
           ))}
+          {json && (
+            <>
+              <Menu.Divider />
+              <Menu.Item
+                leftSection={<CodeXml size={14} />}
+                onClick={json.open}
+                disabled={json.busy || json.loading}
+              >
+                {tr("profileEditor.json.edit")}
+              </Menu.Item>
+            </>
+          )}
           <Menu.Divider />
           <Menu.Item color="red" leftSection={<Trash2 size={14} />} onClick={onRemove}>
             {removeLabel}

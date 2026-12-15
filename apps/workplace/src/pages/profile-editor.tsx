@@ -85,6 +85,10 @@ export function ProfileEditorPage() {
   const [content, setContent] = useState<JsonResume>({});
   const [saved, setSaved] = useState("");
   const [saving, setSaving] = useState(false);
+  /** Open JSON editors with text not put into `content` yet. */
+  const [jsonDrafts, setJsonDrafts] = useState(0);
+  /** Changes when `content` is replaced as a whole, to start the form over. */
+  const [formVersion, setFormVersion] = useState(0);
   const [serverErrors, setServerErrors] = useState<string[]>([]);
 
   const accept = useCallback((record: ProfileData) => {
@@ -122,11 +126,17 @@ export function ProfileEditorPage() {
     setContent((current) => edit(current));
   }, []);
 
+  const trackJsonDraft = useCallback(() => {
+    setJsonDrafts((count) => count + 1);
+    return () => setJsonDrafts((count) => count - 1);
+  }, []);
+
   const issues = useMemo(() => validateResume(content), [content]);
   const titleTooLong = title.length > (titleSchema.maxLength ?? Infinity);
   const titleMissing = title.trim() === "";
-  const dirty = profile !== undefined && snapshot(title, content) !== saved;
-  const canSave = dirty && issues.length === 0 && !titleMissing && !titleTooLong && !saving;
+  const jsonDirty = jsonDrafts > 0;
+  const dirty = profile !== undefined && (jsonDirty || snapshot(title, content) !== saved);
+  const canSave = dirty && !jsonDirty && issues.length === 0 && !titleMissing && !titleTooLong && !saving;
 
   // Leaving the page or closing the tab with unsaved changes asks first
   useEffect(() => {
@@ -174,6 +184,7 @@ export function ProfileEditorPage() {
   const discard = () =>
     confirmDiscard(() => {
       if (profile) accept(profile);
+      setFormVersion((version) => version + 1);
       setServerErrors([]);
     });
 
@@ -185,7 +196,10 @@ export function ProfileEditorPage() {
       title: tr("profileEditor.import.replaceTitle"),
       children: <Text size="sm">{tr("profileEditor.import.replaceText")}</Text>,
       labels: { confirm: tr("profileEditor.import.replace"), cancel: tr("profiles.cancel") },
-      onConfirm: () => setContent(imported.content),
+      onConfirm: () => {
+        setContent(imported.content);
+        setFormVersion((version) => version + 1);
+      },
     });
   };
 
@@ -195,9 +209,20 @@ export function ProfileEditorPage() {
   };
 
   const selectSection = (next: SectionId) => {
-    setSearchParams(next === "basics" ? {} : { section: next }, { replace: true });
-    // The new section starts at its top, not where the last one was scrolled to
-    window.scrollTo({ top: 0 });
+    if (next === section) return;
+    const open = () => {
+      setSearchParams(next === "basics" ? {} : { section: next }, { replace: true });
+      // The new section starts at its top, not where the last one was scrolled to
+      window.scrollTo({ top: 0 });
+    };
+    if (!jsonDirty) return open();
+    modals.openConfirmModal({
+      title: tr("profileEditor.json.leaveTitle"),
+      children: <Text size="sm">{tr("profileEditor.json.leaveText")}</Text>,
+      labels: { confirm: tr("profileEditor.json.leave"), cancel: tr("profileEditor.json.stay") },
+      confirmProps: { color: "red" },
+      onConfirm: open,
+    });
   };
 
   if (loadError) {
@@ -320,7 +345,13 @@ export function ProfileEditorPage() {
               </Menu.Dropdown>
             </Menu>
             <Tooltip
-              label={issues.length > 0 ? tr("profileEditor.fixIssues", { count: issues.length }) : "⌘/Ctrl + S"}
+              label={
+                jsonDirty
+                  ? tr("profileEditor.json.finishFirst")
+                  : issues.length > 0
+                    ? tr("profileEditor.fixIssues", { count: issues.length })
+                    : "⌘/Ctrl + S"
+              }
             >
               <Button
                 size="sm"
@@ -451,8 +482,14 @@ export function ProfileEditorPage() {
 
         {/* The selected section */}
         <Paper withBorder radius="lg" p={{ base: "md", sm: "lg" }} className="min-w-0 flex-1">
-          <ResumeFormProvider content={content} change={change} update={update} issues={issues}>
-            <SectionForm key={section} id={section} />
+          <ResumeFormProvider
+            content={content}
+            change={change}
+            update={update}
+            issues={issues}
+            trackJsonDraft={trackJsonDraft}
+          >
+            <SectionForm key={`${section}-${formVersion}`} id={section} />
           </ResumeFormProvider>
           {next && (
             <Group justify="flex-end" mt="lg" className="lg:hidden">

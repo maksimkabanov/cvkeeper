@@ -5,7 +5,7 @@ import { useProfileT } from "../../i18n";
 import { ArrayEditor } from "../array-editor";
 import { CountryField, ImageField } from "../fields";
 import { join, type Item } from "./definitions";
-import { Field, ItemFields, SectionHeader, useFieldText } from "./item-fields";
+import { Field, ItemFields, useFieldText } from "./item-fields";
 
 const BASICS_FIELDS: FieldDef[] = [
   { key: "name", kind: "text" },
@@ -34,7 +34,6 @@ export function BasicsForm() {
   const text = useFieldText();
   return (
     <Stack gap="lg">
-      <SectionHeader id="basics" />
       <ImageField path={["basics", "image"]} label={tr("profileEditor.fields.image")} />
       <ItemFields section="basics" base={["basics"]} fields={BASICS_FIELDS} />
 
