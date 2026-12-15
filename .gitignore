@@ -42,3 +42,7 @@ deploy/backups/
 
 # TypeScript incremental build info
 *.tsbuildinfo
+
+# Claude Code, per machine
+.claude/settings.local.json
+.claude/worktrees/

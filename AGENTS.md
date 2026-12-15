@@ -101,6 +101,7 @@ This repository (`cvkeeper`) is a Turborepo monorepo managed with `pnpm`.
 - Unit tests of the workplace app: `pnpm --filter workplace test` (Vitest, `*.spec.ts` next to the code)
 - Unit tests of the paginator: `pnpm --filter @repo/resume-paginator test` (Vitest; the DOM side has no unit tests, check
   page breaks in a browser)
+- Unit tests of the agent guard hook (`.claude/hooks`): `pnpm test:hooks` (Node's test runner; also part of `pnpm test`)
 - E2E tests (need a running database): `pnpm --filter api test:e2e`
 - Headless Chromium for PDF printing and the renderer's tests (once per machine, after `pnpm install`):
   `pnpm --filter renderer exec playwright-core install chromium-headless-shell`

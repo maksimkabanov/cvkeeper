@@ -8,7 +8,8 @@
     "lint": "turbo run lint",
     "format": "prettier --write \"**/*.{ts,tsx,md}\"",
     "check-types": "turbo run check-types",
-    "test": "turbo test",
+    "test": "turbo test && pnpm test:hooks",
+    "test:hooks": "node --test .claude/hooks/*.test.mjs",
     "keys:generate": "node scripts/generate-jwt-keys.mjs",
     "db:migrate": "pnpm -r --workspace-concurrency=1 db:migrate",
     "db:status": "pnpm -r --workspace-concurrency=1 --no-bail db:status"
