@@ -67,7 +67,53 @@ describe("applyPartJson", () => {
     const result = applyPartJson(resume, ["skills", 0], text);
     expect(result).toMatchObject({ status: "syntax", line: 3, column: 11 });
     expect(applyPartJson(resume, ["skills"], "")).toMatchObject({ status: "syntax", line: 1, column: 1 });
-    expect(applyPartJson(resume, ["skills"], '[{"name": "a"},]').status).toBe("syntax");
+    expect(applyPartJson(resume, ["skills"], " , ").status).toBe("syntax");
+    expect(applyPartJson(resume, ["skills"], '[{"name": "a"}').status).toBe("syntax");
+  });
+
+  it.each([
+    ["its name", '"skills": [{"name": "A"}, {"name": "B,]"}]'],
+    ["its name and a comma", '"skills": [{"name": "A"}, {"name": "B,]"}],\n'],
+    ["its name in braces", '{"skills": [{"name": "A"}, {"name": "B,]"}]}'],
+    ["no brackets", '{"name": "A"},\n{"name": "B,]"}'],
+    ["trailing commas", '[{"name": "A",}, {"name": "B,]"},],'],
+  ])("takes a section with %s", (_case, text) => {
+    const result = applyPartJson({}, ["skills"], text);
+    expect(result).toEqual({
+      status: "ok",
+      content: { skills: [{ name: "A" }, { name: "B,]" }] },
+    });
+  });
+
+  it("takes one item for a list, and basics with its name", () => {
+    expect(apply({}, ["skills"], { name: "A" }).skills).toEqual([{ name: "A" }]);
+    expect(applyPartJson({}, ["basics"], '"basics": {"name": "Ann"}')).toEqual({
+      status: "ok",
+      content: { basics: { name: "Ann" } },
+    });
+  });
+
+  it.each([
+    ["a named section", '"skills": [{"name": 5}]', "[0].name", "5"],
+    ["items without brackets", '{"name": "A"}, {"name": 5}', "[1].name", "5"],
+    ["one item", '{"name": 5}', "name", "5"],
+    ["another section", '"work": []', "work", '"work"'],
+  ])("points at the problem in %s", (_case, text, path, place) => {
+    const result = applyPartJson(resume, ["skills"], text);
+    if (result.status !== "invalid") throw new Error(result.status);
+    expect(
+      result.problems.map(({ path: at, range }) => [at, text.slice(range.from, range.to)]),
+    ).toEqual([[path, place]]);
+  });
+
+  it("points at the syntax error of items without brackets, not at their comma", () => {
+    expect(
+      applyPartJson(resume, ["skills"], '{"name": "A"},\n{"name" "B"}'),
+    ).toMatchObject({ status: "syntax", line: 2, column: 9 });
+  });
+
+  it("takes only one item in place of an item", () => {
+    expect(applyPartJson(resume, ["skills", 0], '{"name": "A"}, {"name": "B"}').status).toBe("syntax");
   });
 
   it("reports values that do not fit the section, with their place", () => {
