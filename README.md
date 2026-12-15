@@ -29,3 +29,5 @@ pnpm dev             # site at http://localhost:8000
 
 `pnpm build` and `pnpm test` build and test everything. The full command reference, architecture rules and conventions
 live in [`AGENTS.md`](AGENTS.md); production deployment in [`deploy/README.md`](deploy/README.md).
+
+Planned work is in [`docs/roadmap.md`](docs/roadmap.md).
