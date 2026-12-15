@@ -609,6 +609,151 @@ export class ProfileDataService {
         });
     }
     /**
+     * Find a text in all profile data of the organization
+     * Shows what POST .../replace would change; stores nothing. Only text is searched, not links, emails, phones, dates or ids.
+     * @param orgId Organization that owns the records, from GET /api/orgs
+     * @param requestBody
+     * @returns any The matches by record
+     * @throws ApiError
+     */
+    public static profileDataControllerPreviewReplace(
+        orgId: string,
+        requestBody: {
+            /**
+             * Text to find, taken literally
+             */
+            find: string;
+            /**
+             * Text to put in its place; an empty one deletes the text
+             */
+            replacement: string;
+            /**
+             * Tell upper and lower case apart
+             */
+            matchCase?: boolean;
+            /**
+             * Skip matches inside a longer word
+             */
+            wholeWords?: boolean;
+        },
+    ): CancelablePromise<{
+        /**
+         * Records with matches, newest first
+         */
+        profiles: Array<{
+            id: string;
+            title: string;
+            updatedAt: string;
+            changes: Array<{
+                path: string;
+                /**
+                 * Name of the list entry the value is in, e.g. the company
+                 */
+                entry: string | null;
+                /**
+                 * The current value, cut at the matches
+                 */
+                segments: Array<{
+                    text: string;
+                    /**
+                     * Whether this piece is to be replaced
+                     */
+                    match: boolean;
+                }>;
+                /**
+                 * Why the value is removed instead of changed: its list already holds the new one, or nothing is left of it
+                 */
+                removal: 'duplicate' | 'empty' | null;
+                /**
+                 * The new value breaks a limit of the document, e.g. it is too long, so it cannot be replaced
+                 */
+                invalid: boolean;
+            }>;
+        }>;
+        /**
+         * There are more matches than one preview shows
+         */
+        truncated: boolean;
+    }> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/orgs/{orgId}/profile-data/replace/preview',
+            path: {
+                'orgId': orgId,
+            },
+            body: requestBody,
+            mediaType: 'application/json',
+            errors: {
+                400: `Invalid find or replacement`,
+                404: `The user is not a member of the organization`,
+            },
+        });
+    }
+    /**
+     * Replace a text in the chosen values of profile data
+     * Takes the same text and options as the preview and the values to change from its answer. Changes all of them or none.
+     * @param orgId Organization that owns the records, from GET /api/orgs
+     * @param requestBody
+     * @returns any How much was changed
+     * @throws ApiError
+     */
+    public static profileDataControllerReplace(
+        orgId: string,
+        requestBody: {
+            /**
+             * Text to find, taken literally
+             */
+            find: string;
+            /**
+             * Text to put in its place; an empty one deletes the text
+             */
+            replacement: string;
+            /**
+             * Tell upper and lower case apart
+             */
+            matchCase?: boolean;
+            /**
+             * Skip matches inside a longer word
+             */
+            wholeWords?: boolean;
+            profiles: Array<{
+                id: string;
+                /**
+                 * `updatedAt` from the preview: a record changed since then gets 409
+                 */
+                updatedAt: string;
+                /**
+                 * Paths from the preview of the values to change
+                 */
+                paths: Array<string>;
+            }>;
+        },
+    ): CancelablePromise<{
+        /**
+         * Records changed
+         */
+        profiles: number;
+        /**
+         * Values changed
+         */
+        changes: number;
+    }> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/orgs/{orgId}/profile-data/replace',
+            path: {
+                'orgId': orgId,
+            },
+            body: requestBody,
+            mediaType: 'application/json',
+            errors: {
+                400: `A path has no match, or its new value would not be valid`,
+                404: `The user is not a member of the organization`,
+                409: `A record was changed or deleted since the preview`,
+            },
+        });
+    }
+    /**
      * Duplicate a profile data record
      * Creates a copy in the same organization, titled "<title> (copy)", authored by the current user.
      * @param id

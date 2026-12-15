@@ -171,7 +171,17 @@ function createInMemoryPrisma() {
   const findOrg = (where: Partial<OrgRow>) =>
     orgs.find((org) => matches(org, where)) ?? null;
 
-  return {
+  const client = {
+    /** Runs the callback on the same arrays; puts the profiles back if it fails. */
+    $transaction: async <T>(run: (tx: unknown) => Promise<T>): Promise<T> => {
+      const before = profiles.map((row) => ({ ...row }));
+      try {
+        return await run(client);
+      } catch (error) {
+        profiles = before;
+        throw error;
+      }
+    },
     reset: () => {
       orgs = [];
       memberships = [];
@@ -288,6 +298,42 @@ function createInMemoryPrisma() {
       },
       findFirst: ({ where }: { where: Partial<ProfileRow> }) =>
         Promise.resolve(profiles.find((row) => matches(row, where)) ?? null),
+      /** Either a batch of an org in list order, or the rows with given ids. */
+      findMany: ({
+        where,
+        take,
+      }: {
+        where: {
+          orgId: string;
+          id?: { in: string[] };
+          OR?: [unknown, { updatedAt: Date; id: { lt: string } }];
+        };
+        take?: number;
+      }) =>
+        Promise.resolve(
+          pageOf(
+            profiles.filter((row) => where.id?.in.includes(row.id) ?? true),
+            where.orgId,
+            keysetOf(where),
+            take ?? profiles.length,
+          ).map((row) => ({ ...row })),
+        ),
+      updateMany: ({
+        where,
+        data,
+      }: {
+        where: { id: string; orgId: string; updatedAt: Date };
+        data: Partial<ProfileRow>;
+      }) => {
+        const row = profiles.find(
+          (r) =>
+            r.id === where.id &&
+            r.orgId === where.orgId &&
+            r.updatedAt.getTime() === where.updatedAt.getTime(),
+        );
+        if (row) Object.assign(row, data, { updatedAt: new Date() });
+        return Promise.resolve({ count: row ? 1 : 0 });
+      },
       update: ({
         where,
         data,
@@ -369,6 +415,7 @@ function createInMemoryPrisma() {
       },
     },
   };
+  return client;
 }
 
 const tokenFor = (userId: string) =>
@@ -1112,6 +1159,168 @@ describe('organizations, profile-data and resumes HTTP API', () => {
         .get(resumesUrl(orgA))
         .set(asUser('user-b'))
         .expect(404);
+    });
+  });
+
+  describe('find and replace', () => {
+    type Preview = {
+      truncated: boolean;
+      profiles: {
+        id: string;
+        title: string;
+        updatedAt: string;
+        changes: { path: string; invalid: boolean; removal: string | null }[];
+      }[];
+    };
+    const text = { find: 'Microfrontends', replacement: 'Micro-Frontends' };
+
+    const addProfile = async (
+      orgId: string,
+      userId: string,
+      content: object,
+    ) => {
+      const { body } = await request(app.getHttpServer())
+        .post(profilesUrl(orgId))
+        .set(asUser(userId))
+        .send({ title: 'CV', content })
+        .expect(201);
+      return (body as { id: string }).id;
+    };
+    const contentOf = async (orgId: string, userId: string, id: string) => {
+      const { body } = await request(app.getHttpServer())
+        .get(`${profilesUrl(orgId)}/${id}`)
+        .set(asUser(userId))
+        .expect(200);
+      return (body as { content: unknown }).content;
+    };
+    const post = (orgId: string, userId: string, path: string, body: object) =>
+      request(app.getHttpServer())
+        .post(`${profilesUrl(orgId)}/${path}`)
+        .set(asUser(userId))
+        .send(body);
+    const preview = async (orgId: string, userId: string, body: object) =>
+      (await post(orgId, userId, 'replace/preview', body).expect(200))
+        .body as Preview;
+    const chosen = ({ profiles }: Preview) =>
+      profiles.map(({ id, updatedAt, changes }) => ({
+        id,
+        updatedAt,
+        paths: changes.map(({ path }) => path),
+      }));
+
+    const withSkill = { skills: [{ keywords: ['Microfrontends', 'React'] }] };
+    const replacedSkill = {
+      skills: [{ keywords: ['Micro-Frontends', 'React'] }],
+    };
+
+    it('previews without storing, then replaces in every profile', async () => {
+      const orgId = await personalOrgOf('user-a');
+      const first = await addProfile(orgId, 'user-a', withSkill);
+      const second = await addProfile(orgId, 'user-a', {
+        basics: { summary: 'I do microfrontends' },
+      });
+      await addProfile(orgId, 'user-a', { basics: { name: 'Jane' } });
+
+      const found = await preview(orgId, 'user-a', text);
+      expect(found.truncated).toBe(false);
+      expect(found.profiles.map(({ id }) => id).sort()).toEqual(
+        [first, second].sort(),
+      );
+      expect(await contentOf(orgId, 'user-a', first)).toEqual(withSkill);
+
+      const { body } = await post(orgId, 'user-a', 'replace', {
+        ...text,
+        profiles: chosen(found),
+      }).expect(200);
+      expect(body).toEqual({ profiles: 2, changes: 2 });
+      expect(await contentOf(orgId, 'user-a', first)).toEqual(replacedSkill);
+      expect(await contentOf(orgId, 'user-a', second)).toEqual({
+        basics: { summary: 'I do Micro-Frontends' },
+      });
+    });
+
+    it('never touches another organization', async () => {
+      const mine = await personalOrgOf('user-a');
+      const theirs = await personalOrgOf('user-b');
+      await addProfile(theirs, 'user-b', withSkill);
+      expect((await preview(mine, 'user-a', text)).profiles).toEqual([]);
+
+      const found = await preview(theirs, 'user-b', text);
+      const body = { ...text, profiles: chosen(found) };
+      await post(mine, 'user-a', 'replace', body).expect(409);
+      await post(theirs, 'user-a', 'replace', body).expect(404);
+      await post(theirs, 'user-a', 'replace/preview', text).expect(404);
+    });
+
+    it('changes nothing when one profile changed since the preview', async () => {
+      const orgId = await personalOrgOf('user-a');
+      const first = await addProfile(orgId, 'user-a', withSkill);
+      const second = await addProfile(orgId, 'user-a', withSkill);
+      const profiles = chosen(await preview(orgId, 'user-a', text));
+      profiles.find(({ id }) => id === second)!.updatedAt =
+        '2020-01-01T00:00:00.000Z';
+
+      await post(orgId, 'user-a', 'replace', { ...text, profiles }).expect(409);
+      expect(await contentOf(orgId, 'user-a', first)).toEqual(withSkill);
+      expect(await contentOf(orgId, 'user-a', second)).toEqual(withSkill);
+    });
+
+    it('marks values that would get too long and refuses them', async () => {
+      const orgId = await personalOrgOf('user-a');
+      const long = `Go ${'x'.repeat(JSON_RESUME_LIMITS.tag - 3)}`;
+      await addProfile(orgId, 'user-a', {
+        skills: [{ keywords: ['Go', long] }],
+      });
+      const go = { find: 'Go', replacement: 'Golang' };
+
+      const found = await preview(orgId, 'user-a', go);
+      expect(found.profiles[0].changes).toMatchObject([
+        { path: 'skills.0.keywords.0', invalid: false },
+        { path: 'skills.0.keywords.1', invalid: true },
+      ]);
+      const [profile] = chosen(found);
+      await post(orgId, 'user-a', 'replace', {
+        ...go,
+        profiles: [profile],
+      }).expect(400);
+      await post(orgId, 'user-a', 'replace', {
+        ...go,
+        profiles: [{ ...profile, paths: ['skills.0.keywords.0'] }],
+      }).expect(200);
+    });
+
+    it('rejects a blank text and paths without a match', async () => {
+      const orgId = await personalOrgOf('user-a');
+      await addProfile(orgId, 'user-a', withSkill);
+      await post(orgId, 'user-a', 'replace/preview', {
+        ...text,
+        find: '  ',
+      }).expect(400);
+      const [profile] = chosen(await preview(orgId, 'user-a', text));
+      await post(orgId, 'user-a', 'replace', {
+        ...text,
+        profiles: [{ ...profile, paths: ['skills.0.keywords.1'] }],
+      }).expect(400);
+      await post(orgId, 'user-a', 'replace', { ...text, profiles: [] }).expect(
+        400,
+      );
+    });
+
+    it('reads past the first batch and says when there is more', async () => {
+      const orgId = await personalOrgOf('user-a');
+      for (let i = 0; i < 25; i++) await addProfile(orgId, 'user-a', withSkill);
+      const some = await preview(orgId, 'user-a', text);
+      expect(some.profiles).toHaveLength(25);
+      expect(some.truncated).toBe(false);
+
+      for (let i = 0; i < 11; i++) {
+        await addProfile(orgId, 'user-a', {
+          work: [{ keywords: Array<string>(50).fill('Microfrontends') }],
+        });
+      }
+      const many = await preview(orgId, 'user-a', text);
+      expect(many.truncated).toBe(true);
+      expect(many.profiles.flatMap(({ changes }) => changes)).toHaveLength(500);
     });
   });
 });

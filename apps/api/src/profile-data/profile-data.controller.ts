@@ -26,6 +26,7 @@ import { CommonJwtAuthGuard, CurrentUserId } from '@repo/common-auth';
 import { CurrentOrgId } from '../organizations/current-org.decorator';
 import { OrgMemberGuard } from '../organizations/org-member.guard';
 import { ProfileDataService } from './profile-data.service';
+import { ReplaceTextService } from './replace-text.service';
 import {
   CreateProfileDataDto,
   UpdateProfileDataDto,
@@ -34,6 +35,12 @@ import {
   ProfileDataPageDto,
   ProfileDataQueryDto,
 } from './dto/profile-data-summary.dto';
+import {
+  ReplacePreviewDto,
+  ReplacePreviewResultDto,
+  ReplaceResultDto,
+  ReplaceTextDto,
+} from './dto/replace-text.dto';
 import { ProfileData as ProfileDataDto } from '../generated/dto/profile_data';
 
 @ApiTags('profile-data')
@@ -50,7 +57,10 @@ import { ProfileData as ProfileDataDto } from '../generated/dto/profile_data';
 @UseGuards(CommonJwtAuthGuard, OrgMemberGuard)
 @Controller('api/orgs/:orgId/profile-data')
 export class ProfileDataController {
-  constructor(private readonly profileDataService: ProfileDataService) {}
+  constructor(
+    private readonly profileDataService: ProfileDataService,
+    private readonly replaceTextService: ReplaceTextService,
+  ) {}
 
   @Post()
   @ApiOperation({ summary: 'Create new profile data record' })
@@ -138,6 +148,53 @@ export class ProfileDataController {
     @Body() updateProfileDataDto: UpdateProfileDataDto,
   ) {
     return this.profileDataService.update(id, orgId, updateProfileDataDto);
+  }
+
+  @Post('replace/preview')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Find a text in all profile data of the organization',
+    description:
+      'Shows what POST .../replace would change; stores nothing. Only text is searched, not links, emails, phones, dates or ids.',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'The matches by record',
+    type: ReplacePreviewResultDto,
+  })
+  @ApiResponse({ status: 400, description: 'Invalid find or replacement' })
+  async previewReplace(
+    @CurrentOrgId() orgId: string,
+    @Body() dto: ReplacePreviewDto,
+  ): Promise<ReplacePreviewResultDto> {
+    return this.replaceTextService.preview(orgId, dto);
+  }
+
+  @Post('replace')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Replace a text in the chosen values of profile data',
+    description:
+      'Takes the same text and options as the preview and the values to change from its answer. Changes all of them or none.',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'How much was changed',
+    type: ReplaceResultDto,
+  })
+  @ApiResponse({
+    status: 400,
+    description: 'A path has no match, or its new value would not be valid',
+  })
+  @ApiResponse({
+    status: 409,
+    description: 'A record was changed or deleted since the preview',
+  })
+  async replace(
+    @CurrentOrgId() orgId: string,
+    @Body() dto: ReplaceTextDto,
+  ): Promise<ReplaceResultDto> {
+    return this.replaceTextService.replace(orgId, dto);
   }
 
   @Post(':id/duplicate')

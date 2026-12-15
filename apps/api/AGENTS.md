@@ -38,6 +38,17 @@ NestJS core API with Prisma (port 3002). Repository-wide rules are in the root `
 - `basics.image` takes an http(s) URL or the photo itself as a PNG/JPEG base64 `data:` URL of at most `JSON_RESUME_LIMITS.imageDataUrl` characters.
 - The workplace reads these limits from the OpenAPI document, so changing a DTO means running `pnpm api:generate`.
 
+## Find and replace
+
+- `POST .../profile-data/replace/preview` lists the matches of a text in all profile data of the organization and
+  stores nothing; `POST .../profile-data/replace` takes the same text plus the records (`id`, `updatedAt`) and paths
+  to change, and changes all of them in one transaction or none. A record changed since the preview gives 409.
+- `src/profile-data/replace-text.ts` does the replacing (pure functions). It searches only the fields named there
+  (`TEXT_FIELDS`, `LINE_LISTS`, `TAG_LISTS`): add a new text field of the JSON Resume DTOs to one of them, or to the
+  list of unsearched fields in `replace-text.spec.ts`, which fails until you do.
+- A tag its list already holds and a value nothing is left of are removed. `entity` of a project linked to a work entry
+  is not searched: it follows the company name.
+
 ## Resumes
 
 - `Resume` (`src/resumes`, routes `api/orgs/:orgId/resumes`, CRUD + `duplicate`) ties profile data of the same
