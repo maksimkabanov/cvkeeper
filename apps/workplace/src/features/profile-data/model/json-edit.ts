@@ -118,11 +118,11 @@ function childrenOf(node: SyntaxNode): SyntaxNode[] {
 }
 
 /** The place of an issue in valid JSON text: the value, or the name of an unknown field. */
-function locate(text: string, issue: ResumeIssue): TextRange {
+function locate(text: string, base: Path, issue: ResumeIssue): TextRange {
   const keyOf = (name: SyntaxNode) => JSON.parse(text.slice(name.from, name.to)) as unknown;
   let node = childrenOf(parser.parse(text).topNode).find(isValue);
   let name: SyntaxNode | null = null;
-  for (const part of parsePath(issue.path)) {
+  for (const part of [...base, ...parsePath(issue.path)]) {
     if (!node) break;
     let next: SyntaxNode | undefined;
     if (typeof part === "number") {
@@ -144,16 +144,65 @@ function locate(text: string, issue: ResumeIssue): TextRange {
   return place ? { from: place.from, to: place.to } : { from: 0, to: text.length };
 }
 
+/** JSON text as it was read: `source` is the text with brackets put around it. */
+type Reading = {
+  value: unknown;
+  source: string;
+  /** How far places in `source` are from those in the text. */
+  shift: number;
+  /** Where `value` is inside `source`. */
+  at: Path;
+};
+
+/**
+ * Blanks out commas with nothing after them, in the list or in the text.
+ * Strings are matched first, so commas inside them stay.
+ */
+const dropTrailingCommas = (text: string) =>
+  text.replace(/"(?:\\.|[^"\\])*"|,(?=\s*(?:[\]}]|$))/g, (match) => (match === "," ? " " : match));
+
+/**
+ * Reads the text of a part. A section may also come the way it is copied
+ * from a resume file: with its name (`"skills": [...]`, in braces or not) or
+ * as items without the brackets around them. Returns the place of the error
+ * when no reading is JSON.
+ */
+function readPart(text: string, path: Path): Reading | { errorAt: number } {
+  const body = dropTrailingCommas(text);
+  // Brackets around nothing would pass for an emptied section
+  const wraps = isItem(path) || body.trim() === "" ? [""] : ["", "{}", "[]"];
+  let errorAt = 0;
+  for (const [open = "", close = ""] of wraps) {
+    const source = open + body + close;
+    const shift = open.length;
+    try {
+      const value = JSON.parse(source) as unknown;
+      const name = path[0];
+      const named =
+        !isItem(path) &&
+        typeof value === "object" &&
+        value !== null &&
+        Object.keys(value).length === 1 &&
+        name in value;
+      return named
+        ? { value: (value as Item)[name], source, shift, at: [name] }
+        : { value, source, shift, at: [] };
+    } catch {
+      // The reading that gets furthest is the one the user meant
+      errorAt = Math.max(errorAt, Math.min(syntaxErrorAt(source) - shift, text.length));
+    }
+  }
+  return { errorAt };
+}
+
 /**
  * Puts edited text back at `path`. Nothing is changed unless the text is
  * JSON and fits the API's schema of that part.
  */
 export function applyPartJson(content: JsonResume, path: Path, text: string): JsonEditResult {
-  let value: unknown;
-  try {
-    value = JSON.parse(text);
-  } catch {
-    const at = syntaxErrorAt(text);
+  const reading = readPart(text, path);
+  if ("errorAt" in reading) {
+    const at = reading.errorAt;
     const before = text.slice(0, at).split("\n");
     return {
       status: "syntax",
@@ -163,18 +212,32 @@ export function applyPartJson(content: JsonResume, path: Path, text: string): Js
     };
   }
 
+  const inText = (place: number) => Math.max(0, Math.min(place - reading.shift, text.length));
   const invalid = (issues: ResumeIssue[]): JsonEditResult => ({
     status: "invalid",
-    problems: issues.map((issue) => ({ ...issue, range: locate(text, issue) })),
+    problems: issues.map((issue) => {
+      const { from, to } = locate(reading.source, reading.at, issue);
+      return { ...issue, range: { from: inText(from), to: inText(to) } };
+    }),
   });
 
   const schema = schemaAt(path) ?? {};
+  const { value } = reading;
+  // One item for a list is a list of it; `{}` is more likely a mistake
+  const single =
+    schema.type === "array" &&
+    typeof value === "object" &&
+    value !== null &&
+    !Array.isArray(value) &&
+    Object.keys(value).length > 0;
   // A blank string passes as an empty field, but cannot stand for a whole part
   const issues: ResumeIssue[] =
-    typeof value === "string" ? [{ path: "", code: "wrongType" }] : validatePart(value, schema);
+    typeof value === "string"
+      ? [{ path: "", code: "wrongType" }]
+      : validatePart(value, single ? (schema.items ?? {}) : schema);
   if (issues.length > 0) return invalid(issues);
 
-  const next = put(content, path, value);
+  const next = put(content, path, single ? [value] : value);
   // The user's own projects share their limit with those of work entries
   const maxProjects = schemaAt(["projects"])?.maxItems;
   if (maxProjects !== undefined && (next.projects?.length ?? 0) > maxProjects) {

@@ -48,6 +48,8 @@ The signed-in app (Vite + React, served under `/workplace`). Repository-wide rul
   nowhere else, apart from types, or CodeMirror lands in the main bundle.
 - "Save" there changes the document of the form, not the server's, and only when the text is JSON and fits the API
   schema of that part (`applyPartJson`). Until then the profile cannot be saved (`useJsonDraft`).
+- A section may be pasted the way it is copied from a resume file: with its name (`"skills": [...]`), as items without
+  the outer brackets, as one item, with trailing commas (`readPart`).
 - What the form manages itself is left out of the text and kept: `workId` of projects, `entity` of linked ones, `id` of
   a single work entry, an uploaded photo. The projects section shows only the user's own projects.
 
