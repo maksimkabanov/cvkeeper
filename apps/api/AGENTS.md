@@ -46,6 +46,8 @@ NestJS core API with Prisma (port 3002). Repository-wide rules are in the root `
 - `src/profile-data/replace-text.ts` does the replacing (pure functions). It searches only the fields named there
   (`TEXT_FIELDS`, `LINE_LISTS`, `TAG_LISTS`): add a new text field of the JSON Resume DTOs to one of them, or to the
   list of unsearched fields in `replace-text.spec.ts`, which fails until you do.
+- When the replacement holds the text to find (`React` to `React.js`), places that already read as the replacement are
+  no matches, so nothing becomes `React.js.js`.
 - A tag its list already holds and a value nothing is left of are removed. `entity` of a project linked to a work entry
   is not searched: it follows the company name.
 

@@ -117,6 +117,72 @@ describe('replaceText', () => {
     ).toEqual([]);
   });
 
+  describe('when the replacement holds the text to find', () => {
+    const react = { find: 'React', replacement: 'React.js' };
+
+    it.each([
+      ['React', 'React.js'],
+      ['React.js', 'React.js'],
+      ['React and React.js, React.', 'React.js and React.js, React.js.'],
+      ['react.js', 'React.js'],
+      ['React Native', 'React.js Native'],
+      ['React.jsx', 'React.js.jsx'],
+    ])('turns %s into %s', (text, expected) => {
+      expect(inText(text, react)).toBe(expected);
+    });
+
+    it('finds it at the end or in the middle too', () => {
+      const spring = { find: 'Boot', replacement: 'Spring Boot' };
+      expect(inText('Boot, Spring Boot', spring)).toBe(
+        'Spring Boot, Spring Boot',
+      );
+      const aws = { find: 'S3', replacement: 'AWS S3 (storage)' };
+      expect(inText('AWS S3 (storage), S3', aws)).toBe(
+        'AWS S3 (storage), AWS S3 (storage)',
+      );
+    });
+
+    it('keeps to the case when asked', () => {
+      const exact = { ...react, matchCase: true };
+      expect(inText('react.js React.js React', exact)).toBe(
+        'react.js React.js React.js',
+      );
+    });
+
+    it('works inside longer words when whole words are off', () => {
+      const part = { find: 'Type', replacement: 'TypeScript' };
+      expect(inText('TypeScripts, Types', { ...part, wholeWords: false })).toBe(
+        'TypeScripts, TypeScripts',
+      );
+    });
+
+    it('changes nothing the second time', () => {
+      const first = replaceText(
+        { basics: { summary: 'React, react.js and React.js' } },
+        options(react),
+      );
+      expect(replaceText(first.content, options(react)).changes).toEqual([]);
+    });
+
+    it('marks only what changes', () => {
+      const { changes } = replaceText(
+        { basics: { summary: 'React.js and React' } },
+        options(react),
+      );
+      expect(changes[0].segments).toEqual([
+        { text: 'React.js and ', match: false },
+        { text: 'React', match: true },
+      ]);
+    });
+
+    it('removes the old tag next to the new one', () => {
+      expect(tags(['React', 'React.js'], react)).toEqual({
+        keywords: ['React.js'],
+        removals: ['duplicate'],
+      });
+    });
+  });
+
   it('removes a tag its list already holds, wherever it is', () => {
     expect(tags(['Microfrontends', 'React', 'Micro-Frontends'])).toEqual({
       keywords: ['React', 'Micro-Frontends'],
@@ -244,7 +310,11 @@ describe('replaceText', () => {
 describe('segmentsOf', () => {
   it('joins back to the text', () => {
     const text = 'x Microfrontends y';
-    const segments = segmentsOf(text, findPattern(options()));
+    const segments = segmentsOf(
+      text,
+      findPattern(options()),
+      options().replacement,
+    );
     expect(segments.map((segment) => segment.text).join('')).toBe(text);
     expect(segments.filter(({ match }) => match)).toHaveLength(1);
   });
