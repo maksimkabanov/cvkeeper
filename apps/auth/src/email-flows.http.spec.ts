@@ -4,6 +4,7 @@ import { Test } from '@nestjs/testing';
 import request from 'supertest';
 
 import { createFakePrisma } from '../test/fake-prisma';
+import { ANSWER_TIME_FLOOR_MS } from './answer-time-floor';
 import { AppModule } from './app.module';
 import { configureApp } from './configure-app';
 import { CREDENTIAL_ATTEMPTS_PER_WINDOW } from './rate-limits';
@@ -44,7 +45,8 @@ describe('email flows over HTTP', () => {
     app = configureApp(
       moduleRef.createNestApplication<NestExpressApplication>(),
     );
-    await app.init();
+    // Listening, so that tests can send requests in parallel
+    await app.listen(0);
   });
 
   afterAll(async () => {
@@ -114,6 +116,46 @@ describe('email flows over HTTP', () => {
     expect(response.body).toEqual({ success: true });
   });
 
+  describe('answer time', () => {
+    /** Sends the request from an address of its own and times the answer. */
+    const timed = async (route: string, body: object, ip: string) => {
+      const start = performance.now();
+      const { status } = await request(app.getHttpServer())
+        .post(`/api/auth/${route}`)
+        .set('X-Forwarded-For', ip)
+        .send(body);
+      return { status, ms: performance.now() - start };
+    };
+    // Node timers may fire up to a millisecond early
+    const floor = ANSWER_TIME_FLOOR_MS - 1;
+    const code = '000000';
+    const password = 'wrong-password';
+
+    it.each([
+      ['forgot-password', {}, 200],
+      ['resend-verification', {}, 200],
+      ['login', { password }, 401],
+      ['verify-email', { code }, 400],
+      ['reset-password', { code, password }, 400],
+    ])('%s holds its answer for any email', async (route, body, status) => {
+      for (const email of [EMAIL, 'nobody@example.com']) {
+        const answer = await timed(route, { email, ...body }, '203.0.113.20');
+        expect(answer.status).toBe(status);
+        expect(answer.ms).toBeGreaterThanOrEqual(floor);
+      }
+    });
+
+    it('does not hold a successful sign-in', async () => {
+      const answer = await timed(
+        'login',
+        { email: EMAIL, password: 'password123' },
+        '203.0.113.21',
+      );
+      expect(answer.status).toBe(200);
+      expect(answer.ms).toBeLessThan(floor);
+    });
+  });
+
   // Last: it uses up the login limit of the test client's address
   it('limits sign-in attempts per client address', async () => {
     const attempt = (ip: string) =>
@@ -122,9 +164,13 @@ describe('email flows over HTTP', () => {
         .set('X-Forwarded-For', ip)
         .send({ email: EMAIL, password: 'wrong-password' });
 
-    for (let i = 0; i < CREDENTIAL_ATTEMPTS_PER_WINDOW; i++) {
-      expect((await attempt('203.0.113.7')).status).toBe(401);
-    }
+    // In parallel: each failed attempt is held back by the answer time floor
+    const allowed = await Promise.all(
+      Array.from({ length: CREDENTIAL_ATTEMPTS_PER_WINDOW }, () =>
+        attempt('203.0.113.7'),
+      ),
+    );
+    for (const { status } of allowed) expect(status).toBe(401);
     expect((await attempt('203.0.113.7')).status).toBe(429);
     // Behind the gateway each client has its own counter
     expect((await attempt('203.0.113.8')).status).toBe(401);

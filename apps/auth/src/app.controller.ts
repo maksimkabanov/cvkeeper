@@ -12,6 +12,7 @@ import {
 import type express from 'express';
 import { ApiTags, ApiOperation, ApiResponse, ApiBody } from '@nestjs/swagger';
 import { AccountService } from './account/account.service';
+import { HoldErrors, HoldEveryAnswer } from './answer-time-floor';
 import {
   DeleteAccountDto,
   EmailDto,
@@ -75,6 +76,7 @@ export class AuthController {
 
   @Post('login')
   @CredentialRateLimit()
+  @HoldErrors()
   @HttpCode(HttpStatus.OK) // Change the status code to 200 OK for successful login
   @ApiBody({ type: LoginDto })
   @ApiOperation({ summary: 'User authentication' })
@@ -119,6 +121,7 @@ export class AuthController {
 
   @Post('verify-email')
   @CredentialRateLimit()
+  @HoldErrors()
   @HttpCode(HttpStatus.OK)
   @ApiBody({ type: VerifyEmailDto })
   @ApiOperation({ summary: 'Confirm the email with a code and sign in' })
@@ -134,6 +137,7 @@ export class AuthController {
 
   @Post('resend-verification')
   @MailRateLimit()
+  @HoldEveryAnswer()
   @HttpCode(HttpStatus.OK)
   @ApiBody({ type: EmailDto })
   @ApiOperation({
@@ -148,6 +152,7 @@ export class AuthController {
 
   @Post('forgot-password')
   @MailRateLimit()
+  @HoldEveryAnswer()
   @HttpCode(HttpStatus.OK)
   @ApiBody({ type: EmailDto })
   @ApiOperation({
@@ -162,6 +167,7 @@ export class AuthController {
 
   @Post('reset-password')
   @CredentialRateLimit()
+  @HoldErrors()
   @HttpCode(HttpStatus.OK)
   @ApiBody({ type: ResetPasswordDto })
   @ApiOperation({
