@@ -18,8 +18,6 @@ export const SUMMARY_SECTIONS = [
   'references',
 ] as const;
 
-export type SummarySection = (typeof SUMMARY_SECTIONS)[number];
-
 export class ProfileDataQueryDto extends PageQueryDto {
   @ApiPropertyOptional({
     maxLength: PROFILE_DATA_TITLE_MAX_LENGTH,
