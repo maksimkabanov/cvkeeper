@@ -34,6 +34,7 @@
     "@prisma/client-runtime-utils": "^7.10.1",
     "@prisma/config": "^7.10.1",
     "@repo/common-auth": "workspace:*",
+    "@repo/error-reporting": "workspace:*",
     "@repo/typescript-config": "workspace:*",
     "bcrypt": "^6.0.0",
     "bcryptjs": "^3.0.3",

@@ -1,12 +1,15 @@
 import { generateKeyPairSync } from 'node:crypto';
 import { Logger } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
+import { reportError } from '@repo/error-reporting';
 
 import { createFakePrisma } from '../../test/fake-prisma';
 import {
   AccountDeliveryService,
   readApiInternalUrl,
 } from './account-delivery.service';
+
+jest.mock('@repo/error-reporting', () => ({ reportError: jest.fn() }));
 
 const keys = generateKeyPairSync('rsa', {
   modulusLength: 2048,
@@ -71,6 +74,9 @@ describe('AccountDeliveryService', () => {
       .mockImplementation(() => answer(204));
     await service.deliverPending();
     expect(pending()).toEqual(['user-1']);
+    expect(reportError).toHaveBeenCalledWith(expect.any(Error), {
+      operation: 'delete-user-data',
+    });
 
     await service.deliverPending();
     expect(pending()).toEqual([]);

@@ -1,4 +1,5 @@
 import { Injectable, Logger, OnModuleDestroy } from '@nestjs/common';
+import { reportError } from '@repo/error-reporting';
 import { chromium, type Browser } from 'playwright-core';
 
 /**
@@ -27,6 +28,7 @@ export class PrintBrowser implements OnModuleDestroy {
       browser.on('disconnected', () => {
         if (this.closing) return;
         this.logger.warn('Chromium exited; the next print starts it again');
+        reportError(new Error('Chromium exited'), { operation: 'print' });
         this.browser = null;
       });
       return browser;

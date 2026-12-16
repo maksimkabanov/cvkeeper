@@ -1,4 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { reportError } from '@repo/error-reporting';
 
 import {
   EMAIL_CODE_TTL_MS,
@@ -35,6 +36,7 @@ export class CodeMailService {
       );
     } catch (error) {
       this.logger.error(`Failed to send ${purpose} code`, error);
+      reportError(error, { operation: 'send-mail' });
     }
   }
 }

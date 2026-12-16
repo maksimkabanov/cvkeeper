@@ -10,6 +10,7 @@ import {
   getJwtPrivateKey,
   JWT_ALGORITHM,
 } from '@repo/common-auth';
+import { reportError } from '@repo/error-reporting';
 
 import { PrismaService } from '../prisma.service';
 
@@ -71,6 +72,7 @@ export class AccountDeliveryService
       for (const { userId } of pending) await this.deliver(userId);
     } catch (error) {
       this.logger.error('Could not read pending account deletions', error);
+      reportError(error, { operation: 'read-account-deletions' });
     }
   }
 
@@ -99,6 +101,7 @@ export class AccountDeliveryService
       this.logger.warn(
         `Data of deleted user ${userId} is not deleted yet, will retry: ${String(error)}`,
       );
+      reportError(error, { operation: 'delete-user-data' });
     }
   }
 }

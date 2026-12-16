@@ -3,10 +3,12 @@ import 'dotenv/config';
 import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
+import { startErrorReports } from '@repo/error-reporting';
 import { AppModule } from './app.module';
 import { configureApp } from './configure-app';
 
 async function bootstrap() {
+  startErrorReports('auth');
   const app = configureApp(
     await NestFactory.create<NestExpressApplication>(AppModule),
   );

@@ -1,5 +1,6 @@
 import { ValidationPipe } from '@nestjs/common';
 import type { NestExpressApplication } from '@nestjs/platform-express';
+import { useErrorReports } from '@repo/error-reporting';
 import cookieParser from 'cookie-parser';
 
 /**
@@ -28,6 +29,8 @@ export function configureApp(
       transform: true,
     }),
   );
+
+  useErrorReports(app);
 
   return app;
 }

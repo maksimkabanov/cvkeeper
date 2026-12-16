@@ -97,6 +97,9 @@ services:
       - SMTP_USER=${SMTP_USER:?SMTP_USER is required}
       - SMTP_PASS=${SMTP_PASS:?SMTP_PASS is required}
       - MAIL_FROM=${MAIL_FROM:?MAIL_FROM is required}
+      # Optional: where unexpected errors are reported (README.md, Error reports)
+      - SENTRY_DSN=${SENTRY_DSN:-}
+      - SENTRY_RELEASE=${IMAGE_TAG:-main}
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/health').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
       <<: *health
@@ -113,6 +116,9 @@ services:
     environment:
       - DATABASE_URL=postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/cvkeeper_api
       - JWT_PUBLIC_KEY=${JWT_PUBLIC_KEY:?JWT_PUBLIC_KEY is required}
+      # Optional: where unexpected errors are reported (README.md, Error reports)
+      - SENTRY_DSN=${SENTRY_DSN:-}
+      - SENTRY_RELEASE=${IMAGE_TAG:-main}
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3002/').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
       <<: *health
@@ -130,6 +136,9 @@ services:
     init: true
     environment:
       - JWT_PUBLIC_KEY=${JWT_PUBLIC_KEY:?JWT_PUBLIC_KEY is required}
+      # Optional: where unexpected errors are reported (README.md, Error reports)
+      - SENTRY_DSN=${SENTRY_DSN:-}
+      - SENTRY_RELEASE=${IMAGE_TAG:-main}
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3004/health').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
       <<: *health

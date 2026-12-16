@@ -29,6 +29,8 @@ This repository (`cvkeeper`) is a Turborepo monorepo managed with `pnpm`.
   - `workplace`: The signed-in app (Vite + React, served under `/workplace`).
 - **`packages/`**:
   - `@repo/common-auth`: Verification of RS256 access tokens (strategy, guard, decorators, key loading), bundled via `tsup` into `dist/`.
+  - `@repo/error-reporting`: Reports unexpected errors of the NestJS services to Sentry without personal data, bundled
+    via `tsup` into `dist/` (see [Error reports](#error-reports)).
   - `@repo/api-client`: Auto-generated API client (`src/generated/**`), plus hand-written `src/refresh-on-unauthorized.ts`
     (exported as `@repo/api-client/refresh-on-unauthorized`): an axios interceptor that, on a 401, calls `/api/auth/refresh`
     once and retries the request. Frontends install it at startup.
@@ -66,6 +68,20 @@ This repository (`cvkeeper`) is a Turborepo monorepo managed with `pnpm`.
 
 - A token for one purpose between services carries an `aud` claim (`ACCOUNT_DELETION_AUDIENCE` in `@repo/common-auth`);
   access tokens have none, and `CommonJwtStrategy` rejects a token that has one.
+
+### Error reports
+
+- `main.ts` of `api`, `auth` and `renderer` calls `startErrorReports('<service>')`; without `SENTRY_DSN` it does nothing.
+  `configureApp` calls `useErrorReports(app)`, which reports every answer of 500 and above except 503.
+- An error that is caught and only logged (mail, background jobs) is not seen there: add
+  `reportError(error, { operation: '<what-failed>' })` next to the log line. `operation` is a fixed text of ours, never
+  built from data.
+- **A report must never hold user data.** It is built from a list of allowed parts (`describe-error.ts`): the type, the
+  codes, the calls of the stack, the route pattern. Messages can quote a resume or an email, so only those that match
+  `SAFE_MESSAGES` are sent; the rest stay in the container's log. For the same reason the package uses `@sentry/core`
+  alone, which collects nothing by itself (and takes about 20 MB instead of the 67 MB of `@sentry/node`): do not
+  replace it with a full SDK or add its integrations.
+- The same error is reported once an hour per process, so an outage does not use up the quota.
 
 ### Docker images
 
@@ -119,6 +135,7 @@ This repository (`cvkeeper`) is a Turborepo monorepo managed with `pnpm`.
 - Server: `docker compose -f docker-compose.prod.yml up -d --build` (real SMTP, no Mailpit, TLS in front of port 80).
 - One image: `docker build -f apps/<app>/Dockerfile -t cvkeeper-<app> .` from the root (`api`, `auth`, `renderer`, `web`,
   `workplace`; the gateway builds from `apps/gateway`).
+- Unit tests of the error reports: `pnpm --filter @repo/error-reporting test` (Vitest, with a stand-in for Sentry)
 - Generate JWT keys for `.env`: `pnpm keys:generate`
 - Local gateway: `pnpm dev` also starts it, with the host's nginx (`brew install nginx`) and `apps/gateway/nginx.dev.conf`,
   at `http://localhost:8000` (macOS lets only root bind ports below 1024). It proxies to the apps on `127.0.0.1`.

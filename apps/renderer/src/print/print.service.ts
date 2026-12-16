@@ -1,4 +1,5 @@
 import { Injectable, ServiceUnavailableException } from '@nestjs/common';
+import { reportError } from '@repo/error-reporting';
 import type { Route } from 'playwright-core';
 import type { RenderRequestDto } from '../render/dto/render-request.dto';
 import { RenderService } from '../render/render.service';
@@ -79,15 +80,14 @@ export class PrintService {
       work.catch(() => undefined);
 
       const timeout = new Promise<never>((_, reject) => {
-        timer = setTimeout(
-          () =>
-            reject(
-              new ServiceUnavailableException(
-                'Printing took too long, try again',
-              ),
-            ),
-          timeoutMs,
-        );
+        timer = setTimeout(() => {
+          const error = new ServiceUnavailableException(
+            'Printing took too long, try again',
+          );
+          // A 503 is not reported by itself, but a print should not time out
+          reportError(error, { operation: 'print' });
+          reject(error);
+        }, timeoutMs);
       });
       return await Promise.race([work, timeout]);
     } finally {

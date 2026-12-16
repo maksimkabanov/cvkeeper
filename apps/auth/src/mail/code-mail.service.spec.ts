@@ -1,9 +1,12 @@
+import { reportError } from '@repo/error-reporting';
 import {
   EmailCodePurpose,
   EmailCodeService,
 } from '../email-codes/email-code.service';
 import { CodeMailService } from './code-mail.service';
 import { MailService } from './mail.service';
+
+jest.mock('@repo/error-reporting', () => ({ reportError: jest.fn() }));
 
 const user = {
   id: 'user-1',
@@ -52,7 +55,7 @@ describe('CodeMailService', () => {
     expect(send).not.toHaveBeenCalled();
   });
 
-  it('logs a mail failure instead of throwing', async () => {
+  it('logs and reports a mail failure instead of throwing', async () => {
     const send = jest.fn().mockRejectedValue(new Error('SMTP down'));
     const { service } = setup('123456', send);
     const logError = jest
@@ -63,5 +66,8 @@ describe('CodeMailService', () => {
       service.sendCode(user, EmailCodePurpose.VERIFY_EMAIL),
     ).resolves.toBeUndefined();
     expect(logError).toHaveBeenCalled();
+    expect(reportError).toHaveBeenCalledWith(expect.any(Error), {
+      operation: 'send-mail',
+    });
   });
 });

@@ -29,6 +29,7 @@ RUN pnpm install --prod --frozen-lockfile \
  && pnpm --filter renderer exec playwright-core install --with-deps chromium-headless-shell \
  && rm -rf /var/lib/apt/lists/* /root/.cache /root/.local/share/pnpm
 COPY --from=builder /app/packages/common-auth/dist packages/common-auth/dist
+COPY --from=builder /app/packages/error-reporting/dist packages/error-reporting/dist
 COPY --from=builder /app/packages/resume-paginator/dist packages/resume-paginator/dist
 COPY --from=builder /app/apps/renderer/dist apps/renderer/dist
 
