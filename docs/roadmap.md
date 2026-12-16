@@ -35,12 +35,12 @@ module starts once people use the product and 2–3 outsourcing companies have c
 | **2. Checking demand** | [2. Plans and limits](#2-plans-and-limits) | — |
 | | [20. Product analytics](#20-product-analytics) | 14 |
 | | [12. Payments](#12-payments), once there is demand | 2 |
-| **3. Companies: the base** | [6. Employees, visibility, access policy, invitations, notifications](#6-employees-and-profile-visibility) | 2, 18 |
+| **3. Companies: the base** | [6. Employees, company accounts, visibility, access policy, notifications](#6-employees-and-company-accounts) | 2, 18 |
 | | [4. Job queue, file storage, Tasks screen](#4-job-queue-file-storage-and-tasks-screen) | 2, 6 |
 | | [5. Printing through the queue (single, batch, ZIP)](#5-printing-through-the-queue) | 3, 4, 6 |
 | | [21. Anonymized company resumes](#21-anonymized-company-resumes) | 6, 19 |
 | **4. Companies: growth** | [11. Batch upload](#11-batch-upload) | 4, 6, 10 |
-| | [7. Employee edits as revisions; linked external profiles](#7-employee-revisions-and-linked-profiles) | 6 |
+| | [7. Employee edits as revisions](#7-employee-revisions) | 6 |
 | **5. On request** | [1. Nonce-based CSP in the renderer](#1-nonce-based-csp-in-the-renderer) | — |
 | | [8. Custom Handlebars templates](#8-custom-templates) | 1, 3 |
 | | [9. Font manager for companies](#9-font-manager) | 4, 8 |
@@ -191,38 +191,62 @@ POST /api/orgs/:orgId/print-batches
 - Limits: batch size and prints per month by plan (item 2); at most 200 queued jobs per organization.
 - Only profiles the user may see can be printed (item 6).
 
-## 6. Employees and profile visibility
+## 6. Employees and company accounts
 
 Applies to company organizations. An **employee** is a person the company keeps profiles of; they may have no account.
-A **member** (`Membership`) is someone who works in the company's workspace.
+A **member** (`Membership`) is an employee whom the company has allowed to work in its workspace: to edit and print the
+resumes of other employees. The owner is a member too.
+
+**Personal and company data never mix.** Companies usually give an employee a work email, so an employee signs in with
+an account of their own for that company. A personal account is never invited, linked or converted.
 
 ```
 Employee:    id, orgId, fullName, email?, userId?, createdById, createdAt
 ProfileData: + employeeId?
              + visibility (INTERNAL | SHARED_WITH_EMPLOYEE)     -- INTERNAL by default
-ProfileShare: profileDataId, employeeId, origin (COMPANY_CREATED | EXTERNAL_INVITE),
-              access (READ | EDIT), sourceProfileId?             -- EXTERNAL_INVITE: the employee's own profile
+             + employeeAccess (READ | EDIT)                     -- for a shared profile
 Notification: id, userId, orgId?, type, payload Json, readAt?
+auth User:   + companyOrgId?                                    -- set: the account belongs to that company
+             + deactivatedAt?
 ```
 
-- **Linking an employee to an account** only through an invitation: the employee signs in and the invitation is
-  accepted when the email in their access token matches. A matching email alone never links, so no company can attach
-  itself to someone.
-- **What the employee sees:** a "From companies" section in their own workspace with the profiles shared with them;
-  read-only, or editable with `EDIT` access (item 7). They do not become members of the company.
+- **A company account belongs to exactly one company.** It has no personal organization (today `GET /api/orgs` creates
+  one for every user) and cannot leave the company or be turned into a personal account. Someone who also wants a
+  personal account signs up with another email.
+- **The owner has a company account too.** Signing up a company creates the company and its owner's account together; a
+  personal account cannot create a company or work in one. So nobody chooses an organization at sign-in: the account
+  decides it.
+- **Working on other people's resumes is a permission,** not another kind of account. The company gives it to some of its
+  employees and can take it back; the employee's account and own profiles stay as they are.
+- **Recruiters (HR) are not part of this.** They are a separate audience with a process of their own, not tied to an
+  outsourcing company, and may use personal accounts (see [One app for every audience](#one-app-for-every-audience)).
+- **An invitation is a one-time link** sent to the employee's email. It does one of two things:
+  - creates a new account for that email, with a password the employee chooses;
+  - reactivates the deactivated account this same company already has for that email.
+- **Warning before accepting.** The page names the company and the email and says that the account will belong to the
+  company, that the company can delete it with everything in it, and that the employee should check that this is not
+  their personal email. They confirm it explicitly; nothing is created before that.
+- **The email is already taken** (by a personal account or by another company): the invitation is refused, and the
+  company sees that the email is in use, not by whom. It can use another email or ask the employee to delete that
+  account themselves (item 14). Both the sending and the accepting of an invitation check this. Verifying a company's
+  domain could solve it later (see [Later ideas](#later-ideas)); it is too complex for now.
+- **When an employee leaves,** the company either:
+  - **deactivates** the account: sessions are revoked and sign-in is refused, the profiles stay, and a new invitation
+    from the company brings the account back;
+  - **deletes** it: the account and the employee's profiles are removed for good and the email is free again. The
+    employee was warned of this when they joined.
+- **Only the company deletes a company account:** "Delete account" (item 14) is not offered to the employee, who is told
+  to ask the company. Deleting the company deletes its company accounts. The privacy policy and terms describe these
+  accounts before the first invitation is sent.
+- **What the employee sees:** the profiles the company shared with them; read-only, or editable with `EDIT` access
+  (item 7). Without the permission above they see nothing else of the company.
 - **One access policy** (`canSee` / `canEdit` for a profile and a membership) used by profiles, resumes, printing,
   tasks and files, instead of checks in each controller. Today every member sees all organization data; this changes
   it and lands before company batch uploads.
-- **Choosing an organization:** a user who belongs to a company picks at sign-in which organization to enter, the
-  personal one or a company. Their personal profiles stay private in the personal organization.
 - **Notifications** start in-app (bell with a list). Email comes later: mail is in `auth` today and would move to a
   shared module.
-- **Removing an employee:**
-  - profiles the company created for them (internal or shared) are deleted;
-  - a linked external profile (`EXTERNAL_INVITE`) is only unlinked: the company's copy is deleted, the employee's own
-    profile is not touched and they are not warned.
 
-## 7. Employee revisions and linked profiles
+## 7. Employee revisions
 
 The company always has its own version of a profile, and that is what it prints. Changes from the employee arrive as
 proposals.
@@ -232,11 +256,9 @@ ProfileRevision: id, profileDataId, authorUserId, baseUpdatedAt, content Json,
                  status (PENDING | ACCEPTED | REJECTED), decidedById?, decidedAt?
 ```
 
-- **Company-created profile with `EDIT` access:** the employee edits their working copy; saving creates a revision and
-  notifies the company.
-- **Linked external profile:** when the employee accepts the invitation, the company gets a copy of their profile.
-  Later changes to the employee's own profile arrive as revisions the same way. The company never changes the
-  employee's own profile.
+- With `EDIT` access the employee edits their working copy; saving creates a revision and notifies the company.
+- A profile from the employee's personal account is never linked. They can export it there as JSON and import it into
+  the company account themselves.
 - **Review screen:** a diff by JSON Resume section, matching array items by meaning (company and start date), not by
   position. The company **accepts all or keeps its version**; there is no partial accept: if the company wants part of
   it, it talks to the employee directly. If the company's version changed after the revision's base, the diff shows all
@@ -438,13 +460,14 @@ Not planned yet; each needs its own decision before it gets a number.
   between ru, en and es, a public link to a resume that can be revoked, tracking which resume went to which company,
   export to DOCX, sign-in with Google.
 - **Companies:** search for people by skills and years of experience, reminders to update an old profile.
+- **Verified company domain:** a company proves it owns a domain (for example with a DNS record) and may then claim
+  emails of that domain already used by other accounts. To decide: what happens to the personal data in such an account,
+  and how its holder is warned.
 
 ---
 
 ## Open questions
 
-- Removing an employee who had `EDIT` access to a company-created profile: warn them before the profile is deleted
-  and let them copy it, or delete silently?
 - Payment provider (item 12).
 - Final plan limits (item 2): the table above is a starting point.
 - How to read DOCX files (item 10): convert them to PDF, extract the text, or refuse them.
