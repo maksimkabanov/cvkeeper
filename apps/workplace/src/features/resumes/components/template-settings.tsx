@@ -67,12 +67,6 @@ export function TemplateSettings({
         checked={shown.showSkillLevel}
         onChange={(event) => onChange("showSkillLevel", event.currentTarget.checked)}
       />
-      <Switch
-        label={tr("resumeEditor.splitText")}
-        description={tr("resumeEditor.splitTextHint")}
-        checked={shown.splitText}
-        onChange={(event) => onChange("splitText", event.currentTarget.checked)}
-      />
       <Select
         label={tr("resumeEditor.language")}
         description={tr("resumeEditor.languageHint")}

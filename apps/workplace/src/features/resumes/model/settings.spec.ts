@@ -19,7 +19,6 @@ const classic: CatalogTemplate = {
   id: "classic",
   locales,
   settings: {
-    splitText: false,
     tagStyle: "pill",
     accentColor: "#1f2937",
     showPhoto: true,
@@ -30,7 +29,7 @@ const classic: CatalogTemplate = {
 const simple: CatalogTemplate = {
   id: "simple",
   locales,
-  settings: { splitText: true },
+  settings: {},
 };
 
 describe("resumeLanguageOf", () => {
@@ -48,10 +47,9 @@ describe("templateText", () => {
 });
 
 describe("offers", () => {
-  it("knows what a template offers; text splitting, skill levels and language always", () => {
+  it("knows what a template offers; skill levels and language always", () => {
     expect(offers(simple, "accentColor")).toBe(false);
     expect(offers(simple, "language")).toBe(true);
-    expect(offers(simple, "splitText")).toBe(true);
     expect(offers(simple, "showSkillLevel")).toBe(true);
     expect(offers(classic, "showPhoto")).toBe(true);
   });
@@ -62,7 +60,6 @@ describe("resolveSettings", () => {
     expect(
       resolveSettings(classic, { accentColor: "#0f766e", language: "ru" }, "en"),
     ).toEqual({
-      splitText: false,
       tagStyle: "pill",
       accentColor: "#0f766e",
       showPhoto: true,
@@ -79,7 +76,6 @@ describe("resolveSettings", () => {
         "es",
       ),
     ).toEqual({
-      splitText: true,
       tagStyle: "plain",
       accentColor: "#1f2937",
       showPhoto: false,
@@ -95,11 +91,11 @@ describe("settingsToSave", () => {
     expect(
       settingsToSave(simple, {
         accentColor: "#0f766e",
-        splitText: false,
+        showSkillLevel: true,
         language: "ru",
         showPhoto: undefined,
       }),
-    ).toEqual({ splitText: false, language: "ru" });
+    ).toEqual({ showSkillLevel: true, language: "ru" });
   });
 });
 
@@ -108,7 +104,7 @@ describe("draftSnapshot", () => {
     title: "Backend ",
     profileDataId: "pd-1",
     templateId: "simple",
-    settings: { language: "ru" as const, splitText: true },
+    settings: { language: "ru" as const, showSkillLevel: true },
   };
 
   it("ignores key order, outer spaces and settings the template drops", () => {
@@ -117,7 +113,7 @@ describe("draftSnapshot", () => {
         {
           ...draft,
           title: "Backend",
-          settings: { splitText: true, accentColor: "#0f766e", language: "ru" },
+          settings: { showSkillLevel: true, accentColor: "#0f766e", language: "ru" },
         },
         simple,
       ),

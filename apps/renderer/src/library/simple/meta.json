@@ -2,7 +2,6 @@
   "id": "simple",
   "fonts": {},
   "settings": {
-    "splitText": true,
     "tagStyle": "plain"
   }
 }

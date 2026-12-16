@@ -74,7 +74,7 @@ export class RenderService {
     const title = view.basics.name || template.locales[settings.language].name;
 
     const html = `<!DOCTYPE html>
-<html lang="${settings.language}" data-split-text="${settings.splitText}">
+<html lang="${settings.language}">
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="${CSP}">

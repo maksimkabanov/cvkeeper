@@ -150,10 +150,9 @@ describe('RenderService', () => {
   it('applies settings to the document', () => {
     const html = service.render({
       templateId: 'classic',
-      settings: { splitText: true, tagStyle: 'plain', accentColor: '#123456' },
+      settings: { tagStyle: 'plain', accentColor: '#123456' },
       data: SAMPLE_RESUME,
     });
-    expect(html).toContain('data-split-text="true"');
     expect(html).toContain('--accent: #123456');
     expect(html).toContain('cv--tags-plain');
   });

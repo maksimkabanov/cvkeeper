@@ -8,8 +8,6 @@ export const HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
 
 /** How a resume is rendered, on top of its template. */
 export interface RenderSettings {
-  /** Allow page breaks between lines of a paragraph. */
-  splitText: boolean;
   /** Tags (skills, technologies) as a comma-separated line or as pills. */
   tagStyle: TagStyle;
   /** Main colour of headings, rules and highlighted blocks. */
@@ -26,7 +24,6 @@ export interface RenderSettings {
 export type TemplateSettings = Partial<Omit<RenderSettings, 'language'>>;
 
 const BASE_DEFAULTS: RenderSettings = {
-  splitText: false,
   tagStyle: 'plain',
   accentColor: '#1f2937',
   showPhoto: false,
@@ -37,8 +34,8 @@ const BASE_DEFAULTS: RenderSettings = {
 /**
  * The settings a page is rendered with: the request's, then the template's
  * defaults, then the base defaults. A setting the template does not offer
- * gets the base default whatever was requested; text splitting, skill
- * levels and the language apply to every template.
+ * gets the base default whatever was requested; skill levels and the language
+ * apply to every template.
  */
 export function resolveSettings(
   offered: TemplateSettings,
@@ -52,8 +49,6 @@ export function resolveSettings(
   const accentColor = pick('accentColor');
   const language = requested.language ?? BASE_DEFAULTS.language;
   return {
-    splitText:
-      requested.splitText ?? offered.splitText ?? BASE_DEFAULTS.splitText,
     tagStyle: pick('tagStyle'),
     accentColor: HEX_COLOR.test(accentColor)
       ? accentColor

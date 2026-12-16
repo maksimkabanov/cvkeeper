@@ -304,7 +304,6 @@ describe('resolveSettings', () => {
   it('takes requested values the template offers, else its defaults', () => {
     const offered = { tagStyle: 'pill', accentColor: '#0f766e' } as const;
     expect(resolveSettings(offered)).toEqual({
-      splitText: false,
       tagStyle: 'pill',
       accentColor: '#0f766e',
       showPhoto: false,
@@ -315,12 +314,10 @@ describe('resolveSettings', () => {
       resolveSettings(offered, {
         tagStyle: 'plain',
         showPhoto: true,
-        splitText: true,
         showSkillLevel: true,
         language: 'ru',
       }),
     ).toEqual({
-      splitText: true,
       tagStyle: 'plain',
       accentColor: '#0f766e',
       // The template has no place for a photo.

@@ -34,10 +34,6 @@ export class RenderTemplatesService {
          * Settings the template offers, each with its default
          */
         settings: {
-            /**
-             * Default of text splitting
-             */
-            splitText?: boolean;
             tagStyle?: 'plain' | 'pill';
             accentColor?: string;
             showPhoto?: boolean;

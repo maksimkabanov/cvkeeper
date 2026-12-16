@@ -5,7 +5,7 @@ export type PrintChoice = { templateId?: string; settings: ResumeSettings };
 
 const STORAGE_KEY = "cvkeeper:print-choice";
 const HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
-const FLAGS = ["splitText", "showPhoto", "showSkillLevel"] as const;
+const FLAGS = ["showPhoto", "showSkillLevel"] as const;
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);

@@ -2,7 +2,6 @@
   "id": "highlight",
   "fonts": {},
   "settings": {
-    "splitText": false,
     "tagStyle": "pill",
     "accentColor": "#0f766e",
     "showPhoto": true

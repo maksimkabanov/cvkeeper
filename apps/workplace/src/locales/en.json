@@ -492,8 +492,6 @@
     "showPhoto": "Show photo",
     "showSkillLevel": "Show skill levels",
     "showSkillLevelHint": "For example, Frontend (Expert)",
-    "splitText": "Split paragraphs between pages",
-    "splitTextHint": "Fills pages fully; otherwise a paragraph moves to the next page whole",
     "language": "Resume language",
     "languageHint": "Headings, dates and durations",
     "previewTitle": "Resume preview",

@@ -127,7 +127,7 @@
       },
       "pages": {
         "title": "Páginas que se cortan donde deben",
-        "text": "Un proyecto no se parte si cabe en una página, y un párrafo pasa entero a la siguiente salvo que permitas dividirlo."
+        "text": "Un proyecto no se parte si cabe en una página, y un párrafo pasa entero a la siguiente. Solo se divide, entre líneas, el que ocupa más de una página."
       },
       "json": {
         "title": "Un formato abierto por dentro",
@@ -191,7 +191,7 @@
         "facts": [
           "Sin foto ni color",
           "La más compacta",
-          "Los párrafos largos pasan de una página a otra"
+          "Una columna que se lee de arriba abajo"
         ]
       }
     },

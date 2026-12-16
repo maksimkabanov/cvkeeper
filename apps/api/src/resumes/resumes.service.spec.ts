@@ -248,10 +248,10 @@ describe('ResumesService', () => {
       resume.findFirst.mockResolvedValue(record);
       resume.update.mockResolvedValue(record);
 
-      await service.update(record.id, ORG, { settings: { splitText: true } });
+      await service.update(record.id, ORG, { settings: { showPhoto: true } });
 
       expect(resume.update.mock.calls[0][0].data).toEqual({
-        settings: { splitText: true },
+        settings: { showPhoto: true },
       });
     });
   });
