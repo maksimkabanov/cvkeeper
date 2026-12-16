@@ -253,6 +253,10 @@ auth User:   + companyOrgId?                                    -- set: the acco
 - **Notifications** start in-app (bell with a list). Email comes later: mail is in `auth` today and would move to a
   shared module.
 
+- **Names in a company's list:** the employee's name leads, then the project, the job title and the profile's title. The
+  rule is in the workplace already (`profileHeading`); company pages pass it `COMPANY`. The title is required today:
+  fill it in by default there, as companies will hardly use it.
+
 ## 7. Employee revisions
 
 The company always has its own version of a profile, and that is what it prints. Changes from the employee arrive as
@@ -488,7 +492,7 @@ without a word.
   nothing. The check and the write are one statement, so two saves at once cannot both pass.
 - The editor keeps the unsaved text and lets the user load the stored version or overwrite it knowingly.
 - The version is optional in the `PATCH`, so tabs opened before the release can still save; until they are reloaded
-  they overwrite as before. Renaming from the list sends only the title and no version.
+  they overwrite as before. Renaming from the list sends only the title and the project, no version.
 - Saved resumes are out of the menu (item 22) and can follow later.
 
 ## 24. Profile cap

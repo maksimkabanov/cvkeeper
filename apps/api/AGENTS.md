@@ -35,7 +35,8 @@ NestJS core API with Prisma (port 3002). Repository-wide rules are in the root `
 - List items are summaries: select only the fields a list shows, never the whole row (`GET /:id` gives that).
   `GET .../profile-data` reads its summary fields out of the JSONB document in SQL (`summaryQuery`), so neither the
   document nor the photo leaves the database; keep the parameters of that query in the order the HTTP test's fake
-  reads them (orgId, title pattern, cursor, row count). It also takes `q`, a case-insensitive title search.
+  reads them (orgId, text pattern for title and project, cursor, row count). It also takes `q`, a case-insensitive search in the
+  title and the project.
 - An uploaded photo (`basics.image` as a `data:` URL) is served by `GET .../profile-data/:id/photo`; the list links
   it as `imageUrl` with `?v=<updatedAt>` and the answer is cached as immutable. A photo given as a link stays the
   link.
@@ -47,7 +48,10 @@ NestJS core API with Prisma (port 3002). Repository-wide rules are in the root `
 - A personal organization has at most `PERSONAL_PROFILE_LIMIT` (10) records (`src/profile-data/profile-limit.ts`):
   creating or duplicating one more gets 403 with `{ code: 'LIMIT_REACHED', metric: 'profiles', limit }`. Every new way to
   add a record must go through `insert` of `ProfileDataService`. Companies have no limit yet.
-- `PATCH` replaces `content` as a whole; `POST .../profile-data/:id/duplicate` copies a record within its organization.
+- `PATCH` replaces `content` as a whole; `POST .../profile-data/:id/duplicate` copies a record within its organization,
+  under the `title` and `project` of the request if it has them; the source's `project` is never copied.
+- `ProfileData.project` is the vacancy or project a record is meant for, the user's own note: empty by default, never
+  part of the resume.
 - `basics.image` takes an http(s) URL or the photo itself as a PNG/JPEG base64 `data:` URL of at most `JSON_RESUME_LIMITS.imageDataUrl` characters.
 - The workplace reads these limits from the OpenAPI document, so changing a DTO means running `pnpm api:generate`.
 
@@ -57,8 +61,8 @@ NestJS core API with Prisma (port 3002). Repository-wide rules are in the root `
   it answers 409 and changes nothing. `updateManyAndReturn` checks, writes and returns in one statement: never read the
   record back separately, or the caller gets the version of a later save and overwrites it unknowingly.
 - `updatedAt` is compared exactly: the column is `TIMESTAMP(3)`, the milliseconds JSON has. Keep that precision.
-- It is optional: workplace tabs loaded before it existed save without it, and renaming from the list sends only the
-  title. A new client that sends `content` must send it.
+- It is optional: workplace tabs loaded before it existed save without it, and renaming from the list sends only
+  the title and the project. A new client that sends `content` must send it.
 
 ## Find and replace
 

@@ -18,6 +18,7 @@ import {
   ApiOperation,
   ApiResponse,
   ApiBearerAuth,
+  ApiBody,
   ApiParam,
   ApiProduces,
   ApiQuery,
@@ -30,6 +31,7 @@ import { LimitReachedDto } from './profile-limit';
 import { ReplaceTextService } from './replace-text.service';
 import {
   CreateProfileDataDto,
+  DuplicateProfileDataDto,
   UpdateProfileDataDto,
 } from './dto/profile-data.dto';
 import {
@@ -219,8 +221,9 @@ export class ProfileDataController {
   @ApiOperation({
     summary: 'Duplicate a profile data record',
     description:
-      'Creates a copy in the same organization, titled "<title> (copy)", authored by the current user.',
+      'Creates a copy in the same organization, authored by the current user. Without a title it is "<title> (copy)"; the project of the source is not copied.',
   })
+  @ApiBody({ type: DuplicateProfileDataDto, required: false })
   @ApiResponse({
     status: 201,
     description: 'The new copy',
@@ -236,8 +239,9 @@ export class ProfileDataController {
     @CurrentOrgId() orgId: string,
     @CurrentUserId() userId: string,
     @Param('id') id: string,
+    @Body() names?: DuplicateProfileDataDto,
   ) {
-    return this.profileDataService.duplicate(id, orgId, userId);
+    return this.profileDataService.duplicate(id, orgId, userId, names);
   }
 
   @Delete(':id')

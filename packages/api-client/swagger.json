@@ -109,6 +109,12 @@
                     "example": "Software Engineer Resume Data",
                     "maxLength": 200
                   },
+                  "project": {
+                    "type": "string",
+                    "description": "The vacancy or project the record is meant for; empty when there is none",
+                    "example": "Acme, payments team",
+                    "maxLength": 200
+                  },
                   "content": {
                     "description": "A JSON Resume document (https://jsonresume.org/schema). Fields outside the specification are rejected.",
                     "example": {
@@ -668,6 +674,9 @@
                     "title": {
                       "type": "string"
                     },
+                    "project": {
+                      "type": "string"
+                    },
                     "content": {
                       "type": "object"
                     },
@@ -689,6 +698,7 @@
                   "required": [
                     "id",
                     "title",
+                    "project",
                     "content",
                     "orgId",
                     "createdById",
@@ -785,7 +795,7 @@
             "name": "q",
             "required": false,
             "in": "query",
-            "description": "Only records whose title contains this text, case ignored",
+            "description": "Only records whose title or project contains this text, case ignored",
             "schema": {
               "maxLength": 200,
               "type": "string"
@@ -819,6 +829,10 @@
                           },
                           "title": {
                             "type": "string"
+                          },
+                          "project": {
+                            "type": "string",
+                            "description": "The vacancy or project it is meant for; empty when none"
                           },
                           "updatedAt": {
                             "type": "string",
@@ -895,6 +909,7 @@
                         "required": [
                           "id",
                           "title",
+                          "project",
                           "updatedAt",
                           "name",
                           "label",
@@ -1035,6 +1050,9 @@
                     "title": {
                       "type": "string"
                     },
+                    "project": {
+                      "type": "string"
+                    },
                     "content": {
                       "type": "object"
                     },
@@ -1056,6 +1074,7 @@
                   "required": [
                     "id",
                     "title",
+                    "project",
                     "content",
                     "orgId",
                     "createdById",
@@ -1112,6 +1131,12 @@
                     "type": "string",
                     "description": "Title of the profile data",
                     "example": "Updated Resume Data",
+                    "maxLength": 200
+                  },
+                  "project": {
+                    "type": "string",
+                    "description": "The vacancy or project the record is meant for; empty when there is none",
+                    "example": "Acme, payments team",
                     "maxLength": 200
                   },
                   "content": {
@@ -1674,6 +1699,9 @@
                     "title": {
                       "type": "string"
                     },
+                    "project": {
+                      "type": "string"
+                    },
                     "content": {
                       "type": "object"
                     },
@@ -1695,6 +1723,7 @@
                   "required": [
                     "id",
                     "title",
+                    "project",
                     "content",
                     "orgId",
                     "createdById",
@@ -2081,7 +2110,7 @@
     },
     "/api/orgs/{orgId}/profile-data/{id}/duplicate": {
       "post": {
-        "description": "Creates a copy in the same organization, titled \"<title> (copy)\", authored by the current user.",
+        "description": "Creates a copy in the same organization, authored by the current user. Without a title it is \"<title> (copy)\"; the project of the source is not copied.",
         "operationId": "ProfileDataController_duplicate",
         "parameters": [
           {
@@ -2102,6 +2131,30 @@
             }
           }
         ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "description": "Title of the profile data",
+                    "example": "Updated Resume Data",
+                    "maxLength": 200
+                  },
+                  "project": {
+                    "type": "string",
+                    "description": "The vacancy or project the record is meant for; empty when there is none",
+                    "example": "Acme, payments team",
+                    "maxLength": 200
+                  }
+                }
+              }
+            }
+          }
+        },
         "responses": {
           "201": {
             "description": "The new copy",
@@ -2114,6 +2167,9 @@
                       "type": "string"
                     },
                     "title": {
+                      "type": "string"
+                    },
+                    "project": {
                       "type": "string"
                     },
                     "content": {
@@ -2137,6 +2193,7 @@
                   "required": [
                     "id",
                     "title",
+                    "project",
                     "content",
                     "orgId",
                     "createdById",

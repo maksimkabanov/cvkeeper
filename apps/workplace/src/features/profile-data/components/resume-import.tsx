@@ -2,7 +2,7 @@ import { useCallback, type ReactNode } from "react";
 import { Code, List, ScrollArea, Stack, Text, Title } from "@mantine/core";
 import { modals } from "@mantine/modals";
 import type { Repair } from "../model/repair";
-import { foldPaths, parseResumeFile, titleForImport } from "../model/transfer";
+import { foldPaths, parseResumeFile } from "../model/transfer";
 import type { JsonResume } from "../model/types";
 import { useProfileT } from "../i18n";
 
@@ -36,8 +36,9 @@ function ReportGroup({ title, children }: { title: string; children: ReactNode }
 
 /**
  * Reads a JSON Resume file chosen by the user. A file that is not JSON is
- * refused; otherwise it is imported, and what had to be fixed or left out
- * is shown in a report. Resolves to `null` when nothing can be imported.
+ * refused; otherwise `showReport` tells what had to be fixed or left out, if
+ * anything: call it once no other dialog is open. Resolves to `null` when
+ * nothing can be imported.
  */
 export function useResumeImport() {
   const { tr, issueText } = useProfileT();
@@ -68,7 +69,7 @@ export function useResumeImport() {
   );
 
   return useCallback(
-    async (file: File): Promise<{ content: JsonResume; title: string } | null> => {
+    async (file: File): Promise<{ content: JsonResume; showReport: () => void } | null> => {
       const result = parseResumeFile(await file.text());
 
       if (result.status !== "ok") {
@@ -83,7 +84,8 @@ export function useResumeImport() {
       const dropped = result.repairs.filter((repair) => repair.kind === "dropped");
       const removed = foldPaths(result.removed);
 
-      if (fixed.length + dropped.length + removed.length + result.linked > 0) {
+      const showReport = () => {
+        if (fixed.length + dropped.length + removed.length + result.linked === 0) return;
         const toItem = (repair: Repair) => ({ path: repair.path, text: repairText(repair) });
         modals.open({
           title: tr("profileEditor.import.reportTitle"),
@@ -130,9 +132,9 @@ export function useResumeImport() {
             </Stack>
           ),
         });
-      }
+      };
 
-      return { content: result.content, title: titleForImport(file.name, result.content) };
+      return { content: result.content, showReport };
     },
     [tr, repairText],
   );

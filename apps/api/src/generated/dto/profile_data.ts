@@ -7,6 +7,9 @@ export class ProfileData {
   @ApiProperty({ type: String })
   title: string;
 
+  @ApiProperty({ type: String })
+  project: string;
+
   @ApiProperty({ type: Object })
   content: object;
 

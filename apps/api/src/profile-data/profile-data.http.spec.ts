@@ -70,6 +70,7 @@ type MembershipRow = {
 type ProfileRow = {
   id: string;
   title: string;
+  project: string;
   content: unknown;
   orgId: string;
   createdById: string;
@@ -145,6 +146,7 @@ function summaryOf(row: ProfileRow) {
   return {
     id: row.id,
     title: row.title,
+    project: row.project,
     updatedAt: row.updatedAt,
     name: content.basics?.name ?? null,
     label: content.basics?.label ?? null,
@@ -288,14 +290,16 @@ function createInMemoryPrisma() {
     },
     /**
      * The profile data summary query, read from its parameters in order:
-     * orgId, then the title pattern (with ILIKE), then the cursor's
+     * orgId, then the text pattern for title and project (with ILIKE), then the cursor's
      * updatedAt and id, then the row count.
      */
     $queryRaw: ({ sql, values }: { sql: string; values: unknown[] }) => {
       const rest = [...values];
       const orgId = rest.shift() as string;
       const take = rest.pop() as number;
-      const pattern = sql.includes('ILIKE') ? (rest.shift() as string) : '';
+      const pattern = sql.includes('ILIKE')
+        ? (rest.splice(0, 2)[0] as string)
+        : '';
       const after =
         rest.length === 2
           ? { updatedAt: rest[0] as Date, id: rest[1] as string }
@@ -303,7 +307,11 @@ function createInMemoryPrisma() {
       const needle = pattern.slice(1, -1).replace(/\\(.)/g, '$1').toLowerCase();
       return Promise.resolve(
         pageOf(
-          profiles.filter((row) => row.title.toLowerCase().includes(needle)),
+          profiles.filter((row) =>
+            [row.title, row.project].some((text) =>
+              text.toLowerCase().includes(needle),
+            ),
+          ),
           orgId,
           after,
           take,
@@ -314,11 +322,14 @@ function createInMemoryPrisma() {
       create: ({
         data,
       }: {
-        data: Omit<ProfileRow, 'id' | 'createdAt' | 'updatedAt'>;
+        data: Omit<ProfileRow, 'id' | 'project' | 'createdAt' | 'updatedAt'> & {
+          project?: string;
+        };
       }) => {
         const now = new Date();
         const row = {
           ...data,
+          project: data.project ?? '',
           id: `pd-${nextId++}`,
           createdAt: now,
           updatedAt: now,
@@ -757,6 +768,7 @@ describe('organizations, profile-data and resumes HTTP API', () => {
           {
             id: created.id,
             title: 'Backend CV',
+            project: '',
             updatedAt: created.updatedAt,
             name: 'Jane Doe',
             label: null,
@@ -832,6 +844,45 @@ describe('organizations, profile-data and resumes HTTP API', () => {
       const items = list.items as { id: string }[];
       expect(items.map((item) => item.id)).toEqual([other.id]);
     });
+
+    it('stores the project, finds by it and clears it', async () => {
+      const orgId = await personalOrgOf('user-a');
+      await createIn(orgId, 'user-a');
+      const { body: aimed } = await request(app.getHttpServer())
+        .post(profilesUrl(orgId))
+        .set(asUser('user-a'))
+        .send({ title: 'CV', project: 'Acme payments', content: {} })
+        .expect(201);
+
+      const { body: list } = await request(app.getHttpServer())
+        .get(profilesUrl(orgId))
+        .query({ q: 'acme' })
+        .set(asUser('user-a'))
+        .expect(200);
+      expect(list.items).toEqual([
+        expect.objectContaining({ id: aimed.id, project: 'Acme payments' }),
+      ]);
+
+      const { body: cleared } = await request(app.getHttpServer())
+        .patch(`${profilesUrl(orgId)}/${aimed.id}`)
+        .set(asUser('user-a'))
+        .send({ project: '' })
+        .expect(200);
+      expect(cleared).toMatchObject({ title: 'CV', project: '' });
+    });
+
+    it.each([[null], ['x'.repeat(201)]])(
+      'rejects project %j with 400',
+      async (project) => {
+        const orgId = await personalOrgOf('user-a');
+
+        await request(app.getHttpServer())
+          .post(profilesUrl(orgId))
+          .set(asUser('user-a'))
+          .send({ title: 'CV', project, content: {} })
+          .expect(400);
+      },
+    );
 
     it('links an uploaded photo from the list and serves it', async () => {
       const orgId = await personalOrgOf('user-a');
@@ -993,6 +1044,28 @@ describe('organizations, profile-data and resumes HTTP API', () => {
         .set(asUser('user-a'))
         .expect(200);
       expect(list.items).toHaveLength(2);
+    });
+
+    it('names a copy as asked', async () => {
+      const orgId = await personalOrgOf('user-a');
+      const { body: source } = await createIn(orgId, 'user-a');
+      const duplicate = (names: object) =>
+        request(app.getHttpServer())
+          .post(`${profilesUrl(orgId)}/${source.id}/duplicate`)
+          .set(asUser('user-a'))
+          .send(names);
+
+      const { body: copy } = await duplicate({
+        title: 'Backend CV 2',
+        project: 'Acme',
+      }).expect(201);
+      expect(copy).toMatchObject({
+        title: 'Backend CV 2',
+        project: 'Acme',
+        content: source.content,
+      });
+      await duplicate({ title: '' }).expect(400);
+      await duplicate({ content: {} }).expect(400);
     });
 
     it('does not duplicate a record of another organization', async () => {
