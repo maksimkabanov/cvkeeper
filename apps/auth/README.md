@@ -16,7 +16,7 @@ sequenceDiagram
     B->>S: request with the access token
     S-->>B: 401 once it expires (15 minutes)
     B->>A: refresh
-    A-->>B: a new pair; the old refresh token is revoked
+    A-->>B: a new pair, and the old refresh token is revoked
     B->>S: the same request again
 ```
 
