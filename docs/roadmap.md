@@ -24,8 +24,7 @@ module starts once people use the product and 2–3 outsourcing companies have c
 
 | Stage | Item | Depends on |
 | ----- | ---- | ---------- |
-| **0. Ready for people** | [23. Save conflicts](#23-save-conflicts) | — |
-| | [15. Off-site backups and monitoring](#15-off-site-backups-and-monitoring), the rest | — |
+| **0. Ready for people** | [15. Off-site backups and monitoring](#15-off-site-backups-and-monitoring), the rest | — |
 | | [18. Frontend modules and lazy loading](#18-frontend-modules-and-lazy-loading) | — |
 | | [24. Profile cap](#24-profile-cap) | — |
 | | [25. Feedback and account settings](#25-feedback-and-account-settings) | — |
@@ -50,6 +49,7 @@ module starts once people use the product and 2–3 outsourcing companies have c
 | | [13. Find and replace across profiles](#13-find-and-replace-across-profiles) | — |
 | | [16. Print limit per user](#16-print-limit-per-user) | — |
 | | [17. Landing page that matches the product](#17-landing-page-that-matches-the-product) | — |
+| | [23. Save conflicts](#23-save-conflicts) | — |
 
 Ideas without a place in the order yet are under [Later ideas](#later-ideas).
 
@@ -481,12 +481,14 @@ A separate resume tool is more than individuals need now: a template is applied 
 
 ## 23. Save conflicts
 
-A profile open in two tabs or on two devices is saved by whoever comes last, and the earlier changes are lost without a
-word.
+**Done.** A profile open in two tabs or on two devices was saved by whoever came last, and the earlier changes were lost
+without a word.
 
 - A save names the version it started from (`updatedAt`). If the stored profile is newer, `api` answers 409 and changes
   nothing. The check and the write are one statement, so two saves at once cannot both pass.
 - The editor keeps the unsaved text and lets the user load the stored version or overwrite it knowingly.
+- The version is optional in the `PATCH`, so tabs opened before the release can still save; until they are reloaded
+  they overwrite as before. Renaming from the list sends only the title and no version.
 - Saved resumes are out of the menu (item 22) and can follow later.
 
 ## 24. Profile cap
