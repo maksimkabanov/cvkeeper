@@ -1,0 +1,86 @@
+import type { Plugin } from "vite";
+import en from "./src/locales/en.json" with { type: "json" };
+import es from "./src/locales/es.json" with { type: "json" };
+import ru from "./src/locales/ru.json" with { type: "json" };
+
+/** Messengers want an absolute address of the picture. The same as `SITE_URL` of `apps/web/lib/site.ts`. */
+const SITE_URL = "https://cvkeeper.maxkab.com";
+
+const PAGES = {
+  en: { file: "index.html", ogLocale: "en_US", texts: en.linkPreview },
+  es: { file: "index.es.html", ogLocale: "es_ES", texts: es.linkPreview },
+  ru: { file: "index.ru.html", ogLocale: "ru_RU", texts: ru.linkPreview },
+};
+type PageLocale = keyof typeof PAGES;
+
+export const PAGE_LOCALES = Object.keys(PAGES) as PageLocale[];
+export const pageFile = (locale: PageLocale) => PAGES[locale].file;
+
+const escapeHtml = (text: string) =>
+  text
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+
+/** Title, icons and the link preview of a language. The icons and the picture are files of `apps/web`. */
+function headOf(locale: PageLocale): string[] {
+  const { ogLocale, texts } = PAGES[locale];
+  const title = escapeHtml(texts.title);
+  const description = escapeHtml(texts.description);
+
+  return [
+    `<title>${title}</title>`,
+    `<meta name="description" content="${description}" />`,
+    `<link rel="icon" href="/favicon.ico" sizes="48x48" />`,
+    `<link rel="icon" href="/icon.svg" type="image/svg+xml" sizes="any" />`,
+    `<link rel="apple-touch-icon" href="/apple-icon.png" />`,
+    `<meta property="og:type" content="website" />`,
+    `<meta property="og:site_name" content="cvkeeper" />`,
+    `<meta property="og:locale" content="${ogLocale}" />`,
+    `<meta property="og:title" content="${title}" />`,
+    `<meta property="og:description" content="${description}" />`,
+    `<meta property="og:image" content="${SITE_URL}/social/${locale}.jpg" />`,
+    `<meta property="og:image:width" content="1200" />`,
+    `<meta property="og:image:height" content="630" />`,
+    `<meta property="og:image:alt" content="${escapeHtml(texts.imageAlt)}" />`,
+    `<meta name="twitter:card" content="summary_large_image" />`,
+  ];
+}
+
+/** The built page in a language: its `lang` and its head. */
+export function localizePage(html: string, locale: PageLocale): string {
+  const head = headOf(locale)
+    .map((tag) => `    ${tag}\n`)
+    .join("");
+  return html
+    .replace(/<html lang="[^"]*"/, () => `<html lang="${locale}"`)
+    .replace(/[ \t]*<\/head>/, () => `${head}  </head>`);
+}
+
+/**
+ * Writes the page once for every language, as messengers and search engines read its head without running scripts.
+ * `nginx.conf` picks the file by the address. The dev server knows only the English one.
+ */
+export function localizedPages(): Plugin {
+  return {
+    name: "localized-pages",
+    enforce: "post",
+    transformIndexHtml: {
+      order: "post",
+      handler: (html, { server }) =>
+        server ? localizePage(html, "en") : undefined,
+    },
+    generateBundle(_options, bundle) {
+      const page = bundle["index.html"];
+      if (page?.type !== "asset") throw new Error("index.html was not built");
+      const html = String(page.source);
+      for (const locale of PAGE_LOCALES) {
+        const source = localizePage(html, locale);
+        if (locale === "en") page.source = source;
+        else
+          this.emitFile({ type: "asset", fileName: pageFile(locale), source });
+      }
+    },
+  };
+}
