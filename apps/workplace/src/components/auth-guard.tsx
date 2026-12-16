@@ -12,6 +12,11 @@ import { forgetPersonalOrg } from "../features/profile-data/api";
 type AuthContextValue = {
   /** Ends the session on the server and returns to the sign-in card. */
   logout: () => Promise<void>;
+  /**
+   * Deletes the account and returns to the sign-in card. Rejects with the
+   * API error, still signed in, when the server refuses.
+   */
+  deleteAccount: (password: string) => Promise<void>;
 };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -149,6 +154,12 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
     }
   };
 
+  const deleteAccount = async (password: string) => {
+    await AuthService.authControllerDeleteAccount({ password });
+    forgetPersonalOrg();
+    setIsAuthenticated(false);
+  };
+
   // Spinner while the session is being checked
   if (isAuthenticated === null) {
     return (
@@ -174,6 +185,8 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <AuthContext.Provider value={{ logout }}>{children}</AuthContext.Provider>
+    <AuthContext.Provider value={{ logout, deleteAccount }}>
+      {children}
+    </AuthContext.Provider>
   );
 }

@@ -9,6 +9,7 @@ import {
   FileOutput,
   LayoutTemplate,
   LogOut,
+  Settings,
 } from "lucide-react";
 import { AuthGuard, useAuth } from "./auth-guard";
 import { useTranslation } from "@repo/i18n";
@@ -61,6 +62,38 @@ function LogoutButton({
   );
 }
 
+function AccountLink({
+  className,
+  iconOnly = false,
+}: {
+  className?: string;
+  /** Only the icon, for the narrow top bar of phones. */
+  iconOnly?: boolean;
+}) {
+  const { t } = useTranslation();
+  const isActive = useLocation().pathname.startsWith("/account");
+  const label = t("workplace.nav.account", "Account");
+
+  return (
+    <Link
+      to="/account"
+      aria-current={isActive ? "page" : undefined}
+      aria-label={iconOnly ? label : undefined}
+      title={iconOnly ? label : undefined}
+      className={cn(
+        "flex items-center gap-2 rounded-lg px-3 py-2 text-sm transition-colors",
+        isActive
+          ? "bg-primary text-primary-foreground"
+          : "text-muted-foreground hover:bg-muted hover:text-foreground",
+        className,
+      )}
+    >
+      <Settings className="size-4" />
+      {!iconOnly && label}
+    </Link>
+  );
+}
+
 function WorkplaceLayout({ children }: WorkplaceShellProps) {
   const { t } = useTranslation();
   const location = useLocation();
@@ -101,9 +134,10 @@ function WorkplaceLayout({ children }: WorkplaceShellProps) {
               {t("meta.siteName", "CVKeeper")}
             </span>
           </a>
-          {/* Phones: the language and sign-out share the logo's row */}
+          {/* Phones: the language, account and sign-out share the logo's row */}
           <div className="ml-auto flex items-center gap-1 md:hidden">
             <LanguageSelector label={t("nav.language")} />
+            <AccountLink iconOnly className="px-2" />
             <LogoutButton iconOnly className="px-2" />
           </div>
         </div>
@@ -134,6 +168,7 @@ function WorkplaceLayout({ children }: WorkplaceShellProps) {
 
         <div className="hidden space-y-2 p-4 md:block">
           <LanguageSelector label={t("nav.language")} />
+          <AccountLink className="w-full" />
           <LogoutButton className="w-full" />
         </div>
       </aside>

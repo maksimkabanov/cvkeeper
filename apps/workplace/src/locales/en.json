@@ -53,7 +53,8 @@
       "dashboard": "Dashboard",
       "profiles": "Profiles",
       "resumes": "Resumes",
-      "templates": "Templates"
+      "templates": "Templates",
+      "account": "Account"
     },
     "dashboard": {
       "title": "Dashboard",
@@ -501,5 +502,21 @@
     "loadMore": "Show more",
     "loadMoreFailed": "Could not load more",
     "retry": "Try again"
+  },
+  "account": {
+    "title": "Account",
+    "delete": {
+      "title": "Delete account",
+      "description": "Deletes your account, all profiles and all resumes. Download what you want to keep first: this cannot be undone.",
+      "open": "Delete account…",
+      "warning": "Your account, profiles and resumes will be deleted for good. They cannot be restored.",
+      "password": "Your password",
+      "cancel": "Cancel",
+      "confirm": "Delete for good",
+      "wrongPassword": "Wrong password",
+      "tooManyAttempts": "Too many attempts. Please wait a minute and try again.",
+      "failed": "Could not delete the account. Please try again.",
+      "done": "Your account has been deleted."
+    }
   }
 }

@@ -21,6 +21,11 @@ The signed-in app (Vite + React, served under `/workplace`). Repository-wide rul
   entries of `LIST_SECTIONS` (`definitions.ts`) drawn by one generic form; `basics`, `work` and `projects` have their
   own files. Add a plain list section as a `LIST_SECTIONS` entry, not a new file.
 
+## Account
+
+- `/account` (`src/pages/account.tsx`) shows who is signed in and deletes the account after asking for the password
+  (`deleteAccount` of `useAuth`). It is reached from the sidebar, on phones by an icon next to sign-out.
+
 ## Lists
 
 - Lists of api records are infinite: `useInfiniteList` (`src/features/lists/infinite-list.ts`) reads the paged
