@@ -149,7 +149,7 @@
           "They may process data outside the European Economic Area, including in the United States. The safeguards the GDPR requires for this, such as the European Commission’s standard contractual clauses, are part of their data processing terms. We may also have to disclose data when the law requires it."
         ],
         "items": [
-          "Cloudflare: all traffic between your browser and our server passes through its network, which also protects the site from attacks.",
+          "Cloudflare: all traffic between your browser and our server passes through its network, which also protects the site from attacks. It also stores our backups in the European Union, encrypted so that it cannot read them.",
           "Resend: delivers our emails, so it receives your email address and the text of the email."
         ]
       },

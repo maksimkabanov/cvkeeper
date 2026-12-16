@@ -144,7 +144,7 @@
           "Pueden tratar datos fuera del Espacio Económico Europeo, también en Estados Unidos. Las garantías que exige el RGPD, como las cláusulas contractuales tipo de la Comisión Europea, forman parte de sus condiciones de tratamiento de datos. También podemos tener que comunicar datos cuando la ley lo exija."
         ],
         "items": [
-          "Cloudflare: todo el tráfico entre tu navegador y nuestro servidor pasa por su red, que además protege el sitio de ataques.",
+          "Cloudflare: todo el tráfico entre tu navegador y nuestro servidor pasa por su red, que además protege el sitio de ataques. También guarda nuestras copias de seguridad en la Unión Europea, cifradas de modo que no puede leerlas.",
           "Resend: entrega nuestros correos, por lo que recibe tu dirección y el texto del mensaje."
         ]
       },
