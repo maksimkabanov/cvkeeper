@@ -8,22 +8,36 @@ export type ReplaceQuery = Required<
   >
 >;
 
-/** Where to search. The chosen profiles are kept while `all` is on. */
-export type ReplaceScope = { all: boolean; chosen: ReadonlySet<string> };
+/** What the page needs to know of a resume. */
+export type ReplaceResume = { id: string; title: string; profileDataId: string };
 
-/** The scope as the API takes it: no ids mean all profiles. */
-export const profileIdsOf = (scope: ReplaceScope): string[] | undefined =>
-  scope.all ? undefined : [...scope.chosen];
+/** How the resumes page hands the chosen resumes over, as the state of the route. */
+export type ReplaceRouteState = { resumeIds: string[] };
 
-/** Titles of the resumes that show each profile, by profile id. */
-export function resumeTitlesByProfile(
-  resumes: { title: string; profileDataId: string }[],
-): Map<string, string[]> {
-  const titles = new Map<string, string[]>();
-  for (const { title, profileDataId } of resumes) {
-    titles.set(profileDataId, [...(titles.get(profileDataId) ?? []), title]);
-  }
-  return titles;
+/** The resumes chosen before the page opened; undefined means everything. */
+export function chosenResumeIds(state: unknown): string[] | undefined {
+  const ids = (state as Partial<ReplaceRouteState> | null)?.resumeIds;
+  return Array.isArray(ids) && ids.length > 0 ? ids : undefined;
+}
+
+/** The profiles the resumes show, each once: resumes may share one. */
+export const profileIdsOf = (resumes: Iterable<ReplaceResume>): string[] => [
+  ...new Set([...resumes].map(({ profileDataId }) => profileDataId)),
+];
+
+/**
+ * The chosen resumes as they are now, and the others that change with them
+ * because they show the same profiles. `gone` when a chosen one was deleted.
+ */
+export function resolveChosen<T extends ReplaceResume>(resumes: T[], ids: string[]) {
+  const wanted = new Set(ids);
+  const chosen = resumes.filter(({ id }) => wanted.has(id));
+  const profiles = new Set(profileIdsOf(chosen));
+  return {
+    chosen,
+    shared: resumes.filter((resume) => !wanted.has(resume.id) && profiles.has(resume.profileDataId)),
+    gone: chosen.length < wanted.size,
+  };
 }
 
 export type ReplacePreview = Awaited<

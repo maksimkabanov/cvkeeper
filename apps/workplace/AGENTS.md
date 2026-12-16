@@ -43,9 +43,14 @@ The signed-in app (Vite + React, served under `/workplace`). Repository-wide rul
 
 ## Find and replace
 
-- `/profiles/replace` (`src/pages/profile-replace.tsx`, `model/replace.ts`) shows the matches the API finds in all
-  profiles, or in the ones checked in `ReplaceScopePicker` (with the resumes that show each), and
-  sends back the ones the user kept, with the query they were found with. Changing the query or the profiles drops the matches; a 409 (a profile changed meanwhile) loads them again.
+- It starts on `/resumes`: "Select" turns the cards into checkboxes, and the button next to it opens `/resumes/replace`
+  for the selected resumes, or for all profiles (with or without a resume) when none is selected. The ids of the
+  selected resumes travel in the route's state (`ReplaceRouteState`), so a reload keeps them.
+- `/resumes/replace` (`src/pages/profile-replace.tsx`, `model/replace.ts`) reads the selected resumes anew, names the
+  other resumes that show the same profiles and so change too, and asks the API, which knows only profiles, for the
+  matches. It sends back the ones the user kept, with the query they were found with. Changing the query drops the
+  matches; a 409 (a profile changed meanwhile) loads them again. Selected resumes that cannot be read or are gone must
+  never turn into "all profiles".
 
 ## Editing as JSON
 

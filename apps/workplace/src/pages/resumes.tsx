@@ -6,6 +6,7 @@ import {
   Button,
   Card,
   Center,
+  Checkbox,
   Group,
   Loader,
   Menu,
@@ -16,12 +17,18 @@ import {
 } from "@mantine/core";
 import { modals } from "@mantine/modals";
 import { notifications } from "@mantine/notifications";
-import { Copy, FileOutput, MoreHorizontal, Pencil, Plus, Trash2 } from "lucide-react";
+import { Copy, FileOutput, ListChecks, MoreHorizontal, Pencil, Plus, Replace, Trash2 } from "lucide-react";
 import { ResumesService } from "@repo/api-client";
 import { useInfiniteList, type FetchPage } from "../features/lists/infinite-list";
 import { LoadMore } from "../features/lists/load-more";
 import { personalOrgId } from "../features/profile-data/api";
 import { useProfileT } from "../features/profile-data/i18n";
+import {
+  profileIdsOf,
+  type ReplaceResume,
+  type ReplaceRouteState,
+} from "../features/profile-data/model/replace";
+import { replaceProfilesSchema } from "../features/profile-data/model/schema";
 import { templateCatalog } from "../features/resumes/api";
 import {
   resumeSummaryOf,
@@ -30,15 +37,21 @@ import {
   type ResumeSummary,
 } from "../features/resumes/model/settings";
 
+/** Profiles one replacement takes. */
+const MAX_PROFILES = replaceProfilesSchema.maxItems ?? Infinity;
+
 function ResumeCard({
   resume,
   template,
+  selection,
   onOpen,
   onDuplicate,
   onDelete,
 }: {
   resume: ResumeSummary;
   template: CatalogTemplate | undefined;
+  /** Set while resumes are being chosen: the card is then a checkbox. */
+  selection: { checked: boolean; disabled: boolean; onToggle: () => void } | undefined;
   onOpen: () => void;
   onDuplicate: () => void;
   onDelete: () => void;
@@ -50,6 +63,46 @@ function ResumeCard({
     dateStyle: "medium",
     timeStyle: "short",
   }).format(new Date(resume.updatedAt));
+
+  const about = (
+    <div className="min-w-0">
+      <Text fw={600} size="lg" truncate>
+        {resume.title}
+      </Text>
+      <Text size="sm" c="dimmed" truncate>
+        {template ? templateText(template, locale).name : tr("resumes.unknownTemplate")}
+        {resume.profileDataTitle ? ` · ${resume.profileDataTitle}` : ""}
+      </Text>
+      <Text size="xs" c="dimmed" mt="xs">
+        {tr("resumes.updated", { date: updated })}
+      </Text>
+    </div>
+  );
+
+  if (selection) {
+    return (
+      <Card
+        component="label"
+        withBorder
+        radius="lg"
+        padding={0}
+        className={`overflow-hidden ${selection.disabled ? "opacity-60" : "cursor-pointer"}`}
+      >
+        <div className="h-1.5" style={{ background: accent }} />
+        <div className="flex items-start gap-3 p-5">
+          <div className="flex size-11 shrink-0 items-center justify-center">
+            <Checkbox
+              aria-label={resume.title}
+              checked={selection.checked}
+              disabled={selection.disabled}
+              onChange={selection.onToggle}
+            />
+          </div>
+          {about}
+        </div>
+      </Card>
+    );
+  }
 
   return (
     <Card withBorder radius="lg" padding={0} className="overflow-hidden transition-shadow hover:shadow-md">
@@ -63,20 +116,7 @@ function ResumeCard({
           <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
             <FileOutput className="size-5" />
           </div>
-          <div className="min-w-0">
-            <Text fw={600} size="lg" truncate>
-              {resume.title}
-            </Text>
-            <Text size="sm" c="dimmed" truncate>
-              {template
-                ? templateText(template, locale).name
-                : tr("resumes.unknownTemplate")}
-              {resume.profileDataTitle ? ` · ${resume.profileDataTitle}` : ""}
-            </Text>
-            <Text size="xs" c="dimmed" mt="xs">
-              {tr("resumes.updated", { date: updated })}
-            </Text>
-          </div>
+          {about}
         </button>
         <Menu position="bottom-end" withinPortal shadow="md">
           <Menu.Target>
@@ -107,6 +147,8 @@ export function ResumesPage() {
   const navigate = useNavigate();
   const [orgId, setOrgId] = useState<string>();
   const [templates, setTemplates] = useState<CatalogTemplate[]>([]);
+  /** The resumes chosen for find and replace; undefined outside of choosing. */
+  const [selected, setSelected] = useState<ReadonlyMap<string, ReplaceResume>>();
   const [setupFailed, setSetupFailed] = useState(false);
 
   const setUp = useCallback(() => {
@@ -165,6 +207,33 @@ export function ResumesPage() {
     });
   };
 
+  const selectedProfiles = new Set(profileIdsOf(selected?.values() ?? []));
+
+  const toggle = (resume: ResumeSummary) =>
+    setSelected((current) => {
+      const next = new Map(current);
+      if (!next.delete(resume.id)) next.set(resume.id, resume);
+      return next;
+    });
+
+  const selectionOf = (resume: ResumeSummary) =>
+    selected && {
+      checked: selected.has(resume.id),
+      // A resume of a profile that is in already adds nothing to the limit.
+      disabled:
+        !selected.has(resume.id) &&
+        !selectedProfiles.has(resume.profileDataId) &&
+        selectedProfiles.size >= MAX_PROFILES,
+      onToggle: () => toggle(resume),
+    };
+
+  const onReplace = () => {
+    const state: ReplaceRouteState | undefined = selected?.size
+      ? { resumeIds: [...selected.keys()] }
+      : undefined;
+    navigate("/resumes/replace", { state });
+  };
+
   const templateById = new Map(templates.map((template) => [template.id, template]));
 
   return (
@@ -176,9 +245,32 @@ export function ResumesPage() {
             {tr("workplace.resumes.description")}
           </Text>
         </div>
-        <Button leftSection={<Plus size={16} />} onClick={() => navigate("/resumes/new")}>
-          {tr("workplace.resumes.new")}
-        </Button>
+        <Group gap="xs">
+          {selected ? (
+            <Button variant="default" onClick={() => setSelected(undefined)}>
+              {tr("resumes.cancel")}
+            </Button>
+          ) : (
+            resumes &&
+            resumes.length > 0 && (
+              <Button
+                variant="default"
+                leftSection={<ListChecks size={16} />}
+                onClick={() => setSelected(new Map())}
+              >
+                {tr("profileReplace.select")}
+              </Button>
+            )
+          )}
+          <Button variant="default" leftSection={<Replace size={16} />} onClick={onReplace}>
+            {selected?.size
+              ? tr("profileReplace.openChosen", { count: selected.size })
+              : tr("profileReplace.openAll")}
+          </Button>
+          <Button leftSection={<Plus size={16} />} onClick={() => navigate("/resumes/new")}>
+            {tr("workplace.resumes.new")}
+          </Button>
+        </Group>
       </Group>
 
       {failed ? (
@@ -207,6 +299,7 @@ export function ResumesPage() {
               key={resume.id}
               resume={resume}
               template={templateById.get(resume.templateId)}
+              selection={selectionOf(resume)}
               onOpen={() => navigate(`/resumes/${resume.id}`)}
               onDuplicate={() => void onDuplicate(resume)}
               onDelete={() => onDelete(resume)}

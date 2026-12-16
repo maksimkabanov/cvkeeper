@@ -108,20 +108,18 @@
     "inUse": "Resumes use this profile. Delete them or switch them to other data first."
   },
   "profileReplace": {
-    "open": "Find and replace",
+    "select": "Select",
+    "openAll": "Find and replace in all",
+    "openChosen": "Find and replace in selected ({count})",
     "title": "Find and replace",
-    "description": "Changes a word or phrase in all your profiles at once, or in the ones you choose, and so in every resume that shows them. Links, emails, phones and dates are not touched.",
+    "description": "Changes a word or phrase in the profiles your resumes are made from, and so in every resume that shows them. Links, emails, phones and dates are not touched.",
     "scope": {
-      "label": "Where to search",
-      "all": "In all profiles",
-      "chosen": "In chosen profiles",
-      "search": "Search profiles by title",
-      "noProfiles": "No profiles found",
-      "resumes": "Resumes: {titles}",
-      "noResumes": "Not used in any resume",
-      "count": "Profiles chosen: {count}",
-      "nothing": "No matches in the chosen profiles",
-      "gone": "A chosen profile no longer exists. Choose the profiles again."
+      "all": "Searching all profiles, including those not used in any resume.",
+      "chosen": "Selected resumes: {titles}",
+      "shared": "These resumes show the same profiles and will change too: {titles}",
+      "nothing": "No matches in the selected resumes",
+      "gone": "A selected resume no longer exists. Go back and select the resumes again.",
+      "changed": "The selected resumes changed in the meantime. Check them and search again."
     },
     "find": "Find",
     "replacement": "Replace with",
