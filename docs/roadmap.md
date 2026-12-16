@@ -28,7 +28,7 @@ module starts once people use the product and 2–3 outsourcing companies have c
 | | [15. Off-site backups and monitoring](#15-off-site-backups-and-monitoring), the rest | — |
 | | [18. Frontend modules and lazy loading](#18-frontend-modules-and-lazy-loading) | — |
 | | [24. Profile cap](#24-profile-cap) | — |
-| | [25. Feedback and password change](#25-feedback-and-password-change) | — |
+| | [25. Feedback and account settings](#25-feedback-and-account-settings) | — |
 | | [20. Product analytics](#20-product-analytics) | 14 |
 | | [10. Reading a resume file](#10-reading-a-resume-file), first step: one PDF | 14 |
 | **1. First people** | Invite 10–20 people and choose what comes next by what they do; talk to 2–3 outsourcing companies meanwhile | stage 0 |
@@ -39,7 +39,7 @@ module starts once people use the product and 2–3 outsourcing companies have c
 | **3. Companies: the base** | [6. Employees, company accounts, visibility, access policy, notifications](#6-employees-and-company-accounts) | 2, 18 |
 | | [4. Job queue, file storage, Tasks screen](#4-job-queue-file-storage-and-tasks-screen) | 2, 6 |
 | | [5. Printing through the queue (single, batch, ZIP)](#5-printing-through-the-queue) | 4, 6 |
-| | [21. Anonymized company resumes](#21-anonymized-company-resumes) | 6, 19 |
+| | [21. Anonymized company resumes](#21-anonymized-company-resumes) | 6 |
 | **4. Companies: growth** | [11. Batch upload](#11-batch-upload) | 4, 6, 10 |
 | | [7. Employee edits as revisions](#7-employee-revisions) | 6 |
 | **5. On request** | [1. Nonce-based CSP in the renderer](#1-nonce-based-csp-in-the-renderer) | — |
@@ -100,7 +100,7 @@ Starting limits (accepted as a first draft, to be tuned):
 
 | Limit                         | Free   | Pro (personal) | Team        | Business     |
 | ----------------------------- | ------ | -------------- | ----------- | ------------ |
-| Profiles                      | 3      | 30             | 200         | 2000         |
+| Profiles                      | 10     | 30             | 200         | 2000         |
 | Presets / custom templates    | 2 / 0  | 10 / 3         | 20 / 10     | 50 / 30      |
 | Custom font families          | —      | —              | 5           | 20           |
 | Employees / members           | —      | —              | 50 / 5      | 500 / 25     |
@@ -439,7 +439,7 @@ The workplace loads all pages at once: about 1 MB of JavaScript (314 KB gzipped)
 ## 19. Resume variants
 
 **Postponed.** It builds on saved resumes, which item 22 took out of the menu: until then a copy of the profile serves
-another role. Item 21 depends on it, so that dependency is to be settled before item 21 starts.
+another role. Item 21 does not wait for it.
 
 To aim a resume at another role, a user copies the profile today, and a new phone number has to be changed in every
 copy. Instead a resume keeps its differences from the profile it shows.
@@ -463,7 +463,7 @@ Shows where people stop. It comes before the first people are invited: what they
 
 Outsourcing companies send clients resumes that do not reveal the person.
 
-- A print option of company organizations: initials or a code instead of the name, no photo, contacts or links, and
+- An option of printing for company organizations only, so it needs no resume variants (item 19): initials or a code instead of the name, no photo, contacts or links, and
   client names replaced with a description ("a large bank").
 - Names inside free text (summaries, highlights) cannot be found reliably: the user checks the preview before printing.
 - The file name and the PDF metadata are anonymized too.
@@ -493,17 +493,17 @@ word.
 
 One account can create any number of profiles today.
 
-- A fixed cap per organization, the same for everyone, until plans (item 2) replace it. It stops abuse and is not a
-  reason to pay, so it is well above what a person needs.
+- **10 profiles** per personal organization without a paid plan. It is a fixed number until plans (item 2) replace it.
 - Creating, duplicating and importing all check it; the workplace says why a profile was not created.
 - Profiles that already exist over the cap stay and can be edited.
 
-## 25. Feedback and password change
+## 25. Feedback and account settings
 
 - **Feedback:** the contact email is only on the site. The workplace gets a visible way to write to us; a `mailto:` link
   is enough to start. It never attaches resume data by itself.
 - **Password change** on the account page, confirmed with the current password; other sessions are signed out. Today the
-  only way is "Forgot password", so this part may come after the first people are invited.
+  only way is "Forgot password".
+- **The interface language** moves from the menu to the same page.
 
 ## Later ideas
 
@@ -521,8 +521,6 @@ Not planned yet; each needs its own decision before it gets a number.
 
 ## Open questions
 
-- The number of profiles in the cap (item 24).
-- How item 21 works without resume variants (item 19), which are postponed.
 - Payment provider (item 12).
 - Final plan limits (item 2): the table above is a starting point.
 - How to read DOCX files (item 10): convert them to PDF, extract the text, or refuse them.
