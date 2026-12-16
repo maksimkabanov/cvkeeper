@@ -10,17 +10,19 @@ const render = (field: ReactElement) =>
 describe("theme", () => {
   // iOS Safari zooms in on focus of a field with a font smaller than 16px (md)
   it.each([
-    ["TextInput", <TextInput label="Title" />],
-    ["Textarea", <Textarea label="Summary" />],
-    ["Select", <Select label="Level" data={["A", "B"]} />],
+    ["TextInput", () => <TextInput label="Title" />],
+    ["Textarea", () => <Textarea label="Summary" />],
+    ["Select", () => <Select label="Level" data={["A", "B"]} />],
     [
       "PillsInput",
-      <PillsInput label="Tags">
-        <PillsInput.Field />
-      </PillsInput>,
+      () => (
+        <PillsInput label="Tags">
+          <PillsInput.Field />
+        </PillsInput>
+      ),
     ],
   ])("gives %s the md font size", (_name, field) => {
-    const html = render(field);
+    const html = render(field());
     expect(html).toContain("--input-fz:var(--mantine-font-size-md)");
     expect(html).not.toContain("--input-fz:var(--mantine-font-size-sm)");
   });

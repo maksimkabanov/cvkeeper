@@ -12,6 +12,7 @@
 ## Checklist
 
 - [ ] `pnpm build` passes
+- [ ] `pnpm lint` and `pnpm check-types` pass
 - [ ] `pnpm test` passes
 - [ ] New or changed backend logic has unit tests
 - [ ] No checks were weakened (no skipped tests, `any`, `@ts-ignore`)

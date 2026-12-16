@@ -89,7 +89,7 @@ describe('RenderService', () => {
   describe.each(['classic', 'highlight', 'simple'])(
     'text that resume parsers read with "%s"',
     (templateId) => {
-      it.each(['plain', 'pill'])(
+      it.each(['plain', 'pill'] as const)(
         'separates %s tags with commas in the text',
         (tagStyle) => {
           const html = service.render({

@@ -12,7 +12,7 @@ import {
 import { EMAIL_CODE_PATTERN } from '../email-codes/email-code.service';
 import { NormalizeEmail } from '../email';
 import { User } from '../generated/dto/user';
-import { SafeUser } from '../types';
+import type { SafeUser } from '../types';
 
 // ==========================================
 // REQUEST DTOs

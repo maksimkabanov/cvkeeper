@@ -39,7 +39,7 @@ This repository (`cvkeeper`) is a Turborepo monorepo managed with `pnpm`.
   - `@repo/i18n`: Internationalization helpers and dictionaries.
   - `@repo/ui`: Shared UI component library.
   - `@repo/typescript-config`: Shared `tsconfig.json` bases.
-  - `@repo/eslint-config`: Shared linter configs.
+  - `@repo/eslint-config`: ESLint configs of the React apps (`react-internal`, `next-js`); the NestJS apps have their own.
 
 ---
 
@@ -125,6 +125,8 @@ This repository (`cvkeeper`) is a Turborepo monorepo managed with `pnpm`.
 - Start development environment: `pnpm dev`
 - Build all apps and packages: `pnpm build`
 - Run all unit tests: `pnpm test` (builds dependencies first)
+- Lint: `pnpm lint` (ESLint, no warnings allowed); fix what it can in one app: `pnpm --filter api exec eslint src --fix`
+- Types of the NestJS apps with their specs: `pnpm check-types` (Jest only transpiles specs, so they are checked here)
 - Unit tests of one app: `pnpm --filter api test` (Jest, `*.spec.ts` next to the code, config in the app's `package.json` + `tsconfig.spec.json`)
 - Unit tests of the API client: `pnpm --filter @repo/api-client test` (Vitest, `*.spec.ts` next to the code)
 - Unit tests of the workplace app: `pnpm --filter workplace test` (Vitest, `*.spec.ts` next to the code)

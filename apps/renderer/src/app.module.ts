@@ -7,7 +7,13 @@ import { RenderModule } from './render/render.module';
 import { TemplatesModule } from './templates/templates.module';
 
 @Module({
-  imports: [CommonAuthModule, FontsModule, TemplatesModule, RenderModule, PrintModule],
+  imports: [
+    CommonAuthModule,
+    FontsModule,
+    TemplatesModule,
+    RenderModule,
+    PrintModule,
+  ],
   controllers: [HealthController],
 })
 export class AppModule {}

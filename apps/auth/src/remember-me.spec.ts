@@ -5,7 +5,9 @@ import { validate } from 'class-validator';
 import type express from 'express';
 
 import { createAuthServices } from '../test/auth-services';
+import { AccountService } from './account/account.service';
 import { AuthController } from './app.controller';
+import { CaptchaService } from './captcha/captcha.service';
 import { EmailCodeService } from './email-codes/email-code.service';
 import { MailService } from './mail/mail.service';
 import { LoginDto } from './dto/auth.dto';
@@ -218,6 +220,8 @@ describe('remember me', () => {
         signIn,
         {} as PasswordResetService,
         {} as TokenService,
+        {} as AccountService,
+        {} as CaptchaService,
       ).login(res, {
         email: user.email,
         password: PASSWORD,

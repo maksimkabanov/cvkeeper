@@ -22,7 +22,7 @@ The only exception is translation files (locale dictionaries under `packages/i18
 A task is done only when all of these hold:
 
 1. `pnpm build` passes.
-2. `pnpm test` passes.
+2. `pnpm lint`, `pnpm check-types` and `pnpm test` pass.
 3. New or changed backend logic has unit tests (`*.spec.ts` next to the code).
 4. The PR description lists the acceptance criteria and how each was verified.
 5. If a convention, command or architecture fact changed, the nearest `AGENTS.md` that covers it (root or app) is updated in the same PR.

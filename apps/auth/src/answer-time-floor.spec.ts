@@ -16,8 +16,8 @@ function run(holdSuccess: boolean, handler: () => Promise<unknown>) {
       next,
     ),
   ).then(
-    (value) => settled('answer', value),
-    (error: unknown) => settled('error', error),
+    (value) => void settled('answer', value),
+    (error: unknown) => void settled('error', error),
   );
   return settled;
 }
