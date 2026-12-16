@@ -6,9 +6,12 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "capture:templates": "node scripts/capture-templates.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/geist": "^5.3.1",
+    "@fontsource-variable/geist-mono": "^5.3.1",
     "@repo/i18n": "workspace:*",
     "@repo/ui": "workspace:*",
     "lucide-react": "^1.33.0",

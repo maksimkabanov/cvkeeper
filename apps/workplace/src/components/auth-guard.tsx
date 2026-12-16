@@ -35,6 +35,12 @@ function statusOf(err: unknown): number | undefined {
 
 export function AuthGuard({ children }: { children: React.ReactNode }) {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
+  // The site's "Create a resume" links to `/workplace?signup`
+  const [startMode, setStartMode] = useState<"login" | "register">(() =>
+    new URLSearchParams(window.location.search).has("signup")
+      ? "register"
+      : "login",
+  );
   const { t } = useTranslation();
 
   // Check the current session on load
@@ -149,6 +155,7 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
       await AuthService.authControllerLogout();
     } finally {
       forgetPersonalOrg();
+      setStartMode("login");
       // Even if the request failed, leave the workplace: the cookies may be gone
       setIsAuthenticated(false);
     }
@@ -157,6 +164,7 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
   const deleteAccount = async (password: string) => {
     await AuthService.authControllerDeleteAccount({ password });
     forgetPersonalOrg();
+    setStartMode("login");
     setIsAuthenticated(false);
   };
 
@@ -179,6 +187,7 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
           onForgotPassword={handleForgotPassword}
           onResetPassword={handleResetPassword}
           homeUrl="/"
+          defaultMode={startMode}
         />
       </div>
     );

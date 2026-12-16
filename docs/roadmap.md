@@ -27,7 +27,6 @@ module starts once people use the product and 2–3 outsourcing companies have c
 | **0. Ready for people** | [14. Account deletion and legal pages](#14-account-deletion-and-legal-pages) | — |
 | | [15. Off-site backups and monitoring](#15-off-site-backups-and-monitoring) | — |
 | | [16. Print limit per user](#16-print-limit-per-user) | — |
-| | [17. Landing page that matches the product](#17-landing-page-that-matches-the-product) | — |
 | | [18. Frontend modules and lazy loading](#18-frontend-modules-and-lazy-loading) | — |
 | **1. Value for individuals** | [10. Reading a resume file](#10-reading-a-resume-file), first step: one PDF | 14 |
 | | [19. Resume variants](#19-resume-variants) | — |
@@ -45,6 +44,7 @@ module starts once people use the product and 2–3 outsourcing companies have c
 | | [8. Custom Handlebars templates](#8-custom-templates) | 1, 3 |
 | | [9. Font manager for companies](#9-font-manager) | 4, 8 |
 | **Done** | [13. Find and replace across profiles](#13-find-and-replace-across-profiles) | — |
+| | [17. Landing page that matches the product](#17-landing-page-that-matches-the-product) | — |
 
 Ideas without a place in the order yet are under [Later ideas](#later-ideas).
 
@@ -407,10 +407,11 @@ The renderer prints 2 resumes at once and lets 16 wait, for all users together, 
 
 ## 17. Landing page that matches the product
 
-- Remove or reword what does not exist: saved templates of one's own (until item 3), editing text right in the resume,
-  working without a save button.
-- A "Create a resume" button in the hero, and pictures of real templates.
-- `sitemap.xml`, `robots.txt`, Open Graph tags and `hreflang` links between the languages.
+Done: the home, templates, about and FAQ pages describe only what works, with pictures printed by the real templates, a
+"Create a resume" button that opens sign-up, `sitemap.xml`, `robots.txt`, Open Graph tags and `hreflang` links.
+
+Items that change what the site may promise update it in the same PR (see `apps/web/AGENTS.md`): reading a PDF (10),
+resume variants (19), template presets and fonts (3), plans and limits (2).
 
 ## 18. Frontend modules and lazy loading
 

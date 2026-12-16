@@ -1,21 +1,30 @@
-import { SiteHeader } from "../../../components/site-header";
 import { SiteFooter } from "../../../components/site-footer";
-import { defaultLocale, isLocale } from "@repo/i18n";
+import { SiteHeader } from "../../../components/site-header";
+import { getTranslations } from "../../../lib/i18n";
+import { localeOf, type LocaleParams } from "../../../lib/site";
 
 type Props = {
   children: React.ReactNode;
-  params: Promise<{ locale: string }>;
+  params: LocaleParams;
 };
 
 export default async function SiteLayout({ children, params }: Props) {
-  const { locale } = await params;
-  const validLocale = isLocale(locale) ? locale : defaultLocale;
+  const locale = await localeOf(params);
+  const t = getTranslations({ locale, namespace: "nav" });
 
   return (
     <>
-      <SiteHeader locale={validLocale} />
-      <main className="flex-1">{children}</main>
-      <SiteFooter locale={validLocale} />
+      <a
+        href="#content"
+        className="sr-only z-60 rounded-lg bg-primary px-4 py-2 text-primary-foreground focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+      >
+        {t("skip")}
+      </a>
+      <SiteHeader locale={locale} />
+      <main id="content" className="flex-1">
+        {children}
+      </main>
+      <SiteFooter locale={locale} />
     </>
   );
 }
