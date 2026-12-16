@@ -202,11 +202,10 @@ export class AuthController {
   async logout(
     @Res({ passthrough: true }) res: express.Response,
     @Req() req: express.Request,
-    @Body('refreshToken') bodyRefreshToken?: string,
   ) {
     const cookies = req.cookies as
       Record<string, string | undefined> | undefined;
-    const refreshToken = cookies?.refresh_token || bodyRefreshToken;
+    const refreshToken = cookies?.refresh_token;
     res.clearCookie('access_token', authCookieOptions());
     res.clearCookie('refresh_token', authCookieOptions());
     if (refreshToken) {

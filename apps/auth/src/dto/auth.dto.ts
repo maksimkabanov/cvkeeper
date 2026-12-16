@@ -179,27 +179,6 @@ export class ChangePasswordDto {
   newPassword!: string;
 }
 
-export class RefreshDto {
-  @ApiPropertyOptional({
-    type: String,
-    description: 'Optional refresh token if not in cookies',
-    example: 'dGhpcy1pcy1hLXJlZnJlc2gtdG9rZW4=',
-  })
-  @IsOptional()
-  @IsString()
-  refreshToken?: string;
-}
-
-export class LogoutDto {
-  @ApiPropertyOptional({
-    type: String,
-    description: 'Optional refresh token if not in cookies',
-  })
-  @IsOptional()
-  @IsString()
-  refreshToken?: string;
-}
-
 // ==========================================
 // RESPONSE DTOs
 // ==========================================
@@ -208,17 +187,6 @@ export class LogoutDto {
 export class LoginResult {
   @ApiProperty({ type: () => User })
   user!: SafeUser;
-}
-
-export class UserProfileResponseDto {
-  @ApiProperty({ example: true })
-  authenticated!: boolean;
-
-  @ApiPropertyOptional({
-    type: () => User,
-    nullable: true,
-  })
-  user!: SafeUser | null;
 }
 
 export class RegisterResult {
@@ -240,11 +208,6 @@ export class CaptchaConfigDto {
 }
 
 export class SuccessResponseDto {
-  @ApiProperty({ example: true })
-  success!: boolean;
-}
-
-export class LogoutResponseDto {
   @ApiProperty({ example: true })
   success!: boolean;
 }
