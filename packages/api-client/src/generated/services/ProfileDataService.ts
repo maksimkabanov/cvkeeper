@@ -224,6 +224,7 @@ export class ProfileDataService {
             body: requestBody,
             mediaType: 'application/json',
             errors: {
+                403: `The organization has as many records as it may have`,
                 404: `The user is not a member of the organization`,
             },
         });
@@ -785,6 +786,7 @@ export class ProfileDataService {
                 'orgId': orgId,
             },
             errors: {
+                403: `The organization has as many records as it may have`,
                 404: `Profile data not found`,
             },
         });

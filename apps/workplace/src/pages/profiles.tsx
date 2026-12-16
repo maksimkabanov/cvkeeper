@@ -34,7 +34,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { ProfileDataService } from "@repo/api-client";
-import { downloadText, personalOrgId, statusOf } from "../features/profile-data/api";
+import { downloadText, personalOrgId, profileLimitOf, statusOf } from "../features/profile-data/api";
 import { useResumeImport } from "../features/profile-data/components/resume-import";
 import { useInfiniteList, type FetchPage } from "../features/lists/infinite-list";
 import { LoadMore } from "../features/lists/load-more";
@@ -284,6 +284,13 @@ export function ProfilesPage() {
   const fail = () =>
     notifications.show({ color: "red", message: tr("profiles.errorGeneric") });
 
+  /** A profile was not added: the account is at its limit, or it failed. */
+  const failToAdd = (error: unknown) => {
+    const limit = profileLimitOf(error);
+    if (limit === undefined) return fail();
+    notifications.show({ color: "yellow", message: tr("profiles.limitReached", { limit }) });
+  };
+
   const create = async (title: string, content: JsonResume = {}) => {
     if (!orgId) return;
     try {
@@ -292,8 +299,8 @@ export function ProfilesPage() {
         content,
       });
       navigate(`/profiles/${created.id}`);
-    } catch {
-      fail();
+    } catch (error) {
+      failToAdd(error);
     }
   };
 
@@ -328,8 +335,8 @@ export function ProfilesPage() {
       const copy = await ProfileDataService.profileDataControllerDuplicate(profile.id, orgId);
       list.update((items) => [summaryOf(copy), ...items]);
       notifications.show({ color: "green", message: tr("profiles.duplicated", { title: copy.title }) });
-    } catch {
-      fail();
+    } catch (error) {
+      failToAdd(error);
     }
   };
 

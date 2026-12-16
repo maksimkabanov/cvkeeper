@@ -109,6 +109,7 @@
     "errorGeneric": "Algo salió mal. Inténtalo de nuevo.",
     "loadFailed": "No se pudieron cargar los perfiles",
     "retry": "Reintentar",
+    "limitReached": "Una cuenta puede tener hasta {limit} perfiles. Elimina uno que ya no necesites para añadir otro.",
     "inUse": "Hay currículums que usan este perfil. Elimínalos o cámbialos a otros datos primero.",
     "toResumes": "Abrir currículums"
   },
