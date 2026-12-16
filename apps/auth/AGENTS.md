@@ -11,6 +11,8 @@ NestJS auth service with Prisma (port 3001). The only service that issues tokens
 - `src/tokens/token.service.ts`: issuing sessions, refresh rotation, logout, revoking all of a user's tokens.
 - `src/captcha/captcha.service.ts`: the sign-up captcha.
 - `src/account`: changing the password, deleting an account, and having `api` delete its data.
+- `src/cleanup/cleanup.service.ts`: deletes refresh tokens and email codes a day after they stopped working, on start and
+  once a day.
 - `src/mail/code-mail.service.ts`: issuing an email code and mailing it.
 
 Specs that exercise several services together (`src/email-flows.spec.ts`, `src/remember-me.spec.ts`) wire them with `test/auth-services.ts`.

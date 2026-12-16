@@ -155,6 +155,12 @@
     "done": "Values changed: {changes}, profiles: {profiles}",
     "stale": "Profiles changed in the meantime, nothing was replaced. Check the matches again."
   },
+  "errorPage": {
+    "title": "This page stopped working",
+    "text": "Reload it to go on. Changes you had not saved are lost.",
+    "reload": "Reload the page",
+    "dashboard": "Go to the dashboard"
+  },
   "unsaved": {
     "title": "Leave without saving?",
     "text": "Your changes since the last save will be lost.",

@@ -7,6 +7,7 @@ import { Notifications } from "@mantine/notifications";
 import { I18nProvider } from "@repo/i18n";
 import { installRefreshOnUnauthorized } from "@repo/api-client/refresh-on-unauthorized";
 import App from "./App";
+import { ErrorPage } from "./pages/error";
 import { theme } from "./theme";
 import "./index.css";
 
@@ -28,7 +29,7 @@ const getBasename = () => {
 };
 
 // A data router: only this kind can hold back a navigation (`useUnsavedChanges`).
-const router = createBrowserRouter([{ path: "*", element: <App /> }], {
+const router = createBrowserRouter([{ path: "*", element: <App />, errorElement: <ErrorPage /> }], {
   basename: getBasename(),
   future: { v7_relativeSplatPath: true },
 });

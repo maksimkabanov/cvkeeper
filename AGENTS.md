@@ -36,7 +36,8 @@ This repository (`cvkeeper`) is a Turborepo monorepo managed with `pnpm`.
     via `tsup` into `dist/` (see [Error reports](#error-reports)).
   - `@repo/api-client`: Auto-generated API client (`src/generated/**`), plus hand-written `src/refresh-on-unauthorized.ts`
     (exported as `@repo/api-client/refresh-on-unauthorized`): an axios interceptor that, on a 401, calls `/api/auth/refresh`
-    once and retries the request. Frontends install it at startup.
+    once and retries the request. Tabs take turns through a Web Lock, as a refresh token works once. Frontends install it
+    at startup.
   - `@repo/resume-paginator`: Lays a rendered resume out on A4 pages in the browser (pure algorithm in `paginate.ts`,
     DOM side in `dom-host.ts`), bundled via `tsup` into `dist/browser.global.js`, which `renderer` inlines into its pages.
   - `@repo/i18n`: Internationalization helpers and dictionaries.
@@ -120,6 +121,8 @@ This repository (`cvkeeper`) is a Turborepo monorepo managed with `pnpm`.
 - Nginx routes `/api/auth/*` to the `auth` service, `/api/render/*` to `renderer`, `/api/*` to the `api` service,
   `/workplace/*` and `/<locale>/workplace/*` to `workplace` and the rest to `web`. The Docker stack's gateway
   (`apps/gateway/nginx.conf`) reaches them by compose service name, always through a variable in `proxy_pass` (`set $web_upstream http://web:3000;`) with Docker's `resolver 127.0.0.11`, so a recreated container's new IP is picked up without restarting the gateway; `nginx.dev.conf` by `127.0.0.1` ports. Its `client_max_body_size` (1 MB) must match `REQUEST_BODY_LIMIT` of `api` and `renderer`, and it must pass `X-Forwarded-For` (`proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for`), which the rate limits of `auth` rely on.
+- The Docker stack's gateway adds the security headers (HSTS, `nosniff`, `frame-ancestors 'self'`) to every answer. An
+  `add_header` inside a `location` drops them there: repeat them or set the header in the app.
 
 ---
 

@@ -1,0 +1,85 @@
+import { Logger } from '@nestjs/common';
+import { reportError } from '@repo/error-reporting';
+
+import { createFakePrisma } from '../../test/fake-prisma';
+import { CleanupService } from './cleanup.service';
+
+jest.mock('@repo/error-reporting', () => ({ reportError: jest.fn() }));
+
+const HOUR_MS = 60 * 60 * 1000;
+const hoursAgo = (hours: number) => new Date(Date.now() - hours * HOUR_MS);
+
+describe('CleanupService', () => {
+  let fake: ReturnType<typeof createFakePrisma>['fake'];
+  let service: CleanupService;
+
+  beforeEach(() => {
+    const created = createFakePrisma();
+    fake = created.fake;
+    service = new CleanupService(created.prisma);
+  });
+
+  afterEach(() => jest.restoreAllMocks());
+
+  it('deletes tokens that expired or were revoked over a day ago', async () => {
+    const token = (tokenHash: string, expiresAt: Date, revokedAt?: Date) =>
+      fake.refreshToken.create({
+        data: { tokenHash, userId: 'user-1', expiresAt, revokedAt },
+      });
+    await token('active', hoursAgo(-1));
+    await token('expired-today', hoursAgo(23));
+    await token('expired', hoursAgo(25));
+    await token('revoked-today', hoursAgo(-100), hoursAgo(23));
+    await token('revoked', hoursAgo(-100), hoursAgo(25));
+
+    await service.deleteStale();
+
+    expect(fake.refreshToken.rows.map((row) => row.tokenHash)).toEqual([
+      'active',
+      'expired-today',
+      'revoked-today',
+    ]);
+  });
+
+  it('deletes codes that expired over a day ago', async () => {
+    for (const hours of [-0.1, 23, 25]) {
+      await fake.emailCode.create({
+        data: { codeHash: String(hours), expiresAt: hoursAgo(hours) },
+      });
+    }
+
+    await service.deleteStale();
+
+    expect(fake.emailCode.rows.map((row) => row.codeHash)).toEqual([
+      '-0.1',
+      '23',
+    ]);
+  });
+
+  it('reports a failure and does not reject', async () => {
+    jest.spyOn(Logger.prototype, 'error').mockImplementation();
+    const failure = new Error('connection refused');
+    jest.spyOn(fake.refreshToken, 'deleteMany').mockRejectedValue(failure);
+
+    await expect(service.deleteStale()).resolves.toBeUndefined();
+    expect(reportError).toHaveBeenCalledWith(failure, {
+      operation: 'delete-stale-tokens',
+    });
+  });
+
+  it('runs on start and then once a day until shutdown', () => {
+    jest.useFakeTimers();
+    try {
+      const run = jest.spyOn(service, 'deleteStale').mockResolvedValue();
+      service.onApplicationBootstrap();
+      expect(run).toHaveBeenCalledTimes(1);
+      jest.advanceTimersByTime(24 * HOUR_MS);
+      expect(run).toHaveBeenCalledTimes(2);
+      service.onModuleDestroy();
+      jest.advanceTimersByTime(24 * HOUR_MS);
+      expect(run).toHaveBeenCalledTimes(2);
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+});
