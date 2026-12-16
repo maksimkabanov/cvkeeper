@@ -148,6 +148,10 @@ export class ProfileDataController {
     type: ProfileDataDto,
   })
   @ApiResponse({ status: 404, description: 'Profile data not found' })
+  @ApiResponse({
+    status: 409,
+    description: 'The record was changed since the given `updatedAt`',
+  })
   async update(
     @CurrentOrgId() orgId: string,
     @Param('id') id: string,

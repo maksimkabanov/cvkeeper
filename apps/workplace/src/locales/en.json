@@ -154,6 +154,14 @@
   "profileEditor": {
     "saved": "Saved",
     "saveFailed": "Could not save. Please try again.",
+    "conflict": {
+      "title": "This profile was changed elsewhere",
+      "text": "It was saved in another tab or on another device on {date}, after you opened it here. Your changes are not saved yet.",
+      "keep": "Keep editing",
+      "load": "Load the saved version",
+      "overwrite": "Overwrite with my version",
+      "hint": "Loading the saved version drops your unsaved changes. Overwriting replaces the saved version with what is on your screen."
+    },
     "unsaved": "Unsaved",
     "allSaved": "Saved",
     "unsavedTitle": "Discard unsaved changes?",

@@ -51,6 +51,15 @@ NestJS core API with Prisma (port 3002). Repository-wide rules are in the root `
 - `basics.image` takes an http(s) URL or the photo itself as a PNG/JPEG base64 `data:` URL of at most `JSON_RESUME_LIMITS.imageDataUrl` characters.
 - The workplace reads these limits from the OpenAPI document, so changing a DTO means running `pnpm api:generate`.
 
+## Save conflicts
+
+- `PATCH .../profile-data/:id` takes the `updatedAt` the change started from; when the stored record is another version
+  it answers 409 and changes nothing. `updateManyAndReturn` checks, writes and returns in one statement: never read the
+  record back separately, or the caller gets the version of a later save and overwrites it unknowingly.
+- `updatedAt` is compared exactly: the column is `TIMESTAMP(3)`, the milliseconds JSON has. Keep that precision.
+- It is optional: workplace tabs loaded before it existed save without it, and renaming from the list sends only the
+  title. A new client that sends `content` must send it.
+
 ## Find and replace
 
 - `POST .../profile-data/replace/preview` lists the matches of a text in all profile data of the organization, or only

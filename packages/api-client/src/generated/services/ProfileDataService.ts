@@ -561,6 +561,10 @@ export class ProfileDataService {
                     lastModified?: string;
                 };
             };
+            /**
+             * `updatedAt` of the record the change started from: a record changed since then gets 409 and stays as it is. Without it the change is stored over whatever is there.
+             */
+            updatedAt?: string;
         },
     ): CancelablePromise<{
         id: string;
@@ -582,6 +586,7 @@ export class ProfileDataService {
             mediaType: 'application/json',
             errors: {
                 404: `Profile data not found`,
+                409: `The record was changed since the given \`updatedAt\``,
             },
         });
     }

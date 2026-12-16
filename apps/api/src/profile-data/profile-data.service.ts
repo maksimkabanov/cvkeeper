@@ -227,16 +227,32 @@ export class ProfileDataService {
     return profileData;
   }
 
+  /**
+   * Changes the given fields. With `dto.updatedAt` only when the record is
+   * still that version, else 409. One statement checks, writes and returns the
+   * record: two saves of the same version cannot both pass, and the caller
+   * gets the version it wrote, never a later one.
+   */
   async update(id: string, orgId: string, dto: UpdateProfileDataDto) {
-    await this.findOne(id, orgId); // Ensures existence and ownership
-
-    return this.prisma.profileData.update({
-      where: { id },
+    const [updated] = await this.prisma.profileData.updateManyAndReturn({
+      where: {
+        id,
+        orgId,
+        ...(dto.updatedAt !== undefined && {
+          updatedAt: new Date(dto.updatedAt),
+        }),
+      },
       data: {
         ...(dto.title !== undefined && { title: dto.title }),
         ...(dto.content !== undefined && { content: toJson(dto.content) }),
       },
     });
+    if (updated) return updated;
+
+    await this.findOne(id, orgId); // 404 when there is no such record
+    throw new ConflictException(
+      'This profile data was changed since it was loaded',
+    );
   }
 
   /** Copies a record of the organization into a new one by `createdById`. */

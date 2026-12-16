@@ -154,6 +154,14 @@
   "profileEditor": {
     "saved": "Guardado",
     "saveFailed": "No se pudo guardar. Inténtalo de nuevo.",
+    "conflict": {
+      "title": "Este perfil se modificó en otro lugar",
+      "text": "Se guardó en otra pestaña u otro dispositivo el {date}, después de que lo abrieras aquí. Tus cambios aún no se han guardado.",
+      "keep": "Seguir editando",
+      "load": "Cargar la versión guardada",
+      "overwrite": "Sobrescribir con mi versión",
+      "hint": "Al cargar la versión guardada se pierden tus cambios sin guardar. Al sobrescribir, lo que ves en pantalla reemplaza la versión guardada."
+    },
     "unsaved": "Sin guardar",
     "allSaved": "Guardado",
     "unsavedTitle": "¿Descartar los cambios sin guardar?",

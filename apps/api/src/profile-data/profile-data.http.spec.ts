@@ -366,16 +366,27 @@ function createInMemoryPrisma() {
         if (row) Object.assign(row, data, { updatedAt: new Date() });
         return Promise.resolve({ count: row ? 1 : 0 });
       },
-      update: ({
+      updateManyAndReturn: ({
         where,
         data,
       }: {
-        where: { id: string };
+        where: { id: string; orgId: string; updatedAt?: Date };
         data: Partial<ProfileRow>;
       }) => {
-        const row = profiles.find((r) => r.id === where.id)!;
-        Object.assign(row, data, { updatedAt: new Date() });
-        return Promise.resolve(row);
+        const row = profiles.find(
+          (r) =>
+            r.id === where.id &&
+            r.orgId === where.orgId &&
+            (where.updatedAt === undefined ||
+              r.updatedAt.getTime() === where.updatedAt.getTime()),
+        );
+        if (!row) return Promise.resolve([]);
+        // A later version even within the same millisecond
+        const updatedAt = new Date(
+          Math.max(Date.now(), row.updatedAt.getTime() + 1),
+        );
+        Object.assign(row, data, { updatedAt });
+        return Promise.resolve([{ ...row }]);
       },
       delete: ({ where }: { where: { id: string } }) => {
         const row = profiles.find((r) => r.id === where.id)!;
@@ -1013,6 +1024,109 @@ describe('organizations, profile-data and resumes HTTP API', () => {
       expect(updated).toMatchObject({
         title: 'Renamed',
         content: { basics: { name: 'Jane Doe' } },
+      });
+    });
+
+    describe('saving the version it started from', () => {
+      const save = (orgId: string, id: string, body: object) =>
+        request(app.getHttpServer())
+          .patch(`${profilesUrl(orgId)}/${id}`)
+          .set(asUser('user-a'))
+          .send(body);
+      const named = (name: string) => ({ content: { basics: { name } } });
+      const stored = async (orgId: string, id: string) => {
+        const { body } = await request(app.getHttpServer())
+          .get(`${profilesUrl(orgId)}/${id}`)
+          .set(asUser('user-a'))
+          .expect(200);
+        return body as { content: unknown; updatedAt: string };
+      };
+
+      it('saves one version after another', async () => {
+        const orgId = await personalOrgOf('user-a');
+        const { body: created } = await createIn(orgId, 'user-a');
+
+        const { body: first } = await save(orgId, created.id, {
+          ...named('First'),
+          updatedAt: created.updatedAt,
+        }).expect(200);
+        const { body: second } = await save(orgId, created.id, {
+          ...named('Second'),
+          updatedAt: first.updatedAt,
+        }).expect(200);
+
+        expect(await stored(orgId, created.id)).toEqual(second);
+        expect(second).toMatchObject(named('Second'));
+      });
+
+      it('answers 409 and changes nothing when the record is newer', async () => {
+        const orgId = await personalOrgOf('user-a');
+        const { body: created } = await createIn(orgId, 'user-a');
+        const { body: newer } = await save(orgId, created.id, {
+          ...named('Other tab'),
+          updatedAt: created.updatedAt,
+        }).expect(200);
+
+        await save(orgId, created.id, {
+          title: 'Stale',
+          ...named('Stale'),
+          updatedAt: created.updatedAt,
+        }).expect(409);
+
+        expect(await stored(orgId, created.id)).toEqual(newer);
+      });
+
+      it('overwrites the newer record when its version is named', async () => {
+        const orgId = await personalOrgOf('user-a');
+        const { body: created } = await createIn(orgId, 'user-a');
+        await save(orgId, created.id, named('Other tab')).expect(200);
+
+        const { updatedAt } = await stored(orgId, created.id);
+        await save(orgId, created.id, { ...named('Mine'), updatedAt }).expect(
+          200,
+        );
+
+        expect(await stored(orgId, created.id)).toMatchObject(named('Mine'));
+      });
+
+      it('lets only one of two saves at once pass', async () => {
+        const orgId = await personalOrgOf('user-a');
+        const { body: created } = await createIn(orgId, 'user-a');
+        const { updatedAt } = created;
+
+        const answers = await Promise.all([
+          save(orgId, created.id, { ...named('One'), updatedAt }),
+          save(orgId, created.id, { ...named('Two'), updatedAt }),
+        ]);
+
+        expect(answers.map(({ status }) => status).sort()).toEqual([200, 409]);
+      });
+
+      it('saves without a version, as a workplace loaded before it existed does', async () => {
+        const orgId = await personalOrgOf('user-a');
+        const { body: created } = await createIn(orgId, 'user-a');
+        await save(orgId, created.id, named('Other tab')).expect(200);
+        await save(orgId, created.id, named('Old tab')).expect(200);
+      });
+
+      it('answers 404 for a record that is gone', async () => {
+        const orgId = await personalOrgOf('user-a');
+        await save(orgId, 'missing', {
+          ...named('Mine'),
+          updatedAt: new Date().toISOString(),
+        }).expect(404);
+      });
+
+      it.each([
+        ['null', null],
+        ['a number', 1767312000000],
+        ['a text that is no date', 'yesterday'],
+        ['a day that does not exist', '2026-02-30T00:00:00.000Z'],
+        ['a date of another calendar form', '2026-W01'],
+      ])('rejects %s as the version', async (_name, updatedAt) => {
+        const orgId = await personalOrgOf('user-a');
+        const { body: created } = await createIn(orgId, 'user-a');
+        await save(orgId, created.id, { title: 'New', updatedAt }).expect(400);
       });
     });
 
