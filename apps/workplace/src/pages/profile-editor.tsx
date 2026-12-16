@@ -58,7 +58,7 @@ import {
   sectionItemCount,
   sectionOfIssue,
 } from "../features/profile-data/model/employer-projects";
-import { titleSchema } from "../features/profile-data/model/schema";
+import { projectSchema, titleSchema } from "../features/profile-data/model/schema";
 import { resumeFile } from "../features/profile-data/model/transfer";
 import type { JsonResume, Path, ProfileData } from "../features/profile-data/model/types";
 import { validateResume } from "../features/profile-data/model/validate";
@@ -66,8 +66,8 @@ import { PrintDialog } from "../features/resumes/components/print-dialog";
 import { useUnsavedChanges } from "../features/unsaved/use-unsaved-changes";
 
 /** What would be saved: compared with the last save to tell unsaved changes. */
-const snapshot = (title: string, content: JsonResume) =>
-  JSON.stringify({ title: title.trim(), content: cleanResume(content) });
+const snapshot = (title: string, project: string, content: JsonResume) =>
+  JSON.stringify({ title: title.trim(), project: project.trim(), content: cleanResume(content) });
 
 const isSection = (value: string | null): value is SectionId =>
   value !== null && (SECTION_IDS as string[]).includes(value);
@@ -86,6 +86,7 @@ export function ProfileEditorPage() {
   const [profile, setProfile] = useState<ProfileData>();
   const [loadError, setLoadError] = useState<"notFound" | "failed">();
   const [title, setTitle] = useState("");
+  const [project, setProject] = useState("");
   const [content, setContent] = useState<JsonResume>({});
   const [saved, setSaved] = useState("");
   const [saving, setSaving] = useState(false);
@@ -102,8 +103,9 @@ export function ProfileEditorPage() {
     const recordContent = linkProjects(record.content as JsonResume).content;
     setProfile(record);
     setTitle(record.title);
+    setProject(record.project);
     setContent(recordContent);
-    setSaved(snapshot(record.title, recordContent));
+    setSaved(snapshot(record.title, record.project, recordContent));
   }, []);
 
   useEffect(() => {
@@ -160,7 +162,7 @@ export function ProfileEditorPage() {
   const titleTooLong = title.length > (titleSchema.maxLength ?? Infinity);
   const titleMissing = title.trim() === "";
   const jsonDirty = jsonDrafts > 0;
-  const dirty = profile !== undefined && (jsonDirty || snapshot(title, content) !== saved);
+  const dirty = profile !== undefined && (jsonDirty || snapshot(title, project, content) !== saved);
   const canSave = dirty && !jsonDirty && issues.length === 0 && !titleMissing && !titleTooLong && !saving && !conflict;
 
   useUnsavedChanges(dirty);
@@ -168,12 +170,13 @@ export function ProfileEditorPage() {
   /** Saves the form over the version `updatedAt`; a newer stored one opens the conflict dialog. */
   const store = async (updatedAt: string) => {
     if (!orgId || !profile) return;
-    const sent = { title: title.trim(), content: cleanResume(content) };
+    const sent = { title: title.trim(), project: project.trim(), content: cleanResume(content) };
     const done = (record: ProfileData) => {
       setProfile(record);
-      setSaved(snapshot(sent.title, sent.content));
+      setSaved(snapshot(sent.title, sent.project, sent.content));
       // What was typed while the request ran stays, as an unsaved change
       setTitle((current) => (current === title ? sent.title : current));
+      setProject((current) => (current === project ? sent.project : current));
       setContent((current) => (current === content ? sent.content : current));
       notifications.show({ color: "green", message: tr("profileEditor.saved") });
     };
@@ -187,7 +190,12 @@ export function ProfileEditorPage() {
           ? await ProfileDataService.profileDataControllerFindOne(profile.id, orgId).catch(() => undefined)
           : undefined;
       // The stored text may be this very one: an earlier save whose answer got lost
-      if (stored && sameJson({ title: stored.title, content: stored.content }, sent)) return done(stored);
+      if (
+        stored &&
+        sameJson({ title: stored.title, project: stored.project, content: stored.content }, sent)
+      ) {
+        return done(stored);
+      }
       if (stored) return setConflict(stored);
       const messages = validationMessages(error);
       setServerErrors(messages);
@@ -340,18 +348,31 @@ export function ProfileEditorPage() {
                 <ArrowLeft size={18} />
               </ActionIcon>
             </Tooltip>
-            <TextInput
-              value={title}
-              onChange={(event) => setTitle(event.currentTarget.value)}
-              maxLength={titleSchema.maxLength}
-              variant="unstyled"
-              size="lg"
-              fw={600}
-              placeholder={tr("profiles.titleLabel")}
-              error={titleMissing ? tr("profileEditor.titleRequired") : undefined}
-              aria-label={tr("profiles.titleLabel")}
-              style={{ flex: 1, minWidth: 0 }}
-            />
+            {/* Side by side from `lg`: the section column sticks right under this toolbar */}
+            <div className="flex min-w-0 flex-1 flex-col lg:flex-row lg:items-center lg:gap-3">
+              <TextInput
+                value={title}
+                onChange={(event) => setTitle(event.currentTarget.value)}
+                maxLength={titleSchema.maxLength}
+                variant="unstyled"
+                size="lg"
+                fw={600}
+                placeholder={tr("profiles.titleLabel")}
+                error={titleMissing ? tr("profileEditor.titleRequired") : undefined}
+                aria-label={tr("profiles.titleLabel")}
+                className="lg:min-w-0 lg:flex-1"
+              />
+              <TextInput
+                value={project}
+                onChange={(event) => setProject(event.currentTarget.value)}
+                maxLength={projectSchema.maxLength}
+                variant="unstyled"
+                placeholder={tr("profiles.projectLabel")}
+                aria-label={tr("profiles.projectLabel")}
+                className="lg:min-w-0 lg:flex-1"
+                styles={{ input: { height: 26, minHeight: 26, color: "var(--mantine-color-dimmed)" } }}
+              />
+            </div>
             <ActionIcon
               variant="default"
               size="lg"

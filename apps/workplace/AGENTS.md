@@ -21,6 +21,16 @@ The signed-in app (Vite + React, served under `/workplace`). Repository-wide rul
   entries of `LIST_SECTIONS` (`definitions.ts`) drawn by one generic form; `basics`, `work` and `projects` have their
   own files. Add a plain list section as a `LIST_SECTIONS` entry, not a new file.
 
+## Names of a profile
+
+- A profile is named by parts kept apart, never joined into its title: the title the user gives, the optional `project`
+  (the vacancy it is meant for) and, read from the document, the job title (`basics.label`). `profileHeading`
+  (`model/names.ts`) decides what leads: the title for a person, the employee's name for a company.
+- Dialogs suggest a free title (`freeTitle`): "New profile" in the interface language, or the source's title numbered for
+  a copy. `useNameDialog` asks for the names; a copy starts with an empty project.
+- The title and the project are the user's notes: a PDF printed from a profile is named after the person and the job
+  title (`profilePdfName`).
+
 ## Unsaved changes
 
 - A page with a form calls `useUnsavedChanges(dirty)` (`src/features/unsaved`): it asks before a link, "back", a reload

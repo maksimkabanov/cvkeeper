@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Loader, Select } from "@mantine/core";
+import { Loader, Select, Text } from "@mantine/core";
 import { useDebouncedValue } from "@mantine/hooks";
 import { ProfileDataService } from "@repo/api-client";
 import { useInfiniteList, type FetchPage } from "../../lists/infinite-list";
@@ -10,7 +10,7 @@ export type PickedProfile = { id: string; title: string };
 
 /**
  * Picks profile data for a resume from the organization's list, read page by
- * page as the dropdown scrolls and searched by title on the server.
+ * page as the dropdown scrolls and searched by title and project on the server.
  */
 export function ProfilePicker({
   orgId,
@@ -43,6 +43,12 @@ export function ProfilePicker({
     return options;
   }, [list.items, value, query]);
 
+  // The search finds projects too, so an option shows its own.
+  const projects = useMemo(
+    () => new Map((list.items ?? []).map((profile) => [profile.id, profile.project])),
+    [list.items],
+  );
+
   return (
     <Select
       label={tr("resumeEditor.profileLabel")}
@@ -57,7 +63,17 @@ export function ProfilePicker({
       searchable
       searchValue={search}
       onSearchChange={setSearch}
-      // The server already filtered by title.
+      renderOption={({ option }) => (
+        <div className="min-w-0">
+          <Text size="sm">{option.label}</Text>
+          {projects.get(option.value) && (
+            <Text size="xs" c="dimmed">
+              {projects.get(option.value)}
+            </Text>
+          )}
+        </div>
+      )}
+      // The server already filtered.
       filter={({ options }) => options}
       nothingFoundMessage={list.loading ? undefined : tr("resumeEditor.noProfileMatch")}
       rightSection={list.loading ? <Loader size="xs" /> : undefined}

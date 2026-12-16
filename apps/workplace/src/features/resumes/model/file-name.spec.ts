@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { pdfFileName } from "./file-name";
+import { pdfFileName, profilePdfName } from "./file-name";
 
 describe("pdfFileName", () => {
   it("names the file after the resume", () => {
@@ -14,5 +14,21 @@ describe("pdfFileName", () => {
   it("falls back to resume and caps the length", () => {
     expect(pdfFileName("   ")).toBe("resume.pdf");
     expect(pdfFileName("x".repeat(300))).toBe(`${"x".repeat(100)}.pdf`);
+  });
+});
+
+describe("profilePdfName", () => {
+  const nameOf = (content: object) => profilePdfName({ title: "New profile", content });
+
+  it("names the file after the person and the role", () => {
+    expect(nameOf({ basics: { name: "Jane Doe", label: "Engineer" } })).toBe(
+      "Jane Doe - Engineer.pdf",
+    );
+    expect(nameOf({ basics: { name: "Jane Doe" } })).toBe("Jane Doe.pdf");
+  });
+
+  it("falls back to the title", () => {
+    expect(nameOf({})).toBe("New profile.pdf");
+    expect(nameOf({ basics: {} })).toBe("New profile.pdf");
   });
 });

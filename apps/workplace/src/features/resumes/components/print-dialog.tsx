@@ -5,7 +5,7 @@ import { FileDown } from "lucide-react";
 import { downloadBlob } from "../../profile-data/api";
 import { useProfileT } from "../../profile-data/i18n";
 import { printResume, templateCatalog, type PrintRequest } from "../api";
-import { pdfFileName } from "../model/file-name";
+import { profilePdfName } from "../model/file-name";
 import { loadPrintChoice, savePrintChoice, type PrintChoice } from "../model/print-choice";
 import { printProblemOf } from "../model/print-problem";
 import {
@@ -18,7 +18,7 @@ import { ResumePreview } from "./resume-preview";
 import { TemplatePicker } from "./template-picker";
 import { TemplateSettings } from "./template-settings";
 
-/** Profile data to print, saved or not; its title names the file. */
+/** Profile data to print, saved or not; see `profilePdfName` for the name of the file. */
 export type PrintSource = { title: string; content: object };
 
 /**
@@ -80,7 +80,7 @@ function PrintForm({ source }: { source: PrintSource | undefined }) {
     if (!request || !source || printing) return;
     setPrinting(true);
     try {
-      downloadBlob(pdfFileName(source.title), await printResume(request));
+      downloadBlob(profilePdfName(source), await printResume(request));
     } catch (error) {
       const { key, values } = printProblemOf(error);
       notifications.show({ color: "red", message: tr(key, values) });

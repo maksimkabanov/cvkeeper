@@ -31,6 +31,7 @@ export function summaryOf(record: ProfileData): ProfileDataSummary {
   return {
     id: record.id,
     title: record.title,
+    project: record.project,
     updatedAt: record.updatedAt,
     name: content.basics?.name ?? null,
     label: content.basics?.label ?? null,

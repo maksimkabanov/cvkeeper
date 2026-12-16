@@ -12,11 +12,9 @@ import {
   Group,
   Loader,
   Menu,
-  Modal,
   SimpleGrid,
   Stack,
   Text,
-  TextInput,
   Title,
 } from "@mantine/core";
 import { modals } from "@mantine/modals";
@@ -35,84 +33,17 @@ import {
 } from "lucide-react";
 import { ProfileDataService } from "@repo/api-client";
 import { downloadText, personalOrgId, profileLimitOf, statusOf } from "../features/profile-data/api";
+import { useNameDialog } from "../features/profile-data/components/name-dialog";
 import { useResumeImport } from "../features/profile-data/components/resume-import";
 import { useInfiniteList, type FetchPage } from "../features/lists/infinite-list";
 import { LoadMore } from "../features/lists/load-more";
 import { LIST_SECTIONS } from "../features/profile-data/components/sections";
 import { useProfileT } from "../features/profile-data/i18n";
-import { titleSchema } from "../features/profile-data/model/schema";
+import { freeTitle, profileHeading } from "../features/profile-data/model/names";
 import { summaryOf } from "../features/profile-data/model/summary";
 import { resumeFile } from "../features/profile-data/model/transfer";
 import type { JsonResume, ProfileDataSummary } from "../features/profile-data/model/types";
 import { PrintDialog, type PrintSource } from "../features/resumes/components/print-dialog";
-
-type TitleRequest = {
-  heading: string;
-  initial: string;
-  confirm: string;
-  resolve: (title: string | null) => void;
-};
-
-/** Asks for a title in a dialog; resolves to `null` when cancelled. */
-function useTitlePrompt() {
-  const [request, setRequest] = useState<TitleRequest>();
-
-  const ask = useCallback(
-    (heading: string, initial: string, confirm: string) =>
-      new Promise<string | null>((resolve) =>
-        setRequest({ heading, initial, confirm, resolve }),
-      ),
-    [],
-  );
-
-  const settle = (title: string | null) => {
-    request?.resolve(title);
-    setRequest(undefined);
-  };
-
-  const dialog = (
-    <Modal opened={request !== undefined} onClose={() => settle(null)} title={request?.heading}>
-      {request && <TitleForm request={request} onSettle={settle} />}
-    </Modal>
-  );
-
-  return { ask, dialog };
-}
-
-function TitleForm({
-  request,
-  onSettle,
-}: {
-  request: TitleRequest;
-  onSettle: (title: string | null) => void;
-}) {
-  const { tr } = useProfileT();
-  const [value, setValue] = useState(request.initial);
-  return (
-    <form
-      onSubmit={(event) => {
-        event.preventDefault();
-        if (value.trim()) onSettle(value.trim());
-      }}
-    >
-      <TextInput
-        data-autofocus
-        label={tr("profiles.titleLabel")}
-        value={value}
-        onChange={(event) => setValue(event.currentTarget.value)}
-        maxLength={titleSchema.maxLength}
-      />
-      <Group justify="flex-end" mt="md" gap="xs">
-        <Button variant="default" onClick={() => onSettle(null)}>
-          {tr("profiles.cancel")}
-        </Button>
-        <Button type="submit" disabled={!value.trim()}>
-          {request.confirm}
-        </Button>
-      </Group>
-    </form>
-  );
-}
 
 function ProfileCard({
   profile,
@@ -132,7 +63,7 @@ function ProfileCard({
   onDelete: () => void;
 }) {
   const { tr, locale } = useProfileT();
-  const who = [profile.name, profile.label].filter(Boolean).join(" — ");
+  const heading = profileHeading(profile, "PERSONAL");
   const filled = LIST_SECTIONS.map((section) => ({
     id: section.id,
     count: profile.sectionCounts[section.id as keyof typeof profile.sectionCounts] ?? 0,
@@ -158,11 +89,19 @@ function ProfileCard({
             </div>
           )}
           <div className="min-w-0">
-            <Text fw={600} size="lg" truncate>
-              {profile.title}
-            </Text>
+            {/* The project goes to a line of its own rather than cut the title */}
+            <Group gap="xs" className="gap-y-0.5">
+              <Text fw={600} size="lg" truncate maw="100%">
+                {heading.main}
+              </Text>
+              {profile.project && (
+                <Badge variant="outline" color="gray" radius="sm" tt="none" maw="100%">
+                  {profile.project}
+                </Badge>
+              )}
+            </Group>
             <Text size="sm" c="dimmed" truncate>
-              {who || tr("profiles.noName")}
+              {heading.details.join(" · ") || tr("profiles.noLabel")}
             </Text>
           </div>
         </button>
@@ -255,7 +194,7 @@ function usePrintedProfile(orgId: string | undefined) {
 export function ProfilesPage() {
   const { tr } = useProfileT();
   const navigate = useNavigate();
-  const { ask: askTitle, dialog: titleDialog } = useTitlePrompt();
+  const { ask: askNames, dialog: nameDialog } = useNameDialog();
   const importResume = useResumeImport();
   const [orgId, setOrgId] = useState<string>();
   const [orgFailed, setOrgFailed] = useState(false);
@@ -304,9 +243,16 @@ export function ProfilesPage() {
     }
   };
 
+  /** The titles loaded so far: for a person, limited to a few profiles, all of them. */
+  const titles = (profiles ?? []).map((profile) => profile.title);
+
   const onNew = async () => {
-    const title = await askTitle(tr("profiles.newTitle"), "", tr("profiles.create"));
-    if (title) await create(title);
+    const names = await askNames({
+      heading: tr("profiles.newTitle"),
+      confirm: tr("profiles.create"),
+      title: freeTitle(tr("profiles.defaultTitle"), titles),
+    });
+    if (names) await create(names.title);
   };
 
   const onImport = async (file: File | null) => {
@@ -317,12 +263,19 @@ export function ProfilesPage() {
 
   const onRename = async (profile: ProfileDataSummary) => {
     if (!orgId) return;
-    const title = await askTitle(tr("profiles.renameTitle"), profile.title, tr("profiles.save"));
-    if (!title || title === profile.title) return;
+    const names = await askNames({
+      heading: tr("profiles.renameTitle"),
+      confirm: tr("profiles.save"),
+      title: profile.title,
+      project: profile.project,
+    });
+    if (!names || (names.title === profile.title && names.project === profile.project)) return;
     try {
-      const updated = await ProfileDataService.profileDataControllerUpdate(profile.id, orgId, {
-        title,
-      });
+      const updated = await ProfileDataService.profileDataControllerUpdate(
+        profile.id,
+        orgId,
+        names,
+      );
       list.update((items) => items.map((item) => (item.id === updated.id ? summaryOf(updated) : item)));
     } catch {
       fail();
@@ -331,8 +284,16 @@ export function ProfilesPage() {
 
   const onDuplicate = async (profile: ProfileDataSummary) => {
     if (!orgId) return;
+    const names = await askNames({
+      heading: tr("profiles.duplicateTitle"),
+      confirm: tr("profiles.create"),
+      title: freeTitle(profile.title, titles),
+      // A copy is usually made for another vacancy
+      project: "",
+    });
+    if (!names) return;
     try {
-      const copy = await ProfileDataService.profileDataControllerDuplicate(profile.id, orgId);
+      const copy = await ProfileDataService.profileDataControllerDuplicate(profile.id, orgId, names);
       list.update((items) => [summaryOf(copy), ...items]);
       notifications.show({ color: "green", message: tr("profiles.duplicated", { title: copy.title }) });
     } catch (error) {
@@ -398,7 +359,7 @@ export function ProfilesPage() {
 
   return (
     <Stack gap="lg" maw={1100}>
-      {titleDialog}
+      {nameDialog}
       <PrintDialog opened={printed.opened} source={printed.source} onClose={printed.close} />
       <Group justify="space-between" align="flex-end" gap="md">
         <div>

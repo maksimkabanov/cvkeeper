@@ -59,6 +59,11 @@ export const titleSchema = resolveSchema(
   resolveSchema(named("CreateProfileDataDto")).properties?.title ?? {},
 );
 
+/** Schema of the vacancy or project a profile is meant for. */
+export const projectSchema = resolveSchema(
+  resolveSchema(named("CreateProfileDataDto")).properties?.project ?? {},
+);
+
 /** Schema of the text to find and of its replacement: the same limit for both. */
 export const replaceTextSchema = resolveSchema(
   resolveSchema(named("ReplacePreviewDto")).properties?.find ?? {},
