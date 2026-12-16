@@ -360,6 +360,7 @@ The product stores personal data, so this comes before inviting people.
 - Backups keep deleted data until they expire (up to 6 months today); the privacy policy says so.
 - Privacy policy and terms on `web` in every site language, linked from the footer and the sign-up form. The policy
   names the processors: mail, hosting and, from item 10, the model provider.
+  **Done:** `/privacy` and `/terms`; a lawyer has not reviewed the texts yet.
 
 ## 15. Off-site backups and monitoring
 

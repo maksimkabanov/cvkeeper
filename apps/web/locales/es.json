@@ -92,6 +92,192 @@
     ]
   },
   "footer": {
-    "rights": "Todos los derechos reservados."
+    "rights": "Todos los derechos reservados.",
+    "privacy": "Privacidad",
+    "terms": "Condiciones"
+  },
+  "legal": {
+    "updated": "Última actualización: {date}"
+  },
+  "privacy": {
+    "title": "Política de privacidad",
+    "description": "Qué guarda CVKeeper sobre ti, para qué y cómo obtenerlo o eliminarlo.",
+    "sections": [
+      {
+        "title": "Responsable del tratamiento",
+        "paragraphs": [
+          "CVKeeper está gestionado por {owner}, persona física en España y responsable del tratamiento de tus datos personales. Para cualquier cuestión sobre esta política, escribe a {email}."
+        ],
+        "items": []
+      },
+      {
+        "title": "Qué guardamos",
+        "paragraphs": [],
+        "items": [
+          "Cuenta: tu nombre, tu correo electrónico y si está confirmado. De tu contraseña, solo un hash.",
+          "Perfiles y currículums: todo lo que introduces o importas, como contactos, foto, experiencia laboral y formación, y los ajustes de tus currículums.",
+          "Sesiones y códigos de un solo uso enviados por correo, en forma de hash y con sus fechas.",
+          "Registros técnicos: la hora, la dirección solicitada, el resultado y el tipo de navegador de las peticiones, y los errores. Las direcciones IP sirven para limitar los intentos de acceso; nuestro servicio de acceso las mantiene en memoria alrededor de un minuto."
+        ]
+      },
+      {
+        "title": "Qué es mejor no incluir",
+        "paragraphs": [
+          "Un currículum no necesita datos sobre tu salud, religión, opiniones políticas, afiliación sindical, origen étnico u orientación sexual. Por favor, no los añadas. Si incluyes a otras personas, por ejemplo como referencias, asegúrate de que están de acuerdo."
+        ],
+        "items": []
+      },
+      {
+        "title": "Para qué usamos los datos",
+        "paragraphs": [
+          "No vendemos tus datos, no mostramos publicidad ni usamos tus currículums para entrenar modelos de IA. No tomamos decisiones automatizadas sobre ti."
+        ],
+        "items": [
+          "Para prestar el servicio en el que te has registrado: tu cuenta, guardar tus perfiles y generar vistas previas y PDF (ejecución de un contrato, artículo 6.1.b del RGPD).",
+          "Para que el servicio funcione y sea seguro: registros, límites de intentos y copias de seguridad (nuestro interés legítimo, artículo 6.1.f del RGPD)."
+        ]
+      },
+      {
+        "title": "Quién más trata los datos",
+        "paragraphs": [
+          "La base de datos está en un servidor gestionado por el titular en España. Dos empresas tratan datos por cuenta nuestra:",
+          "Pueden tratar datos fuera del Espacio Económico Europeo, también en Estados Unidos. Las garantías que exige el RGPD, como las cláusulas contractuales tipo de la Comisión Europea, forman parte de sus condiciones de tratamiento de datos. También podemos tener que comunicar datos cuando la ley lo exija."
+        ],
+        "items": [
+          "Cloudflare: todo el tráfico entre tu navegador y nuestro servidor pasa por su red, que además protege el sitio de ataques.",
+          "Resend: entrega nuestros correos, por lo que recibe tu dirección y el texto del mensaje."
+        ]
+      },
+      {
+        "title": "Cookies",
+        "paragraphs": [
+          "Solo usamos las cookies que el sitio necesita, por eso no hay aviso de consentimiento. No hay analítica ni seguimiento."
+        ],
+        "items": [
+          "access_token y refresh_token mantienen tu sesión: hasta que cierras el navegador o, con «Recordarme», hasta 400 días.",
+          "NEXT_LOCALE recuerda el idioma del sitio hasta que cierras el navegador.",
+          "Cloudflare puede instalar sus propias cookies estrictamente necesarias para la seguridad."
+        ]
+      },
+      {
+        "title": "Fotos mediante enlace",
+        "paragraphs": [
+          "Si la foto de un perfil es un enlace a otro sitio web, tu navegador la carga desde allí y ese sitio ve tu dirección IP. Las fotos que subes se guardan con nosotros."
+        ],
+        "items": []
+      },
+      {
+        "title": "Cuánto tiempo los conservamos",
+        "paragraphs": [
+          "Conservamos tus datos hasta que los elimines o elimines tu cuenta. Puedes eliminarla en la página Cuenta del espacio de trabajo: la cuenta, los perfiles y los currículums se borran al momento, o en unos minutos si una parte del servicio no está disponible.",
+          "Después solo queda:",
+          "Si nunca confirmaste tu correo y no puedes iniciar sesión, escríbenos y eliminaremos la cuenta."
+        ],
+        "items": [
+          "Las copias de seguridad, donde los datos eliminados permanecen hasta 6 meses, hasta que caducan. Solo las usamos para recuperarnos de un fallo.",
+          "El identificador técnico de la cuenta eliminada, sin tu nombre ni tu correo, para que no se vuelva a crear y se elimine de nuevo si restauramos una copia."
+        ]
+      },
+      {
+        "title": "Tus derechos",
+        "paragraphs": [
+          "Puedes pedirnos el acceso a tus datos, una copia, su rectificación, su supresión o la limitación del tratamiento, y oponerte al tratamiento basado en nuestro interés legítimo. Mucho de esto puedes hacerlo por tu cuenta: editar tus perfiles, exportarlos en JSON y eliminar tu cuenta.",
+          "Para lo demás, escribe a {email}. Respondemos en el plazo de un mes. También puedes reclamar ante la Agencia Española de Protección de Datos (www.aepd.es) o ante la autoridad del país donde vives."
+        ],
+        "items": []
+      },
+      {
+        "title": "Edad",
+        "paragraphs": [
+          "CVKeeper es para personas a partir de 16 años. Si sabes que un menor de esa edad tiene una cuenta, escríbenos y la eliminaremos."
+        ],
+        "items": []
+      },
+      {
+        "title": "Cambios",
+        "paragraphs": [
+          "Cuando esta política cambie, actualizaremos esta página y su fecha. Te avisaremos por correo de los cambios importantes antes de que se apliquen."
+        ],
+        "items": []
+      }
+    ]
+  },
+  "terms": {
+    "title": "Condiciones de uso",
+    "description": "Las reglas para usar CVKeeper.",
+    "sections": [
+      {
+        "title": "Sobre el servicio",
+        "paragraphs": [
+          "CVKeeper guarda perfiles profesionales, los muestra como currículums y los imprime en PDF. Lo gestiona {owner}, persona física en España («nosotros»). Al crear una cuenta aceptas estas condiciones. Contacto: {email}."
+        ],
+        "items": []
+      },
+      {
+        "title": "Tu cuenta",
+        "paragraphs": [
+          "Debes tener al menos 16 años. Indica un correo electrónico que funcione, no compartas tu contraseña y avísanos si otra persona ha usado tu cuenta."
+        ],
+        "items": []
+      },
+      {
+        "title": "Tu contenido",
+        "paragraphs": [
+          "Lo que añades a CVKeeper sigue siendo tuyo. Solo nos permites guardarlo, tratarlo y mostrarlo en la medida necesaria para prestarte el servicio. Eres responsable de tener derecho a usarlo, incluidas las fotos y los datos de otras personas, y de lo que dice tu currículum."
+        ],
+        "items": []
+      },
+      {
+        "title": "Qué no está permitido",
+        "paragraphs": [],
+        "items": [
+          "Infringir la ley o los derechos de otras personas, o hacerte pasar por otra persona.",
+          "Intentar acceder a datos ajenos, eludir los límites o interrumpir el servicio.",
+          "Subir software malicioso o sobrecargar el servicio con peticiones automáticas."
+        ]
+      },
+      {
+        "title": "Precio",
+        "paragraphs": [
+          "Ahora CVKeeper es gratuito. Si aparecen funciones de pago, te informaremos antes del precio y no cobraremos nada sin tu consentimiento."
+        ],
+        "items": []
+      },
+      {
+        "title": "Disponibilidad",
+        "paragraphs": [
+          "Cuidamos el servicio, pero puede tener errores o no estar disponible en algún momento. Guarda una copia de lo que te importe: los perfiles se pueden exportar en JSON y los currículums en PDF. Podemos cambiar o cerrar el servicio; si lo cerramos, te avisaremos antes por correo para que puedas exportar tus datos."
+        ],
+        "items": []
+      },
+      {
+        "title": "Responsabilidad",
+        "paragraphs": [
+          "Como el servicio es gratuito y se ofrece tal cual, no respondemos de daños indirectos, como una oferta de trabajo perdida, en la medida en que la ley lo permita. Nada en estas condiciones limita la responsabilidad por dolo o negligencia grave ni los derechos que la ley te da como consumidor."
+        ],
+        "items": []
+      },
+      {
+        "title": "Fin del uso",
+        "paragraphs": [
+          "Puedes eliminar tu cuenta en cualquier momento en la página Cuenta. Podemos bloquear o eliminar una cuenta que incumpla estas condiciones de forma grave o repetida; si es posible, te avisaremos antes y te dejaremos exportar tus datos."
+        ],
+        "items": []
+      },
+      {
+        "title": "Tus datos",
+        "paragraphs": [
+          "La política de privacidad explica cómo tratamos los datos personales."
+        ],
+        "items": []
+      },
+      {
+        "title": "Cambios y ley aplicable",
+        "paragraphs": [
+          "Cuando estas condiciones cambien, actualizaremos esta página y su fecha, y te avisaremos antes por correo de los cambios importantes. Si no estás de acuerdo, puedes eliminar tu cuenta. Se aplica la ley española. Si eres consumidor, conservas la protección de las normas imperativas del país donde vives y puedes acudir a sus tribunales."
+        ],
+        "items": []
+      }
+    ]
   }
 }

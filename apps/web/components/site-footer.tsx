@@ -1,4 +1,6 @@
+import Link from "next/link";
 import { type Locale } from "@repo/i18n";
+import { getLocalizedHref } from "@repo/ui/lib/utils";
 import { getTranslations } from "../lib/i18n";
 
 type SiteFooterProps = {
@@ -28,6 +30,17 @@ export async function SiteFooter({ locale }: SiteFooterProps) {
           <p>
             © {year} {tMeta("siteName")}. {tFooter("rights")}
           </p>
+          <nav className="flex gap-4">
+            {(["privacy", "terms"] as const).map((page) => (
+              <Link
+                key={page}
+                href={getLocalizedHref(page, locale)}
+                className="underline-offset-4 hover:text-foreground hover:underline"
+              >
+                {tFooter(page)}
+              </Link>
+            ))}
+          </nav>
           <p className="hidden sm:block">{tMeta("tagline")}</p>
         </div>
       </div>

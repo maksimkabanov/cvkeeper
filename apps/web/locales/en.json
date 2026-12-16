@@ -97,6 +97,192 @@
     ]
   },
   "footer": {
-    "rights": "All rights reserved."
+    "rights": "All rights reserved.",
+    "privacy": "Privacy",
+    "terms": "Terms"
+  },
+  "legal": {
+    "updated": "Last updated: {date}"
+  },
+  "privacy": {
+    "title": "Privacy policy",
+    "description": "What CVKeeper stores about you, why, and how to get it or delete it.",
+    "sections": [
+      {
+        "title": "Who is responsible",
+        "paragraphs": [
+          "CVKeeper is run by {owner}, an individual in Spain, who is the controller of your personal data. Write to {email} about anything in this policy."
+        ],
+        "items": []
+      },
+      {
+        "title": "What we store",
+        "paragraphs": [],
+        "items": [
+          "Account: your name, email address and whether it is confirmed. Of your password, only a hash.",
+          "Profiles and resumes: everything you enter or import, such as contacts, photo, work history and education, and the settings of your resumes.",
+          "Sign-in sessions and one-time email codes, as hashes with their dates.",
+          "Technical logs: the time, requested address, result and browser type of requests, and errors. IP addresses are used to limit sign-in attempts; our sign-in service holds them in memory for about a minute."
+        ]
+      },
+      {
+        "title": "What to leave out",
+        "paragraphs": [
+          "A resume does not need information about your health, religion, political views, trade union membership, ethnic origin or sexual orientation. Please do not add it. If you add other people, such as references, make sure they agree."
+        ],
+        "items": []
+      },
+      {
+        "title": "Why we use it",
+        "paragraphs": [
+          "We do not sell your data, show advertising or use your resumes to train AI models. We make no automated decisions about you."
+        ],
+        "items": [
+          "To provide the service you signed up for: your account, storing your profiles, and making previews and PDFs (performance of a contract, Article 6(1)(b) GDPR).",
+          "To keep the service secure and working: logs, limits on attempts and backups (our legitimate interest, Article 6(1)(f) GDPR)."
+        ]
+      },
+      {
+        "title": "Who else processes it",
+        "paragraphs": [
+          "The database is on a server run by the owner in Spain. Two companies process data for us:",
+          "They may process data outside the European Economic Area, including in the United States. The safeguards the GDPR requires for this, such as the European Commission’s standard contractual clauses, are part of their data processing terms. We may also have to disclose data when the law requires it."
+        ],
+        "items": [
+          "Cloudflare: all traffic between your browser and our server passes through its network, which also protects the site from attacks.",
+          "Resend: delivers our emails, so it receives your email address and the text of the email."
+        ]
+      },
+      {
+        "title": "Cookies",
+        "paragraphs": [
+          "We use only cookies the site needs, so there is no consent banner. There is no analytics and no tracking."
+        ],
+        "items": [
+          "access_token and refresh_token keep you signed in: until you close the browser or, with “Remember me”, for up to 400 days.",
+          "NEXT_LOCALE remembers the language of the site until you close the browser.",
+          "Cloudflare may set its own cookies that are strictly necessary for security."
+        ]
+      },
+      {
+        "title": "Photos given as links",
+        "paragraphs": [
+          "If a profile’s photo is a link to another website, your browser loads it from there, and that website sees your IP address. An uploaded photo is stored with us."
+        ],
+        "items": []
+      },
+      {
+        "title": "How long we keep it",
+        "paragraphs": [
+          "We keep your data until you delete it or your account. You can delete the account on the Account page of the workspace; this removes your account, profiles and resumes right away, or within minutes if part of the service is down.",
+          "After that, two things remain:",
+          "If you never confirmed your email and cannot sign in, write to us and we will delete the account."
+        ],
+        "items": [
+          "Backups, where deleted data stays for up to 6 months until they expire. We use them only to recover from a failure.",
+          "The technical identifier of the deleted account, without your name or email, so that the account is not created again and is deleted again if a backup is restored."
+        ]
+      },
+      {
+        "title": "Your rights",
+        "paragraphs": [
+          "You can ask us for access to your data, a copy of it, correction, deletion or restriction, and object to processing based on our legitimate interest. Much of this you can do yourself: edit your profiles, export them as JSON and delete your account.",
+          "For the rest, write to {email}. We answer within one month. You can also complain to the Spanish data protection authority (Agencia Española de Protección de Datos, www.aepd.es) or the authority of the country where you live."
+        ],
+        "items": []
+      },
+      {
+        "title": "Age",
+        "paragraphs": [
+          "CVKeeper is for people aged 16 and over. If you learn that a younger child has an account, write to us and we will delete it."
+        ],
+        "items": []
+      },
+      {
+        "title": "Changes",
+        "paragraphs": [
+          "When this policy changes, we update this page and its date. We will email you about important changes before they take effect."
+        ],
+        "items": []
+      }
+    ]
+  },
+  "terms": {
+    "title": "Terms of use",
+    "description": "The rules for using CVKeeper.",
+    "sections": [
+      {
+        "title": "About the service",
+        "paragraphs": [
+          "CVKeeper stores career profiles, shows them as resumes and prints them to PDF. It is run by {owner}, an individual in Spain (“we”). By creating an account you accept these terms. Contact: {email}."
+        ],
+        "items": []
+      },
+      {
+        "title": "Your account",
+        "paragraphs": [
+          "You must be at least 16 years old. Give a working email address, keep your password to yourself and tell us if someone else has used your account."
+        ],
+        "items": []
+      },
+      {
+        "title": "Your content",
+        "paragraphs": [
+          "What you put into CVKeeper stays yours. You allow us only to store, process and display it as needed to provide the service to you. You are responsible for having the right to use it, including photos and other people’s data, and for what your resume says."
+        ],
+        "items": []
+      },
+      {
+        "title": "What is not allowed",
+        "paragraphs": [],
+        "items": [
+          "Breaking the law or other people’s rights, or pretending to be someone else.",
+          "Trying to reach other people’s data, get around limits or disrupt the service.",
+          "Uploading malware, or loading the service with automated requests."
+        ]
+      },
+      {
+        "title": "Price",
+        "paragraphs": [
+          "CVKeeper is free now. If paid features appear, we will tell you the price in advance, and nothing will be charged without your consent."
+        ],
+        "items": []
+      },
+      {
+        "title": "Availability",
+        "paragraphs": [
+          "We run the service with care, but it may have errors or be unavailable at times. Keep a copy of what matters to you: profiles can be exported as JSON and resumes as PDF. We may change or close the service; if we close it, we will email you in advance so you can export your data."
+        ],
+        "items": []
+      },
+      {
+        "title": "Liability",
+        "paragraphs": [
+          "Because the service is free and provided as it is, we are not liable for indirect losses, such as a missed job offer, as far as the law allows. Nothing in these terms limits liability for intent or gross negligence, or rights that the law gives you as a consumer."
+        ],
+        "items": []
+      },
+      {
+        "title": "Ending the use",
+        "paragraphs": [
+          "You can delete your account at any time on the Account page. We may block or delete an account that seriously or repeatedly breaks these terms; when possible, we will warn you first and let you export your data."
+        ],
+        "items": []
+      },
+      {
+        "title": "Your data",
+        "paragraphs": [
+          "How we handle personal data is described in the privacy policy."
+        ],
+        "items": []
+      },
+      {
+        "title": "Changes and law",
+        "paragraphs": [
+          "When these terms change, we update this page and its date, and email you about important changes in advance. If you do not agree, you can delete your account. Spanish law applies. If you are a consumer, you keep the protection of the mandatory rules of the country where you live and can go to its courts."
+        ],
+        "items": []
+      }
+    ]
   }
 }
