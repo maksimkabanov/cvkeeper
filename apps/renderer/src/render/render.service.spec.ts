@@ -32,6 +32,8 @@ describe('RenderService', () => {
       // The paginator and its page styles are inlined.
       expect(html).toContain('class="pg-page pg-measure"');
       expect(html).toContain('cvkeeper:paginated');
+      // Phones must not enlarge the text of the fixed-size pages.
+      expect(html).toContain('-webkit-text-size-adjust: 100%');
     },
   );
 

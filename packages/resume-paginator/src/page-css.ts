@@ -18,6 +18,8 @@ export const PAGE_CSS = `
   --pg-scale: 1;
 }
 html, body { margin: 0; padding: 0; }
+/* Phone browsers enlarge small text in wide blocks, which breaks the layout. */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .pg-page {
   position: relative;
   box-sizing: border-box;

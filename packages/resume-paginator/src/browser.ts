@@ -37,10 +37,9 @@ async function run(): Promise<void> {
     const gap = parseFloat(
       getComputedStyle(document.documentElement).getPropertyValue("--pg-gap"),
     );
-    const scale = Math.min(
-      1,
-      (window.innerWidth - 2 * (gap || 0)) / page.offsetWidth,
-    );
+    // Not `window.innerWidth`: phones widen it to fit the still unscaled page.
+    const width = document.documentElement.clientWidth;
+    const scale = Math.min(1, (width - 2 * (gap || 0)) / page.offsetWidth);
     document.documentElement.style.setProperty("--pg-scale", String(scale));
     window.parent.postMessage(
       {
