@@ -9,6 +9,7 @@ import { PAGE_LIMIT_DEFAULT } from '../pagination/pagination';
 import { PrismaService } from '../prisma.service';
 import { JsonResumeDto } from './dto/json-resume.dto';
 import { PROFILE_DATA_TITLE_MAX_LENGTH } from './dto/profile-data.dto';
+import { PERSONAL_PROFILE_LIMIT, ProfileLimitException } from './profile-limit';
 import {
   copyTitle,
   likePattern,
@@ -34,13 +35,24 @@ describe('ProfileDataService', () => {
   let service: ProfileDataService;
   const profileData = {
     create: jest.fn(),
+    count: jest.fn(),
     findMany: jest.fn(),
     findFirst: jest.fn(),
     update: jest.fn(),
     delete: jest.fn(),
   };
   const resume = { count: jest.fn() };
+  const organization = { findUnique: jest.fn() };
   const $queryRaw = jest.fn();
+  const $executeRaw = jest.fn();
+  const prisma = {
+    profileData,
+    resume,
+    organization,
+    $queryRaw,
+    $executeRaw,
+    $transaction: (run: (tx: unknown) => unknown) => run(prisma),
+  };
 
   beforeEach(async () => {
     jest.resetAllMocks();
@@ -50,7 +62,7 @@ describe('ProfileDataService', () => {
         ProfileDataService,
         {
           provide: PrismaService,
-          useValue: { profileData, resume, $queryRaw },
+          useValue: prisma,
         },
       ],
     }).compile();
@@ -75,6 +87,53 @@ describe('ProfileDataService', () => {
           createdById: AUTHOR,
         },
       });
+    });
+  });
+
+  describe('limit of records', () => {
+    const create = () =>
+      service.create(ORG, AUTHOR, { title: 'CV', content: {} });
+
+    beforeEach(() => {
+      profileData.findFirst.mockResolvedValue(record);
+      profileData.create.mockResolvedValue(record);
+    });
+
+    it('creates the last allowed record of a personal organization', async () => {
+      organization.findUnique.mockResolvedValue({ type: 'PERSONAL' });
+      profileData.count.mockResolvedValue(PERSONAL_PROFILE_LIMIT - 1);
+
+      await create();
+
+      expect(profileData.count).toHaveBeenCalledWith({ where: { orgId: ORG } });
+      expect(profileData.create).toHaveBeenCalledTimes(1);
+    });
+
+    it('refuses a new record or a copy over it, naming the limit', async () => {
+      organization.findUnique.mockResolvedValue({ type: 'PERSONAL' });
+      profileData.count.mockResolvedValue(PERSONAL_PROFILE_LIMIT);
+
+      await expect(create()).rejects.toMatchObject({
+        status: 403,
+        response: {
+          code: 'LIMIT_REACHED',
+          metric: 'profiles',
+          limit: PERSONAL_PROFILE_LIMIT,
+        },
+      });
+      await expect(
+        service.duplicate(record.id, ORG, MEMBER),
+      ).rejects.toBeInstanceOf(ProfileLimitException);
+      expect(profileData.create).not.toHaveBeenCalled();
+    });
+
+    it('does not limit a company', async () => {
+      organization.findUnique.mockResolvedValue({ type: 'COMPANY' });
+      profileData.count.mockResolvedValue(PERSONAL_PROFILE_LIMIT);
+
+      await create();
+
+      expect(profileData.create).toHaveBeenCalledTimes(1);
     });
   });
 

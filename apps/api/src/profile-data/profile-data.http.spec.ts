@@ -8,6 +8,7 @@ import { App } from 'supertest/types';
 import { AppModule } from '../app.module';
 import { configureApp } from '../configure-app';
 import { PrismaService } from '../prisma.service';
+import { PERSONAL_PROFILE_LIMIT } from './profile-limit';
 import { JSON_RESUME_LIMITS } from './dto/json-resume.dto';
 
 /**
@@ -325,6 +326,8 @@ function createInMemoryPrisma() {
         profiles.push(row);
         return Promise.resolve(row);
       },
+      count: ({ where }: { where: Partial<ProfileRow> }) =>
+        Promise.resolve(profiles.filter((row) => matches(row, where)).length),
       findFirst: ({ where }: { where: Partial<ProfileRow> }) =>
         Promise.resolve(profiles.find((row) => matches(row, where)) ?? null),
       /** Either a batch of an org in list order, or the rows with given ids. */
@@ -690,6 +693,38 @@ describe('organizations, profile-data and resumes HTTP API', () => {
   });
 
   describe('profile-data in an organization', () => {
+    it('refuses records over the limit until one is deleted', async () => {
+      const orgId = await personalOrgOf('user-a');
+      const { body: first } = await createIn(orgId, 'user-a');
+      for (let i = 1; i < PERSONAL_PROFILE_LIMIT; i++) {
+        await createIn(orgId, 'user-a');
+      }
+      const url = `${profilesUrl(orgId)}/${first.id}`;
+      const copy = () =>
+        request(app.getHttpServer())
+          .post(`${url}/duplicate`)
+          .set(asUser('user-a'));
+
+      const { body: refusal } = await copy().expect(403);
+      expect(refusal).toMatchObject({
+        code: 'LIMIT_REACHED',
+        metric: 'profiles',
+        limit: PERSONAL_PROFILE_LIMIT,
+      });
+      // What is there can still be changed.
+      await request(app.getHttpServer())
+        .patch(url)
+        .set(asUser('user-a'))
+        .send({ title: 'Renamed' })
+        .expect(200);
+
+      await request(app.getHttpServer())
+        .delete(url)
+        .set(asUser('user-a'))
+        .expect(200);
+      await createIn(orgId, 'user-a');
+    });
+
     it('creates a record and returns it in the organization list', async () => {
       const orgId = await personalOrgOf('user-a');
       const { body: created } = await createIn(orgId, 'user-a');
@@ -1376,7 +1411,8 @@ describe('organizations, profile-data and resumes HTTP API', () => {
     });
 
     it('reads past the first batch of the chosen profiles', async () => {
-      const orgId = await personalOrgOf('user-a');
+      // A company: a personal organization may not have this many.
+      const orgId = prisma.seedCompany(['user-a']);
       const profileIds: string[] = [];
       for (let i = 0; i < 25; i++) {
         profileIds.push(await addProfile(orgId, 'user-a', withSkill));
@@ -1471,7 +1507,8 @@ describe('organizations, profile-data and resumes HTTP API', () => {
     });
 
     it('reads past the first batch and says when there is more', async () => {
-      const orgId = await personalOrgOf('user-a');
+      // A company: a personal organization may not have this many.
+      const orgId = prisma.seedCompany(['user-a']);
       for (let i = 0; i < 25; i++) await addProfile(orgId, 'user-a', withSkill);
       const some = await preview(orgId, 'user-a', text);
       expect(some.profiles).toHaveLength(25);

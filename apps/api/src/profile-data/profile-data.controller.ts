@@ -26,6 +26,7 @@ import { CommonJwtAuthGuard, CurrentUserId } from '@repo/common-auth';
 import { CurrentOrgId } from '../organizations/current-org.decorator';
 import { OrgMemberGuard } from '../organizations/org-member.guard';
 import { ProfileDataService } from './profile-data.service';
+import { LimitReachedDto } from './profile-limit';
 import { ReplaceTextService } from './replace-text.service';
 import {
   CreateProfileDataDto,
@@ -68,6 +69,11 @@ export class ProfileDataController {
     status: 201,
     description: 'Profile data successfully created',
     type: ProfileDataDto,
+  })
+  @ApiResponse({
+    status: 403,
+    description: 'The organization has as many records as it may have',
+    type: LimitReachedDto,
   })
   async create(
     @CurrentOrgId() orgId: string,
@@ -217,6 +223,11 @@ export class ProfileDataController {
     type: ProfileDataDto,
   })
   @ApiResponse({ status: 404, description: 'Profile data not found' })
+  @ApiResponse({
+    status: 403,
+    description: 'The organization has as many records as it may have',
+    type: LimitReachedDto,
+  })
   async duplicate(
     @CurrentOrgId() orgId: string,
     @CurrentUserId() userId: string,

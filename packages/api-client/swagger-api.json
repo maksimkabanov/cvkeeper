@@ -81,6 +81,16 @@
               }
             }
           },
+          "403": {
+            "description": "The organization has as many records as it may have",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LimitReachedDto"
+                }
+              }
+            }
+          },
           "404": {
             "description": "The user is not a member of the organization"
           }
@@ -521,6 +531,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProfileData"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The organization has as many records as it may have",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LimitReachedDto"
                 }
               }
             }
@@ -1529,6 +1549,41 @@
           "createdById",
           "createdAt",
           "updatedAt"
+        ]
+      },
+      "LimitReachedDto": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "number",
+            "example": 403
+          },
+          "message": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string",
+            "enum": [
+              "LIMIT_REACHED"
+            ]
+          },
+          "metric": {
+            "type": "string",
+            "enum": [
+              "profiles"
+            ]
+          },
+          "limit": {
+            "type": "number",
+            "example": 10
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "code",
+          "metric",
+          "limit"
         ]
       },
       "SectionCountsDto": {

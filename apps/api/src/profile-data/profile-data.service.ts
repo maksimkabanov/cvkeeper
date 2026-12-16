@@ -12,6 +12,7 @@ import {
   UpdateProfileDataDto,
 } from './dto/profile-data.dto';
 import { JsonResumeDto } from './dto/json-resume.dto';
+import { PERSONAL_PROFILE_LIMIT, ProfileLimitException } from './profile-limit';
 import {
   ProfileDataQueryDto,
   ProfileDataSummaryDto,
@@ -155,13 +156,32 @@ export class ProfileDataService {
   constructor(private readonly prisma: PrismaService) {}
 
   async create(orgId: string, createdById: string, dto: CreateProfileDataDto) {
-    return await this.prisma.profileData.create({
-      data: {
-        title: dto.title,
-        content: toJson(dto.content),
-        orgId,
-        createdById,
-      },
+    return this.insert({
+      title: dto.title,
+      content: toJson(dto.content),
+      orgId,
+      createdById,
+    });
+  }
+
+  /**
+   * Stores a new record unless the organization is at its limit (403). New
+   * records of one organization wait for each other, so parallel requests
+   * cannot pass the limit together.
+   */
+  private insert(data: Prisma.ProfileDataUncheckedCreateInput) {
+    return this.prisma.$transaction(async (tx) => {
+      const { orgId } = data;
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`profiles:${orgId}`}, 0))`;
+      const org = await tx.organization.findUnique({ where: { id: orgId } });
+      if (
+        org?.type === 'PERSONAL' &&
+        (await tx.profileData.count({ where: { orgId } })) >=
+          PERSONAL_PROFILE_LIMIT
+      ) {
+        throw new ProfileLimitException();
+      }
+      return tx.profileData.create({ data });
     });
   }
 
@@ -223,13 +243,11 @@ export class ProfileDataService {
   async duplicate(id: string, orgId: string, createdById: string) {
     const source = await this.findOne(id, orgId); // Ensures existence and ownership
 
-    return this.prisma.profileData.create({
-      data: {
-        title: copyTitle(source.title),
-        content: source.content ?? Prisma.JsonNull,
-        orgId,
-        createdById,
-      },
+    return this.insert({
+      title: copyTitle(source.title),
+      content: source.content ?? Prisma.JsonNull,
+      orgId,
+      createdById,
     });
   }
 
