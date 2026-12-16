@@ -28,6 +28,7 @@
     "errorEmailExists": "Ya existe una cuenta con este correo electrónico",
     "errorGeneric": "Algo salió mal. Por favor, inténtalo de nuevo.",
     "errorTooManyAttempts": "Demasiados intentos. Espera un minuto e inténtalo de nuevo.",
+    "errorCaptcha": "No hemos podido comprobar que no eres un bot. Inténtalo de nuevo. Si sigue ocurriendo, desactiva el bloqueador de anuncios o usa otro navegador.",
     "forgotPassword": "¿Olvidaste tu contraseña?",
     "forgotTitle": "Restablecer contraseña",
     "forgotSubtitle": "Introduce tu email y te enviaremos un código de 6 dígitos",

@@ -1,4 +1,10 @@
-import React, { createContext, useContext, useEffect, useState } from "react";
+import React, {
+  createContext,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { AuthService } from "@repo/api-client";
 import {
   AuthCard,
@@ -7,6 +13,11 @@ import {
   type ResetPasswordData,
 } from "@repo/ui/components/auth-card";
 import { useTranslation } from "@repo/i18n";
+import {
+  SignupCaptcha,
+  type SignupCaptchaHandle,
+} from "../features/captcha/signup-captcha";
+import { CaptchaError } from "../features/captcha/token-source";
 import { forgetPersonalOrg } from "../features/profile-data/api";
 
 type AuthContextValue = {
@@ -41,6 +52,7 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
       ? "register"
       : "login",
   );
+  const captcha = useRef<SignupCaptchaHandle>(null);
   const { t } = useTranslation();
 
   // Check the current session on load
@@ -81,11 +93,17 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
         name: data.name || "",
         email: data.email,
         password: data.password,
+        captchaToken: await captcha.current?.getToken(),
       });
       // "Remember me" is applied when the code is confirmed
       return "verify";
     } catch (err) {
       const status = statusOf(err);
+      // The token is used up or never came: get a new one for the next try
+      if (!isLogin) captcha.current?.reset();
+      if (err instanceof CaptchaError || (!isLogin && status === 403)) {
+        throw new Error(t("authCard.errorCaptcha"));
+      }
       // The email is not verified yet: the server has sent a new code
       if (isLogin && status === 403) return "verify";
       if (isLogin && status === 401) {
@@ -188,6 +206,7 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
           onResetPassword={handleResetPassword}
           homeUrl="/"
           defaultMode={startMode}
+          captcha={<SignupCaptcha ref={captcha} />}
         />
       </div>
     );

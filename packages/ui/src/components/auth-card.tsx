@@ -49,6 +49,8 @@ export interface AuthCardProps {
   onBackToHome?: () => void;
   homeUrl?: string;
   defaultMode?: "login" | "register";
+  /** Bot check of the sign-up form; mounted only while that form is shown. */
+  captcha?: React.ReactNode;
 }
 
 type Mode = "login" | "register" | "verify" | "forgot" | "reset";
@@ -115,6 +117,7 @@ export function AuthCard({
   onBackToHome,
   homeUrl = "/",
   defaultMode = "login",
+  captcha,
 }: AuthCardProps) {
   const { t } = useTranslation();
   const [mode, setMode] = useState<Mode>(defaultMode);
@@ -364,6 +367,8 @@ export function AuthCard({
               {t("authCard.rememberMe")}
             </label>
           )}
+
+          {mode === "register" && captcha}
 
           <Button
             type="submit"
