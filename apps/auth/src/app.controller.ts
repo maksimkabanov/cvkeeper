@@ -11,7 +11,9 @@ import {
 } from '@nestjs/common';
 import type express from 'express';
 import { ApiTags, ApiOperation, ApiResponse, ApiBody } from '@nestjs/swagger';
+import { AccountService } from './account/account.service';
 import {
+  DeleteAccountDto,
   EmailDto,
   LoginDto,
   LoginResult,
@@ -42,6 +44,7 @@ export class AuthController {
     private readonly signIn: SignInService,
     private readonly passwordReset: PasswordResetService,
     private readonly tokenService: TokenService,
+    private readonly account: AccountService,
   ) {}
 
   /**
@@ -189,6 +192,30 @@ export class AuthController {
     if (refreshToken) {
       return this.tokenService.logout(refreshToken);
     }
+    return { success: true };
+  }
+
+  @Post('delete-account')
+  @UseGuards(CommonJwtAuthGuard)
+  @CredentialRateLimit()
+  @HttpCode(HttpStatus.OK)
+  @ApiBody({ type: DeleteAccountDto })
+  @ApiOperation({
+    summary: 'Delete the account and all data of the user',
+    description:
+      'Takes effect at once and cannot be undone. Signs the user out on every device.',
+  })
+  @ApiResponse({ status: 200, type: SuccessResponseDto })
+  @ApiResponse({ status: 401, description: 'Not signed in' })
+  @ApiResponse({ status: 403, description: 'Wrong password' })
+  async deleteAccount(
+    @Res({ passthrough: true }) res: express.Response,
+    @CurrentUserId() userId: string,
+    @Body() dto: DeleteAccountDto,
+  ): Promise<SuccessResponseDto> {
+    await this.account.deleteAccount(userId, dto.password);
+    res.clearCookie('access_token', authCookieOptions());
+    res.clearCookie('refresh_token', authCookieOptions());
     return { success: true };
   }
 

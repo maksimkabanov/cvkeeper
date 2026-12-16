@@ -215,6 +215,35 @@ export class AuthService {
         });
     }
     /**
+     * Delete the account and all data of the user
+     * Takes effect at once and cannot be undone. Signs the user out on every device.
+     * @param requestBody
+     * @returns any
+     * @throws ApiError
+     */
+    public static authControllerDeleteAccount(
+        requestBody: {
+            /**
+             * Current password, to confirm the deletion
+             */
+            password: string;
+        },
+    ): CancelablePromise<{
+        success: boolean;
+    }> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/auth/delete-account',
+            body: requestBody,
+            mediaType: 'application/json',
+            errors: {
+                401: `Not signed in`,
+                403: `Wrong password`,
+                429: `Too many requests from this IP; try again in a minute`,
+            },
+        });
+    }
+    /**
      * Rotate the refresh token and issue a new access token
      * @returns any New cookies set
      * @throws ApiError
