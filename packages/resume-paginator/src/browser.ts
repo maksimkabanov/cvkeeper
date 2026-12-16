@@ -31,16 +31,20 @@ async function run(): Promise<void> {
   });
   measure.remove();
 
+  let fittedWidth: number | undefined;
   const fit = () => {
+    // Not `window.innerWidth`: phones widen it to fit the still unscaled page.
+    const width = document.documentElement.clientWidth;
+    // The embedding page sets the frame's height from the message below, which
+    // is a resize too: only a new width needs a new fit.
+    if (width === fittedWidth) return;
+    fittedWidth = width;
     const page = pages.querySelector<HTMLElement>(".pg-page");
     if (!page) return;
     const gap = parseFloat(
       getComputedStyle(document.documentElement).getPropertyValue("--pg-gap"),
     );
-    const scale = Math.min(
-      1,
-      (window.innerWidth - 2 * (gap || 0)) / page.offsetWidth,
-    );
+    const scale = Math.min(1, (width - 2 * (gap || 0)) / page.offsetWidth);
     document.documentElement.style.setProperty("--pg-scale", String(scale));
     window.parent.postMessage(
       {
