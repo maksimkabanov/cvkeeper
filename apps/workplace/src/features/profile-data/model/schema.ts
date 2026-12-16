@@ -64,6 +64,11 @@ export const replaceTextSchema = resolveSchema(
   resolveSchema(named("ReplacePreviewDto")).properties?.find ?? {},
 );
 
+/** Schema of the ids of the profiles to search: how many can be chosen. */
+export const replaceProfilesSchema = resolveSchema(
+  resolveSchema(named("ReplacePreviewDto")).properties?.profileIds ?? {},
+);
+
 /** Schema of the value at `path` inside a resume, if the API defines one. */
 export function schemaAt(path: Path): SchemaObject | undefined {
   let schema: SchemaObject | undefined = resumeSchema;

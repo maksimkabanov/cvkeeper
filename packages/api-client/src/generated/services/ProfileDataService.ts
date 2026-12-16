@@ -609,7 +609,7 @@ export class ProfileDataService {
         });
     }
     /**
-     * Find a text in all profile data of the organization
+     * Find a text in all or chosen profile data of the organization
      * Shows what POST .../replace would change; stores nothing. Only text is searched, not links, emails, phones, dates or ids.
      * @param orgId Organization that owns the records, from GET /api/orgs
      * @param requestBody
@@ -635,6 +635,10 @@ export class ProfileDataService {
              * Skip matches inside a longer word
              */
             wholeWords?: boolean;
+            /**
+             * Records to search; omit to search all of the organization
+             */
+            profileIds?: Array<string>;
         },
     ): CancelablePromise<{
         /**
@@ -684,8 +688,8 @@ export class ProfileDataService {
             body: requestBody,
             mediaType: 'application/json',
             errors: {
-                400: `Invalid find or replacement`,
-                404: `The user is not a member of the organization`,
+                400: `Invalid find, replacement or profileIds`,
+                404: `The user is not a member of the organization, or a record of profileIds is not in it`,
             },
         });
     }

@@ -15,6 +15,18 @@ export function mergePage<T extends { id: string }>(items: T[], page: T[]): T[] 
   return [...items, ...page.filter((item) => !seen.has(item.id))];
 }
 
+/** Every item of a paged endpoint at once, for when a part of them is no use. */
+export async function allPages<T extends { id: string }>(fetchPage: FetchPage<T>): Promise<T[]> {
+  let items: T[] = [];
+  let cursor: string | undefined;
+  do {
+    const page = await fetchPage(cursor);
+    items = mergePage(items, page.items);
+    cursor = page.nextCursor ?? undefined;
+  } while (cursor !== undefined);
+  return items;
+}
+
 type State<T> = {
   /** Undefined until the first page arrives. */
   items: T[] | undefined;

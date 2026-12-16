@@ -2,6 +2,7 @@ import {
   BadRequestException,
   ConflictException,
   Injectable,
+  NotFoundException,
 } from '@nestjs/common';
 import { plainToInstance } from 'class-transformer';
 import { validate, ValidationError } from 'class-validator';
@@ -13,6 +14,7 @@ import {
   REPLACE_LIMITS,
   ReplacePreviewDto,
   ReplacePreviewResultDto,
+  ReplaceQueryDto,
   ReplaceResultDto,
   ReplaceTextDto,
 } from './dto/replace-text.dto';
@@ -21,7 +23,7 @@ import { ReplaceOptions, replaceText, TextChange } from './replace-text';
 /** Documents read at once: each may hold a photo of up to 300 KB. */
 const READ_BATCH = 20;
 
-const optionsOf = (dto: ReplacePreviewDto): ReplaceOptions => ({
+const optionsOf = (dto: ReplaceQueryDto): ReplaceOptions => ({
   find: dto.find,
   replacement: dto.replacement,
   matchCase: dto.matchCase ?? false,
@@ -68,12 +70,15 @@ async function faultsOf(content: unknown): Promise<string[]> {
   );
 }
 
-/** Replaces a text in all profile data of an organization at once. */
+/** Replaces a text in many profile data records of an organization at once. */
 @Injectable()
 export class ReplaceTextService {
   constructor(private readonly prisma: PrismaService) {}
 
-  /** Every match, up to the limits of one replacement. Stores nothing. */
+  /**
+   * Every match in the chosen records, or in all of them when none are named,
+   * up to the limits of one replacement. Stores nothing.
+   */
   async preview(
     orgId: string,
     dto: ReplacePreviewDto,
@@ -82,10 +87,16 @@ export class ReplaceTextService {
     const profiles: ReplacePreviewResultDto['profiles'] = [];
     let room: number = REPLACE_LIMITS.changes;
     let after: Cursor | undefined;
+    const { profileIds } = dto;
+    if (profileIds) await this.ensureAllExist(orgId, profileIds);
 
     for (;;) {
       const rows = await this.prisma.profileData.findMany({
-        where: { orgId, ...afterCursor(after) },
+        where: {
+          orgId,
+          ...(profileIds && { id: { in: profileIds } }),
+          ...afterCursor(after),
+        },
         orderBy: LIST_ORDER,
         take: READ_BATCH,
         select: { id: true, title: true, updatedAt: true, content: true },
@@ -109,6 +120,21 @@ export class ReplaceTextService {
       }
       if (rows.length < READ_BATCH) return { profiles, truncated: false };
       after = rows[rows.length - 1];
+    }
+  }
+
+  /** 404 when a record is gone or belongs to another organization. */
+  private async ensureAllExist(orgId: string, ids: string[]) {
+    const rows = await this.prisma.profileData.findMany({
+      where: { orgId, id: { in: ids } },
+      select: { id: true },
+    });
+    const found = new Set(rows.map(({ id }) => id));
+    const missing = ids.filter((id) => !found.has(id));
+    if (missing.length > 0) {
+      throw new NotFoundException(
+        `Profile data with ID ${missing.join(', ')} not found`,
+      );
     }
   }
 

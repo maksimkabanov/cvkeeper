@@ -110,7 +110,19 @@
   "profileReplace": {
     "open": "Buscar y reemplazar",
     "title": "Buscar y reemplazar",
-    "description": "Cambia una palabra o frase en todos tus perfiles a la vez y, con ello, en todos los currículums que los muestran. Los enlaces, correos, teléfonos y fechas no se tocan.",
+    "description": "Cambia una palabra o frase en todos tus perfiles a la vez o en los que elijas y, con ello, en todos los currículums que los muestran. Los enlaces, correos, teléfonos y fechas no se tocan.",
+    "scope": {
+      "label": "Dónde buscar",
+      "all": "En todos los perfiles",
+      "chosen": "En los elegidos",
+      "search": "Buscar perfiles por título",
+      "noProfiles": "No se encontraron perfiles",
+      "resumes": "Currículums: {titles}",
+      "noResumes": "No se usa en ningún currículum",
+      "count": "Perfiles elegidos: {count}",
+      "nothing": "No hay coincidencias en los perfiles elegidos",
+      "gone": "Uno de los perfiles elegidos ya no existe. Elige los perfiles otra vez."
+    },
     "find": "Buscar",
     "replacement": "Reemplazar por",
     "wholeWords": "Solo palabras completas",

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mergePage } from "./infinite-list";
+import { allPages, mergePage } from "./infinite-list";
 
 describe("mergePage", () => {
   it("appends the page after the items shown", () => {
@@ -17,5 +17,16 @@ describe("mergePage", () => {
       shown,
       { id: "a", title: "new" },
     ]);
+  });
+});
+
+describe("allPages", () => {
+  it("follows the cursors to the last page", async () => {
+    const pages = new Map([
+      [undefined, { items: [{ id: "c" }, { id: "b" }], nextCursor: "2" }],
+      ["2", { items: [{ id: "b" }, { id: "a" }], nextCursor: null }],
+    ]);
+    const items = await allPages((cursor) => Promise.resolve(pages.get(cursor)!));
+    expect(items.map(({ id }) => id)).toEqual(["c", "b", "a"]);
   });
 });

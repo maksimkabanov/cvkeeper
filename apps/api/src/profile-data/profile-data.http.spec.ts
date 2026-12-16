@@ -1252,6 +1252,66 @@ describe('organizations, profile-data and resumes HTTP API', () => {
       await post(theirs, 'user-a', 'replace/preview', text).expect(404);
     });
 
+    it('searches only the chosen profiles', async () => {
+      const orgId = await personalOrgOf('user-a');
+      const first = await addProfile(orgId, 'user-a', withSkill);
+      const second = await addProfile(orgId, 'user-a', withSkill);
+
+      const found = await preview(orgId, 'user-a', {
+        ...text,
+        profileIds: [first],
+      });
+      expect(found.profiles.map(({ id }) => id)).toEqual([first]);
+
+      await post(orgId, 'user-a', 'replace', {
+        ...text,
+        profiles: chosen(found),
+      }).expect(200);
+      expect(await contentOf(orgId, 'user-a', first)).toEqual(replacedSkill);
+      expect(await contentOf(orgId, 'user-a', second)).toEqual(withSkill);
+    });
+
+    it('reads past the first batch of the chosen profiles', async () => {
+      const orgId = await personalOrgOf('user-a');
+      const profileIds: string[] = [];
+      for (let i = 0; i < 25; i++) {
+        profileIds.push(await addProfile(orgId, 'user-a', withSkill));
+      }
+      await addProfile(orgId, 'user-a', withSkill);
+      const found = await preview(orgId, 'user-a', { ...text, profileIds });
+      expect(found.profiles.map(({ id }) => id).sort()).toEqual(
+        [...profileIds].sort(),
+      );
+    });
+
+    it('answers 404 when a chosen profile is not in the organization', async () => {
+      const mine = await personalOrgOf('user-a');
+      const theirs = await personalOrgOf('user-b');
+      const own = await addProfile(mine, 'user-a', withSkill);
+      const foreign = await addProfile(theirs, 'user-b', withSkill);
+      for (const other of [foreign, 'unknown']) {
+        await post(mine, 'user-a', 'replace/preview', {
+          ...text,
+          profileIds: [own, other],
+        }).expect(404);
+      }
+    });
+
+    it.each([
+      ['an empty list', []],
+      ['null', null],
+      ['the same id twice', ['a', 'a']],
+      ['an empty id', ['']],
+      ['a value that is no list', 'a'],
+      ['too many ids', Array.from({ length: 101 }, (_, i) => `id-${i}`)],
+    ])('rejects %s as the chosen profiles', async (_name, profileIds) => {
+      const orgId = await personalOrgOf('user-a');
+      await post(orgId, 'user-a', 'replace/preview', {
+        ...text,
+        profileIds,
+      }).expect(400);
+    });
+
     it('changes nothing when one profile changed since the preview', async () => {
       const orgId = await personalOrgOf('user-a');
       const first = await addProfile(orgId, 'user-a', withSkill);
