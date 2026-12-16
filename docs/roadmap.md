@@ -19,19 +19,20 @@ plan agreed before the work starts (see `AGENTS.md`).
 
 ## Order of work
 
-Item numbers are permanent names, not the order: the stages below give the order. Individuals come first; the company
+Item numbers are permanent names, not the order: the stages below give the order. A finished item is removed and its
+number is not used again; how it works is described in the `AGENTS.md` of its app. Individuals come first; the company
 module starts once people use the product and 2–3 outsourcing companies have confirmed what they need.
 
 | Stage | Item | Depends on |
 | ----- | ---- | ---------- |
 | **0. Ready for people** | [15. Off-site backups and monitoring](#15-off-site-backups-and-monitoring), the rest | — |
 | | [18. Frontend modules and lazy loading](#18-frontend-modules-and-lazy-loading) | — |
-| | [24. Profile cap](#24-profile-cap) | — |
-| | [25. Feedback and account settings](#25-feedback-and-account-settings) | — |
-| | [20. Product analytics](#20-product-analytics) | 14 |
-| | [10. Reading a resume file](#10-reading-a-resume-file), first step: one PDF | 14 |
+| | [25. Feedback](#25-feedback) | — |
+| | [26. Launch checklist](#26-launch-checklist) | — |
+| | [20. Product analytics](#20-product-analytics) | — |
+| | [10. Reading a resume file](#10-reading-a-resume-file), first step: one PDF | — |
 | **1. First people** | Invite 10–20 people and choose what comes next by what they do; talk to 2–3 outsourcing companies meanwhile | stage 0 |
-| **2. When people ask for it** | [22. Printing straight from profile data](#22-printing-straight-from-profile-data), second step | — |
+| **2. When people ask for it** | [22. A print page of its own](#22-a-print-page-of-its-own) | — |
 | | [3. Template presets and font choice](#3-template-presets) | — |
 | | [2. Plans and limits](#2-plans-and-limits) | — |
 | | [12. Payments](#12-payments) | 2 |
@@ -44,12 +45,7 @@ module starts once people use the product and 2–3 outsourcing companies have c
 | **5. On request** | [1. Nonce-based CSP in the renderer](#1-nonce-based-csp-in-the-renderer) | — |
 | | [8. Custom Handlebars templates](#8-custom-templates) | 1, 3 |
 | | [9. Font manager for companies](#9-font-manager) | 4, 8 |
-| | [19. Resume variants](#19-resume-variants), postponed | 22 |
-| **Done** | [14. Account deletion and legal pages](#14-account-deletion-and-legal-pages) | — |
-| | [13. Find and replace across profiles](#13-find-and-replace-across-profiles) | — |
-| | [16. Print limit per user](#16-print-limit-per-user) | — |
-| | [17. Landing page that matches the product](#17-landing-page-that-matches-the-product) | — |
-| | [23. Save conflicts](#23-save-conflicts) | — |
+| | [19. Resume variants](#19-resume-variants), postponed | — |
 
 Ideas without a place in the order yet are under [Later ideas](#later-ideas).
 
@@ -81,7 +77,8 @@ Needed only before item 8, so it waits for it.
 
 Limits are enforced from the first feature that needs them; payments come later (item 12). Until then a plan is
 assigned by hand. Work that lands before this item (file reading, presets) uses fixed limits, the same for everyone;
-the file reading counter is the first metric of `UsageCounter`.
+the file reading counter is the first metric of `UsageCounter`. Two fixed limits exist already and move into the plans:
+10 profiles in a personal organization and 30 PDFs an hour per user.
 
 ```
 Plan:         code, audience (PERSONAL | COMPANY), limits Json
@@ -195,7 +192,8 @@ POST /api/orgs/:orgId/print-batches
   workplace uses the queue.
 - A single print waits for its job (long poll up to ~25 s), so it feels as it does today. A batch shows on the Tasks
   screen and ends as a ZIP of PDFs in the file manager.
-- Limits: batch size and prints per month by plan (item 2); at most 200 queued jobs per organization.
+- Limits: batch size and prints per month by plan (item 2); at most 200 queued jobs per organization. The queue's fair
+  share replaces the places per user that the renderer counts in its memory today.
 - Only profiles the user may see can be printed (item 6).
 
 ## 6. Employees and company accounts
@@ -235,21 +233,21 @@ auth User:   + companyOrgId?                                    -- set: the acco
   their personal email. They confirm it explicitly; nothing is created before that.
 - **The email is already taken** (by a personal account or by another company): the invitation is refused, and the
   company sees that the email is in use, not by whom. It can use another email or ask the employee to delete that
-  account themselves (item 14). Both the sending and the accepting of an invitation check this. Verifying a company's
+  account themselves. Both the sending and the accepting of an invitation check this. Verifying a company's
   domain could solve it later (see [Later ideas](#later-ideas)); it is too complex for now.
 - **When an employee leaves,** the company either:
   - **deactivates** the account: sessions are revoked and sign-in is refused, the profiles stay, and a new invitation
     from the company brings the account back;
   - **deletes** it: the account and the employee's profiles are removed for good and the email is free again. The
     employee was warned of this when they joined.
-- **Only the company deletes a company account:** "Delete account" (item 14) is not offered to the employee, who is told
+- **Only the company deletes a company account:** "Delete account" is not offered to the employee, who is told
   to ask the company. Deleting the company deletes its company accounts. The privacy policy and terms describe these
   accounts before the first invitation is sent.
 - **What the employee sees:** the profiles the company shared with them; read-only, or editable with `EDIT` access
   (item 7). Without the permission above they see nothing else of the company.
 - **One access policy** (`canSee` / `canEdit` for a profile and a membership) used by profiles, resumes, printing,
-  tasks and files, instead of checks in each controller. Today every member sees all organization data; this changes
-  it and lands before company batch uploads.
+  find and replace, tasks and files, instead of checks in each controller. Today every member sees all organization
+  data; this changes it and lands before company batch uploads.
 - **Notifications** start in-app (bell with a list). Email comes later: mail is in `auth` today and would move to a
   shared module.
 
@@ -267,7 +265,7 @@ ProfileRevision: id, profileDataId, authorUserId, baseUpdatedAt, content Json,
                  status (PENDING | ACCEPTED | REJECTED), decidedById?, decidedAt?
 ```
 
-- Finding that the company's version has changed builds on the check of item 23.
+- Finding that the company's version has changed builds on the version check of a save (`updatedAt`, 409).
 - With `EDIT` access the employee edits their working copy; saving creates a revision and notifies the company.
 - A profile from the employee's personal account is never linked. They can export it there as JSON and import it into
   the company account themselves.
@@ -361,72 +359,15 @@ Open (international) market through a payment aggregator; the provider is not ch
 (which also handles sales tax/VAT) fits a small team best. The plan model of item 2 should not depend on the
 provider: the provider's webhooks only change `Subscription`.
 
-## 13. Find and replace across profiles
-
-**Done** (#52–#55).
-
-Replace a word or phrase everywhere at once, for example `Microfrontends` with `Micro-Frontends`, instead of opening
-every profile by hand.
-
-- A resume has no text of its own: it shows a profile (`ProfileData.content`). So the replacement runs over the
-  profiles of the organization, and every resume that shows them changes with them.
-- It starts from the list of profiles and searches all of them. The page of saved resumes, out of the menu since item 22,
-  can still narrow it to selected resumes. Two resumes may show the same profile, so the page names the resumes that were
-  not selected but change too.
-- The user enters the text to find and its replacement and sees every match first: the profile, the field, before and
-  after. They can leave out single matches, and nothing is saved until they confirm.
-- A place that already reads as the replacement is left alone: `React` to `React.js` does not make `React.js.js`.
-- Only text is changed: names, summaries, highlights, keywords and the like. Links, emails, dates, the photo and the
-  ids that connect projects to work entries stay as they are.
-- The result passes the same validation as a normal save (length limits included). Either all chosen profiles are saved
-  or none.
-- A profile edited between the preview and the confirmation is not overwritten silently.
-- Once item 6 lands, only profiles the user may edit are searched.
-
-## 14. Account deletion and legal pages
-
-The product stores personal data, so this comes before inviting people.
-
-- **Delete account** in the workplace, confirmed with the password: removes the user and their tokens and codes in
-  `auth`, and the personal organization with its profiles and resumes in `api`. The two databases share no transaction,
-  so the deletion must be safe to repeat after a failure halfway, and a still valid access token must not create the
-  personal organization again.
-  **Done:** `auth` deletes the user and then has `api` delete the data, repeating until it confirms.
-- Backups keep deleted data until they expire (up to 6 months today); the privacy policy says so.
-- Privacy policy and terms on `web` in every site language, linked from the footer and the sign-up form. The policy
-  names the processors: mail, hosting and, from item 10, the model provider.
-  **Done:** `/privacy` and `/terms`; a lawyer has not reviewed the texts yet.
-
 ## 15. Off-site backups and monitoring
 
-- The daily dumps lie in `deploy/backups/`, on the same disk as the database. Copy them, encrypted, to storage outside
-  the server, and try a restore from that copy.
-  **Built:** the `offsite` service copies them to Cloudflare R2 (EU) and reports to Healthchecks.io, which sends an email
-  when a backup fails; `deploy/restore-check.sh` tries the restore. Done once both accounts are set up and that script
-  has passed on the server (`deploy/README.md`, Off-site backups).
-- Decided for the rest: UptimeRobot for the uptime check, Sentry (EU region) for errors.
-- Report errors of the services and the workplace, without resume content in the reports.
-  **Services built:** `api`, `auth` and `renderer` report to Sentry once `SENTRY_DSN` is set (`deploy/README.md`, Error
-  reports). The workplace is next.
-- An uptime check from outside the server that alerts when the site is down, and an alert when a backup fails.
-
-## 16. Print limit per user
-
-**Done.** The renderer prints 2 resumes at once and lets 16 wait, for all users together, so one account could take
-every place.
-
-- A user has one running print and up to 3 waiting, and others are served before their next one. A user gets at most 30
-  PDFs an hour. Over a limit the answer is 429 and the workplace says when to try again.
-- The counters are in the renderer's memory: it is stateless and has one instance. Item 5 replaces them with the queue's
-  fair share, and the plans of item 2 the hourly number.
-
-## 17. Landing page that matches the product
-
-Done: the home, templates, about and FAQ pages describe only what works, with pictures printed by the real templates, a
-"Create a resume" button that opens sign-up, `sitemap.xml`, `robots.txt`, Open Graph tags and `hreflang` links.
-
-Items that change what the site may promise update it in the same PR (see `apps/web/AGENTS.md`): reading a PDF (10),
-resume variants (19), template presets and fonts (3), plans and limits (2).
+- **Off-site copies are built but off.** The `offsite` service logs `not configured` in production, so every backup lies
+  on the same disk as the database. Set up R2, the key pair and Healthchecks.io, then run `deploy/restore-check.sh` on
+  the server (`deploy/README.md`, Off-site backups).
+- **Errors of the services:** `api`, `auth` and `renderer` report to Sentry (EU region) once `SENTRY_DSN` is set
+  (`deploy/README.md`, Error reports). Check that a report arrives from production.
+- **Errors of the workplace** are not reported yet; like the services, without resume content.
+- **Uptime:** an UptimeRobot check from outside the server that alerts when the site is down.
 
 ## 18. Frontend modules and lazy loading
 
@@ -442,7 +383,7 @@ The workplace loads all pages at once: about 1 MB of JavaScript (314 KB gzipped)
 
 ## 19. Resume variants
 
-**Postponed.** It builds on saved resumes, which item 22 took out of the menu: until then a copy of the profile serves
+**Postponed.** It builds on saved resumes, which are out of the menu: until then a copy of the profile serves
 another role. Item 21 does not wait for it.
 
 To aim a resume at another role, a user copies the profile today, and a new phone number has to be changed in every
@@ -453,6 +394,7 @@ copy. Instead a resume keeps its differences from the profile it shows.
 - Entries are referred to by a stable id, not by position. Today not every entry has one.
 - The preview, the PDF and the JSON export apply the differences in the same way.
 - The resume editor shows what differs from the profile and can reset it.
+- Saving a resume does not check for a newer version yet, as saving a profile does; add it when resumes come back.
 
 ## 20. Product analytics
 
@@ -473,43 +415,36 @@ Outsourcing companies send clients resumes that do not reveal the person.
 - The file name and the PDF metadata are anonymized too.
 - The company's logo and contacts on the page.
 
-## 22. Printing straight from profile data
+## 22. A print page of its own
 
-A separate resume tool is more than individuals need now: a template is applied to the profile data and printed.
+Printing starts from a profile today: "Print" in the list or in the editor. This adds an entry to printing itself:
+choose whose profile to print in a select, then the template, then the PDF.
 
-- **First step, done:** "Print" in the list of profiles and in the profile editor opens the templates, their settings, a
-  live preview and the PDF. Nothing is saved on the server; the browser remembers the last template and settings.
-- Saved resumes (pages, API and table) stay but are out of the menu, so nothing is lost and they can come back.
-- **Second step:** an entry to printing of its own: choose whose profile to print in a select, then the template, then the
-  PDF.
+## 25. Feedback
 
-## 23. Save conflicts
+The contact email is only on the site. The workplace gets a visible way to write to us; a `mailto:` link is enough to
+start. It never attaches resume data by itself.
 
-**Done.** A profile open in two tabs or on two devices was saved by whoever came last, and the earlier changes were lost
-without a word.
+## 26. Launch checklist
 
-- A save names the version it started from (`updatedAt`). If the stored profile is newer, `api` answers 409 and changes
-  nothing. The check and the write are one statement, so two saves at once cannot both pass.
-- The editor keeps the unsaved text and lets the user load the stored version or overwrite it knowingly.
-- The version is optional in the `PATCH`, so tabs opened before the release can still save; until they are reloaded
-  they overwrite as before. Renaming from the list sends only the title and the project, no version.
-- Saved resumes are out of the menu (item 22) and can follow later.
+What a check of the product against this plan found on 2026-12-16, besides the items above.
 
-## 24. Profile cap
+**Production settings**
 
-One account can create any number of profiles today.
+- The sign-up captcha is off: `GET /api/auth/captcha` answers `{"siteKey":null}`. Set the Turnstile keys
+  (`deploy/README.md`).
+- Plain `http://` is answered without a redirect: turn on "Always Use HTTPS" in Cloudflare.
+- A lawyer has not reviewed the privacy policy and the terms.
 
-- **10 profiles** per personal organization without a paid plan. It is a fixed number until plans (item 2) replace it.
-- Creating, duplicating and importing all check it; the workplace says why a profile was not created.
-- Profiles that already exist over the cap stay and can be edited.
+**Caching** needs nothing new besides smaller first loads (item 18):
 
-## 25. Feedback and account settings
-
-- **Feedback:** the contact email is only on the site. The workplace gets a visible way to write to us; a `mailto:` link
-  is enough to start. It never attaches resume data by itself.
-- **Password change** on the account page, confirmed with the current password; other sessions are signed out. Today the
-  only way is "Forgot password".
-- **The interface language** moves from the menu to the same page.
+- Scripts, styles and pictures with a hash in the name are cached for a year by the browser and Cloudflare; the pages
+  that name them are checked on every visit, so a release shows at once.
+- The site's pages are built ahead. The renderer keeps compiled templates and the paginator in memory. The workplace
+  asks for the template catalog, the sample resume and the organization once per session. Uploaded photos have a
+  versioned address and are cached for a year.
+- Left uncached on purpose: profiles and lists (another tab or device may have changed them), previews (cheap, and
+  different after every edit) and PDFs (they would put resume data in one more place).
 
 ## Later ideas
 
