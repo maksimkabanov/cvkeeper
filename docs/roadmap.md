@@ -19,24 +19,46 @@ plan agreed before the work starts (see `AGENTS.md`).
 
 ## Order of work
 
-| #  | Item                                                                      | Depends on |
-| -- | ------------------------------------------------------------------------- | ---------- |
-| 1  | [Nonce-based CSP in the renderer](#1-nonce-based-csp-in-the-renderer)    | —          |
-| 2  | [Plans and limits (no payments)](#2-plans-and-limits)                     | —          |
-| 3  | [Template presets and font choice](#3-template-presets)                   | 2          |
-| 4  | [Job queue, file storage, Tasks screen](#4-job-queue-file-storage-and-tasks-screen) | 2 |
-| 5  | [Printing through the queue (single, batch, ZIP)](#5-printing-through-the-queue) | 3, 4 |
-| 6  | [Employees, visibility, access policy, invitations, notifications](#6-employees-and-profile-visibility) | 2 |
-| 7  | [Employee edits as revisions; linked external profiles](#7-employee-revisions-and-linked-profiles) | 6 |
-| 8  | [Custom Handlebars templates](#8-custom-templates)                        | 1, 3       |
-| 9  | [Font manager for companies](#9-font-manager)                             | 4, 8       |
-| 10 | [Reading a resume file with a model](#10-reading-a-resume-file)           | 2, 4       |
-| 11 | [Batch upload (personal: profiles; company: matching)](#11-batch-upload) | 6, 10      |
-| 12 | [Payments](#12-payments)                                                  | 2          |
-| 13 | [Find and replace across profiles](#13-find-and-replace-across-profiles)  | —          |
+Item numbers are permanent names, not the order: the stages below give the order. Individuals come first; the company
+module starts once people use the product and 2–3 outsourcing companies have confirmed what they need.
 
-Items 6–7 and 8–9 do not depend on each other and can swap places. Item 13 depends on nothing and can be built at any
-point.
+| Stage | Item | Depends on |
+| ----- | ---- | ---------- |
+| **0. Ready for people** | [14. Account deletion and legal pages](#14-account-deletion-and-legal-pages) | — |
+| | [15. Off-site backups and monitoring](#15-off-site-backups-and-monitoring) | — |
+| | [16. Print limit per user](#16-print-limit-per-user) | — |
+| | [17. Landing page that matches the product](#17-landing-page-that-matches-the-product) | — |
+| | [18. Frontend modules and lazy loading](#18-frontend-modules-and-lazy-loading) | — |
+| **1. Value for individuals** | [10. Reading a resume file](#10-reading-a-resume-file), first step: one PDF | 14 |
+| | [19. Resume variants](#19-resume-variants) | — |
+| | [3. Template presets and font choice](#3-template-presets) | — |
+| **2. Checking demand** | [2. Plans and limits](#2-plans-and-limits) | — |
+| | [20. Product analytics](#20-product-analytics) | 14 |
+| | [12. Payments](#12-payments), once there is demand | 2 |
+| **3. Companies: the base** | [6. Employees, visibility, access policy, invitations, notifications](#6-employees-and-profile-visibility) | 2, 18 |
+| | [4. Job queue, file storage, Tasks screen](#4-job-queue-file-storage-and-tasks-screen) | 2, 6 |
+| | [5. Printing through the queue (single, batch, ZIP)](#5-printing-through-the-queue) | 3, 4, 6 |
+| | [21. Anonymized company resumes](#21-anonymized-company-resumes) | 6, 19 |
+| **4. Companies: growth** | [11. Batch upload](#11-batch-upload) | 4, 6, 10 |
+| | [7. Employee edits as revisions; linked external profiles](#7-employee-revisions-and-linked-profiles) | 6 |
+| **5. On request** | [1. Nonce-based CSP in the renderer](#1-nonce-based-csp-in-the-renderer) | — |
+| | [8. Custom Handlebars templates](#8-custom-templates) | 1, 3 |
+| | [9. Font manager for companies](#9-font-manager) | 4, 8 |
+| **Done** | [13. Find and replace across profiles](#13-find-and-replace-across-profiles) | — |
+
+Ideas without a place in the order yet are under [Later ideas](#later-ideas).
+
+## One app for every audience
+
+Individuals, companies and, perhaps later, recruiters share one `workplace` and one `api`, split into modules inside:
+the editor, templates, printing and sign-in are the same for all of them, and the server has no memory for more
+services. Item 18 prepares the frontend for it.
+
+- Features are switched by capabilities the server returns for an organization (`employees`, `batchPrint`, ...), not by
+  checks of `type === COMPANY` across the code. `api` enforces them: hiding or lazy loading a page protects nothing.
+- A new audience gets NestJS modules in `api`, not a service of its own.
+- A separate app makes sense when a part gets a public portal, a team with its own releases or a very different
+  interface. Recruiting (candidates, pipeline, consent to data processing) is the likeliest; nothing is planned for it.
 
 ---
 
@@ -45,13 +67,16 @@ point.
 The preview document's CSP allows `script-src 'unsafe-inline'` because the paginator script is inlined. That is fine
 for built-in templates but not once users write templates (item 8): a `<script>` in a template would run.
 
+Needed only before item 8, so it waits for it.
+
 - Generate a nonce per document; the paginator script gets it, the CSP becomes `script-src 'nonce-...'`.
 - Tests: a document whose template holds an inline script or an `on*` handler does not run it (preview and print).
 
 ## 2. Plans and limits
 
 Limits are enforced from the first feature that needs them; payments come later (item 12). Until then a plan is
-assigned by hand.
+assigned by hand. Work that lands before this item (file reading, presets) uses fixed limits, the same for everyone;
+the file reading counter is the first metric of `UsageCounter`.
 
 ```
 Plan:         code, audience (PERSONAL | COMPANY), limits Json
@@ -255,20 +280,30 @@ Companies upload their own fonts and use them in presets and custom templates.
 
 ## 10. Reading a resume file
 
-Turns an uploaded resume (PDF or DOCX) into JSON Resume for a new profile.
+Turns an uploaded resume (PDF or DOCX) into JSON Resume for a new profile. It is built in two steps:
+
+1. **One PDF, without the queue (stage 1).** An ordinary request to `api`: the file stays in memory and is never stored,
+   one file is read at a time, and the result opens in the editor as a draft. A fixed monthly limit per organization and
+   the hourly and daily caps apply from the start. The gateway's read timeout for this route must cover the model's
+   answer. The privacy policy (item 14) is published first.
+2. **Through the queue (with item 11).** Reading becomes a `PARSE` job, which batch uploads need. DOCX comes here at
+   the earliest: how to turn it into something the model reads is still open.
+
+The rules below hold for both steps unless they name the queue or stored files.
 
 - **External model, not local:** the server has no memory to spare for one (see constraints). Claude Haiku 5.5 reads a
   PDF directly and answers in a fixed JSON schema (structured outputs); at roughly 3–6k input and 2–3k output tokens a
   resume costs about $0.002. The privacy policy must name the provider as a processor of uploaded resumes.
 - A `ResumeExtractor` interface keeps the provider replaceable (for example by a local OpenAI-compatible server on
   other hardware).
-- A `PARSE` job in the queue with global concurrency 1. The result is checked with the api's JSON Resume validation.
+- Step 2: a `PARSE` job in the queue with global concurrency 1. In both steps the result is checked with
+  the api's JSON Resume validation.
 - A single upload becomes a draft profile the user reviews in the editor before saving.
 - **Upload limits** (defaults; per plan in item 2): a file is PDF or DOCX (checked by content, not extension), up to
   5 MB and 10 pages; one upload holds up to 20 files and 50 MB; pending files of an organization up to 200 MB. Files
   over a limit are refused at upload with a reason each. The upload endpoint gets its own body limit at the gateway;
   the global 1 MB stays.
-- The uploaded file is deleted right after parsing, whatever the result.
+- Step 2: the stored file is deleted right after parsing, whatever the result.
 - Limits: parses per month by plan, plus hourly and daily caps per user.
 
 ## 11. Batch upload
@@ -294,6 +329,8 @@ provider: the provider's webhooks only change `Subscription`.
 
 ## 13. Find and replace across profiles
 
+**Done** (#52–#55).
+
 Replace a word or phrase everywhere at once, for example `Microfrontends` with `Micro-Frontends`, instead of opening
 every profile by hand.
 
@@ -312,6 +349,90 @@ every profile by hand.
 - A profile edited between the preview and the confirmation is not overwritten silently.
 - Once item 6 lands, only profiles the user may edit are searched.
 
+## 14. Account deletion and legal pages
+
+The product stores personal data, so this comes before inviting people.
+
+- **Delete account** in the workplace, confirmed with the password: removes the user and their tokens and codes in
+  `auth`, and the personal organization with its profiles and resumes in `api`. The two databases share no transaction,
+  so the deletion must be safe to repeat after a failure halfway, and a still valid access token must not create the
+  personal organization again.
+- Backups keep deleted data until they expire (up to 6 months today); the privacy policy says so.
+- Privacy policy and terms on `web` in every site language, linked from the footer and the sign-up form. The policy
+  names the processors: mail, hosting and, from item 10, the model provider.
+
+## 15. Off-site backups and monitoring
+
+- The daily dumps lie in `deploy/backups/`, on the same disk as the database. Copy them, encrypted, to storage outside
+  the server, and try a restore from that copy.
+- Report errors of the services and the workplace, without resume content in the reports.
+- An uptime check from outside the server that alerts when the site is down, and an alert when a backup fails.
+
+## 16. Print limit per user
+
+The renderer prints 2 resumes at once and lets 16 wait, for all users together, so one account can take every place.
+
+- At most one running and a few waiting prints per user, plus an hourly cap; over it the answer is 429 and the workplace
+  says when to try again.
+- Counters in the renderer's memory are enough: it is stateless and has one instance. Item 5 replaces them with the
+  queue's fair share.
+
+## 17. Landing page that matches the product
+
+- Remove or reword what does not exist: saved templates of one's own (until item 3), editing text right in the resume,
+  working without a save button.
+- A "Create a resume" button in the hero, and pictures of real templates.
+- `sitemap.xml`, `robots.txt`, Open Graph tags and `hreflang` links between the languages.
+
+## 18. Frontend modules and lazy loading
+
+The workplace loads all pages at once: about 1 MB of JavaScript (314 KB gzipped). Only the JSON editor is loaded lazily.
+
+- Pages load through `React.lazy`.
+- Code of one audience lives in its own folder (`features/company`, later perhaps `features/recruiting`); shared
+  features stay outside. Audience folders do not import each other, enforced by an ESLint rule.
+- A tab left open over a deploy asks for chunks the new image no longer has: handle `vite:preloadError` with one reload,
+  without losing unsaved edits.
+- The organization moves into the URL (`/workplace/o/:orgId/...`) instead of the personal organization every page
+  assumes today. Old links redirect to the personal one.
+
+## 19. Resume variants
+
+To aim a resume at another role, a user copies the profile today, and a new phone number has to be changed in every
+copy. Instead a resume keeps its differences from the profile it shows.
+
+- A resume may hide sections and entries and have its own label and summary. Everything else comes from the profile, so
+  a change there reaches every variant.
+- Entries are referred to by a stable id, not by position. Today not every entry has one.
+- The preview, the PDF and the JSON export apply the differences in the same way.
+- The resume editor shows what differs from the profile and can reset it.
+
+## 20. Product analytics
+
+Shows where people stop: sign-up, first profile, first resume, first PDF, return after a week.
+
+- Events only, never resume content; preferably without cookies, so no consent banner is needed.
+- The tool must not need another heavy service on the server.
+
+## 21. Anonymized company resumes
+
+Outsourcing companies send clients resumes that do not reveal the person.
+
+- A print option of company organizations: initials or a code instead of the name, no photo, contacts or links, and
+  client names replaced with a description ("a large bank").
+- Names inside free text (summaries, highlights) cannot be found reliably: the user checks the preview before printing.
+- The file name and the PDF metadata are anonymized too.
+- The company's logo and contacts on the page.
+
+## Later ideas
+
+Not planned yet; each needs its own decision before it gets a number.
+
+- **Individuals:** tailoring to a vacancy (missing keywords and suggested edits from its text), translating a profile
+  between ru, en and es, a public link to a resume that can be revoked, tracking which resume went to which company,
+  export to DOCX, sign-in with Google.
+- **Companies:** search for people by skills and years of experience, reminders to update an old profile.
+
 ---
 
 ## Open questions
@@ -320,6 +441,7 @@ every profile by hand.
   and let them copy it, or delete silently?
 - Payment provider (item 12).
 - Final plan limits (item 2): the table above is a starting point.
-- Find and replace (item 13), proposed defaults: ignore case and match whole words, with a switch for each; keep one
-  when a keyword list already holds the replacement; no undo beyond the preview; leave titles of profiles and resumes
-  alone.
+- How to read DOCX files (item 10): convert them to PDF, extract the text, or refuse them.
+- Where the off-site backups go and which services watch errors and uptime (item 15).
+- Which analytics tool to use (item 20).
+- How overrides of a variant behave when the profile entry they refer to changes or is deleted (item 19).
