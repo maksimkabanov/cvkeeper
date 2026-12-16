@@ -45,7 +45,10 @@
     "resetButton": "Save password",
     "backToSignIn": "Back to sign in",
     "errorInvalidCode": "Invalid or expired code",
-    "errorPasswordsDiffer": "Passwords do not match"
+    "errorPasswordsDiffer": "Passwords do not match",
+    "legal": "By signing up you confirm that you are at least 16 and accept the {terms}. How we handle your data: {privacy}.",
+    "termsLink": "terms of use",
+    "privacyLink": "privacy policy"
   },
   "workplace": {
     "title": "Workplace",

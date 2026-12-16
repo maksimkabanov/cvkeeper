@@ -45,7 +45,10 @@
     "resetButton": "Guardar contraseña",
     "backToSignIn": "Volver a iniciar sesión",
     "errorInvalidCode": "Código incorrecto o caducado",
-    "errorPasswordsDiffer": "Las contraseñas no coinciden"
+    "errorPasswordsDiffer": "Las contraseñas no coinciden",
+    "legal": "Al registrarte confirmas que tienes al menos 16 años y aceptas las {terms}. Cómo tratamos tus datos: {privacy}.",
+    "termsLink": "condiciones de uso",
+    "privacyLink": "política de privacidad"
   },
   "workplace": {
     "title": "Espacio de trabajo",
