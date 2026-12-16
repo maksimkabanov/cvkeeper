@@ -433,17 +433,8 @@ What a check of the product against this plan found on 2026-12-16, besides the i
 
 - The sign-up captcha is off: `GET /api/auth/captcha` answers `{"siteKey":null}`. Set the Turnstile keys
   (`deploy/README.md`).
+- Plain `http://` is answered without a redirect: turn on "Always Use HTTPS" in Cloudflare.
 - A lawyer has not reviewed the privacy policy and the terms.
-
-**Code**
-
-- The workplace has no error page of its own: an error while rendering shows the router's default one.
-- Two tabs that renew the session at the same moment send the same refresh token; one of them gets a 401 and may show
-  the sign-in form. Let the tabs take turns (Web Locks).
-- Answers of the site and the workplace lack `Strict-Transport-Security`, `X-Content-Type-Options` and a ban on framing
-  (`frame-ancestors`).
-- Used and expired refresh tokens and email codes are deleted only with the account. Delete them on a schedule.
-- The GIN index on `ProfileData.content` serves no query and is updated on every save of the content: drop it.
 
 **Caching** needs nothing new besides smaller first loads (item 18):
 
