@@ -18,7 +18,11 @@ export const PAGE_CSS = `
   --pg-scale: 1;
 }
 html, body { margin: 0; padding: 0; }
-/* Phone browsers enlarge small text in wide blocks, which breaks the layout. */
+/*
+ * Phone browsers enlarge small text in wide blocks, after the pages are laid
+ * out and more so under \`zoom\`. CSS resets (Tailwind's preflight) turn it off
+ * the same way; this document stands alone and has none.
+ */
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .pg-page {
   position: relative;
