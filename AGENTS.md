@@ -108,6 +108,8 @@ This repository (`cvkeeper`) is a Turborepo monorepo managed with `pnpm`.
 - Unit tests of the paginator: `pnpm --filter @repo/resume-paginator test` (Vitest; the DOM side has no unit tests, check
   page breaks in a browser)
 - Unit tests of the agent guard hook (`.claude/hooks`): `pnpm test:hooks` (Node's test runner; also part of `pnpm test`)
+- Tests of the off-site backup script (`deploy/offsite`): `pnpm test:deploy` (Node's test runner with stand-ins for rclone
+  and age; also part of `pnpm test`)
 - E2E tests (need a running database): `pnpm --filter api test:e2e`
 - Headless Chromium for PDF printing and the renderer's tests (once per machine, after `pnpm install`):
   `pnpm --filter renderer exec playwright-core install chromium-headless-shell`
@@ -128,6 +130,6 @@ This repository (`cvkeeper`) is a Turborepo monorepo managed with `pnpm`.
 - Regenerate the API client after changing controllers or DTOs: `pnpm api:generate`
 - Production: `deploy/docker-compose.yml` on the home server, at https://cvkeeper.maxkab.com via a Cloudflare
   Tunnel. CI pushes arm64 images to GHCR after every green push to `main` and the stack's `deployer` container rolls
-  them out within a minute; setup and operations in `deploy/README.md`. A new app service needs its image in the
+  them out within a minute; setup and operations, off-site backups included, in `deploy/README.md`. A new app service needs its image in the
   `images` matrix of `ci.yml` and a service in `deploy/docker-compose.yml`.
 - Clean build artifacts: `rm -rf apps/*/dist packages/*/dist`

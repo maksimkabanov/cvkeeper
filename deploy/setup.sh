@@ -29,6 +29,14 @@ if [ ! -f .env ]; then
     echo "SMTP_PASS="
     echo "MAIL_FROM=CVKeeper <no-reply@maxkab.com>"
     echo
+    echo "# Off-site backups (deploy/README.md, Off-site backups); while empty, nothing leaves this machine"
+    echo "OFFSITE_S3_ENDPOINT="
+    echo "OFFSITE_S3_BUCKET="
+    echo "OFFSITE_S3_ACCESS_KEY_ID="
+    echo "OFFSITE_S3_SECRET_ACCESS_KEY="
+    echo "OFFSITE_AGE_RECIPIENT="
+    echo "OFFSITE_PING_URL="
+    echo
     echo "# Optional: pin every app image to one build, e.g. sha-<commit>, to roll back"
     echo "# IMAGE_TAG=main"
   } > .env

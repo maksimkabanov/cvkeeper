@@ -80,6 +80,7 @@ jobs:
           - { app: web, context: ., file: apps/web/Dockerfile }
           - { app: workplace, context: ., file: apps/workplace/Dockerfile }
           - { app: gateway, context: apps/gateway, file: apps/gateway/Dockerfile }
+          - { app: offsite, context: deploy/offsite, file: deploy/offsite/Dockerfile }
     steps:
       - uses: actions/checkout@v4
 

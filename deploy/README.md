@@ -8,7 +8,7 @@ Nothing on the server listens to the internet: a Cloudflare Tunnel connects out 
 
 1. A PR is merged into `main`.
 2. CI (`.github/workflows/ci.yml`) builds and tests it, then the `images` job builds arm64 images of `auth`, `api`,
-   `renderer`, `web`, `workplace` and `gateway` and pushes them to GHCR as
+   `renderer`, `web`, `workplace`, `gateway` and `offsite` and pushes them to GHCR as
    `ghcr.io/maksimkabanov/cvkeeper-<app>:main` and `:sha-<commit>`.
 3. The `deployer` container on the server checks every minute: once GHCR has the `sha-<commit>` images of the
    latest `origin/main`, it resets its checkout to that commit, pulls those images and updates every service whose
@@ -33,7 +33,7 @@ seconds on every deploy. `deployer.sh` does a rolling update instead:
 
 Meanwhile a name resolves to both containers: the gateway retries a request on the other one if it hits the stopped
 container (`apps/gateway/nginx.conf`), and `cloudflared` finds both gateways. A second tunnel connector is fine too:
-Cloudflare sends traffic to every connected one. `postgres` and `backup` must never run twice, so they are recreated
+Cloudflare sends traffic to every connected one. `postgres`, `backup` and `offsite` must never run twice, so they are recreated
 the plain way; a change to them still means a short outage.
 
 Two rules follow from it:
@@ -53,6 +53,7 @@ refused connections).
 | ------------- | ------------------------------------------------------------------------------ |
 | `postgres`    | The production database (volume `cvkeeper-prod_postgres_data`), not published   |
 | `backup`      | Daily dumps of `cvkeeper_api` and `cvkeeper_auth` into `deploy/backups/`       |
+| `offsite`     | Encrypted copies of the dumps in S3 storage, see [Off-site backups](#off-site-backups) |
 | `auth`, `api`, `renderer`, `web`, `workplace`, `docs`, `gateway` | The app, as in `docker-compose.prod.yml` |
 | `cloudflared` | The tunnel; sends all its traffic to `http://gateway:80`                       |
 | `deployer`    | Keeps everything above at the latest `main`                                    |
@@ -134,6 +135,65 @@ instance, sends 300 a day for free) works by changing these variables only.
 The stack used to run its own Postfix relay; after upgrading, its queue volume can go:
 `docker volume rm cvkeeper-prod_mail_queue`.
 
+## Off-site backups
+
+`deploy/backups/` is on the same disk as the database. The `offsite` service (`deploy/offsite`) therefore copies the
+newest dump of each database to S3 storage, encrypted with [age](https://age-encryption.org): `daily/` holds every day,
+`monthly/` the first copy of each month. The server has only the public key, so neither it nor the storage can read
+the copies. **Without the private key nobody can, so keep it in a password manager, not on the server.**
+
+Every hour the service checks that a dump younger than 26 hours is complete and stored, and only then calls the
+monitor. When the calls stop, whatever the reason (no dump, no upload, the Mac is off), the monitor sends an email.
+
+Set up once:
+
+1. Cloudflare dashboard > R2 > Create bucket: `cvkeeper-backups`, location **Specify jurisdiction: European Union**.
+2. In the bucket's settings add:
+   - Object lifecycle rules: delete objects with the prefix `daily/` after 35 days, and with `monthly/` after 180 days.
+     The privacy policy promises that deleted data leaves the backups within 6 months, so do not go above that.
+   - A bucket lock rule for all objects, 30 days: not even the server's token can then delete or replace a fresh copy.
+3. R2 > Manage API tokens > Create: **Object Read & Write**, only for this bucket.
+4. At [healthchecks.io](https://healthchecks.io) add a check with period **1 hour** and grace time **6 hours**.
+5. Make the key pair, in a terminal of your own:
+
+   ```bash
+   docker run --rm ghcr.io/maksimkabanov/cvkeeper-offsite:main age-keygen
+   ```
+
+   Save all of it in the password manager. The `age1...` line is the public key.
+6. Put the values into `deploy/.env`:
+
+   ```bash
+   OFFSITE_S3_ENDPOINT=https://<account id>.eu.r2.cloudflarestorage.com
+   OFFSITE_S3_BUCKET=cvkeeper-backups
+   OFFSITE_S3_ACCESS_KEY_ID=...
+   OFFSITE_S3_SECRET_ACCESS_KEY=...
+   OFFSITE_AGE_RECIPIENT=age1...
+   OFFSITE_PING_URL=https://hc-ping.com/<uuid>
+   ```
+
+7. `docker compose up -d --no-deps offsite`, then `docker compose logs offsite`: four lines say `stored`.
+8. Run the check below.
+
+**Check that the copies can be restored**, after the setup and every few months. It restores the newest ones into a
+throwaway database in memory, asks for the private key without storing it, and prints row counts:
+
+```bash
+./restore-check.sh
+```
+
+**When the server is lost:** set the stack up on a new machine (`setup.sh`; new secrets are fine, users only sign in
+again), with the `OFFSITE_*` values of a token for the old bucket. Then fetch a copy of each database, paste the private
+key when `age` waits for it and press Ctrl-D, and restore the file as under [Day to day](#day-to-day):
+
+```bash
+docker compose exec -T offsite offsite cat "$(docker compose exec -T offsite offsite latest cvkeeper_api)" > api.age
+```
+
+```bash
+docker compose run --rm --no-deps -T -v "$PWD:/work:ro" offsite age -d -i - /work/api.age > api.sql.gz
+```
+
 ## Day to day
 
 Run these in `~/cvkeeper-deploy/deploy`:
@@ -145,10 +205,15 @@ Run these in `~/cvkeeper-deploy/deploy`:
   the `sha-<commit>` images of its checkout (a rolling update) on its next deploy.
 - After a change to the `deployer` service itself: `docker compose up -d deployer` (it never recreates itself).
   A change to `deployer.sh` needs nothing: the deployer restarts the script once its checkout has the new version.
-- Restore a dump, e.g. of the api database (stop the apps first with `docker compose stop deployer auth api`):
+- Restore a dump, e.g. of the api database. It goes into an empty database, so the current one is dropped: make sure
+  the dump is good first (`deploy/restore-check.sh` does that for an off-site copy).
 
   ```bash
-  gunzip -c backups/last/cvkeeper_api-latest.sql.gz | docker compose exec -T postgres psql -U cvkeeper -d cvkeeper_api
+  docker compose stop deployer auth api backup
+  docker compose exec -T postgres dropdb -U cvkeeper --force cvkeeper_api
+  docker compose exec -T postgres createdb -U cvkeeper cvkeeper_api
+  gunzip -c backups/last/cvkeeper_api-latest.sql.gz | docker compose exec -T postgres psql -U cvkeeper -d cvkeeper_api -v ON_ERROR_STOP=1
+  docker compose up -d
   ```
 
   A dump also brings back the accounts deleted after it was made. Save their ids from the api database **before**

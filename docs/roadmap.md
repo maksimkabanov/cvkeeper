@@ -367,6 +367,10 @@ The product stores personal data, so this comes before inviting people.
 
 - The daily dumps lie in `deploy/backups/`, on the same disk as the database. Copy them, encrypted, to storage outside
   the server, and try a restore from that copy.
+  **Built:** the `offsite` service copies them to Cloudflare R2 (EU) and reports to Healthchecks.io, which sends an email
+  when a backup fails; `deploy/restore-check.sh` tries the restore. Done once both accounts are set up and that script
+  has passed on the server (`deploy/README.md`, Off-site backups).
+- Decided for the rest: UptimeRobot for the uptime check, Sentry (EU region) for errors.
 - Report errors of the services and the workplace, without resume content in the reports.
 - An uptime check from outside the server that alerts when the site is down, and an alert when a backup fails.
 
@@ -444,6 +448,5 @@ Not planned yet; each needs its own decision before it gets a number.
 - Payment provider (item 12).
 - Final plan limits (item 2): the table above is a starting point.
 - How to read DOCX files (item 10): convert them to PDF, extract the text, or refuse them.
-- Where the off-site backups go and which services watch errors and uptime (item 15).
 - Which analytics tool to use (item 20).
 - How overrides of a variant behave when the profile entry they refer to changes or is deleted (item 19).

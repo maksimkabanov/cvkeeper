@@ -22,8 +22,8 @@ interval=${DEPLOY_INTERVAL:-60}
 health_timeout=${DEPLOY_HEALTH_TIMEOUT:-180}
 # Wait before the old container stops: longer than the gateway caches a name (resolver valid=5s)
 drain=${DEPLOY_DRAIN_SECONDS:-10}
-# A database and its backup job must never run twice
-stop_first=${DEPLOY_STOP_FIRST:-postgres backup}
+# A database and its backup jobs must never run twice
+stop_first=${DEPLOY_STOP_FIRST:-postgres backup offsite}
 
 # The image a service runs (`docker compose config --images` ignores a service argument)
 image_of() {
