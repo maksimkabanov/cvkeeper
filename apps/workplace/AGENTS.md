@@ -21,6 +21,16 @@ The signed-in app (Vite + React, served under `/workplace`). Repository-wide rul
   entries of `LIST_SECTIONS` (`definitions.ts`) drawn by one generic form; `basics`, `work` and `projects` have their
   own files. Add a plain list section as a `LIST_SECTIONS` entry, not a new file.
 
+## Unsaved changes
+
+- A page with a form calls `useUnsavedChanges(dirty)` (`src/features/unsaved`): it asks before a link, "back", a reload
+  or closing the tab drops the changes. Do not add a question of your own to a button that navigates. Only the path
+  counts, so state kept in the query (`?section=`, `?print`) changes freely.
+- The question before a navigation needs the data router of `main.tsx` (`createBrowserRouter`); `BrowserRouter` has no
+  `useBlocker`. After a save that navigates, mark the page saved inside `flushSync` first.
+- An action that drops the page without a navigation (signing out) checks `mayLeave` first.
+- Switching the language loads the page anew: the locale is part of the router's basename.
+
 ## Account
 
 - `/account` (`src/pages/account.tsx`) shows who is signed in and deletes the account after asking for the password

@@ -62,6 +62,7 @@ import { resumeFile } from "../features/profile-data/model/transfer";
 import type { JsonResume, Path, ProfileData } from "../features/profile-data/model/types";
 import { validateResume } from "../features/profile-data/model/validate";
 import { PrintDialog } from "../features/resumes/components/print-dialog";
+import { useUnsavedChanges } from "../features/unsaved/use-unsaved-changes";
 
 /** What would be saved: compared with the last save to tell unsaved changes. */
 const snapshot = (title: string, content: JsonResume) =>
@@ -159,13 +160,7 @@ export function ProfileEditorPage() {
   const dirty = profile !== undefined && (jsonDirty || snapshot(title, content) !== saved);
   const canSave = dirty && !jsonDirty && issues.length === 0 && !titleMissing && !titleTooLong && !saving;
 
-  // Leaving the page or closing the tab with unsaved changes asks first
-  useEffect(() => {
-    if (!dirty) return;
-    const onBeforeUnload = (event: BeforeUnloadEvent) => event.preventDefault();
-    window.addEventListener("beforeunload", onBeforeUnload);
-    return () => window.removeEventListener("beforeunload", onBeforeUnload);
-  }, [dirty]);
+  useUnsavedChanges(dirty);
 
   const save = async () => {
     if (!canSave || !orgId || !profile) return;
@@ -191,22 +186,17 @@ export function ProfileEditorPage() {
 
   useHotkeys([["mod+S", () => void save()]], []);
 
-  const confirmDiscard = (onConfirm: () => void) => {
-    if (!dirty) return onConfirm();
+  const discard = () =>
     modals.openConfirmModal({
       title: tr("profileEditor.unsavedTitle"),
       children: <Text size="sm">{tr("profileEditor.unsavedText")}</Text>,
       labels: { confirm: tr("profileEditor.discard"), cancel: tr("profiles.cancel") },
       confirmProps: { color: "red" },
-      onConfirm,
-    });
-  };
-
-  const discard = () =>
-    confirmDiscard(() => {
-      if (profile) accept(profile);
-      setFormVersion((version) => version + 1);
-      setServerErrors([]);
+      onConfirm: () => {
+        if (profile) accept(profile);
+        setFormVersion((version) => version + 1);
+        setServerErrors([]);
+      },
     });
 
   const onImport = async (file: File | null) => {
@@ -305,7 +295,7 @@ export function ProfileEditorPage() {
                 variant="subtle"
                 color="gray"
                 size="lg"
-                onClick={() => confirmDiscard(() => navigate("/profiles"))}
+                onClick={() => navigate("/profiles")}
                 aria-label={tr("profileEditor.back")}
               >
                 <ArrowLeft size={18} />

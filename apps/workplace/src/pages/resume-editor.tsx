@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import {
   ActionIcon,
@@ -37,6 +38,7 @@ import {
   type ResumeDraft,
   type ResumeSettings,
 } from "../features/resumes/model/settings";
+import { useUnsavedChanges } from "../features/unsaved/use-unsaved-changes";
 
 /** Same limit as `RESUME_TITLE_MAX_LENGTH` of the api. */
 const TITLE_MAX_LENGTH = 200;
@@ -181,12 +183,7 @@ export function ResumeEditorPage() {
   const dirty = draft !== undefined && draftSnapshot(draft, template) !== saved;
   const canSave = valid && dirty && !saving;
 
-  useEffect(() => {
-    if (!dirty) return;
-    const onBeforeUnload = (event: BeforeUnloadEvent) => event.preventDefault();
-    window.addEventListener("beforeunload", onBeforeUnload);
-    return () => window.removeEventListener("beforeunload", onBeforeUnload);
-  }, [dirty]);
+  useUnsavedChanges(dirty);
 
   const setSetting = <K extends keyof ResumeSettings>(key: K, value: ResumeSettings[K]) =>
     setDraft((current) => current && { ...current, settings: { ...current.settings, [key]: value } });
@@ -214,8 +211,8 @@ export function ResumeEditorPage() {
     try {
       if (isNew) {
         const created = await ResumesService.resumesControllerCreate(loaded.orgId, body);
-        // Mark it saved first, so leaving the page does not ask.
-        accept(created, loaded.templates);
+        // Mark it saved before the navigation below, so leaving the page does not ask.
+        flushSync(() => accept(created, loaded.templates));
         notifications.show({ color: "green", message: tr("resumeEditor.created") });
         navigate(`/resumes/${created.id}`, { replace: true });
       } else {

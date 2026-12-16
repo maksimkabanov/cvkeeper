@@ -143,6 +143,12 @@
     "done": "Values changed: {changes}, profiles: {profiles}",
     "stale": "Profiles changed in the meantime, nothing was replaced. Check the matches again."
   },
+  "unsaved": {
+    "title": "Leave without saving?",
+    "text": "Your changes since the last save will be lost.",
+    "leave": "Leave",
+    "stay": "Stay"
+  },
   "profileEditor": {
     "saved": "Saved",
     "saveFailed": "Could not save. Please try again.",

@@ -1,10 +1,10 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
-import { BrowserRouter } from "react-router-dom";
+import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import { MantineProvider } from "@mantine/core";
 import { ModalsProvider } from "@mantine/modals";
 import { Notifications } from "@mantine/notifications";
-import { I18nProvider, useTranslation } from "@repo/i18n";
+import { I18nProvider } from "@repo/i18n";
 import { installRefreshOnUnauthorized } from "@repo/api-client/refresh-on-unauthorized";
 import App from "./App";
 import { theme } from "./theme";
@@ -27,29 +27,23 @@ const getBasename = () => {
   return match ? match[0] : "/workplace";
 };
 
-function AppRouter() {
-  const { locale } = useTranslation();
-  return (
-    <BrowserRouter
-      key={locale}
-      future={{
-        v7_startTransition: true,
-        v7_relativeSplatPath: true,
-      }}
-      basename={getBasename()}
-    >
-      <App />
-    </BrowserRouter>
-  );
-}
+// A data router: only this kind can hold back a navigation (`useUnsavedChanges`).
+const router = createBrowserRouter([{ path: "*", element: <App /> }], {
+  basename: getBasename(),
+  future: { v7_relativeSplatPath: true },
+});
+
+// The locale is part of the router's basename, so another language is another
+// document. The browser then asks about unsaved changes itself (`beforeunload`).
+const openInLanguage = (path: string) => window.location.assign(path);
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <MantineProvider theme={theme} defaultColorScheme="light">
       <ModalsProvider>
         <Notifications position="bottom-right" />
-        <I18nProvider resources={resources}>
-          <AppRouter />
+        <I18nProvider resources={resources} onNavigate={openInLanguage}>
+          <RouterProvider router={router} future={{ v7_startTransition: true }} />
         </I18nProvider>
       </ModalsProvider>
     </MantineProvider>

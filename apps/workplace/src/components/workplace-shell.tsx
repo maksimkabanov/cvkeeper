@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { AuthGuard, useAuth } from "./auth-guard";
 import { useTranslation } from "@repo/i18n";
+import { mayLeave } from "../features/unsaved/ask-to-leave";
 
 type WorkplaceShellProps = {
   children: React.ReactNode;
@@ -42,11 +43,14 @@ function LogoutButton({
   const { t } = useTranslation();
   const { logout } = useAuth();
   const label = t("workplace.logout", "Sign out");
+  const signOut = async () => {
+    if (await mayLeave(t)) await logout();
+  };
 
   return (
     <button
       type="button"
-      onClick={() => void logout()}
+      onClick={() => void signOut()}
       aria-label={iconOnly ? label : undefined}
       title={iconOnly ? label : undefined}
       className={cn(
