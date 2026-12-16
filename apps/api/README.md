@@ -1,0 +1,40 @@
+# api
+
+The core API: organizations, profiles (JSON Resume documents) and resumes. NestJS, Prisma, PostgreSQL.
+
+## Behaviour worth knowing
+
+- **Access.** Every route of user data is under `/api/orgs/:orgId`. A guard checks the membership, and handlers take the
+  organization from it. A stranger gets a 404, which does not reveal that the organization exists.
+- **Validation.** A profile is checked field by field against JSON Resume v1.0.0. Unknown fields are refused at any depth
+  instead of being dropped, so nobody loses data without noticing.
+- **Save conflicts.** `PATCH` takes the `updatedAt` the edit started from. The check, the write and the answer are one
+  statement, so two saves of the same version cannot both pass; the second gets a 409.
+- **Profile limit.** A personal organization holds 10 profiles. New ones take an advisory lock per organization first, so
+  parallel requests cannot pass the limit together.
+- **Lists.** Paged by a cursor on `(updatedAt, id)` with a matching index. Summary fields are read out of the JSONB
+  document in SQL; the document and the photo stay in the database.
+- **Find and replace.** A preview lists every match, then the chosen ones change in one transaction. If a profile was
+  edited in between, nothing is changed.
+- **Deleted accounts.** `auth` orders the deletion through a route the gateway does not expose, with a token made for
+  this purpose only. The id of the deleted user is kept, because their access token stays valid for up to 15 minutes and
+  must not create the data again.
+
+## Why it is built this way
+
+| Choice | Reason | Price |
+| --- | --- | --- |
+| JSONB document instead of tables per section | Always read and saved whole; the format is a standard | Search inside documents needs its own indexes |
+| Optimistic versions instead of locks | Editing takes minutes; a lock would outlive a closed tab | The user has to settle a conflict |
+| Cursors instead of page numbers | Stable while items are added, fast at any depth | No jump to page N |
+| Raw SQL for the summary list | Prisma cannot select parts of a JSON column | One query to maintain by hand |
+
+## Run and test
+
+```bash
+pnpm --filter api dev
+pnpm --filter api test
+```
+
+It listens on port 3002, with Swagger at `/docs`. The HTTP tests boot the real application with an in-memory stand-in for
+Prisma. Conventions for changing the code are in [`AGENTS.md`](AGENTS.md).

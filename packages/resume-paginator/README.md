@@ -1,0 +1,38 @@
+# @repo/resume-paginator
+
+Lays a rendered resume out on A4 pages in the browser. The preview and the PDF run the same code, so a page break on the
+screen is a page break on paper.
+
+## Why not CSS
+
+`break-inside: avoid` takes effect when the browser prints. A preview on the screen cannot show where the pages will end, and
+the template has little say in what happens to a block that is too long.
+
+## How it works
+
+The content is laid out once at page width to be measured, then copied onto pages in order:
+
+1. What fits on the current page stays there.
+2. A block that fits on an empty page moves to the next page whole.
+3. A larger container is split between its children, and a paragraph taller than a page between its lines, with at least two
+   lines on each side.
+4. A heading never stays last on a page: it moves together with the start of what follows.
+
+Measured heights only guide these choices. Each placement is checked against the real page, so nothing overflows because of
+rounding or collapsed margins.
+
+## Structure
+
+- `paginate.ts` is the algorithm. It knows nothing of the DOM and works through the `PaginationHost` interface, so its tests
+  use plain numbers.
+- `dom-host.ts` implements that interface over the DOM.
+- `browser.ts` is the script that `renderer` puts into each document. It waits for fonts and images, makes the pages and
+  reports their number and height with `postMessage`.
+
+Templates steer it with attributes: `data-pg-avoid`, `data-pg-keep` and `data-pg="block"`.
+
+```bash
+pnpm --filter @repo/resume-paginator test
+```
+
+The DOM side has no unit tests of its own; the tests of `renderer` print real pages with it.
