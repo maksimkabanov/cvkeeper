@@ -155,6 +155,12 @@
     "done": "Valores cambiados: {changes}, perfiles: {profiles}",
     "stale": "Los perfiles cambiaron mientras tanto y no se reemplazó nada. Revisa las coincidencias otra vez."
   },
+  "errorPage": {
+    "title": "Esta página ha dejado de funcionar",
+    "text": "Vuelve a cargarla para continuar. Los cambios sin guardar se han perdido.",
+    "reload": "Volver a cargar",
+    "dashboard": "Ir al panel"
+  },
   "unsaved": {
     "title": "¿Salir sin guardar?",
     "text": "Se perderán los cambios desde el último guardado.",
