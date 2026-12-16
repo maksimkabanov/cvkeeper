@@ -36,6 +36,7 @@ The signed-in app (Vite + React, served under `/workplace`). Repository-wide rul
 - The profile editor saves with the `updatedAt` it loaded. After a 409 it keeps the form, loads the stored record and
   opens `SaveConflictDialog`: keep editing, load the stored version, or overwrite it. Overwriting names the version the
   dialog showed, so one saved after it asks again. Never resend without `updatedAt` to get past a 409.
+- The form stays editable while a save runs: the answer must not replace what was typed meanwhile.
 - A stored record equal to the form counts as saved: an earlier save whose answer got lost.
 
 ## Sign-up captcha

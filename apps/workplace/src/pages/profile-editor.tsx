@@ -170,7 +170,11 @@ export function ProfileEditorPage() {
     if (!orgId || !profile) return;
     const sent = { title: title.trim(), content: cleanResume(content) };
     const done = (record: ProfileData) => {
-      accept(record);
+      setProfile(record);
+      setSaved(snapshot(sent.title, sent.content));
+      // What was typed while the request ran stays, as an unsaved change
+      setTitle((current) => (current === title ? sent.title : current));
+      setContent((current) => (current === content ? sent.content : current));
       notifications.show({ color: "green", message: tr("profileEditor.saved") });
     };
     setSaving(true);
