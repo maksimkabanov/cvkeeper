@@ -6,9 +6,11 @@ import {
   CardHeader,
   CardTitle,
 } from "@repo/ui/components/ui/card";
+import { usePageTitle } from "../features/page-title/use-page-title";
 
 export function DashboardPage() {
   const { t, locale } = useTranslation();
+  usePageTitle(t("workplace.dashboard.title"));
 
   const cards = [
     {

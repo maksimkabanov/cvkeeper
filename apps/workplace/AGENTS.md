@@ -27,7 +27,10 @@ The signed-in app (Vite + React, served under `/workplace`). Repository-wide rul
   running scripts; `nginx.conf` picks the file by the address. The texts are `linkPreview` of `src/locales/*.json`, the
   same as `meta.home` of `apps/web/locales/*.json`: change both together. The dev server always has the English head.
 - A new language needs an entry in `PAGES` there and in the `map` of `nginx.conf`.
-- The icons and the sharing pictures are files of `apps/web`, reached through the gateway.
+- The icons and the sharing pictures are files of `apps/web`, reached through the gateway. After changing an icon, raise
+  `ICONS_VERSION` in `localized-pages.ts`, or Cloudflare and browsers keep showing the old one.
+- Every page names its browser tab with `usePageTitle` (`src/features/page-title`): the heading of the page, or the title
+  of the profile or the resume it edits. The sign-in form keeps the title the document was served with.
 
 ## Names of a profile
 

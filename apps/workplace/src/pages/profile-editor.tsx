@@ -36,6 +36,7 @@ import {
   Save,
 } from "lucide-react";
 import { ProfileDataService } from "@repo/api-client";
+import { usePageTitle } from "../features/page-title/use-page-title";
 import {
   downloadText,
   personalOrgId,
@@ -86,6 +87,7 @@ export function ProfileEditorPage() {
   const [profile, setProfile] = useState<ProfileData>();
   const [loadError, setLoadError] = useState<"notFound" | "failed">();
   const [title, setTitle] = useState("");
+  usePageTitle(title);
   const [project, setProject] = useState("");
   const [content, setContent] = useState<JsonResume>({});
   const [saved, setSaved] = useState("");

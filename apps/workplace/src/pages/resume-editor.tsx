@@ -19,6 +19,7 @@ import { useHotkeys } from "@mantine/hooks";
 import { notifications } from "@mantine/notifications";
 import { ArrowLeft, FileDown, Save } from "lucide-react";
 import { ProfileDataService, ResumesService } from "@repo/api-client";
+import { usePageTitle } from "../features/page-title/use-page-title";
 import { downloadBlob, personalOrgId, statusOf } from "../features/profile-data/api";
 import { useProfileT } from "../features/profile-data/i18n";
 import type { ProfileData } from "../features/profile-data/model/types";
@@ -175,6 +176,7 @@ export function ResumeEditorPage() {
   );
 
   const title = draft?.title.trim() ?? "";
+  usePageTitle(isNew ? tr("resumeEditor.newTitle") : title);
   const valid =
     draft !== undefined &&
     title !== "" &&

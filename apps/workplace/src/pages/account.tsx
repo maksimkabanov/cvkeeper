@@ -15,6 +15,7 @@ import { notifications } from "@mantine/notifications";
 import { AuthService } from "@repo/api-client";
 import { LanguageSelector } from "@repo/ui/components/language-selector";
 import { useAuth } from "../components/auth-guard";
+import { usePageTitle } from "../features/page-title/use-page-title";
 import { statusOf } from "../features/profile-data/api";
 import { useProfileT } from "../features/profile-data/i18n";
 
@@ -38,6 +39,7 @@ function problemOf(error: unknown, action: "password" | "delete"): string {
 /** Who is signed in, the interface language, the password and deleting the account. */
 export function AccountPage() {
   const { tr } = useProfileT();
+  usePageTitle(tr("account.title"));
   const [me, setMe] = useState<Me>();
   const [confirming, setConfirming] = useState(false);
 
