@@ -466,6 +466,8 @@
     "save": "Save",
     "downloadPdf": "Download PDF",
     "pdfFailed": "Could not create the PDF. Please try again.",
+    "pdfLimit": "Too many PDFs in a short time. Try again in {minutes} min.",
+    "pdfBusy": "The server is busy printing. Try again in a minute.",
     "created": "Resume created",
     "saved": "Changes saved",
     "saveFailed": "Could not save. Please try again.",

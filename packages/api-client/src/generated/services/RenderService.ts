@@ -95,6 +95,7 @@ export class RenderService {
             mediaType: 'application/json',
             errors: {
                 404: `No template with this id`,
+                429: `The user has too many prints waiting or got too many PDFs within an hour; \`Retry-After\` says in how many seconds to try again`,
                 503: `Too many prints at once, or the print took too long`,
             },
         });
