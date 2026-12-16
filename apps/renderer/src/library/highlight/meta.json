@@ -1,6 +1,6 @@
 {
   "id": "highlight",
-  "fonts": { "inter": ["400", "500", "600", "700"] },
+  "fonts": {},
   "settings": {
     "splitText": false,
     "tagStyle": "pill",

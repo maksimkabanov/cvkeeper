@@ -14,7 +14,10 @@ export const LIBRARY_DIR = join(__dirname, '..', 'library');
 /** `meta.json` of a template. */
 export interface TemplateMeta {
   id: string;
-  /** Font variants to load, per family: `{ "roboto": ["400", "500-italic"] }`. */
+  /**
+   * Font variants to load, per family: `{ "roboto": ["400", "500-italic"] }`.
+   * Empty for a template that uses system fonts, as all built-in ones do.
+   */
   fonts: Record<string, string[]>;
   /** Settings the template offers, with its defaults. */
   settings: TemplateSettings;

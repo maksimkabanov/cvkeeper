@@ -24,7 +24,11 @@ describe('RenderService', () => {
       expect(html).toContain('Alex Morgan');
       expect(html).toContain('Report Viewer');
       expect(html).toContain('Content-Security-Policy');
-      expect(html).toContain('url(/api/render/fonts/');
+      // System fonts only: the page looks the same saved to a file or opened
+      // where the font route is out of reach.
+      expect(html).toContain("font-family: Arial, 'Liberation Sans'");
+      expect(html).not.toContain('@font-face');
+      expect(html).not.toContain('/api/render/fonts/');
       // The paginator and its page styles are inlined.
       expect(html).toContain('class="pg-page pg-measure"');
       expect(html).toContain('cvkeeper:paginated');
