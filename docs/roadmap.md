@@ -303,6 +303,7 @@ every profile by hand.
   the same profile, so each profile lists the resumes that change with it.
 - The user enters the text to find and its replacement and sees every match first: the profile, the field, before and
   after. They can leave out single matches, and nothing is saved until they confirm.
+- A place that already reads as the replacement is left alone: `React` to `React.js` does not make `React.js.js`.
 - Only text is changed: names, summaries, highlights, keywords and the like. Links, emails, dates, the photo and the
   ids that connect projects to work entries stay as they are.
 - The result passes the same validation as a normal save (length limits included). Either all chosen profiles are saved

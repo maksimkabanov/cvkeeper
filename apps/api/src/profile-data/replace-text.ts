@@ -84,28 +84,50 @@ const isObject = (value: unknown): value is Json =>
 
 const WORD_CHAR = /[\p{L}\p{N}\p{M}_]/u;
 
-/** The pattern of the text to find, taken literally. */
-export function findPattern({
-  find,
-  matchCase,
-  wholeWords,
-}: ReplaceOptions): RegExp {
-  let source = find.replace(/[\\^$.*+?()[\]{}|/]/g, '\\$&');
+/** The source of a pattern that finds `text`, taken literally. */
+function literal(text: string, wholeWords: boolean): string {
+  let source = text.replace(/[\\^$.*+?()[\]{}|/]/g, '\\$&');
   if (wholeWords) {
     // An end that is no word character (`.NET`, `C++`) has no word boundary.
     const word = '[\\p{L}\\p{N}\\p{M}_]';
-    const chars = [...find];
+    const chars = [...text];
     if (WORD_CHAR.test(chars[0])) source = `(?<!${word})${source}`;
     if (WORD_CHAR.test(chars[chars.length - 1])) source += `(?!${word})`;
   }
-  return new RegExp(source, matchCase ? 'gu' : 'giu');
+  return source;
 }
 
-/** Cuts a text at the matches of `pattern`. */
-export function segmentsOf(text: string, pattern: RegExp): TextSegment[] {
+/**
+ * The pattern of the text to find. When the replacement holds that text
+ * (`React` in `React.js`), a replacement already in place matches as a whole:
+ * otherwise `React.js` would become `React.js.js`.
+ */
+export function findPattern({
+  find,
+  replacement,
+  matchCase,
+  wholeWords,
+}: ReplaceOptions): RegExp {
+  const flags = matchCase ? 'gu' : 'giu';
+  const source = literal(find, wholeWords);
+  return new RegExp(source, flags).test(replacement)
+    ? new RegExp(`${literal(replacement, wholeWords)}|${source}`, flags)
+    : new RegExp(source, flags);
+}
+
+/**
+ * Cuts a text at the matches of `pattern`. One that already reads as the
+ * replacement is no match: there is nothing to change in it.
+ */
+export function segmentsOf(
+  text: string,
+  pattern: RegExp,
+  replacement: string,
+): TextSegment[] {
   const segments: TextSegment[] = [];
   let end = 0;
   for (const match of text.matchAll(pattern)) {
+    if (match[0] === replacement) continue;
     if (match.index > end) {
       segments.push({ text: text.slice(end, match.index), match: false });
     }
@@ -133,7 +155,7 @@ export function replaceText(
   /** The value after the replacement; undefined when it does not change. */
   const replaced = (value: unknown, path: string) => {
     if (typeof value !== 'string' || (only && !only.has(path))) return;
-    const segments = segmentsOf(value, pattern);
+    const segments = segmentsOf(value, pattern, options.replacement);
     const after = segments
       .map(({ text, match }) => (match ? options.replacement : text))
       .join('');
