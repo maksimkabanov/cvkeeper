@@ -1,5 +1,6 @@
 {
   "$schema": "https://turbo.build/schema.json",
+  "cacheMaxAge": "7d",
   "tasks": {
     "prisma:generate": {
       "inputs": ["schema.prisma", "prisma.config.ts"],
@@ -20,7 +21,9 @@
         "swagger-config.json",
         "$TURBO_ROOT$/apps/api/src/**",
         "$TURBO_ROOT$/apps/auth/src/**",
-        "$TURBO_ROOT$/apps/renderer/src/**"
+        "$TURBO_ROOT$/apps/renderer/src/**",
+        "$TURBO_ROOT$/apps/*/tsconfig.json",
+        "$TURBO_ROOT$/pnpm-lock.yaml"
       ],
       "outputs": [
         "src/generated/**",
@@ -47,15 +50,9 @@
       "outputs": ["dist/**", "src/generated/**"]
     },
     "build": {
-      "dependsOn": ["@repo/api-client#build", "^build"],
+      "dependsOn": ["^build"],
       "inputs": ["$TURBO_DEFAULT$", ".env*"],
-      "outputs": ["dist/**", ".next/**", "!.next/cache/**"]
-    },
-    "web#build": {
-      "dependsOn": ["@repo/api-client#build", "^build"]
-    },
-    "workplace#build": {
-      "dependsOn": ["@repo/api-client#build", "^build"]
+      "outputs": ["dist/**", ".next/**", "!.next/cache/**", "!.next/dev/**"]
     },
     "lint": {
       "dependsOn": ["^lint"]
