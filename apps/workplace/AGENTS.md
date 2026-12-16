@@ -27,7 +27,9 @@ The signed-in app (Vite + React, served under `/workplace`). Repository-wide rul
   (the vacancy it is meant for) and, read from the document, the job title (`basics.label`). `profileHeading`
   (`model/names.ts`) decides what leads: the title for a person, the employee's name for a company.
 - Dialogs suggest a free title (`freeTitle`): "New profile" in the interface language, or the source's title numbered for
-  a copy. `useNameDialog` asks for the names; a copy starts with an empty project.
+  a copy, the file name for an import. `useNameDialog` asks for the names; copies and imports start with an empty
+  project. Titles may repeat: never refuse one for it.
+- A part that is empty is not shown, without a placeholder in its stead.
 - The title and the project are the user's notes: a PDF printed from a profile is named after the person and the job
   title (`profilePdfName`).
 

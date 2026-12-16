@@ -33,7 +33,7 @@ import {
 } from "lucide-react";
 import { ProfileDataService } from "@repo/api-client";
 import { downloadText, personalOrgId, profileLimitOf, statusOf } from "../features/profile-data/api";
-import { useNameDialog } from "../features/profile-data/components/name-dialog";
+import { useNameDialog, type ProfileNames } from "../features/profile-data/components/name-dialog";
 import { useResumeImport } from "../features/profile-data/components/resume-import";
 import { useInfiniteList, type FetchPage } from "../features/lists/infinite-list";
 import { LoadMore } from "../features/lists/load-more";
@@ -41,7 +41,7 @@ import { LIST_SECTIONS } from "../features/profile-data/components/sections";
 import { useProfileT } from "../features/profile-data/i18n";
 import { freeTitle, profileHeading } from "../features/profile-data/model/names";
 import { summaryOf } from "../features/profile-data/model/summary";
-import { resumeFile } from "../features/profile-data/model/transfer";
+import { resumeFile, titleForImport } from "../features/profile-data/model/transfer";
 import type { JsonResume, ProfileDataSummary } from "../features/profile-data/model/types";
 import { PrintDialog, type PrintSource } from "../features/resumes/components/print-dialog";
 
@@ -100,9 +100,11 @@ function ProfileCard({
                 </Badge>
               )}
             </Group>
-            <Text size="sm" c="dimmed" truncate>
-              {heading.details.join(" · ") || tr("profiles.noLabel")}
-            </Text>
+            {heading.details.length > 0 && (
+              <Text size="sm" c="dimmed" truncate>
+                {heading.details.join(" · ")}
+              </Text>
+            )}
           </div>
         </button>
         <Menu position="bottom-end" withinPortal shadow="md">
@@ -230,11 +232,12 @@ export function ProfilesPage() {
     notifications.show({ color: "yellow", message: tr("profiles.limitReached", { limit }) });
   };
 
-  const create = async (title: string, content: JsonResume = {}) => {
+  const create = async ({ title, project }: ProfileNames, content: JsonResume = {}) => {
     if (!orgId) return;
     try {
       const created = await ProfileDataService.profileDataControllerCreate(orgId, {
         title,
+        project,
         content,
       });
       navigate(`/profiles/${created.id}`);
@@ -252,13 +255,22 @@ export function ProfilesPage() {
       confirm: tr("profiles.create"),
       title: freeTitle(tr("profiles.defaultTitle"), titles),
     });
-    if (names) await create(names.title);
+    if (names) await create(names);
   };
 
   const onImport = async (file: File | null) => {
     if (!file) return;
     const imported = await importResume(file);
-    if (imported) await create(imported.title, imported.content);
+    if (!imported) return;
+    const names = await askNames({
+      heading: tr("profiles.importTitle"),
+      confirm: tr("profiles.importConfirm"),
+      title: titleForImport(file.name, tr("profiles.defaultTitle")),
+      project: "",
+    });
+    if (!names) return;
+    imported.showReport();
+    await create(names, imported.content);
   };
 
   const onRename = async (profile: ProfileDataSummary) => {

@@ -244,6 +244,7 @@ export function ProfileEditorPage() {
     if (!file) return;
     const imported = await importResume(file);
     if (!imported) return;
+    imported.showReport();
     modals.openConfirmModal({
       title: tr("profileEditor.import.replaceTitle"),
       children: <Text size="sm">{tr("profileEditor.import.replaceText")}</Text>,

@@ -86,11 +86,8 @@ export function resumeFile(
   };
 }
 
-/** A title for an imported profile: the person and role, else the file name. */
-export function titleForImport(fileName: string, content: JsonResume): string {
-  const { name, label } = content.basics ?? {};
-  const fromResume = [name, label].filter(Boolean).join(" — ");
-  const fromFile = fileName.replace(/\.json$/i, "").trim();
-  const title = fromResume || fromFile || "Imported resume";
+/** The title suggested for an imported profile: its file name, else `fallback`. */
+export function titleForImport(fileName: string, fallback: string): string {
+  const title = fileName.replace(/\.json$/i, "").trim() || fallback;
   return title.slice(0, titleSchema.maxLength ?? title.length);
 }

@@ -159,10 +159,9 @@ describe("resumeFile", () => {
 });
 
 describe("titleForImport", () => {
-  it("uses the name and role, else the file name", () => {
-    expect(
-      titleForImport("cv.json", { basics: { name: "Jane", label: "Dev" } }),
-    ).toBe("Jane — Dev");
-    expect(titleForImport("backend-cv.JSON", {})).toBe("backend-cv");
+  it("suggests the file name, else the fallback", () => {
+    expect(titleForImport("backend-cv.JSON", "New profile")).toBe("backend-cv");
+    expect(titleForImport(".json", "New profile")).toBe("New profile");
+    expect(titleForImport(`${"x".repeat(300)}.json`, "New profile")).toHaveLength(200);
   });
 });
