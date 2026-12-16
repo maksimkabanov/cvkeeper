@@ -25,6 +25,13 @@ export type Organization = $Result.DefaultSelection<Prisma.$OrganizationPayload>
  */
 export type Membership = $Result.DefaultSelection<Prisma.$MembershipPayload>
 /**
+ * Model DeletedUser
+ * A user whose account was deleted. An access token outlives the account by
+ * up to 15 minutes; this row keeps it from creating the personal
+ * organization again.
+ */
+export type DeletedUser = $Result.DefaultSelection<Prisma.$DeletedUserPayload>
+/**
  * Model ProfileData
  * 
  */
@@ -206,6 +213,16 @@ export class PrismaClient<
     * ```
     */
   get membership(): Prisma.MembershipDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.deletedUser`: Exposes CRUD operations for the **DeletedUser** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more DeletedUsers
+    * const deletedUsers = await prisma.deletedUser.findMany()
+    * ```
+    */
+  get deletedUser(): Prisma.DeletedUserDelegate<ExtArgs, ClientOptions>;
 
   /**
    * `prisma.profileData`: Exposes CRUD operations for the **ProfileData** model.
@@ -675,6 +692,7 @@ export namespace Prisma {
   export const ModelName: {
     Organization: 'Organization',
     Membership: 'Membership',
+    DeletedUser: 'DeletedUser',
     ProfileData: 'ProfileData',
     Resume: 'Resume'
   };
@@ -692,7 +710,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "organization" | "membership" | "profileData" | "resume"
+      modelProps: "organization" | "membership" | "deletedUser" | "profileData" | "resume"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -841,6 +859,80 @@ export namespace Prisma {
           count: {
             args: Prisma.MembershipCountArgs<ExtArgs>
             result: $Utils.Optional<MembershipCountAggregateOutputType> | number
+          }
+        }
+      }
+      DeletedUser: {
+        payload: Prisma.$DeletedUserPayload<ExtArgs>
+        fields: Prisma.DeletedUserFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.DeletedUserFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DeletedUserPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.DeletedUserFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DeletedUserPayload>
+          }
+          findFirst: {
+            args: Prisma.DeletedUserFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DeletedUserPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.DeletedUserFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DeletedUserPayload>
+          }
+          findMany: {
+            args: Prisma.DeletedUserFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DeletedUserPayload>[]
+          }
+          create: {
+            args: Prisma.DeletedUserCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DeletedUserPayload>
+          }
+          createMany: {
+            args: Prisma.DeletedUserCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.DeletedUserCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DeletedUserPayload>[]
+          }
+          delete: {
+            args: Prisma.DeletedUserDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DeletedUserPayload>
+          }
+          update: {
+            args: Prisma.DeletedUserUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DeletedUserPayload>
+          }
+          deleteMany: {
+            args: Prisma.DeletedUserDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.DeletedUserUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.DeletedUserUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DeletedUserPayload>[]
+          }
+          upsert: {
+            args: Prisma.DeletedUserUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DeletedUserPayload>
+          }
+          aggregate: {
+            args: Prisma.DeletedUserAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateDeletedUser>
+          }
+          groupBy: {
+            args: Prisma.DeletedUserGroupByArgs<ExtArgs>
+            result: $Utils.Optional<DeletedUserGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.DeletedUserCountArgs<ExtArgs>
+            result: $Utils.Optional<DeletedUserCountAggregateOutputType> | number
           }
         }
       }
@@ -1117,6 +1209,7 @@ export namespace Prisma {
   export type GlobalOmitConfig = {
     organization?: OrganizationOmit
     membership?: MembershipOmit
+    deletedUser?: DeletedUserOmit
     profileData?: ProfileDataOmit
     resume?: ResumeOmit
   }
@@ -3477,6 +3570,967 @@ export namespace Prisma {
 
 
   /**
+   * Model DeletedUser
+   */
+
+  export type AggregateDeletedUser = {
+    _count: DeletedUserCountAggregateOutputType | null
+    _min: DeletedUserMinAggregateOutputType | null
+    _max: DeletedUserMaxAggregateOutputType | null
+  }
+
+  export type DeletedUserMinAggregateOutputType = {
+    userId: string | null
+    deletedAt: Date | null
+  }
+
+  export type DeletedUserMaxAggregateOutputType = {
+    userId: string | null
+    deletedAt: Date | null
+  }
+
+  export type DeletedUserCountAggregateOutputType = {
+    userId: number
+    deletedAt: number
+    _all: number
+  }
+
+
+  export type DeletedUserMinAggregateInputType = {
+    userId?: true
+    deletedAt?: true
+  }
+
+  export type DeletedUserMaxAggregateInputType = {
+    userId?: true
+    deletedAt?: true
+  }
+
+  export type DeletedUserCountAggregateInputType = {
+    userId?: true
+    deletedAt?: true
+    _all?: true
+  }
+
+  export type DeletedUserAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which DeletedUser to aggregate.
+     */
+    where?: DeletedUserWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of DeletedUsers to fetch.
+     */
+    orderBy?: DeletedUserOrderByWithRelationInput | DeletedUserOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: DeletedUserWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` DeletedUsers from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` DeletedUsers.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned DeletedUsers
+    **/
+    _count?: true | DeletedUserCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: DeletedUserMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: DeletedUserMaxAggregateInputType
+  }
+
+  export type GetDeletedUserAggregateType<T extends DeletedUserAggregateArgs> = {
+        [P in keyof T & keyof AggregateDeletedUser]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateDeletedUser[P]>
+      : GetScalarType<T[P], AggregateDeletedUser[P]>
+  }
+
+
+
+
+  export type DeletedUserGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: DeletedUserWhereInput
+    orderBy?: DeletedUserOrderByWithAggregationInput | DeletedUserOrderByWithAggregationInput[]
+    by: DeletedUserScalarFieldEnum[] | DeletedUserScalarFieldEnum
+    having?: DeletedUserScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: DeletedUserCountAggregateInputType | true
+    _min?: DeletedUserMinAggregateInputType
+    _max?: DeletedUserMaxAggregateInputType
+  }
+
+  export type DeletedUserGroupByOutputType = {
+    userId: string
+    deletedAt: Date
+    _count: DeletedUserCountAggregateOutputType | null
+    _min: DeletedUserMinAggregateOutputType | null
+    _max: DeletedUserMaxAggregateOutputType | null
+  }
+
+  type GetDeletedUserGroupByPayload<T extends DeletedUserGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<DeletedUserGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof DeletedUserGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], DeletedUserGroupByOutputType[P]>
+            : GetScalarType<T[P], DeletedUserGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type DeletedUserSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    userId?: boolean
+    deletedAt?: boolean
+  }, ExtArgs["result"]["deletedUser"]>
+
+  export type DeletedUserSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    userId?: boolean
+    deletedAt?: boolean
+  }, ExtArgs["result"]["deletedUser"]>
+
+  export type DeletedUserSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    userId?: boolean
+    deletedAt?: boolean
+  }, ExtArgs["result"]["deletedUser"]>
+
+  export type DeletedUserSelectScalar = {
+    userId?: boolean
+    deletedAt?: boolean
+  }
+
+  export type DeletedUserOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"userId" | "deletedAt", ExtArgs["result"]["deletedUser"]>
+
+  export type $DeletedUserPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "DeletedUser"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      userId: string
+      deletedAt: Date
+    }, ExtArgs["result"]["deletedUser"]>
+    composites: {}
+  }
+
+  type DeletedUserGetPayload<S extends boolean | null | undefined | DeletedUserDefaultArgs> = $Result.GetResult<Prisma.$DeletedUserPayload, S>
+
+  type DeletedUserCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<DeletedUserFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: DeletedUserCountAggregateInputType | true
+    }
+
+  export interface DeletedUserDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['DeletedUser'], meta: { name: 'DeletedUser' } }
+    /**
+     * Find zero or one DeletedUser that matches the filter.
+     * @param {DeletedUserFindUniqueArgs} args - Arguments to find a DeletedUser
+     * @example
+     * // Get one DeletedUser
+     * const deletedUser = await prisma.deletedUser.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends DeletedUserFindUniqueArgs>(args: SelectSubset<T, DeletedUserFindUniqueArgs<ExtArgs>>): Prisma__DeletedUserClient<$Result.GetResult<Prisma.$DeletedUserPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one DeletedUser that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {DeletedUserFindUniqueOrThrowArgs} args - Arguments to find a DeletedUser
+     * @example
+     * // Get one DeletedUser
+     * const deletedUser = await prisma.deletedUser.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends DeletedUserFindUniqueOrThrowArgs>(args: SelectSubset<T, DeletedUserFindUniqueOrThrowArgs<ExtArgs>>): Prisma__DeletedUserClient<$Result.GetResult<Prisma.$DeletedUserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first DeletedUser that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DeletedUserFindFirstArgs} args - Arguments to find a DeletedUser
+     * @example
+     * // Get one DeletedUser
+     * const deletedUser = await prisma.deletedUser.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends DeletedUserFindFirstArgs>(args?: SelectSubset<T, DeletedUserFindFirstArgs<ExtArgs>>): Prisma__DeletedUserClient<$Result.GetResult<Prisma.$DeletedUserPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first DeletedUser that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DeletedUserFindFirstOrThrowArgs} args - Arguments to find a DeletedUser
+     * @example
+     * // Get one DeletedUser
+     * const deletedUser = await prisma.deletedUser.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends DeletedUserFindFirstOrThrowArgs>(args?: SelectSubset<T, DeletedUserFindFirstOrThrowArgs<ExtArgs>>): Prisma__DeletedUserClient<$Result.GetResult<Prisma.$DeletedUserPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more DeletedUsers that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DeletedUserFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all DeletedUsers
+     * const deletedUsers = await prisma.deletedUser.findMany()
+     * 
+     * // Get first 10 DeletedUsers
+     * const deletedUsers = await prisma.deletedUser.findMany({ take: 10 })
+     * 
+     * // Only select the `userId`
+     * const deletedUserWithUserIdOnly = await prisma.deletedUser.findMany({ select: { userId: true } })
+     * 
+     */
+    findMany<T extends DeletedUserFindManyArgs>(args?: SelectSubset<T, DeletedUserFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DeletedUserPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a DeletedUser.
+     * @param {DeletedUserCreateArgs} args - Arguments to create a DeletedUser.
+     * @example
+     * // Create one DeletedUser
+     * const DeletedUser = await prisma.deletedUser.create({
+     *   data: {
+     *     // ... data to create a DeletedUser
+     *   }
+     * })
+     * 
+     */
+    create<T extends DeletedUserCreateArgs>(args: SelectSubset<T, DeletedUserCreateArgs<ExtArgs>>): Prisma__DeletedUserClient<$Result.GetResult<Prisma.$DeletedUserPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many DeletedUsers.
+     * @param {DeletedUserCreateManyArgs} args - Arguments to create many DeletedUsers.
+     * @example
+     * // Create many DeletedUsers
+     * const deletedUser = await prisma.deletedUser.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends DeletedUserCreateManyArgs>(args?: SelectSubset<T, DeletedUserCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many DeletedUsers and returns the data saved in the database.
+     * @param {DeletedUserCreateManyAndReturnArgs} args - Arguments to create many DeletedUsers.
+     * @example
+     * // Create many DeletedUsers
+     * const deletedUser = await prisma.deletedUser.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many DeletedUsers and only return the `userId`
+     * const deletedUserWithUserIdOnly = await prisma.deletedUser.createManyAndReturn({
+     *   select: { userId: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends DeletedUserCreateManyAndReturnArgs>(args?: SelectSubset<T, DeletedUserCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DeletedUserPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a DeletedUser.
+     * @param {DeletedUserDeleteArgs} args - Arguments to delete one DeletedUser.
+     * @example
+     * // Delete one DeletedUser
+     * const DeletedUser = await prisma.deletedUser.delete({
+     *   where: {
+     *     // ... filter to delete one DeletedUser
+     *   }
+     * })
+     * 
+     */
+    delete<T extends DeletedUserDeleteArgs>(args: SelectSubset<T, DeletedUserDeleteArgs<ExtArgs>>): Prisma__DeletedUserClient<$Result.GetResult<Prisma.$DeletedUserPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one DeletedUser.
+     * @param {DeletedUserUpdateArgs} args - Arguments to update one DeletedUser.
+     * @example
+     * // Update one DeletedUser
+     * const deletedUser = await prisma.deletedUser.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends DeletedUserUpdateArgs>(args: SelectSubset<T, DeletedUserUpdateArgs<ExtArgs>>): Prisma__DeletedUserClient<$Result.GetResult<Prisma.$DeletedUserPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more DeletedUsers.
+     * @param {DeletedUserDeleteManyArgs} args - Arguments to filter DeletedUsers to delete.
+     * @example
+     * // Delete a few DeletedUsers
+     * const { count } = await prisma.deletedUser.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends DeletedUserDeleteManyArgs>(args?: SelectSubset<T, DeletedUserDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more DeletedUsers.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DeletedUserUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many DeletedUsers
+     * const deletedUser = await prisma.deletedUser.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends DeletedUserUpdateManyArgs>(args: SelectSubset<T, DeletedUserUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more DeletedUsers and returns the data updated in the database.
+     * @param {DeletedUserUpdateManyAndReturnArgs} args - Arguments to update many DeletedUsers.
+     * @example
+     * // Update many DeletedUsers
+     * const deletedUser = await prisma.deletedUser.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more DeletedUsers and only return the `userId`
+     * const deletedUserWithUserIdOnly = await prisma.deletedUser.updateManyAndReturn({
+     *   select: { userId: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends DeletedUserUpdateManyAndReturnArgs>(args: SelectSubset<T, DeletedUserUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DeletedUserPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one DeletedUser.
+     * @param {DeletedUserUpsertArgs} args - Arguments to update or create a DeletedUser.
+     * @example
+     * // Update or create a DeletedUser
+     * const deletedUser = await prisma.deletedUser.upsert({
+     *   create: {
+     *     // ... data to create a DeletedUser
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the DeletedUser we want to update
+     *   }
+     * })
+     */
+    upsert<T extends DeletedUserUpsertArgs>(args: SelectSubset<T, DeletedUserUpsertArgs<ExtArgs>>): Prisma__DeletedUserClient<$Result.GetResult<Prisma.$DeletedUserPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of DeletedUsers.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DeletedUserCountArgs} args - Arguments to filter DeletedUsers to count.
+     * @example
+     * // Count the number of DeletedUsers
+     * const count = await prisma.deletedUser.count({
+     *   where: {
+     *     // ... the filter for the DeletedUsers we want to count
+     *   }
+     * })
+    **/
+    count<T extends DeletedUserCountArgs>(
+      args?: Subset<T, DeletedUserCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], DeletedUserCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a DeletedUser.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DeletedUserAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends DeletedUserAggregateArgs>(args: Subset<T, DeletedUserAggregateArgs>): Prisma.PrismaPromise<GetDeletedUserAggregateType<T>>
+
+    /**
+     * Group by DeletedUser.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DeletedUserGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends DeletedUserGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: DeletedUserGroupByArgs['orderBy'] }
+        : { orderBy?: DeletedUserGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, DeletedUserGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetDeletedUserGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the DeletedUser model
+   */
+  readonly fields: DeletedUserFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for DeletedUser.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__DeletedUserClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the DeletedUser model
+   */
+  interface DeletedUserFieldRefs {
+    readonly userId: FieldRef<"DeletedUser", 'String'>
+    readonly deletedAt: FieldRef<"DeletedUser", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * DeletedUser findUnique
+   */
+  export type DeletedUserFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DeletedUser
+     */
+    select?: DeletedUserSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DeletedUser
+     */
+    omit?: DeletedUserOmit<ExtArgs> | null
+    /**
+     * Filter, which DeletedUser to fetch.
+     */
+    where: DeletedUserWhereUniqueInput
+  }
+
+  /**
+   * DeletedUser findUniqueOrThrow
+   */
+  export type DeletedUserFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DeletedUser
+     */
+    select?: DeletedUserSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DeletedUser
+     */
+    omit?: DeletedUserOmit<ExtArgs> | null
+    /**
+     * Filter, which DeletedUser to fetch.
+     */
+    where: DeletedUserWhereUniqueInput
+  }
+
+  /**
+   * DeletedUser findFirst
+   */
+  export type DeletedUserFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DeletedUser
+     */
+    select?: DeletedUserSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DeletedUser
+     */
+    omit?: DeletedUserOmit<ExtArgs> | null
+    /**
+     * Filter, which DeletedUser to fetch.
+     */
+    where?: DeletedUserWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of DeletedUsers to fetch.
+     */
+    orderBy?: DeletedUserOrderByWithRelationInput | DeletedUserOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for DeletedUsers.
+     */
+    cursor?: DeletedUserWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` DeletedUsers from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` DeletedUsers.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of DeletedUsers.
+     */
+    distinct?: DeletedUserScalarFieldEnum | DeletedUserScalarFieldEnum[]
+  }
+
+  /**
+   * DeletedUser findFirstOrThrow
+   */
+  export type DeletedUserFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DeletedUser
+     */
+    select?: DeletedUserSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DeletedUser
+     */
+    omit?: DeletedUserOmit<ExtArgs> | null
+    /**
+     * Filter, which DeletedUser to fetch.
+     */
+    where?: DeletedUserWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of DeletedUsers to fetch.
+     */
+    orderBy?: DeletedUserOrderByWithRelationInput | DeletedUserOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for DeletedUsers.
+     */
+    cursor?: DeletedUserWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` DeletedUsers from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` DeletedUsers.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of DeletedUsers.
+     */
+    distinct?: DeletedUserScalarFieldEnum | DeletedUserScalarFieldEnum[]
+  }
+
+  /**
+   * DeletedUser findMany
+   */
+  export type DeletedUserFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DeletedUser
+     */
+    select?: DeletedUserSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DeletedUser
+     */
+    omit?: DeletedUserOmit<ExtArgs> | null
+    /**
+     * Filter, which DeletedUsers to fetch.
+     */
+    where?: DeletedUserWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of DeletedUsers to fetch.
+     */
+    orderBy?: DeletedUserOrderByWithRelationInput | DeletedUserOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing DeletedUsers.
+     */
+    cursor?: DeletedUserWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` DeletedUsers from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` DeletedUsers.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of DeletedUsers.
+     */
+    distinct?: DeletedUserScalarFieldEnum | DeletedUserScalarFieldEnum[]
+  }
+
+  /**
+   * DeletedUser create
+   */
+  export type DeletedUserCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DeletedUser
+     */
+    select?: DeletedUserSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DeletedUser
+     */
+    omit?: DeletedUserOmit<ExtArgs> | null
+    /**
+     * The data needed to create a DeletedUser.
+     */
+    data: XOR<DeletedUserCreateInput, DeletedUserUncheckedCreateInput>
+  }
+
+  /**
+   * DeletedUser createMany
+   */
+  export type DeletedUserCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many DeletedUsers.
+     */
+    data: DeletedUserCreateManyInput | DeletedUserCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * DeletedUser createManyAndReturn
+   */
+  export type DeletedUserCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DeletedUser
+     */
+    select?: DeletedUserSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the DeletedUser
+     */
+    omit?: DeletedUserOmit<ExtArgs> | null
+    /**
+     * The data used to create many DeletedUsers.
+     */
+    data: DeletedUserCreateManyInput | DeletedUserCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * DeletedUser update
+   */
+  export type DeletedUserUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DeletedUser
+     */
+    select?: DeletedUserSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DeletedUser
+     */
+    omit?: DeletedUserOmit<ExtArgs> | null
+    /**
+     * The data needed to update a DeletedUser.
+     */
+    data: XOR<DeletedUserUpdateInput, DeletedUserUncheckedUpdateInput>
+    /**
+     * Choose, which DeletedUser to update.
+     */
+    where: DeletedUserWhereUniqueInput
+  }
+
+  /**
+   * DeletedUser updateMany
+   */
+  export type DeletedUserUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update DeletedUsers.
+     */
+    data: XOR<DeletedUserUpdateManyMutationInput, DeletedUserUncheckedUpdateManyInput>
+    /**
+     * Filter which DeletedUsers to update
+     */
+    where?: DeletedUserWhereInput
+    /**
+     * Limit how many DeletedUsers to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * DeletedUser updateManyAndReturn
+   */
+  export type DeletedUserUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DeletedUser
+     */
+    select?: DeletedUserSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the DeletedUser
+     */
+    omit?: DeletedUserOmit<ExtArgs> | null
+    /**
+     * The data used to update DeletedUsers.
+     */
+    data: XOR<DeletedUserUpdateManyMutationInput, DeletedUserUncheckedUpdateManyInput>
+    /**
+     * Filter which DeletedUsers to update
+     */
+    where?: DeletedUserWhereInput
+    /**
+     * Limit how many DeletedUsers to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * DeletedUser upsert
+   */
+  export type DeletedUserUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DeletedUser
+     */
+    select?: DeletedUserSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DeletedUser
+     */
+    omit?: DeletedUserOmit<ExtArgs> | null
+    /**
+     * The filter to search for the DeletedUser to update in case it exists.
+     */
+    where: DeletedUserWhereUniqueInput
+    /**
+     * In case the DeletedUser found by the `where` argument doesn't exist, create a new DeletedUser with this data.
+     */
+    create: XOR<DeletedUserCreateInput, DeletedUserUncheckedCreateInput>
+    /**
+     * In case the DeletedUser was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<DeletedUserUpdateInput, DeletedUserUncheckedUpdateInput>
+  }
+
+  /**
+   * DeletedUser delete
+   */
+  export type DeletedUserDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DeletedUser
+     */
+    select?: DeletedUserSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DeletedUser
+     */
+    omit?: DeletedUserOmit<ExtArgs> | null
+    /**
+     * Filter which DeletedUser to delete.
+     */
+    where: DeletedUserWhereUniqueInput
+  }
+
+  /**
+   * DeletedUser deleteMany
+   */
+  export type DeletedUserDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which DeletedUsers to delete
+     */
+    where?: DeletedUserWhereInput
+    /**
+     * Limit how many DeletedUsers to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * DeletedUser without action
+   */
+  export type DeletedUserDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DeletedUser
+     */
+    select?: DeletedUserSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DeletedUser
+     */
+    omit?: DeletedUserOmit<ExtArgs> | null
+  }
+
+
+  /**
    * Model ProfileData
    */
 
@@ -5754,6 +6808,14 @@ export namespace Prisma {
   export type MembershipScalarFieldEnum = (typeof MembershipScalarFieldEnum)[keyof typeof MembershipScalarFieldEnum]
 
 
+  export const DeletedUserScalarFieldEnum: {
+    userId: 'userId',
+    deletedAt: 'deletedAt'
+  };
+
+  export type DeletedUserScalarFieldEnum = (typeof DeletedUserScalarFieldEnum)[keyof typeof DeletedUserScalarFieldEnum]
+
+
   export const ProfileDataScalarFieldEnum: {
     id: 'id',
     title: 'title',
@@ -6031,6 +7093,43 @@ export namespace Prisma {
     createdAt?: DateTimeWithAggregatesFilter<"Membership"> | Date | string
   }
 
+  export type DeletedUserWhereInput = {
+    AND?: DeletedUserWhereInput | DeletedUserWhereInput[]
+    OR?: DeletedUserWhereInput[]
+    NOT?: DeletedUserWhereInput | DeletedUserWhereInput[]
+    userId?: StringFilter<"DeletedUser"> | string
+    deletedAt?: DateTimeFilter<"DeletedUser"> | Date | string
+  }
+
+  export type DeletedUserOrderByWithRelationInput = {
+    userId?: SortOrder
+    deletedAt?: SortOrder
+  }
+
+  export type DeletedUserWhereUniqueInput = Prisma.AtLeast<{
+    userId?: string
+    AND?: DeletedUserWhereInput | DeletedUserWhereInput[]
+    OR?: DeletedUserWhereInput[]
+    NOT?: DeletedUserWhereInput | DeletedUserWhereInput[]
+    deletedAt?: DateTimeFilter<"DeletedUser"> | Date | string
+  }, "userId">
+
+  export type DeletedUserOrderByWithAggregationInput = {
+    userId?: SortOrder
+    deletedAt?: SortOrder
+    _count?: DeletedUserCountOrderByAggregateInput
+    _max?: DeletedUserMaxOrderByAggregateInput
+    _min?: DeletedUserMinOrderByAggregateInput
+  }
+
+  export type DeletedUserScalarWhereWithAggregatesInput = {
+    AND?: DeletedUserScalarWhereWithAggregatesInput | DeletedUserScalarWhereWithAggregatesInput[]
+    OR?: DeletedUserScalarWhereWithAggregatesInput[]
+    NOT?: DeletedUserScalarWhereWithAggregatesInput | DeletedUserScalarWhereWithAggregatesInput[]
+    userId?: StringWithAggregatesFilter<"DeletedUser"> | string
+    deletedAt?: DateTimeWithAggregatesFilter<"DeletedUser"> | Date | string
+  }
+
   export type ProfileDataWhereInput = {
     AND?: ProfileDataWhereInput | ProfileDataWhereInput[]
     OR?: ProfileDataWhereInput[]
@@ -6298,6 +7397,41 @@ export namespace Prisma {
     userId?: StringFieldUpdateOperationsInput | string
     role?: EnumMembershipRoleFieldUpdateOperationsInput | $Enums.MembershipRole
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type DeletedUserCreateInput = {
+    userId: string
+    deletedAt?: Date | string
+  }
+
+  export type DeletedUserUncheckedCreateInput = {
+    userId: string
+    deletedAt?: Date | string
+  }
+
+  export type DeletedUserUpdateInput = {
+    userId?: StringFieldUpdateOperationsInput | string
+    deletedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type DeletedUserUncheckedUpdateInput = {
+    userId?: StringFieldUpdateOperationsInput | string
+    deletedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type DeletedUserCreateManyInput = {
+    userId: string
+    deletedAt?: Date | string
+  }
+
+  export type DeletedUserUpdateManyMutationInput = {
+    userId?: StringFieldUpdateOperationsInput | string
+    deletedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type DeletedUserUncheckedUpdateManyInput = {
+    userId?: StringFieldUpdateOperationsInput | string
+    deletedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type ProfileDataCreateInput = {
@@ -6671,6 +7805,21 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedEnumMembershipRoleFilter<$PrismaModel>
     _max?: NestedEnumMembershipRoleFilter<$PrismaModel>
+  }
+
+  export type DeletedUserCountOrderByAggregateInput = {
+    userId?: SortOrder
+    deletedAt?: SortOrder
+  }
+
+  export type DeletedUserMaxOrderByAggregateInput = {
+    userId?: SortOrder
+    deletedAt?: SortOrder
+  }
+
+  export type DeletedUserMinOrderByAggregateInput = {
+    userId?: SortOrder
+    deletedAt?: SortOrder
   }
   export type JsonFilter<$PrismaModel = never> =
     | PatchUndefined<

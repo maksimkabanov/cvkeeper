@@ -1,3 +1,4 @@
+import { UnauthorizedException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { PrismaService } from '../prisma.service';
 import {
@@ -22,10 +23,21 @@ describe('OrganizationsService', () => {
     findUnique: jest.fn(),
     findUniqueOrThrow: jest.fn(),
     create: jest.fn(),
+    deleteMany: jest.fn(),
   };
   const membership = {
     findUnique: jest.fn(),
     findMany: jest.fn(),
+    deleteMany: jest.fn(),
+  };
+  const deletedUser = { findUnique: jest.fn(), upsert: jest.fn() };
+  const $executeRaw = jest.fn();
+  const prisma = {
+    organization,
+    membership,
+    deletedUser,
+    $executeRaw,
+    $transaction: (run: (tx: unknown) => Promise<unknown>) => run(prisma),
   };
 
   beforeEach(async () => {
@@ -34,7 +46,7 @@ describe('OrganizationsService', () => {
     const moduleRef = await Test.createTestingModule({
       providers: [
         OrganizationsService,
-        { provide: PrismaService, useValue: { organization, membership } },
+        { provide: PrismaService, useValue: prisma },
       ],
     }).compile();
 
@@ -67,6 +79,19 @@ describe('OrganizationsService', () => {
       });
     });
 
+    it('refuses a deleted user, checked under the lock', async () => {
+      organization.findUnique.mockResolvedValue(null);
+      deletedUser.findUnique.mockResolvedValue({ userId: USER });
+
+      await expect(service.ensurePersonal(USER)).rejects.toThrow(
+        UnauthorizedException,
+      );
+      expect(organization.create).not.toHaveBeenCalled();
+      expect($executeRaw.mock.invocationCallOrder[0]).toBeLessThan(
+        deletedUser.findUnique.mock.invocationCallOrder[0],
+      );
+    });
+
     it('reads the row of a parallel request that created it first', async () => {
       organization.findUnique.mockResolvedValue(null);
       organization.create.mockRejectedValue(
@@ -91,6 +116,25 @@ describe('OrganizationsService', () => {
 
       await expect(service.ensurePersonal(USER)).rejects.toBe(failure);
       expect(organization.findUniqueOrThrow).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('deleteUserData', () => {
+    it('marks the user deleted and removes their organization and memberships', async () => {
+      await service.deleteUserData(USER);
+
+      expect($executeRaw).toHaveBeenCalledTimes(1);
+      expect(deletedUser.upsert).toHaveBeenCalledWith({
+        where: { userId: USER },
+        create: { userId: USER },
+        update: {},
+      });
+      expect(organization.deleteMany).toHaveBeenCalledWith({
+        where: { personalOwnerId: USER },
+      });
+      expect(membership.deleteMany).toHaveBeenCalledWith({
+        where: { userId: USER },
+      });
     });
   });
 

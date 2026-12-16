@@ -136,6 +136,11 @@ exports.Prisma.MembershipScalarFieldEnum = {
   createdAt: 'createdAt'
 };
 
+exports.Prisma.DeletedUserScalarFieldEnum = {
+  userId: 'userId',
+  deletedAt: 'deletedAt'
+};
+
 exports.Prisma.ProfileDataScalarFieldEnum = {
   id: 'id',
   title: 'title',
@@ -196,6 +201,7 @@ exports.MembershipRole = exports.$Enums.MembershipRole = {
 exports.Prisma.ModelName = {
   Organization: 'Organization',
   Membership: 'Membership',
+  DeletedUser: 'DeletedUser',
   ProfileData: 'ProfileData',
   Resume: 'Resume'
 };

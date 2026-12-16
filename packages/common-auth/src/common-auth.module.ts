@@ -2,6 +2,10 @@ import { Module } from "@nestjs/common";
 import { PassportModule } from "@nestjs/passport";
 import { CommonJwtStrategy } from "./jwt.strategy";
 import { CommonJwtAuthGuard } from "./guards";
+import {
+  AccountDeletionGuard,
+  AccountDeletionStrategy,
+} from "./account-deletion.strategy";
 
 /**
  * Verifies access tokens. Every service imports it; it needs only the
@@ -9,7 +13,12 @@ import { CommonJwtAuthGuard } from "./guards";
  */
 @Module({
   imports: [PassportModule.register({ defaultStrategy: "jwt" })],
-  providers: [CommonJwtStrategy, CommonJwtAuthGuard],
-  exports: [PassportModule, CommonJwtAuthGuard],
+  providers: [
+    CommonJwtStrategy,
+    CommonJwtAuthGuard,
+    AccountDeletionStrategy,
+    AccountDeletionGuard,
+  ],
+  exports: [PassportModule, CommonJwtAuthGuard, AccountDeletionGuard],
 })
 export class CommonAuthModule {}

@@ -57,6 +57,14 @@ model Membership {
   @@index([userId])
 }
 
+/// A user whose account was deleted. An access token outlives the account by
+/// up to 15 minutes; this row keeps it from creating the personal
+/// organization again.
+model DeletedUser {
+  userId    String   @id
+  deletedAt DateTime @default(now())
+}
+
 model ProfileData {
   id          String   @id @default(cuid())
   title       String

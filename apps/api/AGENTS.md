@@ -15,6 +15,16 @@ NestJS core API with Prisma (port 3002). Repository-wide rules are in the root `
 - Protected controllers use `@UseGuards(CommonJwtAuthGuard)` and `@CurrentUserId()` from `@repo/common-auth`; the JWT comes from the `access_token` cookie or a Bearer header.
 - Patterns to follow: `src/profile-data` (CRUD module) and `src/organizations`.
 
+## Deleted accounts
+
+- `DELETE /internal/user-data` is called by `auth` only, when a user deletes their account. Routes under `/internal` are
+  outside `/api`, so the gateway never reaches them; they take only the auth service's own token
+  (`AccountDeletionGuard`), never an access token, and are left out of Swagger.
+- It deletes the personal organization (everything in it must cascade from `Organization`) and the memberships. Data
+  of a company stays. It must stay safe to repeat: `auth` asks until it gets an answer.
+- `DeletedUser` remembers the id, so a still valid access token cannot create the personal organization again. Creating
+  and deleting take the same per-user lock (`lockUser` in `organizations.service.ts`).
+
 ## Lists
 
 - Every list endpoint of something a user can have many of is paged by cursor with `src/pagination/pagination.ts`:
