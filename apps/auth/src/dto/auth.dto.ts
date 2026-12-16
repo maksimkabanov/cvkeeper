@@ -158,6 +158,27 @@ export class DeleteAccountDto {
   password!: string;
 }
 
+export class ChangePasswordDto {
+  @ApiProperty({
+    type: String,
+    description: 'Current password',
+    example: 'password123',
+  })
+  @IsString()
+  @IsNotEmpty()
+  currentPassword!: string;
+
+  @ApiProperty({
+    type: String,
+    description: 'New password',
+    minLength: 6,
+    example: 'newPassword123',
+  })
+  @IsString()
+  @MinLength(6)
+  newPassword!: string;
+}
+
 export class RefreshDto {
   @ApiPropertyOptional({
     type: String,

@@ -518,6 +518,24 @@
   },
   "account": {
     "title": "Cuenta",
+    "wrongPassword": "Contraseña incorrecta",
+    "tooManyAttempts": "Demasiados intentos. Espera un minuto e inténtalo de nuevo.",
+    "language": {
+      "title": "Idioma de la interfaz",
+      "description": "El idioma de la aplicación. El del currículum se elige al imprimirlo."
+    },
+    "password": {
+      "title": "Cambiar la contraseña",
+      "description": "Seguirás con la sesión abierta aquí; en tus otros dispositivos se cerrará en un plazo de 15 minutos.",
+      "current": "Contraseña actual",
+      "new": "Nueva contraseña",
+      "repeat": "Repite la nueva contraseña",
+      "submit": "Cambiar la contraseña",
+      "tooShort": "Al menos {min} caracteres",
+      "differ": "Las contraseñas no coinciden",
+      "failed": "No se pudo cambiar la contraseña. Inténtalo de nuevo.",
+      "done": "Contraseña cambiada."
+    },
     "delete": {
       "title": "Eliminar la cuenta",
       "description": "Elimina tu cuenta, todos los perfiles y todos los currículums. Descarga antes lo que quieras conservar: no se puede deshacer.",
@@ -526,8 +544,6 @@
       "password": "Tu contraseña",
       "cancel": "Cancelar",
       "confirm": "Eliminar para siempre",
-      "wrongPassword": "Contraseña incorrecta",
-      "tooManyAttempts": "Demasiados intentos. Espera un minuto e inténtalo de nuevo.",
       "failed": "No se pudo eliminar la cuenta. Inténtalo de nuevo.",
       "done": "Tu cuenta ha sido eliminada."
     }

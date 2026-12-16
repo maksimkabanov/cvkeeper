@@ -13,25 +13,29 @@ import {
 } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { AuthService } from "@repo/api-client";
+import { LanguageSelector } from "@repo/ui/components/language-selector";
 import { useAuth } from "../components/auth-guard";
 import { statusOf } from "../features/profile-data/api";
 import { useProfileT } from "../features/profile-data/i18n";
 
 type Me = { name: string; email: string };
 
-/** Message key for a deletion that failed. */
-function problemOf(error: unknown): string {
+/** As the api requires of a new password. */
+const PASSWORD_MIN_LENGTH = 6;
+
+/** Message key for a change or a deletion that failed. */
+function problemOf(error: unknown, action: "password" | "delete"): string {
   switch (statusOf(error)) {
     case 403:
-      return "account.delete.wrongPassword";
+      return "account.wrongPassword";
     case 429:
-      return "account.delete.tooManyAttempts";
+      return "account.tooManyAttempts";
     default:
-      return "account.delete.failed";
+      return `account.${action}.failed`;
   }
 }
 
-/** Who is signed in, and deleting the account. */
+/** Who is signed in, the interface language, the password and deleting the account. */
 export function AccountPage() {
   const { tr } = useProfileT();
   const [me, setMe] = useState<Me>();
@@ -54,6 +58,18 @@ export function AccountPage() {
           </Text>
         )}
       </div>
+
+      <Paper withBorder radius="lg" p="md">
+        <Stack gap="sm" align="flex-start">
+          <Title order={4}>{tr("account.language.title")}</Title>
+          <Text size="sm">{tr("account.language.description")}</Text>
+          <LanguageSelector label={tr("account.language.title")} />
+        </Stack>
+      </Paper>
+
+      <Paper withBorder radius="lg" p="md">
+        <ChangePasswordForm email={me?.email} />
+      </Paper>
 
       <Paper withBorder radius="lg" p="md">
         <Stack gap="sm" align="flex-start">
@@ -84,6 +100,84 @@ export function AccountPage() {
   );
 }
 
+function ChangePasswordForm({ email }: { email?: string }) {
+  const { tr } = useProfileT();
+  const [current, setCurrent] = useState("");
+  const [next, setNext] = useState("");
+  const [repeat, setRepeat] = useState("");
+  const [problem, setProblem] = useState<{
+    field: "current" | "next" | "repeat";
+    message: string;
+  }>();
+  const [saving, setSaving] = useState(false);
+
+  const submit = async (event: FormEvent) => {
+    event.preventDefault();
+    if (next.length < PASSWORD_MIN_LENGTH) {
+      return setProblem({ field: "next", message: "account.password.tooShort" });
+    }
+    if (next !== repeat) {
+      return setProblem({ field: "repeat", message: "account.password.differ" });
+    }
+    setSaving(true);
+    setProblem(undefined);
+    try {
+      await AuthService.authControllerChangePassword({
+        currentPassword: current,
+        newPassword: next,
+      });
+      setCurrent("");
+      setNext("");
+      setRepeat("");
+      notifications.show({ color: "green", message: tr("account.password.done") });
+    } catch (error) {
+      setProblem({ field: "current", message: problemOf(error, "password") });
+    } finally {
+      setSaving(false);
+    }
+  };
+  const errorOf = (field: "current" | "next" | "repeat") =>
+    problem?.field === field &&
+    tr(problem.message, { min: PASSWORD_MIN_LENGTH });
+
+  return (
+    <form onSubmit={(event) => void submit(event)}>
+      <Stack gap="sm">
+        <Title order={4}>{tr("account.password.title")}</Title>
+        <Text size="sm">{tr("account.password.description")}</Text>
+        {/* Tells password managers whose password this is */}
+        <input type="text" autoComplete="username" value={email ?? ""} readOnly hidden />
+        <PasswordInput
+          label={tr("account.password.current")}
+          autoComplete="current-password"
+          value={current}
+          onChange={(event) => setCurrent(event.currentTarget.value)}
+          error={errorOf("current")}
+        />
+        <PasswordInput
+          label={tr("account.password.new")}
+          autoComplete="new-password"
+          value={next}
+          onChange={(event) => setNext(event.currentTarget.value)}
+          error={errorOf("next")}
+        />
+        <PasswordInput
+          label={tr("account.password.repeat")}
+          autoComplete="new-password"
+          value={repeat}
+          onChange={(event) => setRepeat(event.currentTarget.value)}
+          error={errorOf("repeat")}
+        />
+        <Group>
+          <Button type="submit" loading={saving} disabled={!current || !next || !repeat}>
+            {tr("account.password.submit")}
+          </Button>
+        </Group>
+      </Stack>
+    </form>
+  );
+}
+
 function DeleteAccountForm({
   email,
   onCancel,
@@ -105,7 +199,7 @@ function DeleteAccountForm({
     try {
       await deleteAccount(password);
     } catch (error) {
-      setProblem(problemOf(error));
+      setProblem(problemOf(error, "delete"));
       setDeleting(false);
       return;
     }
