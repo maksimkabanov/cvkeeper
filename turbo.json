@@ -10,7 +10,12 @@
       "outputs": ["../../packages/api-client/schemas/**"]
     },
     "@repo/api-client#generate": {
-      "dependsOn": ["^generate-swagger", "@repo/common-auth#build", "@repo/resume-paginator#build"],
+      "dependsOn": [
+        "^generate-swagger",
+        "@repo/common-auth#build",
+        "@repo/error-reporting#build",
+        "@repo/resume-paginator#build"
+      ],
       "inputs": [
         "swagger-config.json",
         "$TURBO_ROOT$/apps/api/src/**",
@@ -26,6 +31,10 @@
       ]
     },
     "@repo/common-auth#build": {
+      "dependsOn": [],
+      "outputs": ["dist/**"]
+    },
+    "@repo/error-reporting#build": {
       "dependsOn": [],
       "outputs": ["dist/**"]
     },
