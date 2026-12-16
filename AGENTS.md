@@ -11,6 +11,9 @@ This file holds what applies to the whole repository. Rules of one app or packag
 
 Put a new rule in the nearest file that covers every place it applies to.
 
+The `README.md` of the root and of an app are for people: what it does, why it is built this way and what it costs. When
+a change makes one of their statements untrue, correct it in the same PR; rules stay in `AGENTS.md`.
+
 Planned features, their order and the decisions already made are in [`docs/roadmap.md`](docs/roadmap.md); read the
 item a task belongs to before planning it, and update the roadmap when a decision changes.
 
