@@ -10,6 +10,9 @@ import { configureApp } from '../configure-app';
 import { PrintService } from '../print/print.service';
 import { SAMPLE_RESUME } from './sample-resume';
 
+// The hooks too: closing the app waits for the Chromium that printed
+jest.setTimeout(60_000);
+
 /** Boots the real app; the test stands in for auth and signs tokens. */
 const keys = generateKeyPairSync('rsa', {
   modulusLength: 2048,
@@ -91,7 +94,7 @@ describe('renderer HTTP', () => {
       `attachment; filename="Alex Morgan.pdf"; filename*=UTF-8''Alex%20Morgan.pdf`,
     );
     expect((response.body as Buffer).subarray(0, 5).toString()).toBe('%PDF-');
-  }, 60_000);
+  });
 
   it('tells a user with too many prints when to try again', async () => {
     let finish!: () => void;
