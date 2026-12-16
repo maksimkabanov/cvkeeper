@@ -1,0 +1,165 @@
+// Runs deployer.sh with stand-ins for docker, git and wget, so the tests need neither Docker nor a network.
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { afterEach, beforeEach, test } from "node:test";
+import { fileURLToPath } from "node:url";
+
+const script = fileURLToPath(new URL("./deployer.sh", import.meta.url));
+
+// One service, `web`; its containers are files that hold "<config hash> <image id>". Line N of $ROOT/rounds is what
+// round N sees: the commit of origin/main and the health of a new container.
+const STAND_INS = {
+  apk: "exit 0",
+  git: `case "$*" in
+  *rev-parse*) sed -n "$(cat "$ROOT/round")p" "$ROOT/rounds" | cut -d' ' -f1 ;;
+  *"remote get-url"*) echo https://github.com/owner/repo.git ;;
+esac`,
+  sleep: `[ "$1" = 999 ] || exit 0
+next=$(($(cat "$ROOT/round") + 1)); echo "$next" > "$ROOT/round"
+[ "$next" -le "$(wc -l < "$ROOT/rounds")" ] || kill "$PPID"`,
+  wget: `for url; do :; done
+while [ $# -gt 1 ]; do
+  case "$1" in --post-data) body=$2 ;; --header) echo "$2" >> "$ROOT/headers" ;; esac
+  shift
+done
+echo "$url $body" >> "$ROOT/calls"
+[ ! -e "$ROOT/github-down" ] || exit 1
+echo "{\\"id\\":7,\\"statuses_url\\":\\"https://api.github.com/repos/owner/repo/deployments/7/statuses\\"}"`,
+  docker: `tag=\${IMAGE_TAG:-$(sed -n 's/^IMAGE_TAG=//p' .env)}
+for last; do :; done
+case "$*" in
+  "compose config") printf 'name: test\\nservices:\\n  web:\\n    image: web:%s\\n' "$tag" ;;
+  "compose config --services") printf 'web\\ndeployer\\n' ;;
+  "compose config --hash web") echo "web hash-$tag" ;;
+  "compose config --images") echo "web:$tag" ;;
+  "compose ps --all --quiet web") ls "$ROOT/containers" ;;
+  "compose up"*--scale*) echo "hash-$tag id-web:$tag" > "$ROOT/containers/$tag" ;;
+  "image inspect"*) echo "id-$last" ;;
+  inspect*config-hash*) cat "$ROOT/containers/$last" ;;
+  inspect*State*) echo "running $(sed -n "$(cat "$ROOT/round")p" "$ROOT/rounds" | cut -d' ' -f2)" ;;
+  inspect*) echo "/$last" ;;
+  "rm "*) rm "$ROOT/containers/$last" ;;
+esac`,
+};
+
+let root;
+const at = (...parts) => path.join(root, ...parts);
+
+beforeEach(() => {
+  root = fs.mkdtempSync(path.join(os.tmpdir(), "deployer-"));
+  for (const dir of ["bin", "containers", "deploy"]) fs.mkdirSync(at(dir));
+  for (const [name, body] of Object.entries(STAND_INS)) {
+    fs.writeFileSync(at("bin", name), `#!/bin/sh\n${body}\n`, { mode: 0o755 });
+  }
+  running("old");
+  envFile("GITHUB_DEPLOY_TOKEN=secret");
+});
+
+afterEach(() => fs.rmSync(root, { recursive: true, force: true }));
+
+const envFile = (content) => fs.writeFileSync(at("deploy", ".env"), `${content}\n`);
+const running = (commit) =>
+  fs.writeFileSync(at("containers", `sha-${commit}`), `hash-sha-${commit} id-web:sha-${commit}\n`);
+const containers = () => fs.readdirSync(at("containers"));
+
+function deploy(...rounds) {
+  fs.writeFileSync(at("rounds"), rounds.map((round) => `${round}\n`).join(""));
+  fs.writeFileSync(at("round"), "1\n");
+  const { stdout, signal } = spawnSync("sh", [script], {
+    cwd: at("deploy"),
+    encoding: "utf8",
+    timeout: 20_000,
+    env: {
+      PATH: `${at("bin")}:${process.env.PATH}`,
+      ROOT: root,
+      DEPLOY_INTERVAL: "999",
+      DEPLOY_RETRY_ROUNDS: "0",
+    },
+  });
+  assert.equal(fs.readFileSync(at("round"), "utf8").trim(), String(rounds.length + 1), `${signal}: ${stdout}`);
+  return stdout;
+}
+
+// What GitHub was told: "create <commit>" and the states that followed
+function reports() {
+  if (!fs.existsSync(at("calls"))) return [];
+  return fs
+    .readFileSync(at("calls"), "utf8")
+    .trim()
+    .split("\n")
+    .map((line) => {
+      const [url, body] = [line.slice(0, line.indexOf(" ")), JSON.parse(line.slice(line.indexOf(" ")))];
+      if (url === "https://api.github.com/repos/owner/repo/deployments") return `create ${body.ref}`;
+      assert.equal(url, "https://api.github.com/repos/owner/repo/deployments/7/statuses");
+      return body.state === "failure" ? `failure: ${body.description}` : body.state;
+    });
+}
+
+test("reports a deploy from start to success", () => {
+  deploy("new healthy");
+
+  assert.deepEqual(containers(), ["sha-new"]);
+  assert.deepEqual(reports(), ["create new", "in_progress", "success"]);
+  assert.match(fs.readFileSync(at("headers"), "utf8"), /^Authorization: Bearer secret$/m);
+});
+
+test("reports nothing when there is nothing to change", () => {
+  deploy("old healthy", "old healthy");
+
+  assert.deepEqual(reports(), []);
+});
+
+test("reports a failure with the service, and the next try on the same deployment", () => {
+  deploy("new unhealthy", "new healthy");
+
+  assert.deepEqual(containers(), ["sha-new"]);
+  assert.deepEqual(reports(), [
+    "create new",
+    "in_progress",
+    "failure: Not updated: web",
+    "in_progress",
+    "success",
+  ]);
+});
+
+test("reports each commit as a deployment of its own", () => {
+  deploy("new healthy", "newer healthy");
+
+  assert.deepEqual(reports(), [
+    "create new",
+    "in_progress",
+    "success",
+    "create newer",
+    "in_progress",
+    "success",
+  ]);
+});
+
+test("reports the pinned commit on a rollback", () => {
+  envFile("GITHUB_DEPLOY_TOKEN=secret\nIMAGE_TAG=sha-older");
+  deploy("new healthy");
+
+  assert.deepEqual(containers(), ["sha-older"]);
+  assert.deepEqual(reports(), ["create older", "in_progress", "success"]);
+});
+
+test("deploys without a token and calls nobody", () => {
+  envFile("GITHUB_DEPLOY_TOKEN=");
+  deploy("new healthy");
+
+  assert.deepEqual(containers(), ["sha-new"]);
+  assert.deepEqual(reports(), []);
+});
+
+test("deploys when GitHub does not answer", () => {
+  fs.writeFileSync(at("github-down"), "");
+  const log = deploy("new healthy");
+
+  assert.deepEqual(containers(), ["sha-new"]);
+  assert.match(log, /could not report the deploy to GitHub/);
+  assert.match(log, /up to date/);
+  assert.doesNotMatch(log, /secret/);
+});
