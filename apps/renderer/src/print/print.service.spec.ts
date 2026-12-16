@@ -60,12 +60,14 @@ describe('PrintService', () => {
         await page.waitForFunction(
           "document.documentElement.style.getPropertyValue('--pg-scale')",
         );
-        const pages = (await page.evaluate(`
+        const pages = await page.evaluate<
+          { words: string[]; overflows: boolean }[]
+        >(`
           Array.from(document.querySelectorAll('.pg-pages .pg-body'), (body) => ({
             words: body.textContent.match(/word\\d+/g) ?? [],
             overflows: body.firstElementChild.getBoundingClientRect().bottom >
               body.getBoundingClientRect().bottom + 1,
-          }))`)) as { words: string[]; overflows: boolean }[];
+          }))`);
 
         expect(pages.length).toBeGreaterThan(1);
         // The text starts on the first page: none is left for the name alone.

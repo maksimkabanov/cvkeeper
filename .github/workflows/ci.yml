@@ -49,6 +49,13 @@ jobs:
       - name: Build
         run: pnpm build
 
+      - name: Lint
+        run: pnpm lint
+
+      - name: Check types of the specs
+        # Jest only transpiles them (isolatedModules), so a wrong type passes the tests.
+        run: pnpm check-types
+
       - name: Unit tests
         run: pnpm test
 

@@ -97,7 +97,7 @@ function LegalNotice() {
               key={part}
               href={getLocalizedHref(link[0], locale)}
               target="_blank"
-              rel="noopener"
+              rel="noopener noreferrer"
               className="underline transition-colors hover:text-foreground"
             >
               {link[1]}

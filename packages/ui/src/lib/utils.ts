@@ -1,5 +1,4 @@
 import { CONSTANTS } from "./constants";
-import { defaultLocale } from "@repo/i18n";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 

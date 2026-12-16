@@ -9,7 +9,8 @@ Check the work on this branch and report. Do not commit, push or open a pull req
    Read the untracked files too: the diff does not show them. Stop and say so if the branch is `main` or nothing changed.
 2. **Generated code.** If a controller, a DTO or a `schema.prisma` changed, run the matching generate command from
    `AGENTS.md`. Files that change because of it were out of date: name them in the report.
-3. **Build and tests.** Run `pnpm build`, then `pnpm test`. Send the output to a file in the scratch folder and read only
+3. **Build and tests.** Run `pnpm build`, then `pnpm lint`, `pnpm check-types` and `pnpm test`.
+   Send the output to a file in the scratch folder and read only
    the summary, or the failing part, so a green run costs few tokens. Check the exit code of the command itself, not
    of a `tail` after it.
 4. **Specs.** Every new or changed piece of backend logic needs a `*.spec.ts` next to the code that covers the change.

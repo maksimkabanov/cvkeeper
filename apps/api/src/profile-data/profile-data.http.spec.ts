@@ -489,7 +489,7 @@ describe('organizations, profile-data and resumes HTTP API', () => {
 
     app = configureApp(
       moduleRef.createNestApplication<NestExpressApplication>(),
-    ) as INestApplication<App>;
+    );
     await app.init();
   });
 
@@ -829,9 +829,8 @@ describe('organizations, profile-data and resumes HTTP API', () => {
         .set(asUser('user-a'))
         .expect(200);
 
-      expect(list.items.map((item: { id: string }) => item.id)).toEqual([
-        other.id,
-      ]);
+      const items = list.items as { id: string }[];
+      expect(items.map((item) => item.id)).toEqual([other.id]);
     });
 
     it('links an uploaded photo from the list and serves it', async () => {

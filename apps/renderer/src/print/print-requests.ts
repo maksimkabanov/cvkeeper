@@ -13,9 +13,7 @@ const FONT_PATH = new RegExp(
 );
 
 export type PrintRequest =
-  | { kind: 'document' }
-  | { kind: 'font'; path: string }
-  | { kind: 'blocked' };
+  { kind: 'document' } | { kind: 'font'; path: string } | { kind: 'blocked' };
 
 /**
  * How the print browser answers a request of the page: the document itself,
