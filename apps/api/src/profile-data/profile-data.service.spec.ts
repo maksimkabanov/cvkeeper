@@ -38,7 +38,7 @@ describe('ProfileDataService', () => {
     count: jest.fn(),
     findMany: jest.fn(),
     findFirst: jest.fn(),
-    update: jest.fn(),
+    updateManyAndReturn: jest.fn(),
     delete: jest.fn(),
   };
   const resume = { count: jest.fn() };
@@ -315,25 +315,63 @@ describe('ProfileDataService', () => {
   });
 
   describe('update', () => {
+    const version = record.updatedAt.toISOString();
+
     it('changes only the provided fields', async () => {
-      profileData.findFirst.mockResolvedValue(record);
-      profileData.update.mockResolvedValue({ ...record, title: 'New title' });
+      const renamed = { ...record, title: 'New title' };
+      profileData.updateManyAndReturn.mockResolvedValue([renamed]);
 
-      await service.update(record.id, ORG, { title: 'New title' });
+      await expect(
+        service.update(record.id, ORG, { title: 'New title' }),
+      ).resolves.toEqual(renamed);
 
-      expect(profileData.update).toHaveBeenCalledWith({
-        where: { id: record.id },
+      expect(profileData.updateManyAndReturn).toHaveBeenCalledWith({
+        where: { id: record.id, orgId: ORG },
         data: { title: 'New title' },
       });
     });
 
+    it('checks the version in the statement that writes', async () => {
+      profileData.updateManyAndReturn.mockResolvedValue([record]);
+
+      await service.update(record.id, ORG, {
+        title: 'New title',
+        updatedAt: version,
+      });
+
+      expect(profileData.updateManyAndReturn).toHaveBeenCalledWith({
+        where: { id: record.id, orgId: ORG, updatedAt: record.updatedAt },
+        data: { title: 'New title' },
+      });
+    });
+
+    it('reports a conflict when the stored record is another version', async () => {
+      profileData.updateManyAndReturn.mockResolvedValue([]);
+      profileData.findFirst.mockResolvedValue(record);
+
+      await expect(
+        service.update(record.id, ORG, {
+          title: 'New title',
+          updatedAt: '2026-01-01T00:00:00.000Z',
+        }),
+      ).rejects.toThrow(ConflictException);
+    });
+
     it('does not touch a record of another organization', async () => {
+      profileData.updateManyAndReturn.mockResolvedValue([]);
       profileData.findFirst.mockResolvedValue(null);
 
       await expect(
-        service.update(record.id, OTHER_ORG, { title: 'Hijacked' }),
+        service.update(record.id, OTHER_ORG, {
+          title: 'Hijacked',
+          updatedAt: version,
+        }),
       ).rejects.toThrow(NotFoundException);
-      expect(profileData.update).not.toHaveBeenCalled();
+      expect(profileData.updateManyAndReturn).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: expect.objectContaining({ orgId: OTHER_ORG }) as object,
+        }),
+      );
     });
   });
 

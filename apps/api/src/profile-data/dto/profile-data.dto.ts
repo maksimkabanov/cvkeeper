@@ -1,9 +1,11 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import {
+  IsISO8601,
   IsNotEmpty,
   IsObject,
   IsString,
+  Matches,
   MaxLength,
   ValidateIf,
   ValidateNested,
@@ -58,4 +60,19 @@ export class UpdateProfileDataDto {
   @ValidateNested()
   @Type(() => JsonResumeDto)
   content?: JsonResumeDto;
+
+  @ApiPropertyOptional({
+    type: 'string',
+    format: 'date-time',
+    description:
+      '`updatedAt` of the record the change started from: a record changed since then gets 409 and stays as it is. Without it the change is stored over whatever is there.',
+  })
+  @ValidateIf((_object: object, value: unknown) => value !== undefined)
+  @IsString()
+  @IsISO8601({ strict: true })
+  // ISO 8601 has forms `Date` cannot read, such as 2026-W01
+  @Matches(/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d{1,3})?Z$/, {
+    message: 'updatedAt must be a time in UTC as the api returns it',
+  })
+  updatedAt?: string;
 }

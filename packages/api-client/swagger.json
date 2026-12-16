@@ -1649,6 +1649,11 @@
                         }
                       }
                     ]
+                  },
+                  "updatedAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "`updatedAt` of the record the change started from: a record changed since then gets 409 and stays as it is. Without it the change is stored over whatever is there."
                   }
                 }
               }
@@ -1702,6 +1707,9 @@
           },
           "404": {
             "description": "Profile data not found"
+          },
+          "409": {
+            "description": "The record was changed since the given `updatedAt`"
           }
         },
         "security": [
