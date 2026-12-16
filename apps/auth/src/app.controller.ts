@@ -12,7 +12,9 @@ import {
 import type express from 'express';
 import { ApiTags, ApiOperation, ApiResponse, ApiBody } from '@nestjs/swagger';
 import { AccountService } from './account/account.service';
+import { CaptchaService } from './captcha/captcha.service';
 import {
+  CaptchaConfigDto,
   DeleteAccountDto,
   EmailDto,
   LoginDto,
@@ -45,6 +47,7 @@ export class AuthController {
     private readonly passwordReset: PasswordResetService,
     private readonly tokenService: TokenService,
     private readonly account: AccountService,
+    private readonly captcha: CaptchaService,
   ) {}
 
   /**
@@ -99,6 +102,13 @@ export class AuthController {
     return this.sendSession(res, session);
   }
 
+  @Get('captcha')
+  @ApiOperation({ summary: 'Public settings of the sign-up captcha' })
+  @ApiResponse({ status: 200, type: CaptchaConfigDto })
+  captchaConfig(): CaptchaConfigDto {
+    return { siteKey: this.captcha.siteKey };
+  }
+
   @Post('register')
   @MailRateLimit()
   @ApiBody({ type: RegisterDto })
@@ -112,8 +122,11 @@ export class AuthController {
     description: 'User registered, verification code sent',
     type: RegisterResult,
   })
+  @ApiResponse({ status: 403, description: 'Captcha check failed' })
   @ApiResponse({ status: 409, description: 'Email already registered' })
   async register(@Body() registerDto: RegisterDto): Promise<RegisterResult> {
+    // First, so a bot learns nothing about the email and triggers no mail
+    await this.captcha.verify(registerDto.captchaToken);
     return this.signIn.register(registerDto);
   }
 

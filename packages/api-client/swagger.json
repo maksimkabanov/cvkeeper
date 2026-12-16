@@ -3004,6 +3004,38 @@
         ]
       }
     },
+    "/api/auth/captcha": {
+      "get": {
+        "operationId": "AuthController_captchaConfig",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "siteKey": {
+                      "type": "string",
+                      "nullable": true,
+                      "description": "Cloudflare Turnstile site key; null when the captcha is off"
+                    }
+                  },
+                  "required": [
+                    "siteKey"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "summary": "Public settings of the sign-up captcha",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
     "/api/auth/register": {
       "post": {
         "description": "Creates an account and emails a verification code. Sign-in happens on verify-email.",
@@ -3029,6 +3061,11 @@
                     "type": "string",
                     "example": "password123",
                     "minLength": 6
+                  },
+                  "captchaToken": {
+                    "type": "string",
+                    "description": "Cloudflare Turnstile token; required when `GET /api/auth/captcha` returns a site key",
+                    "maxLength": 2048
                   }
                 },
                 "required": [
@@ -3060,6 +3097,9 @@
                 }
               }
             }
+          },
+          "403": {
+            "description": "Captcha check failed"
           },
           "409": {
             "description": "Email already registered"

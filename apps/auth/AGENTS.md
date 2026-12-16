@@ -9,6 +9,7 @@ NestJS auth service with Prisma (port 3001). The only service that issues tokens
 - `src/sign-in/sign-in.service.ts`: register, email verification, login, current user.
 - `src/password-reset/password-reset.service.ts`: forgot and reset password.
 - `src/tokens/token.service.ts`: issuing sessions, refresh rotation, logout, revoking all of a user's tokens.
+- `src/captcha/captcha.service.ts`: the sign-up captcha.
 - `src/account`: deleting an account, and having `api` delete its data.
 - `src/mail/code-mail.service.ts`: issuing an email code and mailing it.
 
@@ -35,6 +36,15 @@ Specs that exercise several services together (`src/email-flows.spec.ts`, `src/r
 - Codes live in `EmailCode` (SHA-256 hash only), managed by `src/email-codes/email-code.service.ts`: 15 minutes, 5 attempts, one new code per user and purpose a minute.
 - `resend-verification` and `forgot-password` answer success whether or not the account exists; keep it that way.
 - Mail goes over SMTP (`nodemailer`, `src/mail`), configured by `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM`. Without `SMTP_HOST` the emails are only logged, and in production (`NODE_ENV=production`) the service refuses to start. Locally use Mailpit from `docker-compose.dev.yml` (SMTP on `localhost:1025`). Production (`deploy/docker-compose.yml`) sends straight to Resend's SMTP (`deploy/README.md`, Mail).
+
+## Sign-up captcha
+
+- `register` checks a Cloudflare Turnstile token (`captchaToken`) before anything else and answers 403 without a valid
+  one. `GET /api/auth/captcha` gives the form the site key, `null` when the captcha is off.
+- Keys: `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY`, both or neither (then the captcha is off, in production too).
+  `.env.example` has Cloudflare's test keys.
+- When Cloudflare cannot be asked or refuses our secret, the sign-up goes through and the log says so; a refused or
+  missing token never does.
 
 ## Account deletion
 

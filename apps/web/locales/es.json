@@ -322,7 +322,7 @@
         ],
         "items": [
           "Para prestar el servicio en el que te has registrado: tu cuenta, guardar tus perfiles y generar vistas previas y PDF (ejecución de un contrato, artículo 6.1.b del RGPD).",
-          "Para que el servicio funcione y sea seguro: registros, límites de intentos y copias de seguridad (nuestro interés legítimo, artículo 6.1.f del RGPD)."
+          "Para que el servicio funcione y sea seguro: registros, límites de intentos, comprobación contra bots al registrarse y copias de seguridad (nuestro interés legítimo, artículo 6.1.f del RGPD)."
         ]
       },
       {
@@ -333,6 +333,7 @@
         ],
         "items": [
           "Cloudflare: todo el tráfico entre tu navegador y nuestro servidor pasa por su red, que además protege el sitio de ataques. También guarda nuestras copias de seguridad en la Unión Europea, cifradas de modo que no puede leerlas.",
+          "Cloudflare Turnstile: cuando abres el formulario de registro, comprueba que no eres un bot. Para ello Cloudflare recibe tu dirección IP y datos técnicos de tu navegador. Nosotros solo recibimos el resultado.",
           "Resend: entrega nuestros correos, por lo que recibe tu dirección y el texto del mensaje."
         ]
       },

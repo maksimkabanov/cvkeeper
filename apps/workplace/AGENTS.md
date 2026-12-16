@@ -31,6 +31,12 @@ The signed-in app (Vite + React, served under `/workplace`). Repository-wide rul
 - An action that drops the page without a navigation (signing out) checks `mayLeave` first.
 - Switching the language loads the page anew: the locale is part of the router's basename.
 
+## Sign-up captcha
+
+- `SignupCaptcha` (`src/features/captcha`) is Cloudflare Turnstile in the sign-up form. `AuthCard` mounts it only in that
+  mode, so Cloudflare's script loads for nobody else (the privacy policy says so). A token is good for one request:
+  call `reset` after a refused registration.
+
 ## Account
 
 - `/account` (`src/pages/account.tsx`) shows who is signed in and deletes the account after asking for the password

@@ -3,6 +3,7 @@ import { JwtModule } from '@nestjs/jwt';
 import { AccountDeliveryService } from './account/account-delivery.service';
 import { AccountService } from './account/account.service';
 import { AuthController } from './app.controller';
+import { CaptchaService } from './captcha/captcha.service';
 import { HealthController } from './health.controller';
 import { PrismaService } from './prisma.service';
 import { CommonAuthModule } from '@repo/common-auth';
@@ -21,6 +22,7 @@ import { TokenService } from './tokens/token.service';
   providers: [
     AccountService,
     AccountDeliveryService,
+    CaptchaService,
     SignInService,
     PasswordResetService,
     TokenService,

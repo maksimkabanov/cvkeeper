@@ -29,6 +29,10 @@ if [ ! -f .env ]; then
     echo "SMTP_PASS="
     echo "MAIL_FROM=CVKeeper <no-reply@maxkab.com>"
     echo
+    echo "# Cloudflare Turnstile, the sign-up captcha (deploy/README.md, Sign-up captcha); off while both are empty"
+    echo "TURNSTILE_SITE_KEY="
+    echo "TURNSTILE_SECRET_KEY="
+    echo
     echo "# Off-site backups (deploy/README.md, Off-site backups); while empty, nothing leaves this machine"
     echo "OFFSITE_S3_ENDPOINT="
     echo "OFFSITE_S3_BUCKET="
