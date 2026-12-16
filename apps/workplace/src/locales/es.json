@@ -143,6 +143,12 @@
     "done": "Valores cambiados: {changes}, perfiles: {profiles}",
     "stale": "Los perfiles cambiaron mientras tanto y no se reemplazó nada. Revisa las coincidencias otra vez."
   },
+  "unsaved": {
+    "title": "¿Salir sin guardar?",
+    "text": "Se perderán los cambios desde el último guardado.",
+    "leave": "Salir",
+    "stay": "Quedarse"
+  },
   "profileEditor": {
     "saved": "Guardado",
     "saveFailed": "No se pudo guardar. Inténtalo de nuevo.",

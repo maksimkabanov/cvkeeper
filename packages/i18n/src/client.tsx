@@ -49,6 +49,7 @@ export function I18nProvider({
   initialLocale?: Locale;
   resources: Record<Locale, TranslationDictionary>;
   basePath?: string; // Например, "/workplace" для SPA
+  /** Opens the address of another language instead of switching in place. */
   onNavigate?: (newPath: string, newLocale: Locale) => void;
 }) {
   const [locale, setLocaleState] = useState<Locale>(() =>
@@ -75,7 +76,8 @@ export function I18nProvider({
     (newLocale: Locale) => {
       if (!isLocale(newLocale) || newLocale === locale) return;
 
-      setLocaleState(newLocale);
+      // With `onNavigate` the host decides: until it moves, nothing changes
+      if (!onNavigate) setLocaleState(newLocale);
 
       if (typeof window !== "undefined") {
         const cleanBase = basePath.replace(/^\/|\/$/g, "");
