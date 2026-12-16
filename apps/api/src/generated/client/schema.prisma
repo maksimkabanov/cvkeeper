@@ -80,7 +80,6 @@ model ProfileData {
   organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
   resumes      Resume[]
 
-  @@index([content], type: Gin)
   /// Lists are paged newest first: `updatedAt desc, id desc` within an org.
   @@index([orgId, updatedAt(sort: Desc), id(sort: Desc)])
 }
