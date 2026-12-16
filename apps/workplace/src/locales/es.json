@@ -108,20 +108,18 @@
     "inUse": "Hay currículums que usan este perfil. Elimínalos o cámbialos a otros datos primero."
   },
   "profileReplace": {
-    "open": "Buscar y reemplazar",
+    "select": "Seleccionar",
+    "openAll": "Buscar y reemplazar en todos",
+    "openChosen": "Buscar y reemplazar en los seleccionados ({count})",
     "title": "Buscar y reemplazar",
-    "description": "Cambia una palabra o frase en todos tus perfiles a la vez o en los que elijas y, con ello, en todos los currículums que los muestran. Los enlaces, correos, teléfonos y fechas no se tocan.",
+    "description": "Cambia una palabra o frase en los perfiles en los que se basan tus currículums y, con ello, en todos los currículums que los muestran. Los enlaces, correos, teléfonos y fechas no se tocan.",
     "scope": {
-      "label": "Dónde buscar",
-      "all": "En todos los perfiles",
-      "chosen": "En los elegidos",
-      "search": "Buscar perfiles por título",
-      "noProfiles": "No se encontraron perfiles",
-      "resumes": "Currículums: {titles}",
-      "noResumes": "No se usa en ningún currículum",
-      "count": "Perfiles elegidos: {count}",
-      "nothing": "No hay coincidencias en los perfiles elegidos",
-      "gone": "Uno de los perfiles elegidos ya no existe. Elige los perfiles otra vez."
+      "all": "Se busca en todos los perfiles, incluidos los que no se usan en ningún currículum.",
+      "chosen": "Currículums seleccionados: {titles}",
+      "shared": "Estos currículums muestran los mismos perfiles y también cambiarán: {titles}",
+      "nothing": "No hay coincidencias en los currículums seleccionados",
+      "gone": "Uno de los currículums seleccionados ya no existe. Vuelve y selecciona los currículums otra vez.",
+      "changed": "Los currículums seleccionados cambiaron mientras tanto. Revísalos y vuelve a buscar."
     },
     "find": "Buscar",
     "replacement": "Reemplazar por",
