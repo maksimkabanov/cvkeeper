@@ -42,6 +42,7 @@ import {
   statusOf,
   validationMessages,
 } from "../features/profile-data/api";
+import { SaveConflictDialog } from "../features/profile-data/components/save-conflict-dialog";
 import { useResumeImport } from "../features/profile-data/components/resume-import";
 import { ResumeFormProvider } from "../features/profile-data/components/resume-form";
 import {
@@ -51,7 +52,7 @@ import {
   type SectionId,
 } from "../features/profile-data/components/sections";
 import { useProfileT } from "../features/profile-data/i18n";
-import { cleanResume, setAt } from "../features/profile-data/model/document";
+import { cleanResume, sameJson, setAt } from "../features/profile-data/model/document";
 import {
   linkProjects,
   sectionItemCount,
@@ -88,6 +89,8 @@ export function ProfileEditorPage() {
   const [content, setContent] = useState<JsonResume>({});
   const [saved, setSaved] = useState("");
   const [saving, setSaving] = useState(false);
+  /** The stored record a refused save did not know about, while the user decides. */
+  const [conflict, setConflict] = useState<ProfileData>();
   /** Open JSON editors with text not put into `content` yet. */
   const [jsonDrafts, setJsonDrafts] = useState(0);
   /** Changes when `content` is replaced as a whole, to start the form over. */
@@ -158,22 +161,30 @@ export function ProfileEditorPage() {
   const titleMissing = title.trim() === "";
   const jsonDirty = jsonDrafts > 0;
   const dirty = profile !== undefined && (jsonDirty || snapshot(title, content) !== saved);
-  const canSave = dirty && !jsonDirty && issues.length === 0 && !titleMissing && !titleTooLong && !saving;
+  const canSave = dirty && !jsonDirty && issues.length === 0 && !titleMissing && !titleTooLong && !saving && !conflict;
 
   useUnsavedChanges(dirty);
 
-  const save = async () => {
-    if (!canSave || !orgId || !profile) return;
+  /** Saves the form over the version `updatedAt`; a newer stored one opens the conflict dialog. */
+  const store = async (updatedAt: string) => {
+    if (!orgId || !profile) return;
+    const sent = { title: title.trim(), content: cleanResume(content) };
+    const done = (record: ProfileData) => {
+      accept(record);
+      notifications.show({ color: "green", message: tr("profileEditor.saved") });
+    };
     setSaving(true);
     setServerErrors([]);
     try {
-      const updated = await ProfileDataService.profileDataControllerUpdate(profile.id, orgId, {
-        title: title.trim(),
-        content: cleanResume(content),
-      });
-      accept(updated);
-      notifications.show({ color: "green", message: tr("profileEditor.saved") });
+      done(await ProfileDataService.profileDataControllerUpdate(profile.id, orgId, { ...sent, updatedAt }));
     } catch (error) {
+      const stored =
+        statusOf(error) === 409
+          ? await ProfileDataService.profileDataControllerFindOne(profile.id, orgId).catch(() => undefined)
+          : undefined;
+      // The stored text may be this very one: an earlier save whose answer got lost
+      if (stored && sameJson({ title: stored.title, content: stored.content }, sent)) return done(stored);
+      if (stored) return setConflict(stored);
       const messages = validationMessages(error);
       setServerErrors(messages);
       if (messages.length === 0) {
@@ -182,6 +193,24 @@ export function ProfileEditorPage() {
     } finally {
       setSaving(false);
     }
+  };
+
+  const save = async () => {
+    if (canSave && profile) await store(profile.updatedAt);
+  };
+
+  const loadStored = () => {
+    if (!conflict) return;
+    accept(conflict);
+    setFormVersion((version) => version + 1);
+    setConflict(undefined);
+  };
+
+  const overwriteStored = () => {
+    if (!conflict) return;
+    setConflict(undefined);
+    // The version the dialog showed: one saved after it is a conflict again
+    void store(conflict.updatedAt);
   };
 
   useHotkeys([["mod+S", () => void save()]], []);
@@ -280,6 +309,12 @@ export function ProfileEditorPage() {
   return (
     <Stack gap="md" maw={1200}>
       <PrintDialog opened={printOpened} source={printSource} onClose={closePrint} />
+      <SaveConflictDialog
+        storedAt={conflict?.updatedAt}
+        onLoad={loadStored}
+        onOverwrite={overwriteStored}
+        onClose={() => setConflict(undefined)}
+      />
       {/* Toolbar: back, title, state, actions */}
       <Paper
         withBorder

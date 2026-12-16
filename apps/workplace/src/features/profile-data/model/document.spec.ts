@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cleanResume, getAt, moveItem, setAt } from "./document";
+import { cleanResume, getAt, moveItem, sameJson, setAt } from "./document";
 
 describe("getAt / setAt", () => {
   it("reads nested values", () => {
@@ -59,5 +59,27 @@ describe("cleanResume", () => {
 
   it("returns an empty document for nothing", () => {
     expect(cleanResume(undefined)).toEqual({});
+  });
+});
+
+describe("sameJson", () => {
+  it("ignores the order of keys, at any depth", () => {
+    expect(
+      sameJson(
+        { title: "CV", content: { work: [{ name: "Acme", position: "Dev" }] } },
+        { content: { work: [{ position: "Dev", name: "Acme" }] }, title: "CV" },
+      ),
+    ).toBe(true);
+  });
+
+  it.each([
+    ["a changed value", { a: 1 }, { a: 2 }],
+    ["a missing key", { a: 1, b: 2 }, { a: 1 }],
+    ["another key", { a: 1 }, { b: 1 }],
+    ["another order of items", [1, 2], [2, 1]],
+    ["a list and an object", [], {}],
+    ["null and an object", null, {}],
+  ])("tells %s apart", (_name, a, b) => {
+    expect(sameJson(a, b)).toBe(false);
   });
 });
