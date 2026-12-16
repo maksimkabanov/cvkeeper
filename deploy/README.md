@@ -16,7 +16,7 @@ Nothing on the server listens to the internet: a Cloudflare Tunnel connects out 
    migrations on start.
 
 So a merge goes live within a minute or two after CI turns green. `docker compose logs -f deployer` shows each
-deploy. Until then the server keeps the previous commit, compose file included: the compose file and the images
+deploy, and so does GitHub once it is [set up](#deploy-status). Until then the server keeps the previous commit, compose file included: the compose file and the images
 always come from the same commit, so a new healthcheck or variable never meets an image that predates it. If the
 `images` job of a commit fails, the server stays on the previous commit until a later one has its images.
 
@@ -170,6 +170,22 @@ Publish the privacy policy that names Sentry before turning it on. Set up once:
 
 Every event has the tags `service`, `route` and `method`, or `operation` for work outside a request, and `codes` (such as
 Prisma's `P2002`). The release is the image tag, `sha-<commit>`.
+
+## Deploy status
+
+With a token the deployer reports every deploy to GitHub: the repository's **Deployments** page
+(https://github.com/maksimkabanov/cvkeeper/deployments) shows which commit is live, the history, and a deploy that is
+running or has failed, with the services it could not update. The repository is public, so this page is too.
+Without `GITHUB_DEPLOY_TOKEN` nothing is reported; if GitHub does not answer, the deploy goes on and the log says so.
+
+1. GitHub > Settings > Developer settings > Fine-grained tokens > Generate: **Only select repositories**, `cvkeeper`,
+   with the repository permission **Deployments: Read and write** and no other.
+2. In `deploy/.env` set `GITHUB_DEPLOY_TOKEN=<the token>`. Nothing needs a restart: the next deploy is reported.
+
+When the token expires, deploys go on and the log says `could not report the deploy to GitHub`: put a new one in `.env`.
+
+A build that is still running, or a commit whose images failed to build, is not a deploy yet: see the repository's
+Actions page.
 
 ## Off-site backups
 

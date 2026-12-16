@@ -41,6 +41,9 @@ if [ ! -f .env ]; then
     echo "OFFSITE_AGE_RECIPIENT="
     echo "OFFSITE_PING_URL="
     echo
+    echo "# Token for the deploy status on GitHub (deploy/README.md, Deploy status); while empty, nothing is reported"
+    echo "GITHUB_DEPLOY_TOKEN="
+    echo
     echo "# Optional: pin every app image to one build, e.g. sha-<commit>, to roll back"
     echo "# IMAGE_TAG=main"
   } > .env

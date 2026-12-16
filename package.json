@@ -10,7 +10,7 @@
     "check-types": "turbo run check-types",
     "test": "turbo test && pnpm test:hooks && pnpm test:deploy",
     "test:hooks": "node --test .claude/hooks/*.test.mjs",
-    "test:deploy": "node --test deploy/offsite/*.test.mjs",
+    "test:deploy": "node --test deploy/*.test.mjs deploy/offsite/*.test.mjs",
     "keys:generate": "node scripts/generate-jwt-keys.mjs",
     "db:migrate": "pnpm -r --workspace-concurrency=1 db:migrate",
     "db:status": "pnpm -r --workspace-concurrency=1 --no-bail db:status"

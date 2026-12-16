@@ -13,6 +13,8 @@
 # old one, and only once it is healthy does the old one stop. The gateway and the tunnel find both through
 # Docker's DNS in the meantime (apps/gateway/nginx.conf). Services that must not run twice (STOP_FIRST) are
 # stopped first and recreated, as `docker compose up` does.
+#
+# With GITHUB_DEPLOY_TOKEN in .env every deploy also shows in the Deployments of the GitHub repository.
 set -u
 
 log() { echo "$(date -u '+%Y-%m-%dT%H:%M:%SZ') deployer: $*"; }
@@ -24,6 +26,67 @@ health_timeout=${DEPLOY_HEALTH_TIMEOUT:-180}
 drain=${DEPLOY_DRAIN_SECONDS:-10}
 # A database and its backup jobs must never run twice
 stop_first=${DEPLOY_STOP_FIRST:-postgres backup offsite}
+
+# Reports to GitHub (deploy/README.md, Deploy status). GitHub being away must never hold up a deploy: a failed call is
+# only logged. The token is read from .env here, so adding it needs no recreated deployer.
+environment=production
+site_url=https://cvkeeper.maxkab.com
+# The commit last reported and the number GitHub gave its deployment
+reported=""
+deployment=""
+# Whether the current round has changed anything yet
+reporting=""
+
+# The value of a variable in .env
+from_env_file() {
+  sed -n "s/^$1=//p" .env 2>/dev/null | tail -n 1 | tr -d "\"' \r"
+}
+
+# POSTs a JSON body to the repository's deployments API and prints the answer
+github() {
+  token=$(from_env_file GITHUB_DEPLOY_TOKEN)
+  repository=$(git -C .. remote get-url origin | sed -e 's|^.*github\.com[:/]||' -e 's|\.git$||')
+  wget -q -T 10 -O - \
+    --header "Authorization: Bearer $token" \
+    --header "Accept: application/vnd.github+json" \
+    --header "Content-Type: application/json" \
+    --post-data "$2" "https://api.github.com/repos/$repository/deployments$1"
+}
+
+# The commit whose images run: the checkout's, unless .env pins another one
+deployed_commit() {
+  tag=$(from_env_file IMAGE_TAG)
+  case "$tag" in
+    sha-*) echo "${tag#sha-}" ;;
+    *) git -C .. rev-parse HEAD ;;
+  esac
+}
+
+# Sets the state of the current deployment: in_progress, success or failure
+report() {
+  [ -n "$deployment" ] || return 0
+  github "/$deployment/statuses" \
+    "{\"state\":\"$1\",\"description\":\"$2\",\"environment_url\":\"$site_url\"}" >/dev/null \
+    || log "could not report $1 to GitHub"
+}
+
+# Called before the first change of a round, so a round that changes nothing (a restarted deployer) reports nothing.
+# Another try of the same commit continues its deployment.
+report_start() {
+  [ -z "$reporting" ] || return 0
+  reporting=yes
+  [ -n "$(from_env_file GITHUB_DEPLOY_TOKEN)" ] || { deployment=""; return 0; }
+  commit=$(deployed_commit)
+  if [ "$commit" != "$reported" ] || [ -z "$deployment" ]; then
+    reported=$commit
+    # required_contexts: CI has passed, or there would be no images. production_environment: GitHub marks the previous
+    # deployment inactive only in an environment that is not flagged as production.
+    deployment=$(github "" "{\"ref\":\"$commit\",\"environment\":\"$environment\",\"auto_merge\":false,\"required_contexts\":[],\"production_environment\":false}" |
+      sed -n 's|.*/deployments/\([0-9][0-9]*\)/statuses.*|\1|p' | head -n 1)
+    [ -n "$deployment" ] || { log "could not report the deploy to GitHub"; return 0; }
+  fi
+  report in_progress "Updating the services"
+}
 
 # The image a service runs (`docker compose config --images` ignores a service argument)
 image_of() {
@@ -76,9 +139,12 @@ update() {
   done
   # Nothing running yet, or nothing to change: let compose create or restart what is missing
   if [ -z "$old" ] || [ -z "$stale" ]; then
-    docker compose up -d --no-deps "$service" >/dev/null 2>&1 || { log "$service: compose up failed"; return 1; }
+    [ -n "$old" ] || report_start
+    docker compose up -d --no-deps "$service" >/dev/null 2>&1 \
+      || { report_start; log "$service: compose up failed"; return 1; }
     return 0
   fi
+  report_start
 
   case " $stop_first " in
     *" $service "*)
@@ -208,18 +274,21 @@ while true; do
     elif [ "$current" != "$last" ]; then
       skipped=0
       log "deploying $(git -C .. rev-parse --short HEAD)"
-      result=ok
+      reporting=""
+      not_updated=""
       for service in $services; do
-        update "$service" || result=failed
+        update "$service" || not_updated="$not_updated $service"
       done
       remove_orphans "$services"
-      if [ "$result" = ok ]; then
+      if [ -z "$not_updated" ]; then
+        [ -z "$reporting" ] || report success "All services are up to date"
         last=$current
         failed=""
         docker image prune -f >/dev/null
         log "up to date"
       else
         failed=$current
+        report failure "Not updated:$not_updated"
         log "deploy failed, trying again in $retry_rounds rounds or on the next change"
       fi
     fi
