@@ -148,6 +148,25 @@ both keys are set it is off and anyone can sign up.
 The form asks `auth` for the site key, so no image has to be rebuilt. If `auth` cannot reach Cloudflare or the secret
 key is wrong, it lets sign-ups through and logs `Captcha not checked`.
 
+## Error reports
+
+`api`, `auth` and `renderer` report unexpected errors to [Sentry](https://sentry.io), which sends an email about a new
+one. Without `SENTRY_DSN` nothing is sent. The reports hold no user data (root `AGENTS.md`, Error reports): when a
+message is hidden, find it by its time in `docker compose logs <service>`.
+
+Publish the privacy policy that names Sentry before turning it on. Set up once:
+
+1. Create the organization with **Data Storage Location: European Union**. It cannot be changed later.
+2. Organization settings > Security & Privacy: turn on **Prevent Storing of IP Addresses** and **Require Data
+   Scrubber**. They are a second line: the services send neither.
+3. Accept the data processing addendum in the organization's legal settings.
+4. Create a project for Node.js, `cvkeeper-services`, and copy its DSN (Project settings > Client Keys). The host in it
+   must contain `.de.sentry.io`.
+5. In `deploy/.env` set `SENTRY_DSN=<the DSN>`. The deployer applies it within a minute.
+
+Every event has the tags `service`, `route` and `method`, or `operation` for work outside a request, and `codes` (such as
+Prisma's `P2002`). The release is the image tag, `sha-<commit>`.
+
 ## Off-site backups
 
 `deploy/backups/` is on the same disk as the database. The `offsite` service (`deploy/offsite`) therefore copies the

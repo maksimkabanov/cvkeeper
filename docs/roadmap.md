@@ -395,6 +395,8 @@ The product stores personal data, so this comes before inviting people.
   has passed on the server (`deploy/README.md`, Off-site backups).
 - Decided for the rest: UptimeRobot for the uptime check, Sentry (EU region) for errors.
 - Report errors of the services and the workplace, without resume content in the reports.
+  **Services built:** `api`, `auth` and `renderer` report to Sentry once `SENTRY_DSN` is set (`deploy/README.md`, Error
+  reports). The workplace is next.
 - An uptime check from outside the server that alerts when the site is down, and an alert when a backup fails.
 
 ## 16. Print limit per user

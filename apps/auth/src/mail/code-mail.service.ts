@@ -1,4 +1,5 @@
 import { Injectable, Logger, OnApplicationShutdown } from '@nestjs/common';
+import { reportError } from '@repo/error-reporting';
 
 import {
   EMAIL_CODE_TTL_MS,
@@ -39,7 +40,7 @@ export class CodeMailService implements OnApplicationShutdown {
     await Promise.all(this.sending);
   }
 
-  /** A mail failure is only logged; the user can ask for the code again. */
+  /** A mail failure is only logged and reported; the user can ask for the code again. */
   private async deliver(
     email: string,
     purpose: EmailCodePurpose,
@@ -51,6 +52,7 @@ export class CodeMailService implements OnApplicationShutdown {
       );
     } catch (error) {
       this.logger.error(`Failed to send ${purpose} code`, error);
+      reportError(error, { operation: 'send-mail' });
     }
   }
 }

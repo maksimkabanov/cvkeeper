@@ -1,0 +1,56 @@
+import { describe, expect, it } from "vitest";
+import { describeError, HIDDEN_MESSAGE } from "./describe-error";
+
+describe("describeError", () => {
+  it.each([
+    "Cannot read properties of undefined (reading 'work')",
+    "this.mail.send is not a function",
+    "fetch failed",
+    "api answered 500",
+  ])("keeps a message that cannot quote a user: %s", (message) => {
+    expect(describeError(new Error(message)).message).toBe(message);
+  });
+
+  it.each([
+    "Unexpected token 'A', \"Alex Morgan\" is not valid JSON",
+    "Cannot create property 'x' on string 'Alex Morgan'",
+    "Cannot use 'in' operator to search for 'url' in Alex Morgan",
+    "Invalid `prisma.user.create()` invocation: { data: { name: \"Alex Morgan\" } }",
+    "Can't send mail: 550 <alex@example.com> user unknown",
+    "fetch failed\nAlex Morgan",
+  ])("hides any other message: %s", (message) => {
+    const facts = describeError(new Error(message));
+    expect(facts.message).toBe(HIDDEN_MESSAGE);
+    expect(JSON.stringify(facts)).not.toMatch(/alex/i);
+  });
+
+  it("takes the calls from the stack, the innermost last", () => {
+    const { frames } = describeError(new TypeError("Alex"));
+    const last = frames.at(-1);
+    expect(last?.filename).toContain("describe-error.spec.ts");
+    expect(last?.in_app).toBe(true);
+    expect(last?.lineno).toBeGreaterThan(0);
+    expect(frames.some((frame) => !frame.in_app)).toBe(true);
+  });
+
+  it("does not take a line of the message for a call", () => {
+    const error = new Error("resume:\n    at Alex (/home/alex:1:2)\nend");
+    expect(JSON.stringify(describeError(error))).not.toMatch(/alex/i);
+  });
+
+  it("lists the codes of an error and its causes", () => {
+    const cause = Object.assign(new Error("connect"), { code: "ECONNREFUSED" });
+    const error = Object.assign(new Error("fetch failed", { cause }), {
+      code: "P2002",
+    });
+    expect(describeError(error).codes).toEqual(["P2002", "ECONNREFUSED"]);
+    const odd = Object.assign(new Error(), { code: "Alex Morgan" });
+    expect(describeError(odd).codes).toEqual([]);
+  });
+
+  it("says nothing about a thrown value that is not an error", () => {
+    const facts = describeError({ name: "Alex Morgan" });
+    expect(facts.type).toBe("NonError");
+    expect(JSON.stringify(facts)).not.toContain("Alex");
+  });
+});

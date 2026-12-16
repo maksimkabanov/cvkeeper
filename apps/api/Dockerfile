@@ -31,6 +31,7 @@ COPY --from=pruner /app/out/json/ .
 RUN pnpm install --prod --frozen-lockfile \
  && rm -rf /root/.cache /root/.local/share/pnpm
 COPY --from=builder /app/packages/common-auth/dist packages/common-auth/dist
+COPY --from=builder /app/packages/error-reporting/dist packages/error-reporting/dist
 COPY --from=builder /app/apps/api/dist apps/api/dist
 COPY --from=pruner /app/out/full/apps/api/schema.prisma /app/out/full/apps/api/prisma.config.ts apps/api/
 COPY --from=pruner /app/out/full/apps/api/migrations apps/api/migrations

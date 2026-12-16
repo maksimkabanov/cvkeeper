@@ -328,13 +328,14 @@
       {
         "title": "Quién más trata los datos",
         "paragraphs": [
-          "La base de datos está en un servidor gestionado por el titular en España. Dos empresas tratan datos por cuenta nuestra:",
+          "La base de datos está en un servidor gestionado por el titular en España. Tres empresas tratan datos por cuenta nuestra:",
           "Pueden tratar datos fuera del Espacio Económico Europeo, también en Estados Unidos. Las garantías que exige el RGPD, como las cláusulas contractuales tipo de la Comisión Europea, forman parte de sus condiciones de tratamiento de datos. También podemos tener que comunicar datos cuando la ley lo exija."
         ],
         "items": [
           "Cloudflare: todo el tráfico entre tu navegador y nuestro servidor pasa por su red, que además protege el sitio de ataques. También guarda nuestras copias de seguridad en la Unión Europea, cifradas de modo que no puede leerlas.",
           "Cloudflare Turnstile: cuando abres el formulario de registro, comprueba que no eres un bot. Para ello Cloudflare recibe tu dirección IP y datos técnicos de tu navegador. Nosotros solo recibimos el resultado.",
-          "Resend: entrega nuestros correos, por lo que recibe tu dirección y el texto del mensaje."
+          "Resend: entrega nuestros correos, por lo que recibe tu dirección y el texto del mensaje.",
+          "Sentry: recibe informes técnicos de los errores de nuestros servicios, guardados en la Unión Europea: el tipo de error, el lugar en nuestro código y el tipo de petición. No incluimos tu nombre, tu correo, tu dirección IP ni el contenido de tus currículums."
         ]
       },
       {

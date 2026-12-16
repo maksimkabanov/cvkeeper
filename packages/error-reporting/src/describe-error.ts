@@ -1,0 +1,105 @@
+/** What a report may say about an error; nothing else leaves the service. */
+export type ErrorFacts = {
+  type: string;
+  message: string;
+  /** Codes of the error and its causes, such as `P2002` or `ECONNREFUSED`. */
+  codes: string[];
+  /** Innermost call last, as Sentry wants them. */
+  frames: StackFrame[];
+};
+
+export type StackFrame = {
+  filename: string;
+  function: string;
+  lineno: number;
+  colno: number;
+  in_app: boolean;
+};
+
+/** Shown instead of a message that is not known to be safe. */
+export const HIDDEN_MESSAGE = "(message hidden, see the service log)";
+
+const MAX_CAUSES = 4;
+const MAX_FRAMES = 50;
+
+/**
+ * Messages that cannot quote what a user wrote. Any other message may: Prisma
+ * prints the query's arguments, `JSON.parse` the text, SMTP the recipient.
+ * Add a pattern only when every part it matches is ours.
+ */
+const SAFE_MESSAGES = [
+  /^Cannot (read|set) properties of (undefined|null) \((reading|setting) '[\w$]{1,60}'\)$/,
+  /^[\w$.]{1,80} is not (a function|a constructor|defined)$/,
+  /^Maximum call stack size exceeded$/,
+  /^Invalid time value$/,
+  /^fetch failed$/,
+  /^api answered \d{3}$/,
+  /^Printing took too long, try again$/,
+  /^Chromium exited$/,
+];
+
+export function describeError(error: unknown): ErrorFacts {
+  if (!(error instanceof Error)) {
+    return {
+      type: "NonError",
+      message: HIDDEN_MESSAGE,
+      codes: [],
+      frames: [],
+    };
+  }
+  return {
+    type: /^\w{1,60}$/.test(error.name) ? error.name : "Error",
+    message: SAFE_MESSAGES.some((safe) => safe.test(error.message))
+      ? error.message
+      : HIDDEN_MESSAGE,
+    codes: codesOf(error),
+    frames: framesOf(error),
+  };
+}
+
+function codesOf(error: Error): string[] {
+  const codes: string[] = [];
+  let current: unknown = error;
+  for (let i = 0; i < MAX_CAUSES && current instanceof Error; i += 1) {
+    const { code } = current as { code?: unknown };
+    if (
+      (typeof code === "string" || typeof code === "number") &&
+      /^\w{1,40}$/.test(String(code))
+    ) {
+      codes.push(String(code));
+    }
+    current = current.cause;
+  }
+  return codes;
+}
+
+function framesOf(error: Error): StackFrame[] {
+  const { stack = "", message } = error;
+  // The stack starts with the message, which may have lines that look like calls.
+  const start = message ? stack.indexOf(message) : -1;
+  const calls = start < 0 ? stack : stack.slice(start + message.length);
+  return calls
+    .split("\n")
+    .map(frameOf)
+    .filter((frame) => frame !== undefined)
+    .slice(0, MAX_FRAMES)
+    .reverse();
+}
+
+/** Reads `    at PrintService.print (/app/dist/print.service.js:40:11)`. */
+function frameOf(line: string): StackFrame | undefined {
+  const match =
+    /^\s+at (?:([\w$.<>[\] #]{1,120}) \()?((?:node:|file:\/\/|\/)[^\s()]+):(\d+):(\d+)\)?$/.exec(
+      line,
+    );
+  if (!match) return undefined;
+  const [, name, filename = "", lineno, colno] = match;
+  return {
+    filename,
+    function: name ?? "<anonymous>",
+    lineno: Number(lineno),
+    colno: Number(colno),
+    in_app:
+      !filename.startsWith("node:") && !filename.includes("/node_modules/"),
+  };
+}
