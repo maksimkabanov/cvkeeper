@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "@repo/i18n";
+import { getLocalizedHref } from "../lib/utils";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import {
@@ -70,6 +71,38 @@ function Field({
       <span className="text-sm font-medium">{label}</span>
       {children}
     </label>
+  );
+}
+
+/** What the user accepts by signing up, with links to the site's pages. */
+function LegalNotice() {
+  const { t, locale } = useTranslation();
+  const links: Record<string, [path: string, label: string]> = {
+    "{terms}": ["terms", t("authCard.termsLink")],
+    "{privacy}": ["privacy", t("authCard.privacyLink")],
+  };
+
+  return (
+    <p className="text-center text-xs text-muted-foreground">
+      {t("authCard.legal")
+        .split(/(\{terms\}|\{privacy\})/)
+        .map((part) => {
+          const link = links[part];
+          if (!link) return part;
+          return (
+            // A new tab keeps what is already typed into the form
+            <a
+              key={part}
+              href={getLocalizedHref(link[0], locale)}
+              target="_blank"
+              rel="noopener"
+              className="underline transition-colors hover:text-foreground"
+            >
+              {link[1]}
+            </a>
+          );
+        })}
+    </p>
   );
 }
 
@@ -339,6 +372,8 @@ export function AuthCard({
           >
             {loading ? t("authCard.loading") : buttons[mode]}
           </Button>
+
+          {mode === "register" && <LegalNotice />}
 
           {usesCode && (
             <div className="text-center text-sm text-muted-foreground">

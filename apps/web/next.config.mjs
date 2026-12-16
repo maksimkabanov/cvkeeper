@@ -1,5 +1,15 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  async headers() {
+    return [
+      {
+        // Cloudflare's Email Address Obfuscation would replace the contact address with "[email protected]" until
+        // its script runs; it leaves a page marked no-transform as it is.
+        source: "/:locale(en|es|ru)?/:page(privacy|terms)",
+        headers: [{ key: "Cache-Control", value: "no-cache, no-transform" }],
+      },
+    ];
+  },
   async rewrites() {
     return [
       // In dev the gateway sends /workplace to web, which forwards it to the
