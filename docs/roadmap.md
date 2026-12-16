@@ -24,26 +24,30 @@ module starts once people use the product and 2–3 outsourcing companies have c
 
 | Stage | Item | Depends on |
 | ----- | ---- | ---------- |
-| **0. Ready for people** | [14. Account deletion and legal pages](#14-account-deletion-and-legal-pages) | — |
-| | [15. Off-site backups and monitoring](#15-off-site-backups-and-monitoring) | — |
+| **0. Ready for people** | [23. Save conflicts](#23-save-conflicts) | — |
+| | [15. Off-site backups and monitoring](#15-off-site-backups-and-monitoring), the rest | — |
 | | [18. Frontend modules and lazy loading](#18-frontend-modules-and-lazy-loading) | — |
-| **1. Value for individuals** | [10. Reading a resume file](#10-reading-a-resume-file), first step: one PDF | 14 |
-| | [22. Printing straight from profile data](#22-printing-straight-from-profile-data), second step | — |
-| | [3. Template presets and font choice](#3-template-presets) | — |
-| **2. Checking demand** | [2. Plans and limits](#2-plans-and-limits) | — |
+| | [24. Profile cap](#24-profile-cap) | — |
+| | [25. Feedback and account settings](#25-feedback-and-account-settings) | — |
 | | [20. Product analytics](#20-product-analytics) | 14 |
-| | [12. Payments](#12-payments), once there is demand | 2 |
+| | [10. Reading a resume file](#10-reading-a-resume-file), first step: one PDF | 14 |
+| **1. First people** | Invite 10–20 people and choose what comes next by what they do; talk to 2–3 outsourcing companies meanwhile | stage 0 |
+| **2. When people ask for it** | [22. Printing straight from profile data](#22-printing-straight-from-profile-data), second step | — |
+| | [3. Template presets and font choice](#3-template-presets) | — |
+| | [2. Plans and limits](#2-plans-and-limits) | — |
+| | [12. Payments](#12-payments) | 2 |
 | **3. Companies: the base** | [6. Employees, company accounts, visibility, access policy, notifications](#6-employees-and-company-accounts) | 2, 18 |
 | | [4. Job queue, file storage, Tasks screen](#4-job-queue-file-storage-and-tasks-screen) | 2, 6 |
-| | [5. Printing through the queue (single, batch, ZIP)](#5-printing-through-the-queue) | 3, 4, 6 |
-| | [21. Anonymized company resumes](#21-anonymized-company-resumes) | 6, 19 |
+| | [5. Printing through the queue (single, batch, ZIP)](#5-printing-through-the-queue) | 4, 6 |
+| | [21. Anonymized company resumes](#21-anonymized-company-resumes) | 6 |
 | **4. Companies: growth** | [11. Batch upload](#11-batch-upload) | 4, 6, 10 |
 | | [7. Employee edits as revisions](#7-employee-revisions) | 6 |
 | **5. On request** | [1. Nonce-based CSP in the renderer](#1-nonce-based-csp-in-the-renderer) | — |
 | | [8. Custom Handlebars templates](#8-custom-templates) | 1, 3 |
 | | [9. Font manager for companies](#9-font-manager) | 4, 8 |
 | | [19. Resume variants](#19-resume-variants), postponed | 22 |
-| **Done** | [13. Find and replace across profiles](#13-find-and-replace-across-profiles) | — |
+| **Done** | [14. Account deletion and legal pages](#14-account-deletion-and-legal-pages) | — |
+| | [13. Find and replace across profiles](#13-find-and-replace-across-profiles) | — |
 | | [16. Print limit per user](#16-print-limit-per-user) | — |
 | | [17. Landing page that matches the product](#17-landing-page-that-matches-the-product) | — |
 
@@ -96,7 +100,7 @@ Starting limits (accepted as a first draft, to be tuned):
 
 | Limit                         | Free   | Pro (personal) | Team        | Business     |
 | ----------------------------- | ------ | -------------- | ----------- | ------------ |
-| Profiles                      | 3      | 30             | 200         | 2000         |
+| Profiles                      | 10     | 30             | 200         | 2000         |
 | Presets / custom templates    | 2 / 0  | 10 / 3         | 20 / 10     | 50 / 30      |
 | Custom font families          | —      | —              | 5           | 20           |
 | Employees / members           | —      | —              | 50 / 5      | 500 / 25     |
@@ -118,6 +122,7 @@ UserTemplate: id, orgId, name, kind (PRESET | CUSTOM), baseTemplateId,
 Resume:       + userTemplateId?      -- templateId stays for built-in templates
 ```
 
+- Not urgent for individuals: the browser already remembers the last template and its settings.
 - The font becomes a setting: any family of the `@fontsource` catalog, and for companies their own fonts (item 9).
 - The renderer gets `{ templateId: base, settings }` as today, so presets need no renderer change beyond the font
   setting.
@@ -182,6 +187,7 @@ POST /api/orgs/:orgId/print-batches
   language }
 ```
 
+- It starts with built-in templates; `userTemplateId` comes with presets (item 3), which this item does not wait for.
 - `api` builds the render request from the stored profile and template, so clients no longer send arbitrary content
   to the renderer. A job stores references (profile id, template id and version), not the data; the profile is read
   when the job runs.
@@ -257,6 +263,7 @@ ProfileRevision: id, profileDataId, authorUserId, baseUpdatedAt, content Json,
                  status (PENDING | ACCEPTED | REJECTED), decidedById?, decidedAt?
 ```
 
+- Finding that the company's version has changed builds on the check of item 23.
 - With `EDIT` access the employee edits their working copy; saving creates a revision and notifies the company.
 - A profile from the employee's personal account is never linked. They can export it there as JSON and import it into
   the company account themselves.
@@ -305,10 +312,10 @@ Companies upload their own fonts and use them in presets and custom templates.
 
 Turns an uploaded resume (PDF or DOCX) into JSON Resume for a new profile. It is built in two steps:
 
-1. **One PDF, without the queue (stage 1).** An ordinary request to `api`: the file stays in memory and is never stored,
+1. **One PDF, without the queue (stage 0).** An ordinary request to `api`: the file stays in memory and is never stored,
    one file is read at a time, and the result opens in the editor as a draft. A fixed monthly limit per organization and
    the hourly and daily caps apply from the start. The gateway's read timeout for this route must cover the model's
-   answer. The privacy policy (item 14) is published first.
+   answer. The privacy policy names the model provider before this step is released.
 2. **Through the queue (with item 11).** Reading becomes a `PARSE` job, which batch uploads need. DOCX comes here at
    the earliest: how to turn it into something the model reads is still open.
 
@@ -432,7 +439,7 @@ The workplace loads all pages at once: about 1 MB of JavaScript (314 KB gzipped)
 ## 19. Resume variants
 
 **Postponed.** It builds on saved resumes, which item 22 took out of the menu: until then a copy of the profile serves
-another role. Item 21 depends on it, so that dependency is to be settled before item 21 starts.
+another role. Item 21 does not wait for it.
 
 To aim a resume at another role, a user copies the profile today, and a new phone number has to be changed in every
 copy. Instead a resume keeps its differences from the profile it shows.
@@ -445,8 +452,10 @@ copy. Instead a resume keeps its differences from the profile it shows.
 
 ## 20. Product analytics
 
-Shows where people stop: sign-up, first profile, first resume, first PDF, return after a week.
+Shows where people stop. It comes before the first people are invited: what they did earlier cannot be recovered.
 
+- Five events are enough to start: sign-up, first profile, PDF import (once item 10 lands), first print, return after a
+  week.
 - Events only, never resume content; preferably without cookies, so no consent banner is needed.
 - The tool must not need another heavy service on the server.
 
@@ -454,8 +463,8 @@ Shows where people stop: sign-up, first profile, first resume, first PDF, return
 
 Outsourcing companies send clients resumes that do not reveal the person.
 
-- A print option of company organizations: initials or a code instead of the name, no photo, contacts or links, and
-  client names replaced with a description ("a large bank").
+- An option of printing for company organizations only, so it needs no resume variants (item 19): initials or a code
+  instead of the name, no photo, contacts or links, and client names replaced with a description ("a large bank").
 - Names inside free text (summaries, highlights) cannot be found reliably: the user checks the preview before printing.
 - The file name and the PDF metadata are anonymized too.
 - The company's logo and contacts on the page.
@@ -469,6 +478,32 @@ A separate resume tool is more than individuals need now: a template is applied 
 - Saved resumes (pages, API and table) stay but are out of the menu, so nothing is lost and they can come back.
 - **Second step:** an entry to printing of its own: choose whose profile to print in a select, then the template, then the
   PDF.
+
+## 23. Save conflicts
+
+A profile open in two tabs or on two devices is saved by whoever comes last, and the earlier changes are lost without a
+word.
+
+- A save names the version it started from (`updatedAt`). If the stored profile is newer, `api` answers 409 and changes
+  nothing. The check and the write are one statement, so two saves at once cannot both pass.
+- The editor keeps the unsaved text and lets the user load the stored version or overwrite it knowingly.
+- Saved resumes are out of the menu (item 22) and can follow later.
+
+## 24. Profile cap
+
+One account can create any number of profiles today.
+
+- **10 profiles** per personal organization without a paid plan. It is a fixed number until plans (item 2) replace it.
+- Creating, duplicating and importing all check it; the workplace says why a profile was not created.
+- Profiles that already exist over the cap stay and can be edited.
+
+## 25. Feedback and account settings
+
+- **Feedback:** the contact email is only on the site. The workplace gets a visible way to write to us; a `mailto:` link
+  is enough to start. It never attaches resume data by itself.
+- **Password change** on the account page, confirmed with the current password; other sessions are signed out. Today the
+  only way is "Forgot password".
+- **The interface language** moves from the menu to the same page.
 
 ## Later ideas
 
