@@ -5,7 +5,7 @@ import axios, {
   type AxiosResponse,
   type InternalAxiosRequestConfig,
 } from 'axios';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   installRefreshOnUnauthorized,
   REFRESH_URL,
@@ -45,7 +45,66 @@ function createClient(handler: Handler) {
   return { client, calls };
 }
 
+/** Locks as a browser gives them to its tabs: one holder of a name at a time. */
+function fakeLocks() {
+  const last = new Map<string, Promise<unknown>>();
+  return {
+    request: <T>(name: string, task: () => Promise<T>): Promise<T> => {
+      const turn = (last.get(name) ?? Promise.resolve()).then(task);
+      last.set(
+        name,
+        turn.catch(() => undefined),
+      );
+      return turn;
+    },
+  };
+}
+
 describe('installRefreshOnUnauthorized', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('lets two tabs refresh one after the other', async () => {
+    vi.stubGlobal('navigator', { locks: fakeLocks() });
+    // The cookies the tabs share; the server takes each refresh token once
+    let refreshCookie = 1;
+    let validToken = 1;
+    let accessOk = false;
+    const tab = () => {
+      const client = axios.create({
+        adapter: async (config) => {
+          const sent = refreshCookie;
+          await new Promise((resolve) => setTimeout(resolve, 5));
+          let status = accessOk ? 200 : 401;
+          if (config.url === REFRESH_URL) {
+            status = sent === validToken ? 200 : 401;
+            if (status === 200) {
+              validToken += 1;
+              await new Promise((resolve) => setTimeout(resolve, 5));
+              refreshCookie = validToken;
+              accessOk = true;
+            }
+          }
+          const response: AxiosResponse = {
+            data: null,
+            status,
+            statusText: String(status),
+            headers: {},
+            config,
+          };
+          if (status < 400) return response;
+          throw new AxiosError('failed', undefined, config, null, response);
+        },
+      });
+      installRefreshOnUnauthorized(client);
+      return client;
+    };
+
+    const answers = await Promise.all([tab().get('/api/a'), tab().get('/api/b')]);
+
+    expect(answers.map(({ status }) => status)).toEqual([200, 200]);
+    expect(validToken).toBe(3);
+  });
+
   it('refreshes and retries a request that failed with 401', async () => {
     let refreshed = false;
     const { client, calls } = createClient((config) => {
