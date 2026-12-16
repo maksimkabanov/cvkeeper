@@ -52,6 +52,33 @@ describe('CodeMailService', () => {
     expect(send).not.toHaveBeenCalled();
   });
 
+  it('does not wait for the mail server', async () => {
+    const send = jest.fn(() => new Promise<void>(() => undefined));
+    const { service } = setup('123456', send);
+
+    await service.sendCode(user, EmailCodePurpose.RESET_PASSWORD);
+
+    expect(send).toHaveBeenCalled();
+  });
+
+  it('lets mail in progress go out before the service stops', async () => {
+    let finish = () => {};
+    const send = jest.fn(
+      () => new Promise<void>((resolve) => (finish = resolve)),
+    );
+    const { service } = setup('123456', send);
+    await service.sendCode(user, EmailCodePurpose.VERIFY_EMAIL);
+
+    const stopped = jest.fn();
+    const stopping = service.onApplicationShutdown().then(stopped);
+    await new Promise((resolve) => setImmediate(resolve));
+    expect(stopped).not.toHaveBeenCalled();
+
+    finish();
+    await stopping;
+    expect(stopped).toHaveBeenCalled();
+  });
+
   it('logs a mail failure instead of throwing', async () => {
     const send = jest.fn().mockRejectedValue(new Error('SMTP down'));
     const { service } = setup('123456', send);
@@ -62,6 +89,7 @@ describe('CodeMailService', () => {
     await expect(
       service.sendCode(user, EmailCodePurpose.VERIFY_EMAIL),
     ).resolves.toBeUndefined();
+    await new Promise((resolve) => setImmediate(resolve));
     expect(logError).toHaveBeenCalled();
   });
 });
