@@ -194,7 +194,8 @@ POST /api/orgs/:orgId/print-batches
 ## 6. Employees and company accounts
 
 Applies to company organizations. An **employee** is a person the company keeps profiles of; they may have no account.
-A **member** (`Membership`) is someone who works in the company's workspace.
+A **member** (`Membership`) is an employee whom the company has allowed to work in its workspace: to edit and print the
+resumes of other employees. The owner is a member too.
 
 **Personal and company data never mix.** Companies usually give an employee a work email, so an employee signs in with
 an account of their own for that company. A personal account is never invited, linked or converted.
@@ -212,6 +213,13 @@ auth User:   + companyOrgId?                                    -- set: the acco
 - **A company account belongs to exactly one company.** It has no personal organization (today `GET /api/orgs` creates
   one for every user) and cannot leave the company or be turned into a personal account. Someone who also wants a
   personal account signs up with another email.
+- **The owner has a company account too.** Signing up a company creates the company and its owner's account together; a
+  personal account cannot create a company or work in one. So nobody chooses an organization at sign-in: the account
+  decides it.
+- **Working on other people's resumes is a permission,** not another kind of account. The company gives it to some of its
+  employees and can take it back; the employee's account and own profiles stay as they are.
+- **Recruiters (HR) are not part of this.** They are a separate audience with a process of their own, not tied to an
+  outsourcing company, and may use personal accounts (see [One app for every audience](#one-app-for-every-audience)).
 - **An invitation is a one-time link** sent to the employee's email. It does one of two things:
   - creates a new account for that email, with a password the employee chooses;
   - reactivates the deactivated account this same company already has for that email.
@@ -231,7 +239,7 @@ auth User:   + companyOrgId?                                    -- set: the acco
   to ask the company. Deleting the company deletes its company accounts. The privacy policy and terms describe these
   accounts before the first invitation is sent.
 - **What the employee sees:** the profiles the company shared with them; read-only, or editable with `EDIT` access
-  (item 7). They do not become members of the company.
+  (item 7). Without the permission above they see nothing else of the company.
 - **One access policy** (`canSee` / `canEdit` for a profile and a membership) used by profiles, resumes, printing,
   tasks and files, instead of checks in each controller. Today every member sees all organization data; this changes
   it and lands before company batch uploads.
@@ -460,8 +468,6 @@ Not planned yet; each needs its own decision before it gets a number.
 
 ## Open questions
 
-- Accounts of the people who run a company (item 6): must the owner and members use company accounts too, or may a
-  personal account create a company and work in it? Only the second case needs a choice of organization at sign-in.
 - Payment provider (item 12).
 - Final plan limits (item 2): the table above is a starting point.
 - How to read DOCX files (item 10): convert them to PDF, extract the text, or refuse them.
