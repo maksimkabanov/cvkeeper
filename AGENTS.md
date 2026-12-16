@@ -52,6 +52,13 @@ This repository (`cvkeeper`) is a Turborepo monorepo managed with `pnpm`.
 - Consuming apps MUST import packages strictly via their workspace alias (e.g., `import {} from '@repo/common-auth'`).
 - **NEVER** add manual `paths` mappings pointing to `.ts` files inside an app's `tsconfig.json` (this breaks the `rootDir` compiler option).
 
+### Turbo cache
+
+- CI keeps `.turbo/cache` between runs, so a build or a test whose inputs did not change is replayed, not run. By default
+  the inputs are the files of the package itself and of the packages in its dependencies. A task that reads anything
+  else (a file of another app, an environment variable) must name it in `inputs` or `env` of `turbo.json`, or it will
+  answer with an old result.
+
 ### NestJS services and Prisma
 
 - `apps/api` and `apps/auth` are NestJS apps; module resolution MUST use `Node16` / `nodenext` with matching `module` settings in `tsconfig.json`.

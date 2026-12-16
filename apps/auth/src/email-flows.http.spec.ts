@@ -131,18 +131,42 @@ describe('email flows over HTTP', () => {
     const code = '000000';
     const password = 'wrong-password';
 
-    it.each([
-      ['forgot-password', {}, 200],
-      ['resend-verification', {}, 200],
-      ['login', { password }, 401],
-      ['verify-email', { code }, 400],
-      ['reset-password', { code, password }, 400],
-    ])('%s holds its answer for any email', async (route, body, status) => {
-      for (const email of [EMAIL, 'nobody@example.com']) {
-        const answer = await timed(route, { email, ...body }, '203.0.113.20');
-        expect(answer.status).toBe(status);
-        expect(answer.ms).toBeGreaterThanOrEqual(floor);
-      }
+    it('holds every answer for any email', async () => {
+      const routes: [route: string, body: object, status: number][] = [
+        ['forgot-password', {}, 200],
+        ['resend-verification', {}, 200],
+        ['login', { password }, 401],
+        ['verify-email', { code }, 400],
+        ['reset-password', { code, password }, 400],
+      ];
+      const requests = routes.flatMap(([route, body, status]) =>
+        [EMAIL, 'nobody@example.com'].map((email) => ({
+          route,
+          email,
+          body,
+          status,
+        })),
+      );
+
+      // In parallel: one after another they would take the floor ten times
+      const answers = await Promise.all(
+        requests.map(async ({ route, email, body }) => {
+          const { status, ms } = await timed(
+            route,
+            { email, ...body },
+            '203.0.113.20',
+          );
+          return { route, email, status, held: ms >= floor };
+        }),
+      );
+      expect(answers).toEqual(
+        requests.map(({ route, email, status }) => ({
+          route,
+          email,
+          status,
+          held: true,
+        })),
+      );
     });
 
     it('does not hold a successful sign-in', async () => {
