@@ -3849,6 +3849,9 @@
           "404": {
             "description": "No template with this id"
           },
+          "429": {
+            "description": "The user has too many prints waiting or got too many PDFs within an hour; `Retry-After` says in how many seconds to try again"
+          },
           "503": {
             "description": "Too many prints at once, or the print took too long"
           }

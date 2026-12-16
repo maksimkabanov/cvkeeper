@@ -7,6 +7,7 @@ import request from 'supertest';
 import type { App } from 'supertest/types';
 import { AppModule } from '../app.module';
 import { configureApp } from '../configure-app';
+import { PrintService } from '../print/print.service';
 import { SAMPLE_RESUME } from './sample-resume';
 
 /** Boots the real app; the test stands in for auth and signs tokens. */
@@ -16,8 +17,8 @@ const keys = generateKeyPairSync('rsa', {
   privateKeyEncoding: { type: 'pkcs8', format: 'pem' },
 });
 
-const token = () =>
-  sign({ sub: 'user-a', email: 'user-a@example.com' }, keys.privateKey, {
+const token = (userId = 'user-a') =>
+  sign({ sub: userId, email: `${userId}@example.com` }, keys.privateKey, {
     algorithm: 'RS256',
     expiresIn: 300,
   });
@@ -91,6 +92,37 @@ describe('renderer HTTP', () => {
     );
     expect((response.body as Buffer).subarray(0, 5).toString()).toBe('%PDF-');
   }, 60_000);
+
+  it('tells a user with too many prints when to try again', async () => {
+    let finish!: () => void;
+    const finished = new Promise<void>((resolve) => (finish = resolve));
+    const printHtml = jest
+      .spyOn(app.get(PrintService), 'printHtml')
+      .mockImplementation(async () => {
+        await finished;
+        return { pdf: Buffer.from('%PDF-'), pages: 1 };
+      });
+    const print = async (userId: string) =>
+      request(server())
+        .post('/api/render/pdf')
+        .set('Cookie', `access_token=${token(userId)}`)
+        .send({ templateId: 'classic', data: {} });
+
+    // One runs, three wait, and whichever comes fifth is refused.
+    const prints = Array.from({ length: 5 }, () => print('user-b'));
+    const refused = await Promise.race(prints);
+    expect(refused.status).toBe(429);
+    expect(Number(refused.headers['retry-after'])).toBeGreaterThan(0);
+    expect(refused.body).toMatchObject({ statusCode: 429 });
+
+    // Another user still gets a place.
+    const other = print('user-c');
+    finish();
+    expect((await other).status).toBe(200);
+    const statuses = (await Promise.all(prints)).map(({ status }) => status);
+    expect(statuses.sort()).toEqual([200, 200, 200, 200, 429]);
+    printHtml.mockRestore();
+  });
 
   it('serves the sample resume', async () => {
     const response = await request(server())
