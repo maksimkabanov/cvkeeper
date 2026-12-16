@@ -35,9 +35,9 @@ describe('PrintService', () => {
       expect(printed.pdf.subarray(0, 5).toString()).toBe('%PDF-');
       expect(printed.pages).toBeGreaterThan(1);
       expect(pdfPages(printed.pdf)).toBe(printed.pages);
-      // The template's fonts were served to the page and embedded.
+      // Arial, or Liberation Sans of the same widths where there is no Arial.
       expect(printed.pdf.toString('latin1')).toMatch(
-        /\/FontName\s*\/[A-Z]{6}\+(Roboto|Inter)/,
+        /\/FontName\s*\/[A-Z]{6}\+(Arial|LiberationSans)/,
       );
     },
   );

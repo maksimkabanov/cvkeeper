@@ -16,7 +16,8 @@ Repository-wide rules are in the root `AGENTS.md`.
 - `GET /api/render/sample`: the sample resume (`src/render/sample-resume.ts`) as JSON, which the workplace's templates
   page shows every template with. These four need an access token (`CommonJwtAuthGuard`).
 - `GET /api/render/fonts/:family/:file`: font files of `@fontsource` packages, public, with CORS `*` (the preview runs in a
-  sandboxed iframe with an opaque origin). Excluded from Swagger.
+  sandboxed iframe with an opaque origin). Excluded from Swagger. No built-in template uses it now (see Templates); it
+  stays for the font choice planned in `docs/roadmap.md`.
 
 ## How a page is built
 
@@ -56,6 +57,10 @@ Repository-wide rules are in the root `AGENTS.md`.
   of `RESUME_LANGUAGES`. The folder name is the id. Adding a template means adding its folder: there is no other
   registry. A missing or blank locale fails the service at startup. `nest-cli.json` copies the folder to
   `dist/library`.
+- Built-in templates use system fonts (`Arial, 'Liberation Sans', sans-serif`, with `"fonts": {}` in `meta.json`), so the
+  HTML needs no font files and looks the same saved to a file or opened on another host. The Docker image has no Arial:
+  it prints with Liberation Sans, which Playwright's `--with-deps` installs and whose characters are as wide, so lines
+  and pages break as in the preview. Arial has only regular and bold: weights 500 and 600 show as those two.
 - A template id is stored in saved resumes (api `Resume.templateId`): never rename or delete a template folder
   without migrating those rows.
 - Templates are loaded once when `NODE_ENV=production`, otherwise read again on every request, so edits show up

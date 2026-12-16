@@ -1,6 +1,6 @@
 {
   "id": "classic",
-  "fonts": { "roboto": ["400", "400-italic", "500", "500-italic", "700", "700-italic"] },
+  "fonts": {},
   "settings": {
     "splitText": false,
     "tagStyle": "pill",

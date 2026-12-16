@@ -1,6 +1,6 @@
 {
   "id": "simple",
-  "fonts": { "inter": ["400", "400-italic", "600"] },
+  "fonts": {},
   "settings": {
     "splitText": true,
     "tagStyle": "plain"
