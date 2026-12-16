@@ -3,6 +3,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { Alert, Button, Center, Loader, Paper, Stack, Text, Title } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { Check } from "lucide-react";
+import { usePageTitle } from "../features/page-title/use-page-title";
 import { useProfileT } from "../features/profile-data/i18n";
 import { sampleResume, templateCatalog } from "../features/resumes/api";
 import { ResumePreview } from "../features/resumes/components/resume-preview";
@@ -18,6 +19,7 @@ type Loaded = { templates: CatalogTemplate[]; sample: object };
  */
 export function TemplatesPage() {
   const { tr, locale } = useProfileT();
+  usePageTitle(tr("templates.title"));
   const [searchParams, setSearchParams] = useSearchParams();
   const [loaded, setLoaded] = useState<Loaded>();
   const [failed, setFailed] = useState(false);

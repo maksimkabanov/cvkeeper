@@ -18,6 +18,7 @@ import {
 import { notifications } from "@mantine/notifications";
 import { ArrowLeft, Search } from "lucide-react";
 import { ProfileDataService, ResumesService } from "@repo/api-client";
+import { usePageTitle } from "../features/page-title/use-page-title";
 import { allPages } from "../features/lists/infinite-list";
 import { personalOrgId, statusOf } from "../features/profile-data/api";
 import { SECTION_IDS } from "../features/profile-data/components/sections";
@@ -220,6 +221,7 @@ function ReplaceScopeNote({ scope }: { scope: ReturnType<typeof useChosenResumes
 /** Finds a text in all profiles or the ones chosen resumes show, shows every match and replaces the chosen ones. */
 export function ProfileReplacePage() {
   const { tr } = useProfileT();
+  usePageTitle(tr("profileReplace.title"));
   const [query, setQuery] = useState<ReplaceQuery>({
     find: "",
     replacement: "",

@@ -32,6 +32,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { ProfileDataService } from "@repo/api-client";
+import { usePageTitle } from "../features/page-title/use-page-title";
 import { downloadText, personalOrgId, profileLimitOf, statusOf } from "../features/profile-data/api";
 import { useNameDialog, type ProfileNames } from "../features/profile-data/components/name-dialog";
 import { useResumeImport } from "../features/profile-data/components/resume-import";
@@ -195,6 +196,7 @@ function usePrintedProfile(orgId: string | undefined) {
 
 export function ProfilesPage() {
   const { tr } = useProfileT();
+  usePageTitle(tr("workplace.profiles.title"));
   const navigate = useNavigate();
   const { ask: askNames, dialog: nameDialog } = useNameDialog();
   const importResume = useResumeImport();

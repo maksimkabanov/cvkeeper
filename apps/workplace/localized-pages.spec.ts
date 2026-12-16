@@ -39,6 +39,6 @@ describe("localized pages", () => {
   });
 
   it.each(PAGE_LOCALES)("%s: shows the icon of the site", (locale) => {
-    expect(localizePage(HTML, locale)).toContain('href="/icon.svg"');
+    expect(localizePage(HTML, locale)).toMatch(/href="\/icon\.svg\?v=\d+"/);
   });
 });

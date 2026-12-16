@@ -19,6 +19,7 @@ import { modals } from "@mantine/modals";
 import { notifications } from "@mantine/notifications";
 import { Copy, FileOutput, ListChecks, MoreHorizontal, Pencil, Plus, Replace, Trash2 } from "lucide-react";
 import { ResumesService } from "@repo/api-client";
+import { usePageTitle } from "../features/page-title/use-page-title";
 import { useInfiniteList, type FetchPage } from "../features/lists/infinite-list";
 import { LoadMore } from "../features/lists/load-more";
 import { personalOrgId } from "../features/profile-data/api";
@@ -144,6 +145,7 @@ function ResumeCard({
 
 export function ResumesPage() {
   const { tr } = useProfileT();
+  usePageTitle(tr("workplace.resumes.title"));
   const navigate = useNavigate();
   const [orgId, setOrgId] = useState<string>();
   const [templates, setTemplates] = useState<CatalogTemplate[]>([]);

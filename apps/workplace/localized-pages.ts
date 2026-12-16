@@ -11,6 +11,13 @@ const PAGES = {
   es: { file: "index.es.html", ogLocale: "es_ES", texts: es.linkPreview },
   ru: { file: "index.ru.html", ogLocale: "ru_RU", texts: ru.linkPreview },
 };
+
+/**
+ * Part of the icons' addresses: raise it when an icon changes. Cloudflare and browsers keep an answer by the full
+ * address, so a new one is never answered with the old icon, or with a 404 from before the file existed.
+ */
+const ICONS_VERSION = 1;
+
 type PageLocale = keyof typeof PAGES;
 
 export const PAGE_LOCALES = Object.keys(PAGES) as PageLocale[];
@@ -32,9 +39,9 @@ function headOf(locale: PageLocale): string[] {
   return [
     `<title>${title}</title>`,
     `<meta name="description" content="${description}" />`,
-    `<link rel="icon" href="/favicon.ico" sizes="48x48" />`,
-    `<link rel="icon" href="/icon.svg" type="image/svg+xml" sizes="any" />`,
-    `<link rel="apple-touch-icon" href="/apple-icon.png" />`,
+    `<link rel="icon" href="/favicon.ico?v=${ICONS_VERSION}" sizes="48x48" />`,
+    `<link rel="icon" href="/icon.svg?v=${ICONS_VERSION}" type="image/svg+xml" sizes="any" />`,
+    `<link rel="apple-touch-icon" href="/apple-icon.png?v=${ICONS_VERSION}" />`,
     `<meta property="og:type" content="website" />`,
     `<meta property="og:site_name" content="cvkeeper" />`,
     `<meta property="og:locale" content="${ogLocale}" />`,

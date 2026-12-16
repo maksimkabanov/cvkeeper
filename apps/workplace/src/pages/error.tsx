@@ -1,6 +1,7 @@
 import { Button, Group, Stack, Text, Title } from "@mantine/core";
 import { useHref } from "react-router-dom";
 import { useTranslation } from "@repo/i18n";
+import { usePageTitle } from "../features/page-title/use-page-title";
 
 /**
  * Shown instead of the whole app when rendering a page fails. Both ways out
@@ -8,6 +9,7 @@ import { useTranslation } from "@repo/i18n";
  */
 export function ErrorPage() {
   const { t } = useTranslation();
+  usePageTitle(t("errorPage.title"));
   const dashboard = useHref("/");
 
   return (

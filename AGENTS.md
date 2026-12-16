@@ -122,7 +122,8 @@ This repository (`cvkeeper`) is a Turborepo monorepo managed with `pnpm`.
   `/workplace/*` and `/<locale>/workplace/*` to `workplace` and the rest to `web`. The Docker stack's gateway
   (`apps/gateway/nginx.conf`) reaches them by compose service name, always through a variable in `proxy_pass` (`set $web_upstream http://web:3000;`) with Docker's `resolver 127.0.0.11`, so a recreated container's new IP is picked up without restarting the gateway; `nginx.dev.conf` by `127.0.0.1` ports. Its `client_max_body_size` (1 MB) must match `REQUEST_BODY_LIMIT` of `api` and `renderer`, and it must pass `X-Forwarded-For` (`proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for`), which the rate limits of `auth` rely on.
 - The Docker stack's gateway adds the security headers (HSTS, `nosniff`, `frame-ancestors 'self'`) to every answer. An
-  `add_header` inside a `location` drops them there: repeat them or set the header in the app.
+  `add_header` inside a `location` drops them there: repeat them or set the header in the app. It also sends every 4xx
+  and 5xx with `Cache-Control: no-store`, as Cloudflare would keep a 404 of Next.js for a year.
 
 ---
 
