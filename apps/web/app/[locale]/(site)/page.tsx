@@ -1,12 +1,11 @@
 import { HomePage } from "../../../components/pages/home-page";
-import { defaultLocale, isLocale } from "@repo/i18n";
+import { localeOf, siteMetadata, type LocaleParams } from "../../../lib/site";
 
-type Props = {
-  params: Promise<{ locale: string }>;
-};
+type Props = { params: LocaleParams };
+
+export const generateMetadata = ({ params }: Props) =>
+  siteMetadata(params, "", "home");
 
 export default async function Page({ params }: Props) {
-  const { locale } = await params;
-  const validLocale = isLocale(locale) ? locale : defaultLocale;
-  return <HomePage locale={validLocale} />;
+  return <HomePage locale={await localeOf(params)} />;
 }

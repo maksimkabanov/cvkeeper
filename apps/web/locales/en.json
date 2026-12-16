@@ -1,103 +1,286 @@
 {
   "meta": {
     "siteName": "cvkeeper",
-    "tagline": "Build, clone, and export professional CVs",
-    "description": "A full-featured CV manager for JSON Resume profiles, reusable templates, and instant PDF generation."
-  },
-  "mail": {
-    "welcomeSubject": "Welcome to cvkeeper!",
-    "welcomeTitle": "Welcome, {name}!",
-    "welcomeText": "You can now create an unlimited number of profiles based on the JSON Resume standard and customize your templates.",
-    "footer": "Best regards,\nThe cvkeeper Team"
+    "tagline": "One career. A resume for every job.",
+    "home": {
+      "title": "cvkeeper: one profile, a resume for every job",
+      "description": "Fill in your experience once, copy it for each role, pick a template and download a print-ready PDF. Free, built on the open JSON Resume format."
+    },
+    "templates": {
+      "title": "Resume templates",
+      "description": "Three resume templates with readable PDF text: Classic, Highlight and Simple. Change the colour, photo and language without touching the content."
+    },
+    "about": {
+      "title": "About",
+      "description": "Why cvkeeper keeps your experience apart from the way it looks, and what that gives you."
+    },
+    "faq": {
+      "title": "Questions and answers",
+      "description": "How profiles, templates, PDF files, import and export work in cvkeeper, and what happens to your data."
+    },
+    "socialAlt": "Two resume pages made with cvkeeper"
   },
   "notFound": {
-    "title": "Page not found",
-    "description": "Sorry, we couldn’t find the page you’re looking for. It might have been moved or deleted.",
-    "button": "Go back home"
+    "title": "This page does not exist",
+    "description": "It may have moved, or the link has a typo.",
+    "button": "Go to the home page"
   },
   "nav": {
-    "home": "Home",
+    "templates": "Templates",
     "about": "About",
     "faq": "FAQ",
-    "workspace": "Workspace",
-    "language": "Language"
+    "signIn": "Sign in",
+    "create": "Create a resume",
+    "language": "Language",
+    "menu": "Menu",
+    "skip": "Skip to content"
   },
   "home": {
-    "heroTitle": "The Open Standard CV Manager for Developers & Professionals",
-    "heroSubtitle": "Maintain your career data in a single structured JSON Resume profile. Clone targeted variants for different roles, pair them with custom design templates, and export print-ready PDFs instantly.",
-    "ctaSecondary": "How it works",
-    "featuresTitle": "Why choose a CV Manager over a rigid text builder?",
-    "features": [
-      {
-        "title": "Structured JSON Resume Profiles",
-        "description": "Stop wrestling with broken Word docs or hidden HTML grids. Your career assets live as clean, machine-readable data on the open JSON Resume standard. Build once, keep forever, and modify effortlessly."
-      },
-      {
-        "title": "Reusable, Forkable Design Templates",
-        "description": "Adopt professional layout engines and customize constraints like margins, weights, and fonts. Save adjustments directly as your personal workspace templates to render any profile through them later."
-      },
-      {
-        "title": "Live Side-by-Side Editor & PDF Synergy",
-        "description": "Bridge a cloned profile with a design layer. Type your adjustments, toggle visual rules, and watch the output render live directly on a high-fidelity PDF canvas. No save buttons, zero rendering lag."
-      },
-      {
-        "title": "Contextual In-Print Tweaking",
-        "description": "Need a fast, one-off adjustment right before a specific interview? Tweak formatting formulas or change phrasing directly in the active resume view without polluting your master profile data records."
+    "hero": {
+      "title": "One career.",
+      "titleAccent": "A resume for every job.",
+      "subtitle": "Fill in your experience once. Make a copy for each role, choose a template and download a PDF with the same pages you saw on screen.",
+      "secondary": "See the templates",
+      "note": "Free. Export your data or delete it whenever you like.",
+      "imageAlt": "The same resume in the {template} template"
+    },
+    "demo": {
+      "title": "Change the look. Keep the text.",
+      "text": "These are real pages from cvkeeper. Switch the template, colour and language, and see what happens to the same resume.",
+      "template": "Template",
+      "color": "Colour",
+      "language": "Language",
+      "languageNote": "The template translates headings and dates. The text is written by you, in a copy of the profile.",
+      "noColor": "Simple has no colour and no photo, on purpose.",
+      "colors": {
+        "teal": "Teal",
+        "indigo": "Indigo",
+        "rose": "Crimson",
+        "slate": "Graphite"
       }
-    ],
-    "anatomyTitle": "The Architecture of a Smarter Resume",
-    "anatomySubtitle": "Traditional builders treat resumes as dead text files. cvkeeper splits data and presentation to grant you maximum operational leverage.",
-    "anatomyDataTitle": "1. Career Data Layer (Profiles)",
-    "anatomyDataDesc": "A pure data tree of your work history, skills, and projects. Easily forge or clone custom variants to target discrete backend, fullstack, or leadership positions.",
-    "anatomyDesignTitle": "2. Visual Layout Layer (Templates)",
-    "anatomyDesignDesc": "Independent presentation models. Modify typography configs or section ordering once, and apply them across multiple profiles instantly.",
-    "anatomyResultTitle": "3. Live Compiled View (The Resume)",
-    "anatomyResultDesc": "The live intersection of your data and visual filters. Edits reflect dynamically on a print-ready PDF preview with pixel-perfect accuracy.",
-    "seoBlockTitle": "Built on Git-Like Principles for Your Career Assets",
-    "seoBlockText": "cvkeeper runs on a single powerful idea: your professional timeline should be treated like code. By backing your profile nodes with the global JSON Resume standard and allowing infinite visual forks, you eliminate manual data duplication forever. Update a phone number or degree once—it pushes down across every single compiled target automatically."
+    },
+    "steps": {
+      "title": "From a blank page to a PDF in three steps",
+      "items": [
+        {
+          "title": "Fill in your profile",
+          "text": "Jobs, projects, skills, education. There is a field for everything, so you think about the content and not about the layout."
+        },
+        {
+          "title": "Choose a template",
+          "text": "Set the colour, the photo, the style of skills and the language. The preview shows finished pages as you go."
+        },
+        {
+          "title": "Download the PDF",
+          "text": "A4, ready to send or print. Next time you change a line in the profile and download it again."
+        }
+      ],
+      "mock": {
+        "position": "Position",
+        "positionValue": "Senior Frontend Engineer",
+        "company": "Company",
+        "period": "Period",
+        "periodValue": "Apr 2021 – present",
+        "file": "Alex Morgan.pdf",
+        "pages": "A4, 2 pages"
+      }
+    },
+    "features": {
+      "title": "Made for people who apply more than once",
+      "copies": {
+        "title": "A copy for each role",
+        "text": "Duplicate a profile and shift the focus: one for a product company, one for a lead position. Each copy has its own resumes.",
+        "base": "Main profile",
+        "variants": [
+          "Product company",
+          "Team lead",
+          "Freelance"
+        ]
+      },
+      "replace": {
+        "title": "Fix a word everywhere at once",
+        "text": "Find and replace works across several profiles and shows every change before it is saved. Links, emails and dates stay untouched.",
+        "before": "React.js",
+        "after": "React",
+        "found": "12 matches in 4 profiles"
+      },
+      "projects": {
+        "title": "Projects inside jobs",
+        "text": "For those who worked with several clients at one company: each project keeps its own role, stack and results.",
+        "company": "Harbor Systems",
+        "items": [
+          "Branch Appointments",
+          "Payments portal",
+          "Internal CRM"
+        ]
+      },
+      "ats": {
+        "title": "Text that machines can read",
+        "text": "The PDF holds real text in the right order, with commas between skills and visible links, so applicant tracking systems can parse it.",
+        "label": "What a parser sees",
+        "lines": [
+          "Alex Morgan",
+          "Senior Frontend Engineer",
+          "Skills: React, TypeScript, Angular",
+          "Northwind Analytics, Apr 2021 – present"
+        ]
+      },
+      "pages": {
+        "title": "Pages break where they should",
+        "text": "A project stays on one page when it fits, and a paragraph moves to the next page whole unless you allow it to split."
+      },
+      "json": {
+        "title": "An open format inside",
+        "text": "Profiles follow JSON Resume, an open standard. Import a file you already have, export it back, or edit the JSON by hand."
+      }
+    },
+    "data": {
+      "title": "Your resume belongs to you",
+      "text": "A resume holds your phone number, your address and your whole career. We treat it that way.",
+      "items": [
+        {
+          "title": "Take it with you",
+          "text": "Export any profile as a JSON Resume file that other tools can open."
+        },
+        {
+          "title": "Delete it for good",
+          "text": "Deleting the account removes it with all profiles and resumes. There is a button for it, no letters to support."
+        },
+        {
+          "title": "Nobody reads it for ads",
+          "text": "Your resumes are not sold and not shown to recruiters. They are only for you to send."
+        }
+      ],
+      "link": "Read the privacy policy"
+    },
+    "faq": {
+      "title": "Common questions",
+      "more": "All questions"
+    },
+    "cta": {
+      "title": "Your next resume can start today",
+      "text": "Write your experience down once. After that, every new version takes minutes."
+    }
+  },
+  "templates": {
+    "title": "Three templates, one set of data",
+    "intro": "Pick one now and change it later: your text stays where it is. Every template prints to A4 and keeps its text readable for recruiters' software.",
+    "choose": "Colour",
+    "items": {
+      "classic": {
+        "name": "Classic",
+        "text": "A header band with a photo, ruled headings and projects nested in their jobs. Safe for banks, large companies and anyone who likes order.",
+        "facts": [
+          "Photo, can be hidden",
+          "Any accent colour",
+          "Skills as pills or plain text"
+        ]
+      },
+      "highlight": {
+        "name": "Highlight",
+        "text": "Headings on colour bars, jobs and projects in tinted cards. Easy to scan when there is a lot of experience to show.",
+        "facts": [
+          "Photo, can be hidden",
+          "Any accent colour",
+          "Skills as pills or plain text"
+        ]
+      },
+      "simple": {
+        "name": "Simple",
+        "text": "One plain column without photo or colour. Fits more on a page and suits companies that ask for a resume without decoration.",
+        "facts": [
+          "No photo, no colour",
+          "The most compact",
+          "Long paragraphs flow across pages"
+        ]
+      }
+    },
+    "common": {
+      "title": "In every template",
+      "items": [
+        "Headings, dates and durations in English, Spanish or Russian",
+        "Skill levels shown or hidden",
+        "Page breaks that keep a project in one piece",
+        "The same pages in the preview and in the PDF"
+      ]
+    }
   },
   "about": {
-    "title": "About cvkeeper",
-    "intro": "Most resume builders force a rigid 1:1 relationship — one document, one fixed layout. If you need to tweak your experience for a specific job description, you have to duplicate the entire file or look for external hacks. We built cvkeeper to fix this architectural breakdown.",
-    "problemTitle": "The Problem with Traditional Builders",
-    "problemText": "Typical platforms treat your resume as a dead, flat text file. When you apply to multiple positions, you end up juggling five different documents (Resume_Backend.pdf, Resume_Lead_v2.pdf, etc.). The moment you change your phone number, obtain a certification, or update a degree, you are forced to open and manually edit every single copy.",
-    "solutionTitle": "Our Solution: A True CV Manager",
-    "solutionText": "cvkeeper completely decouples your core career dataset (Profiles) from the visual presentation layer (Templates). Your professional history lives as clean, relational data structured on the global JSON Resume open standard, while your designs act as fluid, interchangeable layouts.",
-    "featuresTitle": "The cvkeeper Paradigm Advantage",
-    "features": [
-      "Command multiple independent CV profiles from a single unified dashboard.",
-      "Instantly fork and clone data profiles to generate highly targeted, role-specific variants.",
-      "Configure fine-grained visual systems (fonts, layout rules, margins) and save them as reusable templates.",
-      "Live Side-by-Side Playground: Refine data props or switch styling constraints with zero-lag PDF sync.",
-      "In-Context Hotfixes: Edit phrasing or toggle block visibility right on the print layout canvas without polluting your production-ready master records."
+    "title": "A resume is data. The layout can wait.",
+    "intro": "You may know this folder: Resume_final.pdf, Resume_final_2.pdf, Resume_lead_NEW.pdf. Get a new phone number and you have to open every one of them. cvkeeper is made to end that.",
+    "blocks": [
+      {
+        "title": "What is wrong with a document",
+        "text": "In a text editor the content and the layout are one thing. Add a line and the second page moves. Want another look? Copy everything by hand. After a year there are five files and nobody remembers which one is current."
+      },
+      {
+        "title": "What we do differently",
+        "text": "Your experience lives in a profile: plain fields without any formatting. A template turns it into pages. A resume is simply a profile shown with a template, so when the profile changes, its resumes change too."
+      },
+      {
+        "title": "Why an open format",
+        "text": "Profiles are stored as JSON Resume, a public standard with tools made by many people. You can take your data elsewhere at any time, and that keeps us honest."
+      }
     ],
-    "jsonResumeTitle": "Built on the JSON Resume Open Standard",
-    "jsonResume": "JSON Resume is a community-driven open source standard for representing professional profiles as highly structured JSON. By backing your workspace with this standard, your career history stays machine-readable, portable, and completely free from platform lock-in. Move your data in or out whenever you need."
+    "principlesTitle": "What we stick to",
+    "principles": [
+      {
+        "title": "We promise only what works",
+        "text": "This site describes the product as it is today. New features appear here once you can use them."
+      },
+      {
+        "title": "The preview is the result",
+        "text": "The PDF is printed from the same pages you see in the editor."
+      },
+      {
+        "title": "Your data is not the product",
+        "text": "No selling, no showing your resume to third parties."
+      }
+    ]
   },
   "faq": {
-    "title": "Frequently asked questions",
-    "subtitle": "Quick answers about profiles, templates, and live editing.",
+    "title": "Questions and answers",
+    "subtitle": "Short and to the point. If something is missing, write to {email}.",
     "items": [
       {
-        "question": "What is a CV profile?",
-        "answer": "A CV profile is your raw career dataset (history, skills, metrics) built on the JSON Resume open standard. You can maintain a base profile and multiple cloned variants tailored for distinct roles."
+        "question": "Is it free?",
+        "answer": "Yes. Today every feature is free, and no card is needed. If paid plans appear, we will describe them here first."
       },
       {
-        "question": "How do templates work here?",
-        "answer": "Templates control the visual layout (fonts, margins, sections). You can take a preset, modify its styling parameters, and it saves into your dashboard as a custom template ready to be matched with any profile."
+        "question": "What is the difference between a profile and a resume?",
+        "answer": "A profile is your experience as data: jobs, projects, skills. A resume is a profile shown with a template, a colour and a language. One profile can have several resumes."
       },
       {
-        "question": "What happens in the active resume view?",
-        "answer": "It combines a selected profile and template into a live preview. Any content or design change applies instantly. There is no save button — everything mirrors live on the canvas so you see exactly what will print."
+        "question": "How do I adapt a resume to a vacancy?",
+        "answer": "Duplicate the profile, change the copy and make a resume from it. The original stays as it was. If the same correction is needed in several profiles, use find and replace."
       },
       {
-        "question": "Is my data secure and portable?",
-        "answer": "Yes. Since your data strictly follows the JSON Resume specification, you fully own it. You can export the clean JSON or import it into any other compatible tool at any time with no platform lock-in."
+        "question": "Can I import the resume I already have?",
+        "answer": "Yes, if it is a JSON Resume file. Reading PDF and Word files is not available yet: their text has to be entered or pasted into the fields."
+      },
+      {
+        "question": "Will an applicant tracking system read the PDF?",
+        "answer": "The PDF contains real text in reading order, and links are written out as text. We cannot promise how a particular system behaves, but nothing in our files gets in its way. If in doubt, choose the Simple template."
+      },
+      {
+        "question": "Can I change fonts or make my own template?",
+        "answer": "Not yet. You can change the accent colour, photo, style of skills, language and page breaks; the fonts belong to the template."
+      },
+      {
+        "question": "Which languages are supported?",
+        "answer": "The site and the app work in English, Spanish and Russian. Resume headings and dates come in the same three languages. The text of the resume itself can be in any language you write it in; it is not translated."
+      },
+      {
+        "question": "How do I delete my data?",
+        "answer": "Open Account in the app and choose Delete account. It removes the account with all profiles and resumes and cannot be undone, so export what you want to keep first. The privacy policy says how long backups are kept."
       }
     ]
   },
   "footer": {
     "rights": "All rights reserved.",
+    "product": "Product",
+    "legal": "Legal",
+    "language": "Language",
     "privacy": "Privacy",
     "terms": "Terms"
   },

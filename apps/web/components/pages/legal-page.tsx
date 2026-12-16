@@ -1,33 +1,24 @@
 import { Fragment } from "react";
 import type { Metadata } from "next";
-import { defaultLocale, isLocale, type Locale } from "@repo/i18n";
 import { getRawTranslations, getTranslations } from "../../lib/i18n";
 import { CONTACT_EMAIL, LEGAL_UPDATED, SITE_OWNER } from "../../lib/legal";
+import { localeOf, pageMetadata, type LocaleParams } from "../../lib/site";
 
 /** Namespace of the text in the locale files. */
 export type LegalDocument = "privacy" | "terms";
 
 type Section = { title: string; paragraphs: string[]; items: string[] };
 
-type Params = Promise<{ locale: string }>;
-
-async function localeOf(params: Params): Promise<Locale> {
-  const { locale } = await params;
-  return isLocale(locale) ? locale : defaultLocale;
-}
-
 export async function legalMetadata(
   document: LegalDocument,
-  params: Params,
+  params: LocaleParams,
 ): Promise<Metadata> {
-  const t = getTranslations({
-    locale: await localeOf(params),
-    namespace: document,
-  });
-  return {
-    title: `${t("title")} — CVKeeper`,
+  const locale = await localeOf(params);
+  const t = getTranslations({ locale, namespace: document });
+  return pageMetadata(locale, `/${document}`, {
+    title: t("title"),
     description: t("description"),
-  };
+  });
 }
 
 /** A paragraph with `{owner}` filled in and `{email}` as a link. */
@@ -56,7 +47,7 @@ export async function LegalPage({
   params,
 }: {
   document: LegalDocument;
-  params: Params;
+  params: LocaleParams;
 }) {
   const locale = await localeOf(params);
   const t = getTranslations({ locale, namespace: document });

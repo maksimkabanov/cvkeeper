@@ -1,0 +1,93 @@
+{
+  "basics": {
+    "name": "Алекс Морган",
+    "label": "Старший фронтенд-разработчик",
+    "email": "alex.morgan@example.com",
+    "phone": "+34 600 000 000",
+    "url": "https://alexmorgan.example.com",
+    "summary": "Фронтенд-разработчик с двенадцатилетним опытом: веб-приложения с большими объёмами данных для аналитики, банков и медицины. Веду задачу от первого наброска до мониторинга в продакшене и документирую решения, чтобы их могли подхватить другие.",
+    "location": { "city": "Барселона", "countryCode": "ES" },
+    "profiles": [
+      { "network": "LinkedIn", "username": "alexmorgan", "url": "https://www.linkedin.com/in/alexmorgan" },
+      { "network": "GitHub", "username": "alexmorgan", "url": "https://github.com/alexmorgan" }
+    ]
+  },
+  "work": [
+    {
+      "id": "northwind",
+      "name": "Northwind Analytics",
+      "position": "Старший фронтенд-разработчик",
+      "location": "Удалённо",
+      "description": "Системы бизнес-аналитики",
+      "startDate": "2021-04",
+      "highlights": [
+        "Руководство разделением модуля отчётов на части: теперь четыре команды выпускают релизы независимо.",
+        "Наставничество для пяти разработчиков, запуск дизайн-ревью для изменений, которые затрагивают несколько команд."
+      ],
+      "keywords": ["React", "TypeScript", "Redux Toolkit", "Playwright"]
+    },
+    {
+      "id": "harbor",
+      "name": "Harbor Systems",
+      "position": "Фронтенд-разработчик",
+      "location": "Мадрид, Испания",
+      "description": "ИТ-услуги для банков",
+      "startDate": "2017-02",
+      "endDate": "2021-03",
+      "summary": "Работа в продуктовой команде крупного розничного банка.",
+      "keywords": ["Angular", "RxJS", "TypeScript", "Node.js"]
+    },
+    {
+      "id": "lumen",
+      "name": "Lumen Health",
+      "position": "Фронтенд-разработчик",
+      "location": "Барселона, Испания",
+      "description": "Стартап в телемедицине, 40 человек",
+      "startDate": "2015-01",
+      "endDate": "2017-01",
+      "highlights": [
+        "Экран видеоконсультаций с переходом на телефонный звонок при слабой связи.",
+        "Приведение приложения для пациентов к WCAG 2.1 AA по требованию больницы-партнёра."
+      ],
+      "keywords": ["JavaScript", "WebRTC", "Sass"]
+    }
+  ],
+  "projects": [
+    {
+      "workId": "northwind",
+      "entity": "Northwind Analytics",
+      "name": "Просмотр отчётов",
+      "roles": ["Техлид"],
+      "description": "Компонент, который показывает все отчёты продукта.",
+      "highlights": [
+        "Движок таблиц: 10 000 строк с объединёнными ячейками меньше чем за секунду.",
+        "Устранение утечек памяти, из-за которых приложение замедлялось к концу рабочего дня."
+      ]
+    },
+    {
+      "workId": "harbor",
+      "entity": "Harbor Systems",
+      "name": "Запись в отделения",
+      "description": "Веб-приложение для записи на приём в отделения банка.",
+      "highlights": ["Первая загрузка сократилась с девяти секунд до трёх: экраны загружаются по мере надобности."]
+    }
+  ],
+  "skills": [
+    { "name": "Фронтенд", "keywords": ["React", "TypeScript", "Angular", "Redux Toolkit", "RxJS", "Доступность"] },
+    { "name": "Бэкенд", "keywords": ["Node.js", "NestJS", "PostgreSQL", "REST и OpenAPI"] },
+    { "name": "Тестирование", "keywords": ["Jest", "Playwright", "Cypress"] }
+  ],
+  "education": [
+    {
+      "institution": "Политехнический университет Каталонии",
+      "area": "Информатика",
+      "studyType": "Бакалавр",
+      "startDate": "2010",
+      "endDate": "2014"
+    }
+  ],
+  "languages": [
+    { "language": "Английский", "fluency": "Свободно" },
+    { "language": "Испанский", "fluency": "Родной" }
+  ]
+}

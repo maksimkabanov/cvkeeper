@@ -1,75 +1,63 @@
 import Link from "next/link";
-import { Button } from "@repo/ui/components/ui/button";
-import { FileText } from "lucide-react";
-import { getLocalizedHref, getWorkspacePath } from "@repo/ui/lib/utils";
 import { type Locale } from "@repo/i18n";
+import { getLocalizedHref, getWorkspacePath } from "@repo/ui/lib/utils";
 import { getTranslations } from "../lib/i18n";
+import { SITE_NAME, signUpPath } from "../lib/site";
+import { buttonClass } from "./button-link";
+import { Logo } from "./logo";
+import { MobileMenu } from "./mobile-menu";
 import { NextLanguageSelector } from "./next-language-selector";
 
-type SiteHeaderProps = {
-  locale: Locale;
-};
-
-export async function SiteHeader({ locale }: SiteHeaderProps) {
-  const tNav = getTranslations({ locale, namespace: "nav" });
-  const tMeta = getTranslations({ locale, namespace: "meta" });
-
-  const navItems = [
-    { href: "/", label: tNav("home") },
-    { href: "/about", label: tNav("about") },
-    { href: "/faq", label: tNav("faq") },
-  ];
+export function SiteHeader({ locale }: { locale: Locale }) {
+  const t = getTranslations({ locale, namespace: "nav" });
+  const links = (["templates", "about", "faq"] as const).map((page) => ({
+    href: getLocalizedHref(page, locale),
+    label: t(page),
+  }));
+  const signIn = { href: getWorkspacePath(locale), label: t("signIn") };
 
   return (
-    <header className="sticky top-0 z-50 border-b border-border/60 bg-background/80 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+    <header className="sticky top-0 z-50 border-b border-border/70 bg-background/85 backdrop-blur-md">
+      <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:px-6">
         <Link
-          href={getLocalizedHref("/", locale)}
-          className="flex items-center gap-2 font-semibold tracking-tight"
+          href={`/${locale}`}
+          className="mr-auto flex items-center gap-2 text-lg font-semibold tracking-tight"
         >
-          <FileText className="size-5 text-primary" />
-          <span>{tMeta("siteName")}</span>
+          <Logo />
+          {SITE_NAME}
         </Link>
 
-        <nav className="hidden items-center gap-6 md:flex">
-          {navItems.map((item) => (
+        <nav className="mr-auto hidden items-center gap-7 md:flex">
+          {links.map(({ href, label }) => (
             <Link
-              key={item.href}
-              href={getLocalizedHref(item.href, locale)}
-              className="text-sm transition-colors hover:text-foreground text-muted-foreground"
+              key={href}
+              href={href}
+              className="text-sm text-muted-foreground transition-colors hover:text-foreground"
             >
-              {item.label}
+              {label}
             </Link>
           ))}
         </nav>
 
-        <div className="flex items-center gap-2">
-          <NextLanguageSelector
-            currentLocale={locale}
-            label={tNav("language")}
-          />
-
-          <Button
-            size="sm"
-            nativeButton={false}
-            render={<Link href={getWorkspacePath(locale, "")} />}
-          >
-            {tNav("workspace")}
-          </Button>
+        <div className="hidden md:block">
+          <NextLanguageSelector currentLocale={locale} label={t("language")} />
         </div>
+        <a
+          href={signIn.href}
+          className="hidden px-2 text-sm font-medium transition-colors hover:text-primary md:block"
+        >
+          {signIn.label}
+        </a>
+        <a
+          href={signUpPath(locale)}
+          className={buttonClass("primary", "h-9 rounded-lg px-3.5 text-sm")}
+        >
+          {t("create")}
+        </a>
+        <MobileMenu label={t("menu")} links={links} signIn={signIn}>
+          <NextLanguageSelector currentLocale={locale} label={t("language")} />
+        </MobileMenu>
       </div>
-
-      <nav className="flex gap-4 overflow-x-auto border-t border-border/40 px-4 py-2 md:hidden">
-        {navItems.map((item) => (
-          <Link
-            key={item.href}
-            href={getLocalizedHref(item.href, locale)}
-            className="whitespace-nowrap text-sm transition-colors hover:text-foreground text-muted-foreground"
-          >
-            {item.label}
-          </Link>
-        ))}
-      </nav>
     </header>
   );
 }

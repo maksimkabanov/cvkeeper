@@ -6,6 +6,20 @@ This version has breaking changes — APIs, conventions, and file structure may 
 
 <!-- END:nextjs-agent-rules -->
 
+## Promo pages
+
+- The site promises only what the product does today. When a feature ships, add it to the texts (`home`, `templates`, `faq`
+  in `locales/*.json`, all three languages) in the same PR; when a limit or a paid plan appears, change "free" there too.
+- Pages get their language from the address (`app/[locale]`), and all of them are built ahead. Read texts as
+  `resources[locale].home...` (typed); a client component gets only the texts it shows, as props, so the dictionaries stay
+  out of the browser bundle.
+- A new page goes into `SITE_PAGES` of `lib/site.ts` (sitemap and `hreflang`) and takes its metadata from `pageMetadata`.
+- Pictures of resumes are real pages: `pnpm --filter web capture:templates` draws them with the built renderer from
+  `locales/sample-resume/*.json` into `assets/` (the sharing pictures too, with the hero's title). Run it after
+  `pnpm build` when a template, a sample or the hero's title changes. `assets/templates/index.ts` is generated.
+- Import pictures from `assets/`: there is no `public/` folder, and the Docker image would not copy one.
+- "Create a resume" links to `/workplace?signup` (`signUpPath`), which opens the sign-up form of the workplace.
+
 ## Legal pages
 
 - `/privacy` and `/terms` are drawn by `components/pages/legal-page.tsx` from the `privacy` and `terms` texts of
@@ -13,4 +27,4 @@ This version has breaking changes — APIs, conventions, and file structure may 
   together and set `LEGAL_UPDATED`.
 - The privacy policy must stay true: a change that stores new personal data, sets a cookie, sends data to another company
   or changes how long data or backups are kept (`deploy/docker-compose.yml`) updates it in the same PR.
-- Both pages are sent with `Cache-Control: no-transform` (`next.config.mjs`), or Cloudflare hides the contact address.
+- Both pages and `/faq`, which names the address too, are sent with `Cache-Control: no-transform` (`next.config.mjs`), or Cloudflare hides the contact address.

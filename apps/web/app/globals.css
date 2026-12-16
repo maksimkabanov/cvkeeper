@@ -1,2 +1,77 @@
 @import "@repo/ui/styles";
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
 @source "./**/*.{ts,tsx}";
+@source "../components/**/*.{ts,tsx}";
+
+/* The site's own colours over the shared neutral ones: ink, paper and the teal of the Highlight template. */
+:root {
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-geist-mono: "Geist Mono Variable", ui-monospace, monospace;
+  --foreground: #10201e;
+  --muted-foreground: #51615e;
+  --primary: #0f766e;
+  --primary-foreground: #ffffff;
+  --ring: #0f766e;
+  --border: #dde6e3;
+  --mist: #eff5f3;
+  --pine: #0d2623;
+}
+
+@theme inline {
+  --color-mist: var(--mist);
+  --color-pine: var(--pine);
+  --shadow-sheet:
+    0 0 0 1px rgb(13 38 35 / 0.07), 0 2px 4px rgb(13 38 35 / 0.05),
+    0 28px 56px -18px rgb(13 38 35 / 0.32);
+}
+
+@layer base {
+  html {
+    scroll-padding-top: 5rem;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  /* The sheets of the hero slide out of one stack: one profile, several resumes. */
+  .sheet-in {
+    animation: sheet-in 900ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+  @keyframes sheet-in {
+    from {
+      translate: var(--from-x, 0) 40px;
+      rotate: 0deg;
+      opacity: 0;
+    }
+  }
+
+  /* Blocks rise a little as they scroll into view, where the browser can do it without scripts.
+     They are never hidden: search engines and link previews do not scroll. */
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: reveal linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 45%;
+    }
+    @keyframes reveal {
+      from {
+        translate: 0 28px;
+      }
+    }
+  }
+}

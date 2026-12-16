@@ -1,48 +1,90 @@
 import Link from "next/link";
-import { type Locale } from "@repo/i18n";
+import { locales, type Locale } from "@repo/i18n";
 import { getLocalizedHref } from "@repo/ui/lib/utils";
 import { getTranslations } from "../lib/i18n";
+import { SITE_NAME } from "../lib/site";
+import { Logo } from "./logo";
 
-type SiteFooterProps = {
-  locale: Locale;
+const LANGUAGE_NAMES: Record<Locale, string> = {
+  en: "English",
+  es: "Español",
+  ru: "Русский",
 };
 
-export async function SiteFooter({ locale }: SiteFooterProps) {
-  const tHome = getTranslations({ locale, namespace: "home" });
-  const tMeta = getTranslations({ locale, namespace: "meta" });
-  const tFooter = getTranslations({ locale, namespace: "footer" });
+type Column = {
+  title: string;
+  links: { href: string; label: string; lang?: Locale }[];
+};
 
-  const year = new Date().getFullYear();
+export function SiteFooter({ locale }: { locale: Locale }) {
+  const t = getTranslations({ locale });
+  const page = (path: string, label: string) => ({
+    href: getLocalizedHref(path, locale),
+    label,
+  });
+
+  const columns: Column[] = [
+    {
+      title: t("footer.product"),
+      links: [
+        page("templates", t("nav.templates")),
+        page("about", t("nav.about")),
+        page("faq", t("nav.faq")),
+      ],
+    },
+    {
+      title: t("footer.legal"),
+      links: [
+        page("privacy", t("footer.privacy")),
+        page("terms", t("footer.terms")),
+      ],
+    },
+    {
+      title: t("footer.language"),
+      links: locales.map((lang) => ({
+        href: `/${lang}`,
+        label: LANGUAGE_NAMES[lang],
+        lang,
+      })),
+    },
+  ];
 
   return (
-    <footer className="border-t border-border/60 bg-muted/30">
-      <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-        <div className="mb-8 border-b border-border/40 pb-8 text-center max-w-4xl mx-auto">
-          <h4 className="text-xs font-bold tracking-wider text-foreground/70 uppercase">
-            {tHome("seoBlockTitle")}
-          </h4>
-          <p className="mt-3 text-xs text-muted-foreground/60 leading-relaxed text-justify sm:text-center">
-            {tHome("seoBlockText")}
+    <footer className="border-t border-border">
+      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.4fr_2fr]">
+        <div>
+          <p className="flex items-center gap-2 text-lg font-semibold tracking-tight">
+            <Logo />
+            {SITE_NAME}
+          </p>
+          <p className="mt-3 max-w-60 text-sm text-muted-foreground">
+            {t("meta.tagline")}
           </p>
         </div>
-
-        <div className="flex flex-col gap-2 text-xs text-muted-foreground/70 sm:flex-row sm:items-center sm:justify-between">
-          <p>
-            © {year} {tMeta("siteName")}. {tFooter("rights")}
-          </p>
-          <nav className="flex gap-4">
-            {(["privacy", "terms"] as const).map((page) => (
-              <Link
-                key={page}
-                href={getLocalizedHref(page, locale)}
-                className="underline-offset-4 hover:text-foreground hover:underline"
-              >
-                {tFooter(page)}
-              </Link>
-            ))}
-          </nav>
-          <p className="hidden sm:block">{tMeta("tagline")}</p>
+        <div className="grid grid-cols-2 gap-8 sm:grid-cols-3">
+          {columns.map(({ title, links }) => (
+            <nav key={title} aria-label={title}>
+              <p className="text-sm font-medium">{title}</p>
+              <ul className="mt-3 space-y-2.5 text-sm text-muted-foreground">
+                {links.map(({ href, label, lang }) => (
+                  <li key={href}>
+                    <Link
+                      href={href}
+                      hrefLang={lang}
+                      lang={lang}
+                      className="transition-colors hover:text-foreground"
+                    >
+                      {label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ))}
         </div>
+        <p className="text-sm text-muted-foreground md:col-span-2">
+          © {new Date().getFullYear()} {SITE_NAME}. {t("footer.rights")}
+        </p>
       </div>
     </footer>
   );

@@ -7,7 +7,7 @@ This file holds what applies to the whole repository. Rules of one app or packag
 - `apps/auth/AGENTS.md`: tokens and cookies, email codes, SMTP, rate limits.
 - `apps/renderer/AGENTS.md`: resume templates, the preview document, page-break attributes.
 - `apps/workplace/AGENTS.md`: the profile editor and its validation.
-- `apps/web/AGENTS.md`: the Next.js version notice.
+- `apps/web/AGENTS.md`: the Next.js version notice, promo pages, legal pages.
 
 Put a new rule in the nearest file that covers every place it applies to.
 

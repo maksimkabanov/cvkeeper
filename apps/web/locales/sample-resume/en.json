@@ -1,0 +1,93 @@
+{
+  "basics": {
+    "name": "Alex Morgan",
+    "label": "Senior Frontend Engineer",
+    "email": "alex.morgan@example.com",
+    "phone": "+34 600 000 000",
+    "url": "https://alexmorgan.example.com",
+    "summary": "Frontend engineer with twelve years of building data-heavy web applications for analytics, banking and healthcare. Owns a feature from the first sketch to production monitoring, and writes things down so that others can pick them up.",
+    "location": { "city": "Barcelona", "countryCode": "ES" },
+    "profiles": [
+      { "network": "LinkedIn", "username": "alexmorgan", "url": "https://www.linkedin.com/in/alexmorgan" },
+      { "network": "GitHub", "username": "alexmorgan", "url": "https://github.com/alexmorgan" }
+    ]
+  },
+  "work": [
+    {
+      "id": "northwind",
+      "name": "Northwind Analytics",
+      "position": "Senior Frontend Engineer",
+      "location": "Remote",
+      "description": "Business intelligence software",
+      "startDate": "2021-04",
+      "highlights": [
+        "Led the split of the report viewer into modules, so four teams now release on their own.",
+        "Mentored five engineers and introduced design reviews for changes that cross teams."
+      ],
+      "keywords": ["React", "TypeScript", "Redux Toolkit", "Playwright"]
+    },
+    {
+      "id": "harbor",
+      "name": "Harbor Systems",
+      "position": "Frontend Engineer",
+      "location": "Madrid, Spain",
+      "description": "IT services for banks",
+      "startDate": "2017-02",
+      "endDate": "2021-03",
+      "summary": "Worked inside the product team of a large retail bank.",
+      "keywords": ["Angular", "RxJS", "TypeScript", "Node.js"]
+    },
+    {
+      "id": "lumen",
+      "name": "Lumen Health",
+      "position": "Frontend Developer",
+      "location": "Barcelona, Spain",
+      "description": "Telemedicine start-up, 40 people",
+      "startDate": "2015-01",
+      "endDate": "2017-01",
+      "highlights": [
+        "Built the video consultation screen, with a fallback to phone calls on weak connections.",
+        "Brought the patient app to WCAG 2.1 AA, which a partner hospital required."
+      ],
+      "keywords": ["JavaScript", "WebRTC", "Sass"]
+    }
+  ],
+  "projects": [
+    {
+      "workId": "northwind",
+      "entity": "Northwind Analytics",
+      "name": "Report Viewer",
+      "roles": ["Tech lead"],
+      "description": "The component that shows every report of the suite.",
+      "highlights": [
+        "Built a table engine that shows 10,000 rows with merged cells in under a second.",
+        "Fixed the memory leaks that slowed down sessions lasting a whole working day."
+      ]
+    },
+    {
+      "workId": "harbor",
+      "entity": "Harbor Systems",
+      "name": "Branch Appointments",
+      "description": "Web app for booking and handling visits to bank branches.",
+      "highlights": ["Cut the first load from nine seconds to three by loading screens on demand."]
+    }
+  ],
+  "skills": [
+    { "name": "Frontend", "keywords": ["React", "TypeScript", "Angular", "Redux Toolkit", "RxJS", "Accessibility"] },
+    { "name": "Backend", "keywords": ["Node.js", "NestJS", "PostgreSQL", "REST and OpenAPI"] },
+    { "name": "Testing", "keywords": ["Jest", "Playwright", "Cypress"] }
+  ],
+  "education": [
+    {
+      "institution": "Polytechnic University of Catalonia",
+      "area": "Computer Science",
+      "studyType": "Bachelor",
+      "startDate": "2010",
+      "endDate": "2014"
+    }
+  ],
+  "languages": [
+    { "language": "English", "fluency": "Fluent" },
+    { "language": "Spanish", "fluency": "Native" }
+  ]
+}

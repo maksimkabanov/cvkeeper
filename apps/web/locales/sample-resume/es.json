@@ -1,0 +1,93 @@
+{
+  "basics": {
+    "name": "Alex Morgan",
+    "label": "Frontend sénior",
+    "email": "alex.morgan@example.com",
+    "phone": "+34 600 000 000",
+    "url": "https://alexmorgan.example.com",
+    "summary": "Desarrollo frontend con doce años de experiencia en aplicaciones web con muchos datos para analítica, banca y salud. Llevo cada funcionalidad desde el primer boceto hasta la monitorización en producción y documento las decisiones para que otros puedan continuarlas.",
+    "location": { "city": "Barcelona", "countryCode": "ES" },
+    "profiles": [
+      { "network": "LinkedIn", "username": "alexmorgan", "url": "https://www.linkedin.com/in/alexmorgan" },
+      { "network": "GitHub", "username": "alexmorgan", "url": "https://github.com/alexmorgan" }
+    ]
+  },
+  "work": [
+    {
+      "id": "northwind",
+      "name": "Northwind Analytics",
+      "position": "Frontend sénior",
+      "location": "En remoto",
+      "description": "Software de inteligencia de negocio",
+      "startDate": "2021-04",
+      "highlights": [
+        "Dirección de la división del visor de informes en módulos: cuatro equipos publican ahora por separado.",
+        "Mentoría de cinco personas y revisiones de diseño para cambios entre equipos."
+      ],
+      "keywords": ["React", "TypeScript", "Redux Toolkit", "Playwright"]
+    },
+    {
+      "id": "harbor",
+      "name": "Harbor Systems",
+      "position": "Desarrollo frontend",
+      "location": "Madrid, España",
+      "description": "Servicios informáticos para bancos",
+      "startDate": "2017-02",
+      "endDate": "2021-03",
+      "summary": "Trabajo dentro del equipo de producto de un gran banco.",
+      "keywords": ["Angular", "RxJS", "TypeScript", "Node.js"]
+    },
+    {
+      "id": "lumen",
+      "name": "Lumen Health",
+      "position": "Desarrollo frontend",
+      "location": "Barcelona, España",
+      "description": "Start-up de telemedicina, 40 personas",
+      "startDate": "2015-01",
+      "endDate": "2017-01",
+      "highlights": [
+        "Pantalla de videoconsulta que pasa a llamada telefónica cuando la conexión es débil.",
+        "Adaptación de la aplicación de pacientes a WCAG 2.1 AA, requisito de un hospital asociado."
+      ],
+      "keywords": ["JavaScript", "WebRTC", "Sass"]
+    }
+  ],
+  "projects": [
+    {
+      "workId": "northwind",
+      "entity": "Northwind Analytics",
+      "name": "Visor de informes",
+      "roles": ["Liderazgo técnico"],
+      "description": "El componente que muestra todos los informes del producto.",
+      "highlights": [
+        "Motor de tablas que muestra 10.000 filas con celdas combinadas en menos de un segundo.",
+        "Corrección de las fugas de memoria que ralentizaban las sesiones de una jornada completa."
+      ]
+    },
+    {
+      "workId": "harbor",
+      "entity": "Harbor Systems",
+      "name": "Cita en oficina",
+      "description": "Aplicación web para reservar y gestionar visitas a las oficinas del banco.",
+      "highlights": ["La primera carga bajó de nueve segundos a tres al cargar las pantallas bajo demanda."]
+    }
+  ],
+  "skills": [
+    { "name": "Frontend", "keywords": ["React", "TypeScript", "Angular", "Redux Toolkit", "RxJS", "Accesibilidad"] },
+    { "name": "Backend", "keywords": ["Node.js", "NestJS", "PostgreSQL", "REST y OpenAPI"] },
+    { "name": "Pruebas", "keywords": ["Jest", "Playwright", "Cypress"] }
+  ],
+  "education": [
+    {
+      "institution": "Universidad Politécnica de Cataluña",
+      "area": "Informática",
+      "studyType": "Grado",
+      "startDate": "2010",
+      "endDate": "2014"
+    }
+  ],
+  "languages": [
+    { "language": "Inglés", "fluency": "Fluido" },
+    { "language": "Español", "fluency": "Nativo" }
+  ]
+}

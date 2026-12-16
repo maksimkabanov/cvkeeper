@@ -1,98 +1,286 @@
 {
   "meta": {
     "siteName": "cvkeeper",
-    "tagline": "Crea, clona y exporta currículums profesionales",
-    "description": "Un gestor completo de CV para perfiles JSON Resume, plantillas reutilizables y generación instantánea de PDF."
+    "tagline": "Una carrera. Un currículum para cada oferta.",
+    "home": {
+      "title": "cvkeeper: un perfil, un currículum para cada oferta",
+      "description": "Escribe tu experiencia una vez, cópiala para cada puesto, elige una plantilla y descarga un PDF listo para imprimir. Gratis y con el formato abierto JSON Resume."
+    },
+    "templates": {
+      "title": "Plantillas de currículum",
+      "description": "Tres plantillas de currículum con texto legible en el PDF: Clásica, Destacada y Sencilla. Cambia el color, la foto y el idioma sin tocar el contenido."
+    },
+    "about": {
+      "title": "Acerca de",
+      "description": "Por qué cvkeeper guarda tu experiencia separada de su aspecto y qué ganas con ello."
+    },
+    "faq": {
+      "title": "Preguntas y respuestas",
+      "description": "Cómo funcionan los perfiles, las plantillas, el PDF, la importación y la exportación en cvkeeper, y qué pasa con tus datos."
+    },
+    "socialAlt": "Dos páginas de currículum hechas con cvkeeper"
   },
-  "mail": {
-    "welcomeSubject": "¡Bienvenido a cvkeeper!",
-    "welcomeTitle": "¡Te damos la bienvenida, {name}!",
-    "welcomeText": "Ya puedes crear un número ilimitado de perfiles basados en el estándar JSON Resume y personalizar tus plantillas.",
-    "footer": "Saludos cordiales,\nEl equipo de cvkeeper"
+  "notFound": {
+    "title": "Esta página no existe",
+    "description": "Puede que se haya movido o que el enlace tenga una errata.",
+    "button": "Ir a la página de inicio"
   },
   "nav": {
-    "home": "Inicio",
+    "templates": "Plantillas",
     "about": "Acerca de",
-    "faq": "Preguntas frecuentes",
-    "workspace": "Espacio de trabajo",
-    "language": "Idioma"
+    "faq": "Preguntas",
+    "signIn": "Entrar",
+    "create": "Crear currículum",
+    "language": "Idioma",
+    "menu": "Menú",
+    "skip": "Ir al contenido"
   },
   "home": {
-    "heroTitle": "El gestor de CV de código abierto para desarrolladores y profesionales",
-    "heroSubtitle": "Mantén los datos de tu carrera en un único perfil estructurado de JSON Resume. Clona variantes específicas para diferentes roles, combínalas con plantillas de diseño personalizadas y exporta PDF listos para imprimir al instante.",
-    "ctaSecondary": "Cómo funciona",
-    "featuresTitle": "¿Por qué elegir un gestor de CV en lugar de un editor de texto rígido?",
-    "features": [
-      {
-        "title": "Perfiles estructurados de JSON Resume",
-        "description": "Deja de pelear con documentos de Word rotos o cuadrículas HTML ocultas. Tus activos profesionales viven como datos limpios y legibles por máquinas bajo el estándar abierto JSON Resume. Créalo una vez, consérvalo para siempre y modifícalo sin esfuerzo."
-      },
-      {
-        "title": "Plantillas de diseño reutilizables y clonables",
-        "description": "Adopta motores de diseño profesionales y personaliza restricciones como márgenes, grosores y fuentes. Guarda los ajustes directamente como plantillas personales en tu espacio de trabajo para renderizar cualquier perfil con ellas más adelante."
-      },
-      {
-        "title": "Editor simultáneo en vivo y sinergia PDF",
-        "description": "Conecta un perfil clonado con una capa de diseño. Escribe tus ajustes, activa reglas visuales y observa cómo el resultado se renderiza en vivo directamente sobre un lienzo PDF de alta fidelidad. Sin botones de guardar, sin retrasos de renderizado."
-      },
-      {
-        "title": "Ajustes contextuales listos para impresión",
-        "description": "¿Necesitas un ajuste rápido de última hora justo antes de una entrevista específica? Modifica las fórmulas de formato o cambia la redacción directamente en la vista activa del currículum sin alterar los registros de datos de tu perfil principal."
+    "hero": {
+      "title": "Una carrera.",
+      "titleAccent": "Un currículum para cada oferta.",
+      "subtitle": "Escribe tu experiencia una vez. Haz una copia para cada puesto, elige una plantilla y descarga un PDF con las mismas páginas que viste en pantalla.",
+      "secondary": "Ver las plantillas",
+      "note": "Gratis. Exporta tus datos o bórralos cuando quieras.",
+      "imageAlt": "El mismo currículum en la plantilla {template}"
+    },
+    "demo": {
+      "title": "Cambia el aspecto. El texto se queda.",
+      "text": "Son páginas reales de cvkeeper. Cambia la plantilla, el color y el idioma y mira qué le pasa al mismo currículum.",
+      "template": "Plantilla",
+      "color": "Color",
+      "language": "Idioma",
+      "languageNote": "La plantilla traduce los títulos y las fechas. El texto lo escribes tú, en una copia del perfil.",
+      "noColor": "La Sencilla no lleva color ni foto, a propósito.",
+      "colors": {
+        "teal": "Turquesa",
+        "indigo": "Índigo",
+        "rose": "Carmesí",
+        "slate": "Grafito"
       }
-    ],
-    "anatomyTitle": "La arquitectura de un currículum más inteligente",
-    "anatomySubtitle": "Los editores tradicionales tratan los currículums como archivos de texto muertos. cvkeeper divide los datos y la presentación para ofrecerte el máximo control operativo.",
-    "anatomyDataTitle": "1. Capa de datos profesionales (Perfiles)",
-    "anatomyDataDesc": "Un árbol de datos puro con tu historial laboral, habilidades y proyectos. Crea o clona fácilmente variantes personalizadas para apuntar a puestos específicos de backend, fullstack o liderazgo.",
-    "anatomyDesignTitle": "2. Capa de diseño visual (Plantillas)",
-    "anatomyDesignDesc": "Modelos de presentación independientes. Modifica las configuraciones de tipografía o el orden de las secciones una sola vez y aplícalos en múltiples perfiles de forma instantánea.",
-    "anatomyResultTitle": "3. Vista compilada en vivo (El Currículum)",
-    "anatomyResultDesc": "La intersección en tiempo real de tus datos y filtros visuales. Los cambios se reflejan dinámicamente en una vista previa de PDF lista para imprimir con precisión milimétrica.",
-    "seoBlockTitle": "Construido bajo principios similares a Git para tus activos profesionales",
-    "seoBlockText": "cvkeeper se basa en una idea poderosa: tu trayectoria profesional debería tratarse como código. Al respaldar los nodos de tu perfil con el estándar global JSON Resume y permitir infinitas ramificaciones visuales, eliminas la duplicación manual de datos para siempre. Actualiza un número de teléfono o un título una vez, y se aplicará automáticamente a cada uno de los objetivos compilados."
+    },
+    "steps": {
+      "title": "De la página en blanco al PDF en tres pasos",
+      "items": [
+        {
+          "title": "Rellena tu perfil",
+          "text": "Trabajos, proyectos, habilidades, estudios. Cada cosa tiene su campo, así que piensas en el contenido y no en la maquetación."
+        },
+        {
+          "title": "Elige una plantilla",
+          "text": "Ajusta el color, la foto, el estilo de las habilidades y el idioma. La vista previa muestra las páginas terminadas al momento."
+        },
+        {
+          "title": "Descarga el PDF",
+          "text": "En A4, listo para enviar o imprimir. La próxima vez cambias una línea del perfil y lo descargas de nuevo."
+        }
+      ],
+      "mock": {
+        "position": "Puesto",
+        "positionValue": "Frontend sénior",
+        "company": "Empresa",
+        "period": "Periodo",
+        "periodValue": "abr 2021 – actualidad",
+        "file": "Alex Morgan.pdf",
+        "pages": "A4, 2 páginas"
+      }
+    },
+    "features": {
+      "title": "Para quien se presenta a más de una oferta",
+      "copies": {
+        "title": "Una copia para cada puesto",
+        "text": "Duplica un perfil y cambia el enfoque: uno para una empresa de producto, otro para liderar un equipo. Cada copia tiene sus propios currículums.",
+        "base": "Perfil principal",
+        "variants": [
+          "Empresa de producto",
+          "Líder de equipo",
+          "Freelance"
+        ]
+      },
+      "replace": {
+        "title": "Corrige una palabra en todas partes",
+        "text": "Buscar y reemplazar funciona en varios perfiles y muestra cada cambio antes de guardarlo. Los enlaces, correos y fechas no se tocan.",
+        "before": "React.js",
+        "after": "React",
+        "found": "12 coincidencias en 4 perfiles"
+      },
+      "projects": {
+        "title": "Proyectos dentro de cada trabajo",
+        "text": "Para quien trabajó con varios clientes en una misma empresa: cada proyecto tiene su papel, sus tecnologías y sus resultados.",
+        "company": "Harbor Systems",
+        "items": [
+          "Cita en oficina",
+          "Portal de pagos",
+          "CRM interno"
+        ]
+      },
+      "ats": {
+        "title": "Texto que las máquinas leen",
+        "text": "El PDF contiene texto real en el orden correcto, con comas entre habilidades y enlaces visibles, para que los sistemas de selección (ATS) puedan interpretarlo.",
+        "label": "Lo que ve un programa",
+        "lines": [
+          "Alex Morgan",
+          "Frontend sénior",
+          "Habilidades: React, TypeScript, Angular",
+          "Northwind Analytics, abr 2021 – actualidad"
+        ]
+      },
+      "pages": {
+        "title": "Páginas que se cortan donde deben",
+        "text": "Un proyecto no se parte si cabe en una página, y un párrafo pasa entero a la siguiente salvo que permitas dividirlo."
+      },
+      "json": {
+        "title": "Un formato abierto por dentro",
+        "text": "Los perfiles siguen JSON Resume, un estándar abierto. Importa un archivo que ya tengas, expórtalo de nuevo o edita el JSON a mano."
+      }
+    },
+    "data": {
+      "title": "Tu currículum es tuyo",
+      "text": "Un currículum contiene tu teléfono, tu dirección y toda tu carrera. Lo tratamos como tal.",
+      "items": [
+        {
+          "title": "Llévatelo contigo",
+          "text": "Exporta cualquier perfil como archivo JSON Resume, que otras herramientas pueden abrir."
+        },
+        {
+          "title": "Bórralo del todo",
+          "text": "Al borrar la cuenta se eliminan todos los perfiles y currículums. Hay un botón para ello, sin escribir a soporte."
+        },
+        {
+          "title": "Sin publicidad a tu costa",
+          "text": "Tus currículums no se venden ni se muestran a reclutadores. Solo los envías tú."
+        }
+      ],
+      "link": "Leer la política de privacidad"
+    },
+    "faq": {
+      "title": "Preguntas frecuentes",
+      "more": "Todas las preguntas"
+    },
+    "cta": {
+      "title": "Tu próximo currículum puede empezar hoy",
+      "text": "Escribe tu experiencia una vez. Después, cada versión nueva lleva minutos."
+    }
+  },
+  "templates": {
+    "title": "Tres plantillas, los mismos datos",
+    "intro": "Elige una ahora y cámbiala después: tu texto sigue en su sitio. Todas se imprimen en A4 y su texto lo leen los programas de selección.",
+    "choose": "Color",
+    "items": {
+      "classic": {
+        "name": "Clásica",
+        "text": "Cabecera con foto, títulos con línea y proyectos dentro de cada trabajo. Segura para bancos, grandes empresas y amantes del orden.",
+        "facts": [
+          "Foto, se puede ocultar",
+          "Cualquier color de acento",
+          "Habilidades como etiquetas o texto"
+        ]
+      },
+      "highlight": {
+        "name": "Destacada",
+        "text": "Títulos sobre barras de color, trabajos y proyectos en tarjetas con fondo suave. Fácil de recorrer cuando hay mucha experiencia.",
+        "facts": [
+          "Foto, se puede ocultar",
+          "Cualquier color de acento",
+          "Habilidades como etiquetas o texto"
+        ]
+      },
+      "simple": {
+        "name": "Sencilla",
+        "text": "Una sola columna sin foto ni color. Cabe más en cada página y encaja con empresas que piden un currículum sin adornos.",
+        "facts": [
+          "Sin foto ni color",
+          "La más compacta",
+          "Los párrafos largos pasan de una página a otra"
+        ]
+      }
+    },
+    "common": {
+      "title": "En todas las plantillas",
+      "items": [
+        "Títulos, fechas y duraciones en español, inglés o ruso",
+        "Niveles de habilidad visibles u ocultos",
+        "Los proyectos no se parten entre páginas si caben en una",
+        "Las mismas páginas en la vista previa y en el PDF"
+      ]
+    }
   },
   "about": {
-    "title": "Acerca de cvkeeper",
-    "intro": "La mayoría de los creadores de currículums fuerzan una relación rígida de 1:1 — un documento, un diseño fijo. Si necesitas adaptar tu experiencia para una oferta de trabajo específica, tienes que duplicar todo el archivo o buscar trucos externos. Diseñamos cvkeeper para solucionar este fallo arquitectónico.",
-    "problemTitle": "El problema de los editores tradicionales",
-    "problemText": "Las plataformas típicas tratan tu currículum como un archivo de texto plano y muerto. Cuando postulas a varios puestos, terminas haciendo malabares con cinco documentos diferentes (CV_Backend.pdf, CV_Lead_v2.pdf, etc.). En el momento en que cambias tu número de teléfono, obtienes una certificación o actualizas un título, te ves obligado a abrir y editar manualmente cada copia.",
-    "solutionTitle": "Nuestra solución: un verdadero gestor de CV",
-    "solutionText": "cvkeeper desacopla por completo tu conjunto de datos profesionales (Perfiles) de la capa de presentación visual (Plantillas). Tu historial profesional vive como datos limpios y relacionales estructurados en el estándar abierto global JSON Resume, mientras que tus diseños actúan como plantillas fluidas e intercambiables.",
-    "featuresTitle": "La ventaja del paradigma de cvkeeper",
-    "features": [
-      "Controla múltiples perfiles de CV independientes desde un único panel unificado.",
-      "Bifurca y clona instantáneamente perfiles de datos para generar variantes muy específicas y adaptadas a cada puesto.",
-      "Configura sistemas visuales detallados (fuentes, reglas de diseño, márgenes) y guárdalos como plantillas reutilizables.",
-      "Entorno de pruebas simultáneo en vivo: refina propiedades de datos o cambia restricciones de estilo con sincronización PDF sin retrasos.",
-      "Correcciones en contexto: edita la redacción o alterna la visibilidad de bloques directamente en el lienzo de impresión sin alterar tus registros maestros de producción."
+    "title": "Un currículum son datos. El diseño puede esperar.",
+    "intro": "Quizá conoces esta carpeta: CV_final.pdf, CV_final_2.pdf, CV_lead_NUEVO.pdf. Cambias de teléfono y hay que abrirlos todos. cvkeeper está hecho para acabar con eso.",
+    "blocks": [
+      {
+        "title": "Qué falla en un documento",
+        "text": "En un editor de texto, contenido y maquetación son una sola cosa. Añades una línea y se mueve la segunda página. ¿Quieres otro aspecto? Cópialo todo a mano. Al cabo de un año hay cinco archivos y nadie recuerda cuál es el bueno."
+      },
+      {
+        "title": "Qué hacemos distinto",
+        "text": "Tu experiencia vive en un perfil: campos sencillos sin formato. Una plantilla los convierte en páginas. Un currículum es un perfil visto con una plantilla, así que cuando cambia el perfil cambian también sus currículums."
+      },
+      {
+        "title": "Por qué un formato abierto",
+        "text": "Los perfiles se guardan en JSON Resume, un estándar público con herramientas hechas por mucha gente. Puedes llevarte tus datos cuando quieras, y eso nos mantiene honestos."
+      }
     ],
-    "jsonResumeTitle": "Construido sobre el estándar abierto JSON Resume",
-    "jsonResume": "JSON Resume es un estándar de código abierto impulsado por la comunidad para representar perfiles profesionales como un JSON estructurado. Al respaldar tu espacio de trabajo con este estándar, tu historial laboral sigue siendo legible por máquinas, portátil y completamente libre de dependencias de la plataforma. Mueve tus datos hacia dentro o hacia fuera cuando lo necesites."
+    "principlesTitle": "A qué nos atenemos",
+    "principles": [
+      {
+        "title": "Prometemos solo lo que funciona",
+        "text": "Este sitio describe el producto tal como es hoy. Las novedades aparecerán aquí cuando puedas usarlas."
+      },
+      {
+        "title": "La vista previa es el resultado",
+        "text": "El PDF se imprime a partir de las mismas páginas que ves en el editor."
+      },
+      {
+        "title": "Tus datos no son el producto",
+        "text": "No vendemos tu currículum ni lo mostramos a terceros."
+      }
+    ]
   },
   "faq": {
-    "title": "Preguntas frecuentes",
-    "subtitle": "Respuestas rápidas sobre perfiles, plantillas y edición en vivo.",
+    "title": "Preguntas y respuestas",
+    "subtitle": "Breve y al grano. Si falta algo, escribe a {email}.",
     "items": [
       {
-        "question": "¿Qué es un perfil de CV?",
-        "answer": "Un perfil de CV es tu conjunto de datos profesionales en bruto (historial, habilidades, métricas) creado bajo el estándar abierto JSON Resume. Puedes mantener un perfil base y múltiples variantes clonadas adaptadas a diferentes roles."
+        "question": "¿Es gratis?",
+        "answer": "Sí. Hoy todas las funciones son gratuitas y no hace falta tarjeta. Si llegan planes de pago, los describiremos aquí primero."
       },
       {
-        "question": "¿Cómo funcionan las plantillas aquí?",
-        "answer": "Las plantillas controlan el diseño visual (fuentes, márgenes, secciones). Puedes tomar un diseño base, modificar sus parámetros de estilo y se guardará en tu panel como una plantilla personalizada lista para combinarse con cualquier perfil."
+        "question": "¿Qué diferencia hay entre un perfil y un currículum?",
+        "answer": "Un perfil es tu experiencia en forma de datos: trabajos, proyectos, habilidades. Un currículum es un perfil visto con una plantilla, un color y un idioma. Un perfil puede tener varios currículums."
       },
       {
-        "question": "¿Qué ocurre en la vista del currículum activo?",
-        "answer": "Combina el perfil y la plantilla seleccionados en una vista previa en vivo. Cualquier cambio de contenido o diseño se aplica instantáneamente. No hay botón de guardar — todo se refleja en tiempo real en el lienzo para que veas exactamente cómo se imprimirá."
+        "question": "¿Cómo adapto el currículum a una oferta?",
+        "answer": "Duplica el perfil, cambia la copia y crea un currículum a partir de ella. El original se queda como estaba. Si necesitas la misma corrección en varios perfiles, usa buscar y reemplazar."
       },
       {
-        "question": "¿Mis datos están seguros y son portables?",
-        "answer": "Sí. Dado que tus datos siguen estrictamente la especificación de JSON Resume, eres el propietario absoluto de los mismos. Puedes exportar el archivo JSON limpio o importarlo en cualquier otra herramienta compatible en cualquier momento, sin quedar atrapado en nuestra plataforma."
+        "question": "¿Puedo importar el currículum que ya tengo?",
+        "answer": "Sí, si es un archivo JSON Resume. Todavía no leemos PDF ni Word: hay que escribir o pegar su texto en los campos."
+      },
+      {
+        "question": "¿Leerá el PDF un sistema de selección (ATS)?",
+        "answer": "El PDF contiene texto real en orden de lectura, y los enlaces también aparecen como texto. No podemos prometer cómo se comporta cada sistema, pero nada en nuestros archivos se lo impide. Si dudas, elige la plantilla Sencilla."
+      },
+      {
+        "question": "¿Puedo cambiar la fuente o crear mi propia plantilla?",
+        "answer": "Todavía no. Puedes cambiar el color de acento, la foto, el estilo de las habilidades, el idioma y los saltos de página; la fuente la define la plantilla."
+      },
+      {
+        "question": "¿Qué idiomas hay?",
+        "answer": "El sitio y la aplicación funcionan en español, inglés y ruso. Los títulos y las fechas del currículum están en esos mismos idiomas. El texto puede estar en cualquier idioma en que lo escribas; no se traduce."
+      },
+      {
+        "question": "¿Cómo borro mis datos?",
+        "answer": "Abre Cuenta en la aplicación y elige borrar la cuenta. Se elimina con todos los perfiles y currículums y no se puede deshacer, así que exporta antes lo que quieras conservar. La política de privacidad indica cuánto se guardan las copias de seguridad."
       }
     ]
   },
   "footer": {
     "rights": "Todos los derechos reservados.",
+    "product": "Producto",
+    "legal": "Legal",
+    "language": "Idioma",
     "privacy": "Privacidad",
     "terms": "Condiciones"
   },
