@@ -4543,6 +4543,7 @@ export namespace Prisma {
   export type ProfileDataMinAggregateOutputType = {
     id: string | null
     title: string | null
+    project: string | null
     orgId: string | null
     createdById: string | null
     createdAt: Date | null
@@ -4552,6 +4553,7 @@ export namespace Prisma {
   export type ProfileDataMaxAggregateOutputType = {
     id: string | null
     title: string | null
+    project: string | null
     orgId: string | null
     createdById: string | null
     createdAt: Date | null
@@ -4561,6 +4563,7 @@ export namespace Prisma {
   export type ProfileDataCountAggregateOutputType = {
     id: number
     title: number
+    project: number
     content: number
     orgId: number
     createdById: number
@@ -4573,6 +4576,7 @@ export namespace Prisma {
   export type ProfileDataMinAggregateInputType = {
     id?: true
     title?: true
+    project?: true
     orgId?: true
     createdById?: true
     createdAt?: true
@@ -4582,6 +4586,7 @@ export namespace Prisma {
   export type ProfileDataMaxAggregateInputType = {
     id?: true
     title?: true
+    project?: true
     orgId?: true
     createdById?: true
     createdAt?: true
@@ -4591,6 +4596,7 @@ export namespace Prisma {
   export type ProfileDataCountAggregateInputType = {
     id?: true
     title?: true
+    project?: true
     content?: true
     orgId?: true
     createdById?: true
@@ -4674,6 +4680,7 @@ export namespace Prisma {
   export type ProfileDataGroupByOutputType = {
     id: string
     title: string
+    project: string
     content: JsonValue
     orgId: string
     createdById: string
@@ -4701,6 +4708,7 @@ export namespace Prisma {
   export type ProfileDataSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
     title?: boolean
+    project?: boolean
     content?: boolean
     orgId?: boolean
     createdById?: boolean
@@ -4714,6 +4722,7 @@ export namespace Prisma {
   export type ProfileDataSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
     title?: boolean
+    project?: boolean
     content?: boolean
     orgId?: boolean
     createdById?: boolean
@@ -4725,6 +4734,7 @@ export namespace Prisma {
   export type ProfileDataSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
     title?: boolean
+    project?: boolean
     content?: boolean
     orgId?: boolean
     createdById?: boolean
@@ -4736,6 +4746,7 @@ export namespace Prisma {
   export type ProfileDataSelectScalar = {
     id?: boolean
     title?: boolean
+    project?: boolean
     content?: boolean
     orgId?: boolean
     createdById?: boolean
@@ -4743,7 +4754,7 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type ProfileDataOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "title" | "content" | "orgId" | "createdById" | "createdAt" | "updatedAt", ExtArgs["result"]["profileData"]>
+  export type ProfileDataOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "title" | "project" | "content" | "orgId" | "createdById" | "createdAt" | "updatedAt", ExtArgs["result"]["profileData"]>
   export type ProfileDataInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     organization?: boolean | OrganizationDefaultArgs<ExtArgs>
     resumes?: boolean | ProfileData$resumesArgs<ExtArgs>
@@ -4765,6 +4776,10 @@ export namespace Prisma {
     scalars: $Extensions.GetPayloadResult<{
       id: string
       title: string
+      /**
+       * The vacancy or project the record is meant for; empty when not given.
+       */
+      project: string
       content: Prisma.JsonValue
       orgId: string
       createdById: string
@@ -5197,6 +5212,7 @@ export namespace Prisma {
   interface ProfileDataFieldRefs {
     readonly id: FieldRef<"ProfileData", 'String'>
     readonly title: FieldRef<"ProfileData", 'String'>
+    readonly project: FieldRef<"ProfileData", 'String'>
     readonly content: FieldRef<"ProfileData", 'Json'>
     readonly orgId: FieldRef<"ProfileData", 'String'>
     readonly createdById: FieldRef<"ProfileData", 'String'>
@@ -6819,6 +6835,7 @@ export namespace Prisma {
   export const ProfileDataScalarFieldEnum: {
     id: 'id',
     title: 'title',
+    project: 'project',
     content: 'content',
     orgId: 'orgId',
     createdById: 'createdById',
@@ -7136,6 +7153,7 @@ export namespace Prisma {
     NOT?: ProfileDataWhereInput | ProfileDataWhereInput[]
     id?: StringFilter<"ProfileData"> | string
     title?: StringFilter<"ProfileData"> | string
+    project?: StringFilter<"ProfileData"> | string
     content?: JsonFilter<"ProfileData">
     orgId?: StringFilter<"ProfileData"> | string
     createdById?: StringFilter<"ProfileData"> | string
@@ -7148,6 +7166,7 @@ export namespace Prisma {
   export type ProfileDataOrderByWithRelationInput = {
     id?: SortOrder
     title?: SortOrder
+    project?: SortOrder
     content?: SortOrder
     orgId?: SortOrder
     createdById?: SortOrder
@@ -7163,6 +7182,7 @@ export namespace Prisma {
     OR?: ProfileDataWhereInput[]
     NOT?: ProfileDataWhereInput | ProfileDataWhereInput[]
     title?: StringFilter<"ProfileData"> | string
+    project?: StringFilter<"ProfileData"> | string
     content?: JsonFilter<"ProfileData">
     orgId?: StringFilter<"ProfileData"> | string
     createdById?: StringFilter<"ProfileData"> | string
@@ -7175,6 +7195,7 @@ export namespace Prisma {
   export type ProfileDataOrderByWithAggregationInput = {
     id?: SortOrder
     title?: SortOrder
+    project?: SortOrder
     content?: SortOrder
     orgId?: SortOrder
     createdById?: SortOrder
@@ -7191,6 +7212,7 @@ export namespace Prisma {
     NOT?: ProfileDataScalarWhereWithAggregatesInput | ProfileDataScalarWhereWithAggregatesInput[]
     id?: StringWithAggregatesFilter<"ProfileData"> | string
     title?: StringWithAggregatesFilter<"ProfileData"> | string
+    project?: StringWithAggregatesFilter<"ProfileData"> | string
     content?: JsonWithAggregatesFilter<"ProfileData">
     orgId?: StringWithAggregatesFilter<"ProfileData"> | string
     createdById?: StringWithAggregatesFilter<"ProfileData"> | string
@@ -7437,6 +7459,7 @@ export namespace Prisma {
   export type ProfileDataCreateInput = {
     id?: string
     title: string
+    project?: string
     content: JsonNullValueInput | InputJsonValue
     createdById: string
     createdAt?: Date | string
@@ -7448,6 +7471,7 @@ export namespace Prisma {
   export type ProfileDataUncheckedCreateInput = {
     id?: string
     title: string
+    project?: string
     content: JsonNullValueInput | InputJsonValue
     orgId: string
     createdById: string
@@ -7459,6 +7483,7 @@ export namespace Prisma {
   export type ProfileDataUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
+    project?: StringFieldUpdateOperationsInput | string
     content?: JsonNullValueInput | InputJsonValue
     createdById?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -7470,6 +7495,7 @@ export namespace Prisma {
   export type ProfileDataUncheckedUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
+    project?: StringFieldUpdateOperationsInput | string
     content?: JsonNullValueInput | InputJsonValue
     orgId?: StringFieldUpdateOperationsInput | string
     createdById?: StringFieldUpdateOperationsInput | string
@@ -7481,6 +7507,7 @@ export namespace Prisma {
   export type ProfileDataCreateManyInput = {
     id?: string
     title: string
+    project?: string
     content: JsonNullValueInput | InputJsonValue
     orgId: string
     createdById: string
@@ -7491,6 +7518,7 @@ export namespace Prisma {
   export type ProfileDataUpdateManyMutationInput = {
     id?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
+    project?: StringFieldUpdateOperationsInput | string
     content?: JsonNullValueInput | InputJsonValue
     createdById?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -7500,6 +7528,7 @@ export namespace Prisma {
   export type ProfileDataUncheckedUpdateManyInput = {
     id?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
+    project?: StringFieldUpdateOperationsInput | string
     content?: JsonNullValueInput | InputJsonValue
     orgId?: StringFieldUpdateOperationsInput | string
     createdById?: StringFieldUpdateOperationsInput | string
@@ -7848,6 +7877,7 @@ export namespace Prisma {
   export type ProfileDataCountOrderByAggregateInput = {
     id?: SortOrder
     title?: SortOrder
+    project?: SortOrder
     content?: SortOrder
     orgId?: SortOrder
     createdById?: SortOrder
@@ -7858,6 +7888,7 @@ export namespace Prisma {
   export type ProfileDataMaxOrderByAggregateInput = {
     id?: SortOrder
     title?: SortOrder
+    project?: SortOrder
     orgId?: SortOrder
     createdById?: SortOrder
     createdAt?: SortOrder
@@ -7867,6 +7898,7 @@ export namespace Prisma {
   export type ProfileDataMinOrderByAggregateInput = {
     id?: SortOrder
     title?: SortOrder
+    project?: SortOrder
     orgId?: SortOrder
     createdById?: SortOrder
     createdAt?: SortOrder
@@ -8373,6 +8405,7 @@ export namespace Prisma {
   export type ProfileDataCreateWithoutOrganizationInput = {
     id?: string
     title: string
+    project?: string
     content: JsonNullValueInput | InputJsonValue
     createdById: string
     createdAt?: Date | string
@@ -8383,6 +8416,7 @@ export namespace Prisma {
   export type ProfileDataUncheckedCreateWithoutOrganizationInput = {
     id?: string
     title: string
+    project?: string
     content: JsonNullValueInput | InputJsonValue
     createdById: string
     createdAt?: Date | string
@@ -8480,6 +8514,7 @@ export namespace Prisma {
     NOT?: ProfileDataScalarWhereInput | ProfileDataScalarWhereInput[]
     id?: StringFilter<"ProfileData"> | string
     title?: StringFilter<"ProfileData"> | string
+    project?: StringFilter<"ProfileData"> | string
     content?: JsonFilter<"ProfileData">
     orgId?: StringFilter<"ProfileData"> | string
     createdById?: StringFilter<"ProfileData"> | string
@@ -8716,6 +8751,7 @@ export namespace Prisma {
   export type ProfileDataCreateWithoutResumesInput = {
     id?: string
     title: string
+    project?: string
     content: JsonNullValueInput | InputJsonValue
     createdById: string
     createdAt?: Date | string
@@ -8726,6 +8762,7 @@ export namespace Prisma {
   export type ProfileDataUncheckedCreateWithoutResumesInput = {
     id?: string
     title: string
+    project?: string
     content: JsonNullValueInput | InputJsonValue
     orgId: string
     createdById: string
@@ -8785,6 +8822,7 @@ export namespace Prisma {
   export type ProfileDataUpdateWithoutResumesInput = {
     id?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
+    project?: StringFieldUpdateOperationsInput | string
     content?: JsonNullValueInput | InputJsonValue
     createdById?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -8795,6 +8833,7 @@ export namespace Prisma {
   export type ProfileDataUncheckedUpdateWithoutResumesInput = {
     id?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
+    project?: StringFieldUpdateOperationsInput | string
     content?: JsonNullValueInput | InputJsonValue
     orgId?: StringFieldUpdateOperationsInput | string
     createdById?: StringFieldUpdateOperationsInput | string
@@ -8811,6 +8850,7 @@ export namespace Prisma {
   export type ProfileDataCreateManyOrganizationInput = {
     id?: string
     title: string
+    project?: string
     content: JsonNullValueInput | InputJsonValue
     createdById: string
     createdAt?: Date | string
@@ -8849,6 +8889,7 @@ export namespace Prisma {
   export type ProfileDataUpdateWithoutOrganizationInput = {
     id?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
+    project?: StringFieldUpdateOperationsInput | string
     content?: JsonNullValueInput | InputJsonValue
     createdById?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -8859,6 +8900,7 @@ export namespace Prisma {
   export type ProfileDataUncheckedUpdateWithoutOrganizationInput = {
     id?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
+    project?: StringFieldUpdateOperationsInput | string
     content?: JsonNullValueInput | InputJsonValue
     createdById?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -8869,6 +8911,7 @@ export namespace Prisma {
   export type ProfileDataUncheckedUpdateManyWithoutOrganizationInput = {
     id?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
+    project?: StringFieldUpdateOperationsInput | string
     content?: JsonNullValueInput | InputJsonValue
     createdById?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string

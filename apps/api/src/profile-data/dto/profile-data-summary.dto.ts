@@ -23,7 +23,8 @@ export type SummarySection = (typeof SUMMARY_SECTIONS)[number];
 export class ProfileDataQueryDto extends PageQueryDto {
   @ApiPropertyOptional({
     maxLength: PROFILE_DATA_TITLE_MAX_LENGTH,
-    description: 'Only records whose title contains this text, case ignored',
+    description:
+      'Only records whose title or project contains this text, case ignored',
   })
   @IsOptional()
   @IsString()
@@ -53,6 +54,11 @@ export class ProfileDataSummaryDto {
 
   @ApiProperty()
   title: string;
+
+  @ApiProperty({
+    description: 'The vacancy or project it is meant for; empty when none',
+  })
+  project: string;
 
   @ApiProperty({ type: 'string', format: 'date-time' })
   updatedAt: Date;

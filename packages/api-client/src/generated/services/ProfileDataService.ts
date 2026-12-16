@@ -21,6 +21,10 @@ export class ProfileDataService {
              */
             title: string;
             /**
+             * The vacancy or project the record is meant for; empty when there is none
+             */
+            project?: string;
+            /**
              * A JSON Resume document (https://jsonresume.org/schema). Fields outside the specification are rejected.
              */
             content: {
@@ -209,6 +213,7 @@ export class ProfileDataService {
     ): CancelablePromise<{
         id: string;
         title: string;
+        project: string;
         content: Record<string, any>;
         orgId: string;
         createdById: string;
@@ -235,7 +240,7 @@ export class ProfileDataService {
      * @param orgId Organization that owns the records, from GET /api/orgs
      * @param limit Most items to return
      * @param cursor `nextCursor` of the previous page; omit for the first page
-     * @param q Only records whose title contains this text, case ignored
+     * @param q Only records whose title or project contains this text, case ignored
      * @returns any A page of summaries
      * @throws ApiError
      */
@@ -248,6 +253,10 @@ export class ProfileDataService {
         items: Array<{
             id: string;
             title: string;
+            /**
+             * The vacancy or project it is meant for; empty when none
+             */
+            project: string;
             updatedAt: string;
             /**
              * basics.name
@@ -342,6 +351,7 @@ export class ProfileDataService {
     ): CancelablePromise<{
         id: string;
         title: string;
+        project: string;
         content: Record<string, any>;
         orgId: string;
         createdById: string;
@@ -376,6 +386,10 @@ export class ProfileDataService {
              * Title of the profile data
              */
             title?: string;
+            /**
+             * The vacancy or project the record is meant for; empty when there is none
+             */
+            project?: string;
             /**
              * A JSON Resume document that replaces the stored one as a whole (no merge). Fields outside the specification are rejected.
              */
@@ -569,6 +583,7 @@ export class ProfileDataService {
     ): CancelablePromise<{
         id: string;
         title: string;
+        project: string;
         content: Record<string, any>;
         orgId: string;
         createdById: string;
@@ -765,18 +780,30 @@ export class ProfileDataService {
     }
     /**
      * Duplicate a profile data record
-     * Creates a copy in the same organization, titled "<title> (copy)", authored by the current user.
+     * Creates a copy in the same organization, authored by the current user. Without a title it is "<title> (copy)"; the project of the source is not copied.
      * @param id
      * @param orgId Organization that owns the records, from GET /api/orgs
+     * @param requestBody
      * @returns any The new copy
      * @throws ApiError
      */
     public static profileDataControllerDuplicate(
         id: string,
         orgId: string,
+        requestBody?: {
+            /**
+             * Title of the profile data
+             */
+            title?: string;
+            /**
+             * The vacancy or project the record is meant for; empty when there is none
+             */
+            project?: string;
+        },
     ): CancelablePromise<{
         id: string;
         title: string;
+        project: string;
         content: Record<string, any>;
         orgId: string;
         createdById: string;
@@ -790,6 +817,8 @@ export class ProfileDataService {
                 'id': id,
                 'orgId': orgId,
             },
+            body: requestBody,
+            mediaType: 'application/json',
             errors: {
                 403: `The organization has as many records as it may have`,
                 404: `Profile data not found`,

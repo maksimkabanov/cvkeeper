@@ -170,6 +170,7 @@ describe('ProfileDataService', () => {
     const summaryRow = (id: string, updatedAt: string) => ({
       id,
       title: `CV ${id}`,
+      project: 'Acme',
       updatedAt: new Date(updatedAt),
       name: 'Jane Doe',
       label: 'Engineer',
@@ -187,6 +188,7 @@ describe('ProfileDataService', () => {
           {
             id: 'pd-1',
             title: 'CV pd-1',
+            project: 'Acme',
             updatedAt: new Date('2026-01-02'),
             name: 'Jane Doe',
             label: 'Engineer',
@@ -239,14 +241,14 @@ describe('ProfileDataService', () => {
       );
     });
 
-    it('filters by title with LIKE wildcards escaped', async () => {
+    it('filters by title and project with LIKE wildcards escaped', async () => {
       $queryRaw.mockResolvedValue([]);
 
       await service.findPage(ORG, { q: ' 100%_ ' });
 
       const sql = sqlOf();
-      expect(sql.sql).toContain('title ILIKE');
-      expect(sql.values).toContain('%100\\%\\_%');
+      expect(sql.sql).toMatch(/\(title ILIKE \? OR project ILIKE \?\)/);
+      expect(sql.values.slice(1, 3)).toEqual(['%100\\%\\_%', '%100\\%\\_%']);
     });
 
     it('rejects a malformed cursor', async () => {
@@ -331,6 +333,17 @@ describe('ProfileDataService', () => {
       });
     });
 
+    it('clears the project with an empty text', async () => {
+      profileData.updateManyAndReturn.mockResolvedValue([record]);
+
+      await service.update(record.id, ORG, { project: '' });
+
+      expect(profileData.updateManyAndReturn).toHaveBeenCalledWith({
+        where: { id: record.id, orgId: ORG },
+        data: { project: '' },
+      });
+    });
+
     it('checks the version in the statement that writes', async () => {
       profileData.updateManyAndReturn.mockResolvedValue([record]);
 
@@ -392,6 +405,24 @@ describe('ProfileDataService', () => {
           orgId: ORG,
           createdById: MEMBER,
         },
+      });
+    });
+
+    it('gives the copy the names asked for', async () => {
+      profileData.findFirst.mockResolvedValue(record);
+      profileData.create.mockResolvedValue({ ...record, id: 'pd-2' });
+
+      await service.duplicate(record.id, ORG, MEMBER, {
+        title: 'Frontend CV',
+        project: 'Acme',
+      });
+
+      expect(profileData.create).toHaveBeenCalledWith({
+        data: expect.objectContaining({
+          title: 'Frontend CV',
+          project: 'Acme',
+          content: record.content,
+        }) as object,
       });
     });
 

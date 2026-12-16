@@ -69,6 +69,8 @@ model DeletedUser {
 model ProfileData {
   id          String   @id @default(cuid())
   title       String
+  /// The vacancy or project the record is meant for; empty when not given.
+  project     String   @default("")
   content     Json     @db.JsonB
   orgId       String
   createdById String

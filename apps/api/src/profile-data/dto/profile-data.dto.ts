@@ -1,4 +1,4 @@
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional, PickType } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import {
   IsISO8601,
@@ -13,6 +13,7 @@ import {
 import { JsonResumeDto } from './json-resume.dto';
 
 export const PROFILE_DATA_TITLE_MAX_LENGTH = 200;
+export const PROFILE_DATA_PROJECT_MAX_LENGTH = 200;
 
 export class CreateProfileDataDto {
   @ApiProperty({
@@ -24,6 +25,17 @@ export class CreateProfileDataDto {
   @IsNotEmpty()
   @MaxLength(PROFILE_DATA_TITLE_MAX_LENGTH)
   title: string;
+
+  @ApiPropertyOptional({
+    description:
+      'The vacancy or project the record is meant for; empty when there is none',
+    example: 'Acme, payments team',
+    maxLength: PROFILE_DATA_PROJECT_MAX_LENGTH,
+  })
+  @ValidateIf((_object: object, value: unknown) => value !== undefined)
+  @IsString()
+  @MaxLength(PROFILE_DATA_PROJECT_MAX_LENGTH)
+  project?: string;
 
   @ApiProperty({
     description:
@@ -48,6 +60,17 @@ export class UpdateProfileDataDto {
   @IsNotEmpty()
   @MaxLength(PROFILE_DATA_TITLE_MAX_LENGTH)
   title?: string;
+
+  @ApiPropertyOptional({
+    description:
+      'The vacancy or project the record is meant for; empty when there is none',
+    example: 'Acme, payments team',
+    maxLength: PROFILE_DATA_PROJECT_MAX_LENGTH,
+  })
+  @ValidateIf((_object: object, value: unknown) => value !== undefined)
+  @IsString()
+  @MaxLength(PROFILE_DATA_PROJECT_MAX_LENGTH)
+  project?: string;
 
   @ApiPropertyOptional({
     description:
@@ -76,3 +99,9 @@ export class UpdateProfileDataDto {
   })
   updatedAt?: string;
 }
+
+/** The names of a copy; the document is the one of the source. */
+export class DuplicateProfileDataDto extends PickType(UpdateProfileDataDto, [
+  'title',
+  'project',
+] as const) {}

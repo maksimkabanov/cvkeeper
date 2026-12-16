@@ -144,6 +144,7 @@ exports.Prisma.DeletedUserScalarFieldEnum = {
 exports.Prisma.ProfileDataScalarFieldEnum = {
   id: 'id',
   title: 'title',
+  project: 'project',
   content: 'content',
   orgId: 'orgId',
   createdById: 'createdById',

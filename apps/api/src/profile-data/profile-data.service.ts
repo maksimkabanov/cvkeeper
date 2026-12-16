@@ -8,6 +8,7 @@ import { Cursor, Page, pageArgs, toPage } from '../pagination/pagination';
 import { PrismaService } from '../prisma.service';
 import {
   CreateProfileDataDto,
+  DuplicateProfileDataDto,
   PROFILE_DATA_TITLE_MAX_LENGTH,
   UpdateProfileDataDto,
 } from './dto/profile-data.dto';
@@ -65,6 +66,7 @@ export function decodePhoto(
 export type SummaryRow = {
   id: string;
   title: string;
+  project: string;
   updatedAt: Date;
   name: string | null;
   label: string | null;
@@ -91,8 +93,8 @@ const SECTION_COUNTS = Prisma.sql`jsonb_build_object(${Prisma.join(
     section === 'projects'
       ? Prisma.sql`${key(section)}, (SELECT count(*)::int FROM jsonb_array_elements(
           CASE WHEN jsonb_typeof(content -> 'projects') = 'array'
-            THEN content -> 'projects' ELSE '[]'::jsonb END) AS project
-          WHERE NOT (project ? 'workId'))`
+            THEN content -> 'projects' ELSE '[]'::jsonb END) AS item
+          WHERE NOT (item ? 'workId'))`
       : Prisma.sql`${key(section)}, ${arrayLength(section)}`,
   ),
 )})`;
@@ -110,7 +112,7 @@ export function summaryQuery(
 ): Prisma.Sql {
   const image = Prisma.sql`content #>> '{basics,image}'`;
   return Prisma.sql`
-    SELECT id, title, "updatedAt",
+    SELECT id, title, project, "updatedAt",
       content #>> '{basics,name}' AS name,
       content #>> '{basics,label}' AS label,
       CASE WHEN left(${image}, 5) = 'data:' THEN NULL ELSE ${image} END AS "imageLink",
@@ -118,7 +120,7 @@ export function summaryQuery(
       ${SECTION_COUNTS} AS "sectionCounts"
     FROM "ProfileData"
     WHERE "orgId" = ${orgId}
-      ${q ? Prisma.sql`AND title ILIKE ${likePattern(q)}` : Prisma.empty}
+      ${q ? Prisma.sql`AND (title ILIKE ${likePattern(q)} OR project ILIKE ${likePattern(q)})` : Prisma.empty}
       ${
         after
           ? Prisma.sql`AND ("updatedAt", id) < (${after.updatedAt}, ${after.id})`
@@ -141,6 +143,7 @@ export function toSummary(
   return {
     id: row.id,
     title: row.title,
+    project: row.project,
     updatedAt: row.updatedAt,
     name: row.name,
     label: row.label,
@@ -158,6 +161,7 @@ export class ProfileDataService {
   async create(orgId: string, createdById: string, dto: CreateProfileDataDto) {
     return this.insert({
       title: dto.title,
+      project: dto.project,
       content: toJson(dto.content),
       orgId,
       createdById,
@@ -244,6 +248,7 @@ export class ProfileDataService {
       },
       data: {
         ...(dto.title !== undefined && { title: dto.title }),
+        ...(dto.project !== undefined && { project: dto.project }),
         ...(dto.content !== undefined && { content: toJson(dto.content) }),
       },
     });
@@ -255,12 +260,21 @@ export class ProfileDataService {
     );
   }
 
-  /** Copies a record of the organization into a new one by `createdById`. */
-  async duplicate(id: string, orgId: string, createdById: string) {
+  /**
+   * Copies a record of the organization into a new one by `createdById`. The
+   * project is not copied: a copy is usually made for another one.
+   */
+  async duplicate(
+    id: string,
+    orgId: string,
+    createdById: string,
+    names: DuplicateProfileDataDto = {},
+  ) {
     const source = await this.findOne(id, orgId); // Ensures existence and ownership
 
     return this.insert({
-      title: copyTitle(source.title),
+      title: names.title ?? copyTitle(source.title),
+      project: names.project,
       content: source.content ?? Prisma.JsonNull,
       orgId,
       createdById,
