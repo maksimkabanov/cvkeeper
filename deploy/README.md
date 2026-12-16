@@ -150,3 +150,23 @@ Run these in `~/cvkeeper-deploy/deploy`:
   ```bash
   gunzip -c backups/last/cvkeeper_api-latest.sql.gz | docker compose exec -T postgres psql -U cvkeeper -d cvkeeper_api
   ```
+
+  A dump also brings back the accounts deleted after it was made. Save their ids from the api database **before**
+  restoring (if that database is lost, so are the ids):
+
+  ```bash
+  docker compose exec -T postgres psql -U cvkeeper -d cvkeeper_api -Atc 'SELECT "userId" FROM "DeletedUser"' > deleted-users.txt
+  ```
+
+  After restoring both databases, delete them again; `auth` then has the api delete their data within a minute of its
+  start:
+
+  ```bash
+  { echo 'CREATE TEMP TABLE gone (id text); COPY gone FROM stdin;'; cat deleted-users.txt; echo '\.'; cat <<'SQL'
+  INSERT INTO "AccountDeletion" ("userId") SELECT id FROM gone ON CONFLICT DO NOTHING;
+  DELETE FROM "RefreshToken" WHERE "userId" IN (SELECT id FROM gone);
+  DELETE FROM "EmailCode" WHERE "userId" IN (SELECT id FROM gone);
+  DELETE FROM "User" WHERE id IN (SELECT id FROM gone);
+  SQL
+  } | docker compose exec -T postgres psql -U cvkeeper -d cvkeeper_auth -1 -v ON_ERROR_STOP=1
+  ```

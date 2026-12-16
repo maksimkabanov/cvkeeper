@@ -357,6 +357,7 @@ The product stores personal data, so this comes before inviting people.
   `auth`, and the personal organization with its profiles and resumes in `api`. The two databases share no transaction,
   so the deletion must be safe to repeat after a failure halfway, and a still valid access token must not create the
   personal organization again.
+  **Done:** `auth` deletes the user and then has `api` delete the data, repeating until it confirms.
 - Backups keep deleted data until they expire (up to 6 months today); the privacy policy says so.
 - Privacy policy and terms on `web` in every site language, linked from the footer and the sign-up form. The policy
   names the processors: mail, hosting and, from item 10, the model provider.
