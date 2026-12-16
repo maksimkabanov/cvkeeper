@@ -1,4 +1,9 @@
 {
+  "linkPreview": {
+    "title": "cvkeeper: un perfil, un currículum para cada oferta",
+    "description": "Escribe tu experiencia una vez, cópiala para cada puesto, elige una plantilla y descarga un PDF listo para imprimir. Gratis y con el formato abierto JSON Resume.",
+    "imageAlt": "Dos páginas de currículum hechas con cvkeeper"
+  },
   "common": {
     "delete": "eliminar"
   },

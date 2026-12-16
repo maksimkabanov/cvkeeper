@@ -20,6 +20,16 @@ This version has breaking changes — APIs, conventions, and file structure may 
 - Import pictures from `assets/`: there is no `public/` folder, and the Docker image would not copy one.
 - "Create a resume" links to `/workplace?signup` (`signUpPath`), which opens the sign-up form of the workplace.
 
+## Icon and link previews
+
+- The project has one icon, `app/icon.svg` (the same sign as `components/logo.tsx`). `pnpm --filter web draw:icons` draws
+  `favicon.ico` and `apple-icon.png` from it. The workplace and Swagger UI (through the gateway) show these files: do not
+  add an icon to another app.
+- A messenger sends no cookie, so the language of a preview comes from the address alone. `proxy.ts` therefore redirects
+  an address without a locale to the saved language, unless that is English, the default.
+- `/social/<locale>.jpg` are the sharing pictures at fixed addresses, for the workplace. The site's own pages use the
+  hashed ones.
+
 ## Legal pages
 
 - `/privacy` and `/terms` are drawn by `components/pages/legal-page.tsx` from the `privacy` and `terms` texts of

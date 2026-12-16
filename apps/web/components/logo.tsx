@@ -1,4 +1,4 @@
-/** Two sheets, one behind the other: a profile and the resume made from it. */
+/** Two sheets, one behind the other: a profile and the resume made from it. `app/icon.svg` is the same sign. */
 export function Logo() {
   return (
     <svg viewBox="0 0 24 24" className="size-6" aria-hidden>

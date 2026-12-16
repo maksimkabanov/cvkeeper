@@ -108,7 +108,7 @@ This repository (`cvkeeper`) is a Turborepo monorepo managed with `pnpm`.
   `deploy/docker-compose.yml` (a new service needs one too), and a migration must work with the previous release's
   code: add in one release, drop in a later one.
 - `workplace` is the static Vite build served by nginx on 8080 (`apps/workplace/nginx.conf`), which answers every app
-  route with `index.html`. `web` runs `next start` on 3000.
+  route with the index page of its language. `web` runs `next start` on 3000.
 - `docker-compose.yml` (project `cvkeeper-stack`, with Mailpit) and `docker-compose.prod.yml` (project `cvkeeper`, real
   SMTP) list the same services; change both together.
 

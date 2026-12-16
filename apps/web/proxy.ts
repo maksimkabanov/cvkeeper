@@ -33,6 +33,14 @@ export function proxy(request: NextRequest) {
     const url = request.nextUrl.clone();
     url.pathname = `/${preferredLocale}${pathname === "/" ? "" : pathname}`;
 
+    // A messenger has no cookie: a link copied from an address without a locale gets an English preview. So a visitor
+    // who chose another language is sent to its address, which says the language to everyone.
+    if (preferredLocale !== defaultLocale) {
+      return NextResponse.redirect(url, {
+        headers: { "Cache-Control": "no-store" },
+      });
+    }
+
     const response = NextResponse.rewrite(url);
     response.cookies.set("NEXT_LOCALE", preferredLocale, { path: "/" });
     return response;

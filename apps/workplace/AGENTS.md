@@ -21,6 +21,14 @@ The signed-in app (Vite + React, served under `/workplace`). Repository-wide rul
   entries of `LIST_SECTIONS` (`definitions.ts`) drawn by one generic form; `basics`, `work` and `projects` have their
   own files. Add a plain list section as a `LIST_SECTIONS` entry, not a new file.
 
+## Title, icon and link preview
+
+- `localized-pages.ts` (a Vite plugin) writes the built page once per language, because messengers read the head without
+  running scripts; `nginx.conf` picks the file by the address. The texts are `linkPreview` of `src/locales/*.json`, the
+  same as `meta.home` of `apps/web/locales/*.json`: change both together. The dev server always has the English head.
+- A new language needs an entry in `PAGES` there and in the `map` of `nginx.conf`.
+- The icons and the sharing pictures are files of `apps/web`, reached through the gateway.
+
 ## Names of a profile
 
 - A profile is named by parts kept apart, never joined into its title: the title the user gives, the optional `project`

@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint . --max-warnings 0",
-    "capture:templates": "node scripts/capture-templates.mjs"
+    "capture:templates": "node scripts/capture-templates.mjs",
+    "draw:icons": "node scripts/draw-icons.mjs"
   },
   "dependencies": {
     "@fontsource-variable/geist": "^5.3.1",
