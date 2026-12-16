@@ -59,3 +59,13 @@ Specs that exercise several services together (`src/email-flows.spec.ts`, `src/r
 
 - Public routes are rate-limited per client IP and route with `@nestjs/throttler` (`src/rate-limits.ts`): `login`, `verify-email`, `reset-password`, `delete-account` 10 a minute; `register`, `resend-verification`, `forgot-password` 5 a minute; over the limit they answer 429. Counters live in memory of one process.
 - `X-Forwarded-For` is trusted from loopback and private networks (`TRUSTED_PROXIES` in `configure-app.ts`).
+
+## Answer time
+
+- The time of an answer must not tell whether an account exists. `src/answer-time-floor.ts` holds answers back until
+  500 ms after the start of the request: `@HoldEveryAnswer()` on `forgot-password` and `resend-verification`,
+  `@HoldErrors()` on `login`, `verify-email` and `reset-password`. A new public route that looks an account up by email
+  needs one of them.
+- `CodeMailService.sendCode` does not wait for the mail server, which may take longer than the floor; failures are only
+  logged, and on shutdown the service waits for mail in progress. Never await slow work there that happens only for an existing account.
+- `register` is not covered: it answers 409 for a taken email anyway.

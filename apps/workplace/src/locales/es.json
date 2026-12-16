@@ -467,6 +467,8 @@
     "save": "Guardar",
     "downloadPdf": "Descargar PDF",
     "pdfFailed": "No se pudo crear el PDF. Inténtalo de nuevo.",
+    "pdfLimit": "Demasiados PDF en poco tiempo. Inténtalo de nuevo en {minutes} min.",
+    "pdfBusy": "El servidor de impresión está ocupado. Inténtalo de nuevo en un minuto.",
     "created": "Currículum creado",
     "saved": "Cambios guardados",
     "saveFailed": "No se pudo guardar. Inténtalo de nuevo.",

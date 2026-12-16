@@ -28,6 +28,7 @@ import { ResumePreview } from "../features/resumes/components/resume-preview";
 import { TemplatePicker } from "../features/resumes/components/template-picker";
 import { TemplateSettings } from "../features/resumes/components/template-settings";
 import { pdfFileName } from "../features/resumes/model/file-name";
+import { printProblemOf } from "../features/resumes/model/print-problem";
 import {
   draftSnapshot,
   resolveSettings,
@@ -246,8 +247,9 @@ export function ResumeEditorPage() {
     setPrinting(true);
     try {
       downloadBlob(pdfFileName(title), await printResume(rendered));
-    } catch {
-      notifications.show({ color: "red", message: tr("resumeEditor.pdfFailed") });
+    } catch (error) {
+      const { key, values } = printProblemOf(error);
+      notifications.show({ color: "red", message: tr(key, values) });
     } finally {
       setPrinting(false);
     }

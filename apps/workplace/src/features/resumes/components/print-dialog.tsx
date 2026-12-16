@@ -7,6 +7,7 @@ import { useProfileT } from "../../profile-data/i18n";
 import { printResume, templateCatalog, type PrintRequest } from "../api";
 import { pdfFileName } from "../model/file-name";
 import { loadPrintChoice, savePrintChoice, type PrintChoice } from "../model/print-choice";
+import { printProblemOf } from "../model/print-problem";
 import {
   resolveSettings,
   resumeLanguageOf,
@@ -80,8 +81,9 @@ function PrintForm({ source }: { source: PrintSource | undefined }) {
     setPrinting(true);
     try {
       downloadBlob(pdfFileName(source.title), await printResume(request));
-    } catch {
-      notifications.show({ color: "red", message: tr("resumeEditor.pdfFailed") });
+    } catch (error) {
+      const { key, values } = printProblemOf(error);
+      notifications.show({ color: "red", message: tr(key, values) });
     } finally {
       setPrinting(false);
     }
