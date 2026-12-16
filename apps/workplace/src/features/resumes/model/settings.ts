@@ -36,6 +36,8 @@ export type CatalogTemplate = Awaited<
 export const RESUME_LANGUAGES = ["en", "es", "ru"] as const;
 export type ResumeLanguage = (typeof RESUME_LANGUAGES)[number];
 
+export const TAG_STYLES = ["plain", "pill"] as const;
+
 /** Each language named in itself, for the language picker. */
 export const LANGUAGE_NAMES: Record<ResumeLanguage, string> = {
   en: "English",

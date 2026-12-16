@@ -6,14 +6,10 @@ import {
   Badge,
   Button,
   Center,
-  ColorInput,
   Group,
   Loader,
   Paper,
-  SegmentedControl,
-  Select,
   Stack,
-  Switch,
   Text,
   TextInput,
   Title,
@@ -29,25 +25,21 @@ import { printResume, templateCatalog, type PrintRequest } from "../features/res
 import { ProfilePicker, type PickedProfile } from "../features/resumes/components/profile-picker";
 import { ResumePreview } from "../features/resumes/components/resume-preview";
 import { TemplatePicker } from "../features/resumes/components/template-picker";
+import { TemplateSettings } from "../features/resumes/components/template-settings";
 import { pdfFileName } from "../features/resumes/model/file-name";
 import {
   draftSnapshot,
-  LANGUAGE_NAMES,
-  offers,
-  RESUME_LANGUAGES,
   resolveSettings,
   resumeLanguageOf,
   settingsToSave,
   type CatalogTemplate,
   type Resume,
   type ResumeDraft,
-  type ResumeLanguage,
   type ResumeSettings,
 } from "../features/resumes/model/settings";
 
 /** Same limit as `RESUME_TITLE_MAX_LENGTH` of the api. */
 const TITLE_MAX_LENGTH = 200;
-const HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
 
 type Loaded = {
   orgId: string;
@@ -398,68 +390,7 @@ export function ResumeEditorPage() {
 
           {template && shown && (
             <Paper withBorder radius="lg" p="md">
-              <Stack gap="sm">
-                <Text fw={600} size="sm">
-                  {tr("resumeEditor.settingsTitle")}
-                </Text>
-                {offers(template, "accentColor") && (
-                  <ColorInput
-                    label={tr("resumeEditor.accentColor")}
-                    format="hex"
-                    value={shown.accentColor}
-                    swatches={["#1f2937", "#0f766e", "#1d4ed8", "#7c3aed", "#be123c", "#b45309"]}
-                    onChange={(value) => {
-                      if (HEX_COLOR.test(value)) setSetting("accentColor", value.toLowerCase());
-                    }}
-                  />
-                )}
-                {offers(template, "tagStyle") && (
-                  <div>
-                    <Text size="sm" fw={500} mb={4}>
-                      {tr("resumeEditor.tagStyle")}
-                    </Text>
-                    <SegmentedControl
-                      fullWidth
-                      value={shown.tagStyle}
-                      onChange={(value) => setSetting("tagStyle", value as "plain" | "pill")}
-                      data={[
-                        { value: "plain", label: tr("resumeEditor.tagStylePlain") },
-                        { value: "pill", label: tr("resumeEditor.tagStylePill") },
-                      ]}
-                    />
-                  </div>
-                )}
-                {offers(template, "showPhoto") && (
-                  <Switch
-                    label={tr("resumeEditor.showPhoto")}
-                    checked={shown.showPhoto}
-                    onChange={(event) => setSetting("showPhoto", event.currentTarget.checked)}
-                  />
-                )}
-                <Switch
-                  label={tr("resumeEditor.showSkillLevel")}
-                  description={tr("resumeEditor.showSkillLevelHint")}
-                  checked={shown.showSkillLevel}
-                  onChange={(event) => setSetting("showSkillLevel", event.currentTarget.checked)}
-                />
-                <Switch
-                  label={tr("resumeEditor.splitText")}
-                  description={tr("resumeEditor.splitTextHint")}
-                  checked={shown.splitText}
-                  onChange={(event) => setSetting("splitText", event.currentTarget.checked)}
-                />
-                <Select
-                  label={tr("resumeEditor.language")}
-                  description={tr("resumeEditor.languageHint")}
-                  data={RESUME_LANGUAGES.map((language) => ({
-                    value: language,
-                    label: LANGUAGE_NAMES[language],
-                  }))}
-                  value={shown.language}
-                  onChange={(value) => value && setSetting("language", value as ResumeLanguage)}
-                  allowDeselect={false}
-                />
-              </Stack>
+              <TemplateSettings template={template} shown={shown} onChange={setSetting} />
             </Paper>
           )}
         </Stack>

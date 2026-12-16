@@ -228,9 +228,8 @@ export function ResumesPage() {
     };
 
   const onReplace = () => {
-    const state: ReplaceRouteState | undefined = selected?.size
-      ? { resumeIds: [...selected.keys()] }
-      : undefined;
+    if (!selected?.size) return navigate("/profiles/replace");
+    const state: ReplaceRouteState = { resumeIds: [...selected.keys()] };
     navigate("/resumes/replace", { state });
   };
 

@@ -89,7 +89,7 @@
       "title": "Made for people who apply more than once",
       "copies": {
         "title": "A copy for each role",
-        "text": "Duplicate a profile and shift the focus: one for a product company, one for a lead position. Each copy has its own resumes.",
+        "text": "Duplicate a profile and shift the focus: one for a product company, one for a lead position. Print each copy with the template you like.",
         "base": "Main profile",
         "variants": [
           "Product company",
@@ -248,11 +248,11 @@
       },
       {
         "question": "What is the difference between a profile and a resume?",
-        "answer": "A profile is your experience as data: jobs, projects, skills. A resume is a profile shown with a template, a colour and a language. One profile can have several resumes."
+        "answer": "A profile is your experience as data: jobs, projects, skills. A resume is a profile shown with a template, a colour and a language. One profile can be printed with any template."
       },
       {
         "question": "How do I adapt a resume to a vacancy?",
-        "answer": "Duplicate the profile, change the copy and make a resume from it. The original stays as it was. If the same correction is needed in several profiles, use find and replace."
+        "answer": "Duplicate the profile, change the copy and print it. The original stays as it was. If the same correction is needed in several profiles, use find and replace."
       },
       {
         "question": "Can I import the resume I already have?",

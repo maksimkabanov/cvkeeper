@@ -310,10 +310,10 @@ export function ProfileReplacePage() {
   return (
     <Stack gap="lg" maw={900}>
       <div>
-        <Anchor component={Link} to="/resumes" size="sm" c="dimmed">
+        <Anchor component={Link} to={scope.all ? "/profiles" : "/resumes"} size="sm" c="dimmed">
           <span className="inline-flex items-center gap-1">
             <ArrowLeft className="size-4" />
-            {tr("resumeEditor.back")}
+            {tr(scope.all ? "profileEditor.back" : "resumeEditor.back")}
           </span>
         </Anchor>
         <Title order={2} mt="xs">

@@ -55,7 +55,6 @@
     "nav": {
       "dashboard": "Panel de control",
       "profiles": "Perfiles",
-      "resumes": "Currículums",
       "templates": "Plantillas",
       "account": "Cuenta"
     },
@@ -67,15 +66,15 @@
           "title": "Perfiles de Datos",
           "description": "Gestiona tus datos en formato JSON Resume"
         },
-        "resumes": {
-          "title": "Currículums",
-          "description": "Combina datos de perfil con una plantilla, ajusta los colores y mira las páginas listas para imprimir."
+        "templates": {
+          "title": "Plantillas",
+          "description": "Mira cómo queda cada plantilla antes de imprimir tu perfil con ella."
         }
       }
     },
     "profiles": {
       "title": "Perfiles de CV",
-      "description": "Tus activos profesionales en formato JSON Resume. Crea nodos base y bifurca variantes específicas.",
+      "description": "Tus datos para el currículum. Rellénalos, pulsa «Imprimir», elige una plantilla y descarga el PDF.",
       "empty": "No se encontraron perfiles. Crea tu primer perfil de datos para empezar a mapear tu carrera.",
       "new": "Nuevo perfil"
     },
@@ -109,16 +108,17 @@
     "errorGeneric": "Algo salió mal. Inténtalo de nuevo.",
     "loadFailed": "No se pudieron cargar los perfiles",
     "retry": "Reintentar",
-    "inUse": "Hay currículums que usan este perfil. Elimínalos o cámbialos a otros datos primero."
+    "inUse": "Hay currículums que usan este perfil. Elimínalos o cámbialos a otros datos primero.",
+    "toResumes": "Abrir currículums"
   },
   "profileReplace": {
     "select": "Seleccionar",
     "openAll": "Buscar y reemplazar en todos",
     "openChosen": "Buscar y reemplazar en los seleccionados ({count})",
     "title": "Buscar y reemplazar",
-    "description": "Cambia una palabra o frase en los perfiles en los que se basan tus currículums y, con ello, en todos los currículums que los muestran. Los enlaces, correos, teléfonos y fechas no se tocan.",
+    "description": "Cambia una palabra o frase en todos tus perfiles a la vez. Verás cada coincidencia antes de reemplazarla. Los enlaces, correos, teléfonos y fechas no se tocan.",
     "scope": {
-      "all": "Se busca en todos los perfiles, incluidos los que no se usan en ningún currículum.",
+      "all": "Se busca en todos los perfiles.",
       "chosen": "Currículums seleccionados: {titles}",
       "shared": "Estos currículums muestran los mismos perfiles y también cambiarán: {titles}",
       "nothing": "No hay coincidencias en los currículums seleccionados",
@@ -499,7 +499,8 @@
     "previewFailed": "No se pudo generar el ejemplo.",
     "loadFailed": "No se pudieron cargar las plantillas",
     "retry": "Reintentar",
-    "use": "Crear un currículum con esta plantilla"
+    "use": "Imprimir con esta plantilla",
+    "chosen": "Plantilla elegida. Ahora pulsa «Imprimir» en el perfil que necesites."
   },
   "lists": {
     "loadMore": "Mostrar más",
@@ -521,5 +522,11 @@
       "failed": "No se pudo eliminar la cuenta. Inténtalo de nuevo.",
       "done": "Tu cuenta ha sido eliminada."
     }
+  },
+  "print": {
+    "open": "Imprimir",
+    "title": "Imprimir",
+    "titleOf": "Imprimir: {title}",
+    "close": "Cerrar"
   }
 }

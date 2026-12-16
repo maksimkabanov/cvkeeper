@@ -18,10 +18,10 @@ export function DashboardPage() {
       description: t("workplace.dashboard.cards.profiles.description"),
     },
     {
-      id: "resumes",
-      to: "/resumes",
-      title: t("workplace.dashboard.cards.resumes.title"),
-      description: t("workplace.dashboard.cards.resumes.description"),
+      id: "templates",
+      to: "/templates",
+      title: t("workplace.dashboard.cards.templates.title"),
+      description: t("workplace.dashboard.cards.templates.description"),
     },
   ];
 

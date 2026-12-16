@@ -29,7 +29,7 @@ module starts once people use the product and 2–3 outsourcing companies have c
 | | [16. Print limit per user](#16-print-limit-per-user) | — |
 | | [18. Frontend modules and lazy loading](#18-frontend-modules-and-lazy-loading) | — |
 | **1. Value for individuals** | [10. Reading a resume file](#10-reading-a-resume-file), first step: one PDF | 14 |
-| | [19. Resume variants](#19-resume-variants) | — |
+| | [22. Printing straight from profile data](#22-printing-straight-from-profile-data), second step | — |
 | | [3. Template presets and font choice](#3-template-presets) | — |
 | **2. Checking demand** | [2. Plans and limits](#2-plans-and-limits) | — |
 | | [20. Product analytics](#20-product-analytics) | 14 |
@@ -43,6 +43,7 @@ module starts once people use the product and 2–3 outsourcing companies have c
 | **5. On request** | [1. Nonce-based CSP in the renderer](#1-nonce-based-csp-in-the-renderer) | — |
 | | [8. Custom Handlebars templates](#8-custom-templates) | 1, 3 |
 | | [9. Font manager for companies](#9-font-manager) | 4, 8 |
+| | [19. Resume variants](#19-resume-variants), postponed | 22 |
 | **Done** | [13. Find and replace across profiles](#13-find-and-replace-across-profiles) | — |
 | | [17. Landing page that matches the product](#17-landing-page-that-matches-the-product) | — |
 
@@ -358,8 +359,8 @@ every profile by hand.
 
 - A resume has no text of its own: it shows a profile (`ProfileData.content`). So the replacement runs over the
   profiles of the organization, and every resume that shows them changes with them.
-- It starts from the list of resumes: the user selects some of them, or searches everything when none is selected
-  (profiles without a resume included). Two resumes may show the same profile, so the page names the resumes that were
+- It starts from the list of profiles and searches all of them. The page of saved resumes, out of the menu since item 22,
+  can still narrow it to selected resumes. Two resumes may show the same profile, so the page names the resumes that were
   not selected but change too.
 - The user enters the text to find and its replacement and sees every match first: the profile, the field, before and
   after. They can leave out single matches, and nothing is saved until they confirm.
@@ -427,6 +428,9 @@ The workplace loads all pages at once: about 1 MB of JavaScript (314 KB gzipped)
 
 ## 19. Resume variants
 
+**Postponed.** It builds on saved resumes, which item 22 took out of the menu: until then a copy of the profile serves
+another role. Item 21 depends on it, so that dependency is to be settled before item 21 starts.
+
 To aim a resume at another role, a user copies the profile today, and a new phone number has to be changed in every
 copy. Instead a resume keeps its differences from the profile it shows.
 
@@ -452,6 +456,16 @@ Outsourcing companies send clients resumes that do not reveal the person.
 - Names inside free text (summaries, highlights) cannot be found reliably: the user checks the preview before printing.
 - The file name and the PDF metadata are anonymized too.
 - The company's logo and contacts on the page.
+
+## 22. Printing straight from profile data
+
+A separate resume tool is more than individuals need now: a template is applied to the profile data and printed.
+
+- **First step, done:** "Print" in the list of profiles and in the profile editor opens the templates, their settings, a
+  live preview and the PDF. Nothing is saved on the server; the browser remembers the last template and settings.
+- Saved resumes (pages, API and table) stay but are out of the menu, so nothing is lost and they can come back.
+- **Second step:** an entry to printing of its own: choose whose profile to print in a select, then the template, then the
+  PDF.
 
 ## Later ideas
 

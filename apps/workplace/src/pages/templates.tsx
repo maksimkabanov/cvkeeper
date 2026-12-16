@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Alert, Button, Center, Loader, Paper, Stack, Text, Title } from "@mantine/core";
-import { Plus } from "lucide-react";
+import { notifications } from "@mantine/notifications";
+import { Check } from "lucide-react";
 import { useProfileT } from "../features/profile-data/i18n";
 import { sampleResume, templateCatalog } from "../features/resumes/api";
 import { ResumePreview } from "../features/resumes/components/resume-preview";
 import { TemplatePicker } from "../features/resumes/components/template-picker";
+import { loadPrintChoice, savePrintChoice } from "../features/resumes/model/print-choice";
 import { templateText, type CatalogTemplate } from "../features/resumes/model/settings";
 
 type Loaded = { templates: CatalogTemplate[]; sample: object };
@@ -69,8 +71,13 @@ export function TemplatesPage() {
             </Paper>
             <Button
               component={Link}
-              to={`/resumes/new?template=${encodeURIComponent(template.id)}`}
-              leftSection={<Plus size={16} />}
+              to="/profiles"
+              onClick={() => {
+                // The print dialog opens with it.
+                savePrintChoice({ ...loadPrintChoice(), templateId: template.id });
+                notifications.show({ color: "green", message: tr("templates.chosen") });
+              }}
+              leftSection={<Check size={16} />}
             >
               {tr("templates.use")}
             </Button>

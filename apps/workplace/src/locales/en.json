@@ -55,7 +55,6 @@
     "nav": {
       "dashboard": "Dashboard",
       "profiles": "Profiles",
-      "resumes": "Resumes",
       "templates": "Templates",
       "account": "Account"
     },
@@ -67,15 +66,15 @@
           "title": "CV Profiles",
           "description": "Manage structured JSON data. Clone variants to easily shift focus between different job descriptions."
         },
-        "resumes": {
-          "title": "Resumes",
-          "description": "Pair profile data with a template, tune colours and see the print-ready pages."
+        "templates": {
+          "title": "Templates",
+          "description": "See how each template looks before you print your profile with it."
         }
       }
     },
     "profiles": {
       "title": "CV Profiles",
-      "description": "Your career assets in JSON Resume format. Build base nodes and fork targeted variants.",
+      "description": "Your data for resumes. Fill it in, press “Print”, pick a template and download the PDF.",
       "empty": "No profiles found. Create your first data profile to start mapping your career.",
       "new": "New profile"
     },
@@ -109,16 +108,17 @@
     "errorGeneric": "Something went wrong. Please try again.",
     "loadFailed": "Could not load profiles",
     "retry": "Try again",
-    "inUse": "Resumes use this profile. Delete them or switch them to other data first."
+    "inUse": "Resumes use this profile. Delete them or switch them to other data first.",
+    "toResumes": "Open resumes"
   },
   "profileReplace": {
     "select": "Select",
     "openAll": "Find and replace in all",
     "openChosen": "Find and replace in selected ({count})",
     "title": "Find and replace",
-    "description": "Changes a word or phrase in the profiles your resumes are made from, and so in every resume that shows them. Links, emails, phones and dates are not touched.",
+    "description": "Changes a word or phrase in all your profiles at once. You see every match before anything is replaced. Links, emails, phones and dates are not touched.",
     "scope": {
-      "all": "Searching all profiles, including those not used in any resume.",
+      "all": "Searching all profiles.",
       "chosen": "Selected resumes: {titles}",
       "shared": "These resumes show the same profiles and will change too: {titles}",
       "nothing": "No matches in the selected resumes",
@@ -499,7 +499,8 @@
     "previewFailed": "Could not render the example.",
     "loadFailed": "Could not load the templates",
     "retry": "Try again",
-    "use": "Create a resume with this template"
+    "use": "Print with this template",
+    "chosen": "Template chosen. Now press “Print” on the profile you need."
   },
   "lists": {
     "loadMore": "Show more",
@@ -521,5 +522,11 @@
       "failed": "Could not delete the account. Please try again.",
       "done": "Your account has been deleted."
     }
+  },
+  "print": {
+    "open": "Print",
+    "title": "Print",
+    "titleOf": "Print: {title}",
+    "close": "Close"
   }
 }
