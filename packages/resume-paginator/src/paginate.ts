@@ -106,23 +106,39 @@ class Paginator<S, D> {
 
   placeChildren(children: readonly S[]): void {
     children.forEach((child, index) => {
-      const next = children[index + 1];
-      if (next !== undefined && this.host.keepWithNext(child)) {
-        this.keepWithNext(child, next);
+      if (index + 1 < children.length && this.host.keepWithNext(child)) {
+        this.keepWithNext(child, this.startHeight(children, index + 1));
       }
       this.place(child);
     });
   }
 
-  private keepWithNext(node: S, next: S): void {
-    const needed = this.host.height(node) + this.minStart(next);
+  /** Turns the page when `nextStart` would not fit on it after `node`. */
+  private keepWithNext(node: S, nextStart: number): void {
     if (
       this.pageHasContent &&
-      needed <= this.host.pageHeight &&
-      this.host.usedHeight() + needed > this.host.pageHeight + EPSILON
+      this.host.height(node) + nextStart <= this.host.pageHeight &&
+      !this.probe(
+        (parent) => this.host.appendCopy(node, parent, true),
+        nextStart,
+      )
     ) {
       this.nextPage();
     }
+  }
+
+  /**
+   * Least height `children` take from `index` on: the smallest part of that
+   * child, or all of it and the start of the next one when they are kept
+   * together.
+   */
+  private startHeight(children: readonly S[], index: number): number {
+    const child = children[index];
+    if (child === undefined) return 0;
+    if (index + 1 < children.length && this.host.keepWithNext(child)) {
+      return this.host.height(child) + this.startHeight(children, index + 1);
+    }
+    return this.minStart(child);
   }
 
   /** Smallest part of `node` that can start a page. */
@@ -132,20 +148,22 @@ class Paginator<S, D> {
       case "block":
         return height;
       case "text":
-        if (!this.options.splitText) return height;
-        return this.host.linesHeight(
-          node,
-          Math.min(this.minLines, this.host.lineCount(node)),
-        );
+        // Too short to leave enough lines on both pages: never split.
+        if (
+          !this.options.splitText ||
+          this.host.lineCount(node) < 2 * this.minLines
+        ) {
+          return height;
+        }
+        return this.host.linesHeight(node, this.minLines);
       case "container": {
         if (this.keepsWhole(node)) return height;
         const children = this.host.children(node);
-        const first = children[0];
-        if (first === undefined) return height;
+        if (children.length === 0) return height;
         const box =
           height -
           children.reduce((sum, child) => sum + this.host.height(child), 0);
-        return Math.max(0, box) + this.minStart(first);
+        return Math.max(0, box) + this.startHeight(children, 0);
       }
     }
   }
@@ -277,11 +295,14 @@ class Paginator<S, D> {
     return false;
   }
 
-  /** Whether a copy would fit, leaving the page as it was. */
-  private probe(append: (parent: D) => D): boolean {
+  /**
+   * Whether a copy would fit with `extra` height after it, leaving the page
+   * as it was.
+   */
+  private probe(append: (parent: D) => D, extra = 0): boolean {
     const shells = this.openShells();
     const copy = append(this.currentParent());
-    const fits = this.fits();
+    const fits = this.fits(extra);
     this.host.remove(copy);
     this.dropShells(shells);
     return fits;
@@ -293,8 +314,8 @@ class Paginator<S, D> {
     this.commit(shells);
   }
 
-  private fits(): boolean {
-    return this.host.usedHeight() <= this.host.pageHeight + EPSILON;
+  private fits(extra = 0): boolean {
+    return this.host.usedHeight() + extra <= this.host.pageHeight + EPSILON;
   }
 
   /**
