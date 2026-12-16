@@ -16,13 +16,13 @@
     "db:status": "pnpm -r --workspace-concurrency=1 --no-bail db:status"
   },
   "devDependencies": {
-    "prettier": "^3.7.4",
-    "turbo": "^2.10.8",
+    "prettier": "^3.10.3",
+    "turbo": "^2.11.16",
     "typescript": "5.9.2"
   },
   "packageManager": "pnpm@9.0.0",
   "engines": {
-    "node": ">=18"
+    "node": ">=22"
   },
   "pnpm": {
     "overrides": {
