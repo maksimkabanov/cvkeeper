@@ -53,6 +53,22 @@ export class AuthService {
         });
     }
     /**
+     * Public settings of the sign-up captcha
+     * @returns any
+     * @throws ApiError
+     */
+    public static authControllerCaptchaConfig(): CancelablePromise<{
+        /**
+         * Cloudflare Turnstile site key; null when the captcha is off
+         */
+        siteKey: string | null;
+    }> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/auth/captcha',
+        });
+    }
+    /**
      * User registration
      * Creates an account and emails a verification code. Sign-in happens on verify-email.
      * @param requestBody
@@ -64,6 +80,10 @@ export class AuthService {
             name: string;
             email: string;
             password: string;
+            /**
+             * Cloudflare Turnstile token; required when `GET /api/auth/captcha` returns a site key
+             */
+            captchaToken?: string;
         },
     ): CancelablePromise<{
         /**
@@ -77,6 +97,7 @@ export class AuthService {
             body: requestBody,
             mediaType: 'application/json',
             errors: {
+                403: `Captcha check failed`,
                 409: `Email already registered`,
                 429: `Too many requests from this IP; try again in a minute`,
             },

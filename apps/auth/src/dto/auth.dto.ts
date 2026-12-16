@@ -6,6 +6,7 @@ import {
   IsOptional,
   IsString,
   Matches,
+  MaxLength,
   MinLength,
 } from 'class-validator';
 import { EMAIL_CODE_PATTERN } from '../email-codes/email-code.service';
@@ -75,6 +76,17 @@ export class RegisterDto {
   @IsString()
   @MinLength(6)
   password!: string;
+
+  @ApiPropertyOptional({
+    type: String,
+    description:
+      'Cloudflare Turnstile token; required when `GET /api/auth/captcha` returns a site key',
+    maxLength: 2048,
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(2048)
+  captchaToken?: string;
 }
 
 export class EmailDto {
@@ -195,6 +207,15 @@ export class RegisterResult {
     example: 'user@example.com',
   })
   email!: string;
+}
+
+export class CaptchaConfigDto {
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description: 'Cloudflare Turnstile site key; null when the captcha is off',
+  })
+  siteKey!: string | null;
 }
 
 export class SuccessResponseDto {

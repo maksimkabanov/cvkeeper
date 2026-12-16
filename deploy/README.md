@@ -135,6 +135,19 @@ instance, sends 300 a day for free) works by changing these variables only.
 The stack used to run its own Postfix relay; after upgrading, its queue volume can go:
 `docker volume rm cvkeeper-prod_mail_queue`.
 
+## Sign-up captcha
+
+Registration is guarded by [Cloudflare Turnstile](https://developers.cloudflare.com/turnstile/), free of charge. Until
+both keys are set it is off and anyone can sign up.
+
+1. In the Cloudflare dashboard open Turnstile > **Add widget**: hostname `cvkeeper.maxkab.com`, mode **Managed**.
+2. In `deploy/.env` set `TURNSTILE_SITE_KEY=` and `TURNSTILE_SECRET_KEY=` to the keys it shows. With only one of them
+   `auth` does not start.
+3. `docker compose up -d auth`.
+
+The form asks `auth` for the site key, so no image has to be rebuilt. If `auth` cannot reach Cloudflare or the secret
+key is wrong, it lets sign-ups through and logs `Captcha not checked`.
+
 ## Error reports
 
 `api`, `auth` and `renderer` report unexpected errors to [Sentry](https://sentry.io), which sends an email about a new

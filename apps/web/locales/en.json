@@ -322,7 +322,7 @@
         ],
         "items": [
           "To provide the service you signed up for: your account, storing your profiles, and making previews and PDFs (performance of a contract, Article 6(1)(b) GDPR).",
-          "To keep the service secure and working: logs, limits on attempts and backups (our legitimate interest, Article 6(1)(f) GDPR)."
+          "To keep the service secure and working: logs, limits on attempts, the bot check at sign-up and backups (our legitimate interest, Article 6(1)(f) GDPR)."
         ]
       },
       {
@@ -333,6 +333,7 @@
         ],
         "items": [
           "Cloudflare: all traffic between your browser and our server passes through its network, which also protects the site from attacks. It also stores our backups in the European Union, encrypted so that it cannot read them.",
+          "Cloudflare Turnstile: when you open the sign-up form, it checks that you are not a bot. For this Cloudflare receives your IP address and technical details of your browser. We get only the result.",
           "Resend: delivers our emails, so it receives your email address and the text of the email.",
           "Sentry: receives technical reports of errors in our services, stored in the European Union: the kind of error, the place in our code and the kind of request. We leave out your name, email address, IP address and the contents of your resumes."
         ]
