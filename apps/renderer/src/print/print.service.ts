@@ -5,12 +5,18 @@ import type { RenderRequestDto } from '../render/dto/render-request.dto';
 import { RenderService } from '../render/render.service';
 import { Limiter } from './limiter';
 import { PrintBrowser } from './print-browser';
+import { PrintQuota } from './print-quota';
 import { PRINT_ORIGIN, pdfFileName, printRequest } from './print-requests';
 
 /** Prints Chromium runs at once; each holds a page of its own. */
 const ACTIVE_PRINTS = 2;
 /** Prints that may wait for a turn before new ones are refused. */
 const WAITING_PRINTS = 16;
+/** Prints of one user that may wait while another of theirs runs. */
+const WAITING_PRINTS_PER_USER = 3;
+/** PDFs one user may get within an hour. */
+export const PRINTS_PER_HOUR = 30;
+const HOUR_MS = 60 * 60 * 1000;
 /** Longest a print may take, from opening the page to the PDF. */
 export const PRINT_TIMEOUT_MS = 20_000;
 
@@ -33,18 +39,34 @@ export type PrintedResume = { pdf: Buffer; pages: number; fileName: string };
  */
 @Injectable()
 export class PrintService {
-  private readonly limiter = new Limiter(ACTIVE_PRINTS, WAITING_PRINTS);
+  private readonly limiter = new Limiter({
+    active: ACTIVE_PRINTS,
+    waiting: WAITING_PRINTS,
+    waitingPerUser: WAITING_PRINTS_PER_USER,
+  });
+  private readonly quota = new PrintQuota(PRINTS_PER_HOUR, HOUR_MS);
 
   constructor(
     private readonly renderer: RenderService,
     private readonly browser: PrintBrowser,
   ) {}
 
-  async print(request: RenderRequestDto): Promise<PrintedResume> {
+  async print(
+    userId: string,
+    request: RenderRequestDto,
+  ): Promise<PrintedResume> {
     // Unknown templates fail here, before taking a turn.
     const { html, name } = this.renderer.document(request);
-    const printed = await this.limiter.run(() => this.printHtml(html));
-    return { ...printed, fileName: pdfFileName(name) };
+    const takeBack = this.quota.take(userId);
+    try {
+      const printed = await this.limiter.run(userId, () =>
+        this.printHtml(html),
+      );
+      return { ...printed, fileName: pdfFileName(name) };
+    } catch (error) {
+      takeBack();
+      throw error;
+    }
   }
 
   /** Prints a rendered document; `timeoutMs` is for tests. */

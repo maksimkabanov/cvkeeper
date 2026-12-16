@@ -1,12 +1,10 @@
-import {
-  NotFoundException,
-  ServiceUnavailableException,
-} from '@nestjs/common';
+import { NotFoundException, ServiceUnavailableException } from '@nestjs/common';
 import { RenderService } from '../render/render.service';
 import { SAMPLE_RESUME } from '../render/sample-resume';
 import { TemplateLibrary } from '../templates/template-library';
 import { PrintBrowser } from './print-browser';
-import { PrintService } from './print.service';
+import { PRINTS_PER_HOUR, PrintService } from './print.service';
+import { TooManyPrintsException } from './too-many-prints';
 
 /**
  * Prints with a real headless Chromium (`pnpm --filter renderer exec
@@ -30,7 +28,10 @@ describe('PrintService', () => {
   it.each(['classic', 'highlight', 'simple'])(
     'prints the sample resume with "%s" on the pages of the preview',
     async (templateId) => {
-      const printed = await service.print({ templateId, data: SAMPLE_RESUME });
+      const printed = await service.print('a', {
+        templateId,
+        data: SAMPLE_RESUME,
+      });
       expect(printed.fileName).toBe('Alex Morgan.pdf');
       expect(printed.pdf.subarray(0, 5).toString()).toBe('%PDF-');
       expect(printed.pages).toBeGreaterThan(1);
@@ -44,7 +45,7 @@ describe('PrintService', () => {
 
   it('refuses an unknown template before printing', async () => {
     await expect(
-      service.print({ templateId: 'missing', data: {} }),
+      service.print('a', { templateId: 'missing', data: {} }),
     ).rejects.toBeInstanceOf(NotFoundException);
   });
 
@@ -54,10 +55,28 @@ describe('PrintService', () => {
     ).rejects.toBeInstanceOf(ServiceUnavailableException);
   });
 
+  it('counts only the prints that gave a PDF', async () => {
+    const limited = new PrintService(
+      new RenderService(new TemplateLibrary()),
+      browser,
+    );
+    const pdf = { pdf: Buffer.from('%PDF-'), pages: 1 };
+    const print = () => limited.print('a', { templateId: 'simple', data: {} });
+
+    const printHtml = jest.spyOn(limited, 'printHtml');
+    printHtml.mockRejectedValueOnce(new ServiceUnavailableException());
+    await expect(print()).rejects.toBeInstanceOf(ServiceUnavailableException);
+
+    printHtml.mockResolvedValue(pdf);
+    for (let i = 0; i < PRINTS_PER_HOUR; i += 1) await print();
+    await expect(print()).rejects.toBeInstanceOf(TooManyPrintsException);
+    expect(printHtml).toHaveBeenCalledTimes(PRINTS_PER_HOUR + 1);
+  });
+
   it('keeps printing after Chromium has crashed', async () => {
     const running = await browser.get();
     await running.close();
-    const printed = await service.print({
+    const printed = await service.print('a', {
       templateId: 'simple',
       data: { basics: { name: 'Анна' } },
     });

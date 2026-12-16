@@ -26,7 +26,6 @@ module starts once people use the product and 2–3 outsourcing companies have c
 | ----- | ---- | ---------- |
 | **0. Ready for people** | [14. Account deletion and legal pages](#14-account-deletion-and-legal-pages) | — |
 | | [15. Off-site backups and monitoring](#15-off-site-backups-and-monitoring) | — |
-| | [16. Print limit per user](#16-print-limit-per-user) | — |
 | | [18. Frontend modules and lazy loading](#18-frontend-modules-and-lazy-loading) | — |
 | **1. Value for individuals** | [10. Reading a resume file](#10-reading-a-resume-file), first step: one PDF | 14 |
 | | [22. Printing straight from profile data](#22-printing-straight-from-profile-data), second step | — |
@@ -45,6 +44,7 @@ module starts once people use the product and 2–3 outsourcing companies have c
 | | [9. Font manager for companies](#9-font-manager) | 4, 8 |
 | | [19. Resume variants](#19-resume-variants), postponed | 22 |
 | **Done** | [13. Find and replace across profiles](#13-find-and-replace-across-profiles) | — |
+| | [16. Print limit per user](#16-print-limit-per-user) | — |
 | | [17. Landing page that matches the product](#17-landing-page-that-matches-the-product) | — |
 
 Ideas without a place in the order yet are under [Later ideas](#later-ideas).
@@ -401,12 +401,13 @@ The product stores personal data, so this comes before inviting people.
 
 ## 16. Print limit per user
 
-The renderer prints 2 resumes at once and lets 16 wait, for all users together, so one account can take every place.
+**Done.** The renderer prints 2 resumes at once and lets 16 wait, for all users together, so one account could take
+every place.
 
-- At most one running and a few waiting prints per user, plus an hourly cap; over it the answer is 429 and the workplace
-  says when to try again.
-- Counters in the renderer's memory are enough: it is stateless and has one instance. Item 5 replaces them with the
-  queue's fair share.
+- A user has one running print and up to 3 waiting, and others are served before their next one. A user gets at most 30
+  PDFs an hour. Over a limit the answer is 429 and the workplace says when to try again.
+- The counters are in the renderer's memory: it is stateless and has one instance. Item 5 replaces them with the queue's
+  fair share, and the plans of item 2 the hourly number.
 
 ## 17. Landing page that matches the product
 
