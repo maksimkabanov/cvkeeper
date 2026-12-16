@@ -10,15 +10,25 @@ type Row = Record<string, unknown> & { id: string };
 
 function matches(row: Row, where: Record<string, unknown>): boolean {
   return Object.entries(where).every(([key, condition]) => {
+    if (key === 'OR') {
+      return (condition as Record<string, unknown>[]).some((part) =>
+        matches(row, part),
+      );
+    }
     const value = row[key];
     if (condition === null) return value === null || value === undefined;
     if (condition instanceof Date) {
       return value instanceof Date && value.getTime() === condition.getTime();
     }
     if (typeof condition === 'object') {
-      const { gt, lt } = condition as { gt?: Date | number; lt?: number };
+      const { gt, lt } = condition as {
+        gt?: Date | number;
+        lt?: Date | number;
+      };
+      // As in SQL, an empty column is neither greater nor less
+      if (value === null || value === undefined) return false;
       if (gt !== undefined && !((value as Date | number) > gt)) return false;
-      if (lt !== undefined && !((value as number) < lt)) return false;
+      if (lt !== undefined && !((value as Date | number) < lt)) return false;
       return true;
     }
     return value === condition;
