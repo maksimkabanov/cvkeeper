@@ -1184,7 +1184,7 @@ describe('organizations, profile-data and resumes HTTP API', () => {
         .send({
           profileDataId: other.id,
           templateId: 'simple',
-          settings: { splitText: true },
+          settings: { showPhoto: true },
         })
         .expect(200);
 
@@ -1193,7 +1193,7 @@ describe('organizations, profile-data and resumes HTTP API', () => {
           title: 'Backend, Acme',
           profileDataId: other.id,
           templateId: 'simple',
-          settings: { splitText: true },
+          settings: { showPhoto: true },
         }),
       );
     });

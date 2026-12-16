@@ -3,7 +3,7 @@
  *
  * - `block`: never split; moves to the next page whole.
  * - `container`: may be split between its children.
- * - `text`: may be split between its lines (only when text splitting is on).
+ * - `text`: split between its lines only when it is taller than a page.
  */
 export type NodeKind = "block" | "container" | "text";
 
@@ -44,8 +44,6 @@ export interface PaginationHost<S, D> {
 }
 
 export interface PaginateOptions {
-  /** Split paragraphs between lines; otherwise a paragraph moves whole. */
-  splitText: boolean;
   /** Fewest lines of a split paragraph left on either page (orphans and widows). */
   minLines?: number;
 }
@@ -67,9 +65,9 @@ interface OpenContainer<S, D> {
  * Every placement is checked against the real page (`usedHeight`), so the
  * measured heights only guide decisions and never cause an overflow:
  * 1. A node that fits on the current page stays there whole.
- * 2. A `block`, or a node with `avoidBreak` that fits on an empty page,
- *    moves to the next page whole. A node with `avoidBreak` that holds
- *    others with it (a work entry with its projects) does not: it is split
+ * 2. A `block`, or a `text` or a node with `avoidBreak` that fits on an
+ *    empty page, moves to the next page whole. A node with `avoidBreak` that
+ *    holds others with it (a work entry with its projects) does not: it is split
  *    between them, and only those parts move whole, so a long entry does
  *    not leave the page before it half empty.
  * 3. Otherwise a `container` is split between its children, each placed by
@@ -80,7 +78,7 @@ interface OpenContainer<S, D> {
 export function paginate<S, D>(
   host: PaginationHost<S, D>,
   roots: readonly S[],
-  options: PaginateOptions,
+  options: PaginateOptions = {},
 ): number {
   const paginator = new Paginator(host, options);
   paginator.placeChildren(roots);
@@ -98,7 +96,7 @@ class Paginator<S, D> {
 
   constructor(
     private readonly host: PaginationHost<S, D>,
-    private readonly options: PaginateOptions,
+    options: PaginateOptions,
   ) {
     this.minLines = Math.max(1, options.minLines ?? 2);
     this.root = this.startPage();
@@ -148,14 +146,10 @@ class Paginator<S, D> {
       case "block":
         return height;
       case "text":
-        // Too short to leave enough lines on both pages: never split.
-        if (
-          !this.options.splitText ||
-          this.host.lineCount(node) < 2 * this.minLines
-        ) {
-          return height;
-        }
-        return this.host.linesHeight(node, this.minLines);
+        // Split only when taller than a page: otherwise it moves whole.
+        return height <= this.host.pageHeight
+          ? height
+          : this.host.linesHeight(node, this.minLines);
       case "container": {
         if (this.keepsWhole(node)) return height;
         const children = this.host.children(node);
@@ -173,7 +167,7 @@ class Paginator<S, D> {
     const fitsEmptyPage = this.host.height(node) <= this.host.pageHeight;
     const keepWhole =
       kind === "block" ||
-      (kind === "text" && !this.options.splitText) ||
+      kind === "text" ||
       this.keepsWhole(node);
 
     if (this.tryAppend((parent) => this.host.appendCopy(node, parent, true))) {

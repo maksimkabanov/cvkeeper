@@ -1899,10 +1899,6 @@
       "ResumeSettingsDto": {
         "type": "object",
         "properties": {
-          "splitText": {
-            "type": "boolean",
-            "description": "Allow page breaks between lines of a paragraph"
-          },
           "tagStyle": {
             "type": "string",
             "enum": [

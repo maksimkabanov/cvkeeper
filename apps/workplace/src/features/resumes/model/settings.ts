@@ -48,11 +48,10 @@ export const LANGUAGE_NAMES: Record<ResumeLanguage, string> = {
 export type SettingKey = keyof ResumeSettings;
 
 /** Settings every template takes, whether it lists them or not. */
-const UNIVERSAL: SettingKey[] = ["splitText", "showSkillLevel", "language"];
+const UNIVERSAL: SettingKey[] = ["showSkillLevel", "language"];
 
 /** The renderer's base defaults (apps/renderer/src/render/settings.ts). */
 const BASE_DEFAULTS = {
-  splitText: false,
   tagStyle: "plain",
   accentColor: "#1f2937",
   showPhoto: false,
@@ -89,7 +88,6 @@ export function resolveSettings(
       ? (own[key] ?? template.settings[key] ?? BASE_DEFAULTS[key])
       : BASE_DEFAULTS[key]) as Required<ResumeSettings>[K];
   return {
-    splitText: pick("splitText"),
     tagStyle: pick("tagStyle"),
     accentColor: pick("accentColor"),
     showPhoto: pick("showPhoto"),

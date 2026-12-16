@@ -127,7 +127,7 @@
       },
       "pages": {
         "title": "Pages break where they should",
-        "text": "A project stays on one page when it fits, and a paragraph moves to the next page whole unless you allow it to split."
+        "text": "A project stays on one page when it fits, and a paragraph moves to the next page whole. Only one longer than a page is split, between its lines."
       },
       "json": {
         "title": "An open format inside",
@@ -191,7 +191,7 @@
         "facts": [
           "No photo, no colour",
           "The most compact",
-          "Long paragraphs flow across pages"
+          "One column, read from top to bottom"
         ]
       }
     },
@@ -264,7 +264,7 @@
       },
       {
         "question": "Can I change fonts or make my own template?",
-        "answer": "Not yet. You can change the accent colour, photo, style of skills, language and page breaks; the fonts belong to the template."
+        "answer": "Not yet. You can change the accent colour, photo, style of skills and language; the fonts belong to the template."
       },
       {
         "question": "Which languages are supported?",

@@ -14,13 +14,6 @@ import { RESUME_LANGUAGES, type ResumeLanguage } from '../labels';
 import { HEX_COLOR, TAG_STYLES, type TagStyle } from '../settings';
 
 export class RenderSettingsDto {
-  @ApiPropertyOptional({
-    description: 'Allow page breaks between lines of a paragraph',
-  })
-  @IsOptional()
-  @IsBoolean()
-  splitText?: boolean;
-
   @ApiPropertyOptional({ enum: TAG_STYLES })
   @IsOptional()
   @IsIn(TAG_STYLES)

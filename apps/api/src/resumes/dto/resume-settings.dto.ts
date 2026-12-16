@@ -20,13 +20,6 @@ export const HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
  * template's default.
  */
 export class ResumeSettingsDto {
-  @ApiPropertyOptional({
-    description: 'Allow page breaks between lines of a paragraph',
-  })
-  @IsOptional()
-  @IsBoolean()
-  splitText?: boolean;
-
   @ApiPropertyOptional({ enum: TAG_STYLES })
   @IsOptional()
   @IsIn(TAG_STYLES)

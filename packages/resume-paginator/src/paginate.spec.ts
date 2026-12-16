@@ -62,11 +62,7 @@ function copyHeight(copy: Copy): number {
 }
 
 /** Runs the layout and describes each page as a list of what landed on it. */
-function layout(
-  roots: Src[],
-  pageHeight: number,
-  splitText = true,
-): string[][] {
+function layout(roots: Src[], pageHeight: number): string[][] {
   const pages: Copy[] = [];
   const parents = new Map<Copy, Copy>();
   const host: PaginationHost<Src, Copy> = {
@@ -116,7 +112,7 @@ function layout(
     usedHeight: () => copyHeight(pages[pages.length - 1]!),
   };
 
-  const count = paginate(host, roots, { splitText });
+  const count = paginate(host, roots);
   expect(count).toBe(pages.length);
 
   const describe = (copy: Copy): string[] => {
@@ -187,29 +183,55 @@ describe("paginate", () => {
     ]);
   });
 
-  it("splits a paragraph between lines when nothing else helps", () => {
+  it("splits a paragraph taller than a page between its lines", () => {
     expect(layout([block("intro", 50), text("long", 12)], 100)).toEqual([
       ["intro", "long[0-5)"],
       ["long[5-12)"],
     ]);
   });
 
-  it("moves a paragraph whole when text splitting is off", () => {
-    expect(layout([block("intro", 50), text("long", 8)], 100, false)).toEqual(
-      [["intro"], ["long"]],
-    );
+  it("goes on splitting a paragraph taller than two pages", () => {
+    expect(layout([text("long", 25), block("next", 20)], 100)).toEqual([
+      ["long[0-10)"],
+      ["long[10-20)"],
+      ["long[20-25)", "next"],
+    ]);
+  });
+
+  it("moves a paragraph that fits on a page whole", () => {
+    expect(layout([block("intro", 50), text("p", 8)], 100)).toEqual([
+      ["intro"],
+      ["p"],
+    ]);
+    // Exactly a page tall: it still fits on one.
+    expect(layout([block("intro", 50), text("p", 10)], 100)).toEqual([
+      ["intro"],
+      ["p"],
+    ]);
+  });
+
+  it("keeps a heading with the first lines of a paragraph taller than a page", () => {
+    const section = box("section", [block("h2", 10, true), text("p", 12)]);
+    // Room for the heading and one line, but a paragraph starts with two.
+    expect(layout([block("intro", 80), section], 100)).toEqual([
+      ["intro"],
+      ["section/h2", "section/p[0-9)"],
+      ["section*/p[9-12)"],
+    ]);
+    expect(layout([block("intro", 70), section], 100)).toEqual([
+      ["intro", "section/h2", "section/p[0-2)"],
+      ["section*/p[2-12)"],
+    ]);
   });
 
   it("leaves at least two lines on either page", () => {
-    // 3 free lines: 3 lines here would leave a single widow, so 2 stay.
-    expect(layout([block("intro", 70), text("p", 4)], 100)).toEqual([
-      ["intro", "p[0-2)"],
-      ["p[2-4)"],
-    ]);
+    // 10 lines here would leave a single widow, so 9 stay.
+    expect(layout([text("p", 11)], 100)).toEqual([["p[0-9)"], ["p[9-11)"]]);
     // 1 free line: an orphan line is not allowed, the paragraph moves.
-    expect(layout([block("intro", 90), text("p", 4)], 100)).toEqual([
+    expect(layout([block("intro", 90), text("p", 12)], 100)).toEqual([
       ["intro"],
-      ["p"],
+      ["p[0-10)"],
+      ["p[10-12)"],
     ]);
   });
 
@@ -244,9 +266,9 @@ describe("paginate", () => {
     ]);
   });
 
-  it("keeps a heading with a paragraph too short to be split", () => {
+  it("keeps a heading with a paragraph that moves whole", () => {
     const section = box("section", [block("h2", 10, true), text("p", 3)]);
-    // 2 of the 3 lines would fit, but that would leave a widow.
+    // 2 of the 3 lines would fit, but a paragraph this short is not split.
     expect(layout([block("intro", 65), section], 100)).toEqual([
       ["intro"],
       ["section/h2", "section/p"],

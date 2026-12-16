@@ -6,7 +6,6 @@ describe("parsePrintChoice", () => {
     const choice = {
       templateId: "classic",
       settings: {
-        splitText: true,
         showPhoto: false,
         showSkillLevel: true,
         accentColor: "#0f766e",
@@ -25,12 +24,13 @@ describe("parsePrintChoice", () => {
     const text = JSON.stringify({
       templateId: 5,
       settings: {
-        splitText: "yes",
+        showSkillLevel: "yes",
         showPhoto: true,
         accentColor: "red",
         tagStyle: "bubble",
         language: "de",
-        other: 1,
+        // A setting of an earlier version, still stored in browsers.
+        splitText: true,
       },
     });
     expect(parsePrintChoice(text)).toEqual({ settings: { showPhoto: true } });

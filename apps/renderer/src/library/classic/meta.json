@@ -2,7 +2,6 @@
   "id": "classic",
   "fonts": {},
   "settings": {
-    "splitText": false,
     "tagStyle": "pill",
     "accentColor": "#1f2937",
     "showPhoto": true

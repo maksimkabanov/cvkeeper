@@ -3,9 +3,6 @@ import { TAG_STYLES, type TagStyle } from '../../render/settings';
 
 /** Settings a template offers; a missing one does not apply to it. */
 export class TemplateSettingsDto {
-  @ApiPropertyOptional({ description: 'Default of text splitting' })
-  splitText?: boolean;
-
   @ApiPropertyOptional({ enum: TAG_STYLES })
   tagStyle?: TagStyle;
 

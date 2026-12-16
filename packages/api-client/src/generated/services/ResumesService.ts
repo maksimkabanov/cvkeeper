@@ -26,10 +26,6 @@ export class ResumesService {
              */
             templateId: string;
             settings?: {
-                /**
-                 * Allow page breaks between lines of a paragraph
-                 */
-                splitText?: boolean;
                 tagStyle?: 'plain' | 'pill';
                 accentColor?: string;
                 showPhoto?: boolean;
@@ -53,10 +49,6 @@ export class ResumesService {
         createdAt: string;
         updatedAt: string;
         settings: {
-            /**
-             * Allow page breaks between lines of a paragraph
-             */
-            splitText?: boolean;
             tagStyle?: 'plain' | 'pill';
             accentColor?: string;
             showPhoto?: boolean;
@@ -154,10 +146,6 @@ export class ResumesService {
         createdAt: string;
         updatedAt: string;
         settings: {
-            /**
-             * Allow page breaks between lines of a paragraph
-             */
-            splitText?: boolean;
             tagStyle?: 'plain' | 'pill';
             accentColor?: string;
             showPhoto?: boolean;
@@ -202,10 +190,6 @@ export class ResumesService {
              * Replaces the stored settings as a whole (no merge)
              */
             settings?: {
-                /**
-                 * Allow page breaks between lines of a paragraph
-                 */
-                splitText?: boolean;
                 tagStyle?: 'plain' | 'pill';
                 accentColor?: string;
                 showPhoto?: boolean;
@@ -229,10 +213,6 @@ export class ResumesService {
         createdAt: string;
         updatedAt: string;
         settings: {
-            /**
-             * Allow page breaks between lines of a paragraph
-             */
-            splitText?: boolean;
             tagStyle?: 'plain' | 'pill';
             accentColor?: string;
             showPhoto?: boolean;
@@ -304,10 +284,6 @@ export class ResumesService {
         createdAt: string;
         updatedAt: string;
         settings: {
-            /**
-             * Allow page breaks between lines of a paragraph
-             */
-            splitText?: boolean;
             tagStyle?: 'plain' | 'pill';
             accentColor?: string;
             showPhoto?: boolean;

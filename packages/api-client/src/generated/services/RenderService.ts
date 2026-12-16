@@ -17,10 +17,6 @@ export class RenderService {
         requestBody: {
             templateId: string;
             settings?: {
-                /**
-                 * Allow page breaks between lines of a paragraph
-                 */
-                splitText?: boolean;
                 tagStyle?: 'plain' | 'pill';
                 accentColor?: string;
                 showPhoto?: boolean;
@@ -69,10 +65,6 @@ export class RenderService {
         requestBody: {
             templateId: string;
             settings?: {
-                /**
-                 * Allow page breaks between lines of a paragraph
-                 */
-                splitText?: boolean;
                 tagStyle?: 'plain' | 'pill';
                 accentColor?: string;
                 showPhoto?: boolean;

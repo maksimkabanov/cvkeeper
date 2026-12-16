@@ -6,8 +6,6 @@ import { paginate } from "./paginate";
  * content out on pages, fits them to the window width, and tells the
  * embedding page how many pages there are and how tall the document is:
  * `{ type: "cvkeeper:paginated", pages, height }`.
- *
- * `<html data-split-text="true">` allows splitting paragraphs between lines.
  */
 async function run(): Promise<void> {
   const measure = document.querySelector<HTMLElement>(".pg-measure");
@@ -26,9 +24,7 @@ async function run(): Promise<void> {
   document.body.append(pages);
 
   const host = new DomHost(source, pages);
-  const count = paginate(host, host.children(source), {
-    splitText: document.documentElement.dataset.splitText === "true",
-  });
+  const count = paginate(host, host.children(source));
   measure.remove();
 
   let fittedWidth: number | undefined;

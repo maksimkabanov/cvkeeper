@@ -43,6 +43,41 @@ describe('PrintService', () => {
     },
   );
 
+  it.each(['classic', 'highlight', 'simple'])(
+    'splits a paragraph longer than a page between its lines with "%s"',
+    async (templateId) => {
+      const words = Array.from({ length: 1500 }, (_, i) => `word${i}`);
+      const { html } = new RenderService(new TemplateLibrary()).document({
+        templateId,
+        data: { basics: { name: 'Alex Morgan', summary: words.join(' ') } },
+      });
+
+      const context = await (await browser.get()).newContext();
+      try {
+        const page = await context.newPage();
+        await page.setContent(html);
+        // Set once the content is on its pages.
+        await page.waitForFunction(
+          "document.documentElement.style.getPropertyValue('--pg-scale')",
+        );
+        const pages = (await page.evaluate(`
+          Array.from(document.querySelectorAll('.pg-pages .pg-body'), (body) => ({
+            words: body.textContent.match(/word\\d+/g) ?? [],
+            overflows: body.firstElementChild.getBoundingClientRect().bottom >
+              body.getBoundingClientRect().bottom + 1,
+          }))`)) as { words: string[]; overflows: boolean }[];
+
+        expect(pages.length).toBeGreaterThan(1);
+        // The text starts on the first page: none is left for the name alone.
+        expect(pages.every((each) => each.words.length > 0)).toBe(true);
+        expect(pages.some((each) => each.overflows)).toBe(false);
+        expect(pages.flatMap((each) => each.words)).toEqual(words);
+      } finally {
+        await context.close();
+      }
+    },
+  );
+
   it('refuses an unknown template before printing', async () => {
     await expect(
       service.print('a', { templateId: 'missing', data: {} }),
