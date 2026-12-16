@@ -9,6 +9,7 @@ NestJS auth service with Prisma (port 3001). The only service that issues tokens
 - `src/sign-in/sign-in.service.ts`: register, email verification, login, current user.
 - `src/password-reset/password-reset.service.ts`: forgot and reset password.
 - `src/tokens/token.service.ts`: issuing sessions, refresh rotation, logout, revoking all of a user's tokens.
+- `src/account`: deleting an account, and having `api` delete its data.
 - `src/mail/code-mail.service.ts`: issuing an email code and mailing it.
 
 Specs that exercise several services together (`src/email-flows.spec.ts`, `src/remember-me.spec.ts`) wire them with `test/auth-services.ts`.
@@ -35,7 +36,16 @@ Specs that exercise several services together (`src/email-flows.spec.ts`, `src/r
 - `resend-verification` and `forgot-password` answer success whether or not the account exists; keep it that way.
 - Mail goes over SMTP (`nodemailer`, `src/mail`), configured by `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM`. Without `SMTP_HOST` the emails are only logged, and in production (`NODE_ENV=production`) the service refuses to start. Locally use Mailpit from `docker-compose.dev.yml` (SMTP on `localhost:1025`). Production (`deploy/docker-compose.yml`) sends straight to Resend's SMTP (`deploy/README.md`, Mail).
 
+## Account deletion
+
+- `POST /api/auth/delete-account` (`src/account`) takes the password; a wrong one gets 403, because clients answer a 401
+  by refreshing the session. One transaction deletes the user, their tokens and codes and writes an `AccountDeletion`
+  row. A new table with user data must be added to that transaction.
+- The row is an order for `api`, sent at once and then every minute (and on start) until `api` confirms it:
+  `DELETE {API_INTERNAL_URL}/internal/user-data` with a one-minute token whose audience is `ACCOUNT_DELETION_AUDIENCE`.
+  `API_INTERNAL_URL` is the address inside the network, required in production, by default `http://127.0.0.1:3002`.
+
 ## Rate limits
 
-- Public routes are rate-limited per client IP and route with `@nestjs/throttler` (`src/rate-limits.ts`): `login`, `verify-email`, `reset-password` 10 a minute; `register`, `resend-verification`, `forgot-password` 5 a minute; over the limit they answer 429. Counters live in memory of one process.
+- Public routes are rate-limited per client IP and route with `@nestjs/throttler` (`src/rate-limits.ts`): `login`, `verify-email`, `reset-password`, `delete-account` 10 a minute; `register`, `resend-verification`, `forgot-password` 5 a minute; over the limit they answer 429. Counters live in memory of one process.
 - `X-Forwarded-For` is trusted from loopback and private networks (`TRUSTED_PROXIES` in `configure-app.ts`).

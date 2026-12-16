@@ -59,3 +59,11 @@ model EmailCode {
 
   @@index([userId, purpose])
 }
+
+/// A deleted account whose data in the other services is still to be deleted.
+/// Written in the transaction that deletes the user, removed once the api has
+/// confirmed (see src/account).
+model AccountDeletion {
+  userId      String   @id
+  requestedAt DateTime @default(now())
+}

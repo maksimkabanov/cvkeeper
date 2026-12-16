@@ -1,4 +1,5 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, UnauthorizedException } from '@nestjs/common';
+import type { Prisma } from '../generated/client';
 import { PrismaService } from '../prisma.service';
 
 export const PERSONAL_ORGANIZATION_NAME = 'Personal';
@@ -10,6 +11,14 @@ const isUniqueViolation = (error: unknown) =>
   'code' in error &&
   error.code === 'P2002';
 
+/**
+ * Makes creating and deleting the data of one user wait for each other until
+ * the transaction ends, so a deletion never misses an organization that a
+ * parallel request is about to create.
+ */
+const lockUser = (tx: Prisma.TransactionClient, userId: string) =>
+  tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${userId}, 0))`;
+
 @Injectable()
 export class OrganizationsService {
   constructor(private readonly prisma: PrismaService) {}
@@ -18,6 +27,7 @@ export class OrganizationsService {
    * Returns the user's personal organization, creating it (with the user as
    * its owner) on first use. Safe to call concurrently: `personalOwnerId` is
    * unique, so a parallel request that loses the race reads the winner's row.
+   * The still valid access token of a deleted user gets 401.
    */
   async ensurePersonal(userId: string) {
     const existing = await this.prisma.organization.findUnique({
@@ -26,13 +36,19 @@ export class OrganizationsService {
     if (existing) return existing;
 
     try {
-      return await this.prisma.organization.create({
-        data: {
-          name: PERSONAL_ORGANIZATION_NAME,
-          type: 'PERSONAL',
-          personalOwnerId: userId,
-          memberships: { create: { userId, role: 'OWNER' } },
-        },
+      return await this.prisma.$transaction(async (tx) => {
+        await lockUser(tx, userId);
+        const deleted = await tx.deletedUser.findUnique({ where: { userId } });
+        if (deleted) throw new UnauthorizedException('Account is deleted');
+
+        return tx.organization.create({
+          data: {
+            name: PERSONAL_ORGANIZATION_NAME,
+            type: 'PERSONAL',
+            personalOwnerId: userId,
+            memberships: { create: { userId, role: 'OWNER' } },
+          },
+        });
       });
     } catch (error) {
       if (isUniqueViolation(error)) {
@@ -42,6 +58,24 @@ export class OrganizationsService {
       }
       throw error;
     }
+  }
+
+  /**
+   * Deletes the user's personal organization with everything in it and their
+   * memberships in companies; what a company owns stays with the company.
+   * Safe to repeat: the auth service asks again until it gets an answer.
+   */
+  async deleteUserData(userId: string): Promise<void> {
+    await this.prisma.$transaction(async (tx) => {
+      await lockUser(tx, userId);
+      await tx.deletedUser.upsert({
+        where: { userId },
+        create: { userId },
+        update: {},
+      });
+      await tx.organization.deleteMany({ where: { personalOwnerId: userId } });
+      await tx.membership.deleteMany({ where: { userId } });
+    });
   }
 
   /** Organizations the user belongs to, with the user's role in each. */

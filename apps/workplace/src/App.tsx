@@ -1,5 +1,6 @@
 import { Routes, Route, Navigate } from "react-router-dom";
 import { WorkplaceShell } from "./components/workplace-shell";
+import { AccountPage } from "./pages/account";
 import { DashboardPage } from "./pages/dashboard";
 import { ProfileReplacePage } from "./pages/profile-replace";
 import { ProfilesPage } from "./pages/profiles";
@@ -20,6 +21,7 @@ export function App() {
         <Route path="resumes/new" element={<ResumeEditorPage />} />
         <Route path="resumes/:id" element={<ResumeEditorPage />} />
         <Route path="templates" element={<TemplatesPage />} />
+        <Route path="account" element={<AccountPage />} />
         {/* Unknown paths go back to the dashboard */}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

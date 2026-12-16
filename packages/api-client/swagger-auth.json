@@ -251,6 +251,48 @@
         ]
       }
     },
+    "/api/auth/delete-account": {
+      "post": {
+        "description": "Takes effect at once and cannot be undone. Signs the user out on every device.",
+        "operationId": "AuthController_deleteAccount",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeleteAccountDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Wrong password"
+          },
+          "429": {
+            "description": "Too many requests from this IP; try again in a minute"
+          }
+        },
+        "summary": "Delete the account and all data of the user",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
     "/api/auth/refresh": {
       "post": {
         "operationId": "AuthController_refresh",
@@ -481,6 +523,19 @@
         "required": [
           "email",
           "code",
+          "password"
+        ]
+      },
+      "DeleteAccountDto": {
+        "type": "object",
+        "properties": {
+          "password": {
+            "type": "string",
+            "description": "Current password, to confirm the deletion",
+            "example": "password123"
+          }
+        },
+        "required": [
           "password"
         ]
       }

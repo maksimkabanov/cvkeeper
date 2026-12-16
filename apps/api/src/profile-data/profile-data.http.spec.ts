@@ -166,6 +166,7 @@ function createInMemoryPrisma() {
   let memberships: MembershipRow[] = [];
   let profiles: ProfileRow[] = [];
   let resumes: ResumeRow[] = [];
+  let deletedUsers: string[] = [];
   let nextId = 1;
 
   const findOrg = (where: Partial<OrgRow>) =>
@@ -187,6 +188,7 @@ function createInMemoryPrisma() {
       memberships = [];
       profiles = [];
       resumes = [];
+      deletedUsers = [];
       nextId = 1;
     },
     /** Test setup helper: a company organization with the given members. */
@@ -211,7 +213,30 @@ function createInMemoryPrisma() {
       );
       return org.id;
     },
+    /** Only the per-user lock of the organizations service. */
+    $executeRaw: () => Promise.resolve(1),
+    deletedUser: {
+      findUnique: ({ where }: { where: { userId: string } }) =>
+        Promise.resolve(deletedUsers.includes(where.userId) ? where : null),
+      upsert: ({ where }: { where: { userId: string } }) => {
+        if (!deletedUsers.includes(where.userId)) {
+          deletedUsers.push(where.userId);
+        }
+        return Promise.resolve(where);
+      },
+    },
     organization: {
+      /** Cascades to everything the organization owns, as the schema does. */
+      deleteMany: ({ where }: { where: Partial<OrgRow> }) => {
+        const gone = orgs.filter((org) => matches(org, where));
+        const stays = (row: { orgId: string }) =>
+          !gone.some((org) => org.id === row.orgId);
+        orgs = orgs.filter((org) => !gone.includes(org));
+        memberships = memberships.filter(stays);
+        profiles = profiles.filter(stays);
+        resumes = resumes.filter(stays);
+        return Promise.resolve({ count: gone.length });
+      },
       findUnique: ({ where }: { where: Partial<OrgRow> }) =>
         Promise.resolve(findOrg(where)),
       findUniqueOrThrow: ({ where }: { where: Partial<OrgRow> }) =>
@@ -238,6 +263,10 @@ function createInMemoryPrisma() {
       },
     },
     membership: {
+      deleteMany: ({ where }: { where: Partial<MembershipRow> }) => {
+        memberships = memberships.filter((m) => !matches(m, where));
+        return Promise.resolve({ count: 0 });
+      },
       findUnique: ({
         where: { orgId_userId },
       }: {
@@ -582,6 +611,81 @@ describe('organizations, profile-data and resumes HTTP API', () => {
       expect(await personalOrgOf('user-a')).not.toBe(
         await personalOrgOf('user-b'),
       );
+    });
+  });
+
+  describe('DELETE /internal/user-data', () => {
+    const deletionToken = (
+      userId: string,
+      { audience = 'account-deletion', key = keys.privateKey } = {},
+    ) =>
+      sign({}, key, {
+        algorithm: 'RS256',
+        subject: userId,
+        audience,
+        expiresIn: '1m',
+      });
+    const deleteWith = (token: string) =>
+      request(app.getHttpServer())
+        .delete('/internal/user-data')
+        .set('Authorization', `Bearer ${token}`);
+
+    it('deletes only the data of the user, and may be repeated', async () => {
+      const orgA = await personalOrgOf('user-a');
+      const orgB = await personalOrgOf('user-b');
+      await createIn(orgA, 'user-a');
+      await createIn(orgB, 'user-b');
+      const companyId = prisma.seedCompany(['user-b', 'user-a']);
+      await createIn(companyId, 'user-a');
+
+      await deleteWith(deletionToken('user-a')).expect(204);
+      await deleteWith(deletionToken('user-a')).expect(204);
+
+      for (const orgId of [orgA, companyId]) {
+        await request(app.getHttpServer())
+          .get(profilesUrl(orgId))
+          .set(asUser('user-a'))
+          .expect(404);
+      }
+      // The other user's profile and the company's one stay
+      for (const orgId of [orgB, companyId]) {
+        const { body } = await request(app.getHttpServer())
+          .get(profilesUrl(orgId))
+          .set(asUser('user-b'))
+          .expect(200);
+        expect(body.items).toHaveLength(1);
+      }
+    });
+
+    it('keeps a still valid access token from creating the organization again', async () => {
+      await personalOrgOf('user-a');
+      await deleteWith(deletionToken('user-a')).expect(204);
+
+      await request(app.getHttpServer())
+        .get('/api/orgs')
+        .set(asUser('user-a'))
+        .expect(401);
+    });
+
+    it('takes neither an access token nor a token for something else', async () => {
+      await deleteWith(tokenFor('user-a')).expect(401);
+      await deleteWith(deletionToken('user-a', { audience: 'other' })).expect(
+        401,
+      );
+      await deleteWith(
+        deletionToken('user-a', { key: otherKeys.privateKey }),
+      ).expect(401);
+      await request(app.getHttpServer())
+        .delete('/internal/user-data')
+        .set('Cookie', `access_token=${deletionToken('user-a')}`)
+        .expect(401);
+    });
+
+    it('does not let the deletion token in as an access token', async () => {
+      await request(app.getHttpServer())
+        .get('/api/orgs')
+        .set('Authorization', `Bearer ${deletionToken('user-a')}`)
+        .expect(401);
     });
   });
 

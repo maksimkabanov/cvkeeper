@@ -56,7 +56,8 @@
       "dashboard": "Panel de control",
       "profiles": "Perfiles",
       "resumes": "Currículums",
-      "templates": "Plantillas"
+      "templates": "Plantillas",
+      "account": "Cuenta"
     },
     "dashboard": {
       "title": "Panel de control",
@@ -504,5 +505,21 @@
     "loadMore": "Mostrar más",
     "loadMoreFailed": "No se pudo cargar más",
     "retry": "Reintentar"
+  },
+  "account": {
+    "title": "Cuenta",
+    "delete": {
+      "title": "Eliminar la cuenta",
+      "description": "Elimina tu cuenta, todos los perfiles y todos los currículums. Descarga antes lo que quieras conservar: no se puede deshacer.",
+      "open": "Eliminar la cuenta…",
+      "warning": "Tu cuenta, tus perfiles y tus currículums se eliminarán para siempre. No se podrán recuperar.",
+      "password": "Tu contraseña",
+      "cancel": "Cancelar",
+      "confirm": "Eliminar para siempre",
+      "wrongPassword": "Contraseña incorrecta",
+      "tooManyAttempts": "Demasiados intentos. Espera un minuto e inténtalo de nuevo.",
+      "failed": "No se pudo eliminar la cuenta. Inténtalo de nuevo.",
+      "done": "Tu cuenta ha sido eliminada."
+    }
   }
 }

@@ -72,6 +72,24 @@ function table(defaults: (data: Record<string, unknown>) => Row) {
       apply(row, data);
       return Promise.resolve(row);
     },
+    findMany: () => Promise.resolve([...rows]),
+    upsert: ({
+      where,
+      create,
+    }: {
+      where: Record<string, unknown>;
+      create: Record<string, unknown>;
+    }) => {
+      const existing = rows.find((row) => matches(row, where));
+      const row = existing ?? defaults(create);
+      if (!existing) rows.push(row);
+      return Promise.resolve(row);
+    },
+    deleteMany: ({ where }: { where: Record<string, unknown> }) => {
+      const gone = rows.filter((row) => matches(row, where));
+      for (const row of gone) rows.splice(rows.indexOf(row), 1);
+      return Promise.resolve({ count: gone.length });
+    },
     updateMany: ({
       where,
       data,
@@ -113,6 +131,13 @@ export function createFakePrisma() {
       createdAt: now(),
       ...data,
     })),
+    accountDeletion: table((data) => ({
+      id: id('deletion'),
+      requestedAt: now(),
+      ...data,
+    })),
+    /** The array form; the fake applies each query as it is built. */
+    $transaction: (queries: Promise<unknown>[]) => Promise.all(queries),
   };
 
   return { fake, prisma: fake as unknown as PrismaService };

@@ -1,4 +1,4 @@
-import { Injectable } from "@nestjs/common";
+import { Injectable, UnauthorizedException } from "@nestjs/common";
 import { PassportStrategy } from "@nestjs/passport";
 import { ExtractJwt, Strategy } from "passport-jwt";
 import { Request } from "express";
@@ -21,6 +21,9 @@ export class CommonJwtStrategy extends PassportStrategy(Strategy, "jwt") {
   }
 
   async validate(payload: any) {
+    // A token with an audience was issued for one purpose only (see
+    // ACCOUNT_DELETION_AUDIENCE) and is not an access token.
+    if (payload.aud !== undefined) throw new UnauthorizedException();
     return { userId: payload.sub, email: payload.email, role: payload.role };
   }
 }

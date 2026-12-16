@@ -135,6 +135,17 @@ export class ResetPasswordDto {
   password!: string;
 }
 
+export class DeleteAccountDto {
+  @ApiProperty({
+    type: String,
+    description: 'Current password, to confirm the deletion',
+    example: 'password123',
+  })
+  @IsString()
+  @IsNotEmpty()
+  password!: string;
+}
+
 export class RefreshDto {
   @ApiPropertyOptional({
     type: String,
