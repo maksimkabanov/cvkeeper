@@ -38,7 +38,8 @@ the plain way; a change to them still means a short outage.
 
 A page and its hashed assets may then come from different versions. So the gateway asks the other container for an
 asset that one lacks (`/workplace/assets/`, `/_next/static/`), and `workplace` sends its 404s with `no-store`:
-otherwise Cloudflare and the browser remember the 404 (the browser for 4 hours) and the app stays a blank page.
+otherwise Cloudflare and the browser remember the 404 (the browser for 4 hours) and the app stays a blank page. The
+gateway does the same with every other error, such as the 404 of an icon asked for before its release.
 
 Two rules follow from it:
 
