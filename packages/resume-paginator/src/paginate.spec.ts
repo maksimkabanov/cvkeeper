@@ -224,6 +224,53 @@ describe("paginate", () => {
     ]);
   });
 
+  it("counts the box of the section when keeping a heading with its text", () => {
+    const section = (size: number) =>
+      box("section", [block("h2", 10, true), text("p", 1)], { size });
+    // 70 + 10 + 10 fits without the section's box of 15, but not with it.
+    expect(layout([block("intro", 70), section(15)], 100)).toEqual([
+      ["intro"],
+      ["section/h2", "section/p"],
+    ]);
+    // Exactly full with the box: the heading and its text stay.
+    const full = box(
+      "full",
+      [block("h2", 10, true), text("p", 1), text("q", 1)],
+      { size: 10 },
+    );
+    expect(layout([block("intro", 70), full], 100)).toEqual([
+      ["intro", "full/h2", "full/p"],
+      ["full*/q"],
+    ]);
+  });
+
+  it("keeps a heading with a paragraph too short to be split", () => {
+    const section = box("section", [block("h2", 10, true), text("p", 3)]);
+    // 2 of the 3 lines would fit, but that would leave a widow.
+    expect(layout([block("intro", 65), section], 100)).toEqual([
+      ["intro"],
+      ["section/h2", "section/p"],
+    ]);
+  });
+
+  it("keeps a heading with an entry whose own head moves", () => {
+    const entry = box(
+      "entry",
+      [
+        block("head", 10, true),
+        block("summary", 20),
+        box("project", [block("title", 30)], { avoid: true }),
+      ],
+      { avoid: true },
+    );
+    const section = box("section", [block("h2", 10, true), entry]);
+    // The h2 and the head fit, the summary the head is kept with does not.
+    expect(layout([block("intro", 70), section], 100)).toEqual([
+      ["intro"],
+      ["section/h2", "section/entry"],
+    ]);
+  });
+
   it("repeats the box of a split container on the next page", () => {
     const list = box("list", [text("li1", 4), text("li2", 4), text("li3", 4)], {
       size: 6,
