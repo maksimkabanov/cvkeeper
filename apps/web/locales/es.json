@@ -89,7 +89,7 @@
       "title": "Para quien se presenta a más de una oferta",
       "copies": {
         "title": "Una copia para cada puesto",
-        "text": "Duplica un perfil y cambia el enfoque: uno para una empresa de producto, otro para liderar un equipo. Cada copia tiene sus propios currículums.",
+        "text": "Duplica un perfil y cambia el enfoque: uno para una empresa de producto, otro para liderar un equipo. Imprime cada copia con la plantilla que quieras.",
         "base": "Perfil principal",
         "variants": [
           "Empresa de producto",
@@ -248,11 +248,11 @@
       },
       {
         "question": "¿Qué diferencia hay entre un perfil y un currículum?",
-        "answer": "Un perfil es tu experiencia en forma de datos: trabajos, proyectos, habilidades. Un currículum es un perfil visto con una plantilla, un color y un idioma. Un perfil puede tener varios currículums."
+        "answer": "Un perfil es tu experiencia en forma de datos: trabajos, proyectos, habilidades. Un currículum es un perfil visto con una plantilla, un color y un idioma. Un perfil se puede imprimir con cualquier plantilla."
       },
       {
         "question": "¿Cómo adapto el currículum a una oferta?",
-        "answer": "Duplica el perfil, cambia la copia y crea un currículum a partir de ella. El original se queda como estaba. Si necesitas la misma corrección en varios perfiles, usa buscar y reemplazar."
+        "answer": "Duplica el perfil, cambia la copia e imprímela. El original se queda como estaba. Si necesitas la misma corrección en varios perfiles, usa buscar y reemplazar."
       },
       {
         "question": "¿Puedo importar el currículum que ya tengo?",

@@ -11,16 +11,18 @@ const keysOf = (value: unknown, prefix = ""): string[] =>
     : [prefix.slice(0, -1)];
 
 describe("resume translations", () => {
-  type Dictionary = Pick<typeof en, "resumes" | "resumeEditor" | "templates"> & {
-    workplace: Pick<(typeof en)["workplace"], "resumes" | "nav">;
+  type Dictionary = Pick<typeof en, "resumes" | "resumeEditor" | "templates" | "print"> & {
+    workplace: Pick<(typeof en)["workplace"], "resumes" | "nav" | "dashboard">;
   };
   const resumeKeys = (dictionary: Dictionary) =>
     keysOf({
       resumes: dictionary.resumes,
       resumeEditor: dictionary.resumeEditor,
       templates: dictionary.templates,
+      print: dictionary.print,
       workplaceResumes: dictionary.workplace.resumes,
       nav: dictionary.workplace.nav,
+      dashboard: dictionary.workplace.dashboard,
     }).sort();
 
   it.each([

@@ -6,7 +6,6 @@ import {
   FileText,
   LayoutDashboard,
   User,
-  FileOutput,
   LayoutTemplate,
   LogOut,
   Settings,
@@ -21,7 +20,6 @@ type WorkplaceShellProps = {
 const navIcons = {
   dashboard: LayoutDashboard,
   profiles: User,
-  resumes: FileOutput,
   templates: LayoutTemplate,
 } as const;
 
@@ -110,11 +108,6 @@ function WorkplaceLayout({ children }: WorkplaceShellProps) {
       icon: navIcons.profiles,
     },
     {
-      route: "/resumes",
-      label: t("workplace.nav.resumes"),
-      icon: navIcons.resumes,
-    },
-    {
       route: "/templates",
       label: t("workplace.nav.templates"),
       icon: navIcons.templates,
@@ -142,8 +135,8 @@ function WorkplaceLayout({ children }: WorkplaceShellProps) {
           </div>
         </div>
 
-        {/* Phones: the four sections side by side; wider screens: a column */}
-        <nav className="grid grid-cols-4 gap-1 p-2 md:flex md:flex-col">
+        {/* Phones: the three sections side by side; wider screens: a column */}
+        <nav className="grid grid-cols-3 gap-1 p-2 md:flex md:flex-col">
           {navItems.map((item) => {
             const isActive = location.pathname.startsWith(item.route);
 

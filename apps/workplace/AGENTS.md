@@ -48,10 +48,11 @@ The signed-in app (Vite + React, served under `/workplace`). Repository-wide rul
 
 ## Find and replace
 
-- It starts on `/resumes`: "Select" turns the cards into checkboxes, and the button next to it opens `/resumes/replace`
-  for the selected resumes, or for all profiles (with or without a resume) when none is selected. The ids of the
+- The button on `/profiles` opens `/profiles/replace`, which searches all profiles.
+- `/resumes` can narrow it: "Select" turns the cards into checkboxes, and the button next to it opens `/resumes/replace`
+  for the selected resumes (`/profiles/replace` when none is selected). The ids of the
   selected resumes travel in the route's state (`ReplaceRouteState`), so a reload keeps them.
-- `/resumes/replace` (`src/pages/profile-replace.tsx`, `model/replace.ts`) reads the selected resumes anew, names the
+- With selected resumes the page (`src/pages/profile-replace.tsx`, `model/replace.ts`, the same for both routes) reads the selected resumes anew, names the
   other resumes that show the same profiles and so change too, and asks the API, which knows only profiles, for the
   matches. It sends back the ones the user kept, with the query they were found with. Changing the query drops the
   matches; a 409 (a profile changed meanwhile) loads them again. Selected resumes that cannot be read or are gone must
@@ -75,8 +76,21 @@ The signed-in app (Vite + React, served under `/workplace`). Repository-wide rul
 - Every change that touches the link goes through `src/features/profile-data/model/employer-projects.ts` (`renameWork`, `addWorkProject`, `removeWork`, `moveProject`, `replaceWork`, ...), so ids stay unique and no `workId` points nowhere; the API rejects both.
 - `linkProjects` runs on load and on import: it gives work entries ids and drops broken links. Only a document whose work entries have no ids at all (another tool, or saved before the link existed) has its projects linked by company name; after that `workId` alone decides.
 
+## Printing
+
+- Profile data is printed directly, without creating a resume: "Print" on a card of `/profiles` (`?print=<id>`) and in
+  the profile editor (`?print`, prints what is on the screen, saved or not) opens `PrintDialog`
+  (`src/features/resumes/components/print-dialog.tsx`) with the template, its settings, the preview and the PDF. The
+  dialog is in the address so that "back" closes it instead of leaving unsaved changes.
+- The last template and settings are kept in `localStorage` (`model/print-choice.ts`, never resume data). What is read
+  back is checked value by value: the renderer rejects unknown ones. "Print with this template" on `/templates` sets
+  the template there and leads to `/profiles`.
+- `TemplateSettings` and `TemplatePicker` are shared by the dialog and the resume editor.
+
 ## Resumes
 
+- Saved resumes are out of the menu and the dashboard for now (see item 19 of `docs/roadmap.md`): the pages below work by
+  address, and the message about a profile that resumes still use links to them.
 - A resume (api `Resume`) is profile data + a template id + settings. `/resumes` lists them; `/resumes/new`
   (optionally `?profile=<id>` and `?template=<id>`) and `/resumes/:id` open the editor: pick profile data, a template and its settings,
   with a live preview beside them. On wide screens (`lg`) the editor fills the viewport and the settings column and
@@ -93,4 +107,5 @@ The signed-in app (Vite + React, served under `/workplace`). Repository-wide rul
   names the file after the resume title.
 - The preview (`components/resume-preview.tsx`) posts to `/api/render/preview` after a 400 ms pause and shows the
   document in an iframe with `sandbox="allow-scripts"` only; it takes the height the page reports in its
-  `cvkeeper:paginated` message.
+  `cvkeeper:paginated` message. Every new document gets a new iframe (`key`): changing `srcDoc` of the same one adds an
+  entry to the browser's history and breaks "back".

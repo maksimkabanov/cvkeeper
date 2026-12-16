@@ -31,6 +31,7 @@ import {
   Download,
   FileUp,
   MoreHorizontal,
+  Printer,
   RotateCcw,
   Save,
 } from "lucide-react";
@@ -60,6 +61,7 @@ import { titleSchema } from "../features/profile-data/model/schema";
 import { resumeFile } from "../features/profile-data/model/transfer";
 import type { JsonResume, Path, ProfileData } from "../features/profile-data/model/types";
 import { validateResume } from "../features/profile-data/model/validate";
+import { PrintDialog } from "../features/resumes/components/print-dialog";
 
 /** What would be saved: compared with the last save to tell unsaved changes. */
 const snapshot = (title: string, content: JsonResume) =>
@@ -130,6 +132,25 @@ export function ProfileEditorPage() {
     setJsonDrafts((count) => count + 1);
     return () => setJsonDrafts((count) => count - 1);
   }, []);
+
+  // The print dialog is part of the address, so "back" closes it instead of
+  // leaving the page with unsaved changes.
+  const printOpened = searchParams.has("print");
+  const openPrint = () => {
+    const next = new URLSearchParams(searchParams);
+    next.set("print", "");
+    setSearchParams(next);
+  };
+  const closePrint = () => {
+    const next = new URLSearchParams(searchParams);
+    next.delete("print");
+    setSearchParams(next, { replace: true });
+  };
+  /** What is on the screen, saved or not. */
+  const printSource = useMemo(
+    () => (printOpened ? { title: title.trim(), content: cleanResume(content) } : undefined),
+    [printOpened, title, content],
+  );
 
   const issues = useMemo(() => validateResume(content), [content]);
   const titleTooLong = title.length > (titleSchema.maxLength ?? Infinity);
@@ -268,6 +289,7 @@ export function ProfileEditorPage() {
 
   return (
     <Stack gap="md" maw={1200}>
+      <PrintDialog opened={printOpened} source={printSource} onClose={closePrint} />
       {/* Toolbar: back, title, state, actions */}
       <Paper
         withBorder
@@ -301,6 +323,16 @@ export function ProfileEditorPage() {
               aria-label={tr("profiles.titleLabel")}
               style={{ flex: 1, minWidth: 0 }}
             />
+            <ActionIcon
+              variant="default"
+              size="lg"
+              onClick={openPrint}
+              disabled={jsonDirty}
+              aria-label={tr("print.open")}
+              hiddenFrom="sm"
+            >
+              <Printer size={16} />
+            </ActionIcon>
           </Group>
           <Group gap={6} wrap="nowrap" ml="auto" className="shrink-0">
             {dirty ? (
@@ -344,6 +376,18 @@ export function ProfileEditorPage() {
                 </Menu.Item>
               </Menu.Dropdown>
             </Menu>
+            <Tooltip label={tr("profileEditor.json.finishFirst")} disabled={!jsonDirty}>
+              <Button
+                variant="default"
+                size="sm"
+                leftSection={<Printer size={15} />}
+                onClick={openPrint}
+                disabled={jsonDirty}
+                visibleFrom="sm"
+              >
+                {tr("print.open")}
+              </Button>
+            </Tooltip>
             <Tooltip
               label={
                 jsonDirty

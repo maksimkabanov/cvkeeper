@@ -36,7 +36,9 @@ export function ResumePreview({
   failedText: string;
 }) {
   const frame = useRef<HTMLIFrameElement>(null);
-  const [html, setHtml] = useState<string>();
+  // Each document gets a frame of its own: a new `srcDoc` in the same frame
+  // adds an entry to the browser's history, and "back" would step through them.
+  const [shown, setShown] = useState<{ version: number; html: string }>();
   const [height, setHeight] = useState(PAGE_HEIGHT);
   const [loading, setLoading] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -50,7 +52,7 @@ export function ResumePreview({
       RenderService.renderControllerPreview(JSON.parse(request))
         .then((document) => {
           if (!current) return;
-          setHtml(document);
+          setShown((last) => ({ version: (last?.version ?? 0) + 1, html: document }));
           setFailed(false);
         })
         .catch(() => current && setFailed(true))
@@ -78,7 +80,7 @@ export function ResumePreview({
           <Text size="sm">{failedText}</Text>
         </Alert>
       )}
-      {html === undefined ? (
+      {shown === undefined ? (
         !failed && (
           <Center h={480}>
             <Loader />
@@ -86,15 +88,16 @@ export function ResumePreview({
         )
       ) : (
         <iframe
+          key={shown.version}
           ref={frame}
           title={title}
           sandbox="allow-scripts"
-          srcDoc={html}
+          srcDoc={shown.html}
           className="block w-full border-0"
           style={{ height }}
         />
       )}
-      {loading && html !== undefined && (
+      {loading && shown !== undefined && (
         <div className="absolute right-3 top-3">
           <Loader size="sm" />
         </div>

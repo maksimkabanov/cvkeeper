@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import {
   ActionIcon,
   Alert,
@@ -29,6 +29,8 @@ import {
   MoreHorizontal,
   Pencil,
   Plus,
+  Printer,
+  Replace,
   Trash2,
 } from "lucide-react";
 import { ProfileDataService } from "@repo/api-client";
@@ -42,6 +44,7 @@ import { titleSchema } from "../features/profile-data/model/schema";
 import { summaryOf } from "../features/profile-data/model/summary";
 import { resumeFile } from "../features/profile-data/model/transfer";
 import type { JsonResume, ProfileDataSummary } from "../features/profile-data/model/types";
+import { PrintDialog, type PrintSource } from "../features/resumes/components/print-dialog";
 
 type TitleRequest = {
   heading: string;
@@ -114,6 +117,7 @@ function TitleForm({
 function ProfileCard({
   profile,
   onOpen,
+  onPrint,
   onRename,
   onDuplicate,
   onExport,
@@ -121,6 +125,7 @@ function ProfileCard({
 }: {
   profile: ProfileDataSummary;
   onOpen: () => void;
+  onPrint: () => void;
   onRename: () => void;
   onDuplicate: () => void;
   onExport: () => void;
@@ -198,11 +203,53 @@ function ProfileCard({
           ))
         )}
       </Group>
-      <Text size="xs" c="dimmed" mt="sm">
-        {tr("profiles.updated", { date: updated })}
-      </Text>
+      <Group justify="space-between" gap="sm" mt="auto" pt="sm">
+        <Text size="xs" c="dimmed">
+          {tr("profiles.updated", { date: updated })}
+        </Text>
+        <Button size="xs" variant="default" leftSection={<Printer size={14} />} onClick={onPrint}>
+          {tr("print.open")}
+        </Button>
+      </Group>
     </Card>
   );
+}
+
+/**
+ * The profile in `?print=<id>`, loaded whole: the list has no documents. In
+ * the address, so "back" closes the print dialog and a reload keeps it.
+ */
+function usePrintedProfile(orgId: string | undefined) {
+  const { tr } = useProfileT();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const id = searchParams.get("print");
+  const [loaded, setLoaded] = useState<{ id: string; source: PrintSource }>();
+  const [failed, setFailed] = useState(false);
+
+  const open = (profileId: string) => setSearchParams({ print: profileId });
+  const close = useCallback(() => setSearchParams({}, { replace: true }), [setSearchParams]);
+
+  useEffect(() => {
+    if (!id || !orgId) return;
+    let current = true;
+    setLoaded(undefined);
+    ProfileDataService.profileDataControllerFindOne(id, orgId).then(
+      ({ title, content }) => current && setLoaded({ id, source: { title, content } }),
+      () => current && setFailed(true),
+    );
+    return () => {
+      current = false;
+    };
+  }, [id, orgId]);
+
+  useEffect(() => {
+    if (!failed) return;
+    setFailed(false);
+    notifications.show({ color: "red", message: tr("resumeEditor.profileFailed") });
+    close();
+  }, [failed, tr, close]);
+
+  return { opened: id !== null, source: loaded?.id === id ? loaded?.source : undefined, open, close };
 }
 
 export function ProfilesPage() {
@@ -228,6 +275,7 @@ export function ProfilesPage() {
     [orgId],
   );
   const list = useInfiniteList(fetchPage);
+  const printed = usePrintedProfile(orgId);
   const profiles = list.items;
   // Only a failed first page replaces the list; a later one fails at its end.
   const failed = orgFailed || (list.failed && profiles === undefined);
@@ -300,7 +348,27 @@ export function ProfilesPage() {
           list.update((items) => items.filter((item) => item.id !== profile.id));
         } catch (error) {
           if (statusOf(error) === 409) {
-            notifications.show({ color: "yellow", message: tr("profiles.inUse") });
+            // The menu has no resumes, so the message leads to them.
+            notifications.show({
+              color: "yellow",
+              autoClose: false,
+              message: (
+                <Stack gap="xs" align="flex-start">
+                  {tr("profiles.inUse")}
+                  <Button
+                    size="xs"
+                    variant="light"
+                    color="yellow"
+                    onClick={() => {
+                      notifications.clean();
+                      navigate("/resumes");
+                    }}
+                  >
+                    {tr("profiles.toResumes")}
+                  </Button>
+                </Stack>
+              ),
+            });
           } else {
             fail();
           }
@@ -324,6 +392,7 @@ export function ProfilesPage() {
   return (
     <Stack gap="lg" maw={1100}>
       {titleDialog}
+      <PrintDialog opened={printed.opened} source={printed.source} onClose={printed.close} />
       <Group justify="space-between" align="flex-end" gap="md">
         <div>
           <Title order={2}>{tr("workplace.profiles.title")}</Title>
@@ -332,6 +401,15 @@ export function ProfilesPage() {
           </Text>
         </div>
         <Group gap="xs">
+          {profiles && profiles.length > 0 && (
+            <Button
+              variant="default"
+              leftSection={<Replace size={16} />}
+              onClick={() => navigate("/profiles/replace")}
+            >
+              {tr("profileReplace.title")}
+            </Button>
+          )}
           <FileButton onChange={onImport} accept="application/json,.json">
             {(props) => (
               <Button {...props} variant="default" leftSection={<FileUp size={16} />} disabled={!orgId}>
@@ -371,6 +449,7 @@ export function ProfilesPage() {
               key={profile.id}
               profile={profile}
               onOpen={() => navigate(`/profiles/${profile.id}`)}
+              onPrint={() => printed.open(profile.id)}
               onRename={() => void onRename(profile)}
               onDuplicate={() => void onDuplicate(profile)}
               onExport={() => void onExport(profile)}
