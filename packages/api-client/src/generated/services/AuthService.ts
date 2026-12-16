@@ -236,6 +236,47 @@ export class AuthService {
         });
     }
     /**
+     * Set a new password, confirmed with the current one
+     * Signs the user out on every other device and sets new cookies on this one.
+     * @param requestBody
+     * @returns any Password changed, new cookies set
+     * @throws ApiError
+     */
+    public static authControllerChangePassword(
+        requestBody: {
+            /**
+             * Current password
+             */
+            currentPassword: string;
+            /**
+             * New password
+             */
+            newPassword: string;
+        },
+    ): CancelablePromise<{
+        user: {
+            id: string;
+            name: string;
+            email: string;
+            emailVerified?: string;
+            passwordHash?: string;
+            createdAt: string;
+            updatedAt: string;
+        };
+    }> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/auth/change-password',
+            body: requestBody,
+            mediaType: 'application/json',
+            errors: {
+                401: `Not signed in`,
+                403: `Wrong current password`,
+                429: `Too many requests from this IP; try again in a minute`,
+            },
+        });
+    }
+    /**
      * Delete the account and all data of the user
      * Takes effect at once and cannot be undone. Signs the user out on every device.
      * @param requestBody

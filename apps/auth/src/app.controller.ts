@@ -16,6 +16,7 @@ import { HoldErrors, HoldEveryAnswer } from './answer-time-floor';
 import { CaptchaService } from './captcha/captcha.service';
 import {
   CaptchaConfigDto,
+  ChangePasswordDto,
   DeleteAccountDto,
   EmailDto,
   LoginDto,
@@ -212,6 +213,40 @@ export class AuthController {
       return this.tokenService.logout(refreshToken);
     }
     return { success: true };
+  }
+
+  @Post('change-password')
+  @UseGuards(CommonJwtAuthGuard)
+  @CredentialRateLimit()
+  @HttpCode(HttpStatus.OK)
+  @ApiBody({ type: ChangePasswordDto })
+  @ApiOperation({
+    summary: 'Set a new password, confirmed with the current one',
+    description:
+      'Signs the user out on every other device and sets new cookies on this one.',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Password changed, new cookies set',
+    type: LoginResult,
+  })
+  @ApiResponse({ status: 401, description: 'Not signed in' })
+  @ApiResponse({ status: 403, description: 'Wrong current password' })
+  async changePassword(
+    @Res({ passthrough: true }) res: express.Response,
+    @Req() req: express.Request,
+    @CurrentUserId() userId: string,
+    @Body() dto: ChangePasswordDto,
+  ): Promise<LoginResult> {
+    const cookies = req.cookies as
+      Record<string, string | undefined> | undefined;
+    const session = await this.account.changePassword(
+      userId,
+      dto.currentPassword,
+      dto.newPassword,
+      cookies?.refresh_token,
+    );
+    return this.sendSession(res, session);
   }
 
   @Post('delete-account')

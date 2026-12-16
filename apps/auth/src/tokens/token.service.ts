@@ -107,6 +107,15 @@ export class TokenService {
     });
   }
 
+  /** Whether the session of a refresh token was started with "remember me". */
+  async isPersistent(userId: string, refreshToken?: string): Promise<boolean> {
+    if (!refreshToken) return false;
+    const record = await this.prisma.refreshToken.findFirst({
+      where: { tokenHash: hashToken(refreshToken), userId },
+    });
+    return record?.persistent ?? false;
+  }
+
   private async generateAndSaveTokens(
     userId: string,
     email: string,

@@ -1,7 +1,6 @@
 import React from "react";
 import { Link, useLocation } from "react-router-dom";
 import { cn } from "@repo/ui/lib/utils";
-import { LanguageSelector } from "@repo/ui/components/language-selector";
 import {
   FileText,
   LayoutDashboard,
@@ -131,9 +130,8 @@ function WorkplaceLayout({ children }: WorkplaceShellProps) {
               {t("meta.siteName", "CVKeeper")}
             </span>
           </a>
-          {/* Phones: the language, account and sign-out share the logo's row */}
+          {/* Phones: the account and sign-out share the logo's row */}
           <div className="ml-auto flex items-center gap-1 md:hidden">
-            <LanguageSelector label={t("nav.language")} />
             <AccountLink iconOnly className="px-2" />
             <LogoutButton iconOnly className="px-2" />
           </div>
@@ -164,7 +162,6 @@ function WorkplaceLayout({ children }: WorkplaceShellProps) {
         </nav>
 
         <div className="hidden space-y-2 p-4 md:block">
-          <LanguageSelector label={t("nav.language")} />
           <AccountLink className="w-full" />
           <LogoutButton className="w-full" />
         </div>

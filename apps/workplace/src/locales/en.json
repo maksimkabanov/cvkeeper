@@ -517,6 +517,24 @@
   },
   "account": {
     "title": "Account",
+    "wrongPassword": "Wrong password",
+    "tooManyAttempts": "Too many attempts. Please wait a minute and try again.",
+    "language": {
+      "title": "Interface language",
+      "description": "The language of the app. The language of a resume is chosen when you print it."
+    },
+    "password": {
+      "title": "Change password",
+      "description": "You stay signed in here and are signed out on your other devices within 15 minutes.",
+      "current": "Current password",
+      "new": "New password",
+      "repeat": "Repeat the new password",
+      "submit": "Change password",
+      "tooShort": "At least {min} characters",
+      "differ": "Passwords do not match",
+      "failed": "Could not change the password. Please try again.",
+      "done": "Password changed."
+    },
     "delete": {
       "title": "Delete account",
       "description": "Deletes your account, all profiles and all resumes. Download what you want to keep first: this cannot be undone.",
@@ -525,8 +543,6 @@
       "password": "Your password",
       "cancel": "Cancel",
       "confirm": "Delete for good",
-      "wrongPassword": "Wrong password",
-      "tooManyAttempts": "Too many attempts. Please wait a minute and try again.",
       "failed": "Could not delete the account. Please try again.",
       "done": "Your account has been deleted."
     }
