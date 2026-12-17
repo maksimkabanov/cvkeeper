@@ -1,17 +1,22 @@
-// Draws `app/favicon.ico` and `app/apple-icon.png` from `app/icon.svg`, the sign of the site (`components/logo.tsx`).
+// Draws `app/favicon.ico`, `app/apple-icon.png` and the pictures of `app/manifest.ts` (`assets/icons/`) from
+// `app/icon.svg`, the sign of the site (`components/logo.tsx`).
 //
 // Run it after the sign changes: `pnpm --filter web draw:icons`. It needs the renderer's Chromium (see the root
 // AGENTS.md).
-import { readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const APP = join(dirname(fileURLToPath(import.meta.url)), "..", "app");
+const ICONS = join(APP, "..", "assets", "icons");
 const fromRenderer = createRequire(
   join(APP, "..", "..", "renderer", "package.json"),
 );
 const { chromium } = fromRenderer("playwright-core");
+
+/** Behind the sign where a system allows no transparency. */
+const BACKGROUND = "#eff5f3";
 
 const svg = readFileSync(join(APP, "icon.svg")).toString("base64");
 const browser = await chromium.launch({
@@ -55,6 +60,16 @@ writeFileSync(join(APP, "favicon.ico"), ico(pictures));
 // iOS puts the icon on a home screen without transparency.
 writeFileSync(
   join(APP, "apple-icon.png"),
-  await draw(180, { padding: 24, background: "#eff5f3" }),
+  await draw(180, { padding: 24, background: BACKGROUND }),
+);
+
+// Android and Chrome take the large ones from the manifest.
+mkdirSync(ICONS, { recursive: true });
+for (const size of [192, 512])
+  writeFileSync(join(ICONS, `${size}.png`), await draw(size));
+// Android cuts this one to its own shape: only a circle of 80% of the width is sure to stay, so the sign fits into it.
+writeFileSync(
+  join(ICONS, "maskable-512.png"),
+  await draw(512, { padding: 74, background: BACKGROUND }),
 );
 await browser.close();
