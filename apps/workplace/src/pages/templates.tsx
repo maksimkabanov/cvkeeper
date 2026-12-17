@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import { Alert, Button, Center, Loader, Paper, Stack, Text, Title } from "@mantine/core";
 import { Printer } from "lucide-react";
-import { ProfileDataService } from "@repo/api-client";
 import { usePageTitle } from "../features/page-title/use-page-title";
 import { useProfileT } from "../features/profile-data/i18n";
 import { sampleResume, templateCatalog } from "../features/resumes/api";
+import { useProfilePrint } from "../features/resumes/components/profile-print-dialog";
 import { ResumePreview } from "../features/resumes/components/resume-preview";
 import { TemplatePicker } from "../features/resumes/components/template-picker";
 import { loadPrintChoice, savePrintChoice } from "../features/resumes/model/print-choice";
@@ -20,23 +20,10 @@ type Loaded = { templates: CatalogTemplate[]; sample: object };
 export function TemplatesPage() {
   const { tr, locale } = useProfileT();
   usePageTitle(tr("templates.title"));
-  const navigate = useNavigate();
+  const print = useProfilePrint();
   const [searchParams, setSearchParams] = useSearchParams();
   const [loaded, setLoaded] = useState<Loaded>();
   const [failed, setFailed] = useState(false);
-  const [opening, setOpening] = useState(false);
-
-  /** Opens the print dialog with the template and the first profile. */
-  const print = async (templateId: string) => {
-    savePrintChoice({ ...loadPrintChoice(), templateId });
-    setOpening(true);
-    // Without a profile the list itself says that it is empty or failed to load.
-    const first = await ProfileDataService.profileDataControllerFindPage().then(
-      (page) => page.items[0],
-      () => undefined,
-    );
-    navigate(first ? `/profiles?print=${first.id}` : "/profiles");
-  };
 
   const load = useCallback(() => {
     setFailed(false);
@@ -55,6 +42,7 @@ export function TemplatesPage() {
     // As in the resume editor: on wide screens the page fills the viewport and
     // the list and the preview scroll on their own.
     <Stack gap="lg" className="lg:h-[calc(100dvh-3rem)]">
+      {print.dialog}
       <div className="shrink-0">
         <Title order={2}>{tr("templates.title")}</Title>
         <Text c="dimmed" mt={4}>
@@ -86,8 +74,11 @@ export function TemplatesPage() {
               />
             </Paper>
             <Button
-              onClick={() => void print(template.id)}
-              loading={opening}
+              onClick={() => {
+                // The print dialog opens with it.
+                savePrintChoice({ ...loadPrintChoice(), templateId: template.id });
+                print.open();
+              }}
               leftSection={<Printer size={16} />}
             >
               {tr("templates.use")}

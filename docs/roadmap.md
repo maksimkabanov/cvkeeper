@@ -427,8 +427,8 @@ Outsourcing companies send clients resumes that do not reveal the person.
 
 ## 22. A print page of its own
 
-Printing starts from a profile today: "Print" in the list or in the editor. This adds an entry to printing itself:
-choose whose profile to print in a select, then the template, then the PDF.
+Printing starts from a profile or a template today: the dialog both open already has a select of the profile to print,
+the template and the PDF. What is left is an entry to printing itself.
 
 ## 25. Feedback
 

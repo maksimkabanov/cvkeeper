@@ -3,27 +3,30 @@ import { Loader, Select, Text } from "@mantine/core";
 import { useDebouncedValue } from "@mantine/hooks";
 import { ProfileDataService } from "@repo/api-client";
 import { useInfiniteList, type FetchPage } from "../../lists/infinite-list";
+import { ProfileHeading, type NamedProfile } from "../../profile-data/components/profile-heading";
 import { useProfileT } from "../../profile-data/i18n";
+import { profileHeading } from "../../profile-data/model/names";
 import type { ProfileDataSummary } from "../../profile-data/model/types";
 
-export type PickedProfile = { id: string; title: string };
+const mainOf = (profile: NamedProfile) => profileHeading(profile, "PERSONAL").main;
 
 /**
- * Picks profile data for a resume from the user's list, read page by
- * page as the dropdown scrolls and searched by title and project on the server.
+ * Picks profile data from the user's list of summaries, which it reads itself:
+ * page by page as the dropdown scrolls, searched by title and project on the
+ * server. Options are named like the cards of `/profiles`.
  */
 export function ProfilePicker({
   value,
   onChange,
 }: {
   /** The chosen profile; shown even when its page is not loaded. */
-  value: PickedProfile | undefined;
-  onChange: (profile: PickedProfile) => void;
+  value: NamedProfile | undefined;
+  onChange: (profile: NamedProfile) => void;
 }) {
   const { tr } = useProfileT();
   const [search, setSearch] = useState("");
-  // The input shows the chosen title once picked: that is no search.
-  const typed = search === value?.title ? "" : search.trim();
+  // The input shows the chosen profile once picked: that is no search.
+  const typed = value && search === mainOf(value) ? "" : search.trim();
   const [query] = useDebouncedValue(typed, 300);
 
   const fetchPage = useMemo<FetchPage<ProfileDataSummary>>(
@@ -33,49 +36,48 @@ export function ProfilePicker({
   );
   const list = useInfiniteList(fetchPage);
 
-  const data = useMemo(() => {
-    const options = (list.items ?? []).map((profile) => ({ value: profile.id, label: profile.title }));
-    if (value && !options.some((option) => option.value === value.id) && !query) {
-      options.unshift({ value: value.id, label: value.title });
-    }
-    return options;
+  // The chosen profile may be on a page that is not loaded.
+  const profiles = useMemo(() => {
+    const items: NamedProfile[] = list.items ?? [];
+    return value && !query && !items.some((item) => item.id === value.id)
+      ? [value, ...items]
+      : items;
   }, [list.items, value, query]);
+  const byId = useMemo(() => new Map(profiles.map((profile) => [profile.id, profile])), [profiles]);
 
-  // The search finds projects too, so an option shows its own.
-  const projects = useMemo(
-    () => new Map((list.items ?? []).map((profile) => [profile.id, profile.project])),
-    [list.items],
-  );
+  // The field holds only what leads; the rest of the chosen name is below it.
+  const notes = value && [value.project, ...profileHeading(value, "PERSONAL").details].filter(Boolean);
 
   return (
-    <Select
-      label={tr("resumeEditor.profileLabel")}
-      description={tr("resumeEditor.profileHint")}
-      data={data}
-      value={value?.id ?? null}
-      onChange={(id) => {
-        const option = data.find((candidate) => candidate.value === id);
-        if (option) onChange({ id: option.value, title: option.label });
-      }}
-      allowDeselect={false}
-      searchable
-      searchValue={search}
-      onSearchChange={setSearch}
-      renderOption={({ option }) => (
-        <div className="min-w-0">
-          <Text size="sm">{option.label}</Text>
-          {projects.get(option.value) && (
-            <Text size="xs" c="dimmed">
-              {projects.get(option.value)}
-            </Text>
-          )}
-        </div>
+    <div>
+      <Select
+        label={tr("resumeEditor.profileLabel")}
+        description={tr("resumeEditor.profileHint")}
+        data={profiles.map((profile) => ({ value: profile.id, label: mainOf(profile) }))}
+        value={value?.id ?? null}
+        onChange={(id) => {
+          const profile = id === null ? undefined : byId.get(id);
+          if (profile) onChange(profile);
+        }}
+        allowDeselect={false}
+        searchable
+        searchValue={search}
+        onSearchChange={setSearch}
+        renderOption={({ option }) => {
+          const profile = byId.get(option.value);
+          return profile && <ProfileHeading profile={profile} size="sm" />;
+        }}
+        // The server already filtered.
+        filter={({ options }) => options}
+        nothingFoundMessage={list.loading ? undefined : tr("resumeEditor.noProfileMatch")}
+        rightSection={list.loading ? <Loader size="xs" /> : undefined}
+        scrollAreaProps={{ onBottomReached: list.loadMore }}
+      />
+      {notes && notes.length > 0 && (
+        <Text size="xs" c="dimmed" mt={4} className="wrap-anywhere">
+          {notes.join(" · ")}
+        </Text>
       )}
-      // The server already filtered.
-      filter={({ options }) => options}
-      nothingFoundMessage={list.loading ? undefined : tr("resumeEditor.noProfileMatch")}
-      rightSection={list.loading ? <Loader size="xs" /> : undefined}
-      scrollAreaProps={{ onBottomReached: list.loadMore }}
-    />
+    </div>
   );
 }
