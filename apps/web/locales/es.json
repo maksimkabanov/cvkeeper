@@ -303,7 +303,7 @@
         "paragraphs": [],
         "items": [
           "Cuenta: tu nombre, tu correo electrónico y si está confirmado. De tu contraseña, solo un hash.",
-          "Perfiles y currículums: todo lo que introduces o importas, como contactos, foto, experiencia laboral y formación, y los ajustes de tus currículums. Un PDF que importes se lee, pero no se guarda.",
+          "Perfiles y currículums: todo lo que introduces o importas, como contactos, foto, experiencia laboral y formación, y los ajustes de tus currículums. Un PDF que importes se guarda solo hasta que se lee, y su nombre y el texto leído, hasta que los guardes como perfil o los elimines.",
           "Sesiones y códigos de un solo uso enviados por correo, en forma de hash y con sus fechas. Mientras cambias tu email, la nueva dirección se guarda junto a su código.",
           "Registros técnicos: la hora, la dirección solicitada, el resultado y el tipo de navegador de las peticiones, y los errores. Las direcciones IP sirven para limitar los intentos de acceso; nuestro servicio de acceso las mantiene en memoria alrededor de un minuto."
         ]
@@ -360,7 +360,7 @@
       {
         "title": "Cuánto tiempo los conservamos",
         "paragraphs": [
-          "Conservamos tus datos hasta que los elimines o elimines tu cuenta. Puedes eliminarla en la página Cuenta del espacio de trabajo: la cuenta, los perfiles y los currículums se borran al momento, o en unos minutos si una parte del servicio no está disponible. Las sesiones y los códigos de correo se eliminan en unos dos días desde que dejan de funcionar.",
+          "Conservamos tus datos hasta que los elimines o elimines tu cuenta. Puedes eliminarla en la página Cuenta del espacio de trabajo: la cuenta, los perfiles y los currículums se borran al momento, o en unos minutos si una parte del servicio no está disponible. Las sesiones y los códigos de correo se eliminan en unos dos días desde que dejan de funcionar. Un PDF importado se elimina en cuanto se lee, normalmente en unos minutos y como máximo en un día aproximadamente; el texto leído, si no lo guardas, a los 7 días. Ninguno de los dos llega a las copias de seguridad.",
           "Después solo queda:",
           "Si no confirmas tu correo después de registrarte, eliminamos la cuenta en un plazo aproximado de ocho días."
         ],

@@ -110,14 +110,21 @@
       "import": "Import PDF",
       "title": "Profile from a PDF",
       "text": "AI reads your resume and fills in a new profile. It can make mistakes, so check the result. The photo is not imported, and neither are links whose address is not written out.",
-      "privacy": "The file is sent to Anthropic, whose AI reads it. We do not store the file.",
+      "privacy": "The file is sent to Anthropic, whose AI reads it. We delete the file once it is read, and keep the result until you save it, for up to 7 days.",
       "privacyLink": "Privacy policy",
       "choose": "Choose a PDF",
-      "reading": "Reading the resume. This usually takes 10–20 seconds, for a long one up to a minute. Please do not close the page.",
+      "reading": "Reading the resume. This usually takes 10–20 seconds, for a long one up to a minute.",
       "remaining": "Files you can read now: {remaining}. The limit renews {days} days after a file is read.",
       "nextAt": "You can read the next file from {date}.",
-      "notStored": "The resume was read, but the profile could not be saved.",
-      "draftKept": "Nothing is lost while this page stays open: the file will not be read again.",
+      "notStored": "The resume was read, but the profile could not be saved. Nothing is lost: try again here within 7 days.",
+      "queued": "Your file is in the queue. Its place: {position}.",
+      "canLeave": "You can close this window or the page: the result will wait for you here.",
+      "stateReading": "Reading the PDF…",
+      "stateReady": "Resume is ready",
+      "stateFailed": "PDF was not read",
+      "ready": "“{file}” has been read. Save it as a new profile?",
+      "save": "Save as a profile",
+      "discard": "Delete",
       "problems": {
         "NOT_A_PDF": "This is not a PDF. Save the resume as a PDF and try again.",
         "UNREADABLE": "This PDF could not be opened. It may be damaged or protected with a password.",
@@ -126,7 +133,8 @@
         "tooLarge": "The file is too large: up to {size} MB is allowed.",
         "limit": "The limit is used up. The next file can be read from {date}.",
         "attempts": "Too many attempts today. Try again after {date}.",
-        "failed": "The file could not be read now. Please try again later."
+        "failed": "The file could not be read now. Please try again later.",
+        "busy": "Too many files are waiting now. Please try again in a few minutes."
       }
     }
   },
