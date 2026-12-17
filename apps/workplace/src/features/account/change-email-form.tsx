@@ -12,6 +12,7 @@ import { notifications } from "@mantine/notifications";
 import { AuthService } from "@repo/api-client";
 import { statusOf } from "../profile-data/api";
 import { useProfileT } from "../profile-data/i18n";
+import { AccountEmailField } from "./account-email-field";
 import {
   confirmProblem,
   requestProblem,
@@ -110,7 +111,9 @@ export function ChangeEmailForm({
     problem?.field === field && tr(problem.message);
 
   return (
-    <form onSubmit={submit}>
+    // The key gives each step its own fields: a reused one would skip autoFocus
+    // and confuse password managers
+    <form key={codeSent ? "code" : "email"} onSubmit={submit}>
       <Stack gap="sm">
         <Title order={4}>{tr("account.email.title")}</Title>
         {codeSent ? (
@@ -118,10 +121,8 @@ export function ChangeEmailForm({
             <Text size="sm" className="break-words">
               {tr("account.email.codeSent", { email: newEmail.trim() })}
             </Text>
-            {/* The keys keep React from reusing one field for both steps,
-                which would skip autoFocus */}
             <TextInput
-              key="code"
+              name="one-time-code"
               label={tr("account.email.code")}
               inputMode="numeric"
               autoComplete="one-time-code"
@@ -137,9 +138,10 @@ export function ChangeEmailForm({
         ) : (
           <>
             <Text size="sm">{tr("account.email.description")}</Text>
+            <AccountEmailField email={email} />
             <TextInput
-              key="email"
               type="email"
+              name="new-email"
               label={tr("account.email.new")}
               autoComplete="email"
               required
@@ -150,6 +152,7 @@ export function ChangeEmailForm({
             />
             <PasswordInput
               label={tr("account.password.current")}
+              name="current-password"
               autoComplete="current-password"
               value={password}
               onChange={(event) => setPassword(event.currentTarget.value)}

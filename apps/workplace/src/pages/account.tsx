@@ -15,6 +15,7 @@ import { notifications } from "@mantine/notifications";
 import { AuthService } from "@repo/api-client";
 import { LanguageSelector } from "@repo/ui/components/language-selector";
 import { useAuth } from "../components/auth-guard";
+import { AccountEmailField } from "../features/account/account-email-field";
 import { ChangeEmailForm } from "../features/account/change-email-form";
 import { usePageTitle } from "../features/page-title/use-page-title";
 import { statusOf } from "../features/profile-data/api";
@@ -155,10 +156,10 @@ function ChangePasswordForm({ email }: { email?: string }) {
       <Stack gap="sm">
         <Title order={4}>{tr("account.password.title")}</Title>
         <Text size="sm">{tr("account.password.description")}</Text>
-        {/* Tells password managers whose password this is */}
-        <input type="text" autoComplete="username" value={email ?? ""} readOnly hidden />
+        <AccountEmailField email={email} />
         <PasswordInput
           label={tr("account.password.current")}
+          name="current-password"
           autoComplete="current-password"
           value={current}
           onChange={(event) => setCurrent(event.currentTarget.value)}
@@ -166,6 +167,7 @@ function ChangePasswordForm({ email }: { email?: string }) {
         />
         <PasswordInput
           label={tr("account.password.new")}
+          name="new-password"
           autoComplete="new-password"
           value={next}
           onChange={(event) => setNext(event.currentTarget.value)}
@@ -173,6 +175,7 @@ function ChangePasswordForm({ email }: { email?: string }) {
         />
         <PasswordInput
           label={tr("account.password.repeat")}
+          name="new-password-repeat"
           autoComplete="new-password"
           value={repeat}
           onChange={(event) => setRepeat(event.currentTarget.value)}
@@ -222,13 +225,10 @@ function DeleteAccountForm({
     <form onSubmit={(event) => void submit(event)}>
       <Stack gap="md">
         <Alert color="red">{tr("account.delete.warning")}</Alert>
-        {email && (
-          <Text size="sm" fw={500} className="break-words">
-            {email}
-          </Text>
-        )}
+        <AccountEmailField email={email} />
         <PasswordInput
           label={tr("account.delete.password")}
+          name="current-password"
           autoComplete="current-password"
           data-autofocus
           value={password}
