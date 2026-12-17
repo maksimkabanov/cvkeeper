@@ -10,6 +10,8 @@ holds only what is easy to break without noticing; how a feature works is in the
   breakpoint, show and hide all its parts with the same system's classes.
 - No text field below 16px on phones, or iOS Safari zooms the page in: no `size="xs"` or `"sm"` in Mantine, and `Input`
   of `@repo/ui` instead of a styled `<input>`.
+- The version at the bottom (`v109`) is the number of the last merged pull request: CI reads it from the squash commit's
+  title and passes it to the image as `VITE_APP_VERSION`. Other builds show `dev`.
 - Every page names its browser tab with `usePageTitle`.
 - A plain list section of the profile editor is an entry of `LIST_SECTIONS` (`sections/definitions.ts`), not a new file.
 - Lists of api records use `useInfiniteList` and `LoadMore`. Their items are summaries: load the whole record by id where

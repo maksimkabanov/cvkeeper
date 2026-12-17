@@ -118,6 +118,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Find the version of the client
+        # The number of the pull request, which GitHub puts at the end of a squash commit's title: "... (#109)"
+        id: version
+        if: matrix.app == 'workplace'
+        run: echo "pr=$(git log -1 --format=%s | sed -nE 's/.*\(#([0-9]+)\)$/\1/p')" >> "$GITHUB_OUTPUT"
+
       - uses: docker/setup-buildx-action@v3
 
       - uses: docker/login-action@v3
@@ -131,6 +137,7 @@ jobs:
           context: ${{ matrix.context }}
           file: ${{ matrix.file }}
           platforms: linux/arm64
+          build-args: ${{ matrix.app == 'workplace' && format('VITE_APP_VERSION={0}', steps.version.outputs.pr) || '' }}
           push: true
           tags: |
             ghcr.io/${{ github.repository_owner }}/cvkeeper-${{ matrix.app }}:main

@@ -14,6 +14,9 @@ WORKDIR /app
 COPY --from=pruner /app/out/json/ .
 RUN pnpm install --frozen-lockfile
 COPY --from=pruner /app/out/full/ .
+# The number of the last merged pull request, shown at the bottom of the app; CI passes it.
+ARG VITE_APP_VERSION=
+ENV VITE_APP_VERSION=$VITE_APP_VERSION
 # pnpm, not turbo: the root turbo.json names packages the pruned repo lacks.
 RUN pnpm --filter "workplace..." run build
 
