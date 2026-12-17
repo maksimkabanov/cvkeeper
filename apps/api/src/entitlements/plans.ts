@@ -7,6 +7,8 @@ export type PlanLimits = {
   profiles: number;
   /** Resume files read into a profile by a language model. */
   parses: FlowLimit;
+  /** Files sent to the model, read or not: keeps failures from being free. */
+  parseAttempts: FlowLimit;
 };
 
 /** Metrics whose use is counted over time, in `UsageCounter`. */
@@ -18,4 +20,5 @@ export type FlowMetric = {
 export const FREE_PLAN: PlanLimits = {
   profiles: 10,
   parses: { limit: 1, days: 7 },
+  parseAttempts: { limit: 3, days: 1 },
 };

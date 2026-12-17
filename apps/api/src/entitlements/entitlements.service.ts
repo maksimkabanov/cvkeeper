@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import type { Prisma } from '../generated/client';
 import { PrismaService } from '../prisma.service';
 import { LimitReachedException } from './limit-reached';
-import { FlowMetric, FREE_PLAN, PlanLimits } from './plans';
+import { FlowLimit, FlowMetric, FREE_PLAN, PlanLimits } from './plans';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -49,33 +49,61 @@ export class Entitlements {
     metric: FlowMetric,
   ): Promise<Use> {
     const { limit, days } = (await this.limitsOf(userId))[metric];
-    const now = new Date();
     const key = { userId, metric };
-    const counter = await tx.usageCounter.findUnique({
-      where: { userId_metric: key },
-    });
+    const current = await this.currentPeriod(tx, key, days);
 
-    // A period whose uses were all given back never started
-    if (counter && counter.value > 0) {
-      const { periodStart, value } = counter;
-      const end = new Date(periodStart.getTime() + days * DAY_MS);
-      if (now < end) {
-        if (value >= limit) throw new LimitReachedException(metric, limit, end);
-        await tx.usageCounter.update({
-          where: { userId_metric: key },
-          data: { value: { increment: 1 } },
-        });
-        return { ...key, periodStart };
-      }
+    if (current) {
+      const { periodStart, value, end } = current;
+      if (value >= limit) throw new LimitReachedException(metric, limit, end);
+      await tx.usageCounter.update({
+        where: { userId_metric: key },
+        data: { value: { increment: 1 } },
+      });
+      return { ...key, periodStart };
     }
 
-    const period = { periodStart: now, value: 1 };
+    const period = { periodStart: new Date(), value: 1 };
     await tx.usageCounter.upsert({
       where: { userId_metric: key },
       create: { ...key, ...period },
       update: period,
     });
-    return { ...key, periodStart: now };
+    return { ...key, periodStart: period.periodStart };
+  }
+
+  /** What is left of a limit over time, to show before it is used. */
+  async allowance(
+    userId: string,
+    metric: FlowMetric,
+  ): Promise<FlowLimit & { remaining: number; availableAt?: Date }> {
+    const { limit, days } = (await this.limitsOf(userId))[metric];
+    const current = await this.currentPeriod(
+      this.prisma,
+      { userId, metric },
+      days,
+    );
+    const remaining = Math.max(0, limit - (current?.value ?? 0));
+    return {
+      limit,
+      days,
+      remaining,
+      ...(current && remaining === 0 && { availableAt: current.end }),
+    };
+  }
+
+  /** The counter, if its period still runs. */
+  private async currentPeriod(
+    db: Pick<Prisma.TransactionClient, 'usageCounter'>,
+    key: { userId: string; metric: FlowMetric },
+    days: number,
+  ) {
+    const counter = await db.usageCounter.findUnique({
+      where: { userId_metric: key },
+    });
+    // A period whose uses were all given back never started
+    if (!counter || counter.value === 0) return undefined;
+    const end = new Date(counter.periodStart.getTime() + days * DAY_MS);
+    return new Date() < end ? { ...counter, end } : undefined;
   }
 
   /** Takes back a use that came to nothing, unless its period is over. */

@@ -697,6 +697,97 @@
           "resumes"
         ]
       }
+    },
+    "/api/resume-import": {
+      "get": {
+        "operationId": "ResumeImportController_status",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResumeImportStatusDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Whether the user may read a resume file now",
+        "tags": [
+          "Resume import"
+        ]
+      },
+      "post": {
+        "operationId": "ResumeImportController_read",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/ResumeFileDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportedResumeDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Not one file in `file`"
+          },
+          "403": {
+            "description": "A limit of the account is reached",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LimitReachedDto"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The file is too large"
+          },
+          "422": {
+            "description": "The file cannot be read as a resume",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResumeFileProblemDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Switched off, busy, or the model does not answer"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Read a resume from a PDF into a draft",
+        "tags": [
+          "Resume import"
+        ]
+      }
     }
   },
   "info": {
@@ -1371,7 +1462,8 @@
             "type": "string",
             "enum": [
               "profiles",
-              "parses"
+              "parses",
+              "parseAttempts"
             ]
           },
           "limit": {
@@ -1986,6 +2078,93 @@
             ]
           }
         }
+      },
+      "ResumeImportStatusDto": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "description": "False when reading files is switched off"
+          },
+          "limit": {
+            "type": "number",
+            "description": "Files the user may read in a period"
+          },
+          "days": {
+            "type": "number",
+            "description": "Length of the period in days"
+          },
+          "remaining": {
+            "type": "number",
+            "description": "Files the user may still read now"
+          },
+          "availableAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the next file may be read, if none may be now"
+          }
+        },
+        "required": [
+          "enabled",
+          "limit",
+          "days",
+          "remaining"
+        ]
+      },
+      "ResumeFileDto": {
+        "type": "object",
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "description": "One PDF"
+          }
+        },
+        "required": [
+          "file"
+        ]
+      },
+      "ImportedResumeDto": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "description": "What the file says. Values may break the rules of a profile (a text too long, a wrong link): repair them before saving, as with any imported document",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/JsonResumeDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "content"
+        ]
+      },
+      "ResumeFileProblemDto": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "number",
+            "example": 422
+          },
+          "message": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string",
+            "enum": [
+              "NOT_A_PDF",
+              "UNREADABLE",
+              "TOO_LONG",
+              "NOT_A_RESUME"
+            ]
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "code"
+        ]
       }
     }
   }
