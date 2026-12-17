@@ -547,6 +547,24 @@
       "title": "Interface language",
       "description": "The language of the app. The language of a resume is chosen when you print it."
     },
+    "email": {
+      "title": "Change email",
+      "description": "We will send a code to the new address. Your email changes only after you enter it. You stay signed in here and are signed out on your other devices within 15 minutes.",
+      "new": "New email",
+      "submit": "Send code",
+      "codeSent": "We sent a 6-digit code to {email}. It works for 15 minutes.",
+      "code": "Code from the email",
+      "confirm": "Change email",
+      "resend": "Send a new code",
+      "resendIn": "New code in {seconds} s",
+      "cancel": "Cancel",
+      "same": "This is already your email",
+      "invalid": "Enter a valid email",
+      "taken": "An account with this email already exists",
+      "invalidCode": "Invalid or expired code",
+      "failed": "Could not change the email. Please try again.",
+      "done": "Email changed."
+    },
     "password": {
       "title": "Change password",
       "description": "You stay signed in here and are signed out on your other devices within 15 minutes.",

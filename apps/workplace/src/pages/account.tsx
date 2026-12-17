@@ -15,6 +15,7 @@ import { notifications } from "@mantine/notifications";
 import { AuthService } from "@repo/api-client";
 import { LanguageSelector } from "@repo/ui/components/language-selector";
 import { useAuth } from "../components/auth-guard";
+import { ChangeEmailForm } from "../features/account/change-email-form";
 import { usePageTitle } from "../features/page-title/use-page-title";
 import { statusOf } from "../features/profile-data/api";
 import { useProfileT } from "../features/profile-data/i18n";
@@ -36,7 +37,7 @@ function problemOf(error: unknown, action: "password" | "delete"): string {
   }
 }
 
-/** Who is signed in, the interface language, the password and deleting the account. */
+/** Who is signed in, the interface language, the email, the password and deleting the account. */
 export function AccountPage() {
   const { tr } = useProfileT();
   usePageTitle(tr("account.title"));
@@ -67,6 +68,13 @@ export function AccountPage() {
           <Text size="sm">{tr("account.language.description")}</Text>
           <LanguageSelector label={tr("account.language.title")} />
         </Stack>
+      </Paper>
+
+      <Paper withBorder radius="lg" p="md">
+        <ChangeEmailForm
+          email={me?.email}
+          onChanged={(email) => setMe((known) => known && { ...known, email })}
+        />
       </Paper>
 
       <Paper withBorder radius="lg" p="md">

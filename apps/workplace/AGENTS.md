@@ -71,7 +71,8 @@ The signed-in app (Vite + React, served under `/workplace`). Repository-wide rul
 ## Account
 
 - `/account` (`src/pages/account.tsx`) shows who is signed in, switches the interface language (it is nowhere else in
-  the app), changes the password, and deletes the account after asking for the password (`deleteAccount` of `useAuth`). It is reached from the sidebar, on phones by an icon next to sign-out.
+  the app), changes the email (`src/features/account`: the new address with the password, then the code sent there) and
+  the password, and deletes the account after asking for the password (`deleteAccount` of `useAuth`). It is reached from the sidebar, on phones by an icon next to sign-out.
 
 ## Lists
 

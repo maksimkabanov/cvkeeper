@@ -9,6 +9,9 @@ describe("account translations", () => {
     ["es", es],
   ])("%s has the same account keys as en", (_locale, dictionary) => {
     expect(Object.keys(dictionary.account)).toEqual(Object.keys(en.account));
+    expect(Object.keys(dictionary.account.email)).toEqual(
+      Object.keys(en.account.email),
+    );
     expect(Object.keys(dictionary.account.delete)).toEqual(
       Object.keys(en.account.delete),
     );

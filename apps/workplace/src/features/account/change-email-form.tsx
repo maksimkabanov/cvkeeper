@@ -1,0 +1,201 @@
+import { useEffect, useState, type FormEvent } from "react";
+import {
+  Button,
+  Group,
+  PasswordInput,
+  Stack,
+  Text,
+  TextInput,
+  Title,
+} from "@mantine/core";
+import { notifications } from "@mantine/notifications";
+import { AuthService } from "@repo/api-client";
+import { statusOf } from "../profile-data/api";
+import { useProfileT } from "../profile-data/i18n";
+import {
+  confirmProblem,
+  requestProblem,
+  type EmailChangeProblem,
+} from "./email-change-problem";
+
+/** The server sends at most one code a minute. */
+const RESEND_COOLDOWN_S = 60;
+const CODE_LENGTH = 6;
+
+/**
+ * Changes the account's email in two steps: the new address with the current
+ * password, then the code sent to that address.
+ */
+export function ChangeEmailForm({
+  email,
+  onChanged,
+}: {
+  email?: string;
+  onChanged: (email: string) => void;
+}) {
+  const { tr } = useProfileT();
+  const [newEmail, setNewEmail] = useState("");
+  // Kept until the change is done or cancelled: a new code needs it again
+  const [password, setPassword] = useState("");
+  const [code, setCode] = useState("");
+  const [codeSent, setCodeSent] = useState(false);
+  const [cooldown, setCooldown] = useState(0);
+  const [problem, setProblem] = useState<EmailChangeProblem>();
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (cooldown <= 0) return;
+    const timer = setTimeout(() => setCooldown(cooldown - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [cooldown]);
+
+  const reset = () => {
+    setNewEmail("");
+    setPassword("");
+    setCode("");
+    setCodeSent(false);
+    setProblem(undefined);
+  };
+
+  const sendCode = async () => {
+    setBusy(true);
+    setProblem(undefined);
+    try {
+      await AuthService.authControllerChangeEmail({
+        newEmail,
+        currentPassword: password,
+      });
+      setCode("");
+      setCodeSent(true);
+      setCooldown(RESEND_COOLDOWN_S);
+    } catch (error) {
+      const failed = requestProblem(statusOf(error));
+      // The fields of the first step are not shown in the second one
+      if (failed.field !== "form") setCodeSent(false);
+      setProblem(failed);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const confirm = async () => {
+    setBusy(true);
+    setProblem(undefined);
+    try {
+      const { user } = await AuthService.authControllerConfirmEmailChange({
+        code,
+      });
+      reset();
+      setCooldown(0);
+      onChanged(user.email);
+      notifications.show({ color: "green", message: tr("account.email.done") });
+    } catch (error) {
+      const failed = confirmProblem(statusOf(error));
+      if (failed.field === "email") setCodeSent(false);
+      setProblem(failed);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    if (codeSent) return void confirm();
+    if (newEmail.trim().toLowerCase() === email) {
+      return setProblem({ field: "email", message: "account.email.same" });
+    }
+    void sendCode();
+  };
+  const errorOf = (field: EmailChangeProblem["field"]) =>
+    problem?.field === field && tr(problem.message);
+
+  return (
+    <form onSubmit={submit}>
+      <Stack gap="sm">
+        <Title order={4}>{tr("account.email.title")}</Title>
+        {codeSent ? (
+          <>
+            <Text size="sm" className="break-words">
+              {tr("account.email.codeSent", { email: newEmail.trim() })}
+            </Text>
+            {/* The keys keep React from reusing one field for both steps,
+                which would skip autoFocus */}
+            <TextInput
+              key="code"
+              label={tr("account.email.code")}
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              maxLength={CODE_LENGTH}
+              autoFocus
+              value={code}
+              onChange={(event) =>
+                setCode(event.currentTarget.value.replace(/\D/g, ""))
+              }
+              error={errorOf("code")}
+            />
+          </>
+        ) : (
+          <>
+            <Text size="sm">{tr("account.email.description")}</Text>
+            <TextInput
+              key="email"
+              type="email"
+              label={tr("account.email.new")}
+              autoComplete="email"
+              required
+              withAsterisk={false}
+              value={newEmail}
+              onChange={(event) => setNewEmail(event.currentTarget.value)}
+              error={errorOf("email")}
+            />
+            <PasswordInput
+              label={tr("account.password.current")}
+              autoComplete="current-password"
+              value={password}
+              onChange={(event) => setPassword(event.currentTarget.value)}
+              error={errorOf("password")}
+            />
+          </>
+        )}
+        {problem?.field === "form" && (
+          <Text size="sm" c="red" role="alert">
+            {tr(problem.message)}
+          </Text>
+        )}
+        {codeSent ? (
+          <Group>
+            <Button
+              type="submit"
+              loading={busy}
+              disabled={code.length !== CODE_LENGTH}
+            >
+              {tr("account.email.confirm")}
+            </Button>
+            <Button
+              variant="default"
+              disabled={busy || cooldown > 0}
+              onClick={() => void sendCode()}
+            >
+              {cooldown > 0
+                ? tr("account.email.resendIn", { seconds: cooldown })
+                : tr("account.email.resend")}
+            </Button>
+            <Button variant="subtle" disabled={busy} onClick={reset}>
+              {tr("account.email.cancel")}
+            </Button>
+          </Group>
+        ) : (
+          <Group>
+            <Button
+              type="submit"
+              loading={busy}
+              disabled={!newEmail.trim() || !password}
+            >
+              {tr("account.email.submit")}
+            </Button>
+          </Group>
+        )}
+      </Stack>
+    </form>
+  );
+}
