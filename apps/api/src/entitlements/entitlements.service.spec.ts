@@ -55,7 +55,11 @@ describe('Entitlements', () => {
   const usageCounter = createCounterTable();
   const prisma = { profileData, usageCounter };
   const tx = prisma as unknown as Prisma.TransactionClient;
-  const limits: PlanLimits = { profiles: 2, parses: { limit: 2, days: 7 } };
+  const limits: PlanLimits = {
+    profiles: 2,
+    parses: { limit: 2, days: 7 },
+    parseAttempts: { limit: 3, days: 1 },
+  };
 
   const spend = () => service.spend(tx, USER, 'parses');
 
@@ -71,12 +75,13 @@ describe('Entitlements', () => {
 
   afterEach(() => jest.useRealTimers());
 
-  it('gives everyone 10 profiles and one parse a week', async () => {
+  it('gives everyone 10 profiles, one parse a week and three attempts a day', async () => {
     jest.restoreAllMocks();
 
     await expect(service.limitsOf(USER)).resolves.toEqual({
       profiles: 10,
       parses: { limit: 1, days: 7 },
+      parseAttempts: { limit: 3, days: 1 },
     });
   });
 
@@ -121,6 +126,25 @@ describe('Entitlements', () => {
       periodStart: WEEK_LATER,
       value: 1,
     });
+  });
+
+  it('shows what is left of a limit over time', async () => {
+    const left = () => service.allowance(USER, 'parses');
+    const full = { limit: 2, days: 7, remaining: 2 };
+    await expect(left()).resolves.toEqual(full);
+
+    await spend();
+    await expect(left()).resolves.toEqual({ ...full, remaining: 1 });
+
+    await spend();
+    await expect(left()).resolves.toEqual({
+      ...full,
+      remaining: 0,
+      availableAt: WEEK_LATER,
+    });
+
+    jest.setSystemTime(WEEK_LATER);
+    await expect(left()).resolves.toEqual(full);
   });
 
   it('allows another use for one given back', async () => {

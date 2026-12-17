@@ -96,7 +96,7 @@ UsageCounter: ownerId, metric, periodStart, value
 - **Stock limits** (profiles, presets, custom templates, fonts, employees, managers, storage) are counted from the
   tables. **Flow limits** (prints, parses) use `UsageCounter`, incremented in the same transaction that
   creates the job and given back when the job fails.
-- Hourly and daily caps on parsing stay as abuse protection on top of the monthly quota.
+- A daily cap on attempts to parse (3) stays as abuse protection on top of the quota: failed ones cost money too.
 
 Starting limits (accepted as a first draft, to be tuned):
 
@@ -328,28 +328,29 @@ Companies upload their own fonts and use them in presets and custom templates.
 Turns an uploaded resume (PDF or DOCX) into JSON Resume for a new profile. It is built in two steps:
 
 1. **One PDF, without the queue (stage 0).** An ordinary request to `api`: the file stays in memory and is never stored,
-   one file is read at a time, and the result opens in the editor as a draft. The weekly limit of Free and
-   the hourly and daily caps apply from the start. The gateway's read timeout for this route must cover the model's
-   answer. The privacy policy names the model provider before this step is released.
+   up to three files are read at a time, and the result opens in the editor as a draft. The weekly limit of Free and
+   a daily cap on attempts apply from the start. **Done in `api` (`/api/resume-import`)**, off until the server gets the
+   API key. Left: the upload in the workplace, and the privacy policy, which names the model provider before that.
 2. **Through the queue (with item 11).** Reading becomes a `PARSE` job, which batch uploads need. DOCX comes here at
    the earliest: how to turn it into something the model reads is still open.
 
 The rules below hold for both steps unless they name the queue or stored files.
 
 - **External model, not local:** the server has no memory to spare for one (see constraints). Claude Haiku 5.5 reads a
-  PDF directly and answers in a fixed JSON schema (structured outputs); at roughly 3–6k input and 2–3k output tokens a
-  resume costs about $0.002. The privacy policy must name the provider as a processor of uploaded resumes.
+  PDF directly and answers in a fixed JSON schema (structured outputs); it refuses a format for the
+  whole resume as too large, so the file is sent twice, for two groups of sections. Measured on made-up resumes of 1–2
+  pages: 8–16k input and 2–4k output tokens, $0.002–0.004 and 8–13 s a file. The privacy policy must name the provider as a processor of uploaded resumes.
 - A `ResumeExtractor` interface keeps the provider replaceable (for example by a local OpenAI-compatible server on
   other hardware).
-- Step 2: a `PARSE` job in the queue with global concurrency 1. In both steps the result is checked with
-  the api's JSON Resume validation.
+- Step 2: a `PARSE` job in the queue with global concurrency 1. The model's values may break
+  the rules of a profile: step 1 repairs them in the workplace as for an imported document, and saving validates them.
 - A single upload becomes a draft profile the user reviews in the editor before saving.
 - **Upload limits** (defaults; per plan in item 2): a file is PDF or DOCX (checked by content, not extension), up to
-  5 MB and 10 pages; one upload holds up to 20 files and 50 MB; pending files of an account up to 200 MB. Files
+  5 MB and about 10 pages (counted as 30,000 input tokens, so no PDF parser meets an unknown file); one upload holds up to 20 files and 50 MB; pending files of an account up to 200 MB. Files
   over a limit are refused at upload with a reason each. The upload endpoint gets its own body limit at the gateway;
   the global 1 MB stays.
 - Step 2: the stored file is deleted right after parsing, whatever the result.
-- Limits: parses per month by plan, plus hourly and daily caps per user.
+- Limits: parses by plan, plus a daily cap on attempts per user.
 
 ## 11. Batch upload
 

@@ -1,0 +1,105 @@
+import Anthropic from '@anthropic-ai/sdk';
+import {
+  ClaudeResumeExtractor,
+  INPUT_TOKENS_MAX,
+} from './claude-resume-extractor';
+
+const PDF = Buffer.from('%PDF-1.7 test');
+
+describe('ClaudeResumeExtractor', () => {
+  const countTokens = jest.fn();
+  const create = jest.fn();
+  const extractor = new ClaudeResumeExtractor({
+    messages: { countTokens, create },
+  } as unknown as Anthropic);
+
+  const answer = (body: unknown, stop_reason = 'end_turn') => ({
+    stop_reason,
+    usage: { input_tokens: 1, output_tokens: 1 },
+    content: [
+      { type: 'thinking', thinking: '' },
+      { type: 'text', text: JSON.stringify(body) },
+    ],
+  });
+
+  beforeEach(() => {
+    jest.resetAllMocks();
+    countTokens.mockResolvedValue({ input_tokens: 3000 });
+  });
+
+  it('is off without a key', () => {
+    expect(new ClaudeResumeExtractor(undefined).enabled).toBe(false);
+    expect(extractor.enabled).toBe(true);
+  });
+
+  it('sends the file and joins the parts of the resume without blanks', async () => {
+    create
+      .mockResolvedValueOnce(
+        answer({
+          isResume: true,
+          resume: {
+            basics: { name: ' Jane Doe ', email: '', location: { city: '' } },
+            work: [{ id: 'w1', name: 'Acme', highlights: ['Led', ' '] }],
+            projects: [],
+          },
+        }),
+      )
+      .mockResolvedValueOnce(
+        answer({ isResume: true, resume: { skills: [{ name: 'Go' }] } }),
+      );
+
+    await expect(extractor.read(PDF)).resolves.toEqual({
+      basics: { name: 'Jane Doe' },
+      work: [{ id: 'w1', name: 'Acme', highlights: ['Led'] }],
+      skills: [{ name: 'Go' }],
+    });
+    expect(create).toHaveBeenCalledTimes(2);
+    const [request] = create.mock.calls[0] as [
+      Anthropic.MessageCreateParamsNonStreaming,
+    ];
+    expect(request.messages[0].content[0]).toMatchObject({
+      type: 'document',
+      source: { data: PDF.toString('base64') },
+    });
+  });
+
+  it('refuses a long file before paying for it', async () => {
+    countTokens.mockResolvedValue({ input_tokens: INPUT_TOKENS_MAX + 1 });
+
+    await expect(extractor.read(PDF)).rejects.toMatchObject({
+      problem: 'TOO_LONG',
+    });
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['NOT_A_RESUME', answer({ isResume: false, resume: {} })],
+    ['NOT_A_RESUME', answer({ isResume: true, resume: { work: [] } })],
+    ['TOO_LONG', answer({}, 'max_tokens')],
+    ['UNREADABLE', answer({}, 'refusal')],
+  ])('blames the file: %s', async (problem, message) => {
+    create.mockResolvedValue(message);
+
+    await expect(extractor.read(PDF)).rejects.toMatchObject({ problem });
+  });
+
+  it('blames the file for a 400 of the check and nothing else', async () => {
+    const error = (status: number) =>
+      Anthropic.APIError.generate(status, undefined, 'no', new Headers());
+
+    countTokens.mockRejectedValueOnce(error(400));
+    await expect(extractor.read(PDF)).rejects.toMatchObject({
+      problem: 'UNREADABLE',
+    });
+
+    countTokens.mockRejectedValueOnce(error(402));
+    await expect(extractor.read(PDF)).rejects.toBeInstanceOf(
+      Anthropic.APIError,
+    );
+
+    create.mockRejectedValue(error(400));
+    await expect(extractor.read(PDF)).rejects.toBeInstanceOf(
+      Anthropic.BadRequestError,
+    );
+  });
+});

@@ -116,9 +116,13 @@ services:
   api:
     image: ghcr.io/maksimkabanov/cvkeeper-api:${IMAGE_TAG:-main}
     restart: unless-stopped
+    # Lets the old container finish reading a resume file (READ_TIMEOUT_MS of api)
+    stop_grace_period: 70s
     environment:
       - DATABASE_URL=postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/cvkeeper_api
       - JWT_PUBLIC_KEY=${JWT_PUBLIC_KEY:?JWT_PUBLIC_KEY is required}
+      # Optional: the Claude API key that reads resume files; off while it is empty
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
       # Optional: where unexpected errors are reported (README.md, Error reports)
       - SENTRY_DSN=${SENTRY_DSN:-}
       - SENTRY_RELEASE=${IMAGE_TAG:-main}

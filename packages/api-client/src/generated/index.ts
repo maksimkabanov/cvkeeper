@@ -12,4 +12,5 @@ export { HealthService } from './services/HealthService';
 export { ProfileDataService } from './services/ProfileDataService';
 export { RenderService } from './services/RenderService';
 export { RenderTemplatesService } from './services/RenderTemplatesService';
+export { ResumeImportService } from './services/ResumeImportService';
 export { ResumesService } from './services/ResumesService';

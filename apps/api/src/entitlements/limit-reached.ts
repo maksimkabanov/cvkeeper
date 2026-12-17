@@ -2,7 +2,11 @@ import { ForbiddenException, HttpStatus } from '@nestjs/common';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import type { PlanLimits } from './plans';
 
-const METRICS = ['profiles', 'parses'] as const satisfies (keyof PlanLimits)[];
+const METRICS = [
+  'profiles',
+  'parses',
+  'parseAttempts',
+] as const satisfies (keyof PlanLimits)[];
 
 /** Body of the 403 for a limit, so clients can name it. */
 export class LimitReachedDto {

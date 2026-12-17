@@ -657,7 +657,8 @@
                       "type": "string",
                       "enum": [
                         "profiles",
-                        "parses"
+                        "parses",
+                        "parseAttempts"
                       ]
                     },
                     "limit": {
@@ -2063,7 +2064,8 @@
                       "type": "string",
                       "enum": [
                         "profiles",
-                        "parses"
+                        "parses",
+                        "parseAttempts"
                       ]
                     },
                     "limit": {
@@ -2840,6 +2842,734 @@
         "summary": "Duplicate a resume",
         "tags": [
           "resumes"
+        ]
+      }
+    },
+    "/api/resume-import": {
+      "get": {
+        "operationId": "ResumeImportController_status",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "enabled": {
+                      "type": "boolean",
+                      "description": "False when reading files is switched off"
+                    },
+                    "limit": {
+                      "type": "number",
+                      "description": "Files the user may read in a period"
+                    },
+                    "days": {
+                      "type": "number",
+                      "description": "Length of the period in days"
+                    },
+                    "remaining": {
+                      "type": "number",
+                      "description": "Files the user may still read now"
+                    },
+                    "availableAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "When the next file may be read, if none may be now"
+                    }
+                  },
+                  "required": [
+                    "enabled",
+                    "limit",
+                    "days",
+                    "remaining"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Whether the user may read a resume file now",
+        "tags": [
+          "Resume import"
+        ]
+      },
+      "post": {
+        "operationId": "ResumeImportController_read",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "One PDF"
+                  }
+                },
+                "required": [
+                  "file"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "content": {
+                      "description": "What the file says. Values may break the rules of a profile (a text too long, a wrong link): repair them before saving, as with any imported document",
+                      "allOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "$schema": {
+                              "type": "string",
+                              "format": "uri",
+                              "maxLength": 2048,
+                              "description": "Link to the version of the schema that can validate the resume"
+                            },
+                            "basics": {
+                              "type": "object",
+                              "properties": {
+                                "name": {
+                                  "type": "string",
+                                  "maxLength": 200
+                                },
+                                "label": {
+                                  "type": "string",
+                                  "maxLength": 200,
+                                  "description": "e.g. Web Developer"
+                                },
+                                "image": {
+                                  "type": "string",
+                                  "format": "uri",
+                                  "maxLength": 300000,
+                                  "pattern": "^(https?://|data:image/(png|jpeg);base64,)",
+                                  "description": "Photo: an http(s) URL of a JPEG or PNG image, or the image itself as a base64 data URL"
+                                },
+                                "email": {
+                                  "type": "string",
+                                  "format": "email",
+                                  "maxLength": 254
+                                },
+                                "phone": {
+                                  "type": "string",
+                                  "maxLength": 50
+                                },
+                                "url": {
+                                  "type": "string",
+                                  "format": "uri",
+                                  "maxLength": 2048,
+                                  "description": "Personal website or blog"
+                                },
+                                "summary": {
+                                  "type": "string",
+                                  "maxLength": 5000
+                                },
+                                "location": {
+                                  "type": "object",
+                                  "properties": {
+                                    "address": {
+                                      "type": "string",
+                                      "maxLength": 500,
+                                      "description": "Street address, may span several lines"
+                                    },
+                                    "postalCode": {
+                                      "type": "string",
+                                      "maxLength": 20
+                                    },
+                                    "city": {
+                                      "type": "string",
+                                      "maxLength": 200
+                                    },
+                                    "countryCode": {
+                                      "type": "string",
+                                      "description": "ISO 3166-1 alpha-2 code, e.g. US, ES",
+                                      "example": "US"
+                                    },
+                                    "region": {
+                                      "type": "string",
+                                      "maxLength": 200,
+                                      "description": "State, province or region"
+                                    }
+                                  }
+                                },
+                                "profiles": {
+                                  "maxItems": 20,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "network": {
+                                        "type": "string",
+                                        "maxLength": 200,
+                                        "description": "e.g. Twitter, GitHub"
+                                      },
+                                      "username": {
+                                        "type": "string",
+                                        "maxLength": 200
+                                      },
+                                      "url": {
+                                        "type": "string",
+                                        "format": "uri",
+                                        "maxLength": 2048
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            },
+                            "work": {
+                              "maxItems": 50,
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "maxLength": 40,
+                                    "pattern": "^[A-Za-z0-9_-]+$",
+                                    "description": "cvkeeper extension: id of this entry, unique in the document; projects refer to it by workId"
+                                  },
+                                  "name": {
+                                    "type": "string",
+                                    "maxLength": 200,
+                                    "description": "Company name"
+                                  },
+                                  "location": {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  },
+                                  "description": {
+                                    "type": "string",
+                                    "maxLength": 5000
+                                  },
+                                  "position": {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  },
+                                  "url": {
+                                    "type": "string",
+                                    "format": "uri",
+                                    "maxLength": 2048
+                                  },
+                                  "startDate": {
+                                    "type": "string",
+                                    "pattern": "^([1-2][0-9]{3}-[0-1][0-9]-[0-3][0-9]|[1-2][0-9]{3}-[0-1][0-9]|[1-2][0-9]{3})$",
+                                    "example": "2024-05"
+                                  },
+                                  "endDate": {
+                                    "type": "string",
+                                    "pattern": "^([1-2][0-9]{3}-[0-1][0-9]-[0-3][0-9]|[1-2][0-9]{3}-[0-1][0-9]|[1-2][0-9]{3})$",
+                                    "example": "2024-05"
+                                  },
+                                  "summary": {
+                                    "type": "string",
+                                    "maxLength": 5000
+                                  },
+                                  "highlights": {
+                                    "maxItems": 30,
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string",
+                                      "maxLength": 1000
+                                    }
+                                  },
+                                  "keywords": {
+                                    "maxItems": 50,
+                                    "description": "cvkeeper extension: technologies used at this place of work, e.g. React, TypeScript",
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string",
+                                      "maxLength": 100
+                                    }
+                                  }
+                                }
+                              }
+                            },
+                            "volunteer": {
+                              "maxItems": 50,
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "organization": {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  },
+                                  "position": {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  },
+                                  "url": {
+                                    "type": "string",
+                                    "format": "uri",
+                                    "maxLength": 2048
+                                  },
+                                  "startDate": {
+                                    "type": "string",
+                                    "pattern": "^([1-2][0-9]{3}-[0-1][0-9]-[0-3][0-9]|[1-2][0-9]{3}-[0-1][0-9]|[1-2][0-9]{3})$",
+                                    "example": "2024-05"
+                                  },
+                                  "endDate": {
+                                    "type": "string",
+                                    "pattern": "^([1-2][0-9]{3}-[0-1][0-9]-[0-3][0-9]|[1-2][0-9]{3}-[0-1][0-9]|[1-2][0-9]{3})$",
+                                    "example": "2024-05"
+                                  },
+                                  "summary": {
+                                    "type": "string",
+                                    "maxLength": 5000
+                                  },
+                                  "highlights": {
+                                    "maxItems": 30,
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string",
+                                      "maxLength": 1000
+                                    }
+                                  }
+                                }
+                              }
+                            },
+                            "education": {
+                              "maxItems": 50,
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "institution": {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  },
+                                  "url": {
+                                    "type": "string",
+                                    "format": "uri",
+                                    "maxLength": 2048
+                                  },
+                                  "area": {
+                                    "type": "string",
+                                    "maxLength": 200,
+                                    "description": "e.g. Arts, Computer Science"
+                                  },
+                                  "studyType": {
+                                    "type": "string",
+                                    "maxLength": 200,
+                                    "description": "e.g. Bachelor"
+                                  },
+                                  "startDate": {
+                                    "type": "string",
+                                    "pattern": "^([1-2][0-9]{3}-[0-1][0-9]-[0-3][0-9]|[1-2][0-9]{3}-[0-1][0-9]|[1-2][0-9]{3})$",
+                                    "example": "2024-05"
+                                  },
+                                  "endDate": {
+                                    "type": "string",
+                                    "pattern": "^([1-2][0-9]{3}-[0-1][0-9]-[0-3][0-9]|[1-2][0-9]{3}-[0-1][0-9]|[1-2][0-9]{3})$",
+                                    "example": "2024-05"
+                                  },
+                                  "score": {
+                                    "type": "string",
+                                    "maxLength": 200,
+                                    "description": "Grade point average, e.g. 3.67/4.0"
+                                  },
+                                  "courses": {
+                                    "maxItems": 50,
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string",
+                                      "maxLength": 100
+                                    }
+                                  }
+                                }
+                              }
+                            },
+                            "awards": {
+                              "maxItems": 50,
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "title": {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  },
+                                  "date": {
+                                    "type": "string",
+                                    "pattern": "^([1-2][0-9]{3}-[0-1][0-9]-[0-3][0-9]|[1-2][0-9]{3}-[0-1][0-9]|[1-2][0-9]{3})$",
+                                    "example": "2024-05"
+                                  },
+                                  "awarder": {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  },
+                                  "summary": {
+                                    "type": "string",
+                                    "maxLength": 5000
+                                  }
+                                }
+                              }
+                            },
+                            "certificates": {
+                              "maxItems": 50,
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "name": {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  },
+                                  "date": {
+                                    "type": "string",
+                                    "pattern": "^([1-2][0-9]{3}-[0-1][0-9]-[0-3][0-9]|[1-2][0-9]{3}-[0-1][0-9]|[1-2][0-9]{3})$",
+                                    "example": "2024-05"
+                                  },
+                                  "url": {
+                                    "type": "string",
+                                    "format": "uri",
+                                    "maxLength": 2048
+                                  },
+                                  "issuer": {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  }
+                                }
+                              }
+                            },
+                            "publications": {
+                              "maxItems": 50,
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "name": {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  },
+                                  "publisher": {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  },
+                                  "releaseDate": {
+                                    "type": "string",
+                                    "pattern": "^([1-2][0-9]{3}-[0-1][0-9]-[0-3][0-9]|[1-2][0-9]{3}-[0-1][0-9]|[1-2][0-9]{3})$",
+                                    "example": "2024-05"
+                                  },
+                                  "url": {
+                                    "type": "string",
+                                    "format": "uri",
+                                    "maxLength": 2048
+                                  },
+                                  "summary": {
+                                    "type": "string",
+                                    "maxLength": 5000
+                                  }
+                                }
+                              }
+                            },
+                            "skills": {
+                              "maxItems": 50,
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "name": {
+                                    "type": "string",
+                                    "maxLength": 200,
+                                    "description": "e.g. Web Development"
+                                  },
+                                  "level": {
+                                    "type": "string",
+                                    "maxLength": 200,
+                                    "description": "e.g. Master"
+                                  },
+                                  "keywords": {
+                                    "maxItems": 50,
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string",
+                                      "maxLength": 100
+                                    }
+                                  }
+                                }
+                              }
+                            },
+                            "languages": {
+                              "maxItems": 50,
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "language": {
+                                    "type": "string",
+                                    "maxLength": 200,
+                                    "description": "e.g. English, Spanish"
+                                  },
+                                  "fluency": {
+                                    "type": "string",
+                                    "maxLength": 200,
+                                    "description": "e.g. Fluent, Beginner"
+                                  }
+                                }
+                              }
+                            },
+                            "interests": {
+                              "maxItems": 50,
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "name": {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  },
+                                  "keywords": {
+                                    "maxItems": 50,
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string",
+                                      "maxLength": 100
+                                    }
+                                  }
+                                }
+                              }
+                            },
+                            "references": {
+                              "maxItems": 50,
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "name": {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  },
+                                  "reference": {
+                                    "type": "string",
+                                    "maxLength": 5000
+                                  }
+                                }
+                              }
+                            },
+                            "projects": {
+                              "maxItems": 50,
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "name": {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  },
+                                  "description": {
+                                    "type": "string",
+                                    "maxLength": 5000
+                                  },
+                                  "highlights": {
+                                    "maxItems": 30,
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string",
+                                      "maxLength": 1000
+                                    }
+                                  },
+                                  "keywords": {
+                                    "maxItems": 50,
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string",
+                                      "maxLength": 100
+                                    }
+                                  },
+                                  "startDate": {
+                                    "type": "string",
+                                    "pattern": "^([1-2][0-9]{3}-[0-1][0-9]-[0-3][0-9]|[1-2][0-9]{3}-[0-1][0-9]|[1-2][0-9]{3})$",
+                                    "example": "2024-05"
+                                  },
+                                  "endDate": {
+                                    "type": "string",
+                                    "pattern": "^([1-2][0-9]{3}-[0-1][0-9]-[0-3][0-9]|[1-2][0-9]{3}-[0-1][0-9]|[1-2][0-9]{3})$",
+                                    "example": "2024-05"
+                                  },
+                                  "url": {
+                                    "type": "string",
+                                    "format": "uri",
+                                    "maxLength": 2048
+                                  },
+                                  "roles": {
+                                    "maxItems": 50,
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string",
+                                      "maxLength": 100
+                                    }
+                                  },
+                                  "entity": {
+                                    "type": "string",
+                                    "maxLength": 200,
+                                    "description": "Relevant company or entity affiliation"
+                                  },
+                                  "type": {
+                                    "type": "string",
+                                    "maxLength": 200,
+                                    "description": "e.g. volunteering, presentation, talk, application"
+                                  },
+                                  "workId": {
+                                    "type": "string",
+                                    "maxLength": 40,
+                                    "pattern": "^[A-Za-z0-9_-]+$",
+                                    "description": "cvkeeper extension: id of the work entry this project was done at"
+                                  }
+                                }
+                              }
+                            },
+                            "meta": {
+                              "type": "object",
+                              "properties": {
+                                "canonical": {
+                                  "type": "string",
+                                  "format": "uri",
+                                  "maxLength": 2048,
+                                  "description": "URL (as per RFC 3986) to latest version of this document"
+                                },
+                                "version": {
+                                  "type": "string",
+                                  "maxLength": 50,
+                                  "description": "A version field which follows semver, e.g. v1.0.0"
+                                },
+                                "lastModified": {
+                                  "type": "string",
+                                  "description": "Last modification time, ISO 8601",
+                                  "example": "2024-05-12T10:00:00"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "content"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Not one file in `file`"
+          },
+          "403": {
+            "description": "A limit of the account is reached",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "number",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "LIMIT_REACHED"
+                      ]
+                    },
+                    "metric": {
+                      "type": "string",
+                      "enum": [
+                        "profiles",
+                        "parses",
+                        "parseAttempts"
+                      ]
+                    },
+                    "limit": {
+                      "type": "number",
+                      "example": 10
+                    },
+                    "availableAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "When a limit over time allows the next use"
+                    }
+                  },
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "code",
+                    "metric",
+                    "limit"
+                  ]
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The file is too large"
+          },
+          "422": {
+            "description": "The file cannot be read as a resume",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "number",
+                      "example": 422
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "NOT_A_PDF",
+                        "UNREADABLE",
+                        "TOO_LONG",
+                        "NOT_A_RESUME"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "code"
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Switched off, busy, or the model does not answer"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Read a resume from a PDF into a draft",
+        "tags": [
+          "Resume import"
         ]
       }
     },

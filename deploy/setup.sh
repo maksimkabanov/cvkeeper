@@ -33,6 +33,9 @@ if [ ! -f .env ]; then
     echo "TURNSTILE_SITE_KEY="
     echo "TURNSTILE_SECRET_KEY="
     echo
+    echo "# Claude API key that reads uploaded resume files (deploy/README.md, Reading resume files); off while empty"
+    echo "ANTHROPIC_API_KEY="
+    echo
     echo "# Off-site backups (deploy/README.md, Off-site backups); while empty, nothing leaves this machine"
     echo "OFFSITE_S3_ENDPOINT="
     echo "OFFSITE_S3_BUCKET="

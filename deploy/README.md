@@ -154,6 +154,21 @@ both keys are set it is off and anyone can sign up.
 The form asks `auth` for the site key, so no image has to be rebuilt. If `auth` cannot reach Cloudflare or the secret
 key is wrong, it lets sign-ups through and logs `Captcha not checked`.
 
+## Reading resume files
+
+`api` sends an uploaded resume to the Claude API of Anthropic, which turns it into a profile. Without `ANTHROPIC_API_KEY`
+the feature is off.
+
+Publish the privacy policy that names Anthropic before turning it on. Set up once:
+
+1. In the [Claude Console](https://platform.claude.com/) create the workspace `cvkeeper` and set its monthly spend limit.
+   This is the cap on the whole cost; the limits per user are in `api`.
+2. Create an API key in that workspace.
+3. In `deploy/.env` set `ANTHROPIC_API_KEY=<the key>`. The deployer applies it within a minute.
+
+When the credit or the spend limit runs out, users are told to try later and Sentry gets an error with the operation
+`read-resume-file`.
+
 ## Error reports
 
 `api`, `auth` and `renderer` report unexpected errors to [Sentry](https://sentry.io), which sends an email about a new
