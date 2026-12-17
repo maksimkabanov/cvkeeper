@@ -126,33 +126,11 @@ exports.Prisma.UserScalarFieldEnum = {
   deletedAt: 'deletedAt'
 };
 
-exports.Prisma.OrganizationScalarFieldEnum = {
-  id: 'id',
-  name: 'name',
-  type: 'type',
-  personalOwnerId: 'personalOwnerId',
-  createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
-};
-
-exports.Prisma.MembershipScalarFieldEnum = {
-  orgId: 'orgId',
-  userId: 'userId',
-  role: 'role',
-  createdAt: 'createdAt'
-};
-
-exports.Prisma.DeletedUserScalarFieldEnum = {
-  userId: 'userId',
-  deletedAt: 'deletedAt'
-};
-
 exports.Prisma.ProfileDataScalarFieldEnum = {
   id: 'id',
   title: 'title',
   project: 'project',
   content: 'content',
-  orgId: 'orgId',
   createdById: 'createdById',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -164,7 +142,6 @@ exports.Prisma.ResumeScalarFieldEnum = {
   profileDataId: 'profileDataId',
   templateId: 'templateId',
   settings: 'settings',
-  orgId: 'orgId',
   createdById: 'createdById',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -194,22 +171,10 @@ exports.Prisma.JsonNullValueFilter = {
   JsonNull: Prisma.JsonNull,
   AnyNull: Prisma.AnyNull
 };
-exports.OrganizationType = exports.$Enums.OrganizationType = {
-  PERSONAL: 'PERSONAL',
-  COMPANY: 'COMPANY'
-};
 
-exports.MembershipRole = exports.$Enums.MembershipRole = {
-  OWNER: 'OWNER',
-  ADMIN: 'ADMIN',
-  MEMBER: 'MEMBER'
-};
 
 exports.Prisma.ModelName = {
   User: 'User',
-  Organization: 'Organization',
-  Membership: 'Membership',
-  DeletedUser: 'DeletedUser',
   ProfileData: 'ProfileData',
   Resume: 'Resume'
 };

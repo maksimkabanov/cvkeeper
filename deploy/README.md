@@ -273,7 +273,7 @@ Run these in `~/cvkeeper-deploy/deploy`:
   restoring (if that database is lost, so are the ids):
 
   ```bash
-  docker compose exec -T postgres psql -U cvkeeper -d cvkeeper_api -Atc 'SELECT "userId" FROM "DeletedUser"' > deleted-users.txt
+  docker compose exec -T postgres psql -U cvkeeper -d cvkeeper_api -Atc 'SELECT id FROM "User" WHERE "deletedAt" IS NOT NULL' > deleted-users.txt
   ```
 
   After restoring both databases, delete them again; `auth` then has the api delete their data within a minute of its

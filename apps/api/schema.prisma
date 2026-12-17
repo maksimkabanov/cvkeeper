@@ -17,17 +17,6 @@ generator prismaClassGenerator {
   separateRelationFields      = "true"
 }
 
-enum OrganizationType {
-  PERSONAL
-  COMPANY
-}
-
-enum MembershipRole {
-  OWNER
-  ADMIN
-  MEMBER
-}
-
 /// A user of the auth service, who owns their data directly. Name, email and
 /// password live in auth only. The row is created with the user's first
 /// record and stays after the account is deleted: an access token outlives the
@@ -37,43 +26,9 @@ model User {
   id        String    @id
   createdAt DateTime  @default(now())
   deletedAt DateTime?
-}
 
-/// No longer used, as are Membership, DeletedUser and the `orgId` columns.
-/// They are kept for the previous release, which runs next to this one during
-/// a deploy; the next release drops them.
-model Organization {
-  id              String           @id @default(cuid())
-  name            String
-  type            OrganizationType
-  /// Set only for a PERSONAL organization: its user. Being unique, it allows
-  /// at most one personal organization per user.
-  personalOwnerId String?          @unique
-  createdAt       DateTime         @default(now())
-  updatedAt       DateTime         @updatedAt
-
-  memberships Membership[]
   profileData ProfileData[]
   resumes     Resume[]
-}
-
-/// No longer used, see Organization.
-model Membership {
-  orgId     String
-  userId    String
-  role      MembershipRole
-  createdAt DateTime       @default(now())
-
-  organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
-
-  @@id([orgId, userId])
-  @@index([userId])
-}
-
-/// No longer used: replaced by `User.deletedAt`.
-model DeletedUser {
-  userId    String   @id
-  deletedAt DateTime @default(now())
 }
 
 model ProfileData {
@@ -82,19 +37,16 @@ model ProfileData {
   /// The vacancy or project the record is meant for; empty when not given.
   project     String   @default("")
   content     Json     @db.JsonB
-  /// No longer used, see Organization.
-  orgId       String?
   /// The user the record belongs to.
   createdById String
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
-  organization Organization? @relation(fields: [orgId], references: [id], onDelete: Cascade)
-  resumes      Resume[]
+  createdBy User     @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  resumes   Resume[]
 
   /// Lists are paged newest first: `updatedAt desc, id desc` of one user.
   @@index([createdById, updatedAt(sort: Desc), id(sort: Desc)])
-  @@index([orgId, updatedAt(sort: Desc), id(sort: Desc)])
 }
 
 /// A resume: profile data shown with a built-in template of the renderer
@@ -109,18 +61,15 @@ model Resume {
   templateId    String
   /// Render settings (accent colour, tag style, ...), see ResumeSettingsDto.
   settings      Json     @default("{}") @db.JsonB
-  /// No longer used, see Organization.
-  orgId         String?
   /// The user the resume belongs to.
   createdById   String
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 
-  organization Organization? @relation(fields: [orgId], references: [id], onDelete: Cascade)
-  profileData  ProfileData   @relation(fields: [profileDataId], references: [id], onDelete: NoAction)
+  createdBy   User        @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  profileData ProfileData @relation(fields: [profileDataId], references: [id], onDelete: NoAction)
 
   /// Lists are paged newest first: `updatedAt desc, id desc` of one user.
   @@index([createdById, updatedAt(sort: Desc), id(sort: Desc)])
-  @@index([orgId, updatedAt(sort: Desc), id(sort: Desc)])
   @@index([profileDataId])
 }

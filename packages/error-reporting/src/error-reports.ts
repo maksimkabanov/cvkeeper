@@ -7,7 +7,7 @@ export type ErrorContext = {
   /** A job outside a request, such as `send-mail`. */
   operation?: string;
   method?: string;
-  /** The pattern of the route (`/api/orgs/:orgId`), not the address. */
+  /** The pattern of the route (`/api/profile-data/:id`), not the address. */
   route?: string;
 };
 

@@ -608,9 +608,6 @@
                     "content": {
                       "type": "object"
                     },
-                    "orgId": {
-                      "type": "string"
-                    },
                     "createdById": {
                       "type": "string"
                     },
@@ -949,9 +946,6 @@
                     },
                     "content": {
                       "type": "object"
-                    },
-                    "orgId": {
-                      "type": "string"
                     },
                     "createdById": {
                       "type": "string"
@@ -1589,9 +1583,6 @@
                     "content": {
                       "type": "object"
                     },
-                    "orgId": {
-                      "type": "string"
-                    },
                     "createdById": {
                       "type": "string"
                     },
@@ -2017,9 +2008,6 @@
                     "content": {
                       "type": "object"
                     },
-                    "orgId": {
-                      "type": "string"
-                    },
                     "createdById": {
                       "type": "string"
                     },
@@ -2189,9 +2177,6 @@
                       "type": "string"
                     },
                     "templateId": {
-                      "type": "string"
-                    },
-                    "orgId": {
                       "type": "string"
                     },
                     "createdById": {
@@ -2407,9 +2392,6 @@
                     "templateId": {
                       "type": "string"
                     },
-                    "orgId": {
-                      "type": "string"
-                    },
                     "createdById": {
                       "type": "string"
                     },
@@ -2577,9 +2559,6 @@
                     "templateId": {
                       "type": "string"
                     },
-                    "orgId": {
-                      "type": "string"
-                    },
                     "createdById": {
                       "type": "string"
                     },
@@ -2716,9 +2695,6 @@
                       "type": "string"
                     },
                     "templateId": {
-                      "type": "string"
-                    },
-                    "orgId": {
                       "type": "string"
                     },
                     "createdById": {
