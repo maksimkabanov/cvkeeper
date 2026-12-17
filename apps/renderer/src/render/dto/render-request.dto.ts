@@ -10,6 +10,7 @@ import {
   MaxLength,
   ValidateNested,
 } from 'class-validator';
+import { RESUME_FONTS, type ResumeFont } from '../../fonts/fonts';
 import { RESUME_LANGUAGES, type ResumeLanguage } from '../labels';
 import { HEX_COLOR, TAG_STYLES, type TagStyle } from '../settings';
 
@@ -35,6 +36,15 @@ export class RenderSettingsDto {
   @IsOptional()
   @IsBoolean()
   showSkillLevel?: boolean;
+
+  @ApiPropertyOptional({
+    enum: RESUME_FONTS,
+    default: 'arial',
+    description: 'Font of the whole page',
+  })
+  @IsOptional()
+  @IsIn(RESUME_FONTS)
+  font?: ResumeFont;
 
   @ApiPropertyOptional({ enum: RESUME_LANGUAGES, default: 'en' })
   @IsOptional()

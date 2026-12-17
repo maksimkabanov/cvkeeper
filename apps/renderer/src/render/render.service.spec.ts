@@ -24,9 +24,9 @@ describe('RenderService', () => {
       expect(html).toContain('Alex Morgan');
       expect(html).toContain('Report Viewer');
       expect(html).toContain('Content-Security-Policy');
-      // System fonts only: the page looks the same saved to a file or opened
+      // A system font by default: the page looks the same saved to a file or opened
       // where the font route is out of reach.
-      expect(html).toContain("font-family: Arial, 'Liberation Sans'");
+      expect(html).toContain("--font: Arial, 'Liberation Sans'");
       expect(html).not.toContain('@font-face');
       expect(html).not.toContain('/api/render/fonts/');
       // The paginator and its page styles are inlined.
@@ -156,6 +156,24 @@ describe('RenderService', () => {
     expect(html).toContain('--accent: #123456');
     expect(html).toContain('cv--tags-plain');
   });
+
+  it.each(['classic', 'highlight', 'simple'])(
+    'sets "%s" in the requested font',
+    (templateId) => {
+      const html = service.render({
+        templateId,
+        settings: { font: 'roboto' },
+        data: SAMPLE_RESUME,
+      });
+      expect(html).toContain('--font: Roboto,');
+      expect(html).toContain('@font-face');
+      // The template names no font of its own.
+      const css = library.get(templateId)?.css ?? '';
+      expect(css.match(/font-family:[^;]*/g)).toEqual([
+        'font-family: var(--font)',
+      ]);
+    },
+  );
 
   it('renders headings in the requested language', () => {
     const html = service.render({

@@ -175,6 +175,14 @@ describe('renderer HTTP', () => {
       .expect(404);
   });
 
+  it('rejects an unknown font', async () => {
+    await request(server())
+      .post('/api/render/preview')
+      .set('Authorization', `Bearer ${token()}`)
+      .send({ templateId: 'classic', settings: { font: 'comic' }, data: {} })
+      .expect(400);
+  });
+
   it('serves template fonts to the sandboxed preview', async () => {
     const response = await request(server())
       .get('/api/render/fonts/roboto/roboto-latin-400-normal.woff2')

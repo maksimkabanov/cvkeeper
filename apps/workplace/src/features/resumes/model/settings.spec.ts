@@ -47,9 +47,10 @@ describe("templateText", () => {
 });
 
 describe("offers", () => {
-  it("knows what a template offers; skill levels and language always", () => {
+  it("knows what a template offers; skill levels, font and language always", () => {
     expect(offers(simple, "accentColor")).toBe(false);
     expect(offers(simple, "language")).toBe(true);
+    expect(offers(simple, "font")).toBe(true);
     expect(offers(simple, "showSkillLevel")).toBe(true);
     expect(offers(classic, "showPhoto")).toBe(true);
   });
@@ -64,6 +65,7 @@ describe("resolveSettings", () => {
       accentColor: "#0f766e",
       showPhoto: true,
       showSkillLevel: false,
+      font: "arial",
       language: "ru",
     });
   });
@@ -72,15 +74,16 @@ describe("resolveSettings", () => {
     expect(
       resolveSettings(
         simple,
-        { accentColor: "#0f766e", showPhoto: true, showSkillLevel: true },
+        { accentColor: "#0f766e", showPhoto: true, showSkillLevel: true, font: "inter" },
         "es",
       ),
     ).toEqual({
       tagStyle: "plain",
       accentColor: "#1f2937",
       showPhoto: false,
-      // Every template takes skill levels.
+      // Every template takes skill levels and a font.
       showSkillLevel: true,
+      font: "inter",
       language: "es",
     });
   });
@@ -92,10 +95,11 @@ describe("settingsToSave", () => {
       settingsToSave(simple, {
         accentColor: "#0f766e",
         showSkillLevel: true,
+        font: "times",
         language: "ru",
         showPhoto: undefined,
       }),
-    ).toEqual({ showSkillLevel: true, language: "ru" });
+    ).toEqual({ showSkillLevel: true, font: "times", language: "ru" });
   });
 });
 

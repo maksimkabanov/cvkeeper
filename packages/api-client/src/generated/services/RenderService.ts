@@ -24,6 +24,10 @@ export class RenderService {
                  * Show the level of each skill after its name
                  */
                 showSkillLevel?: boolean;
+                /**
+                 * Font of the whole page
+                 */
+                font?: 'arial' | 'times' | 'roboto' | 'inter';
                 language?: 'en' | 'es' | 'ru';
             };
             /**
@@ -72,6 +76,10 @@ export class RenderService {
                  * Show the level of each skill after its name
                  */
                 showSkillLevel?: boolean;
+                /**
+                 * Font of the whole page
+                 */
+                font?: 'arial' | 'times' | 'roboto' | 'inter';
                 language?: 'en' | 'es' | 'ru';
             };
             /**

@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PAGE_CSS } from '@repo/resume-paginator';
 import { readFileSync } from 'node:fs';
+import { fontCss } from '../fonts/fonts';
 import { TemplateLibrary } from '../templates/template-library';
 import type { RenderRequestDto } from './dto/render-request.dto';
 import { resolveSettings } from './settings';
@@ -80,7 +81,7 @@ export class RenderService {
 <meta http-equiv="Content-Security-Policy" content="${CSP}">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escapeHtml(title)}</title>
-<style>${inline(template.fontCss, 'style')}</style>
+<style>${inline(fontCss(settings.font), 'style')}</style>
 <style>${inline(PAGE_CSS, 'style')}</style>
 <style>:root { --accent: ${settings.accentColor}; }</style>
 <style>${inline(template.css, 'style')}</style>

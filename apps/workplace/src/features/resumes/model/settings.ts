@@ -38,6 +38,17 @@ export type ResumeLanguage = (typeof RESUME_LANGUAGES)[number];
 
 export const TAG_STYLES = ["plain", "pill"] as const;
 
+export const RESUME_FONTS = ["arial", "times", "roboto", "inter"] as const;
+export type ResumeFont = (typeof RESUME_FONTS)[number];
+
+/** Names of the fonts, the same in every language. */
+export const FONT_NAMES: Record<ResumeFont, string> = {
+  arial: "Arial",
+  times: "Times New Roman",
+  roboto: "Roboto",
+  inter: "Inter",
+};
+
 /** Each language named in itself, for the language picker. */
 export const LANGUAGE_NAMES: Record<ResumeLanguage, string> = {
   en: "English",
@@ -48,7 +59,7 @@ export const LANGUAGE_NAMES: Record<ResumeLanguage, string> = {
 export type SettingKey = keyof ResumeSettings;
 
 /** Settings every template takes, whether it lists them or not. */
-const UNIVERSAL: SettingKey[] = ["showSkillLevel", "language"];
+const UNIVERSAL: SettingKey[] = ["showSkillLevel", "font", "language"];
 
 /** The renderer's base defaults (apps/renderer/src/render/settings.ts). */
 const BASE_DEFAULTS = {
@@ -57,6 +68,7 @@ const BASE_DEFAULTS = {
   showPhoto: false,
   showSkillLevel: false,
 } as const;
+const DEFAULT_FONT: ResumeFont = "arial";
 
 export const isResumeLanguage = (value: unknown): value is ResumeLanguage =>
   (RESUME_LANGUAGES as readonly unknown[]).includes(value);
@@ -92,6 +104,7 @@ export function resolveSettings(
     accentColor: pick("accentColor"),
     showPhoto: pick("showPhoto"),
     showSkillLevel: pick("showSkillLevel"),
+    font: own.font ?? DEFAULT_FONT,
     language: isResumeLanguage(own.language) ? own.language : fallbackLanguage,
   };
 }

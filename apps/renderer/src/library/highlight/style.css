@@ -8,7 +8,7 @@
 }
 
 .cv {
-  font-family: Arial, 'Liberation Sans', sans-serif;
+  font-family: var(--font);
   font-size: 9.5pt;
   line-height: 1.5;
   color: #1f2328;

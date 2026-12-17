@@ -511,6 +511,7 @@
     "templateLabel": "Plantilla",
     "unknownTemplate": "La plantilla guardada ya no está disponible. Elige otra.",
     "settingsTitle": "Ajustes",
+    "font": "Fuente",
     "accentColor": "Color de acento",
     "tagStyle": "Habilidades y tecnologías",
     "tagStylePlain": "Texto",

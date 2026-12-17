@@ -10,6 +10,7 @@ describe("parsePrintChoice", () => {
         showSkillLevel: true,
         accentColor: "#0f766e",
         tagStyle: "pill" as const,
+        font: "roboto" as const,
         language: "es" as const,
       },
     };
@@ -28,6 +29,7 @@ describe("parsePrintChoice", () => {
         showPhoto: true,
         accentColor: "red",
         tagStyle: "bubble",
+        font: "comic",
         language: "de",
         // A setting of an earlier version, still stored in browsers.
         splitText: true,

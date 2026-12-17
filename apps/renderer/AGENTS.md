@@ -16,8 +16,8 @@ Repository-wide rules are in the root `AGENTS.md`.
 - `GET /api/render/sample`: the sample resume (`src/render/sample-resume.ts`) as JSON, which the workplace's templates
   page shows every template with. These four need an access token (`CommonJwtAuthGuard`).
 - `GET /api/render/fonts/:family/:file`: font files of `@fontsource` packages, public, with CORS `*` (the preview runs in a
-  sandboxed iframe with an opaque origin). Excluded from Swagger. No built-in template uses it now (see Templates); it
-  stays for the font choice planned in `docs/roadmap.md`.
+  sandboxed iframe with an opaque origin). Excluded from Swagger. The
+  `font` setting uses it (see Templates).
 
 ## How a page is built
 
@@ -26,8 +26,8 @@ Repository-wide rules are in the root `AGENTS.md`.
   only http(s)/mailto/tel links and https or PNG/JPEG `data:` photos. It also names the country of
   `basics.location.countryCode` in the resume language and makes a `tel:` link of the phone.
 - `src/render/settings.ts`: a setting the template does not offer in its `meta.json` gets the base default, whatever was
-  requested; `showSkillLevel` and `language` apply to every template.
-- `RenderService` inlines the template's fonts, `PAGE_CSS` and the browser script of `@repo/resume-paginator`, the
+  requested; `showSkillLevel`, `font` and `language` apply to every template.
+- `RenderService` inlines the CSS of the chosen font, `PAGE_CSS` and the browser script of `@repo/resume-paginator`, the
   accent colour as `--accent`, a CSP that allows no requests other than fonts and the photo, and the filled template
   inside `.pg-page.pg-measure > .pg-body`. The script then copies it onto pages and posts
   `{ type: "cvkeeper:paginated", pages, height }` to the parent window.
@@ -42,6 +42,8 @@ Repository-wide rules are in the root `AGENTS.md`.
 - The printed page has no network: it is opened at `http://print.invalid/` and every request is answered in-process
   (`print-requests.ts`): the document, font files from disk, nothing else. So resume data cannot make the server fetch
   a URL, and an https photo is left out of the PDF (the workplace stores photos as `data:` URLs). Keep it that way.
+- Chromium starts with `--font-render-hinting=none`: hinting on Linux changes the widths of characters, which moved
+  paragraphs to another page than in the preview.
 - `Dockerfile` (built from the repository root) installs production dependencies and Playwright's Chromium with its
   system libraries (Debian, not Alpine) and runs as `node` on port 3004; run it with `init: true` / `--init` so
   Chromium's child processes are reaped. It builds with `pnpm --filter "renderer..."`, not turbo: the root `turbo.json`
@@ -56,15 +58,21 @@ Repository-wide rules are in the root `AGENTS.md`.
 
 ## Templates
 
-- One folder per template in `src/library/<id>/`: `meta.json` (id, font variants per family, offered settings with
+- One folder per template in `src/library/<id>/`: `meta.json` (id, offered settings with
   defaults), `template.hbs`, `style.css` and `locales/<language>.json` with `{ name, description }` for every language
   of `RESUME_LANGUAGES`. The folder name is the id. Adding a template means adding its folder: there is no other
   registry. A missing or blank locale fails the service at startup. `nest-cli.json` copies the folder to
   `dist/library`.
-- Built-in templates use system fonts (`Arial, 'Liberation Sans', sans-serif`, with `"fonts": {}` in `meta.json`), so the
-  HTML needs no font files and looks the same saved to a file or opened on another host. The Docker image has no Arial:
-  it prints with Liberation Sans, which Playwright's `--with-deps` installs and whose characters are as wide, so lines
-  and pages break as in the preview. Arial has only regular and bold: weights 500 and 600 show as those two.
+- The font is the `font` setting (`src/fonts/fonts.ts`), the same list in the api's `ResumeSettingsDto` and the
+  workplace's `settings.ts`: change all three together. A template never names a font: its `style.css` uses `var(--font)`.
+  - Arial (default) and Times New Roman are system fonts, so the HTML needs no font files and looks the same saved to a
+    file or opened on another host. The Docker image has neither: it prints with Liberation Sans and Serif, which
+    Playwright's `--with-deps` installs and whose characters are as wide, so lines and pages break as in the preview.
+    They have only regular and bold: weights 500 and 600 show as those two.
+  - Roboto and Inter load from the font route in the weights of `VARIANTS`; a template that needs another weight adds it there.
+  - A new font needs Latin and Cyrillic letters, and either a package of files or a stand-in of the same width in the
+    image. Print the sample with every template and check it with `pdffonts` and `pdftotext`.
+- A saved resume stores the font's id: never rename or remove one without migrating those rows.
 - A template id is stored in saved resumes (api `Resume.templateId`): never rename or delete a template folder
   without migrating those rows.
 - Templates are loaded once when `NODE_ENV=production`, otherwise read again on every request, so edits show up
