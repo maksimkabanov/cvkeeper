@@ -12,6 +12,11 @@ import { AuthGuard, useAuth } from "./auth-guard";
 import { useTranslation } from "@repo/i18n";
 import { mayLeave } from "../features/unsaved/ask-to-leave";
 
+/** The last merged pull request in this build (set by CI), or "dev" for a build made elsewhere. */
+const APP_VERSION = import.meta.env.VITE_APP_VERSION
+  ? `v${import.meta.env.VITE_APP_VERSION}`
+  : "dev";
+
 type WorkplaceShellProps = {
   children: React.ReactNode;
 };
@@ -112,8 +117,8 @@ function WorkplaceLayout({ children }: WorkplaceShellProps) {
 
   return (
     <div className="flex min-h-screen flex-col md:flex-row">
-      <aside className="border-b border-border/60 bg-muted/20 md:sticky md:top-0 md:h-screen md:w-56 md:shrink-0 md:overflow-y-auto md:border-b-0 md:border-r">
-        <div className="flex h-14 items-center gap-2 border-b border-border/40 px-4 md:h-16">
+      <aside className="border-b border-border/60 bg-muted/20 md:sticky md:top-0 md:flex md:h-screen md:w-56 md:shrink-0 md:flex-col md:overflow-y-auto md:border-b-0 md:border-r">
+        <div className="flex h-14 shrink-0 items-center gap-2 border-b border-border/40 px-4 md:h-16">
           <a
             href="/"
             className="flex items-center gap-2 rounded-sm transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -158,10 +163,18 @@ function WorkplaceLayout({ children }: WorkplaceShellProps) {
           <AccountLink className="w-full" />
           <LogoutButton className="w-full" />
         </div>
+
+        <p className="mt-auto hidden px-7 pb-4 text-xs text-muted-foreground md:block">
+          {APP_VERSION}
+        </p>
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
         <main className="flex-1 p-4 sm:p-6">{children}</main>
+        {/* Phones only: on wider screens some pages fill the window exactly, so it is in the sidebar */}
+        <footer className="px-4 pb-4 text-center text-xs text-muted-foreground md:hidden">
+          {APP_VERSION}
+        </footer>
       </div>
     </div>
   );
