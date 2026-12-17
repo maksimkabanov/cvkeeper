@@ -32,22 +32,28 @@ describe('ClaudeResumeExtractor', () => {
     expect(extractor.enabled).toBe(true);
   });
 
-  it('sends the file and returns the resume without blanks', async () => {
-    create.mockResolvedValue(
-      answer({
-        isResume: true,
-        resume: {
-          basics: { name: ' Jane Doe ', email: '', location: { city: '' } },
-          work: [{ id: 'w1', name: 'Acme', highlights: ['Led', ' '] }],
-          projects: [],
-        },
-      }),
-    );
+  it('sends the file and joins the parts of the resume without blanks', async () => {
+    create
+      .mockResolvedValueOnce(
+        answer({
+          isResume: true,
+          resume: {
+            basics: { name: ' Jane Doe ', email: '', location: { city: '' } },
+            work: [{ id: 'w1', name: 'Acme', highlights: ['Led', ' '] }],
+            projects: [],
+          },
+        }),
+      )
+      .mockResolvedValueOnce(
+        answer({ isResume: true, resume: { skills: [{ name: 'Go' }] } }),
+      );
 
     await expect(extractor.read(PDF)).resolves.toEqual({
       basics: { name: 'Jane Doe' },
       work: [{ id: 'w1', name: 'Acme', highlights: ['Led'] }],
+      skills: [{ name: 'Go' }],
     });
+    expect(create).toHaveBeenCalledTimes(2);
     const [request] = create.mock.calls[0] as [
       Anthropic.MessageCreateParamsNonStreaming,
     ];
@@ -77,7 +83,7 @@ describe('ClaudeResumeExtractor', () => {
     await expect(extractor.read(PDF)).rejects.toMatchObject({ problem });
   });
 
-  it('blames the file for a 400 and nothing else', async () => {
+  it('blames the file for a 400 of the check and nothing else', async () => {
     const error = (status: number) =>
       Anthropic.APIError.generate(status, undefined, 'no', new Headers());
 
@@ -89,6 +95,11 @@ describe('ClaudeResumeExtractor', () => {
     countTokens.mockRejectedValueOnce(error(402));
     await expect(extractor.read(PDF)).rejects.toBeInstanceOf(
       Anthropic.APIError,
+    );
+
+    create.mockRejectedValue(error(400));
+    await expect(extractor.read(PDF)).rejects.toBeInstanceOf(
+      Anthropic.BadRequestError,
     );
   });
 });

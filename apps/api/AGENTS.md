@@ -47,7 +47,8 @@ and left out of Swagger.
 
 - `src/resume-import` stores and logs nothing of a file or its text. Only `ResumeExtractor` knows the model's provider.
 - Without `ANTHROPIC_API_KEY` the feature is off; the server gets the key only once the privacy policy names Anthropic.
-- `EXTRACTION_SCHEMA` has only fields of `JsonResumeDto`, all required (the API limits optional ones). The model's
+- `EXTRACTION_PARTS` have only fields of `JsonResumeDto`, all required (the API limits optional ones). After changing
+  them, read a file with the real API: it refuses a format that is too large, and no test shows it. The model's
   values are not validated here: the client repairs them as it does for an imported document, and saving validates.
 - `RESUME_FILE_MAX_BYTES` and `READ_TIMEOUT_MS` have their counterparts in both gateway configs, and the timeout in
   `stop_grace_period` of `deploy/docker-compose.yml`: change them together.

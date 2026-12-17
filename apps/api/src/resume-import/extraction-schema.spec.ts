@@ -2,7 +2,7 @@ import { JsonResumeDto } from '../profile-data/dto/json-resume.dto';
 import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
 import {
-  EXTRACTION_SCHEMA,
+  EXTRACTION_PARTS,
   withoutBlanks,
   withValidLinks,
 } from './extraction-schema';
@@ -31,10 +31,15 @@ function sample(schema: Schema, name = ''): unknown {
   return 'w1';
 }
 
-describe('EXTRACTION_SCHEMA', () => {
+describe('EXTRACTION_PARTS', () => {
   it('has only fields that a profile accepts', () => {
-    const { resume } = (EXTRACTION_SCHEMA as Schema).properties!;
-    const document = plainToInstance(JsonResumeDto, sample(resume));
+    const sections = EXTRACTION_PARTS.map(({ schema }) =>
+      sample((schema as Schema).properties!.resume),
+    );
+    const document = plainToInstance(
+      JsonResumeDto,
+      Object.assign({}, ...sections),
+    );
 
     expect(
       validateSync(document, { whitelist: true, forbidNonWhitelisted: true }),

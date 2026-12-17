@@ -337,15 +337,16 @@ Turns an uploaded resume (PDF or DOCX) into JSON Resume for a new profile. It is
 The rules below hold for both steps unless they name the queue or stored files.
 
 - **External model, not local:** the server has no memory to spare for one (see constraints). Claude Haiku 5.5 reads a
-  PDF directly and answers in a fixed JSON schema (structured outputs); at roughly 3–6k input and 2–3k output tokens a
-  resume costs about $0.002. The privacy policy must name the provider as a processor of uploaded resumes.
+  PDF directly and answers in a fixed JSON schema (structured outputs); it refuses a format for the
+  whole resume as too large, so the file is sent twice, for two groups of sections. Measured on made-up resumes of 1–2
+  pages: 8–16k input and 2–4k output tokens, $0.002–0.004 and 8–13 s a file. The privacy policy must name the provider as a processor of uploaded resumes.
 - A `ResumeExtractor` interface keeps the provider replaceable (for example by a local OpenAI-compatible server on
   other hardware).
 - Step 2: a `PARSE` job in the queue with global concurrency 1. The model's values may break
   the rules of a profile: step 1 repairs them in the workplace as for an imported document, and saving validates them.
 - A single upload becomes a draft profile the user reviews in the editor before saving.
 - **Upload limits** (defaults; per plan in item 2): a file is PDF or DOCX (checked by content, not extension), up to
-  5 MB and about 10 pages (counted as 60,000 input tokens, so no PDF parser meets an unknown file); one upload holds up to 20 files and 50 MB; pending files of an account up to 200 MB. Files
+  5 MB and about 10 pages (counted as 30,000 input tokens, so no PDF parser meets an unknown file); one upload holds up to 20 files and 50 MB; pending files of an account up to 200 MB. Files
   over a limit are refused at upload with a reason each. The upload endpoint gets its own body limit at the gateway;
   the global 1 MB stays.
 - Step 2: the stored file is deleted right after parsing, whatever the result.
