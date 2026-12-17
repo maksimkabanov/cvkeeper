@@ -10,6 +10,16 @@ const nextConfig = {
       },
     ];
   },
+  async redirects() {
+    return [
+      {
+        // Where password managers send a user to change a saved password
+        source: "/.well-known/change-password",
+        destination: "/workplace/account",
+        permanent: false,
+      },
+    ];
+  },
   async rewrites() {
     return [
       // In dev the gateway sends /workplace to web, which forwards it to the
