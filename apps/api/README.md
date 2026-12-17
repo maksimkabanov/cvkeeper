@@ -10,8 +10,9 @@ The core API: profiles (JSON Resume documents) and resumes. NestJS, Prisma, Post
   instead of being dropped, so nobody loses data without noticing.
 - **Save conflicts.** `PATCH` takes the `updatedAt` the edit started from. The check, the write and the answer are one
   statement, so two saves of the same version cannot both pass; the second gets a 409.
-- **Profile limit.** A user holds 10 profiles. New ones take an advisory lock per user first, so parallel requests
-  cannot pass the limit together.
+- **Limits.** One service, `Entitlements`, knows what a user may do, so plans can be added in one place; today everyone
+  has the same limits, such as 10 profiles. A check takes an advisory lock per user first, so parallel requests cannot
+  pass a limit together. A limit over time counts from the first use, not from the start of a calendar week or month.
 - **Lists.** Paged by a cursor on `(updatedAt, id)` with a matching index. Summary fields are read out of the JSONB
   document in SQL; the document and the photo stay in the database.
 - **Find and replace.** A preview lists every match, then the chosen ones change in one transaction. If a profile was

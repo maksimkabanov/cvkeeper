@@ -126,6 +126,13 @@ exports.Prisma.UserScalarFieldEnum = {
   deletedAt: 'deletedAt'
 };
 
+exports.Prisma.UsageCounterScalarFieldEnum = {
+  userId: 'userId',
+  metric: 'metric',
+  periodStart: 'periodStart',
+  value: 'value'
+};
+
 exports.Prisma.ProfileDataScalarFieldEnum = {
   id: 'id',
   title: 'title',
@@ -175,6 +182,7 @@ exports.Prisma.JsonNullValueFilter = {
 
 exports.Prisma.ModelName = {
   User: 'User',
+  UsageCounter: 'UsageCounter',
   ProfileData: 'ProfileData',
   Resume: 'Resume'
 };

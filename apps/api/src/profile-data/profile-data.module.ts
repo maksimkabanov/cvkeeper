@@ -1,11 +1,12 @@
 import { Module } from '@nestjs/common';
+import { EntitlementsModule } from '../entitlements/entitlements.module';
 import { UsersModule } from '../users/users.module';
 import { ProfileDataService } from './profile-data.service';
 import { ProfileDataController } from './profile-data.controller';
 import { ReplaceTextService } from './replace-text.service';
 
 @Module({
-  imports: [UsersModule],
+  imports: [EntitlementsModule, UsersModule],
   controllers: [ProfileDataController],
   providers: [ProfileDataService, ReplaceTextService],
   exports: [ProfileDataService],

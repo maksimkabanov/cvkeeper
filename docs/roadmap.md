@@ -81,8 +81,9 @@ Needed only before item 8, so it waits for it.
 
 Limits are enforced from the first feature that needs them; payments come later (item 12). Until then a plan is
 assigned by hand. Work that lands before this item (file reading, presets) uses fixed limits, the same for everyone;
-the file reading counter is the first metric of `UsageCounter`. Two fixed limits exist already and move into the plans:
-10 profiles per user and 30 PDFs an hour per user.
+the file reading counter is the first metric of `UsageCounter`. `Entitlements` of `api` exists already with the limits of
+Free for everyone (10 profiles, 1 parse in 7 days); one more fixed limit, 30 PDFs an hour per user, is in `renderer`,
+which has no database.
 
 ```
 Plan:         code, audience (INDIVIDUAL | COMPANY), limits Json
@@ -90,10 +91,10 @@ Subscription: ownerId, planCode, status, periodStart, periodEnd
 UsageCounter: ownerId, metric, periodStart, value
 ```
 
-- One service, `Entitlements.assert(ownerId, metric, amount)`, used by every feature. A refusal is a structured error
-  (`LIMIT_REACHED`, `metric`, `limit`) that the workplace turns into an upgrade prompt.
+- One service, `Entitlements`, used by every feature; plans change only its `limitsOf`. A refusal is a structured error
+  (`LIMIT_REACHED`, `metric`, `limit`, and `availableAt` for a limit over time) that the workplace turns into an upgrade prompt.
 - **Stock limits** (profiles, presets, custom templates, fonts, employees, managers, storage) are counted from the
-  tables. **Flow limits** (prints, parses per month) use `UsageCounter`, incremented in the same transaction that
+  tables. **Flow limits** (prints, parses) use `UsageCounter`, incremented in the same transaction that
   creates the job and given back when the job fails.
 - Hourly and daily caps on parsing stay as abuse protection on top of the monthly quota.
 
@@ -107,7 +108,7 @@ Starting limits (accepted as a first draft, to be tuned):
 | Employees / managers          | —      | —              | 50 / 5      | 500 / 25     |
 | Prints per month              | 20     | 300            | 2000        | 20000        |
 | Print batch size              | 1      | 20             | 50          | 100          |
-| Parses per month              | 3      | 50             | 300         | 3000         |
+| Parses per month              | 1 a week | 50           | 300         | 3000         |
 | Storage                       | 100 MB | 1 GB           | 5 GB        | 20 GB        |
 
 ## 3. Template presets
@@ -327,7 +328,7 @@ Companies upload their own fonts and use them in presets and custom templates.
 Turns an uploaded resume (PDF or DOCX) into JSON Resume for a new profile. It is built in two steps:
 
 1. **One PDF, without the queue (stage 0).** An ordinary request to `api`: the file stays in memory and is never stored,
-   one file is read at a time, and the result opens in the editor as a draft. A fixed monthly limit per account and
+   one file is read at a time, and the result opens in the editor as a draft. The weekly limit of Free and
    the hourly and daily caps apply from the start. The gateway's read timeout for this route must cover the model's
    answer. The privacy policy names the model provider before this step is released.
 2. **Through the queue (with item 11).** Reading becomes a `PARSE` job, which batch uploads need. DOCX comes here at

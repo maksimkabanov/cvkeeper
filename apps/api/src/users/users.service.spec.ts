@@ -11,11 +11,13 @@ describe('UsersService', () => {
   const user = { upsert: jest.fn() };
   const resume = { deleteMany: jest.fn() };
   const profileData = { deleteMany: jest.fn() };
+  const usageCounter = { deleteMany: jest.fn() };
   const $executeRaw = jest.fn();
   const prisma = {
     user,
     resume,
     profileData,
+    usageCounter,
     $executeRaw,
     $transaction: (run: (tx: unknown) => Promise<unknown>) => run(prisma),
   };
@@ -67,6 +69,9 @@ describe('UsersService', () => {
       const owned = { where: { createdById: USER } };
       expect(resume.deleteMany).toHaveBeenCalledWith(owned);
       expect(profileData.deleteMany).toHaveBeenCalledWith(owned);
+      expect(usageCounter.deleteMany).toHaveBeenCalledWith({
+        where: { userId: USER },
+      });
     });
 
     it('takes the lock first, and deletes resumes before their profiles', async () => {

@@ -24,7 +24,7 @@ import {
 } from '@nestjs/swagger';
 import { CommonJwtAuthGuard, CurrentUserId } from '@repo/common-auth';
 import { ProfileDataService } from './profile-data.service';
-import { LimitReachedDto } from './profile-limit';
+import { LimitReachedDto } from '../entitlements/limit-reached';
 import { ReplaceTextService } from './replace-text.service';
 import {
   CreateProfileDataDto,

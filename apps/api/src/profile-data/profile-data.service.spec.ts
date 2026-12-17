@@ -4,6 +4,9 @@ import {
   NotFoundException,
   UnauthorizedException,
 } from '@nestjs/common';
+import { Entitlements } from '../entitlements/entitlements.service';
+import { LimitReachedException } from '../entitlements/limit-reached';
+import { FREE_PLAN } from '../entitlements/plans';
 import { Prisma } from '../generated/client';
 import { Test } from '@nestjs/testing';
 import { PAGE_LIMIT_DEFAULT } from '../pagination/pagination';
@@ -11,7 +14,6 @@ import { PrismaService } from '../prisma.service';
 import { UsersService } from '../users/users.service';
 import { JsonResumeDto } from './dto/json-resume.dto';
 import { PROFILE_DATA_TITLE_MAX_LENGTH } from './dto/profile-data.dto';
-import { PROFILE_LIMIT, ProfileLimitException } from './profile-limit';
 import {
   copyTitle,
   likePattern,
@@ -56,6 +58,7 @@ describe('ProfileDataService', () => {
     const moduleRef = await Test.createTestingModule({
       providers: [
         ProfileDataService,
+        Entitlements,
         {
           provide: PrismaService,
           useValue: prisma,
@@ -95,7 +98,7 @@ describe('ProfileDataService', () => {
     });
 
     it('creates the last allowed record of a user', async () => {
-      profileData.count.mockResolvedValue(PROFILE_LIMIT - 1);
+      profileData.count.mockResolvedValue(FREE_PLAN.profiles - 1);
 
       await create();
 
@@ -106,18 +109,18 @@ describe('ProfileDataService', () => {
     });
 
     it('refuses a new record or a copy over it, naming the limit', async () => {
-      profileData.count.mockResolvedValue(PROFILE_LIMIT);
+      profileData.count.mockResolvedValue(FREE_PLAN.profiles);
 
       await expect(create()).rejects.toMatchObject({
         status: 403,
         response: {
           code: 'LIMIT_REACHED',
           metric: 'profiles',
-          limit: PROFILE_LIMIT,
+          limit: FREE_PLAN.profiles,
         },
       });
       await expect(service.duplicate(record.id, USER)).rejects.toBeInstanceOf(
-        ProfileLimitException,
+        LimitReachedException,
       );
       expect(profileData.create).not.toHaveBeenCalled();
     });
