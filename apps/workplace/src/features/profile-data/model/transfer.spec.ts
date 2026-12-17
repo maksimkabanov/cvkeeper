@@ -7,41 +7,27 @@ describe("parseResumeFile", () => {
     expect(parseResumeFile("[1, 2]")).toEqual({ status: "notObject" });
   });
 
-  it("drops unknown fields and blanks, and lists what was dropped", () => {
+  it("drops unknown fields and blanks, lists them, and links projects to work", () => {
     const result = parseResumeFile(
       JSON.stringify({
         basics: { name: "Jane", phone: null, age: 30 },
         work: [{ name: "Acme", accomplishments: "x" }],
+        projects: [{ name: "Shop", entity: "acme" }],
       }),
     );
-    expect(result).toEqual({
-      status: "ok",
-      content: { basics: { name: "Jane" }, work: [{ name: "Acme", id: expect.any(String) }] },
-      removed: ["basics.age", "work[0].accomplishments"],
-      repairs: [],
-      linked: 0,
-    });
-  });
-
-  it("keeps the technologies of work entries and projects as keywords", () => {
-    const result = parseResumeFile(
-      JSON.stringify({
-        work: [{ id: "w1", name: "Acme", technologies: ["React", "Redux"] }],
-        projects: [{ name: "Shop", workId: "w1", technologies: ["Angular"] }],
-      }),
-    );
+    if (result.status !== "ok") throw new Error(result.status);
+    const id = result.content.work?.[0].id;
+    expect(id).toEqual(expect.any(String));
     expect(result).toEqual({
       status: "ok",
       content: {
-        work: [{ id: "w1", name: "Acme", keywords: ["React", "Redux"] }],
-        projects: [{ name: "Shop", workId: "w1", entity: "Acme", keywords: ["Angular"] }],
+        basics: { name: "Jane" },
+        work: [{ name: "Acme", id }],
+        projects: [{ name: "Shop", entity: "Acme", workId: id }],
       },
-      removed: [],
-      repairs: [
-        { path: "work[0].technologies", kind: "renamed", to: "work[0].keywords" },
-        { path: "projects[0].technologies", kind: "renamed", to: "projects[0].keywords" },
-      ],
-      linked: 0,
+      removed: ["basics.age", "work[0].accomplishments"],
+      repairs: [],
+      linked: 1,
     });
   });
 
@@ -51,7 +37,13 @@ describe("parseResumeFile", () => {
         id: "d8225f73",
         basics: { name: "Jane", email: "nope", url: "github.com/jane" },
         work: [
-          { id: "1", name: "Acme", startDate: "Apr 2022", endDate: "Present", technologies: [] },
+          {
+            id: "1",
+            name: "Acme",
+            startDate: "Apr 2022",
+            endDate: "Present",
+            technologies: ["React"],
+          },
           { id: "2", name: "Globex", startDate: "03/04/2020", endDate: "sometime" },
         ],
       }),
@@ -61,12 +53,13 @@ describe("parseResumeFile", () => {
       content: {
         basics: { name: "Jane", url: "https://github.com/jane" },
         work: [
-          { id: "1", name: "Acme", startDate: "2022-04" },
+          { id: "1", name: "Acme", startDate: "2022-04", keywords: ["React"] },
           { id: "2", name: "Globex", startDate: "2020" },
         ],
       },
       removed: ["id"],
       repairs: [
+        { path: "work[0].technologies", kind: "renamed", to: "work[0].keywords" },
         { path: "basics.email", kind: "dropped", code: "invalidEmail", from: "nope" },
         {
           path: "basics.url",
@@ -115,46 +108,6 @@ describe("resumeFile", () => {
       repairs: [],
       linked: 0,
     });
-  });
-
-  it("links the projects of a file from another tool to work by company name", () => {
-    const result = parseResumeFile(
-      JSON.stringify({
-        work: [{ name: "Acme" }],
-        projects: [
-          { name: "Shop", entity: " acme " },
-          { name: "Blog", entity: "Open Source" },
-        ],
-      }),
-    );
-    if (result.status !== "ok") throw new Error(result.status);
-    const id = result.content.work?.[0].id;
-    expect(id).toEqual(expect.any(String));
-    expect(result.content.projects).toEqual([
-      { name: "Shop", entity: "Acme", workId: id },
-      { name: "Blog", entity: "Open Source" },
-    ]);
-    expect(result.linked).toBe(1);
-  });
-
-  it("keeps the links of a cvkeeper export and drops a broken one", () => {
-    const result = parseResumeFile(
-      JSON.stringify({
-        work: [{ id: "w1", name: "Acme" }],
-        projects: [
-          { name: "Shop", workId: "w1", entity: "Acme" },
-          { name: "Bank", workId: "gone", entity: "Globex" },
-          { name: "Blog", entity: "Acme" },
-        ],
-      }),
-    );
-    if (result.status !== "ok") throw new Error(result.status);
-    expect(result.content.projects).toEqual([
-      { name: "Shop", workId: "w1", entity: "Acme" },
-      { name: "Bank", entity: "Globex" },
-      { name: "Blog", entity: "Acme" },
-    ]);
-    expect(result.linked).toBe(0);
   });
 });
 

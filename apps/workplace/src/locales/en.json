@@ -27,7 +27,6 @@
     "toRegister": "Sign up here",
     "toLogin": "Sign in here",
     "backToHome": "Back to home",
-    "backToLogin": "Login",
     "errorInvalid": "Invalid email or password",
     "errorEmailExists": "An account with this email already exists",
     "errorGeneric": "Something went wrong. Please try again.",

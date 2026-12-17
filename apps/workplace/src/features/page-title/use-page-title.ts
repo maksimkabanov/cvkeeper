@@ -4,7 +4,7 @@ import { useTranslation } from "@repo/i18n";
 const SITE_NAME = "cvkeeper";
 
 /** The title of the browser tab on a page, in the form the pages of `apps/web` use. */
-export const pageTitle = (name: string) => `${name.trim()} | ${SITE_NAME}`;
+const pageTitle = (name: string) => `${name.trim()} | ${SITE_NAME}`;
 
 /**
  * Names the browser tab after the page. While the name is unknown (empty), and after the page is left, the tab has the

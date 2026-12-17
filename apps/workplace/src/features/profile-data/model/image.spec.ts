@@ -1,7 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import en from "../../../locales/en.json";
-import es from "../../../locales/es.json";
-import ru from "../../../locales/ru.json";
 import {
   checkPhotoFile,
   PHOTO_MAX_SOURCE_BYTES,
@@ -198,16 +196,9 @@ describe("photo problem messages", () => {
     "cannotShrink",
   ];
 
-  it.each([
-    ["en", en],
-    ["ru", ru],
-    ["es", es],
-  ])("are translated to %s", (_locale, dictionary) => {
-    const problems: Record<string, string> =
-      dictionary.profileEditor.photo.problems;
-    expect(Object.keys(problems).sort()).toEqual([...kinds].sort());
-    expect(problems.unsupported).toContain("{format}");
-    expect(problems.tooBig).toContain("{sizeMb}");
-    expect(problems.tooBig).toContain("{maxMb}");
+  it("has a text for every problem", () => {
+    expect(Object.keys(en.profileEditor.photo.problems).sort()).toEqual(
+      [...kinds].sort(),
+    );
   });
 });

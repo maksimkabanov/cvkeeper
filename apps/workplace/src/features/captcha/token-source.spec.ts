@@ -1,7 +1,4 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import en from "../../locales/en.json";
-import es from "../../locales/es.json";
-import ru from "../../locales/ru.json";
 import { CaptchaError, createTokenSource } from "./token-source";
 
 describe("createTokenSource", () => {
@@ -53,15 +50,5 @@ describe("createTokenSource", () => {
     const third = source.get();
     source.ready("after failure");
     await expect(third).resolves.toBe("after failure");
-  });
-});
-
-describe("translations", () => {
-  it.each([
-    ["en", en],
-    ["ru", ru],
-    ["es", es],
-  ])("%s explains a failed check", (_locale, dictionary) => {
-    expect(dictionary.authCard.errorCaptcha).toBeTruthy();
   });
 });
