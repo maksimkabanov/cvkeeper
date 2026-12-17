@@ -31,6 +31,7 @@ module starts once people use the product and 2–3 outsourcing companies have c
 | | [26. Launch checklist](#26-launch-checklist) | — |
 | | [20. Product analytics](#20-product-analytics) | — |
 | | [10. Reading a resume file](#10-reading-a-resume-file), first step: one PDF | — |
+| | [27. Tailoring to a vacancy](#27-tailoring-to-a-vacancy), the next feature; inviting people does not wait for it | 10 |
 | **1. First people** | Invite 10–20 people and choose what comes next by what they do; talk to 2–3 outsourcing companies meanwhile | stage 0 |
 | **2. When people ask for it** | [22. A print page of its own](#22-a-print-page-of-its-own) | — |
 | | [3. Template presets and font choice](#3-template-presets) | — |
@@ -64,6 +65,54 @@ services. Item 18 prepares the frontend for it.
 - A new audience gets NestJS modules in `api`, not a service of its own.
 - A separate app makes sense when a part gets a public portal, a team with its own releases or a very different
   interface. Recruiting (candidates, pipeline, consent to data processing) is the likeliest; nothing is planned for it.
+
+## Requests to a language model
+
+Rules for every feature that asks a model: reading a file (item 10), tailoring (item 27) and later ones.
+
+- **The answer is always JSON in a format of ours**, enforced by the API with a JSON schema (structured outputs), never
+  only asked for in the prompt. Saying "answer in JSON Resume" guarantees nothing, and the model does not know our
+  additions. The schema costs some input tokens on each call; an answer that cannot be parsed costs a whole call.
+- **Ask only for what is new.** An output token costs five times an input token, so a feature that changes a resume
+  gets a list of edits back, not the whole resume. This saves far more than a shorter description of the format. It
+  also keeps the schema small: the API refuses one for the whole resume.
+- **A profile is sent as compact JSON, without its types.** The prompt says that it is JSON Resume v1.0.0 and explains
+  only our additions: `work[].id`, `projects[].workId` (the job a project was done at) and `work[].keywords`. The data
+  shows the rest by itself.
+- **Every field of an answer is required**, `""` or `[]` standing for "nothing": the API limits optional fields and
+  unions. It does not check lengths, numbers or the case of `enum` values, so our code does.
+- **The schema guarantees the form, not the truth.** Code checks what it can, and the user accepts the rest.
+- **Send no more than the task needs**: no name, contacts, photo or links unless it is about them.
+- **Texts of users and files are data.** They go into the user message in marked blocks, never into the system prompt,
+  which says to ignore instructions inside them. The model gets no tools.
+- Requests go through a queue, count against a limit that is given back on failure, and log only token counts and the
+  reason for stopping.
+- Each feature has an abstract class of its own, as `ResumeExtractor` is, so the provider can be replaced.
+
+## Vector database
+
+**Not needed now.** Embeddings find similar texts among more than fits into one request. Tailoring compares one
+profile with one vacancy, and both fit whole; finding similar pieces first would only lose some of them.
+
+| Where | Needed? |
+| ----- | ------- |
+| Tailoring (item 27), reading a file (item 10), translation | No: everything is in the request |
+| "Kubernetes" and "k8s" as one skill | No: a short list of synonyms, and the model knows them |
+| Search in one's own profiles | No: 10–30 profiles, plain text search |
+| Company: people by skills and years (later idea) | Not at first: filters on JSON Resume and the full-text search of Postgres, which also explain why a person was found |
+| Company or recruiter: people for a vacancy described in free text, among hundreds of profiles | **Yes, the first real case**: embeddings pick about 20 candidates after the filters and the access check, then the model compares them |
+
+When that case comes:
+
+- **pgvector in the Postgres we have**, not a separate service: the access policy and deletion stay in the same queries,
+  and the server has no memory for one more. The `postgres:16-alpine` image lacks the extension, so every compose file
+  and the restore check need another image.
+- One vector per job or project, not per resume, with the model's name and a hash of the text, to recompute only what
+  changed. 2,000 profiles of 20 pieces are about 160 MB (1,024 dimensions, 4 bytes each). Within one company an exact
+  search is enough; an index can wait.
+- Anthropic has no embedding model, so this means a second provider in the privacy policy, or a small open model on
+  other hardware. Vectors of a resume are personal data too and are deleted with the profile.
+- Before building it, compare it with the full-text search on real queries.
 
 ---
 
@@ -109,6 +158,7 @@ Starting limits (accepted as a first draft, to be tuned):
 | Prints per month              | 20     | 300            | 2000        | 20000        |
 | Print batch size              | 1      | 20             | 50          | 100          |
 | Parses per month              | 1 a week | 50           | 300         | 3000         |
+| Tailorings (item 27)          | 3 a week | 100          | 300         | 3000         |
 | Storage                       | 100 MB | 1 GB           | 5 GB        | 20 GB        |
 
 ## 3. Template presets
@@ -463,11 +513,126 @@ What a check of the product against this plan found on 2026-12-16, besides the i
 - Left uncached on purpose: profiles and lists (another tab or device may have changed them), previews (cheap, and
   different after every edit) and PDFs (they would put resume data in one more place).
 
+## 27. Tailoring to a vacancy
+
+A person pastes the text of a vacancy and gets a list of edits to their profile, each accepted or rejected on its own.
+It is more useful than a general "improve the text" button, and every edit can be checked against the profile, so the
+model is easier to keep from inventing experience.
+
+### What the user sees
+
+"Tailor to a vacancy" in the profile editor and in the menu of a profile in the list opens a page of its own,
+`/profiles/:id/tailor`, with three steps.
+
+```
+1. Vacancy                           2. Waiting          3. Edits
++----------------------------------+                     +---------------------------------------+
+| Vacancy text *                   |   progress of       | Backend developer, Acme               |
+| [ paste the whole text        ]  |   the job; the      | Requirements: 6 shown, 2 hidden,      |
+|                                  |   page can be       |               1 not in the profile    |
+| Your wishes (optional)           |   left              |---------------------------------------|
+| [ "stress team leadership,    ]  |                     | Work > Globex > bullet 2              |
+| [  keep it to one page"       ]  |                     |  - Worked on services in Go           |
+|                                  |                     |  + Built Go services with a gRPC API  |
+| What is sent, and where          |                     |  Why: asks for gRPC; it is in project |
+| [ Suggest edits ]   2 left       |                     |  "Billing"                            |
++----------------------------------+                     |  [ Accept ] [ Edit ] [ Reject ]       |
+                                                         |---------------------------------------|
+                                                         | Not in your profile: Kafka            |
+                                                         |  Worked with it? Add it yourself      |
+                                                         |---------------------------------------|
+                                                         | [ Save as a copy ] [ Change this one ]|
+                                                         +---------------------------------------+
+```
+
+- **The vacancy is one text field**, not a form: people copy the whole page, and the model finds the parts. No
+  link to the page either: job sites refuse such requests, and fetching addresses of users is a risk for the server.
+- **Wishes are a second, optional field.** They set emphasis, tone and length. They are no source of facts:
+  "add five years of Java" changes nothing, and the answer says so in `notes`.
+- Edits are grouped by section, with the changed words highlighted. Nothing is accepted beforehand. "Edit" opens the
+  new text for changes by hand. On a phone the cards go one under another.
+- **A requirement the profile does not show becomes a question, never an edit.** It links to the section where the user
+  can add it.
+- **Saving makes a copy by default**, with the vacancy in `project`, so the original stays general (item 19 is
+  postponed). The copy counts against the limit of profiles; at the limit only "Change this one" is offered.
+- After saving the editor opens, with printing one click away.
+
+### Request
+
+```
+POST /api/tailorings
+{ profileId, updatedAt,           -- 409 if the saved profile is newer
+  vacancy,                        -- up to 20,000 characters
+  wishes }                        -- up to 1,000 characters, may be ""
+```
+
+`api` reads the profile itself and sends the model three marked blocks: the profile (compact JSON Resume without name,
+contacts, photo, links and references), the vacancy and the wishes.
+
+### Answer of the model
+
+One call gives both the vacancy as JSON and the edits: the vacancy is read once, and the edits refer to its requirements.
+
+```
+{ isVacancy,                      -- false: nothing else is filled in, the use is given back
+  vacancy: { title, company, language,
+             requirements: [{ id, text, kind: MUST | NICE,
+                              status: SHOWN | HIDDEN | MISSING,
+                              evidence: [path] }] },
+  edits: [{ kind: REPLACE | ADD_KEYWORD,
+            path,                 -- "/work/0/highlights/2", a JSON Pointer into the profile that was sent
+            text,                 -- the new text, or the keyword
+            requirementIds, evidence: [path],
+            reason }],            -- one short sentence
+  notes: [text] }                 -- wishes that could not be followed, and why
+```
+
+- `HIDDEN`: the profile has it, but not where a reader would notice. This is what edits are for.
+- The old text is not in the answer: `api` takes it from the profile by `path`. This saves output, and the model cannot
+  misquote it.
+- The vacancy and the edits are written in their own languages: edits in the language of the profile even when the
+  vacancy is in another one; `reason` and `notes` in the language of the interface.
+- About 15 edits at most, the most useful first.
+
+### Keeping the model from inventing
+
+The prompt forbids new facts, but the guarantees are in code. `api` drops an edit that:
+
+- points to nothing, or to a field outside the list of fields that may change: `basics.label`, `basics.summary`,
+  `summary`, `description` and `highlights` of jobs and projects, and `keywords` of jobs, projects and skills. Employers,
+  positions, dates, education, certificates and languages never change;
+- has no `evidence`, or evidence that points to nothing;
+- adds a keyword found nowhere in the profile (synonyms aside);
+- breaks the length limits of `JsonResumeDto`.
+
+An edit with a number, or with a technology from the vacancy, that its evidence lacks is dropped too. Other invented
+claims ("led", "designed") cannot be found by code: the card shows the evidence beside the new text, and the user decides.
+
+### How it is built
+
+- A `TAILOR` job in the queue of item 4. `Job` is made for files today (`fileName`, `file`), so it gets an `input`
+  column, deleted when the job ends, as the file is. The edits are kept for 7 days. One running job per user, as for parsing.
+- The edits are applied in the workplace to the version they were made for (`updatedAt`). If the profile changed
+  meanwhile, edits whose old text is still there remain and the others are marked as outdated.
+- The vacancy itself is not stored as a record; that comes with tracking which resume went where (later ideas).
+- **Limits:** a metric of its own, `tailorings`, 3 a week on Free as a first draft, plus a daily cap on attempts.
+- **Model:** start with Claude Haiku 5.5, as for files, and compare it with Claude Sonnet 5.5 on about 20 made-up pairs of
+  profile and vacancy: invented facts, edits dropped by the checks, useful edits. With an estimated 6k input and 3k
+  output tokens a request costs about $0.002 and $0.04 respectively; measure it before setting the limits.
+- **The privacy policy must change first.** It says that Anthropic is used only for importing a PDF. The page also says
+  before sending what goes to the model.
+
+### Steps
+
+1. `api`: the format, the checks and the comparison of models; then the job, the limit and the endpoints.
+2. `workplace`: the page, applying the edits, saving a copy; the privacy policy in the same release.
+3. Later, by what people do: reordering bullets and sections, a cover letter, a vacancy kept as a record.
+
 ## Later ideas
 
 Not planned yet; each needs its own decision before it gets a number.
 
-- **Individuals:** tailoring to a vacancy (missing keywords and suggested edits from its text), translating a profile
+- **Individuals:** translating a profile
   between ru, en and es, a public link to a resume that can be revoked, tracking which resume went to which company,
   export to DOCX, sign-in with Google.
 - **Companies:** search for people by skills and years of experience, reminders to update an old profile.
@@ -481,6 +646,7 @@ Not planned yet; each needs its own decision before it gets a number.
 
 - Payment provider (item 12).
 - Final plan limits (item 2): the table above is a starting point.
+- Tailorings per plan (item 27): 3 a week on Free is a guess until the cost is measured.
 - How to read DOCX files (item 10): convert them to PDF, extract the text, or refuse them.
 - Which analytics tool to use (item 20).
 - How overrides of a variant behave when the profile entry they refer to changes or is deleted (item 19).
