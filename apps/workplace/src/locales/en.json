@@ -533,8 +533,7 @@
     "previewFailed": "Could not render the example.",
     "loadFailed": "Could not load the templates",
     "retry": "Try again",
-    "use": "Print with this template",
-    "chosen": "Template chosen. Now press “Print” on the profile you need."
+    "use": "Print with this template"
   },
   "lists": {
     "loadMore": "Show more",
