@@ -256,7 +256,7 @@
       },
       {
         "question": "Can I import the resume I already have?",
-        "answer": "Yes, if it is a JSON Resume file. Reading PDF and Word files is not available yet: their text has to be entered or pasted into the fields."
+        "answer": "Yes. Import a PDF, and AI fills in a profile from it for you to check: one file a week, up to about 10 pages. A JSON Resume file can be imported at any time. Word files are not read: save them as a PDF first."
       },
       {
         "question": "Will an applicant tracking system read the PDF?",
@@ -303,7 +303,7 @@
         "paragraphs": [],
         "items": [
           "Account: your name, email address and whether it is confirmed. Of your password, only a hash.",
-          "Profiles and resumes: everything you enter or import, such as contacts, photo, work history and education, and the settings of your resumes.",
+          "Profiles and resumes: everything you enter or import, such as contacts, photo, work history and education, and the settings of your resumes. A PDF you import is read but not stored.",
           "Sign-in sessions and one-time email codes, as hashes with their dates. While you change your email, the new address is kept with its code.",
           "Technical logs: the time, requested address, result and browser type of requests, and errors. IP addresses are used to limit sign-in attempts; our sign-in service holds them in memory for about a minute."
         ]
@@ -311,7 +311,7 @@
       {
         "title": "What to leave out",
         "paragraphs": [
-          "A resume does not need information about your health, religion, political views, trade union membership, ethnic origin or sexual orientation. Please do not add it. If you add other people, such as references, make sure they agree."
+          "A resume does not need information about your health, religion, political views, trade union membership, ethnic origin or sexual orientation. Please do not add it. If you add other people, such as references, make sure they agree. The same goes for a PDF you import."
         ],
         "items": []
       },
@@ -321,21 +321,22 @@
           "We do not sell your data, show advertising or use your resumes to train AI models. We make no automated decisions about you."
         ],
         "items": [
-          "To provide the service you signed up for: your account, storing your profiles, and making previews and PDFs (performance of a contract, Article 6(1)(b) GDPR).",
+          "To provide the service you signed up for: your account, storing your profiles, and making previews and PDFs, and reading a resume file you import (performance of a contract, Article 6(1)(b) GDPR).",
           "To keep the service secure and working: logs, limits on attempts, the bot check at sign-up and backups (our legitimate interest, Article 6(1)(f) GDPR)."
         ]
       },
       {
         "title": "Who else processes it",
         "paragraphs": [
-          "The database is on a server run by the owner in Spain. Three companies process data for us:",
+          "The database is on a server run by the owner in Spain. Four companies process data for us:",
           "They may process data outside the European Economic Area, including in the United States. The safeguards the GDPR requires for this, such as the European Commission’s standard contractual clauses, are part of their data processing terms. We may also have to disclose data when the law requires it."
         ],
         "items": [
           "Cloudflare: all traffic between your browser and our server passes through its network, which also protects the site from attacks. It also stores our backups in the European Union, encrypted so that it cannot read them.",
           "Cloudflare Turnstile: when you open the sign-up form, it checks that you are not a bot. For this Cloudflare receives your IP address and technical details of your browser. We get only the result.",
           "Resend: delivers our emails, so it receives your email address and the text of the email.",
-          "Sentry: receives technical reports of errors in our services, stored in the European Union: the kind of error, the place in our code and the kind of request. We leave out your name, email address, IP address and the contents of your resumes."
+          "Sentry: receives technical reports of errors in our services, stored in the European Union: the kind of error, the place in our code and the kind of request. We leave out your name, email address, IP address and the contents of your resumes.",
+          "Anthropic: only when you import a PDF, its AI model Claude reads the file and returns the text for your profile. Anthropic receives the whole file, but not your account details. It does not train its models on it and deletes it within 30 days, or keeps it longer if the law or the enforcement of its usage policy requires that."
         ]
       },
       {

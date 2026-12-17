@@ -2086,6 +2086,10 @@
             "type": "boolean",
             "description": "False when reading files is switched off"
           },
+          "maxFileBytes": {
+            "type": "number",
+            "description": "Largest file in bytes"
+          },
           "limit": {
             "type": "number",
             "description": "Files the user may read in a period"
@@ -2106,6 +2110,7 @@
         },
         "required": [
           "enabled",
+          "maxFileBytes",
           "limit",
           "days",
           "remaining"

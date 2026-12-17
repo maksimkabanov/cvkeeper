@@ -105,7 +105,30 @@
     "retry": "Reintentar",
     "limitReached": "Una cuenta puede tener hasta {limit} perfiles. Elimina uno que ya no necesites para añadir otro.",
     "inUse": "Hay currículums que usan este perfil. Elimínalos o cámbialos a otros datos primero.",
-    "toResumes": "Abrir currículums"
+    "toResumes": "Abrir currículums",
+    "pdf": {
+      "import": "Importar PDF",
+      "title": "Perfil a partir de un PDF",
+      "text": "La IA lee tu currículum y rellena un perfil nuevo. Puede equivocarse, así que revisa el resultado. No se importan la foto ni los enlaces cuya dirección no está escrita.",
+      "privacy": "El archivo se envía a Anthropic, cuya IA lo lee. Nosotros no guardamos el archivo.",
+      "privacyLink": "Política de privacidad",
+      "choose": "Elegir un PDF",
+      "reading": "Leyendo el currículum. Suele tardar entre 10 y 20 segundos; si es largo, hasta un minuto. No cierres la página.",
+      "remaining": "Archivos que puedes leer ahora: {remaining}. El límite se renueva {days} días después de leer un archivo.",
+      "nextAt": "Podrás leer el siguiente archivo a partir del {date}.",
+      "notStored": "El currículum se ha leído, pero no se pudo guardar el perfil.",
+      "draftKept": "No se pierde nada mientras esta página siga abierta: no habrá que leer el archivo otra vez.",
+      "problems": {
+        "NOT_A_PDF": "Esto no es un PDF. Guarda el currículum como PDF e inténtalo de nuevo.",
+        "UNREADABLE": "No se pudo abrir este PDF. Puede estar dañado o protegido con contraseña.",
+        "TOO_LONG": "El archivo es demasiado largo: se pueden leer unas 10 páginas.",
+        "NOT_A_RESUME": "Esto no parece un currículum.",
+        "tooLarge": "El archivo es demasiado grande: se admiten hasta {size} MB.",
+        "limit": "Has agotado el límite. Podrás leer el siguiente archivo a partir del {date}.",
+        "attempts": "Demasiados intentos hoy. Inténtalo después del {date}.",
+        "failed": "Ahora no se pudo leer el archivo. Inténtalo más tarde."
+      }
+    }
   },
   "profileReplace": {
     "select": "Seleccionar",

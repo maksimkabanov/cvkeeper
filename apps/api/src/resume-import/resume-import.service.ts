@@ -39,6 +39,7 @@ export class ResumeImportService {
   async status(userId: string): Promise<ResumeImportStatusDto> {
     return {
       enabled: this.extractor.enabled,
+      maxFileBytes: RESUME_FILE_MAX_BYTES,
       ...(await this.entitlements.allowance(userId, 'parses')),
     };
   }

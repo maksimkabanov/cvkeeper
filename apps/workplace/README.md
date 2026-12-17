@@ -9,6 +9,8 @@ The app behind sign-in: profiles, the editor, templates, printing and the accoun
   such as links between jobs and projects, is left out of that text and kept.
 - **Import repairs.** A JSON file from another tool is not refused for its values. Dates, links and field names from other tools are repaired where possible, and the dialog lists
   every change and everything left out.
+- **PDF import.** `api` reads the file with an AI model; the result gets the same repairs and is stored as a new profile at
+  once, because a lost draft would cost the user the one reading a week. The button is hidden while `api` cannot read files.
 - **Conflicts.** If the profile was saved elsewhere, the text on the screen stays and the user picks: keep editing, load the
   stored version or overwrite it. An equal stored version counts as a save whose answer got lost.
 - **Unsaved changes.** Links, "back", a reload and closing the tab all ask first.
