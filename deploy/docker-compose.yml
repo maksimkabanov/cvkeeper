@@ -47,6 +47,9 @@ services:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       SCHEDULE: "@daily"
+      # -Z1 is the image's default. Uploaded files and drafts are kept for a short time only, so not in the dumps:
+      # the privacy policy says so.
+      POSTGRES_EXTRA_OPTS: '-Z1 --exclude-table-data=public."Job"'
       BACKUP_KEEP_DAYS: 7
       BACKUP_KEEP_WEEKS: 4
       BACKUP_KEEP_MONTHS: 6

@@ -11,8 +11,8 @@ import { ResumeExtractor, ResumeFileError } from './resume-extractor';
 const MODEL = 'claude-haiku-5-5';
 
 /**
- * All calls together. The gateway waits longer for this route
- * (`proxy_read_timeout`), and so does a deploy (`stop_grace_period`).
+ * All calls together. The lease of a job (`LEASE_SECONDS`) is longer, and so is
+ * the time a deploy gives the old container (`stop_grace_period`).
  */
 export const READ_TIMEOUT_MS = 60_000;
 

@@ -1,5 +1,5 @@
 import { generateKeyPairSync } from 'node:crypto';
-import { INestApplication, Logger } from '@nestjs/common';
+import { ConflictException, INestApplication } from '@nestjs/common';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
 import { sign } from 'jsonwebtoken';
@@ -9,12 +9,14 @@ import { AppModule } from '../app.module';
 import { configureApp } from '../configure-app';
 import { FREE_PLAN } from '../entitlements/plans';
 import { PrismaService } from '../prisma.service';
-import { ResumeExtractor, ResumeFileError } from './resume-extractor';
+import { ParseQueue } from './parse-queue';
+import { ResumeExtractor } from './resume-extractor';
 import { RESUME_FILE_MAX_BYTES } from './resume-import.service';
 
 const URL = '/api/resume-import';
 const PDF = Buffer.from('%PDF-1.7 test');
 const DRAFT = { basics: { name: 'Jane Doe' } };
+const JOB = { id: 'job-1', status: 'QUEUED', fileName: 'cv.pdf', position: 2 };
 
 const keys = generateKeyPairSync('rsa', {
   modulusLength: 2048,
@@ -22,68 +24,35 @@ const keys = generateKeyPairSync('rsa', {
   privateKeyEncoding: { type: 'pkcs8', format: 'pem' },
 });
 
-type Counter = { metric: string; periodStart: Date; value: number };
-type Key = { where: { userId_metric: { metric: string } } };
-
-/** The calls of one user's reading, over counters in memory. */
-function createInMemoryPrisma() {
-  let counters = new Map<string, Counter>();
-  const client = {
-    counters: () => counters,
-    reset: () => counters.clear(),
-    $transaction: async <T>(run: (tx: unknown) => Promise<T>): Promise<T> => {
-      const before = new Map(
-        [...counters].map(([key, row]) => [key, { ...row }]),
-      );
-      try {
-        return await run(client);
-      } catch (error) {
-        counters = before;
-        throw error;
-      }
-    },
-    $executeRaw: () => Promise.resolve(1),
-    user: { upsert: () => Promise.resolve({ deletedAt: null }) },
-    profileData: { count: jest.fn() },
-    usageCounter: {
-      findUnique: ({ where }: Key) =>
-        Promise.resolve(counters.get(where.userId_metric.metric) ?? null),
-      update: ({ where }: Key) => {
-        counters.get(where.userId_metric.metric)!.value += 1;
-        return Promise.resolve();
-      },
-      upsert: ({ create }: { create: Counter }) => {
-        counters.set(create.metric, { ...create });
-        return Promise.resolve();
-      },
-      updateMany: ({ where }: { where: { metric: string } }) => {
-        counters.get(where.metric)!.value -= 1;
-        return Promise.resolve({ count: 1 });
-      },
-    },
-  };
-  return client;
-}
-
 describe('resume import HTTP API', () => {
   let app: INestApplication<App>;
-  const prisma = createInMemoryPrisma();
-  const extractor = { enabled: true, read: jest.fn() };
+  const prisma = { usageCounter: { findUnique: () => Promise.resolve(null) } };
+  const extractor = { enabled: true };
+  const queue = {
+    add: jest.fn(),
+    current: jest.fn(),
+    result: jest.fn(),
+    dismiss: jest.fn(),
+  };
   const previousKey = process.env.JWT_PUBLIC_KEY;
   const token = sign({ sub: 'user-a', email: 'a@b.co' }, keys.privateKey, {
     algorithm: 'RS256',
     expiresIn: '5m',
   });
 
-  const status = () =>
+  const get = (path = '') =>
     request(app.getHttpServer())
-      .get(URL)
+      .get(URL + path)
       .set('Authorization', `Bearer ${token}`);
-  const upload = (file = PDF) =>
+  const dismiss = (id: string) =>
+    request(app.getHttpServer())
+      .delete(`${URL}/${id}`)
+      .set('Authorization', `Bearer ${token}`);
+  const upload = (file = PDF, name = 'cv.pdf') =>
     request(app.getHttpServer())
       .post(URL)
       .set('Authorization', `Bearer ${token}`)
-      .attach('file', file, 'cv.pdf');
+      .attach('file', file, name);
 
   beforeAll(async () => {
     process.env.JWT_PUBLIC_KEY = keys.publicKey;
@@ -92,6 +61,8 @@ describe('resume import HTTP API', () => {
       .useValue(prisma)
       .overrideProvider(ResumeExtractor)
       .useValue(extractor)
+      .overrideProvider(ParseQueue)
+      .useValue(queue)
       .compile();
     app = configureApp(
       moduleRef.createNestApplication<NestExpressApplication>(),
@@ -106,116 +77,75 @@ describe('resume import HTTP API', () => {
   });
 
   beforeEach(() => {
-    prisma.reset();
-    prisma.profileData.count.mockReset().mockResolvedValue(0);
+    jest.resetAllMocks();
     extractor.enabled = true;
-    extractor.read.mockReset().mockResolvedValue(DRAFT);
   });
 
   it('needs a signed-in user', async () => {
-    await request(app.getHttpServer()).get(URL).expect(401);
-    await request(app.getHttpServer()).post(URL).expect(401);
+    const server = app.getHttpServer();
+    await request(server).get(URL).expect(401);
+    await request(server).post(URL).expect(401);
+    await request(server).get(`${URL}/job-1`).expect(401);
+    await request(server).delete(`${URL}/job-1`).expect(401);
   });
 
-  it('reads one file in a period and then says when the next one may come', async () => {
-    const { body: before } = await status().expect(200);
-    expect(before).toEqual({
+  it('queues a file and answers with its place', async () => {
+    queue.current.mockResolvedValue(JOB);
+
+    const { body } = await upload(PDF, 'Currículum.pdf').expect(202);
+
+    expect(queue.add).toHaveBeenCalledWith('user-a', 'Currículum.pdf', PDF);
+    expect(body).toEqual({
       enabled: true,
       maxFileBytes: RESUME_FILE_MAX_BYTES,
       ...FREE_PLAN.parses,
       remaining: 1,
+      job: JOB,
     });
-
-    const { body } = await upload().expect(200);
-    expect(body).toEqual({ content: DRAFT });
-    expect(extractor.read).toHaveBeenCalledWith(PDF);
-
-    const { body: refusal } = await upload().expect(403);
-    expect(refusal).toMatchObject({ code: 'LIMIT_REACHED', metric: 'parses' });
-    const { body: after } = await status().expect(200);
-    expect(after).toMatchObject({
-      remaining: 0,
-      availableAt: (refusal as { availableAt: string }).availableAt,
-    });
-    expect(extractor.read).toHaveBeenCalledTimes(1);
-    // A refused reading is not an attempt
-    expect(prisma.counters().get('parseAttempts')?.value).toBe(1);
+    const { body: status } = await get().expect(200);
+    expect(status).toEqual(body);
   });
 
-  it('gives a failed reading back, but only so many times a day', async () => {
-    extractor.read.mockRejectedValue(new ResumeFileError('NOT_A_RESUME'));
+  it('passes on a refusal of the queue', async () => {
+    queue.add.mockRejectedValue(new ConflictException());
 
-    for (let i = 0; i < FREE_PLAN.parseAttempts.limit; i += 1) {
-      const { body } = await upload().expect(422);
-      expect(body).toMatchObject({ statusCode: 422, code: 'NOT_A_RESUME' });
-    }
-
-    const { body: refusal } = await upload().expect(403);
-    expect(refusal).toMatchObject({ metric: 'parseAttempts' });
-    const { body: after } = await status().expect(200);
-    expect(after).toMatchObject({ remaining: 1 });
+    await upload().expect(409);
   });
 
-  it('answers 503 and gives the reading back when the model fails', async () => {
-    const log = jest.spyOn(Logger.prototype, 'error').mockImplementation();
-    extractor.read.mockRejectedValue(new Error('overloaded'));
+  it('gives the draft to its owner until it is dismissed', async () => {
+    queue.result.mockResolvedValueOnce({ fileName: 'cv.pdf', result: DRAFT });
+    queue.dismiss.mockResolvedValueOnce(true).mockResolvedValueOnce(false);
 
-    await upload().expect(503);
+    const { body } = await get('/job-1').expect(200);
+    expect(body).toEqual({ fileName: 'cv.pdf', content: DRAFT });
+    expect(queue.result).toHaveBeenCalledWith('user-a', 'job-1');
 
-    expect(log).toHaveBeenCalled();
-    expect(prisma.counters().get('parses')?.value).toBe(0);
-    log.mockRestore();
+    await dismiss('job-1').expect(204);
+    expect(queue.dismiss).toHaveBeenCalledWith('user-a', 'job-1');
+    await get('/job-1').expect(404);
+    await dismiss('job-1').expect(404);
   });
 
-  it('reads nothing when there is no room for the profile', async () => {
-    prisma.profileData.count.mockResolvedValue(FREE_PLAN.profiles);
-
-    const { body } = await upload().expect(403);
-
-    expect(body).toMatchObject({ metric: 'profiles' });
-    expect(extractor.read).not.toHaveBeenCalled();
-  });
-
-  it('refuses a wrong file without counting it', async () => {
+  it('refuses a wrong file without queueing it', async () => {
     const { body } = await upload(Buffer.from('PK\u0003\u0004 docx')).expect(
       422,
     );
-    expect(body).toMatchObject({ code: 'NOT_A_PDF' });
+    expect(body).toMatchObject({ statusCode: 422, code: 'NOT_A_PDF' });
     await upload(Buffer.alloc(RESUME_FILE_MAX_BYTES + 1)).expect(413);
     await request(app.getHttpServer())
       .post(URL)
       .set('Authorization', `Bearer ${token}`)
       .expect(400);
 
-    expect(prisma.counters().size).toBe(0);
+    expect(queue.add).not.toHaveBeenCalled();
   });
 
   it('is off without a model', async () => {
     extractor.enabled = false;
 
     await upload().expect(503);
-    const { body } = await status().expect(200);
+    const { body } = await get().expect(200);
     expect(body).toMatchObject({ enabled: false });
-    expect(prisma.counters().size).toBe(0);
-  });
-
-  it('refuses a file when too many are being read', async () => {
-    let finish = () => {};
-    extractor.read.mockReturnValue(
-      new Promise((resolve) => {
-        finish = () => resolve(DRAFT);
-      }),
-    );
-    jest.spyOn(prisma.usageCounter, 'findUnique').mockResolvedValue(null);
-
-    const running = [1, 2, 3].map(() => upload().then((r) => r.status));
-    while (extractor.read.mock.calls.length < 3) {
-      await new Promise((resolve) => setTimeout(resolve, 5));
-    }
-    await upload().expect(503);
-
-    finish();
-    await expect(Promise.all(running)).resolves.toEqual([200, 200, 200]);
-    jest.restoreAllMocks();
+    expect(queue.add).not.toHaveBeenCalled();
   });
 });

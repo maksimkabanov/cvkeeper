@@ -136,6 +136,11 @@ Resume:       + userTemplateId?      -- templateId stays for built-in templates
 
 A generic job table in the `api` database serves printing (item 5) and parsing (items 10–11).
 
+**Done for parsing one file** (`Job` and `src/resume-import/parse-queue.ts` of `api`): claims, leases, retries and
+clean-up. A user has one `PARSE` job at a time, so the oldest first is fair without `QueueState`, and the file waits in
+the table itself. Batches, `QueueState`, file storage and the Tasks screen are still to come; the fields below are the
+plan for them.
+
 ```
 Job:           id, ownerId, createdById, type (PRINT | PARSE), status (QUEUED | RUNNING | DONE | FAILED | CANCELED),
                batchId?, payload Json, resultFileId?, error, attempts, lockedUntil,
@@ -150,11 +155,12 @@ QueueState:    ownerId, type, lastServedAt
 - Jobs are claimed with `SELECT ... FOR UPDATE SKIP LOCKED` and a lease (`lockedUntil`), so two `api` containers during
   a deploy share the work and a job left by a crashed worker is picked up again. Retries are capped (2).
 - The worker runs inside `api` (or as a second process of its image) with the concurrency of the target: 2 for
-  printing, 1 for parsing.
+  printing, 3 for parsing, which only waits for the model.
 
 ### File storage
 
-Holds only print results (PDF, ZIP), uploaded files waiting to be parsed, and company fonts (item 9).
+Holds only print results (PDF, ZIP), uploaded files waiting to be parsed (in the job itself until batches come), and
+company fonts (item 9).
 
 ```
 StoredFile: id, ownerId, kind (PRINT_PDF | PRINT_ZIP | UPLOAD_PENDING | FONT), name, mime, size, sha256,
@@ -327,14 +333,12 @@ Companies upload their own fonts and use them in presets and custom templates.
 
 Turns an uploaded resume (PDF or DOCX) into JSON Resume for a new profile. It is built in two steps:
 
-1. **One PDF, without the queue (stage 0).** An ordinary request to `api`: the file stays in memory and is never stored,
-   up to three files are read at a time, and the result becomes a new profile. The weekly limit of Free and
-   a daily cap on attempts apply from the start. **Done (`/api/resume-import` and the profiles page of the workplace)**, off until
+1. **One PDF (stage 0).** The file waits in the queue of item 4, up to three files are read at a time, and the result
+   becomes a new profile. The weekly limit of Free and a daily cap on attempts apply from the start. **Done (`/api/resume-import` and the profiles page of the workplace)**, off until
    the server gets the API key, which must not happen before the privacy policy that names the provider is published.
-2. **Through the queue (with item 11).** Reading becomes a `PARSE` job, which batch uploads need. DOCX comes here at
-   the earliest: how to turn it into something the model reads is still open.
+2. **Many files (with item 11).** DOCX comes here at the earliest: how to turn it into something the model reads is still open.
 
-The rules below hold for both steps unless they name the queue or stored files.
+The rules below hold for both steps unless they name one.
 
 - **External model, not local:** the server has no memory to spare for one (see constraints). Claude Haiku 5.5 reads a
   PDF directly and answers in a fixed JSON schema (structured outputs); it refuses a format for the
@@ -342,15 +346,15 @@ The rules below hold for both steps unless they name the queue or stored files.
   pages: 8–16k input and 2–4k output tokens, $0.002–0.004 and 8–13 s a file. The privacy policy must name the provider as a processor of uploaded resumes.
 - A `ResumeExtractor` interface keeps the provider replaceable (for example by a local OpenAI-compatible server on
   other hardware).
-- Step 2: a `PARSE` job in the queue with global concurrency 1. The model's values may break
-  the rules of a profile: step 1 repairs them in the workplace as for an imported document, and saving validates them.
-- A single upload is stored as a profile at once and opens in the editor for review. An unsaved draft was planned, but a
-  closed tab would lose it together with the one reading a week.
+- A `PARSE` job, three at a time per `api` container. The model's values may break
+  the rules of a profile: the workplace repairs them as for an imported document, and saving validates them.
+- A single upload is stored as a profile at once and opens in the editor for review. If the user left meanwhile, the
+  draft waits on the server for 7 days, as it cost them the one reading a week.
 - **Upload limits** (defaults; per plan in item 2): a file is PDF or DOCX (checked by content, not extension), up to
   5 MB and about 10 pages (counted as 30,000 input tokens, so no PDF parser meets an unknown file); one upload holds up to 20 files and 50 MB; pending files of an account up to 200 MB. Files
   over a limit are refused at upload with a reason each. The upload endpoint gets its own body limit at the gateway;
   the global 1 MB stays.
-- Step 2: the stored file is deleted right after parsing, whatever the result.
+- The stored file is deleted right after parsing, whatever the result.
 - Limits: parses by plan, plus a daily cap on attempts per user.
 
 ## 11. Batch upload

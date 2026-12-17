@@ -3,6 +3,8 @@ import { Module } from '@nestjs/common';
 import { EntitlementsModule } from '../entitlements/entitlements.module';
 import { UsersModule } from '../users/users.module';
 import { ClaudeResumeExtractor } from './claude-resume-extractor';
+import { ParseQueue } from './parse-queue';
+import { ParseWorker } from './parse-worker';
 import { ResumeExtractor } from './resume-extractor';
 import { ResumeImportController } from './resume-import.controller';
 import { ResumeImportService } from './resume-import.service';
@@ -12,6 +14,8 @@ import { ResumeImportService } from './resume-import.service';
   controllers: [ResumeImportController],
   providers: [
     ResumeImportService,
+    ParseQueue,
+    ParseWorker,
     {
       provide: ResumeExtractor,
       useFactory: () => {

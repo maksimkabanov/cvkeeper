@@ -2,6 +2,9 @@
 export type ResumeFileProblem =
   'NOT_A_PDF' | 'UNREADABLE' | 'TOO_LONG' | 'NOT_A_RESUME';
 
+/** `FAILED`: the file was not to blame. */
+export type ParseProblem = ResumeFileProblem | 'FAILED';
+
 export class ResumeFileError extends Error {
   constructor(
     readonly problem: ResumeFileProblem,

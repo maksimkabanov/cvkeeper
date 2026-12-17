@@ -107,8 +107,11 @@ export class Entitlements {
   }
 
   /** Takes back a use that came to nothing, unless its period is over. */
-  async giveBack({ userId, metric, periodStart }: Use): Promise<void> {
-    await this.prisma.usageCounter.updateMany({
+  async giveBack(
+    tx: Prisma.TransactionClient,
+    { userId, metric, periodStart }: Use,
+  ): Promise<void> {
+    await tx.usageCounter.updateMany({
       where: { userId, metric, periodStart, value: { gt: 0 } },
       data: { value: { decrement: 1 } },
     });

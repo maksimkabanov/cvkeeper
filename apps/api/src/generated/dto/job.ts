@@ -1,0 +1,43 @@
+import { JobType, JobStatus } from '../client';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+
+export class Job {
+  @ApiProperty({ type: String })
+  id: string;
+
+  @ApiProperty({ enum: JobType, enumName: 'JobType' })
+  type: JobType;
+
+  @ApiProperty({ enum: JobStatus, enumName: 'JobStatus' })
+  status: JobStatus = JobStatus.QUEUED;
+
+  @ApiProperty({ type: String })
+  fileName: string;
+
+  @ApiPropertyOptional({ type: Buffer })
+  file?: Buffer;
+
+  @ApiPropertyOptional({ type: Object })
+  result?: object;
+
+  @ApiPropertyOptional({ type: String })
+  problem?: string;
+
+  @ApiProperty({ type: Date })
+  usePeriodStart: Date;
+
+  @ApiProperty({ type: Number })
+  attempts: number;
+
+  @ApiPropertyOptional({ type: Date })
+  lockedUntil?: Date;
+
+  @ApiProperty({ type: String })
+  createdById: string;
+
+  @ApiProperty({ type: Date })
+  createdAt: Date;
+
+  @ApiPropertyOptional({ type: Date })
+  finishedAt?: Date;
+}

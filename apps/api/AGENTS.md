@@ -45,13 +45,19 @@ and left out of Swagger.
 
 ## Reading resume files
 
-- `src/resume-import` stores and logs nothing of a file or its text. Only `ResumeExtractor` knows the model's provider.
+- A file goes through the queue: `ParseQueue` holds the state in the table `Job`, `ParseWorker` reads. `main.ts` starts the
+  worker, not a module hook, so tests have no work in the background. Two containers run it at once during a deploy.
+- Every change of a running job checks `attempts`, which tells its runs apart: without it a late worker overwrites the
+  result of the next one or gives the reading back twice. After a change of the queue run the e2e tests.
+- The file is deleted when the job ends, and `Job` stays out of the backups (`deploy/docker-compose.yml`). The privacy
+  policy promises both and the 7 days of a draft (`RESULT_KEPT_MS`).
+- `src/resume-import` logs nothing of a file, its name or its text. Only `ResumeExtractor` knows the model's provider.
 - Without `ANTHROPIC_API_KEY` the feature is off; the server gets the key only once the privacy policy names Anthropic.
 - `EXTRACTION_PARTS` have only fields of `JsonResumeDto`, all required (the API limits optional ones). After changing
   them, read a file with the real API: it refuses a format that is too large, and no test shows it. The model's
   values are not validated here: the client repairs them as it does for an imported document, and saving validates.
-- `RESUME_FILE_MAX_BYTES` and `READ_TIMEOUT_MS` have their counterparts in both gateway configs, and the timeout in
-  `stop_grace_period` of `deploy/docker-compose.yml`: change them together.
+- `RESUME_FILE_MAX_BYTES` has its counterpart in both gateway configs. `READ_TIMEOUT_MS` must stay below `LEASE_SECONDS`
+  and `stop_grace_period` of `deploy/docker-compose.yml`.
 
 ## DTOs and Swagger
 
@@ -66,7 +72,7 @@ After changing a DTO or a controller run `pnpm api:generate`: the workplace read
 ## Tests
 
 HTTP tests boot the real `AppModule` with an in-memory `PrismaService` (`src/profile-data/profile-data.http.spec.ts`), so
-they need no database.
+they need no database. `test/*.e2e-spec.ts` need one, and delete every job in it.
 
 ## Pending: leftovers of organizations
 
