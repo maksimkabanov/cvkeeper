@@ -29,6 +29,22 @@ model User {
 
   profileData ProfileData[]
   resumes     Resume[]
+  usage       UsageCounter[]
+}
+
+/// How much of a limit over time a user has used in the current period. One
+/// row per metric (`FlowMetric` of src/entitlements/plans.ts), started anew by
+/// the first use after the period.
+model UsageCounter {
+  userId      String
+  metric      String
+  /// The first use of the period.
+  periodStart DateTime
+  value       Int
+
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@id([userId, metric])
 }
 
 model ProfileData {

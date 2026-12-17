@@ -8,7 +8,7 @@ import { App } from 'supertest/types';
 import { AppModule } from '../app.module';
 import { configureApp } from '../configure-app';
 import { PrismaService } from '../prisma.service';
-import { PROFILE_LIMIT } from './profile-limit';
+import { FREE_PLAN } from '../entitlements/plans';
 import { JSON_RESUME_LIMITS } from './dto/json-resume.dto';
 
 /**
@@ -192,6 +192,7 @@ function createInMemoryPrisma() {
       }),
     /** Only the per-user lock of the users service. */
     $executeRaw: () => Promise.resolve(1),
+    usageCounter: { deleteMany: () => Promise.resolve({ count: 0 }) },
     user: {
       upsert: ({
         where,
@@ -599,7 +600,7 @@ describe('profile-data and resumes HTTP API', () => {
   describe('profile-data', () => {
     it('refuses records over the limit until one is deleted', async () => {
       const { body: first } = await createAs('user-a');
-      for (let i = 1; i < PROFILE_LIMIT; i++) {
+      for (let i = 1; i < FREE_PLAN.profiles; i++) {
         await createAs('user-a');
       }
       const url = `${PROFILES}/${first.id}`;
@@ -612,7 +613,7 @@ describe('profile-data and resumes HTTP API', () => {
       expect(refusal).toMatchObject({
         code: 'LIMIT_REACHED',
         metric: 'profiles',
-        limit: PROFILE_LIMIT,
+        limit: FREE_PLAN.profiles,
       });
       // What is there can still be changed.
       await request(app.getHttpServer())

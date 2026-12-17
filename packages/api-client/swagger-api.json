@@ -1370,12 +1370,18 @@
           "metric": {
             "type": "string",
             "enum": [
-              "profiles"
+              "profiles",
+              "parses"
             ]
           },
           "limit": {
             "type": "number",
             "example": 10
+          },
+          "availableAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When a limit over time allows the next use"
           }
         },
         "required": [

@@ -22,6 +22,13 @@ export type PrismaPromise<T> = $Public.PrismaPromise<T>
  */
 export type User = $Result.DefaultSelection<Prisma.$UserPayload>
 /**
+ * Model UsageCounter
+ * How much of a limit over time a user has used in the current period. One
+ * row per metric (`FlowMetric` of src/entitlements/plans.ts), started anew by
+ * the first use after the period.
+ */
+export type UsageCounter = $Result.DefaultSelection<Prisma.$UsageCounterPayload>
+/**
  * Model ProfileData
  * 
  */
@@ -163,6 +170,16 @@ export class PrismaClient<
     * ```
     */
   get user(): Prisma.UserDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.usageCounter`: Exposes CRUD operations for the **UsageCounter** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more UsageCounters
+    * const usageCounters = await prisma.usageCounter.findMany()
+    * ```
+    */
+  get usageCounter(): Prisma.UsageCounterDelegate<ExtArgs, ClientOptions>;
 
   /**
    * `prisma.profileData`: Exposes CRUD operations for the **ProfileData** model.
@@ -631,6 +648,7 @@ export namespace Prisma {
 
   export const ModelName: {
     User: 'User',
+    UsageCounter: 'UsageCounter',
     ProfileData: 'ProfileData',
     Resume: 'Resume'
   };
@@ -648,7 +666,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "profileData" | "resume"
+      modelProps: "user" | "usageCounter" | "profileData" | "resume"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -723,6 +741,80 @@ export namespace Prisma {
           count: {
             args: Prisma.UserCountArgs<ExtArgs>
             result: $Utils.Optional<UserCountAggregateOutputType> | number
+          }
+        }
+      }
+      UsageCounter: {
+        payload: Prisma.$UsageCounterPayload<ExtArgs>
+        fields: Prisma.UsageCounterFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.UsageCounterFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UsageCounterPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.UsageCounterFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UsageCounterPayload>
+          }
+          findFirst: {
+            args: Prisma.UsageCounterFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UsageCounterPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.UsageCounterFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UsageCounterPayload>
+          }
+          findMany: {
+            args: Prisma.UsageCounterFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UsageCounterPayload>[]
+          }
+          create: {
+            args: Prisma.UsageCounterCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UsageCounterPayload>
+          }
+          createMany: {
+            args: Prisma.UsageCounterCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.UsageCounterCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UsageCounterPayload>[]
+          }
+          delete: {
+            args: Prisma.UsageCounterDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UsageCounterPayload>
+          }
+          update: {
+            args: Prisma.UsageCounterUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UsageCounterPayload>
+          }
+          deleteMany: {
+            args: Prisma.UsageCounterDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.UsageCounterUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.UsageCounterUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UsageCounterPayload>[]
+          }
+          upsert: {
+            args: Prisma.UsageCounterUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UsageCounterPayload>
+          }
+          aggregate: {
+            args: Prisma.UsageCounterAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateUsageCounter>
+          }
+          groupBy: {
+            args: Prisma.UsageCounterGroupByArgs<ExtArgs>
+            result: $Utils.Optional<UsageCounterGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.UsageCounterCountArgs<ExtArgs>
+            result: $Utils.Optional<UsageCounterCountAggregateOutputType> | number
           }
         }
       }
@@ -998,6 +1090,7 @@ export namespace Prisma {
   }
   export type GlobalOmitConfig = {
     user?: UserOmit
+    usageCounter?: UsageCounterOmit
     profileData?: ProfileDataOmit
     resume?: ResumeOmit
   }
@@ -1082,11 +1175,13 @@ export namespace Prisma {
   export type UserCountOutputType = {
     profileData: number
     resumes: number
+    usage: number
   }
 
   export type UserCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     profileData?: boolean | UserCountOutputTypeCountProfileDataArgs
     resumes?: boolean | UserCountOutputTypeCountResumesArgs
+    usage?: boolean | UserCountOutputTypeCountUsageArgs
   }
 
   // Custom InputTypes
@@ -1112,6 +1207,13 @@ export namespace Prisma {
    */
   export type UserCountOutputTypeCountResumesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: ResumeWhereInput
+  }
+
+  /**
+   * UserCountOutputType without action
+   */
+  export type UserCountOutputTypeCountUsageArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: UsageCounterWhereInput
   }
 
 
@@ -1300,6 +1402,7 @@ export namespace Prisma {
     deletedAt?: boolean
     profileData?: boolean | User$profileDataArgs<ExtArgs>
     resumes?: boolean | User$resumesArgs<ExtArgs>
+    usage?: boolean | User$usageArgs<ExtArgs>
     _count?: boolean | UserCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["user"]>
 
@@ -1325,6 +1428,7 @@ export namespace Prisma {
   export type UserInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     profileData?: boolean | User$profileDataArgs<ExtArgs>
     resumes?: boolean | User$resumesArgs<ExtArgs>
+    usage?: boolean | User$usageArgs<ExtArgs>
     _count?: boolean | UserCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type UserIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
@@ -1335,6 +1439,7 @@ export namespace Prisma {
     objects: {
       profileData: Prisma.$ProfileDataPayload<ExtArgs>[]
       resumes: Prisma.$ResumePayload<ExtArgs>[]
+      usage: Prisma.$UsageCounterPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       /**
@@ -1739,6 +1844,7 @@ export namespace Prisma {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     profileData<T extends User$profileDataArgs<ExtArgs> = {}>(args?: Subset<T, User$profileDataArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ProfileDataPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     resumes<T extends User$resumesArgs<ExtArgs> = {}>(args?: Subset<T, User$resumesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ResumePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    usage<T extends User$usageArgs<ExtArgs> = {}>(args?: Subset<T, User$usageArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$UsageCounterPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2212,6 +2318,30 @@ export namespace Prisma {
   }
 
   /**
+   * User.usage
+   */
+  export type User$usageArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UsageCounter
+     */
+    select?: UsageCounterSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UsageCounter
+     */
+    omit?: UsageCounterOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UsageCounterInclude<ExtArgs> | null
+    where?: UsageCounterWhereInput
+    orderBy?: UsageCounterOrderByWithRelationInput | UsageCounterOrderByWithRelationInput[]
+    cursor?: UsageCounterWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: UsageCounterScalarFieldEnum | UsageCounterScalarFieldEnum[]
+  }
+
+  /**
    * User without action
    */
   export type UserDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -2227,6 +2357,1093 @@ export namespace Prisma {
      * Choose, which related nodes to fetch as well
      */
     include?: UserInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model UsageCounter
+   */
+
+  export type AggregateUsageCounter = {
+    _count: UsageCounterCountAggregateOutputType | null
+    _avg: UsageCounterAvgAggregateOutputType | null
+    _sum: UsageCounterSumAggregateOutputType | null
+    _min: UsageCounterMinAggregateOutputType | null
+    _max: UsageCounterMaxAggregateOutputType | null
+  }
+
+  export type UsageCounterAvgAggregateOutputType = {
+    value: number | null
+  }
+
+  export type UsageCounterSumAggregateOutputType = {
+    value: number | null
+  }
+
+  export type UsageCounterMinAggregateOutputType = {
+    userId: string | null
+    metric: string | null
+    periodStart: Date | null
+    value: number | null
+  }
+
+  export type UsageCounterMaxAggregateOutputType = {
+    userId: string | null
+    metric: string | null
+    periodStart: Date | null
+    value: number | null
+  }
+
+  export type UsageCounterCountAggregateOutputType = {
+    userId: number
+    metric: number
+    periodStart: number
+    value: number
+    _all: number
+  }
+
+
+  export type UsageCounterAvgAggregateInputType = {
+    value?: true
+  }
+
+  export type UsageCounterSumAggregateInputType = {
+    value?: true
+  }
+
+  export type UsageCounterMinAggregateInputType = {
+    userId?: true
+    metric?: true
+    periodStart?: true
+    value?: true
+  }
+
+  export type UsageCounterMaxAggregateInputType = {
+    userId?: true
+    metric?: true
+    periodStart?: true
+    value?: true
+  }
+
+  export type UsageCounterCountAggregateInputType = {
+    userId?: true
+    metric?: true
+    periodStart?: true
+    value?: true
+    _all?: true
+  }
+
+  export type UsageCounterAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which UsageCounter to aggregate.
+     */
+    where?: UsageCounterWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of UsageCounters to fetch.
+     */
+    orderBy?: UsageCounterOrderByWithRelationInput | UsageCounterOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: UsageCounterWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` UsageCounters from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` UsageCounters.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned UsageCounters
+    **/
+    _count?: true | UsageCounterCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: UsageCounterAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: UsageCounterSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: UsageCounterMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: UsageCounterMaxAggregateInputType
+  }
+
+  export type GetUsageCounterAggregateType<T extends UsageCounterAggregateArgs> = {
+        [P in keyof T & keyof AggregateUsageCounter]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateUsageCounter[P]>
+      : GetScalarType<T[P], AggregateUsageCounter[P]>
+  }
+
+
+
+
+  export type UsageCounterGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: UsageCounterWhereInput
+    orderBy?: UsageCounterOrderByWithAggregationInput | UsageCounterOrderByWithAggregationInput[]
+    by: UsageCounterScalarFieldEnum[] | UsageCounterScalarFieldEnum
+    having?: UsageCounterScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: UsageCounterCountAggregateInputType | true
+    _avg?: UsageCounterAvgAggregateInputType
+    _sum?: UsageCounterSumAggregateInputType
+    _min?: UsageCounterMinAggregateInputType
+    _max?: UsageCounterMaxAggregateInputType
+  }
+
+  export type UsageCounterGroupByOutputType = {
+    userId: string
+    metric: string
+    periodStart: Date
+    value: number
+    _count: UsageCounterCountAggregateOutputType | null
+    _avg: UsageCounterAvgAggregateOutputType | null
+    _sum: UsageCounterSumAggregateOutputType | null
+    _min: UsageCounterMinAggregateOutputType | null
+    _max: UsageCounterMaxAggregateOutputType | null
+  }
+
+  type GetUsageCounterGroupByPayload<T extends UsageCounterGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<UsageCounterGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof UsageCounterGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], UsageCounterGroupByOutputType[P]>
+            : GetScalarType<T[P], UsageCounterGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type UsageCounterSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    userId?: boolean
+    metric?: boolean
+    periodStart?: boolean
+    value?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["usageCounter"]>
+
+  export type UsageCounterSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    userId?: boolean
+    metric?: boolean
+    periodStart?: boolean
+    value?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["usageCounter"]>
+
+  export type UsageCounterSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    userId?: boolean
+    metric?: boolean
+    periodStart?: boolean
+    value?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["usageCounter"]>
+
+  export type UsageCounterSelectScalar = {
+    userId?: boolean
+    metric?: boolean
+    periodStart?: boolean
+    value?: boolean
+  }
+
+  export type UsageCounterOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"userId" | "metric" | "periodStart" | "value", ExtArgs["result"]["usageCounter"]>
+  export type UsageCounterInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }
+  export type UsageCounterIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }
+  export type UsageCounterIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }
+
+  export type $UsageCounterPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "UsageCounter"
+    objects: {
+      user: Prisma.$UserPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      userId: string
+      metric: string
+      /**
+       * The first use of the period.
+       */
+      periodStart: Date
+      value: number
+    }, ExtArgs["result"]["usageCounter"]>
+    composites: {}
+  }
+
+  type UsageCounterGetPayload<S extends boolean | null | undefined | UsageCounterDefaultArgs> = $Result.GetResult<Prisma.$UsageCounterPayload, S>
+
+  type UsageCounterCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<UsageCounterFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: UsageCounterCountAggregateInputType | true
+    }
+
+  export interface UsageCounterDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['UsageCounter'], meta: { name: 'UsageCounter' } }
+    /**
+     * Find zero or one UsageCounter that matches the filter.
+     * @param {UsageCounterFindUniqueArgs} args - Arguments to find a UsageCounter
+     * @example
+     * // Get one UsageCounter
+     * const usageCounter = await prisma.usageCounter.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends UsageCounterFindUniqueArgs>(args: SelectSubset<T, UsageCounterFindUniqueArgs<ExtArgs>>): Prisma__UsageCounterClient<$Result.GetResult<Prisma.$UsageCounterPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one UsageCounter that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {UsageCounterFindUniqueOrThrowArgs} args - Arguments to find a UsageCounter
+     * @example
+     * // Get one UsageCounter
+     * const usageCounter = await prisma.usageCounter.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends UsageCounterFindUniqueOrThrowArgs>(args: SelectSubset<T, UsageCounterFindUniqueOrThrowArgs<ExtArgs>>): Prisma__UsageCounterClient<$Result.GetResult<Prisma.$UsageCounterPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first UsageCounter that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {UsageCounterFindFirstArgs} args - Arguments to find a UsageCounter
+     * @example
+     * // Get one UsageCounter
+     * const usageCounter = await prisma.usageCounter.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends UsageCounterFindFirstArgs>(args?: SelectSubset<T, UsageCounterFindFirstArgs<ExtArgs>>): Prisma__UsageCounterClient<$Result.GetResult<Prisma.$UsageCounterPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first UsageCounter that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {UsageCounterFindFirstOrThrowArgs} args - Arguments to find a UsageCounter
+     * @example
+     * // Get one UsageCounter
+     * const usageCounter = await prisma.usageCounter.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends UsageCounterFindFirstOrThrowArgs>(args?: SelectSubset<T, UsageCounterFindFirstOrThrowArgs<ExtArgs>>): Prisma__UsageCounterClient<$Result.GetResult<Prisma.$UsageCounterPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more UsageCounters that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {UsageCounterFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all UsageCounters
+     * const usageCounters = await prisma.usageCounter.findMany()
+     * 
+     * // Get first 10 UsageCounters
+     * const usageCounters = await prisma.usageCounter.findMany({ take: 10 })
+     * 
+     * // Only select the `userId`
+     * const usageCounterWithUserIdOnly = await prisma.usageCounter.findMany({ select: { userId: true } })
+     * 
+     */
+    findMany<T extends UsageCounterFindManyArgs>(args?: SelectSubset<T, UsageCounterFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$UsageCounterPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a UsageCounter.
+     * @param {UsageCounterCreateArgs} args - Arguments to create a UsageCounter.
+     * @example
+     * // Create one UsageCounter
+     * const UsageCounter = await prisma.usageCounter.create({
+     *   data: {
+     *     // ... data to create a UsageCounter
+     *   }
+     * })
+     * 
+     */
+    create<T extends UsageCounterCreateArgs>(args: SelectSubset<T, UsageCounterCreateArgs<ExtArgs>>): Prisma__UsageCounterClient<$Result.GetResult<Prisma.$UsageCounterPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many UsageCounters.
+     * @param {UsageCounterCreateManyArgs} args - Arguments to create many UsageCounters.
+     * @example
+     * // Create many UsageCounters
+     * const usageCounter = await prisma.usageCounter.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends UsageCounterCreateManyArgs>(args?: SelectSubset<T, UsageCounterCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many UsageCounters and returns the data saved in the database.
+     * @param {UsageCounterCreateManyAndReturnArgs} args - Arguments to create many UsageCounters.
+     * @example
+     * // Create many UsageCounters
+     * const usageCounter = await prisma.usageCounter.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many UsageCounters and only return the `userId`
+     * const usageCounterWithUserIdOnly = await prisma.usageCounter.createManyAndReturn({
+     *   select: { userId: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends UsageCounterCreateManyAndReturnArgs>(args?: SelectSubset<T, UsageCounterCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$UsageCounterPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a UsageCounter.
+     * @param {UsageCounterDeleteArgs} args - Arguments to delete one UsageCounter.
+     * @example
+     * // Delete one UsageCounter
+     * const UsageCounter = await prisma.usageCounter.delete({
+     *   where: {
+     *     // ... filter to delete one UsageCounter
+     *   }
+     * })
+     * 
+     */
+    delete<T extends UsageCounterDeleteArgs>(args: SelectSubset<T, UsageCounterDeleteArgs<ExtArgs>>): Prisma__UsageCounterClient<$Result.GetResult<Prisma.$UsageCounterPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one UsageCounter.
+     * @param {UsageCounterUpdateArgs} args - Arguments to update one UsageCounter.
+     * @example
+     * // Update one UsageCounter
+     * const usageCounter = await prisma.usageCounter.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends UsageCounterUpdateArgs>(args: SelectSubset<T, UsageCounterUpdateArgs<ExtArgs>>): Prisma__UsageCounterClient<$Result.GetResult<Prisma.$UsageCounterPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more UsageCounters.
+     * @param {UsageCounterDeleteManyArgs} args - Arguments to filter UsageCounters to delete.
+     * @example
+     * // Delete a few UsageCounters
+     * const { count } = await prisma.usageCounter.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends UsageCounterDeleteManyArgs>(args?: SelectSubset<T, UsageCounterDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more UsageCounters.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {UsageCounterUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many UsageCounters
+     * const usageCounter = await prisma.usageCounter.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends UsageCounterUpdateManyArgs>(args: SelectSubset<T, UsageCounterUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more UsageCounters and returns the data updated in the database.
+     * @param {UsageCounterUpdateManyAndReturnArgs} args - Arguments to update many UsageCounters.
+     * @example
+     * // Update many UsageCounters
+     * const usageCounter = await prisma.usageCounter.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more UsageCounters and only return the `userId`
+     * const usageCounterWithUserIdOnly = await prisma.usageCounter.updateManyAndReturn({
+     *   select: { userId: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends UsageCounterUpdateManyAndReturnArgs>(args: SelectSubset<T, UsageCounterUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$UsageCounterPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one UsageCounter.
+     * @param {UsageCounterUpsertArgs} args - Arguments to update or create a UsageCounter.
+     * @example
+     * // Update or create a UsageCounter
+     * const usageCounter = await prisma.usageCounter.upsert({
+     *   create: {
+     *     // ... data to create a UsageCounter
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the UsageCounter we want to update
+     *   }
+     * })
+     */
+    upsert<T extends UsageCounterUpsertArgs>(args: SelectSubset<T, UsageCounterUpsertArgs<ExtArgs>>): Prisma__UsageCounterClient<$Result.GetResult<Prisma.$UsageCounterPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of UsageCounters.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {UsageCounterCountArgs} args - Arguments to filter UsageCounters to count.
+     * @example
+     * // Count the number of UsageCounters
+     * const count = await prisma.usageCounter.count({
+     *   where: {
+     *     // ... the filter for the UsageCounters we want to count
+     *   }
+     * })
+    **/
+    count<T extends UsageCounterCountArgs>(
+      args?: Subset<T, UsageCounterCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], UsageCounterCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a UsageCounter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {UsageCounterAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends UsageCounterAggregateArgs>(args: Subset<T, UsageCounterAggregateArgs>): Prisma.PrismaPromise<GetUsageCounterAggregateType<T>>
+
+    /**
+     * Group by UsageCounter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {UsageCounterGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends UsageCounterGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: UsageCounterGroupByArgs['orderBy'] }
+        : { orderBy?: UsageCounterGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, UsageCounterGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetUsageCounterGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the UsageCounter model
+   */
+  readonly fields: UsageCounterFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for UsageCounter.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__UsageCounterClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    user<T extends UserDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserDefaultArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the UsageCounter model
+   */
+  interface UsageCounterFieldRefs {
+    readonly userId: FieldRef<"UsageCounter", 'String'>
+    readonly metric: FieldRef<"UsageCounter", 'String'>
+    readonly periodStart: FieldRef<"UsageCounter", 'DateTime'>
+    readonly value: FieldRef<"UsageCounter", 'Int'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * UsageCounter findUnique
+   */
+  export type UsageCounterFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UsageCounter
+     */
+    select?: UsageCounterSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UsageCounter
+     */
+    omit?: UsageCounterOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UsageCounterInclude<ExtArgs> | null
+    /**
+     * Filter, which UsageCounter to fetch.
+     */
+    where: UsageCounterWhereUniqueInput
+  }
+
+  /**
+   * UsageCounter findUniqueOrThrow
+   */
+  export type UsageCounterFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UsageCounter
+     */
+    select?: UsageCounterSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UsageCounter
+     */
+    omit?: UsageCounterOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UsageCounterInclude<ExtArgs> | null
+    /**
+     * Filter, which UsageCounter to fetch.
+     */
+    where: UsageCounterWhereUniqueInput
+  }
+
+  /**
+   * UsageCounter findFirst
+   */
+  export type UsageCounterFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UsageCounter
+     */
+    select?: UsageCounterSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UsageCounter
+     */
+    omit?: UsageCounterOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UsageCounterInclude<ExtArgs> | null
+    /**
+     * Filter, which UsageCounter to fetch.
+     */
+    where?: UsageCounterWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of UsageCounters to fetch.
+     */
+    orderBy?: UsageCounterOrderByWithRelationInput | UsageCounterOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for UsageCounters.
+     */
+    cursor?: UsageCounterWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` UsageCounters from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` UsageCounters.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of UsageCounters.
+     */
+    distinct?: UsageCounterScalarFieldEnum | UsageCounterScalarFieldEnum[]
+  }
+
+  /**
+   * UsageCounter findFirstOrThrow
+   */
+  export type UsageCounterFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UsageCounter
+     */
+    select?: UsageCounterSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UsageCounter
+     */
+    omit?: UsageCounterOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UsageCounterInclude<ExtArgs> | null
+    /**
+     * Filter, which UsageCounter to fetch.
+     */
+    where?: UsageCounterWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of UsageCounters to fetch.
+     */
+    orderBy?: UsageCounterOrderByWithRelationInput | UsageCounterOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for UsageCounters.
+     */
+    cursor?: UsageCounterWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` UsageCounters from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` UsageCounters.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of UsageCounters.
+     */
+    distinct?: UsageCounterScalarFieldEnum | UsageCounterScalarFieldEnum[]
+  }
+
+  /**
+   * UsageCounter findMany
+   */
+  export type UsageCounterFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UsageCounter
+     */
+    select?: UsageCounterSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UsageCounter
+     */
+    omit?: UsageCounterOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UsageCounterInclude<ExtArgs> | null
+    /**
+     * Filter, which UsageCounters to fetch.
+     */
+    where?: UsageCounterWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of UsageCounters to fetch.
+     */
+    orderBy?: UsageCounterOrderByWithRelationInput | UsageCounterOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing UsageCounters.
+     */
+    cursor?: UsageCounterWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` UsageCounters from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` UsageCounters.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of UsageCounters.
+     */
+    distinct?: UsageCounterScalarFieldEnum | UsageCounterScalarFieldEnum[]
+  }
+
+  /**
+   * UsageCounter create
+   */
+  export type UsageCounterCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UsageCounter
+     */
+    select?: UsageCounterSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UsageCounter
+     */
+    omit?: UsageCounterOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UsageCounterInclude<ExtArgs> | null
+    /**
+     * The data needed to create a UsageCounter.
+     */
+    data: XOR<UsageCounterCreateInput, UsageCounterUncheckedCreateInput>
+  }
+
+  /**
+   * UsageCounter createMany
+   */
+  export type UsageCounterCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many UsageCounters.
+     */
+    data: UsageCounterCreateManyInput | UsageCounterCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * UsageCounter createManyAndReturn
+   */
+  export type UsageCounterCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UsageCounter
+     */
+    select?: UsageCounterSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the UsageCounter
+     */
+    omit?: UsageCounterOmit<ExtArgs> | null
+    /**
+     * The data used to create many UsageCounters.
+     */
+    data: UsageCounterCreateManyInput | UsageCounterCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UsageCounterIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * UsageCounter update
+   */
+  export type UsageCounterUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UsageCounter
+     */
+    select?: UsageCounterSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UsageCounter
+     */
+    omit?: UsageCounterOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UsageCounterInclude<ExtArgs> | null
+    /**
+     * The data needed to update a UsageCounter.
+     */
+    data: XOR<UsageCounterUpdateInput, UsageCounterUncheckedUpdateInput>
+    /**
+     * Choose, which UsageCounter to update.
+     */
+    where: UsageCounterWhereUniqueInput
+  }
+
+  /**
+   * UsageCounter updateMany
+   */
+  export type UsageCounterUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update UsageCounters.
+     */
+    data: XOR<UsageCounterUpdateManyMutationInput, UsageCounterUncheckedUpdateManyInput>
+    /**
+     * Filter which UsageCounters to update
+     */
+    where?: UsageCounterWhereInput
+    /**
+     * Limit how many UsageCounters to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * UsageCounter updateManyAndReturn
+   */
+  export type UsageCounterUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UsageCounter
+     */
+    select?: UsageCounterSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the UsageCounter
+     */
+    omit?: UsageCounterOmit<ExtArgs> | null
+    /**
+     * The data used to update UsageCounters.
+     */
+    data: XOR<UsageCounterUpdateManyMutationInput, UsageCounterUncheckedUpdateManyInput>
+    /**
+     * Filter which UsageCounters to update
+     */
+    where?: UsageCounterWhereInput
+    /**
+     * Limit how many UsageCounters to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UsageCounterIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * UsageCounter upsert
+   */
+  export type UsageCounterUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UsageCounter
+     */
+    select?: UsageCounterSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UsageCounter
+     */
+    omit?: UsageCounterOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UsageCounterInclude<ExtArgs> | null
+    /**
+     * The filter to search for the UsageCounter to update in case it exists.
+     */
+    where: UsageCounterWhereUniqueInput
+    /**
+     * In case the UsageCounter found by the `where` argument doesn't exist, create a new UsageCounter with this data.
+     */
+    create: XOR<UsageCounterCreateInput, UsageCounterUncheckedCreateInput>
+    /**
+     * In case the UsageCounter was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<UsageCounterUpdateInput, UsageCounterUncheckedUpdateInput>
+  }
+
+  /**
+   * UsageCounter delete
+   */
+  export type UsageCounterDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UsageCounter
+     */
+    select?: UsageCounterSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UsageCounter
+     */
+    omit?: UsageCounterOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UsageCounterInclude<ExtArgs> | null
+    /**
+     * Filter which UsageCounter to delete.
+     */
+    where: UsageCounterWhereUniqueInput
+  }
+
+  /**
+   * UsageCounter deleteMany
+   */
+  export type UsageCounterDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which UsageCounters to delete
+     */
+    where?: UsageCounterWhereInput
+    /**
+     * Limit how many UsageCounters to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * UsageCounter without action
+   */
+  export type UsageCounterDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UsageCounter
+     */
+    select?: UsageCounterSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UsageCounter
+     */
+    omit?: UsageCounterOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UsageCounterInclude<ExtArgs> | null
   }
 
 
@@ -4491,6 +5708,16 @@ export namespace Prisma {
   export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
 
 
+  export const UsageCounterScalarFieldEnum: {
+    userId: 'userId',
+    metric: 'metric',
+    periodStart: 'periodStart',
+    value: 'value'
+  };
+
+  export type UsageCounterScalarFieldEnum = (typeof UsageCounterScalarFieldEnum)[keyof typeof UsageCounterScalarFieldEnum]
+
+
   export const ProfileDataScalarFieldEnum: {
     id: 'id',
     title: 'title',
@@ -4592,6 +5819,20 @@ export namespace Prisma {
 
 
   /**
+   * Reference to a field of type 'Int'
+   */
+  export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int'>
+    
+
+
+  /**
+   * Reference to a field of type 'Int[]'
+   */
+  export type ListIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int[]'>
+    
+
+
+  /**
    * Reference to a field of type 'Json'
    */
   export type JsonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Json'>
@@ -4606,16 +5847,16 @@ export namespace Prisma {
 
 
   /**
-   * Reference to a field of type 'Int'
+   * Reference to a field of type 'Float'
    */
-  export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int'>
+  export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float'>
     
 
 
   /**
-   * Reference to a field of type 'Int[]'
+   * Reference to a field of type 'Float[]'
    */
-  export type ListIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int[]'>
+  export type ListFloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float[]'>
     
   /**
    * Deep Input Types
@@ -4631,6 +5872,7 @@ export namespace Prisma {
     deletedAt?: DateTimeNullableFilter<"User"> | Date | string | null
     profileData?: ProfileDataListRelationFilter
     resumes?: ResumeListRelationFilter
+    usage?: UsageCounterListRelationFilter
   }
 
   export type UserOrderByWithRelationInput = {
@@ -4639,6 +5881,7 @@ export namespace Prisma {
     deletedAt?: SortOrderInput | SortOrder
     profileData?: ProfileDataOrderByRelationAggregateInput
     resumes?: ResumeOrderByRelationAggregateInput
+    usage?: UsageCounterOrderByRelationAggregateInput
   }
 
   export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -4650,6 +5893,7 @@ export namespace Prisma {
     deletedAt?: DateTimeNullableFilter<"User"> | Date | string | null
     profileData?: ProfileDataListRelationFilter
     resumes?: ResumeListRelationFilter
+    usage?: UsageCounterListRelationFilter
   }, "id">
 
   export type UserOrderByWithAggregationInput = {
@@ -4668,6 +5912,59 @@ export namespace Prisma {
     id?: StringWithAggregatesFilter<"User"> | string
     createdAt?: DateTimeWithAggregatesFilter<"User"> | Date | string
     deletedAt?: DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
+  }
+
+  export type UsageCounterWhereInput = {
+    AND?: UsageCounterWhereInput | UsageCounterWhereInput[]
+    OR?: UsageCounterWhereInput[]
+    NOT?: UsageCounterWhereInput | UsageCounterWhereInput[]
+    userId?: StringFilter<"UsageCounter"> | string
+    metric?: StringFilter<"UsageCounter"> | string
+    periodStart?: DateTimeFilter<"UsageCounter"> | Date | string
+    value?: IntFilter<"UsageCounter"> | number
+    user?: XOR<UserScalarRelationFilter, UserWhereInput>
+  }
+
+  export type UsageCounterOrderByWithRelationInput = {
+    userId?: SortOrder
+    metric?: SortOrder
+    periodStart?: SortOrder
+    value?: SortOrder
+    user?: UserOrderByWithRelationInput
+  }
+
+  export type UsageCounterWhereUniqueInput = Prisma.AtLeast<{
+    userId_metric?: UsageCounterUserIdMetricCompoundUniqueInput
+    AND?: UsageCounterWhereInput | UsageCounterWhereInput[]
+    OR?: UsageCounterWhereInput[]
+    NOT?: UsageCounterWhereInput | UsageCounterWhereInput[]
+    userId?: StringFilter<"UsageCounter"> | string
+    metric?: StringFilter<"UsageCounter"> | string
+    periodStart?: DateTimeFilter<"UsageCounter"> | Date | string
+    value?: IntFilter<"UsageCounter"> | number
+    user?: XOR<UserScalarRelationFilter, UserWhereInput>
+  }, "userId_metric">
+
+  export type UsageCounterOrderByWithAggregationInput = {
+    userId?: SortOrder
+    metric?: SortOrder
+    periodStart?: SortOrder
+    value?: SortOrder
+    _count?: UsageCounterCountOrderByAggregateInput
+    _avg?: UsageCounterAvgOrderByAggregateInput
+    _max?: UsageCounterMaxOrderByAggregateInput
+    _min?: UsageCounterMinOrderByAggregateInput
+    _sum?: UsageCounterSumOrderByAggregateInput
+  }
+
+  export type UsageCounterScalarWhereWithAggregatesInput = {
+    AND?: UsageCounterScalarWhereWithAggregatesInput | UsageCounterScalarWhereWithAggregatesInput[]
+    OR?: UsageCounterScalarWhereWithAggregatesInput[]
+    NOT?: UsageCounterScalarWhereWithAggregatesInput | UsageCounterScalarWhereWithAggregatesInput[]
+    userId?: StringWithAggregatesFilter<"UsageCounter"> | string
+    metric?: StringWithAggregatesFilter<"UsageCounter"> | string
+    periodStart?: DateTimeWithAggregatesFilter<"UsageCounter"> | Date | string
+    value?: IntWithAggregatesFilter<"UsageCounter"> | number
   }
 
   export type ProfileDataWhereInput = {
@@ -4817,6 +6114,7 @@ export namespace Prisma {
     deletedAt?: Date | string | null
     profileData?: ProfileDataCreateNestedManyWithoutCreatedByInput
     resumes?: ResumeCreateNestedManyWithoutCreatedByInput
+    usage?: UsageCounterCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateInput = {
@@ -4825,6 +6123,7 @@ export namespace Prisma {
     deletedAt?: Date | string | null
     profileData?: ProfileDataUncheckedCreateNestedManyWithoutCreatedByInput
     resumes?: ResumeUncheckedCreateNestedManyWithoutCreatedByInput
+    usage?: UsageCounterUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserUpdateInput = {
@@ -4833,6 +6132,7 @@ export namespace Prisma {
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     profileData?: ProfileDataUpdateManyWithoutCreatedByNestedInput
     resumes?: ResumeUpdateManyWithoutCreatedByNestedInput
+    usage?: UsageCounterUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateInput = {
@@ -4841,6 +6141,7 @@ export namespace Prisma {
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     profileData?: ProfileDataUncheckedUpdateManyWithoutCreatedByNestedInput
     resumes?: ResumeUncheckedUpdateManyWithoutCreatedByNestedInput
+    usage?: UsageCounterUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type UserCreateManyInput = {
@@ -4859,6 +6160,54 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type UsageCounterCreateInput = {
+    metric: string
+    periodStart: Date | string
+    value: number
+    user: UserCreateNestedOneWithoutUsageInput
+  }
+
+  export type UsageCounterUncheckedCreateInput = {
+    userId: string
+    metric: string
+    periodStart: Date | string
+    value: number
+  }
+
+  export type UsageCounterUpdateInput = {
+    metric?: StringFieldUpdateOperationsInput | string
+    periodStart?: DateTimeFieldUpdateOperationsInput | Date | string
+    value?: IntFieldUpdateOperationsInput | number
+    user?: UserUpdateOneRequiredWithoutUsageNestedInput
+  }
+
+  export type UsageCounterUncheckedUpdateInput = {
+    userId?: StringFieldUpdateOperationsInput | string
+    metric?: StringFieldUpdateOperationsInput | string
+    periodStart?: DateTimeFieldUpdateOperationsInput | Date | string
+    value?: IntFieldUpdateOperationsInput | number
+  }
+
+  export type UsageCounterCreateManyInput = {
+    userId: string
+    metric: string
+    periodStart: Date | string
+    value: number
+  }
+
+  export type UsageCounterUpdateManyMutationInput = {
+    metric?: StringFieldUpdateOperationsInput | string
+    periodStart?: DateTimeFieldUpdateOperationsInput | Date | string
+    value?: IntFieldUpdateOperationsInput | number
+  }
+
+  export type UsageCounterUncheckedUpdateManyInput = {
+    userId?: StringFieldUpdateOperationsInput | string
+    metric?: StringFieldUpdateOperationsInput | string
+    periodStart?: DateTimeFieldUpdateOperationsInput | Date | string
+    value?: IntFieldUpdateOperationsInput | number
   }
 
   export type ProfileDataCreateInput = {
@@ -5058,6 +6407,12 @@ export namespace Prisma {
     none?: ResumeWhereInput
   }
 
+  export type UsageCounterListRelationFilter = {
+    every?: UsageCounterWhereInput
+    some?: UsageCounterWhereInput
+    none?: UsageCounterWhereInput
+  }
+
   export type SortOrderInput = {
     sort: SortOrder
     nulls?: NullsOrder
@@ -5068,6 +6423,10 @@ export namespace Prisma {
   }
 
   export type ResumeOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type UsageCounterOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -5134,6 +6493,72 @@ export namespace Prisma {
     _min?: NestedDateTimeNullableFilter<$PrismaModel>
     _max?: NestedDateTimeNullableFilter<$PrismaModel>
   }
+
+  export type IntFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel>
+    in?: number[] | ListIntFieldRefInput<$PrismaModel>
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel>
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntFilter<$PrismaModel> | number
+  }
+
+  export type UserScalarRelationFilter = {
+    is?: UserWhereInput
+    isNot?: UserWhereInput
+  }
+
+  export type UsageCounterUserIdMetricCompoundUniqueInput = {
+    userId: string
+    metric: string
+  }
+
+  export type UsageCounterCountOrderByAggregateInput = {
+    userId?: SortOrder
+    metric?: SortOrder
+    periodStart?: SortOrder
+    value?: SortOrder
+  }
+
+  export type UsageCounterAvgOrderByAggregateInput = {
+    value?: SortOrder
+  }
+
+  export type UsageCounterMaxOrderByAggregateInput = {
+    userId?: SortOrder
+    metric?: SortOrder
+    periodStart?: SortOrder
+    value?: SortOrder
+  }
+
+  export type UsageCounterMinOrderByAggregateInput = {
+    userId?: SortOrder
+    metric?: SortOrder
+    periodStart?: SortOrder
+    value?: SortOrder
+  }
+
+  export type UsageCounterSumOrderByAggregateInput = {
+    value?: SortOrder
+  }
+
+  export type IntWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel>
+    in?: number[] | ListIntFieldRefInput<$PrismaModel>
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel>
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntWithAggregatesFilter<$PrismaModel> | number
+    _count?: NestedIntFilter<$PrismaModel>
+    _avg?: NestedFloatFilter<$PrismaModel>
+    _sum?: NestedIntFilter<$PrismaModel>
+    _min?: NestedIntFilter<$PrismaModel>
+    _max?: NestedIntFilter<$PrismaModel>
+  }
   export type JsonFilter<$PrismaModel = never> =
     | PatchUndefined<
         Either<Required<JsonFilterBase<$PrismaModel>>, Exclude<keyof Required<JsonFilterBase<$PrismaModel>>, 'path'>>,
@@ -5156,11 +6581,6 @@ export namespace Prisma {
     gt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
     gte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
     not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
-  }
-
-  export type UserScalarRelationFilter = {
-    is?: UserWhereInput
-    isNot?: UserWhereInput
   }
 
   export type ProfileDataCountOrderByAggregateInput = {
@@ -5267,6 +6687,13 @@ export namespace Prisma {
     connect?: ResumeWhereUniqueInput | ResumeWhereUniqueInput[]
   }
 
+  export type UsageCounterCreateNestedManyWithoutUserInput = {
+    create?: XOR<UsageCounterCreateWithoutUserInput, UsageCounterUncheckedCreateWithoutUserInput> | UsageCounterCreateWithoutUserInput[] | UsageCounterUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: UsageCounterCreateOrConnectWithoutUserInput | UsageCounterCreateOrConnectWithoutUserInput[]
+    createMany?: UsageCounterCreateManyUserInputEnvelope
+    connect?: UsageCounterWhereUniqueInput | UsageCounterWhereUniqueInput[]
+  }
+
   export type ProfileDataUncheckedCreateNestedManyWithoutCreatedByInput = {
     create?: XOR<ProfileDataCreateWithoutCreatedByInput, ProfileDataUncheckedCreateWithoutCreatedByInput> | ProfileDataCreateWithoutCreatedByInput[] | ProfileDataUncheckedCreateWithoutCreatedByInput[]
     connectOrCreate?: ProfileDataCreateOrConnectWithoutCreatedByInput | ProfileDataCreateOrConnectWithoutCreatedByInput[]
@@ -5279,6 +6706,13 @@ export namespace Prisma {
     connectOrCreate?: ResumeCreateOrConnectWithoutCreatedByInput | ResumeCreateOrConnectWithoutCreatedByInput[]
     createMany?: ResumeCreateManyCreatedByInputEnvelope
     connect?: ResumeWhereUniqueInput | ResumeWhereUniqueInput[]
+  }
+
+  export type UsageCounterUncheckedCreateNestedManyWithoutUserInput = {
+    create?: XOR<UsageCounterCreateWithoutUserInput, UsageCounterUncheckedCreateWithoutUserInput> | UsageCounterCreateWithoutUserInput[] | UsageCounterUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: UsageCounterCreateOrConnectWithoutUserInput | UsageCounterCreateOrConnectWithoutUserInput[]
+    createMany?: UsageCounterCreateManyUserInputEnvelope
+    connect?: UsageCounterWhereUniqueInput | UsageCounterWhereUniqueInput[]
   }
 
   export type StringFieldUpdateOperationsInput = {
@@ -5321,6 +6755,20 @@ export namespace Prisma {
     deleteMany?: ResumeScalarWhereInput | ResumeScalarWhereInput[]
   }
 
+  export type UsageCounterUpdateManyWithoutUserNestedInput = {
+    create?: XOR<UsageCounterCreateWithoutUserInput, UsageCounterUncheckedCreateWithoutUserInput> | UsageCounterCreateWithoutUserInput[] | UsageCounterUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: UsageCounterCreateOrConnectWithoutUserInput | UsageCounterCreateOrConnectWithoutUserInput[]
+    upsert?: UsageCounterUpsertWithWhereUniqueWithoutUserInput | UsageCounterUpsertWithWhereUniqueWithoutUserInput[]
+    createMany?: UsageCounterCreateManyUserInputEnvelope
+    set?: UsageCounterWhereUniqueInput | UsageCounterWhereUniqueInput[]
+    disconnect?: UsageCounterWhereUniqueInput | UsageCounterWhereUniqueInput[]
+    delete?: UsageCounterWhereUniqueInput | UsageCounterWhereUniqueInput[]
+    connect?: UsageCounterWhereUniqueInput | UsageCounterWhereUniqueInput[]
+    update?: UsageCounterUpdateWithWhereUniqueWithoutUserInput | UsageCounterUpdateWithWhereUniqueWithoutUserInput[]
+    updateMany?: UsageCounterUpdateManyWithWhereWithoutUserInput | UsageCounterUpdateManyWithWhereWithoutUserInput[]
+    deleteMany?: UsageCounterScalarWhereInput | UsageCounterScalarWhereInput[]
+  }
+
   export type ProfileDataUncheckedUpdateManyWithoutCreatedByNestedInput = {
     create?: XOR<ProfileDataCreateWithoutCreatedByInput, ProfileDataUncheckedCreateWithoutCreatedByInput> | ProfileDataCreateWithoutCreatedByInput[] | ProfileDataUncheckedCreateWithoutCreatedByInput[]
     connectOrCreate?: ProfileDataCreateOrConnectWithoutCreatedByInput | ProfileDataCreateOrConnectWithoutCreatedByInput[]
@@ -5347,6 +6795,42 @@ export namespace Prisma {
     update?: ResumeUpdateWithWhereUniqueWithoutCreatedByInput | ResumeUpdateWithWhereUniqueWithoutCreatedByInput[]
     updateMany?: ResumeUpdateManyWithWhereWithoutCreatedByInput | ResumeUpdateManyWithWhereWithoutCreatedByInput[]
     deleteMany?: ResumeScalarWhereInput | ResumeScalarWhereInput[]
+  }
+
+  export type UsageCounterUncheckedUpdateManyWithoutUserNestedInput = {
+    create?: XOR<UsageCounterCreateWithoutUserInput, UsageCounterUncheckedCreateWithoutUserInput> | UsageCounterCreateWithoutUserInput[] | UsageCounterUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: UsageCounterCreateOrConnectWithoutUserInput | UsageCounterCreateOrConnectWithoutUserInput[]
+    upsert?: UsageCounterUpsertWithWhereUniqueWithoutUserInput | UsageCounterUpsertWithWhereUniqueWithoutUserInput[]
+    createMany?: UsageCounterCreateManyUserInputEnvelope
+    set?: UsageCounterWhereUniqueInput | UsageCounterWhereUniqueInput[]
+    disconnect?: UsageCounterWhereUniqueInput | UsageCounterWhereUniqueInput[]
+    delete?: UsageCounterWhereUniqueInput | UsageCounterWhereUniqueInput[]
+    connect?: UsageCounterWhereUniqueInput | UsageCounterWhereUniqueInput[]
+    update?: UsageCounterUpdateWithWhereUniqueWithoutUserInput | UsageCounterUpdateWithWhereUniqueWithoutUserInput[]
+    updateMany?: UsageCounterUpdateManyWithWhereWithoutUserInput | UsageCounterUpdateManyWithWhereWithoutUserInput[]
+    deleteMany?: UsageCounterScalarWhereInput | UsageCounterScalarWhereInput[]
+  }
+
+  export type UserCreateNestedOneWithoutUsageInput = {
+    create?: XOR<UserCreateWithoutUsageInput, UserUncheckedCreateWithoutUsageInput>
+    connectOrCreate?: UserCreateOrConnectWithoutUsageInput
+    connect?: UserWhereUniqueInput
+  }
+
+  export type IntFieldUpdateOperationsInput = {
+    set?: number
+    increment?: number
+    decrement?: number
+    multiply?: number
+    divide?: number
+  }
+
+  export type UserUpdateOneRequiredWithoutUsageNestedInput = {
+    create?: XOR<UserCreateWithoutUsageInput, UserUncheckedCreateWithoutUsageInput>
+    connectOrCreate?: UserCreateOrConnectWithoutUsageInput
+    upsert?: UserUpsertWithoutUsageInput
+    connect?: UserWhereUniqueInput
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutUsageInput, UserUpdateWithoutUsageInput>, UserUncheckedUpdateWithoutUsageInput>
   }
 
   export type UserCreateNestedOneWithoutProfileDataInput = {
@@ -5535,6 +7019,33 @@ export namespace Prisma {
     gte?: number | IntFieldRefInput<$PrismaModel>
     not?: NestedIntNullableFilter<$PrismaModel> | number | null
   }
+
+  export type NestedIntWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel>
+    in?: number[] | ListIntFieldRefInput<$PrismaModel>
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel>
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntWithAggregatesFilter<$PrismaModel> | number
+    _count?: NestedIntFilter<$PrismaModel>
+    _avg?: NestedFloatFilter<$PrismaModel>
+    _sum?: NestedIntFilter<$PrismaModel>
+    _min?: NestedIntFilter<$PrismaModel>
+    _max?: NestedIntFilter<$PrismaModel>
+  }
+
+  export type NestedFloatFilter<$PrismaModel = never> = {
+    equals?: number | FloatFieldRefInput<$PrismaModel>
+    in?: number[] | ListFloatFieldRefInput<$PrismaModel>
+    notIn?: number[] | ListFloatFieldRefInput<$PrismaModel>
+    lt?: number | FloatFieldRefInput<$PrismaModel>
+    lte?: number | FloatFieldRefInput<$PrismaModel>
+    gt?: number | FloatFieldRefInput<$PrismaModel>
+    gte?: number | FloatFieldRefInput<$PrismaModel>
+    not?: NestedFloatFilter<$PrismaModel> | number
+  }
   export type NestedJsonFilter<$PrismaModel = never> =
     | PatchUndefined<
         Either<Required<NestedJsonFilterBase<$PrismaModel>>, Exclude<keyof Required<NestedJsonFilterBase<$PrismaModel>>, 'path'>>,
@@ -5619,6 +7130,28 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type UsageCounterCreateWithoutUserInput = {
+    metric: string
+    periodStart: Date | string
+    value: number
+  }
+
+  export type UsageCounterUncheckedCreateWithoutUserInput = {
+    metric: string
+    periodStart: Date | string
+    value: number
+  }
+
+  export type UsageCounterCreateOrConnectWithoutUserInput = {
+    where: UsageCounterWhereUniqueInput
+    create: XOR<UsageCounterCreateWithoutUserInput, UsageCounterUncheckedCreateWithoutUserInput>
+  }
+
+  export type UsageCounterCreateManyUserInputEnvelope = {
+    data: UsageCounterCreateManyUserInput | UsageCounterCreateManyUserInput[]
+    skipDuplicates?: boolean
+  }
+
   export type ProfileDataUpsertWithWhereUniqueWithoutCreatedByInput = {
     where: ProfileDataWhereUniqueInput
     update: XOR<ProfileDataUpdateWithoutCreatedByInput, ProfileDataUncheckedUpdateWithoutCreatedByInput>
@@ -5678,11 +7211,86 @@ export namespace Prisma {
     updatedAt?: DateTimeFilter<"Resume"> | Date | string
   }
 
+  export type UsageCounterUpsertWithWhereUniqueWithoutUserInput = {
+    where: UsageCounterWhereUniqueInput
+    update: XOR<UsageCounterUpdateWithoutUserInput, UsageCounterUncheckedUpdateWithoutUserInput>
+    create: XOR<UsageCounterCreateWithoutUserInput, UsageCounterUncheckedCreateWithoutUserInput>
+  }
+
+  export type UsageCounterUpdateWithWhereUniqueWithoutUserInput = {
+    where: UsageCounterWhereUniqueInput
+    data: XOR<UsageCounterUpdateWithoutUserInput, UsageCounterUncheckedUpdateWithoutUserInput>
+  }
+
+  export type UsageCounterUpdateManyWithWhereWithoutUserInput = {
+    where: UsageCounterScalarWhereInput
+    data: XOR<UsageCounterUpdateManyMutationInput, UsageCounterUncheckedUpdateManyWithoutUserInput>
+  }
+
+  export type UsageCounterScalarWhereInput = {
+    AND?: UsageCounterScalarWhereInput | UsageCounterScalarWhereInput[]
+    OR?: UsageCounterScalarWhereInput[]
+    NOT?: UsageCounterScalarWhereInput | UsageCounterScalarWhereInput[]
+    userId?: StringFilter<"UsageCounter"> | string
+    metric?: StringFilter<"UsageCounter"> | string
+    periodStart?: DateTimeFilter<"UsageCounter"> | Date | string
+    value?: IntFilter<"UsageCounter"> | number
+  }
+
+  export type UserCreateWithoutUsageInput = {
+    id: string
+    createdAt?: Date | string
+    deletedAt?: Date | string | null
+    profileData?: ProfileDataCreateNestedManyWithoutCreatedByInput
+    resumes?: ResumeCreateNestedManyWithoutCreatedByInput
+  }
+
+  export type UserUncheckedCreateWithoutUsageInput = {
+    id: string
+    createdAt?: Date | string
+    deletedAt?: Date | string | null
+    profileData?: ProfileDataUncheckedCreateNestedManyWithoutCreatedByInput
+    resumes?: ResumeUncheckedCreateNestedManyWithoutCreatedByInput
+  }
+
+  export type UserCreateOrConnectWithoutUsageInput = {
+    where: UserWhereUniqueInput
+    create: XOR<UserCreateWithoutUsageInput, UserUncheckedCreateWithoutUsageInput>
+  }
+
+  export type UserUpsertWithoutUsageInput = {
+    update: XOR<UserUpdateWithoutUsageInput, UserUncheckedUpdateWithoutUsageInput>
+    create: XOR<UserCreateWithoutUsageInput, UserUncheckedCreateWithoutUsageInput>
+    where?: UserWhereInput
+  }
+
+  export type UserUpdateToOneWithWhereWithoutUsageInput = {
+    where?: UserWhereInput
+    data: XOR<UserUpdateWithoutUsageInput, UserUncheckedUpdateWithoutUsageInput>
+  }
+
+  export type UserUpdateWithoutUsageInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    profileData?: ProfileDataUpdateManyWithoutCreatedByNestedInput
+    resumes?: ResumeUpdateManyWithoutCreatedByNestedInput
+  }
+
+  export type UserUncheckedUpdateWithoutUsageInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    profileData?: ProfileDataUncheckedUpdateManyWithoutCreatedByNestedInput
+    resumes?: ResumeUncheckedUpdateManyWithoutCreatedByNestedInput
+  }
+
   export type UserCreateWithoutProfileDataInput = {
     id: string
     createdAt?: Date | string
     deletedAt?: Date | string | null
     resumes?: ResumeCreateNestedManyWithoutCreatedByInput
+    usage?: UsageCounterCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutProfileDataInput = {
@@ -5690,6 +7298,7 @@ export namespace Prisma {
     createdAt?: Date | string
     deletedAt?: Date | string | null
     resumes?: ResumeUncheckedCreateNestedManyWithoutCreatedByInput
+    usage?: UsageCounterUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutProfileDataInput = {
@@ -5743,6 +7352,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     resumes?: ResumeUpdateManyWithoutCreatedByNestedInput
+    usage?: UsageCounterUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutProfileDataInput = {
@@ -5750,6 +7360,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     resumes?: ResumeUncheckedUpdateManyWithoutCreatedByNestedInput
+    usage?: UsageCounterUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type ResumeUpsertWithWhereUniqueWithoutProfileDataInput = {
@@ -5773,6 +7384,7 @@ export namespace Prisma {
     createdAt?: Date | string
     deletedAt?: Date | string | null
     profileData?: ProfileDataCreateNestedManyWithoutCreatedByInput
+    usage?: UsageCounterCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutResumesInput = {
@@ -5780,6 +7392,7 @@ export namespace Prisma {
     createdAt?: Date | string
     deletedAt?: Date | string | null
     profileData?: ProfileDataUncheckedCreateNestedManyWithoutCreatedByInput
+    usage?: UsageCounterUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutResumesInput = {
@@ -5828,6 +7441,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     profileData?: ProfileDataUpdateManyWithoutCreatedByNestedInput
+    usage?: UsageCounterUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutResumesInput = {
@@ -5835,6 +7449,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     profileData?: ProfileDataUncheckedUpdateManyWithoutCreatedByNestedInput
+    usage?: UsageCounterUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type ProfileDataUpsertWithoutResumesInput = {
@@ -5885,6 +7500,12 @@ export namespace Prisma {
     settings?: JsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
+  }
+
+  export type UsageCounterCreateManyUserInput = {
+    metric: string
+    periodStart: Date | string
+    value: number
   }
 
   export type ProfileDataUpdateWithoutCreatedByInput = {
@@ -5944,6 +7565,24 @@ export namespace Prisma {
     settings?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type UsageCounterUpdateWithoutUserInput = {
+    metric?: StringFieldUpdateOperationsInput | string
+    periodStart?: DateTimeFieldUpdateOperationsInput | Date | string
+    value?: IntFieldUpdateOperationsInput | number
+  }
+
+  export type UsageCounterUncheckedUpdateWithoutUserInput = {
+    metric?: StringFieldUpdateOperationsInput | string
+    periodStart?: DateTimeFieldUpdateOperationsInput | Date | string
+    value?: IntFieldUpdateOperationsInput | number
+  }
+
+  export type UsageCounterUncheckedUpdateManyWithoutUserInput = {
+    metric?: StringFieldUpdateOperationsInput | string
+    periodStart?: DateTimeFieldUpdateOperationsInput | Date | string
+    value?: IntFieldUpdateOperationsInput | number
   }
 
   export type ResumeCreateManyProfileDataInput = {

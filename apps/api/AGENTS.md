@@ -19,11 +19,18 @@ Follow `src/profile-data`.
 Routes under `/internal` are for `auth` only: outside `/api`, so the gateway never reaches them, closed to access tokens
 and left out of Swagger.
 
+## Limits
+
+- What a user may do is asked of `Entitlements` (`src/entitlements`) only, never of a plan or a constant: plans (item 2
+  of `docs/roadmap.md`) will change `limitsOf` and nothing else. A refusal is a `LimitReachedException`.
+- Check a limit in the transaction that uses it, after `UsersService.lockActive`.
+- `spend` counts a use of a limit over time; call `giveBack` when what it paid for fails.
+
 ## Profiles
 
 - `ProfileData.content` is JSON Resume v1.0.0; unknown fields get 400. The only additions are `work[].id`,
   `projects[].workId` and `work[].keywords`: do not add others.
-- Every way to add a profile goes through `insert` of `ProfileDataService`, which holds the limit (`PROFILE_LIMIT`).
+- Every way to add a profile goes through `insert` of `ProfileDataService`, which checks the limit.
 - `PATCH` checks `updatedAt`, writes and returns in one statement: never read the record back separately. Keep the column
   at `TIMESTAMP(3)`, as it is compared exactly. A client that sends `content` must send `updatedAt`.
 - `project` is the user's own note: never part of the resume, never copied to a duplicate.

@@ -48,6 +48,7 @@ export class UsersService {
       // Resumes first: a profile used by one cannot be deleted
       await tx.resume.deleteMany({ where: { createdById: userId } });
       await tx.profileData.deleteMany({ where: { createdById: userId } });
+      await tx.usageCounter.deleteMany({ where: { userId } });
     });
   }
 }

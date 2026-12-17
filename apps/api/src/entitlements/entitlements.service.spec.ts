@@ -1,0 +1,153 @@
+import { Test } from '@nestjs/testing';
+import type { Prisma } from '../generated/client';
+import { PrismaService } from '../prisma.service';
+import { Entitlements } from './entitlements.service';
+import type { PlanLimits } from './plans';
+
+const USER = 'user-1';
+const NOW = new Date('2026-12-17T10:00:00.000Z');
+const WEEK_LATER = new Date('2026-12-24T10:00:00.000Z');
+
+type Counter = {
+  userId: string;
+  metric: string;
+  periodStart: Date;
+  value: number;
+};
+
+/** Keeps the one counter these tests use, as the database would. */
+function createCounterTable() {
+  let row: Counter | null = null;
+  return {
+    row: () => row,
+    clear: () => {
+      row = null;
+    },
+    findUnique: () => Promise.resolve(row && { ...row }),
+    update: () => {
+      row!.value += 1;
+      return Promise.resolve(row);
+    },
+    upsert: ({
+      create,
+      update,
+    }: {
+      create: Counter;
+      update: Partial<Counter>;
+    }) => {
+      row = row ? { ...row, ...update } : { ...create };
+      return Promise.resolve(row);
+    },
+    updateMany: ({ where }: { where: { periodStart: Date } }) => {
+      const found =
+        row !== null &&
+        row.value > 0 &&
+        row.periodStart.getTime() === where.periodStart.getTime();
+      if (found) row!.value -= 1;
+      return Promise.resolve({ count: found ? 1 : 0 });
+    },
+  };
+}
+
+describe('Entitlements', () => {
+  let service: Entitlements;
+  const profileData = { count: jest.fn() };
+  const usageCounter = createCounterTable();
+  const prisma = { profileData, usageCounter };
+  const tx = prisma as unknown as Prisma.TransactionClient;
+  const limits: PlanLimits = { profiles: 2, parses: { limit: 2, days: 7 } };
+
+  const spend = () => service.spend(tx, USER, 'parses');
+
+  beforeEach(async () => {
+    jest.useFakeTimers({ now: NOW });
+    usageCounter.clear();
+    const moduleRef = await Test.createTestingModule({
+      providers: [Entitlements, { provide: PrismaService, useValue: prisma }],
+    }).compile();
+    service = moduleRef.get(Entitlements);
+    jest.spyOn(service, 'limitsOf').mockResolvedValue(limits);
+  });
+
+  afterEach(() => jest.useRealTimers());
+
+  it('gives everyone 10 profiles and one parse a week', async () => {
+    jest.restoreAllMocks();
+
+    await expect(service.limitsOf(USER)).resolves.toEqual({
+      profiles: 10,
+      parses: { limit: 1, days: 7 },
+    });
+  });
+
+  it('allows profiles up to the limit of the plan', async () => {
+    profileData.count.mockResolvedValue(1);
+    await service.assertProfileRoom(tx, USER);
+
+    profileData.count.mockResolvedValue(2);
+    await expect(service.assertProfileRoom(tx, USER)).rejects.toMatchObject({
+      status: 403,
+      response: { code: 'LIMIT_REACHED', metric: 'profiles', limit: 2 },
+    });
+  });
+
+  it('refuses a use over the limit and names the time of the next one', async () => {
+    await spend();
+    jest.setSystemTime(new Date('2026-12-20T10:00:00.000Z'));
+    await spend();
+
+    await expect(spend()).rejects.toMatchObject({
+      status: 403,
+      response: {
+        code: 'LIMIT_REACHED',
+        metric: 'parses',
+        limit: 2,
+        availableAt: WEEK_LATER.toISOString(),
+      },
+    });
+    expect(usageCounter.row()).toMatchObject({ periodStart: NOW, value: 2 });
+  });
+
+  it('starts a new period with the first use after the old one', async () => {
+    await spend();
+    await spend();
+
+    jest.setSystemTime(WEEK_LATER.getTime() - 1);
+    await expect(spend()).rejects.toThrow();
+
+    jest.setSystemTime(WEEK_LATER);
+    await spend();
+    expect(usageCounter.row()).toMatchObject({
+      periodStart: WEEK_LATER,
+      value: 1,
+    });
+  });
+
+  it('allows another use for one given back', async () => {
+    await spend();
+    await service.giveBack(await spend());
+
+    await spend();
+    await expect(spend()).rejects.toThrow();
+  });
+
+  it('starts the period anew when every use of it was given back', async () => {
+    await service.giveBack(await spend());
+
+    const later = new Date('2026-12-23T10:00:00.000Z');
+    jest.setSystemTime(later);
+    await spend();
+
+    expect(usageCounter.row()).toMatchObject({ periodStart: later, value: 1 });
+  });
+
+  it('does not take a use of an earlier period from the current one', async () => {
+    const old = await spend();
+    jest.setSystemTime(WEEK_LATER);
+    await spend();
+
+    await service.giveBack(old);
+
+    expect(usageCounter.row()?.value).toBe(1);
+  });
+});

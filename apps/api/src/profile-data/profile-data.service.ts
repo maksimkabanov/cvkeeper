@@ -3,6 +3,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { Entitlements } from '../entitlements/entitlements.service';
 import { Prisma } from '../generated/client';
 import { Cursor, Page, pageArgs, toPage } from '../pagination/pagination';
 import { PrismaService } from '../prisma.service';
@@ -14,7 +15,6 @@ import {
   UpdateProfileDataDto,
 } from './dto/profile-data.dto';
 import { JsonResumeDto } from './dto/json-resume.dto';
-import { PROFILE_LIMIT, ProfileLimitException } from './profile-limit';
 import {
   ProfileDataQueryDto,
   ProfileDataSummaryDto,
@@ -155,6 +155,7 @@ export class ProfileDataService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly users: UsersService,
+    private readonly entitlements: Entitlements,
   ) {}
 
   async create(userId: string, dto: CreateProfileDataDto) {
@@ -175,8 +176,7 @@ export class ProfileDataService {
     return this.prisma.$transaction(async (tx) => {
       const { createdById } = data;
       await this.users.lockActive(tx, createdById);
-      const count = await tx.profileData.count({ where: { createdById } });
-      if (count >= PROFILE_LIMIT) throw new ProfileLimitException();
+      await this.entitlements.assertProfileRoom(tx, createdById);
       return tx.profileData.create({ data });
     });
   }
