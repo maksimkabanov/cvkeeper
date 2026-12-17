@@ -1,4 +1,5 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
+import { reportError } from '@repo/error-reporting';
 import * as crypto from 'crypto';
 
 import { EmailCode } from '../generated/client';
@@ -20,6 +21,18 @@ export const EMAIL_CODE_MAX_ATTEMPTS = 5;
 /** A new code of the same purpose can be sent once a minute. */
 export const EMAIL_CODE_RESEND_COOLDOWN_MS = 60 * 1000;
 
+/**
+ * Codes of one purpose a user can get in 24 hours. With the guesses per code it
+ * bounds how often a code can be guessed, whatever number of IPs take part.
+ */
+export const EMAIL_CODES_PER_USER_A_DAY = 10;
+/**
+ * Codes sent to all users in 24 hours. The mail provider's free plan sends 100
+ * emails a day (`deploy/README.md`); the rest is left for notices without a code.
+ */
+export const EMAIL_CODES_A_DAY = 90;
+const DAY_MS = 24 * 60 * 60 * 1000;
+
 export const EMAIL_CODE_PATTERN = /^\d{6}$/;
 
 /**
@@ -29,12 +42,15 @@ export const EMAIL_CODE_PATTERN = /^\d{6}$/;
  */
 @Injectable()
 export class EmailCodeService {
+  private readonly logger = new Logger(EmailCodeService.name);
+
   constructor(private readonly prisma: PrismaService) {}
 
   /**
    * Creates a code and returns it in plain text for the email, or `null` when
-   * the previous code of this purpose was sent less than a minute ago (that
-   * code stays valid). `newEmail` is the address a CHANGE_EMAIL code is for.
+   * the previous code of this purpose was sent less than a minute ago or a
+   * daily limit is reached (the previous code stays valid). `newEmail` is the
+   * address a CHANGE_EMAIL code is for.
    */
   async issue(
     userId: string,
@@ -53,6 +69,7 @@ export class EmailCodeService {
     ) {
       return null;
     }
+    if (await this.isDailyLimitReached(userId, purpose, now)) return null;
 
     await this.prisma.emailCode.updateMany({
       where: { userId, purpose, consumedAt: null },
@@ -132,6 +149,29 @@ export class EmailCodeService {
       data: { consumedAt: now },
     });
     return used.count === 1 ? record : null;
+  }
+
+  /** Counts the stored codes: the cleanup keeps them for more than a day. */
+  private async isDailyLimitReached(
+    userId: string,
+    purpose: EmailCodePurpose,
+    now: Date,
+  ): Promise<boolean> {
+    const createdAt = { gt: new Date(now.getTime() - DAY_MS) };
+
+    const ofUser = await this.prisma.emailCode.count({
+      where: { userId, purpose, createdAt },
+    });
+    if (ofUser >= EMAIL_CODES_PER_USER_A_DAY) return true;
+
+    const ofAll = await this.prisma.emailCode.count({ where: { createdAt } });
+    if (ofAll < EMAIL_CODES_A_DAY) return false;
+
+    // Nobody can sign up or reset a password now: someone has to look
+    const error = new Error('Daily limit of email codes reached');
+    this.logger.error(error.message);
+    reportError(error, { operation: 'email-codes-daily-limit' });
+    return true;
   }
 
   private hash(userId: string, purpose: EmailCodePurpose, code: string) {

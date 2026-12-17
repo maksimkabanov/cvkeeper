@@ -2866,7 +2866,7 @@
             "description": "Invalid credentials"
           },
           "403": {
-            "description": "Email is not verified; a new verification code is sent (at most once a minute)"
+            "description": "Email is not verified; a new verification code is sent (at most once a minute and ten times a day)"
           },
           "429": {
             "description": "Too many requests from this IP; try again in a minute"
@@ -3093,7 +3093,7 @@
     },
     "/api/auth/resend-verification": {
       "post": {
-        "description": "Always answers success, whether or not the account exists. At most one code a minute.",
+        "description": "Always answers success, whether or not the account exists. At most one code a minute and ten a day.",
         "operationId": "AuthController_resendVerification",
         "parameters": [],
         "requestBody": {
@@ -3147,7 +3147,7 @@
     },
     "/api/auth/forgot-password": {
       "post": {
-        "description": "Always answers success, whether or not the account exists. At most one code a minute.",
+        "description": "Always answers success, whether or not the account exists. At most one code a minute and ten a day.",
         "operationId": "AuthController_forgotPassword",
         "parameters": [],
         "requestBody": {
@@ -3387,7 +3387,7 @@
     },
     "/api/auth/change-email": {
       "post": {
-        "description": "The email changes only with confirm-email-change. At most one code a minute (429).",
+        "description": "The email changes only with confirm-email-change. At most one code a minute and ten a day (429).",
         "operationId": "AuthController_changeEmail",
         "parameters": [],
         "requestBody": {

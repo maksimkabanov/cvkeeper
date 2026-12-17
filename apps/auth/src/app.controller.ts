@@ -98,7 +98,7 @@ export class AuthController {
   @ApiResponse({
     status: 403,
     description:
-      'Email is not verified; a new verification code is sent (at most once a minute)',
+      'Email is not verified; a new verification code is sent (at most once a minute and ten times a day)',
   })
   @ApiResponse({ status: 500, description: 'Internal Server Error' })
   async login(
@@ -161,7 +161,7 @@ export class AuthController {
   @ApiOperation({
     summary: 'Send a new email verification code',
     description:
-      'Always answers success, whether or not the account exists. At most one code a minute.',
+      'Always answers success, whether or not the account exists. At most one code a minute and ten a day.',
   })
   @ApiResponse({ status: 200, type: SuccessResponseDto })
   async resendVerification(@Body() dto: EmailDto): Promise<SuccessResponseDto> {
@@ -176,7 +176,7 @@ export class AuthController {
   @ApiOperation({
     summary: 'Send a password reset code',
     description:
-      'Always answers success, whether or not the account exists. At most one code a minute.',
+      'Always answers success, whether or not the account exists. At most one code a minute and ten a day.',
   })
   @ApiResponse({ status: 200, type: SuccessResponseDto })
   async forgotPassword(@Body() dto: EmailDto): Promise<SuccessResponseDto> {
@@ -260,7 +260,7 @@ export class AuthController {
   @ApiOperation({
     summary: 'Send a code to a new email of the account',
     description:
-      'The email changes only with confirm-email-change. At most one code a minute (429).',
+      'The email changes only with confirm-email-change. At most one code a minute and ten a day (429).',
   })
   @ApiResponse({ status: 200, type: SuccessResponseDto })
   @ApiResponse({

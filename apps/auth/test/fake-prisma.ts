@@ -103,6 +103,8 @@ function table(
       apply(row, data);
       return Promise.resolve(row);
     },
+    count: ({ where }: { where: Record<string, unknown> }) =>
+      Promise.resolve(rows.filter((row) => matches(row, where)).length),
     findMany: () => Promise.resolve([...rows]),
     upsert: ({
       where,

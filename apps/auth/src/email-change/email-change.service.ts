@@ -48,7 +48,7 @@ export class EmailChangeService {
     // another address, and the user would wait for a mail that never comes
     if (!(await this.codeMail.sendEmailChangeCode(user.id, email))) {
       throw new HttpException(
-        'A code was sent less than a minute ago',
+        'Too many codes requested, try again later',
         HttpStatus.TOO_MANY_REQUESTS,
       );
     }
