@@ -1,7 +1,8 @@
 import { HttpStatus } from '@nestjs/common';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { JobStatus } from '../../generated/client';
 import { JsonResumeDto } from '../../profile-data/dto/json-resume.dto';
-import type { ResumeFileProblem } from '../resume-extractor';
+import type { ParseProblem, ResumeFileProblem } from '../resume-extractor';
 
 const PROBLEMS = [
   'NOT_A_PDF',
@@ -15,8 +16,34 @@ export class ResumeFileDto {
   file: Blob;
 }
 
-/** A draft: nothing is stored until the client saves it as a profile. */
+/** The user's reading: there is at most one at a time. */
+export class ParseJobDto {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty({ enum: JobStatus })
+  status: JobStatus;
+
+  @ApiProperty({ description: 'Name of the uploaded file' })
+  fileName: string;
+
+  @ApiPropertyOptional({
+    description: 'Place in the queue from 1, while the file waits',
+  })
+  position?: number;
+
+  @ApiPropertyOptional({
+    enum: [...PROBLEMS, 'FAILED'] satisfies ParseProblem[],
+    description: 'Why the reading failed; FAILED when the file is not to blame',
+  })
+  problem?: ParseProblem;
+}
+
+/** A draft: it becomes a profile only when the client saves it as one. */
 export class ImportedResumeDto {
+  @ApiProperty({ description: 'Name of the uploaded file' })
+  fileName: string;
+
   @ApiProperty({
     type: () => JsonResumeDto,
     description:
@@ -59,4 +86,10 @@ export class ResumeImportStatusDto {
     description: 'When the next file may be read, if none may be now',
   })
   availableAt?: Date;
+
+  @ApiPropertyOptional({
+    type: () => ParseJobDto,
+    description: 'The last reading, until its draft or failure is dismissed',
+  })
+  job?: ParseJobDto;
 }

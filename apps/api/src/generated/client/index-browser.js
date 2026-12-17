@@ -154,12 +154,33 @@ exports.Prisma.ResumeScalarFieldEnum = {
   updatedAt: 'updatedAt'
 };
 
+exports.Prisma.JobScalarFieldEnum = {
+  id: 'id',
+  type: 'type',
+  status: 'status',
+  fileName: 'fileName',
+  file: 'file',
+  result: 'result',
+  problem: 'problem',
+  usePeriodStart: 'usePeriodStart',
+  attempts: 'attempts',
+  lockedUntil: 'lockedUntil',
+  createdById: 'createdById',
+  createdAt: 'createdAt',
+  finishedAt: 'finishedAt'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
 };
 
 exports.Prisma.JsonNullValueInput = {
+  JsonNull: Prisma.JsonNull
+};
+
+exports.Prisma.NullableJsonNullValueInput = {
+  DbNull: Prisma.DbNull,
   JsonNull: Prisma.JsonNull
 };
 
@@ -178,13 +199,23 @@ exports.Prisma.JsonNullValueFilter = {
   JsonNull: Prisma.JsonNull,
   AnyNull: Prisma.AnyNull
 };
+exports.JobType = exports.$Enums.JobType = {
+  PARSE: 'PARSE'
+};
 
+exports.JobStatus = exports.$Enums.JobStatus = {
+  QUEUED: 'QUEUED',
+  RUNNING: 'RUNNING',
+  DONE: 'DONE',
+  FAILED: 'FAILED'
+};
 
 exports.Prisma.ModelName = {
   User: 'User',
   UsageCounter: 'UsageCounter',
   ProfileData: 'ProfileData',
-  Resume: 'Resume'
+  Resume: 'Resume',
+  Job: 'Job'
 };
 
 /**

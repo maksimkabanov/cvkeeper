@@ -192,6 +192,7 @@ function createInMemoryPrisma() {
       }),
     /** Only the per-user lock of the users service. */
     $executeRaw: () => Promise.resolve(1),
+    job: { deleteMany: () => Promise.resolve({ count: 0 }) },
     usageCounter: { deleteMany: () => Promise.resolve({ count: 0 }) },
     user: {
       upsert: ({

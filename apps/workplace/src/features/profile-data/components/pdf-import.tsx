@@ -1,24 +1,27 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Alert, Anchor, Button, FileButton, Group, Loader, Modal, Stack, Text } from "@mantine/core";
-import { FileText, FileUp } from "lucide-react";
+import { FileCheck, FileText, FileUp, FileX } from "lucide-react";
 import { ResumeImportService } from "@repo/api-client";
-import { useUnsavedChanges } from "../../unsaved/use-unsaved-changes";
-import { profileLimitOf } from "../api";
+import { profileLimitOf, statusOf } from "../api";
 import { useProfileT } from "../i18n";
-import { pdfProblemOf, type PdfProblem } from "../model/pdf-problem";
-import { importDocument, titleForImport, type ImportedDocument } from "../model/transfer";
+import {
+  isActive,
+  jobProblemOf,
+  pdfProblemOf,
+  type PdfImportStatus,
+  type PdfJob,
+  type PdfProblem,
+} from "../model/pdf-problem";
+import { importDocument, titleForImport } from "../model/transfer";
 import type { JsonResume } from "../model/types";
 import { useImportReport } from "./resume-import";
 
-type Status = Awaited<ReturnType<typeof ResumeImportService.resumeImportControllerStatus>>;
-
-/** A resume that was read but is not stored yet. */
-type Draft = { title: string; document: ImportedDocument };
+const POLL_MS = 2_000;
 
 /**
  * A button that makes a profile from a PDF, with its dialog. Shown only while
- * the api can read files. A read resume is stored at once, without asking for
- * a name: a closed dialog would waste the one file a week.
+ * the api can read files. The api reads the file in the background: the user
+ * may leave, and the button then tells how the reading goes.
  */
 export function PdfImport({
   onCreate,
@@ -28,13 +31,16 @@ export function PdfImport({
 }) {
   const { tr, locale } = useProfileT();
   const showReport = useImportReport();
-  const [status, setStatus] = useState<Status>();
+  const [status, setStatus] = useState<PdfImportStatus>();
   const [opened, setOpened] = useState(false);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<PdfProblem>();
-  /** Kept when storing fails, to try again without reading the file again. */
-  const [draft, setDraft] = useState<Draft>();
+  /** The file chosen in this dialog: stored without asking once it is read. */
+  const [awaited, setAwaited] = useState<string>();
   const resetFile = useRef<() => void>(null);
+
+  const job = status?.job;
+  const active = isActive(job);
 
   const loadStatus = useCallback(async () => {
     try {
@@ -46,17 +52,56 @@ export function PdfImport({
 
   useEffect(() => void loadStatus(), [loadStatus]);
 
-  // A read resume that is not stored is lost with the page
-  useUnsavedChanges(draft !== undefined && !busy);
-  // Not `useUnsavedChanges`: it would hold back opening the new profile
   useEffect(() => {
-    if (!busy) return;
-    const onBeforeUnload = (event: BeforeUnloadEvent) => event.preventDefault();
-    window.addEventListener("beforeunload", onBeforeUnload);
-    return () => window.removeEventListener("beforeunload", onBeforeUnload);
-  }, [busy]);
+    if (!active) return;
+    const timer = setInterval(() => void loadStatus(), POLL_MS);
+    return () => clearInterval(timer);
+  }, [active, loadStatus]);
 
-  if (!status?.enabled) return null;
+  const dismiss = async ({ id }: PdfJob) => {
+    try {
+      await ResumeImportService.resumeImportControllerDismiss(id);
+    } catch {
+      // Still there: it is offered again and expires by itself
+    }
+    await loadStatus();
+  };
+
+  const store = async (ready: PdfJob) => {
+    setBusy(true);
+    setProblem(undefined);
+    try {
+      const { fileName, content } = await ResumeImportService.resumeImportControllerResult(ready.id);
+      const document = importDocument(content);
+      await onCreate(titleForImport(fileName, tr("profiles.defaultTitle")), document.content);
+      showReport(document);
+      await dismiss(ready);
+    } catch (error) {
+      const limit = profileLimitOf(error);
+      // Gone when another tab has stored it: the new status shows that
+      if (statusOf(error) !== 404) {
+        setProblem(limit === undefined ? { key: "failed" } : { key: "profiles", limit });
+      }
+      await loadStatus();
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  // Only under the open dialog: otherwise the user is busy with something else
+  const storeAtOnce = opened && job?.status === "DONE" && job.id === awaited;
+  const onAwaitedRead = useRef(() => {});
+  useEffect(() => {
+    onAwaitedRead.current = () => {
+      setAwaited(undefined);
+      if (job) void store(job);
+    };
+  });
+  useEffect(() => {
+    if (storeAtOnce) onAwaitedRead.current();
+  }, [storeAtOnce]);
+
+  if (!status || (!status.enabled && !job)) return null;
 
   const dateText = (date: Date) =>
     new Intl.DateTimeFormat(locale, { dateStyle: "long", timeStyle: "short" }).format(date);
@@ -69,22 +114,6 @@ export function PdfImport({
           size: Math.floor(status.maxFileBytes / 1024 / 1024),
         });
 
-  const store = async (read: Draft) => {
-    setBusy(true);
-    setProblem(undefined);
-    try {
-      await onCreate(read.title, read.document.content);
-      setDraft(undefined);
-      showReport(read.document);
-    } catch (error) {
-      setDraft(read);
-      const limit = profileLimitOf(error);
-      if (limit !== undefined) setProblem({ key: "profiles", limit });
-    } finally {
-      setBusy(false);
-    }
-  };
-
   const onFile = async (file: File | null) => {
     if (!file) return;
     // Or the same file, once corrected, could not be chosen again
@@ -93,16 +122,15 @@ export function PdfImport({
     setBusy(true);
     setProblem(undefined);
     try {
-      const { content } = await ResumeImportService.resumeImportControllerRead({ file });
-      await store({
-        title: titleForImport(file.name, tr("profiles.defaultTitle")),
-        document: importDocument(content),
-      });
+      const queued = await ResumeImportService.resumeImportControllerAdd({ file });
+      setStatus(queued);
+      setAwaited(queued.job?.id);
     } catch (error) {
-      setProblem(pdfProblemOf(error));
+      // On a 409 the status shows the file that another tab has sent
+      if (statusOf(error) !== 409) setProblem(pdfProblemOf(error));
+      await loadStatus();
     } finally {
       setBusy(false);
-      void loadStatus();
     }
   };
 
@@ -112,32 +140,66 @@ export function PdfImport({
     void loadStatus();
   };
 
+  const close = () => {
+    setOpened(false);
+    setAwaited(undefined);
+    // The user has seen why
+    if (job?.status === "FAILED") void dismiss(job);
+  };
+
+  const buttonProps = active
+    ? { leftSection: <Loader size={16} />, children: tr("profiles.pdf.stateReading") }
+    : job?.status === "DONE"
+      ? { leftSection: <FileCheck size={16} />, children: tr("profiles.pdf.stateReady") }
+      : job?.status === "FAILED"
+        ? { leftSection: <FileX size={16} />, children: tr("profiles.pdf.stateFailed") }
+        : { leftSection: <FileText size={16} />, children: tr("profiles.pdf.import") };
+
+  const shownProblem = problem ?? (job?.status === "FAILED" ? jobProblemOf(job) : undefined);
+
   return (
     <>
-      <Button variant="default" leftSection={<FileText size={16} />} onClick={open}>
-        {tr("profiles.pdf.import")}
-      </Button>
+      <Button
+        variant={job?.status === "DONE" ? "light" : "default"}
+        color={job?.status === "DONE" ? "green" : undefined}
+        onClick={open}
+        {...buttonProps}
+      />
       <Modal
         opened={opened}
-        onClose={() => !busy && setOpened(false)}
+        onClose={() => !busy && close()}
         withCloseButton={!busy}
         title={tr("profiles.pdf.title")}
       >
-        {busy ? (
+        {busy || active ? (
           <Stack align="center" gap="sm" py="lg" role="status">
             <Loader />
             <Text size="sm" ta="center">
-              {tr("profiles.pdf.reading")}
+              {job?.status === "QUEUED" && job.position !== undefined
+                ? tr("profiles.pdf.queued", { position: job.position })
+                : tr("profiles.pdf.reading")}
             </Text>
+            {active && (
+              <Text size="sm" c="dimmed" ta="center">
+                {tr("profiles.pdf.canLeave")}
+              </Text>
+            )}
           </Stack>
-        ) : draft ? (
+        ) : job?.status === "DONE" ? (
           <Stack gap="md">
-            <Alert color="yellow">
-              {problem ? problemText(problem) : tr("profiles.pdf.notStored")}
-            </Alert>
-            <Text size="sm">{tr("profiles.pdf.draftKept")}</Text>
+            {problem && (
+              <Alert color="yellow">
+                {problem.key === "profiles" ? problemText(problem) : tr("profiles.pdf.notStored")}
+              </Alert>
+            )}
+            <Text size="sm" className="break-words">
+              {tr("profiles.pdf.ready", { file: job.fileName })}
+            </Text>
             <Group justify="flex-end">
-              <Button onClick={() => void store(draft)}>{tr("profiles.retry")}</Button>
+              <Button variant="default" onClick={() => void dismiss(job)}>
+                {tr("profiles.pdf.discard")}
+              </Button>
+              <Button onClick={() => void store(job)}>{tr("profiles.pdf.save")}</Button>
             </Group>
           </Stack>
         ) : (
@@ -149,7 +211,7 @@ export function PdfImport({
                 {tr("profiles.pdf.privacyLink")}
               </Anchor>
             </Text>
-            {problem && <Alert color="yellow">{problemText(problem)}</Alert>}
+            {shownProblem && <Alert color="yellow">{problemText(shownProblem)}</Alert>}
             <Text size="sm" fw={500}>
               {status.availableAt
                 ? tr("profiles.pdf.nextAt", { date: dateText(new Date(status.availableAt)) })
@@ -168,7 +230,7 @@ export function PdfImport({
                   <Button
                     {...props}
                     leftSection={<FileUp size={16} />}
-                    disabled={status.remaining === 0}
+                    disabled={status.remaining === 0 || !status.enabled}
                   >
                     {tr("profiles.pdf.choose")}
                   </Button>

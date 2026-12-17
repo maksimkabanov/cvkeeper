@@ -7,7 +7,7 @@ import { OpenAPI } from '../core/OpenAPI';
 import { request as __request } from '../core/request';
 export class ResumeImportService {
     /**
-     * Whether the user may read a resume file now
+     * Whether the user may read a file, and how the last one goes
      * @returns any
      * @throws ApiError
      */
@@ -36,6 +36,25 @@ export class ResumeImportService {
          * When the next file may be read, if none may be now
          */
         availableAt?: string;
+        /**
+         * The last reading, until its draft or failure is dismissed
+         */
+        job?: {
+            id: string;
+            status: 'QUEUED' | 'RUNNING' | 'DONE' | 'FAILED';
+            /**
+             * Name of the uploaded file
+             */
+            fileName: string;
+            /**
+             * Place in the queue from 1, while the file waits
+             */
+            position?: number;
+            /**
+             * Why the reading failed; FAILED when the file is not to blame
+             */
+            problem?: 'NOT_A_PDF' | 'UNREADABLE' | 'TOO_LONG' | 'NOT_A_RESUME' | 'FAILED';
+        };
     }> {
         return __request(OpenAPI, {
             method: 'GET',
@@ -43,12 +62,12 @@ export class ResumeImportService {
         });
     }
     /**
-     * Read a resume from a PDF into a draft
+     * Put a PDF into the queue of files to read
      * @param formData
-     * @returns any
+     * @returns any Accepted: ask for the status until `job` is over
      * @throws ApiError
      */
-    public static resumeImportControllerRead(
+    public static resumeImportControllerAdd(
         formData: {
             /**
              * One PDF
@@ -56,6 +75,78 @@ export class ResumeImportService {
             file: Blob;
         },
     ): CancelablePromise<{
+        /**
+         * False when reading files is switched off
+         */
+        enabled: boolean;
+        /**
+         * Largest file in bytes
+         */
+        maxFileBytes: number;
+        /**
+         * Files the user may read in a period
+         */
+        limit: number;
+        /**
+         * Length of the period in days
+         */
+        days: number;
+        /**
+         * Files the user may still read now
+         */
+        remaining: number;
+        /**
+         * When the next file may be read, if none may be now
+         */
+        availableAt?: string;
+        /**
+         * The last reading, until its draft or failure is dismissed
+         */
+        job?: {
+            id: string;
+            status: 'QUEUED' | 'RUNNING' | 'DONE' | 'FAILED';
+            /**
+             * Name of the uploaded file
+             */
+            fileName: string;
+            /**
+             * Place in the queue from 1, while the file waits
+             */
+            position?: number;
+            /**
+             * Why the reading failed; FAILED when the file is not to blame
+             */
+            problem?: 'NOT_A_PDF' | 'UNREADABLE' | 'TOO_LONG' | 'NOT_A_RESUME' | 'FAILED';
+        };
+    }> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/resume-import',
+            formData: formData,
+            mediaType: 'multipart/form-data',
+            errors: {
+                400: `Not one file in \`file\``,
+                403: `A limit of the account is reached`,
+                409: `Another file of the user is being read, or its draft waits`,
+                413: `The file is too large`,
+                422: `The file is not a PDF`,
+                503: `Switched off or the queue is full`,
+            },
+        });
+    }
+    /**
+     * The draft that was read from a file
+     * @param id
+     * @returns any
+     * @throws ApiError
+     */
+    public static resumeImportControllerResult(
+        id: string,
+    ): CancelablePromise<{
+        /**
+         * Name of the uploaded file
+         */
+        fileName: string;
         /**
          * What the file says. Values may break the rules of a profile (a text too long, a wrong link): repair them before saving, as with any imported document
          */
@@ -243,16 +334,33 @@ export class ResumeImportService {
         };
     }> {
         return __request(OpenAPI, {
-            method: 'POST',
-            url: '/api/resume-import',
-            formData: formData,
-            mediaType: 'multipart/form-data',
+            method: 'GET',
+            url: '/api/resume-import/{id}',
+            path: {
+                'id': id,
+            },
             errors: {
-                400: `Not one file in \`file\``,
-                403: `A limit of the account is reached`,
-                413: `The file is too large`,
-                422: `The file cannot be read as a resume`,
-                503: `Switched off, busy, or the model does not answer`,
+                404: `No draft with this id`,
+            },
+        });
+    }
+    /**
+     * Forget a reading that is over, with its draft
+     * @param id
+     * @returns void
+     * @throws ApiError
+     */
+    public static resumeImportControllerDismiss(
+        id: string,
+    ): CancelablePromise<void> {
+        return __request(OpenAPI, {
+            method: 'DELETE',
+            url: '/api/resume-import/{id}',
+            path: {
+                'id': id,
+            },
+            errors: {
+                404: `No finished reading with this id`,
             },
         });
     }

@@ -30,6 +30,7 @@ model User {
   profileData ProfileData[]
   resumes     Resume[]
   usage       UsageCounter[]
+  jobs        Job[]
 }
 
 /// How much of a limit over time a user has used in the current period. One
@@ -88,4 +89,49 @@ model Resume {
   /// Lists are paged newest first: `updatedAt desc, id desc` of one user.
   @@index([createdById, updatedAt(sort: Desc), id(sort: Desc)])
   @@index([profileDataId])
+}
+
+enum JobType {
+  /// Reads a resume from a PDF into a draft.
+  PARSE
+}
+
+enum JobStatus {
+  QUEUED
+  RUNNING
+  DONE
+  FAILED
+}
+
+/// Work done in the background by `api`, see src/resume-import/parse-queue.ts.
+/// The table is left out of the backups (deploy/docker-compose.yml), as it
+/// holds files for a short time.
+model Job {
+  id             String    @id @default(cuid())
+  type           JobType
+  status         JobStatus @default(QUEUED)
+  fileName       String
+  /// The uploaded file, removed as soon as the job is over.
+  file           Bytes?
+  /// What was read, kept until the user saves it or it expires.
+  result         Json?     @db.JsonB
+  /// Why the job failed: a code, never a text of the file.
+  problem        String?
+  /// The period of the use the job was paid with, to give it back.
+  usePeriodStart DateTime
+  /// Also tells the runs of a job apart: a run that lost its lease to a later
+  /// one cannot store its answer.
+  attempts       Int       @default(0)
+  /// Nobody may take the job before this time: the lease of a running job, the
+  /// pause before the next attempt of a queued one.
+  lockedUntil    DateTime?
+  createdById    String
+  createdAt      DateTime  @default(now())
+  finishedAt     DateTime?
+
+  createdBy User @relation(fields: [createdById], references: [id], onDelete: Restrict)
+
+  /// The queue is served oldest first.
+  @@index([status, createdAt, id])
+  @@index([createdById])
 }

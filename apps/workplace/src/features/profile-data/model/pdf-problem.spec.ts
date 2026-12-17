@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ApiError } from "@repo/api-client";
-import { pdfProblemOf } from "./pdf-problem";
+import { isActive, jobProblemOf, pdfProblemOf, type PdfJob } from "./pdf-problem";
 
 const failure = (status: number, body?: unknown) =>
   new ApiError(
@@ -8,6 +8,26 @@ const failure = (status: number, body?: unknown) =>
     { url: "", ok: false, status, statusText: "", body },
     "failed",
   );
+
+const job = (values: Partial<PdfJob>) =>
+  ({ id: "job-1", fileName: "cv.pdf", status: "FAILED", ...values }) as PdfJob;
+
+describe("a queued file", () => {
+  it("is asked about until it is over", () => {
+    expect(isActive(job({ status: "QUEUED" as PdfJob["status"] }))).toBe(true);
+    expect(isActive(job({ status: "RUNNING" as PdfJob["status"] }))).toBe(true);
+    expect(isActive(job({ status: "DONE" as PdfJob["status"] }))).toBe(false);
+    expect(isActive(undefined)).toBe(false);
+  });
+
+  it("says why it was not read", () => {
+    const problemOf = (problem: string) =>
+      jobProblemOf(job({ problem: problem as PdfJob["problem"] })).key;
+    expect(problemOf("TOO_LONG")).toBe("TOO_LONG");
+    expect(problemOf("FAILED")).toBe("failed");
+    expect(problemOf("NEW_CODE")).toBe("failed");
+  });
+});
 
 describe("pdfProblemOf", () => {
   it("names what is wrong with the file", () => {
@@ -29,9 +49,13 @@ describe("pdfProblemOf", () => {
     expect(refusal("profiles").key).toBe("profiles");
   });
 
+  it("tells a full queue", () => {
+    expect(pdfProblemOf(failure(503))).toEqual({ key: "busy" });
+  });
+
   it("takes everything else for a failure of ours", () => {
     for (const error of [
-      failure(503, { message: "busy" }),
+      failure(500),
       failure(422, { code: "NEW_CODE" }),
       failure(403, { code: "LIMIT_REACHED", metric: "prints" }),
       failure(403),

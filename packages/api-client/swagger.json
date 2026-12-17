@@ -2881,6 +2881,52 @@
                       "type": "string",
                       "format": "date-time",
                       "description": "When the next file may be read, if none may be now"
+                    },
+                    "job": {
+                      "description": "The last reading, until its draft or failure is dismissed",
+                      "allOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string"
+                            },
+                            "status": {
+                              "type": "string",
+                              "enum": [
+                                "QUEUED",
+                                "RUNNING",
+                                "DONE",
+                                "FAILED"
+                              ]
+                            },
+                            "fileName": {
+                              "type": "string",
+                              "description": "Name of the uploaded file"
+                            },
+                            "position": {
+                              "type": "number",
+                              "description": "Place in the queue from 1, while the file waits"
+                            },
+                            "problem": {
+                              "type": "string",
+                              "enum": [
+                                "NOT_A_PDF",
+                                "UNREADABLE",
+                                "TOO_LONG",
+                                "NOT_A_RESUME",
+                                "FAILED"
+                              ],
+                              "description": "Why the reading failed; FAILED when the file is not to blame"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "status",
+                            "fileName"
+                          ]
+                        }
+                      ]
                     }
                   },
                   "required": [
@@ -2900,13 +2946,13 @@
             "bearer": []
           }
         ],
-        "summary": "Whether the user may read a resume file now",
+        "summary": "Whether the user may read a file, and how the last one goes",
         "tags": [
           "Resume import"
         ]
       },
       "post": {
-        "operationId": "ResumeImportController_read",
+        "operationId": "ResumeImportController_add",
         "parameters": [],
         "requestBody": {
           "required": true,
@@ -2929,6 +2975,216 @@
           }
         },
         "responses": {
+          "202": {
+            "description": "Accepted: ask for the status until `job` is over",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "enabled": {
+                      "type": "boolean",
+                      "description": "False when reading files is switched off"
+                    },
+                    "maxFileBytes": {
+                      "type": "number",
+                      "description": "Largest file in bytes"
+                    },
+                    "limit": {
+                      "type": "number",
+                      "description": "Files the user may read in a period"
+                    },
+                    "days": {
+                      "type": "number",
+                      "description": "Length of the period in days"
+                    },
+                    "remaining": {
+                      "type": "number",
+                      "description": "Files the user may still read now"
+                    },
+                    "availableAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "When the next file may be read, if none may be now"
+                    },
+                    "job": {
+                      "description": "The last reading, until its draft or failure is dismissed",
+                      "allOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string"
+                            },
+                            "status": {
+                              "type": "string",
+                              "enum": [
+                                "QUEUED",
+                                "RUNNING",
+                                "DONE",
+                                "FAILED"
+                              ]
+                            },
+                            "fileName": {
+                              "type": "string",
+                              "description": "Name of the uploaded file"
+                            },
+                            "position": {
+                              "type": "number",
+                              "description": "Place in the queue from 1, while the file waits"
+                            },
+                            "problem": {
+                              "type": "string",
+                              "enum": [
+                                "NOT_A_PDF",
+                                "UNREADABLE",
+                                "TOO_LONG",
+                                "NOT_A_RESUME",
+                                "FAILED"
+                              ],
+                              "description": "Why the reading failed; FAILED when the file is not to blame"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "status",
+                            "fileName"
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "enabled",
+                    "maxFileBytes",
+                    "limit",
+                    "days",
+                    "remaining"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Not one file in `file`"
+          },
+          "403": {
+            "description": "A limit of the account is reached",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "number",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "LIMIT_REACHED"
+                      ]
+                    },
+                    "metric": {
+                      "type": "string",
+                      "enum": [
+                        "profiles",
+                        "parses",
+                        "parseAttempts"
+                      ]
+                    },
+                    "limit": {
+                      "type": "number",
+                      "example": 10
+                    },
+                    "availableAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "When a limit over time allows the next use"
+                    }
+                  },
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "code",
+                    "metric",
+                    "limit"
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Another file of the user is being read, or its draft waits"
+          },
+          "413": {
+            "description": "The file is too large"
+          },
+          "422": {
+            "description": "The file is not a PDF",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "number",
+                      "example": 422
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "NOT_A_PDF",
+                        "UNREADABLE",
+                        "TOO_LONG",
+                        "NOT_A_RESUME"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "code"
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Switched off or the queue is full"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Put a PDF into the queue of files to read",
+        "tags": [
+          "Resume import"
+        ]
+      }
+    },
+    "/api/resume-import/{id}": {
+      "get": {
+        "operationId": "ResumeImportController_result",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
           "200": {
             "description": "",
             "content": {
@@ -2936,6 +3192,10 @@
                 "schema": {
                   "type": "object",
                   "properties": {
+                    "fileName": {
+                      "type": "string",
+                      "description": "Name of the uploaded file"
+                    },
                     "content": {
                       "description": "What the file says. Values may break the rules of a profile (a text too long, a wrong link): repair them before saving, as with any imported document",
                       "allOf": [
@@ -3469,102 +3729,15 @@
                     }
                   },
                   "required": [
+                    "fileName",
                     "content"
                   ]
                 }
               }
             }
           },
-          "400": {
-            "description": "Not one file in `file`"
-          },
-          "403": {
-            "description": "A limit of the account is reached",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "statusCode": {
-                      "type": "number",
-                      "example": 403
-                    },
-                    "message": {
-                      "type": "string"
-                    },
-                    "code": {
-                      "type": "string",
-                      "enum": [
-                        "LIMIT_REACHED"
-                      ]
-                    },
-                    "metric": {
-                      "type": "string",
-                      "enum": [
-                        "profiles",
-                        "parses",
-                        "parseAttempts"
-                      ]
-                    },
-                    "limit": {
-                      "type": "number",
-                      "example": 10
-                    },
-                    "availableAt": {
-                      "type": "string",
-                      "format": "date-time",
-                      "description": "When a limit over time allows the next use"
-                    }
-                  },
-                  "required": [
-                    "statusCode",
-                    "message",
-                    "code",
-                    "metric",
-                    "limit"
-                  ]
-                }
-              }
-            }
-          },
-          "413": {
-            "description": "The file is too large"
-          },
-          "422": {
-            "description": "The file cannot be read as a resume",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "statusCode": {
-                      "type": "number",
-                      "example": 422
-                    },
-                    "message": {
-                      "type": "string"
-                    },
-                    "code": {
-                      "type": "string",
-                      "enum": [
-                        "NOT_A_PDF",
-                        "UNREADABLE",
-                        "TOO_LONG",
-                        "NOT_A_RESUME"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "statusCode",
-                    "message",
-                    "code"
-                  ]
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Switched off, busy, or the model does not answer"
+          "404": {
+            "description": "No draft with this id"
           }
         },
         "security": [
@@ -3572,7 +3745,37 @@
             "bearer": []
           }
         ],
-        "summary": "Read a resume from a PDF into a draft",
+        "summary": "The draft that was read from a file",
+        "tags": [
+          "Resume import"
+        ]
+      },
+      "delete": {
+        "operationId": "ResumeImportController_dismiss",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "404": {
+            "description": "No finished reading with this id"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Forget a reading that is over, with its draft",
         "tags": [
           "Resume import"
         ]

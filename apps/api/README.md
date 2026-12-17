@@ -14,8 +14,13 @@ The core API: profiles (JSON Resume documents) and resumes. NestJS, Prisma, Post
   has the same limits, such as 10 profiles. A check takes an advisory lock per user first, so parallel requests cannot
   pass a limit together. A limit over time counts from the first use, not from the start of a calendar week or month.
 - **Reading a resume file.** A PDF goes to a Claude model, which answers in a fixed JSON format; the result is a draft the
-  user checks before saving. The file stays in memory and is never stored. One file a week per user; a failed reading is
+  user checks before saving. One file a week per user; a failed reading is
   given back, but at most three files a day reach the model.
+- **Queue of files.** An upload is answered at once with its place in the queue; three files are read at a time, so twenty
+  people at once all get through and the last waits a minute or two. A worker takes a job with `FOR UPDATE SKIP LOCKED`
+  and a lease: two containers of a deploy never read the same file at once, and the file of a crashed one is read again. An answer that
+  comes after the lease is over is dropped. The model's failures are tried twice. The file is deleted once it is read,
+  the draft after 7 days, and neither gets into the backups.
 - **Lists.** Paged by a cursor on `(updatedAt, id)` with a matching index. Summary fields are read out of the JSONB
   document in SQL; the document and the photo stay in the database.
 - **Find and replace.** A preview lists every match, then the chosen ones change in one transaction. If a profile was
@@ -32,6 +37,8 @@ The core API: profiles (JSON Resume documents) and resumes. NestJS, Prisma, Post
 | Optimistic versions instead of locks | Editing takes minutes; a lock would outlive a closed tab | The user has to settle a conflict |
 | Cursors instead of page numbers | Stable while items are added, fast at any depth | No jump to page N |
 | A language model in the cloud reads resume files | Any layout and language, a fraction of a cent per file | The file leaves the server; a model can misread |
+| A queue in a Postgres table, not Redis or RabbitMQ | Joins the transaction that counts the reading; no other service on a server with 8 GB | Workers poll every 2 seconds; not for thousands of jobs a second |
+| Files wait in the database, not on a disk | Both containers of a deploy see them; deleted with the job | Up to 500 MB there when the queue is full |
 | Raw SQL for the summary list | Prisma cannot select parts of a JSON column | One query to maintain by hand |
 
 ## Run and test
@@ -39,7 +46,9 @@ The core API: profiles (JSON Resume documents) and resumes. NestJS, Prisma, Post
 ```bash
 pnpm --filter api dev
 pnpm --filter api test
+# Deletes every job of the database it runs on: use a throwaway one with the migrations applied
+DATABASE_URL=postgresql://... pnpm --filter api test:e2e
 ```
 
 It listens on port 3002, with Swagger at `/docs`. The HTTP tests boot the real application with an in-memory stand-in for
-Prisma. Conventions for changing the code are in [`AGENTS.md`](AGENTS.md).
+Prisma; the e2e tests run the queue against a real Postgres. Conventions for changing the code are in [`AGENTS.md`](AGENTS.md).

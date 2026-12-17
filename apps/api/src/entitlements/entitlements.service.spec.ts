@@ -149,14 +149,14 @@ describe('Entitlements', () => {
 
   it('allows another use for one given back', async () => {
     await spend();
-    await service.giveBack(await spend());
+    await service.giveBack(tx, await spend());
 
     await spend();
     await expect(spend()).rejects.toThrow();
   });
 
   it('starts the period anew when every use of it was given back', async () => {
-    await service.giveBack(await spend());
+    await service.giveBack(tx, await spend());
 
     const later = new Date('2026-12-23T10:00:00.000Z');
     jest.setSystemTime(later);
@@ -170,7 +170,7 @@ describe('Entitlements', () => {
     jest.setSystemTime(WEEK_LATER);
     await spend();
 
-    await service.giveBack(old);
+    await service.giveBack(tx, old);
 
     expect(usageCounter.row()?.value).toBe(1);
   });

@@ -719,13 +719,13 @@
             "bearer": []
           }
         ],
-        "summary": "Whether the user may read a resume file now",
+        "summary": "Whether the user may read a file, and how the last one goes",
         "tags": [
           "Resume import"
         ]
       },
       "post": {
-        "operationId": "ResumeImportController_read",
+        "operationId": "ResumeImportController_add",
         "parameters": [],
         "requestBody": {
           "required": true,
@@ -738,12 +738,12 @@
           }
         },
         "responses": {
-          "200": {
-            "description": "",
+          "202": {
+            "description": "Accepted: ask for the status until `job` is over",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ImportedResumeDto"
+                  "$ref": "#/components/schemas/ResumeImportStatusDto"
                 }
               }
             }
@@ -761,11 +761,14 @@
               }
             }
           },
+          "409": {
+            "description": "Another file of the user is being read, or its draft waits"
+          },
           "413": {
             "description": "The file is too large"
           },
           "422": {
-            "description": "The file cannot be read as a resume",
+            "description": "The file is not a PDF",
             "content": {
               "application/json": {
                 "schema": {
@@ -775,7 +778,7 @@
             }
           },
           "503": {
-            "description": "Switched off, busy, or the model does not answer"
+            "description": "Switched off or the queue is full"
           }
         },
         "security": [
@@ -783,7 +786,76 @@
             "bearer": []
           }
         ],
-        "summary": "Read a resume from a PDF into a draft",
+        "summary": "Put a PDF into the queue of files to read",
+        "tags": [
+          "Resume import"
+        ]
+      }
+    },
+    "/api/resume-import/{id}": {
+      "get": {
+        "operationId": "ResumeImportController_result",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportedResumeDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No draft with this id"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The draft that was read from a file",
+        "tags": [
+          "Resume import"
+        ]
+      },
+      "delete": {
+        "operationId": "ResumeImportController_dismiss",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "404": {
+            "description": "No finished reading with this id"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Forget a reading that is over, with its draft",
         "tags": [
           "Resume import"
         ]
@@ -2079,6 +2151,47 @@
           }
         }
       },
+      "ParseJobDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "QUEUED",
+              "RUNNING",
+              "DONE",
+              "FAILED"
+            ]
+          },
+          "fileName": {
+            "type": "string",
+            "description": "Name of the uploaded file"
+          },
+          "position": {
+            "type": "number",
+            "description": "Place in the queue from 1, while the file waits"
+          },
+          "problem": {
+            "type": "string",
+            "enum": [
+              "NOT_A_PDF",
+              "UNREADABLE",
+              "TOO_LONG",
+              "NOT_A_RESUME",
+              "FAILED"
+            ],
+            "description": "Why the reading failed; FAILED when the file is not to blame"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "fileName"
+        ]
+      },
       "ResumeImportStatusDto": {
         "type": "object",
         "properties": {
@@ -2106,6 +2219,14 @@
             "type": "string",
             "format": "date-time",
             "description": "When the next file may be read, if none may be now"
+          },
+          "job": {
+            "description": "The last reading, until its draft or failure is dismissed",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ParseJobDto"
+              }
+            ]
           }
         },
         "required": [
@@ -2127,22 +2248,6 @@
         },
         "required": [
           "file"
-        ]
-      },
-      "ImportedResumeDto": {
-        "type": "object",
-        "properties": {
-          "content": {
-            "description": "What the file says. Values may break the rules of a profile (a text too long, a wrong link): repair them before saving, as with any imported document",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/JsonResumeDto"
-              }
-            ]
-          }
-        },
-        "required": [
-          "content"
         ]
       },
       "ResumeFileProblemDto": {
@@ -2169,6 +2274,27 @@
           "statusCode",
           "message",
           "code"
+        ]
+      },
+      "ImportedResumeDto": {
+        "type": "object",
+        "properties": {
+          "fileName": {
+            "type": "string",
+            "description": "Name of the uploaded file"
+          },
+          "content": {
+            "description": "What the file says. Values may break the rules of a profile (a text too long, a wrong link): repair them before saving, as with any imported document",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/JsonResumeDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "fileName",
+          "content"
         ]
       }
     }
