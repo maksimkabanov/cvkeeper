@@ -9,6 +9,9 @@ import { IsBoolean, IsIn, IsOptional, Matches } from 'class-validator';
 export const TAG_STYLES = ['plain', 'pill'] as const;
 export type TagStyle = (typeof TAG_STYLES)[number];
 
+export const RESUME_FONTS = ['arial', 'times', 'roboto', 'inter'] as const;
+export type ResumeFont = (typeof RESUME_FONTS)[number];
+
 export const RESUME_LANGUAGES = ['en', 'es', 'ru'] as const;
 export type ResumeLanguage = (typeof RESUME_LANGUAGES)[number];
 
@@ -41,6 +44,14 @@ export class ResumeSettingsDto {
   @IsOptional()
   @IsBoolean()
   showSkillLevel?: boolean;
+
+  @ApiPropertyOptional({
+    enum: RESUME_FONTS,
+    description: 'Font of the whole page',
+  })
+  @IsOptional()
+  @IsIn(RESUME_FONTS)
+  font?: ResumeFont;
 
   @ApiPropertyOptional({
     enum: RESUME_LANGUAGES,

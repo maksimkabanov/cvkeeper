@@ -1,4 +1,4 @@
-import { TAG_STYLES, isResumeLanguage, type ResumeSettings } from "./settings";
+import { RESUME_FONTS, TAG_STYLES, isResumeLanguage, type ResumeSettings } from "./settings";
 
 /** How the user printed last: the template and the settings they changed. */
 export type PrintChoice = { templateId?: string; settings: ResumeSettings };
@@ -34,6 +34,8 @@ export function parsePrintChoice(text: string | null): PrintChoice {
   }
   const tagStyle = TAG_STYLES.find((style) => style === own.tagStyle);
   if (tagStyle) settings.tagStyle = tagStyle;
+  const font = RESUME_FONTS.find((name) => name === own.font);
+  if (font) settings.font = font;
   if (isResumeLanguage(own.language)) settings.language = own.language;
 
   return {

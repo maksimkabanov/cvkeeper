@@ -2,7 +2,6 @@ import { Injectable } from '@nestjs/common';
 import Handlebars from 'handlebars';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { fontFaceCss, isFontFamily } from '../fonts/fonts';
 import { iconSvg } from '../render/icons';
 import { RESUME_LANGUAGES, type ResumeLanguage } from '../render/labels';
 import type { TemplateSettings } from '../render/settings';
@@ -14,11 +13,6 @@ export const LIBRARY_DIR = join(__dirname, '..', 'library');
 /** `meta.json` of a template. */
 export interface TemplateMeta {
   id: string;
-  /**
-   * Font variants to load, per family: `{ "roboto": ["400", "500-italic"] }`.
-   * Empty for a template that uses system fonts, as all built-in ones do.
-   */
-  fonts: Record<string, string[]>;
   /** Settings the template offers, with its defaults. */
   settings: TemplateSettings;
 }
@@ -34,7 +28,6 @@ export interface LoadedTemplate {
   /** Name and description in every language of `RESUME_LANGUAGES`. */
   locales: Record<ResumeLanguage, TemplateLocale>;
   css: string;
-  fontCss: string;
   render(view: ResumeView): string;
 }
 
@@ -87,14 +80,6 @@ function load(dir: string, id: string, hbs: typeof Handlebars): LoadedTemplate {
   if (meta.id !== id) {
     throw new Error(`Template folder "${id}" holds meta of "${meta.id}"`);
   }
-  const fontCss = Object.entries(meta.fonts ?? {})
-    .map(([family, variants]) => {
-      if (!isFontFamily(family)) {
-        throw new Error(`Template "${id}" uses unknown font "${family}"`);
-      }
-      return fontFaceCss(family, variants);
-    })
-    .join('\n');
   const render = hbs.compile<ResumeView>(
     readFileSync(join(dir, 'template.hbs'), 'utf8'),
     {
@@ -107,7 +92,6 @@ function load(dir: string, id: string, hbs: typeof Handlebars): LoadedTemplate {
     meta,
     locales: loadLocales(dir, id),
     css: readFileSync(join(dir, 'style.css'), 'utf8'),
-    fontCss,
     render: (view) => render(view),
   };
 }

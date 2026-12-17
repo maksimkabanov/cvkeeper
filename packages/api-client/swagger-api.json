@@ -1806,6 +1806,16 @@
             "type": "boolean",
             "description": "Show the level of each skill after its name"
           },
+          "font": {
+            "type": "string",
+            "enum": [
+              "arial",
+              "times",
+              "roboto",
+              "inter"
+            ],
+            "description": "Font of the whole page"
+          },
           "language": {
             "type": "string",
             "enum": [

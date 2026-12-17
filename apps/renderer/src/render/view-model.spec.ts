@@ -308,6 +308,7 @@ describe('resolveSettings', () => {
       accentColor: '#0f766e',
       showPhoto: false,
       showSkillLevel: false,
+      font: 'arial',
       language: 'en',
     });
     expect(
@@ -315,6 +316,7 @@ describe('resolveSettings', () => {
         tagStyle: 'plain',
         showPhoto: true,
         showSkillLevel: true,
+        font: 'inter',
         language: 'ru',
       }),
     ).toEqual({
@@ -322,8 +324,9 @@ describe('resolveSettings', () => {
       accentColor: '#0f766e',
       // The template has no place for a photo.
       showPhoto: false,
-      // Skill levels apply to every template.
+      // Skill levels and the font apply to every template.
       showSkillLevel: true,
+      font: 'inter',
       language: 'ru',
     });
   });

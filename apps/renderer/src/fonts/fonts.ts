@@ -2,19 +2,36 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { PUBLIC_PATH } from '../public-path';
 
-/** Font families templates may use, served from their `@fontsource` packages. */
-export const FONT_FAMILIES = {
+/** Fonts a resume can be set in. */
+export const RESUME_FONTS = ['arial', 'times', 'roboto', 'inter'] as const;
+export type ResumeFont = (typeof RESUME_FONTS)[number];
+export const DEFAULT_FONT: ResumeFont = 'arial';
+
+/**
+ * The `font-family` of each font. Arial and Times New Roman come from the
+ * reader's system; the Docker image prints them with the Liberation fonts,
+ * whose characters are as wide, so lines break the same.
+ */
+const FONT_STACKS: Record<ResumeFont, string> = {
+  arial: "Arial, 'Liberation Sans', sans-serif",
+  times: "'Times New Roman', 'Liberation Serif', serif",
+  roboto: "Roboto, Arial, 'Liberation Sans', sans-serif",
+  inter: "Inter, Arial, 'Liberation Sans', sans-serif",
+};
+
+/** Fonts served from their `@fontsource` packages. */
+const FONT_FAMILIES = {
   roboto: '@fontsource/roboto',
   inter: '@fontsource/inter',
 } as const;
 
-export type FontFamily = keyof typeof FONT_FAMILIES;
+type FontFamily = keyof typeof FONT_FAMILIES;
 
-/** A weight with an optional style, as `@fontsource` names its CSS files. */
-const VARIANT = /^[1-9]00(-italic)?$/;
+/** The weights and styles templates use, as `@fontsource` names its CSS files. */
+const VARIANTS = ['400', '400-italic', '500', '600', '700', '700-italic'];
 const FILE = /^[a-z0-9-]+\.woff2?$/;
 
-export function isFontFamily(value: string): value is FontFamily {
+function isFontFamily(value: string): value is FontFamily {
   return Object.hasOwn(FONT_FAMILIES, value);
 }
 
@@ -23,22 +40,21 @@ function packageDir(family: FontFamily): string {
 }
 
 /**
- * `@font-face` rules for the given variants of a family (e.g. `400`,
- * `500-italic`), every subset included, pointing at this service's font route.
+ * The CSS that sets a page in a font: `--font`, which templates use as their
+ * `font-family`, and for a served font its `@font-face` rules, every subset
+ * included, pointing at this service's font route.
  */
-export function fontFaceCss(family: FontFamily, variants: string[]): string {
-  const dir = packageDir(family);
-  return variants
-    .map((variant) => {
-      if (!VARIANT.test(variant)) {
-        throw new Error(`Unknown font variant "${variant}" of ${family}`);
-      }
-      return readFileSync(join(dir, `${variant}.css`), 'utf8').replaceAll(
-        'url(./files/',
-        `url(${PUBLIC_PATH}/fonts/${family}/`,
-      );
-    })
-    .join('\n');
+export function fontCss(font: ResumeFont): string {
+  const root = `:root { --font: ${FONT_STACKS[font]}; }`;
+  if (!isFontFamily(font)) return root;
+  const dir = packageDir(font);
+  const faces = VARIANTS.map((variant) =>
+    readFileSync(join(dir, `${variant}.css`), 'utf8').replaceAll(
+      'url(./files/',
+      `url(${PUBLIC_PATH}/fonts/${font}/`,
+    ),
+  );
+  return [...faces, root].join('\n');
 }
 
 /** Absolute path of a font file, or `null` when the name is not one. */

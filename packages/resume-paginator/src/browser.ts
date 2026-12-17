@@ -12,6 +12,9 @@ async function run(): Promise<void> {
   const source = measure?.querySelector<HTMLElement>(".pg-body > *");
   if (!measure || !source) return;
 
+  // Fonts start loading once a layout needs them, and `ready` waits only for
+  // those that have started.
+  measure.getBoundingClientRect();
   await document.fonts.ready;
   await Promise.all(
     Array.from(document.images, (image) =>

@@ -511,6 +511,7 @@
     "templateLabel": "Template",
     "unknownTemplate": "The saved template is no longer available. Pick another one.",
     "settingsTitle": "Settings",
+    "font": "Font",
     "accentColor": "Accent colour",
     "tagStyle": "Skills and technologies",
     "tagStylePlain": "Text",

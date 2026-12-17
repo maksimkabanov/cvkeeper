@@ -1115,6 +1115,7 @@ describe('profile-data and resumes HTTP API', () => {
         settings: {
           accentColor: '#0f766e',
           tagStyle: 'pill',
+          font: 'times',
           language: 'ru',
         },
       }).expect(201);
@@ -1127,6 +1128,7 @@ describe('profile-data and resumes HTTP API', () => {
           settings: {
             accentColor: '#0f766e',
             tagStyle: 'pill',
+            font: 'times',
             language: 'ru',
           },
           createdById: 'user-a',
@@ -1160,7 +1162,8 @@ describe('profile-data and resumes HTTP API', () => {
     });
 
     it.each([
-      ['an unknown setting', { settings: { font: 'Arial' } }],
+      ['an unknown setting', { settings: { margin: 10 } }],
+      ['an unknown font', { settings: { font: 'comic' } }],
       ['a colour that is not #rrggbb', { settings: { accentColor: 'red' } }],
       ['an unknown tag style', { settings: { tagStyle: 'boxed' } }],
       ['an unknown language', { settings: { language: 'de' } }],

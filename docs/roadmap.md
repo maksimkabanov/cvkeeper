@@ -124,9 +124,10 @@ Resume:       + userTemplateId?      -- templateId stays for built-in templates
 ```
 
 - Not urgent for individuals: the browser already remembers the last template and its settings.
-- The font becomes a setting: any family of the `@fontsource` catalog, and for companies their own fonts (item 9).
-- The renderer gets `{ templateId: base, settings }` as today, so presets need no renderer change beyond the font
-  setting.
+- The font is already a setting: a short list of checked fonts (Arial, Times New Roman, Roboto, Inter) instead of the
+  whole `@fontsource` catalog, as each needs Cyrillic letters and a check of page breaks and PDF text. Companies get
+  their own fonts later (item 9).
+- The renderer gets `{ templateId: base, settings }` as today, so presets need no renderer change.
 
 ## 4. Job queue, file storage and Tasks screen
 

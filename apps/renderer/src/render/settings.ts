@@ -1,3 +1,4 @@
+import { DEFAULT_FONT, RESUME_FONTS, type ResumeFont } from '../fonts/fonts';
 import { RESUME_LANGUAGES, type ResumeLanguage } from './labels';
 
 export const TAG_STYLES = ['plain', 'pill'] as const;
@@ -16,26 +17,31 @@ export interface RenderSettings {
   showPhoto: boolean;
   /** Show `skills[].level` after the skill name, `Frontend (Expert)`. */
   showSkillLevel: boolean;
+  /** Font of the whole page. */
+  font: ResumeFont;
   /** Language of headings, dates and durations. */
   language: ResumeLanguage;
 }
 
 /** Settings a template offers, each with its default. */
-export type TemplateSettings = Partial<Omit<RenderSettings, 'language'>>;
+export type TemplateSettings = Partial<
+  Omit<RenderSettings, 'font' | 'language'>
+>;
 
 const BASE_DEFAULTS: RenderSettings = {
   tagStyle: 'plain',
   accentColor: '#1f2937',
   showPhoto: false,
   showSkillLevel: false,
+  font: DEFAULT_FONT,
   language: 'en',
 };
 
 /**
  * The settings a page is rendered with: the request's, then the template's
  * defaults, then the base defaults. A setting the template does not offer
- * gets the base default whatever was requested; skill levels and the language
- * apply to every template.
+ * gets the base default whatever was requested; skill levels, the font and the
+ * language apply to every template.
  */
 export function resolveSettings(
   offered: TemplateSettings,
@@ -47,6 +53,7 @@ export function resolveSettings(
       : BASE_DEFAULTS[key];
 
   const accentColor = pick('accentColor');
+  const font = requested.font ?? BASE_DEFAULTS.font;
   const language = requested.language ?? BASE_DEFAULTS.language;
   return {
     tagStyle: pick('tagStyle'),
@@ -58,6 +65,7 @@ export function resolveSettings(
       requested.showSkillLevel ??
       offered.showSkillLevel ??
       BASE_DEFAULTS.showSkillLevel,
+    font: RESUME_FONTS.includes(font) ? font : BASE_DEFAULTS.font,
     language: RESUME_LANGUAGES.includes(language)
       ? language
       : BASE_DEFAULTS.language,

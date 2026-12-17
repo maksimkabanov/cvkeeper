@@ -1,8 +1,9 @@
-import { fontFaceCss, fontFilePath } from './fonts';
+import { existsSync } from 'node:fs';
+import { fontCss, fontFilePath, RESUME_FONTS } from './fonts';
 
 describe('fonts', () => {
   it('points @font-face rules at the font route', () => {
-    const css = fontFaceCss('roboto', ['400']);
+    const css = fontCss('roboto');
     expect(css).toContain("font-family: 'Roboto'");
     expect(css).toContain(
       'url(/api/render/fonts/roboto/roboto-latin-400-normal.woff2)',
@@ -10,8 +11,18 @@ describe('fonts', () => {
     expect(css).not.toContain('./files/');
   });
 
-  it('rejects unknown variants', () => {
-    expect(() => fontFaceCss('roboto', ['../../x'])).toThrow();
+  it.each(['arial', 'times'] as const)('loads no files for %s', (font) => {
+    expect(fontCss(font)).not.toContain('@font-face');
+  });
+
+  it.each(RESUME_FONTS)('serves every file the CSS of %s names', (font) => {
+    const css = fontCss(font);
+    expect(css).toContain(':root { --font: ');
+    for (const [, family, file] of css.matchAll(
+      /url\(\/api\/render\/fonts\/([^/]+)\/([^)]+)\)/g,
+    )) {
+      expect(existsSync(fontFilePath(family, file) ?? '')).toBe(true);
+    }
   });
 
   it('resolves only font files of known families', () => {

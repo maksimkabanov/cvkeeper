@@ -32,6 +32,10 @@ export class ResumesService {
                  */
                 showSkillLevel?: boolean;
                 /**
+                 * Font of the whole page
+                 */
+                font?: 'arial' | 'times' | 'roboto' | 'inter';
+                /**
                  * Language of headings, dates and durations
                  */
                 language?: 'en' | 'es' | 'ru';
@@ -53,6 +57,10 @@ export class ResumesService {
              * Show the level of each skill after its name
              */
             showSkillLevel?: boolean;
+            /**
+             * Font of the whole page
+             */
+            font?: 'arial' | 'times' | 'roboto' | 'inter';
             /**
              * Language of headings, dates and durations
              */
@@ -138,6 +146,10 @@ export class ResumesService {
              */
             showSkillLevel?: boolean;
             /**
+             * Font of the whole page
+             */
+            font?: 'arial' | 'times' | 'roboto' | 'inter';
+            /**
              * Language of headings, dates and durations
              */
             language?: 'en' | 'es' | 'ru';
@@ -179,6 +191,10 @@ export class ResumesService {
                  */
                 showSkillLevel?: boolean;
                 /**
+                 * Font of the whole page
+                 */
+                font?: 'arial' | 'times' | 'roboto' | 'inter';
+                /**
                  * Language of headings, dates and durations
                  */
                 language?: 'en' | 'es' | 'ru';
@@ -200,6 +216,10 @@ export class ResumesService {
              * Show the level of each skill after its name
              */
             showSkillLevel?: boolean;
+            /**
+             * Font of the whole page
+             */
+            font?: 'arial' | 'times' | 'roboto' | 'inter';
             /**
              * Language of headings, dates and durations
              */
@@ -264,6 +284,10 @@ export class ResumesService {
              * Show the level of each skill after its name
              */
             showSkillLevel?: boolean;
+            /**
+             * Font of the whole page
+             */
+            font?: 'arial' | 'times' | 'roboto' | 'inter';
             /**
              * Language of headings, dates and durations
              */

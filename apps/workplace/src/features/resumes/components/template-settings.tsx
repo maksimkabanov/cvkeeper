@@ -1,10 +1,13 @@
 import { ColorInput, SegmentedControl, Select, Stack, Switch, Text } from "@mantine/core";
 import { useProfileT } from "../../profile-data/i18n";
 import {
+  FONT_NAMES,
   LANGUAGE_NAMES,
   offers,
+  RESUME_FONTS,
   RESUME_LANGUAGES,
   type CatalogTemplate,
+  type ResumeFont,
   type ResumeLanguage,
   type ResumeSettings,
 } from "../model/settings";
@@ -27,6 +30,13 @@ export function TemplateSettings({
       <Text fw={600} size="sm">
         {tr("resumeEditor.settingsTitle")}
       </Text>
+      <Select
+        label={tr("resumeEditor.font")}
+        data={RESUME_FONTS.map((font) => ({ value: font, label: FONT_NAMES[font] }))}
+        value={shown.font}
+        onChange={(value) => value && onChange("font", value as ResumeFont)}
+        allowDeselect={false}
+      />
       {offers(template, "accentColor") && (
         <ColorInput
           label={tr("resumeEditor.accentColor")}
