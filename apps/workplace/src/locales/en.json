@@ -550,6 +550,7 @@
     "email": {
       "title": "Change email",
       "description": "We will send a code to the new address. Your email changes only after you enter it. You stay signed in here and are signed out on your other devices within 15 minutes.",
+      "current": "Account email",
       "new": "New email",
       "submit": "Send code",
       "codeSent": "We sent a 6-digit code to {email}. It works for 15 minutes.",

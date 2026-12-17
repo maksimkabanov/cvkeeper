@@ -230,6 +230,8 @@ export function AuthCard({
   };
   const [title, subtitle] = titles[mode];
   const usesCode = mode === "verify" || mode === "reset";
+  // The saved password is offered only for signing in, elsewhere a new one
+  const passwordField = mode === "login" ? "current-password" : "new-password";
 
   return (
     <Card className="w-full max-w-md shadow-md">
@@ -240,7 +242,9 @@ export function AuthCard({
         <CardDescription className="text-center">{subtitle}</CardDescription>
       </CardHeader>
       <CardContent>
-        <form onSubmit={handleSubmit} className="space-y-4">
+        {/* The key gives every mode its own fields: password managers remember
+            what a field was for, so one reused for another purpose confuses them */}
+        <form key={mode} onSubmit={handleSubmit} className="space-y-4">
           {error && (
             <div
               role="alert"
@@ -263,25 +267,35 @@ export function AuthCard({
               <Input
                 type="text"
                 required
+                id="name"
+                name="name"
                 autoComplete="name"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 className={inputClass}
-                disabled={loading}
+                readOnly={loading}
               />
             </Field>
           )}
 
-          {(mode === "login" || mode === "register" || mode === "forgot") && (
+          {/* Also shown, read-only, with the new password: password managers
+              need it to update the saved entry instead of adding another one */}
+          {mode !== "verify" && (
             <Field label={t("authCard.emailLabel")}>
               <Input
                 type="email"
                 required
-                autoComplete="email"
+                id="username"
+                name="username"
+                autoComplete="username"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className={inputClass}
-                disabled={loading}
+                className={
+                  mode === "reset"
+                    ? `${inputClass} bg-muted text-muted-foreground`
+                    : inputClass
+                }
+                readOnly={loading || mode === "reset"}
               />
             </Field>
           )}
@@ -292,6 +306,8 @@ export function AuthCard({
                 type="text"
                 required
                 inputMode="numeric"
+                id="one-time-code"
+                name="one-time-code"
                 autoComplete="one-time-code"
                 pattern="\d{6}"
                 maxLength={6}
@@ -299,7 +315,7 @@ export function AuthCard({
                 value={code}
                 onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
                 className={`${inputClass} text-center font-mono text-lg tracking-[0.5em] md:text-lg`}
-                disabled={loading}
+                readOnly={loading}
                 autoFocus
               />
             </Field>
@@ -317,13 +333,13 @@ export function AuthCard({
                 type="password"
                 required
                 minLength={6}
-                autoComplete={
-                  mode === "login" ? "current-password" : "new-password"
-                }
+                id={passwordField}
+                name={passwordField}
+                autoComplete={passwordField}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 className={inputClass}
-                disabled={loading}
+                readOnly={loading}
               />
             </Field>
           )}
@@ -334,11 +350,13 @@ export function AuthCard({
                 type="password"
                 required
                 minLength={6}
+                id="new-password-repeat"
+                name="new-password-repeat"
                 autoComplete="new-password"
                 value={passwordRepeat}
                 onChange={(e) => setPasswordRepeat(e.target.value)}
                 className={inputClass}
-                disabled={loading}
+                readOnly={loading}
               />
             </Field>
           )}

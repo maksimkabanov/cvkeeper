@@ -74,6 +74,18 @@ The signed-in app (Vite + React, served under `/workplace`). Repository-wide rul
   the app), changes the email (`src/features/account`: the new address with the password, then the code sent there) and
   the password, and deletes the account after asking for the password (`deleteAccount` of `useAuth`). It is reached from the sidebar, on phones by an icon next to sign-out.
 
+## Password managers
+
+- They are to fill in the saved password only where the current one is asked for, and to update that entry when the
+  password changes. This holds for `AuthCard` of `@repo/ui` and for the forms of `/account`:
+  - A form with a password has the account's email before it with `autoComplete="username"` (not `email`). Where it
+    cannot be changed it is read-only and visible (`AccountEmailField`), not hidden: some managers skip hidden fields.
+  - The current password is `current-password`, a new one and its repeat `new-password`, a code `one-time-code`, the new
+    address in the email change `email`. Every such field has a `name`.
+  - Each mode or step of a form has its own `key`, so React does not reuse a field for another purpose.
+  - Fields are never `disabled` while a request runs, as managers skip such fields; `readOnly` is fine.
+- `/.well-known/change-password` (a redirect in `apps/web/next.config.mjs`) leads managers to `/account`.
+
 ## Lists
 
 - Lists of api records are infinite: `useInfiniteList` (`src/features/lists/infinite-list.ts`) reads the paged

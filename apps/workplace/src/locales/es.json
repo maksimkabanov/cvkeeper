@@ -550,6 +550,7 @@
     "email": {
       "title": "Cambiar el email",
       "description": "Enviaremos un código a la nueva dirección. El email solo cambia cuando lo introduces. Seguirás con la sesión abierta aquí; en tus otros dispositivos se cerrará en un plazo de 15 minutos.",
+      "current": "Email de la cuenta",
       "new": "Nuevo email",
       "submit": "Enviar código",
       "codeSent": "Hemos enviado un código de 6 dígitos a {email}. Es válido durante 15 minutos.",
