@@ -41,6 +41,9 @@ export class ResumeImportStatusDto {
   @ApiProperty({ description: 'False when reading files is switched off' })
   enabled: boolean;
 
+  @ApiProperty({ description: 'Largest file in bytes' })
+  maxFileBytes: number;
+
   @ApiProperty({ description: 'Files the user may read in a period' })
   limit: number;
 

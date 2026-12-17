@@ -328,9 +328,9 @@ Companies upload their own fonts and use them in presets and custom templates.
 Turns an uploaded resume (PDF or DOCX) into JSON Resume for a new profile. It is built in two steps:
 
 1. **One PDF, without the queue (stage 0).** An ordinary request to `api`: the file stays in memory and is never stored,
-   up to three files are read at a time, and the result opens in the editor as a draft. The weekly limit of Free and
-   a daily cap on attempts apply from the start. **Done in `api` (`/api/resume-import`)**, off until the server gets the
-   API key. Left: the upload in the workplace, and the privacy policy, which names the model provider before that.
+   up to three files are read at a time, and the result becomes a new profile. The weekly limit of Free and
+   a daily cap on attempts apply from the start. **Done (`/api/resume-import` and the profiles page of the workplace)**, off until
+   the server gets the API key, which must not happen before the privacy policy that names the provider is published.
 2. **Through the queue (with item 11).** Reading becomes a `PARSE` job, which batch uploads need. DOCX comes here at
    the earliest: how to turn it into something the model reads is still open.
 
@@ -344,7 +344,8 @@ The rules below hold for both steps unless they name the queue or stored files.
   other hardware).
 - Step 2: a `PARSE` job in the queue with global concurrency 1. The model's values may break
   the rules of a profile: step 1 repairs them in the workplace as for an imported document, and saving validates them.
-- A single upload becomes a draft profile the user reviews in the editor before saving.
+- A single upload is stored as a profile at once and opens in the editor for review. An unsaved draft was planned, but a
+  closed tab would lose it together with the one reading a week.
 - **Upload limits** (defaults; per plan in item 2): a file is PDF or DOCX (checked by content, not extension), up to
   5 MB and about 10 pages (counted as 30,000 input tokens, so no PDF parser meets an unknown file); one upload holds up to 20 files and 50 MB; pending files of an account up to 200 MB. Files
   over a limit are refused at upload with a reason each. The upload endpoint gets its own body limit at the gateway;

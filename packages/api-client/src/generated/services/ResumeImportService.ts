@@ -17,6 +17,10 @@ export class ResumeImportService {
          */
         enabled: boolean;
         /**
+         * Largest file in bytes
+         */
+        maxFileBytes: number;
+        /**
          * Files the user may read in a period
          */
         limit: number;

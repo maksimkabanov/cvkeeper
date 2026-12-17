@@ -35,6 +35,7 @@ import { usePageTitle } from "../features/page-title/use-page-title";
 import { downloadText, profileLimitOf, statusOf } from "../features/profile-data/api";
 import { useNameDialog, type ProfileNames } from "../features/profile-data/components/name-dialog";
 import { ProfileHeading } from "../features/profile-data/components/profile-heading";
+import { PdfImport } from "../features/profile-data/components/pdf-import";
 import { useResumeImport } from "../features/profile-data/components/resume-import";
 import { useInfiniteList, type FetchPage } from "../features/lists/infinite-list";
 import { LoadMore } from "../features/lists/load-more";
@@ -165,14 +166,18 @@ export function ProfilesPage() {
     notifications.show({ color: "yellow", message: tr("profiles.limitReached", { limit }) });
   };
 
-  const create = async ({ title, project }: ProfileNames, content: JsonResume = {}) => {
+  const store = async ({ title, project }: ProfileNames, content: JsonResume) => {
+    const created = await ProfileDataService.profileDataControllerCreate({
+      title,
+      project,
+      content,
+    });
+    navigate(`/profiles/${created.id}`);
+  };
+
+  const create = async (names: ProfileNames, content: JsonResume = {}) => {
     try {
-      const created = await ProfileDataService.profileDataControllerCreate({
-        title,
-        project,
-        content,
-      });
-      navigate(`/profiles/${created.id}`);
+      await store(names, content);
     } catch (error) {
       failToAdd(error);
     }
@@ -317,6 +322,7 @@ export function ProfilesPage() {
               {tr("profileReplace.title")}
             </Button>
           )}
+          <PdfImport onCreate={(title, content) => store({ title, project: "" }, content)} />
           <FileButton onChange={onImport} accept="application/json,.json">
             {(props) => (
               <Button {...props} variant="default" leftSection={<FileUp size={16} />}>

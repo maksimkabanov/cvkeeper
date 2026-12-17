@@ -121,6 +121,7 @@ describe('resume import HTTP API', () => {
     const { body: before } = await status().expect(200);
     expect(before).toEqual({
       enabled: true,
+      maxFileBytes: RESUME_FILE_MAX_BYTES,
       ...FREE_PLAN.parses,
       remaining: 1,
     });
