@@ -59,6 +59,15 @@ and left out of Swagger.
 - `RESUME_FILE_MAX_BYTES` has its counterpart in both gateway configs. `READ_TIMEOUT_MS` must stay below `LEASE_SECONDS`
   and `stop_grace_period` of `deploy/docker-compose.yml`.
 
+## Asking a language model
+
+The rules and their reasons are in "Requests to a language model" of `docs/roadmap.md`.
+
+- The answer is JSON enforced by a schema (`output_config.format`), all fields required, and holds only what is new:
+  never a whole resume that `api` already has. Check in code what the schema cannot.
+- Describe a profile to the model as JSON Resume v1.0.0 plus our additions (see Profiles); do not send its types.
+- Texts of users and files go into the user message as data, never into the system prompt.
+
 ## DTOs and Swagger
 
 After changing a DTO or a controller run `pnpm api:generate`: the workplace reads its limits from the result.
