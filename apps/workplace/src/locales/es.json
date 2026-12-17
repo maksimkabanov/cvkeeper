@@ -533,8 +533,7 @@
     "previewFailed": "No se pudo generar el ejemplo.",
     "loadFailed": "No se pudieron cargar las plantillas",
     "retry": "Reintentar",
-    "use": "Imprimir con esta plantilla",
-    "chosen": "Plantilla elegida. Ahora pulsa «Imprimir» en el perfil que necesites."
+    "use": "Imprimir con esta plantilla"
   },
   "lists": {
     "loadMore": "Mostrar más",

@@ -146,7 +146,7 @@ The signed-in app (Vite + React, served under `/workplace`). Repository-wide rul
   dialog is in the address so that "back" closes it instead of leaving unsaved changes.
 - The last template and settings are kept in `localStorage` (`model/print-choice.ts`, never resume data). What is read
   back is checked value by value: the renderer rejects unknown ones. "Print with this template" on `/templates` sets
-  the template there and leads to `/profiles`.
+  the template there and opens the dialog for the first profile (`/profiles?print=<id>`), or `/profiles` without one.
 - A refused print is explained by `printProblemOf` (`model/print-problem.ts`): the user's own limit (429, with the
   minutes from `Retry-After`), a busy renderer (503) or another failure.
 - `TemplateSettings` and `TemplatePicker` are shared by the dialog and the resume editor.

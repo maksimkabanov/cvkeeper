@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { Alert, Button, Center, Loader, Paper, Stack, Text, Title } from "@mantine/core";
-import { notifications } from "@mantine/notifications";
-import { Check } from "lucide-react";
+import { Printer } from "lucide-react";
+import { ProfileDataService } from "@repo/api-client";
 import { usePageTitle } from "../features/page-title/use-page-title";
 import { useProfileT } from "../features/profile-data/i18n";
 import { sampleResume, templateCatalog } from "../features/resumes/api";
@@ -20,9 +20,23 @@ type Loaded = { templates: CatalogTemplate[]; sample: object };
 export function TemplatesPage() {
   const { tr, locale } = useProfileT();
   usePageTitle(tr("templates.title"));
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const [loaded, setLoaded] = useState<Loaded>();
   const [failed, setFailed] = useState(false);
+  const [opening, setOpening] = useState(false);
+
+  /** Opens the print dialog with the template and the first profile. */
+  const print = async (templateId: string) => {
+    savePrintChoice({ ...loadPrintChoice(), templateId });
+    setOpening(true);
+    // Without a profile the list itself says that it is empty or failed to load.
+    const first = await ProfileDataService.profileDataControllerFindPage().then(
+      (page) => page.items[0],
+      () => undefined,
+    );
+    navigate(first ? `/profiles?print=${first.id}` : "/profiles");
+  };
 
   const load = useCallback(() => {
     setFailed(false);
@@ -72,14 +86,9 @@ export function TemplatesPage() {
               />
             </Paper>
             <Button
-              component={Link}
-              to="/profiles"
-              onClick={() => {
-                // The print dialog opens with it.
-                savePrintChoice({ ...loadPrintChoice(), templateId: template.id });
-                notifications.show({ color: "green", message: tr("templates.chosen") });
-              }}
-              leftSection={<Check size={16} />}
+              onClick={() => void print(template.id)}
+              loading={opening}
+              leftSection={<Printer size={16} />}
             >
               {tr("templates.use")}
             </Button>
