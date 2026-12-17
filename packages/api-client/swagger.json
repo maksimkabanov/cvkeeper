@@ -3385,6 +3385,176 @@
         ]
       }
     },
+    "/api/auth/change-email": {
+      "post": {
+        "description": "The email changes only with confirm-email-change. At most one code a minute (429).",
+        "operationId": "AuthController_changeEmail",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "newEmail": {
+                    "type": "string",
+                    "description": "New email; the code is sent there",
+                    "example": "new@example.com"
+                  },
+                  "currentPassword": {
+                    "type": "string",
+                    "description": "Current password",
+                    "example": "password123"
+                  }
+                },
+                "required": [
+                  "newEmail",
+                  "currentPassword"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    }
+                  },
+                  "required": [
+                    "success"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Not an email, or already the email of the account"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Wrong current password"
+          },
+          "409": {
+            "description": "Email already registered"
+          },
+          "429": {
+            "description": "Too many requests from this IP; try again in a minute"
+          }
+        },
+        "summary": "Send a code to a new email of the account",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/auth/confirm-email-change": {
+      "post": {
+        "description": "Signs the user out on every other device and sets new cookies on this one.",
+        "operationId": "AuthController_confirmEmailChange",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "description": "6-digit code from the email",
+                    "example": "123456",
+                    "pattern": "^\\d{6}$"
+                  }
+                },
+                "required": [
+                  "code"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Email changed, new cookies set",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "user": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "email": {
+                          "type": "string"
+                        },
+                        "emailVerified": {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "passwordHash": {
+                          "type": "string"
+                        },
+                        "createdAt": {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "updatedAt": {
+                          "format": "date-time",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name",
+                        "email",
+                        "createdAt",
+                        "updatedAt"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "user"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid or expired code"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "409": {
+            "description": "Email already registered"
+          },
+          "429": {
+            "description": "Too many requests from this IP; try again in a minute"
+          }
+        },
+        "summary": "Change the email with the code sent to the new one",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
     "/api/auth/delete-account": {
       "post": {
         "description": "Takes effect at once and cannot be undone. Signs the user out on every device.",

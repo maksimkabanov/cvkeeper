@@ -16,7 +16,9 @@ import { HoldErrors, HoldEveryAnswer } from './answer-time-floor';
 import { CaptchaService } from './captcha/captcha.service';
 import {
   CaptchaConfigDto,
+  ChangeEmailDto,
   ChangePasswordDto,
+  ConfirmEmailChangeDto,
   DeleteAccountDto,
   EmailDto,
   LoginDto,
@@ -32,6 +34,7 @@ import {
   CurrentUser,
   CommonJwtAuthGuard,
 } from '@repo/common-auth';
+import { EmailChangeService } from './email-change/email-change.service';
 import { JwtRefreshGuard } from './jwt-refresh.strategy';
 import { authCookieOptions } from './auth-cookies';
 import { CredentialRateLimit, MailRateLimit } from './rate-limits';
@@ -49,6 +52,7 @@ export class AuthController {
     private readonly passwordReset: PasswordResetService,
     private readonly tokenService: TokenService,
     private readonly account: AccountService,
+    private readonly emailChange: EmailChangeService,
     private readonly captcha: CaptchaService,
   ) {}
 
@@ -243,6 +247,70 @@ export class AuthController {
       userId,
       dto.currentPassword,
       dto.newPassword,
+      cookies?.refresh_token,
+    );
+    return this.sendSession(res, session);
+  }
+
+  @Post('change-email')
+  @UseGuards(CommonJwtAuthGuard)
+  @MailRateLimit()
+  @HttpCode(HttpStatus.OK)
+  @ApiBody({ type: ChangeEmailDto })
+  @ApiOperation({
+    summary: 'Send a code to a new email of the account',
+    description:
+      'The email changes only with confirm-email-change. At most one code a minute (429).',
+  })
+  @ApiResponse({ status: 200, type: SuccessResponseDto })
+  @ApiResponse({
+    status: 400,
+    description: 'Not an email, or already the email of the account',
+  })
+  @ApiResponse({ status: 401, description: 'Not signed in' })
+  @ApiResponse({ status: 403, description: 'Wrong current password' })
+  @ApiResponse({ status: 409, description: 'Email already registered' })
+  async changeEmail(
+    @CurrentUserId() userId: string,
+    @Body() dto: ChangeEmailDto,
+  ): Promise<SuccessResponseDto> {
+    await this.emailChange.requestChange(
+      userId,
+      dto.newEmail,
+      dto.currentPassword,
+    );
+    return { success: true };
+  }
+
+  @Post('confirm-email-change')
+  @UseGuards(CommonJwtAuthGuard)
+  @CredentialRateLimit()
+  @HttpCode(HttpStatus.OK)
+  @ApiBody({ type: ConfirmEmailChangeDto })
+  @ApiOperation({
+    summary: 'Change the email with the code sent to the new one',
+    description:
+      'Signs the user out on every other device and sets new cookies on this one.',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Email changed, new cookies set',
+    type: LoginResult,
+  })
+  @ApiResponse({ status: 400, description: 'Invalid or expired code' })
+  @ApiResponse({ status: 401, description: 'Not signed in' })
+  @ApiResponse({ status: 409, description: 'Email already registered' })
+  async confirmEmailChange(
+    @Res({ passthrough: true }) res: express.Response,
+    @Req() req: express.Request,
+    @CurrentUserId() userId: string,
+    @Body() dto: ConfirmEmailChangeDto,
+  ): Promise<LoginResult> {
+    const cookies = req.cookies as
+      Record<string, string | undefined> | undefined;
+    const session = await this.emailChange.confirmChange(
+      userId,
+      dto.code,
       cookies?.refresh_token,
     );
     return this.sendSession(res, session);

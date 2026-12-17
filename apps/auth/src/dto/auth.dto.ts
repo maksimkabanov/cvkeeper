@@ -179,6 +179,33 @@ export class ChangePasswordDto {
   newPassword!: string;
 }
 
+export class ChangeEmailDto {
+  @ApiProperty({
+    type: String,
+    description: 'New email; the code is sent there',
+    example: 'new@example.com',
+  })
+  @NormalizeEmail()
+  @IsEmail()
+  newEmail!: string;
+
+  @ApiProperty({
+    type: String,
+    description: 'Current password',
+    example: 'password123',
+  })
+  @IsString()
+  @IsNotEmpty()
+  currentPassword!: string;
+}
+
+export class ConfirmEmailChangeDto {
+  @ApiProperty(codeProperty)
+  @IsString()
+  @Matches(EMAIL_CODE_PATTERN)
+  code!: string;
+}
+
 // ==========================================
 // RESPONSE DTOs
 // ==========================================

@@ -23,7 +23,7 @@ import { CodeMailService } from '../mail/code-mail.service';
 import { PrismaService } from '../prisma.service';
 import { TokenService } from '../tokens/token.service';
 import { AuthSession } from '../types';
-import { findUserByEmail } from '../users';
+import { findUserByEmail, rethrowTakenEmail } from '../users';
 
 /** Accounts and sign-in: registration, email verification, login, profile. */
 @Injectable()
@@ -50,13 +50,15 @@ export class SignInService {
 
     const passwordHash = await bcrypt.hash(dto.password, 10);
 
-    const user = await this.prisma.user.create({
-      data: {
-        email: normalizeEmail(dto.email),
-        name: dto.name,
-        passwordHash,
-      },
-    });
+    const user = await this.prisma.user
+      .create({
+        data: {
+          email: normalizeEmail(dto.email),
+          name: dto.name,
+          passwordHash,
+        },
+      })
+      .catch(rethrowTakenEmail);
 
     await this.codeMail.sendCode(user, EmailCodePurpose.VERIFY_EMAIL);
 

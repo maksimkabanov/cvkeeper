@@ -6,6 +6,7 @@ import type express from 'express';
 
 import { createAuthServices } from '../test/auth-services';
 import { AccountService } from './account/account.service';
+import { EmailChangeService } from './email-change/email-change.service';
 import { AuthController } from './app.controller';
 import { CaptchaService } from './captcha/captcha.service';
 import { EmailCodeService } from './email-codes/email-code.service';
@@ -221,6 +222,7 @@ describe('remember me', () => {
         {} as PasswordResetService,
         {} as TokenService,
         {} as AccountService,
+        {} as EmailChangeService,
         {} as CaptchaService,
       ).login(res, {
         email: user.email,

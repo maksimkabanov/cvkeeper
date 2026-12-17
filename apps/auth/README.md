@@ -29,6 +29,8 @@ sequenceDiagram
 - **Codes.** Six digits, stored as a hash, valid for 15 minutes and 5 attempts, at most one a minute.
 - **Nothing reveals an account by time.** The answers that could are held until 500 ms after the request began. The floor is
   fixed because random noise averages out. Mail is sent without waiting for it.
+- **Changing the email.** The code goes to the new address and confirms only that address. The old one works until then
+  and is told afterwards. The unique column decides when two accounts want one address.
 - **Deleting an account.** One transaction deletes the user, tokens and codes and writes an order for `api`. The order is
   repeated every minute until `api` confirms.
 - **Captcha.** Sign-up is checked with Cloudflare Turnstile. If Cloudflare is down, sign-up still works; a refused token
@@ -37,6 +39,7 @@ sequenceDiagram
 ## Known limits
 
 - `register` answers 409 for a taken email, so it does reveal an account. The captcha and the rate limit make probing slow.
+  `change-email` does too, to a signed-in user who gave the password.
 - Using a revoked refresh token is refused but does not end the other sessions of that user.
 - Rate limits are counted in the memory of one process.
 
