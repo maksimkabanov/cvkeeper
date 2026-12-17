@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from "react";
-import { Button, Group, Modal, Stack, TextInput } from "@mantine/core";
+import { Alert, Button, Group, Modal, Stack, TextInput } from "@mantine/core";
 import { useProfileT } from "../i18n";
 import { projectSchema, titleSchema } from "../model/schema";
 
@@ -11,6 +11,11 @@ type NameRequest = {
   title: string;
   /** Left out where the project is not asked for. */
   project?: string;
+  /**
+   * Uses the names while the dialog is still open. A returned text says why
+   * they were refused: it is shown in the dialog, which stays open.
+   */
+  submit?: (names: ProfileNames) => Promise<string | undefined>;
 };
 
 type Pending = NameRequest & { resolve: (names: ProfileNames | null) => void };
@@ -18,6 +23,8 @@ type Pending = NameRequest & { resolve: (names: ProfileNames | null) => void };
 /** Asks for the names of a profile in a dialog; resolves to `null` when cancelled. */
 export function useNameDialog() {
   const [request, setRequest] = useState<Pending>();
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState<string>();
 
   const ask = useCallback(
     (asked: NameRequest) =>
@@ -28,11 +35,37 @@ export function useNameDialog() {
   const settle = (names: ProfileNames | null) => {
     request?.resolve(names);
     setRequest(undefined);
+    setProblem(undefined);
+  };
+
+  const cancel = () => {
+    if (!busy) settle(null);
+  };
+
+  const submit = async (names: ProfileNames) => {
+    if (!request?.submit) return settle(names);
+    setBusy(true);
+    setProblem(undefined);
+    try {
+      const refused = await request.submit(names);
+      if (refused === undefined) settle(names);
+      else setProblem(refused);
+    } finally {
+      setBusy(false);
+    }
   };
 
   const dialog = (
-    <Modal opened={request !== undefined} onClose={() => settle(null)} title={request?.heading}>
-      {request && <NameForm request={request} onSettle={settle} />}
+    <Modal opened={request !== undefined} onClose={cancel} title={request?.heading}>
+      {request && (
+        <NameForm
+          request={request}
+          busy={busy}
+          problem={problem}
+          onSubmit={(names) => void submit(names)}
+          onCancel={cancel}
+        />
+      )}
     </Modal>
   );
 
@@ -41,10 +74,16 @@ export function useNameDialog() {
 
 function NameForm({
   request,
-  onSettle,
+  busy,
+  problem,
+  onSubmit,
+  onCancel,
 }: {
   request: NameRequest;
-  onSettle: (names: ProfileNames | null) => void;
+  busy: boolean;
+  problem: string | undefined;
+  onSubmit: (names: ProfileNames) => void;
+  onCancel: () => void;
 }) {
   const { tr } = useProfileT();
   const [title, setTitle] = useState(request.title);
@@ -55,7 +94,7 @@ function NameForm({
     <form
       onSubmit={(event) => {
         event.preventDefault();
-        if (title.trim()) onSettle({ title: title.trim(), project: project.trim() });
+        if (title.trim() && !busy) onSubmit({ title: title.trim(), project: project.trim() });
       }}
     >
       <Stack gap="sm">
@@ -80,12 +119,13 @@ function NameForm({
             maxLength={projectSchema.maxLength}
           />
         )}
+        {problem && <Alert color="yellow">{problem}</Alert>}
       </Stack>
       <Group justify="flex-end" mt="md" gap="xs">
-        <Button variant="default" onClick={() => onSettle(null)}>
+        <Button variant="default" onClick={onCancel} disabled={busy}>
           {tr("profiles.cancel")}
         </Button>
-        <Button type="submit" disabled={!title.trim()}>
+        <Button type="submit" disabled={!title.trim()} loading={busy}>
           {request.confirm}
         </Button>
       </Group>
