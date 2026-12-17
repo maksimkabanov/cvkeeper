@@ -8,13 +8,11 @@ import { request as __request } from '../core/request';
 export class ProfileDataService {
     /**
      * Create new profile data record
-     * @param orgId Organization that owns the records, from GET /api/orgs
      * @param requestBody
      * @returns any Profile data successfully created
      * @throws ApiError
      */
     public static profileDataControllerCreate(
-        orgId: string,
         requestBody: {
             /**
              * Title of the profile data
@@ -215,29 +213,24 @@ export class ProfileDataService {
         title: string;
         project: string;
         content: Record<string, any>;
-        orgId: string;
+        orgId?: string;
         createdById: string;
         createdAt: string;
         updatedAt: string;
     }> {
         return __request(OpenAPI, {
             method: 'POST',
-            url: '/api/orgs/{orgId}/profile-data',
-            path: {
-                'orgId': orgId,
-            },
+            url: '/api/profile-data',
             body: requestBody,
             mediaType: 'application/json',
             errors: {
-                403: `The organization has as many records as it may have`,
-                404: `The user is not a member of the organization`,
+                403: `The user has as many records as they may have`,
             },
         });
     }
     /**
-     * List profile data records of the organization, newest first
+     * List profile data records of the user, newest first
      * Paged by cursor. Items are summaries without the document: GET /:id for the whole record.
-     * @param orgId Organization that owns the records, from GET /api/orgs
      * @param limit Most items to return
      * @param cursor `nextCursor` of the previous page; omit for the first page
      * @param q Only records whose title or project contains this text, case ignored
@@ -245,7 +238,6 @@ export class ProfileDataService {
      * @throws ApiError
      */
     public static profileDataControllerFindPage(
-        orgId: string,
         limit: number = 50,
         cursor?: string,
         q?: string,
@@ -294,10 +286,7 @@ export class ProfileDataService {
     }> {
         return __request(OpenAPI, {
             method: 'GET',
-            url: '/api/orgs/{orgId}/profile-data',
-            path: {
-                'orgId': orgId,
-            },
+            url: '/api/profile-data',
             query: {
                 'limit': limit,
                 'cursor': cursor,
@@ -305,7 +294,6 @@ export class ProfileDataService {
             },
             errors: {
                 400: `Invalid limit, cursor or q`,
-                404: `The user is not a member of the organization`,
             },
         });
     }
@@ -313,22 +301,19 @@ export class ProfileDataService {
      * Get the uploaded photo (basics.image) of a profile data record
      * Lists link here with ?v=<updatedAt>, so a changed record gets a new URL and the answer can be cached.
      * @param id
-     * @param orgId Organization that owns the records, from GET /api/orgs
      * @param v
      * @returns binary The photo
      * @throws ApiError
      */
     public static profileDataControllerFindPhoto(
         id: string,
-        orgId: string,
         v?: string,
     ): CancelablePromise<Blob> {
         return __request(OpenAPI, {
             method: 'GET',
-            url: '/api/orgs/{orgId}/profile-data/{id}/photo',
+            url: '/api/profile-data/{id}/photo',
             path: {
                 'id': id,
-                'orgId': orgId,
             },
             query: {
                 'v': v,
@@ -341,29 +326,26 @@ export class ProfileDataService {
     /**
      * Get profile data record by ID
      * @param id
-     * @param orgId Organization that owns the records, from GET /api/orgs
      * @returns any Profile data record found
      * @throws ApiError
      */
     public static profileDataControllerFindOne(
         id: string,
-        orgId: string,
     ): CancelablePromise<{
         id: string;
         title: string;
         project: string;
         content: Record<string, any>;
-        orgId: string;
+        orgId?: string;
         createdById: string;
         createdAt: string;
         updatedAt: string;
     }> {
         return __request(OpenAPI, {
             method: 'GET',
-            url: '/api/orgs/{orgId}/profile-data/{id}',
+            url: '/api/profile-data/{id}',
             path: {
                 'id': id,
-                'orgId': orgId,
             },
             errors: {
                 404: `Profile data not found`,
@@ -373,14 +355,12 @@ export class ProfileDataService {
     /**
      * Update profile data record by ID
      * @param id
-     * @param orgId Organization that owns the records, from GET /api/orgs
      * @param requestBody
      * @returns any Profile data successfully updated
      * @throws ApiError
      */
     public static profileDataControllerUpdate(
         id: string,
-        orgId: string,
         requestBody: {
             /**
              * Title of the profile data
@@ -585,17 +565,16 @@ export class ProfileDataService {
         title: string;
         project: string;
         content: Record<string, any>;
-        orgId: string;
+        orgId?: string;
         createdById: string;
         createdAt: string;
         updatedAt: string;
     }> {
         return __request(OpenAPI, {
             method: 'PATCH',
-            url: '/api/orgs/{orgId}/profile-data/{id}',
+            url: '/api/profile-data/{id}',
             path: {
                 'id': id,
-                'orgId': orgId,
             },
             body: requestBody,
             mediaType: 'application/json',
@@ -608,20 +587,17 @@ export class ProfileDataService {
     /**
      * Delete profile data record by ID
      * @param id
-     * @param orgId Organization that owns the records, from GET /api/orgs
      * @returns any Profile data successfully deleted
      * @throws ApiError
      */
     public static profileDataControllerRemove(
         id: string,
-        orgId: string,
     ): CancelablePromise<any> {
         return __request(OpenAPI, {
             method: 'DELETE',
-            url: '/api/orgs/{orgId}/profile-data/{id}',
+            url: '/api/profile-data/{id}',
             path: {
                 'id': id,
-                'orgId': orgId,
             },
             errors: {
                 404: `Profile data not found`,
@@ -630,15 +606,13 @@ export class ProfileDataService {
         });
     }
     /**
-     * Find a text in all or chosen profile data of the organization
+     * Find a text in all or chosen profile data of the user
      * Shows what POST .../replace would change; stores nothing. Only text is searched, not links, emails, phones, dates or ids.
-     * @param orgId Organization that owns the records, from GET /api/orgs
      * @param requestBody
      * @returns any The matches by record
      * @throws ApiError
      */
     public static profileDataControllerPreviewReplace(
-        orgId: string,
         requestBody: {
             /**
              * Text to find, taken literally
@@ -657,7 +631,7 @@ export class ProfileDataService {
              */
             wholeWords?: boolean;
             /**
-             * Records to search; omit to search all of the organization
+             * Records to search; omit to search all of the user
              */
             profileIds?: Array<string>;
         },
@@ -702,28 +676,23 @@ export class ProfileDataService {
     }> {
         return __request(OpenAPI, {
             method: 'POST',
-            url: '/api/orgs/{orgId}/profile-data/replace/preview',
-            path: {
-                'orgId': orgId,
-            },
+            url: '/api/profile-data/replace/preview',
             body: requestBody,
             mediaType: 'application/json',
             errors: {
                 400: `Invalid find, replacement or profileIds`,
-                404: `The user is not a member of the organization, or a record of profileIds is not in it`,
+                404: `A record of profileIds is not the user's`,
             },
         });
     }
     /**
      * Replace a text in the chosen values of profile data
      * Takes the same text and options as the preview and the values to change from its answer. Changes all of them or none.
-     * @param orgId Organization that owns the records, from GET /api/orgs
      * @param requestBody
      * @returns any How much was changed
      * @throws ApiError
      */
     public static profileDataControllerReplace(
-        orgId: string,
         requestBody: {
             /**
              * Text to find, taken literally
@@ -765,31 +734,25 @@ export class ProfileDataService {
     }> {
         return __request(OpenAPI, {
             method: 'POST',
-            url: '/api/orgs/{orgId}/profile-data/replace',
-            path: {
-                'orgId': orgId,
-            },
+            url: '/api/profile-data/replace',
             body: requestBody,
             mediaType: 'application/json',
             errors: {
                 400: `A path has no match, or its new value would not be valid`,
-                404: `The user is not a member of the organization`,
                 409: `A record was changed or deleted since the preview`,
             },
         });
     }
     /**
      * Duplicate a profile data record
-     * Creates a copy in the same organization, authored by the current user. Without a title it is "<title> (copy)"; the project of the source is not copied.
+     * Creates a copy. Without a title it is "<title> (copy)"; the project of the source is not copied.
      * @param id
-     * @param orgId Organization that owns the records, from GET /api/orgs
      * @param requestBody
      * @returns any The new copy
      * @throws ApiError
      */
     public static profileDataControllerDuplicate(
         id: string,
-        orgId: string,
         requestBody?: {
             /**
              * Title of the profile data
@@ -805,22 +768,21 @@ export class ProfileDataService {
         title: string;
         project: string;
         content: Record<string, any>;
-        orgId: string;
+        orgId?: string;
         createdById: string;
         createdAt: string;
         updatedAt: string;
     }> {
         return __request(OpenAPI, {
             method: 'POST',
-            url: '/api/orgs/{orgId}/profile-data/{id}/duplicate',
+            url: '/api/profile-data/{id}/duplicate',
             path: {
                 'id': id,
-                'orgId': orgId,
             },
             body: requestBody,
             mediaType: 'application/json',
             errors: {
-                403: `The organization has as many records as it may have`,
+                403: `The user has as many records as they may have`,
                 404: `Profile data not found`,
             },
         });

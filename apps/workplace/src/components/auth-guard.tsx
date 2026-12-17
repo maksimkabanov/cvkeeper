@@ -18,7 +18,6 @@ import {
   type SignupCaptchaHandle,
 } from "../features/captcha/signup-captcha";
 import { CaptchaError } from "../features/captcha/token-source";
-import { forgetPersonalOrg } from "../features/profile-data/api";
 
 type AuthContextValue = {
   /** Ends the session on the server and returns to the sign-in card. */
@@ -172,7 +171,6 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
     try {
       await AuthService.authControllerLogout();
     } finally {
-      forgetPersonalOrg();
       setStartMode("login");
       // Even if the request failed, leave the workplace: the cookies may be gone
       setIsAuthenticated(false);
@@ -181,7 +179,6 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
 
   const deleteAccount = async (password: string) => {
     await AuthService.authControllerDeleteAccount({ password });
-    forgetPersonalOrg();
     setStartMode("login");
     setIsAuthenticated(false);
   };

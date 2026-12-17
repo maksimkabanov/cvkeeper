@@ -5,10 +5,8 @@ import { PrismaService } from '../prisma.service';
 import { ResumeSettingsDto } from './dto/resume-settings.dto';
 import { ResumesService } from './resumes.service';
 
-const ORG = 'org-1';
-const OTHER_ORG = 'org-2';
-const AUTHOR = 'user-author';
-const MEMBER = 'user-member';
+const USER = 'user-1';
+const OTHER_USER = 'user-other';
 
 const record = {
   id: 'rs-1',
@@ -16,8 +14,7 @@ const record = {
   profileDataId: 'pd-1',
   templateId: 'classic',
   settings: { accentColor: '#0f766e' },
-  orgId: ORG,
-  createdById: AUTHOR,
+  createdById: USER,
   createdAt: new Date('2026-01-01'),
   updatedAt: new Date('2026-01-02'),
 };
@@ -45,11 +42,11 @@ describe('ResumesService', () => {
   });
 
   describe('create', () => {
-    it('stores the resume in the organization with its author', async () => {
+    it('stores the resume for its user', async () => {
       profileData.findFirst.mockResolvedValue({ id: 'pd-1' });
       resume.create.mockResolvedValue(record);
 
-      await service.create(ORG, AUTHOR, {
+      await service.create(USER, {
         title: record.title,
         profileDataId: 'pd-1',
         templateId: 'classic',
@@ -57,7 +54,7 @@ describe('ResumesService', () => {
       });
 
       expect(profileData.findFirst).toHaveBeenCalledWith({
-        where: { id: 'pd-1', orgId: ORG },
+        where: { id: 'pd-1', createdById: USER },
         select: { id: true },
       });
       expect(resume.create).toHaveBeenCalledWith({
@@ -66,8 +63,7 @@ describe('ResumesService', () => {
           profileDataId: 'pd-1',
           templateId: 'classic',
           settings: { accentColor: '#0f766e' },
-          orgId: ORG,
-          createdById: AUTHOR,
+          createdById: USER,
         },
       });
     });
@@ -80,7 +76,7 @@ describe('ResumesService', () => {
         tagStyle: undefined,
       });
 
-      await service.create(ORG, AUTHOR, {
+      await service.create(USER, {
         title: 'CV',
         profileDataId: 'pd-1',
         templateId: 'simple',
@@ -96,7 +92,7 @@ describe('ResumesService', () => {
       profileData.findFirst.mockResolvedValue({ id: 'pd-1' });
       resume.create.mockResolvedValue(record);
 
-      await service.create(ORG, AUTHOR, {
+      await service.create(USER, {
         title: 'CV',
         profileDataId: 'pd-1',
         templateId: 'simple',
@@ -105,11 +101,11 @@ describe('ResumesService', () => {
       expect(resume.create.mock.calls[0][0].data.settings).toEqual({});
     });
 
-    it('refuses profile data outside the organization', async () => {
+    it('refuses profile data of another user', async () => {
       profileData.findFirst.mockResolvedValue(null);
 
       await expect(
-        service.create(ORG, AUTHOR, {
+        service.create(USER, {
           title: 'CV',
           profileDataId: 'pd-foreign',
           templateId: 'classic',
@@ -136,7 +132,7 @@ describe('ResumesService', () => {
         { ...summaryRow('rs-1', '2026-01-02'), settings: {} },
       ]);
 
-      await expect(service.findPage(ORG, {})).resolves.toEqual({
+      await expect(service.findPage(USER, {})).resolves.toEqual({
         items: [
           {
             id: 'rs-2',
@@ -152,7 +148,7 @@ describe('ResumesService', () => {
         nextCursor: null,
       });
       expect(resume.findMany).toHaveBeenCalledWith({
-        where: { orgId: ORG },
+        where: { createdById: USER },
         orderBy: [{ updatedAt: 'desc' }, { id: 'desc' }],
         take: PAGE_LIMIT_DEFAULT + 1,
         select: {
@@ -173,13 +169,13 @@ describe('ResumesService', () => {
         summaryRow('rs-2', '2026-01-03'),
       ]);
 
-      const first = await service.findPage(ORG, { limit: 1 });
+      const first = await service.findPage(USER, { limit: 1 });
 
       expect(first.items.map((item) => item.id)).toEqual(['rs-3']);
       expect(first.nextCursor).toEqual(expect.any(String));
 
       resume.findMany.mockResolvedValueOnce([summaryRow('rs-2', '2026-01-03')]);
-      const second = await service.findPage(ORG, {
+      const second = await service.findPage(USER, {
         limit: 1,
         cursor: first.nextCursor!,
       });
@@ -188,7 +184,7 @@ describe('ResumesService', () => {
       expect(resume.findMany).toHaveBeenLastCalledWith(
         expect.objectContaining({
           where: {
-            orgId: ORG,
+            createdById: USER,
             OR: [
               { updatedAt: { lt: new Date('2026-01-04') } },
               { updatedAt: new Date('2026-01-04'), id: { lt: 'rs-3' } },
@@ -201,21 +197,21 @@ describe('ResumesService', () => {
 
     it('rejects a malformed cursor', async () => {
       await expect(
-        service.findPage(ORG, { cursor: 'not-a-cursor' }),
+        service.findPage(USER, { cursor: 'not-a-cursor' }),
       ).rejects.toBeInstanceOf(BadRequestException);
       expect(resume.findMany).not.toHaveBeenCalled();
     });
   });
 
   describe('findOne', () => {
-    it('answers 404 for a resume of another organization', async () => {
+    it('answers 404 for a resume of another user', async () => {
       resume.findFirst.mockResolvedValue(null);
 
-      await expect(service.findOne(record.id, OTHER_ORG)).rejects.toThrow(
+      await expect(service.findOne(record.id, OTHER_USER)).rejects.toThrow(
         NotFoundException,
       );
       expect(resume.findFirst).toHaveBeenCalledWith({
-        where: { id: record.id, orgId: OTHER_ORG },
+        where: { id: record.id, createdById: OTHER_USER },
       });
     });
   });
@@ -225,7 +221,7 @@ describe('ResumesService', () => {
       resume.findFirst.mockResolvedValue(record);
       resume.update.mockResolvedValue(record);
 
-      await service.update(record.id, ORG, { templateId: 'simple' });
+      await service.update(record.id, USER, { templateId: 'simple' });
 
       expect(profileData.findFirst).not.toHaveBeenCalled();
       expect(resume.update).toHaveBeenCalledWith({
@@ -234,12 +230,12 @@ describe('ResumesService', () => {
       });
     });
 
-    it('checks new profile data belongs to the organization', async () => {
+    it('checks new profile data belongs to the user', async () => {
       resume.findFirst.mockResolvedValue(record);
       profileData.findFirst.mockResolvedValue(null);
 
       await expect(
-        service.update(record.id, ORG, { profileDataId: 'pd-foreign' }),
+        service.update(record.id, USER, { profileDataId: 'pd-foreign' }),
       ).rejects.toThrow(BadRequestException);
       expect(resume.update).not.toHaveBeenCalled();
     });
@@ -248,7 +244,7 @@ describe('ResumesService', () => {
       resume.findFirst.mockResolvedValue(record);
       resume.update.mockResolvedValue(record);
 
-      await service.update(record.id, ORG, { settings: { showPhoto: true } });
+      await service.update(record.id, USER, { settings: { showPhoto: true } });
 
       expect(resume.update.mock.calls[0][0].data).toEqual({
         settings: { showPhoto: true },
@@ -261,7 +257,7 @@ describe('ResumesService', () => {
       resume.findFirst.mockResolvedValue(record);
       resume.create.mockResolvedValue(record);
 
-      await service.duplicate(record.id, ORG, MEMBER);
+      await service.duplicate(record.id, USER);
 
       expect(resume.create).toHaveBeenCalledWith({
         data: {
@@ -269,27 +265,26 @@ describe('ResumesService', () => {
           profileDataId: record.profileDataId,
           templateId: record.templateId,
           settings: record.settings,
-          orgId: ORG,
-          createdById: MEMBER,
+          createdById: USER,
         },
       });
     });
   });
 
   describe('remove', () => {
-    it('deletes a resume of the organization', async () => {
+    it('deletes a resume of the user', async () => {
       resume.findFirst.mockResolvedValue(record);
       resume.delete.mockResolvedValue(record);
 
-      await service.remove(record.id, ORG);
+      await service.remove(record.id, USER);
 
       expect(resume.delete).toHaveBeenCalledWith({ where: { id: record.id } });
     });
 
-    it('does not delete a resume of another organization', async () => {
+    it('does not delete a resume of another user', async () => {
       resume.findFirst.mockResolvedValue(null);
 
-      await expect(service.remove(record.id, OTHER_ORG)).rejects.toThrow(
+      await expect(service.remove(record.id, OTHER_USER)).rejects.toThrow(
         NotFoundException,
       );
       expect(resume.delete).not.toHaveBeenCalled();

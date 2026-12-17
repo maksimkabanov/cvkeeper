@@ -13,7 +13,7 @@ export type ProfileDataSummary = Awaited<
 /** A JSON Resume document, typed by the generated API client. */
 export type JsonResume = Parameters<
   typeof ProfileDataService.profileDataControllerCreate
->[1]["content"];
+>[0]["content"];
 
 /** A path into a JSON document: object keys and array indexes. */
 export type Path = readonly (string | number)[];

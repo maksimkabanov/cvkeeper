@@ -37,16 +37,16 @@ function accentColorOf(settings: Prisma.JsonValue): string | null {
 }
 
 /**
- * Resumes: profile data of an organization shown with a built-in template
- * of the renderer and its settings. The template id is not checked against
+ * Resumes: profile data of a user shown with a built-in template of the
+ * renderer and its settings. The template id is not checked against
  * the renderer: it answers 404 for an unknown one when the resume is shown.
  */
 @Injectable()
 export class ResumesService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async create(orgId: string, createdById: string, dto: CreateResumeDto) {
-    await this.ensureProfileData(dto.profileDataId, orgId);
+  async create(userId: string, dto: CreateResumeDto) {
+    await this.ensureProfileData(dto.profileDataId, userId);
 
     return this.prisma.resume.create({
       data: {
@@ -54,20 +54,19 @@ export class ResumesService {
         profileDataId: dto.profileDataId,
         templateId: dto.templateId,
         settings: toJson(dto.settings),
-        orgId,
-        createdById,
+        createdById: userId,
       },
     });
   }
 
-  /** A page of summaries of the organization's resumes, newest first. */
+  /** A page of summaries of the user's resumes, newest first. */
   async findPage(
-    orgId: string,
+    userId: string,
     query: PageQueryDto,
   ): Promise<Page<ResumeSummaryDto>> {
     const { limit, take, after } = pageArgs(query);
     const rows = await this.prisma.resume.findMany({
-      where: { orgId, ...afterCursor(after) },
+      where: { createdById: userId, ...afterCursor(after) },
       orderBy: LIST_ORDER,
       take,
       select: {
@@ -90,9 +89,9 @@ export class ResumesService {
     );
   }
 
-  async findOne(id: string, orgId: string) {
+  async findOne(id: string, userId: string) {
     const resume = await this.prisma.resume.findFirst({
-      where: { id, orgId },
+      where: { id, createdById: userId },
     });
     if (!resume) {
       throw new NotFoundException(`Resume with ID ${id} not found`);
@@ -100,10 +99,10 @@ export class ResumesService {
     return resume;
   }
 
-  async update(id: string, orgId: string, dto: UpdateResumeDto) {
-    await this.findOne(id, orgId); // Ensures existence and ownership
+  async update(id: string, userId: string, dto: UpdateResumeDto) {
+    await this.findOne(id, userId); // Ensures existence and ownership
     if (dto.profileDataId !== undefined) {
-      await this.ensureProfileData(dto.profileDataId, orgId);
+      await this.ensureProfileData(dto.profileDataId, userId);
     }
 
     return this.prisma.resume.update({
@@ -119,9 +118,9 @@ export class ResumesService {
     });
   }
 
-  /** Copies a resume of the organization into a new one by `createdById`. */
-  async duplicate(id: string, orgId: string, createdById: string) {
-    const source = await this.findOne(id, orgId);
+  /** Copies a resume of the user into a new one. */
+  async duplicate(id: string, userId: string) {
+    const source = await this.findOne(id, userId);
 
     return this.prisma.resume.create({
       data: {
@@ -129,27 +128,26 @@ export class ResumesService {
         profileDataId: source.profileDataId,
         templateId: source.templateId,
         settings: source.settings ?? {},
-        orgId,
-        createdById,
+        createdById: userId,
       },
     });
   }
 
-  async remove(id: string, orgId: string) {
-    await this.findOne(id, orgId); // Ensures existence and ownership
+  async remove(id: string, userId: string) {
+    await this.findOne(id, userId); // Ensures existence and ownership
 
     return this.prisma.resume.delete({ where: { id } });
   }
 
-  /** A resume may only show profile data of its own organization. */
-  private async ensureProfileData(profileDataId: string, orgId: string) {
+  /** A resume may only show profile data of its user. */
+  private async ensureProfileData(profileDataId: string, userId: string) {
     const profile = await this.prisma.profileData.findFirst({
-      where: { id: profileDataId, orgId },
+      where: { id: profileDataId, createdById: userId },
       select: { id: true },
     });
     if (!profile) {
       throw new BadRequestException(
-        `profileDataId ${profileDataId} is not profile data of this organization`,
+        `profileDataId ${profileDataId} is not profile data of this user`,
       );
     }
   }

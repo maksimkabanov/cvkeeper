@@ -3,7 +3,7 @@
 This file holds what applies to the whole repository. Rules of one app or package live in its own `AGENTS.md`
 (with a `CLAUDE.md` that imports it), loaded only when work touches that folder:
 
-- `apps/api/AGENTS.md`: organizations, JSON Resume validation, DTO and Swagger rules, HTTP tests.
+- `apps/api/AGENTS.md`: ownership of data, JSON Resume validation, DTO and Swagger rules, HTTP tests.
 - `apps/auth/AGENTS.md`: tokens and cookies, email codes, SMTP, rate limits.
 - `apps/renderer/AGENTS.md`: resume templates, the preview document, page-break attributes.
 - `apps/workplace/AGENTS.md`: the profile editor and its validation.

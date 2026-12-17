@@ -31,7 +31,7 @@ flowchart LR
 | --- | --- |
 | [`apps/web`](apps/web/README.md) | Public site in English, Spanish and Russian, built ahead as static pages |
 | [`apps/workplace`](apps/workplace/README.md) | The app behind sign-in: profiles, templates, printing, account |
-| [`apps/api`](apps/api/README.md) | Organizations, profiles, resumes |
+| [`apps/api`](apps/api/README.md) | Profiles, resumes |
 | [`apps/auth`](apps/auth/README.md) | Accounts, email codes, tokens |
 | [`apps/renderer`](apps/renderer/README.md) | Resume data and a template in, HTML pages or a PDF out |
 | `apps/gateway` | The only entry point; routes by path |
@@ -76,8 +76,8 @@ separately and share components and translations through packages.
 **One source of truth for limits.** Field lengths, formats and list sizes are declared once, on the DTOs of `api`. They
 travel through OpenAPI into the generated client and into the validation of the form.
 
-**Data belongs to an organization, not to a user.** Today everyone has a personal one. Team accounts are the next large
-step of the [roadmap](docs/roadmap.md), and ownership is expensive to change after the fact.
+**Data belongs to a user directly.** There is no organization around an individual. A company will be an entity of its
+own that a user may belong to, added when the first company needs it (see the [roadmap](docs/roadmap.md)).
 
 ## Security and privacy
 
@@ -88,7 +88,7 @@ step of the [roadmap](docs/roadmap.md), and ownership is expensive to change aft
 - The preview runs in a sandboxed iframe with an opaque origin. The printed page cannot reach the network, so resume
   data cannot make the server request a URL.
 - Error reports are built from a list of allowed parts; the text of a resume or an email is never among them.
-- Someone who is not a member of an organization gets a 404, not a 403.
+- Asking for another user's record gets a 404, not a 403.
 
 ## Delivery
 

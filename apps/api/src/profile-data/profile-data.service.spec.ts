@@ -2,31 +2,30 @@ import {
   BadRequestException,
   ConflictException,
   NotFoundException,
+  UnauthorizedException,
 } from '@nestjs/common';
 import { Prisma } from '../generated/client';
 import { Test } from '@nestjs/testing';
 import { PAGE_LIMIT_DEFAULT } from '../pagination/pagination';
 import { PrismaService } from '../prisma.service';
+import { UsersService } from '../users/users.service';
 import { JsonResumeDto } from './dto/json-resume.dto';
 import { PROFILE_DATA_TITLE_MAX_LENGTH } from './dto/profile-data.dto';
-import { PERSONAL_PROFILE_LIMIT, ProfileLimitException } from './profile-limit';
+import { PROFILE_LIMIT, ProfileLimitException } from './profile-limit';
 import {
   copyTitle,
   likePattern,
   ProfileDataService,
 } from './profile-data.service';
 
-const ORG = 'org-1';
-const OTHER_ORG = 'org-2';
-const MEMBER = 'user-member';
-const AUTHOR = 'user-author';
+const OTHER_USER = 'user-other';
+const USER = 'user-1';
 
 const record = {
   id: 'pd-1',
   title: 'Backend CV',
   content: { basics: { name: 'Jane Doe' } },
-  orgId: ORG,
-  createdById: AUTHOR,
+  createdById: USER,
   createdAt: new Date('2026-01-01'),
   updatedAt: new Date('2026-01-02'),
 };
@@ -42,15 +41,12 @@ describe('ProfileDataService', () => {
     delete: jest.fn(),
   };
   const resume = { count: jest.fn() };
-  const organization = { findUnique: jest.fn() };
+  const users = { lockActive: jest.fn() };
   const $queryRaw = jest.fn();
-  const $executeRaw = jest.fn();
   const prisma = {
     profileData,
     resume,
-    organization,
     $queryRaw,
-    $executeRaw,
     $transaction: (run: (tx: unknown) => unknown) => run(prisma),
   };
 
@@ -64,6 +60,7 @@ describe('ProfileDataService', () => {
           provide: PrismaService,
           useValue: prisma,
         },
+        { provide: UsersService, useValue: users },
       ],
     }).compile();
 
@@ -71,10 +68,10 @@ describe('ProfileDataService', () => {
   });
 
   describe('create', () => {
-    it('stores the record in the organization with its author', async () => {
+    it('stores the record for its user', async () => {
       profileData.create.mockResolvedValue(record);
 
-      await service.create(ORG, AUTHOR, {
+      await service.create(USER, {
         title: record.title,
         content: record.content,
       });
@@ -83,57 +80,54 @@ describe('ProfileDataService', () => {
         data: {
           title: record.title,
           content: record.content,
-          orgId: ORG,
-          createdById: AUTHOR,
+          createdById: USER,
         },
       });
     });
   });
 
   describe('limit of records', () => {
-    const create = () =>
-      service.create(ORG, AUTHOR, { title: 'CV', content: {} });
+    const create = () => service.create(USER, { title: 'CV', content: {} });
 
     beforeEach(() => {
       profileData.findFirst.mockResolvedValue(record);
       profileData.create.mockResolvedValue(record);
     });
 
-    it('creates the last allowed record of a personal organization', async () => {
-      organization.findUnique.mockResolvedValue({ type: 'PERSONAL' });
-      profileData.count.mockResolvedValue(PERSONAL_PROFILE_LIMIT - 1);
+    it('creates the last allowed record of a user', async () => {
+      profileData.count.mockResolvedValue(PROFILE_LIMIT - 1);
 
       await create();
 
-      expect(profileData.count).toHaveBeenCalledWith({ where: { orgId: ORG } });
+      expect(profileData.count).toHaveBeenCalledWith({
+        where: { createdById: USER },
+      });
       expect(profileData.create).toHaveBeenCalledTimes(1);
     });
 
     it('refuses a new record or a copy over it, naming the limit', async () => {
-      organization.findUnique.mockResolvedValue({ type: 'PERSONAL' });
-      profileData.count.mockResolvedValue(PERSONAL_PROFILE_LIMIT);
+      profileData.count.mockResolvedValue(PROFILE_LIMIT);
 
       await expect(create()).rejects.toMatchObject({
         status: 403,
         response: {
           code: 'LIMIT_REACHED',
           metric: 'profiles',
-          limit: PERSONAL_PROFILE_LIMIT,
+          limit: PROFILE_LIMIT,
         },
       });
-      await expect(
-        service.duplicate(record.id, ORG, MEMBER),
-      ).rejects.toBeInstanceOf(ProfileLimitException);
+      await expect(service.duplicate(record.id, USER)).rejects.toBeInstanceOf(
+        ProfileLimitException,
+      );
       expect(profileData.create).not.toHaveBeenCalled();
     });
 
-    it('does not limit a company', async () => {
-      organization.findUnique.mockResolvedValue({ type: 'COMPANY' });
-      profileData.count.mockResolvedValue(PERSONAL_PROFILE_LIMIT);
+    it('stores nothing for a deleted user', async () => {
+      users.lockActive.mockRejectedValue(new UnauthorizedException());
 
-      await create();
-
-      expect(profileData.create).toHaveBeenCalledTimes(1);
+      await expect(create()).rejects.toThrow(UnauthorizedException);
+      expect(users.lockActive).toHaveBeenCalledWith(prisma, USER);
+      expect(profileData.create).not.toHaveBeenCalled();
     });
   });
 
@@ -144,7 +138,7 @@ describe('ProfileDataService', () => {
       work: undefined,
     });
 
-    await service.create(ORG, AUTHOR, { title: 'CV', content });
+    await service.create(USER, { title: 'CV', content });
 
     const stored = profileData.create.mock.calls[0][0].data.content;
     expect(stored).toEqual({ basics: { name: 'Jane Doe' } });
@@ -183,7 +177,7 @@ describe('ProfileDataService', () => {
     it('reads summaries in SQL, without the document', async () => {
       $queryRaw.mockResolvedValue([summaryRow('pd-1', '2026-01-02')]);
 
-      await expect(service.findPage(ORG, {})).resolves.toEqual({
+      await expect(service.findPage(USER, {})).resolves.toEqual({
         items: [
           {
             id: 'pd-1',
@@ -199,10 +193,10 @@ describe('ProfileDataService', () => {
         nextCursor: null,
       });
       const sql = sqlOf();
-      expect(sql.text).toContain(`"orgId" = $1`);
+      expect(sql.text).toContain(`"createdById" = $1`);
       expect(sql.sql).toContain('ORDER BY "updatedAt" DESC, id DESC');
       expect(sql.sql).not.toMatch(/SELECT \*|SELECT content\b/);
-      expect(sql.values[0]).toBe(ORG);
+      expect(sql.values[0]).toBe(USER);
       expect(sql.values.at(-1)).toBe(PAGE_LIMIT_DEFAULT + 1);
     });
 
@@ -215,10 +209,10 @@ describe('ProfileDataService', () => {
         },
       ]);
 
-      const page = await service.findPage(ORG, {});
+      const page = await service.findPage(USER, {});
 
       expect(page.items.map((item) => item.imageUrl)).toEqual([
-        `/api/orgs/${ORG}/profile-data/pd-2/photo?v=${new Date('2026-01-03').getTime()}`,
+        `/api/profile-data/pd-2/photo?v=${new Date('2026-01-03').getTime()}`,
         'https://example.com/me.png',
       ]);
     });
@@ -228,12 +222,12 @@ describe('ProfileDataService', () => {
         summaryRow('pd-3', '2026-01-04'),
         summaryRow('pd-2', '2026-01-03'),
       ]);
-      const first = await service.findPage(ORG, { limit: 1 });
+      const first = await service.findPage(USER, { limit: 1 });
       expect(first.items).toHaveLength(1);
       expect(first.nextCursor).toEqual(expect.any(String));
 
       $queryRaw.mockResolvedValueOnce([]);
-      await service.findPage(ORG, { limit: 1, cursor: first.nextCursor! });
+      await service.findPage(USER, { limit: 1, cursor: first.nextCursor! });
       const sql = ($queryRaw.mock.calls[1] as [Prisma.Sql])[0];
       expect(sql.sql).toContain('("updatedAt", id) <');
       expect(sql.values).toEqual(
@@ -244,7 +238,7 @@ describe('ProfileDataService', () => {
     it('filters by title and project with LIKE wildcards escaped', async () => {
       $queryRaw.mockResolvedValue([]);
 
-      await service.findPage(ORG, { q: ' 100%_ ' });
+      await service.findPage(USER, { q: ' 100%_ ' });
 
       const sql = sqlOf();
       expect(sql.sql).toMatch(/\(title ILIKE \? OR project ILIKE \?\)/);
@@ -253,7 +247,7 @@ describe('ProfileDataService', () => {
 
     it('rejects a malformed cursor', async () => {
       await expect(
-        service.findPage(ORG, { cursor: 'bm90LWpzb24' }),
+        service.findPage(USER, { cursor: 'bm90LWpzb24' }),
       ).rejects.toBeInstanceOf(BadRequestException);
       expect($queryRaw).not.toHaveBeenCalled();
     });
@@ -266,17 +260,17 @@ describe('ProfileDataService', () => {
   });
 
   describe('findPhoto', () => {
-    it('decodes an uploaded photo of the organization record', async () => {
+    it('decodes an uploaded photo of the user record', async () => {
       profileData.findFirst.mockResolvedValue({
         content: { basics: { image: 'data:image/png;base64,iVBORw==' } },
       });
 
-      const photo = await service.findPhoto('pd-1', ORG);
+      const photo = await service.findPhoto('pd-1', USER);
 
       expect(photo.type).toBe('image/png');
       expect(photo.bytes).toEqual(Buffer.from('iVBORw==', 'base64'));
       expect(profileData.findFirst).toHaveBeenCalledWith({
-        where: { id: 'pd-1', orgId: ORG },
+        where: { id: 'pd-1', createdById: USER },
         select: { content: true },
       });
     });
@@ -291,26 +285,26 @@ describe('ProfileDataService', () => {
     ])('answers 404 for %s', async (_case, found) => {
       profileData.findFirst.mockResolvedValue(found);
 
-      await expect(service.findPhoto('pd-1', ORG)).rejects.toBeInstanceOf(
+      await expect(service.findPhoto('pd-1', USER)).rejects.toBeInstanceOf(
         NotFoundException,
       );
     });
   });
 
   describe('findOne', () => {
-    it('looks the record up by id and organization', async () => {
+    it('looks the record up by id and user', async () => {
       profileData.findFirst.mockResolvedValue(record);
 
-      await expect(service.findOne(record.id, ORG)).resolves.toBe(record);
+      await expect(service.findOne(record.id, USER)).resolves.toBe(record);
       expect(profileData.findFirst).toHaveBeenCalledWith({
-        where: { id: record.id, orgId: ORG },
+        where: { id: record.id, createdById: USER },
       });
     });
 
-    it('throws NotFoundException for a record of another organization', async () => {
+    it('throws NotFoundException for a record of another user', async () => {
       profileData.findFirst.mockResolvedValue(null);
 
-      await expect(service.findOne(record.id, OTHER_ORG)).rejects.toThrow(
+      await expect(service.findOne(record.id, OTHER_USER)).rejects.toThrow(
         NotFoundException,
       );
     });
@@ -324,11 +318,11 @@ describe('ProfileDataService', () => {
       profileData.updateManyAndReturn.mockResolvedValue([renamed]);
 
       await expect(
-        service.update(record.id, ORG, { title: 'New title' }),
+        service.update(record.id, USER, { title: 'New title' }),
       ).resolves.toEqual(renamed);
 
       expect(profileData.updateManyAndReturn).toHaveBeenCalledWith({
-        where: { id: record.id, orgId: ORG },
+        where: { id: record.id, createdById: USER },
         data: { title: 'New title' },
       });
     });
@@ -336,10 +330,10 @@ describe('ProfileDataService', () => {
     it('clears the project with an empty text', async () => {
       profileData.updateManyAndReturn.mockResolvedValue([record]);
 
-      await service.update(record.id, ORG, { project: '' });
+      await service.update(record.id, USER, { project: '' });
 
       expect(profileData.updateManyAndReturn).toHaveBeenCalledWith({
-        where: { id: record.id, orgId: ORG },
+        where: { id: record.id, createdById: USER },
         data: { project: '' },
       });
     });
@@ -347,13 +341,17 @@ describe('ProfileDataService', () => {
     it('checks the version in the statement that writes', async () => {
       profileData.updateManyAndReturn.mockResolvedValue([record]);
 
-      await service.update(record.id, ORG, {
+      await service.update(record.id, USER, {
         title: 'New title',
         updatedAt: version,
       });
 
       expect(profileData.updateManyAndReturn).toHaveBeenCalledWith({
-        where: { id: record.id, orgId: ORG, updatedAt: record.updatedAt },
+        where: {
+          id: record.id,
+          createdById: USER,
+          updatedAt: record.updatedAt,
+        },
         data: { title: 'New title' },
       });
     });
@@ -363,47 +361,46 @@ describe('ProfileDataService', () => {
       profileData.findFirst.mockResolvedValue(record);
 
       await expect(
-        service.update(record.id, ORG, {
+        service.update(record.id, USER, {
           title: 'New title',
           updatedAt: '2026-01-01T00:00:00.000Z',
         }),
       ).rejects.toThrow(ConflictException);
     });
 
-    it('does not touch a record of another organization', async () => {
+    it('does not touch a record of another user', async () => {
       profileData.updateManyAndReturn.mockResolvedValue([]);
       profileData.findFirst.mockResolvedValue(null);
 
       await expect(
-        service.update(record.id, OTHER_ORG, {
+        service.update(record.id, OTHER_USER, {
           title: 'Hijacked',
           updatedAt: version,
         }),
       ).rejects.toThrow(NotFoundException);
       expect(profileData.updateManyAndReturn).toHaveBeenCalledWith(
         expect.objectContaining({
-          where: expect.objectContaining({ orgId: OTHER_ORG }) as object,
+          where: expect.objectContaining({ createdById: OTHER_USER }) as object,
         }),
       );
     });
   });
 
   describe('duplicate', () => {
-    it('copies the record into the same organization, authored by the caller', async () => {
+    it('copies the record for the same user', async () => {
       profileData.findFirst.mockResolvedValue(record);
       profileData.create.mockResolvedValue({ ...record, id: 'pd-2' });
 
-      await service.duplicate(record.id, ORG, MEMBER);
+      await service.duplicate(record.id, USER);
 
       expect(profileData.findFirst).toHaveBeenCalledWith({
-        where: { id: record.id, orgId: ORG },
+        where: { id: record.id, createdById: USER },
       });
       expect(profileData.create).toHaveBeenCalledWith({
         data: {
           title: 'Backend CV (copy)',
           content: record.content,
-          orgId: ORG,
-          createdById: MEMBER,
+          createdById: USER,
         },
       });
     });
@@ -412,7 +409,7 @@ describe('ProfileDataService', () => {
       profileData.findFirst.mockResolvedValue(record);
       profileData.create.mockResolvedValue({ ...record, id: 'pd-2' });
 
-      await service.duplicate(record.id, ORG, MEMBER, {
+      await service.duplicate(record.id, USER, {
         title: 'Frontend CV',
         project: 'Acme',
       });
@@ -426,12 +423,12 @@ describe('ProfileDataService', () => {
       });
     });
 
-    it('does not copy a record of another organization', async () => {
+    it('does not copy a record of another user', async () => {
       profileData.findFirst.mockResolvedValue(null);
 
-      await expect(
-        service.duplicate(record.id, OTHER_ORG, MEMBER),
-      ).rejects.toThrow(NotFoundException);
+      await expect(service.duplicate(record.id, OTHER_USER)).rejects.toThrow(
+        NotFoundException,
+      );
       expect(profileData.create).not.toHaveBeenCalled();
     });
   });
@@ -454,22 +451,22 @@ describe('ProfileDataService', () => {
   });
 
   describe('remove', () => {
-    it('deletes a record of the organization', async () => {
+    it('deletes a record of the user', async () => {
       profileData.findFirst.mockResolvedValue(record);
       resume.count.mockResolvedValue(0);
       profileData.delete.mockResolvedValue(record);
 
-      await service.remove(record.id, ORG);
+      await service.remove(record.id, USER);
 
       expect(profileData.delete).toHaveBeenCalledWith({
         where: { id: record.id },
       });
     });
 
-    it('does not delete a record of another organization', async () => {
+    it('does not delete a record of another user', async () => {
       profileData.findFirst.mockResolvedValue(null);
 
-      await expect(service.remove(record.id, OTHER_ORG)).rejects.toThrow(
+      await expect(service.remove(record.id, OTHER_USER)).rejects.toThrow(
         NotFoundException,
       );
       expect(profileData.delete).not.toHaveBeenCalled();
@@ -479,7 +476,7 @@ describe('ProfileDataService', () => {
       profileData.findFirst.mockResolvedValue(record);
       resume.count.mockResolvedValue(2);
 
-      await expect(service.remove(record.id, ORG)).rejects.toThrow(
+      await expect(service.remove(record.id, USER)).rejects.toThrow(
         ConflictException,
       );
       expect(resume.count).toHaveBeenCalledWith({
@@ -498,7 +495,7 @@ describe('ProfileDataService', () => {
         }),
       );
 
-      await expect(service.remove(record.id, ORG)).rejects.toThrow(
+      await expect(service.remove(record.id, USER)).rejects.toThrow(
         ConflictException,
       );
     });

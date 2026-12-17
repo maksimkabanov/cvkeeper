@@ -20,7 +20,7 @@ import { notifications } from "@mantine/notifications";
 import { ArrowLeft, FileDown, Save } from "lucide-react";
 import { ProfileDataService, ResumesService } from "@repo/api-client";
 import { usePageTitle } from "../features/page-title/use-page-title";
-import { downloadBlob, personalOrgId, statusOf } from "../features/profile-data/api";
+import { downloadBlob, statusOf } from "../features/profile-data/api";
 import { useProfileT } from "../features/profile-data/i18n";
 import type { ProfileData } from "../features/profile-data/model/types";
 import { printResume, templateCatalog, type PrintRequest } from "../features/resumes/api";
@@ -46,7 +46,6 @@ import { useUnsavedChanges } from "../features/unsaved/use-unsaved-changes";
 const TITLE_MAX_LENGTH = 200;
 
 type Loaded = {
-  orgId: string;
   templates: CatalogTemplate[];
   /** The stored resume; absent while creating one. */
   resume?: Resume;
@@ -54,19 +53,19 @@ type Loaded = {
 
 /**
  * The profile a new resume starts from: the one in `?profile=` when it is
- * there, else the latest changed; undefined when the organization has none.
+ * there, else the latest changed; undefined when the user has none.
  */
-async function firstProfile(orgId: string, seed: string | null): Promise<ProfileData | undefined> {
+async function firstProfile(seed: string | null): Promise<ProfileData | undefined> {
   if (seed) {
     try {
-      return await ProfileDataService.profileDataControllerFindOne(seed, orgId);
+      return await ProfileDataService.profileDataControllerFindOne(seed);
     } catch (error) {
       if (statusOf(error) !== 404) throw error;
     }
   }
-  const { items } = await ProfileDataService.profileDataControllerFindPage(orgId, 1);
+  const { items } = await ProfileDataService.profileDataControllerFindPage(1);
   const latest = items[0];
-  return latest && ProfileDataService.profileDataControllerFindOne(latest.id, orgId);
+  return latest && ProfileDataService.profileDataControllerFindOne(latest.id);
 }
 
 /**
@@ -120,17 +119,16 @@ export function ResumeEditorPage() {
     setLoadError(undefined);
     void (async () => {
       try {
-        const orgId = await personalOrgId();
         const [templates, resume] = await Promise.all([
           templateCatalog(),
-          id === undefined ? undefined : ResumesService.resumesControllerFindOne(id, orgId),
+          id === undefined ? undefined : ResumesService.resumesControllerFindOne(id),
         ]);
         // The list has no documents: the profile shown is loaded whole.
         const record = resume
-          ? await ProfileDataService.profileDataControllerFindOne(resume.profileDataId, orgId)
-          : await firstProfile(orgId, seedProfile);
+          ? await ProfileDataService.profileDataControllerFindOne(resume.profileDataId)
+          : await firstProfile(seedProfile);
         if (cancelled) return;
-        setLoaded({ orgId, templates, resume });
+        setLoaded({ templates, resume });
         if (record) {
           remember(record);
           setPicked({ id: record.id, title: record.title });
@@ -161,7 +159,7 @@ export function ResumeEditorPage() {
   useEffect(() => {
     if (!loaded || !profileDataId || asked.current.has(profileDataId)) return;
     asked.current.add(profileDataId);
-    ProfileDataService.profileDataControllerFindOne(profileDataId, loaded.orgId).then(remember, () => {
+    ProfileDataService.profileDataControllerFindOne(profileDataId).then(remember, () => {
       asked.current.delete(profileDataId);
       notifications.show({ color: "red", message: tr("resumeEditor.profileFailed") });
     });
@@ -213,13 +211,13 @@ export function ResumeEditorPage() {
     };
     try {
       if (isNew) {
-        const created = await ResumesService.resumesControllerCreate(loaded.orgId, body);
+        const created = await ResumesService.resumesControllerCreate(body);
         // Mark it saved before the navigation below, so leaving the page does not ask.
         flushSync(() => accept(created, loaded.templates));
         notifications.show({ color: "green", message: tr("resumeEditor.created") });
         navigate(`/resumes/${created.id}`, { replace: true });
       } else {
-        const updated = await ResumesService.resumesControllerUpdate(id, loaded.orgId, body);
+        const updated = await ResumesService.resumesControllerUpdate(id, body);
         accept(updated, loaded.templates);
         notifications.show({ color: "green", message: tr("resumeEditor.saved") });
       }
@@ -366,7 +364,7 @@ export function ResumeEditorPage() {
                   setDraft((current) => current && { ...current, title: value });
                 }}
               />
-              <ProfilePicker orgId={loaded.orgId} value={picked} onChange={chooseProfile} />
+              <ProfilePicker value={picked} onChange={chooseProfile} />
             </Stack>
           </Paper>
 

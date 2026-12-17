@@ -6,6 +6,7 @@ import {
 import { Prisma } from '../generated/client';
 import { Cursor, Page, pageArgs, toPage } from '../pagination/pagination';
 import { PrismaService } from '../prisma.service';
+import { UsersService } from '../users/users.service';
 import {
   CreateProfileDataDto,
   DuplicateProfileDataDto,
@@ -13,7 +14,7 @@ import {
   UpdateProfileDataDto,
 } from './dto/profile-data.dto';
 import { JsonResumeDto } from './dto/json-resume.dto';
-import { PERSONAL_PROFILE_LIMIT, ProfileLimitException } from './profile-limit';
+import { PROFILE_LIMIT, ProfileLimitException } from './profile-limit';
 import {
   ProfileDataQueryDto,
   ProfileDataSummaryDto,
@@ -46,8 +47,8 @@ export function likePattern(text: string): string {
 }
 
 /** Path of the endpoint that serves an uploaded photo, versioned for caching. */
-export function photoPath(orgId: string, id: string, updatedAt: Date): string {
-  return `/api/orgs/${orgId}/profile-data/${id}/photo?v=${updatedAt.getTime()}`;
+export function photoPath(id: string, updatedAt: Date): string {
+  return `/api/profile-data/${id}/photo?v=${updatedAt.getTime()}`;
 }
 
 /** A photo stored as a `data:` URL, decoded. */
@@ -100,12 +101,12 @@ const SECTION_COUNTS = Prisma.sql`jsonb_build_object(${Prisma.join(
 )})`;
 
 /**
- * Summaries of an organization's records, newest first, read field by field
+ * Summaries of a user's records, newest first, read field by field
  * from the document in the database: neither the document nor an uploaded
  * photo leaves it.
  */
 export function summaryQuery(
-  orgId: string,
+  userId: string,
   take: number,
   after: Cursor | undefined,
   q: string | undefined,
@@ -119,7 +120,7 @@ export function summaryQuery(
       coalesce(left(${image}, 5) = 'data:', false) AS "hasPhoto",
       ${SECTION_COUNTS} AS "sectionCounts"
     FROM "ProfileData"
-    WHERE "orgId" = ${orgId}
+    WHERE "createdById" = ${userId}
       ${q ? Prisma.sql`AND (title ILIKE ${likePattern(q)} OR project ILIKE ${likePattern(q)})` : Prisma.empty}
       ${
         after
@@ -130,10 +131,7 @@ export function summaryQuery(
     LIMIT ${take}`;
 }
 
-export function toSummary(
-  orgId: string,
-  row: SummaryRow,
-): ProfileDataSummaryDto {
+export function toSummary(row: SummaryRow): ProfileDataSummaryDto {
   const sectionCounts = Object.fromEntries(
     SUMMARY_SECTIONS.map((section) => [
       section,
@@ -147,68 +145,62 @@ export function toSummary(
     updatedAt: row.updatedAt,
     name: row.name,
     label: row.label,
-    imageUrl: row.hasPhoto
-      ? photoPath(orgId, row.id, row.updatedAt)
-      : row.imageLink,
+    imageUrl: row.hasPhoto ? photoPath(row.id, row.updatedAt) : row.imageLink,
     sectionCounts,
   };
 }
 
 @Injectable()
 export class ProfileDataService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly users: UsersService,
+  ) {}
 
-  async create(orgId: string, createdById: string, dto: CreateProfileDataDto) {
+  async create(userId: string, dto: CreateProfileDataDto) {
     return this.insert({
       title: dto.title,
       project: dto.project,
       content: toJson(dto.content),
-      orgId,
-      createdById,
+      createdById: userId,
     });
   }
 
   /**
-   * Stores a new record unless the organization is at its limit (403). New
-   * records of one organization wait for each other, so parallel requests
-   * cannot pass the limit together.
+   * Stores a new record unless its user is at the limit (403). New records of
+   * one user wait for each other, so parallel requests cannot pass the limit
+   * together.
    */
   private insert(data: Prisma.ProfileDataUncheckedCreateInput) {
     return this.prisma.$transaction(async (tx) => {
-      const { orgId } = data;
-      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`profiles:${orgId}`}, 0))`;
-      const org = await tx.organization.findUnique({ where: { id: orgId } });
-      if (
-        org?.type === 'PERSONAL' &&
-        (await tx.profileData.count({ where: { orgId } })) >=
-          PERSONAL_PROFILE_LIMIT
-      ) {
-        throw new ProfileLimitException();
-      }
+      const { createdById } = data;
+      await this.users.lockActive(tx, createdById);
+      const count = await tx.profileData.count({ where: { createdById } });
+      if (count >= PROFILE_LIMIT) throw new ProfileLimitException();
       return tx.profileData.create({ data });
     });
   }
 
-  /** A page of summaries of the organization's records, newest first. */
+  /** A page of summaries of the user's records, newest first. */
   async findPage(
-    orgId: string,
+    userId: string,
     query: ProfileDataQueryDto,
   ): Promise<Page<ProfileDataSummaryDto>> {
     const { limit, take, after } = pageArgs(query);
     const q = query.q?.trim();
     const rows = await this.prisma.$queryRaw<SummaryRow[]>(
-      summaryQuery(orgId, take, after, q || undefined),
+      summaryQuery(userId, take, after, q || undefined),
     );
     return toPage(
-      rows.map((row) => toSummary(orgId, row)),
+      rows.map((row) => toSummary(row)),
       limit,
     );
   }
 
   /** The uploaded photo of a record; 404 when it has none. */
-  async findPhoto(id: string, orgId: string) {
+  async findPhoto(id: string, userId: string) {
     const record = await this.prisma.profileData.findFirst({
-      where: { id, orgId },
+      where: { id, createdById: userId },
       select: { content: true },
     });
     const content = record?.content as { basics?: { image?: unknown } } | null;
@@ -219,9 +211,9 @@ export class ProfileDataService {
     return photo;
   }
 
-  async findOne(id: string, orgId: string) {
+  async findOne(id: string, userId: string) {
     const profileData = await this.prisma.profileData.findFirst({
-      where: { id, orgId },
+      where: { id, createdById: userId },
     });
 
     if (!profileData) {
@@ -237,11 +229,11 @@ export class ProfileDataService {
    * record: two saves of the same version cannot both pass, and the caller
    * gets the version it wrote, never a later one.
    */
-  async update(id: string, orgId: string, dto: UpdateProfileDataDto) {
+  async update(id: string, userId: string, dto: UpdateProfileDataDto) {
     const [updated] = await this.prisma.profileData.updateManyAndReturn({
       where: {
         id,
-        orgId,
+        createdById: userId,
         ...(dto.updatedAt !== undefined && {
           updatedAt: new Date(dto.updatedAt),
         }),
@@ -254,36 +246,34 @@ export class ProfileDataService {
     });
     if (updated) return updated;
 
-    await this.findOne(id, orgId); // 404 when there is no such record
+    await this.findOne(id, userId); // 404 when there is no such record
     throw new ConflictException(
       'This profile data was changed since it was loaded',
     );
   }
 
   /**
-   * Copies a record of the organization into a new one by `createdById`. The
-   * project is not copied: a copy is usually made for another one.
+   * Copies a record of the user into a new one. The project is not copied: a
+   * copy is usually made for another one.
    */
   async duplicate(
     id: string,
-    orgId: string,
-    createdById: string,
+    userId: string,
     names: DuplicateProfileDataDto = {},
   ) {
-    const source = await this.findOne(id, orgId); // Ensures existence and ownership
+    const source = await this.findOne(id, userId); // Ensures existence and ownership
 
     return this.insert({
       title: names.title ?? copyTitle(source.title),
       project: names.project,
       content: source.content ?? Prisma.JsonNull,
-      orgId,
-      createdById,
+      createdById: userId,
     });
   }
 
   /** Deletes a record that no resume shows; one in use gets 409. */
-  async remove(id: string, orgId: string) {
-    await this.findOne(id, orgId); // Ensures existence and ownership
+  async remove(id: string, userId: string) {
+    await this.findOne(id, userId); // Ensures existence and ownership
 
     const inUse = () =>
       new ConflictException(

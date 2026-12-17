@@ -1,4 +1,4 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class ProfileData {
   @ApiProperty({ type: String })
@@ -13,8 +13,8 @@ export class ProfileData {
   @ApiProperty({ type: Object })
   content: object;
 
-  @ApiProperty({ type: String })
-  orgId: string;
+  @ApiPropertyOptional({ type: String })
+  orgId?: string;
 
   @ApiProperty({ type: String })
   createdById: string;

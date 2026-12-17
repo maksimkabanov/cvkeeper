@@ -8,17 +8,15 @@ import { request as __request } from '../core/request';
 export class ResumesService {
     /**
      * Create a resume
-     * @param orgId Organization that owns the resumes, from GET /api/orgs
      * @param requestBody
      * @returns any
      * @throws ApiError
      */
     public static resumesControllerCreate(
-        orgId: string,
         requestBody: {
             title: string;
             /**
-             * Profile data of the same organization the resume shows
+             * Profile data of the same user the resume shows
              */
             profileDataId: string;
             /**
@@ -44,7 +42,7 @@ export class ResumesService {
         title: string;
         profileDataId: string;
         templateId: string;
-        orgId: string;
+        orgId?: string;
         createdById: string;
         createdAt: string;
         updatedAt: string;
@@ -64,29 +62,23 @@ export class ResumesService {
     }> {
         return __request(OpenAPI, {
             method: 'POST',
-            url: '/api/orgs/{orgId}/resumes',
-            path: {
-                'orgId': orgId,
-            },
+            url: '/api/resumes',
             body: requestBody,
             mediaType: 'application/json',
             errors: {
-                400: `Invalid body, or profile data of another organization`,
-                404: `The user is not a member of the organization`,
+                400: `Invalid body, or profile data of another user`,
             },
         });
     }
     /**
-     * List resumes of the organization, newest first
+     * List resumes of the user, newest first
      * Paged by cursor. Items are summaries: GET /:id for the whole resume.
-     * @param orgId Organization that owns the resumes, from GET /api/orgs
      * @param limit Most items to return
      * @param cursor `nextCursor` of the previous page; omit for the first page
      * @returns any
      * @throws ApiError
      */
     public static resumesControllerFindPage(
-        orgId: string,
         limit: number = 50,
         cursor?: string,
     ): CancelablePromise<{
@@ -112,36 +104,30 @@ export class ResumesService {
     }> {
         return __request(OpenAPI, {
             method: 'GET',
-            url: '/api/orgs/{orgId}/resumes',
-            path: {
-                'orgId': orgId,
-            },
+            url: '/api/resumes',
             query: {
                 'limit': limit,
                 'cursor': cursor,
             },
             errors: {
                 400: `Invalid limit or cursor`,
-                404: `The user is not a member of the organization`,
             },
         });
     }
     /**
      * Get a resume by ID
      * @param id
-     * @param orgId Organization that owns the resumes, from GET /api/orgs
      * @returns any
      * @throws ApiError
      */
     public static resumesControllerFindOne(
         id: string,
-        orgId: string,
     ): CancelablePromise<{
         id: string;
         title: string;
         profileDataId: string;
         templateId: string;
-        orgId: string;
+        orgId?: string;
         createdById: string;
         createdAt: string;
         updatedAt: string;
@@ -161,10 +147,9 @@ export class ResumesService {
     }> {
         return __request(OpenAPI, {
             method: 'GET',
-            url: '/api/orgs/{orgId}/resumes/{id}',
+            url: '/api/resumes/{id}',
             path: {
                 'id': id,
-                'orgId': orgId,
             },
             errors: {
                 404: `Resume not found`,
@@ -174,14 +159,12 @@ export class ResumesService {
     /**
      * Update a resume by ID
      * @param id
-     * @param orgId Organization that owns the resumes, from GET /api/orgs
      * @param requestBody
      * @returns any
      * @throws ApiError
      */
     public static resumesControllerUpdate(
         id: string,
-        orgId: string,
         requestBody: {
             title?: string;
             profileDataId?: string;
@@ -208,7 +191,7 @@ export class ResumesService {
         title: string;
         profileDataId: string;
         templateId: string;
-        orgId: string;
+        orgId?: string;
         createdById: string;
         createdAt: string;
         updatedAt: string;
@@ -228,10 +211,9 @@ export class ResumesService {
     }> {
         return __request(OpenAPI, {
             method: 'PATCH',
-            url: '/api/orgs/{orgId}/resumes/{id}',
+            url: '/api/resumes/{id}',
             path: {
                 'id': id,
-                'orgId': orgId,
             },
             body: requestBody,
             mediaType: 'application/json',
@@ -243,20 +225,17 @@ export class ResumesService {
     /**
      * Delete a resume by ID
      * @param id
-     * @param orgId Organization that owns the resumes, from GET /api/orgs
      * @returns any Resume deleted
      * @throws ApiError
      */
     public static resumesControllerRemove(
         id: string,
-        orgId: string,
     ): CancelablePromise<any> {
         return __request(OpenAPI, {
             method: 'DELETE',
-            url: '/api/orgs/{orgId}/resumes/{id}',
+            url: '/api/resumes/{id}',
             path: {
                 'id': id,
-                'orgId': orgId,
             },
             errors: {
                 404: `Resume not found`,
@@ -265,21 +244,19 @@ export class ResumesService {
     }
     /**
      * Duplicate a resume
-     * Creates a copy in the same organization, titled "<title> (copy)", authored by the current user.
+     * Creates a copy titled "<title> (copy)".
      * @param id
-     * @param orgId Organization that owns the resumes, from GET /api/orgs
      * @returns any
      * @throws ApiError
      */
     public static resumesControllerDuplicate(
         id: string,
-        orgId: string,
     ): CancelablePromise<{
         id: string;
         title: string;
         profileDataId: string;
         templateId: string;
-        orgId: string;
+        orgId?: string;
         createdById: string;
         createdAt: string;
         updatedAt: string;
@@ -299,10 +276,9 @@ export class ResumesService {
     }> {
         return __request(OpenAPI, {
             method: 'POST',
-            url: '/api/orgs/{orgId}/resumes/{id}/duplicate',
+            url: '/api/resumes/{id}/duplicate',
             path: {
                 'id': id,
-                'orgId': orgId,
             },
             errors: {
                 404: `Resume not found`,

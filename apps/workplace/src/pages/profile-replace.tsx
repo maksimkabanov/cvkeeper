@@ -20,7 +20,7 @@ import { ArrowLeft, Search } from "lucide-react";
 import { ProfileDataService, ResumesService } from "@repo/api-client";
 import { usePageTitle } from "../features/page-title/use-page-title";
 import { allPages } from "../features/lists/infinite-list";
-import { personalOrgId, statusOf } from "../features/profile-data/api";
+import { statusOf } from "../features/profile-data/api";
 import { SECTION_IDS } from "../features/profile-data/components/sections";
 import { useProfileT } from "../features/profile-data/i18n";
 import {
@@ -152,8 +152,8 @@ function useChosenResumes() {
     let current = true;
     setResumes(undefined);
     setFailed(false);
-    allPages(async (cursor) =>
-      ResumesService.resumesControllerFindPage(await personalOrgId(), RESUME_PAGE, cursor),
+    allPages((cursor) =>
+      ResumesService.resumesControllerFindPage(RESUME_PAGE, cursor),
     ).then(
       (items) => current && setResumes(items),
       () => current && setFailed(true),
@@ -252,13 +252,10 @@ export function ProfileReplacePage() {
     // Never all profiles because the chosen resumes are unknown.
     if (!scope.all && !scope.resolved) return;
     try {
-      const preview = await ProfileDataService.profileDataControllerPreviewReplace(
-        await personalOrgId(),
-        {
-          ...askedQuery,
-          profileIds: scope.resolved && profileIdsOf(scope.resolved.chosen),
-        },
-      );
+      const preview = await ProfileDataService.profileDataControllerPreviewReplace({
+        ...askedQuery,
+        profileIds: scope.resolved && profileIdsOf(scope.resolved.chosen),
+      });
       setSkipped(new Set());
       setFound({ query: askedQuery, preview });
     } catch (error) {
@@ -288,7 +285,7 @@ export function ProfileReplacePage() {
     if (!found || busy || count === 0) return;
     setBusy("replace");
     try {
-      const done = await ProfileDataService.profileDataControllerReplace(await personalOrgId(), {
+      const done = await ProfileDataService.profileDataControllerReplace({
         ...found.query,
         profiles: chosen,
       });

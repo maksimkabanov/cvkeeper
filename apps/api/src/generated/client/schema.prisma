@@ -28,8 +28,20 @@ enum MembershipRole {
   MEMBER
 }
 
-/// Owner of all user data. Every user gets one PERSONAL organization;
-/// companies are COMPANY organizations with several members.
+/// A user of the auth service, who owns their data directly. Name, email and
+/// password live in auth only. The row is created with the user's first
+/// record and stays after the account is deleted: an access token outlives the
+/// account by up to 15 minutes, and `deletedAt` keeps it from storing data.
+model User {
+  /// The id issued by the auth service.
+  id        String    @id
+  createdAt DateTime  @default(now())
+  deletedAt DateTime?
+}
+
+/// No longer used, as are Membership, DeletedUser and the `orgId` columns.
+/// They are kept for the previous release, which runs next to this one during
+/// a deploy; the next release drops them.
 model Organization {
   id              String           @id @default(cuid())
   name            String
@@ -45,7 +57,7 @@ model Organization {
   resumes     Resume[]
 }
 
-/// A user (an id issued by the auth service) belonging to an organization.
+/// No longer used, see Organization.
 model Membership {
   orgId     String
   userId    String
@@ -58,9 +70,7 @@ model Membership {
   @@index([userId])
 }
 
-/// A user whose account was deleted. An access token outlives the account by
-/// up to 15 minutes; this row keeps it from creating the personal
-/// organization again.
+/// No longer used: replaced by `User.deletedAt`.
 model DeletedUser {
   userId    String   @id
   deletedAt DateTime @default(now())
@@ -72,15 +82,18 @@ model ProfileData {
   /// The vacancy or project the record is meant for; empty when not given.
   project     String   @default("")
   content     Json     @db.JsonB
-  orgId       String
+  /// No longer used, see Organization.
+  orgId       String?
+  /// The user the record belongs to.
   createdById String
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
-  organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  organization Organization? @relation(fields: [orgId], references: [id], onDelete: Cascade)
   resumes      Resume[]
 
-  /// Lists are paged newest first: `updatedAt desc, id desc` within an org.
+  /// Lists are paged newest first: `updatedAt desc, id desc` of one user.
+  @@index([createdById, updatedAt(sort: Desc), id(sort: Desc)])
   @@index([orgId, updatedAt(sort: Desc), id(sort: Desc)])
 }
 
@@ -90,21 +103,24 @@ model Resume {
   id            String   @id @default(cuid())
   title         String
   /// Profile data the resume shows. A profile used by resumes cannot be
-  /// deleted (NoAction, checked at the end of the statement, so deleting the
-  /// organization still cascades): the api answers 409 instead.
+  /// deleted (NoAction, checked at the end of the statement, so one
+  /// statement may delete both): the api answers 409 instead.
   profileDataId String
   templateId    String
   /// Render settings (accent colour, tag style, ...), see ResumeSettingsDto.
   settings      Json     @default("{}") @db.JsonB
-  orgId         String
+  /// No longer used, see Organization.
+  orgId         String?
+  /// The user the resume belongs to.
   createdById   String
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 
-  organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
-  profileData  ProfileData  @relation(fields: [profileDataId], references: [id], onDelete: NoAction)
+  organization Organization? @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  profileData  ProfileData   @relation(fields: [profileDataId], references: [id], onDelete: NoAction)
 
-  /// Lists are paged newest first: `updatedAt desc, id desc` within an org.
+  /// Lists are paged newest first: `updatedAt desc, id desc` of one user.
+  @@index([createdById, updatedAt(sort: Desc), id(sort: Desc)])
   @@index([orgId, updatedAt(sort: Desc), id(sort: Desc)])
   @@index([profileDataId])
 }

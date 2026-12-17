@@ -20,82 +20,10 @@
         ]
       }
     },
-    "/api/orgs": {
-      "get": {
-        "operationId": "OrganizationsController_findMine",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "properties": {
-                      "id": {
-                        "type": "string",
-                        "example": "clx0org000001"
-                      },
-                      "name": {
-                        "type": "string",
-                        "example": "Personal"
-                      },
-                      "type": {
-                        "type": "string",
-                        "enum": [
-                          "PERSONAL",
-                          "COMPANY"
-                        ]
-                      },
-                      "role": {
-                        "type": "string",
-                        "enum": [
-                          "OWNER",
-                          "ADMIN",
-                          "MEMBER"
-                        ],
-                        "description": "Role of the current user in the organization"
-                      }
-                    },
-                    "required": [
-                      "id",
-                      "name",
-                      "type",
-                      "role"
-                    ]
-                  }
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "List organizations of the authenticated user; creates the personal one on first call",
-        "tags": [
-          "organizations"
-        ]
-      }
-    },
-    "/api/orgs/{orgId}/profile-data": {
+    "/api/profile-data": {
       "post": {
         "operationId": "ProfileDataController_create",
-        "parameters": [
-          {
-            "name": "orgId",
-            "required": true,
-            "in": "path",
-            "description": "Organization that owns the records, from GET /api/orgs",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
+        "parameters": [],
         "requestBody": {
           "required": true,
           "content": {
@@ -700,7 +628,6 @@
                     "title",
                     "project",
                     "content",
-                    "orgId",
                     "createdById",
                     "createdAt",
                     "updatedAt"
@@ -710,7 +637,7 @@
             }
           },
           "403": {
-            "description": "The organization has as many records as it may have",
+            "description": "The user has as many records as they may have",
             "content": {
               "application/json": {
                 "schema": {
@@ -750,9 +677,6 @@
                 }
               }
             }
-          },
-          "404": {
-            "description": "The user is not a member of the organization"
           }
         },
         "security": [
@@ -798,15 +722,6 @@
             "description": "Only records whose title or project contains this text, case ignored",
             "schema": {
               "maxLength": 200,
-              "type": "string"
-            }
-          },
-          {
-            "name": "orgId",
-            "required": true,
-            "in": "path",
-            "description": "Organization that owns the records, from GET /api/orgs",
-            "schema": {
               "type": "string"
             }
           }
@@ -934,9 +849,6 @@
           },
           "400": {
             "description": "Invalid limit, cursor or q"
-          },
-          "404": {
-            "description": "The user is not a member of the organization"
           }
         },
         "security": [
@@ -944,13 +856,13 @@
             "bearer": []
           }
         ],
-        "summary": "List profile data records of the organization, newest first",
+        "summary": "List profile data records of the user, newest first",
         "tags": [
           "profile-data"
         ]
       }
     },
-    "/api/orgs/{orgId}/profile-data/{id}/photo": {
+    "/api/profile-data/{id}/photo": {
       "get": {
         "description": "Lists link here with ?v=<updatedAt>, so a changed record gets a new URL and the answer can be cached.",
         "operationId": "ProfileDataController_findPhoto",
@@ -967,15 +879,6 @@
             "name": "v",
             "required": false,
             "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "orgId",
-            "required": true,
-            "in": "path",
-            "description": "Organization that owns the records, from GET /api/orgs",
             "schema": {
               "type": "string"
             }
@@ -1014,7 +917,7 @@
         ]
       }
     },
-    "/api/orgs/{orgId}/profile-data/{id}": {
+    "/api/profile-data/{id}": {
       "get": {
         "operationId": "ProfileDataController_findOne",
         "parameters": [
@@ -1022,15 +925,6 @@
             "name": "id",
             "required": true,
             "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "orgId",
-            "required": true,
-            "in": "path",
-            "description": "Organization that owns the records, from GET /api/orgs",
             "schema": {
               "type": "string"
             }
@@ -1076,7 +970,6 @@
                     "title",
                     "project",
                     "content",
-                    "orgId",
                     "createdById",
                     "createdAt",
                     "updatedAt"
@@ -1106,15 +999,6 @@
             "name": "id",
             "required": true,
             "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "orgId",
-            "required": true,
-            "in": "path",
-            "description": "Organization that owns the records, from GET /api/orgs",
             "schema": {
               "type": "string"
             }
@@ -1725,7 +1609,6 @@
                     "title",
                     "project",
                     "content",
-                    "orgId",
                     "createdById",
                     "createdAt",
                     "updatedAt"
@@ -1761,15 +1644,6 @@
             "schema": {
               "type": "string"
             }
-          },
-          {
-            "name": "orgId",
-            "required": true,
-            "in": "path",
-            "description": "Organization that owns the records, from GET /api/orgs",
-            "schema": {
-              "type": "string"
-            }
           }
         ],
         "responses": {
@@ -1794,21 +1668,11 @@
         ]
       }
     },
-    "/api/orgs/{orgId}/profile-data/replace/preview": {
+    "/api/profile-data/replace/preview": {
       "post": {
         "description": "Shows what POST .../replace would change; stores nothing. Only text is searched, not links, emails, phones, dates or ids.",
         "operationId": "ProfileDataController_previewReplace",
-        "parameters": [
-          {
-            "name": "orgId",
-            "required": true,
-            "in": "path",
-            "description": "Organization that owns the records, from GET /api/orgs",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
+        "parameters": [],
         "requestBody": {
           "required": true,
           "content": {
@@ -1841,7 +1705,7 @@
                   "profileIds": {
                     "minItems": 1,
                     "maxItems": 100,
-                    "description": "Records to search; omit to search all of the organization",
+                    "description": "Records to search; omit to search all of the user",
                     "type": "array",
                     "items": {
                       "type": "string"
@@ -1963,7 +1827,7 @@
             "description": "Invalid find, replacement or profileIds"
           },
           "404": {
-            "description": "The user is not a member of the organization, or a record of profileIds is not in it"
+            "description": "A record of profileIds is not the user's"
           }
         },
         "security": [
@@ -1971,27 +1835,17 @@
             "bearer": []
           }
         ],
-        "summary": "Find a text in all or chosen profile data of the organization",
+        "summary": "Find a text in all or chosen profile data of the user",
         "tags": [
           "profile-data"
         ]
       }
     },
-    "/api/orgs/{orgId}/profile-data/replace": {
+    "/api/profile-data/replace": {
       "post": {
         "description": "Takes the same text and options as the preview and the values to change from its answer. Changes all of them or none.",
         "operationId": "ProfileDataController_replace",
-        "parameters": [
-          {
-            "name": "orgId",
-            "required": true,
-            "in": "path",
-            "description": "Organization that owns the records, from GET /api/orgs",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
+        "parameters": [],
         "requestBody": {
           "required": true,
           "content": {
@@ -2090,9 +1944,6 @@
           "400": {
             "description": "A path has no match, or its new value would not be valid"
           },
-          "404": {
-            "description": "The user is not a member of the organization"
-          },
           "409": {
             "description": "A record was changed or deleted since the preview"
           }
@@ -2108,24 +1959,15 @@
         ]
       }
     },
-    "/api/orgs/{orgId}/profile-data/{id}/duplicate": {
+    "/api/profile-data/{id}/duplicate": {
       "post": {
-        "description": "Creates a copy in the same organization, authored by the current user. Without a title it is \"<title> (copy)\"; the project of the source is not copied.",
+        "description": "Creates a copy. Without a title it is \"<title> (copy)\"; the project of the source is not copied.",
         "operationId": "ProfileDataController_duplicate",
         "parameters": [
           {
             "name": "id",
             "required": true,
             "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "orgId",
-            "required": true,
-            "in": "path",
-            "description": "Organization that owns the records, from GET /api/orgs",
             "schema": {
               "type": "string"
             }
@@ -2195,7 +2037,6 @@
                     "title",
                     "project",
                     "content",
-                    "orgId",
                     "createdById",
                     "createdAt",
                     "updatedAt"
@@ -2205,7 +2046,7 @@
             }
           },
           "403": {
-            "description": "The organization has as many records as it may have",
+            "description": "The user has as many records as they may have",
             "content": {
               "application/json": {
                 "schema": {
@@ -2261,20 +2102,10 @@
         ]
       }
     },
-    "/api/orgs/{orgId}/resumes": {
+    "/api/resumes": {
       "post": {
         "operationId": "ResumesController_create",
-        "parameters": [
-          {
-            "name": "orgId",
-            "required": true,
-            "in": "path",
-            "description": "Organization that owns the resumes, from GET /api/orgs",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
+        "parameters": [],
         "requestBody": {
           "required": true,
           "content": {
@@ -2289,7 +2120,7 @@
                   },
                   "profileDataId": {
                     "type": "string",
-                    "description": "Profile data of the same organization the resume shows"
+                    "description": "Profile data of the same user the resume shows"
                   },
                   "templateId": {
                     "type": "string",
@@ -2413,7 +2244,6 @@
                     "title",
                     "profileDataId",
                     "templateId",
-                    "orgId",
                     "createdById",
                     "createdAt",
                     "updatedAt",
@@ -2424,10 +2254,7 @@
             }
           },
           "400": {
-            "description": "Invalid body, or profile data of another organization"
-          },
-          "404": {
-            "description": "The user is not a member of the organization"
+            "description": "Invalid body, or profile data of another user"
           }
         },
         "security": [
@@ -2463,15 +2290,6 @@
             "description": "`nextCursor` of the previous page; omit for the first page",
             "schema": {
               "maxLength": 200,
-              "type": "string"
-            }
-          },
-          {
-            "name": "orgId",
-            "required": true,
-            "in": "path",
-            "description": "Organization that owns the resumes, from GET /api/orgs",
-            "schema": {
               "type": "string"
             }
           }
@@ -2543,9 +2361,6 @@
           },
           "400": {
             "description": "Invalid limit or cursor"
-          },
-          "404": {
-            "description": "The user is not a member of the organization"
           }
         },
         "security": [
@@ -2553,13 +2368,13 @@
             "bearer": []
           }
         ],
-        "summary": "List resumes of the organization, newest first",
+        "summary": "List resumes of the user, newest first",
         "tags": [
           "resumes"
         ]
       }
     },
-    "/api/orgs/{orgId}/resumes/{id}": {
+    "/api/resumes/{id}": {
       "get": {
         "operationId": "ResumesController_findOne",
         "parameters": [
@@ -2567,15 +2382,6 @@
             "name": "id",
             "required": true,
             "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "orgId",
-            "required": true,
-            "in": "path",
-            "description": "Organization that owns the resumes, from GET /api/orgs",
             "schema": {
               "type": "string"
             }
@@ -2654,7 +2460,6 @@
                     "title",
                     "profileDataId",
                     "templateId",
-                    "orgId",
                     "createdById",
                     "createdAt",
                     "updatedAt",
@@ -2685,15 +2490,6 @@
             "name": "id",
             "required": true,
             "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "orgId",
-            "required": true,
-            "in": "path",
-            "description": "Organization that owns the resumes, from GET /api/orgs",
             "schema": {
               "type": "string"
             }
@@ -2834,7 +2630,6 @@
                     "title",
                     "profileDataId",
                     "templateId",
-                    "orgId",
                     "createdById",
                     "createdAt",
                     "updatedAt",
@@ -2868,15 +2663,6 @@
             "schema": {
               "type": "string"
             }
-          },
-          {
-            "name": "orgId",
-            "required": true,
-            "in": "path",
-            "description": "Organization that owns the resumes, from GET /api/orgs",
-            "schema": {
-              "type": "string"
-            }
           }
         ],
         "responses": {
@@ -2898,24 +2684,15 @@
         ]
       }
     },
-    "/api/orgs/{orgId}/resumes/{id}/duplicate": {
+    "/api/resumes/{id}/duplicate": {
       "post": {
-        "description": "Creates a copy in the same organization, titled \"<title> (copy)\", authored by the current user.",
+        "description": "Creates a copy titled \"<title> (copy)\".",
         "operationId": "ResumesController_duplicate",
         "parameters": [
           {
             "name": "id",
             "required": true,
             "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "orgId",
-            "required": true,
-            "in": "path",
-            "description": "Organization that owns the resumes, from GET /api/orgs",
             "schema": {
               "type": "string"
             }
@@ -2994,7 +2771,6 @@
                     "title",
                     "profileDataId",
                     "templateId",
-                    "orgId",
                     "createdById",
                     "createdAt",
                     "updatedAt",

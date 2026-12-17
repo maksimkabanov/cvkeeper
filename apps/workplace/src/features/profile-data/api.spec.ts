@@ -4,7 +4,7 @@ import { profileLimitOf } from "./api";
 
 const failure = (status: number, body: unknown) =>
   new ApiError(
-    { method: "POST", url: "/api/orgs/o/profile-data" },
+    { method: "POST", url: "/api/profile-data" },
     { url: "", ok: false, status, statusText: "", body },
     "failed",
   );

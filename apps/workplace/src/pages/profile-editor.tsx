@@ -39,7 +39,6 @@ import { ProfileDataService } from "@repo/api-client";
 import { usePageTitle } from "../features/page-title/use-page-title";
 import {
   downloadText,
-  personalOrgId,
   statusOf,
   validationMessages,
 } from "../features/profile-data/api";
@@ -83,7 +82,6 @@ export function ProfileEditorPage() {
     ? (searchParams.get("section") as SectionId)
     : "basics";
 
-  const [orgId, setOrgId] = useState<string>();
   const [profile, setProfile] = useState<ProfileData>();
   const [loadError, setLoadError] = useState<"notFound" | "failed">();
   const [title, setTitle] = useState("");
@@ -114,10 +112,8 @@ export function ProfileEditorPage() {
     let cancelled = false;
     void (async () => {
       try {
-        const org = await personalOrgId();
-        const record = await ProfileDataService.profileDataControllerFindOne(id, org);
+        const record = await ProfileDataService.profileDataControllerFindOne(id);
         if (cancelled) return;
-        setOrgId(org);
         accept(record);
       } catch (error) {
         if (!cancelled) setLoadError(statusOf(error) === 404 ? "notFound" : "failed");
@@ -171,7 +167,7 @@ export function ProfileEditorPage() {
 
   /** Saves the form over the version `updatedAt`; a newer stored one opens the conflict dialog. */
   const store = async (updatedAt: string) => {
-    if (!orgId || !profile) return;
+    if (!profile) return;
     const sent = { title: title.trim(), project: project.trim(), content: cleanResume(content) };
     const done = (record: ProfileData) => {
       setProfile(record);
@@ -185,11 +181,11 @@ export function ProfileEditorPage() {
     setSaving(true);
     setServerErrors([]);
     try {
-      done(await ProfileDataService.profileDataControllerUpdate(profile.id, orgId, { ...sent, updatedAt }));
+      done(await ProfileDataService.profileDataControllerUpdate(profile.id, { ...sent, updatedAt }));
     } catch (error) {
       const stored =
         statusOf(error) === 409
-          ? await ProfileDataService.profileDataControllerFindOne(profile.id, orgId).catch(() => undefined)
+          ? await ProfileDataService.profileDataControllerFindOne(profile.id).catch(() => undefined)
           : undefined;
       // The stored text may be this very one: an earlier save whose answer got lost
       if (
