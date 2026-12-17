@@ -1,50 +1,87 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { Alert, Anchor, Button, FileButton, Group, Loader, Modal, Stack, Text } from "@mantine/core";
-import { FileCheck, FileText, FileUp, FileX } from "lucide-react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  Alert,
+  Anchor,
+  Button,
+  FileInput,
+  Group,
+  Loader,
+  Modal,
+  Stack,
+  Text,
+  TextInput,
+} from "@mantine/core";
+import { notifications } from "@mantine/notifications";
+import { FileCheck, FileText, FileX } from "lucide-react";
 import { ResumeImportService } from "@repo/api-client";
 import { profileLimitOf, statusOf } from "../api";
 import { useProfileT } from "../i18n";
 import {
   isActive,
   jobProblemOf,
+  limitProblemOf,
   pdfProblemOf,
   type PdfImportStatus,
   type PdfJob,
   type PdfProblem,
 } from "../model/pdf-problem";
+import { titleSchema } from "../model/schema";
 import { importDocument, titleForImport } from "../model/transfer";
 import type { JsonResume } from "../model/types";
 import { useImportReport } from "./resume-import";
 
 const POLL_MS = 2_000;
 
+/** What opens the dialog: its look tells how the last reading goes. */
+export type PdfImportAction = {
+  label: string;
+  icon: ReactNode;
+  /** The limits are being checked. */
+  loading: boolean;
+  /** A draft waits to be saved. */
+  ready: boolean;
+  open: () => void;
+};
+
 /**
- * A button that makes a profile from a PDF, with its dialog. Shown only while
- * the api can read files. The api reads the file in the background: the user
- * may leave, and the button then tells how the reading goes.
+ * Makes a profile from a PDF: a dialog and the action that opens it, left out
+ * while the api cannot read files. The api reads the file in the background:
+ * the user may leave, and the action then tells how the reading goes.
  */
-export function PdfImport({
+export function usePdfImport({
+  suggestedTitle,
   onCreate,
 }: {
+  suggestedTitle: string;
   /** Stores the profile and opens it; rejects when it was not stored. */
   onCreate: (title: string, content: JsonResume) => Promise<void>;
-}) {
+}): { dialog: ReactNode; action?: PdfImportAction } {
   const { tr, locale } = useProfileT();
   const showReport = useImportReport();
   const [status, setStatus] = useState<PdfImportStatus>();
   const [opened, setOpened] = useState(false);
+  const [checking, setChecking] = useState(false);
   const [busy, setBusy] = useState(false);
+  /** What the user has typed; until then a title is suggested. */
+  const [typedTitle, setTypedTitle] = useState<string>();
+  const [file, setFile] = useState<File | null>(null);
   const [problem, setProblem] = useState<PdfProblem>();
   /** The file chosen in this dialog: stored without asking once it is read. */
   const [awaited, setAwaited] = useState<string>();
-  const resetFile = useRef<() => void>(null);
 
   const job = status?.job;
   const active = isActive(job);
+  const title =
+    typedTitle ??
+    (job?.status === "DONE"
+      ? titleForImport(job.fileName, tr("profiles.defaultTitle"))
+      : suggestedTitle);
 
   const loadStatus = useCallback(async () => {
     try {
-      setStatus(await ResumeImportService.resumeImportControllerStatus());
+      const loaded = await ResumeImportService.resumeImportControllerStatus();
+      setStatus(loaded);
+      return loaded;
     } catch {
       // Without an answer the button stays as it was
     }
@@ -71,9 +108,9 @@ export function PdfImport({
     setBusy(true);
     setProblem(undefined);
     try {
-      const { fileName, content } = await ResumeImportService.resumeImportControllerResult(ready.id);
+      const { content } = await ResumeImportService.resumeImportControllerResult(ready.id);
       const document = importDocument(content);
-      await onCreate(titleForImport(fileName, tr("profiles.defaultTitle")), document.content);
+      await onCreate(title.trim(), document.content);
       showReport(document);
       await dismiss(ready);
     } catch (error) {
@@ -101,7 +138,7 @@ export function PdfImport({
     if (storeAtOnce) onAwaitedRead.current();
   }, [storeAtOnce]);
 
-  if (!status || (!status.enabled && !job)) return null;
+  if (!status || (!status.enabled && !job)) return { dialog: null };
 
   const dateText = (date: Date) =>
     new Intl.DateTimeFormat(locale, { dateStyle: "long", timeStyle: "short" }).format(date);
@@ -114,30 +151,60 @@ export function PdfImport({
           size: Math.floor(status.maxFileBytes / 1024 / 1024),
         });
 
-  const onFile = async (file: File | null) => {
+  const onFile = (chosen: File | null) => {
+    const tooLarge = chosen !== null && chosen.size > status.maxFileBytes;
+    setFile(tooLarge ? null : chosen);
+    setProblem(tooLarge ? { key: "tooLarge" } : undefined);
+  };
+
+  const send = async () => {
     if (!file) return;
-    // Or the same file, once corrected, could not be chosen again
-    resetFile.current?.();
-    if (file.size > status.maxFileBytes) return setProblem({ key: "tooLarge" });
     setBusy(true);
     setProblem(undefined);
     try {
       const queued = await ResumeImportService.resumeImportControllerAdd({ file });
+      setTypedTitle(title);
+      setFile(null);
       setStatus(queued);
       setAwaited(queued.job?.id);
     } catch (error) {
-      // On a 409 the status shows the file that another tab has sent
-      if (statusOf(error) !== 409) setProblem(pdfProblemOf(error));
+      if (statusOf(error) === 409) {
+        // The status shows the file that another tab has sent: the title was not for it
+        setTypedTitle(undefined);
+        setFile(null);
+      } else {
+        setProblem(pdfProblemOf(error));
+      }
       await loadStatus();
     } finally {
       setBusy(false);
     }
   };
 
-  const open = () => {
+  /** Opens the dialog only when a file may be sent or a reading is there to see. */
+  const open = async () => {
+    setChecking(true);
+    const now = await loadStatus();
+    setChecking(false);
+    if (!now) {
+      notifications.show({ color: "red", message: tr("profiles.errorGeneric") });
+      return;
+    }
+    if (!now.job) {
+      if (!now.enabled || now.refusal) {
+        notifications.show({
+          color: "yellow",
+          // Long enough to read when to come back
+          autoClose: 10_000,
+          message: problemText(now.refusal ? limitProblemOf(now.refusal) : { key: "failed" }),
+        });
+        return;
+      }
+      setTypedTitle(undefined);
+    }
+    setFile(null);
     setProblem(undefined);
     setOpened(true);
-    void loadStatus();
   };
 
   const close = () => {
@@ -147,45 +214,57 @@ export function PdfImport({
     if (job?.status === "FAILED") void dismiss(job);
   };
 
-  const buttonProps = active
-    ? { leftSection: <Loader size={16} />, children: tr("profiles.pdf.stateReading") }
+  const look = active
+    ? { label: tr("profiles.pdf.stateReading"), icon: <Loader size={16} /> }
     : job?.status === "DONE"
-      ? { leftSection: <FileCheck size={16} />, children: tr("profiles.pdf.stateReady") }
+      ? { label: tr("profiles.pdf.stateReady"), icon: <FileCheck size={16} /> }
       : job?.status === "FAILED"
-        ? { leftSection: <FileX size={16} />, children: tr("profiles.pdf.stateFailed") }
-        : { leftSection: <FileText size={16} />, children: tr("profiles.pdf.import") };
+        ? { label: tr("profiles.pdf.stateFailed"), icon: <FileX size={16} /> }
+        : { label: tr("profiles.pdf.import"), icon: <FileText size={16} /> };
 
-  const shownProblem = problem ?? (job?.status === "FAILED" ? jobProblemOf(job) : undefined);
+  // The failure of the last file says nothing about the one chosen after it
+  const shownProblem = problem ?? (job?.status === "FAILED" && !file ? jobProblemOf(job) : undefined);
+  const refusal = status.refusal && limitProblemOf(status.refusal);
 
-  return (
-    <>
-      <Button
-        variant={job?.status === "DONE" ? "light" : "default"}
-        color={job?.status === "DONE" ? "green" : undefined}
-        onClick={open}
-        {...buttonProps}
-      />
-      <Modal
-        opened={opened}
-        onClose={() => !busy && close()}
-        withCloseButton={!busy}
-        title={tr("profiles.pdf.title")}
-      >
-        {busy || active ? (
-          <Stack align="center" gap="sm" py="lg" role="status">
-            <Loader />
-            <Text size="sm" ta="center">
-              {job?.status === "QUEUED" && job.position !== undefined
-                ? tr("profiles.pdf.queued", { position: job.position })
-                : tr("profiles.pdf.reading")}
+  const titleField = (
+    <TextInput
+      data-autofocus
+      label={tr("profiles.titleLabel")}
+      value={title}
+      onChange={(event) => setTypedTitle(event.currentTarget.value)}
+      maxLength={titleSchema.maxLength}
+    />
+  );
+
+  const dialog = (
+    <Modal
+      opened={opened}
+      onClose={() => !busy && close()}
+      withCloseButton={!busy}
+      title={tr("profiles.pdf.title")}
+    >
+      {busy || active ? (
+        <Stack align="center" gap="sm" py="lg" role="status">
+          <Loader />
+          <Text size="sm" ta="center">
+            {job?.status === "QUEUED" && job.position !== undefined
+              ? tr("profiles.pdf.queued", { position: job.position })
+              : tr("profiles.pdf.reading")}
+          </Text>
+          {active && (
+            <Text size="sm" c="dimmed" ta="center">
+              {tr("profiles.pdf.canLeave")}
             </Text>
-            {active && (
-              <Text size="sm" c="dimmed" ta="center">
-                {tr("profiles.pdf.canLeave")}
-              </Text>
-            )}
-          </Stack>
-        ) : job?.status === "DONE" ? (
+          )}
+        </Stack>
+      ) : job?.status === "DONE" ? (
+        <form
+          key="save"
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (title.trim()) void store(job);
+          }}
+        >
           <Stack gap="md">
             {problem && (
               <Alert color="yellow">
@@ -195,16 +274,37 @@ export function PdfImport({
             <Text size="sm" className="break-words">
               {tr("profiles.pdf.ready", { file: job.fileName })}
             </Text>
+            {titleField}
             <Group justify="flex-end">
               <Button variant="default" onClick={() => void dismiss(job)}>
                 {tr("profiles.pdf.discard")}
               </Button>
-              <Button onClick={() => void store(job)}>{tr("profiles.pdf.save")}</Button>
+              <Button type="submit" disabled={!title.trim()}>
+                {tr("profiles.pdf.save")}
+              </Button>
             </Group>
           </Stack>
-        ) : (
+        </form>
+      ) : (
+        <form
+          key="send"
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (title.trim()) void send();
+          }}
+        >
           <Stack gap="md">
             <Text size="sm">{tr("profiles.pdf.text")}</Text>
+            {titleField}
+            <FileInput
+              label={tr("profiles.pdf.file")}
+              placeholder={tr("profiles.pdf.choose")}
+              leftSection={<FileText size={16} />}
+              accept="application/pdf,.pdf"
+              clearable
+              value={file}
+              onChange={onFile}
+            />
             <Text size="sm" c="dimmed">
               {tr("profiles.pdf.privacy")}{" "}
               <Anchor href={`/${locale}/privacy`} target="_blank" size="sm" underline="always">
@@ -212,34 +312,38 @@ export function PdfImport({
               </Anchor>
             </Text>
             {shownProblem && <Alert color="yellow">{problemText(shownProblem)}</Alert>}
-            <Text size="sm" fw={500}>
-              {status.availableAt
-                ? tr("profiles.pdf.nextAt", { date: dateText(new Date(status.availableAt)) })
-                : tr("profiles.pdf.remaining", {
-                    remaining: status.remaining,
-                    days: status.days,
-                  })}
-            </Text>
+            {refusal && refusal.key !== shownProblem?.key && (
+              <Alert color="yellow">{problemText(refusal)}</Alert>
+            )}
+            {!refusal && (
+              <Text size="sm" fw={500}>
+                {tr("profiles.pdf.remaining", {
+                  remaining: status.remaining,
+                  days: status.days,
+                })}
+              </Text>
+            )}
             <Group justify="flex-end">
-              <FileButton
-                resetRef={resetFile}
-                onChange={(file) => void onFile(file)}
-                accept="application/pdf,.pdf"
+              <Button
+                type="submit"
+                disabled={!file || !title.trim() || !!refusal || !status.enabled}
               >
-                {(props) => (
-                  <Button
-                    {...props}
-                    leftSection={<FileUp size={16} />}
-                    disabled={status.remaining === 0 || !status.enabled}
-                  >
-                    {tr("profiles.pdf.choose")}
-                  </Button>
-                )}
-              </FileButton>
+                {tr("profiles.pdf.start")}
+              </Button>
             </Group>
           </Stack>
-        )}
-      </Modal>
-    </>
+        </form>
+      )}
+    </Modal>
   );
+
+  return {
+    dialog,
+    action: {
+      ...look,
+      loading: checking,
+      ready: job?.status === "DONE",
+      open: () => void open(),
+    },
+  };
 }

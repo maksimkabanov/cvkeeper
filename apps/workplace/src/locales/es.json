@@ -65,7 +65,7 @@
     "profiles": {
       "title": "Perfiles de CV",
       "description": "Tus datos para el currículum. Rellénalos, pulsa «Imprimir», elige una plantilla y descarga el PDF.",
-      "empty": "No se encontraron perfiles. Crea tu primer perfil de datos para empezar a mapear tu carrera.",
+      "empty": "Aún no tienes perfiles. Empieza de una de estas formas:",
       "new": "Nuevo perfil"
     },
     "resumes": {
@@ -106,23 +106,29 @@
     "limitReached": "Una cuenta puede tener hasta {limit} perfiles. Elimina uno que ya no necesites para añadir otro.",
     "inUse": "Hay currículums que usan este perfil. Elimínalos o cámbialos a otros datos primero.",
     "toResumes": "Abrir currículums",
+    "start": {
+      "blank": { "title": "Perfil vacío", "text": "Rellena las secciones tú mismo." },
+      "json": { "title": "Desde JSON", "text": "Importa un archivo JSON Resume." },
+      "pdf": { "text": "La IA rellena un perfil a partir de tu PDF." }
+    },
     "pdf": {
-      "import": "Importar PDF",
-      "title": "Perfil a partir de un PDF",
+      "import": "Reconocer currículum",
+      "title": "Reconocer un currículum",
       "text": "La IA lee tu currículum y rellena un perfil nuevo. Puede equivocarse, así que revisa el resultado. No se importan la foto ni los enlaces cuya dirección no está escrita.",
       "privacy": "El archivo se envía a Anthropic, cuya IA lo lee. Borramos el archivo en cuanto se lee y guardamos el resultado hasta que lo guardes, como máximo 7 días.",
       "privacyLink": "Política de privacidad",
+      "file": "Archivo del currículum",
       "choose": "Elegir un PDF",
+      "start": "Reconocer",
       "reading": "Leyendo el currículum. Suele tardar entre 10 y 20 segundos; si es largo, hasta un minuto.",
       "remaining": "Archivos que puedes leer ahora: {remaining}. El límite se renueva {days} días después de leer un archivo.",
-      "nextAt": "Podrás leer el siguiente archivo a partir del {date}.",
       "notStored": "El currículum se ha leído, pero no se pudo guardar el perfil. No se pierde nada: inténtalo de nuevo aquí en un plazo de 7 días.",
       "queued": "Tu archivo está en la cola. Puesto: {position}.",
       "canLeave": "Puedes cerrar esta ventana o la página: el resultado te esperará aquí.",
       "stateReading": "Leyendo el PDF…",
       "stateReady": "Currículum listo",
       "stateFailed": "PDF no leído",
-      "ready": "Se ha leído «{file}». ¿Guardarlo como un perfil nuevo?",
+      "ready": "Se ha leído «{file}». Ponle nombre al nuevo perfil y guárdalo.",
       "save": "Guardar como perfil",
       "discard": "Eliminar",
       "problems": {

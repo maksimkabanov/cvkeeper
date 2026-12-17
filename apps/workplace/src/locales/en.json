@@ -65,7 +65,7 @@
     "profiles": {
       "title": "CV Profiles",
       "description": "Your data for resumes. Fill it in, press “Print”, pick a template and download the PDF.",
-      "empty": "No profiles found. Create your first data profile to start mapping your career.",
+      "empty": "You have no profiles yet. Start with one of these:",
       "new": "New profile"
     },
     "resumes": {
@@ -106,23 +106,29 @@
     "limitReached": "An account can have up to {limit} profiles. Delete one you no longer need to add another.",
     "inUse": "Resumes use this profile. Delete them or switch them to other data first.",
     "toResumes": "Open resumes",
+    "start": {
+      "blank": { "title": "Blank profile", "text": "Fill in the sections yourself." },
+      "json": { "title": "From JSON", "text": "Import a JSON Resume file." },
+      "pdf": { "text": "AI fills in a profile from your PDF." }
+    },
     "pdf": {
-      "import": "Import PDF",
-      "title": "Profile from a PDF",
+      "import": "Recognize resume",
+      "title": "Recognize a resume",
       "text": "AI reads your resume and fills in a new profile. It can make mistakes, so check the result. The photo is not imported, and neither are links whose address is not written out.",
       "privacy": "The file is sent to Anthropic, whose AI reads it. We delete the file once it is read, and keep the result until you save it, for up to 7 days.",
       "privacyLink": "Privacy policy",
+      "file": "Resume file",
       "choose": "Choose a PDF",
+      "start": "Recognize",
       "reading": "Reading the resume. This usually takes 10–20 seconds, for a long one up to a minute.",
       "remaining": "Files you can read now: {remaining}. The limit renews {days} days after a file is read.",
-      "nextAt": "You can read the next file from {date}.",
       "notStored": "The resume was read, but the profile could not be saved. Nothing is lost: try again here within 7 days.",
       "queued": "Your file is in the queue. Its place: {position}.",
       "canLeave": "You can close this window or the page: the result will wait for you here.",
       "stateReading": "Reading the PDF…",
       "stateReady": "Resume is ready",
       "stateFailed": "PDF was not read",
-      "ready": "“{file}” has been read. Save it as a new profile?",
+      "ready": "“{file}” has been read. Give the new profile a name and save it.",
       "save": "Save as a profile",
       "discard": "Delete",
       "problems": {
