@@ -14,6 +14,8 @@ The app behind sign-in: profiles, the editor, templates, printing and the accoun
   dialog or tab the button says that it is ready, and the user saves or deletes it. The button is hidden while `api` cannot read files.
 - **Conflicts.** If the profile was saved elsewhere, the text on the screen stays and the user picks: keep editing, load the
   stored version or overwrite it. An equal stored version counts as a save whose answer got lost.
+- **Save as a new profile.** The menu of the save button puts what is on the screen into another profile and opens it; the
+  stored version of the first one does not change. At the account's limit nothing is created and the changes stay in the form.
 - **Unsaved changes.** Links, "back", a reload and closing the tab all ask first.
 - **Preview.** The document comes from `renderer` and runs in an iframe without access to the app. It reports its height
   with `postMessage`; messages from any other window are ignored.

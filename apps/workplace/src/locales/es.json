@@ -185,6 +185,10 @@
   "profileEditor": {
     "saved": "Guardado",
     "saveFailed": "No se pudo guardar. Inténtalo de nuevo.",
+    "saveOptions": "Opciones de guardado",
+    "saveAsNew": "Guardar como perfil nuevo",
+    "savedAsNew": "Guardado como perfil nuevo",
+    "saveAsNewLimit": "Una cuenta puede tener hasta {limit} perfiles, así que no se creó uno nuevo. Tus cambios siguen en el editor, sin guardar. Guárdalos en este perfil o elimina uno que ya no necesites.",
     "conflict": {
       "title": "Este perfil se modificó en otro lugar",
       "text": "Se guardó en otra pestaña u otro dispositivo el {date}, después de que lo abrieras aquí. Tus cambios aún no se han guardado.",

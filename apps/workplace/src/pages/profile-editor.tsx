@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { flushSync } from "react-dom";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import {
   ActionIcon,
@@ -26,8 +27,10 @@ import { notifications } from "@mantine/notifications";
 import {
   ArrowLeft,
   ArrowRight,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
+  CopyPlus,
   Download,
   FileUp,
   MoreHorizontal,
@@ -39,9 +42,11 @@ import { ProfileDataService } from "@repo/api-client";
 import { usePageTitle } from "../features/page-title/use-page-title";
 import {
   downloadText,
+  profileLimitOf,
   statusOf,
   validationMessages,
 } from "../features/profile-data/api";
+import { useNameDialog } from "../features/profile-data/components/name-dialog";
 import { SaveConflictDialog } from "../features/profile-data/components/save-conflict-dialog";
 import { useResumeImport } from "../features/profile-data/components/resume-import";
 import { ResumeFormProvider } from "../features/profile-data/components/resume-form";
@@ -58,6 +63,7 @@ import {
   sectionItemCount,
   sectionOfIssue,
 } from "../features/profile-data/model/employer-projects";
+import { freeTitle } from "../features/profile-data/model/names";
 import { projectSchema, titleSchema } from "../features/profile-data/model/schema";
 import { withCompactPhoto } from "../features/profile-data/model/image";
 import { resumeFile } from "../features/profile-data/model/transfer";
@@ -73,11 +79,17 @@ const snapshot = (title: string, project: string, content: JsonResume) =>
 const isSection = (value: string | null): value is SectionId =>
   value !== null && (SECTION_IDS as string[]).includes(value);
 
+/** Another profile is another page: nothing of the last one stays in the form. */
 export function ProfileEditorPage() {
   const { id = "" } = useParams();
+  return <ProfileEditor key={id} id={id} />;
+}
+
+function ProfileEditor({ id }: { id: string }) {
   const { tr } = useProfileT();
   const navigate = useNavigate();
   const importResume = useResumeImport();
+  const { ask: askNames, dialog: nameDialog } = useNameDialog();
   const [searchParams, setSearchParams] = useSearchParams();
   const section: SectionId = isSection(searchParams.get("section"))
     ? (searchParams.get("section") as SectionId)
@@ -91,6 +103,8 @@ export function ProfileEditorPage() {
   const [content, setContent] = useState<JsonResume>({});
   const [saved, setSaved] = useState("");
   const [saving, setSaving] = useState(false);
+  /** The dialog of "save as new" is open: the shortcut must not save over this profile. */
+  const [savingAsNew, setSavingAsNew] = useState(false);
   /** The stored record a refused save did not know about, while the user decides. */
   const [conflict, setConflict] = useState<ProfileData>();
   /** Open JSON editors with text not put into `content` yet. */
@@ -162,7 +176,8 @@ export function ProfileEditorPage() {
   const titleMissing = title.trim() === "";
   const jsonDirty = jsonDrafts > 0;
   const dirty = profile !== undefined && (jsonDirty || snapshot(title, project, content) !== saved);
-  const canSave = dirty && !jsonDirty && issues.length === 0 && !titleMissing && !titleTooLong && !saving && !conflict;
+  const canStore = !jsonDirty && issues.length === 0 && !saving && !savingAsNew && !conflict;
+  const canSave = dirty && canStore && !titleMissing && !titleTooLong;
 
   useUnsavedChanges(dirty);
 
@@ -208,6 +223,38 @@ export function ProfileEditorPage() {
 
   const save = async () => {
     if (canSave && profile) await store(profile.updatedAt);
+  };
+
+  /** Saves the form as another profile and opens it; the stored version of this one stays as it was. */
+  const saveAsNew = async () => {
+    if (!canStore || !profile) return;
+    let createdId: string | undefined;
+    setSavingAsNew(true);
+    await askNames({
+      heading: tr("profileEditor.saveAsNew"),
+      confirm: tr("profiles.create"),
+      title: freeTitle(title.trim() || profile.title, [profile.title]),
+      project: project.trim(),
+      submit: async (names) => {
+        try {
+          const created = await ProfileDataService.profileDataControllerCreate({
+            ...names,
+            content: cleanResume(content),
+          });
+          createdId = created.id;
+          return undefined;
+        } catch (error) {
+          const limit = profileLimitOf(error);
+          if (limit !== undefined) return tr("profileEditor.saveAsNewLimit", { limit });
+          return validationMessages(error).join("\n") || tr("profileEditor.saveFailed");
+        }
+      },
+    });
+    if (createdId === undefined) return setSavingAsNew(false);
+    // Nothing is lost by leaving: the changes are in the new profile
+    flushSync(() => setSaved(snapshot(title, project, content)));
+    notifications.show({ color: "green", message: tr("profileEditor.savedAsNew") });
+    navigate({ pathname: `/profiles/${createdId}`, search: searchParams.toString() });
   };
 
   const loadStored = () => {
@@ -321,6 +368,7 @@ export function ProfileEditorPage() {
   return (
     <Stack gap="md" maw={1200}>
       <PrintDialog opened={printOpened} source={printSource} onClose={closePrint} />
+      {nameDialog}
       <SaveConflictDialog
         storedAt={conflict?.updatedAt}
         onLoad={loadStored}
@@ -438,25 +486,49 @@ export function ProfileEditorPage() {
                 {tr("print.open")}
               </Button>
             </Tooltip>
-            <Tooltip
-              label={
-                jsonDirty
-                  ? tr("profileEditor.json.finishFirst")
-                  : issues.length > 0
-                    ? tr("profileEditor.fixIssues", { count: issues.length })
-                    : "⌘/Ctrl + S"
-              }
-            >
-              <Button
-                size="sm"
-                leftSection={<Save size={15} />}
-                onClick={() => void save()}
-                disabled={!canSave}
-                loading={saving}
+            <Group gap={1} wrap="nowrap">
+              <Tooltip
+                label={
+                  jsonDirty
+                    ? tr("profileEditor.json.finishFirst")
+                    : issues.length > 0
+                      ? tr("profileEditor.fixIssues", { count: issues.length })
+                      : "⌘/Ctrl + S"
+                }
               >
-                {tr("profiles.save")}
-              </Button>
-            </Tooltip>
+                <Button
+                  size="sm"
+                  leftSection={<Save size={15} />}
+                  onClick={() => void save()}
+                  disabled={!canSave}
+                  loading={saving}
+                  // No icon on phones: the row has to fit in the toolbar (Mantine's `sm` is Tailwind's `md`)
+                  className="rounded-r-none max-md:[&_[data-position=left]]:hidden"
+                >
+                  {tr("profiles.save")}
+                </Button>
+              </Tooltip>
+              <Menu position="bottom-end" shadow="md">
+                <Menu.Target>
+                  <ActionIcon
+                    variant="filled"
+                    h={36}
+                    w={28}
+                    miw={28}
+                    disabled={!canStore}
+                    aria-label={tr("profileEditor.saveOptions")}
+                    className="rounded-l-none"
+                  >
+                    <ChevronDown size={16} />
+                  </ActionIcon>
+                </Menu.Target>
+                <Menu.Dropdown>
+                  <Menu.Item leftSection={<CopyPlus size={14} />} onClick={() => void saveAsNew()}>
+                    {tr("profileEditor.saveAsNew")}
+                  </Menu.Item>
+                </Menu.Dropdown>
+              </Menu>
+            </Group>
           </Group>
         </Group>
       </Paper>

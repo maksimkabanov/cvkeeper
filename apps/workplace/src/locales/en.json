@@ -185,6 +185,10 @@
   "profileEditor": {
     "saved": "Saved",
     "saveFailed": "Could not save. Please try again.",
+    "saveOptions": "Save options",
+    "saveAsNew": "Save as a new profile",
+    "savedAsNew": "Saved as a new profile",
+    "saveAsNewLimit": "An account can have up to {limit} profiles, so a new one was not created. Your changes are still in the editor, not saved. Save them to this profile, or delete a profile you no longer need.",
     "conflict": {
       "title": "This profile was changed elsewhere",
       "text": "It was saved in another tab or on another device on {date}, after you opened it here. Your changes are not saved yet.",
