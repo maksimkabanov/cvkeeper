@@ -304,7 +304,7 @@
         "items": [
           "Account: your name, email address and whether it is confirmed. Of your password, only a hash.",
           "Profiles and resumes: everything you enter or import, such as contacts, photo, work history and education, and the settings of your resumes.",
-          "Sign-in sessions and one-time email codes, as hashes with their dates.",
+          "Sign-in sessions and one-time email codes, as hashes with their dates. While you change your email, the new address is kept with its code.",
           "Technical logs: the time, requested address, result and browser type of requests, and errors. IP addresses are used to limit sign-in attempts; our sign-in service holds them in memory for about a minute."
         ]
       },
