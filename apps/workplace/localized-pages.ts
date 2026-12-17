@@ -42,6 +42,7 @@ function headOf(locale: PageLocale): string[] {
     `<link rel="icon" href="/favicon.ico?v=${ICONS_VERSION}" sizes="48x48" />`,
     `<link rel="icon" href="/icon.svg?v=${ICONS_VERSION}" type="image/svg+xml" sizes="any" />`,
     `<link rel="apple-touch-icon" href="/apple-icon.png?v=${ICONS_VERSION}" />`,
+    `<link rel="manifest" href="/manifest.webmanifest?v=${ICONS_VERSION}" />`,
     `<meta property="og:type" content="website" />`,
     `<meta property="og:site_name" content="cvkeeper" />`,
     `<meta property="og:locale" content="${ogLocale}" />`,

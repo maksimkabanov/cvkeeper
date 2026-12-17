@@ -22,6 +22,12 @@ const nextConfig = {
   },
   async rewrites() {
     return [
+      // iOS asks for these addresses on a page that links no icon
+      {
+        source: "/apple-touch-icon:suffix(-precomposed)?.png",
+        destination: "/apple-icon.png",
+      },
+
       // In dev the gateway sends /workplace to web, which forwards it to the
       // Vite dev server of workplace: first Vite's own scripts and styles,
       {
