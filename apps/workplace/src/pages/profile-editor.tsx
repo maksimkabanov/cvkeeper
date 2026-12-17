@@ -59,6 +59,7 @@ import {
   sectionOfIssue,
 } from "../features/profile-data/model/employer-projects";
 import { projectSchema, titleSchema } from "../features/profile-data/model/schema";
+import { withCompactPhoto } from "../features/profile-data/model/image";
 import { resumeFile } from "../features/profile-data/model/transfer";
 import type { JsonResume, Path, ProfileData } from "../features/profile-data/model/types";
 import { validateResume } from "../features/profile-data/model/validate";
@@ -254,8 +255,8 @@ export function ProfileEditorPage() {
     });
   };
 
-  const onExport = () => {
-    const { fileName, text } = resumeFile(title || profile?.title || "", content);
+  const onExport = async () => {
+    const { fileName, text } = resumeFile(title || profile?.title || "", await withCompactPhoto(content));
     downloadText(fileName, text);
   };
 

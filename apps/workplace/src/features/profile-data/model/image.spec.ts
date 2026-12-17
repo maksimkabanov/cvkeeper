@@ -10,6 +10,7 @@ import {
   photoToDataUrl,
   type PhotoProblem,
   squareCrop,
+  withCompactPhoto,
 } from "./image";
 
 const file = (name: string, type: string, size = 1000) =>
@@ -38,16 +39,21 @@ describe("photoFormat", () => {
 });
 
 describe("checkPhotoFile", () => {
-  it("accepts PNG, JPEG and WebP within the size limit", () => {
-    for (const type of ["image/png", "image/jpeg", "image/webp"]) {
+  it("accepts PNG, JPEG, WebP and HEIC within the size limit", () => {
+    for (const type of ["image/png", "image/jpeg", "image/webp", "image/heic", "image/heif"]) {
       expect(checkPhotoFile(file("a", type))).toBeUndefined();
     }
   });
 
+  it("knows HEIC by its extension when the browser gives no type", () => {
+    expect(checkPhotoFile(file("IMG_0001.HEIC", ""))).toBeUndefined();
+    expect(checkPhotoFile(file("IMG_0001", ""))).toEqual({ kind: "unsupported", format: "?" });
+  });
+
   it("names a format that is not supported", () => {
-    expect(checkPhotoFile(file("IMG_0001.HEIC", "image/heic"))).toEqual({
+    expect(checkPhotoFile(file("a.svg", "image/svg+xml"))).toEqual({
       kind: "unsupported",
-      format: "HEIC",
+      format: "SVG",
     });
     expect(checkPhotoFile(file("cv.pdf", "application/pdf"))).toEqual({
       kind: "unsupported",
@@ -58,7 +64,7 @@ describe("checkPhotoFile", () => {
   it("gives the size of a file over the limit in megabytes", () => {
     expect(
       checkPhotoFile(file("a.jpg", "image/jpeg", 23.4 * 1024 * 1024)),
-    ).toEqual({ kind: "tooBig", sizeMb: 23.4, maxMb: 5 });
+    ).toEqual({ kind: "tooBig", sizeMb: 23.4, maxMb: 20 });
     expect(
       checkPhotoFile(file("a.jpg", "image/jpeg", PHOTO_MAX_SOURCE_BYTES)),
     ).toBeUndefined();
@@ -70,9 +76,9 @@ describe("photoToDataUrl", () => {
     const decode = vi.fn();
     expect(
       await problemOf(
-        photoToDataUrl(file("a.heic", "image/heic"), 1000, decode),
+        photoToDataUrl(file("a.svg", "image/svg+xml"), 1000, decode),
       ),
-    ).toEqual({ kind: "unsupported", format: "HEIC" });
+    ).toEqual({ kind: "unsupported", format: "SVG" });
     expect(decode).not.toHaveBeenCalled();
   });
 
@@ -99,13 +105,14 @@ describe("squareCrop", () => {
 });
 
 describe("photoToDataUrl drawing", () => {
-  /** A canvas whose PNG is as long as its side, to test the shrinking. */
+  /** A canvas whose picture is as long as its side, to test the shrinking. */
   const stubCanvas = (lengthOf: (side: number) => number) => {
     const draws: unknown[][] = [];
     const canvas = {
       width: 0,
       height: 0,
       getContext: () => ({
+        fillRect: () => undefined,
         drawImage: (...args: unknown[]) => draws.push(args),
       }),
       toDataURL: (type: string) =>
@@ -119,16 +126,16 @@ describe("photoToDataUrl drawing", () => {
 
   afterEach(() => vi.unstubAllGlobals());
 
-  it("draws the top square of a portrait photo at 400 px as PNG", async () => {
+  it("draws the top square of a portrait photo at 240 px as JPEG", async () => {
     const { canvas, draws } = stubCanvas(() => 100);
     const url = await photoToDataUrl(
       file("a.jpg", "image/jpeg"),
       1000,
       decoded(1200, 1800),
     );
-    expect(url.startsWith("data:image/png;base64,")).toBe(true);
-    expect([canvas.width, canvas.height]).toEqual([400, 400]);
-    expect(draws[0]?.slice(1)).toEqual([0, 0, 1200, 1200, 0, 0, 400, 400]);
+    expect(url.startsWith("data:image/jpeg;base64,")).toBe(true);
+    expect([canvas.width, canvas.height]).toEqual([240, 240]);
+    expect(draws[0]?.slice(1)).toEqual([0, 0, 1200, 1200, 0, 0, 240, 240]);
   });
 
   it("does not enlarge a small photo", async () => {
@@ -139,8 +146,8 @@ describe("photoToDataUrl drawing", () => {
 
   it("makes the photo smaller until it fits", async () => {
     const { canvas } = stubCanvas((side) => side * 10);
-    await photoToDataUrl(file("a.png", "image/png"), 2600, decoded(800, 800));
-    expect(canvas.width).toBe(256);
+    await photoToDataUrl(file("a.png", "image/png"), 2000, decoded(800, 800));
+    expect(canvas.width).toBe(192);
   });
 
   it("gives up below the smallest side", async () => {
@@ -150,6 +157,36 @@ describe("photoToDataUrl drawing", () => {
         photoToDataUrl(file("a.png", "image/png"), 500, decoded(800, 800)),
       ),
     ).toEqual({ kind: "cannotShrink" });
+  });
+
+  describe("withCompactPhoto", () => {
+    const withPhoto = (image: string) => ({ basics: { name: "Ann", image } });
+    const large = withPhoto("data:image/png;base64,".padEnd(80_002, "A"));
+
+    it("makes a large stored photo smaller", async () => {
+      stubCanvas(() => 100);
+      const result = await withCompactPhoto(large, decoded(400, 400));
+      expect(result.basics?.name).toBe("Ann");
+      expect(result.basics?.image).toMatch(/^data:image\/jpeg;base64,A+$/);
+      expect(result.basics?.image).toHaveLength(100);
+    });
+
+    it("leaves a small photo, a link and a resume without a photo", async () => {
+      const decode = vi.fn();
+      for (const content of [
+        withPhoto("data:image/png;base64,AAAA"),
+        withPhoto("https://example.com/a.png"),
+        {},
+      ]) {
+        expect(await withCompactPhoto(content, decode)).toBe(content);
+      }
+      expect(decode).not.toHaveBeenCalled();
+    });
+
+    it("keeps a photo it cannot read", async () => {
+      const decode = vi.fn().mockRejectedValue(new Error("decode failed"));
+      expect(await withCompactPhoto(large, decode)).toBe(large);
+    });
   });
 });
 

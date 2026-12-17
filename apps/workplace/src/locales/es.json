@@ -200,9 +200,9 @@
       "replace": "Cambiar",
       "link": "Enlace",
       "remove": "Quitar",
-      "hint": "PNG, JPEG o WebP de hasta 5 MB. Se recorta a un cuadrado y se guarda dentro del currículum a 400 px.",
+      "hint": "JPEG, PNG, WebP o HEIC (iPhone) de hasta 20 MB. Se recorta a un cuadrado y se guarda dentro del currículum a 240 px.",
       "problems": {
-        "unsupported": "Los archivos {format} no son compatibles: usa PNG, JPEG o WebP",
+        "unsupported": "Los archivos {format} no son compatibles: usa JPEG, PNG, WebP o HEIC",
         "tooBig": "El archivo pesa {sizeMb} MB; el límite es {maxMb} MB",
         "unreadable": "El archivo está dañado o no es una imagen",
         "cannotShrink": "No se pudo reducir lo suficiente la imagen: prueba con una más pequeña"
