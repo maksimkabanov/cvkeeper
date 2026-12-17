@@ -542,7 +542,7 @@
   "account": {
     "title": "Cuenta",
     "wrongPassword": "Contraseña incorrecta",
-    "tooManyAttempts": "Demasiados intentos. Espera un minuto e inténtalo de nuevo.",
+    "tooManyAttempts": "Demasiados intentos. Inténtalo de nuevo más tarde.",
     "language": {
       "title": "Idioma de la interfaz",
       "description": "El idioma de la aplicación. El del currículum se elige al imprimirlo."

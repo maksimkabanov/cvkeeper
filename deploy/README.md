@@ -116,6 +116,7 @@ Keep the Mac serving:
 `auth` sends verification and reset codes straight to [Resend](https://resend.com) over SMTP. The server cannot
 deliver mail itself (the home IP is on the Spamhaus PBL, so Gmail and others refuse it), and Resend queues and
 retries delivery on its side. The free plan sends 3,000 emails a month, at most 100 a day, from one domain.
+`auth` stops at 90 codes a day and reports it to Sentry; with a larger plan raise `EMAIL_CODES_A_DAY` in its code.
 
 1. At resend.com > Domains, add `maxkab.com` and create the DNS records it lists in Cloudflare (it can do that
    itself): a DKIM `TXT` record `resend._domainkey` and an `MX` + SPF `TXT` record on `send.maxkab.com`. They live

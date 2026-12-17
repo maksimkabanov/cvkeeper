@@ -542,7 +542,7 @@
   "account": {
     "title": "Account",
     "wrongPassword": "Wrong password",
-    "tooManyAttempts": "Too many attempts. Please wait a minute and try again.",
+    "tooManyAttempts": "Too many attempts. Please try again later.",
     "language": {
       "title": "Interface language",
       "description": "The language of the app. The language of a resume is chosen when you print it."

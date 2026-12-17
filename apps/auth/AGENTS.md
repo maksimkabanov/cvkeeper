@@ -39,13 +39,13 @@ Specs that exercise several services together (`src/email-flows.spec.ts`, `src/r
 - `change-password` (signed in, with the current password; a wrong one gets 403) revokes all refresh tokens and gives the asking device a new session with its old "remember me" choice. Other devices are out once their access token expires (15 minutes at most).
 - `change-email` (signed in, with the current password) emails a code to the new address; `confirm-email-change` checks it,
   changes the email and renews sessions like `change-password`. The address is stored with the code (`EmailCode.newEmail`)
-  and is the only one the code confirms. The old address gets a notice. Within the resend cooldown `change-email` answers
+  and is the only one the code confirms. The old address gets a notice. Within the resend cooldown or over a daily limit `change-email` answers
   429, as the last code may have gone to another address.
 - A changed email ends all codes of the user (a reset code may lie in the old mailbox); a changed or reset password ends
   a pending email change.
 - `User.email` is unique. A write that sets it needs `.catch(rethrowTakenEmail)` (`src/users.ts`), which answers 409: a check
   before the write misses a parallel request.
-- Codes live in `EmailCode` (SHA-256 hash only), managed by `src/email-codes/email-code.service.ts`: 15 minutes, 5 attempts, one new code per user and purpose a minute.
+- Codes live in `EmailCode` (SHA-256 hash only), managed by `src/email-codes/email-code.service.ts`: 15 minutes, 5 attempts, one new code per user and purpose a minute and 10 in 24 hours. All users together get at most 90 in 24 hours (Resend's free plan sends 100 emails a day); reaching that is reported to Sentry. Over a limit no code is sent and the last one stays valid; raise `EMAIL_CODES_A_DAY` when the mail plan changes. The limits count `EmailCode` rows, so the cleanup must keep them for at least a day.
 - `resend-verification` and `forgot-password` answer success whether or not the account exists; keep it that way.
 - Mail goes over SMTP (`nodemailer`, `src/mail`), configured by `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM`. Without `SMTP_HOST` the emails are only logged, and in production (`NODE_ENV=production`) the service refuses to start. Locally use Mailpit from `docker-compose.dev.yml` (SMTP on `localhost:1025`). Production (`deploy/docker-compose.yml`) sends straight to Resend's SMTP (`deploy/README.md`, Mail).
 

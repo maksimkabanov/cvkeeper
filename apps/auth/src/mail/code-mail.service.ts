@@ -22,8 +22,8 @@ export class CodeMailService implements OnApplicationShutdown {
   private readonly sending = new Set<Promise<void>>();
 
   /**
-   * Issues a code and emails it. Within the resend cooldown nothing is sent
-   * and the previous code stays valid. Does not wait for the mail server:
+   * Issues a code and emails it. Within the resend cooldown or over a daily
+   * limit nothing is sent and the previous code stays valid. Does not wait for the mail server:
    * the time it takes would reveal that the account exists.
    */
   async sendCode(user: User, purpose: EmailCodePurpose) {
@@ -35,7 +35,8 @@ export class CodeMailService implements OnApplicationShutdown {
 
   /**
    * Issues an email change code and sends it to the new address. Returns
-   * `false` within the resend cooldown, when nothing is sent.
+   * `false` when nothing is sent: within the resend cooldown or over a daily
+   * limit.
    */
   async sendEmailChangeCode(
     userId: string,

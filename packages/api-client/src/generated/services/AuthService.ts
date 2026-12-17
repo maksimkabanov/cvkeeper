@@ -46,7 +46,7 @@ export class AuthService {
             errors: {
                 400: `Bad Request`,
                 401: `Invalid credentials`,
-                403: `Email is not verified; a new verification code is sent (at most once a minute)`,
+                403: `Email is not verified; a new verification code is sent (at most once a minute and ten times a day)`,
                 429: `Too many requests from this IP; try again in a minute`,
                 500: `Internal Server Error`,
             },
@@ -145,7 +145,7 @@ export class AuthService {
     }
     /**
      * Send a new email verification code
-     * Always answers success, whether or not the account exists. At most one code a minute.
+     * Always answers success, whether or not the account exists. At most one code a minute and ten a day.
      * @param requestBody
      * @returns any
      * @throws ApiError
@@ -169,7 +169,7 @@ export class AuthService {
     }
     /**
      * Send a password reset code
-     * Always answers success, whether or not the account exists. At most one code a minute.
+     * Always answers success, whether or not the account exists. At most one code a minute and ten a day.
      * @param requestBody
      * @returns any
      * @throws ApiError
@@ -278,7 +278,7 @@ export class AuthService {
     }
     /**
      * Send a code to a new email of the account
-     * The email changes only with confirm-email-change. At most one code a minute (429).
+     * The email changes only with confirm-email-change. At most one code a minute and ten a day (429).
      * @param requestBody
      * @returns any
      * @throws ApiError

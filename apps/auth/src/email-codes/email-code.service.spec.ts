@@ -1,11 +1,17 @@
+import { reportError } from '@repo/error-reporting';
+
 import { createFakePrisma } from '../../test/fake-prisma';
 import {
   EMAIL_CODE_MAX_ATTEMPTS,
   EMAIL_CODE_RESEND_COOLDOWN_MS,
   EMAIL_CODE_TTL_MS,
+  EMAIL_CODES_A_DAY,
+  EMAIL_CODES_PER_USER_A_DAY,
   EmailCodePurpose,
   EmailCodeService,
 } from './email-code.service';
+
+jest.mock('@repo/error-reporting', () => ({ reportError: jest.fn() }));
 
 const USER = 'user-1';
 const { VERIFY_EMAIL, RESET_PASSWORD } = EmailCodePurpose;
@@ -115,6 +121,70 @@ describe('EmailCodeService', () => {
     await codes.issue(USER, VERIFY_EMAIL);
 
     expect(await codes.issue(USER, RESET_PASSWORD)).toMatch(/^\d{6}$/);
+  });
+
+  describe('daily limits', () => {
+    const DAY_MS = 24 * 60 * 60 * 1000;
+    const pass = (ms: number) => jest.setSystemTime(Date.now() + ms);
+
+    beforeEach(() => {
+      jest.mocked(reportError).mockClear();
+      jest.useFakeTimers({ now: new Date('2026-12-11T10:00:00Z') });
+    });
+
+    /** Uses up the codes of one user and purpose; returns the last one. */
+    async function useUp(codes: EmailCodeService) {
+      let last = '';
+      for (let i = 0; i < EMAIL_CODES_PER_USER_A_DAY; i++) {
+        pass(EMAIL_CODE_RESEND_COOLDOWN_MS);
+        last = (await codes.issue(USER, RESET_PASSWORD))!;
+        expect(last).toMatch(/^\d{6}$/);
+      }
+      pass(EMAIL_CODE_RESEND_COOLDOWN_MS);
+      return last;
+    }
+
+    it('stops the codes of a user, the last one stays valid', async () => {
+      const { codes } = setup();
+      const last = await useUp(codes);
+
+      expect(await codes.issue(USER, RESET_PASSWORD)).toBeNull();
+      expect(await codes.consume(USER, RESET_PASSWORD, last)).toBe(true);
+      expect(reportError).not.toHaveBeenCalled();
+    });
+
+    it('counts used codes too', async () => {
+      const { codes } = setup();
+      await codes.consume(USER, RESET_PASSWORD, await useUp(codes));
+
+      expect(await codes.issue(USER, RESET_PASSWORD)).toBeNull();
+    });
+
+    it('is per user and purpose, and over after a day', async () => {
+      const { codes } = setup();
+      await useUp(codes);
+
+      expect(await codes.issue(USER, VERIFY_EMAIL)).toMatch(/^\d{6}$/);
+      expect(await codes.issue('user-2', RESET_PASSWORD)).toMatch(/^\d{6}$/);
+      pass(DAY_MS);
+      expect(await codes.issue(USER, RESET_PASSWORD)).toMatch(/^\d{6}$/);
+    });
+
+    it('stops and reports when all users together got too many', async () => {
+      const { codes } = setup();
+      for (let i = 0; i < EMAIL_CODES_A_DAY; i++) {
+        expect(await codes.issue(`many-${i}`, VERIFY_EMAIL)).not.toBeNull();
+      }
+      expect(reportError).not.toHaveBeenCalled();
+
+      expect(await codes.issue(USER, VERIFY_EMAIL)).toBeNull();
+      expect(reportError).toHaveBeenCalledWith(expect.any(Error), {
+        operation: 'email-codes-daily-limit',
+      });
+
+      pass(DAY_MS);
+      expect(await codes.issue(USER, VERIFY_EMAIL)).toMatch(/^\d{6}$/);
+    });
   });
 
   it('a new code replaces the previous one', async () => {
