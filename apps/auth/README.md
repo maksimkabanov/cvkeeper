@@ -29,6 +29,8 @@ sequenceDiagram
 - **Codes.** Six digits, stored as a hash, valid for 15 minutes and 5 attempts. An account gets at most one a minute and 10 a day
   of each kind, so a reset code cannot be guessed over weeks. The price: someone who knows an email can use up its codes
   for the day. All accounts together get 90 a day, below the 100 emails of the mail plan.
+- **Unconfirmed accounts.** An account whose email is not confirmed in 7 days is deleted, so it does not hold someone
+  else's address for good.
 - **Nothing reveals an account by time.** The answers that could are held until 500 ms after the request began. The floor is
   fixed because random noise averages out. Mail is sent without waiting for it.
 - **Changing the email.** The code goes to the new address and confirms only that address. The old one works until then

@@ -115,6 +115,12 @@ describe('TokenService', () => {
     });
   });
 
+  it('issues distinct refresh tokens within the same second', async () => {
+    const [first, second] = await Promise.all([signIn(), signIn()]);
+
+    expect(first.tokens.refreshToken).not.toBe(second.tokens.refreshToken);
+  });
+
   it('leaves the password hash out of the session user', async () => {
     const { user } = await signIn();
 

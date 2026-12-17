@@ -47,6 +47,7 @@
     "codeResent": "Новый код отправлен",
     "resetTitle": "Новый пароль",
     "newPasswordLabel": "Новый пароль",
+    "passwordHint": "Рекомендуем сильный пароль, который вы больше нигде не используете.",
     "repeatPasswordLabel": "Повторите новый пароль",
     "resetButton": "Сохранить пароль",
     "backToSignIn": "Вернуться ко входу",

@@ -47,6 +47,7 @@
     "codeResent": "A new code has been sent",
     "resetTitle": "Set a new password",
     "newPasswordLabel": "New password",
+    "passwordHint": "We recommend a strong password that you use nowhere else.",
     "repeatPasswordLabel": "Repeat the new password",
     "resetButton": "Save password",
     "backToSignIn": "Back to sign in",

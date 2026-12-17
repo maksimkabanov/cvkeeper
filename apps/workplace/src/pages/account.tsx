@@ -167,6 +167,7 @@ function ChangePasswordForm({ email }: { email?: string }) {
         />
         <PasswordInput
           label={tr("account.password.new")}
+          description={tr("authCard.passwordHint")}
           name="new-password"
           autoComplete="new-password"
           value={next}

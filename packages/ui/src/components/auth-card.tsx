@@ -336,12 +336,20 @@ export function AuthCard({
                 id={passwordField}
                 name={passwordField}
                 autoComplete={passwordField}
+                aria-describedby={
+                  mode === "login" ? undefined : "password-hint"
+                }
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 className={inputClass}
                 readOnly={loading}
               />
             </Field>
+          )}
+          {(mode === "register" || mode === "reset") && (
+            <p id="password-hint" className="text-xs text-muted-foreground">
+              {t("authCard.passwordHint")}
+            </p>
           )}
 
           {mode === "reset" && (

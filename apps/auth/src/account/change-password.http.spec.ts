@@ -1,88 +1,10 @@
-import { generateKeyPairSync } from 'node:crypto';
-import type { NestExpressApplication } from '@nestjs/platform-express';
-import { Test } from '@nestjs/testing';
-import * as bcrypt from 'bcrypt';
-import request from 'supertest';
-
-import { createFakePrisma } from '../../test/fake-prisma';
-import { AppModule } from '../app.module';
-import { configureApp } from '../configure-app';
-import { PrismaService } from '../prisma.service';
+import { cookiesOf, PASSWORD as OLD, useAuthApp } from '../../test/auth-app';
 import { CREDENTIAL_ATTEMPTS_PER_WINDOW } from '../rate-limits';
 
-const ENV_NAMES = ['JWT_PUBLIC_KEY', 'JWT_PRIVATE_KEY', 'JWT_REFRESH_SECRET'];
-const OLD = 'password123';
 const NEW = 'new-password-456';
 
 describe('POST /api/auth/change-password', () => {
-  const saved = Object.fromEntries(
-    ENV_NAMES.map((name) => [name, process.env[name]]),
-  );
-  const { fake, prisma } = createFakePrisma();
-  let app: NestExpressApplication;
-
-  beforeAll(async () => {
-    const keys = generateKeyPairSync('rsa', {
-      modulusLength: 2048,
-      publicKeyEncoding: { type: 'spki', format: 'pem' },
-      privateKeyEncoding: { type: 'pkcs8', format: 'pem' },
-    });
-    process.env.JWT_PUBLIC_KEY = keys.publicKey;
-    process.env.JWT_PRIVATE_KEY = keys.privateKey;
-    process.env.JWT_REFRESH_SECRET = 'test-refresh-secret';
-
-    const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
-      .overrideProvider(PrismaService)
-      .useValue(prisma)
-      .compile();
-    app = configureApp(
-      moduleRef.createNestApplication<NestExpressApplication>(),
-    );
-    await app.init();
-  });
-
-  afterAll(async () => {
-    await app.close();
-    for (const name of ENV_NAMES) {
-      if (saved[name] === undefined) delete process.env[name];
-      else process.env[name] = saved[name];
-    }
-  });
-
-  let nextIp = 1;
-  const cookiesOf = (response: request.Response) =>
-    (response.headers['set-cookie'] as unknown as string[]) ?? [];
-
-  const addUser = async (email: string) =>
-    fake.user.create({
-      data: {
-        email,
-        name: 'Test User',
-        passwordHash: await bcrypt.hash(OLD, 4),
-        emailVerified: new Date(),
-      },
-    });
-
-  const login = (email: string, password: string, rememberMe = false) =>
-    request(app.getHttpServer())
-      .post('/api/auth/login')
-      .set('X-Forwarded-For', `203.0.113.${nextIp++}`)
-      .send({ email, password, rememberMe });
-
-  /** A device signed in to the account, from an address of its own. */
-  const device = async (email: string, rememberMe = false) => {
-    const ip = `198.51.100.${nextIp++}`;
-    const cookies = cookiesOf(await login(email, OLD, rememberMe).expect(200));
-    return (path: string, body: object = {}, using = cookies) =>
-      request(app.getHttpServer())
-        .post(`/api/auth/${path}`)
-        .set('X-Forwarded-For', ip)
-        .set(
-          'Cookie',
-          using.map((cookie) => cookie.split(';')[0]),
-        )
-        .send(body);
-  };
+  const { post, login, device, addUser } = useAuthApp();
   const change = { currentPassword: OLD, newPassword: NEW };
 
   it('changes the password, keeps this device and signs out the others', async () => {
@@ -128,10 +50,7 @@ describe('POST /api/auth/change-password', () => {
   });
 
   it('needs a session and a new password long enough', async () => {
-    await request(app.getHttpServer())
-      .post('/api/auth/change-password')
-      .send(change)
-      .expect(401);
+    await post('change-password', change).expect(401);
     await addUser('short@example.com');
     const here = await device('short@example.com');
     await here('change-password', { ...change, newPassword: '12345' }).expect(
