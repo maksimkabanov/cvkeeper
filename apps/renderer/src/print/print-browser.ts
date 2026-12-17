@@ -24,6 +24,9 @@ export class PrintBrowser implements OnModuleDestroy {
     try {
       const browser = await chromium.launch({
         executablePath: process.env.CHROMIUM_PATH || undefined,
+        // Hinting on Linux changes the widths of characters, so lines and
+        // pages would break elsewhere than in the preview.
+        args: ['--font-render-hinting=none'],
       });
       browser.on('disconnected', () => {
         if (this.closing) return;
