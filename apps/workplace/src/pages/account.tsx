@@ -218,8 +218,8 @@ function DeleteAccountForm({
       return;
     }
     notifications.show({ message: tr("account.delete.done") });
-    // Whoever signs in next starts from the dashboard
-    navigate("/", { replace: true });
+    // Whoever signs in next starts from the profiles
+    navigate("/profiles", { replace: true });
   };
 
   return (

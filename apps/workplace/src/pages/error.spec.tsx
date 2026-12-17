@@ -15,7 +15,7 @@ describe("ErrorPage", () => {
     const html = renderToString(
       <MantineProvider>
         <I18nProvider resources={resources} initialLocale={locale}>
-          <MemoryRouter basename="/workplace" initialEntries={["/workplace/profiles"]}>
+          <MemoryRouter basename="/workplace" initialEntries={["/workplace/templates"]}>
             <ErrorPage />
           </MemoryRouter>
         </I18nProvider>
@@ -25,6 +25,6 @@ describe("ErrorPage", () => {
     for (const text of Object.values(resources[locale].errorPage)) {
       expect(html).toContain(text);
     }
-    expect(html).toContain('href="/workplace"');
+    expect(html).toContain('href="/workplace/profiles"');
   });
 });

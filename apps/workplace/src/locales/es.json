@@ -8,7 +8,6 @@
     "delete": "eliminar"
   },
   "nav": {
-    "main": "Main",
     "language": "Idioma"
   },
   "authCard": {
@@ -60,24 +59,9 @@
   "workplace": {
     "title": "Espacio de trabajo",
     "nav": {
-      "dashboard": "Panel de control",
       "profiles": "Perfiles",
       "templates": "Plantillas",
       "account": "Cuenta"
-    },
-    "dashboard": {
-      "title": "Panel de control",
-      "description": "Centro neurálgico para gestionar tus datos profesionales estructurados, diseños modulares y PDFs finales compilados.",
-      "cards": {
-        "profiles": {
-          "title": "Perfiles de Datos",
-          "description": "Gestiona tus datos en formato JSON Resume"
-        },
-        "templates": {
-          "title": "Plantillas",
-          "description": "Mira cómo queda cada plantilla antes de imprimir tu perfil con ella."
-        }
-      }
     },
     "profiles": {
       "title": "Perfiles de CV",
@@ -160,7 +144,7 @@
     "title": "Esta página ha dejado de funcionar",
     "text": "Vuelve a cargarla para continuar. Los cambios sin guardar se han perdido.",
     "reload": "Volver a cargar",
-    "dashboard": "Ir al panel"
+    "profiles": "Ir a los perfiles"
   },
   "unsaved": {
     "title": "¿Salir sin guardar?",

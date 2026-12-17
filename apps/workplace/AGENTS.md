@@ -12,6 +12,7 @@ The signed-in app (Vite + React, served under `/workplace`). Repository-wide rul
   On the shadcn side the same comes from `Input` of `@repo/ui` (16px below `md`, 14px above): use it rather than a
   styled `<input>`.
 
+- The app starts with `/profiles`: the root and unknown paths redirect there (`App.tsx`).
 - Every page must work on a 375 px phone. Mantine's breakpoints (`sm` 48em, `md` 62em, `lg` 75em) differ from
   Tailwind's (`md` 768 px, `lg` 1024 px): when one layout switches at a breakpoint, show and hide its parts with the
   same system's classes, not Tailwind's `md:` for one part and Mantine's `visibleFrom="md"` for the other.
@@ -157,7 +158,7 @@ The signed-in app (Vite + React, served under `/workplace`). Repository-wide rul
 
 ## Resumes
 
-- Saved resumes are out of the menu and the dashboard for now (see item 19 of `docs/roadmap.md`): the pages below work by
+- Saved resumes are out of the menu for now (see item 19 of `docs/roadmap.md`): the pages below work by
   address, and the message about a profile that resumes still use links to them.
 - A resume (api `Resume`) is profile data + a template id + settings. `/resumes` lists them; `/resumes/new`
   (optionally `?profile=<id>` and `?template=<id>`) and `/resumes/:id` open the editor: pick profile data, a template and its settings,
