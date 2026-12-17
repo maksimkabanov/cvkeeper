@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { Alert, Button, Center, Group, Loader, Modal, Paper, Stack, Text } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { FileDown } from "lucide-react";
@@ -25,27 +25,41 @@ export type PrintSource = { title: string; content: object };
  * Prints profile data without creating a resume: a template, its settings and
  * the pages as the renderer lays them out, over the whole screen. Open while
  * `opened`; without a `source` yet it shows that the data is loading.
+ * `picker` chooses what to print, above the template; `nothingToPrint` takes
+ * the place of the form when there is no data at all.
  */
 export function PrintDialog({
   opened,
   source,
   onClose,
+  picker,
+  nothingToPrint,
 }: {
   opened: boolean;
   source: PrintSource | undefined;
   onClose: () => void;
+  picker?: ReactNode;
+  nothingToPrint?: ReactNode;
 }) {
   return (
     <Modal.Root opened={opened} onClose={onClose} fullScreen>
       <Modal.Content>
         {/* Inside the content, so each opening starts from the stored choice */}
-        <PrintForm source={source} />
+        <PrintForm source={source} picker={picker} nothingToPrint={nothingToPrint} />
       </Modal.Content>
     </Modal.Root>
   );
 }
 
-function PrintForm({ source }: { source: PrintSource | undefined }) {
+function PrintForm({
+  source,
+  picker,
+  nothingToPrint,
+}: {
+  source: PrintSource | undefined;
+  picker: ReactNode;
+  nothingToPrint: ReactNode;
+}) {
   const { tr, locale } = useProfileT();
   const [templates, setTemplates] = useState<CatalogTemplate[]>();
   const [failed, setFailed] = useState(false);
@@ -111,19 +125,22 @@ function PrintForm({ source }: { source: PrintSource | undefined }) {
       </Modal.Header>
 
       <Modal.Body className="flex-1 pt-4 lg:min-h-0">
-        {failed ? (
+        {nothingToPrint ? (
+          nothingToPrint
+        ) : failed ? (
           <Alert color="red" title={tr("templates.loadFailed")} maw={600}>
             <Button size="xs" variant="light" color="red" onClick={load}>
               {tr("templates.retry")}
             </Button>
           </Alert>
-        ) : !request || !templates || !template || !shown ? (
+        ) : !templates || !template || !shown ? (
           <Center py="xl">
             <Loader />
           </Center>
         ) : (
           <div className="grid items-start gap-6 lg:h-full lg:grid-cols-[360px_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)] lg:items-stretch">
             <Stack gap="md" className="lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain">
+              {picker}
               <Paper withBorder radius="lg" p="md">
                 <Text fw={600} size="sm" mb="xs">
                   {tr("resumeEditor.templateLabel")}
@@ -146,13 +163,19 @@ function PrintForm({ source }: { source: PrintSource | undefined }) {
               </Paper>
             </Stack>
             <div className="lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain">
-              <ResumePreview
-                templateId={request.templateId}
-                settings={request.settings ?? {}}
-                data={request.data}
-                title={tr("resumeEditor.previewTitle")}
-                failedText={tr("resumeEditor.previewFailed")}
-              />
+              {request ? (
+                <ResumePreview
+                  templateId={request.templateId}
+                  settings={request.settings ?? {}}
+                  data={request.data}
+                  title={tr("resumeEditor.previewTitle")}
+                  failedText={tr("resumeEditor.previewFailed")}
+                />
+              ) : (
+                <Center py="xl">
+                  <Loader />
+                </Center>
+              )}
             </div>
           </div>
         )}

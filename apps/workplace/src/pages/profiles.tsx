@@ -1,5 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import {
   ActionIcon,
   Alert,
@@ -35,17 +34,18 @@ import { ProfileDataService } from "@repo/api-client";
 import { usePageTitle } from "../features/page-title/use-page-title";
 import { downloadText, profileLimitOf, statusOf } from "../features/profile-data/api";
 import { useNameDialog, type ProfileNames } from "../features/profile-data/components/name-dialog";
+import { ProfileHeading } from "../features/profile-data/components/profile-heading";
 import { useResumeImport } from "../features/profile-data/components/resume-import";
 import { useInfiniteList, type FetchPage } from "../features/lists/infinite-list";
 import { LoadMore } from "../features/lists/load-more";
 import { LIST_SECTIONS } from "../features/profile-data/components/sections";
 import { useProfileT } from "../features/profile-data/i18n";
-import { freeTitle, profileHeading } from "../features/profile-data/model/names";
+import { freeTitle } from "../features/profile-data/model/names";
 import { summaryOf } from "../features/profile-data/model/summary";
 import { withCompactPhoto } from "../features/profile-data/model/image";
 import { resumeFile, titleForImport } from "../features/profile-data/model/transfer";
 import type { JsonResume, ProfileDataSummary } from "../features/profile-data/model/types";
-import { PrintDialog, type PrintSource } from "../features/resumes/components/print-dialog";
+import { useProfilePrint } from "../features/resumes/components/profile-print-dialog";
 
 function ProfileCard({
   profile,
@@ -65,7 +65,6 @@ function ProfileCard({
   onDelete: () => void;
 }) {
   const { tr, locale } = useProfileT();
-  const heading = profileHeading(profile, "PERSONAL");
   const filled = LIST_SECTIONS.map((section) => ({
     id: section.id,
     count: profile.sectionCounts[section.id as keyof typeof profile.sectionCounts] ?? 0,
@@ -90,24 +89,7 @@ function ProfileCard({
               <FileJson className="size-5" />
             </div>
           )}
-          <div className="min-w-0">
-            {/* The project goes to a line of its own rather than cut the title */}
-            <Group gap="xs" className="gap-y-0.5">
-              <Text fw={600} size="lg" truncate maw="100%">
-                {heading.main}
-              </Text>
-              {profile.project && (
-                <Badge variant="outline" color="gray" radius="sm" tt="none" maw="100%">
-                  {profile.project}
-                </Badge>
-              )}
-            </Group>
-            {heading.details.length > 0 && (
-              <Text size="sm" c="dimmed" truncate>
-                {heading.details.join(" · ")}
-              </Text>
-            )}
-          </div>
+          <ProfileHeading profile={profile} size="lg" />
         </button>
         <Menu position="bottom-end" withinPortal shadow="md">
           <Menu.Target>
@@ -158,43 +140,6 @@ function ProfileCard({
   );
 }
 
-/**
- * The profile in `?print=<id>`, loaded whole: the list has no documents. In
- * the address, so "back" closes the print dialog and a reload keeps it.
- */
-function usePrintedProfile() {
-  const { tr } = useProfileT();
-  const [searchParams, setSearchParams] = useSearchParams();
-  const id = searchParams.get("print");
-  const [loaded, setLoaded] = useState<{ id: string; source: PrintSource }>();
-  const [failed, setFailed] = useState(false);
-
-  const open = (profileId: string) => setSearchParams({ print: profileId });
-  const close = useCallback(() => setSearchParams({}, { replace: true }), [setSearchParams]);
-
-  useEffect(() => {
-    if (!id) return;
-    let current = true;
-    setLoaded(undefined);
-    ProfileDataService.profileDataControllerFindOne(id).then(
-      ({ title, content }) => current && setLoaded({ id, source: { title, content } }),
-      () => current && setFailed(true),
-    );
-    return () => {
-      current = false;
-    };
-  }, [id]);
-
-  useEffect(() => {
-    if (!failed) return;
-    setFailed(false);
-    notifications.show({ color: "red", message: tr("resumeEditor.profileFailed") });
-    close();
-  }, [failed, tr, close]);
-
-  return { opened: id !== null, source: loaded?.id === id ? loaded?.source : undefined, open, close };
-}
-
 const fetchPage: FetchPage<ProfileDataSummary> = (cursor) =>
   ProfileDataService.profileDataControllerFindPage(undefined, cursor);
 
@@ -205,7 +150,7 @@ export function ProfilesPage() {
   const { ask: askNames, dialog: nameDialog } = useNameDialog();
   const importResume = useResumeImport();
   const list = useInfiniteList(fetchPage);
-  const printed = usePrintedProfile();
+  const print = useProfilePrint();
   const profiles = list.items;
   // Only a failed first page replaces the list; a later one fails at its end.
   const failed = list.failed && profiles === undefined;
@@ -354,7 +299,7 @@ export function ProfilesPage() {
   return (
     <Stack gap="lg" maw={1100}>
       {nameDialog}
-      <PrintDialog opened={printed.opened} source={printed.source} onClose={printed.close} />
+      {print.dialog}
       <Group justify="space-between" align="flex-end" gap="md">
         <div>
           <Title order={2}>{tr("workplace.profiles.title")}</Title>
@@ -411,7 +356,7 @@ export function ProfilesPage() {
               key={profile.id}
               profile={profile}
               onOpen={() => navigate(`/profiles/${profile.id}`)}
-              onPrint={() => printed.open(profile.id)}
+              onPrint={() => print.open(profile.id)}
               onRename={() => void onRename(profile)}
               onDuplicate={() => void onDuplicate(profile)}
               onExport={() => void onExport(profile)}

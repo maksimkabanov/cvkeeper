@@ -21,10 +21,12 @@ import { ArrowLeft, FileDown, Save } from "lucide-react";
 import { ProfileDataService, ResumesService } from "@repo/api-client";
 import { usePageTitle } from "../features/page-title/use-page-title";
 import { downloadBlob, statusOf } from "../features/profile-data/api";
+import type { NamedProfile } from "../features/profile-data/components/profile-heading";
 import { useProfileT } from "../features/profile-data/i18n";
+import { summaryOf } from "../features/profile-data/model/summary";
 import type { ProfileData } from "../features/profile-data/model/types";
 import { printResume, templateCatalog, type PrintRequest } from "../features/resumes/api";
-import { ProfilePicker, type PickedProfile } from "../features/resumes/components/profile-picker";
+import { ProfilePicker } from "../features/resumes/components/profile-picker";
 import { ResumePreview } from "../features/resumes/components/resume-preview";
 import { TemplatePicker } from "../features/resumes/components/template-picker";
 import { TemplateSettings } from "../features/resumes/components/template-settings";
@@ -93,7 +95,7 @@ export function ResumeEditorPage() {
   const [seedProfile] = useState(() => searchParams.get("profile"));
   const [seedTemplate] = useState(() => searchParams.get("template"));
   /** The profile data the draft shows, as the picker names it. */
-  const [picked, setPicked] = useState<PickedProfile>();
+  const [picked, setPicked] = useState<NamedProfile>();
   /** Whole records of the profiles picked so far, for the preview. */
   const [records, setRecords] = useState<Record<string, ProfileData>>({});
   const asked = useRef(new Set<string>());
@@ -131,7 +133,7 @@ export function ResumeEditorPage() {
         setLoaded({ templates, resume });
         if (record) {
           remember(record);
-          setPicked({ id: record.id, title: record.title });
+          setPicked(summaryOf(record));
         }
         if (resume) {
           accept(resume, templates);
@@ -189,7 +191,7 @@ export function ResumeEditorPage() {
   const setSetting = <K extends keyof ResumeSettings>(key: K, value: ResumeSettings[K]) =>
     setDraft((current) => current && { ...current, settings: { ...current.settings, [key]: value } });
 
-  const chooseProfile = (next: PickedProfile) => {
+  const chooseProfile = (next: NamedProfile) => {
     setPicked(next);
     setDraft((current) =>
       current && {

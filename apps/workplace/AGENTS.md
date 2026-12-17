@@ -40,6 +40,7 @@ The signed-in app (Vite + React, served under `/workplace`). Repository-wide rul
 - Dialogs suggest a free title (`freeTitle`): "New profile" in the interface language, or the source's title numbered for
   a copy, the file name for an import. `useNameDialog` asks for the names; copies and imports start with an empty
   project. Titles may repeat: never refuse one for it.
+- Cards and pickers show a profile with `ProfileHeading` (`components/profile-heading.tsx`).
 - A part that is empty is not shown, without a placeholder in its stead.
 - The title and the project are the user's notes: a PDF printed from a profile is named after the person and the job
   title (`profilePdfName`).
@@ -140,13 +141,16 @@ The signed-in app (Vite + React, served under `/workplace`). Repository-wide rul
 
 ## Printing
 
-- Profile data is printed directly, without creating a resume: "Print" on a card of `/profiles` (`?print=<id>`) and in
-  the profile editor (`?print`, prints what is on the screen, saved or not) opens `PrintDialog`
+- Profile data is printed directly, without creating a resume: "Print" on a card of `/profiles` (`?print=<id>`), on
+  `/templates` (`?print`) and in the profile editor (`?print`, prints what is on the screen, saved or not) opens `PrintDialog`
   (`src/features/resumes/components/print-dialog.tsx`) with the template, its settings, the preview and the PDF. The
   dialog is in the address so that "back" closes it instead of leaving unsaved changes.
 - The last template and settings are kept in `localStorage` (`model/print-choice.ts`, never resume data). What is read
   back is checked value by value: the renderer rejects unknown ones. "Print with this template" on `/templates` sets
-  the template there and opens the dialog for the first profile (`/profiles?print=<id>`), or `/profiles` without one.
+  the template there.
+- `/profiles` and `/templates` open the dialog with `useProfilePrint` (`components/profile-print-dialog.tsx`), over the
+  page itself. It has a `ProfilePicker`, which reads the summaries on its own, so a page hands over an id at most;
+  `?print` without one becomes the first profile. Only the profile to print is loaded whole.
 - A refused print is explained by `printProblemOf` (`model/print-problem.ts`): the user's own limit (429, with the
   minutes from `Retry-After`), a busy renderer (503) or another failure.
 - `TemplateSettings` and `TemplatePicker` are shared by the dialog and the resume editor.
