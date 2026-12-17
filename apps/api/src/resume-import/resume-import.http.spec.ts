@@ -26,7 +26,11 @@ const keys = generateKeyPairSync('rsa', {
 
 describe('resume import HTTP API', () => {
   let app: INestApplication<App>;
-  const prisma = { usageCounter: { findUnique: () => Promise.resolve(null) } };
+  const profileData = { count: jest.fn() };
+  const prisma = {
+    profileData,
+    usageCounter: { findUnique: () => Promise.resolve(null) },
+  };
   const extractor = { enabled: true };
   const queue = {
     add: jest.fn(),
@@ -79,6 +83,7 @@ describe('resume import HTTP API', () => {
   beforeEach(() => {
     jest.resetAllMocks();
     extractor.enabled = true;
+    profileData.count.mockResolvedValue(0);
   });
 
   it('needs a signed-in user', async () => {
@@ -104,6 +109,21 @@ describe('resume import HTTP API', () => {
     });
     const { body: status } = await get().expect(200);
     expect(status).toEqual(body);
+  });
+
+  it('names the limit that would refuse a file before it is sent', async () => {
+    profileData.count.mockResolvedValue(FREE_PLAN.profiles);
+
+    const { body } = await get().expect(200);
+
+    expect(body).toMatchObject({
+      remaining: 1,
+      refusal: {
+        code: 'LIMIT_REACHED',
+        metric: 'profiles',
+        limit: FREE_PLAN.profiles,
+      },
+    });
   });
 
   it('passes on a refusal of the queue', async () => {

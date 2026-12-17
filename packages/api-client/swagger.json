@@ -2882,6 +2882,53 @@
                       "format": "date-time",
                       "description": "When the next file may be read, if none may be now"
                     },
+                    "refusal": {
+                      "description": "The limit that would refuse a file now, if one would",
+                      "allOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "statusCode": {
+                              "type": "number",
+                              "example": 403
+                            },
+                            "message": {
+                              "type": "string"
+                            },
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "LIMIT_REACHED"
+                              ]
+                            },
+                            "metric": {
+                              "type": "string",
+                              "enum": [
+                                "profiles",
+                                "parses",
+                                "parseAttempts"
+                              ]
+                            },
+                            "limit": {
+                              "type": "number",
+                              "example": 10
+                            },
+                            "availableAt": {
+                              "type": "string",
+                              "format": "date-time",
+                              "description": "When a limit over time allows the next use"
+                            }
+                          },
+                          "required": [
+                            "statusCode",
+                            "message",
+                            "code",
+                            "metric",
+                            "limit"
+                          ]
+                        }
+                      ]
+                    },
                     "job": {
                       "description": "The last reading, until its draft or failure is dismissed",
                       "allOf": [
@@ -3006,6 +3053,53 @@
                       "type": "string",
                       "format": "date-time",
                       "description": "When the next file may be read, if none may be now"
+                    },
+                    "refusal": {
+                      "description": "The limit that would refuse a file now, if one would",
+                      "allOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "statusCode": {
+                              "type": "number",
+                              "example": 403
+                            },
+                            "message": {
+                              "type": "string"
+                            },
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "LIMIT_REACHED"
+                              ]
+                            },
+                            "metric": {
+                              "type": "string",
+                              "enum": [
+                                "profiles",
+                                "parses",
+                                "parseAttempts"
+                              ]
+                            },
+                            "limit": {
+                              "type": "number",
+                              "example": 10
+                            },
+                            "availableAt": {
+                              "type": "string",
+                              "format": "date-time",
+                              "description": "When a limit over time allows the next use"
+                            }
+                          },
+                          "required": [
+                            "statusCode",
+                            "message",
+                            "code",
+                            "metric",
+                            "limit"
+                          ]
+                        }
+                      ]
                     },
                     "job": {
                       "description": "The last reading, until its draft or failure is dismissed",

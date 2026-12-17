@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   ActionIcon,
@@ -15,6 +16,7 @@ import {
   Stack,
   Text,
   Title,
+  UnstyledButton,
 } from "@mantine/core";
 import { modals } from "@mantine/modals";
 import { notifications } from "@mantine/notifications";
@@ -35,7 +37,7 @@ import { usePageTitle } from "../features/page-title/use-page-title";
 import { downloadText, profileLimitOf, statusOf } from "../features/profile-data/api";
 import { useNameDialog, type ProfileNames } from "../features/profile-data/components/name-dialog";
 import { ProfileHeading } from "../features/profile-data/components/profile-heading";
-import { PdfImport } from "../features/profile-data/components/pdf-import";
+import { usePdfImport } from "../features/profile-data/components/pdf-import";
 import { useResumeImport } from "../features/profile-data/components/resume-import";
 import { useInfiniteList, type FetchPage } from "../features/lists/infinite-list";
 import { LoadMore } from "../features/lists/load-more";
@@ -141,6 +143,41 @@ function ProfileCard({
   );
 }
 
+/** One way to make the first profile, in the panel of an empty list. */
+function StartOption({
+  icon,
+  title,
+  text,
+  loading = false,
+  onClick,
+}: {
+  icon: ReactNode;
+  title: string;
+  text: string;
+  loading?: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <UnstyledButton
+      onClick={onClick}
+      disabled={loading}
+      className="flex h-full items-start gap-3 rounded-xl border border-border p-4 text-left transition-colors hover:bg-muted"
+    >
+      <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+        {loading ? <Loader size={16} /> : icon}
+      </span>
+      <span className="min-w-0">
+        <Text span display="block" fw={600}>
+          {title}
+        </Text>
+        <Text span display="block" size="sm" c="dimmed">
+          {text}
+        </Text>
+      </span>
+    </UnstyledButton>
+  );
+}
+
 const fetchPage: FetchPage<ProfileDataSummary> = (cursor) =>
   ProfileDataService.profileDataControllerFindPage(undefined, cursor);
 
@@ -185,6 +222,11 @@ export function ProfilesPage() {
 
   /** The titles loaded so far: for a person, limited to a few profiles, all of them. */
   const titles = (profiles ?? []).map((profile) => profile.title);
+
+  const pdf = usePdfImport({
+    suggestedTitle: freeTitle(tr("profiles.defaultTitle"), titles),
+    onCreate: (title, content) => store({ title, project: "" }, content),
+  });
 
   const onNew = async () => {
     const names = await askNames({
@@ -305,6 +347,7 @@ export function ProfilesPage() {
     <Stack gap="lg" maw={1100}>
       {nameDialog}
       {print.dialog}
+      {pdf.dialog}
       <Group justify="space-between" align="flex-end" gap="md">
         <div>
           <Title order={2}>{tr("workplace.profiles.title")}</Title>
@@ -312,28 +355,41 @@ export function ProfilesPage() {
             {tr("workplace.profiles.description")}
           </Text>
         </div>
-        <Group gap="xs">
-          {profiles && profiles.length > 0 && (
-            <Button
-              variant="default"
-              leftSection={<Replace size={16} />}
-              onClick={() => navigate("/profiles/replace")}
-            >
-              {tr("profileReplace.title")}
-            </Button>
-          )}
-          <PdfImport onCreate={(title, content) => store({ title, project: "" }, content)} />
-          <FileButton onChange={onImport} accept="application/json,.json">
-            {(props) => (
-              <Button {...props} variant="default" leftSection={<FileUp size={16} />}>
-                {tr("profiles.import")}
+        {/* An empty list offers the same actions in its panel */}
+        {profiles?.length !== 0 && (
+          <Group gap="xs">
+            {profiles && (
+              <Button
+                variant="default"
+                leftSection={<Replace size={16} />}
+                onClick={() => navigate("/profiles/replace")}
+              >
+                {tr("profileReplace.title")}
               </Button>
             )}
-          </FileButton>
-          <Button leftSection={<Plus size={16} />} onClick={onNew}>
-            {tr("workplace.profiles.new")}
-          </Button>
-        </Group>
+            {pdf.action && (
+              <Button
+                variant={pdf.action.ready ? "light" : "default"}
+                color={pdf.action.ready ? "green" : undefined}
+                leftSection={pdf.action.icon}
+                loading={pdf.action.loading}
+                onClick={pdf.action.open}
+              >
+                {pdf.action.label}
+              </Button>
+            )}
+            <FileButton onChange={onImport} accept="application/json,.json">
+              {(props) => (
+                <Button {...props} variant="default" leftSection={<FileUp size={16} />}>
+                  {tr("profiles.import")}
+                </Button>
+              )}
+            </FileButton>
+            <Button leftSection={<Plus size={16} />} onClick={onNew}>
+              {tr("workplace.profiles.new")}
+            </Button>
+          </Group>
+        )}
       </Group>
 
       {failed ? (
@@ -348,11 +404,38 @@ export function ProfilesPage() {
         </Center>
       ) : profiles.length === 0 ? (
         <Card withBorder radius="lg" padding="xl">
-          <Stack align="center" gap="sm" py="lg">
-            <FileJson className="size-10 text-muted-foreground" />
-            <Text c="dimmed" ta="center" maw={420}>
+          <Stack gap="lg">
+            <Text ta="center" fw={500}>
               {tr("workplace.profiles.empty")}
             </Text>
+            <SimpleGrid cols={{ base: 1, md: pdf.action ? 3 : 2 }} spacing="md">
+              <StartOption
+                icon={<Plus size={18} />}
+                title={tr("profiles.start.blank.title")}
+                text={tr("profiles.start.blank.text")}
+                onClick={() => void onNew()}
+              />
+              <FileButton onChange={onImport} accept="application/json,.json">
+                {(props) => (
+                  <StartOption
+                    {...props}
+                    icon={<FileJson size={18} />}
+                    title={tr("profiles.start.json.title")}
+                    text={tr("profiles.start.json.text")}
+                  />
+                )}
+              </FileButton>
+              {pdf.action && (
+                <StartOption
+                  icon={pdf.action.icon}
+                  // Also tells how a reading goes
+                  title={pdf.action.label}
+                  text={tr("profiles.start.pdf.text")}
+                  loading={pdf.action.loading}
+                  onClick={pdf.action.open}
+                />
+              )}
+            </SimpleGrid>
           </Stack>
         </Card>
       ) : (

@@ -38,6 +38,23 @@ export const jobProblemOf = (job: PdfJob): PdfProblem => ({
   key: FILE_PROBLEMS.find((problem) => problem === job.problem) ?? "failed",
 });
 
+/** Which limit refuses a file. */
+export function limitProblemOf(refusal: {
+  metric?: unknown;
+  limit?: unknown;
+  availableAt?: unknown;
+}): PdfProblem {
+  const key = LIMITS[refusal.metric as keyof typeof LIMITS];
+  if (!key) return { key: "failed" };
+  return {
+    key,
+    ...(typeof refusal.limit === "number" && { limit: refusal.limit }),
+    ...(typeof refusal.availableAt === "string" && {
+      availableAt: new Date(refusal.availableAt),
+    }),
+  };
+}
+
 /** Why a file was refused at once. */
 export function pdfProblemOf(error: unknown): PdfProblem {
   if (!(error instanceof ApiError)) return { key: "failed" };
@@ -53,13 +70,7 @@ export function pdfProblemOf(error: unknown): PdfProblem {
     return { key: FILE_PROBLEMS.find((problem) => problem === body.code) ?? "failed" };
   }
   if (error.status === 403 && body.code === "LIMIT_REACHED") {
-    const key = LIMITS[body.metric as keyof typeof LIMITS];
-    if (!key) return { key: "failed" };
-    return {
-      key,
-      ...(typeof body.limit === "number" && { limit: body.limit }),
-      ...(typeof body.availableAt === "string" && { availableAt: new Date(body.availableAt) }),
-    };
+    return limitProblemOf(body);
   }
   return { key: "failed" };
 }

@@ -37,6 +37,20 @@ export class ResumeImportService {
          */
         availableAt?: string;
         /**
+         * The limit that would refuse a file now, if one would
+         */
+        refusal?: {
+            statusCode: number;
+            message: string;
+            code: 'LIMIT_REACHED';
+            metric: 'profiles' | 'parses' | 'parseAttempts';
+            limit: number;
+            /**
+             * When a limit over time allows the next use
+             */
+            availableAt?: string;
+        };
+        /**
          * The last reading, until its draft or failure is dismissed
          */
         job?: {
@@ -99,6 +113,20 @@ export class ResumeImportService {
          * When the next file may be read, if none may be now
          */
         availableAt?: string;
+        /**
+         * The limit that would refuse a file now, if one would
+         */
+        refusal?: {
+            statusCode: number;
+            message: string;
+            code: 'LIMIT_REACHED';
+            metric: 'profiles' | 'parses' | 'parseAttempts';
+            limit: number;
+            /**
+             * When a limit over time allows the next use
+             */
+            availableAt?: string;
+        };
         /**
          * The last reading, until its draft or failure is dismissed
          */

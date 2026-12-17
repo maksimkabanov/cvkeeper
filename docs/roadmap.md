@@ -398,6 +398,8 @@ The rules below hold for both steps unless they name one.
   other hardware).
 - A `PARSE` job, three at a time per `api` container. The model's values may break
   the rules of a profile: the workplace repairs them as for an imported document, and saving validates them.
+- The workplace asks for the limits first (`refusal` of `GET /api/resume-import`): when one is reached, it says which and
+  until when instead of opening the dialog. The dialog takes the title of the new profile together with the file.
 - A single upload is stored as a profile at once and opens in the editor for review. If the user left meanwhile, the
   draft waits on the server for 7 days, as it cost them the one reading a week.
 - **Upload limits** (defaults; per plan in item 2): a file is PDF or DOCX (checked by content, not extension), up to

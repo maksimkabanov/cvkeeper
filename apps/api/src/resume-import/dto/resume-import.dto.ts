@@ -1,5 +1,6 @@
 import { HttpStatus } from '@nestjs/common';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { LimitReachedDto } from '../../entitlements/limit-reached';
 import { JobStatus } from '../../generated/client';
 import { JsonResumeDto } from '../../profile-data/dto/json-resume.dto';
 import type { ParseProblem, ResumeFileProblem } from '../resume-extractor';
@@ -86,6 +87,12 @@ export class ResumeImportStatusDto {
     description: 'When the next file may be read, if none may be now',
   })
   availableAt?: Date;
+
+  @ApiPropertyOptional({
+    type: () => LimitReachedDto,
+    description: 'The limit that would refuse a file now, if one would',
+  })
+  refusal?: LimitReachedDto;
 
   @ApiPropertyOptional({
     type: () => ParseJobDto,

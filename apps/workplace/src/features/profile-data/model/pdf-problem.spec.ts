@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ApiError } from "@repo/api-client";
-import { isActive, jobProblemOf, pdfProblemOf, type PdfJob } from "./pdf-problem";
+import { isActive, jobProblemOf, limitProblemOf, pdfProblemOf, type PdfJob } from "./pdf-problem";
 
 const failure = (status: number, body?: unknown) =>
   new ApiError(
@@ -26,6 +26,22 @@ describe("a queued file", () => {
     expect(problemOf("TOO_LONG")).toBe("TOO_LONG");
     expect(problemOf("FAILED")).toBe("failed");
     expect(problemOf("NEW_CODE")).toBe("failed");
+  });
+});
+
+describe("limitProblemOf", () => {
+  it("names a limit told in advance, with a date only where waiting helps", () => {
+    const availableAt = "2026-12-24T10:00:00.000Z";
+    expect(limitProblemOf({ metric: "parseAttempts", limit: 3, availableAt })).toEqual({
+      key: "attempts",
+      limit: 3,
+      availableAt: new Date(availableAt),
+    });
+    expect(limitProblemOf({ metric: "profiles", limit: 10 })).toEqual({
+      key: "profiles",
+      limit: 10,
+    });
+    expect(limitProblemOf({ metric: "newMetric" })).toEqual({ key: "failed" });
   });
 });
 
