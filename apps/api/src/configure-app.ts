@@ -2,7 +2,6 @@ import { ValidationPipe } from '@nestjs/common';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { useErrorReports } from '@repo/error-reporting';
 import cookieParser from 'cookie-parser';
-import { rewriteLegacyOrgPaths } from './users/legacy-orgs.controller';
 
 /**
  * Largest JSON body the API accepts. A resume may embed its photo as a
@@ -18,7 +17,6 @@ export const REQUEST_BODY_LIMIT = '1mb';
 export function configureApp(
   app: NestExpressApplication,
 ): NestExpressApplication {
-  app.use(rewriteLegacyOrgPaths);
   app.useBodyParser('json', { limit: REQUEST_BODY_LIMIT });
 
   // The auth service sets the access token as an `access_token` cookie;

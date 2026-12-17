@@ -1,10 +1,10 @@
-import { Organization } from './organization';
+import { User } from './user';
 import { Resume } from './resume';
-import { ApiPropertyOptional, ApiProperty } from '@nestjs/swagger';
+import { ApiProperty } from '@nestjs/swagger';
 
 export class ProfileDataRelations {
-  @ApiPropertyOptional({ type: () => Organization })
-  organization?: Organization;
+  @ApiProperty({ type: () => User })
+  createdBy: User;
 
   @ApiProperty({ isArray: true, type: () => Resume })
   resumes: Resume[];

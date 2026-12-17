@@ -217,7 +217,6 @@ function createInMemoryPrisma() {
         return Promise.resolve(user);
       },
     },
-    organization: { deleteMany: () => Promise.resolve({ count: 0 }) },
     /**
      * The profile data summary query, read from its parameters in order:
      * createdById, then the text pattern for title and project (with ILIKE), then the cursor's
@@ -518,51 +517,6 @@ describe('profile-data and resumes HTTP API', () => {
         .get(PROFILES)
         .set('Cookie', `access_token=${tokenFor('user-a')}`)
         .expect(200);
-    });
-  });
-
-  describe('paths of a workplace loaded before organizations were removed', () => {
-    it('gives the tab an id for them and serves them', async () => {
-      const { body: orgs } = await request(app.getHttpServer())
-        .get('/api/orgs')
-        .set(asUser('user-a'))
-        .expect(200);
-      expect(orgs).toEqual([expect.objectContaining({ type: 'PERSONAL' })]);
-      const base = `/api/orgs/${(orgs as { id: string }[])[0].id}`;
-
-      const { body: profile } = await request(app.getHttpServer())
-        .post(`${base}/profile-data`)
-        .set(asUser('user-a'))
-        .send({ title: 'CV', content: {} })
-        .expect(201);
-      await request(app.getHttpServer())
-        .patch(`${base}/profile-data/${profile.id}`)
-        .set(asUser('user-a'))
-        .send({ title: 'Renamed' })
-        .expect(200);
-      const { body: list } = await request(app.getHttpServer())
-        .get(`${base}/profile-data?limit=5`)
-        .set(asUser('user-a'))
-        .expect(200);
-      expect(list.items).toEqual([
-        expect.objectContaining({ id: profile.id, title: 'Renamed' }),
-      ]);
-      await request(app.getHttpServer())
-        .get(`${base}/resumes`)
-        .set(asUser('user-a'))
-        .expect(200);
-    });
-
-    it('gives no access by the organization in the path', async () => {
-      const { body: profile } = await createAs('user-a');
-
-      await request(app.getHttpServer())
-        .get(`/api/orgs/user-a/profile-data/${profile.id}`)
-        .set(asUser('user-b'))
-        .expect(404);
-      await request(app.getHttpServer())
-        .get('/api/orgs/user-a/profile-data')
-        .expect(401);
     });
   });
 

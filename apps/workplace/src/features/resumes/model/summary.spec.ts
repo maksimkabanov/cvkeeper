@@ -8,7 +8,6 @@ const resume = (settings: Resume["settings"]): Resume =>
     profileDataId: "pd-1",
     templateId: "classic",
     settings,
-    orgId: "org-1",
     createdById: "user-1",
     createdAt: "2026-01-03T00:00:00.000Z",
     updatedAt: "2026-01-03T00:00:00.000Z",

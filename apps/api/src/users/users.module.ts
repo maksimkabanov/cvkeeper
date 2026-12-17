@@ -1,10 +1,9 @@
 import { Module } from '@nestjs/common';
-import { LegacyOrgsController } from './legacy-orgs.controller';
 import { UserDataController } from './user-data.controller';
 import { UsersService } from './users.service';
 
 @Module({
-  controllers: [UserDataController, LegacyOrgsController],
+  controllers: [UserDataController],
   providers: [UsersService],
   exports: [UsersService],
 })

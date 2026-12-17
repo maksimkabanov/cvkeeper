@@ -23,14 +23,11 @@ NestJS core API with Prisma (port 3002). Repository-wide rules are in the root `
 
 ### Leftovers of organizations
 
-Until this release every user had a personal `Organization`. Kept for one release, because the previous one runs next to
-this one during a deploy, and to be removed in the next:
-
-- the tables `Organization`, `Membership`, `DeletedUser` and the `orgId` columns, which nothing writes any more. The
-  migration that drops them first adds the users, and the deletions from `DeletedUser`, that the previous release stored
-  during the deploy; then `createdById` can get its foreign key to `User`;
-- `src/users/legacy-orgs.controller.ts`: `GET /api/orgs` and the paths `/api/orgs/:orgId/...` for workplace tabs opened
-  before the deploy.
+The code no longer knows the tables `Organization`, `Membership` and `DeletedUser` and the `orgId` columns of
+`ProfileData` and `Resume`, but the database still has them: the previous release reads the columns, and it runs next to
+this one during a deploy. Once this release is deployed, a migration drops them with the two enums
+(`OrganizationType`, `MembershipRole`); nothing else has to change. `prisma migrate diff` against a database reports them
+until then.
 
 ## Deleted accounts
 

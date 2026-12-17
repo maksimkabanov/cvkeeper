@@ -8,7 +8,6 @@ const record = (content: object): ProfileData =>
     title: "Backend CV",
     project: "Acme",
     content,
-    orgId: "org-1",
     createdById: "user-1",
     createdAt: "2026-01-01T00:00:00.000Z",
     updatedAt: "2026-01-02T00:00:00.000Z",

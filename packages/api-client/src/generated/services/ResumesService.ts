@@ -42,7 +42,6 @@ export class ResumesService {
         title: string;
         profileDataId: string;
         templateId: string;
-        orgId?: string;
         createdById: string;
         createdAt: string;
         updatedAt: string;
@@ -127,7 +126,6 @@ export class ResumesService {
         title: string;
         profileDataId: string;
         templateId: string;
-        orgId?: string;
         createdById: string;
         createdAt: string;
         updatedAt: string;
@@ -191,7 +189,6 @@ export class ResumesService {
         title: string;
         profileDataId: string;
         templateId: string;
-        orgId?: string;
         createdById: string;
         createdAt: string;
         updatedAt: string;
@@ -256,7 +253,6 @@ export class ResumesService {
         title: string;
         profileDataId: string;
         templateId: string;
-        orgId?: string;
         createdById: string;
         createdAt: string;
         updatedAt: string;

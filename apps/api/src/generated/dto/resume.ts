@@ -1,4 +1,4 @@
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { ApiProperty } from '@nestjs/swagger';
 
 export class Resume {
   @ApiProperty({ type: String })
@@ -15,9 +15,6 @@ export class Resume {
 
   @ApiProperty({ type: Object })
   settings: object = {};
-
-  @ApiPropertyOptional({ type: String })
-  orgId?: string;
 
   @ApiProperty({ type: String })
   createdById: string;

@@ -1329,9 +1329,6 @@
           "content": {
             "type": "object"
           },
-          "orgId": {
-            "type": "string"
-          },
           "createdById": {
             "type": "string"
           },
@@ -1861,9 +1858,6 @@
             "type": "string"
           },
           "templateId": {
-            "type": "string"
-          },
-          "orgId": {
             "type": "string"
           },
           "createdById": {
