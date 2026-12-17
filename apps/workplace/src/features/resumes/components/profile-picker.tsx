@@ -9,15 +9,13 @@ import type { ProfileDataSummary } from "../../profile-data/model/types";
 export type PickedProfile = { id: string; title: string };
 
 /**
- * Picks profile data for a resume from the organization's list, read page by
+ * Picks profile data for a resume from the user's list, read page by
  * page as the dropdown scrolls and searched by title and project on the server.
  */
 export function ProfilePicker({
-  orgId,
   value,
   onChange,
 }: {
-  orgId: string;
   /** The chosen profile; shown even when its page is not loaded. */
   value: PickedProfile | undefined;
   onChange: (profile: PickedProfile) => void;
@@ -30,8 +28,8 @@ export function ProfilePicker({
 
   const fetchPage = useMemo<FetchPage<ProfileDataSummary>>(
     () => (cursor) =>
-      ProfileDataService.profileDataControllerFindPage(orgId, undefined, cursor, query || undefined),
-    [orgId, query],
+      ProfileDataService.profileDataControllerFindPage(undefined, cursor, query || undefined),
+    [query],
   );
   const list = useInfiniteList(fetchPage);
 

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   ActionIcon,
@@ -22,7 +22,6 @@ import { ResumesService } from "@repo/api-client";
 import { usePageTitle } from "../features/page-title/use-page-title";
 import { useInfiniteList, type FetchPage } from "../features/lists/infinite-list";
 import { LoadMore } from "../features/lists/load-more";
-import { personalOrgId } from "../features/profile-data/api";
 import { useProfileT } from "../features/profile-data/i18n";
 import {
   profileIdsOf,
@@ -143,47 +142,38 @@ function ResumeCard({
   );
 }
 
+const fetchPage: FetchPage<ResumeSummary> = (cursor) =>
+  ResumesService.resumesControllerFindPage(undefined, cursor);
+
 export function ResumesPage() {
   const { tr } = useProfileT();
   usePageTitle(tr("workplace.resumes.title"));
   const navigate = useNavigate();
-  const [orgId, setOrgId] = useState<string>();
-  const [templates, setTemplates] = useState<CatalogTemplate[]>([]);
+  const [templates, setTemplates] = useState<CatalogTemplate[]>();
   /** The resumes chosen for find and replace; undefined outside of choosing. */
   const [selected, setSelected] = useState<ReadonlyMap<string, ReplaceResume>>();
   const [setupFailed, setSetupFailed] = useState(false);
 
   const setUp = useCallback(() => {
     setSetupFailed(false);
-    Promise.all([personalOrgId(), templateCatalog()]).then(
-      ([id, catalog]) => {
-        setTemplates(catalog);
-        setOrgId(id);
-      },
-      () => setSetupFailed(true),
-    );
+    templateCatalog().then(setTemplates, () => setSetupFailed(true));
   }, []);
 
   useEffect(setUp, [setUp]);
 
-  const fetchPage = useMemo<FetchPage<ResumeSummary> | undefined>(
-    () =>
-      orgId ? (cursor) => ResumesService.resumesControllerFindPage(orgId, undefined, cursor) : undefined,
-    [orgId],
-  );
-  const list = useInfiniteList(fetchPage);
+  // The cards need the catalog, so the list waits for it.
+  const list = useInfiniteList(templates && fetchPage);
   const resumes = list.items;
   // Only a failed first page replaces the list; a later one fails at its end.
   const failed = setupFailed || (list.failed && resumes === undefined);
-  const retry = orgId ? list.reload : setUp;
+  const retry = templates ? list.reload : setUp;
 
   const fail = () =>
     notifications.show({ color: "red", message: tr("resumes.errorGeneric") });
 
   const onDuplicate = async (resume: ResumeSummary) => {
-    if (!orgId) return;
     try {
-      const copy = await ResumesService.resumesControllerDuplicate(resume.id, orgId);
+      const copy = await ResumesService.resumesControllerDuplicate(resume.id);
       list.update((items) => [resumeSummaryOf(copy, resume.profileDataTitle), ...items]);
       notifications.show({ color: "green", message: tr("resumes.duplicated", { title: copy.title }) });
     } catch {
@@ -192,7 +182,6 @@ export function ResumesPage() {
   };
 
   const onDelete = (resume: ResumeSummary) => {
-    if (!orgId) return;
     modals.openConfirmModal({
       title: tr("resumes.deleteTitle"),
       children: <Text size="sm">{tr("resumes.deleteText", { title: resume.title })}</Text>,
@@ -200,7 +189,7 @@ export function ResumesPage() {
       confirmProps: { color: "red" },
       onConfirm: async () => {
         try {
-          await ResumesService.resumesControllerRemove(resume.id, orgId);
+          await ResumesService.resumesControllerRemove(resume.id);
           list.update((items) => items.filter((item) => item.id !== resume.id));
         } catch {
           fail();
@@ -235,7 +224,7 @@ export function ResumesPage() {
     navigate("/resumes/replace", { state });
   };
 
-  const templateById = new Map(templates.map((template) => [template.id, template]));
+  const templateById = new Map(templates?.map((template) => [template.id, template]));
 
   return (
     <Stack gap="lg" maw={1100}>

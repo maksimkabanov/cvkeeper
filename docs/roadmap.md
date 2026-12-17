@@ -55,8 +55,12 @@ Individuals, companies and, perhaps later, recruiters share one `workplace` and 
 the editor, templates, printing and sign-in are the same for all of them, and the server has no memory for more
 services. Item 18 prepares the frontend for it.
 
-- Features are switched by capabilities the server returns for an organization (`employees`, `batchPrint`, ...), not by
-  checks of `type === COMPANY` across the code. `api` enforces them: hiding or lazy loading a page protects nothing.
+- **An individual has no organization.** Their data belongs to the user. A company is an `Organization`, and a user is
+  either an individual or belongs to exactly one (item 6), never both.
+- The items below say **account** for whoever owns the data and is limited: the company for its users, else the
+  user. In their tables `ownerId` stands for that id; how it is stored (one column or two) is decided with item 6.
+- Features are switched by capabilities the server returns for an account (`employees`, `batchPrint`, ...), not by
+  checks of `organizationId` across the code. `api` enforces them: hiding or lazy loading a page protects nothing.
 - A new audience gets NestJS modules in `api`, not a service of its own.
 - A separate app makes sense when a part gets a public portal, a team with its own releases or a very different
   interface. Recruiting (candidates, pipeline, consent to data processing) is the likeliest; nothing is planned for it.
@@ -78,17 +82,17 @@ Needed only before item 8, so it waits for it.
 Limits are enforced from the first feature that needs them; payments come later (item 12). Until then a plan is
 assigned by hand. Work that lands before this item (file reading, presets) uses fixed limits, the same for everyone;
 the file reading counter is the first metric of `UsageCounter`. Two fixed limits exist already and move into the plans:
-10 profiles in a personal organization and 30 PDFs an hour per user.
+10 profiles per user and 30 PDFs an hour per user.
 
 ```
-Plan:         code, audience (PERSONAL | COMPANY), limits Json
-Subscription: orgId, planCode, status, periodStart, periodEnd
-UsageCounter: orgId, metric, periodStart, value
+Plan:         code, audience (INDIVIDUAL | COMPANY), limits Json
+Subscription: ownerId, planCode, status, periodStart, periodEnd
+UsageCounter: ownerId, metric, periodStart, value
 ```
 
-- One service, `Entitlements.assert(orgId, metric, amount)`, used by every feature. A refusal is a structured error
+- One service, `Entitlements.assert(ownerId, metric, amount)`, used by every feature. A refusal is a structured error
   (`LIMIT_REACHED`, `metric`, `limit`) that the workplace turns into an upgrade prompt.
-- **Stock limits** (profiles, presets, custom templates, fonts, employees, members, storage) are counted from the
+- **Stock limits** (profiles, presets, custom templates, fonts, employees, managers, storage) are counted from the
   tables. **Flow limits** (prints, parses per month) use `UsageCounter`, incremented in the same transaction that
   creates the job and given back when the job fails.
 - Hourly and daily caps on parsing stay as abuse protection on top of the monthly quota.
@@ -100,7 +104,7 @@ Starting limits (accepted as a first draft, to be tuned):
 | Profiles                      | 10     | 30             | 200         | 2000         |
 | Presets / custom templates    | 2 / 0  | 10 / 3         | 20 / 10     | 50 / 30      |
 | Custom font families          | —      | —              | 5           | 20           |
-| Employees / members           | —      | —              | 50 / 5      | 500 / 25     |
+| Employees / managers          | —      | —              | 50 / 5      | 500 / 25     |
 | Prints per month              | 20     | 300            | 2000        | 20000        |
 | Print batch size              | 1      | 20             | 50          | 100          |
 | Parses per month              | 3      | 50             | 300         | 3000         |
@@ -112,7 +116,7 @@ A preset is a built-in template with saved settings. It references the built-in 
 template reach it) and keeps its own settings.
 
 ```
-UserTemplate: id, orgId, name, kind (PRESET | CUSTOM), baseTemplateId,
+UserTemplate: id, ownerId, name, kind (PRESET | CUSTOM), baseTemplateId,
               settings Json          -- PRESET only
               hbs, css, fonts Json   -- CUSTOM only (item 8)
               viewModelVersion, createdById, createdAt, updatedAt
@@ -131,15 +135,15 @@ Resume:       + userTemplateId?      -- templateId stays for built-in templates
 A generic job table in the `api` database serves printing (item 5) and parsing (items 10–11).
 
 ```
-Job:           id, orgId, createdById, type (PRINT | PARSE), status (QUEUED | RUNNING | DONE | FAILED | CANCELED),
+Job:           id, ownerId, createdById, type (PRINT | PARSE), status (QUEUED | RUNNING | DONE | FAILED | CANCELED),
                batchId?, payload Json, resultFileId?, error, attempts, lockedUntil,
                createdAt, startedAt, finishedAt
-Batch:         id, orgId, type, status, total, done, failed, createdAt
-OrgQueueState: orgId, type, lastServedAt
+Batch:         id, ownerId, type, status, total, done, failed, createdAt
+QueueState:    ownerId, type, lastServedAt
 ```
 
-- **Fair share across organizations:** the next job comes from the organization served longest ago
-  (`OrgQueueState.lastServedAt`), oldest job first within it, and an organization has at most one running job of a
+- **Fair share across accounts:** the next job comes from the account served longest ago
+  (`QueueState.lastServedAt`), oldest job first within it, and an account has at most one running job of a
   type at a time. A company with 100 queued prints does not delay one person's single print.
 - Jobs are claimed with `SELECT ... FOR UPDATE SKIP LOCKED` and a lease (`lockedUntil`), so two `api` containers during
   a deploy share the work and a job left by a crashed worker is picked up again. Retries are capped (2).
@@ -151,7 +155,7 @@ OrgQueueState: orgId, type, lastServedAt
 Holds only print results (PDF, ZIP), uploaded files waiting to be parsed, and company fonts (item 9).
 
 ```
-StoredFile: id, orgId, kind (PRINT_PDF | PRINT_ZIP | UPLOAD_PENDING | FONT), name, mime, size, sha256,
+StoredFile: id, ownerId, kind (PRINT_PDF | PRINT_ZIP | UPLOAD_PENDING | FONT), name, mime, size, sha256,
             storageKey, batchId?, createdById, createdAt, expiresAt?
 ```
 
@@ -170,7 +174,7 @@ StoredFile: id, orgId, kind (PRINT_PDF | PRINT_ZIP | UPLOAD_PENDING | FONT), nam
 - Batch statuses: `QUEUED → RUNNING → NEEDS_REVIEW (company uploads only) → DONE | PARTIAL | FAILED`.
 - Progress by polling (every 2–3 s while a batch is active); SSE only if polling becomes a load problem.
 - A counter of active tasks in the header.
-- File manager: the organization's result files with download and delete, and storage used against the quota.
+- File manager: the account's result files with download and delete, and storage used against the quota.
 
 ## 5. Printing through the queue
 
@@ -178,7 +182,7 @@ Every print, single or batch, goes through the queue. A print does not need a sa
 and the profiles to print.
 
 ```
-POST /api/orgs/:orgId/print-batches
+POST /api/print-batches
 { template: { builtin: id, settings } | { userTemplateId },
   profileIds: [...]            -- or resumeIds: [...], each with its own template
   language }
@@ -192,35 +196,40 @@ POST /api/orgs/:orgId/print-batches
   workplace uses the queue.
 - A single print waits for its job (long poll up to ~25 s), so it feels as it does today. A batch shows on the Tasks
   screen and ends as a ZIP of PDFs in the file manager.
-- Limits: batch size and prints per month by plan (item 2); at most 200 queued jobs per organization. The queue's fair
+- Limits: batch size and prints per month by plan (item 2); at most 200 queued jobs per account. The queue's fair
   share replaces the places per user that the renderer counts in its memory today.
 - Only profiles the user may see can be printed (item 6).
 
 ## 6. Employees and company accounts
 
-Applies to company organizations. An **employee** is a person the company keeps profiles of; they may have no account.
-A **member** (`Membership`) is an employee whom the company has allowed to work in its workspace: to edit and print the
-resumes of other employees. The owner is a member too.
+An **employee** is a person the company keeps profiles of; they may have no account. A **manager**
+(`OrganizationManager`) is an employee whom the company has allowed to work in its workspace: to edit and print the
+resumes of other employees. The owner is a manager too. The other users of the company have no row there.
 
 **Personal and company data never mix.** Companies usually give an employee a work email, so an employee signs in with
-an account of their own for that company. A personal account is never invited, linked or converted.
+an account of their own for that company. A personal account is never invited or linked, and
+becomes a company account only when its user creates a company.
 
 ```
-Employee:    id, orgId, fullName, email?, userId?, createdById, createdAt
-ProfileData: + employeeId?
+Organization:        id, name, createdAt                         -- a company, nothing else
+User:                + organizationId?                           -- empty: an individual
+OrganizationManager: userId (key), role (OWNER | MANAGER)        -- the organization is the user's
+Employee:    id, organizationId, fullName, email?, userId?, createdById, createdAt
+ProfileData: + organizationId?                                   -- set: it belongs to the company; also on Resume
+             + employeeId?
              + visibility (INTERNAL | SHARED_WITH_EMPLOYEE)     -- INTERNAL by default
              + employeeAccess (READ | EDIT)                     -- for a shared profile
-Notification: id, userId, orgId?, type, payload Json, readAt?
-auth User:   + companyOrgId?                                    -- set: the account belongs to that company
-             + deactivatedAt?
+Notification: id, userId, organizationId?, type, payload Json, readAt?
+auth User:   + deactivatedAt?
 ```
 
-- **A company account belongs to exactly one company.** It has no personal organization (today `GET /api/orgs` creates
-  one for every user) and cannot leave the company or be turned into a personal account. Someone who also wants a
+- **A company account belongs to exactly one company** (`User.organizationId` in `api`). It has no personal data beside
+  it and cannot leave the company or be turned into a personal account. Someone who also wants a
   personal account signs up with another email.
-- **The owner has a company account too.** Signing up a company creates the company and its owner's account together; a
-  personal account cannot create a company or work in one. So nobody chooses an organization at sign-in: the account
-  decides it.
+- **The owner belongs to the company too.** A company is created together with its owner's account at sign-up, or later
+  by an individual, whose account then becomes the owner's. So nobody chooses an organization at sign-in: the account
+  decides it. To decide: what happens to the profiles an individual already has. The proposal is that they move into
+  the company, after a warning the user confirms.
 - **Working on other people's resumes is a permission,** not another kind of account. The company gives it to some of its
   employees and can take it back; the employee's account and own profiles stay as they are.
 - **Recruiters (HR) are not part of this.** They are a separate audience with a process of their own, not tied to an
@@ -245,9 +254,8 @@ auth User:   + companyOrgId?                                    -- set: the acco
   accounts before the first invitation is sent.
 - **What the employee sees:** the profiles the company shared with them; read-only, or editable with `EDIT` access
   (item 7). Without the permission above they see nothing else of the company.
-- **One access policy** (`canSee` / `canEdit` for a profile and a membership) used by profiles, resumes, printing,
-  find and replace, tasks and files, instead of checks in each controller. Today every member sees all organization
-  data; this changes it and lands before company batch uploads.
+- **One access policy** (`canSee` / `canEdit` for a profile and a user) used by profiles, resumes, printing,
+  find and replace, tasks and files, instead of checks in each controller. It lands before company batch uploads.
 - **Notifications** start in-app (bell with a list). Email comes later: mail is in `auth` today and would move to a
   shared module.
 
@@ -315,7 +323,7 @@ Companies upload their own fonts and use them in presets and custom templates.
 Turns an uploaded resume (PDF or DOCX) into JSON Resume for a new profile. It is built in two steps:
 
 1. **One PDF, without the queue (stage 0).** An ordinary request to `api`: the file stays in memory and is never stored,
-   one file is read at a time, and the result opens in the editor as a draft. A fixed monthly limit per organization and
+   one file is read at a time, and the result opens in the editor as a draft. A fixed monthly limit per account and
    the hourly and daily caps apply from the start. The gateway's read timeout for this route must cover the model's
    answer. The privacy policy names the model provider before this step is released.
 2. **Through the queue (with item 11).** Reading becomes a `PARSE` job, which batch uploads need. DOCX comes here at
@@ -332,7 +340,7 @@ The rules below hold for both steps unless they name the queue or stored files.
   the api's JSON Resume validation.
 - A single upload becomes a draft profile the user reviews in the editor before saving.
 - **Upload limits** (defaults; per plan in item 2): a file is PDF or DOCX (checked by content, not extension), up to
-  5 MB and 10 pages; one upload holds up to 20 files and 50 MB; pending files of an organization up to 200 MB. Files
+  5 MB and 10 pages; one upload holds up to 20 files and 50 MB; pending files of an account up to 200 MB. Files
   over a limit are refused at upload with a reason each. The upload endpoint gets its own body limit at the gateway;
   the global 1 MB stays.
 - Step 2: the stored file is deleted right after parsing, whatever the result.
@@ -340,9 +348,9 @@ The rules below hold for both steps unless they name the queue or stored files.
 
 ## 11. Batch upload
 
-Many files in one upload become one batch of `PARSE` jobs. What happens next depends on the organization:
+Many files in one upload become one batch of `PARSE` jobs. What happens next depends on the account:
 
-- **Personal organization:** each parsed file becomes a new profile marked "imported, please review"; the batch ends
+- **Individual:** each parsed file becomes a new profile marked "imported, please review"; the batch ends
   `DONE` (or `PARTIAL`).
 - **Company:** the batch goes to `NEEDS_REVIEW` and a matching screen opens:
   - suggestions: exact email match with `Employee.email` first, then a similar name (normalized, ru↔en
@@ -378,8 +386,6 @@ The workplace loads all pages at once: about 1 MB of JavaScript (314 KB gzipped)
   features stay outside. Audience folders do not import each other, enforced by an ESLint rule.
 - A tab left open over a deploy asks for chunks the new image no longer has: handle `vite:preloadError` with one reload,
   without losing unsaved edits.
-- The organization moves into the URL (`/workplace/o/:orgId/...`) instead of the personal organization every page
-  assumes today. Old links redirect to the personal one.
 
 ## 19. Resume variants
 
@@ -409,7 +415,7 @@ Shows where people stop. It comes before the first people are invited: what they
 
 Outsourcing companies send clients resumes that do not reveal the person.
 
-- An option of printing for company organizations only, so it needs no resume variants (item 19): initials or a code
+- An option of printing for companies only, so it needs no resume variants (item 19): initials or a code
   instead of the name, no photo, contacts or links, and client names replaced with a description ("a large bank").
 - Names inside free text (summaries, highlights) cannot be found reliably: the user checks the preview before printing.
 - The file name and the PDF metadata are anonymized too.
@@ -441,7 +447,7 @@ What a check of the product against this plan found on 2026-12-16, besides the i
 - Scripts, styles and pictures with a hash in the name are cached for a year by the browser and Cloudflare; the pages
   that name them are checked on every visit, so a release shows at once.
 - The site's pages are built ahead. The renderer keeps compiled templates and the paginator in memory. The workplace
-  asks for the template catalog, the sample resume and the organization once per session. Uploaded photos have a
+  asks for the template catalog and the sample resume once per session. Uploaded photos have a
   versioned address and are cached for a year.
 - Left uncached on purpose: profiles and lists (another tab or device may have changed them), previews (cheap, and
   different after every edit) and PDFs (they would put resume data in one more place).

@@ -120,6 +120,12 @@ exports.Prisma.TransactionIsolationLevel = makeStrictEnum({
   Serializable: 'Serializable'
 });
 
+exports.Prisma.UserScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  deletedAt: 'deletedAt'
+};
+
 exports.Prisma.OrganizationScalarFieldEnum = {
   id: 'id',
   name: 'name',
@@ -200,6 +206,7 @@ exports.MembershipRole = exports.$Enums.MembershipRole = {
 };
 
 exports.Prisma.ModelName = {
+  User: 'User',
   Organization: 'Organization',
   Membership: 'Membership',
   DeletedUser: 'DeletedUser',

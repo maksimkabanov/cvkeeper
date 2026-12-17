@@ -1,17 +1,17 @@
 # api
 
-The core API: organizations, profiles (JSON Resume documents) and resumes. NestJS, Prisma, PostgreSQL.
+The core API: profiles (JSON Resume documents) and resumes. NestJS, Prisma, PostgreSQL.
 
 ## Behaviour worth knowing
 
-- **Access.** Every route of user data is under `/api/orgs/:orgId`. A guard checks the membership, and handlers take the
-  organization from it. A stranger gets a 404, which does not reveal that the organization exists.
+- **Access.** A record belongs to a user, and every query is limited to the user of the access token. A stranger gets a
+  404, which does not reveal that the record exists.
 - **Validation.** A profile is checked field by field against JSON Resume v1.0.0. Unknown fields are refused at any depth
   instead of being dropped, so nobody loses data without noticing.
 - **Save conflicts.** `PATCH` takes the `updatedAt` the edit started from. The check, the write and the answer are one
   statement, so two saves of the same version cannot both pass; the second gets a 409.
-- **Profile limit.** A personal organization holds 10 profiles. New ones take an advisory lock per organization first, so
-  parallel requests cannot pass the limit together.
+- **Profile limit.** A user holds 10 profiles. New ones take an advisory lock per user first, so parallel requests
+  cannot pass the limit together.
 - **Lists.** Paged by a cursor on `(updatedAt, id)` with a matching index. Summary fields are read out of the JSONB
   document in SQL; the document and the photo stay in the database.
 - **Find and replace.** A preview lists every match, then the chosen ones change in one transaction. If a profile was

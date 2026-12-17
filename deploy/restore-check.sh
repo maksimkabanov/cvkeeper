@@ -63,6 +63,6 @@ restore() {
   done
 }
 
-restore cvkeeper_api Organization ProfileData Resume
+restore cvkeeper_api User ProfileData Resume
 restore cvkeeper_auth User
 echo "The off-site copies can be restored."

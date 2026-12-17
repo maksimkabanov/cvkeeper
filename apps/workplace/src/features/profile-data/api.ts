@@ -1,28 +1,4 @@
-import { ApiError, OrganizationsService } from "@repo/api-client";
-
-let personalOrg: Promise<string> | undefined;
-
-/**
- * Id of the user's personal organization, where their profiles live.
- * Asked once per session; `forgetPersonalOrg` drops it on sign-out.
- */
-export function personalOrgId(): Promise<string> {
-  personalOrg ??= OrganizationsService.organizationsControllerFindMine()
-    .then((orgs) => {
-      const org = orgs.find((candidate) => candidate.type === "PERSONAL");
-      if (!org) throw new Error("The user has no personal organization");
-      return org.id;
-    })
-    .catch((error: unknown) => {
-      personalOrg = undefined;
-      throw error;
-    });
-  return personalOrg;
-}
-
-export function forgetPersonalOrg(): void {
-  personalOrg = undefined;
-}
+import { ApiError } from "@repo/api-client";
 
 /** HTTP status of a failed call, if it has one. */
 export function statusOf(error: unknown): number | undefined {

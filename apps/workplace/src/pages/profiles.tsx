@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import {
   ActionIcon,
@@ -33,7 +33,7 @@ import {
 } from "lucide-react";
 import { ProfileDataService } from "@repo/api-client";
 import { usePageTitle } from "../features/page-title/use-page-title";
-import { downloadText, personalOrgId, profileLimitOf, statusOf } from "../features/profile-data/api";
+import { downloadText, profileLimitOf, statusOf } from "../features/profile-data/api";
 import { useNameDialog, type ProfileNames } from "../features/profile-data/components/name-dialog";
 import { useResumeImport } from "../features/profile-data/components/resume-import";
 import { useInfiniteList, type FetchPage } from "../features/lists/infinite-list";
@@ -161,7 +161,7 @@ function ProfileCard({
  * The profile in `?print=<id>`, loaded whole: the list has no documents. In
  * the address, so "back" closes the print dialog and a reload keeps it.
  */
-function usePrintedProfile(orgId: string | undefined) {
+function usePrintedProfile() {
   const { tr } = useProfileT();
   const [searchParams, setSearchParams] = useSearchParams();
   const id = searchParams.get("print");
@@ -172,17 +172,17 @@ function usePrintedProfile(orgId: string | undefined) {
   const close = useCallback(() => setSearchParams({}, { replace: true }), [setSearchParams]);
 
   useEffect(() => {
-    if (!id || !orgId) return;
+    if (!id) return;
     let current = true;
     setLoaded(undefined);
-    ProfileDataService.profileDataControllerFindOne(id, orgId).then(
+    ProfileDataService.profileDataControllerFindOne(id).then(
       ({ title, content }) => current && setLoaded({ id, source: { title, content } }),
       () => current && setFailed(true),
     );
     return () => {
       current = false;
     };
-  }, [id, orgId]);
+  }, [id]);
 
   useEffect(() => {
     if (!failed) return;
@@ -194,35 +194,20 @@ function usePrintedProfile(orgId: string | undefined) {
   return { opened: id !== null, source: loaded?.id === id ? loaded?.source : undefined, open, close };
 }
 
+const fetchPage: FetchPage<ProfileDataSummary> = (cursor) =>
+  ProfileDataService.profileDataControllerFindPage(undefined, cursor);
+
 export function ProfilesPage() {
   const { tr } = useProfileT();
   usePageTitle(tr("workplace.profiles.title"));
   const navigate = useNavigate();
   const { ask: askNames, dialog: nameDialog } = useNameDialog();
   const importResume = useResumeImport();
-  const [orgId, setOrgId] = useState<string>();
-  const [orgFailed, setOrgFailed] = useState(false);
-
-  const findOrg = useCallback(() => {
-    setOrgFailed(false);
-    personalOrgId().then(setOrgId, () => setOrgFailed(true));
-  }, []);
-
-  useEffect(findOrg, [findOrg]);
-
-  const fetchPage = useMemo<FetchPage<ProfileDataSummary> | undefined>(
-    () =>
-      orgId
-        ? (cursor) => ProfileDataService.profileDataControllerFindPage(orgId, undefined, cursor)
-        : undefined,
-    [orgId],
-  );
   const list = useInfiniteList(fetchPage);
-  const printed = usePrintedProfile(orgId);
+  const printed = usePrintedProfile();
   const profiles = list.items;
   // Only a failed first page replaces the list; a later one fails at its end.
-  const failed = orgFailed || (list.failed && profiles === undefined);
-  const retry = orgId ? list.reload : findOrg;
+  const failed = list.failed && profiles === undefined;
 
   const fail = () =>
     notifications.show({ color: "red", message: tr("profiles.errorGeneric") });
@@ -235,9 +220,8 @@ export function ProfilesPage() {
   };
 
   const create = async ({ title, project }: ProfileNames, content: JsonResume = {}) => {
-    if (!orgId) return;
     try {
-      const created = await ProfileDataService.profileDataControllerCreate(orgId, {
+      const created = await ProfileDataService.profileDataControllerCreate({
         title,
         project,
         content,
@@ -276,7 +260,6 @@ export function ProfilesPage() {
   };
 
   const onRename = async (profile: ProfileDataSummary) => {
-    if (!orgId) return;
     const names = await askNames({
       heading: tr("profiles.renameTitle"),
       confirm: tr("profiles.save"),
@@ -285,11 +268,7 @@ export function ProfilesPage() {
     });
     if (!names || (names.title === profile.title && names.project === profile.project)) return;
     try {
-      const updated = await ProfileDataService.profileDataControllerUpdate(
-        profile.id,
-        orgId,
-        names,
-      );
+      const updated = await ProfileDataService.profileDataControllerUpdate(profile.id, names);
       list.update((items) => items.map((item) => (item.id === updated.id ? summaryOf(updated) : item)));
     } catch {
       fail();
@@ -297,7 +276,6 @@ export function ProfilesPage() {
   };
 
   const onDuplicate = async (profile: ProfileDataSummary) => {
-    if (!orgId) return;
     const names = await askNames({
       heading: tr("profiles.duplicateTitle"),
       confirm: tr("profiles.create"),
@@ -307,7 +285,7 @@ export function ProfilesPage() {
     });
     if (!names) return;
     try {
-      const copy = await ProfileDataService.profileDataControllerDuplicate(profile.id, orgId, names);
+      const copy = await ProfileDataService.profileDataControllerDuplicate(profile.id, names);
       list.update((items) => [summaryOf(copy), ...items]);
       notifications.show({ color: "green", message: tr("profiles.duplicated", { title: copy.title }) });
     } catch (error) {
@@ -316,7 +294,6 @@ export function ProfilesPage() {
   };
 
   const onDelete = (profile: ProfileDataSummary) => {
-    if (!orgId) return;
     modals.openConfirmModal({
       title: tr("profiles.deleteTitle"),
       children: (
@@ -326,7 +303,7 @@ export function ProfilesPage() {
       confirmProps: { color: "red" },
       onConfirm: async () => {
         try {
-          await ProfileDataService.profileDataControllerRemove(profile.id, orgId);
+          await ProfileDataService.profileDataControllerRemove(profile.id);
           list.update((items) => items.filter((item) => item.id !== profile.id));
         } catch (error) {
           if (statusOf(error) === 409) {
@@ -361,9 +338,8 @@ export function ProfilesPage() {
 
   /** The list has no documents: the whole record is loaded to export it. */
   const onExport = async (profile: ProfileDataSummary) => {
-    if (!orgId) return;
     try {
-      const record = await ProfileDataService.profileDataControllerFindOne(profile.id, orgId);
+      const record = await ProfileDataService.profileDataControllerFindOne(profile.id);
       const { fileName, text } = resumeFile(record.title, record.content);
       downloadText(fileName, text);
     } catch {
@@ -394,12 +370,12 @@ export function ProfilesPage() {
           )}
           <FileButton onChange={onImport} accept="application/json,.json">
             {(props) => (
-              <Button {...props} variant="default" leftSection={<FileUp size={16} />} disabled={!orgId}>
+              <Button {...props} variant="default" leftSection={<FileUp size={16} />}>
                 {tr("profiles.import")}
               </Button>
             )}
           </FileButton>
-          <Button leftSection={<Plus size={16} />} onClick={onNew} disabled={!orgId}>
+          <Button leftSection={<Plus size={16} />} onClick={onNew}>
             {tr("workplace.profiles.new")}
           </Button>
         </Group>
@@ -407,7 +383,7 @@ export function ProfilesPage() {
 
       {failed ? (
         <Alert color="red" title={tr("profiles.loadFailed")}>
-          <Button size="xs" variant="light" color="red" onClick={retry}>
+          <Button size="xs" variant="light" color="red" onClick={list.reload}>
             {tr("profiles.retry")}
           </Button>
         </Alert>

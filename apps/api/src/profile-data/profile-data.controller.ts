@@ -19,13 +19,10 @@ import {
   ApiResponse,
   ApiBearerAuth,
   ApiBody,
-  ApiParam,
   ApiProduces,
   ApiQuery,
 } from '@nestjs/swagger';
 import { CommonJwtAuthGuard, CurrentUserId } from '@repo/common-auth';
-import { CurrentOrgId } from '../organizations/current-org.decorator';
-import { OrgMemberGuard } from '../organizations/org-member.guard';
 import { ProfileDataService } from './profile-data.service';
 import { LimitReachedDto } from './profile-limit';
 import { ReplaceTextService } from './replace-text.service';
@@ -48,17 +45,8 @@ import { ProfileData as ProfileDataDto } from '../generated/dto/profile_data';
 
 @ApiTags('profile-data')
 @ApiBearerAuth()
-@ApiParam({
-  name: 'orgId',
-  type: String,
-  description: 'Organization that owns the records, from GET /api/orgs',
-})
-@ApiResponse({
-  status: 404,
-  description: 'The user is not a member of the organization',
-})
-@UseGuards(CommonJwtAuthGuard, OrgMemberGuard)
-@Controller('api/orgs/:orgId/profile-data')
+@UseGuards(CommonJwtAuthGuard)
+@Controller('api/profile-data')
 export class ProfileDataController {
   constructor(
     private readonly profileDataService: ProfileDataService,
@@ -74,20 +62,19 @@ export class ProfileDataController {
   })
   @ApiResponse({
     status: 403,
-    description: 'The organization has as many records as it may have',
+    description: 'The user has as many records as they may have',
     type: LimitReachedDto,
   })
   async create(
-    @CurrentOrgId() orgId: string,
     @CurrentUserId() userId: string,
     @Body() createProfileDataDto: CreateProfileDataDto,
   ) {
-    return this.profileDataService.create(orgId, userId, createProfileDataDto);
+    return this.profileDataService.create(userId, createProfileDataDto);
   }
 
   @Get()
   @ApiOperation({
-    summary: 'List profile data records of the organization, newest first',
+    summary: 'List profile data records of the user, newest first',
     description:
       'Paged by cursor. Items are summaries without the document: GET /:id for the whole record.',
   })
@@ -98,10 +85,10 @@ export class ProfileDataController {
   })
   @ApiResponse({ status: 400, description: 'Invalid limit, cursor or q' })
   async findPage(
-    @CurrentOrgId() orgId: string,
+    @CurrentUserId() userId: string,
     @Query() query: ProfileDataQueryDto,
   ): Promise<ProfileDataPageDto> {
-    return this.profileDataService.findPage(orgId, query);
+    return this.profileDataService.findPage(userId, query);
   }
 
   @Get(':id/photo')
@@ -123,10 +110,10 @@ export class ProfileDataController {
     description: 'Profile data not found, or it has no uploaded photo',
   })
   async findPhoto(
-    @CurrentOrgId() orgId: string,
+    @CurrentUserId() userId: string,
     @Param('id') id: string,
   ): Promise<StreamableFile> {
-    const photo = await this.profileDataService.findPhoto(id, orgId);
+    const photo = await this.profileDataService.findPhoto(id, userId);
     return new StreamableFile(photo.bytes, { type: photo.type });
   }
 
@@ -138,8 +125,8 @@ export class ProfileDataController {
     type: ProfileDataDto,
   })
   @ApiResponse({ status: 404, description: 'Profile data not found' })
-  async findOne(@CurrentOrgId() orgId: string, @Param('id') id: string) {
-    return this.profileDataService.findOne(id, orgId);
+  async findOne(@CurrentUserId() userId: string, @Param('id') id: string) {
+    return this.profileDataService.findOne(id, userId);
   }
 
   @Patch(':id')
@@ -155,17 +142,17 @@ export class ProfileDataController {
     description: 'The record was changed since the given `updatedAt`',
   })
   async update(
-    @CurrentOrgId() orgId: string,
+    @CurrentUserId() userId: string,
     @Param('id') id: string,
     @Body() updateProfileDataDto: UpdateProfileDataDto,
   ) {
-    return this.profileDataService.update(id, orgId, updateProfileDataDto);
+    return this.profileDataService.update(id, userId, updateProfileDataDto);
   }
 
   @Post('replace/preview')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
-    summary: 'Find a text in all or chosen profile data of the organization',
+    summary: 'Find a text in all or chosen profile data of the user',
     description:
       'Shows what POST .../replace would change; stores nothing. Only text is searched, not links, emails, phones, dates or ids.',
   })
@@ -180,14 +167,13 @@ export class ProfileDataController {
   })
   @ApiResponse({
     status: 404,
-    description:
-      'The user is not a member of the organization, or a record of profileIds is not in it',
+    description: "A record of profileIds is not the user's",
   })
   async previewReplace(
-    @CurrentOrgId() orgId: string,
+    @CurrentUserId() userId: string,
     @Body() dto: ReplacePreviewDto,
   ): Promise<ReplacePreviewResultDto> {
-    return this.replaceTextService.preview(orgId, dto);
+    return this.replaceTextService.preview(userId, dto);
   }
 
   @Post('replace')
@@ -211,17 +197,17 @@ export class ProfileDataController {
     description: 'A record was changed or deleted since the preview',
   })
   async replace(
-    @CurrentOrgId() orgId: string,
+    @CurrentUserId() userId: string,
     @Body() dto: ReplaceTextDto,
   ): Promise<ReplaceResultDto> {
-    return this.replaceTextService.replace(orgId, dto);
+    return this.replaceTextService.replace(userId, dto);
   }
 
   @Post(':id/duplicate')
   @ApiOperation({
     summary: 'Duplicate a profile data record',
     description:
-      'Creates a copy in the same organization, authored by the current user. Without a title it is "<title> (copy)"; the project of the source is not copied.',
+      'Creates a copy. Without a title it is "<title> (copy)"; the project of the source is not copied.',
   })
   @ApiBody({ type: DuplicateProfileDataDto, required: false })
   @ApiResponse({
@@ -232,16 +218,15 @@ export class ProfileDataController {
   @ApiResponse({ status: 404, description: 'Profile data not found' })
   @ApiResponse({
     status: 403,
-    description: 'The organization has as many records as it may have',
+    description: 'The user has as many records as they may have',
     type: LimitReachedDto,
   })
   async duplicate(
-    @CurrentOrgId() orgId: string,
     @CurrentUserId() userId: string,
     @Param('id') id: string,
     @Body() names?: DuplicateProfileDataDto,
   ) {
-    return this.profileDataService.duplicate(id, orgId, userId, names);
+    return this.profileDataService.duplicate(id, userId, names);
   }
 
   @Delete(':id')
@@ -256,7 +241,7 @@ export class ProfileDataController {
     status: 409,
     description: 'The profile data is used by resumes',
   })
-  async remove(@CurrentOrgId() orgId: string, @Param('id') id: string) {
-    return this.profileDataService.remove(id, orgId);
+  async remove(@CurrentUserId() userId: string, @Param('id') id: string) {
+    return this.profileDataService.remove(id, userId);
   }
 }

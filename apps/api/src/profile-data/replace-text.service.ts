@@ -70,7 +70,7 @@ async function faultsOf(content: unknown): Promise<string[]> {
   );
 }
 
-/** Replaces a text in many profile data records of an organization at once. */
+/** Replaces a text in many profile data records of a user at once. */
 @Injectable()
 export class ReplaceTextService {
   constructor(private readonly prisma: PrismaService) {}
@@ -80,7 +80,7 @@ export class ReplaceTextService {
    * up to the limits of one replacement. Stores nothing.
    */
   async preview(
-    orgId: string,
+    userId: string,
     dto: ReplacePreviewDto,
   ): Promise<ReplacePreviewResultDto> {
     const options = optionsOf(dto);
@@ -88,12 +88,12 @@ export class ReplaceTextService {
     let room: number = REPLACE_LIMITS.changes;
     let after: Cursor | undefined;
     const { profileIds } = dto;
-    if (profileIds) await this.ensureAllExist(orgId, profileIds);
+    if (profileIds) await this.ensureAllExist(userId, profileIds);
 
     for (;;) {
       const rows = await this.prisma.profileData.findMany({
         where: {
-          orgId,
+          createdById: userId,
           ...(profileIds && { id: { in: profileIds } }),
           ...afterCursor(after),
         },
@@ -123,10 +123,10 @@ export class ReplaceTextService {
     }
   }
 
-  /** 404 when a record is gone or belongs to another organization. */
-  private async ensureAllExist(orgId: string, ids: string[]) {
+  /** 404 when a record is gone or belongs to another user. */
+  private async ensureAllExist(userId: string, ids: string[]) {
     const rows = await this.prisma.profileData.findMany({
-      where: { orgId, id: { in: ids } },
+      where: { createdById: userId, id: { in: ids } },
       select: { id: true },
     });
     const found = new Set(rows.map(({ id }) => id));
@@ -142,10 +142,16 @@ export class ReplaceTextService {
    * Changes the chosen values of the chosen records, all or nothing: 409 when
    * a record is gone or was changed since the preview.
    */
-  async replace(orgId: string, dto: ReplaceTextDto): Promise<ReplaceResultDto> {
+  async replace(
+    userId: string,
+    dto: ReplaceTextDto,
+  ): Promise<ReplaceResultDto> {
     const options = optionsOf(dto);
     const rows = await this.prisma.profileData.findMany({
-      where: { orgId, id: { in: dto.profiles.map(({ id }) => id) } },
+      where: {
+        createdById: userId,
+        id: { in: dto.profiles.map(({ id }) => id) },
+      },
       select: { id: true, updatedAt: true, content: true },
     });
     const stored = new Map(rows.map((row) => [row.id, row]));
@@ -193,7 +199,7 @@ export class ReplaceTextService {
         for (const { id, updatedAt, content } of updates) {
           // `updatedAt` again: the record may have changed since it was read.
           const { count } = await tx.profileData.updateMany({
-            where: { id, orgId, updatedAt },
+            where: { id, createdById: userId, updatedAt },
             data: { content },
           });
           if (count === 0) throw stale();

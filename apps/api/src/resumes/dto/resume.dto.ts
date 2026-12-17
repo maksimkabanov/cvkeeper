@@ -30,7 +30,7 @@ export class CreateResumeDto {
   title: string;
 
   @ApiProperty({
-    description: 'Profile data of the same organization the resume shows',
+    description: 'Profile data of the same user the resume shows',
   })
   @IsString()
   @IsNotEmpty()

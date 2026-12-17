@@ -71,7 +71,7 @@ export class ReplacePreviewDto extends ReplaceQueryDto {
     isArray: true,
     minItems: 1,
     maxItems: REPLACE_LIMITS.profiles,
-    description: 'Records to search; omit to search all of the organization',
+    description: 'Records to search; omit to search all of the user',
   })
   // Not IsOptional: it lets `null` through, which would search everything.
   @ValidateIf((_object, value) => value !== undefined)

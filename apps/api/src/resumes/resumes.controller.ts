@@ -14,13 +14,10 @@ import {
 import {
   ApiBearerAuth,
   ApiOperation,
-  ApiParam,
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
 import { CommonJwtAuthGuard, CurrentUserId } from '@repo/common-auth';
-import { CurrentOrgId } from '../organizations/current-org.decorator';
-import { OrgMemberGuard } from '../organizations/org-member.guard';
 import { PageQueryDto } from '../pagination/pagination';
 import {
   CreateResumeDto,
@@ -32,17 +29,8 @@ import { ResumesService } from './resumes.service';
 
 @ApiTags('resumes')
 @ApiBearerAuth()
-@ApiParam({
-  name: 'orgId',
-  type: String,
-  description: 'Organization that owns the resumes, from GET /api/orgs',
-})
-@ApiResponse({
-  status: 404,
-  description: 'The user is not a member of the organization',
-})
-@UseGuards(CommonJwtAuthGuard, OrgMemberGuard)
-@Controller('api/orgs/:orgId/resumes')
+@UseGuards(CommonJwtAuthGuard)
+@Controller('api/resumes')
 export class ResumesController {
   constructor(private readonly resumes: ResumesService) {}
 
@@ -51,37 +39,33 @@ export class ResumesController {
   @ApiResponse({ status: 201, type: ResumeDto })
   @ApiResponse({
     status: 400,
-    description: 'Invalid body, or profile data of another organization',
+    description: 'Invalid body, or profile data of another user',
   })
-  async create(
-    @CurrentOrgId() orgId: string,
-    @CurrentUserId() userId: string,
-    @Body() dto: CreateResumeDto,
-  ) {
-    return this.resumes.create(orgId, userId, dto);
+  async create(@CurrentUserId() userId: string, @Body() dto: CreateResumeDto) {
+    return this.resumes.create(userId, dto);
   }
 
   @Get()
   @ApiOperation({
-    summary: 'List resumes of the organization, newest first',
+    summary: 'List resumes of the user, newest first',
     description:
       'Paged by cursor. Items are summaries: GET /:id for the whole resume.',
   })
   @ApiResponse({ status: 200, type: ResumePageDto })
   @ApiResponse({ status: 400, description: 'Invalid limit or cursor' })
   async findPage(
-    @CurrentOrgId() orgId: string,
+    @CurrentUserId() userId: string,
     @Query() query: PageQueryDto,
   ): Promise<ResumePageDto> {
-    return this.resumes.findPage(orgId, query);
+    return this.resumes.findPage(userId, query);
   }
 
   @Get(':id')
   @ApiOperation({ summary: 'Get a resume by ID' })
   @ApiResponse({ status: 200, type: ResumeDto })
   @ApiResponse({ status: 404, description: 'Resume not found' })
-  async findOne(@CurrentOrgId() orgId: string, @Param('id') id: string) {
-    return this.resumes.findOne(id, orgId);
+  async findOne(@CurrentUserId() userId: string, @Param('id') id: string) {
+    return this.resumes.findOne(id, userId);
   }
 
   @Patch(':id')
@@ -89,27 +73,22 @@ export class ResumesController {
   @ApiResponse({ status: 200, type: ResumeDto })
   @ApiResponse({ status: 404, description: 'Resume not found' })
   async update(
-    @CurrentOrgId() orgId: string,
+    @CurrentUserId() userId: string,
     @Param('id') id: string,
     @Body() dto: UpdateResumeDto,
   ) {
-    return this.resumes.update(id, orgId, dto);
+    return this.resumes.update(id, userId, dto);
   }
 
   @Post(':id/duplicate')
   @ApiOperation({
     summary: 'Duplicate a resume',
-    description:
-      'Creates a copy in the same organization, titled "<title> (copy)", authored by the current user.',
+    description: 'Creates a copy titled "<title> (copy)".',
   })
   @ApiResponse({ status: 201, type: ResumeDto })
   @ApiResponse({ status: 404, description: 'Resume not found' })
-  async duplicate(
-    @CurrentOrgId() orgId: string,
-    @CurrentUserId() userId: string,
-    @Param('id') id: string,
-  ) {
-    return this.resumes.duplicate(id, orgId, userId);
+  async duplicate(@CurrentUserId() userId: string, @Param('id') id: string) {
+    return this.resumes.duplicate(id, userId);
   }
 
   @Delete(':id')
@@ -117,7 +96,7 @@ export class ResumesController {
   @ApiOperation({ summary: 'Delete a resume by ID' })
   @ApiResponse({ status: 200, description: 'Resume deleted' })
   @ApiResponse({ status: 404, description: 'Resume not found' })
-  async remove(@CurrentOrgId() orgId: string, @Param('id') id: string) {
-    return this.resumes.remove(id, orgId);
+  async remove(@CurrentUserId() userId: string, @Param('id') id: string) {
+    return this.resumes.remove(id, userId);
   }
 }

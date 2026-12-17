@@ -3,7 +3,7 @@ import type { ProfileDataService } from "@repo/api-client";
 /** What to find and what to put in its place. */
 export type ReplaceQuery = Required<
   Omit<
-    Parameters<typeof ProfileDataService.profileDataControllerPreviewReplace>[1],
+    Parameters<typeof ProfileDataService.profileDataControllerPreviewReplace>[0],
     "profileIds"
   >
 >;
