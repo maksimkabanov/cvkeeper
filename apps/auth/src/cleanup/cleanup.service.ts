@@ -9,11 +9,14 @@ import { reportError } from '@repo/error-reporting';
 import { PrismaService } from '../prisma.service';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+/** How long a new account may wait for its email to be confirmed. */
+export const UNVERIFIED_ACCOUNT_TTL_MS = 7 * DAY_MS;
 
 /**
- * Deletes refresh tokens and email codes a day after they stopped working, on
- * start and then once a day. Nothing reads them by then: the pause between two
- * codes is a minute. Two auth containers may both do it.
+ * Deletes refresh tokens and email codes a day after they stopped working and
+ * accounts whose email was not confirmed in a week, on start and then once a
+ * day. The day matters: the daily limits count stored codes. Two auth
+ * containers may both do it.
  */
 @Injectable()
 export class CleanupService implements OnApplicationBootstrap, OnModuleDestroy {
@@ -45,8 +48,18 @@ export class CleanupService implements OnApplicationBootstrap, OnModuleDestroy {
       await this.prisma.emailCode.deleteMany({
         where: { expiresAt: { lt: dayAgo } },
       });
+      // Never signed in, so the api holds nothing of theirs to delete
+      await this.prisma.user.deleteMany({
+        where: {
+          emailVerified: null,
+          createdAt: { lt: new Date(Date.now() - UNVERIFIED_ACCOUNT_TTL_MS) },
+        },
+      });
     } catch (error) {
-      this.logger.error('Could not delete stale tokens and codes', error);
+      this.logger.error(
+        'Could not delete stale tokens, codes and accounts',
+        error,
+      );
       reportError(error, { operation: 'delete-stale-tokens' });
     }
   }

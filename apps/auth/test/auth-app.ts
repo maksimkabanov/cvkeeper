@@ -1,0 +1,138 @@
+import { generateKeyPairSync } from 'node:crypto';
+import type { NestExpressApplication } from '@nestjs/platform-express';
+import { Test, type TestingModuleBuilder } from '@nestjs/testing';
+import * as bcrypt from 'bcrypt';
+import request from 'supertest';
+
+import { AppModule } from '../src/app.module';
+import { configureApp } from '../src/configure-app';
+import { MailMessage, MailService } from '../src/mail/mail.service';
+import { PrismaService } from '../src/prisma.service';
+import { createFakePrisma } from './fake-prisma';
+
+export const PASSWORD = 'password123';
+
+type Options = {
+  /** Environment variables besides the keys. */
+  env?: Record<string, string>;
+  /** Replaces more providers than the database and the mail. */
+  override?: (builder: TestingModuleBuilder) => TestingModuleBuilder;
+};
+
+/**
+ * Starts the whole service for the tests of one `describe`, as in production
+ * but with a database in memory and mail kept in a list. Test helper: imported
+ * only by `*.spec.ts`.
+ */
+export function useAuthApp({ env = {}, override = (b) => b }: Options = {}) {
+  const { fake, prisma } = createFakePrisma();
+  const sent: MailMessage[] = [];
+  const savedEnv = { ...process.env };
+  let app: NestExpressApplication;
+
+  beforeAll(async () => {
+    const keys = generateKeyPairSync('rsa', {
+      modulusLength: 2048,
+      publicKeyEncoding: { type: 'spki', format: 'pem' },
+      privateKeyEncoding: { type: 'pkcs8', format: 'pem' },
+    });
+    Object.assign(process.env, {
+      JWT_PUBLIC_KEY: keys.publicKey,
+      JWT_PRIVATE_KEY: keys.privateKey,
+      JWT_REFRESH_SECRET: 'test-refresh-secret',
+      ...env,
+    });
+
+    const send = (message: MailMessage) => {
+      sent.push(message);
+      return Promise.resolve();
+    };
+    const builder = Test.createTestingModule({ imports: [AppModule] })
+      .overrideProvider(PrismaService)
+      .useValue(prisma)
+      .overrideProvider(MailService)
+      .useValue({ send });
+    const moduleRef = await override(builder).compile();
+    app = configureApp(
+      moduleRef.createNestApplication<NestExpressApplication>(),
+    );
+    // Listening, so that tests can send requests in parallel
+    await app.listen(0);
+  });
+
+  afterAll(async () => {
+    await app.close();
+    process.env = savedEnv;
+  });
+
+  let lastIp = 0;
+  /** A new client address: rate limits count each one apart. */
+  const newIp = () => `203.0.113.${++lastIp}`;
+
+  const post = (
+    path: string,
+    body: object = {},
+    { ip = newIp(), cookies = [] as string[] } = {},
+  ) =>
+    request(app.getHttpServer())
+      .post(`/api/auth/${path}`)
+      .set('X-Forwarded-For', ip)
+      .set(
+        'Cookie',
+        cookies.map((cookie) => cookie.split(';')[0]),
+      )
+      .send(body);
+
+  const mailTo = (email: string) => sent.filter(({ to }) => to === email);
+
+  return {
+    fake,
+    post,
+    get: (path: string) =>
+      request(app.getHttpServer()).get(`/api/auth/${path}`),
+    mailTo,
+    /** The code of the last email to the address. */
+    codeFor: (email: string) =>
+      /\b\d{6}\b/.exec(mailTo(email).at(-1)?.text ?? '')?.[0] ?? '',
+
+    /** Lets the next code go out: moves the sent ones two minutes back. */
+    passCooldown: () => {
+      for (const row of fake.emailCode.rows) {
+        row.createdAt = new Date((row.createdAt as Date).getTime() - 120_000);
+      }
+    },
+
+    /** An account with `PASSWORD` and a confirmed email. */
+    addUser: async (email: string) =>
+      fake.user.create({
+        data: {
+          email,
+          name: 'Test User',
+          passwordHash: await bcrypt.hash(PASSWORD, 4),
+          emailVerified: new Date(),
+        },
+      }),
+
+    login: (email: string, password = PASSWORD, rememberMe = false) =>
+      post('login', { email, password, rememberMe }),
+
+    /** Signs in and returns `post` of that device, with its cookies and address. */
+    device: async (email: string, rememberMe = false) => {
+      const ip = newIp();
+      const answer = await post(
+        'login',
+        { email, password: PASSWORD, rememberMe },
+        { ip },
+      ).expect(200);
+      return (path: string, body: object = {}, cookies = cookiesOf(answer)) =>
+        post(path, body, { ip, cookies });
+    },
+  };
+}
+
+export const cookiesOf = (response: request.Response) =>
+  (response.headers['set-cookie'] as unknown as string[]) ?? [];
+
+/** A code that is not the given one. */
+export const wrong = (code: string) =>
+  code === '000000' ? '111111' : '000000';

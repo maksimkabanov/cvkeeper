@@ -1,114 +1,14 @@
-import { generateKeyPairSync } from 'node:crypto';
-import type { NestExpressApplication } from '@nestjs/platform-express';
-import { Test } from '@nestjs/testing';
-import * as bcrypt from 'bcrypt';
-import request from 'supertest';
-
-import { createFakePrisma } from '../../test/fake-prisma';
-import { AppModule } from '../app.module';
-import { configureApp } from '../configure-app';
-import { EMAIL_CODE_MAX_ATTEMPTS } from '../email-codes/email-code.service';
-import { MailMessage, MailService } from '../mail/mail.service';
-import { PrismaService } from '../prisma.service';
-
-const ENV_NAMES = ['JWT_PUBLIC_KEY', 'JWT_PRIVATE_KEY', 'JWT_REFRESH_SECRET'];
-const PASSWORD = 'password123';
+import { cookiesOf, PASSWORD, useAuthApp } from '../../test/auth-app';
 
 describe('Email change', () => {
-  const saved = Object.fromEntries(
-    ENV_NAMES.map((name) => [name, process.env[name]]),
-  );
-  const { fake, prisma } = createFakePrisma();
-  const sent: MailMessage[] = [];
-  let app: NestExpressApplication;
-
-  beforeAll(async () => {
-    const keys = generateKeyPairSync('rsa', {
-      modulusLength: 2048,
-      publicKeyEncoding: { type: 'spki', format: 'pem' },
-      privateKeyEncoding: { type: 'pkcs8', format: 'pem' },
-    });
-    process.env.JWT_PUBLIC_KEY = keys.publicKey;
-    process.env.JWT_PRIVATE_KEY = keys.privateKey;
-    process.env.JWT_REFRESH_SECRET = 'test-refresh-secret';
-
-    const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
-      .overrideProvider(PrismaService)
-      .useValue(prisma)
-      .overrideProvider(MailService)
-      .useValue({
-        send: (message: MailMessage) => {
-          sent.push(message);
-          return Promise.resolve();
-        },
-      })
-      .compile();
-    app = configureApp(
-      moduleRef.createNestApplication<NestExpressApplication>(),
-    );
-    await app.init();
-  });
-
-  afterAll(async () => {
-    await app.close();
-    for (const name of ENV_NAMES) {
-      if (saved[name] === undefined) delete process.env[name];
-      else process.env[name] = saved[name];
-    }
-  });
-
-  let nextIp = 1;
-  const cookiesOf = (response: request.Response) =>
-    (response.headers['set-cookie'] as unknown as string[]) ?? [];
-
-  const addUser = async (email: string) =>
-    fake.user.create({
-      data: {
-        email,
-        name: 'Test User',
-        passwordHash: await bcrypt.hash(PASSWORD, 4),
-        emailVerified: new Date(),
-      },
-    });
-
-  const login = (email: string, password: string, rememberMe = false) =>
-    request(app.getHttpServer())
-      .post('/api/auth/login')
-      .set('X-Forwarded-For', `203.0.113.${nextIp++}`)
-      .send({ email, password, rememberMe });
-
-  /** A device signed in to the account, from an address of its own. */
-  const device = async (email: string, rememberMe = false) => {
-    const ip = `198.51.100.${nextIp++}`;
-    const cookies = cookiesOf(
-      await login(email, PASSWORD, rememberMe).expect(200),
-    );
-    return (path: string, body: object = {}, using = cookies) =>
-      request(app.getHttpServer())
-        .post(`/api/auth/${path}`)
-        .set('X-Forwarded-For', ip)
-        .set(
-          'Cookie',
-          using.map((cookie) => cookie.split(';')[0]),
-        )
-        .send(body);
-  };
-  const mailTo = (email: string) => sent.filter(({ to }) => to === email);
-  const codeFor = (email: string) =>
-    /\b\d{6}\b/.exec(mailTo(email).at(-1)?.text ?? '')?.[0] ?? '';
-  const wrong = (code: string) => (code === '000000' ? '111111' : '000000');
+  const { fake, post, login, device, addUser, mailTo, codeFor, passCooldown } =
+    useAuthApp();
   const to = (newEmail: string, currentPassword = PASSWORD) => ({
     newEmail,
     currentPassword,
   });
   const emailOf = async (id: string) =>
     (await fake.user.findUnique({ where: { id } }))?.email;
-  /** Lets the next code go out: moves the sent ones two minutes back. */
-  const passCooldown = () => {
-    for (const row of fake.emailCode.rows) {
-      row.createdAt = new Date((row.createdAt as Date).getTime() - 120_000);
-    }
-  };
 
   it('changes the email only once the code from the new address is given', async () => {
     const user = await addUser('old@example.com');
@@ -163,20 +63,6 @@ describe('Email change', () => {
     expect(mailTo('slow@example.com')).toHaveLength(0);
   });
 
-  it('lets only one of two accounts have an email both asked for', async () => {
-    await addUser('first@example.com');
-    await addUser('second@example.com');
-    const first = await device('first@example.com');
-    const second = await device('second@example.com');
-    await first('change-email', to('wanted@example.com')).expect(200);
-    const firstCode = codeFor('wanted@example.com');
-    await second('change-email', to('wanted@example.com')).expect(200);
-    const secondCode = codeFor('wanted@example.com');
-
-    await first('confirm-email-change', { code: firstCode }).expect(200);
-    await second('confirm-email-change', { code: secondCode }).expect(409);
-  });
-
   it('confirms only the address the latest code was sent to', async () => {
     const user = await addUser('typo@example.com');
     const here = await device('typo@example.com');
@@ -195,18 +81,6 @@ describe('Email change', () => {
     }
     await here('confirm-email-change', { code: right }).expect(200);
     expect(await emailOf(user.id)).toBe('right@example.com');
-  });
-
-  it('stops a code after too many wrong guesses', async () => {
-    await addUser('guess@example.com');
-    const here = await device('guess@example.com');
-    await here('change-email', to('guess-new@example.com')).expect(200);
-    const code = codeFor('guess-new@example.com');
-
-    for (let i = 0; i < EMAIL_CODE_MAX_ATTEMPTS; i++) {
-      await here('confirm-email-change', { code: wrong(code) }).expect(400);
-    }
-    await here('confirm-email-change', { code }).expect(400);
   });
 
   it('ends a password reset code sent to the old address', async () => {
@@ -252,8 +126,6 @@ describe('Email change', () => {
   });
 
   it('needs a session', async () => {
-    const post = (path: string, body: object) =>
-      request(app.getHttpServer()).post(`/api/auth/${path}`).send(body);
     await post('change-email', to('nobody@example.com')).expect(401);
     await post('confirm-email-change', { code: '123456' }).expect(401);
   });

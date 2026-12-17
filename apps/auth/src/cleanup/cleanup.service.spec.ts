@@ -56,6 +56,23 @@ describe('CleanupService', () => {
     ]);
   });
 
+  it('deletes accounts whose email was not confirmed in a week', async () => {
+    const user = (email: string, days: number, emailVerified: Date | null) =>
+      fake.user.create({
+        data: { email, createdAt: hoursAgo(days * 24), emailVerified },
+      });
+    await user('new', 6.9, null);
+    await user('abandoned', 7.1, null);
+    await user('confirmed', 300, hoursAgo(1));
+
+    await service.deleteStale();
+
+    expect(fake.user.rows.map((row) => row.email)).toEqual([
+      'new',
+      'confirmed',
+    ]);
+  });
+
   it('reports a failure and does not reject', async () => {
     jest.spyOn(Logger.prototype, 'error').mockImplementation();
     const failure = new Error('connection refused');

@@ -361,7 +361,7 @@
         "paragraphs": [
           "We keep your data until you delete it or your account. You can delete the account on the Account page of the workspace; this removes your account, profiles and resumes right away, or within minutes if part of the service is down. Sign-in sessions and email codes are deleted within about two days after they stop working.",
           "After that, two things remain:",
-          "If you never confirmed your email and cannot sign in, write to us and we will delete the account."
+          "If you do not confirm your email after signing up, we delete the account within about eight days."
         ],
         "items": [
           "Backups, where deleted data stays for up to 6 months until they expire. We use them only to recover from a failure.",

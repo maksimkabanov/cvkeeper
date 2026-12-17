@@ -47,6 +47,7 @@
     "codeResent": "Se ha enviado un código nuevo",
     "resetTitle": "Nueva contraseña",
     "newPasswordLabel": "Nueva contraseña",
+    "passwordHint": "Te recomendamos una contraseña segura que no uses en ningún otro sitio.",
     "repeatPasswordLabel": "Repite la nueva contraseña",
     "resetButton": "Guardar contraseña",
     "backToSignIn": "Volver a iniciar sesión",
