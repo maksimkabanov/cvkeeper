@@ -11,7 +11,7 @@ import {
 } from "@mantine/core";
 import { ImageUp, Link2, Trash2 } from "lucide-react";
 import {
-  PHOTO_TYPES,
+  PHOTO_ACCEPT,
   PhotoError,
   photoToDataUrl,
   type PhotoProblem,
@@ -240,7 +240,7 @@ export function ImageField({ path, label }: FieldProps) {
         <Avatar src={value || null} size={88} radius="md" />
         <Stack gap={6}>
           <Group gap="xs">
-            <FileButton onChange={upload} accept={PHOTO_TYPES.join(",")}>
+            <FileButton onChange={upload} accept={PHOTO_ACCEPT}>
               {(props) => (
                 <Button
                   {...props}

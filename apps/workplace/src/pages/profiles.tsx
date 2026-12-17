@@ -42,6 +42,7 @@ import { LIST_SECTIONS } from "../features/profile-data/components/sections";
 import { useProfileT } from "../features/profile-data/i18n";
 import { freeTitle, profileHeading } from "../features/profile-data/model/names";
 import { summaryOf } from "../features/profile-data/model/summary";
+import { withCompactPhoto } from "../features/profile-data/model/image";
 import { resumeFile, titleForImport } from "../features/profile-data/model/transfer";
 import type { JsonResume, ProfileDataSummary } from "../features/profile-data/model/types";
 import { PrintDialog, type PrintSource } from "../features/resumes/components/print-dialog";
@@ -340,7 +341,10 @@ export function ProfilesPage() {
   const onExport = async (profile: ProfileDataSummary) => {
     try {
       const record = await ProfileDataService.profileDataControllerFindOne(profile.id);
-      const { fileName, text } = resumeFile(record.title, record.content);
+      const { fileName, text } = resumeFile(
+        record.title,
+        await withCompactPhoto(record.content as JsonResume),
+      );
       downloadText(fileName, text);
     } catch {
       fail();

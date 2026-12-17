@@ -200,9 +200,9 @@
       "replace": "Replace",
       "link": "Link",
       "remove": "Remove",
-      "hint": "PNG, JPEG or WebP up to 5 MB. Cropped to a square and saved inside the resume at 400 px.",
+      "hint": "JPEG, PNG, WebP or HEIC (iPhone) up to 20 MB. Cropped to a square and saved inside the resume at 240 px.",
       "problems": {
-        "unsupported": "{format} files are not supported: use PNG, JPEG or WebP",
+        "unsupported": "{format} files are not supported: use JPEG, PNG, WebP or HEIC",
         "tooBig": "The file is {sizeMb} MB; the limit is {maxMb} MB",
         "unreadable": "The file is damaged or is not an image",
         "cannotShrink": "Could not shrink this image enough: try a smaller one"
