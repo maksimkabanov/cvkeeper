@@ -3,7 +3,6 @@ import { Link, useLocation } from "react-router-dom";
 import { cn } from "@repo/ui/lib/utils";
 import {
   FileText,
-  LayoutDashboard,
   User,
   LayoutTemplate,
   LogOut,
@@ -18,7 +17,6 @@ type WorkplaceShellProps = {
 };
 
 const navIcons = {
-  dashboard: LayoutDashboard,
   profiles: User,
   templates: LayoutTemplate,
 } as const;
@@ -101,11 +99,6 @@ function WorkplaceLayout({ children }: WorkplaceShellProps) {
 
   const navItems = [
     {
-      route: "/editor",
-      label: t("workplace.nav.dashboard"),
-      icon: navIcons.dashboard,
-    },
-    {
       route: "/profiles",
       label: t("workplace.nav.profiles"),
       icon: navIcons.profiles,
@@ -137,8 +130,8 @@ function WorkplaceLayout({ children }: WorkplaceShellProps) {
           </div>
         </div>
 
-        {/* Phones: the three sections side by side; wider screens: a column */}
-        <nav className="grid grid-cols-3 gap-1 p-2 md:flex md:flex-col">
+        {/* Phones: the two sections side by side; wider screens: a column */}
+        <nav className="grid grid-cols-2 gap-1 p-2 md:flex md:flex-col">
           {navItems.map((item) => {
             const isActive = location.pathname.startsWith(item.route);
 

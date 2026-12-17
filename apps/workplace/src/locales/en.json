@@ -8,7 +8,6 @@
     "delete": "delete"
   },
   "nav": {
-    "main": "Main",
     "language": "Language"
   },
   "authCard": {
@@ -60,24 +59,9 @@
   "workplace": {
     "title": "Workplace",
     "nav": {
-      "dashboard": "Dashboard",
       "profiles": "Profiles",
       "templates": "Templates",
       "account": "Account"
-    },
-    "dashboard": {
-      "title": "Dashboard",
-      "description": "Central hub to manage your structured career data, modular layouts, and compiled PDF targets.",
-      "cards": {
-        "profiles": {
-          "title": "CV Profiles",
-          "description": "Manage structured JSON data. Clone variants to easily shift focus between different job descriptions."
-        },
-        "templates": {
-          "title": "Templates",
-          "description": "See how each template looks before you print your profile with it."
-        }
-      }
     },
     "profiles": {
       "title": "CV Profiles",
@@ -160,7 +144,7 @@
     "title": "This page stopped working",
     "text": "Reload it to go on. Changes you had not saved are lost.",
     "reload": "Reload the page",
-    "dashboard": "Go to the dashboard"
+    "profiles": "Go to profiles"
   },
   "unsaved": {
     "title": "Leave without saving?",

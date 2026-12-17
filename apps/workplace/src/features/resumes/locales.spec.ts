@@ -12,7 +12,7 @@ const keysOf = (value: unknown, prefix = ""): string[] =>
 
 describe("resume translations", () => {
   type Dictionary = Pick<typeof en, "resumes" | "resumeEditor" | "templates" | "print"> & {
-    workplace: Pick<(typeof en)["workplace"], "resumes" | "nav" | "dashboard">;
+    workplace: Pick<(typeof en)["workplace"], "resumes" | "nav">;
   };
   const resumeKeys = (dictionary: Dictionary) =>
     keysOf({
@@ -22,7 +22,6 @@ describe("resume translations", () => {
       print: dictionary.print,
       workplaceResumes: dictionary.workplace.resumes,
       nav: dictionary.workplace.nav,
-      dashboard: dictionary.workplace.dashboard,
     }).sort();
 
   it.each([
