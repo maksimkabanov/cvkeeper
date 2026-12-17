@@ -277,6 +277,79 @@ export class AuthService {
         });
     }
     /**
+     * Send a code to a new email of the account
+     * The email changes only with confirm-email-change. At most one code a minute (429).
+     * @param requestBody
+     * @returns any
+     * @throws ApiError
+     */
+    public static authControllerChangeEmail(
+        requestBody: {
+            /**
+             * New email; the code is sent there
+             */
+            newEmail: string;
+            /**
+             * Current password
+             */
+            currentPassword: string;
+        },
+    ): CancelablePromise<{
+        success: boolean;
+    }> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/auth/change-email',
+            body: requestBody,
+            mediaType: 'application/json',
+            errors: {
+                400: `Not an email, or already the email of the account`,
+                401: `Not signed in`,
+                403: `Wrong current password`,
+                409: `Email already registered`,
+                429: `Too many requests from this IP; try again in a minute`,
+            },
+        });
+    }
+    /**
+     * Change the email with the code sent to the new one
+     * Signs the user out on every other device and sets new cookies on this one.
+     * @param requestBody
+     * @returns any Email changed, new cookies set
+     * @throws ApiError
+     */
+    public static authControllerConfirmEmailChange(
+        requestBody: {
+            /**
+             * 6-digit code from the email
+             */
+            code: string;
+        },
+    ): CancelablePromise<{
+        user: {
+            id: string;
+            name: string;
+            email: string;
+            emailVerified?: string;
+            passwordHash?: string;
+            createdAt: string;
+            updatedAt: string;
+        };
+    }> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/auth/confirm-email-change',
+            body: requestBody,
+            mediaType: 'application/json',
+            errors: {
+                400: `Invalid or expired code`,
+                401: `Not signed in`,
+                409: `Email already registered`,
+                429: `Too many requests from this IP; try again in a minute`,
+            },
+        });
+    }
+    /**
      * Delete the account and all data of the user
      * Takes effect at once and cannot be undone. Signs the user out on every device.
      * @param requestBody

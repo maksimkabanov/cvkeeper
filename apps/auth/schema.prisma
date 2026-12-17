@@ -45,10 +45,12 @@ model RefreshToken {
 model EmailCode {
   id         String           @id @default(cuid())
   userId     String
-  /// VERIFY_EMAIL or RESET_PASSWORD (see EmailCodePurpose in src/email-codes)
+  /// VERIFY_EMAIL, RESET_PASSWORD or CHANGE_EMAIL (see EmailCodePurpose in src/email-codes)
   purpose    String
   /// @DtoHide
   codeHash   String
+  /// CHANGE_EMAIL only: where the code was sent, the email the account will get
+  newEmail   String?
   /// Wrong guesses so far; the code stops working at the limit
   attempts   Int              @default(0)
   expiresAt  DateTime

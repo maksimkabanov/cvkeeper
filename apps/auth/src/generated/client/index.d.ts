@@ -3256,6 +3256,7 @@ export namespace Prisma {
     userId: string | null
     purpose: string | null
     codeHash: string | null
+    newEmail: string | null
     attempts: number | null
     expiresAt: Date | null
     consumedAt: Date | null
@@ -3267,6 +3268,7 @@ export namespace Prisma {
     userId: string | null
     purpose: string | null
     codeHash: string | null
+    newEmail: string | null
     attempts: number | null
     expiresAt: Date | null
     consumedAt: Date | null
@@ -3278,6 +3280,7 @@ export namespace Prisma {
     userId: number
     purpose: number
     codeHash: number
+    newEmail: number
     attempts: number
     expiresAt: number
     consumedAt: number
@@ -3299,6 +3302,7 @@ export namespace Prisma {
     userId?: true
     purpose?: true
     codeHash?: true
+    newEmail?: true
     attempts?: true
     expiresAt?: true
     consumedAt?: true
@@ -3310,6 +3314,7 @@ export namespace Prisma {
     userId?: true
     purpose?: true
     codeHash?: true
+    newEmail?: true
     attempts?: true
     expiresAt?: true
     consumedAt?: true
@@ -3321,6 +3326,7 @@ export namespace Prisma {
     userId?: true
     purpose?: true
     codeHash?: true
+    newEmail?: true
     attempts?: true
     expiresAt?: true
     consumedAt?: true
@@ -3419,6 +3425,7 @@ export namespace Prisma {
     userId: string
     purpose: string
     codeHash: string
+    newEmail: string | null
     attempts: number
     expiresAt: Date
     consumedAt: Date | null
@@ -3449,6 +3456,7 @@ export namespace Prisma {
     userId?: boolean
     purpose?: boolean
     codeHash?: boolean
+    newEmail?: boolean
     attempts?: boolean
     expiresAt?: boolean
     consumedAt?: boolean
@@ -3460,6 +3468,7 @@ export namespace Prisma {
     userId?: boolean
     purpose?: boolean
     codeHash?: boolean
+    newEmail?: boolean
     attempts?: boolean
     expiresAt?: boolean
     consumedAt?: boolean
@@ -3471,6 +3480,7 @@ export namespace Prisma {
     userId?: boolean
     purpose?: boolean
     codeHash?: boolean
+    newEmail?: boolean
     attempts?: boolean
     expiresAt?: boolean
     consumedAt?: boolean
@@ -3482,13 +3492,14 @@ export namespace Prisma {
     userId?: boolean
     purpose?: boolean
     codeHash?: boolean
+    newEmail?: boolean
     attempts?: boolean
     expiresAt?: boolean
     consumedAt?: boolean
     createdAt?: boolean
   }
 
-  export type EmailCodeOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "purpose" | "codeHash" | "attempts" | "expiresAt" | "consumedAt" | "createdAt", ExtArgs["result"]["emailCode"]>
+  export type EmailCodeOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "purpose" | "codeHash" | "newEmail" | "attempts" | "expiresAt" | "consumedAt" | "createdAt", ExtArgs["result"]["emailCode"]>
 
   export type $EmailCodePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "EmailCode"
@@ -3497,13 +3508,17 @@ export namespace Prisma {
       id: string
       userId: string
       /**
-       * VERIFY_EMAIL or RESET_PASSWORD (see EmailCodePurpose in src/email-codes)
+       * VERIFY_EMAIL, RESET_PASSWORD or CHANGE_EMAIL (see EmailCodePurpose in src/email-codes)
        */
       purpose: string
       /**
        * @DtoHide
        */
       codeHash: string
+      /**
+       * CHANGE_EMAIL only: where the code was sent, the email the account will get
+       */
+      newEmail: string | null
       /**
        * Wrong guesses so far; the code stops working at the limit
        */
@@ -3938,6 +3953,7 @@ export namespace Prisma {
     readonly userId: FieldRef<"EmailCode", 'String'>
     readonly purpose: FieldRef<"EmailCode", 'String'>
     readonly codeHash: FieldRef<"EmailCode", 'String'>
+    readonly newEmail: FieldRef<"EmailCode", 'String'>
     readonly attempts: FieldRef<"EmailCode", 'Int'>
     readonly expiresAt: FieldRef<"EmailCode", 'DateTime'>
     readonly consumedAt: FieldRef<"EmailCode", 'DateTime'>
@@ -5319,6 +5335,7 @@ export namespace Prisma {
     userId: 'userId',
     purpose: 'purpose',
     codeHash: 'codeHash',
+    newEmail: 'newEmail',
     attempts: 'attempts',
     expiresAt: 'expiresAt',
     consumedAt: 'consumedAt',
@@ -5563,6 +5580,7 @@ export namespace Prisma {
     userId?: StringFilter<"EmailCode"> | string
     purpose?: StringFilter<"EmailCode"> | string
     codeHash?: StringFilter<"EmailCode"> | string
+    newEmail?: StringNullableFilter<"EmailCode"> | string | null
     attempts?: IntFilter<"EmailCode"> | number
     expiresAt?: DateTimeFilter<"EmailCode"> | Date | string
     consumedAt?: DateTimeNullableFilter<"EmailCode"> | Date | string | null
@@ -5574,6 +5592,7 @@ export namespace Prisma {
     userId?: SortOrder
     purpose?: SortOrder
     codeHash?: SortOrder
+    newEmail?: SortOrderInput | SortOrder
     attempts?: SortOrder
     expiresAt?: SortOrder
     consumedAt?: SortOrderInput | SortOrder
@@ -5588,6 +5607,7 @@ export namespace Prisma {
     userId?: StringFilter<"EmailCode"> | string
     purpose?: StringFilter<"EmailCode"> | string
     codeHash?: StringFilter<"EmailCode"> | string
+    newEmail?: StringNullableFilter<"EmailCode"> | string | null
     attempts?: IntFilter<"EmailCode"> | number
     expiresAt?: DateTimeFilter<"EmailCode"> | Date | string
     consumedAt?: DateTimeNullableFilter<"EmailCode"> | Date | string | null
@@ -5599,6 +5619,7 @@ export namespace Prisma {
     userId?: SortOrder
     purpose?: SortOrder
     codeHash?: SortOrder
+    newEmail?: SortOrderInput | SortOrder
     attempts?: SortOrder
     expiresAt?: SortOrder
     consumedAt?: SortOrderInput | SortOrder
@@ -5618,6 +5639,7 @@ export namespace Prisma {
     userId?: StringWithAggregatesFilter<"EmailCode"> | string
     purpose?: StringWithAggregatesFilter<"EmailCode"> | string
     codeHash?: StringWithAggregatesFilter<"EmailCode"> | string
+    newEmail?: StringNullableWithAggregatesFilter<"EmailCode"> | string | null
     attempts?: IntWithAggregatesFilter<"EmailCode"> | number
     expiresAt?: DateTimeWithAggregatesFilter<"EmailCode"> | Date | string
     consumedAt?: DateTimeNullableWithAggregatesFilter<"EmailCode"> | Date | string | null
@@ -5806,6 +5828,7 @@ export namespace Prisma {
     userId: string
     purpose: string
     codeHash: string
+    newEmail?: string | null
     attempts?: number
     expiresAt: Date | string
     consumedAt?: Date | string | null
@@ -5817,6 +5840,7 @@ export namespace Prisma {
     userId: string
     purpose: string
     codeHash: string
+    newEmail?: string | null
     attempts?: number
     expiresAt: Date | string
     consumedAt?: Date | string | null
@@ -5828,6 +5852,7 @@ export namespace Prisma {
     userId?: StringFieldUpdateOperationsInput | string
     purpose?: StringFieldUpdateOperationsInput | string
     codeHash?: StringFieldUpdateOperationsInput | string
+    newEmail?: NullableStringFieldUpdateOperationsInput | string | null
     attempts?: IntFieldUpdateOperationsInput | number
     expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
     consumedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -5839,6 +5864,7 @@ export namespace Prisma {
     userId?: StringFieldUpdateOperationsInput | string
     purpose?: StringFieldUpdateOperationsInput | string
     codeHash?: StringFieldUpdateOperationsInput | string
+    newEmail?: NullableStringFieldUpdateOperationsInput | string | null
     attempts?: IntFieldUpdateOperationsInput | number
     expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
     consumedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -5850,6 +5876,7 @@ export namespace Prisma {
     userId: string
     purpose: string
     codeHash: string
+    newEmail?: string | null
     attempts?: number
     expiresAt: Date | string
     consumedAt?: Date | string | null
@@ -5861,6 +5888,7 @@ export namespace Prisma {
     userId?: StringFieldUpdateOperationsInput | string
     purpose?: StringFieldUpdateOperationsInput | string
     codeHash?: StringFieldUpdateOperationsInput | string
+    newEmail?: NullableStringFieldUpdateOperationsInput | string | null
     attempts?: IntFieldUpdateOperationsInput | number
     expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
     consumedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -5872,6 +5900,7 @@ export namespace Prisma {
     userId?: StringFieldUpdateOperationsInput | string
     purpose?: StringFieldUpdateOperationsInput | string
     codeHash?: StringFieldUpdateOperationsInput | string
+    newEmail?: NullableStringFieldUpdateOperationsInput | string | null
     attempts?: IntFieldUpdateOperationsInput | number
     expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
     consumedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -6123,6 +6152,7 @@ export namespace Prisma {
     userId?: SortOrder
     purpose?: SortOrder
     codeHash?: SortOrder
+    newEmail?: SortOrder
     attempts?: SortOrder
     expiresAt?: SortOrder
     consumedAt?: SortOrder
@@ -6138,6 +6168,7 @@ export namespace Prisma {
     userId?: SortOrder
     purpose?: SortOrder
     codeHash?: SortOrder
+    newEmail?: SortOrder
     attempts?: SortOrder
     expiresAt?: SortOrder
     consumedAt?: SortOrder
@@ -6149,6 +6180,7 @@ export namespace Prisma {
     userId?: SortOrder
     purpose?: SortOrder
     codeHash?: SortOrder
+    newEmail?: SortOrder
     attempts?: SortOrder
     expiresAt?: SortOrder
     consumedAt?: SortOrder

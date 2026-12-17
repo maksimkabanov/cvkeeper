@@ -47,13 +47,25 @@ export class PasswordResetService {
       throw new BadRequestException('Invalid or expired code');
     }
 
-    await this.prisma.user.update({
-      where: { id: user.id },
-      data: {
-        passwordHash: await bcrypt.hash(dto.password, 10),
-        emailVerified: user.emailVerified ?? new Date(),
-      },
-    });
+    const passwordHash = await bcrypt.hash(dto.password, 10);
+    await this.prisma.$transaction([
+      this.prisma.user.update({
+        where: { id: user.id },
+        data: {
+          passwordHash,
+          emailVerified: user.emailVerified ?? new Date(),
+        },
+      }),
+      // An email change asked for with the old password must not go through
+      this.prisma.emailCode.updateMany({
+        where: {
+          userId: user.id,
+          purpose: EmailCodePurpose.CHANGE_EMAIL,
+          consumedAt: null,
+        },
+        data: { consumedAt: new Date() },
+      }),
+    ]);
     await this.tokens.revokeAllUserTokens(user.id);
 
     return { success: true };

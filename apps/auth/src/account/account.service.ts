@@ -6,6 +6,7 @@ import {
 import * as bcrypt from 'bcrypt';
 
 import { User } from '../generated/client';
+import { EmailCodePurpose } from '../email-codes/email-code.service';
 import { PrismaService } from '../prisma.service';
 import { TokenService } from '../tokens/token.service';
 import { AuthSession } from '../types';
@@ -66,15 +67,21 @@ export class AccountService {
         where: { userId, revokedAt: null },
         data: { revokedAt: new Date() },
       }),
+      // An email change asked for with the old password must not go through
+      this.prisma.emailCode.updateMany({
+        where: {
+          userId,
+          purpose: EmailCodePurpose.CHANGE_EMAIL,
+          consumedAt: null,
+        },
+        data: { consumedAt: new Date() },
+      }),
     ]);
     return this.tokens.createSession(user, persistent);
   }
 
   /** The signed-in user, once they have given their password. */
-  private async confirmPassword(
-    userId: string,
-    password: string,
-  ): Promise<User> {
+  async confirmPassword(userId: string, password: string): Promise<User> {
     const user = await this.prisma.user.findUnique({ where: { id: userId } });
     if (!user) {
       // The access token outlived an account deleted on another device

@@ -7,8 +7,8 @@ import {
   EmailCodeService,
 } from '../email-codes/email-code.service';
 import { User } from '../generated/client';
-import { codeEmail } from './code-emails';
-import { MailService } from './mail.service';
+import { codeEmail, emailChangedEmail } from './code-emails';
+import { MailMessage, MailService } from './mail.service';
 
 /** Issues one-time email codes and mails them to the user. */
 @Injectable()
@@ -30,9 +30,28 @@ export class CodeMailService implements OnApplicationShutdown {
     const code = await this.emailCodes.issue(user.id, purpose);
     if (!code) return;
 
-    const delivery = this.deliver(user.email, purpose, code);
-    this.sending.add(delivery);
-    void delivery.finally(() => this.sending.delete(delivery));
+    this.sendCodeTo(user.email, purpose, code);
+  }
+
+  /**
+   * Issues an email change code and sends it to the new address. Returns
+   * `false` within the resend cooldown, when nothing is sent.
+   */
+  async sendEmailChangeCode(
+    userId: string,
+    newEmail: string,
+  ): Promise<boolean> {
+    const purpose = EmailCodePurpose.CHANGE_EMAIL;
+    const code = await this.emailCodes.issue(userId, purpose, newEmail);
+    if (!code) return false;
+
+    this.sendCodeTo(newEmail, purpose, code);
+    return true;
+  }
+
+  /** Tells the old address that the account has moved to another one. */
+  sendEmailChangedNotice(oldEmail: string) {
+    this.sendInBackground(emailChangedEmail(oldEmail), 'email change notice');
   }
 
   /** Runs after the last request is answered: lets its mail go out. */
@@ -40,18 +59,25 @@ export class CodeMailService implements OnApplicationShutdown {
     await Promise.all(this.sending);
   }
 
+  private sendCodeTo(email: string, purpose: EmailCodePurpose, code: string) {
+    this.sendInBackground(
+      codeEmail(email, purpose, code, EMAIL_CODE_TTL_MS / 60_000),
+      `${purpose} code`,
+    );
+  }
+
+  private sendInBackground(message: MailMessage, label: string) {
+    const delivery = this.deliver(message, label);
+    this.sending.add(delivery);
+    void delivery.finally(() => this.sending.delete(delivery));
+  }
+
   /** A mail failure is only logged and reported; the user can ask for the code again. */
-  private async deliver(
-    email: string,
-    purpose: EmailCodePurpose,
-    code: string,
-  ) {
+  private async deliver(message: MailMessage, label: string) {
     try {
-      await this.mail.send(
-        codeEmail(email, purpose, code, EMAIL_CODE_TTL_MS / 60_000),
-      );
+      await this.mail.send(message);
     } catch (error) {
-      this.logger.error(`Failed to send ${purpose} code`, error);
+      this.logger.error(`Failed to send ${label}`, error);
       reportError(error, { operation: 'send-mail' });
     }
   }

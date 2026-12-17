@@ -13,6 +13,9 @@ export class EmailCode {
   @ApiProperty({ type: String })
   codeHash: string;
 
+  @ApiPropertyOptional({ type: String })
+  newEmail?: string;
+
   @ApiProperty({ type: Number })
   attempts: number;
 

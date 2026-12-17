@@ -1,3 +1,4 @@
+import { Prisma } from '../src/generated/client';
 import type { PrismaService } from '../src/prisma.service';
 
 /**
@@ -43,12 +44,28 @@ function apply(row: Row, data: Record<string, unknown>) {
   }
 }
 
-function table(defaults: (data: Record<string, unknown>) => Row) {
+function table(
+  defaults: (data: Record<string, unknown>) => Row,
+  unique?: string,
+) {
   const rows: Row[] = [];
+  /** The error of a unique column, when another row has the value. */
+  const violation = (data: Record<string, unknown>, self?: Row) =>
+    unique !== undefined &&
+    data[unique] !== undefined &&
+    rows.some((row) => row !== self && row[unique] === data[unique])
+      ? new Prisma.PrismaClientKnownRequestError('Unique constraint failed', {
+          code: 'P2002',
+          clientVersion: 'fake',
+        })
+      : undefined;
   return {
     rows,
-    findUnique: ({ where }: { where: Record<string, unknown> }) =>
-      Promise.resolve(rows.find((row) => matches(row, where)) ?? null),
+    /** A copy, as from a database: later updates do not reach it. */
+    findUnique: ({ where }: { where: Record<string, unknown> }) => {
+      const row = rows.find((r) => matches(r, where));
+      return Promise.resolve(row ? { ...row } : null);
+    },
     findFirst: ({
       where,
       orderBy,
@@ -66,6 +83,8 @@ function table(defaults: (data: Record<string, unknown>) => Row) {
       return Promise.resolve(found[0] ?? null);
     },
     create: ({ data }: { data: Record<string, unknown> }) => {
+      const taken = violation(data);
+      if (taken) return Promise.reject(taken);
       const row = defaults(data);
       rows.push(row);
       return Promise.resolve(row);
@@ -79,6 +98,8 @@ function table(defaults: (data: Record<string, unknown>) => Row) {
     }) => {
       const row = rows.find((r) => matches(r, where));
       if (!row) return Promise.reject(new Error('Record not found'));
+      const taken = violation(data, row);
+      if (taken) return Promise.reject(taken);
       apply(row, data);
       return Promise.resolve(row);
     },
@@ -120,13 +141,16 @@ export function createFakePrisma() {
   const now = () => new Date();
 
   const fake = {
-    user: table((data) => ({
-      id: id('user'),
-      emailVerified: null,
-      createdAt: now(),
-      updatedAt: now(),
-      ...data,
-    })),
+    user: table(
+      (data) => ({
+        id: id('user'),
+        emailVerified: null,
+        createdAt: now(),
+        updatedAt: now(),
+        ...data,
+      }),
+      'email',
+    ),
     emailCode: table((data) => ({
       id: id('code'),
       attempts: 0,

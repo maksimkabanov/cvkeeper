@@ -136,6 +136,20 @@ describe('email verification and password reset', () => {
       await expect(register(signIn)).rejects.toBeInstanceOf(ConflictException);
     });
 
+    it('creates one account when two requests register an email at once', async () => {
+      const { signIn, fake } = setup();
+
+      const results = await Promise.allSettled([
+        register(signIn),
+        register(signIn),
+      ]);
+
+      const refused = results.filter((result) => result.status === 'rejected');
+      expect(refused).toHaveLength(1);
+      expect(refused[0].reason).toBeInstanceOf(ConflictException);
+      expect(fake.user.rows).toHaveLength(1);
+    });
+
     it('still succeeds when the mail cannot be sent', async () => {
       const { signIn, send } = setup();
       send.mockRejectedValueOnce(new Error('SMTP down'));

@@ -9,6 +9,7 @@ import { HealthController } from './health.controller';
 import { PrismaService } from './prisma.service';
 import { CommonAuthModule } from '@repo/common-auth';
 import { JwtRefreshGuard, JwtRefreshStrategy } from './jwt-refresh.strategy';
+import { EmailChangeService } from './email-change/email-change.service';
 import { EmailCodeService } from './email-codes/email-code.service';
 import { CodeMailService } from './mail/code-mail.service';
 import { MailService } from './mail/mail.service';
@@ -31,6 +32,7 @@ import { TokenService } from './tokens/token.service';
     PrismaService,
     JwtRefreshStrategy,
     JwtRefreshGuard,
+    EmailChangeService,
     EmailCodeService,
     CodeMailService,
     MailService,

@@ -249,6 +249,9 @@ auth User:   + deactivatedAt?
     from the company brings the account back;
   - **deletes** it: the account and the employee's profiles are removed for good and the email is free again. The
     employee was warned of this when they joined.
+- **The employee sees the email of the company account but cannot change it:** the company chose it. `auth` refuses
+  `change-email` and `confirm-email-change` for such an account, and the Account page shows no form for it. `auth` does
+  not know of companies today, so this item must also tell it which accounts belong to one.
 - **Only the company deletes a company account:** "Delete account" is not offered to the employee, who is told
   to ask the company. Deleting the company deletes its company accounts. The privacy policy and terms describe these
   accounts before the first invitation is sent.

@@ -11,6 +11,7 @@ NestJS auth service with Prisma (port 3001). The only service that issues tokens
 - `src/tokens/token.service.ts`: issuing sessions, refresh rotation, logout, revoking all of a user's tokens.
 - `src/captcha/captcha.service.ts`: the sign-up captcha.
 - `src/account`: changing the password, deleting an account, and having `api` delete its data.
+- `src/email-change/email-change.service.ts`: changing the email with a code sent to the new one.
 - `src/cleanup/cleanup.service.ts`: deletes refresh tokens and email codes a day after they stopped working, on start and
   once a day.
 - `src/mail/code-mail.service.ts`: issuing an email code and mailing it.
@@ -36,6 +37,14 @@ Specs that exercise several services together (`src/email-flows.spec.ts`, `src/r
 - A new account must confirm its email before it gets a session: `register` only creates the user and emails a 6-digit code; `POST /api/auth/verify-email` checks it and signs in. `login` of an unverified user answers 403 and emails a fresh code.
 - `forgot-password` + `reset-password` set a new password with a code and revoke all refresh tokens.
 - `change-password` (signed in, with the current password; a wrong one gets 403) revokes all refresh tokens and gives the asking device a new session with its old "remember me" choice. Other devices are out once their access token expires (15 minutes at most).
+- `change-email` (signed in, with the current password) emails a code to the new address; `confirm-email-change` checks it,
+  changes the email and renews sessions like `change-password`. The address is stored with the code (`EmailCode.newEmail`)
+  and is the only one the code confirms. The old address gets a notice. Within the resend cooldown `change-email` answers
+  429, as the last code may have gone to another address.
+- A changed email ends all codes of the user (a reset code may lie in the old mailbox); a changed or reset password ends
+  a pending email change.
+- `User.email` is unique. A write that sets it needs `.catch(rethrowTakenEmail)` (`src/users.ts`), which answers 409: a check
+  before the write misses a parallel request.
 - Codes live in `EmailCode` (SHA-256 hash only), managed by `src/email-codes/email-code.service.ts`: 15 minutes, 5 attempts, one new code per user and purpose a minute.
 - `resend-verification` and `forgot-password` answer success whether or not the account exists; keep it that way.
 - Mail goes over SMTP (`nodemailer`, `src/mail`), configured by `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM`. Without `SMTP_HOST` the emails are only logged, and in production (`NODE_ENV=production`) the service refuses to start. Locally use Mailpit from `docker-compose.dev.yml` (SMTP on `localhost:1025`). Production (`deploy/docker-compose.yml`) sends straight to Resend's SMTP (`deploy/README.md`, Mail).
@@ -60,7 +69,7 @@ Specs that exercise several services together (`src/email-flows.spec.ts`, `src/r
 
 ## Rate limits
 
-- Public routes are rate-limited per client IP and route with `@nestjs/throttler` (`src/rate-limits.ts`): `login`, `verify-email`, `reset-password`, `change-password`, `delete-account` 10 a minute; `register`, `resend-verification`, `forgot-password` 5 a minute; over the limit they answer 429. Counters live in memory of one process.
+- Public routes are rate-limited per client IP and route with `@nestjs/throttler` (`src/rate-limits.ts`): `login`, `verify-email`, `reset-password`, `change-password`, `confirm-email-change`, `delete-account` 10 a minute; `register`, `resend-verification`, `forgot-password`, `change-email` 5 a minute; over the limit they answer 429. Counters live in memory of one process.
 - `X-Forwarded-For` is trusted from loopback and private networks (`TRUSTED_PROXIES` in `configure-app.ts`).
 
 ## Answer time

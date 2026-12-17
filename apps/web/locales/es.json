@@ -304,7 +304,7 @@
         "items": [
           "Cuenta: tu nombre, tu correo electrónico y si está confirmado. De tu contraseña, solo un hash.",
           "Perfiles y currículums: todo lo que introduces o importas, como contactos, foto, experiencia laboral y formación, y los ajustes de tus currículums.",
-          "Sesiones y códigos de un solo uso enviados por correo, en forma de hash y con sus fechas.",
+          "Sesiones y códigos de un solo uso enviados por correo, en forma de hash y con sus fechas. Mientras cambias tu email, la nueva dirección se guarda junto a su código.",
           "Registros técnicos: la hora, la dirección solicitada, el resultado y el tipo de navegador de las peticiones, y los errores. Las direcciones IP sirven para limitar los intentos de acceso; nuestro servicio de acceso las mantiene en memoria alrededor de un minuto."
         ]
       },

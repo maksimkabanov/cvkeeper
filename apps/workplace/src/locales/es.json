@@ -547,6 +547,24 @@
       "title": "Idioma de la interfaz",
       "description": "El idioma de la aplicación. El del currículum se elige al imprimirlo."
     },
+    "email": {
+      "title": "Cambiar el email",
+      "description": "Enviaremos un código a la nueva dirección. El email solo cambia cuando lo introduces. Seguirás con la sesión abierta aquí; en tus otros dispositivos se cerrará en un plazo de 15 minutos.",
+      "new": "Nuevo email",
+      "submit": "Enviar código",
+      "codeSent": "Hemos enviado un código de 6 dígitos a {email}. Es válido durante 15 minutos.",
+      "code": "Código del email",
+      "confirm": "Cambiar el email",
+      "resend": "Enviar un código nuevo",
+      "resendIn": "Código nuevo en {seconds} s",
+      "cancel": "Cancelar",
+      "same": "Este ya es tu email",
+      "invalid": "Introduce un email válido",
+      "taken": "Ya existe una cuenta con este email",
+      "invalidCode": "Código incorrecto o caducado",
+      "failed": "No se pudo cambiar el email. Inténtalo de nuevo.",
+      "done": "Email cambiado."
+    },
     "password": {
       "title": "Cambiar la contraseña",
       "description": "Seguirás con la sesión abierta aquí; en tus otros dispositivos se cerrará en un plazo de 15 minutos.",
