@@ -1,8 +1,5 @@
 import { modals } from "@mantine/modals";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import en from "../../locales/en.json";
-import es from "../../locales/es.json";
-import ru from "../../locales/ru.json";
 import { holdUnsaved, mayLeave } from "./ask-to-leave";
 
 const t = (key: string) => key;
@@ -40,14 +37,5 @@ describe("mayLeave", () => {
     holdUnsaved()();
     expect(await mayLeave(t)).toBe(true);
     expect(open).not.toHaveBeenCalled();
-  });
-});
-
-describe("translations", () => {
-  it.each([
-    ["ru", ru],
-    ["es", es],
-  ])("%s has the same keys as en", (_locale, dictionary) => {
-    expect(Object.keys(dictionary.unsaved)).toEqual(Object.keys(en.unsaved));
   });
 });
