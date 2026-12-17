@@ -147,6 +147,29 @@ describe('Entitlements', () => {
     await expect(left()).resolves.toEqual(full);
   });
 
+  it('tells a refusal in advance without counting a use', async () => {
+    const refusal = () =>
+      service.refusalOf(USER, ['profiles', 'parses', 'parseAttempts']);
+    profileData.count.mockResolvedValue(1);
+    await spend();
+    await expect(refusal()).resolves.toBeUndefined();
+    expect(usageCounter.row()?.value).toBe(1);
+
+    await spend();
+    await expect(refusal()).resolves.toMatchObject({
+      code: 'LIMIT_REACHED',
+      metric: 'parses',
+      limit: 2,
+      availableAt: WEEK_LATER.toISOString(),
+    });
+
+    profileData.count.mockResolvedValue(2);
+    await expect(refusal()).resolves.toMatchObject({
+      metric: 'profiles',
+      limit: 2,
+    });
+  });
+
   it('allows another use for one given back', async () => {
     await spend();
     await service.giveBack(tx, await spend());

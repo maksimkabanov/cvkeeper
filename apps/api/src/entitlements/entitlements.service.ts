@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type { Prisma } from '../generated/client';
 import { PrismaService } from '../prisma.service';
-import { LimitReachedException } from './limit-reached';
+import { LimitReachedDto, LimitReachedException } from './limit-reached';
 import { FlowLimit, FlowMetric, FREE_PLAN, PlanLimits } from './plans';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -31,11 +31,53 @@ export class Entitlements {
     tx: Prisma.TransactionClient,
     userId: string,
   ): Promise<void> {
+    const refusal = await this.profileRefusal(tx, userId);
+    if (refusal) throw refusal;
+  }
+
+  private async profileRefusal(
+    db: Pick<Prisma.TransactionClient, 'profileData'>,
+    userId: string,
+  ): Promise<LimitReachedException | undefined> {
     const { profiles: limit } = await this.limitsOf(userId);
-    const count = await tx.profileData.count({
+    const count = await db.profileData.count({
       where: { createdById: userId },
     });
-    if (count >= limit) throw new LimitReachedException('profiles', limit);
+    return count >= limit
+      ? new LimitReachedException('profiles', limit)
+      : undefined;
+  }
+
+  /**
+   * The refusal that something using all these metrics would get now, to show
+   * before it is tried. Counts nothing and promises nothing: the limits are
+   * enforced by `assertProfileRoom` and `spend`.
+   */
+  async refusalOf(
+    userId: string,
+    metrics: (keyof PlanLimits)[],
+  ): Promise<LimitReachedDto | undefined> {
+    for (const metric of metrics) {
+      const refusal =
+        metric === 'profiles'
+          ? await this.profileRefusal(this.prisma, userId)
+          : await this.flowRefusal(userId, metric);
+      if (refusal) return refusal.getResponse() as LimitReachedDto;
+    }
+    return undefined;
+  }
+
+  private async flowRefusal(
+    userId: string,
+    metric: FlowMetric,
+  ): Promise<LimitReachedException | undefined> {
+    const { limit, remaining, availableAt } = await this.allowance(
+      userId,
+      metric,
+    );
+    return remaining === 0
+      ? new LimitReachedException(metric, limit, availableAt)
+      : undefined;
   }
 
   /**

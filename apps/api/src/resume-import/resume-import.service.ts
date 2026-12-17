@@ -32,14 +32,21 @@ export class ResumeImportService {
   ) {}
 
   async status(userId: string): Promise<ResumeImportStatusDto> {
-    const [allowance, job] = await Promise.all([
+    const [allowance, refusal, job] = await Promise.all([
       this.entitlements.allowance(userId, 'parses'),
+      // What `ParseQueue.add` checks
+      this.entitlements.refusalOf(userId, [
+        'profiles',
+        'parses',
+        'parseAttempts',
+      ]),
       this.queue.current(userId),
     ]);
     return {
       enabled: this.extractor.enabled,
       maxFileBytes: RESUME_FILE_MAX_BYTES,
       ...allowance,
+      ...(refusal && { refusal }),
       ...(job && { job }),
     };
   }
