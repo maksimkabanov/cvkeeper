@@ -27,7 +27,8 @@ The core API: profiles (JSON Resume documents) and resumes. NestJS, Prisma, Post
   edited in between, nothing is changed.
 - **Deleted accounts.** `auth` orders the deletion through a route the gateway does not expose, with a token made for
   this purpose only. The id of the deleted user is kept, because their access token stays valid for up to 15 minutes and
-  must not create the data again.
+  must not create the data again. Usage counters are kept: they are counted under the `limitsId` of the token, which
+  a new account of the same email shares with the deleted one.
 
 ## Why it is built this way
 

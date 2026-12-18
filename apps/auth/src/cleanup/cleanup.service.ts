@@ -11,11 +11,18 @@ import { PrismaService } from '../prisma.service';
 const DAY_MS = 24 * 60 * 60 * 1000;
 /** How long a new account may wait for its email to be confirmed. */
 export const UNVERIFIED_ACCOUNT_TTL_MS = 7 * DAY_MS;
+/**
+ * How long a deleted account keeps the hash of its email, so that a new
+ * account of the email goes on with the limits used. Longer than the longest
+ * limit over time (`plans.ts` of the api), as short as that allows: the hash
+ * is personal data.
+ */
+export const DELETED_EMAIL_HASH_TTL_MS = 30 * DAY_MS;
 
 /**
  * Deletes refresh tokens and email codes a day after they stopped working and
- * accounts whose email was not confirmed in a week, on start and then once a
- * day. The day matters: the daily limits count stored codes. Two auth
+ * accounts whose email was not confirmed in a week, and forgets the email
+ * hashes of deleted accounts after 30 days, on start and then once a day. The day matters: the daily limits count stored codes. Two auth
  * containers may both do it.
  */
 @Injectable()
@@ -52,8 +59,16 @@ export class CleanupService implements OnApplicationBootstrap, OnModuleDestroy {
       await this.prisma.user.deleteMany({
         where: {
           emailVerified: null,
+          deletedAt: null,
           createdAt: { lt: new Date(Date.now() - UNVERIFIED_ACCOUNT_TTL_MS) },
         },
+      });
+      await this.prisma.user.updateMany({
+        where: {
+          emailHash: { not: null },
+          deletedAt: { lt: new Date(Date.now() - DELETED_EMAIL_HASH_TTL_MS) },
+        },
+        data: { emailHash: null },
       });
     } catch (error) {
       this.logger.error(

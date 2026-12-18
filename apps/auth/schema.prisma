@@ -15,16 +15,32 @@ generator prismaClassGenerator {
   useNullAsDefault            = "true"
 }
 
+/// An account. A deleted one keeps only its row, marked with `deletedAt`: name,
+/// email and password are cleared, so it can no longer be found or signed in
+/// to, but its limits carry over to a new account of the same email (see
+/// src/account).
 model User {
   id        String     @id @default(cuid())
   name      String
-  email     String     @unique
+  /// Empty once the account is deleted.
+  email     String?    @unique
   emailVerified DateTime?
   /// @DtoHide
   passwordHash  String?
+  /// When the account was deleted.
+  deletedAt DateTime?
+  /// Deleted accounts only: HMAC of the email the account had, to recognize it
+  /// when it signs up again. Cleared 30 days after the deletion.
+  /// @DtoHide
+  emailHash String?
+  /// Whose limits the account uses: the id of the first account of the same
+  /// email, when it was deleted before this one was made. Empty: its own.
+  limitsId  String?
 
   createdAt DateTime   @default(now())
   updatedAt DateTime   @updatedAt
+
+  @@index([emailHash])
 }
 
 model RefreshToken {

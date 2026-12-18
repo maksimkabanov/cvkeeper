@@ -163,6 +163,7 @@ exports.Prisma.JobScalarFieldEnum = {
   result: 'result',
   problem: 'problem',
   usePeriodStart: 'usePeriodStart',
+  limitsId: 'limitsId',
   attempts: 'attempts',
   lockedUntil: 'lockedUntil',
   createdById: 'createdById',

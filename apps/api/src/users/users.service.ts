@@ -33,7 +33,8 @@ export class UsersService {
   }
 
   /**
-   * Deletes everything the user owns and marks the user deleted. Safe to
+   * Deletes everything the user owns and marks the user deleted. The usage
+   * counters stay: a new account of the same email goes on with them. Safe to
    * repeat: the auth service asks again until it gets an answer.
    */
   async deleteUserData(userId: string): Promise<void> {
@@ -49,7 +50,6 @@ export class UsersService {
       await tx.resume.deleteMany({ where: { createdById: userId } });
       await tx.profileData.deleteMany({ where: { createdById: userId } });
       await tx.job.deleteMany({ where: { createdById: userId } });
-      await tx.usageCounter.deleteMany({ where: { userId } });
     });
   }
 }

@@ -72,9 +72,8 @@ describe('UsersService', () => {
       expect(resume.deleteMany).toHaveBeenCalledWith(owned);
       expect(profileData.deleteMany).toHaveBeenCalledWith(owned);
       expect(job.deleteMany).toHaveBeenCalledWith(owned);
-      expect(usageCounter.deleteMany).toHaveBeenCalledWith({
-        where: { userId: USER },
-      });
+      // A new account of the same email goes on with the limits
+      expect(usageCounter.deleteMany).not.toHaveBeenCalled();
     });
 
     it('takes the lock first, and deletes resumes before their profiles', async () => {

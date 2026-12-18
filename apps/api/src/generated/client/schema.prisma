@@ -29,21 +29,21 @@ model User {
 
   profileData ProfileData[]
   resumes     Resume[]
-  usage       UsageCounter[]
   jobs        Job[]
 }
 
 /// How much of a limit over time a user has used in the current period. One
 /// row per metric (`FlowMetric` of src/entitlements/plans.ts), started anew by
-/// the first use after the period.
+/// the first use after the period. Kept when the account is deleted, so a new
+/// account of the same email goes on with it.
 model UsageCounter {
+  /// The `limitsId` of the access token: the id of the first account of the
+  /// email, which may never have stored anything here, hence no relation.
   userId      String
   metric      String
   /// The first use of the period.
   periodStart DateTime
   value       Int
-
-  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
 
   @@id([userId, metric])
 }
@@ -119,6 +119,9 @@ model Job {
   problem        String?
   /// The period of the use the job was paid with, to give it back.
   usePeriodStart DateTime
+  /// Whose counter paid for the job (`UsageCounter.userId`); empty in jobs
+  /// of the previous release, which paid with `createdById`.
+  limitsId       String?
   /// Also tells the runs of a job apart: a run that lost its lease to a later
   /// one cannot store its answer.
   attempts       Int       @default(0)

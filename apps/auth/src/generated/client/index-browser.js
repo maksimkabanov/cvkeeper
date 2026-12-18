@@ -126,6 +126,9 @@ exports.Prisma.UserScalarFieldEnum = {
   email: 'email',
   emailVerified: 'emailVerified',
   passwordHash: 'passwordHash',
+  deletedAt: 'deletedAt',
+  emailHash: 'emailHash',
+  limitsId: 'limitsId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };

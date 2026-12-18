@@ -18,6 +18,15 @@ function matches(row: Row, where: Record<string, unknown>): boolean {
     }
     const value = row[key];
     if (condition === null) return value === null || value === undefined;
+    if (typeof condition === 'object' && 'in' in condition) {
+      return (condition as { in: unknown[] }).in.includes(value);
+    }
+    if (typeof condition === 'object' && 'not' in condition) {
+      const { not } = condition;
+      return not === null
+        ? value !== null && value !== undefined
+        : value !== not;
+    }
     if (condition instanceof Date) {
       return value instanceof Date && value.getTime() === condition.getTime();
     }
@@ -53,6 +62,8 @@ function table(
   const violation = (data: Record<string, unknown>, self?: Row) =>
     unique !== undefined &&
     data[unique] !== undefined &&
+    // As in SQL, empty values never clash
+    data[unique] !== null &&
     rows.some((row) => row !== self && row[unique] === data[unique])
       ? new Prisma.PrismaClientKnownRequestError('Unique constraint failed', {
           code: 'P2002',
@@ -71,13 +82,13 @@ function table(
       orderBy,
     }: {
       where: Record<string, unknown>;
-      orderBy?: { createdAt: 'desc' };
+      orderBy?: { createdAt: 'desc' } | { deletedAt: 'desc' };
     }) => {
       const found = rows.filter((row) => matches(row, where));
       if (orderBy) {
+        const [key] = Object.keys(orderBy);
         found.sort(
-          (a, b) =>
-            (b.createdAt as Date).getTime() - (a.createdAt as Date).getTime(),
+          (a, b) => (b[key] as Date).getTime() - (a[key] as Date).getTime(),
         );
       }
       return Promise.resolve(found[0] ?? null);
@@ -105,7 +116,8 @@ function table(
     },
     count: ({ where }: { where: Record<string, unknown> }) =>
       Promise.resolve(rows.filter((row) => matches(row, where)).length),
-    findMany: () => Promise.resolve([...rows]),
+    findMany: ({ where = {} }: { where?: Record<string, unknown> } = {}) =>
+      Promise.resolve(rows.filter((row) => matches(row, where))),
     upsert: ({
       where,
       create,
@@ -147,6 +159,9 @@ export function createFakePrisma() {
       (data) => ({
         id: id('user'),
         emailVerified: null,
+        deletedAt: null,
+        emailHash: null,
+        limitsId: null,
         createdAt: now(),
         updatedAt: now(),
         ...data,

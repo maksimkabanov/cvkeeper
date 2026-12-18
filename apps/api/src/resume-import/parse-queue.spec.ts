@@ -8,7 +8,8 @@ import type { PrismaService } from '../prisma.service';
 import type { UsersService } from '../users/users.service';
 import { ParseQueue, QUEUE_MAX } from './parse-queue';
 
-const USER = 'user-1';
+const USER = 'user-2';
+const ACCOUNT = { userId: USER, limitsId: 'user-1' };
 const PERIOD = new Date('2026-12-17T10:00:00.000Z');
 const PDF = Buffer.from('%PDF-1.7 test');
 const RUN = { id: 'job-1', attempts: 1 };
@@ -45,9 +46,13 @@ describe('ParseQueue', () => {
 
   beforeEach(() => {
     jest.resetAllMocks();
-    entitlements.spend.mockResolvedValue({ periodStart: PERIOD });
+    entitlements.spend.mockResolvedValue({
+      limitsId: ACCOUNT.limitsId,
+      periodStart: PERIOD,
+    });
     job.findUniqueOrThrow.mockResolvedValue({
       createdById: USER,
+      limitsId: ACCOUNT.limitsId,
       usePeriodStart: PERIOD,
     });
   });
@@ -56,12 +61,12 @@ describe('ParseQueue', () => {
     it('counts the reading and remembers its period', async () => {
       counts(0, 0);
 
-      await queue.add(USER, 'cv.pdf', PDF);
+      await queue.add(ACCOUNT, 'cv.pdf', PDF);
 
       expect(users.lockActive).toHaveBeenCalledWith(prisma, USER);
       expect(entitlements.spend.mock.calls).toEqual([
-        [prisma, USER, 'parses'],
-        [prisma, USER, 'parseAttempts'],
+        [prisma, ACCOUNT, 'parses'],
+        [prisma, ACCOUNT, 'parseAttempts'],
       ]);
       expect(job.create).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -71,6 +76,7 @@ describe('ParseQueue', () => {
             fileName: 'cv.pdf',
             file: new Uint8Array(PDF),
             usePeriodStart: PERIOD,
+            limitsId: ACCOUNT.limitsId,
           },
         }),
       );
@@ -79,7 +85,7 @@ describe('ParseQueue', () => {
     it('refuses a second file of the user without counting it', async () => {
       counts(1, 1);
 
-      await expect(queue.add(USER, 'cv.pdf', PDF)).rejects.toThrow(
+      await expect(queue.add(ACCOUNT, 'cv.pdf', PDF)).rejects.toThrow(
         ConflictException,
       );
       expect(entitlements.spend).not.toHaveBeenCalled();
@@ -88,7 +94,7 @@ describe('ParseQueue', () => {
     it('refuses a file when the queue is full without counting it', async () => {
       counts(0, QUEUE_MAX);
 
-      await expect(queue.add(USER, 'cv.pdf', PDF)).rejects.toThrow(
+      await expect(queue.add(ACCOUNT, 'cv.pdf', PDF)).rejects.toThrow(
         ServiceUnavailableException,
       );
       expect(entitlements.spend).not.toHaveBeenCalled();
@@ -98,7 +104,7 @@ describe('ParseQueue', () => {
       counts(0, 0);
       entitlements.spend.mockRejectedValue(new ForbiddenException());
 
-      await expect(queue.add(USER, 'cv.pdf', PDF)).rejects.toThrow(
+      await expect(queue.add(ACCOUNT, 'cv.pdf', PDF)).rejects.toThrow(
         ForbiddenException,
       );
       expect(job.create).not.toHaveBeenCalled();
@@ -134,7 +140,24 @@ describe('ParseQueue', () => {
         file: null,
       });
       expect(entitlements.giveBack).toHaveBeenCalledWith(prisma, {
-        userId: USER,
+        limitsId: ACCOUNT.limitsId,
+        metric: 'parses',
+        periodStart: PERIOD,
+      });
+    });
+
+    it('gives a job of the previous release back to its owner', async () => {
+      job.updateMany.mockResolvedValue({ count: 1 });
+      job.findUniqueOrThrow.mockResolvedValue({
+        createdById: USER,
+        limitsId: null,
+        usePeriodStart: PERIOD,
+      });
+
+      await queue.fail(RUN, 'UNREADABLE');
+
+      expect(entitlements.giveBack).toHaveBeenCalledWith(prisma, {
+        limitsId: USER,
         metric: 'parses',
         periodStart: PERIOD,
       });

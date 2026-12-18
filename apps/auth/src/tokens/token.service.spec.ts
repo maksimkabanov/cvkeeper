@@ -24,6 +24,9 @@ const createdUser = {
   name: 'Test User',
   passwordHash: 'hash',
   emailVerified: new Date(),
+  deletedAt: null,
+  emailHash: null,
+  limitsId: null,
   createdAt: new Date(),
   updatedAt: new Date(),
 };

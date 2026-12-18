@@ -528,7 +528,7 @@
           "password"
         ]
       },
-      "User": {
+      "AccountDto": {
         "type": "object",
         "properties": {
           "id": {
@@ -544,9 +544,6 @@
             "format": "date-time",
             "type": "string"
           },
-          "passwordHash": {
-            "type": "string"
-          },
           "createdAt": {
             "format": "date-time",
             "type": "string"
@@ -559,7 +556,6 @@
         "required": [
           "id",
           "name",
-          "email",
           "createdAt",
           "updatedAt"
         ]
@@ -568,7 +564,7 @@
         "type": "object",
         "properties": {
           "user": {
-            "$ref": "#/components/schemas/User"
+            "$ref": "#/components/schemas/AccountDto"
           }
         },
         "required": [

@@ -6,9 +6,9 @@ import {
   EmailCodePurpose,
   EmailCodeService,
 } from '../email-codes/email-code.service';
-import { User } from '../generated/client';
 import { codeEmail, emailChangedEmail } from './code-emails';
 import { MailMessage, MailService } from './mail.service';
+import type { ActiveUser } from '../users';
 
 /** Issues one-time email codes and mails them to the user. */
 @Injectable()
@@ -26,7 +26,7 @@ export class CodeMailService implements OnApplicationShutdown {
    * limit nothing is sent and the previous code stays valid. Does not wait for the mail server:
    * the time it takes would reveal that the account exists.
    */
-  async sendCode(user: User, purpose: EmailCodePurpose) {
+  async sendCode(user: ActiveUser, purpose: EmailCodePurpose) {
     const code = await this.emailCodes.issue(user.id, purpose);
     if (!code) return;
 

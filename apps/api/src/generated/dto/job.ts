@@ -26,6 +26,9 @@ export class Job {
   @ApiProperty({ type: Date })
   usePeriodStart: Date;
 
+  @ApiPropertyOptional({ type: String })
+  limitsId?: string;
+
   @ApiProperty({ type: Number })
   attempts: number;
 

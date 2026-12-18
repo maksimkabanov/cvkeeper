@@ -37,6 +37,11 @@ lifetimes are constants next to the code that applies them (`token-lifetimes.ts`
   mailbox.
 - Deleting an account is one transaction that also writes an `AccountDeletion` row, the order for `api` to delete its
   data, repeated until `api` confirms. A new table with user data must be added to that transaction.
+- A deleted account keeps its `User` row with `deletedAt`, without name, email and password: look users up only with
+  `findUserByEmail` and `findActiveUser` (`src/users.ts`), which never return it. What counts toward a limit (email
+  codes, counters in `api`) is kept, not deleted, so deleting an account does not start the limits anew.
+- A new account of an email whose account was deleted inherits its `limitsId`, which goes into the access token. Count
+  a new per-user limit by `limitsId`, not by `id`.
 
 ## Email codes
 

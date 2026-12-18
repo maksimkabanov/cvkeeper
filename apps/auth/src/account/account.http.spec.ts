@@ -1,6 +1,17 @@
-import { PASSWORD, useAuthApp } from '../../test/auth-app';
+import { JwtService } from '@nestjs/jwt';
+import type { Response } from 'supertest';
+
+import { cookiesOf, PASSWORD, useAuthApp } from '../../test/auth-app';
 import { CREDENTIAL_ATTEMPTS_PER_WINDOW } from '../rate-limits';
+import { EmailCodePurpose } from '../email-codes/email-code.service';
 import { AccountDeliveryService } from './account-delivery.service';
+
+/** The `limitsId` claim of the access token an answer set. */
+function limitsIdOf(answer: Response) {
+  const cookie = cookiesOf(answer).find((c) => c.startsWith('access_token='));
+  const token = cookie!.split(';')[0].slice('access_token='.length);
+  return new JwtService({}).decode<{ limitsId: string }>(token).limitsId;
+}
 
 describe('POST /api/auth/delete-account', () => {
   const deliver = jest.fn().mockResolvedValue(undefined);
@@ -17,10 +28,12 @@ describe('POST /api/auth/delete-account', () => {
     return { id, post: await auth.device(email) };
   };
 
-  it('deletes the user, their tokens and codes, and nobody else', async () => {
+  it('deletes the account, its sessions and codes, and nobody else', async () => {
     const user = await signedIn('gone@example.com');
     const other = await signedIn('stays@example.com');
-    await fake.emailCode.create({ data: { userId: user.id } });
+    await fake.emailCode.create({
+      data: { userId: user.id, newEmail: 'next@example.com' },
+    });
 
     const answer = await user
       .post('delete-account', { password: PASSWORD })
@@ -30,9 +43,28 @@ describe('POST /api/auth/delete-account', () => {
     expect(String(answer.headers['set-cookie'])).toMatch(
       /access_token=;.*refresh_token=;/,
     );
-    expect(fake.user.rows.map((row) => row.id)).toEqual([other.id]);
+    // Only the mark stays, to keep the limits it used
+    expect(fake.user.rows.find((row) => row.id === user.id)).toMatchObject({
+      deletedAt: expect.any(Date),
+      name: '',
+      email: null,
+      passwordHash: null,
+      emailHash: expect.stringMatching(/^[0-9a-f]{64}$/),
+      limitsId: user.id,
+    });
+    expect(fake.user.rows.find((row) => row.id === other.id)).toMatchObject({
+      email: 'stays@example.com',
+      deletedAt: null,
+    });
     expect(fake.refreshToken.rows.map((row) => row.userId)).toEqual([other.id]);
-    expect(fake.emailCode.rows).toEqual([]);
+    // Kept for the daily limits, but worth nothing
+    expect(fake.emailCode.rows).toEqual([
+      expect.objectContaining({
+        userId: user.id,
+        consumedAt: expect.any(Date),
+        newEmail: null,
+      }),
+    ]);
     expect(fake.accountDeletion.rows).toEqual([
       expect.objectContaining({ userId: user.id }),
     ]);
@@ -41,6 +73,10 @@ describe('POST /api/auth/delete-account', () => {
     // The old cookies are worth nothing any more
     await user.post('refresh').expect(401);
     await user.post('delete-account', { password: PASSWORD }).expect(401);
+    // Nor are the email and the password
+    await auth.login('gone@example.com').expect(401);
+    await auth.post('forgot-password', { email: 'gone@example.com' });
+    expect(auth.mailTo('gone@example.com')).toEqual([]);
   });
 
   it('answers 403 to a wrong password and deletes nothing', async () => {
@@ -63,5 +99,83 @@ describe('POST /api/auth/delete-account', () => {
       await user.post('delete-account', { password: 'guess' }).expect(403);
     }
     await user.post('delete-account', { password: PASSWORD }).expect(429);
+  });
+
+  describe('signing up again with the email of a deleted account', () => {
+    const register = (email: string, password = 'another-pass') =>
+      auth.post('register', { name: 'New Name', email, password }).expect(201);
+    const verify = async (email: string) =>
+      auth
+        .post('verify-email', { email, code: auth.codeFor(email) })
+        .expect(200);
+    const deleteAccount = async (email: string) => {
+      const user = await signedIn(email);
+      await user.post('delete-account', { password: PASSWORD }).expect(200);
+      return user.id;
+    };
+    const rowOf = (email: string) =>
+      fake.user.rows.find((row) => row.email === email)!;
+
+    it('makes a new account that goes on with the old limits', async () => {
+      const oldId = await deleteAccount('back@example.com');
+
+      await register('back@example.com');
+      const signedUp = await verify('back@example.com');
+
+      const fresh = rowOf('back@example.com');
+      expect(fresh.id).not.toBe(oldId);
+      expect(fresh).toMatchObject({ name: 'New Name', limitsId: oldId });
+      expect(signedUp.body.user).toEqual({
+        id: fresh.id,
+        name: 'New Name',
+        email: 'back@example.com',
+        emailVerified: expect.any(String),
+        createdAt: expect.any(String),
+        updatedAt: expect.any(String),
+      });
+      expect(limitsIdOf(signedUp)).toBe(oldId);
+      await auth.login('back@example.com', 'another-pass').expect(200);
+    });
+
+    it('keeps the limits of the first account over many deletions', async () => {
+      const firstId = await deleteAccount('again@example.com');
+      await register('again@example.com', PASSWORD);
+      await verify('again@example.com');
+      const secondId = rowOf('again@example.com').id;
+      const second = await auth.device('again@example.com');
+      await second('delete-account', { password: PASSWORD }).expect(200);
+
+      await register('again@example.com');
+
+      expect(secondId).not.toBe(firstId);
+      expect(rowOf('again@example.com').limitsId).toBe(firstId);
+    });
+
+    it('gives an email never deleted its own limits', async () => {
+      await register('first-time@example.com');
+      const signedUp = await verify('first-time@example.com');
+
+      const fresh = rowOf('first-time@example.com');
+      expect(fresh.limitsId).toBeNull();
+      expect(limitsIdOf(signedUp)).toBe(fresh.id);
+    });
+
+    it('counts the codes of the deleted account in the daily limit', async () => {
+      const oldId = await deleteAccount('codes@example.com');
+      for (let i = 0; i < 10; i++) {
+        await fake.emailCode.create({
+          data: {
+            userId: oldId,
+            purpose: EmailCodePurpose.VERIFY_EMAIL,
+            expiresAt: new Date(Date.now() + 60_000),
+            createdAt: new Date(Date.now() - 3_600_000),
+          },
+        });
+      }
+
+      await register('codes@example.com');
+
+      expect(auth.mailTo('codes@example.com')).toEqual([]);
+    });
   });
 });

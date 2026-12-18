@@ -322,7 +322,7 @@
         ],
         "items": [
           "Para prestar el servicio en el que te has registrado: tu cuenta, guardar tus perfiles y generar vistas previas y PDF, y leer el archivo de currículum que importes (ejecución de un contrato, artículo 6.1.b del RGPD).",
-          "Para que el servicio funcione y sea seguro: registros, límites de intentos, comprobación contra bots al registrarse y copias de seguridad (nuestro interés legítimo, artículo 6.1.f del RGPD)."
+          "Para que el servicio funcione y sea seguro: registros, límites de intentos y de uso, comprobación contra bots al registrarse y copias de seguridad (nuestro interés legítimo, artículo 6.1.f del RGPD)."
         ]
       },
       {
@@ -361,12 +361,13 @@
         "title": "Cuánto tiempo los conservamos",
         "paragraphs": [
           "Conservamos tus datos hasta que los elimines o elimines tu cuenta. Puedes eliminarla en la página Cuenta del espacio de trabajo: la cuenta, los perfiles y los currículums se borran al momento, o en unos minutos si una parte del servicio no está disponible. Las sesiones y los códigos de correo se eliminan en unos dos días desde que dejan de funcionar. Un PDF importado se elimina en cuanto se lee, normalmente en unos minutos y como máximo en un día aproximadamente; el texto leído, si no lo guardas, a los 7 días. Ninguno de los dos llega a las copias de seguridad.",
-          "Después solo queda:",
+          "Después queda:",
           "Si no confirmas tu correo después de registrarte, eliminamos la cuenta en un plazo aproximado de ocho días."
         ],
         "items": [
           "Las copias de seguridad, donde los datos eliminados permanecen hasta 6 meses, hasta que caducan. Solo las usamos para recuperarnos de un fallo.",
-          "El identificador técnico de la cuenta eliminada, sin tu nombre ni tu correo, para que no se vuelva a crear y se elimine de nuevo si restauramos una copia."
+          "El identificador técnico de la cuenta eliminada, sin tu nombre ni tu correo, para que no se vuelva a crear y se elimine de nuevo si restauramos una copia. Con él se conservan los contadores de los límites que usaste, por ejemplo cuántos archivos se leyeron esta semana, sin su contenido.",
+          "Durante 30 días, una huella irreversible de tu correo (un hash con clave secreta, del que no se puede recuperar la dirección). Si vuelves a registrarte con el mismo correo, la nueva cuenta continúa con los límites que gastó la eliminada en lugar de empezarlos de nuevo. No contiene ningún dato de la cuenta antigua."
         ]
       },
       {

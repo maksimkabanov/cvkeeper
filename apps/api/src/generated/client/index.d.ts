@@ -25,7 +25,8 @@ export type User = $Result.DefaultSelection<Prisma.$UserPayload>
  * Model UsageCounter
  * How much of a limit over time a user has used in the current period. One
  * row per metric (`FlowMetric` of src/entitlements/plans.ts), started anew by
- * the first use after the period.
+ * the first use after the period. Kept when the account is deleted, so a new
+ * account of the same email goes on with it.
  */
 export type UsageCounter = $Result.DefaultSelection<Prisma.$UsageCounterPayload>
 /**
@@ -1298,14 +1299,12 @@ export namespace Prisma {
   export type UserCountOutputType = {
     profileData: number
     resumes: number
-    usage: number
     jobs: number
   }
 
   export type UserCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     profileData?: boolean | UserCountOutputTypeCountProfileDataArgs
     resumes?: boolean | UserCountOutputTypeCountResumesArgs
-    usage?: boolean | UserCountOutputTypeCountUsageArgs
     jobs?: boolean | UserCountOutputTypeCountJobsArgs
   }
 
@@ -1332,13 +1331,6 @@ export namespace Prisma {
    */
   export type UserCountOutputTypeCountResumesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: ResumeWhereInput
-  }
-
-  /**
-   * UserCountOutputType without action
-   */
-  export type UserCountOutputTypeCountUsageArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    where?: UsageCounterWhereInput
   }
 
   /**
@@ -1534,7 +1526,6 @@ export namespace Prisma {
     deletedAt?: boolean
     profileData?: boolean | User$profileDataArgs<ExtArgs>
     resumes?: boolean | User$resumesArgs<ExtArgs>
-    usage?: boolean | User$usageArgs<ExtArgs>
     jobs?: boolean | User$jobsArgs<ExtArgs>
     _count?: boolean | UserCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["user"]>
@@ -1561,7 +1552,6 @@ export namespace Prisma {
   export type UserInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     profileData?: boolean | User$profileDataArgs<ExtArgs>
     resumes?: boolean | User$resumesArgs<ExtArgs>
-    usage?: boolean | User$usageArgs<ExtArgs>
     jobs?: boolean | User$jobsArgs<ExtArgs>
     _count?: boolean | UserCountOutputTypeDefaultArgs<ExtArgs>
   }
@@ -1573,7 +1563,6 @@ export namespace Prisma {
     objects: {
       profileData: Prisma.$ProfileDataPayload<ExtArgs>[]
       resumes: Prisma.$ResumePayload<ExtArgs>[]
-      usage: Prisma.$UsageCounterPayload<ExtArgs>[]
       jobs: Prisma.$JobPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
@@ -1979,7 +1968,6 @@ export namespace Prisma {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     profileData<T extends User$profileDataArgs<ExtArgs> = {}>(args?: Subset<T, User$profileDataArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ProfileDataPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     resumes<T extends User$resumesArgs<ExtArgs> = {}>(args?: Subset<T, User$resumesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ResumePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-    usage<T extends User$usageArgs<ExtArgs> = {}>(args?: Subset<T, User$usageArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$UsageCounterPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     jobs<T extends User$jobsArgs<ExtArgs> = {}>(args?: Subset<T, User$jobsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$JobPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -2454,30 +2442,6 @@ export namespace Prisma {
   }
 
   /**
-   * User.usage
-   */
-  export type User$usageArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the UsageCounter
-     */
-    select?: UsageCounterSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the UsageCounter
-     */
-    omit?: UsageCounterOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: UsageCounterInclude<ExtArgs> | null
-    where?: UsageCounterWhereInput
-    orderBy?: UsageCounterOrderByWithRelationInput | UsageCounterOrderByWithRelationInput[]
-    cursor?: UsageCounterWhereUniqueInput
-    take?: number
-    skip?: number
-    distinct?: UsageCounterScalarFieldEnum | UsageCounterScalarFieldEnum[]
-  }
-
-  /**
    * User.jobs
    */
   export type User$jobsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -2710,7 +2674,6 @@ export namespace Prisma {
     metric?: boolean
     periodStart?: boolean
     value?: boolean
-    user?: boolean | UserDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["usageCounter"]>
 
   export type UsageCounterSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -2718,7 +2681,6 @@ export namespace Prisma {
     metric?: boolean
     periodStart?: boolean
     value?: boolean
-    user?: boolean | UserDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["usageCounter"]>
 
   export type UsageCounterSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -2726,7 +2688,6 @@ export namespace Prisma {
     metric?: boolean
     periodStart?: boolean
     value?: boolean
-    user?: boolean | UserDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["usageCounter"]>
 
   export type UsageCounterSelectScalar = {
@@ -2737,22 +2698,15 @@ export namespace Prisma {
   }
 
   export type UsageCounterOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"userId" | "metric" | "periodStart" | "value", ExtArgs["result"]["usageCounter"]>
-  export type UsageCounterInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    user?: boolean | UserDefaultArgs<ExtArgs>
-  }
-  export type UsageCounterIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    user?: boolean | UserDefaultArgs<ExtArgs>
-  }
-  export type UsageCounterIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    user?: boolean | UserDefaultArgs<ExtArgs>
-  }
 
   export type $UsageCounterPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "UsageCounter"
-    objects: {
-      user: Prisma.$UserPayload<ExtArgs>
-    }
+    objects: {}
     scalars: $Extensions.GetPayloadResult<{
+      /**
+       * The `limitsId` of the access token: the id of the first account of the
+       * email, which may never have stored anything here, hence no relation.
+       */
       userId: string
       metric: string
       /**
@@ -3154,7 +3108,6 @@ export namespace Prisma {
    */
   export interface Prisma__UsageCounterClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
-    user<T extends UserDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserDefaultArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -3205,10 +3158,6 @@ export namespace Prisma {
      */
     omit?: UsageCounterOmit<ExtArgs> | null
     /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: UsageCounterInclude<ExtArgs> | null
-    /**
      * Filter, which UsageCounter to fetch.
      */
     where: UsageCounterWhereUniqueInput
@@ -3227,10 +3176,6 @@ export namespace Prisma {
      */
     omit?: UsageCounterOmit<ExtArgs> | null
     /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: UsageCounterInclude<ExtArgs> | null
-    /**
      * Filter, which UsageCounter to fetch.
      */
     where: UsageCounterWhereUniqueInput
@@ -3248,10 +3193,6 @@ export namespace Prisma {
      * Omit specific fields from the UsageCounter
      */
     omit?: UsageCounterOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: UsageCounterInclude<ExtArgs> | null
     /**
      * Filter, which UsageCounter to fetch.
      */
@@ -3301,10 +3242,6 @@ export namespace Prisma {
      */
     omit?: UsageCounterOmit<ExtArgs> | null
     /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: UsageCounterInclude<ExtArgs> | null
-    /**
      * Filter, which UsageCounter to fetch.
      */
     where?: UsageCounterWhereInput
@@ -3352,10 +3289,6 @@ export namespace Prisma {
      * Omit specific fields from the UsageCounter
      */
     omit?: UsageCounterOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: UsageCounterInclude<ExtArgs> | null
     /**
      * Filter, which UsageCounters to fetch.
      */
@@ -3405,10 +3338,6 @@ export namespace Prisma {
      */
     omit?: UsageCounterOmit<ExtArgs> | null
     /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: UsageCounterInclude<ExtArgs> | null
-    /**
      * The data needed to create a UsageCounter.
      */
     data: XOR<UsageCounterCreateInput, UsageCounterUncheckedCreateInput>
@@ -3442,10 +3371,6 @@ export namespace Prisma {
      */
     data: UsageCounterCreateManyInput | UsageCounterCreateManyInput[]
     skipDuplicates?: boolean
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: UsageCounterIncludeCreateManyAndReturn<ExtArgs> | null
   }
 
   /**
@@ -3460,10 +3385,6 @@ export namespace Prisma {
      * Omit specific fields from the UsageCounter
      */
     omit?: UsageCounterOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: UsageCounterInclude<ExtArgs> | null
     /**
      * The data needed to update a UsageCounter.
      */
@@ -3516,10 +3437,6 @@ export namespace Prisma {
      * Limit how many UsageCounters to update.
      */
     limit?: number
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: UsageCounterIncludeUpdateManyAndReturn<ExtArgs> | null
   }
 
   /**
@@ -3534,10 +3451,6 @@ export namespace Prisma {
      * Omit specific fields from the UsageCounter
      */
     omit?: UsageCounterOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: UsageCounterInclude<ExtArgs> | null
     /**
      * The filter to search for the UsageCounter to update in case it exists.
      */
@@ -3564,10 +3477,6 @@ export namespace Prisma {
      * Omit specific fields from the UsageCounter
      */
     omit?: UsageCounterOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: UsageCounterInclude<ExtArgs> | null
     /**
      * Filter which UsageCounter to delete.
      */
@@ -3600,10 +3509,6 @@ export namespace Prisma {
      * Omit specific fields from the UsageCounter
      */
     omit?: UsageCounterOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: UsageCounterInclude<ExtArgs> | null
   }
 
 
@@ -5873,6 +5778,7 @@ export namespace Prisma {
     file: Bytes | null
     problem: string | null
     usePeriodStart: Date | null
+    limitsId: string | null
     attempts: number | null
     lockedUntil: Date | null
     createdById: string | null
@@ -5888,6 +5794,7 @@ export namespace Prisma {
     file: Bytes | null
     problem: string | null
     usePeriodStart: Date | null
+    limitsId: string | null
     attempts: number | null
     lockedUntil: Date | null
     createdById: string | null
@@ -5904,6 +5811,7 @@ export namespace Prisma {
     result: number
     problem: number
     usePeriodStart: number
+    limitsId: number
     attempts: number
     lockedUntil: number
     createdById: number
@@ -5929,6 +5837,7 @@ export namespace Prisma {
     file?: true
     problem?: true
     usePeriodStart?: true
+    limitsId?: true
     attempts?: true
     lockedUntil?: true
     createdById?: true
@@ -5944,6 +5853,7 @@ export namespace Prisma {
     file?: true
     problem?: true
     usePeriodStart?: true
+    limitsId?: true
     attempts?: true
     lockedUntil?: true
     createdById?: true
@@ -5960,6 +5870,7 @@ export namespace Prisma {
     result?: true
     problem?: true
     usePeriodStart?: true
+    limitsId?: true
     attempts?: true
     lockedUntil?: true
     createdById?: true
@@ -6063,6 +5974,7 @@ export namespace Prisma {
     result: JsonValue | null
     problem: string | null
     usePeriodStart: Date
+    limitsId: string | null
     attempts: number
     lockedUntil: Date | null
     createdById: string
@@ -6098,6 +6010,7 @@ export namespace Prisma {
     result?: boolean
     problem?: boolean
     usePeriodStart?: boolean
+    limitsId?: boolean
     attempts?: boolean
     lockedUntil?: boolean
     createdById?: boolean
@@ -6115,6 +6028,7 @@ export namespace Prisma {
     result?: boolean
     problem?: boolean
     usePeriodStart?: boolean
+    limitsId?: boolean
     attempts?: boolean
     lockedUntil?: boolean
     createdById?: boolean
@@ -6132,6 +6046,7 @@ export namespace Prisma {
     result?: boolean
     problem?: boolean
     usePeriodStart?: boolean
+    limitsId?: boolean
     attempts?: boolean
     lockedUntil?: boolean
     createdById?: boolean
@@ -6149,6 +6064,7 @@ export namespace Prisma {
     result?: boolean
     problem?: boolean
     usePeriodStart?: boolean
+    limitsId?: boolean
     attempts?: boolean
     lockedUntil?: boolean
     createdById?: boolean
@@ -6156,7 +6072,7 @@ export namespace Prisma {
     finishedAt?: boolean
   }
 
-  export type JobOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "type" | "status" | "fileName" | "file" | "result" | "problem" | "usePeriodStart" | "attempts" | "lockedUntil" | "createdById" | "createdAt" | "finishedAt", ExtArgs["result"]["job"]>
+  export type JobOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "type" | "status" | "fileName" | "file" | "result" | "problem" | "usePeriodStart" | "limitsId" | "attempts" | "lockedUntil" | "createdById" | "createdAt" | "finishedAt", ExtArgs["result"]["job"]>
   export type JobInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     createdBy?: boolean | UserDefaultArgs<ExtArgs>
   }
@@ -6193,6 +6109,11 @@ export namespace Prisma {
        * The period of the use the job was paid with, to give it back.
        */
       usePeriodStart: Date
+      /**
+       * Whose counter paid for the job (`UsageCounter.userId`); empty in jobs
+       * of the previous release, which paid with `createdById`.
+       */
+      limitsId: string | null
       /**
        * Also tells the runs of a job apart: a run that lost its lease to a later
        * one cannot store its answer.
@@ -6638,6 +6559,7 @@ export namespace Prisma {
     readonly result: FieldRef<"Job", 'Json'>
     readonly problem: FieldRef<"Job", 'String'>
     readonly usePeriodStart: FieldRef<"Job", 'DateTime'>
+    readonly limitsId: FieldRef<"Job", 'String'>
     readonly attempts: FieldRef<"Job", 'Int'>
     readonly lockedUntil: FieldRef<"Job", 'DateTime'>
     readonly createdById: FieldRef<"Job", 'String'>
@@ -7131,6 +7053,7 @@ export namespace Prisma {
     result: 'result',
     problem: 'problem',
     usePeriodStart: 'usePeriodStart',
+    limitsId: 'limitsId',
     attempts: 'attempts',
     lockedUntil: 'lockedUntil',
     createdById: 'createdById',
@@ -7318,7 +7241,6 @@ export namespace Prisma {
     deletedAt?: DateTimeNullableFilter<"User"> | Date | string | null
     profileData?: ProfileDataListRelationFilter
     resumes?: ResumeListRelationFilter
-    usage?: UsageCounterListRelationFilter
     jobs?: JobListRelationFilter
   }
 
@@ -7328,7 +7250,6 @@ export namespace Prisma {
     deletedAt?: SortOrderInput | SortOrder
     profileData?: ProfileDataOrderByRelationAggregateInput
     resumes?: ResumeOrderByRelationAggregateInput
-    usage?: UsageCounterOrderByRelationAggregateInput
     jobs?: JobOrderByRelationAggregateInput
   }
 
@@ -7341,7 +7262,6 @@ export namespace Prisma {
     deletedAt?: DateTimeNullableFilter<"User"> | Date | string | null
     profileData?: ProfileDataListRelationFilter
     resumes?: ResumeListRelationFilter
-    usage?: UsageCounterListRelationFilter
     jobs?: JobListRelationFilter
   }, "id">
 
@@ -7371,7 +7291,6 @@ export namespace Prisma {
     metric?: StringFilter<"UsageCounter"> | string
     periodStart?: DateTimeFilter<"UsageCounter"> | Date | string
     value?: IntFilter<"UsageCounter"> | number
-    user?: XOR<UserScalarRelationFilter, UserWhereInput>
   }
 
   export type UsageCounterOrderByWithRelationInput = {
@@ -7379,7 +7298,6 @@ export namespace Prisma {
     metric?: SortOrder
     periodStart?: SortOrder
     value?: SortOrder
-    user?: UserOrderByWithRelationInput
   }
 
   export type UsageCounterWhereUniqueInput = Prisma.AtLeast<{
@@ -7391,7 +7309,6 @@ export namespace Prisma {
     metric?: StringFilter<"UsageCounter"> | string
     periodStart?: DateTimeFilter<"UsageCounter"> | Date | string
     value?: IntFilter<"UsageCounter"> | number
-    user?: XOR<UserScalarRelationFilter, UserWhereInput>
   }, "userId_metric">
 
   export type UsageCounterOrderByWithAggregationInput = {
@@ -7569,6 +7486,7 @@ export namespace Prisma {
     result?: JsonNullableFilter<"Job">
     problem?: StringNullableFilter<"Job"> | string | null
     usePeriodStart?: DateTimeFilter<"Job"> | Date | string
+    limitsId?: StringNullableFilter<"Job"> | string | null
     attempts?: IntFilter<"Job"> | number
     lockedUntil?: DateTimeNullableFilter<"Job"> | Date | string | null
     createdById?: StringFilter<"Job"> | string
@@ -7586,6 +7504,7 @@ export namespace Prisma {
     result?: SortOrderInput | SortOrder
     problem?: SortOrderInput | SortOrder
     usePeriodStart?: SortOrder
+    limitsId?: SortOrderInput | SortOrder
     attempts?: SortOrder
     lockedUntil?: SortOrderInput | SortOrder
     createdById?: SortOrder
@@ -7606,6 +7525,7 @@ export namespace Prisma {
     result?: JsonNullableFilter<"Job">
     problem?: StringNullableFilter<"Job"> | string | null
     usePeriodStart?: DateTimeFilter<"Job"> | Date | string
+    limitsId?: StringNullableFilter<"Job"> | string | null
     attempts?: IntFilter<"Job"> | number
     lockedUntil?: DateTimeNullableFilter<"Job"> | Date | string | null
     createdById?: StringFilter<"Job"> | string
@@ -7623,6 +7543,7 @@ export namespace Prisma {
     result?: SortOrderInput | SortOrder
     problem?: SortOrderInput | SortOrder
     usePeriodStart?: SortOrder
+    limitsId?: SortOrderInput | SortOrder
     attempts?: SortOrder
     lockedUntil?: SortOrderInput | SortOrder
     createdById?: SortOrder
@@ -7647,6 +7568,7 @@ export namespace Prisma {
     result?: JsonNullableWithAggregatesFilter<"Job">
     problem?: StringNullableWithAggregatesFilter<"Job"> | string | null
     usePeriodStart?: DateTimeWithAggregatesFilter<"Job"> | Date | string
+    limitsId?: StringNullableWithAggregatesFilter<"Job"> | string | null
     attempts?: IntWithAggregatesFilter<"Job"> | number
     lockedUntil?: DateTimeNullableWithAggregatesFilter<"Job"> | Date | string | null
     createdById?: StringWithAggregatesFilter<"Job"> | string
@@ -7660,7 +7582,6 @@ export namespace Prisma {
     deletedAt?: Date | string | null
     profileData?: ProfileDataCreateNestedManyWithoutCreatedByInput
     resumes?: ResumeCreateNestedManyWithoutCreatedByInput
-    usage?: UsageCounterCreateNestedManyWithoutUserInput
     jobs?: JobCreateNestedManyWithoutCreatedByInput
   }
 
@@ -7670,7 +7591,6 @@ export namespace Prisma {
     deletedAt?: Date | string | null
     profileData?: ProfileDataUncheckedCreateNestedManyWithoutCreatedByInput
     resumes?: ResumeUncheckedCreateNestedManyWithoutCreatedByInput
-    usage?: UsageCounterUncheckedCreateNestedManyWithoutUserInput
     jobs?: JobUncheckedCreateNestedManyWithoutCreatedByInput
   }
 
@@ -7680,7 +7600,6 @@ export namespace Prisma {
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     profileData?: ProfileDataUpdateManyWithoutCreatedByNestedInput
     resumes?: ResumeUpdateManyWithoutCreatedByNestedInput
-    usage?: UsageCounterUpdateManyWithoutUserNestedInput
     jobs?: JobUpdateManyWithoutCreatedByNestedInput
   }
 
@@ -7690,7 +7609,6 @@ export namespace Prisma {
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     profileData?: ProfileDataUncheckedUpdateManyWithoutCreatedByNestedInput
     resumes?: ResumeUncheckedUpdateManyWithoutCreatedByNestedInput
-    usage?: UsageCounterUncheckedUpdateManyWithoutUserNestedInput
     jobs?: JobUncheckedUpdateManyWithoutCreatedByNestedInput
   }
 
@@ -7713,10 +7631,10 @@ export namespace Prisma {
   }
 
   export type UsageCounterCreateInput = {
+    userId: string
     metric: string
     periodStart: Date | string
     value: number
-    user: UserCreateNestedOneWithoutUsageInput
   }
 
   export type UsageCounterUncheckedCreateInput = {
@@ -7727,10 +7645,10 @@ export namespace Prisma {
   }
 
   export type UsageCounterUpdateInput = {
+    userId?: StringFieldUpdateOperationsInput | string
     metric?: StringFieldUpdateOperationsInput | string
     periodStart?: DateTimeFieldUpdateOperationsInput | Date | string
     value?: IntFieldUpdateOperationsInput | number
-    user?: UserUpdateOneRequiredWithoutUsageNestedInput
   }
 
   export type UsageCounterUncheckedUpdateInput = {
@@ -7748,6 +7666,7 @@ export namespace Prisma {
   }
 
   export type UsageCounterUpdateManyMutationInput = {
+    userId?: StringFieldUpdateOperationsInput | string
     metric?: StringFieldUpdateOperationsInput | string
     periodStart?: DateTimeFieldUpdateOperationsInput | Date | string
     value?: IntFieldUpdateOperationsInput | number
@@ -7917,6 +7836,7 @@ export namespace Prisma {
     result?: NullableJsonNullValueInput | InputJsonValue
     problem?: string | null
     usePeriodStart: Date | string
+    limitsId?: string | null
     attempts?: number
     lockedUntil?: Date | string | null
     createdAt?: Date | string
@@ -7933,6 +7853,7 @@ export namespace Prisma {
     result?: NullableJsonNullValueInput | InputJsonValue
     problem?: string | null
     usePeriodStart: Date | string
+    limitsId?: string | null
     attempts?: number
     lockedUntil?: Date | string | null
     createdById: string
@@ -7949,6 +7870,7 @@ export namespace Prisma {
     result?: NullableJsonNullValueInput | InputJsonValue
     problem?: NullableStringFieldUpdateOperationsInput | string | null
     usePeriodStart?: DateTimeFieldUpdateOperationsInput | Date | string
+    limitsId?: NullableStringFieldUpdateOperationsInput | string | null
     attempts?: IntFieldUpdateOperationsInput | number
     lockedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -7965,6 +7887,7 @@ export namespace Prisma {
     result?: NullableJsonNullValueInput | InputJsonValue
     problem?: NullableStringFieldUpdateOperationsInput | string | null
     usePeriodStart?: DateTimeFieldUpdateOperationsInput | Date | string
+    limitsId?: NullableStringFieldUpdateOperationsInput | string | null
     attempts?: IntFieldUpdateOperationsInput | number
     lockedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdById?: StringFieldUpdateOperationsInput | string
@@ -7981,6 +7904,7 @@ export namespace Prisma {
     result?: NullableJsonNullValueInput | InputJsonValue
     problem?: string | null
     usePeriodStart: Date | string
+    limitsId?: string | null
     attempts?: number
     lockedUntil?: Date | string | null
     createdById: string
@@ -7997,6 +7921,7 @@ export namespace Prisma {
     result?: NullableJsonNullValueInput | InputJsonValue
     problem?: NullableStringFieldUpdateOperationsInput | string | null
     usePeriodStart?: DateTimeFieldUpdateOperationsInput | Date | string
+    limitsId?: NullableStringFieldUpdateOperationsInput | string | null
     attempts?: IntFieldUpdateOperationsInput | number
     lockedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -8012,6 +7937,7 @@ export namespace Prisma {
     result?: NullableJsonNullValueInput | InputJsonValue
     problem?: NullableStringFieldUpdateOperationsInput | string | null
     usePeriodStart?: DateTimeFieldUpdateOperationsInput | Date | string
+    limitsId?: NullableStringFieldUpdateOperationsInput | string | null
     attempts?: IntFieldUpdateOperationsInput | number
     lockedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdById?: StringFieldUpdateOperationsInput | string
@@ -8068,12 +7994,6 @@ export namespace Prisma {
     none?: ResumeWhereInput
   }
 
-  export type UsageCounterListRelationFilter = {
-    every?: UsageCounterWhereInput
-    some?: UsageCounterWhereInput
-    none?: UsageCounterWhereInput
-  }
-
   export type JobListRelationFilter = {
     every?: JobWhereInput
     some?: JobWhereInput
@@ -8090,10 +8010,6 @@ export namespace Prisma {
   }
 
   export type ResumeOrderByRelationAggregateInput = {
-    _count?: SortOrder
-  }
-
-  export type UsageCounterOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -8176,11 +8092,6 @@ export namespace Prisma {
     not?: NestedIntFilter<$PrismaModel> | number
   }
 
-  export type UserScalarRelationFilter = {
-    is?: UserWhereInput
-    isNot?: UserWhereInput
-  }
-
   export type UsageCounterUserIdMetricCompoundUniqueInput = {
     userId: string
     metric: string
@@ -8252,6 +8163,11 @@ export namespace Prisma {
     gt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
     gte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
     not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+  }
+
+  export type UserScalarRelationFilter = {
+    is?: UserWhereInput
+    isNot?: UserWhereInput
   }
 
   export type ProfileDataCountOrderByAggregateInput = {
@@ -8412,6 +8328,7 @@ export namespace Prisma {
     result?: SortOrder
     problem?: SortOrder
     usePeriodStart?: SortOrder
+    limitsId?: SortOrder
     attempts?: SortOrder
     lockedUntil?: SortOrder
     createdById?: SortOrder
@@ -8431,6 +8348,7 @@ export namespace Prisma {
     file?: SortOrder
     problem?: SortOrder
     usePeriodStart?: SortOrder
+    limitsId?: SortOrder
     attempts?: SortOrder
     lockedUntil?: SortOrder
     createdById?: SortOrder
@@ -8446,6 +8364,7 @@ export namespace Prisma {
     file?: SortOrder
     problem?: SortOrder
     usePeriodStart?: SortOrder
+    limitsId?: SortOrder
     attempts?: SortOrder
     lockedUntil?: SortOrder
     createdById?: SortOrder
@@ -8545,13 +8464,6 @@ export namespace Prisma {
     connect?: ResumeWhereUniqueInput | ResumeWhereUniqueInput[]
   }
 
-  export type UsageCounterCreateNestedManyWithoutUserInput = {
-    create?: XOR<UsageCounterCreateWithoutUserInput, UsageCounterUncheckedCreateWithoutUserInput> | UsageCounterCreateWithoutUserInput[] | UsageCounterUncheckedCreateWithoutUserInput[]
-    connectOrCreate?: UsageCounterCreateOrConnectWithoutUserInput | UsageCounterCreateOrConnectWithoutUserInput[]
-    createMany?: UsageCounterCreateManyUserInputEnvelope
-    connect?: UsageCounterWhereUniqueInput | UsageCounterWhereUniqueInput[]
-  }
-
   export type JobCreateNestedManyWithoutCreatedByInput = {
     create?: XOR<JobCreateWithoutCreatedByInput, JobUncheckedCreateWithoutCreatedByInput> | JobCreateWithoutCreatedByInput[] | JobUncheckedCreateWithoutCreatedByInput[]
     connectOrCreate?: JobCreateOrConnectWithoutCreatedByInput | JobCreateOrConnectWithoutCreatedByInput[]
@@ -8571,13 +8483,6 @@ export namespace Prisma {
     connectOrCreate?: ResumeCreateOrConnectWithoutCreatedByInput | ResumeCreateOrConnectWithoutCreatedByInput[]
     createMany?: ResumeCreateManyCreatedByInputEnvelope
     connect?: ResumeWhereUniqueInput | ResumeWhereUniqueInput[]
-  }
-
-  export type UsageCounterUncheckedCreateNestedManyWithoutUserInput = {
-    create?: XOR<UsageCounterCreateWithoutUserInput, UsageCounterUncheckedCreateWithoutUserInput> | UsageCounterCreateWithoutUserInput[] | UsageCounterUncheckedCreateWithoutUserInput[]
-    connectOrCreate?: UsageCounterCreateOrConnectWithoutUserInput | UsageCounterCreateOrConnectWithoutUserInput[]
-    createMany?: UsageCounterCreateManyUserInputEnvelope
-    connect?: UsageCounterWhereUniqueInput | UsageCounterWhereUniqueInput[]
   }
 
   export type JobUncheckedCreateNestedManyWithoutCreatedByInput = {
@@ -8627,20 +8532,6 @@ export namespace Prisma {
     deleteMany?: ResumeScalarWhereInput | ResumeScalarWhereInput[]
   }
 
-  export type UsageCounterUpdateManyWithoutUserNestedInput = {
-    create?: XOR<UsageCounterCreateWithoutUserInput, UsageCounterUncheckedCreateWithoutUserInput> | UsageCounterCreateWithoutUserInput[] | UsageCounterUncheckedCreateWithoutUserInput[]
-    connectOrCreate?: UsageCounterCreateOrConnectWithoutUserInput | UsageCounterCreateOrConnectWithoutUserInput[]
-    upsert?: UsageCounterUpsertWithWhereUniqueWithoutUserInput | UsageCounterUpsertWithWhereUniqueWithoutUserInput[]
-    createMany?: UsageCounterCreateManyUserInputEnvelope
-    set?: UsageCounterWhereUniqueInput | UsageCounterWhereUniqueInput[]
-    disconnect?: UsageCounterWhereUniqueInput | UsageCounterWhereUniqueInput[]
-    delete?: UsageCounterWhereUniqueInput | UsageCounterWhereUniqueInput[]
-    connect?: UsageCounterWhereUniqueInput | UsageCounterWhereUniqueInput[]
-    update?: UsageCounterUpdateWithWhereUniqueWithoutUserInput | UsageCounterUpdateWithWhereUniqueWithoutUserInput[]
-    updateMany?: UsageCounterUpdateManyWithWhereWithoutUserInput | UsageCounterUpdateManyWithWhereWithoutUserInput[]
-    deleteMany?: UsageCounterScalarWhereInput | UsageCounterScalarWhereInput[]
-  }
-
   export type JobUpdateManyWithoutCreatedByNestedInput = {
     create?: XOR<JobCreateWithoutCreatedByInput, JobUncheckedCreateWithoutCreatedByInput> | JobCreateWithoutCreatedByInput[] | JobUncheckedCreateWithoutCreatedByInput[]
     connectOrCreate?: JobCreateOrConnectWithoutCreatedByInput | JobCreateOrConnectWithoutCreatedByInput[]
@@ -8683,20 +8574,6 @@ export namespace Prisma {
     deleteMany?: ResumeScalarWhereInput | ResumeScalarWhereInput[]
   }
 
-  export type UsageCounterUncheckedUpdateManyWithoutUserNestedInput = {
-    create?: XOR<UsageCounterCreateWithoutUserInput, UsageCounterUncheckedCreateWithoutUserInput> | UsageCounterCreateWithoutUserInput[] | UsageCounterUncheckedCreateWithoutUserInput[]
-    connectOrCreate?: UsageCounterCreateOrConnectWithoutUserInput | UsageCounterCreateOrConnectWithoutUserInput[]
-    upsert?: UsageCounterUpsertWithWhereUniqueWithoutUserInput | UsageCounterUpsertWithWhereUniqueWithoutUserInput[]
-    createMany?: UsageCounterCreateManyUserInputEnvelope
-    set?: UsageCounterWhereUniqueInput | UsageCounterWhereUniqueInput[]
-    disconnect?: UsageCounterWhereUniqueInput | UsageCounterWhereUniqueInput[]
-    delete?: UsageCounterWhereUniqueInput | UsageCounterWhereUniqueInput[]
-    connect?: UsageCounterWhereUniqueInput | UsageCounterWhereUniqueInput[]
-    update?: UsageCounterUpdateWithWhereUniqueWithoutUserInput | UsageCounterUpdateWithWhereUniqueWithoutUserInput[]
-    updateMany?: UsageCounterUpdateManyWithWhereWithoutUserInput | UsageCounterUpdateManyWithWhereWithoutUserInput[]
-    deleteMany?: UsageCounterScalarWhereInput | UsageCounterScalarWhereInput[]
-  }
-
   export type JobUncheckedUpdateManyWithoutCreatedByNestedInput = {
     create?: XOR<JobCreateWithoutCreatedByInput, JobUncheckedCreateWithoutCreatedByInput> | JobCreateWithoutCreatedByInput[] | JobUncheckedCreateWithoutCreatedByInput[]
     connectOrCreate?: JobCreateOrConnectWithoutCreatedByInput | JobCreateOrConnectWithoutCreatedByInput[]
@@ -8711,26 +8588,12 @@ export namespace Prisma {
     deleteMany?: JobScalarWhereInput | JobScalarWhereInput[]
   }
 
-  export type UserCreateNestedOneWithoutUsageInput = {
-    create?: XOR<UserCreateWithoutUsageInput, UserUncheckedCreateWithoutUsageInput>
-    connectOrCreate?: UserCreateOrConnectWithoutUsageInput
-    connect?: UserWhereUniqueInput
-  }
-
   export type IntFieldUpdateOperationsInput = {
     set?: number
     increment?: number
     decrement?: number
     multiply?: number
     divide?: number
-  }
-
-  export type UserUpdateOneRequiredWithoutUsageNestedInput = {
-    create?: XOR<UserCreateWithoutUsageInput, UserUncheckedCreateWithoutUsageInput>
-    connectOrCreate?: UserCreateOrConnectWithoutUsageInput
-    upsert?: UserUpsertWithoutUsageInput
-    connect?: UserWhereUniqueInput
-    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutUsageInput, UserUpdateWithoutUsageInput>, UserUncheckedUpdateWithoutUsageInput>
   }
 
   export type UserCreateNestedOneWithoutProfileDataInput = {
@@ -9165,28 +9028,6 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
-  export type UsageCounterCreateWithoutUserInput = {
-    metric: string
-    periodStart: Date | string
-    value: number
-  }
-
-  export type UsageCounterUncheckedCreateWithoutUserInput = {
-    metric: string
-    periodStart: Date | string
-    value: number
-  }
-
-  export type UsageCounterCreateOrConnectWithoutUserInput = {
-    where: UsageCounterWhereUniqueInput
-    create: XOR<UsageCounterCreateWithoutUserInput, UsageCounterUncheckedCreateWithoutUserInput>
-  }
-
-  export type UsageCounterCreateManyUserInputEnvelope = {
-    data: UsageCounterCreateManyUserInput | UsageCounterCreateManyUserInput[]
-    skipDuplicates?: boolean
-  }
-
   export type JobCreateWithoutCreatedByInput = {
     id?: string
     type: $Enums.JobType
@@ -9196,6 +9037,7 @@ export namespace Prisma {
     result?: NullableJsonNullValueInput | InputJsonValue
     problem?: string | null
     usePeriodStart: Date | string
+    limitsId?: string | null
     attempts?: number
     lockedUntil?: Date | string | null
     createdAt?: Date | string
@@ -9211,6 +9053,7 @@ export namespace Prisma {
     result?: NullableJsonNullValueInput | InputJsonValue
     problem?: string | null
     usePeriodStart: Date | string
+    limitsId?: string | null
     attempts?: number
     lockedUntil?: Date | string | null
     createdAt?: Date | string
@@ -9286,32 +9129,6 @@ export namespace Prisma {
     updatedAt?: DateTimeFilter<"Resume"> | Date | string
   }
 
-  export type UsageCounterUpsertWithWhereUniqueWithoutUserInput = {
-    where: UsageCounterWhereUniqueInput
-    update: XOR<UsageCounterUpdateWithoutUserInput, UsageCounterUncheckedUpdateWithoutUserInput>
-    create: XOR<UsageCounterCreateWithoutUserInput, UsageCounterUncheckedCreateWithoutUserInput>
-  }
-
-  export type UsageCounterUpdateWithWhereUniqueWithoutUserInput = {
-    where: UsageCounterWhereUniqueInput
-    data: XOR<UsageCounterUpdateWithoutUserInput, UsageCounterUncheckedUpdateWithoutUserInput>
-  }
-
-  export type UsageCounterUpdateManyWithWhereWithoutUserInput = {
-    where: UsageCounterScalarWhereInput
-    data: XOR<UsageCounterUpdateManyMutationInput, UsageCounterUncheckedUpdateManyWithoutUserInput>
-  }
-
-  export type UsageCounterScalarWhereInput = {
-    AND?: UsageCounterScalarWhereInput | UsageCounterScalarWhereInput[]
-    OR?: UsageCounterScalarWhereInput[]
-    NOT?: UsageCounterScalarWhereInput | UsageCounterScalarWhereInput[]
-    userId?: StringFilter<"UsageCounter"> | string
-    metric?: StringFilter<"UsageCounter"> | string
-    periodStart?: DateTimeFilter<"UsageCounter"> | Date | string
-    value?: IntFilter<"UsageCounter"> | number
-  }
-
   export type JobUpsertWithWhereUniqueWithoutCreatedByInput = {
     where: JobWhereUniqueInput
     update: XOR<JobUpdateWithoutCreatedByInput, JobUncheckedUpdateWithoutCreatedByInput>
@@ -9340,6 +9157,7 @@ export namespace Prisma {
     result?: JsonNullableFilter<"Job">
     problem?: StringNullableFilter<"Job"> | string | null
     usePeriodStart?: DateTimeFilter<"Job"> | Date | string
+    limitsId?: StringNullableFilter<"Job"> | string | null
     attempts?: IntFilter<"Job"> | number
     lockedUntil?: DateTimeNullableFilter<"Job"> | Date | string | null
     createdById?: StringFilter<"Job"> | string
@@ -9347,64 +9165,11 @@ export namespace Prisma {
     finishedAt?: DateTimeNullableFilter<"Job"> | Date | string | null
   }
 
-  export type UserCreateWithoutUsageInput = {
-    id: string
-    createdAt?: Date | string
-    deletedAt?: Date | string | null
-    profileData?: ProfileDataCreateNestedManyWithoutCreatedByInput
-    resumes?: ResumeCreateNestedManyWithoutCreatedByInput
-    jobs?: JobCreateNestedManyWithoutCreatedByInput
-  }
-
-  export type UserUncheckedCreateWithoutUsageInput = {
-    id: string
-    createdAt?: Date | string
-    deletedAt?: Date | string | null
-    profileData?: ProfileDataUncheckedCreateNestedManyWithoutCreatedByInput
-    resumes?: ResumeUncheckedCreateNestedManyWithoutCreatedByInput
-    jobs?: JobUncheckedCreateNestedManyWithoutCreatedByInput
-  }
-
-  export type UserCreateOrConnectWithoutUsageInput = {
-    where: UserWhereUniqueInput
-    create: XOR<UserCreateWithoutUsageInput, UserUncheckedCreateWithoutUsageInput>
-  }
-
-  export type UserUpsertWithoutUsageInput = {
-    update: XOR<UserUpdateWithoutUsageInput, UserUncheckedUpdateWithoutUsageInput>
-    create: XOR<UserCreateWithoutUsageInput, UserUncheckedCreateWithoutUsageInput>
-    where?: UserWhereInput
-  }
-
-  export type UserUpdateToOneWithWhereWithoutUsageInput = {
-    where?: UserWhereInput
-    data: XOR<UserUpdateWithoutUsageInput, UserUncheckedUpdateWithoutUsageInput>
-  }
-
-  export type UserUpdateWithoutUsageInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    profileData?: ProfileDataUpdateManyWithoutCreatedByNestedInput
-    resumes?: ResumeUpdateManyWithoutCreatedByNestedInput
-    jobs?: JobUpdateManyWithoutCreatedByNestedInput
-  }
-
-  export type UserUncheckedUpdateWithoutUsageInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    profileData?: ProfileDataUncheckedUpdateManyWithoutCreatedByNestedInput
-    resumes?: ResumeUncheckedUpdateManyWithoutCreatedByNestedInput
-    jobs?: JobUncheckedUpdateManyWithoutCreatedByNestedInput
-  }
-
   export type UserCreateWithoutProfileDataInput = {
     id: string
     createdAt?: Date | string
     deletedAt?: Date | string | null
     resumes?: ResumeCreateNestedManyWithoutCreatedByInput
-    usage?: UsageCounterCreateNestedManyWithoutUserInput
     jobs?: JobCreateNestedManyWithoutCreatedByInput
   }
 
@@ -9413,7 +9178,6 @@ export namespace Prisma {
     createdAt?: Date | string
     deletedAt?: Date | string | null
     resumes?: ResumeUncheckedCreateNestedManyWithoutCreatedByInput
-    usage?: UsageCounterUncheckedCreateNestedManyWithoutUserInput
     jobs?: JobUncheckedCreateNestedManyWithoutCreatedByInput
   }
 
@@ -9468,7 +9232,6 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     resumes?: ResumeUpdateManyWithoutCreatedByNestedInput
-    usage?: UsageCounterUpdateManyWithoutUserNestedInput
     jobs?: JobUpdateManyWithoutCreatedByNestedInput
   }
 
@@ -9477,7 +9240,6 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     resumes?: ResumeUncheckedUpdateManyWithoutCreatedByNestedInput
-    usage?: UsageCounterUncheckedUpdateManyWithoutUserNestedInput
     jobs?: JobUncheckedUpdateManyWithoutCreatedByNestedInput
   }
 
@@ -9502,7 +9264,6 @@ export namespace Prisma {
     createdAt?: Date | string
     deletedAt?: Date | string | null
     profileData?: ProfileDataCreateNestedManyWithoutCreatedByInput
-    usage?: UsageCounterCreateNestedManyWithoutUserInput
     jobs?: JobCreateNestedManyWithoutCreatedByInput
   }
 
@@ -9511,7 +9272,6 @@ export namespace Prisma {
     createdAt?: Date | string
     deletedAt?: Date | string | null
     profileData?: ProfileDataUncheckedCreateNestedManyWithoutCreatedByInput
-    usage?: UsageCounterUncheckedCreateNestedManyWithoutUserInput
     jobs?: JobUncheckedCreateNestedManyWithoutCreatedByInput
   }
 
@@ -9561,7 +9321,6 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     profileData?: ProfileDataUpdateManyWithoutCreatedByNestedInput
-    usage?: UsageCounterUpdateManyWithoutUserNestedInput
     jobs?: JobUpdateManyWithoutCreatedByNestedInput
   }
 
@@ -9570,7 +9329,6 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     profileData?: ProfileDataUncheckedUpdateManyWithoutCreatedByNestedInput
-    usage?: UsageCounterUncheckedUpdateManyWithoutUserNestedInput
     jobs?: JobUncheckedUpdateManyWithoutCreatedByNestedInput
   }
 
@@ -9611,7 +9369,6 @@ export namespace Prisma {
     deletedAt?: Date | string | null
     profileData?: ProfileDataCreateNestedManyWithoutCreatedByInput
     resumes?: ResumeCreateNestedManyWithoutCreatedByInput
-    usage?: UsageCounterCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutJobsInput = {
@@ -9620,7 +9377,6 @@ export namespace Prisma {
     deletedAt?: Date | string | null
     profileData?: ProfileDataUncheckedCreateNestedManyWithoutCreatedByInput
     resumes?: ResumeUncheckedCreateNestedManyWithoutCreatedByInput
-    usage?: UsageCounterUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutJobsInput = {
@@ -9645,7 +9401,6 @@ export namespace Prisma {
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     profileData?: ProfileDataUpdateManyWithoutCreatedByNestedInput
     resumes?: ResumeUpdateManyWithoutCreatedByNestedInput
-    usage?: UsageCounterUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutJobsInput = {
@@ -9654,7 +9409,6 @@ export namespace Prisma {
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     profileData?: ProfileDataUncheckedUpdateManyWithoutCreatedByNestedInput
     resumes?: ResumeUncheckedUpdateManyWithoutCreatedByNestedInput
-    usage?: UsageCounterUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type ProfileDataCreateManyCreatedByInput = {
@@ -9676,12 +9430,6 @@ export namespace Prisma {
     updatedAt?: Date | string
   }
 
-  export type UsageCounterCreateManyUserInput = {
-    metric: string
-    periodStart: Date | string
-    value: number
-  }
-
   export type JobCreateManyCreatedByInput = {
     id?: string
     type: $Enums.JobType
@@ -9691,6 +9439,7 @@ export namespace Prisma {
     result?: NullableJsonNullValueInput | InputJsonValue
     problem?: string | null
     usePeriodStart: Date | string
+    limitsId?: string | null
     attempts?: number
     lockedUntil?: Date | string | null
     createdAt?: Date | string
@@ -9756,24 +9505,6 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
-  export type UsageCounterUpdateWithoutUserInput = {
-    metric?: StringFieldUpdateOperationsInput | string
-    periodStart?: DateTimeFieldUpdateOperationsInput | Date | string
-    value?: IntFieldUpdateOperationsInput | number
-  }
-
-  export type UsageCounterUncheckedUpdateWithoutUserInput = {
-    metric?: StringFieldUpdateOperationsInput | string
-    periodStart?: DateTimeFieldUpdateOperationsInput | Date | string
-    value?: IntFieldUpdateOperationsInput | number
-  }
-
-  export type UsageCounterUncheckedUpdateManyWithoutUserInput = {
-    metric?: StringFieldUpdateOperationsInput | string
-    periodStart?: DateTimeFieldUpdateOperationsInput | Date | string
-    value?: IntFieldUpdateOperationsInput | number
-  }
-
   export type JobUpdateWithoutCreatedByInput = {
     id?: StringFieldUpdateOperationsInput | string
     type?: EnumJobTypeFieldUpdateOperationsInput | $Enums.JobType
@@ -9783,6 +9514,7 @@ export namespace Prisma {
     result?: NullableJsonNullValueInput | InputJsonValue
     problem?: NullableStringFieldUpdateOperationsInput | string | null
     usePeriodStart?: DateTimeFieldUpdateOperationsInput | Date | string
+    limitsId?: NullableStringFieldUpdateOperationsInput | string | null
     attempts?: IntFieldUpdateOperationsInput | number
     lockedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -9798,6 +9530,7 @@ export namespace Prisma {
     result?: NullableJsonNullValueInput | InputJsonValue
     problem?: NullableStringFieldUpdateOperationsInput | string | null
     usePeriodStart?: DateTimeFieldUpdateOperationsInput | Date | string
+    limitsId?: NullableStringFieldUpdateOperationsInput | string | null
     attempts?: IntFieldUpdateOperationsInput | number
     lockedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -9813,6 +9546,7 @@ export namespace Prisma {
     result?: NullableJsonNullValueInput | InputJsonValue
     problem?: NullableStringFieldUpdateOperationsInput | string | null
     usePeriodStart?: DateTimeFieldUpdateOperationsInput | Date | string
+    limitsId?: NullableStringFieldUpdateOperationsInput | string | null
     attempts?: IntFieldUpdateOperationsInput | number
     lockedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string

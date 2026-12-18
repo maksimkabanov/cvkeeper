@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import type { Account } from '@repo/common-auth';
 import type { Prisma } from '../generated/client';
 import { PrismaService } from '../prisma.service';
 import { LimitReachedDto, LimitReachedException } from './limit-reached';
@@ -6,8 +7,18 @@ import { FlowLimit, FlowMetric, FREE_PLAN, PlanLimits } from './plans';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/** A counted use, kept to give it back if what it paid for fails. */
-export type Use = { userId: string; metric: FlowMetric; periodStart: Date };
+/**
+ * A counted use, kept to give it back if what it paid for fails. `limitsId`
+ * is the `UsageCounter.userId` it was counted under.
+ */
+export type Use = { limitsId: string; metric: FlowMetric; periodStart: Date };
+
+/**
+ * Makes the uses of one counter wait for each other. `UsersService.lockActive`
+ * is not enough: the counter may be shared with the user's deleted accounts.
+ */
+const lockCounters = (tx: Prisma.TransactionClient, limitsId: string) =>
+  tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`limits:${limitsId}`}, 0))`;
 
 /**
  * The one place that knows what a user may do. Features ask it instead of
@@ -54,25 +65,25 @@ export class Entitlements {
    * enforced by `assertProfileRoom` and `spend`.
    */
   async refusalOf(
-    userId: string,
+    account: Account,
     metrics: (keyof PlanLimits)[],
   ): Promise<LimitReachedDto | undefined> {
     for (const metric of metrics) {
       const refusal =
         metric === 'profiles'
-          ? await this.profileRefusal(this.prisma, userId)
-          : await this.flowRefusal(userId, metric);
+          ? await this.profileRefusal(this.prisma, account.userId)
+          : await this.flowRefusal(account, metric);
       if (refusal) return refusal.getResponse() as LimitReachedDto;
     }
     return undefined;
   }
 
   private async flowRefusal(
-    userId: string,
+    account: Account,
     metric: FlowMetric,
   ): Promise<LimitReachedException | undefined> {
     const { limit, remaining, availableAt } = await this.allowance(
-      userId,
+      account,
       metric,
     );
     return remaining === 0
@@ -81,17 +92,19 @@ export class Entitlements {
   }
 
   /**
-   * Counts one use, or refuses it (403) with the time of the next one. The
-   * period starts with its first use, not with the calendar. Call under
-   * `UsersService.lockActive`, or parallel requests pass the limit together.
+   * Counts one use under the account's `limitsId`, or refuses it (403) with
+   * the time of the next one. The period starts with its first use, not with
+   * the calendar. Call after `UsersService.lockActive`.
    */
   async spend(
     tx: Prisma.TransactionClient,
-    userId: string,
+    { userId, limitsId }: Account,
     metric: FlowMetric,
   ): Promise<Use> {
+    await lockCounters(tx, limitsId);
     const { limit, days } = (await this.limitsOf(userId))[metric];
-    const key = { userId, metric };
+    const key = { userId: limitsId, metric };
+    const use = { limitsId, metric };
     const current = await this.currentPeriod(tx, key, days);
 
     if (current) {
@@ -101,7 +114,7 @@ export class Entitlements {
         where: { userId_metric: key },
         data: { value: { increment: 1 } },
       });
-      return { ...key, periodStart };
+      return { ...use, periodStart };
     }
 
     const period = { periodStart: new Date(), value: 1 };
@@ -110,18 +123,18 @@ export class Entitlements {
       create: { ...key, ...period },
       update: period,
     });
-    return { ...key, periodStart: period.periodStart };
+    return { ...use, periodStart: period.periodStart };
   }
 
   /** What is left of a limit over time, to show before it is used. */
   async allowance(
-    userId: string,
+    { userId, limitsId }: Account,
     metric: FlowMetric,
   ): Promise<FlowLimit & { remaining: number; availableAt?: Date }> {
     const { limit, days } = (await this.limitsOf(userId))[metric];
     const current = await this.currentPeriod(
       this.prisma,
-      { userId, metric },
+      { userId: limitsId, metric },
       days,
     );
     const remaining = Math.max(0, limit - (current?.value ?? 0));
@@ -151,10 +164,10 @@ export class Entitlements {
   /** Takes back a use that came to nothing, unless its period is over. */
   async giveBack(
     tx: Prisma.TransactionClient,
-    { userId, metric, periodStart }: Use,
+    { limitsId, metric, periodStart }: Use,
   ): Promise<void> {
     await tx.usageCounter.updateMany({
-      where: { userId, metric, periodStart, value: { gt: 0 } },
+      where: { userId: limitsId, metric, periodStart, value: { gt: 0 } },
       data: { value: { decrement: 1 } },
     });
   }

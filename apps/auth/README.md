@@ -35,8 +35,11 @@ sequenceDiagram
   fixed because random noise averages out. Mail is sent without waiting for it.
 - **Changing the email.** The code goes to the new address and confirms only that address. The old one works until then
   and is told afterwards. The unique column decides when two accounts want one address.
-- **Deleting an account.** One transaction deletes the user, tokens and codes and writes an order for `api`. The order is
-  repeated every minute until `api` confirms.
+- **Deleting an account.** One transaction clears the name, email and password, marks the row deleted, deletes the
+  sessions, ends the codes and writes an order for `api`, repeated every minute until `api` confirms. The row keeps an
+  HMAC of the email for 30 days: an account made again with that email gets a new id and none of the old data, but its
+  token carries the first account's id as `limitsId`, so the limits it already used do not start anew. The HMAC key is
+  derived from `JWT_REFRESH_SECRET`; a new secret only makes deleted accounts unrecognizable.
 - **Captcha.** Sign-up is checked with Cloudflare Turnstile. If Cloudflare is down, sign-up still works; a refused token
   never passes.
 
