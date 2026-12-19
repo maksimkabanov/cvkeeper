@@ -17,16 +17,16 @@ saving.
 
 ```mermaid
 flowchart LR
-    browser([Browser]) --> gateway[gateway<br/>Nginx]
-    gateway --> web[web<br/>Next.js, public site]
-    gateway --> workplace[workplace<br/>Vite + React, signed-in app]
-    gateway -->|/api/auth| auth[auth<br/>NestJS]
-    gateway -->|/api| api[api<br/>NestJS]
-    gateway -->|/api/render| renderer[renderer<br/>NestJS + Chromium]
-    auth --> authdb[(Postgres<br/>cvkeeper_auth)]
-    api --> apidb[(Postgres<br/>cvkeeper_api<br/>incl. the job queue)]
-    api -->|resume PDF,<br/>from the queue| claude[Claude API]
-    auth -.->|delete user data,<br/>retried until confirmed| api
+    browser([Browser]) --> gateway[gateway: Nginx]
+    gateway --> web[web: Next.js, public site]
+    gateway --> workplace[workplace: Vite + React, signed-in app]
+    gateway -->|/api/auth| auth[auth: NestJS]
+    gateway -->|/api| api[api: NestJS]
+    gateway -->|/api/render| renderer[renderer: NestJS + Chromium]
+    auth --> authdb[(Postgres cvkeeper_auth)]
+    api --> apidb[(Postgres cvkeeper_api, with the job queue)]
+    api -->|resume PDF from the queue| claude[Claude API]
+    auth -.->|delete user data, retried until confirmed| api
 ```
 
 | Path | What it does |

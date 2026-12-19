@@ -7,7 +7,7 @@ headless Chromium. It has no database: every request brings its data.
 
 ```mermaid
 flowchart LR
-    data[Resume data] --> vm[View model<br/>dates, links, labels]
+    data[Resume data] --> vm[View model: dates, links, labels]
     vm --> hbs[Handlebars template]
     hbs --> doc[HTML with the paginator inlined]
     doc --> preview[Preview in a sandboxed iframe]
