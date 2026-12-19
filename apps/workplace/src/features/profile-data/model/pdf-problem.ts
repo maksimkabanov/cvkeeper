@@ -19,6 +19,7 @@ export type PdfProblem = {
     | "attempts"
     | "profiles"
     | "busy"
+    | "serviceLimit"
     | "failed";
   /** When the next file may be read. */
   availableAt?: Date;
@@ -64,7 +65,12 @@ export function pdfProblemOf(error: unknown): PdfProblem {
     limit?: unknown;
     availableAt?: unknown;
   };
-  if (error.status === 503) return { key: "busy" };
+  if (error.status === 503) {
+    // Every user's files of the day are read: not something to retry in minutes
+    return body.code === "SERVICE_LIMIT_REACHED" && typeof body.availableAt === "string"
+      ? { key: "serviceLimit", availableAt: new Date(body.availableAt) }
+      : { key: "busy" };
+  }
   if (error.status === 413) return { key: "tooLarge" };
   if (error.status === 422) {
     return { key: FILE_PROBLEMS.find((problem) => problem === body.code) ?? "failed" };

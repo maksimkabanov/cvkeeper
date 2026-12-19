@@ -17,6 +17,12 @@ export type Use = { limitsId: string; metric: FlowMetric; periodStart: Date };
  * Makes the uses of one counter wait for each other. `UsersService.lockActive`
  * is not enough: the counter may be shared with the user's deleted accounts.
  */
+/**
+ * `UsageCounter.userId` of the counters of the whole service, which no new
+ * account can escape. No cuid looks like it.
+ */
+export const SERVICE_LIMITS_ID = 'service';
+
 const lockCounters = (tx: Prisma.TransactionClient, limitsId: string) =>
   tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`limits:${limitsId}`}, 0))`;
 
@@ -101,20 +107,47 @@ export class Entitlements {
     { userId, limitsId }: Account,
     metric: FlowMetric,
   ): Promise<Use> {
+    const flow = (await this.limitsOf(userId))[metric];
+    const counted = await this.count(tx, limitsId, metric, flow);
+    if ('refusedUntil' in counted) {
+      throw new LimitReachedException(metric, flow.limit, counted.refusedUntil);
+    }
+    return { limitsId, metric, periodStart: counted.periodStart };
+  }
+
+  /**
+   * Counts one use of the whole service, whoever makes it: a cap that new
+   * accounts cannot get around. Answers when the next use is allowed instead,
+   * as the caller decides how to refuse. Nothing is ever given back.
+   */
+  async spendServiceWide(
+    tx: Prisma.TransactionClient,
+    metric: FlowMetric,
+    flow: FlowLimit,
+  ): Promise<{ refusedUntil?: Date }> {
+    const counted = await this.count(tx, SERVICE_LIMITS_ID, metric, flow);
+    return 'refusedUntil' in counted ? counted : {};
+  }
+
+  /** One more use of a counter, or the end of its full period. */
+  private async count(
+    tx: Prisma.TransactionClient,
+    limitsId: string,
+    metric: FlowMetric,
+    { limit, days }: FlowLimit,
+  ): Promise<{ periodStart: Date } | { refusedUntil: Date }> {
     await lockCounters(tx, limitsId);
-    const { limit, days } = (await this.limitsOf(userId))[metric];
     const key = { userId: limitsId, metric };
-    const use = { limitsId, metric };
     const current = await this.currentPeriod(tx, key, days);
 
     if (current) {
       const { periodStart, value, end } = current;
-      if (value >= limit) throw new LimitReachedException(metric, limit, end);
+      if (value >= limit) return { refusedUntil: end };
       await tx.usageCounter.update({
         where: { userId_metric: key },
         data: { value: { increment: 1 } },
       });
-      return { ...use, periodStart };
+      return { periodStart };
     }
 
     const period = { periodStart: new Date(), value: 1 };
@@ -123,7 +156,7 @@ export class Entitlements {
       create: { ...key, ...period },
       update: period,
     });
-    return { ...use, periodStart: period.periodStart };
+    return { periodStart: period.periodStart };
   }
 
   /** What is left of a limit over time, to show before it is used. */

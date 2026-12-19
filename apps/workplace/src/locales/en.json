@@ -140,7 +140,8 @@
         "limit": "The limit is used up. The next file can be read from {date}.",
         "attempts": "Too many attempts today. Try again after {date}.",
         "failed": "The file could not be read now. Please try again later.",
-        "busy": "Too many files are waiting now. Please try again in a few minutes."
+        "busy": "Too many files are waiting now. Please try again in a few minutes.",
+        "serviceLimit": "We have read as many files as we can for today. Please try again after {date}."
       }
     }
   },

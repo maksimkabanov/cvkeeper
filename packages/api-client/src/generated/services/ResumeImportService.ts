@@ -158,7 +158,7 @@ export class ResumeImportService {
                 409: `Another file of the user is being read, or its draft waits`,
                 413: `The file is too large`,
                 422: `The file is not a PDF`,
-                503: `Switched off or the queue is full`,
+                503: `Switched off, the queue is full, or the files of the day are read (\`SERVICE_LIMIT_REACHED\`)`,
             },
         });
     }

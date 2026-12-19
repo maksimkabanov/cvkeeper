@@ -30,6 +30,7 @@ import {
   ImportedResumeDto,
   ResumeFileDto,
   ResumeFileProblemDto,
+  ServiceLimitReachedDto,
   ResumeImportStatusDto,
 } from './dto/resume-import.dto';
 import {
@@ -89,7 +90,9 @@ export class ResumeImportController {
   })
   @ApiResponse({
     status: 503,
-    description: 'Switched off or the queue is full',
+    description:
+      'Switched off, the queue is full, or the files of the day are read (`SERVICE_LIMIT_REACHED`)',
+    type: ServiceLimitReachedDto,
   })
   add(
     @CurrentAccount() account: Account,

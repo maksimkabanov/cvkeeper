@@ -3251,7 +3251,40 @@
             }
           },
           "503": {
-            "description": "Switched off or the queue is full"
+            "description": "Switched off, the queue is full, or the files of the day are read (`SERVICE_LIMIT_REACHED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "number",
+                      "example": 503
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "SERVICE_LIMIT_REACHED"
+                      ]
+                    },
+                    "availableAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "When files are read again"
+                    }
+                  },
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "code",
+                    "availableAt"
+                  ]
+                }
+              }
+            }
           }
         },
         "security": [

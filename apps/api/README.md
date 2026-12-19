@@ -15,7 +15,8 @@ The core API: profiles (JSON Resume documents) and resumes. NestJS, Prisma, Post
   pass a limit together. A limit over time counts from the first use, not from the start of a calendar week or month.
 - **Reading a resume file.** A PDF goes to a Claude model, which answers in a fixed JSON format; the result is a draft the
   user checks before saving. One file a week per user; a failed reading is
-  given back, but at most three files a day reach the model.
+  given back, but at most three files a day reach the model. As an account costs only an email, the whole service also
+  sends at most 200 files a day, which bounds the bill whatever the number of accounts.
 - **Queue of files.** An upload is answered at once with its place in the queue; three files are read at a time, so twenty
   people at once all get through and the last waits a minute or two. A worker takes a job with `FOR UPDATE SKIP LOCKED`
   and a lease: two containers of a deploy never read the same file at once, and the file of a crashed one is read again. An answer that

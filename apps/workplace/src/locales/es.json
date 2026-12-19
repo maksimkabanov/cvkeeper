@@ -140,7 +140,8 @@
         "limit": "Has agotado el límite. Podrás leer el siguiente archivo a partir del {date}.",
         "attempts": "Demasiados intentos hoy. Inténtalo después del {date}.",
         "failed": "Ahora no se pudo leer el archivo. Inténtalo más tarde.",
-        "busy": "Hay demasiados archivos en espera. Inténtalo de nuevo en unos minutos."
+        "busy": "Hay demasiados archivos en espera. Inténtalo de nuevo en unos minutos.",
+        "serviceLimit": "Por hoy hemos leído todos los archivos que podíamos. Inténtalo después del {date}."
       }
     }
   },

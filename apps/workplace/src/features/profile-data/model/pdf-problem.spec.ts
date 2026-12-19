@@ -69,6 +69,13 @@ describe("pdfProblemOf", () => {
     expect(pdfProblemOf(failure(503))).toEqual({ key: "busy" });
   });
 
+  it("tells when files are read again after the service's limit of the day", () => {
+    const availableAt = "2026-12-18T09:00:00.000Z";
+    expect(
+      pdfProblemOf(failure(503, { code: "SERVICE_LIMIT_REACHED", availableAt })),
+    ).toEqual({ key: "serviceLimit", availableAt: new Date(availableAt) });
+  });
+
   it("takes everything else for a failure of ours", () => {
     for (const error of [
       failure(500),

@@ -25,6 +25,8 @@ and left out of Swagger.
   of `docs/roadmap.md`) will change `limitsOf` and nothing else. A refusal is a `LimitReachedException`.
 - Check a limit in the transaction that uses it, after `UsersService.lockActive`.
 - `spend` counts a use of a limit over time; call `giveBack` when what it paid for fails.
+- An account costs one email, so a paid call to an outside service also needs a cap of the whole service:
+  `spendServiceWide` counts it under `SERVICE_LIMITS_ID`, whoever makes the call (`SERVICE_READS` of `ParseQueue`).
 - A limit over time is counted under the token's `limitsId` (`@CurrentAccount()`), not the user id: a new account of the
   email of a deleted one shares it. `deleteUserData` keeps the usage counters for that reason.
 
