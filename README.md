@@ -6,7 +6,8 @@ Keep your career data in one place and print it as a polished resume. Live at **
 
 You fill in a profile once, pick a template and download a PDF whose pages are the ones you saw on the screen. The data
 is plain [JSON Resume](https://jsonresume.org): import it, edit it as a form or as JSON, export it, or delete it with
-the account.
+the account. An existing resume in PDF can be read into a new profile by a language model, which the user checks before
+saving.
 
 | Profile editor | Template, settings and live preview |
 | --- | --- |
@@ -23,7 +24,8 @@ flowchart LR
     gateway -->|/api| api[api<br/>NestJS]
     gateway -->|/api/render| renderer[renderer<br/>NestJS + Chromium]
     auth --> authdb[(Postgres<br/>cvkeeper_auth)]
-    api --> apidb[(Postgres<br/>cvkeeper_api)]
+    api --> apidb[(Postgres<br/>cvkeeper_api<br/>incl. the job queue)]
+    api -->|resume PDF,<br/>from the queue| claude[Claude API]
     auth -.->|delete user data,<br/>retried until confirmed| api
 ```
 
@@ -31,7 +33,7 @@ flowchart LR
 | --- | --- |
 | [`apps/web`](apps/web/README.md) | Public site in English, Spanish and Russian, built ahead as static pages |
 | [`apps/workplace`](apps/workplace/README.md) | The app behind sign-in: profiles, templates, printing, account |
-| [`apps/api`](apps/api/README.md) | Profiles, resumes |
+| [`apps/api`](apps/api/README.md) | Profiles, resumes, reading resume files through a queue |
 | [`apps/auth`](apps/auth/README.md) | Accounts, email codes, tokens |
 | [`apps/renderer`](apps/renderer/README.md) | Resume data and a template in, HTML pages or a PDF out |
 | `apps/gateway` | The only entry point; routes by path |
@@ -45,20 +47,29 @@ flowchart LR
 
 **Three backend services, not one and not ten.** Each split has a reason beyond size. `auth` is alone because it is the
 only holder of the key that signs tokens; the others can verify a token but never issue one. `renderer` is alone because
-it runs Chromium on user input: it has no database, no secrets and no network while printing, and a crash there leaves
-editing untouched. Everything else is modules inside `api`. The price is that `auth` and `api` share no transaction, so
+it runs Chromium on user input: it has no database, holds only the public key that verifies tokens, has no network while
+printing, and a crash there leaves editing untouched. Everything else is modules inside `api`. The price is that `auth` and `api` share no transaction, so
 deleting an account needs the next point.
 
 **A table instead of a message broker.** Deleting an account writes an order for `api` in the same transaction that
 deletes the user (a transactional outbox). The order is sent at once and then every minute until `api` confirms, and
 repeating it is harmless. The whole stack runs on one machine with 8 GB of memory, where RabbitMQ or Redis would be one
-more thing to run, back up and monitor for very little traffic. The planned print queue follows the same idea with
-`FOR UPDATE SKIP LOCKED`. A broker becomes worth it when several consumers need the same events.
+more thing to run, back up and monitor for very little traffic. A broker becomes worth it when several consumers need the
+same events.
+
+**Reading a resume file is a job in a Postgres queue.** A PDF goes to a Claude model, which answers in a fixed JSON
+format; the result is a draft profile the user checks before saving. A reading takes tens of seconds and costs money, so
+an upload is answered at once with its place in the queue, and workers take jobs with `FOR UPDATE SKIP LOCKED` and a
+lease: three files are read at a time, two containers of a rolling deploy never read the same file, and a file of a
+crashed worker is read again. The job, the file and the counter of the user's limit (one file a week, a failed reading
+given back) share one transaction. The file is deleted once it is read and never gets into the backups. The price is a
+worker that polls every 2 seconds, and a file that leaves the server for the model. Printing will move to the same
+queue.
 
 **The browser decides page breaks, and the PDF reuses them.** CSS printing breaks pages in places the preview cannot
 show. Here one script lays the resume out on A4 pages; the preview runs it in an iframe and the PDF is the same document
-printed by headless Chromium. The price is a browser on the server, so prints are limited: two at a time, with fair
-turns between users.
+printed by headless Chromium. The price is a browser on the server, so printing is for signed-in users only and limited:
+two at a time, with fair turns between users, and 30 PDFs an hour per user.
 
 **Resumes are one JSONB document.** A profile is always read and saved whole, and JSON Resume is an existing standard,
 so a table per section would add joins and no benefit. The API validates every field against the schema, and lists read
@@ -85,8 +96,11 @@ own that a user may belong to, added when the first company needs it (see the [r
   and replaced on every use.
 - Sign-in, codes and mail are rate-limited, and the time of a sign-in or password reset answer does not tell whether the
   account exists.
+- Every route of `renderer` but its font files needs an access token, like those of `api`: the preview and the PDF are
+  not a free rendering service for anyone, and every PDF counts against the user's hourly limit.
 - The preview runs in a sandboxed iframe with an opaque origin. The printed page cannot reach the network, so resume
   data cannot make the server request a URL.
+- A resume file is sent to the model only for reading and deleted after it; nothing of it is logged.
 - Error reports are built from a list of allowed parts; the text of a resume or an email is never among them.
 - Asking for another user's record gets a 404, not a 403.
 
@@ -99,8 +113,10 @@ One job dumps the databases daily and another sends encrypted copies off-site. D
 
 ## Known limits
 
-- Rate limits and the print queue live in the memory of one process. More instances need the Postgres queue first.
-- The API tests run against an in-memory stand-in for Prisma, so raw SQL and locks are not covered in CI yet.
+- Rate limits and the print queue live in the memory of one process. More renderers need printing to move to the Postgres
+  queue that reading files already uses.
+- The HTTP tests of `api` run against an in-memory stand-in for Prisma; only the queue has e2e tests against a real
+  Postgres, so other raw SQL is not covered in CI yet.
 - `workplace` uses two component libraries, shadcn for the shell and Mantine for the editor's forms. It was faster to
   build and costs bundle size.
 
