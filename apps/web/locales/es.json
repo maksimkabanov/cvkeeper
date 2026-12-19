@@ -41,6 +41,10 @@
       "titleAccent": "Un currículum para cada oferta.",
       "subtitle": "Escribe tu experiencia una vez. Haz una copia para cada puesto, elige una plantilla y descarga un PDF con las mismas páginas que viste en pantalla.",
       "secondary": "Ver las plantillas",
+      "pdf": {
+        "question": "¿Ya tienes un currículum en PDF?",
+        "link": "Rellena tu perfil a partir de él"
+      },
       "note": "Gratis. Exporta tus datos o bórralos cuando quieras.",
       "imageAlt": "El mismo currículum en la plantilla {template}"
     },
@@ -64,7 +68,7 @@
       "items": [
         {
           "title": "Rellena tu perfil",
-          "text": "Trabajos, proyectos, habilidades, estudios. Cada cosa tiene su campo, así que piensas en el contenido y no en la maquetación."
+          "text": "Trabajos, proyectos, habilidades, estudios: escríbelos tú o deja que la IA los rellene a partir del PDF que ya tienes. En ambos casos piensas en el contenido y no en la maquetación."
         },
         {
           "title": "Elige una plantilla",
