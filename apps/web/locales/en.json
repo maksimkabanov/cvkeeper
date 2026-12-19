@@ -41,6 +41,10 @@
       "titleAccent": "A resume for every job.",
       "subtitle": "Fill in your experience once. Make a copy for each role, choose a template and download a PDF with the same pages you saw on screen.",
       "secondary": "See the templates",
+      "pdf": {
+        "question": "Already have a resume as a PDF?",
+        "link": "Fill in your profile from it"
+      },
       "note": "Free. Export your data or delete it whenever you like.",
       "imageAlt": "The same resume in the {template} template"
     },
@@ -64,7 +68,7 @@
       "items": [
         {
           "title": "Fill in your profile",
-          "text": "Jobs, projects, skills, education. There is a field for everything, so you think about the content and not about the layout."
+          "text": "Jobs, projects, skills, education: type them in, or let AI fill them in from the PDF you already have. Either way, you think about the content and not about the layout."
         },
         {
           "title": "Choose a template",

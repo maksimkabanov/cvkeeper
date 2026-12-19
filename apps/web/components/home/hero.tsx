@@ -1,10 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, FileText } from "lucide-react";
 import { type Locale } from "@repo/i18n";
 import { cn, getLocalizedHref } from "@repo/ui/lib/utils";
 import { resources } from "../../lib/i18n";
-import { signUpPath } from "../../lib/site";
+import { pdfImportPath, signUpPath } from "../../lib/site";
 import { templateShot, type TemplateId } from "../../lib/template-shots";
 import { buttonClass } from "../button-link";
 
@@ -62,7 +62,17 @@ export function Hero({ locale }: { locale: Locale }) {
               {hero.secondary}
             </Link>
           </div>
-          <p className="mt-5 text-sm text-muted-foreground">{hero.note}</p>
+          <p className="mt-6 flex flex-wrap items-center gap-x-2 gap-y-1 text-base">
+            <FileText className="size-4 shrink-0 text-primary" aria-hidden />
+            <span>{hero.pdf.question}</span>
+            <a
+              href={pdfImportPath(locale)}
+              className="font-medium text-primary underline underline-offset-4"
+            >
+              {hero.pdf.link}
+            </a>
+          </p>
+          <p className="mt-3 text-sm text-muted-foreground">{hero.note}</p>
         </div>
 
         {/* Shorter than the sheets: they run off the bottom edge of the section. */}

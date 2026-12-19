@@ -1,5 +1,5 @@
-import type { ReactNode } from "react";
-import { useNavigate } from "react-router-dom";
+import { useEffect, useRef, type ReactNode } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import {
   ActionIcon,
   Alert,
@@ -44,6 +44,7 @@ import { LoadMore } from "../features/lists/load-more";
 import { LIST_SECTIONS } from "../features/profile-data/components/sections";
 import { useProfileT } from "../features/profile-data/i18n";
 import { freeTitle } from "../features/profile-data/model/names";
+import { asksForPdfImport, withoutPdfImport } from "../features/profile-data/model/pdf-request";
 import { summaryOf } from "../features/profile-data/model/summary";
 import { withCompactPhoto } from "../features/profile-data/model/image";
 import { resumeFile, titleForImport } from "../features/profile-data/model/transfer";
@@ -227,6 +228,18 @@ export function ProfilesPage() {
     suggestedTitle: freeTitle(tr("profiles.defaultTitle"), titles),
     onCreate: (title, content) => store({ title, project: "" }, content),
   });
+
+  // The site's "Fill in from your PDF" opens the dialog once, when it can open
+  const [search, setSearch] = useSearchParams();
+  const pdfRequested = asksForPdfImport(search);
+  const pdfAction = pdf.action;
+  const pdfRequestTaken = useRef(false);
+  useEffect(() => {
+    if (!pdfRequested || !pdfAction || pdfAction.loading || pdfRequestTaken.current) return;
+    pdfRequestTaken.current = true;
+    setSearch(withoutPdfImport, { replace: true });
+    pdfAction.open();
+  }, [pdfRequested, pdfAction, setSearch]);
 
   const onNew = async () => {
     const names = await askNames({

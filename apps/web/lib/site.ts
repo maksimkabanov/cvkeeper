@@ -39,6 +39,13 @@ export async function localeOf(params: LocaleParams): Promise<Locale> {
 export const signUpPath = (locale: Locale) =>
   getWorkspacePath(locale, "?signup");
 
+/**
+ * "Fill in from your PDF": the same sign-up, then the dialog that reads a PDF
+ * (`pdf-request.ts` of the workplace reads `import=pdf`).
+ */
+export const pdfImportPath = (locale: Locale) =>
+  getWorkspacePath(locale, "/profiles?signup&import=pdf");
+
 /** The addresses of a page in every language, for `hreflang`. */
 export function alternateUrls(page: SitePage): Record<string, string> {
   return {
