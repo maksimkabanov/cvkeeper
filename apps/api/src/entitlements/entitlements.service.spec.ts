@@ -1,7 +1,7 @@
 import { Test } from '@nestjs/testing';
 import type { Prisma } from '../generated/client';
 import { PrismaService } from '../prisma.service';
-import { Entitlements } from './entitlements.service';
+import { Entitlements, SERVICE_LIMITS_ID } from './entitlements.service';
 import type { PlanLimits } from './plans';
 
 /** A user whose earlier account of the same email was deleted. */
@@ -143,6 +143,30 @@ describe('Entitlements', () => {
     expect(usageCounter.row()).toMatchObject({ userId: 'user-1', value: 1 });
     const [[, ...values]] = $executeRaw.mock.calls as unknown[][];
     expect(values).toEqual(['limits:user-1']);
+  });
+
+  it('counts uses of the whole service apart from every user, and only up to its limit', async () => {
+    const flow = { limit: 2, days: 1 };
+    const spendShared = () =>
+      service.spendServiceWide(tx, 'parseAttempts', flow);
+
+    await expect(spendShared()).resolves.toEqual({});
+    await expect(spendShared()).resolves.toEqual({});
+    await expect(spendShared()).resolves.toEqual({
+      refusedUntil: new Date('2026-12-18T10:00:00.000Z'),
+    });
+    expect(usageCounter.row()).toMatchObject({
+      userId: SERVICE_LIMITS_ID,
+      metric: 'parseAttempts',
+      value: 2,
+    });
+    const values = ($executeRaw.mock.calls as unknown[][]).map(
+      ([, ...rest]) => rest,
+    );
+    expect(values).toContainEqual([`limits:${SERVICE_LIMITS_ID}`]);
+
+    jest.setSystemTime(new Date('2026-12-18T10:00:00.000Z'));
+    await expect(spendShared()).resolves.toEqual({});
   });
 
   it('shows what is left of a limit over time', async () => {

@@ -406,6 +406,8 @@ The rules below hold for both steps unless they name one.
   5 MB and about 10 pages (counted as 30,000 input tokens, so no PDF parser meets an unknown file); one upload holds up to 20 files and 50 MB; pending files of an account up to 200 MB. Files
   over a limit are refused at upload with a reason each. The upload endpoint gets its own body limit at the gateway;
   the global 1 MB stays.
+- **A cap of the whole service** (`SERVICE_READS`, 200 files a day): new accounts get around the limits of a user, this
+  one keeps the model's bill bounded. Over it the upload gets 503 with the time files are read again.
 - The stored file is deleted right after parsing, whatever the result.
 - Limits: parses by plan, plus a daily cap on attempts per user.
 

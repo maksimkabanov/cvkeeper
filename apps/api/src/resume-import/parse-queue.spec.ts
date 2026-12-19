@@ -6,7 +6,7 @@ import {
 import type { Entitlements } from '../entitlements/entitlements.service';
 import type { PrismaService } from '../prisma.service';
 import type { UsersService } from '../users/users.service';
-import { ParseQueue, QUEUE_MAX } from './parse-queue';
+import { ParseQueue, QUEUE_MAX, SERVICE_READS } from './parse-queue';
 
 const USER = 'user-2';
 const ACCOUNT = { userId: USER, limitsId: 'user-1' };
@@ -32,6 +32,7 @@ describe('ParseQueue', () => {
   const entitlements = {
     assertProfileRoom: jest.fn(),
     spend: jest.fn(),
+    spendServiceWide: jest.fn(),
     giveBack: jest.fn(),
   };
   const queue = new ParseQueue(
@@ -50,6 +51,7 @@ describe('ParseQueue', () => {
       limitsId: ACCOUNT.limitsId,
       periodStart: PERIOD,
     });
+    entitlements.spendServiceWide.mockResolvedValue({});
     job.findUniqueOrThrow.mockResolvedValue({
       createdById: USER,
       limitsId: ACCOUNT.limitsId,
@@ -68,6 +70,11 @@ describe('ParseQueue', () => {
         [prisma, ACCOUNT, 'parses'],
         [prisma, ACCOUNT, 'parseAttempts'],
       ]);
+      expect(entitlements.spendServiceWide).toHaveBeenCalledWith(
+        prisma,
+        'parseAttempts',
+        SERVICE_READS,
+      );
       expect(job.create).toHaveBeenCalledWith(
         expect.objectContaining({
           data: {
@@ -107,6 +114,23 @@ describe('ParseQueue', () => {
       await expect(queue.add(ACCOUNT, 'cv.pdf', PDF)).rejects.toThrow(
         ForbiddenException,
       );
+      expect(job.create).not.toHaveBeenCalled();
+    });
+
+    it('stores nothing once the service has read its files of the day', async () => {
+      counts(0, 0);
+      const tomorrow = new Date('2026-12-18T09:00:00.000Z');
+      entitlements.spendServiceWide.mockResolvedValue({
+        refusedUntil: tomorrow,
+      });
+
+      await expect(queue.add(ACCOUNT, 'cv.pdf', PDF)).rejects.toMatchObject({
+        status: 503,
+        response: {
+          code: 'SERVICE_LIMIT_REACHED',
+          availableAt: tomorrow.toISOString(),
+        },
+      });
       expect(job.create).not.toHaveBeenCalled();
     });
   });

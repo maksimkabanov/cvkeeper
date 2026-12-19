@@ -5,14 +5,24 @@ import {
 } from '@nestjs/common';
 import type { Account } from '@repo/common-auth';
 import { Entitlements } from '../entitlements/entitlements.service';
+import type { FlowLimit } from '../entitlements/plans';
 import { JobStatus, JobType, type Prisma } from '../generated/client';
 import { PrismaService } from '../prisma.service';
 import { UsersService } from '../users/users.service';
-import type { ParseJobDto } from './dto/resume-import.dto';
+import {
+  ServiceLimitReachedException,
+  type ParseJobDto,
+} from './dto/resume-import.dto';
 import type { ParseProblem } from './resume-extractor';
 
 /** Files that wait or are being read, of all users together. */
 export const QUEUE_MAX = 100;
+
+/**
+ * Files sent to the model in a day, of all users together. The limits of a
+ * user cost an attacker only one email each; this one caps the bill.
+ */
+export const SERVICE_READS: FlowLimit = { limit: 200, days: 1 };
 
 /** How often a file is read when the model, not the file, is to blame. */
 export const ATTEMPTS_MAX = 2;
@@ -80,6 +90,13 @@ export class ParseQueue {
         await this.entitlements.assertProfileRoom(tx, userId);
         const use = await this.entitlements.spend(tx, account, 'parses');
         await this.entitlements.spend(tx, account, 'parseAttempts');
+        // Last, so a refused user takes nothing from the others
+        const { refusedUntil } = await this.entitlements.spendServiceWide(
+          tx,
+          'parseAttempts',
+          SERVICE_READS,
+        );
+        if (refusedUntil) throw new ServiceLimitReachedException(refusedUntil);
         await tx.job.create({
           data: {
             ...mine,
