@@ -4,6 +4,7 @@ import * as crypto from 'crypto';
 
 import { EmailCode } from '../generated/client';
 import { PrismaService } from '../prisma.service';
+import { limitsIdOf } from '../users';
 
 /** What a code is for; stored in `EmailCode.purpose`. */
 export const EmailCodePurpose = {
@@ -159,8 +160,13 @@ export class EmailCodeService {
   ): Promise<boolean> {
     const createdAt = { gt: new Date(now.getTime() - DAY_MS) };
 
+    // A deleted account of the same email counts too (`User.limitsId`)
     const ofUser = await this.prisma.emailCode.count({
-      where: { userId, purpose, createdAt },
+      where: {
+        userId: { in: await this.sameLimits(userId) },
+        purpose,
+        createdAt,
+      },
     });
     if (ofUser >= EMAIL_CODES_PER_USER_A_DAY) return true;
 
@@ -172,6 +178,18 @@ export class EmailCodeService {
     this.logger.error(error.message);
     reportError(error, { operation: 'email-codes-daily-limit' });
     return true;
+  }
+
+  /** The ids of the accounts that share the limits of the user. */
+  private async sameLimits(userId: string): Promise<string[]> {
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!user) return [userId];
+    const limitsId = limitsIdOf(user);
+    const accounts = await this.prisma.user.findMany({
+      where: { OR: [{ id: limitsId }, { limitsId }] },
+      select: { id: true },
+    });
+    return [...new Set([userId, ...accounts.map(({ id }) => id)])];
   }
 
   private hash(userId: string, purpose: EmailCodePurpose, code: string) {

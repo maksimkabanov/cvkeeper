@@ -292,7 +292,8 @@ Run these in `~/cvkeeper-deploy/deploy`:
   docker compose exec -T postgres psql -U cvkeeper -d cvkeeper_api -Atc 'SELECT id FROM "User" WHERE "deletedAt" IS NOT NULL' > deleted-users.txt
   ```
 
-  After restoring both databases, delete them again; `auth` then has the api delete their data within a minute of its
+  After restoring both databases, delete them again (the email hash that would carry their limits over to a new
+  account cannot be made in SQL, so they lose it); `auth` then has the api delete their data within a minute of its
   start:
 
   ```bash
@@ -300,7 +301,9 @@ Run these in `~/cvkeeper-deploy/deploy`:
   INSERT INTO "AccountDeletion" ("userId") SELECT id FROM gone ON CONFLICT DO NOTHING;
   DELETE FROM "RefreshToken" WHERE "userId" IN (SELECT id FROM gone);
   DELETE FROM "EmailCode" WHERE "userId" IN (SELECT id FROM gone);
-  DELETE FROM "User" WHERE id IN (SELECT id FROM gone);
+  UPDATE "User" SET "deletedAt" = now(), "name" = '', "email" = NULL, "passwordHash" = NULL,
+    "limitsId" = COALESCE("limitsId", "id")
+    WHERE id IN (SELECT id FROM gone) AND "deletedAt" IS NULL;
   SQL
   } | docker compose exec -T postgres psql -U cvkeeper -d cvkeeper_auth -1 -v ON_ERROR_STOP=1
   ```

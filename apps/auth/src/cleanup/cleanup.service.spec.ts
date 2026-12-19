@@ -73,6 +73,32 @@ describe('CleanupService', () => {
     ]);
   });
 
+  it('keeps deleted accounts and forgets their email after 30 days', async () => {
+    const deleted = (id: string, days: number) =>
+      fake.user.create({
+        data: {
+          id,
+          email: null,
+          emailHash: `hash-${id}`,
+          // Deleted accounts were confirmed, but must stay even if not
+          emailVerified: null,
+          createdAt: hoursAgo(400 * 24),
+          deletedAt: hoursAgo(days * 24),
+        },
+      });
+    await deleted('recent', 29.9);
+    await deleted('old', 30.1);
+
+    await service.deleteStale();
+
+    expect(
+      fake.user.rows.map(({ id, emailHash }) => ({ id, emailHash })),
+    ).toEqual([
+      { id: 'recent', emailHash: 'hash-recent' },
+      { id: 'old', emailHash: null },
+    ]);
+  });
+
   it('reports a failure and does not reject', async () => {
     jest.spyOn(Logger.prototype, 'error').mockImplementation();
     const failure = new Error('connection refused');

@@ -1,4 +1,4 @@
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional, PickType } from '@nestjs/swagger';
 import {
   IsBoolean,
   IsEmail,
@@ -211,8 +211,18 @@ export class ConfirmEmailChangeDto {
 // ==========================================
 
 /** Body of a sign-in answer. The tokens travel only in httpOnly cookies. */
+/** What a client sees of the account: `SafeUser`. */
+export class AccountDto extends PickType(User, [
+  'id',
+  'name',
+  'email',
+  'emailVerified',
+  'createdAt',
+  'updatedAt',
+] as const) {}
+
 export class LoginResult {
-  @ApiProperty({ type: () => User })
+  @ApiProperty({ type: () => AccountDto })
   user!: SafeUser;
 }
 

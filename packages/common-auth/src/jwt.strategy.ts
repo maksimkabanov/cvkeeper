@@ -8,6 +8,8 @@ import { getJwtPublicKey, JWT_ALGORITHM } from "./keys";
 type AccessTokenPayload = {
   sub: string;
   email?: string;
+  /** Whose limits the user spends; tokens issued before it had none. */
+  limitsId?: string;
   role?: string;
   aud?: string | string[];
 };
@@ -32,6 +34,11 @@ export class CommonJwtStrategy extends PassportStrategy(Strategy, "jwt") {
     // A token with an audience was issued for one purpose only (see
     // ACCOUNT_DELETION_AUDIENCE) and is not an access token.
     if (payload.aud !== undefined) throw new UnauthorizedException();
-    return { userId: payload.sub, email: payload.email, role: payload.role };
+    return {
+      userId: payload.sub,
+      limitsId: payload.limitsId ?? payload.sub,
+      email: payload.email,
+      role: payload.role,
+    };
   }
 }

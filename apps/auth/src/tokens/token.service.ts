@@ -3,11 +3,11 @@ import { JwtService } from '@nestjs/jwt';
 import { getJwtPrivateKey, JWT_ALGORITHM } from '@repo/common-auth';
 import * as crypto from 'crypto';
 
-import { User } from '../generated/client';
 import { PrismaService } from '../prisma.service';
 import { getJwtRefreshSecret, JWT_REFRESH_ALGORITHM } from '../refresh-secret';
 import { ACCESS_TOKEN_TTL_MS, refreshTokenTtlMs } from '../token-lifetimes';
 import { AuthSession, SafeUser } from '../types';
+import { ActiveUser, findActiveUser, limitsIdOf } from '../users';
 
 /** Issues, rotates and revokes access and refresh tokens. */
 @Injectable()
@@ -18,12 +18,11 @@ export class TokenService {
   ) {}
 
   /** Starts a session: a new token pair for the user. */
-  async createSession(user: User, persistent: boolean): Promise<AuthSession> {
-    const tokens = await this.generateAndSaveTokens(
-      user.id,
-      user.email,
-      persistent,
-    );
+  async createSession(
+    user: ActiveUser,
+    persistent: boolean,
+  ): Promise<AuthSession> {
+    const tokens = await this.generateAndSaveTokens(user, persistent);
     return { user: cleanUser(user), tokens, persistent };
   }
 
@@ -57,18 +56,14 @@ export class TokenService {
       throw new UnauthorizedException('Invalid or expired refresh token');
     }
 
-    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    const user = await findActiveUser(this.prisma, userId);
     if (!user) {
       throw new UnauthorizedException('User not found');
     }
 
     // Issue a new pair, keeping the "remember me" choice of the old token
     const { persistent } = matchedTokenRecord;
-    const tokens = await this.generateAndSaveTokens(
-      user.id,
-      user.email,
-      persistent,
-    );
+    const tokens = await this.generateAndSaveTokens(user, persistent);
 
     return {
       user: cleanUser(user),
@@ -116,12 +111,14 @@ export class TokenService {
     return record?.persistent ?? false;
   }
 
-  private async generateAndSaveTokens(
-    userId: string,
-    email: string,
-    persistent: boolean,
-  ) {
-    const payload = { sub: userId, email };
+  private async generateAndSaveTokens(user: ActiveUser, persistent: boolean) {
+    const userId = user.id;
+    // `limitsId` tells the other services whose limits the user spends
+    const payload = {
+      sub: userId,
+      email: user.email,
+      limitsId: limitsIdOf(user),
+    };
     const refreshTtlMs = refreshTokenTtlMs(persistent);
 
     const [accessToken, refreshToken] = await Promise.all([
@@ -172,7 +169,14 @@ function hashToken(token: string): string {
   return crypto.createHash('sha256').update(token).digest('hex');
 }
 
-function cleanUser(user: User): SafeUser {
-  const { passwordHash: _passwordHash, ...safeUser } = user;
-  return safeUser;
+/** What a client may see of the account. */
+function cleanUser({
+  id,
+  name,
+  email,
+  emailVerified,
+  createdAt,
+  updatedAt,
+}: ActiveUser): SafeUser {
+  return { id, name, email, emailVerified, createdAt, updatedAt };
 }

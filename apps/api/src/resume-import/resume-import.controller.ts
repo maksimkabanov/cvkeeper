@@ -19,7 +19,12 @@ import {
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
-import { CommonJwtAuthGuard, CurrentUserId } from '@repo/common-auth';
+import {
+  type Account,
+  CommonJwtAuthGuard,
+  CurrentAccount,
+  CurrentUserId,
+} from '@repo/common-auth';
 import { LimitReachedDto } from '../entitlements/limit-reached';
 import {
   ImportedResumeDto,
@@ -44,8 +49,8 @@ export class ResumeImportController {
     summary: 'Whether the user may read a file, and how the last one goes',
   })
   @ApiResponse({ status: 200, type: ResumeImportStatusDto })
-  status(@CurrentUserId() userId: string): Promise<ResumeImportStatusDto> {
-    return this.resumeImport.status(userId);
+  status(@CurrentAccount() account: Account): Promise<ResumeImportStatusDto> {
+    return this.resumeImport.status(account);
   }
 
   @Post()
@@ -87,11 +92,11 @@ export class ResumeImportController {
     description: 'Switched off or the queue is full',
   })
   add(
-    @CurrentUserId() userId: string,
+    @CurrentAccount() account: Account,
     @UploadedFile() file?: { buffer: Buffer; originalname: string },
   ): Promise<ResumeImportStatusDto> {
     if (!file) throw new BadRequestException('file is required');
-    return this.resumeImport.add(userId, file);
+    return this.resumeImport.add(account, file);
   }
 
   @Get(':id')

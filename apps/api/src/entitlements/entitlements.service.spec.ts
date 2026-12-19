@@ -4,7 +4,8 @@ import { PrismaService } from '../prisma.service';
 import { Entitlements } from './entitlements.service';
 import type { PlanLimits } from './plans';
 
-const USER = 'user-1';
+/** A user whose earlier account of the same email was deleted. */
+const ACCOUNT = { userId: 'user-2', limitsId: 'user-1' };
 const NOW = new Date('2026-12-17T10:00:00.000Z');
 const WEEK_LATER = new Date('2026-12-24T10:00:00.000Z');
 
@@ -53,7 +54,8 @@ describe('Entitlements', () => {
   let service: Entitlements;
   const profileData = { count: jest.fn() };
   const usageCounter = createCounterTable();
-  const prisma = { profileData, usageCounter };
+  const $executeRaw = jest.fn();
+  const prisma = { profileData, usageCounter, $executeRaw };
   const tx = prisma as unknown as Prisma.TransactionClient;
   const limits: PlanLimits = {
     profiles: 2,
@@ -61,7 +63,7 @@ describe('Entitlements', () => {
     parseAttempts: { limit: 3, days: 1 },
   };
 
-  const spend = () => service.spend(tx, USER, 'parses');
+  const spend = () => service.spend(tx, ACCOUNT, 'parses');
 
   beforeEach(async () => {
     jest.useFakeTimers({ now: NOW });
@@ -78,7 +80,7 @@ describe('Entitlements', () => {
   it('gives everyone 10 profiles, one parse a week and three attempts a day', async () => {
     jest.restoreAllMocks();
 
-    await expect(service.limitsOf(USER)).resolves.toEqual({
+    await expect(service.limitsOf(ACCOUNT.userId)).resolves.toEqual({
       profiles: 10,
       parses: { limit: 1, days: 7 },
       parseAttempts: { limit: 3, days: 1 },
@@ -87,10 +89,12 @@ describe('Entitlements', () => {
 
   it('allows profiles up to the limit of the plan', async () => {
     profileData.count.mockResolvedValue(1);
-    await service.assertProfileRoom(tx, USER);
+    await service.assertProfileRoom(tx, ACCOUNT.userId);
 
     profileData.count.mockResolvedValue(2);
-    await expect(service.assertProfileRoom(tx, USER)).rejects.toMatchObject({
+    await expect(
+      service.assertProfileRoom(tx, ACCOUNT.userId),
+    ).rejects.toMatchObject({
       status: 403,
       response: { code: 'LIMIT_REACHED', metric: 'profiles', limit: 2 },
     });
@@ -128,8 +132,21 @@ describe('Entitlements', () => {
     });
   });
 
+  it('counts the uses under the limits id, under its own lock', async () => {
+    const use = await spend();
+
+    expect(use).toEqual({
+      limitsId: 'user-1',
+      metric: 'parses',
+      periodStart: NOW,
+    });
+    expect(usageCounter.row()).toMatchObject({ userId: 'user-1', value: 1 });
+    const [[, ...values]] = $executeRaw.mock.calls as unknown[][];
+    expect(values).toEqual(['limits:user-1']);
+  });
+
   it('shows what is left of a limit over time', async () => {
-    const left = () => service.allowance(USER, 'parses');
+    const left = () => service.allowance(ACCOUNT, 'parses');
     const full = { limit: 2, days: 7, remaining: 2 };
     await expect(left()).resolves.toEqual(full);
 
@@ -149,7 +166,7 @@ describe('Entitlements', () => {
 
   it('tells a refusal in advance without counting a use', async () => {
     const refusal = () =>
-      service.refusalOf(USER, ['profiles', 'parses', 'parseAttempts']);
+      service.refusalOf(ACCOUNT, ['profiles', 'parses', 'parseAttempts']);
     profileData.count.mockResolvedValue(1);
     await spend();
     await expect(refusal()).resolves.toBeUndefined();

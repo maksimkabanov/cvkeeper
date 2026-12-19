@@ -3,6 +3,7 @@ import {
   Injectable,
   ServiceUnavailableException,
 } from '@nestjs/common';
+import type { Account } from '@repo/common-auth';
 import { Entitlements } from '../entitlements/entitlements.service';
 import { JobStatus, JobType, type Prisma } from '../generated/client';
 import { PrismaService } from '../prisma.service';
@@ -55,7 +56,8 @@ export class ParseQueue {
    * the day stays counted even when the reading fails, since the model is paid
    * for it.
    */
-  async add(userId: string, fileName: string, file: Buffer): Promise<void> {
+  async add(account: Account, fileName: string, file: Buffer): Promise<void> {
+    const { userId } = account;
     await this.prisma.$transaction(
       async (tx) => {
         await this.users.lockActive(tx, userId);
@@ -76,14 +78,15 @@ export class ParseQueue {
         }
         // No use in reading a file whose profile could not be saved
         await this.entitlements.assertProfileRoom(tx, userId);
-        const use = await this.entitlements.spend(tx, userId, 'parses');
-        await this.entitlements.spend(tx, userId, 'parseAttempts');
+        const use = await this.entitlements.spend(tx, account, 'parses');
+        await this.entitlements.spend(tx, account, 'parseAttempts');
         await tx.job.create({
           data: {
             ...mine,
             fileName,
             file: new Uint8Array(file),
             usePeriodStart: use.periodStart,
+            limitsId: use.limitsId,
           },
           select: { id: true },
         });
@@ -210,15 +213,15 @@ export class ParseQueue {
       });
       if (count === 0) return false;
       if (outcome.status === JobStatus.FAILED) {
-        const { createdById: userId, usePeriodStart: periodStart } =
+        const { createdById, limitsId, usePeriodStart } =
           await tx.job.findUniqueOrThrow({
             where: { id },
-            select: { createdById: true, usePeriodStart: true },
+            select: { createdById: true, limitsId: true, usePeriodStart: true },
           });
         await this.entitlements.giveBack(tx, {
-          userId,
+          limitsId: limitsId ?? createdById,
           metric: 'parses',
-          periodStart,
+          periodStart: usePeriodStart,
         });
       }
       return true;

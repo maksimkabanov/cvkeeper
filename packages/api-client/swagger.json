@@ -3935,9 +3935,6 @@
                           "format": "date-time",
                           "type": "string"
                         },
-                        "passwordHash": {
-                          "type": "string"
-                        },
                         "createdAt": {
                           "format": "date-time",
                           "type": "string"
@@ -3950,7 +3947,6 @@
                       "required": [
                         "id",
                         "name",
-                        "email",
                         "createdAt",
                         "updatedAt"
                       ]
@@ -4154,9 +4150,6 @@
                           "format": "date-time",
                           "type": "string"
                         },
-                        "passwordHash": {
-                          "type": "string"
-                        },
                         "createdAt": {
                           "format": "date-time",
                           "type": "string"
@@ -4169,7 +4162,6 @@
                       "required": [
                         "id",
                         "name",
-                        "email",
                         "createdAt",
                         "updatedAt"
                       ]
@@ -4445,9 +4437,6 @@
                           "format": "date-time",
                           "type": "string"
                         },
-                        "passwordHash": {
-                          "type": "string"
-                        },
                         "createdAt": {
                           "format": "date-time",
                           "type": "string"
@@ -4460,7 +4449,6 @@
                       "required": [
                         "id",
                         "name",
-                        "email",
                         "createdAt",
                         "updatedAt"
                       ]
@@ -4612,9 +4600,6 @@
                           "format": "date-time",
                           "type": "string"
                         },
-                        "passwordHash": {
-                          "type": "string"
-                        },
                         "createdAt": {
                           "format": "date-time",
                           "type": "string"
@@ -4627,7 +4612,6 @@
                       "required": [
                         "id",
                         "name",
-                        "email",
                         "createdAt",
                         "updatedAt"
                       ]
@@ -4748,9 +4732,6 @@
                           "format": "date-time",
                           "type": "string"
                         },
-                        "passwordHash": {
-                          "type": "string"
-                        },
                         "createdAt": {
                           "format": "date-time",
                           "type": "string"
@@ -4763,7 +4744,6 @@
                       "required": [
                         "id",
                         "name",
-                        "email",
                         "createdAt",
                         "updatedAt"
                       ]

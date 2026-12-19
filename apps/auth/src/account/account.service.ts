@@ -5,11 +5,12 @@ import {
 } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 
-import { User } from '../generated/client';
 import { EmailCodePurpose } from '../email-codes/email-code.service';
+import { hashEmail } from '../email-hash';
 import { PrismaService } from '../prisma.service';
 import { TokenService } from '../tokens/token.service';
 import { AuthSession } from '../types';
+import { ActiveUser, findActiveUser, limitsIdOf } from '../users';
 import { AccountDeliveryService } from './account-delivery.service';
 
 @Injectable()
@@ -21,14 +22,19 @@ export class AccountService {
   ) {}
 
   /**
-   * Deletes the user with their tokens and codes, and leaves a note to delete
-   * their data in the api in the same transaction: the two databases share
-   * none, so the api is asked afterwards, until it confirms.
+   * Deletes the account: its name, email, password and sessions go, and
+   * every code stops working. The row stays, marked deleted, with an HMAC of
+   * the email, so a new account of that email keeps the limits already used
+   * (`SignInService.register`). The codes stay until the cleanup, as the daily
+   * limits of mail count them. A note to delete the user's data in the api is
+   * left in the same transaction: the two databases share none, so the api is
+   * asked afterwards, until it confirms.
    */
   async deleteAccount(userId: string, password: string): Promise<void> {
-    await this.confirmPassword(userId, password);
+    const user = await this.confirmPassword(userId, password);
+    const now = new Date();
 
-    // deleteMany and upsert: a parallel request may have deleted them already
+    // upsert and conditions: a parallel request may have deleted it already
     await this.prisma.$transaction([
       this.prisma.accountDeletion.upsert({
         where: { userId },
@@ -36,8 +42,26 @@ export class AccountService {
         update: {},
       }),
       this.prisma.refreshToken.deleteMany({ where: { userId } }),
-      this.prisma.emailCode.deleteMany({ where: { userId } }),
-      this.prisma.user.deleteMany({ where: { id: userId } }),
+      this.prisma.emailCode.updateMany({
+        where: { userId, consumedAt: null },
+        data: { consumedAt: now },
+      }),
+      // The address an email change was asked for
+      this.prisma.emailCode.updateMany({
+        where: { userId, newEmail: { not: null } },
+        data: { newEmail: null },
+      }),
+      this.prisma.user.updateMany({
+        where: { id: userId, deletedAt: null },
+        data: {
+          deletedAt: now,
+          name: '',
+          email: null,
+          passwordHash: null,
+          emailHash: hashEmail(user.email),
+          limitsId: limitsIdOf(user),
+        },
+      }),
     ]);
 
     // Not awaited: the account is gone whether or not the api answers now
@@ -81,8 +105,8 @@ export class AccountService {
   }
 
   /** The signed-in user, once they have given their password. */
-  async confirmPassword(userId: string, password: string): Promise<User> {
-    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+  async confirmPassword(userId: string, password: string): Promise<ActiveUser> {
+    const user = await findActiveUser(this.prisma, userId);
     if (!user) {
       // The access token outlived an account deleted on another device
       throw new UnauthorizedException('User not found');

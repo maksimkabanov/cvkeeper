@@ -31,9 +31,8 @@ export class AuthService {
         user: {
             id: string;
             name: string;
-            email: string;
+            email?: string;
             emailVerified?: string;
-            passwordHash?: string;
             createdAt: string;
             updatedAt: string;
         };
@@ -125,9 +124,8 @@ export class AuthService {
         user: {
             id: string;
             name: string;
-            email: string;
+            email?: string;
             emailVerified?: string;
-            passwordHash?: string;
             createdAt: string;
             updatedAt: string;
         };
@@ -257,9 +255,8 @@ export class AuthService {
         user: {
             id: string;
             name: string;
-            email: string;
+            email?: string;
             emailVerified?: string;
-            passwordHash?: string;
             createdAt: string;
             updatedAt: string;
         };
@@ -329,9 +326,8 @@ export class AuthService {
         user: {
             id: string;
             name: string;
-            email: string;
+            email?: string;
             emailVerified?: string;
-            passwordHash?: string;
             createdAt: string;
             updatedAt: string;
         };
@@ -387,9 +383,8 @@ export class AuthService {
         user: {
             id: string;
             name: string;
-            email: string;
+            email?: string;
             emailVerified?: string;
-            passwordHash?: string;
             createdAt: string;
             updatedAt: string;
         };

@@ -16,3 +16,17 @@ export const CurrentUserId = createParamDecorator(
     return request.user?.userId;
   },
 );
+
+/**
+ * The signed-in user and the id their limits are counted under: the id of the
+ * first account of their email, when that one was deleted before theirs was
+ * made, so deleting an account does not start the limits anew.
+ */
+export type Account = { userId: string; limitsId: string };
+
+export const CurrentAccount = createParamDecorator(
+  (_data: unknown, ctx: ExecutionContext): Account => {
+    const { userId, limitsId } = ctx.switchToHttp().getRequest().user ?? {};
+    return { userId, limitsId };
+  },
+);

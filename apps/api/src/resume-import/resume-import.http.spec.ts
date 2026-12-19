@@ -39,10 +39,13 @@ describe('resume import HTTP API', () => {
     dismiss: jest.fn(),
   };
   const previousKey = process.env.JWT_PUBLIC_KEY;
-  const token = sign({ sub: 'user-a', email: 'a@b.co' }, keys.privateKey, {
-    algorithm: 'RS256',
-    expiresIn: '5m',
-  });
+  const tokenOf = (claims: object) =>
+    sign({ sub: 'user-a', email: 'a@b.co', ...claims }, keys.privateKey, {
+      algorithm: 'RS256',
+      expiresIn: '5m',
+    });
+  /** Of a user whose earlier account of the same email was deleted. */
+  const token = tokenOf({ limitsId: 'first-a' });
 
   const get = (path = '') =>
     request(app.getHttpServer())
@@ -99,7 +102,11 @@ describe('resume import HTTP API', () => {
 
     const { body } = await upload(PDF, 'Currículum.pdf').expect(202);
 
-    expect(queue.add).toHaveBeenCalledWith('user-a', 'Currículum.pdf', PDF);
+    expect(queue.add).toHaveBeenCalledWith(
+      { userId: 'user-a', limitsId: 'first-a' },
+      'Currículum.pdf',
+      PDF,
+    );
     expect(body).toEqual({
       enabled: true,
       maxFileBytes: RESUME_FILE_MAX_BYTES,
@@ -109,6 +116,20 @@ describe('resume import HTTP API', () => {
     });
     const { body: status } = await get().expect(200);
     expect(status).toEqual(body);
+  });
+
+  it("counts the limits of a token issued before limitsId as the user's own", async () => {
+    await request(app.getHttpServer())
+      .post(URL)
+      .set('Authorization', `Bearer ${tokenOf({})}`)
+      .attach('file', PDF, 'cv.pdf')
+      .expect(202);
+
+    expect(queue.add).toHaveBeenCalledWith(
+      { userId: 'user-a', limitsId: 'user-a' },
+      'cv.pdf',
+      PDF,
+    );
   });
 
   it('names the limit that would refuse a file before it is sent', async () => {

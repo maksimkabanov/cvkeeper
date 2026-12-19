@@ -23,7 +23,13 @@ import { CodeMailService } from '../mail/code-mail.service';
 import { PrismaService } from '../prisma.service';
 import { TokenService } from '../tokens/token.service';
 import { AuthSession } from '../types';
-import { findUserByEmail, rethrowTakenEmail } from '../users';
+import { hashEmail } from '../email-hash';
+import {
+  asActive,
+  findUserByEmail,
+  limitsIdOf,
+  rethrowTakenEmail,
+} from '../users';
 
 /** Accounts and sign-in: registration, email verification, login, profile. */
 @Injectable()
@@ -49,16 +55,25 @@ export class SignInService {
     }
 
     const passwordHash = await bcrypt.hash(dto.password, 10);
+    const email = normalizeEmail(dto.email);
+    // A deleted account of this email passes on the limits it used
+    const deleted = await this.prisma.user.findFirst({
+      where: { emailHash: hashEmail(email), deletedAt: { not: null } },
+      orderBy: { deletedAt: 'desc' },
+    });
 
-    const user = await this.prisma.user
-      .create({
-        data: {
-          email: normalizeEmail(dto.email),
-          name: dto.name,
-          passwordHash,
-        },
-      })
-      .catch(rethrowTakenEmail);
+    const user = asActive(
+      await this.prisma.user
+        .create({
+          data: {
+            email,
+            name: dto.name,
+            passwordHash,
+            limitsId: deleted && limitsIdOf(deleted),
+          },
+        })
+        .catch(rethrowTakenEmail),
+    );
 
     await this.codeMail.sendCode(user, EmailCodePurpose.VERIFY_EMAIL);
 
@@ -82,10 +97,12 @@ export class SignInService {
       throw new BadRequestException('Invalid or expired code');
     }
 
-    const verified = await this.prisma.user.update({
-      where: { id: user.id },
-      data: { emailVerified: new Date() },
-    });
+    const verified = asActive(
+      await this.prisma.user.update({
+        where: { id: user.id },
+        data: { emailVerified: new Date() },
+      }),
+    );
 
     return this.tokens.createSession(verified, dto.rememberMe ?? false);
   }
@@ -134,7 +151,7 @@ export class SignInService {
   // ==========================================
   async me(userId: string) {
     const user = await this.prisma.user.findUnique({
-      where: { id: userId },
+      where: { id: userId, deletedAt: null },
       select: {
         id: true,
         email: true,

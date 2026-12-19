@@ -7,14 +7,23 @@ export class User {
   @ApiProperty({ type: String })
   name: string;
 
-  @ApiProperty({ type: String })
-  email: string;
+  @ApiPropertyOptional({ type: String })
+  email?: string;
 
   @ApiPropertyOptional({ type: Date })
   emailVerified?: Date;
 
   @ApiPropertyOptional({ type: String })
   passwordHash?: string;
+
+  @ApiPropertyOptional({ type: Date })
+  deletedAt?: Date;
+
+  @ApiPropertyOptional({ type: String })
+  emailHash?: string;
+
+  @ApiPropertyOptional({ type: String })
+  limitsId?: string;
 
   @ApiProperty({ type: Date })
   createdAt: Date;

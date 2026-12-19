@@ -4,6 +4,7 @@ import {
   ServiceUnavailableException,
   UnprocessableEntityException,
 } from '@nestjs/common';
+import type { Account } from '@repo/common-auth';
 import { Entitlements } from '../entitlements/entitlements.service';
 import {
   ImportedResumeDto,
@@ -31,16 +32,16 @@ export class ResumeImportService {
     private readonly worker: ParseWorker,
   ) {}
 
-  async status(userId: string): Promise<ResumeImportStatusDto> {
+  async status(account: Account): Promise<ResumeImportStatusDto> {
     const [allowance, refusal, job] = await Promise.all([
-      this.entitlements.allowance(userId, 'parses'),
+      this.entitlements.allowance(account, 'parses'),
       // What `ParseQueue.add` checks
-      this.entitlements.refusalOf(userId, [
+      this.entitlements.refusalOf(account, [
         'profiles',
         'parses',
         'parseAttempts',
       ]),
-      this.queue.current(userId),
+      this.queue.current(account.userId),
     ]);
     return {
       enabled: this.extractor.enabled,
@@ -53,7 +54,7 @@ export class ResumeImportService {
 
   /** Puts a PDF into the queue and answers with its place there. */
   async add(
-    userId: string,
+    account: Account,
     file: { buffer: Buffer; originalname: string },
   ): Promise<ResumeImportStatusDto> {
     if (!this.extractor.enabled) {
@@ -62,9 +63,9 @@ export class ResumeImportService {
     if (!isPdf(file.buffer)) throw notAPdf();
     // The database stores no NUL characters
     const name = file.originalname.replaceAll('\0', '').slice(0, FILE_NAME_MAX);
-    await this.queue.add(userId, name, file.buffer);
+    await this.queue.add(account, name, file.buffer);
     this.worker.wake();
-    return this.status(userId);
+    return this.status(account);
   }
 
   async result(userId: string, id: string): Promise<ImportedResumeDto> {

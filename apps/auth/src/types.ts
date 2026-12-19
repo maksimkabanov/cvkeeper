@@ -1,6 +1,10 @@
-import { User } from './generated/client';
+import type { ActiveUser } from './users';
 
-export type SafeUser = Omit<User, 'passwordHash'>;
+/** What a client may see of the account. */
+export type SafeUser = Pick<
+  ActiveUser,
+  'id' | 'name' | 'email' | 'emailVerified' | 'createdAt' | 'updatedAt'
+>;
 
 export type AuthTokens = {
   accessToken: string;

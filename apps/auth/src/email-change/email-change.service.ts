@@ -14,7 +14,12 @@ import { CodeMailService } from '../mail/code-mail.service';
 import { PrismaService } from '../prisma.service';
 import { TokenService } from '../tokens/token.service';
 import { AuthSession } from '../types';
-import { findUserByEmail, rethrowTakenEmail } from '../users';
+import {
+  asActive,
+  findActiveUser,
+  findUserByEmail,
+  rethrowTakenEmail,
+} from '../users';
 
 /** Moves an account to another email, confirmed with a code sent there. */
 @Injectable()
@@ -63,7 +68,7 @@ export class EmailChangeService {
     code: string,
     refreshToken?: string,
   ): Promise<AuthSession> {
-    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    const user = await findActiveUser(this.prisma, userId);
     if (!user) throw new UnauthorizedException('User not found');
 
     const newEmail = await this.emailCodes.consumeEmailChange(userId, code);
@@ -92,6 +97,6 @@ export class EmailChangeService {
       .catch(rethrowTakenEmail);
 
     this.codeMail.sendEmailChangedNotice(user.email);
-    return this.tokens.createSession(changed, persistent);
+    return this.tokens.createSession(asActive(changed), persistent);
   }
 }
