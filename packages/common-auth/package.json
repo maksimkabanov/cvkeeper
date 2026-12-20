@@ -13,7 +13,8 @@
   },
   "scripts": {
     "build": "tsup src/index.ts --format cjs --dts --clean",
-    "dev": "tsup src/index.ts --format cjs --dts --watch"
+    "dev": "tsup src/index.ts --format cjs --dts --watch",
+    "test": "vitest run"
   },
   "dependencies": {
     "@nestjs/common": "^11.2.14",
@@ -26,6 +27,7 @@
     "@types/node": "^26.6.12",
     "@types/passport-jwt": "^4.0.2",
     "tsup": "^8.5.1",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "vitest": "^2.1.9"
   }
 }

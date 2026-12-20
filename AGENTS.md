@@ -32,6 +32,9 @@ This repository (`cvkeeper`) is a Turborepo monorepo managed with `pnpm`.
   - `workplace`: The signed-in app (Vite + React, served under `/workplace`).
 - **`packages/`**:
   - `@repo/common-auth`: Verification of RS256 access tokens (strategy, guard, decorators, key loading), bundled via `tsup` into `dist/`.
+    `CommonJwtAuthGuard` also limits each signed-in user to `USER_REQUESTS_PER_WINDOW` requests a minute per process,
+    over all routes of a service, and answers 429 with `Retry-After` above it: a route behind it needs no limit of its
+    own against floods. Counters are in memory, keyed by `userId`.
   - `@repo/error-reporting`: Reports unexpected errors of the NestJS services to Sentry without personal data, bundled
     via `tsup` into `dist/` (see [Error reports](#error-reports)).
   - `@repo/api-client`: Auto-generated API client (`src/generated/**`), plus hand-written `src/refresh-on-unauthorized.ts`
@@ -152,6 +155,7 @@ This repository (`cvkeeper`) is a Turborepo monorepo managed with `pnpm`.
 - Server: `docker compose -f docker-compose.prod.yml up -d --build` (real SMTP, no Mailpit, TLS in front of port 80).
 - One image: `docker build -f apps/<app>/Dockerfile -t cvkeeper-<app> .` from the root (`api`, `auth`, `renderer`, `web`,
   `workplace`; the gateway builds from `apps/gateway`).
+- Unit tests of the per-user rate limit: `pnpm --filter @repo/common-auth test` (Vitest)
 - Unit tests of the error reports: `pnpm --filter @repo/error-reporting test` (Vitest, with a stand-in for Sentry)
 - Generate JWT keys for `.env`: `pnpm keys:generate`
 - Local gateway: `pnpm dev` also starts it, with the host's nginx (`brew install nginx`) and `apps/gateway/nginx.dev.conf`,

@@ -1,6 +1,8 @@
 import { JwtService } from '@nestjs/jwt';
 import type { Response } from 'supertest';
 
+import { USER_REQUESTS_PER_WINDOW } from '@repo/common-auth';
+
 import { cookiesOf, PASSWORD, useAuthApp } from '../../test/auth-app';
 
 const DAY_S = 24 * 60 * 60;
@@ -80,5 +82,23 @@ describe('Sessions', () => {
 
     expect(cookiesOf(answer).join()).toMatch(/access_token=;.*refresh_token=;/);
     await here('refresh').expect(401);
+  });
+});
+
+describe('Requests of a signed-in user', () => {
+  const { get, login, addUser } = useAuthApp();
+
+  it('are limited per user, with the seconds to wait', async () => {
+    await addUser('busy@example.com');
+    await addUser('calm@example.com');
+    const busy = cookiesOf(await login('busy@example.com'));
+    const calm = cookiesOf(await login('calm@example.com'));
+
+    for (let i = 0; i < USER_REQUESTS_PER_WINDOW; i++) {
+      await get('me').set('Cookie', busy).expect(200);
+    }
+    const refused = await get('me').set('Cookie', busy).expect(429);
+    expect(Number(refused.headers['retry-after'])).toBeGreaterThan(0);
+    await get('me').set('Cookie', calm).expect(200);
   });
 });
