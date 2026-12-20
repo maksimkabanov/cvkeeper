@@ -1,4 +1,4 @@
-# The production stack on the home server, published at https://cvkeeper.maxkab.com through a Cloudflare Tunnel.
+# The production stack on the Contabo VPS, published at https://cvkeeper.maxkab.com through a Cloudflare Tunnel.
 # Runs the images CI pushes to GHCR on every green push to main; the deployer service keeps them current.
 # Set up once with deploy/setup.sh (see deploy/README.md); never touches the dev databases or docker-compose*.yml stacks.
 

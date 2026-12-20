@@ -6,9 +6,9 @@ plan agreed before the work starts (see `AGENTS.md`).
 
 ## Constraints that shape the plan
 
-- **Production is a MacBook Air M2 with 8 GB of RAM** (passive cooling, 1 TB disk) running Docker Desktop. Containers
-  get no GPU (Metal). The stack already holds Postgres, Chromium and five Node services, so there is no room for a local
-  language model, and printing stays at 2 concurrent Chromium pages.
+- **Production is a Contabo Cloud VPS** (Ubuntu 24.04, x86: 4 vCPU, 8 GB of RAM, 2 GB of swap, 100 GB of disk), no
+  GPU. The stack already holds Postgres, Chromium and five Node services, so there is no room for a local language
+  model, and printing stays at 2 concurrent Chromium pages.
 - **Postgres is the only stateful service.** No Redis or message broker: queues, counters and rate limits live in
   tables.
 - **Deploys are rolling** (`deploy/deployer.sh`): for a few seconds two `api` containers run side by side. Background
@@ -451,7 +451,7 @@ provider: the provider's webhooks only change `Subscription`.
   import through the model and heavy reads; writes are unlikely to be slow. Decided:
   - instrument with OpenTelemetry, not the Sentry SDK, and export over OTLP to Sentry, which ingests OTLP traces. Moving
     to a backend of our own (Grafana Tempo, Jaeger, SigNoz) is then a change of `OTEL_EXPORTER_OTLP_ENDPOINT`, not of
-    code. Self-hosted Sentry is too heavy for the home server;
+    code. Self-hosted Sentry is too heavy for the server;
   - spans keep only allowed attributes (route pattern, method, status, duration, codes), the way `describe-error.ts`
     does for errors: auto-instrumentation records full URLs, SQL and headers, which can hold resume content;
   - the free Developer plan (5M spans a month) is enough at this stage; Sentry does not take OTLP metrics.

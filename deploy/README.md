@@ -1,6 +1,6 @@
 # Production deployment
 
-CVKeeper runs on a home server (a Mac with Docker Desktop) at **https://cvkeeper.maxkab.com**.
+CVKeeper runs on a Contabo Cloud VPS (Ubuntu 24.04, x86) at **https://cvkeeper.maxkab.com**.
 Every service runs in its own container of the `cvkeeper-prod` compose project (`deploy/docker-compose.yml`).
 Nothing on the server listens to the internet: a Cloudflare Tunnel connects out to Cloudflare, which serves HTTPS.
 
@@ -71,7 +71,7 @@ touches the production data.
 
 ### 1. Cloudflare Tunnel
 
-With `cloudflared` on the server (`brew install cloudflared`):
+With `cloudflared` on a machine of yours (`brew install cloudflared` on a Mac; the server does not need it):
 
 ```bash
 cloudflared tunnel login
@@ -96,6 +96,29 @@ a login. If a pull ever answers `denied`, check the package's visibility in GitH
 
 ### 3. The server
 
+A fresh Ubuntu 24.04 VPS, prepared once as root (Contabo mails its password; copy your key with
+`ssh-copy-id root@<IP>` first):
+
+- **A user for everything else**, `deploy`, in the `docker` group with `sudo` without a password
+  (`/etc/sudoers.d/deploy`) and your public key in `~/.ssh/authorized_keys`. Membership in `docker` is as good as root
+  anyway.
+- **SSH by key only, no root**: `/etc/ssh/sshd_config.d/10-hardening.conf` with `PasswordAuthentication no`,
+  `KbdInteractiveAuthentication no` and `PermitRootLogin no`. It must sort before `50-cloud-init.conf`, which turns
+  passwords on: the first value read wins. Check with `sshd -T`, then `systemctl reload ssh`, and try a new login
+  before closing the old one.
+- **Firewall**: `ufw allow OpenSSH && ufw enable`. Nothing else is open: the site comes in through the tunnel, and
+  `deploy/docker-compose.yml` publishes no ports (a published port would bypass `ufw`).
+- **Security updates**: `unattended-upgrades` (on by default in Contabo's image).
+- **Swap** of 2 GB (Contabo's image has `/swapfile`), so a peak of Chromium does not wake the OOM killer.
+- **Docker**: `apt install docker.io docker-compose-v2`, and log rotation in `/etc/docker/daemon.json`, as the
+  default keeps container logs forever:
+
+  ```json
+  { "log-driver": "json-file", "log-opts": { "max-size": "10m", "max-file": "5" } }
+  ```
+
+Then, as `deploy`:
+
 ```bash
 git clone https://github.com/maksimkabanov/cvkeeper.git ~/cvkeeper-deploy
 ~/cvkeeper-deploy/deploy/setup.sh
@@ -106,11 +129,8 @@ Use a separate clone, not a working copy: the deployer resets it to `origin/main
 API key into `SMTP_PASS=` there, and set up the DNS of the own mail server (see [Mail](#mail)) and run `setup.sh` again: it pulls the images and starts the stack. Keep a copy of `deploy/.env` somewhere safe; without it
 the database and issued tokens cannot be used.
 
-Keep the Mac serving:
-
-- Docker Desktop > Settings > General > **Start Docker Desktop when you sign in**.
-- System Settings > Energy > **Prevent automatic sleeping when the display is off**
-  (or `sudo pmset -a sleep 0 disksleep 0`), and turn on **Start up automatically after a power failure**.
+Docker starts on boot and every service has `restart: unless-stopped`, so the stack comes back after a reboot of the
+server (a kernel update of `unattended-upgrades` does not reboot by itself).
 
 ## Mail
 
@@ -152,7 +172,8 @@ on the verified domain. Resend > Emails shows what happened to every message.
 Postfix delivers straight to the recipients' servers on port 25, so the server's IP has to look like a mail server to
 them. Once, on the server:
 
-1. **Port 25 must be open outbound.** Check it; some hosts block it until asked in a support ticket:
+1. **Port 25 must be open outbound.** Check it; some hosts block it until asked in a support ticket (on the
+   Contabo VPS it was open over IPv4 and timed out over IPv6; containers send over IPv4 only):
 
    ```bash
    nc -vz -w 5 gmail-smtp-in.l.google.com 25
@@ -241,8 +262,8 @@ Actions page.
 
 ## Uptime monitoring
 
-The healthchecks of `docker-compose.yml` see the containers from inside the server, so they say nothing when the Mac is
-asleep, the tunnel is down or Cloudflare cannot reach the server. [UptimeRobot](https://uptimerobot.com) asks the site
+The healthchecks of `docker-compose.yml` see the containers from inside the server, so they say nothing when the server is
+down, the tunnel is down or Cloudflare cannot reach the server. [UptimeRobot](https://uptimerobot.com) asks the site
 from outside every 5 minutes, through Cloudflare and the gateway like a visitor, and sends an email when an address
 stops answering and when it answers again. The free plan (50 monitors, 5-minute interval, personal and commercial use)
 is enough.
@@ -285,7 +306,7 @@ Set up once:
    `~/cvkeeper-deploy/deploy`), wait for the email, then `docker compose up -d renderer` and wait for the second.
 
 During a deploy the old container answers until the new one is healthy, so a deploy does not set the monitors off. A
-Mac that sleeps or restarts does, and should.
+server that restarts does, and should.
 
 ## Off-site backups
 
@@ -295,7 +316,7 @@ newest dump of each database to S3 storage, encrypted with [age](https://age-enc
 the copies. **Without the private key nobody can, so keep it in a password manager, not on the server.**
 
 Every hour the service checks that a dump younger than 26 hours is complete and stored, and only then calls the
-monitor. When the calls stop, whatever the reason (no dump, no upload, the Mac is off), the monitor sends an email.
+monitor. When the calls stop, whatever the reason (no dump, no upload, the server is off), the monitor sends an email.
 
 Set up once:
 
