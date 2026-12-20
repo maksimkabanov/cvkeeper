@@ -172,7 +172,8 @@ When the credit or the spend limit runs out, users are told to try later and Sen
 ## Error reports
 
 `api`, `auth` and `renderer` report unexpected errors to [Sentry](https://sentry.io), which sends an email about a new
-one. `api` also passes on the errors of the workplace in the browser, tagged `service: workplace`. Without `SENTRY_DSN` nothing is sent. The reports hold no user data (root `AGENTS.md`, Error reports): when a
+one. `api` also passes on the errors of the workplace in the browser, tagged `service: workplace`, to a project of
+their own. Without `SENTRY_DSN` nothing is sent. The reports hold no user data (root `AGENTS.md`, Error reports): when a
 message is hidden, find it by its time in `docker compose logs <service>`.
 
 Publish the privacy policy that names Sentry before turning it on. Set up once:
@@ -181,9 +182,11 @@ Publish the privacy policy that names Sentry before turning it on. Set up once:
 2. Organization settings > Security & Privacy: turn on **Prevent Storing of IP Addresses** and **Require Data
    Scrubber**. They are a second line: the services send neither.
 3. Accept the data processing addendum in the organization's legal settings.
-4. Create a project for Node.js, `cvkeeper-services`, and copy its DSN (Project settings > Client Keys). The host in it
-   must contain `.de.sentry.io`.
-5. In `deploy/.env` set `SENTRY_DSN=<the DSN>`. The deployer applies it within a minute.
+4. Create a project for Node.js, `cvkeeper-server`, and one for React, `cvkeeper-workplace`, and copy their DSNs
+   (Project settings > Client Keys). The host in them must contain `.de.sentry.io`.
+5. In `deploy/.env` set `SENTRY_DSN=<the DSN of cvkeeper-server>` and `SENTRY_CLIENT_DSN=<the DSN of
+   cvkeeper-workplace>`. The deployer applies them within a minute. Without `SENTRY_CLIENT_DSN` the errors of the
+   workplace go to `cvkeeper-server`.
 
 Every event has the tags `service`, `route` and `method`, or `operation` for work outside a request, and `codes` (such as
 Prisma's `P2002`). The release is the image tag, `sha-<commit>`.

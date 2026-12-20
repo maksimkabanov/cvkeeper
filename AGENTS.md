@@ -105,7 +105,9 @@ This repository (`cvkeeper`) is a Turborepo monorepo managed with `pnpm`.
 - The workplace sends its errors to `POST /api/client-errors` of `api` (`features/error-reports`), which passes them on
   with `reportClientError`: the browser holds no DSN, and its message goes through the same `SAFE_MESSAGES`. The browser
   sends only the type, the calls of its own bundle (paths, no site) and the page as a pattern (`/profiles/:id`); the DTO
-  refuses anything else. Do not add a Sentry SDK to a frontend.
+  refuses anything else. Do not add a Sentry SDK to a frontend. They go to a Sentry project of their own,
+  `SENTRY_CLIENT_DSN` of `api` (to `SENTRY_DSN` while it is unset), so the noise of browsers stays apart from errors of
+  the services.
 
 ### Docker images
 

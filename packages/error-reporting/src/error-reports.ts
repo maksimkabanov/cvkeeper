@@ -44,6 +44,8 @@ const REPEAT_AFTER_MS = 60 * 60 * 1000;
 const FLUSH_TIMEOUT_MS = 2000;
 
 let client: ServerRuntimeClient | undefined;
+/** The client of `SENTRY_CLIENT_DSN`, for errors of browser apps. */
+let clientErrorsClient: ServerRuntimeClient | undefined;
 let serviceName = "";
 const reportedAt = new Map<string, number>();
 
@@ -51,22 +53,48 @@ const reportedAt = new Map<string, number>();
  * Turns reports on when `SENTRY_DSN` is set; otherwise `reportError` does
  * nothing. The client has no integrations, so it collects nothing by itself:
  * a report holds only what `reportError` puts in it.
+ *
+ * Errors of browser apps (`reportClientError`) go to `SENTRY_CLIENT_DSN`, a
+ * project of their own, so the noise of browsers stays apart from errors of
+ * the services. Without it they go to `SENTRY_DSN`.
  */
 export function startErrorReports(
   service: string,
   env: NodeJS.ProcessEnv = process.env,
 ): void {
-  const dsn = env.SENTRY_DSN?.trim();
-  if (!dsn || client) return;
+  if (client || clientErrorsClient) return;
+  client = createClient("SENTRY_DSN", "node", env);
+  clientErrorsClient = createClient("SENTRY_CLIENT_DSN", "javascript", env);
+  if (!client) return;
+  serviceName = service;
+
+  // Node would print the error and exit with 1; this only sends it first.
+  const crash = (operation: string) => (error: unknown) => {
+    console.error(error);
+    reportError(error, { operation });
+    void flushErrorReports().then(() => process.exit(1));
+  };
+  process.on("uncaughtException", crash("uncaught-exception"));
+  process.on("unhandledRejection", crash("unhandled-rejection"));
+}
+
+/** A client for the DSN in `variable`, or none when it is unset or invalid. */
+function createClient(
+  variable: "SENTRY_DSN" | "SENTRY_CLIENT_DSN",
+  platform: "node" | "javascript",
+  env: NodeJS.ProcessEnv,
+): ServerRuntimeClient | undefined {
+  const dsn = env[variable]?.trim();
+  if (!dsn) return undefined;
   if (!dsnFromString(dsn)) {
     // Not the value: whatever was pasted there may be a secret
-    console.error("SENTRY_DSN is not a valid DSN, errors are not reported");
-    return;
+    console.error(`${variable} is not a valid DSN, errors are not reported`);
+    return undefined;
   }
 
-  client = new ServerRuntimeClient({
+  const created = new ServerRuntimeClient({
     dsn,
-    platform: "node",
+    platform,
     release: env.SENTRY_RELEASE?.trim() || undefined,
     environment: env.NODE_ENV || "development",
     sendClientReports: false,
@@ -92,36 +120,30 @@ export function startErrorReports(
         };
       }),
   });
-  client.init();
-  serviceName = service;
-
-  // Node would print the error and exit with 1; this only sends it first.
-  const crash = (operation: string) => (error: unknown) => {
-    console.error(error);
-    reportError(error, { operation });
-    void flushErrorReports().then(() => process.exit(1));
-  };
-  process.on("uncaughtException", crash("uncaught-exception"));
-  process.on("unhandledRejection", crash("unhandled-rejection"));
+  created.init();
+  return created;
 }
 
 /** Reports an unexpected error. Never throws and never waits. */
 export function reportError(error: unknown, context: ErrorContext = {}): void {
   if (!client) return;
-  send(describeError(error), { service: serviceName, ...context });
+  send(client, describeError(error), { service: serviceName, ...context });
 }
 
 /**
  * Reports an error of a browser app, such as `workplace`, through this
  * service: the browser gets no DSN, and the report passes the same filter.
+ * It goes to `SENTRY_CLIENT_DSN` when that is set, else to `SENTRY_DSN`.
  */
 export function reportClientError(
   app: string,
   error: ClientError,
   context: ClientErrorContext = {},
 ): void {
-  if (!client) return;
+  const target = clientErrorsClient ?? client;
+  if (!target) return;
   send(
+    target,
     {
       type: /^\w{1,60}$/.test(error.type) ? error.type : "Error",
       message: safeMessage(error.message),
@@ -135,6 +157,7 @@ export function reportClientError(
 }
 
 function send(
+  target: ServerRuntimeClient,
   { type, message, codes, frames }: ErrorFacts,
   tags: Record<string, string | undefined>,
 ): void {
@@ -144,7 +167,7 @@ function send(
     return;
   }
 
-  client?.captureEvent(
+  target.captureEvent(
     {
       level: "error",
       exception: {
@@ -163,7 +186,10 @@ function send(
 
 /** Waits for the reports on their way, for a process about to exit. */
 export async function flushErrorReports(): Promise<void> {
-  await client?.flush(FLUSH_TIMEOUT_MS);
+  await Promise.all([
+    client?.flush(FLUSH_TIMEOUT_MS),
+    clientErrorsClient?.flush(FLUSH_TIMEOUT_MS),
+  ]);
 }
 
 function wasJustReported(parts: (string | undefined)[]): boolean {
