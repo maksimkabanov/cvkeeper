@@ -2152,6 +2152,11 @@
                         "type": "boolean",
                         "description": "Show the level of each skill after its name"
                       },
+                      "smartPageBreaks": {
+                        "type": "boolean",
+                        "default": true,
+                        "description": "Keep paragraphs, entries and headings together across pages; when off, the content runs on to the next page like plain text"
+                      },
                       "font": {
                         "type": "string",
                         "enum": [
@@ -2235,6 +2240,11 @@
                         "showSkillLevel": {
                           "type": "boolean",
                           "description": "Show the level of each skill after its name"
+                        },
+                        "smartPageBreaks": {
+                          "type": "boolean",
+                          "default": true,
+                          "description": "Keep paragraphs, entries and headings together across pages; when off, the content runs on to the next page like plain text"
                         },
                         "font": {
                           "type": "string",
@@ -2459,6 +2469,11 @@
                           "type": "boolean",
                           "description": "Show the level of each skill after its name"
                         },
+                        "smartPageBreaks": {
+                          "type": "boolean",
+                          "default": true,
+                          "description": "Keep paragraphs, entries and headings together across pages; when off, the content runs on to the next page like plain text"
+                        },
                         "font": {
                           "type": "string",
                           "enum": [
@@ -2565,6 +2580,11 @@
                             "type": "boolean",
                             "description": "Show the level of each skill after its name"
                           },
+                          "smartPageBreaks": {
+                            "type": "boolean",
+                            "default": true,
+                            "description": "Keep paragraphs, entries and headings together across pages; when off, the content runs on to the next page like plain text"
+                          },
                           "font": {
                             "type": "string",
                             "enum": [
@@ -2645,6 +2665,11 @@
                         "showSkillLevel": {
                           "type": "boolean",
                           "description": "Show the level of each skill after its name"
+                        },
+                        "smartPageBreaks": {
+                          "type": "boolean",
+                          "default": true,
+                          "description": "Keep paragraphs, entries and headings together across pages; when off, the content runs on to the next page like plain text"
                         },
                         "font": {
                           "type": "string",
@@ -2793,6 +2818,11 @@
                         "showSkillLevel": {
                           "type": "boolean",
                           "description": "Show the level of each skill after its name"
+                        },
+                        "smartPageBreaks": {
+                          "type": "boolean",
+                          "default": true,
+                          "description": "Keep paragraphs, entries and headings together across pages; when off, the content runs on to the next page like plain text"
                         },
                         "font": {
                           "type": "string",
@@ -5129,6 +5159,10 @@
                               "showSkillLevel": {
                                 "type": "boolean",
                                 "description": "Default of showing skill levels"
+                              },
+                              "smartPageBreaks": {
+                                "type": "boolean",
+                                "description": "Default of smart page breaks"
                               }
                             }
                           }
@@ -5194,6 +5228,11 @@
                       "showSkillLevel": {
                         "type": "boolean",
                         "description": "Show the level of each skill after its name"
+                      },
+                      "smartPageBreaks": {
+                        "type": "boolean",
+                        "default": true,
+                        "description": "Keep paragraphs, entries and headings together across pages; when off, the content runs on to the next page like plain text"
                       },
                       "font": {
                         "type": "string",
@@ -5323,6 +5362,11 @@
                       "showSkillLevel": {
                         "type": "boolean",
                         "description": "Show the level of each skill after its name"
+                      },
+                      "smartPageBreaks": {
+                        "type": "boolean",
+                        "default": true,
+                        "description": "Keep paragraphs, entries and headings together across pages; when off, the content runs on to the next page like plain text"
                       },
                       "font": {
                         "type": "string",

@@ -308,6 +308,7 @@ describe('resolveSettings', () => {
       accentColor: '#0f766e',
       showPhoto: false,
       showSkillLevel: false,
+      smartPageBreaks: true,
       font: 'arial',
       language: 'en',
     });
@@ -316,6 +317,7 @@ describe('resolveSettings', () => {
         tagStyle: 'plain',
         showPhoto: true,
         showSkillLevel: true,
+        smartPageBreaks: false,
         font: 'inter',
         language: 'ru',
       }),
@@ -324,8 +326,9 @@ describe('resolveSettings', () => {
       accentColor: '#0f766e',
       // The template has no place for a photo.
       showPhoto: false,
-      // Skill levels and the font apply to every template.
+      // Skill levels, page breaks and the font apply to every template.
       showSkillLevel: true,
+      smartPageBreaks: false,
       font: 'inter',
       language: 'ru',
     });

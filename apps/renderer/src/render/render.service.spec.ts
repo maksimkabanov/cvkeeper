@@ -182,6 +182,21 @@ describe('RenderService', () => {
     },
   );
 
+  it('lays out with smart page breaks unless they are turned off', () => {
+    const render = (smartPageBreaks?: boolean) =>
+      service.render({
+        templateId: 'simple',
+        settings: { smartPageBreaks },
+        data: SAMPLE_RESUME,
+      });
+    const smart = '<div class="pg-page pg-measure"><div class="pg-body">';
+    const flow = '<div class="pg-page pg-measure" data-pg-flow>';
+    expect(render()).toContain(smart);
+    expect(render(true)).toContain(smart);
+    expect(render(false)).toContain(flow);
+    expect(render(false)).not.toContain(smart);
+  });
+
   it('renders headings in the requested language', () => {
     const html = service.render({
       templateId: 'simple',

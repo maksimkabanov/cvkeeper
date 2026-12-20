@@ -548,6 +548,8 @@
     "showPhoto": "Mostrar foto",
     "showSkillLevel": "Mostrar el nivel de las habilidades",
     "showSkillLevelHint": "Por ejemplo, Frontend (Experto)",
+    "smartPageBreaks": "Saltos de página inteligentes",
+    "smartPageBreaksHint": "Los párrafos, empleos y títulos no se dividen entre páginas. Desactívelo para que el texto simplemente continúe en la página siguiente",
     "language": "Idioma del currículum",
     "languageHint": "Encabezados, fechas y duraciones",
     "previewTitle": "Vista previa del currículum",

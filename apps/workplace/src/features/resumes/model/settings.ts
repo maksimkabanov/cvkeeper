@@ -59,7 +59,12 @@ export const LANGUAGE_NAMES: Record<ResumeLanguage, string> = {
 export type SettingKey = keyof ResumeSettings;
 
 /** Settings every template takes, whether it lists them or not. */
-const UNIVERSAL: SettingKey[] = ["showSkillLevel", "font", "language"];
+const UNIVERSAL: SettingKey[] = [
+  "showSkillLevel",
+  "smartPageBreaks",
+  "font",
+  "language",
+];
 
 /** The renderer's base defaults (apps/renderer/src/render/settings.ts). */
 const BASE_DEFAULTS = {
@@ -67,6 +72,7 @@ const BASE_DEFAULTS = {
   accentColor: "#1f2937",
   showPhoto: false,
   showSkillLevel: false,
+  smartPageBreaks: true,
 } as const;
 const DEFAULT_FONT: ResumeFont = "arial";
 
@@ -104,6 +110,7 @@ export function resolveSettings(
     accentColor: pick("accentColor"),
     showPhoto: pick("showPhoto"),
     showSkillLevel: pick("showSkillLevel"),
+    smartPageBreaks: pick("smartPageBreaks"),
     font: own.font ?? DEFAULT_FONT,
     language: isResumeLanguage(own.language) ? own.language : fallbackLanguage,
   };

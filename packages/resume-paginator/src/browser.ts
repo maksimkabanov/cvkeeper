@@ -26,8 +26,10 @@ async function run(): Promise<void> {
   pages.className = "pg-pages";
   document.body.append(pages);
 
-  const host = new DomHost(source, pages);
-  const count = paginate(host, host.children(source));
+  // `data-pg-flow`: no smart breaks, the content runs on like plain text.
+  const flow = measure.hasAttribute("data-pg-flow");
+  const host = new DomHost(source, pages, flow);
+  const count = paginate(host, host.children(source), { flow });
   measure.remove();
 
   let fittedWidth: number | undefined;

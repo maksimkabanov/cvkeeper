@@ -26,7 +26,7 @@ Repository-wide rules are in the root `AGENTS.md`.
   only http(s)/mailto/tel links and https or PNG/JPEG `data:` photos. It also names the country of
   `basics.location.countryCode` in the resume language and makes a `tel:` link of the phone.
 - `src/render/settings.ts`: a setting the template does not offer in its `meta.json` gets the base default, whatever was
-  requested; `showSkillLevel`, `font` and `language` apply to every template.
+  requested; `showSkillLevel`, `smartPageBreaks`, `font` and `language` apply to every template.
 - `RenderService` inlines the CSS of the chosen font, `PAGE_CSS` and the browser script of `@repo/resume-paginator`, the
   accent colour as `--accent`, a CSP that allows no requests other than fonts and the photo, and the filled template
   inside `.pg-page.pg-measure > .pg-body`. The script then copies it onto pages and posts
@@ -81,8 +81,10 @@ Repository-wide rules are in the root `AGENTS.md`.
   Never add a helper that returns unescaped data.
 - The template's root is one element with `class="cv {{rootClass}}"` (`cv--tags-plain` / `cv--tags-pill`). Page
   margins come from `--pg-margin-*` in `style.css`.
-- A paragraph moves to the next page whole; only one taller than a page is split, between its lines. There is no
-  setting for it.
+- A paragraph moves to the next page whole; only one taller than a page is split, between its lines. Turning
+  off the `smartPageBreaks` setting (on by default) drops this and the attributes below: `RenderService` then puts
+  `data-pg-flow` on `.pg-measure`, and the paginator splits everything between lines wherever the page ends, so the
+  text simply runs on to the next page.
 - Steer page breaks with attributes (see `packages/resume-paginator/src/dom-host.ts`): `data-pg-avoid` keeps an element
   on one page when it fits on one (work entries, projects); `data-pg-keep` keeps it with the start of the next element
   (headings `h1`–`h6` do this anyway); `data-pg="block"` makes an element unbreakable (tag rows, flex rows are

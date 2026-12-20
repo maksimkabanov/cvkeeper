@@ -77,6 +77,12 @@ export function TemplateSettings({
         checked={shown.showSkillLevel}
         onChange={(event) => onChange("showSkillLevel", event.currentTarget.checked)}
       />
+      <Switch
+        label={tr("resumeEditor.smartPageBreaks")}
+        description={tr("resumeEditor.smartPageBreaksHint")}
+        checked={shown.smartPageBreaks}
+        onChange={(event) => onChange("smartPageBreaks", event.currentTarget.checked)}
+      />
       <Select
         label={tr("resumeEditor.language")}
         description={tr("resumeEditor.languageHint")}

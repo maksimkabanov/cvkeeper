@@ -17,6 +17,12 @@ export interface RenderSettings {
   showPhoto: boolean;
   /** Show `skills[].level` after the skill name, `Frontend (Expert)`. */
   showSkillLevel: boolean;
+  /**
+   * Keep paragraphs, entries and headings together across pages. Off, the
+   * content runs on to the next page like plain text, split between lines
+   * wherever the page ends.
+   */
+  smartPageBreaks: boolean;
   /** Font of the whole page. */
   font: ResumeFont;
   /** Language of headings, dates and durations. */
@@ -33,6 +39,7 @@ const BASE_DEFAULTS: RenderSettings = {
   accentColor: '#1f2937',
   showPhoto: false,
   showSkillLevel: false,
+  smartPageBreaks: true,
   font: DEFAULT_FONT,
   language: 'en',
 };
@@ -40,8 +47,8 @@ const BASE_DEFAULTS: RenderSettings = {
 /**
  * The settings a page is rendered with: the request's, then the template's
  * defaults, then the base defaults. A setting the template does not offer
- * gets the base default whatever was requested; skill levels, the font and the
- * language apply to every template.
+ * gets the base default whatever was requested; skill levels, page breaks, the
+ * font and the language apply to every template.
  */
 export function resolveSettings(
   offered: TemplateSettings,
@@ -65,6 +72,10 @@ export function resolveSettings(
       requested.showSkillLevel ??
       offered.showSkillLevel ??
       BASE_DEFAULTS.showSkillLevel,
+    smartPageBreaks:
+      requested.smartPageBreaks ??
+      offered.smartPageBreaks ??
+      BASE_DEFAULTS.smartPageBreaks,
     font: RESUME_FONTS.includes(font) ? font : BASE_DEFAULTS.font,
     language: RESUME_LANGUAGES.includes(language)
       ? language
