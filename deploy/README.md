@@ -7,7 +7,7 @@ Nothing on the server listens to the internet: a Cloudflare Tunnel connects out 
 ## How a change reaches production
 
 1. A PR is merged into `main`.
-2. CI (`.github/workflows/ci.yml`) builds and tests it, then the `images` job builds arm64 images of `auth`, `api`,
+2. CI (`.github/workflows/ci.yml`) builds and tests it, then the `images` job builds amd64 images of `auth`, `api`,
    `renderer`, `web`, `workplace`, `gateway` and `offsite` and pushes them to GHCR as
    `ghcr.io/maksimkabanov/cvkeeper-<app>:main` and `:sha-<commit>`.
 3. The `deployer` container on the server checks every minute: once GHCR has the `sha-<commit>` images of the
