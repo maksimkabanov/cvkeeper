@@ -14,7 +14,7 @@ describe('Sign-up and sign-in', () => {
     it('emails a code and signs in only once it is given', async () => {
       const email = 'new@example.com';
       const registered = await register(email).expect(201);
-      expect(registered.body).toEqual({ email });
+      expect(registered.body).toEqual({ email, checkSpam: false });
       expect(cookiesOf(registered)).toEqual([]);
       expect(userOf(email)?.emailVerified).toBeNull();
 
@@ -76,7 +76,7 @@ describe('Sign-up and sign-in', () => {
       await addUser('verified@example.com');
       for (const email of ['verified@example.com', 'nobody@example.com']) {
         const answer = await post('resend-verification', { email }).expect(200);
-        expect(answer.body).toEqual({ success: true });
+        expect(answer.body).toEqual({ success: true, checkSpam: false });
         expect(mailTo(email)).toHaveLength(0);
       }
     });

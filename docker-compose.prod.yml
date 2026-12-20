@@ -1,5 +1,5 @@
 # The stack for a server: docker compose -f docker-compose.prod.yml up -d --build
-# Same services as docker-compose.yml, but mail goes to a real SMTP server (SMTP_HOST and MAIL_FROM are required),
+# Same services as docker-compose.yml, but mail goes to real SMTP servers (SMTP_HOST, OWN_SMTP_HOST and MAIL_FROM are required),
 # there is no Mailpit and every service restarts with Docker. Needs a root .env (see .env.example).
 # The gateway speaks plain HTTP on port 80: put a TLS-terminating proxy in front of it, since the auth cookies are
 # Secure and browsers send them over HTTPS only (except on localhost).
@@ -47,6 +47,12 @@ services:
       - SMTP_USER=${SMTP_USER:-}
       - SMTP_PASS=${SMTP_PASS:-}
       - MAIL_FROM=${MAIL_FROM:?MAIL_FROM is required}
+      # The SMTP server for mail other than verification codes, and for codes SMTP_HOST does not take
+      - OWN_SMTP_HOST=${OWN_SMTP_HOST:?OWN_SMTP_HOST is required}
+      - OWN_SMTP_PORT=${OWN_SMTP_PORT:-587}
+      - OWN_SMTP_SECURE=${OWN_SMTP_SECURE:-}
+      - OWN_SMTP_USER=${OWN_SMTP_USER:-}
+      - OWN_SMTP_PASS=${OWN_SMTP_PASS:-}
       # Sign-up captcha (Cloudflare Turnstile); off while both are empty
       - TURNSTILE_SITE_KEY=${TURNSTILE_SITE_KEY:-}
       - TURNSTILE_SECRET_KEY=${TURNSTILE_SECRET_KEY:-}

@@ -83,9 +83,12 @@ model EmailCode {
   attempts   Int              @default(0)
   expiresAt  DateTime
   consumedAt DateTime?
+  /// RESEND or OWN (see MailVia in src/mail): which server the code was sent through
+  sentVia    String           @default("RESEND")
   createdAt  DateTime         @default(now())
 
   @@index([userId, purpose])
+  @@index([sentVia, createdAt])
 }
 
 /// A deleted account whose data in the other services is still to be deleted.

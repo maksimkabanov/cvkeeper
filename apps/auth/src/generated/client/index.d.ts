@@ -3367,6 +3367,7 @@ export namespace Prisma {
     attempts: number | null
     expiresAt: Date | null
     consumedAt: Date | null
+    sentVia: string | null
     createdAt: Date | null
   }
 
@@ -3379,6 +3380,7 @@ export namespace Prisma {
     attempts: number | null
     expiresAt: Date | null
     consumedAt: Date | null
+    sentVia: string | null
     createdAt: Date | null
   }
 
@@ -3391,6 +3393,7 @@ export namespace Prisma {
     attempts: number
     expiresAt: number
     consumedAt: number
+    sentVia: number
     createdAt: number
     _all: number
   }
@@ -3413,6 +3416,7 @@ export namespace Prisma {
     attempts?: true
     expiresAt?: true
     consumedAt?: true
+    sentVia?: true
     createdAt?: true
   }
 
@@ -3425,6 +3429,7 @@ export namespace Prisma {
     attempts?: true
     expiresAt?: true
     consumedAt?: true
+    sentVia?: true
     createdAt?: true
   }
 
@@ -3437,6 +3442,7 @@ export namespace Prisma {
     attempts?: true
     expiresAt?: true
     consumedAt?: true
+    sentVia?: true
     createdAt?: true
     _all?: true
   }
@@ -3536,6 +3542,7 @@ export namespace Prisma {
     attempts: number
     expiresAt: Date
     consumedAt: Date | null
+    sentVia: string
     createdAt: Date
     _count: EmailCodeCountAggregateOutputType | null
     _avg: EmailCodeAvgAggregateOutputType | null
@@ -3567,6 +3574,7 @@ export namespace Prisma {
     attempts?: boolean
     expiresAt?: boolean
     consumedAt?: boolean
+    sentVia?: boolean
     createdAt?: boolean
   }, ExtArgs["result"]["emailCode"]>
 
@@ -3579,6 +3587,7 @@ export namespace Prisma {
     attempts?: boolean
     expiresAt?: boolean
     consumedAt?: boolean
+    sentVia?: boolean
     createdAt?: boolean
   }, ExtArgs["result"]["emailCode"]>
 
@@ -3591,6 +3600,7 @@ export namespace Prisma {
     attempts?: boolean
     expiresAt?: boolean
     consumedAt?: boolean
+    sentVia?: boolean
     createdAt?: boolean
   }, ExtArgs["result"]["emailCode"]>
 
@@ -3603,10 +3613,11 @@ export namespace Prisma {
     attempts?: boolean
     expiresAt?: boolean
     consumedAt?: boolean
+    sentVia?: boolean
     createdAt?: boolean
   }
 
-  export type EmailCodeOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "purpose" | "codeHash" | "newEmail" | "attempts" | "expiresAt" | "consumedAt" | "createdAt", ExtArgs["result"]["emailCode"]>
+  export type EmailCodeOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "purpose" | "codeHash" | "newEmail" | "attempts" | "expiresAt" | "consumedAt" | "sentVia" | "createdAt", ExtArgs["result"]["emailCode"]>
 
   export type $EmailCodePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "EmailCode"
@@ -3632,6 +3643,10 @@ export namespace Prisma {
       attempts: number
       expiresAt: Date
       consumedAt: Date | null
+      /**
+       * RESEND or OWN (see MailVia in src/mail): which server the code was sent through
+       */
+      sentVia: string
       createdAt: Date
     }, ExtArgs["result"]["emailCode"]>
     composites: {}
@@ -4064,6 +4079,7 @@ export namespace Prisma {
     readonly attempts: FieldRef<"EmailCode", 'Int'>
     readonly expiresAt: FieldRef<"EmailCode", 'DateTime'>
     readonly consumedAt: FieldRef<"EmailCode", 'DateTime'>
+    readonly sentVia: FieldRef<"EmailCode", 'String'>
     readonly createdAt: FieldRef<"EmailCode", 'DateTime'>
   }
     
@@ -5451,6 +5467,7 @@ export namespace Prisma {
     attempts: 'attempts',
     expiresAt: 'expiresAt',
     consumedAt: 'consumedAt',
+    sentVia: 'sentVia',
     createdAt: 'createdAt'
   };
 
@@ -5735,6 +5752,7 @@ export namespace Prisma {
     attempts?: IntFilter<"EmailCode"> | number
     expiresAt?: DateTimeFilter<"EmailCode"> | Date | string
     consumedAt?: DateTimeNullableFilter<"EmailCode"> | Date | string | null
+    sentVia?: StringFilter<"EmailCode"> | string
     createdAt?: DateTimeFilter<"EmailCode"> | Date | string
   }
 
@@ -5747,6 +5765,7 @@ export namespace Prisma {
     attempts?: SortOrder
     expiresAt?: SortOrder
     consumedAt?: SortOrderInput | SortOrder
+    sentVia?: SortOrder
     createdAt?: SortOrder
   }
 
@@ -5762,6 +5781,7 @@ export namespace Prisma {
     attempts?: IntFilter<"EmailCode"> | number
     expiresAt?: DateTimeFilter<"EmailCode"> | Date | string
     consumedAt?: DateTimeNullableFilter<"EmailCode"> | Date | string | null
+    sentVia?: StringFilter<"EmailCode"> | string
     createdAt?: DateTimeFilter<"EmailCode"> | Date | string
   }, "id">
 
@@ -5774,6 +5794,7 @@ export namespace Prisma {
     attempts?: SortOrder
     expiresAt?: SortOrder
     consumedAt?: SortOrderInput | SortOrder
+    sentVia?: SortOrder
     createdAt?: SortOrder
     _count?: EmailCodeCountOrderByAggregateInput
     _avg?: EmailCodeAvgOrderByAggregateInput
@@ -5794,6 +5815,7 @@ export namespace Prisma {
     attempts?: IntWithAggregatesFilter<"EmailCode"> | number
     expiresAt?: DateTimeWithAggregatesFilter<"EmailCode"> | Date | string
     consumedAt?: DateTimeNullableWithAggregatesFilter<"EmailCode"> | Date | string | null
+    sentVia?: StringWithAggregatesFilter<"EmailCode"> | string
     createdAt?: DateTimeWithAggregatesFilter<"EmailCode"> | Date | string
   }
 
@@ -6018,6 +6040,7 @@ export namespace Prisma {
     attempts?: number
     expiresAt: Date | string
     consumedAt?: Date | string | null
+    sentVia?: string
     createdAt?: Date | string
   }
 
@@ -6030,6 +6053,7 @@ export namespace Prisma {
     attempts?: number
     expiresAt: Date | string
     consumedAt?: Date | string | null
+    sentVia?: string
     createdAt?: Date | string
   }
 
@@ -6042,6 +6066,7 @@ export namespace Prisma {
     attempts?: IntFieldUpdateOperationsInput | number
     expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
     consumedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    sentVia?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -6054,6 +6079,7 @@ export namespace Prisma {
     attempts?: IntFieldUpdateOperationsInput | number
     expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
     consumedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    sentVia?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -6066,6 +6092,7 @@ export namespace Prisma {
     attempts?: number
     expiresAt: Date | string
     consumedAt?: Date | string | null
+    sentVia?: string
     createdAt?: Date | string
   }
 
@@ -6078,6 +6105,7 @@ export namespace Prisma {
     attempts?: IntFieldUpdateOperationsInput | number
     expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
     consumedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    sentVia?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -6090,6 +6118,7 @@ export namespace Prisma {
     attempts?: IntFieldUpdateOperationsInput | number
     expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
     consumedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    sentVia?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -6374,6 +6403,7 @@ export namespace Prisma {
     attempts?: SortOrder
     expiresAt?: SortOrder
     consumedAt?: SortOrder
+    sentVia?: SortOrder
     createdAt?: SortOrder
   }
 
@@ -6390,6 +6420,7 @@ export namespace Prisma {
     attempts?: SortOrder
     expiresAt?: SortOrder
     consumedAt?: SortOrder
+    sentVia?: SortOrder
     createdAt?: SortOrder
   }
 
@@ -6402,6 +6433,7 @@ export namespace Prisma {
     attempts?: SortOrder
     expiresAt?: SortOrder
     consumedAt?: SortOrder
+    sentVia?: SortOrder
     createdAt?: SortOrder
   }
 

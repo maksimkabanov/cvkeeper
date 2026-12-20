@@ -154,6 +154,7 @@ exports.Prisma.EmailCodeScalarFieldEnum = {
   attempts: 'attempts',
   expiresAt: 'expiresAt',
   consumedAt: 'consumedAt',
+  sentVia: 'sentVia',
   createdAt: 'createdAt'
 };
 

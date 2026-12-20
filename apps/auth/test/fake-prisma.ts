@@ -222,6 +222,7 @@ export function createFakePrisma() {
     emailCode: table((data) => ({
       id: id('code'),
       attempts: 0,
+      sentVia: 'RESEND',
       consumedAt: null,
       createdAt: now(),
       ...data,

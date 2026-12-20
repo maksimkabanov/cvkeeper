@@ -4,7 +4,11 @@ import {
   EmailCodeService,
 } from '../email-codes/email-code.service';
 import { Role } from '../generated/client';
-import { CodeMailService } from './code-mail.service';
+import {
+  CodeMailService,
+  RESEND_PAUSE_MS,
+  RESEND_WAIT_MS,
+} from './code-mail.service';
 import { MailService } from './mail.service';
 
 jest.mock('@repo/error-reporting', () => ({ reportError: jest.fn() }));
@@ -25,7 +29,10 @@ const user = {
 };
 
 function setup(code: string | null, send: jest.Mock) {
-  const emailCodes = { issue: jest.fn().mockResolvedValue(code) };
+  const emailCodes = {
+    issue: jest.fn().mockResolvedValue(code),
+    resendCodesLeft: jest.fn().mockResolvedValue(true),
+  };
   const service = new CodeMailService(
     emailCodes as unknown as EmailCodeService,
     { send } as unknown as MailService,
@@ -43,12 +50,14 @@ describe('CodeMailService', () => {
     expect(emailCodes.issue).toHaveBeenCalledWith(
       user.id,
       EmailCodePurpose.VERIFY_EMAIL,
+      { sentVia: 'RESEND' },
     );
     expect(send).toHaveBeenCalledWith(
       expect.objectContaining({
         to: user.email,
         text: expect.stringContaining('123456') as unknown,
       }),
+      'RESEND',
     );
   });
 
@@ -88,6 +97,58 @@ describe('CodeMailService', () => {
     expect(stopped).toHaveBeenCalled();
   });
 
+  it('waits for Resend at most RESEND_WAIT_MS, then tells to look in spam', async () => {
+    jest.useFakeTimers();
+    try {
+      const send = jest.fn(() => new Promise<void>(() => undefined));
+      const { service } = setup('123456', send);
+
+      const result = service.sendCode(user, EmailCodePurpose.VERIFY_EMAIL, {
+        wait: true,
+      });
+      await jest.advanceTimersByTimeAsync(RESEND_WAIT_MS);
+
+      await expect(result).resolves.toEqual({ sent: true, checkSpam: true });
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it('asks Resend again once the pause after its failure is over', async () => {
+    jest.useFakeTimers({ doNotFake: ['setImmediate'] });
+    try {
+      const send = jest
+        .fn()
+        .mockRejectedValueOnce(new Error('Resend down'))
+        .mockResolvedValue(undefined);
+      const { service } = setup('123456', send);
+      jest
+        .spyOn(service['logger'], 'error')
+        .mockImplementation(() => undefined);
+      const via = () => (send.mock.calls.at(-1) as unknown[])[1];
+
+      await service.sendCode(user, EmailCodePurpose.VERIFY_EMAIL, {
+        wait: true,
+      });
+      expect(send.mock.calls.map((call: unknown[]) => call[1])).toEqual([
+        'RESEND',
+        'OWN',
+      ]);
+      expect(reportError).toHaveBeenCalledWith(expect.any(Error), {
+        operation: 'send-mail-resend',
+      });
+
+      await service.sendCode(user, EmailCodePurpose.VERIFY_EMAIL);
+      expect(via()).toBe('OWN');
+
+      jest.advanceTimersByTime(RESEND_PAUSE_MS);
+      await service.sendCode(user, EmailCodePurpose.VERIFY_EMAIL);
+      expect(via()).toBe('RESEND');
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
   it('logs and reports a mail failure instead of throwing', async () => {
     const send = jest.fn().mockRejectedValue(new Error('SMTP down'));
     const { service } = setup('123456', send);
@@ -96,8 +157,8 @@ describe('CodeMailService', () => {
       .mockImplementation(() => undefined);
 
     await expect(
-      service.sendCode(user, EmailCodePurpose.VERIFY_EMAIL),
-    ).resolves.toBeUndefined();
+      service.sendCode(user, EmailCodePurpose.RESET_PASSWORD),
+    ).resolves.toEqual({ sent: true, checkSpam: true });
     await new Promise((resolve) => setImmediate(resolve));
     expect(logError).toHaveBeenCalled();
     expect(reportError).toHaveBeenCalledWith(expect.any(Error), {

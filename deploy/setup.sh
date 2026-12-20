@@ -22,12 +22,14 @@ if [ ! -f .env ]; then
     echo "# Token of the Cloudflare Tunnel (Zero Trust > Networks > Tunnels)"
     echo "TUNNEL_TOKEN="
     echo
-    echo "# Resend SMTP for verification and reset codes (deploy/README.md, Mail): the API key goes into SMTP_PASS"
+    echo "# Resend SMTP for verification codes (deploy/README.md, Mail): the API key goes into SMTP_PASS"
     echo "SMTP_HOST=smtp.resend.com"
     echo "SMTP_PORT=465"
     echo "SMTP_USER=resend"
     echo "SMTP_PASS="
     echo "MAIL_FROM=CVKeeper <no-reply@maxkab.com>"
+    echo "# The name of the stack's own mail server: the PTR record of this server's IP must give it"
+    echo "MAIL_HOSTNAME=mail.maxkab.com"
     echo
     echo "# Cloudflare Turnstile, the sign-up captcha (deploy/README.md, Sign-up captcha); off while both are empty"
     echo "TURNSTILE_SITE_KEY="

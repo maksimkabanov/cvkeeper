@@ -165,6 +165,8 @@ DATABASE_URL=postgresql://admin:admin_password@localhost:5432/cvkeeper_api
 DATABASE_URL=postgresql://admin:admin_password@localhost:5432/cvkeeper_auth
 SMTP_HOST=localhost
 SMTP_PORT=1025
+OWN_SMTP_HOST=localhost
+OWN_SMTP_PORT=1025
 ```
 
 ```bash

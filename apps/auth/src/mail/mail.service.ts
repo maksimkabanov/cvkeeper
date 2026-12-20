@@ -8,57 +8,100 @@ export type MailMessage = {
 };
 
 /**
- * SMTP settings from the environment. `null` means SMTP is not configured:
- * allowed outside production, where mail is written to the log instead.
+ * The servers mail goes through; stored in `EmailCode.sentVia`. `RESEND` is
+ * the mail service, trusted by inboxes but with a small daily quota; `OWN` is
+ * the Postfix of the stack, without a quota but more often taken for spam.
  */
-export function readSmtpConfig(env: NodeJS.ProcessEnv = process.env) {
-  const host = env.SMTP_HOST?.trim();
+export const MailVia = {
+  RESEND: 'RESEND',
+  OWN: 'OWN',
+} as const;
+export type MailVia = (typeof MailVia)[keyof typeof MailVia];
+
+/** Where the variables of each server start: `SMTP_HOST`, `OWN_SMTP_HOST`. */
+const PREFIX: Record<MailVia, string> = { RESEND: '', OWN: 'OWN_' };
+
+/**
+ * SMTP settings of one server from the environment. `null` means it is not
+ * configured: allowed outside production, where mail is written to the log
+ * instead.
+ */
+export function readSmtpConfig(
+  env: NodeJS.ProcessEnv = process.env,
+  via: MailVia = MailVia.RESEND,
+) {
+  const name = (key: string) => `${PREFIX[via]}${key}`;
+  const value = (key: string) => env[name(key)]?.trim();
+
+  const host = value('SMTP_HOST');
   if (!host) {
     if (env.NODE_ENV === 'production') {
       throw new Error(
-        'Environment variable SMTP_HOST is required in production',
+        `Environment variable ${name('SMTP_HOST')} is required in production`,
       );
     }
     return null;
   }
 
-  const port = Number(env.SMTP_PORT || 587);
+  const rawPort = value('SMTP_PORT');
+  const port = Number(rawPort || 587);
   if (!Number.isInteger(port) || port <= 0) {
-    throw new Error(`SMTP_PORT must be a port number, got "${env.SMTP_PORT}"`);
+    throw new Error(
+      `${name('SMTP_PORT')} must be a port number, got "${rawPort}"`,
+    );
   }
 
-  const user = env.SMTP_USER?.trim();
+  const secure = value('SMTP_SECURE');
+  const user = value('SMTP_USER');
   return {
     host,
     port,
     // Port 465 speaks TLS from the start; others upgrade with STARTTLS
-    secure: env.SMTP_SECURE ? env.SMTP_SECURE === 'true' : port === 465,
-    auth: user ? { user, pass: env.SMTP_PASS ?? '' } : undefined,
-    from: env.MAIL_FROM?.trim() || `CVKeeper <no-reply@${host}>`,
+    secure: secure ? secure === 'true' : port === 465,
+    auth: user ? { user, pass: env[name('SMTP_PASS')] ?? '' } : undefined,
+    // Both servers send as the same address unless told otherwise
+    from:
+      value('MAIL_FROM') ||
+      env.MAIL_FROM?.trim() ||
+      `CVKeeper <no-reply@${host}>`,
   };
+}
+
+type Server = {
+  config: NonNullable<ReturnType<typeof readSmtpConfig>>;
+  transporter: Transporter;
+};
+
+function connect(via: MailVia): Server | null {
+  const config = readSmtpConfig(process.env, via);
+  if (!config) return null;
+  const transporter = nodemailer.createTransport({
+    host: config.host,
+    port: config.port,
+    secure: config.secure,
+    auth: config.auth,
+  });
+  return { config, transporter };
 }
 
 @Injectable()
 export class MailService {
   private readonly logger = new Logger(MailService.name);
-  private readonly config = readSmtpConfig();
-  private readonly transporter: Transporter | null = this.config
-    ? nodemailer.createTransport({
-        host: this.config.host,
-        port: this.config.port,
-        secure: this.config.secure,
-        auth: this.config.auth,
-      })
-    : null;
+  private readonly servers: Record<MailVia, Server | null> = {
+    RESEND: connect(MailVia.RESEND),
+    OWN: connect(MailVia.OWN),
+  };
 
-  async send(message: MailMessage): Promise<void> {
-    if (!this.transporter || !this.config) {
+  /** Sends through one server; throws what the server answered. */
+  async send(message: MailMessage, via: MailVia): Promise<void> {
+    const server = this.servers[via];
+    if (!server) {
       this.logger.warn(
-        `SMTP is not configured, mail not sent.\nTo: ${message.to}\nSubject: ${message.subject}\n\n${message.text}`,
+        `SMTP of ${via} is not configured, mail not sent.\nTo: ${message.to}\nSubject: ${message.subject}\n\n${message.text}`,
       );
       return;
     }
 
-    await this.transporter.sendMail({ from: this.config.from, ...message });
+    await server.transporter.sendMail({ from: server.config.from, ...message });
   }
 }

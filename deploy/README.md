@@ -33,7 +33,7 @@ seconds on every deploy. `deployer.sh` does a rolling update instead:
 
 Meanwhile a name resolves to both containers: the gateway retries a request on the other one if it hits the stopped
 container (`apps/gateway/nginx.conf`), and `cloudflared` finds both gateways. A second tunnel connector is fine too:
-Cloudflare sends traffic to every connected one. `postgres`, `backup` and `offsite` must never run twice, so they are recreated
+Cloudflare sends traffic to every connected one. `postgres`, `backup`, `offsite` and `mail` must never run twice, so they are recreated
 the plain way; a change to them still means a short outage.
 
 A page and its hashed assets may then come from different versions. So the gateway asks the other container for an
@@ -59,6 +59,7 @@ refused connections).
 | `postgres`    | The production database (volume `cvkeeper-prod_postgres_data`), not published   |
 | `backup`      | Daily dumps of `cvkeeper_api` and `cvkeeper_auth` into `deploy/backups/`       |
 | `offsite`     | Encrypted copies of the dumps in S3 storage, see [Off-site backups](#off-site-backups) |
+| `mail`        | Our own outgoing mail server (Postfix), see [Mail](#mail)                      |
 | `auth`, `api`, `renderer`, `web`, `workplace`, `docs`, `gateway` | The app, as in `docker-compose.prod.yml` |
 | `cloudflared` | The tunnel; sends all its traffic to `http://gateway:80`                       |
 | `deployer`    | Keeps everything above at the latest `main`                                    |
@@ -102,7 +103,7 @@ git clone https://github.com/maksimkabanov/cvkeeper.git ~/cvkeeper-deploy
 
 Use a separate clone, not a working copy: the deployer resets it to `origin/main`. The first run writes
 `deploy/.env` with a fresh database password and JWT keys. Put the tunnel token into `TUNNEL_TOKEN=` and the Resend
-API key into `SMTP_PASS=` there (see [Mail](#mail)) and run `setup.sh` again: it pulls the images and starts the stack. Keep a copy of `deploy/.env` somewhere safe; without it
+API key into `SMTP_PASS=` there, and set up the DNS of the own mail server (see [Mail](#mail)) and run `setup.sh` again: it pulls the images and starts the stack. Keep a copy of `deploy/.env` somewhere safe; without it
 the database and issued tokens cannot be used.
 
 Keep the Mac serving:
@@ -113,10 +114,21 @@ Keep the Mac serving:
 
 ## Mail
 
-`auth` sends verification and reset codes straight to [Resend](https://resend.com) over SMTP. The server cannot
-deliver mail itself (the home IP is on the Spamhaus PBL, so Gmail and others refuse it), and Resend queues and
-retries delivery on its side. The free plan sends 3,000 emails a month, at most 100 a day, from one domain.
-`auth` stops at 90 codes a day and reports it to Sentry; with a larger plan raise `EMAIL_CODES_A_DAY` in its code.
+`auth` sends mail through two servers:
+
+- **[Resend](https://resend.com)**, over SMTP: verification codes of sign-up only, while its quota lasts. Inboxes trust
+  it, but the free plan sends at most 100 emails a day (3,000 a month); `auth` sends at most 90 codes a day through it
+  (`RESEND_CODES_A_DAY`).
+- **The stack's own Postfix** (service `mail`): everything else (password reset and email change codes, the notice
+  of a changed email), sign-up codes over the Resend quota, and every code Resend refuses or fails to take. After a
+  failure `auth` leaves Resend alone for 10 minutes and reports it to Sentry (`send-mail-resend`).
+
+Mail of our own server lands in spam more often, so the answer of a route that sends a code says `checkSpam`, and the
+sign-in card and the Account page then ask the user to look in the spam folder. `auth` stops at 300 codes a day over
+both servers (`EMAIL_CODES_A_DAY`), as a new address that suddenly sends a lot loses trust; it reports that to Sentry
+too.
+
+### Resend
 
 1. At resend.com > Domains, add `maxkab.com` and create the DNS records it lists in Cloudflare (it can do that
    itself): a DKIM `TXT` record `resend._domainkey` and an `MX` + SPF `TXT` record on `send.maxkab.com`. They live
@@ -132,14 +144,34 @@ retries delivery on its side. The free plan sends 3,000 emails a month, at most 
    MAIL_FROM=CVKeeper <no-reply@maxkab.com>
    ```
 
-4. `docker compose up -d auth`.
-
 All five are required: without them `docker compose` refuses to start the stack. The sender in `MAIL_FROM` must be
-on the verified domain. Resend > Emails shows what happened to every message. Any other SMTP service (Brevo, for
-instance, sends 300 a day for free) works by changing these variables only.
+on the verified domain. Resend > Emails shows what happened to every message.
 
-The stack used to run its own Postfix relay; after upgrading, its queue volume can go:
-`docker volume rm cvkeeper-prod_mail_queue`.
+### Our own server
+
+Postfix delivers straight to the recipients' servers on port 25, so the server's IP has to look like a mail server to
+them. Once, on the server:
+
+1. **Port 25 must be open outbound.** Check it; some hosts block it until asked in a support ticket:
+
+   ```bash
+   nc -vz -w 5 gmail-smtp-in.l.google.com 25
+   ```
+
+2. **Name and reverse DNS.** In Cloudflare add an `A` record `mail.maxkab.com` with the server's IP, **DNS only** (grey
+   cloud). In the hosting panel (Contabo: Customer Panel > Reverse DNS) set the PTR of the IP to `mail.maxkab.com`.
+   It must be the same as `MAIL_HOSTNAME` in `deploy/.env` (default `mail.maxkab.com`): Postfix greets with it.
+3. **SPF.** Add the server's IP to the SPF `TXT` record of `maxkab.com`, keeping what iCloud put there, e.g.
+   `v=spf1 ip4:<IP> include:icloud.com ~all`. (Resend's SPF is on `send.maxkab.com` and stays as it is.)
+4. **DKIM.** On its first start the `mail` service makes a key in `deploy/mail/dkim/` (not in git). Publish its public
+   part, `deploy/mail/dkim/maxkab.com.txt`, as a `TXT` record `cvkeeper._domainkey.maxkab.com`. Keep a copy of the
+   folder with `deploy/.env`: a lost key means a new one and a new record.
+5. **DMARC**, if `maxkab.com` has none yet: a `TXT` record `_dmarc.maxkab.com` with `v=DMARC1; p=none`.
+6. Send a code to a Gmail address and look at **Show original**: SPF, DKIM and DMARC must say `PASS`.
+   [mail-tester.com](https://www.mail-tester.com) gives a score for the same.
+
+What it sent and what the recipients answered is in its log: `docker compose logs mail`. A mail a server refuses for
+a while stays in the `mail_queue` volume and is tried again for days.
 
 ## Sign-up captcha
 

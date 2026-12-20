@@ -44,7 +44,7 @@ describe('Password reset', () => {
   it('answers the same for an unknown email, without mail', async () => {
     const email = 'nobody@example.com';
     const answer = await post('forgot-password', { email }).expect(200);
-    expect(answer.body).toEqual({ success: true });
+    expect(answer.body).toEqual({ success: true, checkSpam: true });
     expect(mailTo(email)).toHaveLength(0);
   });
 });

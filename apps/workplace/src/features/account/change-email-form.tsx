@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import {
+  Alert,
   Button,
   Group,
   PasswordInput,
@@ -41,6 +42,8 @@ export function ChangeEmailForm({
   const [password, setPassword] = useState("");
   const [code, setCode] = useState("");
   const [codeSent, setCodeSent] = useState(false);
+  // The code went through a mail server that inboxes trust less
+  const [checkSpam, setCheckSpam] = useState(false);
   const [cooldown, setCooldown] = useState(0);
   const [problem, setProblem] = useState<EmailChangeProblem>();
   const [busy, setBusy] = useState(false);
@@ -56,6 +59,7 @@ export function ChangeEmailForm({
     setPassword("");
     setCode("");
     setCodeSent(false);
+    setCheckSpam(false);
     setProblem(undefined);
   };
 
@@ -63,10 +67,11 @@ export function ChangeEmailForm({
     setBusy(true);
     setProblem(undefined);
     try {
-      await AuthService.authControllerChangeEmail({
+      const sent = await AuthService.authControllerChangeEmail({
         newEmail,
         currentPassword: password,
       });
+      if (sent.checkSpam) setCheckSpam(true);
       setCode("");
       setCodeSent(true);
       setCooldown(RESEND_COOLDOWN_S);
@@ -126,6 +131,11 @@ export function ChangeEmailForm({
             <Text size="sm" className="break-words">
               {tr("account.email.codeSent", { email: newEmail.trim() })}
             </Text>
+            {checkSpam && (
+              <Alert color="yellow" role="note">
+                {tr("account.email.checkSpam")}
+              </Alert>
+            )}
             <TextInput
               name="one-time-code"
               label={tr("account.email.code")}

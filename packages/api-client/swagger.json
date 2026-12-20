@@ -4137,7 +4137,33 @@
             "description": "Invalid credentials"
           },
           "403": {
-            "description": "Email is not verified; a new verification code is sent (at most once a minute and ten times a day)"
+            "description": "Email is not verified; a new verification code is sent (at most once a minute and ten times a day)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "number",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Email is not verified"
+                    },
+                    "checkSpam": {
+                      "type": "boolean",
+                      "description": "The code went, or may still go, through our own mail server: tell the user to look in the spam folder"
+                    }
+                  },
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "checkSpam"
+                  ]
+                }
+              }
+            }
           },
           "429": {
             "description": "Too many requests from this IP; try again in a minute"
@@ -4273,10 +4299,15 @@
                       "type": "string",
                       "description": "Where the verification code was sent",
                       "example": "user@example.com"
+                    },
+                    "checkSpam": {
+                      "type": "boolean",
+                      "description": "The code went, or may still go, through our own mail server: tell the user to look in the spam folder"
                     }
                   },
                   "required": [
-                    "email"
+                    "email",
+                    "checkSpam"
                   ]
                 }
               }
@@ -4465,10 +4496,15 @@
                     "success": {
                       "type": "boolean",
                       "example": true
+                    },
+                    "checkSpam": {
+                      "type": "boolean",
+                      "description": "The code went, or may still go, through our own mail server: tell the user to look in the spam folder"
                     }
                   },
                   "required": [
-                    "success"
+                    "success",
+                    "checkSpam"
                   ]
                 }
               }
@@ -4555,10 +4591,15 @@
                     "success": {
                       "type": "boolean",
                       "example": true
+                    },
+                    "checkSpam": {
+                      "type": "boolean",
+                      "description": "The code went, or may still go, through our own mail server: tell the user to look in the spam folder"
                     }
                   },
                   "required": [
-                    "success"
+                    "success",
+                    "checkSpam"
                   ]
                 }
               }
@@ -4834,10 +4875,15 @@
                     "success": {
                       "type": "boolean",
                       "example": true
+                    },
+                    "checkSpam": {
+                      "type": "boolean",
+                      "description": "The code went, or may still go, through our own mail server: tell the user to look in the spam folder"
                     }
                   },
                   "required": [
-                    "success"
+                    "success",
+                    "checkSpam"
                   ]
                 }
               }
