@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { paginate, type NodeKind, type PaginationHost } from "./paginate";
+import {
+  paginate,
+  type NodeKind,
+  type PaginateOptions,
+  type PaginationHost,
+} from "./paginate";
 
 /** A source node with made-up heights: no layout engine needed. */
 interface Src {
@@ -62,7 +67,11 @@ function copyHeight(copy: Copy): number {
 }
 
 /** Runs the layout and describes each page as a list of what landed on it. */
-function layout(roots: Src[], pageHeight: number): string[][] {
+function layout(
+  roots: Src[],
+  pageHeight: number,
+  options: PaginateOptions = {},
+): string[][] {
   const pages: Copy[] = [];
   const parents = new Map<Copy, Copy>();
   const host: PaginationHost<Src, Copy> = {
@@ -112,7 +121,7 @@ function layout(roots: Src[], pageHeight: number): string[][] {
     usedHeight: () => copyHeight(pages[pages.length - 1]!),
   };
 
-  const count = paginate(host, roots);
+  const count = paginate(host, roots, options);
   expect(count).toBe(pages.length);
 
   const describe = (copy: Copy): string[] => {
@@ -314,5 +323,53 @@ describe("paginate", () => {
   it("puts a block taller than a page on a page of its own", () => {
     expect(layout([block("a", 30), block("huge", 150), block("b", 30)], 100))
       .toEqual([["a"], ["huge"], ["b"]]);
+  });
+});
+
+describe("paginate with flow", () => {
+  const flow = { flow: true };
+
+  it("splits a paragraph that would fit on a page where the page ends", () => {
+    expect(layout([block("intro", 50), text("p", 8)], 100, flow)).toEqual([
+      ["intro", "p[0-5)"],
+      ["p[5-8)"],
+    ]);
+  });
+
+  it("leaves a single line on either page", () => {
+    expect(layout([block("intro", 90), text("p", 3)], 100, flow)).toEqual([
+      ["intro", "p[0-1)"],
+      ["p[1-3)"],
+    ]);
+    expect(layout([block("intro", 70), text("p", 4)], 100, flow)).toEqual([
+      ["intro", "p[0-3)"],
+      ["p[3-4)"],
+    ]);
+  });
+
+  it("splits a work entry inside its projects", () => {
+    const project = box("p1", [block("p1-title", 10), text("p1-text", 4)], {
+      avoid: true,
+    });
+    const work = box("work", [block("head", 20), project], { avoid: true });
+    expect(layout([block("intro", 50), work], 100, flow)).toEqual([
+      ["intro", "work/head", "work/p1/p1-title", "work/p1/p1-text[0-2)"],
+      ["work*/p1*/p1-text[2-4)"],
+    ]);
+  });
+
+  it("leaves a heading last on a page", () => {
+    const section = box("section", [block("h2", 10, true), text("p", 3)]);
+    expect(layout([block("intro", 90), section], 100, flow)).toEqual([
+      ["intro", "section/h2"],
+      ["section*/p"],
+    ]);
+  });
+
+  it("still moves a block whole", () => {
+    expect(layout([block("intro", 70), block("row", 40)], 100, flow)).toEqual([
+      ["intro"],
+      ["row"],
+    ]);
   });
 });

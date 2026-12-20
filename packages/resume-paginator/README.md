@@ -18,6 +18,10 @@ The content is laid out once at page width to be measured, then copied onto page
    lines on each side.
 4. A heading never stays last on a page: it moves together with the start of what follows.
 
+With `data-pg-flow` on `.pg-measure` (the `smartPageBreaks` setting turned off) only rules 1 and 3 hold, and without
+their limits: every paragraph and container is split between lines wherever the page ends, the attributes below are
+ignored, and only what cannot be split (an image, a flex row) moves whole. The text runs on as in a word processor.
+
 Measured heights only guide these choices. Each placement is checked against the real page, so nothing overflows because of
 rounding or collapsed margins.
 

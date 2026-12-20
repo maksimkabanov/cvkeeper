@@ -28,6 +28,8 @@ const HEADINGS = new Set(["H1", "H2", "H3", "H4", "H5", "H6"]);
  * - `data-pg-avoid`: keep the element on one page when it fits on one;
  * - `data-pg-keep`: keep the element with the start of the next one
  *   (headings `h1`–`h6` do this by default).
+ * With `flow` (`data-pg-flow` on `.pg-measure`) these are ignored and the
+ * kind comes from the DOM alone, so the content runs on like plain text.
  * Copies continuing an element from an earlier page get `data-pg-continued`;
  * a paragraph cut before its end gets `data-pg-split`.
  */
@@ -41,6 +43,7 @@ export class DomHost implements PaginationHost<HTMLElement, HTMLElement> {
   constructor(
     private readonly source: HTMLElement,
     private readonly pages: HTMLElement,
+    private readonly flow = false,
   ) {}
 
   get pageHeight(): number {
@@ -48,7 +51,7 @@ export class DomHost implements PaginationHost<HTMLElement, HTMLElement> {
   }
 
   kind(node: HTMLElement): NodeKind {
-    const forced = node.dataset.pg;
+    const forced = this.flow ? undefined : node.dataset.pg;
     if (forced === "block" || forced === "container" || forced === "text") {
       return forced;
     }

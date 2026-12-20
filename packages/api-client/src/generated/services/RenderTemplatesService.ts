@@ -41,6 +41,10 @@ export class RenderTemplatesService {
              * Default of showing skill levels
              */
             showSkillLevel?: boolean;
+            /**
+             * Default of smart page breaks
+             */
+            smartPageBreaks?: boolean;
         };
     }>> {
         return __request(OpenAPI, {

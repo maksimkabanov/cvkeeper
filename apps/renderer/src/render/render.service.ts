@@ -87,7 +87,7 @@ export class RenderService {
 <style>${inline(template.css, 'style')}</style>
 </head>
 <body>
-<div class="pg-page pg-measure"><div class="pg-body">${template.render(view)}</div></div>
+<div class="pg-page pg-measure"${settings.smartPageBreaks ? '' : ' data-pg-flow'}><div class="pg-body">${template.render(view)}</div></div>
 <script>${inline(paginator(), 'script')}</script>
 </body>
 </html>

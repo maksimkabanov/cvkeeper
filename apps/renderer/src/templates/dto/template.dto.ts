@@ -14,6 +14,9 @@ export class TemplateSettingsDto {
 
   @ApiPropertyOptional({ description: 'Default of showing skill levels' })
   showSkillLevel?: boolean;
+
+  @ApiPropertyOptional({ description: 'Default of smart page breaks' })
+  smartPageBreaks?: boolean;
 }
 
 export class TemplateLocaleDto {

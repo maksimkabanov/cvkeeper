@@ -46,6 +46,13 @@ export interface PaginationHost<S, D> {
 export interface PaginateOptions {
   /** Fewest lines of a split paragraph left on either page (orphans and widows). */
   minLines?: number;
+  /**
+   * Let the content run on to the next page like plain text: every paragraph
+   * and container is split wherever the page ends, between lines, and
+   * `avoidBreak`, `keepWithNext` and `minLines` are ignored. Only a `block`
+   * still moves whole.
+   */
+  flow?: boolean;
 }
 
 /** Tolerance for sub-pixel rounding of measured heights. */
@@ -74,6 +81,7 @@ interface OpenContainer<S, D> {
  *    the same rules, and a `text` between its lines.
  * A node marked `keepWithNext` moves to the next page when the start of the
  * node after it would not fit beside it.
+ * With `flow`, only rules 1 and 3 hold, and a `block` still moves whole.
  */
 export function paginate<S, D>(
   host: PaginationHost<S, D>,
@@ -92,19 +100,21 @@ class Paginator<S, D> {
   private pageHasContent = false;
   private readonly open: OpenContainer<S, D>[] = [];
   private readonly minLines: number;
+  private readonly flow: boolean;
   private readonly nestedAvoid = new Map<S, boolean>();
 
   constructor(
     private readonly host: PaginationHost<S, D>,
     options: PaginateOptions,
   ) {
-    this.minLines = Math.max(1, options.minLines ?? 2);
+    this.flow = options.flow ?? false;
+    this.minLines = this.flow ? 1 : Math.max(1, options.minLines ?? 2);
     this.root = this.startPage();
   }
 
   placeChildren(children: readonly S[]): void {
     children.forEach((child, index) => {
-      if (index + 1 < children.length && this.host.keepWithNext(child)) {
+      if (index + 1 < children.length && this.keepsWithNext(child)) {
         this.keepWithNext(child, this.startHeight(children, index + 1));
       }
       this.place(child);
@@ -133,7 +143,7 @@ class Paginator<S, D> {
   private startHeight(children: readonly S[], index: number): number {
     const child = children[index];
     if (child === undefined) return 0;
-    if (index + 1 < children.length && this.host.keepWithNext(child)) {
+    if (index + 1 < children.length && this.keepsWithNext(child)) {
       return this.host.height(child) + this.startHeight(children, index + 1);
     }
     return this.minStart(child);
@@ -147,7 +157,7 @@ class Paginator<S, D> {
         return height;
       case "text":
         // Split only when taller than a page: otherwise it moves whole.
-        return height <= this.host.pageHeight
+        return height <= this.host.pageHeight && !this.flow
           ? height
           : this.host.linesHeight(node, this.minLines);
       case "container": {
@@ -167,7 +177,7 @@ class Paginator<S, D> {
     const fitsEmptyPage = this.host.height(node) <= this.host.pageHeight;
     const keepWhole =
       kind === "block" ||
-      kind === "text" ||
+      (kind === "text" && !this.flow) ||
       this.keepsWhole(node);
 
     if (this.tryAppend((parent) => this.host.appendCopy(node, parent, true))) {
@@ -193,9 +203,14 @@ class Paginator<S, D> {
     }
   }
 
+  private keepsWithNext(node: S): boolean {
+    return !this.flow && this.host.keepWithNext(node);
+  }
+
   /** A node with `avoidBreak` that fits on a page and holds no such node. */
   private keepsWhole(node: S): boolean {
     return (
+      !this.flow &&
       this.host.avoidBreak(node) &&
       this.host.height(node) <= this.host.pageHeight &&
       !this.holdsAvoid(node)

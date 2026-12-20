@@ -23,7 +23,15 @@
   margin-top: 2mm;
   color: #444;
 }
-.cv-contacts li { display: inline; }
+/*
+ * A contact is not broken across lines: one that does not fit what is left of
+ * a line moves to the next whole. Only one wider than a line is broken.
+ */
+.cv-contacts li {
+  display: inline-block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
 .cv-contacts li:not(:last-child)::after { content: '  ·  '; white-space: pre; }
 
 .cv-section { margin-top: 6mm; }
@@ -50,7 +58,10 @@
 }
 .cv-dates { color: #555; white-space: nowrap; }
 .cv-muted { color: #555; }
-/* The link of an entry, as text: on paper and to a parser it is the link. */
+/*
+ * The link of an entry, as text: on paper and to a parser it is the link.
+ * It has a line of its own, so it breaks only when wider than that line.
+ */
 .cv-link { color: #555; overflow-wrap: anywhere; }
 .cv-entry p { margin-top: 0.8mm; }
 .cv-highlights { list-style: none; padding-left: 4.5mm; margin-top: 1mm; }
