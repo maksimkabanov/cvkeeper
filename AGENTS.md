@@ -80,6 +80,12 @@ This repository (`cvkeeper`) is a Turborepo monorepo managed with `pnpm`.
 - JWT keys have no defaults: read them only via `getJwtPublicKey()` / `getJwtPrivateKey()` from `@repo/common-auth` (and `getJwtRefreshSecret()` in `auth`). They throw when a variable is unset or holds the wrong kind of key, so a service fails at startup.
 - PEM keys are stored on one line with `\n` for line breaks; generate a full set with `pnpm keys:generate`. Locally they live in `apps/<app>/.env` (see `apps/<app>/.env.example`); docker-compose takes them from the root `.env` (see `.env.example`) and refuses to start without them. CI sets no keys: unit tests and Swagger generation create throwaway key pairs. Real values belong only in the deployment environment.
 
+- A service that stores data of a user must learn of the account's deletion: `auth` writes an order for it in the
+  transaction that deletes the account and repeats it until the service confirms (`AccountDeliveryService`, today for
+  `api` only). The service deletes the data, keeps the user's id with `deletedAt`, and refuses (401) every write of a
+  deleted user inside the transaction of that write (`UsersService.lockActive` in `api`): an access token stays valid
+  for up to 15 minutes after the deletion. A new such service needs all of this, and a line in the README section "How
+  the services talk".
 - A token for one purpose between services carries an `aud` claim (`ACCOUNT_DELETION_AUDIENCE` in `@repo/common-auth`);
   access tokens have none, and `CommonJwtStrategy` rejects a token that has one.
 
