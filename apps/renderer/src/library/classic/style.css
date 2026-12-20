@@ -49,16 +49,16 @@
   font-size: 9.5pt;
   line-height: 1.2;
 }
+/* Pushed to the right edge; `.cv ul` would reset a plain `.cv-profiles` margin. */
+.cv-header > .cv-profiles { margin-left: auto; }
 .cv-profiles li { display: flex; align-items: center; gap: 2mm; }
 .cv-profile-icon { display: block; width: 5.5mm; height: 5.5mm; flex: none; color: #000; }
 .cv-contacts {
-  margin-left: auto;
-  text-align: right;
   font-size: 10pt;
   line-height: 1.35;
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
+  align-items: flex-start;
 }
 .cv-name { font-size: 13pt; color: var(--accent); }
 
