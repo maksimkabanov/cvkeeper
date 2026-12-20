@@ -1,3 +1,4 @@
+import { EMAIL_CODES_PER_USER_A_DAY } from '../email-codes/email-code.service';
 import { cookiesOf, PASSWORD, useAuthApp } from '../../test/auth-app';
 
 describe('Email change', () => {
@@ -123,6 +124,93 @@ describe('Email change', () => {
       password: PASSWORD,
     }).expect(200);
     await here('confirm-email-change', { code }).expect(400);
+  });
+
+  describe('limits', () => {
+    const MONTH_MS = 30 * 24 * 60 * 60 * 1000;
+    const limit = (metric: string, max: number) => ({
+      statusCode: 429,
+      message: expect.any(String) as string,
+      code: 'LIMIT_REACHED',
+      metric,
+      limit: max,
+      availableAt: expect.any(String) as string,
+    });
+
+    it('lets the email change once in 30 days and tells when it can again', async () => {
+      const user = await addUser('monthly@example.com');
+      let here = await device('monthly@example.com');
+      await here('change-email', to('monthly-2@example.com')).expect(200);
+      const changed = await here('confirm-email-change', {
+        code: codeFor('monthly-2@example.com'),
+      }).expect(200);
+      here = (path, body = {}) =>
+        post(path, body, { cookies: cookiesOf(changed) });
+
+      passCooldown();
+      const answer = await here(
+        'change-email',
+        to('monthly-3@example.com'),
+      ).expect(429);
+      expect(answer.body).toEqual(limit('emailChanges', 1));
+      const { availableAt } = answer.body as { availableAt: string };
+      const changedAt = (await fake.user.findUnique({ where: { id: user.id } }))
+        ?.emailChangedAt as Date;
+      expect(new Date(availableAt).getTime()).toBe(
+        changedAt.getTime() + MONTH_MS,
+      );
+      expect(mailTo('monthly-3@example.com')).toHaveLength(0);
+
+      // A month later it can change again
+      await fake.user.update({
+        where: { id: user.id },
+        data: { emailChangedAt: new Date(Date.now() - MONTH_MS - 1000) },
+      });
+      await here('change-email', to('monthly-3@example.com')).expect(200);
+    });
+
+    it('refuses a code asked for before the last change', async () => {
+      const user = await addUser('early@example.com');
+      const here = await device('early@example.com');
+      await here('change-email', to('early-2@example.com')).expect(200);
+      await fake.user.update({
+        where: { id: user.id },
+        data: { emailChangedAt: new Date() },
+      });
+
+      const answer = await here('confirm-email-change', {
+        code: codeFor('early-2@example.com'),
+      }).expect(429);
+      expect(answer.body).toEqual(limit('emailChanges', 1));
+      expect(await emailOf(user.id)).toBe('early@example.com');
+    });
+
+    it('tells when the codes of the day are used up', async () => {
+      const user = await addUser('codes@example.com');
+      const here = await device('codes@example.com');
+      // Sent earlier today: more requests would meet the limit per address
+      for (let i = 0; i < EMAIL_CODES_PER_USER_A_DAY; i++) {
+        await fake.emailCode.create({
+          data: {
+            userId: user.id,
+            purpose: 'CHANGE_EMAIL',
+            codeHash: 'x',
+            newEmail: `codes-${i}@example.com`,
+            expiresAt: new Date(),
+            createdAt: new Date(Date.now() - 60 * 60 * 1000),
+          },
+        });
+      }
+
+      const answer = await here(
+        'change-email',
+        to('codes-over@example.com'),
+      ).expect(429);
+      expect(answer.body).toEqual(
+        limit('emailCodes', EMAIL_CODES_PER_USER_A_DAY),
+      );
+      expect(mailTo('codes-over@example.com')).toHaveLength(0);
+    });
   });
 
   it('needs a session', async () => {

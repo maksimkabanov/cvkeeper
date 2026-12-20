@@ -32,6 +32,8 @@
     "errorGeneric": "Algo salió mal. Por favor, inténtalo de nuevo.",
     "errorTooManyAttempts": "Demasiados intentos. Espera un minuto e inténtalo de nuevo.",
     "errorCaptcha": "No hemos podido comprobar que no eres un bot. Inténtalo de nuevo. Si sigue ocurriendo, desactiva el bloqueador de anuncios o usa otro navegador.",
+    "errorSignupLimit": "Por hoy el registro está cerrado: hemos enviado todos los emails que podemos. Inténtalo de nuevo después del {date}.",
+    "errorMailLimit": "Por hoy hemos enviado todos los emails que podemos. Inténtalo de nuevo después del {date}.",
     "forgotPassword": "¿Olvidaste tu contraseña?",
     "forgotTitle": "Restablecer contraseña",
     "forgotSubtitle": "Introduce tu email y te enviaremos un código de 6 dígitos",
@@ -581,7 +583,7 @@
     },
     "email": {
       "title": "Cambiar el email",
-      "description": "Enviaremos un código a la nueva dirección. El email solo cambia cuando lo introduces. Seguirás con la sesión abierta aquí; en tus otros dispositivos se cerrará en un plazo de 15 minutos.",
+      "description": "Enviaremos un código a la nueva dirección. El email solo cambia cuando lo introduces. Seguirás con la sesión abierta aquí; en tus otros dispositivos se cerrará en un plazo de 15 minutos. Puedes cambiar tu email una vez cada 30 días.",
       "current": "Email de la cuenta",
       "new": "Nuevo email",
       "submit": "Enviar código",
@@ -596,6 +598,9 @@
       "taken": "Ya existe una cuenta con este email",
       "invalidCode": "Código incorrecto o caducado",
       "failed": "No se pudo cambiar el email. Inténtalo de nuevo.",
+      "mailLimit": "Por hoy hemos enviado todos los emails que podemos. Inténtalo de nuevo después del {date}.",
+      "codesLimit": "Has pedido demasiados códigos hoy. Inténtalo de nuevo después del {date}.",
+      "changesLimit": "Tu email se puede cambiar una vez cada 30 días. El próximo cambio será posible a partir del {date}.",
       "done": "Email cambiado."
     },
     "password": {

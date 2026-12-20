@@ -49,6 +49,9 @@ export class SignInService {
    * code. No session yet: it is issued by `verifyEmail`.
    */
   async register(dto: RegisterDto): Promise<RegisterResult> {
+    // Before the account is made: without a code it could not be confirmed
+    await this.codeMail.assertCodesLeftToday();
+
     const existingUser = await findUserByEmail(this.prisma, dto.email);
     if (existingUser) {
       throw new ConflictException('User with this email already exists');
@@ -112,6 +115,7 @@ export class SignInService {
    * account exists, so it cannot be used to probe emails.
    */
   async resendVerification(email: string): Promise<{ success: boolean }> {
+    await this.codeMail.assertCodesLeftToday();
     const user = await findUserByEmail(this.prisma, email);
     if (user && !user.emailVerified) {
       await this.codeMail.sendCode(user, EmailCodePurpose.VERIFY_EMAIL);
@@ -139,6 +143,7 @@ export class SignInService {
     // Checked only after the password, so it reveals nothing to strangers.
     // A fresh code goes out, so the client can show the code form at once.
     if (!user.emailVerified) {
+      await this.codeMail.assertCodesLeftToday();
       await this.codeMail.sendCode(user, EmailCodePurpose.VERIFY_EMAIL);
       throw new ForbiddenException('Email is not verified');
     }

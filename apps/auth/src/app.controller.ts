@@ -17,6 +17,7 @@ import { UsersPageDto, UsersQueryDto } from './admin/admin.dto';
 import { AdminGuard } from './admin/admin.guard';
 import { AdminService } from './admin/admin.service';
 import { HoldErrors, HoldEveryAnswer } from './answer-time-floor';
+import { LimitReachedDto, ServiceLimitReachedDto } from './limit-reached';
 import { CaptchaService } from './captcha/captcha.service';
 import {
   CaptchaConfigDto,
@@ -105,6 +106,12 @@ export class AuthController {
     description:
       'Email is not verified; a new verification code is sent (at most once a minute and ten times a day)',
   })
+  @ApiResponse({
+    status: 503,
+    description:
+      'Email is not verified and all email codes of the day are sent (`SERVICE_LIMIT_REACHED`)',
+    type: ServiceLimitReachedDto,
+  })
   @ApiResponse({ status: 500, description: 'Internal Server Error' })
   async login(
     @Res({ passthrough: true }) res: express.Response,
@@ -136,6 +143,12 @@ export class AuthController {
   })
   @ApiResponse({ status: 403, description: 'Captcha check failed' })
   @ApiResponse({ status: 409, description: 'Email already registered' })
+  @ApiResponse({
+    status: 503,
+    description:
+      'All email codes of the day are sent (`SERVICE_LIMIT_REACHED`)',
+    type: ServiceLimitReachedDto,
+  })
   async register(@Body() registerDto: RegisterDto): Promise<RegisterResult> {
     // First, so a bot learns nothing about the email and triggers no mail
     await this.captcha.verify(registerDto.captchaToken);
@@ -169,6 +182,12 @@ export class AuthController {
       'Always answers success, whether or not the account exists. At most one code a minute and ten a day.',
   })
   @ApiResponse({ status: 200, type: SuccessResponseDto })
+  @ApiResponse({
+    status: 503,
+    description:
+      'All email codes of the day are sent (`SERVICE_LIMIT_REACHED`)',
+    type: ServiceLimitReachedDto,
+  })
   async resendVerification(@Body() dto: EmailDto): Promise<SuccessResponseDto> {
     return this.signIn.resendVerification(dto.email);
   }
@@ -184,6 +203,12 @@ export class AuthController {
       'Always answers success, whether or not the account exists. At most one code a minute and ten a day.',
   })
   @ApiResponse({ status: 200, type: SuccessResponseDto })
+  @ApiResponse({
+    status: 503,
+    description:
+      'All email codes of the day are sent (`SERVICE_LIMIT_REACHED`)',
+    type: ServiceLimitReachedDto,
+  })
   async forgotPassword(@Body() dto: EmailDto): Promise<SuccessResponseDto> {
     return this.passwordReset.forgotPassword(dto.email);
   }
@@ -265,7 +290,7 @@ export class AuthController {
   @ApiOperation({
     summary: 'Send a code to a new email of the account',
     description:
-      'The email changes only with confirm-email-change. At most one code a minute and ten a day (429).',
+      'The email changes only with confirm-email-change, at most once in 30 days. At most one code a minute and ten a day.',
   })
   @ApiResponse({ status: 200, type: SuccessResponseDto })
   @ApiResponse({
@@ -275,6 +300,18 @@ export class AuthController {
   @ApiResponse({ status: 401, description: 'Not signed in' })
   @ApiResponse({ status: 403, description: 'Wrong current password' })
   @ApiResponse({ status: 409, description: 'Email already registered' })
+  @ApiResponse({
+    status: 429,
+    description:
+      'Within a minute of the last code (no body code), or over a limit of the account (`LIMIT_REACHED`: `emailCodes` a day, `emailChanges` in 30 days)',
+    type: LimitReachedDto,
+  })
+  @ApiResponse({
+    status: 503,
+    description:
+      'All email codes of the day are sent (`SERVICE_LIMIT_REACHED`)',
+    type: ServiceLimitReachedDto,
+  })
   async changeEmail(
     @CurrentUserId() userId: string,
     @Body() dto: ChangeEmailDto,
@@ -305,6 +342,11 @@ export class AuthController {
   @ApiResponse({ status: 400, description: 'Invalid or expired code' })
   @ApiResponse({ status: 401, description: 'Not signed in' })
   @ApiResponse({ status: 409, description: 'Email already registered' })
+  @ApiResponse({
+    status: 429,
+    description: 'The email changed less than 30 days ago (`LIMIT_REACHED`)',
+    type: LimitReachedDto,
+  })
   async confirmEmailChange(
     @Res({ passthrough: true }) res: express.Response,
     @Req() req: express.Request,

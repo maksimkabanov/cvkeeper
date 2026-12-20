@@ -6,6 +6,7 @@ import {
   EmailCodePurpose,
   EmailCodeService,
 } from '../email-codes/email-code.service';
+import { ServiceLimitReachedException } from '../limit-reached';
 import { codeEmail, emailChangedEmail } from './code-emails';
 import { MailMessage, MailService } from './mail.service';
 import type { ActiveUser } from '../users';
@@ -20,6 +21,15 @@ export class CodeMailService implements OnApplicationShutdown {
 
   private readonly logger = new Logger(CodeMailService.name);
   private readonly sending = new Set<Promise<void>>();
+
+  /**
+   * Refuses with 503 when the codes of the day are all sent. Call it before
+   * looking the account up: the answer is then the same for every email.
+   */
+  async assertCodesLeftToday() {
+    const availableAt = await this.emailCodes.codesOfAllAvailableAt();
+    if (availableAt) throw new ServiceLimitReachedException(availableAt);
+  }
 
   /**
    * Issues a code and emails it. Within the resend cooldown or over a daily

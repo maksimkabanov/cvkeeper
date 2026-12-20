@@ -18,6 +18,7 @@ const user = {
   deletedAt: null,
   emailHash: null,
   limitsId: null,
+  emailChangedAt: null,
   role: Role.USER,
   createdAt: new Date(),
   updatedAt: new Date(),

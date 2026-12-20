@@ -26,6 +26,8 @@ model User {
   /// Empty once the account is deleted.
   email     String?    @unique
   emailVerified DateTime?
+  /// When the email was last changed: it can change once in 30 days.
+  emailChangedAt DateTime?
   /// @DtoHide
   passwordHash  String?
   /// When the account was deleted.

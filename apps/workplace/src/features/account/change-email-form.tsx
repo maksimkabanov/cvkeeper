@@ -18,6 +18,7 @@ import {
   requestProblem,
   type EmailChangeProblem,
 } from "./email-change-problem";
+import { availableAtText, limitRefusalOf } from "./limit-refusal";
 
 /** The server sends at most one code a minute. */
 const RESEND_COOLDOWN_S = 60;
@@ -34,7 +35,7 @@ export function ChangeEmailForm({
   email?: string;
   onChanged: (email: string) => void;
 }) {
-  const { tr } = useProfileT();
+  const { tr, locale } = useProfileT();
   const [newEmail, setNewEmail] = useState("");
   // Kept until the change is done or cancelled: a new code needs it again
   const [password, setPassword] = useState("");
@@ -70,7 +71,7 @@ export function ChangeEmailForm({
       setCodeSent(true);
       setCooldown(RESEND_COOLDOWN_S);
     } catch (error) {
-      const failed = requestProblem(statusOf(error));
+      const failed = requestProblem(statusOf(error), limitRefusalOf(error));
       // The fields of the first step are not shown in the second one
       if (failed.field !== "form") setCodeSent(false);
       setProblem(failed);
@@ -91,7 +92,7 @@ export function ChangeEmailForm({
       onChanged(user.email);
       notifications.show({ color: "green", message: tr("account.email.done") });
     } catch (error) {
-      const failed = confirmProblem(statusOf(error));
+      const failed = confirmProblem(statusOf(error), limitRefusalOf(error));
       if (failed.field === "email") setCodeSent(false);
       setProblem(failed);
     } finally {
@@ -107,8 +108,12 @@ export function ChangeEmailForm({
     }
     void sendCode();
   };
+  const problemText = ({ message, availableAt }: EmailChangeProblem) =>
+    tr(message, {
+      date: availableAt ? availableAtText(availableAt, locale) : "",
+    });
   const errorOf = (field: EmailChangeProblem["field"]) =>
-    problem?.field === field && tr(problem.message);
+    problem?.field === field && problemText(problem);
 
   return (
     // The key gives each step its own fields: a reused one would skip autoFocus
@@ -162,7 +167,7 @@ export function ChangeEmailForm({
         )}
         {problem?.field === "form" && (
           <Text size="sm" c="red" role="alert">
-            {tr(problem.message)}
+            {problemText(problem)}
           </Text>
         )}
         {codeSent ? (

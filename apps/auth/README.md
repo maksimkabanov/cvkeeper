@@ -28,13 +28,16 @@ sequenceDiagram
   new pair.
 - **Codes.** Six digits, stored as a hash, valid for 15 minutes and 5 attempts. An account gets at most one a minute and 10 a day
   of each kind, so a reset code cannot be guessed over weeks. The price: someone who knows an email can use up its codes
-  for the day. All accounts together get 90 a day, below the 100 emails of the mail plan.
+  for the day. All accounts together get 90 a day, below the 100 emails of the mail plan. When those are used up, every
+  route that would send a code answers 503 with the time they go out again, before it looks the account up: sign-up then
+  makes no account that could not be confirmed, and the answer is the same for any email.
 - **Unconfirmed accounts.** An account whose email is not confirmed in 7 days is deleted, so it does not hold someone
   else's address for good.
 - **Nothing reveals an account by time.** The answers that could are held until 500 ms after the request began. The floor is
   fixed because random noise averages out. Mail is sent without waiting for it.
 - **Changing the email.** The code goes to the new address and confirms only that address. The old one works until then
-  and is told afterwards. The unique column decides when two accounts want one address.
+  and is told afterwards. The unique column decides when two accounts want one address. It changes at most once in 30
+  days (`User.emailChangedAt`), as each change costs two emails of the plan.
 - **Deleting an account.** One transaction clears the name, email and password, marks the row deleted, deletes the
   sessions, ends the codes and writes an order for `api`, repeated every minute until `api` confirms. The row keeps an
   HMAC of the email for 30 days: an account made again with that email gets a new id and none of the old data, but its
