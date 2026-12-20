@@ -3,6 +3,7 @@
   --pg-margin-right: 14mm;
   --pg-margin-bottom: 14mm;
   --pg-margin-left: 14mm;
+  --tint: color-mix(in srgb, var(--accent) 7%, #fff);
   --tint-strong: color-mix(in srgb, var(--accent) 16%, #fff);
 }
 
@@ -20,30 +21,30 @@
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  gap: 6mm;
-  padding-bottom: 2.5mm;
-  border-bottom: 0.75mm solid var(--accent);
+  gap: 8mm;
+  padding-bottom: 4mm;
+  border-bottom: 1mm solid var(--accent);
 }
 .cv-name {
-  font-size: 20pt;
+  font-size: 24pt;
   font-weight: 700;
-  line-height: 1.2;
+  line-height: 1.15;
   color: var(--accent);
 }
-.cv-label { font-size: 11pt; font-weight: 500; margin-top: 1mm; }
+.cv-label { font-size: 12pt; font-weight: 500; margin-top: 1mm; }
 .cv-contacts {
   list-style: none;
   padding: 0;
-  margin-top: 2mm;
+  margin-top: 3mm;
   display: flex;
   flex-wrap: wrap;
-  gap: 1mm 4mm;
+  gap: 1.5mm 5mm;
 }
-.cv-contacts li { display: flex; align-items: center; gap: 1.2mm; }
+.cv-contacts li { display: flex; align-items: center; gap: 1.5mm; }
 .cv-photo {
-  width: 24mm;
-  height: 24mm;
-  border-radius: 2mm;
+  width: 30mm;
+  height: 30mm;
+  border-radius: 3mm;
   object-fit: cover;
   flex: none;
 }
@@ -53,16 +54,15 @@
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  font-size: 9pt;
+  font-size: 10pt;
   font-weight: 700;
-  /* Wider spacing makes PDF text read as `S U M M A R Y`. */
-  letter-spacing: 0.05em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: #fff;
   background: var(--accent);
-  border-radius: 1mm;
-  padding: 0.5mm 2mm;
-  margin-bottom: 2.5mm;
+  border-radius: 1.5mm;
+  padding: 1mm 3mm;
+  margin-bottom: 3mm;
 }
 .cv-section[data-pg-continued] { margin-top: 0; }
 .cv-heading-note {
@@ -72,22 +72,41 @@
   opacity: 0.9;
 }
 
-.cv-card + .cv-card { margin-top: 3.5mm; }
+.cv-card {
+  background: var(--tint);
+  border-left: 1mm solid var(--accent);
+  border-radius: 0 2mm 2mm 0;
+  padding: 3mm 4mm;
+}
+.cv-card + .cv-card { margin-top: 3mm; }
+.cv-card[data-pg-continued] { padding-top: 2mm; }
 .cv-card-head {
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
+  align-items: flex-start;
   gap: 6mm;
 }
-.cv-position { font-weight: 600; }
+.cv-position { font-size: 11pt; font-weight: 600; }
 .cv-org { color: var(--accent); font-weight: 500; }
-.cv-dates { white-space: nowrap; font-weight: 500; color: var(--accent); }
-.cv-text { margin-top: 0.8mm; }
+.cv-dates {
+  white-space: nowrap;
+  font-weight: 500;
+  font-size: 8.5pt;
+  color: var(--accent);
+  background: #fff;
+  border-radius: 999px;
+  padding: 0.3mm 2.5mm;
+}
+.cv-text { margin-top: 1.5mm; }
 .cv-muted { color: #57606a; }
 /* The link of an entry, as text: on paper and to a parser it is the link. */
-.cv-link { color: #57606a; overflow-wrap: anywhere; }
-.cv-tech-label { font-weight: 600; }
-.cv-highlights { list-style: none; padding-left: 4.5mm; margin-top: 1mm; }
+.cv-link { margin-top: 0.5mm; color: #57606a; overflow-wrap: anywhere; }
+.cv-tech-label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.5mm;
+}
+.cv-highlights { list-style: none; padding-left: 4.5mm; margin-top: 1.5mm; }
 /* A bullet in the text, not a list marker, so parsers see where each starts. */
 .cv-highlights > li::before {
   content: '\2022';
@@ -97,15 +116,16 @@
   color: var(--accent);
 }
 .cv-highlights > li[data-pg-continued]::before { content: none; }
-.cv-tech { margin-top: 1mm; }
+.cv-tech { margin-top: 2mm; }
 .cv-project {
-  margin-top: 2mm;
-  padding-left: 3mm;
-  border-left: 0.75mm solid var(--tint-strong);
+  margin-top: 2.5mm;
+  background: #fff;
+  border-radius: 1.5mm;
+  padding: 2.5mm 3mm;
 }
-.cv-project-name { font-size: 9.5pt; font-weight: 600; }
+.cv-project-name { font-size: 10pt; font-weight: 600; }
 .cv-item + .cv-item { margin-top: 3mm; }
-.cv-skill-group + .cv-skill-group { margin-top: 1mm; }
+.cv-skill-group + .cv-skill-group { margin-top: 2mm; }
 .cv-skill-name { font-weight: 600; }
 
 .cv-tags { display: inline; padding: 0; list-style: none; }
@@ -118,11 +138,11 @@
  */
 .cv--tags-pill .cv-sep { margin-left: 0.4mm; color: #6b7280; font-weight: 400; }
 .cv--tags-pill .cv-tag { white-space: nowrap; }
-.cv--tags-pill .cv-tags { line-height: 1.7; }
+.cv--tags-pill .cv-tags { line-height: 1.75; }
 .cv--tags-pill .cv-tag-text {
   display: inline-block;
-  line-height: 1.4;
-  padding: 0 1.8mm;
+  line-height: 1.5;
+  padding: 0.3mm 2.2mm;
   border-radius: 999px;
   background: var(--tint-strong);
   color: color-mix(in srgb, var(--accent) 75%, #000);
