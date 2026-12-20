@@ -443,7 +443,10 @@ provider: the provider's webhooks only change `Subscription`.
   project of their own (`SENTRY_CLIENT_DSN`). Next:
   upload the source maps of each build from CI (needs `SENTRY_AUTH_TOKEN`), as minified calls are hard to read. Errors
   of `web` are not reported yet.
-- **Uptime:** an UptimeRobot check from outside the server that alerts when the site is down.
+- **Uptime:** UptimeRobot (free plan) asks the site, the workplace and the health routes of `api` (with its database),
+  `auth` and `renderer` through Cloudflare every 5 minutes and emails when one stops answering. The routes are built
+  (`/api/health`, `/api/auth/health`, `/api/render/health`); the account and the monitors are set up by hand
+  (`deploy/README.md`, Uptime monitoring).
 - **Tracing (later, once there are real users):** to find slow requests, mostly PDF printing in `renderer`, resume
   import through the model and heavy reads; writes are unlikely to be slow. Decided:
   - instrument with OpenTelemetry, not the Sentry SDK, and export over OTLP to Sentry, which ingests OTLP traces. Moving
