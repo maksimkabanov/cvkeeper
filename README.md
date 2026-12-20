@@ -43,6 +43,29 @@ flowchart LR
 | `packages/api-client` | API client generated from OpenAPI, and the token refresh |
 | `packages/ui`, `packages/i18n` | Shared components and translations |
 
+### How the services talk
+
+**A request does not go to `auth`.** `auth` signs access tokens with its private key; `api` and `renderer` hold only the
+public key and check a token themselves, in memory. The browser calls `auth` only to sign in, to ask who it is when the
+app opens and to renew the access token every 15 minutes. So a busy `api` puts no load on `auth`, and while `auth` is
+down, editing goes on until the access token runs out.
+
+**The one call between services is deleting an account.** Each service keeps its own database, so a deletion must reach
+every service that holds data of the user. Today that is `api`:
+
+1. `auth`, in one transaction, clears the name, email and password, marks the user deleted, ends their sessions and
+   writes an order into its table `AccountDeletion`. Either all of it happens or none: the order cannot get lost.
+2. `auth` sends the order to `api` right away, over the internal network to a route the gateway does not expose, with a
+   token made for this purpose only. If `api` does not confirm, the order stays in the table and is sent again every
+   minute, also after a restart.
+3. `api` deletes the user's profiles, resumes and jobs and keeps a mark that the user is deleted. Doing it twice changes
+   nothing, so repeating an order is safe.
+4. `auth` deletes the order once `api` confirms.
+
+An access token cannot be taken back and stays valid for up to 15 minutes after the deletion, in another browser too.
+It cannot store anything: `api` checks the mark in the same transaction that would write, and answers 401. A request that
+starts at the same moment as the deletion waits for it, so it is either deleted with the rest or refused.
+
 ## Decisions and their price
 
 **Three backend services, not one and not ten.** Each split has a reason beyond size. `auth` is alone because it is the
