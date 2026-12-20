@@ -370,7 +370,8 @@
         ],
         "items": [
           "Backups, where deleted data stays for up to 6 months until they expire. We use them only to recover from a failure.",
-          "The technical identifier of the deleted account, without your name or email, so that the account is not created again and is deleted again if a backup is restored. With it stay the counters of the limits you used, such as how many files were read this week, without their contents.\",\n          \"For 30 days, a one-way fingerprint of your email (a keyed hash, from which the address cannot be read back). If you sign up again with the same email, the new account goes on with the limits the deleted one used instead of starting them anew. It holds none of the old account’s data."
+          "The technical identifier of the deleted account, without your name or email, so that the account is not created again and is deleted again if a backup is restored. With it stay the counters of the limits you used, such as how many files were read this week, without their contents.",
+          "For 30 days, a one-way fingerprint of your email (a keyed hash, from which the address cannot be read back). If you sign up again with the same email, the new account goes on with the limits the deleted one used instead of starting them anew. It holds none of the old account’s data."
         ]
       },
       {
