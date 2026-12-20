@@ -23,6 +23,7 @@ export class PasswordResetService {
 
   /** Sends a reset code. Same answer whether or not the account exists. */
   async forgotPassword(email: string): Promise<{ success: boolean }> {
+    await this.codeMail.assertCodesLeftToday();
     const user = await findUserByEmail(this.prisma, email);
     if (user) {
       await this.codeMail.sendCode(user, EmailCodePurpose.RESET_PASSWORD);

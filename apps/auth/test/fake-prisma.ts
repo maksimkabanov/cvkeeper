@@ -211,6 +211,7 @@ export function createFakePrisma() {
         deletedAt: null,
         emailHash: null,
         limitsId: null,
+        emailChangedAt: null,
         role: 'USER',
         createdAt: now(),
         updatedAt: now(),

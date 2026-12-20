@@ -54,12 +54,17 @@ lifetimes are constants next to the code that applies them (`token-lifetimes.ts`
 
 - The daily limits count `EmailCode` rows, so the cleanup must keep them for at least a day. Raise `EMAIL_CODES_A_DAY`
   when the mail plan changes.
-- Over a limit nothing is sent and the last code stays valid. `change-email` then answers 429, as that code may have gone
-  to another address; the other routes do not tell.
+- Over a limit nothing is sent and the last code stays valid. The limit of all users (`EMAIL_CODES_A_DAY`) is told on
+  every route that sends a code: 503 `SERVICE_LIMIT_REACHED` with `availableAt`, checked with
+  `CodeMailService.assertCodesLeftToday()` before the account is looked up (or made), so it is the same for any email.
+- The limits of one account tell whether it exists: only `change-email` tells them, to the signed-in user, as 429
+  `LIMIT_REACHED` (`limit-reached.ts`) with `metric` `emailCodes` or `emailChanges` (once in 30 days). The other routes
+  stay silent. A 429 without a body code is the one-minute cooldown.
 
 ## Nothing reveals an account
 
-- `resend-verification` and `forgot-password` answer success for any email.
+- `resend-verification` and `forgot-password` answer success for any email (or the 503 of the daily limit, for any
+  email too).
 - A public route that looks an account up by email needs `@HoldEveryAnswer()` or `@HoldErrors()`
   (`src/answer-time-floor.ts`), and must not await slow work that happens only for an existing account, such as mail.
   `register` is the exception: it answers 409 for a taken email anyway.

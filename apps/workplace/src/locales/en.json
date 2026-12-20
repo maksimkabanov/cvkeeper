@@ -32,6 +32,8 @@
     "errorGeneric": "Something went wrong. Please try again.",
     "errorTooManyAttempts": "Too many attempts. Please wait a minute and try again.",
     "errorCaptcha": "We could not make sure you are not a bot. Please try again. If it keeps happening, turn off your ad blocker or use another browser.",
+    "errorSignupLimit": "Sign-ups are closed for today: we have sent as many emails as we can. Please try again after {date}.",
+    "errorMailLimit": "We have sent as many emails as we can for today. Please try again after {date}.",
     "forgotPassword": "Forgot password?",
     "forgotTitle": "Reset your password",
     "forgotSubtitle": "Enter your email and we will send you a 6-digit code",
@@ -581,7 +583,7 @@
     },
     "email": {
       "title": "Change email",
-      "description": "We will send a code to the new address. Your email changes only after you enter it. You stay signed in here and are signed out on your other devices within 15 minutes.",
+      "description": "We will send a code to the new address. Your email changes only after you enter it. You stay signed in here and are signed out on your other devices within 15 minutes. You can change your email once every 30 days.",
       "current": "Account email",
       "new": "New email",
       "submit": "Send code",
@@ -596,6 +598,9 @@
       "taken": "An account with this email already exists",
       "invalidCode": "Invalid or expired code",
       "failed": "Could not change the email. Please try again.",
+      "mailLimit": "We have sent as many emails as we can for today. Please try again after {date}.",
+      "codesLimit": "Too many codes requested today. Please try again after {date}.",
+      "changesLimit": "Your email can be changed once every 30 days. The next change is possible from {date}.",
       "done": "Email changed."
     },
     "password": {

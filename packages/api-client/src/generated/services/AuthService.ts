@@ -48,6 +48,7 @@ export class AuthService {
                 403: `Email is not verified; a new verification code is sent (at most once a minute and ten times a day)`,
                 429: `Too many requests from this IP; try again in a minute`,
                 500: `Internal Server Error`,
+                503: `Email is not verified and all email codes of the day are sent (\`SERVICE_LIMIT_REACHED\`)`,
             },
         });
     }
@@ -99,6 +100,7 @@ export class AuthService {
                 403: `Captcha check failed`,
                 409: `Email already registered`,
                 429: `Too many requests from this IP; try again in a minute`,
+                503: `All email codes of the day are sent (\`SERVICE_LIMIT_REACHED\`)`,
             },
         });
     }
@@ -162,6 +164,7 @@ export class AuthService {
             mediaType: 'application/json',
             errors: {
                 429: `Too many requests from this IP; try again in a minute`,
+                503: `All email codes of the day are sent (\`SERVICE_LIMIT_REACHED\`)`,
             },
         });
     }
@@ -186,6 +189,7 @@ export class AuthService {
             mediaType: 'application/json',
             errors: {
                 429: `Too many requests from this IP; try again in a minute`,
+                503: `All email codes of the day are sent (\`SERVICE_LIMIT_REACHED\`)`,
             },
         });
     }
@@ -275,7 +279,7 @@ export class AuthService {
     }
     /**
      * Send a code to a new email of the account
-     * The email changes only with confirm-email-change. At most one code a minute and ten a day (429).
+     * The email changes only with confirm-email-change, at most once in 30 days. At most one code a minute and ten a day.
      * @param requestBody
      * @returns any
      * @throws ApiError
@@ -304,7 +308,9 @@ export class AuthService {
                 401: `Not signed in`,
                 403: `Wrong current password`,
                 409: `Email already registered`,
-                429: `Too many requests from this IP; try again in a minute`,
+                429: `Within a minute of the last code (no body code), or over a limit of the account (\`LIMIT_REACHED\`: \`emailCodes\` a day, \`emailChanges\` in 30 days)
+                Too many requests from this IP; try again in a minute`,
+                503: `All email codes of the day are sent (\`SERVICE_LIMIT_REACHED\`)`,
             },
         });
     }
@@ -341,7 +347,8 @@ export class AuthService {
                 400: `Invalid or expired code`,
                 401: `Not signed in`,
                 409: `Email already registered`,
-                429: `Too many requests from this IP; try again in a minute`,
+                429: `The email changed less than 30 days ago (\`LIMIT_REACHED\`)
+                Too many requests from this IP; try again in a minute`,
             },
         });
     }

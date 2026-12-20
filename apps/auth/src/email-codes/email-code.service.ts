@@ -152,32 +152,72 @@ export class EmailCodeService {
     return used.count === 1 ? record : null;
   }
 
+  /**
+   * When codes go out again, while all users together got
+   * `EMAIL_CODES_A_DAY` in the last 24 hours; `null` while they go out. The
+   * same for every email, so a public route may tell it.
+   */
+  async codesOfAllAvailableAt(now = new Date()): Promise<Date | null> {
+    const availableAt = await this.availableAt({}, EMAIL_CODES_A_DAY, now);
+    if (availableAt) {
+      // Nobody can sign up or reset a password now: someone has to look
+      const error = new Error('Daily limit of email codes reached');
+      this.logger.error(error.message);
+      reportError(error, { operation: 'email-codes-daily-limit' });
+    }
+    return availableAt;
+  }
+
+  /**
+   * When the user can get a code of this purpose again, after
+   * `EMAIL_CODES_PER_USER_A_DAY` in the last 24 hours; `null` while they can.
+   * Tells whether the account exists: only for a signed-in user.
+   */
+  async codesOfUserAvailableAt(
+    userId: string,
+    purpose: EmailCodePurpose,
+    now = new Date(),
+  ): Promise<Date | null> {
+    // A deleted account of the same email counts too (`User.limitsId`)
+    const where = { userId: { in: await this.sameLimits(userId) }, purpose };
+    return this.availableAt(where, EMAIL_CODES_PER_USER_A_DAY, now);
+  }
+
   /** Counts the stored codes: the cleanup keeps them for more than a day. */
   private async isDailyLimitReached(
     userId: string,
     purpose: EmailCodePurpose,
     now: Date,
   ): Promise<boolean> {
+    return (
+      (await this.codesOfUserAvailableAt(userId, purpose, now)) !== null ||
+      (await this.codesOfAllAvailableAt(now)) !== null
+    );
+  }
+
+  /**
+   * `null` while fewer than `limit` codes of `where` were made in the last 24
+   * hours; else when enough of them are older than that for one more.
+   */
+  private async availableAt(
+    where: Record<string, unknown>,
+    limit: number,
+    now: Date,
+  ): Promise<Date | null> {
     const createdAt = { gt: new Date(now.getTime() - DAY_MS) };
-
-    // A deleted account of the same email counts too (`User.limitsId`)
-    const ofUser = await this.prisma.emailCode.count({
-      where: {
-        userId: { in: await this.sameLimits(userId) },
-        purpose,
-        createdAt,
-      },
+    const made = await this.prisma.emailCode.count({
+      where: { ...where, createdAt },
     });
-    if (ofUser >= EMAIL_CODES_PER_USER_A_DAY) return true;
+    if (made < limit) return null;
 
-    const ofAll = await this.prisma.emailCode.count({ where: { createdAt } });
-    if (ofAll < EMAIL_CODES_A_DAY) return false;
-
-    // Nobody can sign up or reset a password now: someone has to look
-    const error = new Error('Daily limit of email codes reached');
-    this.logger.error(error.message);
-    reportError(error, { operation: 'email-codes-daily-limit' });
-    return true;
+    const oldest = await this.prisma.emailCode.findMany({
+      where: { ...where, createdAt },
+      orderBy: { createdAt: 'asc' },
+      take: made - limit + 1,
+      select: { createdAt: true },
+    });
+    const freeing = oldest[oldest.length - 1];
+    return new Date(freeing.createdAt.getTime() + DAY_MS);
   }
 
   /** The ids of the accounts that share the limits of the user. */

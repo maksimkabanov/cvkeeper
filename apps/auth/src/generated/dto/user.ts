@@ -14,6 +14,9 @@ export class User {
   @ApiPropertyOptional({ type: Date })
   emailVerified?: Date;
 
+  @ApiPropertyOptional({ type: Date })
+  emailChangedAt?: Date;
+
   @ApiPropertyOptional({ type: String })
   passwordHash?: string;
 

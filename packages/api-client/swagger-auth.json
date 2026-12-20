@@ -40,6 +40,16 @@
           },
           "500": {
             "description": "Internal Server Error"
+          },
+          "503": {
+            "description": "Email is not verified and all email codes of the day are sent (`SERVICE_LIMIT_REACHED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceLimitReachedDto"
+                }
+              }
+            }
           }
         },
         "summary": "User authentication",
@@ -104,6 +114,16 @@
           },
           "429": {
             "description": "Too many requests from this IP; try again in a minute"
+          },
+          "503": {
+            "description": "All email codes of the day are sent (`SERVICE_LIMIT_REACHED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceLimitReachedDto"
+                }
+              }
+            }
           }
         },
         "summary": "User registration",
@@ -178,6 +198,16 @@
           },
           "429": {
             "description": "Too many requests from this IP; try again in a minute"
+          },
+          "503": {
+            "description": "All email codes of the day are sent (`SERVICE_LIMIT_REACHED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceLimitReachedDto"
+                }
+              }
+            }
           }
         },
         "summary": "Send a new email verification code",
@@ -214,6 +244,16 @@
           },
           "429": {
             "description": "Too many requests from this IP; try again in a minute"
+          },
+          "503": {
+            "description": "All email codes of the day are sent (`SERVICE_LIMIT_REACHED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceLimitReachedDto"
+                }
+              }
+            }
           }
         },
         "summary": "Send a password reset code",
@@ -320,7 +360,7 @@
     },
     "/api/auth/change-email": {
       "post": {
-        "description": "The email changes only with confirm-email-change. At most one code a minute and ten a day (429).",
+        "description": "The email changes only with confirm-email-change, at most once in 30 days. At most one code a minute and ten a day.",
         "operationId": "AuthController_changeEmail",
         "parameters": [],
         "requestBody": {
@@ -357,7 +397,17 @@
             "description": "Email already registered"
           },
           "429": {
-            "description": "Too many requests from this IP; try again in a minute"
+            "description": "Within a minute of the last code (no body code), or over a limit of the account (`LIMIT_REACHED`: `emailCodes` a day, `emailChanges` in 30 days)\n\nToo many requests from this IP; try again in a minute"
+          },
+          "503": {
+            "description": "All email codes of the day are sent (`SERVICE_LIMIT_REACHED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceLimitReachedDto"
+                }
+              }
+            }
           }
         },
         "summary": "Send a code to a new email of the account",
@@ -402,7 +452,7 @@
             "description": "Email already registered"
           },
           "429": {
-            "description": "Too many requests from this IP; try again in a minute"
+            "description": "The email changed less than 30 days ago (`LIMIT_REACHED`)\n\nToo many requests from this IP; try again in a minute"
           }
         },
         "summary": "Change the email with the code sent to the new one",
@@ -627,6 +677,35 @@
         },
         "required": [
           "user"
+        ]
+      },
+      "ServiceLimitReachedDto": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "number",
+            "example": 503
+          },
+          "message": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string",
+            "enum": [
+              "SERVICE_LIMIT_REACHED"
+            ]
+          },
+          "availableAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When email codes are sent again"
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "code",
+          "availableAt"
         ]
       },
       "CaptchaConfigDto": {

@@ -18,6 +18,11 @@ import {
   type SignupCaptchaHandle,
 } from "../features/captcha/signup-captcha";
 import { CaptchaError } from "../features/captcha/token-source";
+import {
+  availableAtText,
+  limitRefusalOf,
+} from "../features/account/limit-refusal";
+import { format } from "../features/profile-data/i18n";
 
 type AuthContextValue = {
   /** Ends the session on the server and returns to the sign-in card. */
@@ -52,7 +57,7 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
       : "login",
   );
   const captcha = useRef<SignupCaptchaHandle>(null);
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
 
   // Check the current session on load
   useEffect(() => {
@@ -61,16 +66,29 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
       .catch(() => setIsAuthenticated(false));
   }, []);
 
-  /** Error for a failed call: rate limited, or something went wrong. */
+  /**
+   * Error for the mail of the day being used up, with when it goes out again;
+   * `undefined` for any other failure. `key` is the message for a sign-up.
+   */
+  const mailLimit = (err: unknown, key = "authCard.errorMailLimit") => {
+    const refusal = limitRefusalOf(err);
+    if (refusal?.kind !== "mail") return undefined;
+    return new Error(
+      format(t(key), { date: availableAtText(refusal.availableAt, locale) }),
+    );
+  };
+
+  /** Error for a failed call: a limit, rate limited, or something went wrong. */
   const generic = (err?: unknown) =>
-    statusOf(err) === 429
+    mailLimit(err) ??
+    (statusOf(err) === 429
       ? new Error(
           t(
             "authCard.errorTooManyAttempts",
             "Too many attempts. Please wait a minute and try again.",
           ),
         )
-      : new Error(t("authCard.errorGeneric", "Something went wrong."));
+      : new Error(t("authCard.errorGeneric", "Something went wrong.")));
   const invalidCode = () =>
     new Error(t("authCard.errorInvalidCode", "Invalid or expired code"));
 
@@ -109,6 +127,10 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
         throw new Error(
           t("authCard.errorInvalid", "Invalid email or password"),
         );
+      }
+      if (!isLogin) {
+        const full = mailLimit(err, "authCard.errorSignupLimit");
+        if (full) throw full;
       }
       if (!isLogin && status === 409) {
         throw new Error(t("authCard.errorEmailExists", "Email already taken"));

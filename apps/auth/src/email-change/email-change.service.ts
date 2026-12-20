@@ -9,17 +9,26 @@ import {
 
 import { AccountService } from '../account/account.service';
 import { normalizeEmail } from '../email';
-import { EmailCodeService } from '../email-codes/email-code.service';
+import {
+  EMAIL_CODES_PER_USER_A_DAY,
+  EmailCodePurpose,
+  EmailCodeService,
+} from '../email-codes/email-code.service';
+import { LimitReachedException } from '../limit-reached';
 import { CodeMailService } from '../mail/code-mail.service';
 import { PrismaService } from '../prisma.service';
 import { TokenService } from '../tokens/token.service';
 import { AuthSession } from '../types';
 import {
+  ActiveUser,
   asActive,
   findActiveUser,
   findUserByEmail,
   rethrowTakenEmail,
 } from '../users';
+
+/** How often the email of an account can change: once in this time. */
+export const EMAIL_CHANGE_INTERVAL_MS = 30 * 24 * 60 * 60 * 1000;
 
 /** Moves an account to another email, confirmed with a code sent there. */
 @Injectable()
@@ -48,9 +57,22 @@ export class EmailChangeService {
     if (await findUserByEmail(this.prisma, email)) {
       throw new ConflictException('User with this email already exists');
     }
+    this.assertChangeAllowed(user);
 
     // Not silent, unlike the other codes: the last one may have gone to
     // another address, and the user would wait for a mail that never comes
+    await this.codeMail.assertCodesLeftToday();
+    const codesAt = await this.emailCodes.codesOfUserAvailableAt(
+      user.id,
+      EmailCodePurpose.CHANGE_EMAIL,
+    );
+    if (codesAt) {
+      throw new LimitReachedException(
+        'emailCodes',
+        EMAIL_CODES_PER_USER_A_DAY,
+        codesAt,
+      );
+    }
     if (!(await this.codeMail.sendEmailChangeCode(user.id, email))) {
       throw new HttpException(
         'Too many codes requested, try again later',
@@ -70,6 +92,9 @@ export class EmailChangeService {
   ): Promise<AuthSession> {
     const user = await findActiveUser(this.prisma, userId);
     if (!user) throw new UnauthorizedException('User not found');
+    // A code is asked for only within the limit, and a new code ends the
+    // previous one: this check is for a code asked for before a change
+    this.assertChangeAllowed(user);
 
     const newEmail = await this.emailCodes.consumeEmailChange(userId, code);
     if (!newEmail) throw new BadRequestException('Invalid or expired code');
@@ -82,7 +107,7 @@ export class EmailChangeService {
       .$transaction([
         this.prisma.user.update({
           where: { id: userId },
-          data: { email: newEmail, emailVerified: now },
+          data: { email: newEmail, emailVerified: now, emailChangedAt: now },
         }),
         this.prisma.refreshToken.updateMany({
           where: { userId, revokedAt: null },
@@ -98,5 +123,16 @@ export class EmailChangeService {
 
     this.codeMail.sendEmailChangedNotice(user.email);
     return this.tokens.createSession(asActive(changed), persistent);
+  }
+
+  /** Refuses with 429 within `EMAIL_CHANGE_INTERVAL_MS` of the last change. */
+  private assertChangeAllowed(user: ActiveUser) {
+    if (!user.emailChangedAt) return;
+    const availableAt = new Date(
+      user.emailChangedAt.getTime() + EMAIL_CHANGE_INTERVAL_MS,
+    );
+    if (availableAt > new Date()) {
+      throw new LimitReachedException('emailChanges', 1, availableAt);
+    }
   }
 }
