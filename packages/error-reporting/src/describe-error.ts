@@ -20,7 +20,7 @@ export type StackFrame = {
 export const HIDDEN_MESSAGE = "(message hidden, see the service log)";
 
 const MAX_CAUSES = 4;
-const MAX_FRAMES = 50;
+export const MAX_FRAMES = 50;
 
 /**
  * Messages that cannot quote what a user wrote. Any other message may: Prisma
@@ -36,7 +36,22 @@ const SAFE_MESSAGES = [
   /^api answered \d{3}$/,
   /^Printing took too long, try again$/,
   /^Chromium exited$/,
+  // The same mistakes as Firefox and Safari word them
+  /^[\w$.]{1,80} is (undefined|null)$/,
+  /^can't access property "[\w$]{1,60}", [\w$.]{1,80} is (undefined|null)$/,
+  /^(undefined|null) is not an object \(evaluating '[\w$.]{1,120}'\)$/,
+  /^Cannot destructure property '[\w$]{1,60}' of '[\w$.]{1,80}' as it is (undefined|null)\.$/,
+  // React's production errors without their arguments, which the workplace cuts off
+  /^Minified React error #\d{1,4}$/,
+  /^Failed to fetch dynamically imported module: https?:\/\/[\w.:-]{1,100}\/[\w/.-]{1,200}$/,
 ];
+
+/** The message itself if it cannot quote a user, otherwise `HIDDEN_MESSAGE`. */
+export function safeMessage(message: string): string {
+  return SAFE_MESSAGES.some((safe) => safe.test(message))
+    ? message
+    : HIDDEN_MESSAGE;
+}
 
 export function describeError(error: unknown): ErrorFacts {
   if (!(error instanceof Error)) {
@@ -49,9 +64,7 @@ export function describeError(error: unknown): ErrorFacts {
   }
   return {
     type: /^\w{1,60}$/.test(error.name) ? error.name : "Error",
-    message: SAFE_MESSAGES.some((safe) => safe.test(error.message))
-      ? error.message
-      : HIDDEN_MESSAGE,
+    message: safeMessage(error.message),
     codes: codesOf(error),
     frames: framesOf(error),
   };

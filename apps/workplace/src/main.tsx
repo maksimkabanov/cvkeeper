@@ -7,6 +7,7 @@ import { Notifications } from "@mantine/notifications";
 import { I18nProvider } from "@repo/i18n";
 import { installRefreshOnUnauthorized } from "@repo/api-client/refresh-on-unauthorized";
 import App from "./App";
+import { installErrorReports, rootErrorOptions } from "./features/error-reports/install-error-reports";
 import { ErrorPage } from "./pages/error";
 import { theme } from "./theme";
 import "./index.css";
@@ -16,6 +17,9 @@ import en from "./locales/en.json";
 import es from "./locales/es.json";
 
 const resources = { ru, en, es };
+
+// Errors nobody caught go to the API, which passes them on to Sentry.
+installErrorReports();
 
 // Access tokens live 15 minutes: renew them via the refresh cookie on 401.
 installRefreshOnUnauthorized();
@@ -38,7 +42,7 @@ const router = createBrowserRouter([{ path: "*", element: <App />, errorElement:
 // document. The browser then asks about unsaved changes itself (`beforeunload`).
 const openInLanguage = (path: string) => window.location.assign(path);
 
-ReactDOM.createRoot(document.getElementById("root")!).render(
+ReactDOM.createRoot(document.getElementById("root")!, rootErrorOptions).render(
   <React.StrictMode>
     <MantineProvider theme={theme} defaultColorScheme="light">
       <ModalsProvider>

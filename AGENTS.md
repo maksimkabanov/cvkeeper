@@ -102,6 +102,10 @@ This repository (`cvkeeper`) is a Turborepo monorepo managed with `pnpm`.
   alone, which collects nothing by itself (and takes about 20 MB instead of the 67 MB of `@sentry/node`): do not
   replace it with a full SDK or add its integrations.
 - The same error is reported once an hour per process, so an outage does not use up the quota.
+- The workplace sends its errors to `POST /api/client-errors` of `api` (`features/error-reports`), which passes them on
+  with `reportClientError`: the browser holds no DSN, and its message goes through the same `SAFE_MESSAGES`. The browser
+  sends only the type, the calls of its own bundle (paths, no site) and the page as a pattern (`/profiles/:id`); the DTO
+  refuses anything else. Do not add a Sentry SDK to a frontend.
 
 ### Docker images
 

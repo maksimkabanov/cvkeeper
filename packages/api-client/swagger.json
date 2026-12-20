@@ -3908,6 +3908,114 @@
         ]
       }
     },
+    "/api/client-errors": {
+      "post": {
+        "description": "Sent on only when error reports are on. The message is passed on only when it is known to hold no data of a user.",
+        "operationId": "ClientErrorsController_report",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "app": {
+                    "type": "string",
+                    "enum": [
+                      "workplace"
+                    ]
+                  },
+                  "type": {
+                    "type": "string",
+                    "example": "TypeError",
+                    "pattern": "^\\w{1,60}$"
+                  },
+                  "message": {
+                    "type": "string",
+                    "maxLength": 500
+                  },
+                  "frames": {
+                    "maxItems": 50,
+                    "description": "Innermost call last",
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "filename": {
+                          "type": "string",
+                          "example": "/workplace/assets/index-abc123.js"
+                        },
+                        "function": {
+                          "type": "string",
+                          "example": "ProfileEditor"
+                        },
+                        "lineno": {
+                          "type": "number",
+                          "minimum": 0
+                        },
+                        "colno": {
+                          "type": "number",
+                          "minimum": 0
+                        }
+                      },
+                      "required": [
+                        "filename",
+                        "function",
+                        "lineno",
+                        "colno"
+                      ]
+                    }
+                  },
+                  "operation": {
+                    "type": "string",
+                    "enum": [
+                      "render",
+                      "error",
+                      "unhandled-rejection"
+                    ]
+                  },
+                  "route": {
+                    "type": "string",
+                    "example": "/profiles/:id",
+                    "pattern": "^\\/[\\w/:-]{0,120}$"
+                  },
+                  "version": {
+                    "type": "string",
+                    "example": "1.4.0",
+                    "pattern": "^[\\w.+-]{1,40}$"
+                  }
+                },
+                "required": [
+                  "app",
+                  "type",
+                  "message",
+                  "frames",
+                  "operation"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Taken"
+          },
+          "400": {
+            "description": "Invalid report"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Report an unexpected error of a browser app",
+        "tags": [
+          "client-errors"
+        ]
+      }
+    },
     "/api/auth/login": {
       "post": {
         "operationId": "AuthController_login",

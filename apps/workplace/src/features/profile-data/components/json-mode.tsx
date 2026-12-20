@@ -11,6 +11,7 @@ import { notifications } from "@mantine/notifications";
 import { CodeXml } from "lucide-react";
 import type { Path } from "../model/types";
 import { useProfileT } from "../i18n";
+import { SectionErrorBoundary } from "../../error-reports/section-error-boundary";
 import type { JsonEditor } from "./json-editor";
 
 /** Tells the section or card around that a JSON editor opened; returns how to take it back. */
@@ -56,7 +57,10 @@ export function useJsonMode(path: Path) {
     /** The form, or the JSON editor in its place. */
     render: (form: ReactNode) =>
       Editor ? (
-        <Editor path={path} onClose={() => setEditor(null)} />
+        // "Try again" closes the broken editor and shows the form again
+        <SectionErrorBoundary onReset={() => setEditor(null)}>
+          <Editor path={path} onClose={() => setEditor(null)} />
+        </SectionErrorBoundary>
       ) : (
         <JsonScopeContext.Provider value={report}>{form}</JsonScopeContext.Provider>
       ),
