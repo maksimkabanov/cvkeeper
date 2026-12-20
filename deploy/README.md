@@ -207,6 +207,54 @@ When the token expires, deploys go on and the log says `could not report the dep
 A build that is still running, or a commit whose images failed to build, is not a deploy yet: see the repository's
 Actions page.
 
+## Uptime monitoring
+
+The healthchecks of `docker-compose.yml` see the containers from inside the server, so they say nothing when the Mac is
+asleep, the tunnel is down or Cloudflare cannot reach the server. [UptimeRobot](https://uptimerobot.com) asks the site
+from outside every 5 minutes, through Cloudflare and the gateway like a visitor, and sends an email when an address
+stops answering and when it answers again. The free plan (50 monitors, 5-minute interval, personal and commercial use)
+is enough.
+
+The addresses it asks tell nothing about data and answer with `Cache-Control: no-store`, and Cloudflare does not keep
+answers of `/api/` or HTML pages, so a monitor never gets a stored 200 of a server that is down:
+
+| Address | Answers 200 when |
+| --- | --- |
+| `/en` | the gateway and `web` answer |
+| `/workplace/` | `workplace` answers |
+| `/api/health` | `api` answers and its database too (503 when the database does not) |
+| `/api/auth/health` | `auth` answers |
+| `/api/render/health` | `renderer` answers |
+
+A 503 of `/api/health` is not sent to Sentry: the monitor reports it. Should a Cloudflare cache rule for HTML ever be
+added, leave `/en` out of it, or the site monitor would see a stored page.
+
+Set up once:
+
+1. Create an account at uptimerobot.com with the email that should get the alerts, and confirm it. That email is the
+   first alert contact.
+2. Optionally install the UptimeRobot app on the phone and sign in: push alerts are free too. Telegram and Slack are
+   not on the free plan.
+3. Add the monitors (**New monitor**), all with interval **5 minutes** and the email contact (and the app) ticked:
+
+   | Name | Type | URL | Check |
+   | --- | --- | --- | --- |
+   | `cvkeeper site` | Keyword | `https://cvkeeper.maxkab.com/en` | alert when keyword `one profile, a resume` **does not exist** |
+   | `cvkeeper workplace` | HTTP(s) | `https://cvkeeper.maxkab.com/workplace/` | any 2xx/3xx is up |
+   | `cvkeeper api + database` | HTTP(s) | `https://cvkeeper.maxkab.com/api/health` | any 2xx/3xx is up |
+   | `cvkeeper sign-in` | HTTP(s) | `https://cvkeeper.maxkab.com/api/auth/health` | any 2xx/3xx is up |
+   | `cvkeeper resumes` | HTTP(s) | `https://cvkeeper.maxkab.com/api/render/health` | any 2xx/3xx is up |
+
+   The keyword is from the home page's title: if the title changes, change the keyword. It catches a page of
+   Cloudflare's or an error page that is sent with 200.
+4. Optionally **Status pages > New status page** with these monitors, to give visitors a link. The free one has no
+   custom domain or design. It shows only the names of the monitors, so keep them as plain as above.
+5. Check that alerts arrive: stop one service for a little over 5 minutes with `docker compose stop renderer` (in
+   `~/cvkeeper-deploy/deploy`), wait for the email, then `docker compose up -d renderer` and wait for the second.
+
+During a deploy the old container answers until the new one is healthy, so a deploy does not set the monitors off. A
+Mac that sleeps or restarts does, and should.
+
 ## Off-site backups
 
 `deploy/backups/` is on the same disk as the database. The `offsite` service (`deploy/offsite`) therefore copies the

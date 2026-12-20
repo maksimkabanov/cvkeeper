@@ -123,6 +123,10 @@ This repository (`cvkeeper`) is a Turborepo monorepo managed with `pnpm`.
   old one and the old one stops once the new one is healthy. So every app service has a healthcheck in
   `deploy/docker-compose.yml` (a new service needs one too), and a migration must work with the previous release's
   code: add in one release, drop in a later one.
+- UptimeRobot watches production from outside through the gateway (`deploy/README.md`, Uptime monitoring): the site,
+  `/workplace/`, `/api/health` of `api` (503 when its database does not answer) and `/api/auth/health`,
+  `/api/render/health`. These routes answer with `Cache-Control: no-store` and no data. A new service gets such a route
+  and a monitor; keep the container healthchecks off the database, so a database outage does not stop deploys.
 - `workplace` is the static Vite build served by nginx on 8080 (`apps/workplace/nginx.conf`), which answers every app
   route with the index page of its language. `web` runs `next start` on 3000.
 - `docker-compose.yml` (project `cvkeeper-stack`, with Mailpit) and `docker-compose.prod.yml` (project `cvkeeper`, real
