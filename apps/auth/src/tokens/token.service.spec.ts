@@ -1,6 +1,7 @@
 import { generateKeyPairSync } from 'node:crypto';
 import { JwtService } from '@nestjs/jwt';
 
+import { Role } from '../generated/client';
 import { PrismaService } from '../prisma.service';
 import { TokenService } from './token.service';
 
@@ -27,6 +28,7 @@ const createdUser = {
   deletedAt: null,
   emailHash: null,
   limitsId: null,
+  role: Role.USER,
   createdAt: new Date(),
   updatedAt: new Date(),
 };

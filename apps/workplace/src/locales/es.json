@@ -621,5 +621,19 @@
     "title": "Imprimir",
     "titleOf": "Imprimir: {title}",
     "close": "Cerrar"
+  },
+  "admin": {
+    "users": {
+      "title": "Cuentas",
+      "total": "{count} cuentas en total",
+      "found": "Encontradas: {count}",
+      "search": "Nombre o email",
+      "name": "Nombre",
+      "email": "Email",
+      "registered": "Registro",
+      "unconfirmed": "sin confirmar",
+      "empty": "No se encontraron cuentas.",
+      "loadFailed": "No se pudieron cargar las cuentas"
+    }
   }
 }

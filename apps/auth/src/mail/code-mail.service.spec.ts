@@ -3,6 +3,7 @@ import {
   EmailCodePurpose,
   EmailCodeService,
 } from '../email-codes/email-code.service';
+import { Role } from '../generated/client';
 import { CodeMailService } from './code-mail.service';
 import { MailService } from './mail.service';
 
@@ -17,6 +18,7 @@ const user = {
   deletedAt: null,
   emailHash: null,
   limitsId: null,
+  role: Role.USER,
   createdAt: new Date(),
   updatedAt: new Date(),
 };

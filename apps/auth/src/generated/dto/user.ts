@@ -1,3 +1,4 @@
+import { Role } from '../client';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class User {
@@ -24,6 +25,9 @@ export class User {
 
   @ApiPropertyOptional({ type: String })
   limitsId?: string;
+
+  @ApiProperty({ enum: Role, enumName: 'Role' })
+  role: Role = Role.USER;
 
   @ApiProperty({ type: Date })
   createdAt: Date;

@@ -621,5 +621,19 @@
     "title": "Печать",
     "titleOf": "Печать: {title}",
     "close": "Закрыть"
+  },
+  "admin": {
+    "users": {
+      "title": "Аккаунты",
+      "total": "Всего аккаунтов: {count}",
+      "found": "Найдено: {count}",
+      "search": "Имя или email",
+      "name": "Имя",
+      "email": "Email",
+      "registered": "Регистрация",
+      "unconfirmed": "не подтверждён",
+      "empty": "Аккаунты не найдены.",
+      "loadFailed": "Не удалось загрузить аккаунты"
+    }
   }
 }

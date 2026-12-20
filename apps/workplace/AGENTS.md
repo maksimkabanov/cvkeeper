@@ -17,6 +17,9 @@ holds only what is easy to break without noticing; how a feature works is in the
 - Lists of api records use `useInfiniteList` and `LoadMore`. Their items are summaries: load the whole record by id where
   it is needed, and after a change update the shown items with `update` instead of loading the list again.
 
+- Admin pages (`pages/admin-*.tsx`) are routes loaded with `lazy`, with no menu item; the server decides who sees them,
+  and a 403 sends the user to the profiles as an unknown address does.
+
 ## Languages, icons and link previews
 
 - `linkPreview` of `src/locales/*.json` equals `meta.home` of `apps/web/locales/*.json`: change both together.
