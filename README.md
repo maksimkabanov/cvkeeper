@@ -129,7 +129,7 @@ own that a user may belong to, added when the first company needs it (see the [r
 
 ## Delivery
 
-Every change goes through a pull request. A green `main` builds ARM images, and the server rolls them out by itself: a
+Every change goes through a pull request. A green `main` builds amd64 images, and the server rolls them out by itself: a
 new container starts next to the old one and takes over once it is healthy, otherwise the old one stays. Under constant
 load this dropped none of 44,713 requests. It also means that a migration has to work with the previous release.
 One job dumps the databases daily and another sends encrypted copies off-site. Details are in [`deploy/README.md`](deploy/README.md).
