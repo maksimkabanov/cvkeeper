@@ -109,6 +109,9 @@ A fresh Ubuntu 24.04 VPS, prepared once as root (Contabo mails its password; cop
 - **Firewall**: `ufw allow OpenSSH && ufw enable`. Nothing else is open: the site comes in through the tunnel, and
   `deploy/docker-compose.yml` publishes no ports (a published port would bypass `ufw`).
 - **Security updates**: `unattended-upgrades` (on by default in Contabo's image).
+- **No IPv6**: `/etc/sysctl.d/90-no-ipv6.conf` with `net.ipv6.conf.all.disable_ipv6 = 1` and the same for
+  `default`, then `sysctl --system` and `systemctl restart docker`. Over Contabo's IPv6, downloads of image layers from
+  GitHub's storage were reset every time, and port 25 did not answer; the stack needs only IPv4.
 - **Swap** of 2 GB (Contabo's image has `/swapfile`), so a peak of Chromium does not wake the OOM killer.
 - **Docker**: `apt install docker.io docker-compose-v2`, and log rotation in `/etc/docker/daemon.json`, as the
   default keeps container logs forever:
@@ -173,7 +176,7 @@ Postfix delivers straight to the recipients' servers on port 25, so the server's
 them. Once, on the server:
 
 1. **Port 25 must be open outbound.** Check it; some hosts block it until asked in a support ticket (on the
-   Contabo VPS it was open over IPv4 and timed out over IPv6; containers send over IPv4 only):
+   Contabo VPS it is open over IPv4):
 
    ```bash
    nc -vz -w 5 gmail-smtp-in.l.google.com 25
@@ -184,8 +187,9 @@ them. Once, on the server:
    It must be the same as `MAIL_HOSTNAME` in `deploy/.env` (default `mail.maxkab.com`): Postfix greets with it.
 3. **SPF.** Add the server's IP to the SPF `TXT` record of `maxkab.com`, keeping what iCloud put there, e.g.
    `v=spf1 ip4:<IP> include:icloud.com ~all`. (Resend's SPF is on `send.maxkab.com` and stays as it is.)
-4. **DKIM.** On its first start the `mail` service makes a key in `deploy/mail/dkim/` (not in git). Publish its public
-   part, `deploy/mail/dkim/maxkab.com.txt`, as a `TXT` record `cvkeeper._domainkey.maxkab.com`. Keep a copy of the
+4. **DKIM.** On its first start the `mail` service makes a key in `deploy/mail/dkim/` (not in git; readable only by
+   root, so `sudo`). Publish its public part, `sudo cat deploy/mail/dkim/maxkab.com.cvkeeper.txt`, as a `TXT` record
+   `cvkeeper._domainkey.maxkab.com`. Keep a copy of the
    folder with `deploy/.env`: a lost key means a new one and a new record.
 5. **DMARC**, if `maxkab.com` has none yet: a `TXT` record `_dmarc.maxkab.com` with `v=DMARC1; p=none`.
 6. Send a code to a Gmail address and look at **Show original**: SPF, DKIM and DMARC must say `PASS`.
