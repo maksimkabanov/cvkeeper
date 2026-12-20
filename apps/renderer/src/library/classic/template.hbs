@@ -22,13 +22,6 @@
 <main class="cv cv-classic {{rootClass}}">
   <header class="cv-header">
     {{#if basics.image}}<img class="cv-photo" src="{{basics.image}}" alt="">{{/if}}
-    {{#if basics.profiles.length}}
-    <ul class="cv-profiles">
-      {{#each basics.profiles}}
-      <li><span class="cv-profile-icon">{{icon icon}}</span>{{#if url}}<a href="{{url}}" title="{{network}}">{{label}}</a>{{else}}<span title="{{network}}">{{label}}</span>{{/if}}</li>
-      {{/each}}
-    </ul>
-    {{/if}}
     <div class="cv-contacts">
       {{#if basics.name}}<div class="cv-name">{{basics.name}}</div>{{/if}}
       {{#if basics.email}}<a class="cv-email" href="mailto:{{basics.email}}">{{basics.email}}</a>{{/if}}
@@ -36,6 +29,13 @@
       {{#if basics.url}}<a href="{{basics.url}}">{{basics.urlLabel}}</a>{{/if}}
       {{#if basics.location}}<div>{{basics.location}}</div>{{/if}}
     </div>
+    {{#if basics.profiles.length}}
+    <ul class="cv-profiles">
+      {{#each basics.profiles}}
+      <li><span class="cv-profile-icon">{{icon icon}}</span>{{#if url}}<a href="{{url}}" title="{{network}}">{{label}}</a>{{else}}<span title="{{network}}">{{label}}</span>{{/if}}</li>
+      {{/each}}
+    </ul>
+    {{/if}}
   </header>
 
   {{#if basics.label}}<h1 class="cv-title">{{basics.label}}</h1>{{/if}}

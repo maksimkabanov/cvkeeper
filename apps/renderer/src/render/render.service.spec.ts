@@ -125,6 +125,13 @@ describe('RenderService', () => {
         expect(html).toContain('linkedin.com/in/alexmorgan');
         expect(html).toContain('github.com/alexmorgan');
       });
+
+      it('links every profile that has a URL', () => {
+        const html = service.render({ templateId, data: SAMPLE_RESUME });
+        expect(html).toMatch(
+          /<a href="https:\/\/www\.linkedin\.com\/in\/alexmorgan"[^>]*>linkedin\.com\/in\/alexmorgan<\/a>/,
+        );
+      });
     },
   );
 

@@ -28,7 +28,7 @@
       {{#if basics.email}}<li><a href="mailto:{{basics.email}}">{{basics.email}}</a></li>{{/if}}
       {{#if basics.phone}}<li>{{#if basics.phoneUrl}}<a href="{{basics.phoneUrl}}">{{basics.phone}}</a>{{else}}{{basics.phone}}{{/if}}</li>{{/if}}
       {{#if basics.url}}<li><a href="{{basics.url}}">{{basics.urlLabel}}</a></li>{{/if}}
-      {{#each basics.profiles}}<li>{{label}}</li>{{/each}}
+      {{#each basics.profiles}}<li>{{#if url}}<a href="{{url}}">{{label}}</a>{{else}}{{label}}{{/if}}</li>{{/each}}
     </ul>
   </header>
 
