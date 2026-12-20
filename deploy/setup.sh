@@ -1,5 +1,5 @@
 #!/bin/sh
-# One-time setup of the production stack on this machine (see deploy/README.md).
+# One-time setup of the production stack on this machine (see deploy/README.md). Needs only git, openssl and Docker.
 # Run from a checkout used only for deployment: the deployer resets it to origin/main every minute.
 #
 #   deploy/setup.sh
@@ -17,7 +17,8 @@ if [ ! -f .env ]; then
     echo "DEPLOY_ROOT=$root"
     echo "POSTGRES_USER=cvkeeper"
     echo "POSTGRES_PASSWORD=$(openssl rand -hex 24)"
-    node ../scripts/generate-jwt-keys.mjs
+    # In a container, so the server needs no Node.js of its own
+    docker run --rm -v "$root/scripts:/scripts:ro" node:22-alpine node /scripts/generate-jwt-keys.mjs
     echo
     echo "# Token of the Cloudflare Tunnel (Zero Trust > Networks > Tunnels)"
     echo "TUNNEL_TOKEN="
