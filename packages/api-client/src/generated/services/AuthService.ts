@@ -407,4 +407,46 @@ export class AuthService {
             url: '/api/auth/me',
         });
     }
+    /**
+     * Accounts for the admin, newest first, with search
+     * @param search Part of the name or the email, in any case
+     * @param limit Most accounts to return
+     * @param cursor `nextCursor` of the previous page; omit for the first page
+     * @returns any
+     * @throws ApiError
+     */
+    public static authControllerAdminUsers(
+        search?: string,
+        limit: number = 50,
+        cursor?: string,
+    ): CancelablePromise<{
+        items: Array<{
+            id: string;
+            name: string;
+            email?: string;
+            emailVerified?: string;
+            createdAt: string;
+        }>;
+        /**
+         * Pass as `cursor` for the next page; null on the last one
+         */
+        nextCursor: string | null;
+        /**
+         * Accounts that match the search, on every page together
+         */
+        total: number;
+    }> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/auth/admin/users',
+            query: {
+                'search': search,
+                'limit': limit,
+                'cursor': cursor,
+            },
+            errors: {
+                403: `The account is not an admin`,
+            },
+        });
+    }
 }

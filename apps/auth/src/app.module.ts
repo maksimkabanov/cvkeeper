@@ -2,6 +2,8 @@ import { Module } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
 import { AccountDeliveryService } from './account/account-delivery.service';
 import { AccountService } from './account/account.service';
+import { AdminGuard } from './admin/admin.guard';
+import { AdminService } from './admin/admin.service';
 import { AuthController } from './app.controller';
 import { CaptchaService } from './captcha/captcha.service';
 import { CleanupService } from './cleanup/cleanup.service';
@@ -24,6 +26,8 @@ import { TokenService } from './tokens/token.service';
   providers: [
     AccountService,
     AccountDeliveryService,
+    AdminGuard,
+    AdminService,
     CaptchaService,
     CleanupService,
     SignInService,

@@ -16,7 +16,20 @@ function matches(row: Row, where: Record<string, unknown>): boolean {
         matches(row, part),
       );
     }
+    if (key === 'AND') {
+      return (condition as Record<string, unknown>[]).every((part) =>
+        matches(row, part),
+      );
+    }
     const value = row[key];
+    if (typeof condition === 'object' && condition && 'contains' in condition) {
+      // Every search of the service ignores case
+      const { contains } = condition as { contains: string };
+      return (
+        typeof value === 'string' &&
+        value.toLowerCase().includes(contains.toLowerCase())
+      );
+    }
     if (condition === null) return value === null || value === undefined;
     if (typeof condition === 'object' && 'in' in condition) {
       return (condition as { in: unknown[] }).in.includes(value);
@@ -116,8 +129,44 @@ function table(
     },
     count: ({ where }: { where: Record<string, unknown> }) =>
       Promise.resolve(rows.filter((row) => matches(row, where)).length),
-    findMany: ({ where = {} }: { where?: Record<string, unknown> } = {}) =>
-      Promise.resolve(rows.filter((row) => matches(row, where))),
+    /** Copies, sorted by every key of `orderBy` in turn, cut to `take`. */
+    findMany: ({
+      where = {},
+      orderBy = [],
+      take,
+      select,
+    }: {
+      where?: Record<string, unknown>;
+      orderBy?:
+        Record<string, 'asc' | 'desc'> | Record<string, 'asc' | 'desc'>[];
+      take?: number;
+      select?: Record<string, boolean>;
+    } = {}) => {
+      const compare = (a: unknown, b: unknown) =>
+        a instanceof Date && b instanceof Date
+          ? a.getTime() - b.getTime()
+          : String(a).localeCompare(String(b));
+      const found = rows
+        .filter((row) => matches(row, where))
+        .sort((a, b) => {
+          for (const order of [orderBy].flat()) {
+            const [[key, direction]] = Object.entries(order);
+            const difference = compare(a[key], b[key]);
+            if (difference)
+              return direction === 'desc' ? -difference : difference;
+          }
+          return 0;
+        })
+        .slice(0, take)
+        .map((row) =>
+          select
+            ? Object.fromEntries(
+                Object.keys(select).map((key) => [key, row[key]]),
+              )
+            : { ...row },
+        );
+      return Promise.resolve(found);
+    },
     upsert: ({
       where,
       create,
@@ -162,6 +211,7 @@ export function createFakePrisma() {
         deletedAt: null,
         emailHash: null,
         limitsId: null,
+        role: 'USER',
         createdAt: now(),
         updatedAt: now(),
         ...data,

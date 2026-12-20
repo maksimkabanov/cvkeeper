@@ -8,10 +8,14 @@ import {
   Req,
   UseGuards,
   Get,
+  Query,
 } from '@nestjs/common';
 import type express from 'express';
 import { ApiTags, ApiOperation, ApiResponse, ApiBody } from '@nestjs/swagger';
 import { AccountService } from './account/account.service';
+import { UsersPageDto, UsersQueryDto } from './admin/admin.dto';
+import { AdminGuard } from './admin/admin.guard';
+import { AdminService } from './admin/admin.service';
 import { HoldErrors, HoldEveryAnswer } from './answer-time-floor';
 import { CaptchaService } from './captcha/captcha.service';
 import {
@@ -54,6 +58,7 @@ export class AuthController {
     private readonly account: AccountService,
     private readonly emailChange: EmailChangeService,
     private readonly captcha: CaptchaService,
+    private readonly admin: AdminService,
   ) {}
 
   /**
@@ -364,5 +369,19 @@ export class AuthController {
   @Get('me')
   async me(@CurrentUserId() userId: string) {
     return this.signIn.me(userId);
+  }
+
+  // ==========================================
+  // ADMIN
+  // ==========================================
+  @UseGuards(CommonJwtAuthGuard, AdminGuard)
+  @Get('admin/users')
+  @ApiOperation({
+    summary: 'Accounts for the admin, newest first, with search',
+  })
+  @ApiResponse({ status: 200, type: UsersPageDto })
+  @ApiResponse({ status: 403, description: 'The account is not an admin' })
+  adminUsers(@Query() query: UsersQueryDto): Promise<UsersPageDto> {
+    return this.admin.usersPage(query);
   }
 }

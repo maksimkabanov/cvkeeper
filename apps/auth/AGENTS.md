@@ -43,6 +43,13 @@ lifetimes are constants next to the code that applies them (`token-lifetimes.ts`
 - A new account of an email whose account was deleted inherits its `limitsId`, which goes into the access token. Count
   a new per-user limit by `limitsId`, not by `id`.
 
+## Admin
+
+- `User.role` is given only by hand in the database (`deploy/README.md`). An admin route takes
+  `@UseGuards(CommonJwtAuthGuard, AdminGuard)` (`src/admin`); the guard reads the role from the database on every request,
+  not from the token, so taking it away works at once. The role is never sent in an answer about the account.
+- The admin sees only accounts that are not deleted, and only what `AdminUserDto` lists.
+
 ## Email codes
 
 - The daily limits count `EmailCode` rows, so the cleanup must keep them for at least a day. Raise `EMAIL_CODES_A_DAY`
