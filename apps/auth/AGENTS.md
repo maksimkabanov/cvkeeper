@@ -70,4 +70,5 @@ lifetimes are constants next to the code that applies them (`token-lifetimes.ts`
   `API_INTERNAL_URL`. Without `SMTP_HOST` elsewhere emails are only logged; locally use Mailpit.
 - The sign-up captcha is off without its two keys, in production too. When Cloudflare cannot be asked the sign-up goes
   through; a refused or missing token never does.
-- Rate limits count by client IP, taken from `X-Forwarded-For` of private networks only (`configure-app.ts`).
+- Public routes count their rate limits by client IP; routes with an access token are also limited per user by
+  `CommonJwtAuthGuard` (root `AGENTS.md`). Client IPs are taken from `X-Forwarded-For` of private networks only (`configure-app.ts`).

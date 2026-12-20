@@ -14,6 +14,14 @@ type AccessTokenPayload = {
   aud?: string | string[];
 };
 
+/** What `req.user` holds after `CommonJwtAuthGuard`. */
+export type AuthenticatedUser = {
+  userId: string;
+  limitsId: string;
+  email?: string;
+  role?: string;
+};
+
 @Injectable()
 export class CommonJwtStrategy extends PassportStrategy(Strategy, "jwt") {
   constructor() {
@@ -30,7 +38,7 @@ export class CommonJwtStrategy extends PassportStrategy(Strategy, "jwt") {
     });
   }
 
-  validate(payload: AccessTokenPayload) {
+  validate(payload: AccessTokenPayload): AuthenticatedUser {
     // A token with an audience was issued for one purpose only (see
     // ACCOUNT_DELETION_AUDIENCE) and is not an access token.
     if (payload.aud !== undefined) throw new UnauthorizedException();

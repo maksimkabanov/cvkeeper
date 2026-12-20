@@ -113,7 +113,8 @@ One job dumps the databases daily and another sends encrypted copies off-site. D
 
 ## Known limits
 
-- Rate limits and the print queue live in the memory of one process. More renderers need printing to move to the Postgres
+- Rate limits (per IP on public routes, per user on every route with an access token) and the print queue live in the
+  memory of one process. More renderers need printing to move to the Postgres
   queue that reading files already uses.
 - The HTTP tests of `api` run against an in-memory stand-in for Prisma; only the queue has e2e tests against a real
   Postgres, so other raw SQL is not covered in CI yet.
