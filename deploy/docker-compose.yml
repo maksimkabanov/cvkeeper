@@ -101,7 +101,8 @@ services:
       DKIM_SELECTOR: cvkeeper
     volumes:
       - mail_queue:/var/spool/postfix
-      - ./mail/dkim:/etc/opendkim/keys
+      # rspamd signs and keeps its key here; without the mount every new container would make a new key
+      - ./mail/dkim:/var/lib/rspamd/dkim
     healthcheck:
       test: ["CMD", "postfix", "status"]
       <<: *health
