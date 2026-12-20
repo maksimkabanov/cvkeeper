@@ -129,6 +129,7 @@ exports.Prisma.UserScalarFieldEnum = {
   deletedAt: 'deletedAt',
   emailHash: 'emailHash',
   limitsId: 'limitsId',
+  role: 'role',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };
@@ -174,7 +175,10 @@ exports.Prisma.NullsOrder = {
   first: 'first',
   last: 'last'
 };
-
+exports.Role = exports.$Enums.Role = {
+  USER: 'USER',
+  ADMIN: 'ADMIN'
+};
 
 exports.Prisma.ModelName = {
   User: 'User',

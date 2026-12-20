@@ -14,6 +14,7 @@ generator prismaClassGenerator {
   makeRelationImportsOptional = "true"
   useUndefinedDefault         = "false"
   useNullAsDefault            = "true"
+  clientImportPath            = "../client"
 }
 
 /// An account. A deleted one keeps only its row, marked with `deletedAt`: name,
@@ -37,11 +38,20 @@ model User {
   /// Whose limits the account uses: the id of the first account of the same
   /// email, when it was deleted before this one was made. Empty: its own.
   limitsId      String?
+  /// What the account may do besides using the app. Given only by hand, in the
+  /// database (see deploy/README.md).
+  role          Role      @default(USER)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@index([emailHash])
+}
+
+enum Role {
+  USER
+  /// Sees the admin pages: the list of accounts.
+  ADMIN
 }
 
 model RefreshToken {
