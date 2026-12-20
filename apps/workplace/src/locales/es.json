@@ -183,6 +183,10 @@
     "reload": "Volver a cargar",
     "profiles": "Ir a los perfiles"
   },
+  "sectionError": {
+    "text": "Esta parte ha dejado de funcionar. El resto de la página y tus cambios siguen aquí.",
+    "retry": "Volver a intentarlo"
+  },
   "unsaved": {
     "title": "¿Salir sin guardar?",
     "text": "Se perderán los cambios desde el último guardado.",

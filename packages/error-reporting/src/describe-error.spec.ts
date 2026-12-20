@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { describeError, HIDDEN_MESSAGE } from "./describe-error";
+import { describeError, HIDDEN_MESSAGE, safeMessage } from "./describe-error";
 
 describe("describeError", () => {
   it.each([
@@ -15,7 +15,7 @@ describe("describeError", () => {
     "Unexpected token 'A', \"Alex Morgan\" is not valid JSON",
     "Cannot create property 'x' on string 'Alex Morgan'",
     "Cannot use 'in' operator to search for 'url' in Alex Morgan",
-    "Invalid `prisma.user.create()` invocation: { data: { name: \"Alex Morgan\" } }",
+    'Invalid `prisma.user.create()` invocation: { data: { name: "Alex Morgan" } }',
     "Can't send mail: 550 <alex@example.com> user unknown",
     "fetch failed\nAlex Morgan",
   ])("hides any other message: %s", (message) => {
@@ -52,5 +52,26 @@ describe("describeError", () => {
     const facts = describeError({ name: "Alex Morgan" });
     expect(facts.type).toBe("NonError");
     expect(JSON.stringify(facts)).not.toContain("Alex");
+  });
+
+  it("keeps the messages of browsers that cannot quote a user", () => {
+    for (const message of [
+      "e is undefined",
+      'can\'t access property "title", e.basics is undefined',
+      "undefined is not an object (evaluating 'e.basics.name')",
+      "Cannot destructure property 'id' of 'e' as it is undefined.",
+      "Minified React error #185",
+      "Failed to fetch dynamically imported module: https://cvkeeper.maxkab.com/workplace/assets/admin-users-x1.js",
+    ]) {
+      expect(safeMessage(message)).toBe(message);
+    }
+    expect(
+      safeMessage(
+        "Minified React error #418; visit https://react.dev/errors/418?args[]=Alex",
+      ),
+    ).toBe(HIDDEN_MESSAGE);
+    expect(
+      safeMessage("Unexpected token 'A', \"Alex\" is not valid JSON"),
+    ).toBe(HIDDEN_MESSAGE);
   });
 });

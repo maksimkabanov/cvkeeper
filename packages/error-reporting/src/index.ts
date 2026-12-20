@@ -1,6 +1,9 @@
 export {
   flushErrorReports,
+  reportClientError,
   reportError,
+  type ClientError,
+  type ClientErrorContext,
   startErrorReports,
   type ErrorContext,
 } from "./error-reports";

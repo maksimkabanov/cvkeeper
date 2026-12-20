@@ -439,7 +439,9 @@ provider: the provider's webhooks only change `Subscription`.
   the server (`deploy/README.md`, Off-site backups).
 - **Errors of the services:** `api`, `auth` and `renderer` report to Sentry (EU region) once `SENTRY_DSN` is set
   (`deploy/README.md`, Error reports). Check that a report arrives from production.
-- **Errors of the workplace** are not reported yet; like the services, without resume content.
+- **Errors of the workplace** go to Sentry through `api` (`POST /api/client-errors`), without resume content. Next:
+  upload the source maps of each build from CI (needs `SENTRY_AUTH_TOKEN`), as minified calls are hard to read. Errors
+  of `web` are not reported yet.
 - **Uptime:** an UptimeRobot check from outside the server that alerts when the site is down.
 
 ## 18. Frontend modules and lazy loading

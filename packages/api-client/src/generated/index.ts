@@ -8,6 +8,7 @@ export { OpenAPI } from './core/OpenAPI';
 export type { OpenAPIConfig } from './core/OpenAPI';
 
 export { AuthService } from './services/AuthService';
+export { ClientErrorsService } from './services/ClientErrorsService';
 export { HealthService } from './services/HealthService';
 export { ProfileDataService } from './services/ProfileDataService';
 export { RenderService } from './services/RenderService';

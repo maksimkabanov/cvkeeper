@@ -1,6 +1,12 @@
 import { createTransport, dsnFromString, Scope } from "@sentry/core";
 import { ServerRuntimeClient } from "@sentry/core/server";
-import { describeError } from "./describe-error";
+import {
+  describeError,
+  MAX_FRAMES,
+  safeMessage,
+  type ErrorFacts,
+  type StackFrame,
+} from "./describe-error";
 
 /** Where an error happened, in words of ours: never a value of a user. */
 export type ErrorContext = {
@@ -9,6 +15,27 @@ export type ErrorContext = {
   method?: string;
   /** The pattern of the route (`/api/profile-data/:id`), not the address. */
   route?: string;
+};
+
+/**
+ * An error a browser app found and described itself. It comes from outside,
+ * so the message is filtered again here: only a known one is sent.
+ */
+export type ClientError = {
+  type: string;
+  message: string;
+  /** Innermost call last; the file is a path of the app's own bundle. */
+  frames: Omit<StackFrame, "in_app">[];
+};
+
+/** Where a browser app was, in words of ours: never a value of a user. */
+export type ClientErrorContext = {
+  /** The pattern of the page (`/profiles/:id`), not the address. */
+  route?: string;
+  /** The version of the app that the page runs. */
+  version?: string;
+  /** Where the error was caught, such as `render` or `unhandled-rejection`. */
+  operation?: string;
 };
 
 /** The same error is reported once in this time: an outage is one message. */
@@ -81,22 +108,50 @@ export function startErrorReports(
 /** Reports an unexpected error. Never throws and never waits. */
 export function reportError(error: unknown, context: ErrorContext = {}): void {
   if (!client) return;
-  const { type, message, codes, frames } = describeError(error);
+  send(describeError(error), { service: serviceName, ...context });
+}
+
+/**
+ * Reports an error of a browser app, such as `workplace`, through this
+ * service: the browser gets no DSN, and the report passes the same filter.
+ */
+export function reportClientError(
+  app: string,
+  error: ClientError,
+  context: ClientErrorContext = {},
+): void {
+  if (!client) return;
+  send(
+    {
+      type: /^\w{1,60}$/.test(error.type) ? error.type : "Error",
+      message: safeMessage(error.message),
+      codes: [],
+      frames: error.frames
+        .slice(-MAX_FRAMES)
+        .map((frame) => ({ ...frame, in_app: true })),
+    },
+    { service: app, ...context },
+  );
+}
+
+function send(
+  { type, message, codes, frames }: ErrorFacts,
+  tags: Record<string, string | undefined>,
+): void {
   const last = frames.filter((frame) => frame.in_app).at(-1) ?? frames.at(-1);
   const place = last ? `${last.filename}:${last.lineno}` : "";
-  if (wasJustReported([type, ...codes, place, ...Object.values(context)])) {
+  if (wasJustReported([type, ...codes, place, ...Object.values(tags)])) {
     return;
   }
 
-  client.captureEvent(
+  client?.captureEvent(
     {
       level: "error",
       exception: {
         values: [{ type, value: message, stacktrace: { frames } }],
       },
       tags: {
-        service: serviceName,
-        ...context,
+        ...tags,
         ...(codes.length > 0 && { codes: codes.join(", ") }),
       },
     },

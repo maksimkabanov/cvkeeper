@@ -10,6 +10,7 @@ import { ResumePreview } from "../features/resumes/components/resume-preview";
 import { TemplatePicker } from "../features/resumes/components/template-picker";
 import { loadPrintChoice, savePrintChoice } from "../features/resumes/model/print-choice";
 import { templateText, type CatalogTemplate } from "../features/resumes/model/settings";
+import { SectionErrorBoundary } from "../features/error-reports/section-error-boundary";
 
 type Loaded = { templates: CatalogTemplate[]; sample: object };
 
@@ -86,14 +87,16 @@ export function TemplatesPage() {
           </Stack>
 
           <div className="lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain">
-            <ResumePreview
-              templateId={template.id}
-              // The sample is in English: so are its headings and dates.
-              settings={{ language: "en" }}
-              data={loaded.sample}
-              title={`${tr("templates.previewTitle")}: ${templateText(template, locale).name}`}
-              failedText={tr("templates.previewFailed")}
-            />
+            <SectionErrorBoundary>
+              <ResumePreview
+                templateId={template.id}
+                // The sample is in English: so are its headings and dates.
+                settings={{ language: "en" }}
+                data={loaded.sample}
+                title={`${tr("templates.previewTitle")}: ${templateText(template, locale).name}`}
+                failedText={tr("templates.previewFailed")}
+              />
+            </SectionErrorBoundary>
           </div>
         </div>
       )}

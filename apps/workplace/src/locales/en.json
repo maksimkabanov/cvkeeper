@@ -183,6 +183,10 @@
     "reload": "Reload the page",
     "profiles": "Go to profiles"
   },
+  "sectionError": {
+    "text": "This part stopped working. The rest of the page and your changes are still here.",
+    "retry": "Try again"
+  },
   "unsaved": {
     "title": "Leave without saving?",
     "text": "Your changes since the last save will be lost.",

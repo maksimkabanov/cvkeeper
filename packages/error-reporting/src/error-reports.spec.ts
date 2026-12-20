@@ -14,7 +14,12 @@ import {
 import type { INestApplication } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { flushErrorReports, reportError, startErrorReports } from "./index";
+import {
+  flushErrorReports,
+  reportClientError,
+  reportError,
+  startErrorReports,
+} from "./index";
 import { useErrorReports } from "./error-reports.filter";
 
 @Controller("people")
@@ -54,7 +59,9 @@ describe("error reports", () => {
         response.end("{}");
       });
     });
-    await new Promise<void>((resolve) => sentry.listen(0, "127.0.0.1", resolve));
+    await new Promise<void>((resolve) =>
+      sentry.listen(0, "127.0.0.1", resolve),
+    );
 
     app = await NestFactory.create(TestModule, { logger: false });
     useErrorReports(app);
@@ -155,5 +162,62 @@ describe("error reports", () => {
       reportError(new Error("again"), { operation: "repeated" });
     }
     expect(await events()).toHaveLength(1);
+  });
+
+  it("reports an error of a browser app under the app's name", async () => {
+    reportClientError(
+      "workplace",
+      {
+        type: "TypeError",
+        message: "Cannot read properties of undefined (reading 'title')",
+        frames: [
+          {
+            filename: "/workplace/assets/index-abc.js",
+            function: "Editor",
+            lineno: 1,
+            colno: 200,
+          },
+        ],
+      },
+      { route: "/profiles/:id", version: "1.4.0", operation: "render" },
+    );
+    const [event] = await events();
+    expect(event).toMatchObject({
+      tags: {
+        service: "workplace",
+        route: "/profiles/:id",
+        version: "1.4.0",
+        operation: "render",
+      },
+      exception: {
+        values: [
+          {
+            type: "TypeError",
+            value: "Cannot read properties of undefined (reading 'title')",
+            stacktrace: {
+              frames: [
+                {
+                  filename: "/workplace/assets/index-abc.js",
+                  in_app: true,
+                },
+              ],
+            },
+          },
+        ],
+      },
+    });
+  });
+
+  it("hides what a browser sends unless it is known to be safe", async () => {
+    reportClientError("workplace", {
+      type: "alex type",
+      message: "Unexpected token in alex@example.com",
+      frames: [],
+    });
+    const [event] = await events();
+    expect(event).toMatchObject({
+      exception: { values: [{ type: "Error" }] },
+    });
+    expect(envelopes.join()).not.toMatch(/alex/i);
   });
 });

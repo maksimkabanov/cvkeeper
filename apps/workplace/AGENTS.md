@@ -20,6 +20,14 @@ holds only what is easy to break without noticing; how a feature works is in the
 - Admin pages (`pages/admin-*.tsx`) are routes loaded with `lazy`, with no menu item; the server decides who sees them,
   and a 403 sends the user to the profiles as an unknown address does.
 
+## Errors
+
+- Errors of rendering reach `onCaughtError` / `onUncaughtError` of the root (`main.tsx`), the rest the `window`
+  listeners of `installErrorReports`; both report through `reportError` of `features/error-reports`. Failed requests are
+  not reported here: the services report theirs.
+- A part of a page that may fail on its own (the preview, the JSON editor) sits in a `SectionErrorBoundary`, so the rest
+  of the page and its unsaved edits stay.
+
 ## Languages, icons and link previews
 
 - `linkPreview` of `src/locales/*.json` equals `meta.home` of `apps/web/locales/*.json`: change both together.

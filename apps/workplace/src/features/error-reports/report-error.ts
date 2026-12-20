@@ -1,0 +1,54 @@
+import { ClientErrorsService } from "@repo/api-client";
+import { describeError, routeOf, type ErrorOperation } from "./describe-error";
+
+/** The same error is sent once in this time: a loop is one report. */
+const REPEAT_AFTER_MS = 60 * 60 * 1000;
+/** No page sends more than this, whatever happens on it. */
+const MAX_REPORTS_PER_PAGE = 20;
+
+const sentAt = new Map<string, number>();
+let sentCount = 0;
+
+/**
+ * Sends an unexpected error to the API, which passes it on to the error
+ * reports. Never throws: a report that fails is dropped.
+ */
+export function reportError(error: unknown, operation: ErrorOperation): void {
+  const report = describeError(error, window.location.origin);
+  if (!report) return;
+
+  const top = report.frames[report.frames.length - 1];
+  const key = [
+    operation,
+    report.type,
+    report.message,
+    top?.filename,
+    top?.lineno,
+    top?.colno,
+  ].join("|");
+  const now = Date.now();
+  const last = sentAt.get(key);
+  if (
+    (last !== undefined && now - last < REPEAT_AFTER_MS) ||
+    sentCount >= MAX_REPORTS_PER_PAGE
+  ) {
+    return;
+  }
+  sentAt.set(key, now);
+  sentCount += 1;
+
+  const version = import.meta.env.VITE_APP_VERSION;
+  ClientErrorsService.clientErrorsControllerReport({
+    app: "workplace",
+    ...report,
+    operation,
+    route: routeOf(window.location.pathname),
+    ...(version && { version }),
+  }).catch(() => undefined);
+}
+
+/** Lets a test start again from no reports sent. */
+export function forgetSentReports(): void {
+  sentAt.clear();
+  sentCount = 0;
+}

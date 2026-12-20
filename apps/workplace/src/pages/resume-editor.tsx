@@ -43,6 +43,7 @@ import {
   type ResumeSettings,
 } from "../features/resumes/model/settings";
 import { useUnsavedChanges } from "../features/unsaved/use-unsaved-changes";
+import { SectionErrorBoundary } from "../features/error-reports/section-error-boundary";
 
 /** Same limit as `RESUME_TITLE_MAX_LENGTH` of the api. */
 const TITLE_MAX_LENGTH = 200;
@@ -398,13 +399,15 @@ export function ResumeEditorPage() {
 
         <div className="lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain">
           {rendered && (
-            <ResumePreview
-              templateId={rendered.templateId}
-              settings={rendered.settings ?? {}}
-              data={rendered.data}
-              title={tr("resumeEditor.previewTitle")}
-              failedText={tr("resumeEditor.previewFailed")}
-            />
+            <SectionErrorBoundary>
+              <ResumePreview
+                templateId={rendered.templateId}
+                settings={rendered.settings ?? {}}
+                data={rendered.data}
+                title={tr("resumeEditor.previewTitle")}
+                failedText={tr("resumeEditor.previewFailed")}
+              />
+            </SectionErrorBoundary>
           )}
         </div>
       </div>

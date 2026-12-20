@@ -339,7 +339,7 @@
           "Cloudflare: all traffic between your browser and our server passes through its network, which also protects the site from attacks. It also stores our backups in the European Union, encrypted so that it cannot read them.",
           "Cloudflare Turnstile: when you open the sign-up form, it checks that you are not a bot. For this Cloudflare receives your IP address and technical details of your browser. We get only the result.",
           "Resend: delivers our emails, so it receives your email address and the text of the email.",
-          "Sentry: receives technical reports of errors in our services, stored in the European Union: the kind of error, the place in our code and the kind of request. We leave out your name, email address, IP address and the contents of your resumes.",
+          "Sentry: receives technical reports of errors in our services and in the app in your browser, stored in the European Union: the kind of error, the place in our code, the kind of request or the page, and the app version. We leave out your name, email address, IP address and the contents of your resumes.",
           "Anthropic: only when you import a PDF, its AI model Claude reads the file and returns the text for your profile. Anthropic receives the whole file, but not your account details. It does not train its models on it and deletes it within 30 days, or keeps it longer if the law or the enforcement of its usage policy requires that."
         ]
       },
