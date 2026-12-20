@@ -3,6 +3,7 @@ import { reportError } from '@repo/error-reporting';
 import * as crypto from 'crypto';
 
 import { EmailCode } from '../generated/client';
+import { MailVia } from '../mail/mail.service';
 import { PrismaService } from '../prisma.service';
 import { limitsIdOf } from '../users';
 
@@ -28,10 +29,16 @@ export const EMAIL_CODE_RESEND_COOLDOWN_MS = 60 * 1000;
  */
 export const EMAIL_CODES_PER_USER_A_DAY = 10;
 /**
- * Codes sent to all users in 24 hours. The mail provider's free plan sends 100
- * emails a day (`deploy/README.md`); the rest is left for notices without a code.
+ * Codes sent to all users in 24 hours, through both servers. Bounds what the
+ * own server sends, whose address loses trust when it sends much at once.
  */
-export const EMAIL_CODES_A_DAY = 90;
+export const EMAIL_CODES_A_DAY = 300;
+/**
+ * Codes sent through Resend in 24 hours. Its free plan sends 100 emails a day
+ * (`deploy/README.md`); the rest is a margin. Over it codes go through the own
+ * server.
+ */
+export const RESEND_CODES_A_DAY = 90;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 export const EMAIL_CODE_PATTERN = /^\d{6}$/;
@@ -50,13 +57,14 @@ export class EmailCodeService {
   /**
    * Creates a code and returns it in plain text for the email, or `null` when
    * the previous code of this purpose was sent less than a minute ago or a
-   * daily limit is reached (the previous code stays valid). `newEmail` is the
-   * address a CHANGE_EMAIL code is for.
+   * daily limit is reached (the previous code stays valid). `sentVia` is the
+   * server the code will go through, `newEmail` the address a CHANGE_EMAIL
+   * code is for.
    */
   async issue(
     userId: string,
     purpose: EmailCodePurpose,
-    newEmail?: string,
+    { sentVia, newEmail }: { sentVia: MailVia; newEmail?: string },
   ): Promise<string | null> {
     const now = new Date();
 
@@ -84,6 +92,7 @@ export class EmailCodeService {
         purpose,
         codeHash: this.hash(userId, purpose, code),
         newEmail,
+        sentVia,
         expiresAt: new Date(now.getTime() + EMAIL_CODE_TTL_MS),
       },
     });
@@ -166,6 +175,12 @@ export class EmailCodeService {
       reportError(error, { operation: 'email-codes-daily-limit' });
     }
     return availableAt;
+  }
+
+  /** Whether fewer than `RESEND_CODES_A_DAY` codes went through Resend in 24 hours. */
+  async resendCodesLeft(now = new Date()): Promise<boolean> {
+    const where = { sentVia: MailVia.RESEND };
+    return (await this.availableAt(where, RESEND_CODES_A_DAY, now)) === null;
   }
 
   /**

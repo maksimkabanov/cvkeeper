@@ -39,6 +39,8 @@ yarn-error.log*
 
 # Database dumps of the deployed stack
 deploy/backups/
+# DKIM key of the stack's mail server
+deploy/mail/
 
 # TypeScript incremental build info
 *.tsbuildinfo

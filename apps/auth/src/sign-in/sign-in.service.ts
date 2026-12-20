@@ -2,6 +2,7 @@ import {
   BadRequestException,
   ConflictException,
   ForbiddenException,
+  HttpStatus,
   Injectable,
   NotFoundException,
   UnauthorizedException,
@@ -9,6 +10,8 @@ import {
 import * as bcrypt from 'bcrypt';
 
 import {
+  CodeSentDto,
+  EmailNotVerifiedDto,
   LoginDto,
   RegisterDto,
   RegisterResult,
@@ -78,9 +81,14 @@ export class SignInService {
         .catch(rethrowTakenEmail),
     );
 
-    await this.codeMail.sendCode(user, EmailCodePurpose.VERIFY_EMAIL);
+    // Waits for Resend: the 409 above tells anyway that the email is taken
+    const { checkSpam } = await this.codeMail.sendCode(
+      user,
+      EmailCodePurpose.VERIFY_EMAIL,
+      { wait: true },
+    );
 
-    return { email: user.email };
+    return { email: user.email, checkSpam };
   }
 
   // ==========================================
@@ -114,13 +122,15 @@ export class SignInService {
    * Sends a new verification code. Answers the same whether or not the
    * account exists, so it cannot be used to probe emails.
    */
-  async resendVerification(email: string): Promise<{ success: boolean }> {
+  async resendVerification(email: string): Promise<CodeSentDto> {
     await this.codeMail.assertCodesLeftToday();
+    // Before the lookup: the same for every email
+    const checkSpam = await this.codeMail.verificationCheckSpam();
     const user = await findUserByEmail(this.prisma, email);
     if (user && !user.emailVerified) {
       await this.codeMail.sendCode(user, EmailCodePurpose.VERIFY_EMAIL);
     }
-    return { success: true };
+    return { success: true, checkSpam };
   }
 
   // ==========================================
@@ -144,8 +154,16 @@ export class SignInService {
     // A fresh code goes out, so the client can show the code form at once.
     if (!user.emailVerified) {
       await this.codeMail.assertCodesLeftToday();
-      await this.codeMail.sendCode(user, EmailCodePurpose.VERIFY_EMAIL);
-      throw new ForbiddenException('Email is not verified');
+      const { checkSpam } = await this.codeMail.sendCode(
+        user,
+        EmailCodePurpose.VERIFY_EMAIL,
+      );
+      const body: EmailNotVerifiedDto = {
+        statusCode: HttpStatus.FORBIDDEN,
+        message: 'Email is not verified',
+        checkSpam,
+      };
+      throw new ForbiddenException(body);
     }
 
     return this.tokens.createSession(user, dto.rememberMe ?? false);

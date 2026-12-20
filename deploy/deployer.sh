@@ -24,8 +24,8 @@ interval=${DEPLOY_INTERVAL:-60}
 health_timeout=${DEPLOY_HEALTH_TIMEOUT:-180}
 # Wait before the old container stops: longer than the gateway caches a name (resolver valid=5s)
 drain=${DEPLOY_DRAIN_SECONDS:-10}
-# A database and its backup jobs must never run twice
-stop_first=${DEPLOY_STOP_FIRST:-postgres backup offsite}
+# A database, its backup jobs and the mail server with its queue must never run twice
+stop_first=${DEPLOY_STOP_FIRST:-postgres backup offsite mail}
 
 # Reports to GitHub (deploy/README.md, Deploy status). GitHub being away must never hold up a deploy: a failed call is
 # only logged. The token is read from .env here, so adding it needs no recreated deployer.

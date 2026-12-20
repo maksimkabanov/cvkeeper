@@ -6,6 +6,7 @@ name: cvkeeper-prod
 
 volumes:
   postgres_data:
+  mail_queue:
 
 # Timing of the app healthchecks. The deployer starts a new container next to the old one and stops the old one only
 # once the new one is healthy (deploy/deployer.sh), so a deploy never leaves a service without a running container.
@@ -82,6 +83,31 @@ services:
     networks:
       - app-network
 
+  # The stack's own mail server (Postfix): sends the codes Resend does not, straight to the inboxes over port 25, signed
+  # with DKIM (deploy/README.md, Mail). Not published to the host: only auth reaches it, on the compose network.
+  # The deployer stops it before starting a new one, as two must never share the queue.
+  mail:
+    image: boky/postfix:v5.2.1-alpine
+    restart: unless-stopped
+    environment:
+      # The name the server greets with: must be what the PTR record of the server's IP gives
+      POSTFIX_myhostname: ${MAIL_HOSTNAME:-mail.maxkab.com}
+      # Only the stack's own sender domain; MAIL_FROM must be on it
+      ALLOWED_SENDER_DOMAINS: ${MAIL_SENDER_DOMAIN:-maxkab.com}
+      # Plain SMTP inside the Docker network, so auth needs no certificate for it
+      POSTFIX_smtpd_tls_security_level: none
+      # Makes a key on first start into deploy/mail/dkim; its public part goes into DNS
+      DKIM_AUTOGENERATE: "true"
+      DKIM_SELECTOR: cvkeeper
+    volumes:
+      - mail_queue:/var/spool/postfix
+      - ./mail/dkim:/etc/opendkim/keys
+    healthcheck:
+      test: ["CMD", "postfix", "status"]
+      <<: *health
+    networks:
+      - app-network
+
   # Applies its migrations on start
   auth:
     image: ghcr.io/maksimkabanov/cvkeeper-auth:${IMAGE_TAG:-main}
@@ -93,13 +119,17 @@ services:
       - JWT_REFRESH_SECRET=${JWT_REFRESH_SECRET:?JWT_REFRESH_SECRET is required}
       # Asks the api to delete the data of deleted accounts
       - API_INTERNAL_URL=http://api:3002
-      # Straight to the transactional mail service (Resend, see deploy/README.md)
+      # Verification codes, while its daily quota lasts: the transactional mail service (Resend, see deploy/README.md)
       - SMTP_HOST=${SMTP_HOST:?SMTP_HOST is required}
       - SMTP_PORT=${SMTP_PORT:-465}
       - SMTP_SECURE=${SMTP_SECURE:-}
       - SMTP_USER=${SMTP_USER:?SMTP_USER is required}
       - SMTP_PASS=${SMTP_PASS:?SMTP_PASS is required}
       - MAIL_FROM=${MAIL_FROM:?MAIL_FROM is required}
+      # Every other mail, and codes Resend does not take: the stack's own mail server
+      - OWN_SMTP_HOST=mail
+      - OWN_SMTP_PORT=587
+      - OWN_SMTP_SECURE=false
       # Sign-up captcha (Cloudflare Turnstile); off while both are empty
       - TURNSTILE_SITE_KEY=${TURNSTILE_SITE_KEY:-}
       - TURNSTILE_SECRET_KEY=${TURNSTILE_SECRET_KEY:-}
@@ -112,6 +142,8 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      mail:
+        condition: service_started
     networks:
       - app-network
 

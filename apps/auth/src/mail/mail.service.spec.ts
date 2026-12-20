@@ -59,6 +59,32 @@ describe('readSmtpConfig', () => {
   });
 });
 
+describe('readSmtpConfig of the own server', () => {
+  it('reads the OWN_ variables', () => {
+    expect(
+      readSmtpConfig(
+        { OWN_SMTP_HOST: 'postfix', OWN_SMTP_PORT: '587', SMTP_HOST: 'x' },
+        'OWN',
+      ),
+    ).toMatchObject({ host: 'postfix', port: 587, secure: false });
+  });
+
+  it('refuses to run without OWN_SMTP_HOST in production', () => {
+    expect(() =>
+      readSmtpConfig({ NODE_ENV: 'production', SMTP_HOST: 'x' }, 'OWN'),
+    ).toThrow('OWN_SMTP_HOST');
+  });
+
+  it('sends as MAIL_FROM unless OWN_MAIL_FROM is set', () => {
+    const env = { OWN_SMTP_HOST: 'postfix', MAIL_FROM: 'A <a@example.com>' };
+    expect(readSmtpConfig(env, 'OWN')?.from).toBe('A <a@example.com>');
+    expect(
+      readSmtpConfig({ ...env, OWN_MAIL_FROM: 'B <b@example.com>' }, 'OWN')
+        ?.from,
+    ).toBe('B <b@example.com>');
+  });
+});
+
 describe('codeEmail', () => {
   it('carries the code and its lifetime', () => {
     const mail = codeEmail('user@example.com', 'RESET_PASSWORD', '042517', 15);

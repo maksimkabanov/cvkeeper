@@ -1,7 +1,7 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 
-import { ResetPasswordDto } from '../dto/auth.dto';
+import { CodeSentDto, ResetPasswordDto } from '../dto/auth.dto';
 import {
   EmailCodePurpose,
   EmailCodeService,
@@ -21,14 +21,17 @@ export class PasswordResetService {
     private readonly codeMail: CodeMailService,
   ) {}
 
-  /** Sends a reset code. Same answer whether or not the account exists. */
-  async forgotPassword(email: string): Promise<{ success: boolean }> {
+  /**
+   * Sends a reset code, through the own server. Same answer whether or not
+   * the account exists.
+   */
+  async forgotPassword(email: string): Promise<CodeSentDto> {
     await this.codeMail.assertCodesLeftToday();
     const user = await findUserByEmail(this.prisma, email);
     if (user) {
       await this.codeMail.sendCode(user, EmailCodePurpose.RESET_PASSWORD);
     }
-    return { success: true };
+    return { success: true, checkSpam: true };
   }
 
   /**

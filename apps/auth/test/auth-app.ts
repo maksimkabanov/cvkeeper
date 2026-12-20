@@ -6,7 +6,7 @@ import request from 'supertest';
 
 import { AppModule } from '../src/app.module';
 import { configureApp } from '../src/configure-app';
-import { MailMessage, MailService } from '../src/mail/mail.service';
+import { MailMessage, MailService, MailVia } from '../src/mail/mail.service';
 import { PrismaService } from '../src/prisma.service';
 import { createFakePrisma } from './fake-prisma';
 
@@ -26,7 +26,9 @@ type Options = {
  */
 export function useAuthApp({ env = {}, override = (b) => b }: Options = {}) {
   const { fake, prisma } = createFakePrisma();
-  const sent: MailMessage[] = [];
+  const sent: (MailMessage & { via: MailVia })[] = [];
+  /** Servers that refuse every mail, as when they are down. */
+  const failing = new Set<MailVia>();
   const savedEnv = { ...process.env };
   let app: NestExpressApplication;
 
@@ -43,8 +45,9 @@ export function useAuthApp({ env = {}, override = (b) => b }: Options = {}) {
       ...env,
     });
 
-    const send = (message: MailMessage) => {
-      sent.push(message);
+    const send = (message: MailMessage, via: MailVia) => {
+      if (failing.has(via)) return Promise.reject(new Error(`${via} down`));
+      sent.push({ ...message, via });
       return Promise.resolve();
     };
     const builder = Test.createTestingModule({ imports: [AppModule] })
@@ -93,6 +96,9 @@ export function useAuthApp({ env = {}, override = (b) => b }: Options = {}) {
     /** The server, for requests the helpers do not cover. */
     server: () => app.getHttpServer(),
     mailTo,
+    /** Makes a server refuse every mail, or take it again. */
+    setFailing: (via: MailVia, fails: boolean) =>
+      fails ? failing.add(via) : failing.delete(via),
     /** The code of the last email to the address. */
     codeFor: (email: string) =>
       /\b\d{6}\b/.exec(mailTo(email).at(-1)?.text ?? '')?.[0] ?? '',

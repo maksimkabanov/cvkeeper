@@ -26,10 +26,18 @@ export interface ResetPasswordData {
 }
 
 /**
- * What the card should show after login or registration: `"verify"` when the
- * email still needs a code (the server has sent one).
+ * How a code was sent: `checkSpam` when it went through a mail server that
+ * inboxes trust less, so the card asks the user to look in the spam folder.
  */
-export type AuthSubmitResult = "verify" | void;
+export interface CodeSent {
+  checkSpam: boolean;
+}
+
+/**
+ * What the card should show after login or registration: a `CodeSent` when
+ * the email still needs a code (the server has sent one).
+ */
+export type AuthSubmitResult = CodeSent | void;
 
 export interface AuthCardProps {
   // All network logic comes from outside; callbacks throw an Error whose
@@ -43,8 +51,8 @@ export interface AuthCardProps {
     code: string,
     rememberMe: boolean,
   ) => Promise<void>;
-  onResendCode: (email: string) => Promise<void>;
-  onForgotPassword: (email: string) => Promise<void>;
+  onResendCode: (email: string) => Promise<CodeSent>;
+  onForgotPassword: (email: string) => Promise<CodeSent>;
   onResetPassword: (data: ResetPasswordData) => Promise<void>;
   onBackToHome?: () => void;
   homeUrl?: string;
@@ -130,6 +138,7 @@ export function AuthCard({
   const [rememberMe, setRememberMe] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [checkSpam, setCheckSpam] = useState(false);
   const [loading, setLoading] = useState(false);
   const [cooldown, setCooldown] = useState(0);
 
@@ -139,7 +148,8 @@ export function AuthCard({
     return () => clearTimeout(timer);
   }, [cooldown]);
 
-  function switchMode(next: Mode) {
+  function switchMode(next: Mode, sent?: CodeSent) {
+    setCheckSpam(sent?.checkSpam ?? false);
     setError(null);
     setNotice(null);
     setCode("");
@@ -180,14 +190,13 @@ export function AuthCard({
             { email, password, name, rememberMe },
             mode === "login",
           );
-          if (result === "verify") switchMode("verify");
+          if (result) switchMode("verify", result);
         });
       case "verify":
         return run(() => onVerifyEmail(email, code, rememberMe));
       case "forgot":
         return run(async () => {
-          await onForgotPassword(email);
-          switchMode("reset");
+          switchMode("reset", await onForgotPassword(email));
         });
       case "reset":
         if (password !== passwordRepeat) {
@@ -202,7 +211,11 @@ export function AuthCard({
 
   function resendCode() {
     return run(async () => {
-      await (mode === "reset" ? onForgotPassword(email) : onResendCode(email));
+      const sent = await (mode === "reset"
+        ? onForgotPassword(email)
+        : onResendCode(email));
+      // Only ever raised: the earlier code may still be in the spam folder
+      if (sent.checkSpam) setCheckSpam(true);
       setCooldown(RESEND_COOLDOWN_S);
       setNotice(t("authCard.codeResent"));
     });
@@ -259,6 +272,15 @@ export function AuthCard({
               className="rounded-lg bg-primary/10 p-3 text-center text-sm font-medium text-primary"
             >
               {notice}
+            </div>
+          )}
+
+          {usesCode && checkSpam && (
+            <div
+              role="note"
+              className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-center text-sm font-medium text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-100"
+            >
+              {t("authCard.checkSpam")}
             </div>
           )}
 

@@ -30,6 +30,8 @@ import {
   LoginResult,
   RegisterDto,
   RegisterResult,
+  CodeSentDto,
+  EmailNotVerifiedDto,
   ResetPasswordDto,
   SuccessResponseDto,
   VerifyEmailDto,
@@ -105,6 +107,7 @@ export class AuthController {
     status: 403,
     description:
       'Email is not verified; a new verification code is sent (at most once a minute and ten times a day)',
+    type: EmailNotVerifiedDto,
   })
   @ApiResponse({
     status: 503,
@@ -181,14 +184,14 @@ export class AuthController {
     description:
       'Always answers success, whether or not the account exists. At most one code a minute and ten a day.',
   })
-  @ApiResponse({ status: 200, type: SuccessResponseDto })
+  @ApiResponse({ status: 200, type: CodeSentDto })
   @ApiResponse({
     status: 503,
     description:
       'All email codes of the day are sent (`SERVICE_LIMIT_REACHED`)',
     type: ServiceLimitReachedDto,
   })
-  async resendVerification(@Body() dto: EmailDto): Promise<SuccessResponseDto> {
+  async resendVerification(@Body() dto: EmailDto): Promise<CodeSentDto> {
     return this.signIn.resendVerification(dto.email);
   }
 
@@ -202,14 +205,14 @@ export class AuthController {
     description:
       'Always answers success, whether or not the account exists. At most one code a minute and ten a day.',
   })
-  @ApiResponse({ status: 200, type: SuccessResponseDto })
+  @ApiResponse({ status: 200, type: CodeSentDto })
   @ApiResponse({
     status: 503,
     description:
       'All email codes of the day are sent (`SERVICE_LIMIT_REACHED`)',
     type: ServiceLimitReachedDto,
   })
-  async forgotPassword(@Body() dto: EmailDto): Promise<SuccessResponseDto> {
+  async forgotPassword(@Body() dto: EmailDto): Promise<CodeSentDto> {
     return this.passwordReset.forgotPassword(dto.email);
   }
 
@@ -292,7 +295,7 @@ export class AuthController {
     description:
       'The email changes only with confirm-email-change, at most once in 30 days. At most one code a minute and ten a day.',
   })
-  @ApiResponse({ status: 200, type: SuccessResponseDto })
+  @ApiResponse({ status: 200, type: CodeSentDto })
   @ApiResponse({
     status: 400,
     description: 'Not an email, or already the email of the account',
@@ -315,13 +318,14 @@ export class AuthController {
   async changeEmail(
     @CurrentUserId() userId: string,
     @Body() dto: ChangeEmailDto,
-  ): Promise<SuccessResponseDto> {
+  ): Promise<CodeSentDto> {
     await this.emailChange.requestChange(
       userId,
       dto.newEmail,
       dto.currentPassword,
     );
-    return { success: true };
+    // The own server sends every email change code
+    return { success: true, checkSpam: true };
   }
 
   @Post('confirm-email-change')

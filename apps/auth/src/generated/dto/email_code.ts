@@ -25,6 +25,9 @@ export class EmailCode {
   @ApiPropertyOptional({ type: Date })
   consumedAt?: Date;
 
+  @ApiProperty({ type: String })
+  sentVia: string = 'RESEND';
+
   @ApiProperty({ type: Date })
   createdAt: Date;
 }

@@ -90,6 +90,10 @@ export class AuthService {
          * Where the verification code was sent
          */
         email: string;
+        /**
+         * The code went, or may still go, through our own mail server: tell the user to look in the spam folder
+         */
+        checkSpam: boolean;
     }> {
         return __request(OpenAPI, {
             method: 'POST',
@@ -156,6 +160,10 @@ export class AuthService {
         },
     ): CancelablePromise<{
         success: boolean;
+        /**
+         * The code went, or may still go, through our own mail server: tell the user to look in the spam folder
+         */
+        checkSpam: boolean;
     }> {
         return __request(OpenAPI, {
             method: 'POST',
@@ -181,6 +189,10 @@ export class AuthService {
         },
     ): CancelablePromise<{
         success: boolean;
+        /**
+         * The code went, or may still go, through our own mail server: tell the user to look in the spam folder
+         */
+        checkSpam: boolean;
     }> {
         return __request(OpenAPI, {
             method: 'POST',
@@ -297,6 +309,10 @@ export class AuthService {
         },
     ): CancelablePromise<{
         success: boolean;
+        /**
+         * The code went, or may still go, through our own mail server: tell the user to look in the spam folder
+         */
+        checkSpam: boolean;
     }> {
         return __request(OpenAPI, {
             method: 'POST',

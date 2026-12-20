@@ -33,7 +33,14 @@
             "description": "Invalid credentials"
           },
           "403": {
-            "description": "Email is not verified; a new verification code is sent (at most once a minute and ten times a day)"
+            "description": "Email is not verified; a new verification code is sent (at most once a minute and ten times a day)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmailNotVerifiedDto"
+                }
+              }
+            }
           },
           "429": {
             "description": "Too many requests from this IP; try again in a minute"
@@ -191,7 +198,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessResponseDto"
+                  "$ref": "#/components/schemas/CodeSentDto"
                 }
               }
             }
@@ -237,7 +244,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessResponseDto"
+                  "$ref": "#/components/schemas/CodeSentDto"
                 }
               }
             }
@@ -379,7 +386,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessResponseDto"
+                  "$ref": "#/components/schemas/CodeSentDto"
                 }
               }
             }
@@ -679,6 +686,28 @@
           "user"
         ]
       },
+      "EmailNotVerifiedDto": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "number",
+            "example": 403
+          },
+          "message": {
+            "type": "string",
+            "example": "Email is not verified"
+          },
+          "checkSpam": {
+            "type": "boolean",
+            "description": "The code went, or may still go, through our own mail server: tell the user to look in the spam folder"
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "checkSpam"
+        ]
+      },
       "ServiceLimitReachedDto": {
         "type": "object",
         "properties": {
@@ -757,10 +786,15 @@
             "type": "string",
             "description": "Where the verification code was sent",
             "example": "user@example.com"
+          },
+          "checkSpam": {
+            "type": "boolean",
+            "description": "The code went, or may still go, through our own mail server: tell the user to look in the spam folder"
           }
         },
         "required": [
-          "email"
+          "email",
+          "checkSpam"
         ]
       },
       "VerifyEmailDto": {
@@ -799,16 +833,21 @@
           "email"
         ]
       },
-      "SuccessResponseDto": {
+      "CodeSentDto": {
         "type": "object",
         "properties": {
           "success": {
             "type": "boolean",
             "example": true
+          },
+          "checkSpam": {
+            "type": "boolean",
+            "description": "The code went, or may still go, through our own mail server: tell the user to look in the spam folder"
           }
         },
         "required": [
-          "success"
+          "success",
+          "checkSpam"
         ]
       },
       "ResetPasswordDto": {
@@ -835,6 +874,18 @@
           "email",
           "code",
           "password"
+        ]
+      },
+      "SuccessResponseDto": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true
+          }
+        },
+        "required": [
+          "success"
         ]
       },
       "ChangePasswordDto": {

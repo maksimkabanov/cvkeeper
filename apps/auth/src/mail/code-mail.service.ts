@@ -1,6 +1,5 @@
 import { Injectable, Logger, OnApplicationShutdown } from '@nestjs/common';
 import { reportError } from '@repo/error-reporting';
-
 import {
   EMAIL_CODE_TTL_MS,
   EmailCodePurpose,
@@ -8,10 +7,29 @@ import {
 } from '../email-codes/email-code.service';
 import { ServiceLimitReachedException } from '../limit-reached';
 import { codeEmail, emailChangedEmail } from './code-emails';
-import { MailMessage, MailService } from './mail.service';
+import { MailMessage, MailService, MailVia } from './mail.service';
 import type { ActiveUser } from '../users';
 
-/** Issues one-time email codes and mails them to the user. */
+/** After Resend fails, codes go through the own server for this long. */
+export const RESEND_PAUSE_MS = 10 * 60 * 1000;
+/** How long `register` waits for Resend before it tells to look in spam. */
+export const RESEND_WAIT_MS = 10 * 1000;
+
+/**
+ * What became of a code: `sent` is false within the resend cooldown or over a
+ * daily limit, when nothing goes out. `checkSpam` is true when the mail may
+ * land in spam: it went, or may still go, through the own server.
+ */
+export type CodeSent = { sent: boolean; checkSpam: boolean };
+
+/** The server a delivery ended on, `null` when both failed. */
+type Delivered = MailVia | null;
+
+/**
+ * Issues one-time email codes and mails them to the user. Only verification
+ * codes go through Resend, while its quota lasts and it answers; the rest goes
+ * through the own server, and so does a code Resend fails to take.
+ */
 @Injectable()
 export class CodeMailService implements OnApplicationShutdown {
   constructor(
@@ -20,7 +38,9 @@ export class CodeMailService implements OnApplicationShutdown {
   ) {}
 
   private readonly logger = new Logger(CodeMailService.name);
-  private readonly sending = new Set<Promise<void>>();
+  private readonly sending = new Set<Promise<Delivered>>();
+  /** Until when Resend is not asked, after it failed. */
+  private resendPausedUntil = 0;
 
   /**
    * Refuses with 503 when the codes of the day are all sent. Call it before
@@ -32,37 +52,71 @@ export class CodeMailService implements OnApplicationShutdown {
   }
 
   /**
-   * Issues a code and emails it. Within the resend cooldown or over a daily
-   * limit nothing is sent and the previous code stays valid. Does not wait for the mail server:
-   * the time it takes would reveal that the account exists.
+   * Whether a verification code would go through the own server now. The same
+   * for every email, so a public route may tell it.
    */
-  async sendCode(user: ActiveUser, purpose: EmailCodePurpose) {
-    const code = await this.emailCodes.issue(user.id, purpose);
-    if (!code) return;
-
-    this.sendCodeTo(user.email, purpose, code);
+  async verificationCheckSpam(): Promise<boolean> {
+    return (await this.viaFor(EmailCodePurpose.VERIFY_EMAIL)) === MailVia.OWN;
   }
 
   /**
-   * Issues an email change code and sends it to the new address. Returns
-   * `false` when nothing is sent: within the resend cooldown or over a daily
-   * limit.
+   * Issues a code and emails it. Within the resend cooldown or over a daily
+   * limit nothing is sent and the previous code stays valid.
+   *
+   * Does not wait for the mail server unless `wait` is set: the time it takes
+   * would reveal that the account exists. With `wait`, `checkSpam` also tells
+   * whether Resend failed and the own server took the code instead.
+   */
+  async sendCode(
+    user: ActiveUser,
+    purpose: EmailCodePurpose,
+    { wait = false } = {},
+  ): Promise<CodeSent> {
+    const via = await this.viaFor(purpose);
+    const code = await this.emailCodes.issue(user.id, purpose, {
+      sentVia: via,
+    });
+    if (!code) return { sent: false, checkSpam: via === MailVia.OWN };
+
+    const delivery = this.sendCodeTo(user.email, purpose, code, via);
+    if (!wait || via === MailVia.OWN) {
+      return { sent: true, checkSpam: via === MailVia.OWN };
+    }
+    const delivered = await Promise.race([
+      delivery,
+      new Promise<'waiting'>((resolve) =>
+        setTimeout(() => resolve('waiting'), RESEND_WAIT_MS).unref(),
+      ),
+    ]);
+    return { sent: true, checkSpam: delivered !== MailVia.RESEND };
+  }
+
+  /**
+   * Issues an email change code and sends it to the new address, through the
+   * own server. Returns `false` when nothing is sent: within the resend
+   * cooldown or over a daily limit.
    */
   async sendEmailChangeCode(
     userId: string,
     newEmail: string,
   ): Promise<boolean> {
     const purpose = EmailCodePurpose.CHANGE_EMAIL;
-    const code = await this.emailCodes.issue(userId, purpose, newEmail);
+    const code = await this.emailCodes.issue(userId, purpose, {
+      sentVia: MailVia.OWN,
+      newEmail,
+    });
     if (!code) return false;
-
-    this.sendCodeTo(newEmail, purpose, code);
+    void this.sendCodeTo(newEmail, purpose, code, MailVia.OWN);
     return true;
   }
 
   /** Tells the old address that the account has moved to another one. */
   sendEmailChangedNotice(oldEmail: string) {
-    this.sendInBackground(emailChangedEmail(oldEmail), 'email change notice');
+    void this.sendInBackground(
+      emailChangedEmail(oldEmail),
+      'email change notice',
+      MailVia.OWN,
+    );
   }
 
   /** Runs after the last request is answered: lets its mail go out. */
@@ -70,26 +124,67 @@ export class CodeMailService implements OnApplicationShutdown {
     await Promise.all(this.sending);
   }
 
-  private sendCodeTo(email: string, purpose: EmailCodePurpose, code: string) {
-    this.sendInBackground(
+  /**
+   * Resend only for verification codes, while it has codes left today and
+   * did not fail in the last minutes.
+   */
+  private async viaFor(purpose: EmailCodePurpose): Promise<MailVia> {
+    if (
+      purpose === EmailCodePurpose.VERIFY_EMAIL &&
+      Date.now() >= this.resendPausedUntil &&
+      (await this.emailCodes.resendCodesLeft())
+    ) {
+      return MailVia.RESEND;
+    }
+    return MailVia.OWN;
+  }
+
+  private sendCodeTo(
+    email: string,
+    purpose: EmailCodePurpose,
+    code: string,
+    via: MailVia,
+  ) {
+    return this.sendInBackground(
       codeEmail(email, purpose, code, EMAIL_CODE_TTL_MS / 60_000),
       `${purpose} code`,
+      via,
     );
   }
 
-  private sendInBackground(message: MailMessage, label: string) {
-    const delivery = this.deliver(message, label);
+  private sendInBackground(message: MailMessage, label: string, via: MailVia) {
+    const delivery = this.deliver(message, label, via);
     this.sending.add(delivery);
     void delivery.finally(() => this.sending.delete(delivery));
+    return delivery;
   }
 
-  /** A mail failure is only logged and reported; the user can ask for the code again. */
-  private async deliver(message: MailMessage, label: string) {
+  /**
+   * Never throws. A mail Resend refuses goes through the own server; a failure
+   * of the own server is only logged and reported, and the user can ask for
+   * the code again.
+   */
+  private async deliver(
+    message: MailMessage,
+    label: string,
+    via: MailVia,
+  ): Promise<Delivered> {
     try {
-      await this.mail.send(message);
+      await this.mail.send(message, via);
+      return via;
     } catch (error) {
+      if (via === MailVia.RESEND) {
+        this.resendPausedUntil = Date.now() + RESEND_PAUSE_MS;
+        this.logger.error(
+          `Resend failed to take ${label}, sending through the own server`,
+          error,
+        );
+        reportError(error, { operation: 'send-mail-resend' });
+        return this.deliver(message, label, MailVia.OWN);
+      }
       this.logger.error(`Failed to send ${label}`, error);
       reportError(error, { operation: 'send-mail' });
+      return null;
     }
   }
 }

@@ -48,6 +48,12 @@ function statusOf(err: unknown): number | undefined {
   return e?.status ?? e?.response?.status;
 }
 
+/** `checkSpam` of the 403 of a sign-in whose email is not verified yet. */
+function checkSpamOf(err: unknown): boolean {
+  const e = err as { body?: { checkSpam?: unknown } } | null;
+  return e?.body?.checkSpam === true;
+}
+
 export function AuthGuard({ children }: { children: React.ReactNode }) {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
   // The site's "Create a resume" links to `/workplace?signup`
@@ -106,14 +112,14 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
         setIsAuthenticated(true);
         return;
       }
-      await AuthService.authControllerRegister({
+      const { checkSpam } = await AuthService.authControllerRegister({
         name: data.name || "",
         email: data.email,
         password: data.password,
         captchaToken: await captcha.current?.getToken(),
       });
       // "Remember me" is applied when the code is confirmed
-      return "verify";
+      return { checkSpam };
     } catch (err) {
       const status = statusOf(err);
       // The token is used up or never came: get a new one for the next try
@@ -122,7 +128,7 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
         throw new Error(t("authCard.errorCaptcha"));
       }
       // The email is not verified yet: the server has sent a new code
-      if (isLogin && status === 403) return "verify";
+      if (isLogin && status === 403) return { checkSpam: checkSpamOf(err) };
       if (isLogin && status === 401) {
         throw new Error(
           t("authCard.errorInvalid", "Invalid email or password"),
@@ -154,7 +160,7 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
 
   const handleResendCode = async (email: string) => {
     try {
-      await AuthService.authControllerResendVerification({ email });
+      return await AuthService.authControllerResendVerification({ email });
     } catch (err) {
       throw generic(err);
     }
@@ -162,7 +168,7 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
 
   const handleForgotPassword = async (email: string) => {
     try {
-      await AuthService.authControllerForgotPassword({ email });
+      return await AuthService.authControllerForgotPassword({ email });
     } catch (err) {
       throw generic(err);
     }

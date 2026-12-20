@@ -52,8 +52,15 @@ lifetimes are constants next to the code that applies them (`token-lifetimes.ts`
 
 ## Email codes
 
-- The daily limits count `EmailCode` rows, so the cleanup must keep them for at least a day. Raise `EMAIL_CODES_A_DAY`
-  when the mail plan changes.
+- The daily limits count `EmailCode` rows, so the cleanup must keep them for at least a day. Raise `RESEND_CODES_A_DAY`
+  when the Resend plan changes.
+- Two mail servers (`MailVia` in `mail/mail.service.ts`): only `VERIFY_EMAIL` codes go through Resend, while
+  `RESEND_CODES_A_DAY` lasts and it did not fail in the last 10 minutes; all other mail goes through our own Postfix
+  (`OWN_SMTP_*`), and so does a mail Resend refuses. Choose the server only in `CodeMailService`, and record it in
+  `EmailCode.sentVia`: the Resend quota counts those rows.
+- A route that sends a code answers `checkSpam` (`CodeSentDto`, and the 403 of `login` for an unverified email). On a
+  public route it must be the same for any email: `CodeMailService.verificationCheckSpam()`, asked before the lookup,
+  or a constant. Only `register` waits for the mail (`sendCode(..., { wait: true })`).
 - Over a limit nothing is sent and the last code stays valid. The limit of all users (`EMAIL_CODES_A_DAY`) is told on
   every route that sends a code: 503 `SERVICE_LIMIT_REACHED` with `availableAt`, checked with
   `CodeMailService.assertCodesLeftToday()` before the account is looked up (or made), so it is the same for any email.
@@ -71,8 +78,9 @@ lifetimes are constants next to the code that applies them (`token-lifetimes.ts`
 
 ## Configuration
 
-- Every variable is described in `.env.example`. In production the service does not start without `SMTP_HOST` and
-  `API_INTERNAL_URL`. Without `SMTP_HOST` elsewhere emails are only logged; locally use Mailpit.
+- Every variable is described in `.env.example`. In production the service does not start without `SMTP_HOST`,
+  `OWN_SMTP_HOST` and `API_INTERNAL_URL`. Without one of them elsewhere the emails of that server are only logged;
+  locally point both at Mailpit.
 - The sign-up captcha is off without its two keys, in production too. When Cloudflare cannot be asked the sign-up goes
   through; a refused or missing token never does.
 - Public routes count their rate limits by client IP; routes with an access token are also limited per user by

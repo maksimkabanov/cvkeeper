@@ -233,6 +233,12 @@ export class RegisterResult {
     example: 'user@example.com',
   })
   email!: string;
+
+  @ApiProperty({
+    description:
+      'The code went, or may still go, through our own mail server: tell the user to look in the spam folder',
+  })
+  checkSpam!: boolean;
 }
 
 export class CaptchaConfigDto {
@@ -247,4 +253,28 @@ export class CaptchaConfigDto {
 export class SuccessResponseDto {
   @ApiProperty({ example: true })
   success!: boolean;
+}
+
+/** The answer of a route that emails a code. */
+export class CodeSentDto extends SuccessResponseDto {
+  @ApiProperty({
+    description:
+      'The code went, or may still go, through our own mail server: tell the user to look in the spam folder',
+  })
+  checkSpam!: boolean;
+}
+
+/** Body of the 403 of `login` for an email that is not verified yet. */
+export class EmailNotVerifiedDto {
+  @ApiProperty({ example: 403 })
+  statusCode!: number;
+
+  @ApiProperty({ example: 'Email is not verified' })
+  message!: string;
+
+  @ApiProperty({
+    description:
+      'The code went, or may still go, through our own mail server: tell the user to look in the spam folder',
+  })
+  checkSpam!: boolean;
 }

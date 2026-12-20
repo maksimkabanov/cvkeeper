@@ -53,6 +53,10 @@ services:
       - SMTP_USER=${SMTP_USER:-}
       - SMTP_PASS=${SMTP_PASS:-}
       - MAIL_FROM=${MAIL_FROM:-}
+      # The own mail server of production (deploy/README.md, Mail); here Mailpit too
+      - OWN_SMTP_HOST=${OWN_SMTP_HOST:-mailpit}
+      - OWN_SMTP_PORT=${OWN_SMTP_PORT:-1025}
+      - OWN_SMTP_SECURE=${OWN_SMTP_SECURE:-}
       # Sign-up captcha (Cloudflare Turnstile); off while both are empty
       - TURNSTILE_SITE_KEY=${TURNSTILE_SITE_KEY:-}
       - TURNSTILE_SECRET_KEY=${TURNSTILE_SECRET_KEY:-}
