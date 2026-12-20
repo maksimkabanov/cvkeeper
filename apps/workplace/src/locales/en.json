@@ -621,5 +621,19 @@
     "title": "Print",
     "titleOf": "Print: {title}",
     "close": "Close"
+  },
+  "admin": {
+    "users": {
+      "title": "Accounts",
+      "total": "{count} accounts in all",
+      "found": "Found: {count}",
+      "search": "Name or email",
+      "name": "Name",
+      "email": "Email",
+      "registered": "Signed up",
+      "unconfirmed": "not confirmed",
+      "empty": "No accounts found.",
+      "loadFailed": "Could not load the accounts"
+    }
   }
 }
