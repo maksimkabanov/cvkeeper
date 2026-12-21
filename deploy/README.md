@@ -324,7 +324,7 @@ Set up once:
 
    | Name | Type | URL | Check |
    | --- | --- | --- | --- |
-   | `cvkeeper site` | Keyword | `https://cvkeeper.maxkab.com/en` | alert when keyword `one profile, a resume` **does not exist** |
+   | `cvkeeper site` | Keyword | `https://cvkeeper.maxkab.com/en` | alert when keyword `free resume builder` **does not exist** |
    | `cvkeeper workplace` | HTTP(s) | `https://cvkeeper.maxkab.com/workplace/` | any 2xx/3xx is up |
    | `cvkeeper api + database` | HTTP(s) | `https://cvkeeper.maxkab.com/api/health` | any 2xx/3xx is up |
    | `cvkeeper sign-in` | HTTP(s) | `https://cvkeeper.maxkab.com/api/auth/health` | any 2xx/3xx is up |
