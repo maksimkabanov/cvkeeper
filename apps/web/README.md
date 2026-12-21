@@ -2,7 +2,7 @@
 
 The public site: home, templates, about, FAQ and legal pages in English, Spanish, French, Portuguese and Russian. Next.js.
 
-## Behaviour worth knowing
+## Highlights
 
 - **Static.** Every page is built ahead for every language, and the language is part of the address. Texts are read on the
   server, so the dictionaries stay out of the browser bundle.
