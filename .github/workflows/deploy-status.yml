@@ -1,4 +1,4 @@
-name: Deploy failed
+name: Deploy status
 
 # The deployer on the server reports its deploys to GitHub (deploy/README.md, Deploy status). GitHub sends no email about
 # a failed deployment, but it does about a failed workflow: this one fails with the reason.
