@@ -1,0 +1,22 @@
+name: Deploy failed
+
+# The deployer on the server reports its deploys to GitHub (deploy/README.md, Deploy status). GitHub sends no email about
+# a failed deployment, but it does about a failed workflow: this one fails with the reason.
+on:
+  deployment_status:
+
+permissions: {}
+
+jobs:
+  notify:
+    if: github.event.deployment_status.state == 'failure'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Fail with the reason
+        env:
+          REASON: ${{ github.event.deployment_status.description }}
+          COMMIT: ${{ github.event.deployment.sha }}
+        run: |
+          echo "::error::Deploy of $COMMIT failed. $REASON"
+          exit 1

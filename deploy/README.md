@@ -261,6 +261,18 @@ Without `GITHUB_DEPLOY_TOKEN` nothing is reported; if GitHub does not answer, th
 
 When the token expires, deploys go on and the log says `could not report the deploy to GitHub`: put a new one in `.env`.
 
+**An email about a failure.** `.github/workflows/deploy-failed.yml` fails when a deploy does, and GitHub then writes to
+the owner of the token (Settings > Notifications > Actions).
+
+**Missing variables.** Before it moves to a commit, the deployer compares `deploy/.env` with what the commit's compose
+file requires (`${NAME:?...}`). If a variable is missing or empty, the site stays on the old version and the failed deploy
+names it; add it to `deploy/.env` and the deploy goes on within a minute. Optional variables (`${NAME:-}`) that the file
+does not name are only listed in the log: add an empty line for those that are off on purpose.
+
+```bash
+docker compose logs deployer | grep "optional variables" | tail -n 1
+```
+
 A build that is still running, or a commit whose images failed to build, is not a deploy yet: see the repository's
 Actions page.
 

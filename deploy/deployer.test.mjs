@@ -13,8 +13,13 @@ const script = fileURLToPath(new URL("./deployer.sh", import.meta.url));
 // round N sees: the commit of origin/main and the health of a new container.
 const STAND_INS = {
   apk: "exit 0",
-  git: `case "$*" in
-  *rev-parse*) sed -n "$(cat "$ROOT/round")p" "$ROOT/rounds" | cut -d' ' -f1 ;;
+  git: `for last; do :; done
+case "$*" in
+  *"rev-parse origin/main"*) sed -n "$(cat "$ROOT/round")p" "$ROOT/rounds" | cut -d' ' -f1 ;;
+  *rev-parse*HEAD*) cat "$ROOT/head" ;;
+  *rev-parse*) echo "$last" ;;
+  *"reset "*) echo "$last" > "$ROOT/head" ;;
+  *"show "*) cat "$ROOT/deploy/docker-compose.yml" ;;
   *"remote get-url"*) echo https://github.com/owner/repo.git ;;
 esac`,
   sleep: `[ "$1" = 999 ] || exit 0
@@ -35,6 +40,7 @@ case "$*" in
   "compose config --services") printf 'web\\ndeployer\\n' ;;
   "compose config --hash web") echo "web hash-$tag" ;;
   "compose config --images") echo "web:$tag" ;;
+  *"-f - config --images") [ ! -e "$ROOT/invalid-compose" ] || exit 1 ;;
   "compose ps --all --quiet web") ls "$ROOT/containers" ;;
   "compose up"*--scale*) echo "hash-$tag id-web:$tag" > "$ROOT/containers/$tag" ;;
   "image inspect"*) echo "id-$last" ;;
@@ -55,12 +61,15 @@ beforeEach(() => {
     fs.writeFileSync(at("bin", name), `#!/bin/sh\n${body}\n`, { mode: 0o755 });
   }
   running("old");
+  fs.writeFileSync(at("head"), "old\n");
+  composeFile("");
   envFile("GITHUB_DEPLOY_TOKEN=secret");
 });
 
 afterEach(() => fs.rmSync(root, { recursive: true, force: true }));
 
 const envFile = (content) => fs.writeFileSync(at("deploy", ".env"), `${content}\n`);
+const composeFile = (content) => fs.writeFileSync(at("deploy", "docker-compose.yml"), content);
 const running = (commit) =>
   fs.writeFileSync(at("containers", `sha-${commit}`), `hash-sha-${commit} id-web:sha-${commit}\n`);
 const containers = () => fs.readdirSync(at("containers"));
@@ -162,4 +171,48 @@ test("deploys when GitHub does not answer", () => {
   assert.match(log, /could not report the deploy to GitHub/);
   assert.match(log, /up to date/);
   assert.doesNotMatch(log, /secret/);
+});
+
+const NEEDS_KEYS = `
+      - URL=postgresql://\${DB_USER:?DB_USER is required}:\${DB_PASS:?DB_PASS is required}@db
+      - KEY=\${S3_KEY:?S3_KEY is required, see deploy/README.md}
+      - DSN=\${OPTIONAL_DSN:-}
+      - PORT=\${OPTIONAL_PORT:-465}
+`;
+
+test("does not deploy a commit whose variables are missing, and names all of them once", () => {
+  composeFile(NEEDS_KEYS);
+  envFile("GITHUB_DEPLOY_TOKEN=secret\nDB_USER=admin\nDB_PASS=");
+  const log = deploy("new healthy", "new healthy");
+
+  assert.deepEqual(containers(), ["sha-old"]);
+  assert.equal(fs.readFileSync(at("head"), "utf8"), "old\n");
+  assert.deepEqual(reports(), ["create new", "failure: deploy/.env lacks: DB_PASS S3_KEY"]);
+  assert.equal(log.match(/lacks: DB_PASS S3_KEY/g).length, 1);
+  assert.doesNotMatch(log, /admin/);
+});
+
+test("deploys once the variables are there, and names the optional ones that are not", () => {
+  composeFile(NEEDS_KEYS);
+  envFile("GITHUB_DEPLOY_TOKEN=secret\nDB_USER=admin\nDB_PASS=x\nS3_KEY=y");
+  const log = deploy("new healthy");
+
+  assert.deepEqual(containers(), ["sha-new"]);
+  assert.match(log, /optional variables that deploy\/\.env does not name: OPTIONAL_DSN\n/);
+  assert.deepEqual(reports(), ["create new", "in_progress", "success"]);
+});
+
+test("takes an empty optional variable for one that is meant to be off", () => {
+  composeFile(NEEDS_KEYS);
+  envFile("DB_USER=admin\nDB_PASS=x\nS3_KEY=y\nOPTIONAL_DSN=");
+
+  assert.doesNotMatch(deploy("new healthy"), /does not name/);
+});
+
+test("stays on the old commit when the compose file of the new one is not valid", () => {
+  fs.writeFileSync(at("invalid-compose"), "");
+  const log = deploy("new healthy");
+
+  assert.deepEqual(containers(), ["sha-old"]);
+  assert.match(log, /waiting for the images of new: \(its compose file is not valid\)/);
 });
