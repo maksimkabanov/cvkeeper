@@ -38,6 +38,7 @@ import { downloadText, profileLimitOf, statusOf } from "../features/profile-data
 import { useNameDialog, type ProfileNames } from "../features/profile-data/components/name-dialog";
 import { ProfileHeading } from "../features/profile-data/components/profile-heading";
 import { usePdfImport } from "../features/profile-data/components/pdf-import";
+import { usePlanOffer } from "../features/plans/offer-context";
 import { useResumeImport } from "../features/profile-data/components/resume-import";
 import { useInfiniteList, type FetchPage } from "../features/lists/infinite-list";
 import { LoadMore } from "../features/lists/load-more";
@@ -188,6 +189,7 @@ export function ProfilesPage() {
   const navigate = useNavigate();
   const { ask: askNames, dialog: nameDialog } = useNameDialog();
   const importResume = useResumeImport();
+  const { offerPlans } = usePlanOffer();
   const list = useInfiniteList(fetchPage);
   const print = useProfilePrint();
   const profiles = list.items;
@@ -201,7 +203,7 @@ export function ProfilesPage() {
   const failToAdd = (error: unknown) => {
     const limit = profileLimitOf(error);
     if (limit === undefined) return fail();
-    notifications.show({ color: "yellow", message: tr("profiles.limitReached", { limit }) });
+    offerPlans("PROFILES", tr("profiles.limitReached", { limit }));
   };
 
   const store = async ({ title, project }: ProfileNames, content: JsonResume) => {

@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState } from "react";
 import { Alert, Button, Group, Modal, Stack, TextInput } from "@mantine/core";
+import { usePlanOffer } from "../../plans/offer-context";
 import { useProfileT } from "../i18n";
 import { projectSchema, titleSchema } from "../model/schema";
 
@@ -22,6 +23,7 @@ type Pending = NameRequest & { resolve: (names: ProfileNames | null) => void };
 
 /** Asks for the names of a profile in a dialog; resolves to `null` when cancelled. */
 export function useNameDialog() {
+  const { offering } = usePlanOffer();
   const [request, setRequest] = useState<Pending>();
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string>();
@@ -56,7 +58,12 @@ export function useNameDialog() {
   };
 
   const dialog = (
-    <Modal opened={request !== undefined} onClose={cancel} title={request?.heading}>
+    <Modal
+      opened={request !== undefined}
+      onClose={cancel}
+      closeOnEscape={!offering}
+      title={request?.heading}
+    >
       {request && (
         <NameForm
           request={request}

@@ -124,7 +124,7 @@
       "choose": "Elegir un PDF",
       "start": "Reconocer",
       "reading": "Leyendo el currículum. Suele tardar entre 10 y 20 segundos; si es largo, hasta un minuto.",
-      "remaining": "Archivos que puedes leer ahora: {remaining}. El límite se renueva {days} días después de leer un archivo.",
+      "remaining": "Archivos que puedes leer ahora: {remaining}. El límite se renueva {days} días después de leer el primer archivo.",
       "notStored": "El currículum se ha leído, pero no se pudo guardar el perfil. No se pierde nada: inténtalo de nuevo aquí en un plazo de 7 días.",
       "queued": "Tu archivo está en la cola. Puesto: {position}.",
       "canLeave": "Puedes cerrar esta ventana o la página: el resultado te esperará aquí.",
@@ -650,6 +650,53 @@
       "unconfirmed": "sin confirmar",
       "empty": "No se encontraron cuentas.",
       "loadFailed": "No se pudieron cargar las cuentas"
+    },
+    "planRequests": {
+      "title": "Solicitudes de planes",
+      "plan": "Plan",
+      "price": "Precio mostrado",
+      "source": "Origen",
+      "date": "Fecha",
+      "empty": "Aún no hay solicitudes.",
+      "loadFailed": "No se pudieron cargar las solicitudes",
+      "sources": {
+        "PROFILES": "Límite de perfiles",
+        "PARSES": "Límite de reconocimiento",
+        "PRINTS": "Límite de PDF",
+        "ACCOUNT": "Página de la cuenta"
+      }
+    }
+  },
+  "plans": {
+    "title": "Planes",
+    "limitTitle": "¿Necesitas un límite mayor?",
+    "close": "Cerrar",
+    "open": "Ver los planes",
+    "account": "Tu cuenta es gratuita. Preparamos planes de pago con límites más altos y ayuda de la IA: mira qué ofrecerán y dinos si quieres uno.",
+    "intro": "Los planes de pago aún no están a la venta. Deja una solicitud para el que necesites y te escribiremos por email cuando esté disponible.",
+    "price": "{price} al mes",
+    "vat": "IVA incluido",
+    "request": "Dejar una solicitud",
+    "requested": "Solicitud recibida",
+    "requestFailed": "No se pudo enviar la solicitud. Inténtalo de nuevo.",
+    "loadFailed": "No se pudieron cargar los planes",
+    "note": "Una solicitud no es un pedido: no cobramos nada y tus límites siguen igual por ahora. El precio y el contenido finales pueden cambiar antes del lanzamiento.",
+    "PLUS": {
+      "name": "Plus",
+      "features": {
+        "profiles": "Hasta 50 perfiles",
+        "parses": "30 currículums en PDF reconocidos al mes, hasta 10 al día",
+        "prints": "20 PDF al día"
+      }
+    },
+    "AI": {
+      "name": "Plus con IA",
+      "features": {
+        "plus": "Todo lo de Plus",
+        "tailor": "Adaptación a una oferta y cambios en uno o varios currículums",
+        "letter": "Cartas de presentación",
+        "actions": "100 acciones de IA al mes, hasta 20 al día: una acción es un currículum editado o una carta"
+      }
     }
   }
 }

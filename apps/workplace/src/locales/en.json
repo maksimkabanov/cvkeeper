@@ -124,7 +124,7 @@
       "choose": "Choose a PDF",
       "start": "Recognize",
       "reading": "Reading the resume. This usually takes 10–20 seconds, for a long one up to a minute.",
-      "remaining": "Files you can read now: {remaining}. The limit renews {days} days after a file is read.",
+      "remaining": "Files you can read now: {remaining}. The limit renews {days} days after the first file is read.",
       "notStored": "The resume was read, but the profile could not be saved. Nothing is lost: try again here within 7 days.",
       "queued": "Your file is in the queue. Its place: {position}.",
       "canLeave": "You can close this window or the page: the result will wait for you here.",
@@ -650,6 +650,53 @@
       "unconfirmed": "not confirmed",
       "empty": "No accounts found.",
       "loadFailed": "Could not load the accounts"
+    },
+    "planRequests": {
+      "title": "Plan requests",
+      "plan": "Plan",
+      "price": "Price shown",
+      "source": "Came from",
+      "date": "Requested",
+      "empty": "No requests yet.",
+      "loadFailed": "Could not load the requests",
+      "sources": {
+        "PROFILES": "Profile limit",
+        "PARSES": "Recognition limit",
+        "PRINTS": "PDF limit",
+        "ACCOUNT": "Account page"
+      }
+    }
+  },
+  "plans": {
+    "title": "Plans",
+    "limitTitle": "Need a higher limit?",
+    "close": "Close",
+    "open": "See plans",
+    "account": "Your account is free. Paid plans with higher limits and AI help are coming: see what they will offer and tell us if you want one.",
+    "intro": "Paid plans are not on sale yet. Leave a request for the one you need, and we will email you when it opens.",
+    "price": "{price} a month",
+    "vat": "VAT included",
+    "request": "Leave a request",
+    "requested": "Request received",
+    "requestFailed": "Could not send the request. Please try again.",
+    "loadFailed": "Could not load the plans",
+    "note": "A request is not an order: we charge nothing, and your limits stay as they are for now. The final price and contents may change before the start.",
+    "PLUS": {
+      "name": "Plus",
+      "features": {
+        "profiles": "Up to 50 profiles",
+        "parses": "30 resumes recognized from PDF a month, up to 10 a day",
+        "prints": "20 PDFs a day"
+      }
+    },
+    "AI": {
+      "name": "Plus with AI",
+      "features": {
+        "plus": "Everything in Plus",
+        "tailor": "Tailoring to a vacancy and edits in one or several resumes",
+        "letter": "Cover letters",
+        "actions": "100 AI actions a month, up to 20 a day: an action is one edited resume or one letter"
+      }
     }
   }
 }
