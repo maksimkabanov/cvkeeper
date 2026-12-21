@@ -5,7 +5,7 @@ import { useResumeDocument } from "../../profile-data/components/resume-form";
 import { useProfileT } from "../../profile-data/i18n";
 import { parsePath, pathKey } from "../../profile-data/model/types";
 import type { LaidOutPage } from "../../resumes/components/resume-preview";
-import { entryPathOf } from "../model/entries";
+import { entryPathOf } from "../../profile-data/model/entries";
 import { markAt, sameMark, type Box, type Mark } from "../model/marks";
 import { samePlace, targetOf } from "../model/target";
 import { EntryButtons } from "./entry-buttons";
@@ -187,6 +187,11 @@ export function EditOverlay({
             // Menus of the fields open outside of the popover: a click there is not one away from it
             closeOnClickOutside={false}
             position="bottom-start"
+            // A tall form covers what it edits rather than leave the window or lie over the toolbar
+            middlewares={{
+              flip: true,
+              shift: { crossAxis: true, padding: { top: TOOLBAR_HEIGHT, bottom: 8, left: 8, right: 8 } },
+            }}
             width={460}
             shadow="lg"
             radius="md"

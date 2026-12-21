@@ -14,6 +14,8 @@ holds only what is easy to break without noticing; how a feature works is in the
   title and passes it to the image as `VITE_APP_VERSION`. Other builds show `dev`.
 - Every page names its browser tab with `usePageTitle`.
 - A plain list section of the profile editor is an entry of `LIST_SECTIONS` (`sections/definitions.ts`), not a new file.
+- The menu of sections (`section-nav.tsx`) lists the sections the resume has, then those to add. Blank entries do not make
+  a section (`hasSection`). It has the same rows on phones, in a panel from the bottom, with "+" always in sight there.
 - Lists of api records use `useInfiniteList` and `LoadMore`. Their items are summaries: load the whole record by id where
   it is needed, and after a change update the shown items with `update` instead of loading the list again.
 
@@ -100,7 +102,7 @@ The mode "Page" of the profile editor (`features/page-editor`, `?view=page`), it
 - Send the document **as it is**, never through `cleanResume`: the paths count blank items of a list too.
 - The page may be a moment older than the document: `samePlace` refuses a click whose lists have changed or
   were reordered since.
-- Entries are added, moved and removed through `useEntryActions` and `model/entries.ts`, which keep the projects of a
+- Entries are added, moved and removed through `useEntryActions` and `profile-data/model/entries.ts`, which keep the projects of a
   company among themselves. The same buttons stand over the entry under the mouse and in its form, as touch has no hover.
 - A new entry that is left blank goes away when its form closes, and the paths after it move up (`pathWithout`). Most
   templates do not show a blank entry, so its form stands at a place given by us until the page has it.

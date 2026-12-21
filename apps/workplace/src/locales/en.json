@@ -505,6 +505,8 @@
       }
     },
     "sectionNav": {
+      "inResume": "In the resume",
+      "add": "Add a section",
       "label": "Section",
       "previous": "Previous section",
       "next": "Next: {section}"

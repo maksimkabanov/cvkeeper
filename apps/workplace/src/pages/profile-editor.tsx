@@ -9,14 +9,11 @@ import {
   Center,
   FileButton,
   Group,
-  Indicator,
   List,
   Loader,
   Menu,
-  NavLink,
   Paper,
   SegmentedControl,
-  Select,
   Stack,
   Text,
   TextInput,
@@ -29,8 +26,6 @@ import {
   ArrowLeft,
   ArrowRight,
   ChevronDown,
-  ChevronLeft,
-  ChevronRight,
   CopyPlus,
   Download,
   FileUp,
@@ -55,18 +50,18 @@ import { usePlanOffer } from "../features/plans/offer-context";
 import { useResumeImport } from "../features/profile-data/components/resume-import";
 import { ResumeFormProvider } from "../features/profile-data/components/resume-form";
 import {
-  SECTION_ICONS,
   SECTION_IDS,
   SectionForm,
   type SectionId,
 } from "../features/profile-data/components/sections";
+import { SectionNav } from "../features/profile-data/components/section-nav";
 import { useProfileT } from "../features/profile-data/i18n";
 import { cleanResume, sameJson, setAt } from "../features/profile-data/model/document";
 import {
   linkProjects,
-  sectionItemCount,
   sectionOfIssue,
 } from "../features/profile-data/model/employer-projects";
+import { hasSection, openEntry } from "../features/profile-data/model/entries";
 import { freeTitle } from "../features/profile-data/model/names";
 import { projectSchema, titleSchema } from "../features/profile-data/model/schema";
 import { withCompactPhoto } from "../features/profile-data/model/image";
@@ -119,6 +114,8 @@ function ProfileEditor({ id }: { id: string }) {
   const [jsonDrafts, setJsonDrafts] = useState(0);
   /** Changes when `content` is replaced as a whole, to start the form over. */
   const [formVersion, setFormVersion] = useState(0);
+  /** The entry just added from the menu of sections: its card opens, ready to type in. */
+  const [added, setAdded] = useState<Path>();
   const [serverErrors, setServerErrors] = useState<string[]>([]);
 
   const accept = useCallback((record: ProfileData) => {
@@ -154,6 +151,11 @@ function ProfileEditor({ id }: { id: string }) {
   const update = useCallback((edit: (content: JsonResume) => JsonResume) => {
     setContent((current) => edit(current));
   }, []);
+
+  const restartForm = () => {
+    setFormVersion((version) => version + 1);
+    setAdded(undefined);
+  };
 
   const trackJsonDraft = useCallback(() => {
     setJsonDrafts((count) => count + 1);
@@ -272,7 +274,7 @@ function ProfileEditor({ id }: { id: string }) {
   const loadStored = () => {
     if (!conflict) return;
     accept(conflict);
-    setFormVersion((version) => version + 1);
+    restartForm();
     setConflict(undefined);
   };
 
@@ -293,7 +295,7 @@ function ProfileEditor({ id }: { id: string }) {
       confirmProps: { color: "red" },
       onConfirm: () => {
         if (profile) accept(profile);
-        setFormVersion((version) => version + 1);
+        restartForm();
         setServerErrors([]);
       },
     });
@@ -309,7 +311,7 @@ function ProfileEditor({ id }: { id: string }) {
       labels: { confirm: tr("profileEditor.import.replace"), cancel: tr("profiles.cancel") },
       onConfirm: () => {
         setContent(imported.content);
-        setFormVersion((version) => version + 1);
+        restartForm();
       },
     });
   };
@@ -320,6 +322,7 @@ function ProfileEditor({ id }: { id: string }) {
   };
 
   const show = (view: "form" | "page", next: SectionId) => {
+    setAdded(undefined);
     setSearchParams(
       { ...(view === "page" && { view }), ...(next !== "basics" && { section: next }) },
       { replace: true },
@@ -351,9 +354,22 @@ function ProfileEditor({ id }: { id: string }) {
     } else if (pageEditor.current?.showSection(next)) {
       show("page", next);
     } else {
-      // It has entries, but the page shows none of them: they are blank
+      // The page does not show it: it has no entries, or only blank ones
       openForm(next);
     }
+  };
+
+  /** Adds an entry to a section where the user is: on the page, or in the form. */
+  const addTo = (id: SectionId) => {
+    if (onPage && pageEditor.current?.addTo(id)) return show("page", id);
+    leaveJson(() => {
+      const next = openEntry(content, { path: [id] });
+      setContent(next.content);
+      show("form", id);
+      window.scrollTo({ top: 0 });
+      restartForm();
+      if (next.index !== undefined) setAdded([id, next.index]);
+    });
   };
 
   if (loadError) {
@@ -378,24 +394,16 @@ function ProfileEditor({ id }: { id: string }) {
     );
   }
 
-  const sectionCount = (sectionId: SectionId) => {
-    if (sectionId === "basics") return undefined;
-    return sectionItemCount(content, sectionId) || undefined;
-  };
   const sectionHasIssues = (sectionId: SectionId) =>
     issues.some((issue) => sectionOfIssue(content, issue.path) === sectionId);
 
-  const position = SECTION_IDS.indexOf(section);
-  const previous = SECTION_IDS[position - 1];
-  const next = SECTION_IDS[position + 1];
-  const sectionTitle = (sectionId: SectionId) =>
-    tr(`profileEditor.sections.${sectionId}.title`);
-  const sectionNext = next ? tr("profileEditor.sectionNav.next", { section: sectionTitle(next) }) : "";
-  const sectionOptions = SECTION_IDS.map((sectionId) => ({
-    value: sectionId,
-    label: sectionTitle(sectionId),
-  }));
-  const CurrentIcon = SECTION_ICONS[section];
+  // The form leads through every section; on the page there is nothing to see of an empty one
+  const steps = SECTION_IDS.filter(
+    (id) => !onPage || id === "basics" || id === section || hasSection(content, id),
+  );
+  const position = steps.indexOf(section);
+  const previous = steps[position - 1];
+  const next = steps[position + 1];
 
   return (
     <Stack gap="md" maw={1200}>
@@ -592,102 +600,15 @@ function ProfileEditor({ id }: { id: string }) {
       />
 
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start">
-        {/* Section navigation on phones and tablets: a picker with the previous and next section */}
-        <Group gap={6} wrap="nowrap" className="lg:hidden">
-          <ActionIcon
-            variant="default"
-            size="input-md"
-            onClick={() => previous && selectSection(previous)}
-            disabled={!previous}
-            aria-label={tr("profileEditor.sectionNav.previous")}
-          >
-            <ChevronLeft size={18} />
-          </ActionIcon>
-          <Select
-            data={sectionOptions}
-            value={section}
-            onChange={(value) => isSection(value) && selectSection(value)}
-            allowDeselect={false}
-            withCheckIcon={false}
-            aria-label={tr("profileEditor.sectionNav.label")}
-            leftSection={<CurrentIcon size={16} />}
-            renderOption={({ option }) => {
-              const sectionId = option.value as SectionId;
-              const Icon = SECTION_ICONS[sectionId];
-              const count = sectionCount(sectionId);
-              return (
-                <Group gap="sm" wrap="nowrap" w="100%">
-                  <Indicator color="red" size={7} offset={2} disabled={!sectionHasIssues(sectionId)}>
-                    <Icon size={16} />
-                  </Indicator>
-                  <Text size="sm" style={{ flex: 1 }}>
-                    {option.label}
-                  </Text>
-                  {count !== undefined && (
-                    <Badge size="xs" variant="light" color="gray" circle>
-                      {count}
-                    </Badge>
-                  )}
-                </Group>
-              );
-            }}
-            comboboxProps={{ shadow: "md" }}
-            maxDropdownHeight={400}
-            style={{ flex: 1, minWidth: 0 }}
-            error={sectionHasIssues(section) || undefined}
-          />
-          <ActionIcon
-            variant="default"
-            size="input-md"
-            onClick={() => next && selectSection(next)}
-            disabled={!next}
-            aria-label={sectionNext || tr("profileEditor.sectionNav.label")}
-          >
-            <ChevronRight size={18} />
-          </ActionIcon>
-        </Group>
-
-        {/* Section navigation on wide screens: a column of every section */}
-        <Paper
-          withBorder
-          radius="lg"
-          p={6}
-          className="sticky top-20 hidden max-h-[calc(100vh-6rem)] w-60 shrink-0 overflow-y-auto lg:block"
-        >
-          <div className="flex flex-col gap-1">
-            {SECTION_IDS.map((sectionId) => {
-              const Icon = SECTION_ICONS[sectionId];
-              const count = sectionCount(sectionId);
-              return (
-                <NavLink
-                  key={sectionId}
-                  active={section === sectionId}
-                  onClick={() => selectSection(sectionId)}
-                  label={tr(`profileEditor.sections.${sectionId}.title`)}
-                  leftSection={
-                    <Indicator
-                      color="red"
-                      size={7}
-                      offset={2}
-                      disabled={!sectionHasIssues(sectionId)}
-                    >
-                      <Icon size={16} />
-                    </Indicator>
-                  }
-                  rightSection={
-                    count !== undefined && (
-                      <Badge size="xs" variant="light" color="gray" circle>
-                        {count}
-                      </Badge>
-                    )
-                  }
-                  className="rounded-md"
-                  style={{ whiteSpace: "nowrap" }}
-                />
-              );
-            })}
-          </div>
-        </Paper>
+        <SectionNav
+          content={content}
+          section={section}
+          hasIssues={sectionHasIssues}
+          onSelect={selectSection}
+          onAdd={addTo}
+          previous={previous}
+          next={next}
+        />
 
         <ResumeFormProvider
           content={content}
@@ -695,6 +616,7 @@ function ProfileEditor({ id }: { id: string }) {
           update={update}
           issues={issues}
           trackJsonDraft={trackJsonDraft}
+          added={added}
         >
           {onPage ? (
             <div className="min-w-0 flex-1">
@@ -713,7 +635,9 @@ function ProfileEditor({ id }: { id: string }) {
                     rightSection={<ArrowRight size={16} />}
                     onClick={() => selectSection(next)}
                   >
-                    {sectionNext}
+                    {tr("profileEditor.sectionNav.next", {
+                      section: tr(`profileEditor.sections.${next}.title`),
+                    })}
                   </Button>
                 </Group>
               )}

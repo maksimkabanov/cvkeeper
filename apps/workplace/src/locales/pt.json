@@ -505,6 +505,8 @@
       }
     },
     "sectionNav": {
+      "inResume": "No currículo",
+      "add": "Adicionar uma seção",
       "label": "Seção",
       "previous": "Seção anterior",
       "next": "Próxima: {section}"

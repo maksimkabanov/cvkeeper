@@ -1,4 +1,4 @@
-import { Fragment, useRef, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import {
   closestCenter,
   DndContext,
@@ -46,7 +46,8 @@ import { schemaAt } from "../model/schema";
 import type { Path } from "../model/types";
 import { useProfileT } from "../i18n";
 import { JsonModeButton, useJsonMode, type JsonMode } from "./json-mode";
-import { useHasIssuesBelow, useResumeField } from "./resume-form";
+import { TEXT_INPUTS } from "./first-input";
+import { useHasIssuesBelow, useIsAdded, useResumeField } from "./resume-form";
 
 let nextId = 0;
 const newId = () => `item-${++nextId}`;
@@ -125,9 +126,15 @@ export function ArrayEditor<T>({
   const maxItems = schemaAt(path)?.maxItems;
   const full = maxItems !== undefined && all.length >= maxItems;
 
+  const isAdded = useIsAdded();
+
   // Cards of a long list start collapsed; a new card opens
   const collapseAll = () =>
-    new Set(itemTitle && items.length >= COLLAPSE_FROM ? ids.current : []);
+    new Set(
+      itemTitle && items.length >= COLLAPSE_FROM
+        ? ids.current.filter((_, position) => !isAdded([...path, places[position]]))
+        : [],
+    );
   const [collapsed, setCollapsed] = useState<Set<string>>(collapseAll);
   if (replaced && items.length > 0) {
     // The list came from outside (import, discard): start over
@@ -231,6 +238,7 @@ export function ArrayEditor<T>({
                   key={id}
                   id={id}
                   path={[...path, place]}
+                  added={isAdded([...path, place])}
                   issuePaths={issuePaths?.(place)}
                   actions={itemActions?.(place)}
                   index={index}
@@ -273,6 +281,8 @@ export function ArrayEditor<T>({
 type SortableItemProps = {
   id: string;
   path: Path;
+  /** Added from outside of the list: comes into sight, ready to type in. */
+  added: boolean;
   issuePaths?: Path[];
   actions?: ReactNode;
   index: number;
@@ -289,6 +299,7 @@ type SortableItemProps = {
 function SortableItem({
   id,
   path,
+  added,
   issuePaths = [],
   actions,
   index,
@@ -319,6 +330,17 @@ function SortableItem({
     transition,
     isDragging,
   } = useSortable({ id });
+
+  const card = useRef<HTMLDivElement>(null);
+  /** Once, when the card appears: moving it later must not take the focus. */
+  const introduced = useRef(false);
+  useEffect(() => {
+    if (!added || introduced.current || !card.current) return;
+    introduced.current = true;
+    // The first card is in sight already, with the title of its section
+    if (index > 0) card.current.scrollIntoView({ block: "start" });
+    card.current.querySelector<HTMLElement>(TEXT_INPUTS)?.focus({ preventScroll: true });
+  }, [added, index]);
 
   const style = {
     transform: CSS.Translate.toString(transform),
@@ -381,7 +403,12 @@ function SortableItem({
 
   return (
     <Paper
-      ref={setNodeRef}
+      ref={(node) => {
+        setNodeRef(node);
+        card.current = node;
+      }}
+      // Clear of the toolbar, which sticks to the top
+      className="scroll-mt-32"
       style={style}
       withBorder
       radius="md"

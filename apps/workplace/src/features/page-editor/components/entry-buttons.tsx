@@ -4,7 +4,7 @@ import { ChevronDown, ChevronUp, FolderPlus, MapPin, Plus, Tag, Trash2 } from "l
 import { useResumeDocument } from "../../profile-data/components/resume-form";
 import { useProfileT } from "../../profile-data/i18n";
 import { pathKey, type Path } from "../../profile-data/model/types";
-import { canAdd, movedIndex, placeOf, type EntryList } from "../model/entries";
+import { canAdd, movedIndex, placeOf, type EntryList } from "../../profile-data/model/entries";
 import type { Box } from "../model/marks";
 import { targetOf } from "../model/target";
 import type { EntryActions } from "./use-entry-actions";

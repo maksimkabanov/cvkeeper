@@ -4,7 +4,6 @@ import { LayoutTemplate } from "lucide-react";
 import { useResumeDocument } from "../../profile-data/components/resume-form";
 import type { SectionId } from "../../profile-data/components/sections";
 import { useProfileT } from "../../profile-data/i18n";
-import { sectionItemCount } from "../../profile-data/model/employer-projects";
 import { ResumePreview, type LaidOutPage } from "../../resumes/components/resume-preview";
 import { TemplatePicker } from "../../resumes/components/template-picker";
 import { TemplateSettings } from "../../resumes/components/template-settings";
@@ -13,8 +12,10 @@ import { EditOverlay, TOOLBAR_HEIGHT } from "./edit-overlay";
 import { useEntryActions, type Editing } from "./use-entry-actions";
 
 export type PageEditorHandle = {
-  /** Scrolls to a section, or adds the first entry of an empty one; `false` when it can do neither. */
+  /** Scrolls to a section; `false` when the page does not show it. */
   showSection: (id: SectionId) => boolean;
+  /** Adds an entry to the end of a section; `false` before the page is laid out. */
+  addTo: (id: SectionId) => boolean;
 };
 
 /**
@@ -35,16 +36,28 @@ export function PageEditor({ active, ref }: { active: boolean; ref?: Ref<PageEdi
   useImperativeHandle(ref, () => ({
     showSection: (id) => {
       const mark = page.current?.marks.find((candidate) => candidate.path === id);
+      if (!mark || !box.current) return false;
+      const { top } = box.current.getBoundingClientRect();
+      window.scrollBy({ top: top + mark.top - TOOLBAR_HEIGHT, behavior: "smooth" });
+      return true;
+    },
+    addTo: (id) => {
       if (!page.current || !box.current) return false;
       const { top, width } = box.current.getBoundingClientRect();
-      if (mark) {
-        window.scrollBy({ top: top + mark.top - TOOLBAR_HEIGHT, behavior: "smooth" });
-        return true;
+      const section = page.current.marks.filter((mark) => mark.path === id).pop();
+      if (section) {
+        const bottom = section.top + section.height;
+        // At once: a form that opens out of sight is hidden and loses the focus
+        window.scrollBy({ top: top + bottom - 2 * TOOLBAR_HEIGHT, behavior: "instant" });
+        actions.add({ path: [id] }, { ...section, top: bottom, height: 0 });
+      } else {
+        // In sight until the page shows the entry: only the template knows where it goes
+        const inSight = Math.max(0, TOOLBAR_HEIGHT - top) + 64;
+        actions.add(
+          { path: [id] },
+          { left: width / 4, top: inSight, width: width / 2, height: 0 },
+        );
       }
-      if (id === "basics" || sectionItemCount(content, id) > 0) return false;
-      // In sight until the page shows the entry: only the template knows where it goes
-      const inSight = Math.max(0, TOOLBAR_HEIGHT - top) + 64;
-      actions.add({ path: [id] }, { left: width / 4, top: inSight, width: width / 2, height: 0 });
       return true;
     },
   }));
