@@ -248,6 +248,12 @@ export function createFakePrisma() {
       createdAt: now(),
       ...data,
     })),
+    feedback: table((data) => ({
+      id: id('feedback'),
+      createdAt: now(),
+      fixedAt: null,
+      ...data,
+    })),
     /** The array form; the fake applies each query as it is built. */
     $transaction: (queries: Promise<unknown>[]) => Promise.all(queries),
   };

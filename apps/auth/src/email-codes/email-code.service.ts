@@ -5,7 +5,7 @@ import * as crypto from 'crypto';
 import { EmailCode } from '../generated/client';
 import { MailVia } from '../mail/mail.service';
 import { PrismaService } from '../prisma.service';
-import { limitsIdOf } from '../users';
+import { idsWithLimitsOf } from '../users';
 
 /** What a code is for; stored in `EmailCode.purpose`. */
 export const EmailCodePurpose = {
@@ -238,13 +238,7 @@ export class EmailCodeService {
   /** The ids of the accounts that share the limits of the user. */
   private async sameLimits(userId: string): Promise<string[]> {
     const user = await this.prisma.user.findUnique({ where: { id: userId } });
-    if (!user) return [userId];
-    const limitsId = limitsIdOf(user);
-    const accounts = await this.prisma.user.findMany({
-      where: { OR: [{ id: limitsId }, { limitsId }] },
-      select: { id: true },
-    });
-    return [...new Set([userId, ...accounts.map(({ id }) => id)])];
+    return user ? idsWithLimitsOf(this.prisma, user) : [userId];
   }
 
   private hash(userId: string, purpose: EmailCodePurpose, code: string) {

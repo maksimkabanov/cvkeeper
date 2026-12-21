@@ -476,6 +476,7 @@
           "Perfis e currículos: tudo o que você digita ou importa, como contatos, foto, histórico profissional e formação, e as configurações dos seus currículos. Um PDF importado é guardado só até ser lido; o nome dele e o texto extraído, até você salvá-los como perfil ou excluí-los. Quando você imprime um currículo, uma cópia é guardada até a impressão, e o PDF pronto por cerca de uma hora.",
           "Sessões de acesso e códigos de uso único enviados por e-mail, como hashes com suas datas. Enquanto você muda seu e-mail, o novo endereço é guardado com o código.",
           "Pedidos de um plano pago, se você deixar algum: o plano, o preço mostrado, a data e se você veio de um limite ou da página Conta.",
+          "Mensagens que você envia pelo botão de feedback: o texto, o tipo, a data, a página em que você estava, a versão do aplicativo, o idioma, o tamanho da janela e o tipo de navegador.",
           "Registros técnicos: a hora, o endereço solicitado, o resultado e o tipo de navegador das requisições, e os erros. Os endereços IP são usados para limitar as tentativas de acesso; nosso serviço de login os mantém na memória por cerca de um minuto."
         ]
       },
@@ -494,6 +495,7 @@
         "items": [
           "Para prestar o serviço em que você se cadastrou: sua conta, guardar seus perfis, gerar prévias e PDFs e ler um arquivo de currículo que você importar (execução de um contrato, artigo 6(1)(b) do GDPR).",
           "Para escrever a você sobre um plano pago que pediu e para decidir quais planos oferecer (medidas a seu pedido antes de um contrato, artigo 6(1)(b) do GDPR, e nosso interesse legítimo, artigo 6(1)(f) do GDPR).",
+          "Para ler seu feedback, corrigir problemas e responder a você (nosso interesse legítimo, artigo 6(1)(f) do GDPR).",
           "Para manter o serviço seguro e funcionando: registros, limites de tentativas e de uso, a verificação contra robôs no cadastro e backups (nosso interesse legítimo, artigo 6(1)(f) do GDPR)."
         ]
       },
@@ -533,13 +535,13 @@
       {
         "title": "Por quanto tempo guardamos",
         "paragraphs": [
-          "Guardamos seus dados até você excluí-los ou excluir sua conta. Você pode excluir a conta na página Conta do aplicativo; isso remove sua conta, perfis, currículos e pedidos de planos pagos na hora, ou em alguns minutos se parte do serviço estiver fora do ar. Para retirar só um pedido de plano pago, escreva para {email}. As sessões de acesso e os códigos por e-mail são excluídos em até cerca de dois dias depois de deixarem de funcionar. Um PDF importado é excluído assim que é lido, em geral em minutos e no máximo após cerca de um dia; o texto extraído dele, se você não o salvar, após 7 dias. A cópia de um currículo que você imprime é excluída depois da impressão, e o PDF pronto após cerca de uma hora. Nada disso entra nos nossos backups, só nas cópias do servidor que a Contabo mantém por 10 dias.",
+          "Guardamos seus dados até você excluí-los ou excluir sua conta. Você pode excluir a conta na página Conta do aplicativo; isso remove sua conta, perfis, currículos, pedidos de planos pagos e mensagens de feedback na hora, ou em alguns minutos se parte do serviço estiver fora do ar. Para retirar só um pedido de plano pago ou uma mensagem de feedback, escreva para {email}. As sessões de acesso e os códigos por e-mail são excluídos em até cerca de dois dias depois de deixarem de funcionar. Um PDF importado é excluído assim que é lido, em geral em minutos e no máximo após cerca de um dia; o texto extraído dele, se você não o salvar, após 7 dias. A cópia de um currículo que você imprime é excluída depois da impressão, e o PDF pronto após cerca de uma hora. Nada disso entra nos nossos backups, só nas cópias do servidor que a Contabo mantém por 10 dias.",
           "Depois disso, restam:",
           "Se você não confirmar seu e-mail após o cadastro, excluímos a conta em cerca de oito dias."
         ],
         "items": [
           "Backups, onde os dados excluídos ficam por até 6 meses, até expirarem. Nós os usamos apenas para nos recuperar de uma falha.",
-          "O identificador técnico da conta excluída, sem seu nome ou e-mail, para que a conta não seja criada de novo e seja excluída outra vez se um backup for restaurado. Com ele ficam os contadores dos limites que você usou, como quantos arquivos foram lidos neste mês, sem o conteúdo deles.",
+          "O identificador técnico da conta excluída, sem seu nome ou e-mail, para que a conta não seja criada de novo e seja excluída outra vez se um backup for restaurado. Com ele ficam os contadores dos limites que você usou, como quantos arquivos foram lidos neste mês ou quantas mensagens foram enviadas no último dia, sem o conteúdo deles.",
           "Por 30 dias, uma impressão digital unidirecional do seu e-mail (um hash com chave, a partir do qual o endereço não pode ser recuperado). Se você se cadastrar de novo com o mesmo e-mail, a nova conta continua com os limites já usados pela conta excluída, em vez de recomeçar do zero. Ela não contém nenhum dado da conta antiga."
         ]
       },

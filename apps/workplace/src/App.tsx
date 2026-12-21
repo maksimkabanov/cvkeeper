@@ -14,6 +14,7 @@ import { TemplatesPage } from "./pages/templates";
 /** Only admins open them, so the others never download its code. */
 const AdminUsersPage = lazy(() => import("./pages/admin-users"));
 const AdminPlanRequestsPage = lazy(() => import("./pages/admin-plan-requests"));
+const AdminFeedbackPage = lazy(() => import("./pages/admin-feedback"));
 
 function AdminPages() {
   return (
@@ -47,6 +48,7 @@ export function App() {
           <Route element={<AdminPages />}>
             <Route path="admin/users" element={<AdminUsersPage />} />
             <Route path="admin/plan-requests" element={<AdminPlanRequestsPage />} />
+            <Route path="admin/feedback" element={<AdminFeedbackPage />} />
           </Route>
           {/* The app starts with the profiles; unknown paths lead there too */}
           <Route path="*" element={<Navigate to="/profiles" replace />} />

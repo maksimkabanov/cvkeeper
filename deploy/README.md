@@ -437,14 +437,17 @@ Run these in `~/cvkeeper-deploy/deploy`:
   INSERT INTO "AccountDeletion" ("userId") SELECT id FROM gone ON CONFLICT DO NOTHING;
   DELETE FROM "RefreshToken" WHERE "userId" IN (SELECT id FROM gone);
   DELETE FROM "EmailCode" WHERE "userId" IN (SELECT id FROM gone);
+  DELETE FROM "PlanRequest" WHERE "userId" IN (SELECT id FROM gone);
+  DELETE FROM "Feedback" WHERE "userId" IN (SELECT id FROM gone);
   UPDATE "User" SET "deletedAt" = now(), "name" = '', "email" = NULL, "passwordHash" = NULL,
     "limitsId" = COALESCE("limitsId", "id")
     WHERE id IN (SELECT id FROM gone) AND "deletedAt" IS NULL;
   SQL
   } | docker compose exec -T postgres psql -U cvkeeper -d cvkeeper_auth -1 -v ON_ERROR_STOP=1
   ```
-- Make an account an admin, who can open the list of accounts at `/workplace/admin/users` and the requests for paid
-  plans at `/workplace/admin/plan-requests` (no menu leads there). The role is read on every request, so `'USER'` takes it away at once.
+- Make an account an admin, who can open the list of accounts at `/workplace/admin/users`, the requests for paid
+  plans at `/workplace/admin/plan-requests` and what users wrote with the feedback button at `/workplace/admin/feedback`
+  (no menu leads there). The role is read on every request, so `'USER'` takes it away at once.
 
   ```bash
   docker compose exec -T postgres psql -U cvkeeper -d cvkeeper_auth -c "UPDATE \"User\" SET role = 'ADMIN' WHERE email = 'you@example.com'"

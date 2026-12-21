@@ -400,7 +400,7 @@ export function ProfileReplacePage() {
               />
             ))}
           </Stack>
-          <div className="sticky bottom-0 border-t border-border/60 bg-background py-3">
+          <div className="sticky bottom-0 border-t border-border/60 bg-background py-3 pr-14">
             <Group justify="space-between" gap="sm">
               <Text size="sm" c="dimmed">
                 {tr("profileReplace.chosen", { changes: count, profiles: chosen.length })}

@@ -703,6 +703,22 @@
         "PRINTS": "Limite de PDFs",
         "ACCOUNT": "Página Conta"
       }
+    },
+    "feedback": {
+      "title": "Feedback",
+      "openCount": "Abertos: {count}",
+      "state": "Mostrar",
+      "states": {
+        "open": "Abertos",
+        "fixed": "Corrigidos",
+        "all": "Todos"
+      },
+      "fix": "Marcar como corrigido",
+      "reopen": "Reabrir",
+      "fixedAt": "Corrigido: {date}",
+      "empty": "Nada por aqui.",
+      "loadFailed": "Não foi possível carregar o feedback",
+      "markFailed": "Não foi possível salvar a marcação"
     }
   },
   "plans": {
@@ -736,5 +752,22 @@
         "actions": "100 ações de IA por mês, até 20 por dia: uma ação é um currículo editado ou uma carta"
       }
     }
+  },
+  "feedback": {
+    "title": "Enviar feedback",
+    "close": "Fechar",
+    "type": "Do que se trata",
+    "types": {
+      "SUGGESTION": "Ideia",
+      "BUG": "Problema",
+      "OTHER": "Outro"
+    },
+    "text": "Sua mensagem",
+    "placeholder": "O que poderia melhorar ou o que deu errado?",
+    "note": "Com a mensagem, recebemos a página em que você está, a versão do aplicativo, o idioma, o tamanho da janela e o navegador. Seus currículos não são anexados.",
+    "send": "Enviar",
+    "sent": "Obrigado! Recebemos sua mensagem.",
+    "failed": "Não foi possível enviar a mensagem. Tente de novo.",
+    "limit": "Você enviou o máximo de mensagens permitido em um dia. Tente mais tarde."
   }
 }
