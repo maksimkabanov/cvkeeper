@@ -78,6 +78,8 @@ This repository (`cvkeeper`) is a Turborepo monorepo managed with `pnpm`.
 
 - Access tokens are signed with **RS256**: only `auth` holds the private key (`JWT_PRIVATE_KEY`) and can issue tokens; every other service gets only the public key (`JWT_PUBLIC_KEY`) and can only verify them. Never give a service other than `auth` the private key or the refresh secret.
 - JWT keys have no defaults: read them only via `getJwtPublicKey()` / `getJwtPrivateKey()` from `@repo/common-auth` (and `getJwtRefreshSecret()` in `auth`). They throw when a variable is unset or holds the wrong kind of key, so a service fails at startup.
+- `RENDERER_KEY` is the secret with which `api` asks `renderer` for PDFs, read via `getRendererKey()`: only these two get
+  it. In production it is required; elsewhere both have the same default.
 - PEM keys are stored on one line with `\n` for line breaks; generate a full set with `pnpm keys:generate`. Locally they live in `apps/<app>/.env` (see `apps/<app>/.env.example`); docker-compose takes them from the root `.env` (see `.env.example`) and refuses to start without them. CI sets no keys: unit tests and Swagger generation create throwaway key pairs. Real values belong only in the deployment environment.
 
 - A service that stores data of a user must learn of the account's deletion: `auth` writes an order for it in the
@@ -177,7 +179,7 @@ This repository (`cvkeeper`) is a Turborepo monorepo managed with `pnpm`.
   `workplace`; the gateway builds from `apps/gateway`).
 - Unit tests of the per-user rate limit: `pnpm --filter @repo/common-auth test` (Vitest)
 - Unit tests of the error reports: `pnpm --filter @repo/error-reporting test` (Vitest, with a stand-in for Sentry)
-- Generate JWT keys for `.env`: `pnpm keys:generate`
+- Generate JWT keys and `RENDERER_KEY` for `.env`: `pnpm keys:generate`
 - Local gateway: `pnpm dev` also starts it, with the host's nginx (`brew install nginx`) and `apps/gateway/nginx.dev.conf`,
   at `http://localhost:8000` (macOS lets only root bind ports below 1024). It proxies to the apps on `127.0.0.1`.
 - Local mail catcher for verification and reset codes: `docker compose -f docker-compose.dev.yml up -d mailpit` (inbox at `http://localhost:8025`)

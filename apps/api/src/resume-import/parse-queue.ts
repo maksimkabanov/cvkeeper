@@ -7,6 +7,7 @@ import type { Account } from '@repo/common-auth';
 import { Entitlements } from '../entitlements/entitlements.service';
 import type { FlowLimit } from '../entitlements/plans';
 import { JobStatus, JobType, type Prisma } from '../generated/client';
+import { JobQueue, type Run } from '../jobs/job-queue';
 import { PrismaService } from '../prisma.service';
 import { UsersService } from '../users/users.service';
 import {
@@ -40,26 +41,29 @@ const WAIT_MAX_MS = DAY_MS;
 export const RESULT_KEPT_MS = 7 * DAY_MS;
 
 const TYPE = JobType.PARSE;
-const ACTIVE = [JobStatus.QUEUED, JobStatus.RUNNING];
-const OVER = [JobStatus.DONE, JobStatus.FAILED];
 
-/** One run of a job. `attempts` tells it from a later run of the same job. */
-export type ClaimedJob = { id: string; attempts: number; file: Uint8Array };
-
-type Run = Pick<ClaimedJob, 'id' | 'attempts'>;
+export type ClaimedJob = Run & { file: Uint8Array };
 
 /**
- * The queue of files to read: a table, so a file survives a restart and the
- * two containers of a deploy share the work. A user has one reading at a time,
- * so serving the oldest first is fair to everyone.
+ * The queue of files to read. A user has one reading at a time, so serving
+ * the oldest first is fair to everyone.
  */
 @Injectable()
-export class ParseQueue {
+export class ParseQueue extends JobQueue {
   constructor(
-    private readonly prisma: PrismaService,
+    prisma: PrismaService,
     private readonly users: UsersService,
-    private readonly entitlements: Entitlements,
-  ) {}
+    entitlements: Entitlements,
+  ) {
+    super(prisma, entitlements, {
+      type: TYPE,
+      metric: 'parses',
+      attemptsMax: ATTEMPTS_MAX,
+      retryDelayMs: RETRY_DELAY_MS,
+      waitMaxMs: WAIT_MAX_MS,
+      keptMs: RESULT_KEPT_MS,
+    });
+  }
 
   /**
    * Stores a file and counts the reading in one transaction. The attempt of
@@ -80,10 +84,7 @@ export class ParseQueue {
           throw new ConflictException('Another file is being read or is ready');
         }
         // Parallel uploads may pass it by a few: it only protects the disk
-        const waiting = await tx.job.count({
-          where: { type: TYPE, status: { in: ACTIVE } },
-        });
-        if (waiting >= QUEUE_MAX) {
+        if ((await this.countActive(tx)) >= QUEUE_MAX) {
           throw new ServiceUnavailableException('The queue is full');
         }
         // No use in reading a file whose profile could not be saved
@@ -134,19 +135,9 @@ export class ParseQueue {
       fileName,
       ...(problem !== null && { problem: problem as ParseProblem }),
       ...(status === JobStatus.QUEUED && {
-        position: 1 + (await this.waitingBefore(createdAt, id)),
+        position: await this.positionOf(createdAt, id),
       }),
     };
-  }
-
-  private waitingBefore(createdAt: Date, id: string): Promise<number> {
-    return this.prisma.job.count({
-      where: {
-        type: TYPE,
-        status: JobStatus.QUEUED,
-        OR: [{ createdAt: { lt: createdAt } }, { createdAt, id: { lt: id } }],
-      },
-    });
   }
 
   async result(userId: string, id: string) {
@@ -154,14 +145,6 @@ export class ParseQueue {
       where: { id, createdById: userId, type: TYPE, status: JobStatus.DONE },
       select: { fileName: true, result: true },
     });
-  }
-
-  /** Forgets a reading that is over. False when there is none. */
-  async dismiss(userId: string, id: string): Promise<boolean> {
-    const { count } = await this.prisma.job.deleteMany({
-      where: { id, createdById: userId, type: TYPE, status: { in: OVER } },
-    });
-    return count > 0;
   }
 
   /**
@@ -192,94 +175,11 @@ export class ParseQueue {
 
   /** Stores the draft. False when the run had lost the job. */
   succeed(run: Run, result: Record<string, unknown>): Promise<boolean> {
-    return this.finish(run, {
-      status: JobStatus.DONE,
-      result: result as Prisma.InputJsonObject,
-    });
+    return this.finishDone(run, { result: result as Prisma.InputJsonObject });
   }
 
   /** Ends the job without a draft and gives the reading back to the user. */
   fail(run: Run, problem: ParseProblem): Promise<boolean> {
-    return this.finish(run, { status: JobStatus.FAILED, problem });
-  }
-
-  /** Puts the job back for one more attempt, after a pause. */
-  async retry({ id, attempts }: Run): Promise<void> {
-    await this.prisma.job.updateMany({
-      where: { id, attempts, status: JobStatus.RUNNING },
-      data: {
-        status: JobStatus.QUEUED,
-        lockedUntil: new Date(Date.now() + RETRY_DELAY_MS),
-      },
-    });
-  }
-
-  private finish(
-    { id, attempts }: Run,
-    outcome: Prisma.JobUpdateManyMutationInput,
-  ): Promise<boolean> {
-    return this.prisma.$transaction(async (tx) => {
-      const { count } = await tx.job.updateMany({
-        where: { id, attempts, status: { in: ACTIVE } },
-        data: {
-          ...outcome,
-          file: null,
-          lockedUntil: null,
-          finishedAt: new Date(),
-        },
-      });
-      if (count === 0) return false;
-      if (outcome.status === JobStatus.FAILED) {
-        const { createdById, limitsId, usePeriodStart } =
-          await tx.job.findUniqueOrThrow({
-            where: { id },
-            select: { createdById: true, limitsId: true, usePeriodStart: true },
-          });
-        await this.entitlements.giveBack(tx, {
-          limitsId: limitsId ?? createdById,
-          metric: 'parses',
-          periodStart: usePeriodStart,
-        });
-      }
-      return true;
-    });
-  }
-
-  /**
-   * Fails the jobs nobody will take any more and deletes what was kept long
-   * enough. Safe to run in two containers at once. Returns the failed ones.
-   */
-  async cleanUp(): Promise<number> {
-    const now = Date.now();
-    const lost = await this.prisma.job.findMany({
-      where: {
-        type: TYPE,
-        status: { in: ACTIVE },
-        AND: [
-          {
-            OR: [{ lockedUntil: null }, { lockedUntil: { lt: new Date(now) } }],
-          },
-          {
-            OR: [
-              { attempts: { gte: ATTEMPTS_MAX } },
-              { createdAt: { lt: new Date(now - WAIT_MAX_MS) } },
-            ],
-          },
-        ],
-      },
-      select: { id: true, attempts: true },
-    });
-    let failed = 0;
-    for (const job of lost) {
-      if (await this.fail(job, 'FAILED')) failed += 1;
-    }
-    await this.prisma.job.deleteMany({
-      where: {
-        type: TYPE,
-        status: { in: OVER },
-        finishedAt: { lt: new Date(now - RESULT_KEPT_MS) },
-      },
-    });
-    return failed;
+    return this.finishFailed(run, problem);
   }
 }

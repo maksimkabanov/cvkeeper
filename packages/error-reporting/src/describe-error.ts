@@ -38,6 +38,7 @@ const SAFE_MESSAGES = [
   /^Printing took too long, try again$/,
   /^Too many documents are being printed, try again shortly$/,
   /^The operation was aborted due to timeout$/,
+  /^Gave up prints nobody finished$/,
   /^Chromium exited$/,
   // The same mistakes as Firefox and Safari word them
   /^[\w$.]{1,80} is (undefined|null)$/,

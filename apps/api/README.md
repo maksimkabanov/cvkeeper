@@ -13,8 +13,9 @@ The core API: profiles (JSON Resume documents) and resumes. NestJS, Prisma, Post
 - **Limits.** One service, `Entitlements`, knows what a user may do, so plans can be added in one place; today everyone
   has the same limits, such as 10 profiles. A check takes an advisory lock per user first, so parallel requests cannot
   pass a limit together. A limit over time counts from the first use, not from the start of a calendar week or month.
-- **PDFs.** The user asks `api`, which counts the PDF (20 in 30 days) and then has `renderer` print it. The use is given
-  back when no PDF comes out. If `api` crashes in the middle of a print, that use is lost.
+- **PDFs.** The user asks `api`, which counts the PDF (20 in 30 days) and puts it into a queue in the same transaction.
+  Two are printed at a time by `renderer`, one of a user at a time. A print that fails is tried once more, then the use
+  is given back; one whose container crashed is taken over by another. The PDF waits an hour for the user.
 - **Reading a resume file.** A PDF goes to a Claude model, which answers in a fixed JSON format; the result is a draft the
   user checks before saving. Three files in 30 days per user; a failed reading is
   given back, but at most three files a day reach the model. As an account costs only an email, the whole service also
@@ -41,7 +42,7 @@ The core API: profiles (JSON Resume documents) and resumes. NestJS, Prisma, Post
 | Optimistic versions instead of locks | Editing takes minutes; a lock would outlive a closed tab | The user has to settle a conflict |
 | Cursors instead of page numbers | Stable while items are added, fast at any depth | No jump to page N |
 | A language model in the cloud reads resume files | Any layout and language, a fraction of a cent per file | The file leaves the server; a model can misread |
-| A queue in a Postgres table, not Redis or RabbitMQ | Joins the transaction that counts the reading; no other service on a server with 8 GB | Workers poll every 2 seconds; not for thousands of jobs a second |
+| A queue in a Postgres table, not Redis or RabbitMQ | Joins the transaction that counts the reading or the print; no other service on a server with 8 GB | Workers poll every 2 seconds; not for thousands of jobs a second |
 | Files wait in the database, not on a disk | Both containers of a deploy see them; deleted with the job | Up to 500 MB there when the queue is full |
 | Raw SQL for the summary list | Prisma cannot select parts of a JSON column | One query to maintain by hand |
 
@@ -55,4 +56,4 @@ DATABASE_URL=postgresql://... pnpm --filter api test:e2e
 ```
 
 It listens on port 3002, with Swagger at `/docs`. The HTTP tests boot the real application with an in-memory stand-in for
-Prisma; the e2e tests run the queue against a real Postgres. Conventions for changing the code are in [`AGENTS.md`](AGENTS.md).
+Prisma; the e2e tests run the queues against a real Postgres. Conventions for changing the code are in [`AGENTS.md`](AGENTS.md).

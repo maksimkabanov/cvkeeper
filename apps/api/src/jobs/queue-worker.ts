@@ -1,0 +1,92 @@
+import { Logger, OnModuleDestroy } from '@nestjs/common';
+import { reportError } from '@repo/error-reporting';
+
+/** Finds what `wake` does not tell: retries and jobs of another container. */
+const POLL_MS = 2_000;
+
+const CLEAN_UP_MS = 60_000;
+
+/**
+ * Runs the jobs of one queue inside the api process. `main.ts` starts it, so
+ * tests and the Swagger generation have no work in the background.
+ */
+export abstract class QueueWorker implements OnModuleDestroy {
+  protected readonly logger = new Logger(this.constructor.name);
+  private readonly sleeping = new Set<() => void>();
+  private loops: Promise<void>[] = [];
+  private cleaning?: NodeJS.Timeout;
+  private stopping = false;
+
+  /** `operation` names the queue in the error reports. */
+  protected constructor(
+    private readonly operation: string,
+    private readonly concurrency: number,
+  ) {}
+
+  /** Runs one job. False when none waits. */
+  abstract runNext(): Promise<boolean>;
+
+  /** Gives up lost jobs and deletes old ones, once a minute. */
+  protected abstract cleanQueue(): Promise<void>;
+
+  /** Whether jobs are taken; the queue is cleaned in any case. */
+  protected get enabled(): boolean {
+    return true;
+  }
+
+  start(): void {
+    if (this.cleaning || this.stopping) return;
+    this.cleaning = setInterval(() => void this.cleanUp(), CLEAN_UP_MS);
+    void this.cleanUp();
+    if (!this.enabled) return;
+    this.loops = Array.from({ length: this.concurrency }, () => this.loop());
+  }
+
+  /** Tells that a job was added, so it does not wait for the next poll. */
+  wake(): void {
+    for (const wakeUp of [...this.sleeping]) wakeUp();
+  }
+
+  /** On a deploy: takes no more jobs and finishes the running ones. */
+  async onModuleDestroy(): Promise<void> {
+    this.stopping = true;
+    clearInterval(this.cleaning);
+    this.wake();
+    await Promise.all(this.loops);
+  }
+
+  private async loop(): Promise<void> {
+    while (!this.stopping) {
+      let worked = false;
+      try {
+        worked = await this.runNext();
+      } catch (error) {
+        this.logger.error('The queue failed', error);
+        reportError(error, { operation: this.operation });
+      }
+      if (!worked) await this.sleep();
+    }
+  }
+
+  private sleep(): Promise<void> {
+    if (this.stopping) return Promise.resolve();
+    return new Promise((resolve) => {
+      const wakeUp = () => {
+        clearTimeout(timer);
+        this.sleeping.delete(wakeUp);
+        resolve();
+      };
+      const timer = setTimeout(wakeUp, POLL_MS);
+      this.sleeping.add(wakeUp);
+    });
+  }
+
+  private async cleanUp(): Promise<void> {
+    try {
+      await this.cleanQueue();
+    } catch (error) {
+      this.logger.error('Cleaning the queue failed', error);
+      reportError(error, { operation: `clean-${this.operation}` });
+    }
+  }
+}

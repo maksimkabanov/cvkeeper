@@ -78,11 +78,16 @@ services:
       - JWT_PUBLIC_KEY=${JWT_PUBLIC_KEY:?JWT_PUBLIC_KEY is required}
       # Prints the PDFs that api counts
       - RENDERER_INTERNAL_URL=http://renderer:3004
+      # The secret with which api asks renderer for PDFs
+      - RENDERER_KEY=${RENDERER_KEY:?RENDERER_KEY is required}
       # Optional: the Claude API key that reads resume files; off while it is empty
       - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
     depends_on:
       postgres:
         condition: service_healthy
+      # Updated first on a deploy: the renderer takes the api of the previous release, not the other way round
+      renderer:
+        condition: service_started
     networks:
       - app-network
 
@@ -95,6 +100,8 @@ services:
     init: true
     environment:
       - JWT_PUBLIC_KEY=${JWT_PUBLIC_KEY:?JWT_PUBLIC_KEY is required}
+      # The secret with which api asks renderer for PDFs
+      - RENDERER_KEY=${RENDERER_KEY:?RENDERER_KEY is required}
     networks:
       - app-network
 

@@ -161,6 +161,7 @@ exports.Prisma.JobScalarFieldEnum = {
   fileName: 'fileName',
   file: 'file',
   result: 'result',
+  pdf: 'pdf',
   problem: 'problem',
   usePeriodStart: 'usePeriodStart',
   limitsId: 'limitsId',
@@ -201,7 +202,8 @@ exports.Prisma.JsonNullValueFilter = {
   AnyNull: Prisma.AnyNull
 };
 exports.JobType = exports.$Enums.JobType = {
-  PARSE: 'PARSE'
+  PARSE: 'PARSE',
+  PRINT: 'PRINT'
 };
 
 exports.JobStatus = exports.$Enums.JobStatus = {

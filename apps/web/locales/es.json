@@ -307,7 +307,7 @@
         "paragraphs": [],
         "items": [
           "Cuenta: tu nombre, tu correo electrónico y si está confirmado. De tu contraseña, solo un hash.",
-          "Perfiles y currículums: todo lo que introduces o importas, como contactos, foto, experiencia laboral y formación, y los ajustes de tus currículums. Un PDF que importes se guarda solo hasta que se lee, y su nombre y el texto leído, hasta que los guardes como perfil o los elimines.",
+          "Perfiles y currículums: todo lo que introduces o importas, como contactos, foto, experiencia laboral y formación, y los ajustes de tus currículums. Un PDF que importes se guarda solo hasta que se lee, y su nombre y el texto leído, hasta que los guardes como perfil o los elimines. Cuando imprimes un currículum, se guarda una copia hasta que se imprime, y el PDF terminado, alrededor de una hora.",
           "Sesiones y códigos de un solo uso enviados por correo, en forma de hash y con sus fechas. Mientras cambias tu email, la nueva dirección se guarda junto a su código.",
           "Solicitudes de un plan de pago, si dejas alguna: el plan, el precio mostrado, la fecha y si llegaste por un límite o desde la página Cuenta.",
           "Registros técnicos: la hora, la dirección solicitada, el resultado y el tipo de navegador de las peticiones, y los errores. Las direcciones IP sirven para limitar los intentos de acceso; nuestro servicio de acceso las mantiene en memoria alrededor de un minuto."
@@ -338,7 +338,7 @@
           "Pueden tratar datos fuera del Espacio Económico Europeo, también en Estados Unidos. Las garantías que exige el RGPD, como las cláusulas contractuales tipo de la Comisión Europea, forman parte de sus condiciones de tratamiento de datos. También podemos tener que comunicar datos cuando la ley lo exija."
         ],
         "items": [
-          "Contabo: gestiona ese servidor, así que todo lo que guardamos está en sus discos. Además guarda copias diarias del servidor completo durante 10 días para restaurarlo tras un fallo; hasta que caducan, contienen los datos que hayas eliminado, también un PDF importado.",
+          "Contabo: gestiona ese servidor, así que todo lo que guardamos está en sus discos. Además guarda copias diarias del servidor completo durante 10 días para restaurarlo tras un fallo; hasta que caducan, contienen los datos que hayas eliminado, también un PDF importado o impreso.",
           "Cloudflare: todo el tráfico entre tu navegador y nuestro servidor pasa por su red, que además protege el sitio de ataques. También guarda nuestras copias de seguridad en la Unión Europea, cifradas de modo que no puede leerlas.",
           "Cloudflare Turnstile: cuando abres el formulario de registro, comprueba que no eres un bot. Para ello Cloudflare recibe tu dirección IP y datos técnicos de tu navegador. Nosotros solo recibimos el resultado.",
           "Resend: entrega los códigos de registro, por lo que recibe tu dirección y el texto de ese mensaje. Los demás correos salen de nuestro propio servidor de correo directamente al tuyo.",
@@ -367,7 +367,7 @@
       {
         "title": "Cuánto tiempo los conservamos",
         "paragraphs": [
-          "Conservamos tus datos hasta que los elimines o elimines tu cuenta. Puedes eliminarla en la página Cuenta del espacio de trabajo: la cuenta, los perfiles, los currículums y las solicitudes de planes de pago se borran al momento, o en unos minutos si una parte del servicio no está disponible. Para retirar solo la solicitud de un plan, escribe a {email}. Las sesiones y los códigos de correo se eliminan en unos dos días desde que dejan de funcionar. Un PDF importado se elimina en cuanto se lee, normalmente en unos minutos y como máximo en un día aproximadamente; el texto leído, si no lo guardas, a los 7 días. Ninguno de los dos llega a nuestras copias de seguridad, solo a las copias del servidor que Contabo guarda durante 10 días.",
+          "Conservamos tus datos hasta que los elimines o elimines tu cuenta. Puedes eliminarla en la página Cuenta del espacio de trabajo: la cuenta, los perfiles, los currículums y las solicitudes de planes de pago se borran al momento, o en unos minutos si una parte del servicio no está disponible. Para retirar solo la solicitud de un plan, escribe a {email}. Las sesiones y los códigos de correo se eliminan en unos dos días desde que dejan de funcionar. Un PDF importado se elimina en cuanto se lee, normalmente en unos minutos y como máximo en un día aproximadamente; el texto leído, si no lo guardas, a los 7 días. La copia del currículum que imprimes se elimina en cuanto se imprime, y el PDF terminado, al cabo de una hora aproximadamente. Nada de esto llega a nuestras copias de seguridad, solo a las copias del servidor que Contabo guarda durante 10 días.",
           "Después queda:",
           "Si no confirmas tu correo después de registrarte, eliminamos la cuenta en un plazo aproximado de ocho días."
         ],

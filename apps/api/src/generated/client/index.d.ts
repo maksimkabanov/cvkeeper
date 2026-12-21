@@ -42,7 +42,7 @@ export type ProfileData = $Result.DefaultSelection<Prisma.$ProfileDataPayload>
 export type Resume = $Result.DefaultSelection<Prisma.$ResumePayload>
 /**
  * Model Job
- * Work done in the background by `api`, see src/resume-import/parse-queue.ts.
+ * Work done in the background by `api`, see src/jobs/job-queue.ts.
  * The table is left out of the backups (deploy/docker-compose.yml), as it
  * holds files for a short time.
  */
@@ -53,7 +53,8 @@ export type Job = $Result.DefaultSelection<Prisma.$JobPayload>
  */
 export namespace $Enums {
   export const JobType: {
-  PARSE: 'PARSE'
+  PARSE: 'PARSE',
+  PRINT: 'PRINT'
 };
 
 export type JobType = (typeof JobType)[keyof typeof JobType]
@@ -5776,6 +5777,7 @@ export namespace Prisma {
     status: $Enums.JobStatus | null
     fileName: string | null
     file: Bytes | null
+    pdf: Bytes | null
     problem: string | null
     usePeriodStart: Date | null
     limitsId: string | null
@@ -5792,6 +5794,7 @@ export namespace Prisma {
     status: $Enums.JobStatus | null
     fileName: string | null
     file: Bytes | null
+    pdf: Bytes | null
     problem: string | null
     usePeriodStart: Date | null
     limitsId: string | null
@@ -5809,6 +5812,7 @@ export namespace Prisma {
     fileName: number
     file: number
     result: number
+    pdf: number
     problem: number
     usePeriodStart: number
     limitsId: number
@@ -5835,6 +5839,7 @@ export namespace Prisma {
     status?: true
     fileName?: true
     file?: true
+    pdf?: true
     problem?: true
     usePeriodStart?: true
     limitsId?: true
@@ -5851,6 +5856,7 @@ export namespace Prisma {
     status?: true
     fileName?: true
     file?: true
+    pdf?: true
     problem?: true
     usePeriodStart?: true
     limitsId?: true
@@ -5868,6 +5874,7 @@ export namespace Prisma {
     fileName?: true
     file?: true
     result?: true
+    pdf?: true
     problem?: true
     usePeriodStart?: true
     limitsId?: true
@@ -5972,6 +5979,7 @@ export namespace Prisma {
     fileName: string
     file: Bytes | null
     result: JsonValue | null
+    pdf: Bytes | null
     problem: string | null
     usePeriodStart: Date
     limitsId: string | null
@@ -6008,6 +6016,7 @@ export namespace Prisma {
     fileName?: boolean
     file?: boolean
     result?: boolean
+    pdf?: boolean
     problem?: boolean
     usePeriodStart?: boolean
     limitsId?: boolean
@@ -6026,6 +6035,7 @@ export namespace Prisma {
     fileName?: boolean
     file?: boolean
     result?: boolean
+    pdf?: boolean
     problem?: boolean
     usePeriodStart?: boolean
     limitsId?: boolean
@@ -6044,6 +6054,7 @@ export namespace Prisma {
     fileName?: boolean
     file?: boolean
     result?: boolean
+    pdf?: boolean
     problem?: boolean
     usePeriodStart?: boolean
     limitsId?: boolean
@@ -6062,6 +6073,7 @@ export namespace Prisma {
     fileName?: boolean
     file?: boolean
     result?: boolean
+    pdf?: boolean
     problem?: boolean
     usePeriodStart?: boolean
     limitsId?: boolean
@@ -6072,7 +6084,7 @@ export namespace Prisma {
     finishedAt?: boolean
   }
 
-  export type JobOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "type" | "status" | "fileName" | "file" | "result" | "problem" | "usePeriodStart" | "limitsId" | "attempts" | "lockedUntil" | "createdById" | "createdAt" | "finishedAt", ExtArgs["result"]["job"]>
+  export type JobOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "type" | "status" | "fileName" | "file" | "result" | "pdf" | "problem" | "usePeriodStart" | "limitsId" | "attempts" | "lockedUntil" | "createdById" | "createdAt" | "finishedAt", ExtArgs["result"]["job"]>
   export type JobInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     createdBy?: boolean | UserDefaultArgs<ExtArgs>
   }
@@ -6094,13 +6106,19 @@ export namespace Prisma {
       status: $Enums.JobStatus
       fileName: string
       /**
-       * The uploaded file, removed as soon as the job is over.
+       * What the job works on, removed as soon as it is over: the uploaded file
+       * of a PARSE, the request to the renderer (JSON) of a PRINT.
        */
       file: Prisma.Bytes | null
       /**
-       * What was read, kept until the user saves it or it expires.
+       * What was read, kept until the user saves it or it expires. Of a PRINT:
+       * `{ disposition }`, the `Content-Disposition` of its PDF.
        */
       result: Prisma.JsonValue | null
+      /**
+       * The printed PDF, kept for an hour.
+       */
+      pdf: Prisma.Bytes | null
       /**
        * Why the job failed: a code, never a text of the file.
        */
@@ -6557,6 +6575,7 @@ export namespace Prisma {
     readonly fileName: FieldRef<"Job", 'String'>
     readonly file: FieldRef<"Job", 'Bytes'>
     readonly result: FieldRef<"Job", 'Json'>
+    readonly pdf: FieldRef<"Job", 'Bytes'>
     readonly problem: FieldRef<"Job", 'String'>
     readonly usePeriodStart: FieldRef<"Job", 'DateTime'>
     readonly limitsId: FieldRef<"Job", 'String'>
@@ -7051,6 +7070,7 @@ export namespace Prisma {
     fileName: 'fileName',
     file: 'file',
     result: 'result',
+    pdf: 'pdf',
     problem: 'problem',
     usePeriodStart: 'usePeriodStart',
     limitsId: 'limitsId',
@@ -7484,6 +7504,7 @@ export namespace Prisma {
     fileName?: StringFilter<"Job"> | string
     file?: BytesNullableFilter<"Job"> | Bytes | null
     result?: JsonNullableFilter<"Job">
+    pdf?: BytesNullableFilter<"Job"> | Bytes | null
     problem?: StringNullableFilter<"Job"> | string | null
     usePeriodStart?: DateTimeFilter<"Job"> | Date | string
     limitsId?: StringNullableFilter<"Job"> | string | null
@@ -7502,6 +7523,7 @@ export namespace Prisma {
     fileName?: SortOrder
     file?: SortOrderInput | SortOrder
     result?: SortOrderInput | SortOrder
+    pdf?: SortOrderInput | SortOrder
     problem?: SortOrderInput | SortOrder
     usePeriodStart?: SortOrder
     limitsId?: SortOrderInput | SortOrder
@@ -7523,6 +7545,7 @@ export namespace Prisma {
     fileName?: StringFilter<"Job"> | string
     file?: BytesNullableFilter<"Job"> | Bytes | null
     result?: JsonNullableFilter<"Job">
+    pdf?: BytesNullableFilter<"Job"> | Bytes | null
     problem?: StringNullableFilter<"Job"> | string | null
     usePeriodStart?: DateTimeFilter<"Job"> | Date | string
     limitsId?: StringNullableFilter<"Job"> | string | null
@@ -7541,6 +7564,7 @@ export namespace Prisma {
     fileName?: SortOrder
     file?: SortOrderInput | SortOrder
     result?: SortOrderInput | SortOrder
+    pdf?: SortOrderInput | SortOrder
     problem?: SortOrderInput | SortOrder
     usePeriodStart?: SortOrder
     limitsId?: SortOrderInput | SortOrder
@@ -7566,6 +7590,7 @@ export namespace Prisma {
     fileName?: StringWithAggregatesFilter<"Job"> | string
     file?: BytesNullableWithAggregatesFilter<"Job"> | Bytes | null
     result?: JsonNullableWithAggregatesFilter<"Job">
+    pdf?: BytesNullableWithAggregatesFilter<"Job"> | Bytes | null
     problem?: StringNullableWithAggregatesFilter<"Job"> | string | null
     usePeriodStart?: DateTimeWithAggregatesFilter<"Job"> | Date | string
     limitsId?: StringNullableWithAggregatesFilter<"Job"> | string | null
@@ -7834,6 +7859,7 @@ export namespace Prisma {
     fileName: string
     file?: Bytes | null
     result?: NullableJsonNullValueInput | InputJsonValue
+    pdf?: Bytes | null
     problem?: string | null
     usePeriodStart: Date | string
     limitsId?: string | null
@@ -7851,6 +7877,7 @@ export namespace Prisma {
     fileName: string
     file?: Bytes | null
     result?: NullableJsonNullValueInput | InputJsonValue
+    pdf?: Bytes | null
     problem?: string | null
     usePeriodStart: Date | string
     limitsId?: string | null
@@ -7868,6 +7895,7 @@ export namespace Prisma {
     fileName?: StringFieldUpdateOperationsInput | string
     file?: NullableBytesFieldUpdateOperationsInput | Bytes | null
     result?: NullableJsonNullValueInput | InputJsonValue
+    pdf?: NullableBytesFieldUpdateOperationsInput | Bytes | null
     problem?: NullableStringFieldUpdateOperationsInput | string | null
     usePeriodStart?: DateTimeFieldUpdateOperationsInput | Date | string
     limitsId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -7885,6 +7913,7 @@ export namespace Prisma {
     fileName?: StringFieldUpdateOperationsInput | string
     file?: NullableBytesFieldUpdateOperationsInput | Bytes | null
     result?: NullableJsonNullValueInput | InputJsonValue
+    pdf?: NullableBytesFieldUpdateOperationsInput | Bytes | null
     problem?: NullableStringFieldUpdateOperationsInput | string | null
     usePeriodStart?: DateTimeFieldUpdateOperationsInput | Date | string
     limitsId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -7902,6 +7931,7 @@ export namespace Prisma {
     fileName: string
     file?: Bytes | null
     result?: NullableJsonNullValueInput | InputJsonValue
+    pdf?: Bytes | null
     problem?: string | null
     usePeriodStart: Date | string
     limitsId?: string | null
@@ -7919,6 +7949,7 @@ export namespace Prisma {
     fileName?: StringFieldUpdateOperationsInput | string
     file?: NullableBytesFieldUpdateOperationsInput | Bytes | null
     result?: NullableJsonNullValueInput | InputJsonValue
+    pdf?: NullableBytesFieldUpdateOperationsInput | Bytes | null
     problem?: NullableStringFieldUpdateOperationsInput | string | null
     usePeriodStart?: DateTimeFieldUpdateOperationsInput | Date | string
     limitsId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -7935,6 +7966,7 @@ export namespace Prisma {
     fileName?: StringFieldUpdateOperationsInput | string
     file?: NullableBytesFieldUpdateOperationsInput | Bytes | null
     result?: NullableJsonNullValueInput | InputJsonValue
+    pdf?: NullableBytesFieldUpdateOperationsInput | Bytes | null
     problem?: NullableStringFieldUpdateOperationsInput | string | null
     usePeriodStart?: DateTimeFieldUpdateOperationsInput | Date | string
     limitsId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -8326,6 +8358,7 @@ export namespace Prisma {
     fileName?: SortOrder
     file?: SortOrder
     result?: SortOrder
+    pdf?: SortOrder
     problem?: SortOrder
     usePeriodStart?: SortOrder
     limitsId?: SortOrder
@@ -8346,6 +8379,7 @@ export namespace Prisma {
     status?: SortOrder
     fileName?: SortOrder
     file?: SortOrder
+    pdf?: SortOrder
     problem?: SortOrder
     usePeriodStart?: SortOrder
     limitsId?: SortOrder
@@ -8362,6 +8396,7 @@ export namespace Prisma {
     status?: SortOrder
     fileName?: SortOrder
     file?: SortOrder
+    pdf?: SortOrder
     problem?: SortOrder
     usePeriodStart?: SortOrder
     limitsId?: SortOrder
@@ -9035,6 +9070,7 @@ export namespace Prisma {
     fileName: string
     file?: Bytes | null
     result?: NullableJsonNullValueInput | InputJsonValue
+    pdf?: Bytes | null
     problem?: string | null
     usePeriodStart: Date | string
     limitsId?: string | null
@@ -9051,6 +9087,7 @@ export namespace Prisma {
     fileName: string
     file?: Bytes | null
     result?: NullableJsonNullValueInput | InputJsonValue
+    pdf?: Bytes | null
     problem?: string | null
     usePeriodStart: Date | string
     limitsId?: string | null
@@ -9155,6 +9192,7 @@ export namespace Prisma {
     fileName?: StringFilter<"Job"> | string
     file?: BytesNullableFilter<"Job"> | Bytes | null
     result?: JsonNullableFilter<"Job">
+    pdf?: BytesNullableFilter<"Job"> | Bytes | null
     problem?: StringNullableFilter<"Job"> | string | null
     usePeriodStart?: DateTimeFilter<"Job"> | Date | string
     limitsId?: StringNullableFilter<"Job"> | string | null
@@ -9437,6 +9475,7 @@ export namespace Prisma {
     fileName: string
     file?: Bytes | null
     result?: NullableJsonNullValueInput | InputJsonValue
+    pdf?: Bytes | null
     problem?: string | null
     usePeriodStart: Date | string
     limitsId?: string | null
@@ -9512,6 +9551,7 @@ export namespace Prisma {
     fileName?: StringFieldUpdateOperationsInput | string
     file?: NullableBytesFieldUpdateOperationsInput | Bytes | null
     result?: NullableJsonNullValueInput | InputJsonValue
+    pdf?: NullableBytesFieldUpdateOperationsInput | Bytes | null
     problem?: NullableStringFieldUpdateOperationsInput | string | null
     usePeriodStart?: DateTimeFieldUpdateOperationsInput | Date | string
     limitsId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -9528,6 +9568,7 @@ export namespace Prisma {
     fileName?: StringFieldUpdateOperationsInput | string
     file?: NullableBytesFieldUpdateOperationsInput | Bytes | null
     result?: NullableJsonNullValueInput | InputJsonValue
+    pdf?: NullableBytesFieldUpdateOperationsInput | Bytes | null
     problem?: NullableStringFieldUpdateOperationsInput | string | null
     usePeriodStart?: DateTimeFieldUpdateOperationsInput | Date | string
     limitsId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -9544,6 +9585,7 @@ export namespace Prisma {
     fileName?: StringFieldUpdateOperationsInput | string
     file?: NullableBytesFieldUpdateOperationsInput | Bytes | null
     result?: NullableJsonNullValueInput | InputJsonValue
+    pdf?: NullableBytesFieldUpdateOperationsInput | Bytes | null
     problem?: NullableStringFieldUpdateOperationsInput | string | null
     usePeriodStart?: DateTimeFieldUpdateOperationsInput | Date | string
     limitsId?: NullableStringFieldUpdateOperationsInput | string | null

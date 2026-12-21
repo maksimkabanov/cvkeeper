@@ -94,6 +94,8 @@ model Resume {
 enum JobType {
   /// Reads a resume from a PDF into a draft.
   PARSE
+  /// Prints a resume to PDF.
+  PRINT
 }
 
 enum JobStatus {
@@ -103,7 +105,7 @@ enum JobStatus {
   FAILED
 }
 
-/// Work done in the background by `api`, see src/resume-import/parse-queue.ts.
+/// Work done in the background by `api`, see src/jobs/job-queue.ts.
 /// The table is left out of the backups (deploy/docker-compose.yml), as it
 /// holds files for a short time.
 model Job {
@@ -111,10 +113,14 @@ model Job {
   type           JobType
   status         JobStatus @default(QUEUED)
   fileName       String
-  /// The uploaded file, removed as soon as the job is over.
+  /// What the job works on, removed as soon as it is over: the uploaded file
+  /// of a PARSE, the request to the renderer (JSON) of a PRINT.
   file           Bytes?
-  /// What was read, kept until the user saves it or it expires.
+  /// What was read, kept until the user saves it or it expires. Of a PRINT:
+  /// `{ disposition }`, the `Content-Disposition` of its PDF.
   result         Json?     @db.JsonB
+  /// The printed PDF, kept for an hour.
+  pdf            Bytes?
   /// Why the job failed: a code, never a text of the file.
   problem        String?
   /// The period of the use the job was paid with, to give it back.

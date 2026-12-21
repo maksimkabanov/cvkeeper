@@ -49,18 +49,29 @@ and left out of Swagger.
 
 ## Printing
 
-- `POST /api/prints` counts the PDF (`prints`), has the renderer print it in the name of the user (their own access
-  token) and gives the use back when there is no PDF. The renderer validates the body: do not repeat its DTO here.
-- `PRINT_TIMEOUT_MS` must stay below the 60 s the gateway waits for the api.
+- Every print goes through the queue: `PrintQueue` counts it (`prints`) and holds it in the table `Job`, `PrintWorker` asks
+  the renderer with `RENDERER_KEY`, never with the token of the user, which may run out first. A print that gives no PDF
+  is given back. The renderer validates the request: do not repeat its DTO here.
+- `POST /api/prints/jobs` and its long poll are the API to use. `POST /api/prints` waits for the same queue within one
+  request, for pages of the workplace that know no jobs.
+- The request is deleted when the print ends and the PDF after `PDF_KEPT_MS`: the privacy policy promises both.
+- `PRINT_TIMEOUT_MS` must stay below `LEASE_SECONDS` of `PrintQueue` and `stop_grace_period` of
+  `deploy/docker-compose.yml`, `PDF_WAIT_MS` below the 60 s the gateway waits for the api.
+- A failed print must reach Sentry (root `AGENTS.md`, Error reports): report where the cause is known, once.
+
+## Queues
+
+- `src/jobs` holds what the queues share: `JobQueue` (retries, leases, giving a use back, clean-up) and `QueueWorker`.
+  A new kind of job extends both, gets its own `claim`, and `main.ts` starts its worker, not a module hook, so tests have
+  no work in the background. Two containers run the workers at once during a deploy.
+- Every change of a running job checks `attempts`, which tells its runs apart: without it a late worker overwrites the
+  result of the next one or gives the use back twice. After a change of a queue run the e2e tests.
+- `Job` stays out of the backups (`deploy/docker-compose.yml`), which the privacy policy promises.
 
 ## Reading resume files
 
-- A file goes through the queue: `ParseQueue` holds the state in the table `Job`, `ParseWorker` reads. `main.ts` starts the
-  worker, not a module hook, so tests have no work in the background. Two containers run it at once during a deploy.
-- Every change of a running job checks `attempts`, which tells its runs apart: without it a late worker overwrites the
-  result of the next one or gives the reading back twice. After a change of the queue run the e2e tests.
-- The file is deleted when the job ends, and `Job` stays out of the backups (`deploy/docker-compose.yml`). The privacy
-  policy promises both and the 7 days of a draft (`RESULT_KEPT_MS`).
+- A file goes through the queue: `ParseQueue` holds the state, `ParseWorker` reads (see Queues).
+- The file is deleted when the job ends. The privacy policy promises it and the 7 days of a draft (`RESULT_KEPT_MS`).
 - `src/resume-import` logs nothing of a file, its name or its text. Only `ResumeExtractor` knows the model's provider.
 - Without `ANTHROPIC_API_KEY` the feature is off; the server gets the key only once the privacy policy names Anthropic.
 - `EXTRACTION_PARTS` have only fields of `JsonResumeDto`, all required (the API limits optional ones). After changing

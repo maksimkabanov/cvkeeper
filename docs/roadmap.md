@@ -131,8 +131,7 @@ Needed only before item 8, so it waits for it.
 Limits are enforced from the first feature that needs them; payments come later (item 12). Until then a plan is
 assigned by hand. Work that lands before this item (file reading, presets) uses fixed limits, the same for everyone;
 the file reading counter is the first metric of `UsageCounter`. `Entitlements` of `api` exists already with the limits of
-Free for everyone (10 profiles, 3 parses in 30 days and 20 prints in 30 days, each from the first one). `renderer`, which has no
-database, also refuses more than 30 PDFs an hour per user: protection against floods, not a limit of a plan.
+Free for everyone (10 profiles, 3 parses in 30 days and 20 prints in 30 days, each from the first one).
 
 ```
 Plan:         code, audience (INDIVIDUAL | COMPANY), limits Json
@@ -199,7 +198,8 @@ A generic job table in the `api` database serves printing (item 5) and parsing (
 
 **Done for parsing one file** (`Job` and `src/resume-import/parse-queue.ts` of `api`): claims, leases, retries and
 clean-up. A user has one `PARSE` job at a time, so the oldest first is fair without `QueueState`, and the file waits in
-the table itself. Batches, `QueueState`, file storage and the Tasks screen are still to come; the fields below are the
+the table itself. **Done for single prints** too (`src/prints/print-queue.ts`; shared parts in
+`src/jobs`). Batches, `QueueState`, file storage and the Tasks screen are still to come; the fields below are the
 plan for them.
 
 ```
@@ -261,12 +261,14 @@ POST /api/print-batches
 - `api` builds the render request from the stored profile and template, so clients no longer send arbitrary content
   to the renderer. A job stores references (profile id, template id and version), not the data; the profile is read
   when the job runs.
-- Prints already go through `api` (`POST /api/prints`), which counts them. The gateway answers 404 to
+- **Done: single prints go through the queue** (`POST /api/prints/jobs`; a user has one running print at a time). The job
+  still holds the request the client sent, unsaved changes included, and the PDF waits in it for an hour. The routes and
+  the references above come with batches. The gateway answers 404 to
   `/api/render/pdf`, so a direct request cannot get around the limit.
 - A single print waits for its job (long poll up to ~25 s), so it feels as it does today. A batch shows on the Tasks
   screen and ends as a ZIP of PDFs in the file manager.
 - Limits: batch size and prints per month by plan (item 2); at most 200 queued jobs per account. The queue's fair
-  share replaces the places per user that the renderer counts in its memory today.
+  share has replaced the places per user that the renderer counted in its memory.
 - Only profiles the user may see can be printed (item 6).
 
 ## 6. Employees and company accounts

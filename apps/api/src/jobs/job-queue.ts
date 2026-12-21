@@ -1,0 +1,165 @@
+import type { Entitlements } from '../entitlements/entitlements.service';
+import type { FlowMetric } from '../entitlements/plans';
+import { JobStatus, type JobType, type Prisma } from '../generated/client';
+import type { PrismaService } from '../prisma.service';
+
+export const ACTIVE = [JobStatus.QUEUED, JobStatus.RUNNING];
+export const OVER = [JobStatus.DONE, JobStatus.FAILED];
+
+/** One run of a job. `attempts` tells it from a later run of the same job. */
+export type Run = { id: string; attempts: number };
+
+export type QueueRules = {
+  type: JobType;
+  /** The limit a job is paid with; a failed job gives its use back. */
+  metric: FlowMetric;
+  /** How often a job is run when it is not to blame for the failure. */
+  attemptsMax: number;
+  /** The pause before the next attempt. */
+  retryDelayMs: number;
+  /** A job nobody could finish for so long is given up. */
+  waitMaxMs: number;
+  /** How long a job that is over is kept. */
+  keptMs: number;
+};
+
+/**
+ * What the queues in the table `Job` share: a table, so work survives a
+ * restart and the two containers of a deploy share it. How jobs are added and
+ * claimed is up to each queue.
+ */
+export abstract class JobQueue {
+  protected constructor(
+    protected readonly prisma: PrismaService,
+    protected readonly entitlements: Entitlements,
+    private readonly rules: QueueRules,
+  ) {}
+
+  /** Forgets a job that is over. False when there is none. */
+  async dismiss(userId: string, id: string): Promise<boolean> {
+    const { type } = this.rules;
+    const { count } = await this.prisma.job.deleteMany({
+      where: { id, createdById: userId, type, status: { in: OVER } },
+    });
+    return count > 0;
+  }
+
+  /** Puts the job back for one more attempt, after a pause. */
+  async retry({ id, attempts }: Run): Promise<void> {
+    await this.prisma.job.updateMany({
+      where: { id, attempts, status: JobStatus.RUNNING },
+      data: {
+        status: JobStatus.QUEUED,
+        lockedUntil: new Date(Date.now() + this.rules.retryDelayMs),
+      },
+    });
+  }
+
+  /**
+   * Fails the jobs nobody will take any more and deletes what was kept long
+   * enough. Safe to run in two containers at once. Returns the failed ones.
+   */
+  async cleanUp(): Promise<number> {
+    const { type, attemptsMax, waitMaxMs, keptMs } = this.rules;
+    const now = Date.now();
+    const lost = await this.prisma.job.findMany({
+      where: {
+        type,
+        status: { in: ACTIVE },
+        AND: [
+          {
+            OR: [{ lockedUntil: null }, { lockedUntil: { lt: new Date(now) } }],
+          },
+          {
+            OR: [
+              { attempts: { gte: attemptsMax } },
+              { createdAt: { lt: new Date(now - waitMaxMs) } },
+            ],
+          },
+        ],
+      },
+      select: { id: true, attempts: true },
+    });
+    let failed = 0;
+    for (const { id, attempts } of lost) {
+      if (await this.finishFailed({ id, attempts }, 'FAILED')) failed += 1;
+    }
+    await this.prisma.job.deleteMany({
+      where: {
+        type,
+        status: { in: OVER },
+        finishedAt: { lt: new Date(now - keptMs) },
+      },
+    });
+    return failed;
+  }
+
+  protected countActive(tx: Prisma.TransactionClient): Promise<number> {
+    return tx.job.count({
+      where: { type: this.rules.type, status: { in: ACTIVE } },
+    });
+  }
+
+  /** The place of a waiting job, from 1. */
+  protected async positionOf(createdAt: Date, id: string): Promise<number> {
+    const before = await this.prisma.job.count({
+      where: {
+        type: this.rules.type,
+        status: JobStatus.QUEUED,
+        OR: [{ createdAt: { lt: createdAt } }, { createdAt, id: { lt: id } }],
+      },
+    });
+    return before + 1;
+  }
+
+  protected finishDone(
+    run: Run,
+    outcome: Pick<Prisma.JobUpdateManyMutationInput, 'result' | 'pdf'>,
+  ): Promise<boolean> {
+    return this.finish(run, { ...outcome, status: JobStatus.DONE });
+  }
+
+  /** Without `attempts` it ends the job whichever run has it. */
+  protected finishFailed(
+    run: Pick<Run, 'id'> & Partial<Run>,
+    problem: string,
+  ): Promise<boolean> {
+    return this.finish(run, { status: JobStatus.FAILED, problem });
+  }
+
+  /** Ends a job once: false when the run had lost it or it was over. */
+  private finish(
+    { id, attempts }: Pick<Run, 'id'> & Partial<Run>,
+    outcome: Prisma.JobUpdateManyMutationInput,
+  ): Promise<boolean> {
+    return this.prisma.$transaction(async (tx) => {
+      const { count } = await tx.job.updateMany({
+        where: {
+          id,
+          ...(attempts !== undefined && { attempts }),
+          status: { in: ACTIVE },
+        },
+        data: {
+          ...outcome,
+          file: null,
+          lockedUntil: null,
+          finishedAt: new Date(),
+        },
+      });
+      if (count === 0) return false;
+      if (outcome.status === JobStatus.FAILED) {
+        const { createdById, limitsId, usePeriodStart } =
+          await tx.job.findUniqueOrThrow({
+            where: { id },
+            select: { createdById: true, limitsId: true, usePeriodStart: true },
+          });
+        await this.entitlements.giveBack(tx, {
+          limitsId: limitsId ?? createdById,
+          metric: this.rules.metric,
+          periodStart: usePeriodStart,
+        });
+      }
+      return true;
+    });
+  }
+}

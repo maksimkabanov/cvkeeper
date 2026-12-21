@@ -72,3 +72,24 @@ export function getJwtPrivateKey(): string {
   }
   return pem;
 }
+
+export const RENDERER_KEY_ENV = "RENDERER_KEY";
+const RENDERER_KEY_MIN_LENGTH = 32;
+const DEVELOPMENT_RENDERER_KEY = "renderer-key-of-a-developer-machine";
+
+/**
+ * The secret with which `api` asks `renderer` for a PDF, outside any request
+ * of a user. Required in production; elsewhere both sides share a default, as
+ * the renderer of a developer machine guards nothing.
+ */
+export function getRendererKey(env: NodeJS.ProcessEnv = process.env): string {
+  const key = env[RENDERER_KEY_ENV]?.trim();
+  if (!key && env.NODE_ENV !== "production") return DEVELOPMENT_RENDERER_KEY;
+  if (!key || key.length < RENDERER_KEY_MIN_LENGTH) {
+    throw invalidKey(
+      RENDERER_KEY_ENV,
+      `must hold at least ${RENDERER_KEY_MIN_LENGTH} characters in production`,
+    );
+  }
+  return key;
+}

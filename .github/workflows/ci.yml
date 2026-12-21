@@ -74,7 +74,7 @@ jobs:
         run: pnpm test
 
       - name: E2E tests of api
-        # The queue of resume files against a real Postgres: locks and leases cannot be checked with a stand-in.
+        # The queues of resume files and prints against a real Postgres: locks and leases cannot be checked with a stand-in.
         run: pnpm --filter api db:migrate && pnpm --filter api test:e2e
 
       - name: Check the deploy compose file
@@ -87,6 +87,7 @@ jobs:
           JWT_PUBLIC_KEY: ci
           JWT_PRIVATE_KEY: ci
           JWT_REFRESH_SECRET: ci
+          RENDERER_KEY: ci
           TUNNEL_TOKEN: ci
           SMTP_HOST: ci
           SMTP_USER: ci
