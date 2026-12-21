@@ -371,6 +371,10 @@ export function ProfilesPage() {
         {/* An empty list offers the same actions in its panel */}
         {profiles?.length !== 0 && (
           <Group gap="xs">
+            {/* Stays while the server arranges the list anew */}
+            {(profiles ? profiles.length > 1 : rearranged) && (
+              <ArrangeControls value={arrangement} onChange={arrange} />
+            )}
             {profiles && (
               <Button
                 variant="default"
@@ -404,11 +408,6 @@ export function ProfilesPage() {
           </Group>
         )}
       </Group>
-
-      {/* Stays while the server arranges the list anew */}
-      {(profiles ? profiles.length > 1 : rearranged) && (
-        <ArrangeControls value={arrangement} onChange={arrange} />
-      )}
 
       {failed ? (
         <Alert color="red" title={tr("profiles.loadFailed")}>
