@@ -49,6 +49,14 @@ lifetimes are constants next to the code that applies them (`token-lifetimes.ts`
   `@UseGuards(CommonJwtAuthGuard, AdminGuard)` (`src/admin`); the guard reads the role from the database on every request,
   not from the token, so taking it away works at once. The role is never sent in an answer about the account.
 - The admin sees only accounts that are not deleted, and only what `AdminUserDto` lists.
+- A list for the admin is paged with `admin/paging.ts`.
+
+## Plans
+
+- Prices are in `src/plans/plans.ts` only; the workplace reads them from `GET /api/auth/plan-requests`. The site's FAQ
+  repeats them with what the plans promise (`plans` of the workplace's texts): change all of them together, in every
+  language.
+- A `PlanRequest` keeps the price of its day: never update it when a price changes.
 
 ## Email codes
 

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { Alert, Button, Center, Group, Loader, Modal, Paper, Stack, Text } from "@mantine/core";
 import { FileDown } from "lucide-react";
+import { usePlanOffer } from "../../plans/offer-context";
 import { useProfileT } from "../../profile-data/i18n";
 import { templateCatalog, type PrintRequest } from "../api";
 import { profilePdfName } from "../model/file-name";
@@ -40,8 +41,9 @@ export function PrintDialog({
   picker?: ReactNode;
   nothingToPrint?: ReactNode;
 }) {
+  const { offering } = usePlanOffer();
   return (
-    <Modal.Root opened={opened} onClose={onClose} fullScreen>
+    <Modal.Root opened={opened} onClose={onClose} closeOnEscape={!offering} fullScreen>
       <Modal.Content>
         {/* Inside the content, so each opening starts from the stored choice */}
         <PrintForm source={source} picker={picker} nothingToPrint={nothingToPrint} />

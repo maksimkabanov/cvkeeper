@@ -100,3 +100,35 @@ model AccountDeletion {
   userId      String   @id
   requestedAt DateTime @default(now())
 }
+
+/// Paid plans people can ask for. None is on sale yet.
+enum PlanCode {
+  PLUS
+  AI
+}
+
+/// Where the plans were shown when the person asked for one.
+enum PlanRequestSource {
+  /// The limit of profiles was reached.
+  PROFILES
+  /// The limit of files to read was reached.
+  PARSES
+  /// The limit of PDFs was reached.
+  PRINTS
+  /// Opened from the account page.
+  ACCOUNT
+}
+
+/// Someone wants a paid plan and waits for an email about it (see src/plans).
+model PlanRequest {
+  id         String            @id @default(cuid())
+  userId     String
+  plan       PlanCode
+  /// A month with VAT, in euro cents, as shown when the person asked.
+  priceCents Int
+  source     PlanRequestSource
+  createdAt  DateTime          @default(now())
+
+  @@unique([userId, plan])
+  @@index([createdAt(sort: Desc), id(sort: Desc)])
+}

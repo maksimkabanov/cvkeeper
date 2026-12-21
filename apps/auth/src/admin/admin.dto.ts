@@ -11,36 +11,27 @@ import {
 
 import { User } from '../generated/dto/user';
 
-/** Accounts in a page when the client names no `limit`. */
-export const USERS_PAGE_DEFAULT = 50;
-/** Most accounts a client may ask for in one page. */
-export const USERS_PAGE_MAX = 100;
+/** Items in a page when the client names no `limit`. */
+export const ADMIN_PAGE_DEFAULT = 50;
+/** Most items a client may ask for in one page. */
+export const ADMIN_PAGE_MAX = 100;
 /** Longest search text: more than any name or email needs. */
 export const USERS_SEARCH_MAX_LENGTH = 200;
 const CURSOR_MAX_LENGTH = 200;
 
-/** `?search=&limit=&cursor=` of the list of accounts. */
-export class UsersQueryDto {
-  @ApiPropertyOptional({
-    maxLength: USERS_SEARCH_MAX_LENGTH,
-    description: 'Part of the name or the email, in any case',
-  })
-  @IsOptional()
-  @IsString()
-  @MaxLength(USERS_SEARCH_MAX_LENGTH)
-  search?: string;
-
+/** `?limit=&cursor=` of a list for the admin. */
+export class AdminPageQueryDto {
   @ApiPropertyOptional({
     minimum: 1,
-    maximum: USERS_PAGE_MAX,
-    default: USERS_PAGE_DEFAULT,
-    description: 'Most accounts to return',
+    maximum: ADMIN_PAGE_MAX,
+    default: ADMIN_PAGE_DEFAULT,
+    description: 'Most items to return',
   })
   @IsOptional()
   @Type(() => Number)
   @IsInt()
   @Min(1)
-  @Max(USERS_PAGE_MAX)
+  @Max(ADMIN_PAGE_MAX)
   limit?: number;
 
   @ApiPropertyOptional({
@@ -51,6 +42,18 @@ export class UsersQueryDto {
   @IsString()
   @MaxLength(CURSOR_MAX_LENGTH)
   cursor?: string;
+}
+
+/** `?search=&limit=&cursor=` of the list of accounts. */
+export class UsersQueryDto extends AdminPageQueryDto {
+  @ApiPropertyOptional({
+    maxLength: USERS_SEARCH_MAX_LENGTH,
+    description: 'Part of the name or the email, in any case',
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(USERS_SEARCH_MAX_LENGTH)
+  search?: string;
 }
 
 /** What the admin sees of an account. */

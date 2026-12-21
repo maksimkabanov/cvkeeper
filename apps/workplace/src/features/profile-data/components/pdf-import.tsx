@@ -14,6 +14,8 @@ import {
 import { notifications } from "@mantine/notifications";
 import { FileCheck, FileText, FileX } from "lucide-react";
 import { ResumeImportService } from "@repo/api-client";
+import { sourceOfPdfProblem } from "../../plans/model/offer";
+import { usePlanOffer } from "../../plans/offer-context";
 import { profileLimitOf, statusOf } from "../api";
 import { useProfileT } from "../i18n";
 import {
@@ -58,6 +60,7 @@ export function usePdfImport({
 }): { dialog: ReactNode; action?: PdfImportAction } {
   const { tr, locale } = useProfileT();
   const showReport = useImportReport();
+  const { offerPlans, offering } = usePlanOffer();
   const [status, setStatus] = useState<PdfImportStatus>();
   const [opened, setOpened] = useState(false);
   const [checking, setChecking] = useState(false);
@@ -117,7 +120,7 @@ export function usePdfImport({
       const limit = profileLimitOf(error);
       // Gone when another tab has stored it: the new status shows that
       if (statusOf(error) !== 404) {
-        setProblem(limit === undefined ? { key: "failed" } : { key: "profiles", limit });
+        report(limit === undefined ? { key: "failed" } : { key: "profiles", limit });
       }
       await loadStatus();
     } finally {
@@ -151,6 +154,19 @@ export function usePdfImport({
           size: Math.floor(status.maxFileBytes / 1024 / 1024),
         });
 
+  /** Shows the paid plans, when one of them raises the limit that was reached. */
+  const offerFor = (refused: PdfProblem): boolean => {
+    const source = sourceOfPdfProblem(refused.key);
+    if (source) offerPlans(source, problemText(refused));
+    return source !== undefined;
+  };
+
+  /** Tells in the dialog why it failed, with the plans over it for a limit. */
+  const report = (failure: PdfProblem) => {
+    setProblem(failure);
+    offerFor(failure);
+  };
+
   const onFile = (chosen: File | null) => {
     const tooLarge = chosen !== null && chosen.size > status.maxFileBytes;
     setFile(tooLarge ? null : chosen);
@@ -173,7 +189,7 @@ export function usePdfImport({
         setTypedTitle(undefined);
         setFile(null);
       } else {
-        setProblem(pdfProblemOf(error));
+        report(pdfProblemOf(error));
       }
       await loadStatus();
     } finally {
@@ -192,11 +208,13 @@ export function usePdfImport({
     }
     if (!now.job) {
       if (!now.enabled || now.refusal) {
+        const refused = now.refusal ? limitProblemOf(now.refusal) : { key: "failed" as const };
+        if (offerFor(refused)) return;
         notifications.show({
           color: "yellow",
           // Long enough to read when to come back
           autoClose: 10_000,
-          message: problemText(now.refusal ? limitProblemOf(now.refusal) : { key: "failed" }),
+          message: problemText(refused),
         });
         return;
       }
@@ -240,6 +258,7 @@ export function usePdfImport({
     <Modal
       opened={opened}
       onClose={() => !busy && close()}
+      closeOnEscape={!offering}
       withCloseButton={!busy}
       title={tr("profiles.pdf.title")}
     >

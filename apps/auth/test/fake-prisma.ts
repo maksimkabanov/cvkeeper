@@ -21,6 +21,10 @@ function matches(row: Row, where: Record<string, unknown>): boolean {
         matches(row, part),
       );
     }
+    if (key === 'userId_plan') {
+      // The compound unique key of `PlanRequest`
+      return matches(row, condition as Record<string, unknown>);
+    }
     const value = row[key];
     if (typeof condition === 'object' && condition && 'contains' in condition) {
       // Every search of the service ignores case
@@ -237,6 +241,11 @@ export function createFakePrisma() {
     accountDeletion: table((data) => ({
       id: id('deletion'),
       requestedAt: now(),
+      ...data,
+    })),
+    planRequest: table((data) => ({
+      id: id('request'),
+      createdAt: now(),
       ...data,
     })),
     /** The array form; the fake applies each query as it is built. */

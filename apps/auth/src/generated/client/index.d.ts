@@ -39,6 +39,11 @@ export type EmailCode = $Result.DefaultSelection<Prisma.$EmailCodePayload>
  * confirmed (see src/account).
  */
 export type AccountDeletion = $Result.DefaultSelection<Prisma.$AccountDeletionPayload>
+/**
+ * Model PlanRequest
+ * Someone wants a paid plan and waits for an email about it (see src/plans).
+ */
+export type PlanRequest = $Result.DefaultSelection<Prisma.$PlanRequestPayload>
 
 /**
  * Enums
@@ -51,11 +56,37 @@ export namespace $Enums {
 
 export type Role = (typeof Role)[keyof typeof Role]
 
+
+export const PlanCode: {
+  PLUS: 'PLUS',
+  AI: 'AI'
+};
+
+export type PlanCode = (typeof PlanCode)[keyof typeof PlanCode]
+
+
+export const PlanRequestSource: {
+  PROFILES: 'PROFILES',
+  PARSES: 'PARSES',
+  PRINTS: 'PRINTS',
+  ACCOUNT: 'ACCOUNT'
+};
+
+export type PlanRequestSource = (typeof PlanRequestSource)[keyof typeof PlanRequestSource]
+
 }
 
 export type Role = $Enums.Role
 
 export const Role: typeof $Enums.Role
+
+export type PlanCode = $Enums.PlanCode
+
+export const PlanCode: typeof $Enums.PlanCode
+
+export type PlanRequestSource = $Enums.PlanRequestSource
+
+export const PlanRequestSource: typeof $Enums.PlanRequestSource
 
 /**
  * ##  Prisma Client ʲˢ
@@ -217,6 +248,16 @@ export class PrismaClient<
     * ```
     */
   get accountDeletion(): Prisma.AccountDeletionDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.planRequest`: Exposes CRUD operations for the **PlanRequest** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more PlanRequests
+    * const planRequests = await prisma.planRequest.findMany()
+    * ```
+    */
+  get planRequest(): Prisma.PlanRequestDelegate<ExtArgs, ClientOptions>;
 }
 
 export namespace Prisma {
@@ -667,7 +708,8 @@ export namespace Prisma {
     User: 'User',
     RefreshToken: 'RefreshToken',
     EmailCode: 'EmailCode',
-    AccountDeletion: 'AccountDeletion'
+    AccountDeletion: 'AccountDeletion',
+    PlanRequest: 'PlanRequest'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -683,7 +725,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "refreshToken" | "emailCode" | "accountDeletion"
+      modelProps: "user" | "refreshToken" | "emailCode" | "accountDeletion" | "planRequest"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -983,6 +1025,80 @@ export namespace Prisma {
           }
         }
       }
+      PlanRequest: {
+        payload: Prisma.$PlanRequestPayload<ExtArgs>
+        fields: Prisma.PlanRequestFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.PlanRequestFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PlanRequestPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.PlanRequestFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PlanRequestPayload>
+          }
+          findFirst: {
+            args: Prisma.PlanRequestFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PlanRequestPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.PlanRequestFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PlanRequestPayload>
+          }
+          findMany: {
+            args: Prisma.PlanRequestFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PlanRequestPayload>[]
+          }
+          create: {
+            args: Prisma.PlanRequestCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PlanRequestPayload>
+          }
+          createMany: {
+            args: Prisma.PlanRequestCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.PlanRequestCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PlanRequestPayload>[]
+          }
+          delete: {
+            args: Prisma.PlanRequestDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PlanRequestPayload>
+          }
+          update: {
+            args: Prisma.PlanRequestUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PlanRequestPayload>
+          }
+          deleteMany: {
+            args: Prisma.PlanRequestDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.PlanRequestUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.PlanRequestUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PlanRequestPayload>[]
+          }
+          upsert: {
+            args: Prisma.PlanRequestUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PlanRequestPayload>
+          }
+          aggregate: {
+            args: Prisma.PlanRequestAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregatePlanRequest>
+          }
+          groupBy: {
+            args: Prisma.PlanRequestGroupByArgs<ExtArgs>
+            result: $Utils.Optional<PlanRequestGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.PlanRequestCountArgs<ExtArgs>
+            result: $Utils.Optional<PlanRequestCountAggregateOutputType> | number
+          }
+        }
+      }
     }
   } & {
     other: {
@@ -1110,6 +1226,7 @@ export namespace Prisma {
     refreshToken?: RefreshTokenOmit
     emailCode?: EmailCodeOmit
     accountDeletion?: AccountDeletionOmit
+    planRequest?: PlanRequestOmit
   }
 
   /* Types for Logging */
@@ -5414,6 +5531,1056 @@ export namespace Prisma {
 
 
   /**
+   * Model PlanRequest
+   */
+
+  export type AggregatePlanRequest = {
+    _count: PlanRequestCountAggregateOutputType | null
+    _avg: PlanRequestAvgAggregateOutputType | null
+    _sum: PlanRequestSumAggregateOutputType | null
+    _min: PlanRequestMinAggregateOutputType | null
+    _max: PlanRequestMaxAggregateOutputType | null
+  }
+
+  export type PlanRequestAvgAggregateOutputType = {
+    priceCents: number | null
+  }
+
+  export type PlanRequestSumAggregateOutputType = {
+    priceCents: number | null
+  }
+
+  export type PlanRequestMinAggregateOutputType = {
+    id: string | null
+    userId: string | null
+    plan: $Enums.PlanCode | null
+    priceCents: number | null
+    source: $Enums.PlanRequestSource | null
+    createdAt: Date | null
+  }
+
+  export type PlanRequestMaxAggregateOutputType = {
+    id: string | null
+    userId: string | null
+    plan: $Enums.PlanCode | null
+    priceCents: number | null
+    source: $Enums.PlanRequestSource | null
+    createdAt: Date | null
+  }
+
+  export type PlanRequestCountAggregateOutputType = {
+    id: number
+    userId: number
+    plan: number
+    priceCents: number
+    source: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type PlanRequestAvgAggregateInputType = {
+    priceCents?: true
+  }
+
+  export type PlanRequestSumAggregateInputType = {
+    priceCents?: true
+  }
+
+  export type PlanRequestMinAggregateInputType = {
+    id?: true
+    userId?: true
+    plan?: true
+    priceCents?: true
+    source?: true
+    createdAt?: true
+  }
+
+  export type PlanRequestMaxAggregateInputType = {
+    id?: true
+    userId?: true
+    plan?: true
+    priceCents?: true
+    source?: true
+    createdAt?: true
+  }
+
+  export type PlanRequestCountAggregateInputType = {
+    id?: true
+    userId?: true
+    plan?: true
+    priceCents?: true
+    source?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type PlanRequestAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which PlanRequest to aggregate.
+     */
+    where?: PlanRequestWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PlanRequests to fetch.
+     */
+    orderBy?: PlanRequestOrderByWithRelationInput | PlanRequestOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: PlanRequestWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PlanRequests from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PlanRequests.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned PlanRequests
+    **/
+    _count?: true | PlanRequestCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: PlanRequestAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: PlanRequestSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: PlanRequestMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: PlanRequestMaxAggregateInputType
+  }
+
+  export type GetPlanRequestAggregateType<T extends PlanRequestAggregateArgs> = {
+        [P in keyof T & keyof AggregatePlanRequest]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregatePlanRequest[P]>
+      : GetScalarType<T[P], AggregatePlanRequest[P]>
+  }
+
+
+
+
+  export type PlanRequestGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: PlanRequestWhereInput
+    orderBy?: PlanRequestOrderByWithAggregationInput | PlanRequestOrderByWithAggregationInput[]
+    by: PlanRequestScalarFieldEnum[] | PlanRequestScalarFieldEnum
+    having?: PlanRequestScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: PlanRequestCountAggregateInputType | true
+    _avg?: PlanRequestAvgAggregateInputType
+    _sum?: PlanRequestSumAggregateInputType
+    _min?: PlanRequestMinAggregateInputType
+    _max?: PlanRequestMaxAggregateInputType
+  }
+
+  export type PlanRequestGroupByOutputType = {
+    id: string
+    userId: string
+    plan: $Enums.PlanCode
+    priceCents: number
+    source: $Enums.PlanRequestSource
+    createdAt: Date
+    _count: PlanRequestCountAggregateOutputType | null
+    _avg: PlanRequestAvgAggregateOutputType | null
+    _sum: PlanRequestSumAggregateOutputType | null
+    _min: PlanRequestMinAggregateOutputType | null
+    _max: PlanRequestMaxAggregateOutputType | null
+  }
+
+  type GetPlanRequestGroupByPayload<T extends PlanRequestGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<PlanRequestGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof PlanRequestGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], PlanRequestGroupByOutputType[P]>
+            : GetScalarType<T[P], PlanRequestGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type PlanRequestSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    userId?: boolean
+    plan?: boolean
+    priceCents?: boolean
+    source?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["planRequest"]>
+
+  export type PlanRequestSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    userId?: boolean
+    plan?: boolean
+    priceCents?: boolean
+    source?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["planRequest"]>
+
+  export type PlanRequestSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    userId?: boolean
+    plan?: boolean
+    priceCents?: boolean
+    source?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["planRequest"]>
+
+  export type PlanRequestSelectScalar = {
+    id?: boolean
+    userId?: boolean
+    plan?: boolean
+    priceCents?: boolean
+    source?: boolean
+    createdAt?: boolean
+  }
+
+  export type PlanRequestOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "plan" | "priceCents" | "source" | "createdAt", ExtArgs["result"]["planRequest"]>
+
+  export type $PlanRequestPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "PlanRequest"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      userId: string
+      plan: $Enums.PlanCode
+      /**
+       * A month with VAT, in euro cents, as shown when the person asked.
+       */
+      priceCents: number
+      source: $Enums.PlanRequestSource
+      createdAt: Date
+    }, ExtArgs["result"]["planRequest"]>
+    composites: {}
+  }
+
+  type PlanRequestGetPayload<S extends boolean | null | undefined | PlanRequestDefaultArgs> = $Result.GetResult<Prisma.$PlanRequestPayload, S>
+
+  type PlanRequestCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<PlanRequestFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: PlanRequestCountAggregateInputType | true
+    }
+
+  export interface PlanRequestDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['PlanRequest'], meta: { name: 'PlanRequest' } }
+    /**
+     * Find zero or one PlanRequest that matches the filter.
+     * @param {PlanRequestFindUniqueArgs} args - Arguments to find a PlanRequest
+     * @example
+     * // Get one PlanRequest
+     * const planRequest = await prisma.planRequest.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends PlanRequestFindUniqueArgs>(args: SelectSubset<T, PlanRequestFindUniqueArgs<ExtArgs>>): Prisma__PlanRequestClient<$Result.GetResult<Prisma.$PlanRequestPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one PlanRequest that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {PlanRequestFindUniqueOrThrowArgs} args - Arguments to find a PlanRequest
+     * @example
+     * // Get one PlanRequest
+     * const planRequest = await prisma.planRequest.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends PlanRequestFindUniqueOrThrowArgs>(args: SelectSubset<T, PlanRequestFindUniqueOrThrowArgs<ExtArgs>>): Prisma__PlanRequestClient<$Result.GetResult<Prisma.$PlanRequestPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first PlanRequest that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PlanRequestFindFirstArgs} args - Arguments to find a PlanRequest
+     * @example
+     * // Get one PlanRequest
+     * const planRequest = await prisma.planRequest.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends PlanRequestFindFirstArgs>(args?: SelectSubset<T, PlanRequestFindFirstArgs<ExtArgs>>): Prisma__PlanRequestClient<$Result.GetResult<Prisma.$PlanRequestPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first PlanRequest that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PlanRequestFindFirstOrThrowArgs} args - Arguments to find a PlanRequest
+     * @example
+     * // Get one PlanRequest
+     * const planRequest = await prisma.planRequest.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends PlanRequestFindFirstOrThrowArgs>(args?: SelectSubset<T, PlanRequestFindFirstOrThrowArgs<ExtArgs>>): Prisma__PlanRequestClient<$Result.GetResult<Prisma.$PlanRequestPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more PlanRequests that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PlanRequestFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all PlanRequests
+     * const planRequests = await prisma.planRequest.findMany()
+     * 
+     * // Get first 10 PlanRequests
+     * const planRequests = await prisma.planRequest.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const planRequestWithIdOnly = await prisma.planRequest.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends PlanRequestFindManyArgs>(args?: SelectSubset<T, PlanRequestFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PlanRequestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a PlanRequest.
+     * @param {PlanRequestCreateArgs} args - Arguments to create a PlanRequest.
+     * @example
+     * // Create one PlanRequest
+     * const PlanRequest = await prisma.planRequest.create({
+     *   data: {
+     *     // ... data to create a PlanRequest
+     *   }
+     * })
+     * 
+     */
+    create<T extends PlanRequestCreateArgs>(args: SelectSubset<T, PlanRequestCreateArgs<ExtArgs>>): Prisma__PlanRequestClient<$Result.GetResult<Prisma.$PlanRequestPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many PlanRequests.
+     * @param {PlanRequestCreateManyArgs} args - Arguments to create many PlanRequests.
+     * @example
+     * // Create many PlanRequests
+     * const planRequest = await prisma.planRequest.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends PlanRequestCreateManyArgs>(args?: SelectSubset<T, PlanRequestCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many PlanRequests and returns the data saved in the database.
+     * @param {PlanRequestCreateManyAndReturnArgs} args - Arguments to create many PlanRequests.
+     * @example
+     * // Create many PlanRequests
+     * const planRequest = await prisma.planRequest.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many PlanRequests and only return the `id`
+     * const planRequestWithIdOnly = await prisma.planRequest.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends PlanRequestCreateManyAndReturnArgs>(args?: SelectSubset<T, PlanRequestCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PlanRequestPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a PlanRequest.
+     * @param {PlanRequestDeleteArgs} args - Arguments to delete one PlanRequest.
+     * @example
+     * // Delete one PlanRequest
+     * const PlanRequest = await prisma.planRequest.delete({
+     *   where: {
+     *     // ... filter to delete one PlanRequest
+     *   }
+     * })
+     * 
+     */
+    delete<T extends PlanRequestDeleteArgs>(args: SelectSubset<T, PlanRequestDeleteArgs<ExtArgs>>): Prisma__PlanRequestClient<$Result.GetResult<Prisma.$PlanRequestPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one PlanRequest.
+     * @param {PlanRequestUpdateArgs} args - Arguments to update one PlanRequest.
+     * @example
+     * // Update one PlanRequest
+     * const planRequest = await prisma.planRequest.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends PlanRequestUpdateArgs>(args: SelectSubset<T, PlanRequestUpdateArgs<ExtArgs>>): Prisma__PlanRequestClient<$Result.GetResult<Prisma.$PlanRequestPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more PlanRequests.
+     * @param {PlanRequestDeleteManyArgs} args - Arguments to filter PlanRequests to delete.
+     * @example
+     * // Delete a few PlanRequests
+     * const { count } = await prisma.planRequest.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends PlanRequestDeleteManyArgs>(args?: SelectSubset<T, PlanRequestDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more PlanRequests.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PlanRequestUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many PlanRequests
+     * const planRequest = await prisma.planRequest.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends PlanRequestUpdateManyArgs>(args: SelectSubset<T, PlanRequestUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more PlanRequests and returns the data updated in the database.
+     * @param {PlanRequestUpdateManyAndReturnArgs} args - Arguments to update many PlanRequests.
+     * @example
+     * // Update many PlanRequests
+     * const planRequest = await prisma.planRequest.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more PlanRequests and only return the `id`
+     * const planRequestWithIdOnly = await prisma.planRequest.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends PlanRequestUpdateManyAndReturnArgs>(args: SelectSubset<T, PlanRequestUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PlanRequestPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one PlanRequest.
+     * @param {PlanRequestUpsertArgs} args - Arguments to update or create a PlanRequest.
+     * @example
+     * // Update or create a PlanRequest
+     * const planRequest = await prisma.planRequest.upsert({
+     *   create: {
+     *     // ... data to create a PlanRequest
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the PlanRequest we want to update
+     *   }
+     * })
+     */
+    upsert<T extends PlanRequestUpsertArgs>(args: SelectSubset<T, PlanRequestUpsertArgs<ExtArgs>>): Prisma__PlanRequestClient<$Result.GetResult<Prisma.$PlanRequestPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of PlanRequests.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PlanRequestCountArgs} args - Arguments to filter PlanRequests to count.
+     * @example
+     * // Count the number of PlanRequests
+     * const count = await prisma.planRequest.count({
+     *   where: {
+     *     // ... the filter for the PlanRequests we want to count
+     *   }
+     * })
+    **/
+    count<T extends PlanRequestCountArgs>(
+      args?: Subset<T, PlanRequestCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], PlanRequestCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a PlanRequest.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PlanRequestAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends PlanRequestAggregateArgs>(args: Subset<T, PlanRequestAggregateArgs>): Prisma.PrismaPromise<GetPlanRequestAggregateType<T>>
+
+    /**
+     * Group by PlanRequest.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PlanRequestGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends PlanRequestGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: PlanRequestGroupByArgs['orderBy'] }
+        : { orderBy?: PlanRequestGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, PlanRequestGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetPlanRequestGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the PlanRequest model
+   */
+  readonly fields: PlanRequestFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for PlanRequest.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__PlanRequestClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the PlanRequest model
+   */
+  interface PlanRequestFieldRefs {
+    readonly id: FieldRef<"PlanRequest", 'String'>
+    readonly userId: FieldRef<"PlanRequest", 'String'>
+    readonly plan: FieldRef<"PlanRequest", 'PlanCode'>
+    readonly priceCents: FieldRef<"PlanRequest", 'Int'>
+    readonly source: FieldRef<"PlanRequest", 'PlanRequestSource'>
+    readonly createdAt: FieldRef<"PlanRequest", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * PlanRequest findUnique
+   */
+  export type PlanRequestFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PlanRequest
+     */
+    select?: PlanRequestSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PlanRequest
+     */
+    omit?: PlanRequestOmit<ExtArgs> | null
+    /**
+     * Filter, which PlanRequest to fetch.
+     */
+    where: PlanRequestWhereUniqueInput
+  }
+
+  /**
+   * PlanRequest findUniqueOrThrow
+   */
+  export type PlanRequestFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PlanRequest
+     */
+    select?: PlanRequestSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PlanRequest
+     */
+    omit?: PlanRequestOmit<ExtArgs> | null
+    /**
+     * Filter, which PlanRequest to fetch.
+     */
+    where: PlanRequestWhereUniqueInput
+  }
+
+  /**
+   * PlanRequest findFirst
+   */
+  export type PlanRequestFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PlanRequest
+     */
+    select?: PlanRequestSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PlanRequest
+     */
+    omit?: PlanRequestOmit<ExtArgs> | null
+    /**
+     * Filter, which PlanRequest to fetch.
+     */
+    where?: PlanRequestWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PlanRequests to fetch.
+     */
+    orderBy?: PlanRequestOrderByWithRelationInput | PlanRequestOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for PlanRequests.
+     */
+    cursor?: PlanRequestWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PlanRequests from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PlanRequests.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of PlanRequests.
+     */
+    distinct?: PlanRequestScalarFieldEnum | PlanRequestScalarFieldEnum[]
+  }
+
+  /**
+   * PlanRequest findFirstOrThrow
+   */
+  export type PlanRequestFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PlanRequest
+     */
+    select?: PlanRequestSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PlanRequest
+     */
+    omit?: PlanRequestOmit<ExtArgs> | null
+    /**
+     * Filter, which PlanRequest to fetch.
+     */
+    where?: PlanRequestWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PlanRequests to fetch.
+     */
+    orderBy?: PlanRequestOrderByWithRelationInput | PlanRequestOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for PlanRequests.
+     */
+    cursor?: PlanRequestWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PlanRequests from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PlanRequests.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of PlanRequests.
+     */
+    distinct?: PlanRequestScalarFieldEnum | PlanRequestScalarFieldEnum[]
+  }
+
+  /**
+   * PlanRequest findMany
+   */
+  export type PlanRequestFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PlanRequest
+     */
+    select?: PlanRequestSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PlanRequest
+     */
+    omit?: PlanRequestOmit<ExtArgs> | null
+    /**
+     * Filter, which PlanRequests to fetch.
+     */
+    where?: PlanRequestWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PlanRequests to fetch.
+     */
+    orderBy?: PlanRequestOrderByWithRelationInput | PlanRequestOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing PlanRequests.
+     */
+    cursor?: PlanRequestWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PlanRequests from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PlanRequests.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of PlanRequests.
+     */
+    distinct?: PlanRequestScalarFieldEnum | PlanRequestScalarFieldEnum[]
+  }
+
+  /**
+   * PlanRequest create
+   */
+  export type PlanRequestCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PlanRequest
+     */
+    select?: PlanRequestSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PlanRequest
+     */
+    omit?: PlanRequestOmit<ExtArgs> | null
+    /**
+     * The data needed to create a PlanRequest.
+     */
+    data: XOR<PlanRequestCreateInput, PlanRequestUncheckedCreateInput>
+  }
+
+  /**
+   * PlanRequest createMany
+   */
+  export type PlanRequestCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many PlanRequests.
+     */
+    data: PlanRequestCreateManyInput | PlanRequestCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * PlanRequest createManyAndReturn
+   */
+  export type PlanRequestCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PlanRequest
+     */
+    select?: PlanRequestSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the PlanRequest
+     */
+    omit?: PlanRequestOmit<ExtArgs> | null
+    /**
+     * The data used to create many PlanRequests.
+     */
+    data: PlanRequestCreateManyInput | PlanRequestCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * PlanRequest update
+   */
+  export type PlanRequestUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PlanRequest
+     */
+    select?: PlanRequestSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PlanRequest
+     */
+    omit?: PlanRequestOmit<ExtArgs> | null
+    /**
+     * The data needed to update a PlanRequest.
+     */
+    data: XOR<PlanRequestUpdateInput, PlanRequestUncheckedUpdateInput>
+    /**
+     * Choose, which PlanRequest to update.
+     */
+    where: PlanRequestWhereUniqueInput
+  }
+
+  /**
+   * PlanRequest updateMany
+   */
+  export type PlanRequestUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update PlanRequests.
+     */
+    data: XOR<PlanRequestUpdateManyMutationInput, PlanRequestUncheckedUpdateManyInput>
+    /**
+     * Filter which PlanRequests to update
+     */
+    where?: PlanRequestWhereInput
+    /**
+     * Limit how many PlanRequests to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * PlanRequest updateManyAndReturn
+   */
+  export type PlanRequestUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PlanRequest
+     */
+    select?: PlanRequestSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the PlanRequest
+     */
+    omit?: PlanRequestOmit<ExtArgs> | null
+    /**
+     * The data used to update PlanRequests.
+     */
+    data: XOR<PlanRequestUpdateManyMutationInput, PlanRequestUncheckedUpdateManyInput>
+    /**
+     * Filter which PlanRequests to update
+     */
+    where?: PlanRequestWhereInput
+    /**
+     * Limit how many PlanRequests to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * PlanRequest upsert
+   */
+  export type PlanRequestUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PlanRequest
+     */
+    select?: PlanRequestSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PlanRequest
+     */
+    omit?: PlanRequestOmit<ExtArgs> | null
+    /**
+     * The filter to search for the PlanRequest to update in case it exists.
+     */
+    where: PlanRequestWhereUniqueInput
+    /**
+     * In case the PlanRequest found by the `where` argument doesn't exist, create a new PlanRequest with this data.
+     */
+    create: XOR<PlanRequestCreateInput, PlanRequestUncheckedCreateInput>
+    /**
+     * In case the PlanRequest was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<PlanRequestUpdateInput, PlanRequestUncheckedUpdateInput>
+  }
+
+  /**
+   * PlanRequest delete
+   */
+  export type PlanRequestDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PlanRequest
+     */
+    select?: PlanRequestSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PlanRequest
+     */
+    omit?: PlanRequestOmit<ExtArgs> | null
+    /**
+     * Filter which PlanRequest to delete.
+     */
+    where: PlanRequestWhereUniqueInput
+  }
+
+  /**
+   * PlanRequest deleteMany
+   */
+  export type PlanRequestDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which PlanRequests to delete
+     */
+    where?: PlanRequestWhereInput
+    /**
+     * Limit how many PlanRequests to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * PlanRequest without action
+   */
+  export type PlanRequestDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PlanRequest
+     */
+    select?: PlanRequestSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PlanRequest
+     */
+    omit?: PlanRequestOmit<ExtArgs> | null
+  }
+
+
+  /**
    * Enums
    */
 
@@ -5480,6 +6647,18 @@ export namespace Prisma {
   };
 
   export type AccountDeletionScalarFieldEnum = (typeof AccountDeletionScalarFieldEnum)[keyof typeof AccountDeletionScalarFieldEnum]
+
+
+  export const PlanRequestScalarFieldEnum: {
+    id: 'id',
+    userId: 'userId',
+    plan: 'plan',
+    priceCents: 'priceCents',
+    source: 'source',
+    createdAt: 'createdAt'
+  };
+
+  export type PlanRequestScalarFieldEnum = (typeof PlanRequestScalarFieldEnum)[keyof typeof PlanRequestScalarFieldEnum]
 
 
   export const SortOrder: {
@@ -5571,6 +6750,34 @@ export namespace Prisma {
    * Reference to a field of type 'Int[]'
    */
   export type ListIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int[]'>
+    
+
+
+  /**
+   * Reference to a field of type 'PlanCode'
+   */
+  export type EnumPlanCodeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PlanCode'>
+    
+
+
+  /**
+   * Reference to a field of type 'PlanCode[]'
+   */
+  export type ListEnumPlanCodeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PlanCode[]'>
+    
+
+
+  /**
+   * Reference to a field of type 'PlanRequestSource'
+   */
+  export type EnumPlanRequestSourceFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PlanRequestSource'>
+    
+
+
+  /**
+   * Reference to a field of type 'PlanRequestSource[]'
+   */
+  export type ListEnumPlanRequestSourceFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PlanRequestSource[]'>
     
 
 
@@ -5854,6 +7061,66 @@ export namespace Prisma {
     NOT?: AccountDeletionScalarWhereWithAggregatesInput | AccountDeletionScalarWhereWithAggregatesInput[]
     userId?: StringWithAggregatesFilter<"AccountDeletion"> | string
     requestedAt?: DateTimeWithAggregatesFilter<"AccountDeletion"> | Date | string
+  }
+
+  export type PlanRequestWhereInput = {
+    AND?: PlanRequestWhereInput | PlanRequestWhereInput[]
+    OR?: PlanRequestWhereInput[]
+    NOT?: PlanRequestWhereInput | PlanRequestWhereInput[]
+    id?: StringFilter<"PlanRequest"> | string
+    userId?: StringFilter<"PlanRequest"> | string
+    plan?: EnumPlanCodeFilter<"PlanRequest"> | $Enums.PlanCode
+    priceCents?: IntFilter<"PlanRequest"> | number
+    source?: EnumPlanRequestSourceFilter<"PlanRequest"> | $Enums.PlanRequestSource
+    createdAt?: DateTimeFilter<"PlanRequest"> | Date | string
+  }
+
+  export type PlanRequestOrderByWithRelationInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    plan?: SortOrder
+    priceCents?: SortOrder
+    source?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type PlanRequestWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    userId_plan?: PlanRequestUserIdPlanCompoundUniqueInput
+    AND?: PlanRequestWhereInput | PlanRequestWhereInput[]
+    OR?: PlanRequestWhereInput[]
+    NOT?: PlanRequestWhereInput | PlanRequestWhereInput[]
+    userId?: StringFilter<"PlanRequest"> | string
+    plan?: EnumPlanCodeFilter<"PlanRequest"> | $Enums.PlanCode
+    priceCents?: IntFilter<"PlanRequest"> | number
+    source?: EnumPlanRequestSourceFilter<"PlanRequest"> | $Enums.PlanRequestSource
+    createdAt?: DateTimeFilter<"PlanRequest"> | Date | string
+  }, "id" | "userId_plan">
+
+  export type PlanRequestOrderByWithAggregationInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    plan?: SortOrder
+    priceCents?: SortOrder
+    source?: SortOrder
+    createdAt?: SortOrder
+    _count?: PlanRequestCountOrderByAggregateInput
+    _avg?: PlanRequestAvgOrderByAggregateInput
+    _max?: PlanRequestMaxOrderByAggregateInput
+    _min?: PlanRequestMinOrderByAggregateInput
+    _sum?: PlanRequestSumOrderByAggregateInput
+  }
+
+  export type PlanRequestScalarWhereWithAggregatesInput = {
+    AND?: PlanRequestScalarWhereWithAggregatesInput | PlanRequestScalarWhereWithAggregatesInput[]
+    OR?: PlanRequestScalarWhereWithAggregatesInput[]
+    NOT?: PlanRequestScalarWhereWithAggregatesInput | PlanRequestScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"PlanRequest"> | string
+    userId?: StringWithAggregatesFilter<"PlanRequest"> | string
+    plan?: EnumPlanCodeWithAggregatesFilter<"PlanRequest"> | $Enums.PlanCode
+    priceCents?: IntWithAggregatesFilter<"PlanRequest"> | number
+    source?: EnumPlanRequestSourceWithAggregatesFilter<"PlanRequest"> | $Enums.PlanRequestSource
+    createdAt?: DateTimeWithAggregatesFilter<"PlanRequest"> | Date | string
   }
 
   export type UserCreateInput = {
@@ -6155,6 +7422,69 @@ export namespace Prisma {
   export type AccountDeletionUncheckedUpdateManyInput = {
     userId?: StringFieldUpdateOperationsInput | string
     requestedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PlanRequestCreateInput = {
+    id?: string
+    userId: string
+    plan: $Enums.PlanCode
+    priceCents: number
+    source: $Enums.PlanRequestSource
+    createdAt?: Date | string
+  }
+
+  export type PlanRequestUncheckedCreateInput = {
+    id?: string
+    userId: string
+    plan: $Enums.PlanCode
+    priceCents: number
+    source: $Enums.PlanRequestSource
+    createdAt?: Date | string
+  }
+
+  export type PlanRequestUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    plan?: EnumPlanCodeFieldUpdateOperationsInput | $Enums.PlanCode
+    priceCents?: IntFieldUpdateOperationsInput | number
+    source?: EnumPlanRequestSourceFieldUpdateOperationsInput | $Enums.PlanRequestSource
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PlanRequestUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    plan?: EnumPlanCodeFieldUpdateOperationsInput | $Enums.PlanCode
+    priceCents?: IntFieldUpdateOperationsInput | number
+    source?: EnumPlanRequestSourceFieldUpdateOperationsInput | $Enums.PlanRequestSource
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PlanRequestCreateManyInput = {
+    id?: string
+    userId: string
+    plan: $Enums.PlanCode
+    priceCents: number
+    source: $Enums.PlanRequestSource
+    createdAt?: Date | string
+  }
+
+  export type PlanRequestUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    plan?: EnumPlanCodeFieldUpdateOperationsInput | $Enums.PlanCode
+    priceCents?: IntFieldUpdateOperationsInput | number
+    source?: EnumPlanRequestSourceFieldUpdateOperationsInput | $Enums.PlanRequestSource
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PlanRequestUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    plan?: EnumPlanCodeFieldUpdateOperationsInput | $Enums.PlanCode
+    priceCents?: IntFieldUpdateOperationsInput | number
+    source?: EnumPlanRequestSourceFieldUpdateOperationsInput | $Enums.PlanRequestSource
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type StringFilter<$PrismaModel = never> = {
@@ -6472,6 +7802,80 @@ export namespace Prisma {
     requestedAt?: SortOrder
   }
 
+  export type EnumPlanCodeFilter<$PrismaModel = never> = {
+    equals?: $Enums.PlanCode | EnumPlanCodeFieldRefInput<$PrismaModel>
+    in?: $Enums.PlanCode[] | ListEnumPlanCodeFieldRefInput<$PrismaModel>
+    notIn?: $Enums.PlanCode[] | ListEnumPlanCodeFieldRefInput<$PrismaModel>
+    not?: NestedEnumPlanCodeFilter<$PrismaModel> | $Enums.PlanCode
+  }
+
+  export type EnumPlanRequestSourceFilter<$PrismaModel = never> = {
+    equals?: $Enums.PlanRequestSource | EnumPlanRequestSourceFieldRefInput<$PrismaModel>
+    in?: $Enums.PlanRequestSource[] | ListEnumPlanRequestSourceFieldRefInput<$PrismaModel>
+    notIn?: $Enums.PlanRequestSource[] | ListEnumPlanRequestSourceFieldRefInput<$PrismaModel>
+    not?: NestedEnumPlanRequestSourceFilter<$PrismaModel> | $Enums.PlanRequestSource
+  }
+
+  export type PlanRequestUserIdPlanCompoundUniqueInput = {
+    userId: string
+    plan: $Enums.PlanCode
+  }
+
+  export type PlanRequestCountOrderByAggregateInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    plan?: SortOrder
+    priceCents?: SortOrder
+    source?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type PlanRequestAvgOrderByAggregateInput = {
+    priceCents?: SortOrder
+  }
+
+  export type PlanRequestMaxOrderByAggregateInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    plan?: SortOrder
+    priceCents?: SortOrder
+    source?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type PlanRequestMinOrderByAggregateInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    plan?: SortOrder
+    priceCents?: SortOrder
+    source?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type PlanRequestSumOrderByAggregateInput = {
+    priceCents?: SortOrder
+  }
+
+  export type EnumPlanCodeWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.PlanCode | EnumPlanCodeFieldRefInput<$PrismaModel>
+    in?: $Enums.PlanCode[] | ListEnumPlanCodeFieldRefInput<$PrismaModel>
+    notIn?: $Enums.PlanCode[] | ListEnumPlanCodeFieldRefInput<$PrismaModel>
+    not?: NestedEnumPlanCodeWithAggregatesFilter<$PrismaModel> | $Enums.PlanCode
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumPlanCodeFilter<$PrismaModel>
+    _max?: NestedEnumPlanCodeFilter<$PrismaModel>
+  }
+
+  export type EnumPlanRequestSourceWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.PlanRequestSource | EnumPlanRequestSourceFieldRefInput<$PrismaModel>
+    in?: $Enums.PlanRequestSource[] | ListEnumPlanRequestSourceFieldRefInput<$PrismaModel>
+    notIn?: $Enums.PlanRequestSource[] | ListEnumPlanRequestSourceFieldRefInput<$PrismaModel>
+    not?: NestedEnumPlanRequestSourceWithAggregatesFilter<$PrismaModel> | $Enums.PlanRequestSource
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumPlanRequestSourceFilter<$PrismaModel>
+    _max?: NestedEnumPlanRequestSourceFilter<$PrismaModel>
+  }
+
   export type StringFieldUpdateOperationsInput = {
     set?: string
   }
@@ -6502,6 +7906,14 @@ export namespace Prisma {
     decrement?: number
     multiply?: number
     divide?: number
+  }
+
+  export type EnumPlanCodeFieldUpdateOperationsInput = {
+    set?: $Enums.PlanCode
+  }
+
+  export type EnumPlanRequestSourceFieldUpdateOperationsInput = {
+    set?: $Enums.PlanRequestSource
   }
 
   export type NestedStringFilter<$PrismaModel = never> = {
@@ -6693,6 +8105,40 @@ export namespace Prisma {
     gt?: number | FloatFieldRefInput<$PrismaModel>
     gte?: number | FloatFieldRefInput<$PrismaModel>
     not?: NestedFloatFilter<$PrismaModel> | number
+  }
+
+  export type NestedEnumPlanCodeFilter<$PrismaModel = never> = {
+    equals?: $Enums.PlanCode | EnumPlanCodeFieldRefInput<$PrismaModel>
+    in?: $Enums.PlanCode[] | ListEnumPlanCodeFieldRefInput<$PrismaModel>
+    notIn?: $Enums.PlanCode[] | ListEnumPlanCodeFieldRefInput<$PrismaModel>
+    not?: NestedEnumPlanCodeFilter<$PrismaModel> | $Enums.PlanCode
+  }
+
+  export type NestedEnumPlanRequestSourceFilter<$PrismaModel = never> = {
+    equals?: $Enums.PlanRequestSource | EnumPlanRequestSourceFieldRefInput<$PrismaModel>
+    in?: $Enums.PlanRequestSource[] | ListEnumPlanRequestSourceFieldRefInput<$PrismaModel>
+    notIn?: $Enums.PlanRequestSource[] | ListEnumPlanRequestSourceFieldRefInput<$PrismaModel>
+    not?: NestedEnumPlanRequestSourceFilter<$PrismaModel> | $Enums.PlanRequestSource
+  }
+
+  export type NestedEnumPlanCodeWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.PlanCode | EnumPlanCodeFieldRefInput<$PrismaModel>
+    in?: $Enums.PlanCode[] | ListEnumPlanCodeFieldRefInput<$PrismaModel>
+    notIn?: $Enums.PlanCode[] | ListEnumPlanCodeFieldRefInput<$PrismaModel>
+    not?: NestedEnumPlanCodeWithAggregatesFilter<$PrismaModel> | $Enums.PlanCode
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumPlanCodeFilter<$PrismaModel>
+    _max?: NestedEnumPlanCodeFilter<$PrismaModel>
+  }
+
+  export type NestedEnumPlanRequestSourceWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.PlanRequestSource | EnumPlanRequestSourceFieldRefInput<$PrismaModel>
+    in?: $Enums.PlanRequestSource[] | ListEnumPlanRequestSourceFieldRefInput<$PrismaModel>
+    notIn?: $Enums.PlanRequestSource[] | ListEnumPlanRequestSourceFieldRefInput<$PrismaModel>
+    not?: NestedEnumPlanRequestSourceWithAggregatesFilter<$PrismaModel> | $Enums.PlanRequestSource
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumPlanRequestSourceFilter<$PrismaModel>
+    _max?: NestedEnumPlanRequestSourceFilter<$PrismaModel>
   }
 
 

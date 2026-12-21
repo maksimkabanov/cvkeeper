@@ -28,6 +28,13 @@ holds only what is easy to break without noticing; how a feature works is in the
 - A part of a page that may fail on its own (the preview, the JSON editor) sits in a `SectionErrorBoundary`, so the rest
   of the page and its unsaved edits stay.
 
+## Limits and plans
+
+- A refusal for a limit that a paid plan raises (`profiles`, `parses`, `prints`) opens the plans with `usePlanOffer`
+  (`features/plans`), with the reason. Limits that protect the service (attempts a day, all files of the day, prints an
+  hour) stay plain messages: no plan lifts them.
+- A dialog that can lead to that window passes `closeOnEscape={!offering}`, or Escape closes both.
+
 ## Languages, icons and link previews
 
 - `linkPreview` of `src/locales/*.json` equals `meta.home` of `apps/web/locales/*.json`: change both together.

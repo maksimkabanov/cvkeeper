@@ -48,6 +48,7 @@ import {
 } from "../features/profile-data/api";
 import { useNameDialog } from "../features/profile-data/components/name-dialog";
 import { SaveConflictDialog } from "../features/profile-data/components/save-conflict-dialog";
+import { usePlanOffer } from "../features/plans/offer-context";
 import { useResumeImport } from "../features/profile-data/components/resume-import";
 import { ResumeFormProvider } from "../features/profile-data/components/resume-form";
 import {
@@ -89,6 +90,7 @@ function ProfileEditor({ id }: { id: string }) {
   const { tr } = useProfileT();
   const navigate = useNavigate();
   const importResume = useResumeImport();
+  const { offerPlans } = usePlanOffer();
   const { ask: askNames, dialog: nameDialog } = useNameDialog();
   const [searchParams, setSearchParams] = useSearchParams();
   const section: SectionId = isSection(searchParams.get("section"))
@@ -245,7 +247,11 @@ function ProfileEditor({ id }: { id: string }) {
           return undefined;
         } catch (error) {
           const limit = profileLimitOf(error);
-          if (limit !== undefined) return tr("profileEditor.saveAsNewLimit", { limit });
+          if (limit !== undefined) {
+            const reason = tr("profileEditor.saveAsNewLimit", { limit });
+            offerPlans("PROFILES", reason);
+            return reason;
+          }
           return validationMessages(error).join("\n") || tr("profileEditor.saveFailed");
         }
       },

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { notifications } from "@mantine/notifications";
 import { downloadBlob } from "../../profile-data/api";
+import { usePlanOffer } from "../../plans/offer-context";
 import { useProfileT } from "../../profile-data/i18n";
 import { printAllowance, printResume, type PrintAllowance, type PrintRequest } from "../api";
 import { printProblemOf } from "../model/print-problem";
@@ -8,6 +9,7 @@ import { printProblemOf } from "../model/print-problem";
 /** Downloads resumes as PDFs and tells how many the user may still get. */
 export function usePdfDownload() {
   const { tr, locale } = useProfileT();
+  const { offerPlans } = usePlanOffer();
   const [printing, setPrinting] = useState(false);
   const [allowance, setAllowance] = useState<PrintAllowance>();
 
@@ -31,7 +33,10 @@ export function usePdfDownload() {
             availableAt,
           )
         : "";
-      notifications.show({ color: "red", message: tr(key, { ...values, date }) });
+      const message = tr(key, { ...values, date });
+      // Only the limit of the account comes with a date
+      if (availableAt) offerPlans("PRINTS", message);
+      else notifications.show({ color: "red", message });
     } finally {
       setPrinting(false);
       void loadAllowance();

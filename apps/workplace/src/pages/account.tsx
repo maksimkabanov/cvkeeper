@@ -17,6 +17,7 @@ import { LanguageSelector } from "@repo/ui/components/language-selector";
 import { useAuth } from "../components/auth-guard";
 import { AccountEmailField } from "../features/account/account-email-field";
 import { ChangeEmailForm } from "../features/account/change-email-form";
+import { usePlanOffer } from "../features/plans/offer-context";
 import { usePageTitle } from "../features/page-title/use-page-title";
 import { statusOf } from "../features/profile-data/api";
 import { useProfileT } from "../features/profile-data/i18n";
@@ -42,6 +43,7 @@ function problemOf(error: unknown, action: "password" | "delete"): string {
 export function AccountPage() {
   const { tr } = useProfileT();
   usePageTitle(tr("account.title"));
+  const { offerPlans } = usePlanOffer();
   const [me, setMe] = useState<Me>();
   const [confirming, setConfirming] = useState(false);
 
@@ -68,6 +70,16 @@ export function AccountPage() {
           <Title order={4}>{tr("account.language.title")}</Title>
           <Text size="sm">{tr("account.language.description")}</Text>
           <LanguageSelector label={tr("account.language.title")} />
+        </Stack>
+      </Paper>
+
+      <Paper withBorder radius="lg" p="md">
+        <Stack gap="sm" align="flex-start">
+          <Title order={4}>{tr("plans.title")}</Title>
+          <Text size="sm">{tr("plans.account")}</Text>
+          <Button variant="default" onClick={() => offerPlans("ACCOUNT")}>
+            {tr("plans.open")}
+          </Button>
         </Stack>
       </Paper>
 

@@ -13,7 +13,11 @@ import {
 import type express from 'express';
 import { ApiTags, ApiOperation, ApiResponse, ApiBody } from '@nestjs/swagger';
 import { AccountService } from './account/account.service';
-import { UsersPageDto, UsersQueryDto } from './admin/admin.dto';
+import {
+  AdminPageQueryDto,
+  UsersPageDto,
+  UsersQueryDto,
+} from './admin/admin.dto';
 import { AdminGuard } from './admin/admin.guard';
 import { AdminService } from './admin/admin.service';
 import { HoldErrors, HoldEveryAnswer } from './answer-time-floor';
@@ -46,6 +50,12 @@ import { JwtRefreshGuard } from './jwt-refresh.strategy';
 import { authCookieOptions } from './auth-cookies';
 import { CredentialRateLimit, MailRateLimit } from './rate-limits';
 import { ACCESS_TOKEN_TTL_MS, refreshTokenTtlMs } from './token-lifetimes';
+import {
+  AddPlanRequestDto,
+  PlanOffersDto,
+  PlanRequestsPageDto,
+} from './plans/plan-requests.dto';
+import { PlanRequestsService } from './plans/plan-requests.service';
 import { PasswordResetService } from './password-reset/password-reset.service';
 import { SignInService } from './sign-in/sign-in.service';
 import { TokenService } from './tokens/token.service';
@@ -62,6 +72,7 @@ export class AuthController {
     private readonly emailChange: EmailChangeService,
     private readonly captcha: CaptchaService,
     private readonly admin: AdminService,
+    private readonly planRequests: PlanRequestsService,
   ) {}
 
   /**
@@ -417,6 +428,35 @@ export class AuthController {
     return this.signIn.me(userId);
   }
 
+  @UseGuards(CommonJwtAuthGuard)
+  @Get('plan-requests')
+  @ApiOperation({
+    summary: 'The paid plans, and which of them the user has asked for',
+  })
+  @ApiResponse({ status: 200, type: PlanOffersDto })
+  @ApiResponse({ status: 401, description: 'Not signed in' })
+  planOffers(@CurrentUserId() userId: string): Promise<PlanOffersDto> {
+    return this.planRequests.offers(userId);
+  }
+
+  @UseGuards(CommonJwtAuthGuard)
+  @Post('plan-requests')
+  @HttpCode(HttpStatus.OK)
+  @ApiBody({ type: AddPlanRequestDto })
+  @ApiOperation({
+    summary: 'Ask for a paid plan',
+    description:
+      'No plan is on sale yet: this charges nothing and changes no limit. Asking for the same plan again changes nothing.',
+  })
+  @ApiResponse({ status: 200, type: PlanOffersDto })
+  @ApiResponse({ status: 401, description: 'Not signed in' })
+  requestPlan(
+    @CurrentUserId() userId: string,
+    @Body() dto: AddPlanRequestDto,
+  ): Promise<PlanOffersDto> {
+    return this.planRequests.add(userId, dto);
+  }
+
   // ==========================================
   // ADMIN
   // ==========================================
@@ -429,5 +469,16 @@ export class AuthController {
   @ApiResponse({ status: 403, description: 'The account is not an admin' })
   adminUsers(@Query() query: UsersQueryDto): Promise<UsersPageDto> {
     return this.admin.usersPage(query);
+  }
+
+  @UseGuards(CommonJwtAuthGuard, AdminGuard)
+  @Get('admin/plan-requests')
+  @ApiOperation({ summary: 'Requests for paid plans, newest first' })
+  @ApiResponse({ status: 200, type: PlanRequestsPageDto })
+  @ApiResponse({ status: 403, description: 'The account is not an admin' })
+  adminPlanRequests(
+    @Query() query: AdminPageQueryDto,
+  ): Promise<PlanRequestsPageDto> {
+    return this.planRequests.page(query);
   }
 }

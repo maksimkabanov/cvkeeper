@@ -36,7 +36,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 /** A file nobody could read for so long is given up, e.g. without an API key. */
 const WAIT_MAX_MS = DAY_MS;
 
-/** A draft costs the user a week's reading, so it waits for them as long. */
+/** A draft costs the user one of a few readings, so it waits for them a while. */
 export const RESULT_KEPT_MS = 7 * DAY_MS;
 
 const TYPE = JobType.PARSE;

@@ -7,6 +7,7 @@ import request from 'supertest';
 import { App } from 'supertest/types';
 import { AppModule } from '../src/app.module';
 import { configureApp } from '../src/configure-app';
+import { FREE_PLAN } from '../src/entitlements/plans';
 import { PrismaService } from '../src/prisma.service';
 import {
   ATTEMPTS_MAX,
@@ -26,6 +27,7 @@ import { UsersService } from '../src/users/users.service';
 const URL = '/api/resume-import';
 const PDF = Buffer.from('%PDF-1.7 test');
 const PAST = new Date(Date.now() - 60_000);
+const LIMIT = FREE_PLAN.parses.limit;
 
 const keys = generateKeyPairSync('rsa', {
   modulusLength: 2048,
@@ -159,7 +161,7 @@ describe('the queue of resume files (e2e)', () => {
 
     const { job, remaining } = await person.status();
     expect(job).toMatchObject({ status: 'DONE' });
-    expect(remaining).toBe(0);
+    expect(remaining).toBe(LIMIT - 1);
     const { body } = await person.draft(job!.id).expect(200);
     expect(body).toEqual({
       fileName: 'cv.pdf',
@@ -171,7 +173,21 @@ describe('the queue of resume files (e2e)', () => {
 
     await person.dismiss(job!.id).expect(204);
     expect((await person.status()).job).toBeUndefined();
-    await person.upload().expect(403);
+  });
+
+  it('refuses a file over the limit of the plan, not of the attempts', async () => {
+    const person = as(newUser());
+    for (let i = 0; i < LIMIT; i += 1) {
+      await person.upload().expect(202);
+      await apps[0].get(ParseWorker).runNext();
+      const { job } = await person.status();
+      await person.dismiss(job!.id).expect(204);
+    }
+
+    // Both are used up now; the workplace offers the paid plans for this one
+    const { body } = await person.upload().expect(403);
+    expect(body).toMatchObject({ metric: 'parses', limit: LIMIT });
+    expect((await person.status()).remaining).toBe(0);
   });
 
   it('gives a failed reading back, but only three times a day', async () => {
@@ -182,7 +198,7 @@ describe('the queue of resume files (e2e)', () => {
       await person.upload().expect(202);
       await apps[0].get(ParseWorker).runNext();
       expect(await person.status()).toMatchObject({
-        remaining: 1,
+        remaining: LIMIT,
         job: { status: 'FAILED', problem: 'NOT_A_RESUME' },
       });
     }
@@ -203,7 +219,7 @@ describe('the queue of resume files (e2e)', () => {
     await expect(worker.runNext()).resolves.toBe(true);
 
     expect(await person.status()).toMatchObject({
-      remaining: 1,
+      remaining: LIMIT,
       job: { status: 'FAILED', problem: 'FAILED' },
     });
   });
@@ -225,7 +241,7 @@ describe('the queue of resume files (e2e)', () => {
     await expect(queue.succeed(dead!, { late: true })).resolves.toBe(false);
     await expect(queue.fail(dead!, 'FAILED')).resolves.toBe(false);
     await expect(queue.succeed(next!, { late: false })).resolves.toBe(true);
-    expect((await person.status()).remaining).toBe(0);
+    expect((await person.status()).remaining).toBe(LIMIT - 1);
   });
 
   it('gives up a file whose workers all died', async () => {
@@ -243,7 +259,7 @@ describe('the queue of resume files (e2e)', () => {
 
     expect(failed.sort()).toEqual([0, 1]);
     expect(await person.status()).toMatchObject({
-      remaining: 1,
+      remaining: LIMIT,
       job: { status: 'FAILED', problem: 'FAILED' },
     });
   });

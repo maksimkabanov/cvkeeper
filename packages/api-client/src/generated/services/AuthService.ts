@@ -431,17 +431,81 @@ export class AuthService {
         });
     }
     /**
+     * The paid plans, and which of them the user has asked for
+     * @returns any
+     * @throws ApiError
+     */
+    public static authControllerPlanOffers(): CancelablePromise<{
+        plans: Array<{
+            plan: 'PLUS' | 'AI';
+            /**
+             * A month with VAT, in euro cents
+             */
+            priceCents: number;
+            /**
+             * The user has asked for it
+             */
+            requested: boolean;
+        }>;
+    }> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/auth/plan-requests',
+            errors: {
+                401: `Not signed in`,
+            },
+        });
+    }
+    /**
+     * Ask for a paid plan
+     * No plan is on sale yet: this charges nothing and changes no limit. Asking for the same plan again changes nothing.
+     * @param requestBody
+     * @returns any
+     * @throws ApiError
+     */
+    public static authControllerRequestPlan(
+        requestBody: {
+            plan: 'PLUS' | 'AI';
+            /**
+             * The limit that led to the plans, or the account page
+             */
+            source: 'PROFILES' | 'PARSES' | 'PRINTS' | 'ACCOUNT';
+        },
+    ): CancelablePromise<{
+        plans: Array<{
+            plan: 'PLUS' | 'AI';
+            /**
+             * A month with VAT, in euro cents
+             */
+            priceCents: number;
+            /**
+             * The user has asked for it
+             */
+            requested: boolean;
+        }>;
+    }> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/auth/plan-requests',
+            body: requestBody,
+            mediaType: 'application/json',
+            errors: {
+                401: `Not signed in`,
+            },
+        });
+    }
+    /**
      * Accounts for the admin, newest first, with search
-     * @param search Part of the name or the email, in any case
-     * @param limit Most accounts to return
+     * @param limit Most items to return
      * @param cursor `nextCursor` of the previous page; omit for the first page
+     * @param search Part of the name or the email, in any case
      * @returns any
      * @throws ApiError
      */
     public static authControllerAdminUsers(
-        search?: string,
         limit: number = 50,
         cursor?: string,
+        search?: string,
     ): CancelablePromise<{
         items: Array<{
             id: string;
@@ -463,7 +527,51 @@ export class AuthService {
             method: 'GET',
             url: '/api/auth/admin/users',
             query: {
+                'limit': limit,
+                'cursor': cursor,
                 'search': search,
+            },
+            errors: {
+                403: `The account is not an admin`,
+            },
+        });
+    }
+    /**
+     * Requests for paid plans, newest first
+     * @param limit Most items to return
+     * @param cursor `nextCursor` of the previous page; omit for the first page
+     * @returns any
+     * @throws ApiError
+     */
+    public static authControllerAdminPlanRequests(
+        limit: number = 50,
+        cursor?: string,
+    ): CancelablePromise<{
+        items: Array<{
+            id: string;
+            priceCents: number;
+            createdAt: string;
+            plan: 'PLUS' | 'AI';
+            source: 'PROFILES' | 'PARSES' | 'PRINTS' | 'ACCOUNT';
+            name: string;
+            email: string;
+        }>;
+        /**
+         * Pass as `cursor` for the next page; null on the last one
+         */
+        nextCursor: string | null;
+        /**
+         * Requests of each plan, on every page together
+         */
+        totals: Array<{
+            plan: 'PLUS' | 'AI';
+            count: number;
+        }>;
+    }> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/auth/admin/plan-requests',
+            query: {
                 'limit': limit,
                 'cursor': cursor,
             },

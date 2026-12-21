@@ -22,8 +22,8 @@ export class AccountService {
   ) {}
 
   /**
-   * Deletes the account: its name, email, password and sessions go, and
-   * every code stops working. The row stays, marked deleted, with an HMAC of
+   * Deletes the account: its name, email, password, sessions and
+   * requests for plans go, and every code stops working. The row stays, marked deleted, with an HMAC of
    * the email, so a new account of that email keeps the limits already used
    * (`SignInService.register`). The codes stay until the cleanup, as the daily
    * limits of mail count them. A note to delete the user's data in the api is
@@ -42,6 +42,7 @@ export class AccountService {
         update: {},
       }),
       this.prisma.refreshToken.deleteMany({ where: { userId } }),
+      this.prisma.planRequest.deleteMany({ where: { userId } }),
       this.prisma.emailCode.updateMany({
         where: { userId, consumedAt: null },
         data: { consumedAt: now },

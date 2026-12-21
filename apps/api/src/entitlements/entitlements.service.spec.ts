@@ -83,7 +83,7 @@ describe('Entitlements', () => {
 
     await expect(service.limitsOf(ACCOUNT.userId)).resolves.toEqual({
       profiles: 10,
-      parses: { limit: 1, days: 7 },
+      parses: { limit: 3, days: 30 },
       parseAttempts: { limit: 3, days: 1 },
       prints: { limit: 20, days: 30 },
     });
