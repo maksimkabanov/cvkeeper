@@ -337,7 +337,7 @@
         {
           "title": "Pas le meilleur choix si vous",
           "items": [
-            "avez besoin d’un design unique : il y a trois modèles, et les polices ne peuvent pas être changées",
+            "avez besoin d’un design unique : il y a trois modèles et quatre polices, et vous ne pouvez pas ajouter les vôtres",
             "voulez faire traduire le texte : seuls les titres et les dates le sont",
             "avez besoin d’un fichier Word : cvkeeper produit des PDF"
           ]
@@ -438,7 +438,7 @@
       },
       {
         "question": "Puis-je changer les polices ou créer mon propre modèle ?",
-        "answer": "Pas encore. Vous pouvez changer la couleur d’accent, la photo, le style des compétences et la langue ; les polices font partie du modèle."
+        "answer": "Vous pouvez choisir parmi quatre polices : Arial, Times New Roman, Roboto ou Inter. Vous pouvez aussi changer la couleur d’accent, la photo, le style des compétences et la langue. Créer votre propre modèle n’est pas encore possible."
       },
       {
         "question": "Comment supprimer mes données ?",

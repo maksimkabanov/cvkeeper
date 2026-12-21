@@ -337,7 +337,7 @@
         {
           "title": "Not the best choice if you",
           "items": [
-            "need a unique design of your own: there are three templates, and fonts cannot be changed",
+            "need a unique design of your own: there are three templates and four fonts, and you cannot add your own",
             "want the text translated: only headings and dates are",
             "need a Word file: cvkeeper makes PDFs"
           ]
@@ -438,7 +438,7 @@
       },
       {
         "question": "Can I change fonts or make my own template?",
-        "answer": "Not yet. You can change the accent colour, photo, style of skills and language; the fonts belong to the template."
+        "answer": "You can choose one of four fonts: Arial, Times New Roman, Roboto or Inter. You can also change the accent colour, photo, style of skills and language. Making your own template is not possible yet."
       },
       {
         "question": "How do I delete my data?",
