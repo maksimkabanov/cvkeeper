@@ -5,7 +5,7 @@ import {
 } from '@nestjs/common';
 import { Entitlements } from '../entitlements/entitlements.service';
 import { Prisma } from '../generated/client';
-import { Cursor, Page, pageArgs, toPage } from '../pagination/pagination';
+import { Page, PAGE_LIMIT_DEFAULT } from '../pagination/pagination';
 import { PrismaService } from '../prisma.service';
 import { UsersService } from '../users/users.service';
 import {
@@ -22,6 +22,18 @@ import {
   SUMMARY_SECTIONS,
   SUMMARY_TEXT_LENGTH,
 } from './dto/profile-data-summary.dto';
+
+import {
+  afterSql,
+  Arrangement,
+  decodePosition,
+  encodePosition,
+  groupKeySql,
+  orderSql,
+  Position,
+  PROFILE_SORTS,
+  sortKeyOf,
+} from './profile-order';
 
 const COPY_SUFFIX = ' (copy)';
 
@@ -69,7 +81,10 @@ export type SummaryRow = {
   id: string;
   title: string;
   project: string;
+  createdAt: Date;
   updatedAt: Date;
+  /** Only in a grouped list. */
+  groupKey?: string;
   name: string | null;
   label: string | null;
   /** basics.image when it is a link; null for an uploaded photo or none. */
@@ -111,19 +126,26 @@ const BLANKS = Prisma.raw(String.raw`E' \t\r\n'`);
 const SUMMARY_LENGTH = Prisma.raw(String(SUMMARY_TEXT_LENGTH));
 
 /**
- * Summaries of a user's records, newest first, read field by field
- * from the document in the database: neither the document nor an uploaded
- * photo leaves it.
+ * Summaries of a user's records in the order of `arrangement`, read field by
+ * field from the document in the database: neither the document nor an
+ * uploaded photo leaves it.
  */
 export function summaryQuery(
   userId: string,
   take: number,
-  after: Cursor | undefined,
+  after: Position | undefined,
   q: string | undefined,
+  arrangement: Arrangement,
 ): Prisma.Sql {
+  // Worked out once per row (OFFSET 0), though the order and the cursor use it
+  const groups = arrangement.group
+    ? Prisma.sql`CROSS JOIN LATERAL (
+        SELECT ${groupKeySql(arrangement.group)} AS "groupKey" OFFSET 0) AS grouped`
+    : Prisma.empty;
   const image = Prisma.sql`content #>> '{basics,image}'`;
   return Prisma.sql`
-    SELECT id, title, project, "updatedAt",
+    SELECT id, title, project, "createdAt", "updatedAt",
+      ${arrangement.group ? Prisma.sql`"groupKey",` : Prisma.empty}
       content #>> '{basics,name}' AS name,
       content #>> '{basics,label}' AS label,
       CASE WHEN left(${image}, 5) = 'data:' THEN NULL ELSE ${image} END AS "imageLink",
@@ -132,15 +154,11 @@ export function summaryQuery(
       content #>> '{work,0,position}' AS "workPosition",
       content #>> '{work,0,name}' AS "workName",
       ${SECTION_COUNTS} AS "sectionCounts"
-    FROM "ProfileData"
+    FROM "ProfileData" ${groups}
     WHERE "createdById" = ${userId}
       ${q ? Prisma.sql`AND (title ILIKE ${likePattern(q)} OR project ILIKE ${likePattern(q)})` : Prisma.empty}
-      ${
-        after
-          ? Prisma.sql`AND ("updatedAt", id) < (${after.updatedAt}, ${after.id})`
-          : Prisma.empty
-      }
-    ORDER BY "updatedAt" DESC, id DESC
+      ${after ? Prisma.sql`AND ${afterSql(arrangement, after)}` : Prisma.empty}
+    ORDER BY ${orderSql(arrangement)}
     LIMIT ${take}`;
 }
 
@@ -155,6 +173,7 @@ export function toSummary(row: SummaryRow): ProfileDataSummaryDto {
     id: row.id,
     title: row.title,
     project: row.project,
+    createdAt: row.createdAt,
     updatedAt: row.updatedAt,
     name: row.name,
     label: row.label,
@@ -197,20 +216,34 @@ export class ProfileDataService {
     });
   }
 
-  /** A page of summaries of the user's records, newest first. */
+  /** A page of summaries of the user's records, newest first by default. */
   async findPage(
     userId: string,
     query: ProfileDataQueryDto,
   ): Promise<Page<ProfileDataSummaryDto>> {
-    const { limit, take, after } = pageArgs(query);
+    const limit = query.limit ?? PAGE_LIMIT_DEFAULT;
+    const { sort = PROFILE_SORTS[0], group, cursor } = query;
+    const arrangement = { sort, group };
+    const after =
+      cursor === undefined ? undefined : decodePosition(arrangement, cursor);
     const q = query.q?.trim();
     const rows = await this.prisma.$queryRaw<SummaryRow[]>(
-      summaryQuery(userId, take, after, q || undefined),
+      // One row more tells whether there is a next page
+      summaryQuery(userId, limit + 1, after, q || undefined, arrangement),
     );
-    return toPage(
-      rows.map((row) => toSummary(row)),
-      limit,
-    );
+    const shown = rows.slice(0, limit);
+    const last = shown.at(-1);
+    return {
+      items: shown.map((row) => toSummary(row)),
+      nextCursor:
+        rows.length > limit && last
+          ? encodePosition(arrangement, {
+              groupKey: last.groupKey,
+              sortKey: sortKeyOf(sort, last),
+              id: last.id,
+            })
+          : null,
+    };
   }
 
   /** The uploaded photo of a record; 404 when it has none. */

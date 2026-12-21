@@ -1,0 +1,58 @@
+import { useMemo, useState } from "react";
+import { ProfileDataService } from "@repo/api-client";
+import { useInfiniteList, type FetchPage } from "../../lists/infinite-list";
+import {
+  arrangeProfiles,
+  loadArrangement,
+  PROFILE_SORTS,
+  saveArrangement,
+  type Arrangement,
+} from "../model/arrange";
+import type { ProfileDataSummary } from "../model/types";
+
+/**
+ * The list of profiles, sorted and grouped. A list loaded to its end is
+ * arranged here at once. One with more pages is asked of the api anew, as a
+ * part of it cannot show what comes first.
+ */
+export function useArrangedProfiles() {
+  const [arrangement, setArrangement] = useState(loadArrangement);
+  const [initial] = useState(arrangement);
+  /** What the api was asked for. */
+  const [asked, setAsked] = useState(arrangement);
+
+  const fetchPage = useMemo<FetchPage<ProfileDataSummary>>(
+    () => (cursor) =>
+      ProfileDataService.profileDataControllerFindPage(
+        undefined,
+        cursor,
+        undefined,
+        // The default is not named: an api of the previous release refuses it
+        asked.sort === PROFILE_SORTS[0] ? undefined : asked.sort,
+        asked.group,
+      ),
+    [asked],
+  );
+  const list = useInfiniteList(fetchPage);
+  const complete = list.items !== undefined && !list.hasMore;
+
+  // A page in the api's order stays in it; a renamed or copied profile moves
+  const items = useMemo(
+    () => list.items && arrangeProfiles(list.items, arrangement),
+    [list.items, arrangement],
+  );
+
+  const arrange = (next: Arrangement) => {
+    setArrangement(next);
+    saveArrangement(next);
+    if (!complete) setAsked(next);
+  };
+
+  return {
+    list: { ...list, items },
+    arrangement,
+    arrange,
+    /** Whether the api was asked for another arrangement than at first. */
+    rearranged: asked !== initial,
+  };
+}

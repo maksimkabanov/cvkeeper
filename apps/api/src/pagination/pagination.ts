@@ -15,7 +15,8 @@ export const PAGE_LIMIT_DEFAULT = 50;
 /** Most items a client may ask for in one page. */
 export const PAGE_LIMIT_MAX = 100;
 
-const CURSOR_MAX_LENGTH = 200;
+/** Room for the longest names a cursor of an ordered list may hold. */
+const CURSOR_MAX_LENGTH = 4000;
 
 /** `?limit=&cursor=` of a list endpoint. */
 export class PageQueryDto {

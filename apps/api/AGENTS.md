@@ -40,6 +40,9 @@ and left out of Swagger.
 - `project` is the user's own note: never part of the resume, never copied to a duplicate.
 - A new text field of the document goes into one of the lists of `replace-text.ts`, or into the unsearched fields of
   `replace-text.spec.ts`.
+- The list is sorted and grouped by `profile-order.ts`. The workplace does the same in the browser for a list it has whole
+  (`model/arrange.ts`): change both together, with the e2e test (`profile-list.e2e-spec.ts`) that checks the pages against Postgres.
+  Alphabetical order uses the collation `natural_order`, which matches `Intl.Collator("en", { numeric: true })`.
 - Keep the parameters of `summaryQuery` in their order: the fake of the HTTP test reads them by position.
 
 ## Resumes

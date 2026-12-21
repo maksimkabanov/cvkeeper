@@ -101,6 +101,27 @@
     "deleteTitle": "¿Eliminar el perfil?",
     "deleteText": "«{title}» se eliminará para siempre. Expórtalo antes si puedes necesitarlo.",
     "actions": "Acciones",
+    "arrange": {
+      "sortLabel": "Ordenar por",
+      "sort": {
+        "updated_desc": "Modificados recientemente",
+        "created_desc": "Más nuevos primero",
+        "title_asc": "Título, de la A a la Z",
+        "title_desc": "Título, de la Z a la A"
+      },
+      "groupLabel": "Agrupar por",
+      "group": {
+        "none": "Sin agrupar",
+        "project": "Vacante o proyecto",
+        "label": "Puesto",
+        "name": "Nombre de la persona"
+      },
+      "ungrouped": {
+        "project": "Sin vacante ni proyecto",
+        "label": "Sin puesto",
+        "name": "Sin nombre"
+      }
+    },
     "noSummary": "Aún no hay resumen",
     "updated": "Actualizado {date}",
     "errorGeneric": "Algo salió mal. Inténtalo de nuevo.",
