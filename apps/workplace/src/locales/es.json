@@ -704,6 +704,22 @@
         "PRINTS": "Límite de PDF",
         "ACCOUNT": "Página de la cuenta"
       }
+    },
+    "feedback": {
+      "title": "Comentarios",
+      "openCount": "Abiertos: {count}",
+      "state": "Mostrar",
+      "states": {
+        "open": "Abiertos",
+        "fixed": "Corregidos",
+        "all": "Todos"
+      },
+      "fix": "Marcar como corregido",
+      "reopen": "Volver a abrir",
+      "fixedAt": "Corregido: {date}",
+      "empty": "No hay nada aquí.",
+      "loadFailed": "No se pudieron cargar los comentarios",
+      "markFailed": "No se pudo guardar la marca"
     }
   },
   "plans": {
@@ -737,5 +753,22 @@
         "actions": "100 acciones de IA al mes, hasta 20 al día: una acción es un currículum editado o una carta"
       }
     }
+  },
+  "feedback": {
+    "title": "Enviar comentarios",
+    "close": "Cerrar",
+    "type": "De qué se trata",
+    "types": {
+      "SUGGESTION": "Idea",
+      "BUG": "Problema",
+      "OTHER": "Otro"
+    },
+    "text": "Tu mensaje",
+    "placeholder": "¿Qué se podría mejorar o qué ha fallado?",
+    "note": "Junto con el mensaje recibimos la página en la que estás, la versión de la aplicación, el idioma, el tamaño de la ventana y el navegador. Tus currículums no se adjuntan.",
+    "send": "Enviar",
+    "sent": "¡Gracias! Hemos recibido tu mensaje.",
+    "failed": "No se pudo enviar el mensaje. Inténtalo de nuevo.",
+    "limit": "Has enviado el máximo de mensajes permitidos en un día. Inténtalo más tarde."
   }
 }

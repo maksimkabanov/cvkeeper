@@ -7,6 +7,7 @@ import { AdminService } from './admin/admin.service';
 import { AuthController } from './app.controller';
 import { CaptchaService } from './captcha/captcha.service';
 import { CleanupService } from './cleanup/cleanup.service';
+import { FeedbackService } from './feedback/feedback.service';
 import { HealthController } from './health.controller';
 import { PrismaService } from './prisma.service';
 import { CommonAuthModule } from '@repo/common-auth';
@@ -30,6 +31,7 @@ import { TokenService } from './tokens/token.service';
     AdminGuard,
     AdminService,
     PlanRequestsService,
+    FeedbackService,
     CaptchaService,
     CleanupService,
     SignInService,

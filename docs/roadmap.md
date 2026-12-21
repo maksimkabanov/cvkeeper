@@ -28,7 +28,6 @@ module starts once people use the product and 2–3 outsourcing companies have c
 | **0. Ready for people** | [29. Staging and releases by command](#29-staging-and-releases-by-command) | — |
 | | [15. Off-site backups and monitoring](#15-off-site-backups-and-monitoring), the rest | — |
 | | [26. Launch checklist](#26-launch-checklist) | — |
-| | [25. Feedback](#25-feedback) | — |
 | | [20. Product analytics](#20-product-analytics) | — |
 | | [18. Frontend modules and lazy loading](#18-frontend-modules-and-lazy-loading) | — |
 | | [28. Editing on the page](#28-editing-on-the-page), the rest, if people use it | — |
@@ -505,11 +504,6 @@ Outsourcing companies send clients resumes that do not reveal the person.
 
 Printing starts from a profile or a template today: the dialog both open already has a select of the profile to print,
 the template and the PDF. What is left is an entry to printing itself.
-
-## 25. Feedback
-
-The contact email is only on the site. The workplace gets a visible way to write to us; a `mailto:` link is enough to
-start. It never attaches resume data by itself.
 
 ## 26. Launch checklist
 

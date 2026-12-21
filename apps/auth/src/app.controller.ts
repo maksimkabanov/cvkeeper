@@ -8,6 +8,8 @@ import {
   Req,
   UseGuards,
   Get,
+  Param,
+  Patch,
   Query,
 } from '@nestjs/common';
 import type express from 'express';
@@ -48,6 +50,13 @@ import {
 } from '@repo/common-auth';
 import { EmailChangeService } from './email-change/email-change.service';
 import { type MailLanguage, RequestLanguage } from './mail/mail-language';
+import {
+  AddFeedbackDto,
+  FeedbackPageDto,
+  FeedbackQueryDto,
+  MarkFeedbackDto,
+} from './feedback/feedback.dto';
+import { FeedbackService } from './feedback/feedback.service';
 import { JwtRefreshGuard } from './jwt-refresh.strategy';
 import { authCookieOptions } from './auth-cookies';
 import { CredentialRateLimit, MailRateLimit } from './rate-limits';
@@ -75,6 +84,7 @@ export class AuthController {
     private readonly captcha: CaptchaService,
     private readonly admin: AdminService,
     private readonly planRequests: PlanRequestsService,
+    private readonly feedback: FeedbackService,
   ) {}
 
   /**
@@ -476,6 +486,34 @@ export class AuthController {
     return this.planRequests.add(userId, dto);
   }
 
+  @UseGuards(CommonJwtAuthGuard)
+  @Post('feedback')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiBody({ type: AddFeedbackDto })
+  @ApiOperation({
+    summary: 'Write to the people who make CVKeeper',
+    description:
+      'Signed-in users only, a few times a day, so that bots cannot flood it.',
+  })
+  @ApiResponse({ status: 204, description: 'Kept for the admin' })
+  @ApiResponse({ status: 401, description: 'Not signed in' })
+  @ApiResponse({
+    status: 429,
+    description: 'The daily limit of the account is reached',
+    type: LimitReachedDto,
+  })
+  addFeedback(
+    @CurrentUserId() userId: string,
+    @Body() dto: AddFeedbackDto,
+    @RequestLanguage() language: MailLanguage,
+    @Req() req: express.Request,
+  ): Promise<void> {
+    return this.feedback.add(userId, dto, {
+      language,
+      browser: req.get('user-agent'),
+    });
+  }
+
   // ==========================================
   // ADMIN
   // ==========================================
@@ -499,5 +537,29 @@ export class AuthController {
     @Query() query: AdminPageQueryDto,
   ): Promise<PlanRequestsPageDto> {
     return this.planRequests.page(query);
+  }
+
+  @UseGuards(CommonJwtAuthGuard, AdminGuard)
+  @Get('admin/feedback')
+  @ApiOperation({ summary: 'What users wrote to us, newest first' })
+  @ApiResponse({ status: 200, type: FeedbackPageDto })
+  @ApiResponse({ status: 403, description: 'The account is not an admin' })
+  adminFeedback(@Query() query: FeedbackQueryDto): Promise<FeedbackPageDto> {
+    return this.feedback.page(query);
+  }
+
+  @UseGuards(CommonJwtAuthGuard, AdminGuard)
+  @Patch('admin/feedback/:id')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiBody({ type: MarkFeedbackDto })
+  @ApiOperation({ summary: 'Mark feedback as fixed, or open it again' })
+  @ApiResponse({ status: 204, description: 'Marked' })
+  @ApiResponse({ status: 403, description: 'The account is not an admin' })
+  @ApiResponse({ status: 404, description: 'No such feedback' })
+  adminMarkFeedback(
+    @Param('id') id: string,
+    @Body() dto: MarkFeedbackDto,
+  ): Promise<void> {
+    return this.feedback.mark(id, dto.fixed);
   }
 }

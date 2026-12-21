@@ -704,6 +704,22 @@
         "PRINTS": "PDF limit",
         "ACCOUNT": "Account page"
       }
+    },
+    "feedback": {
+      "title": "Feedback",
+      "openCount": "Open: {count}",
+      "state": "Show",
+      "states": {
+        "open": "Open",
+        "fixed": "Fixed",
+        "all": "All"
+      },
+      "fix": "Mark as fixed",
+      "reopen": "Open again",
+      "fixedAt": "Fixed {date}",
+      "empty": "Nothing here.",
+      "loadFailed": "Could not load the feedback",
+      "markFailed": "Could not save the mark"
     }
   },
   "plans": {
@@ -737,5 +753,22 @@
         "actions": "100 AI actions a month, up to 20 a day: an action is one edited resume or one letter"
       }
     }
+  },
+  "feedback": {
+    "title": "Send feedback",
+    "close": "Close",
+    "type": "What it is about",
+    "types": {
+      "SUGGESTION": "Idea",
+      "BUG": "Problem",
+      "OTHER": "Other"
+    },
+    "text": "Your message",
+    "placeholder": "What could be better, or what went wrong?",
+    "note": "With the message we get the page you are on, the app version, the language, the window size and the browser. Your resumes are not attached.",
+    "send": "Send",
+    "sent": "Thank you! We got your message.",
+    "failed": "Could not send the message. Please try again.",
+    "limit": "You have sent the most messages allowed for a day. Please try again later."
   }
 }

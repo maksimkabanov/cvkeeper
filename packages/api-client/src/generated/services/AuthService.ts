@@ -510,6 +510,36 @@ export class AuthService {
         });
     }
     /**
+     * Write to the people who make CVKeeper
+     * Signed-in users only, a few times a day, so that bots cannot flood it.
+     * @param requestBody
+     * @returns void
+     * @throws ApiError
+     */
+    public static authControllerAddFeedback(
+        requestBody: {
+            type?: 'SUGGESTION' | 'BUG' | 'OTHER';
+            text: string;
+            /**
+             * The page it was sent from, without ids
+             */
+            page: string;
+            viewport: string;
+            version: string;
+        },
+    ): CancelablePromise<void> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/auth/feedback',
+            body: requestBody,
+            mediaType: 'application/json',
+            errors: {
+                401: `Not signed in`,
+                429: `The daily limit of the account is reached`,
+            },
+        });
+    }
+    /**
      * Accounts for the admin, newest first, with search
      * @param limit Most items to return
      * @param cursor `nextCursor` of the previous page; omit for the first page
@@ -592,6 +622,91 @@ export class AuthService {
             },
             errors: {
                 403: `The account is not an admin`,
+            },
+        });
+    }
+    /**
+     * What users wrote to us, newest first
+     * @param limit Most items to return
+     * @param cursor `nextCursor` of the previous page; omit for the first page
+     * @param state Omit for all of it
+     * @returns any
+     * @throws ApiError
+     */
+    public static authControllerAdminFeedback(
+        limit: number = 50,
+        cursor?: string,
+        state?: 'open' | 'fixed',
+    ): CancelablePromise<{
+        items: Array<{
+            id: string;
+            type: 'SUGGESTION' | 'BUG' | 'OTHER';
+            text: string;
+            page: string;
+            /**
+             * Language of the interface
+             */
+            language: string;
+            /**
+             * The `User-Agent` of the browser
+             */
+            browser: string;
+            viewport: string;
+            version: string;
+            createdAt: string;
+            fixedAt: string | null;
+            name: string;
+            email: string;
+        }>;
+        /**
+         * Pass as `cursor` for the next page; null on the last one
+         */
+        nextCursor: string | null;
+        /**
+         * Not fixed yet, whatever the query asks for
+         */
+        open: number;
+    }> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/auth/admin/feedback',
+            query: {
+                'limit': limit,
+                'cursor': cursor,
+                'state': state,
+            },
+            errors: {
+                403: `The account is not an admin`,
+            },
+        });
+    }
+    /**
+     * Mark feedback as fixed, or open it again
+     * @param id
+     * @param requestBody
+     * @returns void
+     * @throws ApiError
+     */
+    public static authControllerAdminMarkFeedback(
+        id: string,
+        requestBody: {
+            /**
+             * false opens it again
+             */
+            fixed: boolean;
+        },
+    ): CancelablePromise<void> {
+        return __request(OpenAPI, {
+            method: 'PATCH',
+            url: '/api/auth/admin/feedback/{id}',
+            path: {
+                'id': id,
+            },
+            body: requestBody,
+            mediaType: 'application/json',
+            errors: {
+                403: `The account is not an admin`,
+                404: `No such feedback`,
             },
         });
     }

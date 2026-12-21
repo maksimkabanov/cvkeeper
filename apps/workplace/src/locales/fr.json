@@ -704,6 +704,22 @@
         "PRINTS": "Limite de PDF",
         "ACCOUNT": "Page Compte"
       }
+    },
+    "feedback": {
+      "title": "Avis",
+      "openCount": "Ouverts : {count}",
+      "state": "Afficher",
+      "states": {
+        "open": "Ouverts",
+        "fixed": "Corrigés",
+        "all": "Tous"
+      },
+      "fix": "Marquer comme corrigé",
+      "reopen": "Rouvrir",
+      "fixedAt": "Corrigé : {date}",
+      "empty": "Rien ici.",
+      "loadFailed": "Impossible de charger les avis",
+      "markFailed": "Impossible d’enregistrer le changement"
     }
   },
   "plans": {
@@ -737,5 +753,22 @@
         "actions": "100 actions IA par mois, jusqu’à 20 par jour : une action est un CV modifié ou une lettre"
       }
     }
+  },
+  "feedback": {
+    "title": "Donner votre avis",
+    "close": "Fermer",
+    "type": "De quoi s’agit-il",
+    "types": {
+      "SUGGESTION": "Idée",
+      "BUG": "Problème",
+      "OTHER": "Autre"
+    },
+    "text": "Votre message",
+    "placeholder": "Que pourrait-on améliorer, ou qu’est-ce qui n’a pas fonctionné ?",
+    "note": "Avec le message, nous recevons la page où vous êtes, la version de l’application, la langue, la taille de la fenêtre et le navigateur. Vos CV ne sont pas joints.",
+    "send": "Envoyer",
+    "sent": "Merci ! Nous avons bien reçu votre message.",
+    "failed": "Impossible d’envoyer le message. Veuillez réessayer.",
+    "limit": "Vous avez envoyé le nombre maximal de messages pour une journée. Veuillez réessayer plus tard."
   }
 }

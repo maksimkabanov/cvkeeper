@@ -59,6 +59,14 @@ lifetimes are constants next to the code that applies them (`token-lifetimes.ts`
   language.
 - A `PlanRequest` keeps the price of its day: never update it when a price changes.
 
+## Feedback
+
+- Only signed-in users write (`src/feedback`), `FEEDBACK_A_DAY` messages a day: this is what keeps bots out. A public
+  route for it would need a captcha.
+- It never holds data of a resume: the page comes as a pattern without ids, and the DTO refuses anything else.
+- The daily limit counts rows, so deleting an account empties its feedback and the cleanup deletes the rows a day later.
+  A row without a `text` is never shown. A new field that tells about the person is emptied there too.
+
 ## Email codes
 
 - The daily limits count `EmailCode` rows, so the cleanup must keep them for at least a day. Raise `RESEND_CODES_A_DAY`

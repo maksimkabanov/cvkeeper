@@ -5842,6 +5842,128 @@
         ]
       }
     },
+    "/api/auth/feedback": {
+      "post": {
+        "description": "Signed-in users only, a few times a day, so that bots cannot flood it.",
+        "operationId": "AuthController_addFeedback",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "default": "OTHER",
+                    "allOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "SUGGESTION",
+                          "BUG",
+                          "OTHER"
+                        ]
+                      }
+                    ]
+                  },
+                  "text": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  },
+                  "page": {
+                    "type": "string",
+                    "example": "/profiles/:id?view=page",
+                    "pattern": "^\\/[\\w/:-]{0,120}(\\?(view|section)=[a-zA-Z]{1,30})?$",
+                    "description": "The page it was sent from, without ids"
+                  },
+                  "viewport": {
+                    "type": "string",
+                    "example": "1440x800",
+                    "pattern": "^\\d{1,5}x\\d{1,5}$"
+                  },
+                  "version": {
+                    "type": "string",
+                    "example": "v149",
+                    "pattern": "^[\\w.+-]{1,40}$"
+                  }
+                },
+                "required": [
+                  "text",
+                  "page",
+                  "viewport",
+                  "version"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Kept for the admin"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "429": {
+            "description": "The daily limit of the account is reached",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "number",
+                      "example": 429
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "LIMIT_REACHED"
+                      ]
+                    },
+                    "metric": {
+                      "type": "string",
+                      "enum": [
+                        "emailCodes",
+                        "emailChanges",
+                        "feedback"
+                      ],
+                      "description": "emailCodes: codes of one purpose a day; emailChanges: email changes in 30 days; feedback: messages to us a day"
+                    },
+                    "limit": {
+                      "type": "number",
+                      "example": 1
+                    },
+                    "availableAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "When the limit allows the next use"
+                    }
+                  },
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "code",
+                    "metric",
+                    "limit",
+                    "availableAt"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "summary": "Write to the people who make CVKeeper",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
     "/api/auth/admin/users": {
       "get": {
         "operationId": "AuthController_adminUsers",
@@ -6086,6 +6208,207 @@
           }
         },
         "summary": "Requests for paid plans, newest first",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/auth/admin/feedback": {
+      "get": {
+        "operationId": "AuthController_adminFeedback",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Most items to return",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50,
+              "type": "number"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "`nextCursor` of the previous page; omit for the first page",
+            "schema": {
+              "maxLength": 200,
+              "type": "string"
+            }
+          },
+          {
+            "name": "state",
+            "required": false,
+            "in": "query",
+            "description": "Omit for all of it",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "open",
+                "fixed"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "type": {
+                            "allOf": [
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "SUGGESTION",
+                                  "BUG",
+                                  "OTHER"
+                                ]
+                              }
+                            ]
+                          },
+                          "text": {
+                            "type": "string"
+                          },
+                          "page": {
+                            "type": "string",
+                            "example": "/profiles/:id?view=page"
+                          },
+                          "language": {
+                            "type": "string",
+                            "description": "Language of the interface"
+                          },
+                          "browser": {
+                            "type": "string",
+                            "description": "The `User-Agent` of the browser"
+                          },
+                          "viewport": {
+                            "type": "string",
+                            "example": "1440x800"
+                          },
+                          "version": {
+                            "type": "string",
+                            "example": "v149"
+                          },
+                          "createdAt": {
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "fixedAt": {
+                            "format": "date-time",
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "email": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "type",
+                          "text",
+                          "page",
+                          "language",
+                          "browser",
+                          "viewport",
+                          "version",
+                          "createdAt",
+                          "fixedAt",
+                          "name",
+                          "email"
+                        ]
+                      }
+                    },
+                    "nextCursor": {
+                      "type": "string",
+                      "nullable": true,
+                      "description": "Pass as `cursor` for the next page; null on the last one"
+                    },
+                    "open": {
+                      "type": "number",
+                      "description": "Not fixed yet, whatever the query asks for"
+                    }
+                  },
+                  "required": [
+                    "items",
+                    "nextCursor",
+                    "open"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The account is not an admin"
+          }
+        },
+        "summary": "What users wrote to us, newest first",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/auth/admin/feedback/{id}": {
+      "patch": {
+        "operationId": "AuthController_adminMarkFeedback",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "fixed": {
+                    "type": "boolean",
+                    "description": "false opens it again"
+                  }
+                },
+                "required": [
+                  "fixed"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Marked"
+          },
+          "403": {
+            "description": "The account is not an admin"
+          },
+          "404": {
+            "description": "No such feedback"
+          }
+        },
+        "summary": "Mark feedback as fixed, or open it again",
         "tags": [
           "auth"
         ]

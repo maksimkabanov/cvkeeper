@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
-import { Link, Navigate } from "react-router-dom";
-import { Alert, Anchor, Badge, Button, Center, Group, Loader, Stack, Table, Text, TextInput, Title } from "@mantine/core";
+import { Navigate } from "react-router-dom";
+import { Alert, Badge, Button, Center, Group, Loader, Stack, Table, Text, TextInput, Title } from "@mantine/core";
 import { useDebouncedValue } from "@mantine/hooks";
 import { Search } from "lucide-react";
 import { AuthService } from "@repo/api-client";
@@ -56,9 +56,6 @@ export default function AdminUsersPage() {
               : "\u00a0"}
           </Text>
         </div>
-        <Anchor component={Link} to="/admin/plan-requests" size="sm" ml="auto">
-          {tr("admin.planRequests.title")}
-        </Anchor>
         <TextInput
           w={{ base: "100%", sm: 320 }}
           leftSection={<Search size={16} />}

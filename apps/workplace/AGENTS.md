@@ -19,7 +19,10 @@ holds only what is easy to break without noticing; how a feature works is in the
 
 - Admin pages (`pages/admin-*.tsx`) are routes loaded with `lazy`, with menu items in `features/admin/admin-nav.tsx`, a chunk
   only an admin downloads (`useAuth().isAdmin`): never put them into the shell. The server decides who sees the pages,
-  and a 403 sends the user to the profiles as an unknown address does.
+  and a 403 sends the user to the profiles as an unknown address does. A new one goes into `ITEMS` there.
+- The feedback button (`features/feedback`) sits over the bottom right corner of every page: keep controls out of it (the
+  sticky bar of `profile-replace.tsx` leaves it room). `feedbackPageOf` sends the page without ids and without anything
+  typed: a new query parameter goes into `SHOWN` only when it names a part of the page.
 
 ## Errors
 

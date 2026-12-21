@@ -56,6 +56,25 @@ describe('CleanupService', () => {
     ]);
   });
 
+  it('deletes emptied feedback of deleted accounts after a day', async () => {
+    for (const [id, text, hours] of [
+      ['kept', 'A question', 25],
+      ['emptied-today', null, 23],
+      ['emptied', null, 25],
+    ] as const) {
+      await fake.feedback.create({
+        data: { id, text, createdAt: hoursAgo(hours) },
+      });
+    }
+
+    await service.deleteStale();
+
+    expect(fake.feedback.rows.map((row) => row.id)).toEqual([
+      'kept',
+      'emptied-today',
+    ]);
+  });
+
   it('deletes accounts whose email was not confirmed in a week', async () => {
     const user = (email: string, days: number, emailVerified: Date | null) =>
       fake.user.create({

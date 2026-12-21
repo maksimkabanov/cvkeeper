@@ -5,7 +5,7 @@ import {
 } from '@nestjs/common';
 import { ApiProperty } from '@nestjs/swagger';
 
-const METRICS = ['emailCodes', 'emailChanges'] as const;
+const METRICS = ['emailCodes', 'emailChanges', 'feedback'] as const;
 
 /**
  * Body of the 429 for a limit of the account, so clients can name it. The
@@ -25,7 +25,7 @@ export class LimitReachedDto {
   @ApiProperty({
     enum: METRICS,
     description:
-      'emailCodes: codes of one purpose a day; emailChanges: email changes in 30 days',
+      'emailCodes: codes of one purpose a day; emailChanges: email changes in 30 days; feedback: messages to us a day',
   })
   metric: (typeof METRICS)[number];
 
