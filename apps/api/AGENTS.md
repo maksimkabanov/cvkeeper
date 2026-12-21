@@ -52,8 +52,8 @@ and left out of Swagger.
 - Every print goes through the queue: `PrintQueue` counts it (`prints`) and holds it in the table `Job`, `PrintWorker` asks
   the renderer with `RENDERER_KEY`, never with the token of the user, which may run out first. A print that gives no PDF
   is given back. The renderer validates the request: do not repeat its DTO here.
-- `POST /api/prints/jobs` and its long poll are the API to use. `POST /api/prints` waits for the same queue within one
-  request, for pages of the workplace that know no jobs.
+- The workplace uses `POST /api/prints/jobs` and its long poll. `POST /api/prints` waits for the same queue within one
+  request, for tabs opened before that; remove it in a later release.
 - The request is deleted when the print ends and the PDF after `PDF_KEPT_MS`: the privacy policy promises both.
 - `PRINT_TIMEOUT_MS` must stay below `LEASE_SECONDS` of `PrintQueue` and `stop_grace_period` of
   `deploy/docker-compose.yml`, `PDF_WAIT_MS` below the 60 s the gateway waits for the api.

@@ -55,7 +55,7 @@ Repository-wide rules are in the root `AGENTS.md`.
 - At most 2 prints run at once and 16 wait (`Limiter`); more get a 503, as does a print that takes over 20 s. This only
   protects the memory: turns among users and limits of a user are up to the queue of `api`.
 - The generated API client reads binary answers as text, so the workplace asks for the PDF with axios
-  (`responseType: "blob"`) in `src/features/resumes/api.ts`.
+  (`responseType: "blob"`) in `src/features/resumes/print-resume.ts`.
 
 ## Templates
 

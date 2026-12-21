@@ -1,5 +1,6 @@
 import { AxiosError, AxiosHeaders, type AxiosResponse } from "axios";
 import { describe, expect, it } from "vitest";
+import { PrintFailedError } from "./print-failed";
 import { printProblemOf } from "./print-problem";
 
 function refusal(status: number, headers: Record<string, string> = {}, data?: unknown) {
@@ -42,7 +43,12 @@ describe("printProblemOf", () => {
     expect(printProblemOf(refusal(403)).key).toBe("resumeEditor.pdfFailed");
   });
 
-  it("tells a busy renderer from other failures", () => {
+  it("tells a resume that cannot be printed from a print that failed", () => {
+    expect(printProblemOf(new PrintFailedError("REFUSED")).key).toBe("resumeEditor.pdfRefused");
+    expect(printProblemOf(new PrintFailedError()).key).toBe("resumeEditor.pdfFailed");
+  });
+
+  it("tells a full queue from other failures", () => {
     expect(printProblemOf(refusal(503)).key).toBe("resumeEditor.pdfBusy");
     expect(printProblemOf(refusal(500)).key).toBe("resumeEditor.pdfFailed");
     expect(printProblemOf(new Error("offline")).key).toBe("resumeEditor.pdfFailed");

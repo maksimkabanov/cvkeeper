@@ -1,4 +1,5 @@
 import axios from "axios";
+import { PrintFailedError } from "./print-failed";
 
 /** A message for a print that gave no PDF: its key and placeholders. */
 export type PrintProblem = {
@@ -10,10 +11,18 @@ export type PrintProblem = {
 
 /**
  * Tells the limit of the account (403), too many prints in a short time (429)
- * and a busy renderer (503) from other failures: trying again at once helps
- * with none of them.
+ * a full queue (503) and a resume the renderer does not take from other
+ * failures: trying again at once helps with none of them.
  */
 export function printProblemOf(error: unknown): PrintProblem {
+  if (error instanceof PrintFailedError) {
+    return {
+      key:
+        error.problem === "REFUSED"
+          ? "resumeEditor.pdfRefused"
+          : "resumeEditor.pdfFailed",
+    };
+  }
   const response = axios.isAxiosError(error) ? error.response : undefined;
   switch (response?.status) {
     case 403: {

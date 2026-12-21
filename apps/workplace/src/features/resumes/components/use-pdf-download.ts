@@ -4,9 +4,13 @@ import { downloadBlob } from "../../profile-data/api";
 import { reportError } from "../../error-reports/report-error";
 import { usePlanOffer } from "../../plans/offer-context";
 import { useProfileT } from "../../profile-data/i18n";
-import { printAllowance, printResume, type PrintAllowance, type PrintRequest } from "../api";
+import { printAllowance, type PrintAllowance, type PrintRequest } from "../api";
 import { printFailureOf } from "../model/print-failure";
 import { printProblemOf } from "../model/print-problem";
+import { printResume } from "../print-resume";
+
+/** A print usually takes a second; only a longer one needs a word. */
+const SLOW_AFTER_MS = 3_000;
 
 /** Downloads resumes as PDFs and tells how many the user may still get. */
 export function usePdfDownload() {
@@ -26,6 +30,15 @@ export function usePdfDownload() {
   const download = async (fileName: string, request: PrintRequest) => {
     if (printing) return;
     setPrinting(true);
+    let notice: string | undefined;
+    const slow = setTimeout(() => {
+      notice = notifications.show({
+        loading: true,
+        message: tr("resumeEditor.pdfQueued"),
+        autoClose: false,
+        withCloseButton: false,
+      });
+    }, SLOW_AFTER_MS);
     try {
       downloadBlob(fileName, await printResume(request));
     } catch (error) {
@@ -42,6 +55,8 @@ export function usePdfDownload() {
       if (availableAt) offerPlans("PRINTS", message);
       else notifications.show({ color: "red", message });
     } finally {
+      clearTimeout(slow);
+      if (notice) notifications.hide(notice);
       setPrinting(false);
       void loadAllowance();
     }
