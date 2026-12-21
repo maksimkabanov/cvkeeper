@@ -337,7 +337,7 @@
         {
           "title": "Não é a melhor escolha se você",
           "items": [
-            "precisa de um design único: há três modelos, e as fontes não podem ser alteradas",
+            "precisa de um design único: há três modelos e quatro fontes, e não é possível adicionar os seus",
             "quer o texto traduzido: só os títulos e as datas são",
             "precisa de um arquivo do Word: o cvkeeper gera PDFs"
           ]
@@ -438,7 +438,7 @@
       },
       {
         "question": "Posso mudar as fontes ou criar meu próprio modelo?",
-        "answer": "Ainda não. Você pode mudar a cor de destaque, a foto, o estilo das competências e o idioma; as fontes fazem parte do modelo."
+        "answer": "Você pode escolher entre quatro fontes: Arial, Times New Roman, Roboto ou Inter. Também pode mudar a cor de destaque, a foto, o estilo das competências e o idioma. Criar seu próprio modelo ainda não é possível."
       },
       {
         "question": "Como excluo meus dados?",

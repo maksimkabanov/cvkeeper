@@ -337,7 +337,7 @@
         {
           "title": "No es la mejor opción si",
           "items": [
-            "necesitas un diseño propio y único: hay tres plantillas y la fuente no se puede cambiar",
+            "necesitas un diseño propio y único: hay tres plantillas y cuatro fuentes, y no puedes añadir las tuyas",
             "quieres que se traduzca el texto: solo se traducen los títulos y las fechas",
             "necesitas un archivo de Word: cvkeeper genera PDF"
           ]
@@ -438,7 +438,7 @@
       },
       {
         "question": "¿Puedo cambiar la fuente o crear mi propia plantilla?",
-        "answer": "Todavía no. Puedes cambiar el color de acento, la foto, el estilo de las habilidades y el idioma; la fuente la define la plantilla."
+        "answer": "Puedes elegir una de cuatro fuentes: Arial, Times New Roman, Roboto o Inter. También puedes cambiar el color de acento, la foto, el estilo de las habilidades y el idioma. Crear tu propia plantilla todavía no es posible."
       },
       {
         "question": "¿Cómo borro mis datos?",
