@@ -3,8 +3,8 @@
     "siteName": "cvkeeper",
     "tagline": "Una carrera. Un currículum para cada oferta.",
     "home": {
-      "title": "cvkeeper: un perfil, un currículum para cada oferta",
-      "description": "Escribe tu experiencia una vez, cópiala para cada puesto, elige una plantilla y descarga un PDF listo para imprimir. Gratis y con el formato abierto JSON Resume."
+      "title": "cvkeeper: creador de currículums gratis con plantillas listas",
+      "description": "Escribe tu experiencia una vez, elige una plantilla y descarga un PDF. Haz una versión distinta para cada oferta. Gratis."
     },
     "templates": {
       "title": "Plantillas de currículum",
@@ -38,9 +38,9 @@
   },
   "home": {
     "hero": {
-      "title": "Una carrera.",
-      "titleAccent": "Un currículum para cada oferta.",
-      "subtitle": "Guarda tu experiencia en un perfil y saca en minutos una versión para cada oferta.",
+      "title": "Creador de currículums.",
+      "titleAccent": "Tu texto, nuestro diseño.",
+      "subtitle": "Escribe tu experiencia en campos sencillos, elige una plantilla y descarga un PDF.",
       "account": "¿Ya tienes cuenta?",
       "steps": {
         "title": "Cómo funciona",
@@ -50,20 +50,20 @@
             "text": "Gratis y sin tarjeta"
           },
           {
-            "title": "Rellena tu perfil",
-            "text": "A mano o desde un PDF antiguo"
+            "title": "Cuenta tu experiencia",
+            "text": "Escríbela o sube un PDF antiguo"
           },
           {
-            "title": "Descarga el PDF",
-            "text": "Con cualquiera de tres plantillas"
+            "title": "Elige plantilla y descarga el PDF",
+            "text": "El texto se coloca solo"
           }
         ]
       },
       "imageAlt": "El mismo currículum en la plantilla {template}"
     },
     "pdf": {
-      "title": "Tu PDF antiguo se convierte en un perfil",
-      "text": "No vuelvas a teclear tu carrera. La IA lee el archivo y rellena los campos, normalmente en 10–20 segundos.",
+      "title": "¿Ya tienes un currículum? Sube el PDF",
+      "text": "No hace falta volver a escribirlo todo. La IA lee el archivo y rellena los campos, normalmente en 10–20 segundos.",
       "points": [
         "Trabajos, proyectos, habilidades y estudios, cada uno en su sitio",
         "Tú revisas el resultado: la IA puede equivocarse",
@@ -92,7 +92,7 @@
     },
     "demo": {
       "title": "Cambia el aspecto. El texto se queda.",
-      "text": "Páginas reales de cvkeeper. Pruébalo: cambia la plantilla, el color y el idioma.",
+      "text": "Escribes el texto una vez y la plantilla lo maqueta. Pruébalo: cambia la plantilla, el color y el idioma.",
       "template": "Plantilla",
       "color": "Color",
       "language": "Idioma",
@@ -107,7 +107,8 @@
       "all": "Comparar las plantillas"
     },
     "versions": {
-      "title": "Una versión para cada oferta",
+      "title": "¿Te presentas a muchas ofertas?",
+      "text": "Guarda una versión del currículum para cada una. Cada versión es un perfil aparte.",
       "copies": {
         "title": "Copia y cambia el enfoque",
         "text": "El original se queda como estaba.",
@@ -146,8 +147,8 @@
       }
     },
     "why": {
-      "title": "Por qué cvkeeper y no un documento",
-      "text": "Un currículum en un documento se descoloca con cada cambio. Nosotros separamos el contenido del diseño, y cada versión nueva sale rápido.",
+      "title": "¿Por qué es mejor que Word?",
+      "text": "En un documento, un cambio puede descolocar toda la página. Aquí tu texto se guarda en un perfil, separado del diseño: cambias uno y el otro sigue en orden.",
       "link": "Leer sobre nuestro enfoque"
     },
     "features": {

@@ -16,6 +16,9 @@ This version has breaking changes — APIs, conventions, and file structure may 
 - The first screen of the home page must show that more follows: at 1440x800 and 375x812 the
   steps under the hero are on screen without scrolling. Keep sections short: a heading, a sentence and a picture, and say
   a thing once.
+- The home page is for someone who has never heard of the product. The first screen says in plain words what it is (a
+  resume builder), what you do and what you get; no slogans, and no words of ours ("profile", "JSON Resume") before
+  they are explained. What matters to people who apply for many jobs (versions, groups, ATS) comes after that.
 - One way in: "Sign in" and "Create a resume" in the header of every page, and one large "Create a resume" in the hero.
   Do not add more buttons to the sign-up, under this or another name.
 - Changing the language keeps the page and the place on it (`withLocale`, `scroll: false`).
