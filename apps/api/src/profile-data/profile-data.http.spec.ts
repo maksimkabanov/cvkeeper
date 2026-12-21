@@ -123,7 +123,12 @@ const SECTIONS = [
 /** What the summary SQL computes from a document, done in JavaScript. */
 function summaryOf(row: ProfileRow) {
   const content = (row.content ?? {}) as Record<string, unknown> & {
-    basics?: { name?: string; label?: string; image?: string };
+    basics?: {
+      name?: string;
+      label?: string;
+      image?: string;
+      summary?: string;
+    };
   };
   const image = content.basics?.image ?? null;
   const items = (section: string) => {
@@ -139,6 +144,9 @@ function summaryOf(row: ProfileRow) {
     label: content.basics?.label ?? null,
     imageLink: image?.startsWith('data:') ? null : image,
     hasPhoto: image?.startsWith('data:') ?? false,
+    summary: content.basics?.summary?.trim().slice(0, 200) || null,
+    workPosition: items('work')[0]?.position ?? null,
+    workName: items('work')[0]?.name ?? null,
     sectionCounts: Object.fromEntries(
       SECTIONS.map((section) => [
         section,
@@ -654,6 +662,9 @@ describe('profile-data and resumes HTTP API', () => {
             name: 'Jane Doe',
             label: null,
             imageUrl: null,
+            summary: null,
+            workPosition: null,
+            workName: null,
             sectionCounts: expect.objectContaining({ work: 0, projects: 0 }),
           },
         ],

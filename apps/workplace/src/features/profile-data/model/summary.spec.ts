@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { summaryOf } from "./summary";
+import { profileTeaser, summaryOf } from "./summary";
 import type { ProfileData } from "./types";
 
 const record = (content: object): ProfileData =>
@@ -17,8 +17,8 @@ describe("summaryOf", () => {
   it("takes what the list shows from the record", () => {
     const summary = summaryOf(
       record({
-        basics: { name: "Jane Doe", label: "Engineer", image: "data:image/png;base64,AAAA" },
-        work: [{ id: "w1", name: "Acme" }],
+        basics: { name: "Jane Doe", label: "Engineer", image: "data:image/png;base64,AAAA", summary: " Ten years of Go\n" },
+        work: [{ id: "w1", name: "Acme", position: "Lead" }],
         projects: [{ name: "At Acme", workId: "w1" }, { name: "Own" }],
         skills: [{ name: "Go" }, { name: "SQL" }],
       }),
@@ -32,12 +32,41 @@ describe("summaryOf", () => {
       name: "Jane Doe",
       label: "Engineer",
       imageUrl: "data:image/png;base64,AAAA",
+      summary: "Ten years of Go",
+      workPosition: "Lead",
+      workName: "Acme",
       sectionCounts: expect.objectContaining({ work: 1, projects: 1, skills: 2, awards: 0 }),
     });
     expect(summary).not.toHaveProperty("content");
   });
 
   it("has nulls for an empty document", () => {
-    expect(summaryOf(record({}))).toMatchObject({ name: null, label: null, imageUrl: null });
+    expect(summaryOf(record({}))).toMatchObject({
+      name: null,
+      label: null,
+      imageUrl: null,
+      summary: null,
+      workPosition: null,
+      workName: null,
+    });
+  });
+
+  it("cuts a long text by whole characters", () => {
+    const { summary } = summaryOf(record({ basics: { summary: "🚀".repeat(300) } }));
+    expect(summary).toBe("🚀".repeat(200));
+  });
+});
+
+describe("profileTeaser", () => {
+  const job = { workPosition: "Lead", workName: "Acme" };
+
+  it("prefers the summary to the first job", () => {
+    expect(profileTeaser({ summary: "Ten years of Go", ...job })).toBe("Ten years of Go");
+    expect(profileTeaser({ summary: null, ...job })).toBe("Lead, Acme");
+  });
+
+  it("leaves out an empty part of the job", () => {
+    expect(profileTeaser({ summary: null, workPosition: "", workName: "Acme" })).toBe("Acme");
+    expect(profileTeaser({ summary: null, workPosition: null, workName: null })).toBeUndefined();
   });
 });

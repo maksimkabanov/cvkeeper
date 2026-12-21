@@ -173,6 +173,9 @@ describe('ProfileDataService', () => {
       label: 'Engineer',
       imageLink: null,
       hasPhoto: false,
+      summary: 'Ten years of Go',
+      workPosition: 'Senior Engineer',
+      workName: 'Globex',
       sectionCounts: counts({ work: 2 }),
     });
     const sqlOf = () => ($queryRaw.mock.calls[0] as [Prisma.Sql])[0];
@@ -190,6 +193,9 @@ describe('ProfileDataService', () => {
             name: 'Jane Doe',
             label: 'Engineer',
             imageUrl: null,
+            summary: 'Ten years of Go',
+            workPosition: 'Senior Engineer',
+            workName: 'Globex',
             sectionCounts: counts({ work: 2 }),
           },
         ],
@@ -198,6 +204,8 @@ describe('ProfileDataService', () => {
       const sql = sqlOf();
       expect(sql.text).toContain(`"createdById" = $1`);
       expect(sql.sql).toContain('ORDER BY "updatedAt" DESC, id DESC');
+      // Only the start of the text leaves the database
+      expect(sql.sql).toMatch(/left\(btrim\(.*basics,summary.*\), 200\)/);
       expect(sql.sql).not.toMatch(/SELECT \*|SELECT content\b/);
       expect(sql.values[0]).toBe(USER);
       expect(sql.values.at(-1)).toBe(PAGE_LIMIT_DEFAULT + 1);

@@ -101,7 +101,7 @@
     "deleteTitle": "Delete profile?",
     "deleteText": "“{title}” will be deleted for good. Export it first if you may need it.",
     "actions": "Actions",
-    "emptyProfile": "Nothing filled in yet",
+    "noSummary": "No summary yet",
     "updated": "Updated {date}",
     "errorGeneric": "Something went wrong. Please try again.",
     "loadFailed": "Could not load profiles",

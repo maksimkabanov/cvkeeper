@@ -773,56 +773,76 @@
                             "nullable": true,
                             "description": "Where to load basics.image from: its own http(s) URL, or for an uploaded photo the GET .../photo endpoint (versioned by updatedAt, so it can be cached)"
                           },
+                          "summary": {
+                            "type": "string",
+                            "nullable": true,
+                            "description": "The first 200 characters of basics.summary; null when it is blank"
+                          },
+                          "workPosition": {
+                            "type": "string",
+                            "nullable": true,
+                            "description": "Position of the first work entry"
+                          },
+                          "workName": {
+                            "type": "string",
+                            "nullable": true,
+                            "description": "Employer of the first work entry"
+                          },
                           "sectionCounts": {
-                            "type": "object",
-                            "properties": {
-                              "skills": {
-                                "type": "number"
-                              },
-                              "work": {
-                                "type": "number"
-                              },
-                              "projects": {
-                                "type": "number",
-                                "description": "Projects linked to no work entry"
-                              },
-                              "education": {
-                                "type": "number"
-                              },
-                              "languages": {
-                                "type": "number"
-                              },
-                              "certificates": {
-                                "type": "number"
-                              },
-                              "awards": {
-                                "type": "number"
-                              },
-                              "volunteer": {
-                                "type": "number"
-                              },
-                              "publications": {
-                                "type": "number"
-                              },
-                              "interests": {
-                                "type": "number"
-                              },
-                              "references": {
-                                "type": "number"
+                            "description": "No longer shown; kept for tabs still open on the previous release",
+                            "allOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "skills": {
+                                    "type": "number"
+                                  },
+                                  "work": {
+                                    "type": "number"
+                                  },
+                                  "projects": {
+                                    "type": "number",
+                                    "description": "Projects linked to no work entry"
+                                  },
+                                  "education": {
+                                    "type": "number"
+                                  },
+                                  "languages": {
+                                    "type": "number"
+                                  },
+                                  "certificates": {
+                                    "type": "number"
+                                  },
+                                  "awards": {
+                                    "type": "number"
+                                  },
+                                  "volunteer": {
+                                    "type": "number"
+                                  },
+                                  "publications": {
+                                    "type": "number"
+                                  },
+                                  "interests": {
+                                    "type": "number"
+                                  },
+                                  "references": {
+                                    "type": "number"
+                                  }
+                                },
+                                "required": [
+                                  "skills",
+                                  "work",
+                                  "projects",
+                                  "education",
+                                  "languages",
+                                  "certificates",
+                                  "awards",
+                                  "volunteer",
+                                  "publications",
+                                  "interests",
+                                  "references"
+                                ]
                               }
-                            },
-                            "required": [
-                              "skills",
-                              "work",
-                              "projects",
-                              "education",
-                              "languages",
-                              "certificates",
-                              "awards",
-                              "volunteer",
-                              "publications",
-                              "interests",
-                              "references"
                             ]
                           }
                         },
@@ -834,6 +854,9 @@
                           "name",
                           "label",
                           "imageUrl",
+                          "summary",
+                          "workPosition",
+                          "workName",
                           "sectionCounts"
                         ]
                       }

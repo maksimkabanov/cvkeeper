@@ -1895,8 +1895,28 @@
             "nullable": true,
             "description": "Where to load basics.image from: its own http(s) URL, or for an uploaded photo the GET .../photo endpoint (versioned by updatedAt, so it can be cached)"
           },
+          "summary": {
+            "type": "string",
+            "nullable": true,
+            "description": "The first 200 characters of basics.summary; null when it is blank"
+          },
+          "workPosition": {
+            "type": "string",
+            "nullable": true,
+            "description": "Position of the first work entry"
+          },
+          "workName": {
+            "type": "string",
+            "nullable": true,
+            "description": "Employer of the first work entry"
+          },
           "sectionCounts": {
-            "$ref": "#/components/schemas/SectionCountsDto"
+            "description": "No longer shown; kept for tabs still open on the previous release",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SectionCountsDto"
+              }
+            ]
           }
         },
         "required": [
@@ -1907,6 +1927,9 @@
           "name",
           "label",
           "imageUrl",
+          "summary",
+          "workPosition",
+          "workName",
           "sectionCounts"
         ]
       },
