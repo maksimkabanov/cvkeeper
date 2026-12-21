@@ -14,6 +14,9 @@
 # Docker's DNS in the meantime (apps/gateway/nginx.conf). Services that must not run twice (STOP_FIRST) are
 # stopped first and recreated, as `docker compose up` does.
 #
+# A commit whose compose file requires a variable that .env lacks is not deployed: the checkout and the services stay as
+# they are, and the missing names are logged and reported as a failed deploy until .env has them.
+#
 # With GITHUB_DEPLOY_TOKEN in .env every deploy also shows in the Deployments of the GitHub repository.
 set -u
 
@@ -70,21 +73,23 @@ report() {
     || log "could not report $1 to GitHub"
 }
 
+# Makes a commit the one that `report` is about. Another try of the same commit continues its deployment.
+create_deployment() {
+  [ "$1" != "$reported" ] || [ -z "$deployment" ] || return 0
+  reported=$1
+  # required_contexts: CI has passed, or there would be no images. production_environment: GitHub marks the previous
+  # deployment inactive only in an environment that is not flagged as production.
+  deployment=$(github "" "{\"ref\":\"$1\",\"environment\":\"$environment\",\"auto_merge\":false,\"required_contexts\":[],\"production_environment\":false}" |
+    sed -n 's|.*/deployments/\([0-9][0-9]*\)/statuses.*|\1|p' | head -n 1)
+  [ -n "$deployment" ] || { log "could not report the deploy to GitHub"; return 1; }
+}
+
 # Called before the first change of a round, so a round that changes nothing (a restarted deployer) reports nothing.
-# Another try of the same commit continues its deployment.
 report_start() {
   [ -z "$reporting" ] || return 0
   reporting=yes
   [ -n "$(from_env_file GITHUB_DEPLOY_TOKEN)" ] || { deployment=""; return 0; }
-  commit=$(deployed_commit)
-  if [ "$commit" != "$reported" ] || [ -z "$deployment" ]; then
-    reported=$commit
-    # required_contexts: CI has passed, or there would be no images. production_environment: GitHub marks the previous
-    # deployment inactive only in an environment that is not flagged as production.
-    deployment=$(github "" "{\"ref\":\"$commit\",\"environment\":\"$environment\",\"auto_merge\":false,\"required_contexts\":[],\"production_environment\":false}" |
-      sed -n 's|.*/deployments/\([0-9][0-9]*\)/statuses.*|\1|p' | head -n 1)
-    [ -n "$deployment" ] || { log "could not report the deploy to GitHub"; return 0; }
-  fi
+  create_deployment "$(deployed_commit)" || return 0
   report in_progress "Updating the services"
 }
 
@@ -207,11 +212,41 @@ pinned() {
   grep -q '^IMAGE_TAG=..*' .env 2>/dev/null
 }
 
+# The variables a commit's compose file requires (`${NAME:?...}`) and .env does not set
+missing_variables() {
+  git -C .. show "$1:deploy/docker-compose.yml" | grep -o '\${[A-Z0-9_]*:?' | tr -d '${:?' | sort -u |
+    while read -r name; do
+      [ -n "$(from_env_file "$name")" ] || echo "$name"
+    done
+}
+
+# The optional ones (`${NAME:-}`) that .env does not even name. An empty line there says that it is meant to be off.
+unknown_variables() {
+  grep -o '\${[A-Z0-9_]*:-}' docker-compose.yml | tr -d '${:}-' | sort -u |
+    while read -r name; do
+      grep -q "^$name=" .env || echo "$name"
+    done
+}
+
+# Tells once which variables keep a commit from being deployed
+reported_missing=""
+report_missing() {
+  # shellcheck disable=SC2086
+  names=$(echo $2)
+  [ "$1 $names" != "$reported_missing" ] || return 0
+  reported_missing="$1 $names"
+  log "not deploying $(git -C .. rev-parse --short "$1"), deploy/.env lacks: $names"
+  [ -n "$(from_env_file GITHUB_DEPLOY_TOKEN)" ] || return 0
+  # GitHub takes at most 140 characters
+  create_deployment "$1" && report failure "$(echo "deploy/.env lacks: $names" | cut -c1-140)"
+}
+
 # The images of a commit's compose file that CI builds (tagged sha-<commit>) and GHCR does not have yet
 missing_images() {
-  git -C .. show "$1:deploy/docker-compose.yml" |
-    IMAGE_TAG="sha-$1" docker compose --project-directory . -f - config --images |
-    grep ":sha-$1\$" |
+  images=$(git -C .. show "$1:deploy/docker-compose.yml" |
+    IMAGE_TAG="sha-$1" docker compose --project-directory . -f - config --images) \
+    || { echo "(its compose file is not valid)"; return; }
+  echo "$images" | grep ":sha-$1\$" |
     while read -r image; do
       docker manifest inspect "$image" >/dev/null 2>&1 || echo "$image"
     done
@@ -222,6 +257,12 @@ waiting_for=""
 follow_main() {
   git -C .. fetch --quiet origin main || { log "git fetch failed"; return; }
   target=$(git -C .. rev-parse origin/main)
+  lacking=$(missing_variables "$target")
+  if [ -n "$lacking" ]; then
+    report_missing "$target" "$lacking"
+    return
+  fi
+  reported_missing=""
   if [ "$target" != "$(git -C .. rev-parse HEAD)" ] && ! pinned; then
     missing=$(missing_images "$target")
     if [ -n "$missing" ]; then
@@ -274,6 +315,9 @@ while true; do
     elif [ "$current" != "$last" ]; then
       skipped=0
       log "deploying $(git -C .. rev-parse --short HEAD)"
+      unknown=$(unknown_variables)
+      # shellcheck disable=SC2086
+      [ -z "$unknown" ] || log "optional variables that deploy/.env does not name:" $unknown
       reporting=""
       not_updated=""
       for service in $services; do

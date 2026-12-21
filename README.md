@@ -162,8 +162,8 @@ docker compose -f docker-compose.dev.yml up -d
 pnpm keys:generate
 ```
 
-Copy `.env.example` to `.env` in `apps/api`, `apps/auth` and `apps/renderer`, and fill in the keys and the two database
-addresses:
+Create the `.env` files of `apps/api`, `apps/auth` and `apps/renderer` from their examples with `pnpm env:sync`, and fill in
+the keys and the two database addresses. `pnpm dev` stops when a variable was added since; the same command adds it.
 
 ```bash
 # apps/api/.env
