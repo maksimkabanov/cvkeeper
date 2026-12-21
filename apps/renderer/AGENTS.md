@@ -13,8 +13,8 @@ Repository-wide rules are in the root `AGENTS.md`.
   `Cache-Control: no-transform` so Cloudflare in front of production leaves it as is: its Email Address Obfuscation
   would show emails as `[email protected]`, since its decoding script cannot load in the sandboxed iframe.
 - `POST /api/render/pdf` with the same body: the A4 PDF (`application/pdf`, an attachment named after the person). Only
-  `api` calls it, for `POST /api/prints`, which counts the user's limit. The gateway still lets it through for tabs opened
-  before that route existed; the next release closes it (item 5 of `docs/roadmap.md`).
+  `api` calls it, for `POST /api/prints`, which counts the user's limit; it does so inside the
+  network, and the gateway answers 404 to this path, as a direct request would get around the limit.
 - `GET /api/render/sample`: the sample resume (`src/render/sample-resume.ts`) as JSON, which the workplace's templates
   page shows every template with. These four need an access token (`CommonJwtAuthGuard`).
 - `GET /api/render/fonts/:family/:file`: font files of `@fontsource` packages, public, with CORS `*` (the preview runs in a

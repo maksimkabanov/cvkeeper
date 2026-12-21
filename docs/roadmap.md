@@ -250,9 +250,8 @@ POST /api/print-batches
 - `api` builds the render request from the stored profile and template, so clients no longer send arbitrary content
   to the renderer. A job stores references (profile id, template id and version), not the data; the profile is read
   when the job runs.
-- Prints already go through `api` (`POST /api/prints`), which counts them. **Next release:** close the public
-  `/api/render/pdf` at the gateway; it stays for one release for tabs opened before, and until then a direct request gets
-  around the limit.
+- Prints already go through `api` (`POST /api/prints`), which counts them. The gateway answers 404 to
+  `/api/render/pdf`, so a direct request cannot get around the limit.
 - A single print waits for its job (long poll up to ~25 s), so it feels as it does today. A batch shows on the Tasks
   screen and ends as a ZIP of PDFs in the file manager.
 - Limits: batch size and prints per month by plan (item 2); at most 200 queued jobs per account. The queue's fair
