@@ -19,6 +19,8 @@ describe('dates', () => {
   it('formats dates in the resume language', () => {
     expect(formatDate('2022-04', 'en')).toBe('Apr 2022');
     expect(formatDate('2022-04', 'es')).toBe('abr 2022');
+    expect(formatDate('2022-04', 'fr')).toBe('avr. 2022');
+    expect(formatDate('2022-04', 'pt')).toBe('abr 2022');
     expect(formatDate('2022-04', 'ru')).toBe('апр 2022');
     expect(formatDate('2011', 'en')).toBe('2011');
   });
@@ -57,6 +59,8 @@ describe('dates', () => {
     expect(formatDuration(181, 'en')).toBe('15 years 1 month');
     expect(formatDuration(12, 'en')).toBe('1 year');
     expect(formatDuration(24, 'es')).toBe('2 años');
+    expect(formatDuration(13, 'fr')).toBe('1 an 1 mois');
+    expect(formatDuration(26, 'pt')).toBe('2 anos 2 meses');
     expect(formatDuration(41, 'ru')).toBe('3 года 5 месяцев');
     expect(formatDuration(60, 'ru')).toBe('5 лет');
     expect(formatDuration(0, 'en')).toBeNull();

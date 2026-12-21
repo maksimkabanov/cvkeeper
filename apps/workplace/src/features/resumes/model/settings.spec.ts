@@ -12,6 +12,8 @@ import {
 const locales = {
   en: { name: "Classic", description: "Header band" },
   es: { name: "Clásica", description: "Banda superior" },
+  fr: { name: "Classique", description: "Bandeau" },
+  pt: { name: "Clássico", description: "Faixa" },
   ru: { name: "Классический", description: "Шапка" },
 };
 
@@ -42,7 +44,7 @@ describe("resumeLanguageOf", () => {
 describe("templateText", () => {
   it("names a template in the interface language, English otherwise", () => {
     expect(templateText(classic, "es").name).toBe("Clásica");
-    expect(templateText(classic, "fr").name).toBe("Classic");
+    expect(templateText(classic, "de").name).toBe("Classic");
   });
 });
 

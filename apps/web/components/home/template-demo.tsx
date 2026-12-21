@@ -17,6 +17,8 @@ import { ResumeSheet } from "../resume-sheet";
 const LANGUAGE_NAMES: Record<Locale, string> = {
   en: "English",
   es: "Español",
+  fr: "Français",
+  pt: "Português",
   ru: "Русский",
 };
 

@@ -230,7 +230,7 @@
     "common": {
       "title": "In every template",
       "items": [
-        "Headings, dates and durations in English, Spanish or Russian",
+        "Headings, dates and durations in English, Spanish, French, Portuguese or Russian",
         "Skill levels shown or hidden",
         "Page breaks that keep a project in one piece",
         "The same pages in the preview and in the PDF"
@@ -318,7 +318,7 @@
         {
           "label": "Headings in another language",
           "document": "Translate and lay out again",
-          "cvkeeper": "Switch between English, Spanish and Russian"
+          "cvkeeper": "Switch between English, Spanish, French, Portuguese and Russian"
         }
       ]
     },
@@ -376,7 +376,7 @@
         },
         {
           "label": "Languages",
-          "value": "English, Spanish and Russian"
+          "value": "English, Spanish, French, Portuguese and Russian"
         },
         {
           "label": "Import",
@@ -418,7 +418,7 @@
       },
       {
         "question": "Which languages are supported?",
-        "answer": "The site and the app work in English, Spanish and Russian. Resume headings and dates come in the same three languages. The text of the resume itself can be in any language you write it in; it is not translated."
+        "answer": "The site and the app work in English, Spanish, French, Portuguese and Russian. Resume headings and dates come in the same languages. The text of the resume itself can be in any language you write it in; it is not translated."
       },
       {
         "question": "How do I adapt a resume to a vacancy?",

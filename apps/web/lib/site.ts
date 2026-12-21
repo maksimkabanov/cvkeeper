@@ -3,6 +3,8 @@ import { defaultLocale, isLocale, locales, type Locale } from "@repo/i18n";
 import { getWorkspacePath } from "@repo/ui/lib/utils";
 import socialEn from "../assets/social/en.jpg";
 import socialEs from "../assets/social/es.jpg";
+import socialFr from "../assets/social/fr.jpg";
+import socialPt from "../assets/social/pt.jpg";
 import socialRu from "../assets/social/ru.jpg";
 import { getTranslations } from "./i18n";
 
@@ -21,10 +23,18 @@ export const SITE_PAGES = [
 ] as const;
 export type SitePage = (typeof SITE_PAGES)[number];
 
-const SOCIAL_IMAGES = { en: socialEn, es: socialEs, ru: socialRu };
+const SOCIAL_IMAGES = {
+  en: socialEn,
+  es: socialEs,
+  fr: socialFr,
+  pt: socialPt,
+  ru: socialRu,
+};
 const OG_LOCALES: Record<Locale, string> = {
   en: "en_US",
   es: "es_ES",
+  fr: "fr_FR",
+  pt: "pt_BR",
   ru: "ru_RU",
 };
 

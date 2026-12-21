@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import en from "./en.json";
 import es from "./es.json";
+import fr from "./fr.json";
+import pt from "./pt.json";
 import ru from "./ru.json";
 
 /** Every text of a dictionary by its path, as the placeholders it holds. */
@@ -26,6 +28,8 @@ const blanksOf = (value: unknown, path = ""): string[] =>
 describe("translations", () => {
   it.each([
     ["es", es],
+    ["fr", fr],
+    ["pt", pt],
     ["ru", ru],
   ])("%s has the keys and placeholders of en", (_locale, dictionary) => {
     expect(placeholdersOf(dictionary)).toEqual(placeholdersOf(en));
@@ -34,6 +38,8 @@ describe("translations", () => {
   it.each([
     ["en", en],
     ["es", es],
+    ["fr", fr],
+    ["pt", pt],
     ["ru", ru],
   ])("%s has no empty text", (_locale, dictionary) => {
     expect(blanksOf(dictionary)).toEqual([]);

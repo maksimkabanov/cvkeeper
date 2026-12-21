@@ -1,6 +1,6 @@
 # web
 
-The public site: home, templates, about, FAQ and legal pages in English, Spanish and Russian. Next.js.
+The public site: home, templates, about, FAQ and legal pages in English, Spanish, French, Portuguese and Russian. Next.js.
 
 ## Behaviour worth knowing
 

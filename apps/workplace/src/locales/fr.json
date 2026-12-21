@@ -1,0 +1,740 @@
+{
+  "linkPreview": {
+    "title": "cvkeeper : un profil, un CV pour chaque offre",
+    "description": "Saisissez votre expérience une seule fois, copiez-la pour chaque poste, choisissez un modèle et téléchargez un PDF prêt à imprimer. Gratuit, basé sur le format ouvert JSON Resume.",
+    "imageAlt": "Deux pages de CV créées avec cvkeeper"
+  },
+  "common": {
+    "delete": "supprimer"
+  },
+  "nav": {
+    "language": "Langue"
+  },
+  "authCard": {
+    "loginTitle": "Connectez-vous à votre compte",
+    "loginSubtitle": "Saisissez votre e-mail et votre mot de passe pour accéder à votre espace",
+    "registerTitle": "Créer un compte",
+    "registerSubtitle": "Commencez avec cvkeeper dès aujourd’hui",
+    "emailLabel": "Adresse e-mail",
+    "passwordLabel": "Mot de passe",
+    "rememberMe": "Se souvenir de moi",
+    "nameLabel": "Nom complet",
+    "signInButton": "Se connecter",
+    "signUpButton": "Créer un compte",
+    "loading": "Chargement…",
+    "dontHaveAccount": "Vous n’avez pas de compte ?",
+    "alreadyHaveAccount": "Vous avez déjà un compte ?",
+    "toRegister": "Inscrivez-vous ici",
+    "toLogin": "Connectez-vous ici",
+    "backToHome": "Retour à l’accueil",
+    "errorInvalid": "E-mail ou mot de passe incorrect",
+    "errorEmailExists": "Un compte existe déjà avec cet e-mail",
+    "errorGeneric": "Une erreur s’est produite. Veuillez réessayer.",
+    "errorTooManyAttempts": "Trop de tentatives. Patientez une minute et réessayez.",
+    "errorCaptcha": "Nous n’avons pas pu vérifier que vous n’êtes pas un robot. Veuillez réessayer. Si le problème persiste, désactivez votre bloqueur de publicité ou utilisez un autre navigateur.",
+    "errorSignupLimit": "Les inscriptions sont closes pour aujourd’hui : nous avons envoyé autant d’e-mails que possible. Réessayez après le {date}.",
+    "errorMailLimit": "Nous avons envoyé autant d’e-mails que possible pour aujourd’hui. Réessayez après le {date}.",
+    "forgotPassword": "Mot de passe oublié ?",
+    "forgotTitle": "Réinitialiser le mot de passe",
+    "forgotSubtitle": "Saisissez votre e-mail et nous vous enverrons un code à 6 chiffres",
+    "sendCodeButton": "Envoyer le code",
+    "verifyTitle": "Confirmez votre e-mail",
+    "codeSentTo": "Nous avons envoyé un code à 6 chiffres à {email}",
+    "codeLabel": "Code reçu par e-mail",
+    "verifyButton": "Confirmer",
+    "resendCode": "Envoyer un nouveau code",
+    "resendIn": "Vous pourrez demander un nouveau code dans {seconds} s",
+    "codeResent": "Un nouveau code a été envoyé",
+    "checkSpam": "L’e-mail peut arriver dans les courriers indésirables. S’il n’est pas dans votre boîte de réception, regardez-y.",
+    "resetTitle": "Définir un nouveau mot de passe",
+    "newPasswordLabel": "Nouveau mot de passe",
+    "passwordHint": "Nous recommandons un mot de passe fort que vous n’utilisez nulle part ailleurs.",
+    "repeatPasswordLabel": "Répétez le nouveau mot de passe",
+    "resetButton": "Enregistrer le mot de passe",
+    "backToSignIn": "Retour à la connexion",
+    "errorInvalidCode": "Code incorrect ou expiré",
+    "errorPasswordsDiffer": "Les mots de passe ne correspondent pas",
+    "legal": "En vous inscrivant, vous confirmez avoir au moins 16 ans et acceptez les {terms}. Comment nous traitons vos données : {privacy}.",
+    "termsLink": "conditions d’utilisation",
+    "privacyLink": "politique de confidentialité"
+  },
+  "workplace": {
+    "title": "Espace de travail",
+    "nav": {
+      "profiles": "Profils",
+      "templates": "Modèles",
+      "account": "Compte"
+    },
+    "profiles": {
+      "title": "Profils de CV",
+      "description": "Vos données pour les CV. Remplissez-les, cliquez sur « Imprimer », choisissez un modèle et téléchargez le PDF.",
+      "empty": "Vous n’avez pas encore de profil. Commencez par l’une de ces options :",
+      "new": "Nouveau profil"
+    },
+    "resumes": {
+      "title": "CV",
+      "description": "Les données d’un profil présentées avec un modèle et vos réglages. Ouvrez-en un pour l’ajuster et voir les pages à imprimer.",
+      "empty": "Pas encore de CV. Créez-en un : choisissez un profil et un modèle, et voyez-les ensemble.",
+      "new": "Nouveau CV"
+    },
+    "logout": "Se déconnecter"
+  },
+  "profiles": {
+    "titleLabel": "Titre du profil",
+    "projectLabel": "Offre ou projet (facultatif)",
+    "projectHint": "Une note pour vous : elle n’apparaît pas dans le CV.",
+    "defaultTitle": "Nouveau profil",
+    "duplicateTitle": "Dupliquer le profil",
+    "importTitle": "Importer un profil",
+    "importConfirm": "Importer",
+    "cancel": "Annuler",
+    "create": "Créer",
+    "save": "Enregistrer",
+    "newTitle": "Nouveau profil",
+    "renameTitle": "Renommer le profil",
+    "rename": "Renommer",
+    "duplicate": "Dupliquer",
+    "duplicated": "« {title} » créé",
+    "export": "Exporter en JSON",
+    "import": "Importer un JSON",
+    "delete": "Supprimer",
+    "deleteTitle": "Supprimer le profil ?",
+    "deleteText": "« {title} » sera supprimé définitivement. Exportez-le d’abord si vous risquez d’en avoir besoin.",
+    "actions": "Actions",
+    "arrange": {
+      "sortLabel": "Trier par",
+      "sort": {
+        "updated_desc": "Modifiés récemment",
+        "created_desc": "Plus récents d’abord",
+        "title_asc": "Titre, de A à Z",
+        "title_desc": "Titre, de Z à A"
+      },
+      "groupLabel": "Regrouper par",
+      "group": {
+        "none": "Sans regroupement",
+        "project": "Offre ou projet",
+        "label": "Intitulé du poste",
+        "name": "Nom de la personne"
+      },
+      "ungrouped": {
+        "project": "Sans offre ni projet",
+        "label": "Sans intitulé de poste",
+        "name": "Sans nom"
+      }
+    },
+    "noSummary": "Pas encore de résumé",
+    "updated": "Modifié le {date}",
+    "errorGeneric": "Une erreur s’est produite. Veuillez réessayer.",
+    "loadFailed": "Impossible de charger les profils",
+    "retry": "Réessayer",
+    "limitReached": "Un compte peut avoir jusqu’à {limit} profils. Supprimez-en un dont vous n’avez plus besoin pour en ajouter un autre.",
+    "inUse": "Des CV utilisent ce profil. Supprimez-les ou associez-les d’abord à d’autres données.",
+    "toResumes": "Ouvrir les CV",
+    "start": {
+      "blank": { "title": "Profil vierge", "text": "Remplissez vous-même les sections." },
+      "json": { "title": "Depuis un JSON", "text": "Importez un fichier JSON Resume." },
+      "pdf": { "text": "L’IA remplit un profil à partir de votre PDF." }
+    },
+    "pdf": {
+      "import": "Analyser un CV",
+      "title": "Analyser un CV",
+      "text": "L’IA lit votre CV et remplit un nouveau profil. Elle peut se tromper : vérifiez le résultat. La photo n’est pas importée, ni les liens dont l’adresse n’est pas écrite en toutes lettres.",
+      "privacy": "Le fichier est envoyé à Anthropic, dont l’IA le lit. Nous supprimons le fichier une fois lu et gardons le résultat jusqu’à ce que vous l’enregistriez, pendant 7 jours au maximum.",
+      "privacyLink": "Politique de confidentialité",
+      "file": "Fichier du CV",
+      "choose": "Choisir un PDF",
+      "start": "Analyser",
+      "reading": "Lecture du CV en cours. Cela prend en général 10 à 20 secondes, jusqu’à une minute pour un CV long.",
+      "remaining": "Fichiers que vous pouvez faire lire maintenant : {remaining}. La limite se renouvelle {days} jours après la lecture du premier fichier.",
+      "notStored": "Le CV a été lu, mais le profil n’a pas pu être enregistré. Rien n’est perdu : réessayez ici dans les 7 jours.",
+      "queued": "Votre fichier est dans la file d’attente. Position : {position}.",
+      "canLeave": "Vous pouvez fermer cette fenêtre ou la page : le résultat vous attendra ici.",
+      "stateReading": "Lecture du PDF…",
+      "stateReady": "Le CV est prêt",
+      "stateFailed": "Le PDF n’a pas été lu",
+      "ready": "« {file} » a été lu. Donnez un nom au nouveau profil et enregistrez-le.",
+      "save": "Enregistrer comme profil",
+      "discard": "Supprimer",
+      "problems": {
+        "NOT_A_PDF": "Ce n’est pas un PDF. Enregistrez le CV en PDF et réessayez.",
+        "UNREADABLE": "Impossible d’ouvrir ce PDF. Il est peut-être endommagé ou protégé par un mot de passe.",
+        "TOO_LONG": "Le fichier est trop long : environ 10 pages peuvent être lues.",
+        "NOT_A_RESUME": "Cela ne ressemble pas à un CV.",
+        "tooLarge": "Le fichier est trop volumineux : {size} Mo au maximum.",
+        "limit": "La limite est atteinte. Le prochain fichier pourra être lu à partir du {date}.",
+        "attempts": "Trop de tentatives aujourd’hui. Réessayez après le {date}.",
+        "failed": "Le fichier n’a pas pu être lu pour le moment. Réessayez plus tard.",
+        "busy": "Trop de fichiers sont en attente. Réessayez dans quelques minutes.",
+        "serviceLimit": "Nous avons lu autant de fichiers que possible pour aujourd’hui. Réessayez après le {date}."
+      }
+    }
+  },
+  "profileReplace": {
+    "select": "Sélectionner",
+    "openAll": "Rechercher et remplacer partout",
+    "openChosen": "Rechercher et remplacer dans la sélection ({count})",
+    "title": "Rechercher et remplacer",
+    "description": "Change un mot ou une expression dans tous vos profils à la fois. Vous voyez chaque occurrence avant tout remplacement. Les liens, e-mails, téléphones et dates ne sont pas touchés.",
+    "scope": {
+      "all": "Recherche dans tous les profils.",
+      "chosen": "CV sélectionnés : {titles}",
+      "shared": "Ces CV utilisent les mêmes profils et changeront aussi : {titles}",
+      "nothing": "Aucune occurrence dans les CV sélectionnés",
+      "gone": "Un CV sélectionné n’existe plus. Revenez en arrière et refaites la sélection.",
+      "changed": "Les CV sélectionnés ont changé entre-temps. Vérifiez-les et relancez la recherche."
+    },
+    "find": "Rechercher",
+    "replacement": "Remplacer par",
+    "wholeWords": "Mots entiers uniquement",
+    "matchCase": "Respecter la casse",
+    "search": "Rechercher",
+    "nothing": "Aucune occurrence dans vos profils",
+    "truncated": "Il y a plus d’occurrences que ce qui peut s’afficher ici. Remplacez celles-ci, puis relancez la recherche.",
+    "deletes": "Le remplacement est vide : le texte trouvé sera supprimé.",
+    "invalid": "Remplacement impossible : le nouveau texte serait trop long",
+    "removal": {
+      "duplicate": "Supprimé : déjà dans cette liste",
+      "empty": "Supprimé : il ne reste rien"
+    },
+    "chosen": "Valeurs à modifier : {changes}, profils : {profiles}",
+    "replace": "Remplacer",
+    "done": "Valeurs modifiées : {changes}, profils : {profiles}",
+    "stale": "Des profils ont changé entre-temps, rien n’a été remplacé. Vérifiez de nouveau les occurrences."
+  },
+  "errorPage": {
+    "title": "Cette page a cessé de fonctionner",
+    "text": "Rechargez-la pour continuer. Les modifications non enregistrées sont perdues.",
+    "reload": "Recharger la page",
+    "profiles": "Aller aux profils"
+  },
+  "sectionError": {
+    "text": "Cette partie a cessé de fonctionner. Le reste de la page et vos modifications sont toujours là.",
+    "retry": "Réessayer"
+  },
+  "unsaved": {
+    "title": "Quitter sans enregistrer ?",
+    "text": "Vos modifications depuis le dernier enregistrement seront perdues.",
+    "leave": "Quitter",
+    "stay": "Rester"
+  },
+  "profileEditor": {
+    "saved": "Enregistré",
+    "saveFailed": "Échec de l’enregistrement. Veuillez réessayer.",
+    "saveOptions": "Options d’enregistrement",
+    "saveAsNew": "Enregistrer comme nouveau profil",
+    "savedAsNew": "Enregistré comme nouveau profil",
+    "saveAsNewLimit": "Un compte peut avoir jusqu’à {limit} profils, aucun nouveau profil n’a donc été créé. Vos modifications sont toujours dans l’éditeur, non enregistrées. Enregistrez-les dans ce profil, ou supprimez un profil dont vous n’avez plus besoin.",
+    "conflict": {
+      "title": "Ce profil a été modifié ailleurs",
+      "text": "Il a été enregistré dans un autre onglet ou sur un autre appareil le {date}, après que vous l’avez ouvert ici. Vos modifications ne sont pas encore enregistrées.",
+      "keep": "Continuer la modification",
+      "load": "Charger la version enregistrée",
+      "overwrite": "Écraser avec ma version",
+      "hint": "Charger la version enregistrée abandonne vos modifications non enregistrées. Écraser remplace la version enregistrée par ce qui est à l’écran."
+    },
+    "unsaved": "Non enregistré",
+    "allSaved": "Enregistré",
+    "unsavedTitle": "Abandonner les modifications non enregistrées ?",
+    "unsavedText": "Vos modifications depuis le dernier enregistrement seront perdues.",
+    "discard": "Abandonner les modifications",
+    "back": "Retour aux profils",
+    "notFound": "Ce profil n’existe pas ou a été supprimé",
+    "failed": "Impossible de charger le profil",
+    "titleRequired": "Saisissez un titre",
+    "fixIssues": "Problèmes à corriger avant d’enregistrer : {count}",
+    "rejected": "Le serveur a refusé le profil",
+    "present": "aujourd’hui",
+    "hints": {
+      "date": "AAAA-MM-JJ, AAAA-MM, AAAA ou p. ex. avr. 2022",
+      "countryCode": "Code à deux lettres, p. ex. FR, BE, CH"
+    },
+    "photo": {
+      "upload": "Importer une photo",
+      "replace": "Remplacer",
+      "link": "Lien",
+      "remove": "Supprimer",
+      "hint": "JPEG, PNG, WebP ou HEIC (iPhone) jusqu’à 20 Mo. Recadrée en carré et enregistrée dans le CV en 240 px.",
+      "problems": {
+        "unsupported": "Les fichiers {format} ne sont pas pris en charge : utilisez JPEG, PNG, WebP ou HEIC",
+        "tooBig": "Le fichier fait {sizeMb} Mo ; la limite est de {maxMb} Mo",
+        "unreadable": "Le fichier est endommagé ou n’est pas une image",
+        "cannotShrink": "Impossible de réduire suffisamment cette image : essayez-en une plus petite"
+      }
+    },
+    "tags": {
+      "tooMany": "{limit} éléments au maximum",
+      "tooLong": "Un élément peut avoir {limit} caractères au maximum",
+      "duplicate": "« {tag} » est déjà dans la liste",
+      "remove": "Supprimer {tag}",
+      "addMore": "Ajouter…"
+    },
+    "array": {
+      "untitled": "Sans titre",
+      "drag": "Faire glisser pour réordonner",
+      "hasIssues": "à vérifier",
+      "moveTop": "Placer en premier",
+      "moveUp": "Monter",
+      "moveDown": "Descendre",
+      "moveBottom": "Placer en dernier",
+      "remove": "Supprimer",
+      "emptyList": "Rien ici pour l’instant",
+      "addLine": "Ajouter une ligne",
+      "collapseAll": "Tout replier",
+      "expandAll": "Tout déplier",
+      "moveTo": "Déplacer vers…",
+      "actions": "Actions"
+    },
+    "issues": {
+      "unknownField": "N’est pas un champ JSON Resume",
+      "wrongType": "Type de valeur incorrect",
+      "tooLong": "{limit} caractères au maximum",
+      "tooMany": "{limit} éléments au maximum",
+      "invalidUrl": "Saisissez un lien complet commençant par http:// ou https://",
+      "invalidImage": "Seul un lien ou une image PNG/JPEG est autorisé",
+      "invalidEmail": "Saisissez un e-mail valide",
+      "invalidDate": "Utilisez AAAA-MM-JJ, AAAA-MM ou AAAA",
+      "invalidCountry": "Utilisez un code pays à deux lettres, p. ex. FR",
+      "invalidDateTime": "Utilisez une date ISO 8601, p. ex. 2024-05-12T10:00:00",
+      "invalidId": "Utilisez uniquement des lettres, des chiffres, _ et -"
+    },
+    "import": {
+      "failedTitle": "Impossible d’importer ce fichier",
+      "invalidJson": "Le fichier n’est pas un JSON valide.",
+      "notObject": "Le fichier doit contenir un objet JSON Resume.",
+      "removedTitle": "Écarté : hors du standard JSON Resume ({count})",
+      "removedText": "L’éditeur et l’API n’acceptent que les champs du standard JSON Resume.",
+      "replaceTitle": "Remplacer le contenu du profil ?",
+      "replaceText": "Le contenu de ce profil sera remplacé par celui du fichier. Rien n’est enregistré tant que vous ne cliquez pas sur Enregistrer.",
+      "replace": "Remplacer",
+      "reportTitle": "Importé avec des modifications",
+      "reportText": "Tout le reste a été importé tel quel.",
+      "fixedTitle": "Corrigé ({count})",
+      "droppedTitle": "Non importé : lecture impossible ({count})",
+      "yearOnly": "{from} → {to} : impossible de distinguer le jour du mois",
+      "truncated": "raccourci à {limit} caractères",
+      "limited": "les {limit} premiers éléments ont été gardés",
+      "linkedTitle": "Projets rangés sous leur entreprise ({count})",
+      "linkedText": "Leur entreprise correspondait à un poste, ils apparaissent donc maintenant dans sa carte.",
+      "renamed": "déplacé vers {to}"
+    },
+    "fields": {
+      "name": "Nom",
+      "label": "Titre professionnel",
+      "image": "Photo",
+      "email": "E-mail",
+      "phone": "Téléphone",
+      "url": "Site web",
+      "summary": "Résumé",
+      "position": "Poste",
+      "location": "Lieu",
+      "description": "Description",
+      "startDate": "Date de début",
+      "endDate": "Date de fin",
+      "highlights": "Points forts",
+      "organization": "Organisation",
+      "institution": "Établissement",
+      "area": "Domaine d’études",
+      "studyType": "Diplôme",
+      "score": "Note",
+      "courses": "Cours",
+      "title": "Titre",
+      "awarder": "Décerné par",
+      "date": "Date",
+      "issuer": "Organisme",
+      "publisher": "Éditeur",
+      "releaseDate": "Date de parution",
+      "keywords": "Mots-clés",
+      "language": "Langue",
+      "fluency": "Maîtrise",
+      "level": "Niveau",
+      "reference": "Recommandation",
+      "entity": "Entreprise ou client",
+      "type": "Type",
+      "roles": "Rôles",
+      "network": "Réseau",
+      "username": "Nom d’utilisateur",
+      "city": "Ville",
+      "region": "Région",
+      "postalCode": "Code postal",
+      "address": "Adresse",
+      "countryCode": "Pays"
+    },
+    "sections": {
+      "basics": {
+        "title": "Informations de base",
+        "description": "Qui vous êtes et comment vous joindre.",
+        "location": "Lieu",
+        "profiles": "Profils en ligne",
+        "addProfile": "Ajouter un profil",
+        "labels": {
+          "name": "Nom complet"
+        },
+        "placeholders": {
+          "label": "Ingénieur backend senior",
+          "url": "https://"
+        }
+      },
+      "location": {},
+      "profiles": {
+        "placeholders": {
+          "network": "GitHub",
+          "url": "https://"
+        }
+      },
+      "work": {
+        "title": "Expérience",
+        "description": "Vos postes, du plus récent au plus ancien. Faites glisser les cartes ou utilisez les flèches pour changer l’ordre.",
+        "add": "Ajouter un poste",
+        "empty": "Pas encore de poste.",
+        "labels": {
+          "name": "Entreprise",
+          "description": "À propos de l’entreprise",
+          "summary": "Votre rôle",
+          "highlights": "Réalisations",
+          "keywords": "Technologies"
+        },
+        "placeholders": {
+          "url": "https://",
+          "description": "Start-up fintech, 50 personnes",
+          "keywords": "React, TypeScript, Vite"
+        },
+        "hints": {
+          "endDate": "Vide si vous y travaillez toujours",
+          "highlights": "Collez une liste à puces : elle devient des lignes séparées. Les puces sont ajoutées par le modèle.",
+          "keywords": "Entrée ou une virgule ajoute une technologie, une liste collée est découpée, faites glisser pour réordonner, double-cliquez pour modifier."
+        },
+        "projects": "Projets",
+        "projectsHint": "Les projets réalisés dans cette entreprise : le client, votre rôle, les technologies et les résultats.",
+        "addProject": "Ajouter un projet",
+        "removeTitle": "Supprimer ce poste ?",
+        "removeText": "Projets rattachés : {count}. Les supprimer aussi, ou les garder dans Mes projets ?",
+        "keepProjects": "Garder les projets",
+        "removeWithProjects": "Supprimer avec les projets"
+      },
+      "volunteer": {
+        "title": "Bénévolat",
+        "description": "Travail non rémunéré et engagement associatif.",
+        "add": "Ajouter du bénévolat",
+        "empty": "Pas encore de bénévolat.",
+        "hints": {
+          "highlights": "Collez une liste à puces : elle devient des lignes séparées. Les puces sont ajoutées par le modèle."
+        }
+      },
+      "education": {
+        "title": "Formation",
+        "description": "Écoles, universités et programmes.",
+        "add": "Ajouter une formation",
+        "empty": "Pas encore de formation.",
+        "placeholders": {
+          "studyType": "Licence",
+          "area": "Informatique"
+        }
+      },
+      "skills": {
+        "title": "Compétences",
+        "description": "Regroupez les compétences sous un titre, comme dans un CV : « Frontend » — React, TypeScript, Vite. Pour d’autres métiers, p. ex. « Comptabilité » — IFRS, SAP.",
+        "add": "Ajouter un groupe de compétences",
+        "empty": "Pas encore de compétences.",
+        "labels": {
+          "name": "Groupe",
+          "keywords": "Compétences de ce groupe"
+        },
+        "placeholders": {
+          "level": "Expert",
+          "name": "Frontend",
+          "keywords": "React, TypeScript, Vite"
+        },
+        "hints": {
+          "keywords": "Entrée ou une virgule ajoute une compétence, une liste collée est découpée, faites glisser pour réordonner, double-cliquez pour modifier."
+        }
+      },
+      "projects": {
+        "title": "Mes projets",
+        "description": "Projets réalisés en dehors de vos postes : personnels, open source, freelance. Les projets réalisés dans une entreprise vont dans sa carte, sous Expérience.",
+        "add": "Ajouter un projet",
+        "empty": "Pas encore de projet.",
+        "labels": {
+          "keywords": "Technologies"
+        },
+        "placeholders": {
+          "type": "application"
+        },
+        "hints": {
+          "highlights": "Collez une liste à puces : elle devient des lignes séparées. Les puces sont ajoutées par le modèle."
+        }
+      },
+      "awards": {
+        "title": "Distinctions",
+        "description": "Prix et reconnaissances.",
+        "add": "Ajouter une distinction",
+        "empty": "Pas encore de distinction."
+      },
+      "certificates": {
+        "title": "Certifications",
+        "description": "Certifications et licences.",
+        "add": "Ajouter une certification",
+        "empty": "Pas encore de certification."
+      },
+      "publications": {
+        "title": "Publications",
+        "description": "Articles, travaux de recherche et livres.",
+        "add": "Ajouter une publication",
+        "empty": "Pas encore de publication."
+      },
+      "languages": {
+        "title": "Langues",
+        "description": "Les langues que vous parlez.",
+        "add": "Ajouter une langue",
+        "empty": "Pas encore de langue.",
+        "placeholders": {
+          "language": "Anglais",
+          "fluency": "Courant"
+        }
+      },
+      "interests": {
+        "title": "Centres d’intérêt",
+        "description": "Ce que vous aimez en dehors du travail.",
+        "add": "Ajouter un centre d’intérêt",
+        "empty": "Pas encore de centre d’intérêt."
+      },
+      "references": {
+        "title": "Références",
+        "description": "Ce que disent de vous les personnes avec qui vous avez travaillé.",
+        "add": "Ajouter une référence",
+        "empty": "Pas encore de référence."
+      }
+    },
+    "sectionNav": {
+      "label": "Section",
+      "previous": "Section précédente",
+      "next": "Suivant : {section}"
+    },
+    "json": {
+      "edit": "Modifier en JSON",
+      "label": "Éditeur JSON",
+      "syntax": "JSON non valide : ligne {line}, colonne {column}",
+      "invalid": "Non enregistré : corrigez les erreurs",
+      "more": "Et {count} de plus",
+      "photoHidden": "La photo importée n’est pas affichée ici et reste telle quelle. Changez-la dans le formulaire.",
+      "loadFailed": "Impossible de charger l’éditeur JSON. Vérifiez la connexion ou rechargez la page.",
+      "finishFirst": "Enregistrez ou annulez d’abord les modifications du JSON",
+      "leaveTitle": "Quitter sans enregistrer le JSON ?",
+      "leaveText": "Les modifications faites dans l’éditeur JSON seront perdues.",
+      "leave": "Quitter",
+      "stay": "Rester"
+    },
+    "view": {
+      "label": "Mode de modification",
+      "form": "Formulaire",
+      "page": "Page"
+    },
+    "page": {
+      "hint": "Cliquez sur un texte, une date ou un mot-clé pour le modifier. Le PDF aura le même aspect. Les boutons à côté d’un élément permettent d’ajouter, de déplacer et de supprimer.",
+      "template": "Modèle et réglages",
+      "allFields": "Tous les champs",
+      "start": "Remplir les informations de base",
+      "tags": "Mots-clés",
+      "removed": "Supprimé",
+      "undo": "Annuler",
+      "done": "Terminé"
+    }
+  },
+  "resumes": {
+    "open": "Ouvrir",
+    "duplicate": "Dupliquer",
+    "duplicated": "« {title} » créé",
+    "delete": "Supprimer",
+    "deleteTitle": "Supprimer le CV ?",
+    "deleteText": "« {title} » sera supprimé. Les données de son profil restent.",
+    "cancel": "Annuler",
+    "actions": "Actions",
+    "updated": "Modifié le {date}",
+    "unknownTemplate": "Modèle indisponible",
+    "errorGeneric": "Une erreur s’est produite. Veuillez réessayer.",
+    "loadFailed": "Impossible de charger les CV",
+    "retry": "Réessayer"
+  },
+  "resumeEditor": {
+    "newTitle": "Nouveau CV",
+    "back": "Retour aux CV",
+    "create": "Créer le CV",
+    "save": "Enregistrer",
+    "downloadPdf": "Télécharger le PDF",
+    "pdfFailed": "Impossible de créer le PDF. Veuillez réessayer.",
+    "pdfLeft": "PDF restants : {remaining} sur {limit}",
+    "pdfNoneLeft": "Plus de PDF disponible jusqu’au {date}",
+    "pdfUsedUp": "Vous avez utilisé vos {limit} PDF. Vous pourrez télécharger le prochain à partir du {date}.",
+    "pdfLimit": "Trop de PDF en peu de temps. Réessayez dans {minutes} min.",
+    "pdfBusy": "Le serveur d’impression est occupé. Réessayez dans une minute.",
+    "pdfQueued": "Votre PDF est dans la file d’impression. Il se téléchargera tout seul, gardez simplement cette page ouverte.",
+    "pdfRefused": "Ce CV ne peut pas être imprimé à cause d’une erreur de notre côté. Réessayer n’y changera rien.",
+    "created": "CV créé",
+    "saved": "Modifications enregistrées",
+    "saveFailed": "Échec de l’enregistrement. Veuillez réessayer.",
+    "unsaved": "Modifications non enregistrées",
+    "notFound": "CV introuvable",
+    "failed": "Impossible de charger le CV",
+    "noProfiles": "Pas encore de profil",
+    "noProfilesText": "Un CV présente l’un de vos profils. Créez d’abord un profil.",
+    "toProfiles": "Aller aux profils",
+    "titleLabel": "Titre du CV",
+    "titleRequired": "Donnez un titre au CV",
+    "profileLabel": "Données du profil",
+    "profileHint": "Ce que montre le CV",
+    "templateLabel": "Modèle",
+    "unknownTemplate": "Le modèle enregistré n’est plus disponible. Choisissez-en un autre.",
+    "settingsTitle": "Réglages",
+    "font": "Police",
+    "accentColor": "Couleur d’accent",
+    "tagStyle": "Compétences et technologies",
+    "tagStylePlain": "Texte",
+    "tagStylePill": "Pastilles",
+    "showPhoto": "Afficher la photo",
+    "showSkillLevel": "Afficher les niveaux de compétence",
+    "showSkillLevelHint": "Par exemple, Frontend (Expert)",
+    "smartPageBreaks": "Sauts de page intelligents",
+    "smartPageBreaksHint": "Les paragraphes, les postes et les titres ne sont pas coupés entre deux pages. Désactivez pour que le texte continue simplement sur la page suivante",
+    "language": "Langue du CV",
+    "languageHint": "Titres, dates et durées",
+    "previewTitle": "Aperçu du CV",
+    "previewFailed": "Impossible d’afficher l’aperçu. Une nouvelle tentative aura lieu à la prochaine modification.",
+    "noProfileMatch": "Aucun profil avec ce titre",
+    "profileFailed": "Impossible de charger les données du profil"
+  },
+  "templates": {
+    "title": "Modèles",
+    "description": "Comment chaque modèle présente un CV complet. L’exemple est fictif et remplit tous les champs.",
+    "previewTitle": "Exemple du modèle",
+    "previewFailed": "Impossible d’afficher l’exemple.",
+    "loadFailed": "Impossible de charger les modèles",
+    "retry": "Réessayer",
+    "use": "Imprimer avec ce modèle"
+  },
+  "lists": {
+    "loadMore": "Afficher plus",
+    "loadMoreFailed": "Impossible d’en charger davantage",
+    "retry": "Réessayer"
+  },
+  "account": {
+    "title": "Compte",
+    "wrongPassword": "Mot de passe incorrect",
+    "tooManyAttempts": "Trop de tentatives. Réessayez plus tard.",
+    "language": {
+      "title": "Langue de l’interface",
+      "description": "La langue de l’application. La langue d’un CV se choisit au moment de l’imprimer."
+    },
+    "email": {
+      "title": "Changer d’e-mail",
+      "description": "Nous enverrons un code à la nouvelle adresse. Votre e-mail ne change qu’une fois ce code saisi. Vous restez connecté ici et serez déconnecté de vos autres appareils dans les 15 minutes. Vous pouvez changer d’e-mail une fois tous les 30 jours.",
+      "current": "E-mail du compte",
+      "new": "Nouvel e-mail",
+      "submit": "Envoyer le code",
+      "codeSent": "Nous avons envoyé un code à 6 chiffres à {email}. Il est valable 15 minutes.",
+      "checkSpam": "L’e-mail peut arriver dans les courriers indésirables. S’il n’est pas dans votre boîte de réception, regardez-y.",
+      "code": "Code reçu par e-mail",
+      "confirm": "Changer d’e-mail",
+      "resend": "Envoyer un nouveau code",
+      "resendIn": "Nouveau code dans {seconds} s",
+      "cancel": "Annuler",
+      "same": "C’est déjà votre e-mail",
+      "invalid": "Saisissez un e-mail valide",
+      "taken": "Un compte existe déjà avec cet e-mail",
+      "invalidCode": "Code incorrect ou expiré",
+      "failed": "Impossible de changer l’e-mail. Veuillez réessayer.",
+      "mailLimit": "Nous avons envoyé autant d’e-mails que possible pour aujourd’hui. Réessayez après le {date}.",
+      "codesLimit": "Trop de codes demandés aujourd’hui. Réessayez après le {date}.",
+      "changesLimit": "Votre e-mail peut être changé une fois tous les 30 jours. Le prochain changement sera possible à partir du {date}.",
+      "done": "E-mail changé."
+    },
+    "password": {
+      "title": "Changer le mot de passe",
+      "description": "Vous restez connecté ici et serez déconnecté de vos autres appareils dans les 15 minutes.",
+      "current": "Mot de passe actuel",
+      "new": "Nouveau mot de passe",
+      "repeat": "Répétez le nouveau mot de passe",
+      "submit": "Changer le mot de passe",
+      "tooShort": "Au moins {min} caractères",
+      "differ": "Les mots de passe ne correspondent pas",
+      "failed": "Impossible de changer le mot de passe. Veuillez réessayer.",
+      "done": "Mot de passe changé."
+    },
+    "delete": {
+      "title": "Supprimer le compte",
+      "description": "Supprime votre compte, tous les profils et tous les CV. Téléchargez d’abord ce que vous voulez garder : cette action est irréversible.",
+      "open": "Supprimer le compte…",
+      "warning": "Votre compte, vos profils et vos CV seront supprimés définitivement. Ils ne pourront pas être restaurés.",
+      "password": "Votre mot de passe",
+      "cancel": "Annuler",
+      "confirm": "Supprimer définitivement",
+      "failed": "Impossible de supprimer le compte. Veuillez réessayer.",
+      "done": "Votre compte a été supprimé."
+    }
+  },
+  "print": {
+    "open": "Imprimer",
+    "title": "Impression",
+    "titleOf": "Impression : {title}",
+    "close": "Fermer"
+  },
+  "admin": {
+    "users": {
+      "title": "Comptes",
+      "total": "Comptes au total : {count}",
+      "found": "Trouvés : {count}",
+      "search": "Nom ou e-mail",
+      "name": "Nom",
+      "email": "E-mail",
+      "registered": "Inscription",
+      "unconfirmed": "non confirmé",
+      "empty": "Aucun compte trouvé.",
+      "loadFailed": "Impossible de charger les comptes"
+    },
+    "planRequests": {
+      "title": "Demandes de formule",
+      "plan": "Formule",
+      "price": "Prix affiché",
+      "source": "Origine",
+      "date": "Date de la demande",
+      "empty": "Pas encore de demande.",
+      "loadFailed": "Impossible de charger les demandes",
+      "sources": {
+        "PROFILES": "Limite de profils",
+        "PARSES": "Limite d’analyses",
+        "PRINTS": "Limite de PDF",
+        "ACCOUNT": "Page Compte"
+      }
+    }
+  },
+  "plans": {
+    "title": "Formules",
+    "limitTitle": "Besoin d’une limite plus élevée ?",
+    "close": "Fermer",
+    "open": "Voir les formules",
+    "account": "Votre compte est gratuit. Des formules payantes avec des limites plus élevées et l’aide de l’IA arrivent : découvrez ce qu’elles offriront et dites-nous si l’une vous intéresse.",
+    "intro": "Les formules payantes ne sont pas encore en vente. Laissez une demande pour celle qu’il vous faut, et nous vous écrirons à son ouverture.",
+    "price": "{price} par mois",
+    "vat": "TVA incluse",
+    "request": "Laisser une demande",
+    "requested": "Demande reçue",
+    "requestFailed": "Impossible d’envoyer la demande. Veuillez réessayer.",
+    "loadFailed": "Impossible de charger les formules",
+    "note": "Une demande n’est pas une commande : nous ne débitons rien, et vos limites restent les mêmes pour le moment. Le prix et le contenu définitifs peuvent changer avant le lancement.",
+    "PLUS": {
+      "name": "Plus",
+      "features": {
+        "profiles": "Jusqu’à 50 profils",
+        "parses": "30 CV analysés depuis un PDF par mois, jusqu’à 10 par jour",
+        "prints": "20 PDF par jour"
+      }
+    },
+    "AI": {
+      "name": "Plus avec IA",
+      "features": {
+        "plus": "Tout ce que contient Plus",
+        "tailor": "Adaptation à une offre et corrections dans un ou plusieurs CV",
+        "letter": "Lettres de motivation",
+        "actions": "100 actions IA par mois, jusqu’à 20 par jour : une action est un CV modifié ou une lettre"
+      }
+    }
+  }
+}

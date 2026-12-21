@@ -9,11 +9,11 @@ This version has breaking changes — APIs, conventions, and file structure may 
 ## Promo pages
 
 - The site promises only what the product does today. When a feature ships, add it to the texts (`home`, `templates`, `faq`
-  in `locales/*.json`, all three languages) in the same PR; when a limit or a paid plan appears, change "free" there too.
+  in `locales/*.json`, every language) in the same PR; when a limit or a paid plan appears, change "free" there too.
 - Pages get their language from the address (`app/[locale]`), and all of them are built ahead. Read texts as
   `resources[locale].home...` (typed); a client component gets only the texts it shows, as props, so the dictionaries stay
   out of the browser bundle.
-- The first screen of the home page must show that more follows: at 1440x800 and 375x812, in every language, the
+- The first screen of the home page must show that more follows: at 1440x800 and 375x812 the
   steps under the hero are on screen without scrolling. Keep sections short: a heading, a sentence and a picture, and say
   a thing once.
 - One way in: "Sign in" and "Create a resume" in the header of every page, and one large "Create a resume" in the hero.
@@ -33,6 +33,9 @@ This version has breaking changes — APIs, conventions, and file structure may 
 - `components/home/edit-on-page.tsx` puts a frame over the job title of the Highlight picture, in percent: check it after
   drawing the pictures again.
 - "Create a resume" links to `/workplace?signup` (`signUpPath`), which opens the sign-up form of the workplace.
+- A new language also needs a sample resume, `LOCALES` of `scripts/capture-templates.mjs` (then draw the pictures), the
+  sharing picture and `OG_LOCALES` in `lib/site.ts`, the pattern in `next.config.mjs`, and the texts that list the
+  languages (`templates`, `about`, `faq`).
 
 ## Icon and link previews
 
@@ -47,7 +50,7 @@ This version has breaking changes — APIs, conventions, and file structure may 
 ## Legal pages
 
 - `/privacy` and `/terms` are drawn by `components/pages/legal-page.tsx` from the `privacy` and `terms` texts of
-  `locales/*.json`; the owner, the contact address and the date are in `lib/legal.ts`. Change all three languages
+  `locales/*.json`; the owner, the contact address and the date are in `lib/legal.ts`. Change every language
   together and set `LEGAL_UPDATED`.
 - The privacy policy must stay true: a change that stores new personal data, sets a cookie, sends data to another company
   or changes how long data or backups are kept (`deploy/docker-compose.yml`) updates it in the same PR.

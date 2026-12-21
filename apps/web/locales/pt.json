@@ -1,0 +1,648 @@
+{
+  "meta": {
+    "siteName": "cvkeeper",
+    "tagline": "Uma carreira. Um currículo para cada vaga.",
+    "home": {
+      "title": "cvkeeper: um perfil, um currículo para cada vaga",
+      "description": "Preencha sua experiência uma vez, copie para cada cargo, escolha um modelo e baixe um PDF pronto para imprimir. Grátis, baseado no formato aberto JSON Resume."
+    },
+    "templates": {
+      "title": "Modelos de currículo",
+      "description": "Três modelos de currículo com texto legível no PDF: Clássico, Destaque e Simples. Mude a cor, a foto e o idioma sem mexer no conteúdo."
+    },
+    "about": {
+      "title": "Por que o cvkeeper: um criador de currículos que separa seus dados do design",
+      "description": "Como um currículo guardado como dados difere de um documento no Word ou no Google Docs, para quem o cvkeeper serve, quanto custa e o que ele ainda não faz."
+    },
+    "faq": {
+      "title": "Perguntas e respostas",
+      "description": "Como funcionam os perfis, os modelos, os arquivos PDF, a importação e a exportação no cvkeeper, e o que acontece com seus dados."
+    },
+    "socialAlt": "Duas páginas de currículo feitas com o cvkeeper"
+  },
+  "notFound": {
+    "title": "Esta página não existe",
+    "description": "Ela pode ter mudado de lugar, ou o link tem um erro.",
+    "button": "Ir para a página inicial"
+  },
+  "nav": {
+    "templates": "Modelos",
+    "about": "Por que o cvkeeper",
+    "faq": "FAQ",
+    "signIn": "Entrar",
+    "create": "Criar currículo",
+    "language": "Idioma",
+    "menu": "Menu",
+    "skip": "Ir para o conteúdo",
+    "home": "Início"
+  },
+  "home": {
+    "hero": {
+      "title": "Uma carreira.",
+      "titleAccent": "Um currículo para cada vaga.",
+      "subtitle": "Guarde sua experiência em um só perfil e tenha uma versão para cada vaga em minutos.",
+      "account": "Já tem uma conta?",
+      "steps": {
+        "title": "Como funciona",
+        "items": [
+          {
+            "title": "Crie uma conta",
+            "text": "Grátis, sem cartão"
+          },
+          {
+            "title": "Preencha seu perfil",
+            "text": "À mão ou a partir de um PDF antigo"
+          },
+          {
+            "title": "Baixe o PDF",
+            "text": "Em qualquer um dos três modelos"
+          }
+        ]
+      },
+      "imageAlt": "O mesmo currículo no modelo {template}"
+    },
+    "pdf": {
+      "title": "Seu PDF antigo vira um perfil",
+      "text": "Não redigite sua carreira. A IA lê o arquivo e preenche os campos, em geral em 10 a 20 segundos.",
+      "points": [
+        "Empregos, projetos, competências e formação vão para o lugar certo",
+        "Você confere o resultado: a IA pode errar",
+        "O arquivo é excluído assim que é lido"
+      ],
+      "limit": "3 arquivos em 30 dias, cada um com até cerca de 10 páginas",
+      "file": "Curriculo_final_2.pdf",
+      "mock": {
+        "position": "Cargo",
+        "positionValue": "Engenheiro Frontend Sênior",
+        "company": "Empresa",
+        "period": "Período",
+        "periodValue": "abr 2021 – atual"
+      }
+    },
+    "editing": {
+      "title": "Clique na página. Mude o texto.",
+      "text": "Seu currículo aparece na tela como será impresso. Clique em uma linha, uma data ou uma competência, e só os campos dela se abrem.",
+      "points": [
+        "A página acompanha o que você digita",
+        "Adicione, mova e remova empregos ali mesmo",
+        "Prefere um formulário? Está a um clique"
+      ],
+      "field": "Cargo",
+      "done": "Pronto"
+    },
+    "demo": {
+      "title": "Mude o visual. Mantenha o texto.",
+      "text": "Páginas reais do cvkeeper. Experimente: troque o modelo, a cor e o idioma.",
+      "template": "Modelo",
+      "color": "Cor",
+      "language": "Idioma",
+      "languageNote": "O modelo traduz os títulos e as datas. O texto é você quem escreve, em uma cópia do perfil.",
+      "noColor": "O modelo Simples não tem cor nem foto, de propósito.",
+      "colors": {
+        "teal": "Verde-azulado",
+        "indigo": "Índigo",
+        "rose": "Carmim",
+        "slate": "Grafite"
+      },
+      "all": "Comparar os modelos"
+    },
+    "versions": {
+      "title": "Uma versão para cada vaga",
+      "copies": {
+        "title": "Copie e mude o foco",
+        "text": "O original continua como estava.",
+        "base": "Perfil principal",
+        "variants": [
+          "Empresa de produto",
+          "Líder de equipe",
+          "Freelancer"
+        ]
+      },
+      "groups": {
+        "title": "Mantenha as vagas em ordem",
+        "text": "Agrupe os perfis por vaga, cargo ou nome.",
+        "items": [
+          {
+            "name": "Northwind Analytics",
+            "profiles": [
+              "Líder de equipe",
+              "Engenheiro sênior"
+            ]
+          },
+          {
+            "name": "Lumen Health",
+            "profiles": [
+              "Engenheiro frontend"
+            ]
+          }
+        ]
+      },
+      "replace": {
+        "title": "Corrija uma palavra em todos",
+        "text": "Localize e substitua em todos os perfis. Você vê cada mudança antes de salvar.",
+        "before": "React.js",
+        "after": "React",
+        "found": "12 ocorrências em 4 perfis"
+      }
+    },
+    "why": {
+      "title": "Por que o cvkeeper e não um documento",
+      "text": "Em um documento, o currículo se desmonta a cada edição. Nós separamos o conteúdo do design, por isso cada nova versão sai rápido.",
+      "link": "Conheça nossa abordagem"
+    },
+    "features": {
+      "title": "Os detalhes já estão resolvidos",
+      "items": {
+        "ats": {
+          "title": "Legível para ATS",
+          "text": "Texto de verdade na ordem certa, com links visíveis."
+        },
+        "pages": {
+          "title": "Quebras de página limpas",
+          "text": "Um projeto que cabe em uma página não é cortado ao meio."
+        },
+        "projects": {
+          "title": "Projetos dentro dos empregos",
+          "text": "Cada um com sua função, tecnologias e resultados."
+        },
+        "photo": {
+          "title": "Qualquer foto serve",
+          "text": "Até HEIC de um iPhone. Ela é cortada em um quadrado para você."
+        }
+      }
+    },
+    "data": {
+      "title": "Seu currículo é seu",
+      "items": [
+        {
+          "title": "Leve com você",
+          "text": "Exporte qualquer perfil como um arquivo JSON Resume."
+        },
+        {
+          "title": "Exclua de vez",
+          "text": "Um botão remove a conta com todos os perfis e currículos."
+        },
+        {
+          "title": "Ninguém lê para fazer anúncios",
+          "text": "Os currículos não são vendidos nem mostrados a recrutadores."
+        }
+      ],
+      "link": "Ler a política de privacidade"
+    },
+    "faq": {
+      "title": "Perguntas frequentes",
+      "more": "Todas as perguntas"
+    }
+  },
+  "templates": {
+    "title": "Três modelos, os mesmos dados",
+    "intro": "Troque quando quiser: seu texto fica onde está.",
+    "choose": "Cor",
+    "items": {
+      "classic": {
+        "name": "Clássico",
+        "text": "Uma faixa de cabeçalho com foto, títulos com linha e projetos dentro de seus empregos. Uma escolha segura para bancos, grandes empresas e quem gosta de ordem.",
+        "facts": [
+          "Foto, pode ser ocultada",
+          "Qualquer cor de destaque",
+          "Competências em etiquetas ou texto simples"
+        ]
+      },
+      "highlight": {
+        "name": "Destaque",
+        "text": "Títulos em barras coloridas, empregos e projetos em cartões com fundo suave. Fácil de percorrer quando há muita experiência para mostrar.",
+        "facts": [
+          "Foto, pode ser ocultada",
+          "Qualquer cor de destaque",
+          "Competências em etiquetas ou texto simples"
+        ]
+      },
+      "simple": {
+        "name": "Simples",
+        "text": "Uma única coluna, sem foto nem cor. Cabe mais em uma página e serve para empresas que pedem um currículo sem enfeites.",
+        "facts": [
+          "Sem foto, sem cor",
+          "O mais compacto",
+          "Uma coluna, lida de cima para baixo"
+        ]
+      }
+    },
+    "common": {
+      "title": "Em todos os modelos",
+      "items": [
+        "Títulos, datas e durações em português, inglês, espanhol, francês ou russo",
+        "Níveis de competência visíveis ou ocultos",
+        "Quebras de página que mantêm um projeto inteiro",
+        "As mesmas páginas na prévia e no PDF"
+      ]
+    }
+  },
+  "about": {
+    "title": "Um currículo são dados. O layout pode esperar.",
+    "intro": "O cvkeeper é um criador de currículos online e gratuito. Você guarda sua experiência em um perfil, faz uma versão para cada vaga e baixa um PDF. O design é escolhido à parte, então mudar um nunca estraga o outro.",
+    "contents": "Nesta página",
+    "blocks": [
+      {
+        "id": "problem",
+        "title": "O problema de um currículo em um documento",
+        "paragraphs": [
+          "Talvez você conheça esta pasta: Curriculo_final.pdf, Curriculo_final_2.pdf, Curriculo_lider_NOVO.pdf. Em um editor de texto, o conteúdo e o layout são uma coisa só: adicione uma linha, e a segunda página se desloca. Quer outro visual? Copie tudo à mão.",
+          "Depois de um ano há cinco arquivos, e ninguém lembra qual é o atual. O tempo vai para recuos e quebras de página, e não para o que você fez."
+        ]
+      },
+      {
+        "id": "approach",
+        "title": "Nossa abordagem: um currículo são dados",
+        "paragraphs": [
+          "Sua experiência fica em um perfil: empregos, projetos, competências, formação, idiomas. São campos simples, sem fontes nem margens. Um modelo os transforma em páginas prontas.",
+          "Assim você muda o modelo, a cor ou o idioma dos títulos com um clique, e o texto fica como você escreveu. As quebras de página também estão resolvidas: um projeto que cabe em uma página não é cortado ao meio."
+        ]
+      },
+      {
+        "id": "tailoring",
+        "title": "Como adaptar um currículo a uma vaga",
+        "paragraphs": [
+          "Copie o perfil e altere a cópia: suba os projetos certos, reescreva o resumo, tire o que não importa para essa vaga. O original continua como estava.",
+          "Os perfis podem ser agrupados por vaga. Quando uma frase precisa mudar em várias versões, a função Localizar e substituir mostra cada mudança antes de salvar."
+        ]
+      },
+      {
+        "id": "pdf-import",
+        "title": "Você não começa de uma página em branco",
+        "paragraphs": [
+          "Envie em PDF o currículo que você já tem. A IA lê e preenche o perfil, em geral em 10 a 20 segundos. Ela pode errar, então revise o resultado.",
+          "Depois edite como preferir: em um formulário ou direto na página do currículo, clicando no texto que quer mudar."
+        ]
+      },
+      {
+        "id": "ats",
+        "title": "Um PDF que pessoas e sistemas de recrutamento conseguem ler",
+        "paragraphs": [
+          "O PDF é impresso a partir das mesmas páginas que você vê na tela. Ele contém texto de verdade na ordem de leitura, não uma imagem, e os links aparecem por extenso. Os sistemas de rastreamento de candidatos (ATS) conseguem extrair o texto de um arquivo assim.",
+          "Não podemos garantir como um sistema específico se comporta. Na dúvida, escolha o modelo Simples: uma coluna, sem foto e sem cor."
+        ]
+      },
+      {
+        "id": "your-data",
+        "title": "Seus dados podem ir com você",
+        "paragraphs": [
+          "Os perfis seguem o JSON Resume, um padrão aberto para currículos. Qualquer perfil pode ser exportado para um arquivo e aberto em outra ferramenta. Não prendemos você pelos seus próprios dados.",
+          "A conta é excluída com um botão, junto com todos os perfis e currículos."
+        ]
+      }
+    ],
+    "compare": {
+      "title": "Um documento ou o cvkeeper",
+      "document": "Um documento em um editor de texto",
+      "rows": [
+        {
+          "label": "Outro visual",
+          "document": "Refazer o layout à mão",
+          "cvkeeper": "Escolher outro modelo, o texto fica"
+        },
+        {
+          "label": "Uma versão para uma vaga",
+          "document": "Mais um arquivo com nome parecido",
+          "cvkeeper": "Uma cópia do perfil, agrupada por vaga"
+        },
+        {
+          "label": "A mesma correção em todas as versões",
+          "document": "Abrir cada arquivo",
+          "cvkeeper": "Localizar e substituir em todos os perfis"
+        },
+        {
+          "label": "Quebras de página",
+          "document": "Mudam de lugar a cada edição",
+          "cvkeeper": "Definidas pelo modelo"
+        },
+        {
+          "label": "Títulos em outro idioma",
+          "document": "Traduzir e refazer o layout",
+          "cvkeeper": "Alternar entre português, inglês, espanhol, francês e russo"
+        }
+      ]
+    },
+    "fit": {
+      "title": "Para quem serve",
+      "groups": [
+        {
+          "title": "Uma boa escolha se você",
+          "items": [
+            "se candidata a cargos diferentes e precisa de várias versões",
+            "tem muitos projetos, inclusive para vários clientes dentro de uma mesma empresa",
+            "se candidata em mais de um idioma",
+            "quer um PDF bem-arrumado sem cuidar do layout"
+          ]
+        },
+        {
+          "title": "Não é a melhor escolha se você",
+          "items": [
+            "precisa de um design único: há três modelos, e as fontes não podem ser alteradas",
+            "quer o texto traduzido: só os títulos e as datas são",
+            "precisa de um arquivo do Word: o cvkeeper gera PDFs"
+          ]
+        }
+      ]
+    },
+    "principlesTitle": "Nossos princípios",
+    "principles": [
+      {
+        "title": "Só prometemos o que funciona",
+        "text": "Este site descreve o produto como ele é hoje. As novidades aparecem aqui quando você já pode usá-las."
+      },
+      {
+        "title": "A prévia é o resultado",
+        "text": "O PDF é impresso a partir das mesmas páginas que você vê no editor."
+      },
+      {
+        "title": "Seus dados não são o produto",
+        "text": "Não vendemos seu currículo nem o mostramos a recrutadores ou anunciantes."
+      }
+    ],
+    "facts": {
+      "title": "O cvkeeper em resumo",
+      "items": [
+        {
+          "label": "Preço",
+          "value": "Grátis, sem cartão"
+        },
+        {
+          "label": "Limites gratuitos",
+          "value": "10 perfis, 20 PDFs e 3 importações de PDF em 30 dias"
+        },
+        {
+          "label": "Modelos",
+          "value": "Destaque, Clássico e Simples"
+        },
+        {
+          "label": "Idiomas",
+          "value": "Português, inglês, espanhol, francês e russo"
+        },
+        {
+          "label": "Importação",
+          "value": "PDF e JSON Resume"
+        },
+        {
+          "label": "Exportação",
+          "value": "PDF (A4) e JSON Resume"
+        }
+      ],
+      "more": "Mais respostas"
+    },
+    "business": {
+      "title": "Como o cvkeeper ganha dinheiro",
+      "paragraphs": [
+        "Hoje o cvkeeper é gratuito, e nada está à venda ainda. Há planos pagos previstos: o Plus por € 3,99 ao mês, com limites maiores, e o Plus com IA por € 11,99 ao mês, que também vai ajudar a adaptar um currículo a uma vaga. Os preços incluem o IVA.",
+        "O dinheiro deve vir de quem precisa de mais, e não dos dados das pessoas. Não vendemos currículos, não os mostramos a recrutadores e não colocamos anúncios ao lado deles."
+      ]
+    },
+    "contact": {
+      "title": "Quem faz o cvkeeper",
+      "paragraphs": [
+        "O cvkeeper é criado e mantido por {owner}. O produto evolui em pequenos passos, e o que está descrito aqui já funciona, exceto onde se diz “previsto”.",
+        "Perguntas, ideias, parceria ou investimento: {email}."
+      ]
+    }
+  },
+  "faq": {
+    "title": "Perguntas e respostas",
+    "subtitle": "Curto e direto. Se faltar algo, escreva para {email}.",
+    "items": [
+      {
+        "question": "É grátis?",
+        "answer": "Sim. Hoje todos os recursos são gratuitos, e não é preciso cartão. Uma conta pode ter até 10 perfis e baixar 20 PDFs em 30 dias. Há planos pagos previstos, mas ainda não à venda: o Plus por € 3,99 ao mês (até 50 perfis, 30 importações de PDF por mês e 20 PDFs por dia) e o Plus com IA por € 11,99 (também com adaptação a uma vaga, edições e cartas de apresentação), IVA incluído. Você pode pedir um deles na página Conta; nada é cobrado, e avisaremos por e-mail quando o plano abrir."
+      },
+      {
+        "question": "Qual é a diferença entre um perfil e um currículo?",
+        "answer": "Um perfil é a sua experiência em forma de dados: empregos, projetos, competências. Um currículo é um perfil apresentado com um modelo, uma cor e um idioma. O mesmo perfil pode ser impresso com qualquer modelo."
+      },
+      {
+        "question": "Quais idiomas estão disponíveis?",
+        "answer": "O site e o aplicativo funcionam em português, inglês, espanhol, francês e russo. Os títulos e as datas do currículo estão nesses mesmos idiomas. O texto do currículo pode estar em qualquer idioma em que você escrever; ele não é traduzido."
+      },
+      {
+        "question": "Como adapto um currículo a uma vaga?",
+        "answer": "Duplique o perfil, altere a cópia e imprima. O original continua como estava. Se a mesma correção for necessária em vários perfis, use Localizar e substituir."
+      },
+      {
+        "question": "Posso importar o currículo que já tenho?",
+        "answer": "Sim. Importe um PDF, e a IA preenche um perfil a partir dele para você conferir: três arquivos em 30 dias, cada um com até cerca de 10 páginas. Um arquivo JSON Resume pode ser importado a qualquer momento. Arquivos do Word não são lidos: salve-os antes como PDF."
+      },
+      {
+        "question": "Posso editar o currículo direto na página dele?",
+        "answer": "Sim. Mude o editor de perfil para Página: o currículo aparece como será impresso. Clique em um texto, uma data ou uma etiqueta para mudar; os botões ao lado de cada item servem para adicionar, mover e remover. O formulário com todos os campos continua lá, e os dois alteram o mesmo perfil."
+      },
+      {
+        "question": "Um sistema de recrutamento vai conseguir ler o PDF?",
+        "answer": "O PDF contém texto de verdade na ordem de leitura, e os links aparecem por extenso. Não podemos garantir como um sistema específico se comporta, mas nada nos nossos arquivos atrapalha. Na dúvida, escolha o modelo Simples."
+      },
+      {
+        "question": "Posso mudar as fontes ou criar meu próprio modelo?",
+        "answer": "Ainda não. Você pode mudar a cor de destaque, a foto, o estilo das competências e o idioma; as fontes fazem parte do modelo."
+      },
+      {
+        "question": "Como excluo meus dados?",
+        "answer": "Abra Conta no aplicativo e escolha Excluir conta. Isso remove a conta com todos os perfis e currículos e não pode ser desfeito, então exporte antes o que quiser guardar. A política de privacidade diz por quanto tempo os backups são mantidos."
+      }
+    ]
+  },
+  "footer": {
+    "rights": "Todos os direitos reservados.",
+    "product": "Produto",
+    "legal": "Informações legais",
+    "language": "Idioma",
+    "privacy": "Privacidade",
+    "terms": "Termos"
+  },
+  "legal": {
+    "updated": "Última atualização: {date}"
+  },
+  "privacy": {
+    "title": "Política de privacidade",
+    "description": "O que o CVKeeper guarda sobre você, por quê, e como obter ou excluir esses dados.",
+    "sections": [
+      {
+        "title": "Quem é o responsável",
+        "paragraphs": [
+          "O CVKeeper é mantido por {owner}, pessoa física na Espanha, que é o controlador dos seus dados pessoais. Escreva para {email} sobre qualquer ponto desta política."
+        ],
+        "items": []
+      },
+      {
+        "title": "O que guardamos",
+        "paragraphs": [],
+        "items": [
+          "Conta: seu nome, endereço de e-mail e se ele foi confirmado. Da sua senha, apenas um hash.",
+          "Perfis e currículos: tudo o que você digita ou importa, como contatos, foto, histórico profissional e formação, e as configurações dos seus currículos. Um PDF importado é guardado só até ser lido; o nome dele e o texto extraído, até você salvá-los como perfil ou excluí-los. Quando você imprime um currículo, uma cópia é guardada até a impressão, e o PDF pronto por cerca de uma hora.",
+          "Sessões de acesso e códigos de uso único enviados por e-mail, como hashes com suas datas. Enquanto você muda seu e-mail, o novo endereço é guardado com o código.",
+          "Pedidos de um plano pago, se você deixar algum: o plano, o preço mostrado, a data e se você veio de um limite ou da página Conta.",
+          "Registros técnicos: a hora, o endereço solicitado, o resultado e o tipo de navegador das requisições, e os erros. Os endereços IP são usados para limitar as tentativas de acesso; nosso serviço de login os mantém na memória por cerca de um minuto."
+        ]
+      },
+      {
+        "title": "O que deixar de fora",
+        "paragraphs": [
+          "Um currículo não precisa de informações sobre saúde, religião, opiniões políticas, filiação sindical, origem étnica ou orientação sexual. Por favor, não as inclua. Se incluir outras pessoas, como referências, certifique-se de que elas concordam. O mesmo vale para um PDF que você importar."
+        ],
+        "items": []
+      },
+      {
+        "title": "Por que usamos os dados",
+        "paragraphs": [
+          "Não vendemos seus dados, não mostramos publicidade e não usamos seus currículos para treinar modelos de IA. Não tomamos decisões automatizadas sobre você."
+        ],
+        "items": [
+          "Para prestar o serviço em que você se cadastrou: sua conta, guardar seus perfis, gerar prévias e PDFs e ler um arquivo de currículo que você importar (execução de um contrato, artigo 6(1)(b) do GDPR).",
+          "Para escrever a você sobre um plano pago que pediu e para decidir quais planos oferecer (medidas a seu pedido antes de um contrato, artigo 6(1)(b) do GDPR, e nosso interesse legítimo, artigo 6(1)(f) do GDPR).",
+          "Para manter o serviço seguro e funcionando: registros, limites de tentativas e de uso, a verificação contra robôs no cadastro e backups (nosso interesse legítimo, artigo 6(1)(f) do GDPR)."
+        ]
+      },
+      {
+        "title": "Quem mais trata os dados",
+        "paragraphs": [
+          "O serviço e seu banco de dados funcionam em um servidor que alugamos na Alemanha. Cinco empresas tratam dados para nós:",
+          "Elas podem tratar dados fora do Espaço Econômico Europeu, inclusive nos Estados Unidos. As garantias que o GDPR exige nesse caso, como as cláusulas contratuais padrão da Comissão Europeia, fazem parte dos termos de tratamento de dados delas. Também podemos ter de divulgar dados quando a lei exigir."
+        ],
+        "items": [
+          "Contabo: opera esse servidor, portanto tudo o que guardamos está nos discos dela. Ela também mantém cópias diárias do servidor inteiro por 10 dias para restaurá-lo após uma falha; até expirarem, essas cópias ainda contêm dados que você excluiu, inclusive um PDF importado ou impresso.",
+          "Cloudflare: todo o tráfego entre seu navegador e nosso servidor passa pela rede dela, que também protege o site contra ataques. Ela também guarda nossos backups na União Europeia, criptografados de modo que não possa lê-los.",
+          "Cloudflare Turnstile: quando você abre o formulário de cadastro, verifica se você não é um robô. Para isso, a Cloudflare recebe seu endereço IP e detalhes técnicos do seu navegador. Nós recebemos só o resultado.",
+          "Resend: entrega os códigos de cadastro, portanto recebe seu endereço de e-mail e o texto dessa mensagem. Os outros e-mails vão do nosso próprio servidor de e-mail direto para o seu.",
+          "Sentry: recebe relatórios técnicos de erros dos nossos serviços e do aplicativo no seu navegador, guardados na União Europeia: o tipo de erro, o lugar no nosso código, o tipo de requisição ou a página, e a versão do aplicativo. Deixamos de fora seu nome, endereço de e-mail, endereço IP e o conteúdo dos seus currículos.",
+          "Anthropic: só quando você importa um PDF, o modelo de IA dela, Claude, lê o arquivo e devolve o texto para o seu perfil. A Anthropic recebe o arquivo inteiro, mas não os dados da sua conta. Ela não treina seus modelos com ele e o exclui em até 30 dias, ou o mantém por mais tempo se a lei ou a aplicação da sua política de uso exigir."
+        ]
+      },
+      {
+        "title": "Cookies",
+        "paragraphs": [
+          "Usamos apenas os cookies de que o site precisa, por isso não há aviso de consentimento. Não há análise de audiência nem rastreamento."
+        ],
+        "items": [
+          "access_token e refresh_token mantêm você conectado: até fechar o navegador ou, com “Lembrar de mim”, por até 400 dias.",
+          "NEXT_LOCALE lembra o idioma do site até você fechar o navegador.",
+          "A Cloudflare pode definir seus próprios cookies estritamente necessários para a segurança."
+        ]
+      },
+      {
+        "title": "Fotos fornecidas como links",
+        "paragraphs": [
+          "Se a foto de um perfil for um link para outro site, seu navegador a carrega de lá, e esse site vê seu endereço IP. Uma foto enviada fica guardada conosco."
+        ],
+        "items": []
+      },
+      {
+        "title": "Por quanto tempo guardamos",
+        "paragraphs": [
+          "Guardamos seus dados até você excluí-los ou excluir sua conta. Você pode excluir a conta na página Conta do aplicativo; isso remove sua conta, perfis, currículos e pedidos de planos pagos na hora, ou em alguns minutos se parte do serviço estiver fora do ar. Para retirar só um pedido de plano pago, escreva para {email}. As sessões de acesso e os códigos por e-mail são excluídos em até cerca de dois dias depois de deixarem de funcionar. Um PDF importado é excluído assim que é lido, em geral em minutos e no máximo após cerca de um dia; o texto extraído dele, se você não o salvar, após 7 dias. A cópia de um currículo que você imprime é excluída depois da impressão, e o PDF pronto após cerca de uma hora. Nada disso entra nos nossos backups, só nas cópias do servidor que a Contabo mantém por 10 dias.",
+          "Depois disso, restam:",
+          "Se você não confirmar seu e-mail após o cadastro, excluímos a conta em cerca de oito dias."
+        ],
+        "items": [
+          "Backups, onde os dados excluídos ficam por até 6 meses, até expirarem. Nós os usamos apenas para nos recuperar de uma falha.",
+          "O identificador técnico da conta excluída, sem seu nome ou e-mail, para que a conta não seja criada de novo e seja excluída outra vez se um backup for restaurado. Com ele ficam os contadores dos limites que você usou, como quantos arquivos foram lidos neste mês, sem o conteúdo deles.",
+          "Por 30 dias, uma impressão digital unidirecional do seu e-mail (um hash com chave, a partir do qual o endereço não pode ser recuperado). Se você se cadastrar de novo com o mesmo e-mail, a nova conta continua com os limites já usados pela conta excluída, em vez de recomeçar do zero. Ela não contém nenhum dado da conta antiga."
+        ]
+      },
+      {
+        "title": "Seus direitos",
+        "paragraphs": [
+          "Você pode nos pedir acesso aos seus dados, uma cópia deles, correção, exclusão ou limitação do tratamento, e se opor ao tratamento baseado no nosso interesse legítimo. Muito disso você mesmo pode fazer: editar seus perfis, exportá-los como JSON e excluir sua conta.",
+          "Para o restante, escreva para {email}. Respondemos em até um mês. Você também pode reclamar à autoridade espanhola de proteção de dados (Agencia Española de Protección de Datos, www.aepd.es) ou à autoridade do país onde mora."
+        ],
+        "items": []
+      },
+      {
+        "title": "Idade",
+        "paragraphs": [
+          "O CVKeeper é para pessoas com 16 anos ou mais. Se souber que uma criança mais nova tem uma conta, escreva para nós e a excluiremos."
+        ],
+        "items": []
+      },
+      {
+        "title": "Alterações",
+        "paragraphs": [
+          "Quando esta política muda, atualizamos esta página e sua data. Avisaremos por e-mail sobre mudanças importantes antes que entrem em vigor."
+        ],
+        "items": []
+      }
+    ]
+  },
+  "terms": {
+    "title": "Termos de uso",
+    "description": "As regras para usar o CVKeeper.",
+    "sections": [
+      {
+        "title": "Sobre o serviço",
+        "paragraphs": [
+          "O CVKeeper guarda perfis profissionais, mostra-os como currículos e os imprime em PDF. Ele é mantido por {owner}, pessoa física na Espanha (“nós”). Ao criar uma conta, você aceita estes termos. Contato: {email}."
+        ],
+        "items": []
+      },
+      {
+        "title": "Sua conta",
+        "paragraphs": [
+          "Você precisa ter pelo menos 16 anos. Informe um endereço de e-mail que funcione, não compartilhe sua senha e nos avise se outra pessoa tiver usado sua conta."
+        ],
+        "items": []
+      },
+      {
+        "title": "Seu conteúdo",
+        "paragraphs": [
+          "O que você coloca no CVKeeper continua sendo seu. Você nos permite apenas guardá-lo, tratá-lo e exibi-lo conforme necessário para prestar o serviço a você. Você é responsável por ter o direito de usá-lo, inclusive fotos e dados de outras pessoas, e pelo que diz seu currículo."
+        ],
+        "items": []
+      },
+      {
+        "title": "O que não é permitido",
+        "paragraphs": [],
+        "items": [
+          "Violar a lei ou os direitos de outras pessoas, ou se passar por outra pessoa.",
+          "Tentar acessar dados de outras pessoas, contornar limites ou prejudicar o serviço.",
+          "Enviar malware ou sobrecarregar o serviço com requisições automatizadas."
+        ]
+      },
+      {
+        "title": "Preço",
+        "paragraphs": [
+          "O CVKeeper é gratuito agora. Temos planos pagos previstos. Um pedido de plano não é uma compra e não obriga nem você nem a nós; o preço e o conteúdo podem mudar antes do lançamento. Informaremos o preço final com antecedência, e nada será cobrado sem o seu consentimento."
+        ],
+        "items": []
+      },
+      {
+        "title": "Disponibilidade",
+        "paragraphs": [
+          "Cuidamos bem do serviço, mas ele pode ter erros ou ficar indisponível às vezes. Guarde uma cópia do que importa para você: os perfis podem ser exportados como JSON e os currículos como PDF. Podemos mudar ou encerrar o serviço; se o encerrarmos, avisaremos por e-mail com antecedência para que você possa exportar seus dados."
+        ],
+        "items": []
+      },
+      {
+        "title": "Responsabilidade",
+        "paragraphs": [
+          "Como o serviço é gratuito e fornecido no estado em que se encontra, não respondemos por perdas indiretas, como uma oferta de emprego perdida, na medida em que a lei permitir. Nada nestes termos limita a responsabilidade por dolo ou culpa grave, nem os direitos que a lei lhe dá como consumidor."
+        ],
+        "items": []
+      },
+      {
+        "title": "Encerramento do uso",
+        "paragraphs": [
+          "Você pode excluir sua conta a qualquer momento na página Conta. Podemos bloquear ou excluir uma conta que viole estes termos de forma grave ou repetida; quando possível, avisaremos antes e deixaremos você exportar seus dados."
+        ],
+        "items": []
+      },
+      {
+        "title": "Seus dados",
+        "paragraphs": [
+          "A forma como tratamos dados pessoais está descrita na política de privacidade."
+        ],
+        "items": []
+      },
+      {
+        "title": "Alterações e lei aplicável",
+        "paragraphs": [
+          "Quando estes termos mudam, atualizamos esta página e sua data, e avisamos por e-mail com antecedência sobre mudanças importantes. Se não concordar, você pode excluir sua conta. Aplica-se a lei espanhola. Se você é consumidor, mantém a proteção das normas imperativas do país onde mora e pode recorrer aos tribunais dele."
+        ],
+        "items": []
+      }
+    ]
+  }
+}

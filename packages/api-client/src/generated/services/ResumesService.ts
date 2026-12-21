@@ -42,7 +42,7 @@ export class ResumesService {
                 /**
                  * Language of headings, dates and durations
                  */
-                language?: 'en' | 'es' | 'ru';
+                language?: 'en' | 'es' | 'fr' | 'pt' | 'ru';
             };
         },
     ): CancelablePromise<{
@@ -72,7 +72,7 @@ export class ResumesService {
             /**
              * Language of headings, dates and durations
              */
-            language?: 'en' | 'es' | 'ru';
+            language?: 'en' | 'es' | 'fr' | 'pt' | 'ru';
         };
     }> {
         return __request(OpenAPI, {
@@ -164,7 +164,7 @@ export class ResumesService {
             /**
              * Language of headings, dates and durations
              */
-            language?: 'en' | 'es' | 'ru';
+            language?: 'en' | 'es' | 'fr' | 'pt' | 'ru';
         };
     }> {
         return __request(OpenAPI, {
@@ -213,7 +213,7 @@ export class ResumesService {
                 /**
                  * Language of headings, dates and durations
                  */
-                language?: 'en' | 'es' | 'ru';
+                language?: 'en' | 'es' | 'fr' | 'pt' | 'ru';
             };
         },
     ): CancelablePromise<{
@@ -243,7 +243,7 @@ export class ResumesService {
             /**
              * Language of headings, dates and durations
              */
-            language?: 'en' | 'es' | 'ru';
+            language?: 'en' | 'es' | 'fr' | 'pt' | 'ru';
         };
     }> {
         return __request(OpenAPI, {
@@ -315,7 +315,7 @@ export class ResumesService {
             /**
              * Language of headings, dates and durations
              */
-            language?: 'en' | 'es' | 'ru';
+            language?: 'en' | 'es' | 'fr' | 'pt' | 'ru';
         };
     }> {
         return __request(OpenAPI, {

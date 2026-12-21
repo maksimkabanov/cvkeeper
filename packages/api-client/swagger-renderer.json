@@ -292,6 +292,8 @@
             "enum": [
               "en",
               "es",
+              "fr",
+              "pt",
               "ru"
             ],
             "default": "en"

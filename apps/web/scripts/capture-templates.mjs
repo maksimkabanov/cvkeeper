@@ -26,7 +26,7 @@ const { PRINT_ORIGIN, printRequest } = fromRenderer(
   "./dist/print/print-requests.js",
 );
 
-const LOCALES = ["en", "es", "ru"];
+const LOCALES = ["en", "es", "fr", "pt", "ru"];
 const COLORS = {
   teal: "#0f766e",
   indigo: "#4338ca",

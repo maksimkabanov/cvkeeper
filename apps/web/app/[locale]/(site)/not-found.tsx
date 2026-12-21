@@ -8,6 +8,8 @@ export default function NotFound() {
       texts={{
         en: resources.en.notFound,
         es: resources.es.notFound,
+        fr: resources.fr.notFound,
+        pt: resources.pt.notFound,
         ru: resources.ru.notFound,
       }}
     />

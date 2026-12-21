@@ -32,7 +32,7 @@ export class RenderService {
                  * Font of the whole page
                  */
                 font?: 'arial' | 'times' | 'roboto' | 'inter';
-                language?: 'en' | 'es' | 'ru';
+                language?: 'en' | 'es' | 'fr' | 'pt' | 'ru';
             };
             /**
              * JSON Resume document, saved or not. Read leniently: fields of the wrong type are left out
@@ -92,7 +92,7 @@ export class RenderService {
                  * Font of the whole page
                  */
                 font?: 'arial' | 'times' | 'roboto' | 'inter';
-                language?: 'en' | 'es' | 'ru';
+                language?: 'en' | 'es' | 'fr' | 'pt' | 'ru';
             };
             /**
              * JSON Resume document, saved or not. Read leniently: fields of the wrong type are left out

@@ -1,0 +1,93 @@
+{
+  "basics": {
+    "name": "Alex Morgan",
+    "label": "Ingénieur frontend senior",
+    "email": "alex.morgan@example.com",
+    "phone": "+34 600 000 000",
+    "url": "https://alexmorgan.example.com",
+    "summary": "Ingénieur frontend avec douze ans d’expérience dans des applications web riches en données pour l’analytique, la banque et la santé. Prend en charge une fonctionnalité de la première esquisse au suivi en production, et documente son travail pour que d’autres puissent le reprendre.",
+    "location": { "city": "Barcelone", "countryCode": "ES" },
+    "profiles": [
+      { "network": "LinkedIn", "username": "alexmorgan", "url": "https://www.linkedin.com/in/alexmorgan" },
+      { "network": "GitHub", "username": "alexmorgan", "url": "https://github.com/alexmorgan" }
+    ]
+  },
+  "work": [
+    {
+      "id": "northwind",
+      "name": "Northwind Analytics",
+      "position": "Ingénieur frontend senior",
+      "location": "Télétravail",
+      "description": "Logiciels d’informatique décisionnelle",
+      "startDate": "2021-04",
+      "highlights": [
+        "A piloté le découpage de la visionneuse de rapports en modules : quatre équipes livrent désormais de façon autonome.",
+        "A encadré cinq ingénieurs et instauré des revues de conception pour les changements touchant plusieurs équipes."
+      ],
+      "keywords": ["React", "TypeScript", "Redux Toolkit", "Playwright"]
+    },
+    {
+      "id": "harbor",
+      "name": "Harbor Systems",
+      "position": "Ingénieur frontend",
+      "location": "Madrid, Espagne",
+      "description": "Services informatiques pour les banques",
+      "startDate": "2017-02",
+      "endDate": "2021-03",
+      "summary": "Au sein de l’équipe produit d’une grande banque de détail.",
+      "keywords": ["Angular", "RxJS", "TypeScript", "Node.js"]
+    },
+    {
+      "id": "lumen",
+      "name": "Lumen Health",
+      "position": "Développeur frontend",
+      "location": "Barcelone, Espagne",
+      "description": "Start-up de télémédecine, 40 personnes",
+      "startDate": "2015-01",
+      "endDate": "2017-01",
+      "highlights": [
+        "A créé l’écran de consultation vidéo, avec un repli sur l’appel téléphonique en cas de connexion faible.",
+        "A mis l’application patient en conformité avec WCAG 2.1 AA, exigée par un hôpital partenaire."
+      ],
+      "keywords": ["JavaScript", "WebRTC", "Sass"]
+    }
+  ],
+  "projects": [
+    {
+      "workId": "northwind",
+      "entity": "Northwind Analytics",
+      "name": "Visionneuse de rapports",
+      "roles": ["Lead technique"],
+      "description": "Le composant qui affiche tous les rapports de la suite.",
+      "highlights": [
+        "A créé un moteur de tableaux qui affiche 10 000 lignes avec cellules fusionnées en moins d’une seconde.",
+        "A corrigé les fuites de mémoire qui ralentissaient les sessions durant toute une journée de travail."
+      ]
+    },
+    {
+      "workId": "harbor",
+      "entity": "Harbor Systems",
+      "name": "Rendez-vous en agence",
+      "description": "Application web pour réserver et gérer les visites en agence bancaire.",
+      "highlights": ["A réduit le premier chargement de neuf à trois secondes en chargeant les écrans à la demande."]
+    }
+  ],
+  "skills": [
+    { "name": "Frontend", "keywords": ["React", "TypeScript", "Angular", "Redux Toolkit", "RxJS", "Accessibilité"] },
+    { "name": "Backend", "keywords": ["Node.js", "NestJS", "PostgreSQL", "REST et OpenAPI"] },
+    { "name": "Tests", "keywords": ["Jest", "Playwright", "Cypress"] }
+  ],
+  "education": [
+    {
+      "institution": "Université polytechnique de Catalogne",
+      "area": "Informatique",
+      "studyType": "Licence",
+      "startDate": "2010",
+      "endDate": "2014"
+    }
+  ],
+  "languages": [
+    { "language": "Anglais", "fluency": "Courant" },
+    { "language": "Espagnol", "fluency": "Langue maternelle" }
+  ]
+}
