@@ -1,5 +1,4 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { useNavigate } from "react-router-dom";
 import {
   Alert,
   Button,
@@ -213,7 +212,6 @@ function DeleteAccountForm({
 }) {
   const { tr } = useProfileT();
   const { deleteAccount } = useAuth();
-  const navigate = useNavigate();
   const [password, setPassword] = useState("");
   const [problem, setProblem] = useState<string>();
   const [deleting, setDeleting] = useState(false);
@@ -230,8 +228,6 @@ function DeleteAccountForm({
       return;
     }
     notifications.show({ message: tr("account.delete.done") });
-    // Whoever signs in next starts from the profiles
-    navigate("/profiles", { replace: true });
   };
 
   return (

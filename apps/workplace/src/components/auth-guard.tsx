@@ -5,9 +5,12 @@ import React, {
   useRef,
   useState,
 } from "react";
+import { flushSync } from "react-dom";
+import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { AuthService } from "@repo/api-client";
 import {
   AuthCard,
+  type AuthPage,
   type AuthSubmitData,
   type AuthSubmitResult,
   type ResetPasswordData,
@@ -22,6 +25,13 @@ import {
   availableAtText,
   limitRefusalOf,
 } from "../features/account/limit-refusal";
+import {
+  AUTH_PATHS,
+  authPageOf,
+  destinationOf,
+  signedOutRedirect,
+} from "../features/account/auth-pages";
+import { usePageTitle } from "../features/page-title/use-page-title";
 import { format } from "../features/profile-data/i18n";
 
 type AuthContextValue = {
@@ -56,15 +66,29 @@ function checkSpamOf(err: unknown): boolean {
   return e?.body?.checkSpam === true;
 }
 
+const TITLES: Record<AuthPage, string> = {
+  login: "authCard.loginTitle",
+  register: "authCard.registerTitle",
+  forgot: "authCard.forgotTitle",
+};
+
+/** A component, as the guard itself must not name the tab over the page it lets through. */
+function AuthPageTitle({ page }: { page: AuthPage }) {
+  const { t } = useTranslation();
+  usePageTitle(t(TITLES[page]));
+  return null;
+}
+
+/**
+ * Lets only signed-in users through. The forms have addresses of their own
+ * (`AUTH_PATHS`); a page that needs a sign-in shows it at its own address and
+ * opens there afterwards.
+ */
 export function AuthGuard({ children }: { children: React.ReactNode }) {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
-  // The site's "Create a resume" links to `/workplace?signup`
-  const [startMode, setStartMode] = useState<"login" | "register">(() =>
-    new URLSearchParams(window.location.search).has("signup")
-      ? "register"
-      : "login",
-  );
+  const location = useLocation();
+  const navigate = useNavigate();
   const captcha = useRef<SignupCaptchaHandle>(null);
   const { t, locale } = useTranslation();
 
@@ -208,20 +232,28 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
     );
   };
 
+  /**
+   * Shows the sign-in at its own address: leaving was the user's choice, so
+   * the next sign-in does not return to the page that was open.
+   */
+  const leave = () => {
+    // The page goes first, or its unsaved changes would hold the navigation back
+    flushSync(() => setIsAuthenticated(false));
+    navigate(AUTH_PATHS.login, { replace: true });
+  };
+
   const logout = async () => {
     try {
       await AuthService.authControllerLogout();
     } finally {
-      setStartMode("login");
       // Even if the request failed, leave the workplace: the cookies may be gone
-      setIsAuthenticated(false);
+      leave();
     }
   };
 
   const deleteAccount = async (password: string) => {
     await AuthService.authControllerDeleteAccount({ password });
-    setStartMode("login");
-    setIsAuthenticated(false);
+    leave();
   };
 
   // Spinner while the session is being checked
@@ -233,9 +265,19 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
     );
   }
 
+  const authPage = authPageOf(location.pathname);
+
   if (!isAuthenticated) {
+    const redirect = signedOutRedirect(location);
+    if (redirect) {
+      return (
+        <Navigate to={redirect.to} state={{ from: redirect.from }} replace />
+      );
+    }
+    const page = authPage ?? "login";
     return (
       <div className="flex min-h-screen items-center justify-center bg-muted/30 p-4">
+        <AuthPageTitle page={page} />
         <AuthCard
           onSubmit={handleAuthSubmit}
           onVerifyEmail={handleVerifyEmail}
@@ -243,12 +285,20 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
           onForgotPassword={handleForgotPassword}
           onResetPassword={handleResetPassword}
           homeUrl="/"
-          defaultMode={startMode}
+          page={page}
+          onPageChange={(next) =>
+            navigate(AUTH_PATHS[next], {
+              state: { from: destinationOf(location) },
+            })
+          }
           captcha={<SignupCaptcha ref={captcha} />}
         />
       </div>
     );
   }
+
+  // Signed in just now, or already when the form was opened
+  if (authPage) return <Navigate to={destinationOf(location)} replace />;
 
   return (
     <AuthContext.Provider value={{ isAdmin, logout, deleteAccount }}>

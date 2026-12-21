@@ -56,12 +56,18 @@ export interface AuthCardProps {
   onResetPassword: (data: ResetPasswordData) => Promise<void>;
   onBackToHome?: () => void;
   homeUrl?: string;
-  defaultMode?: "login" | "register";
+  /** The form to show. The host keeps it, as each has an address of its own. */
+  page: AuthPage;
+  onPageChange: (page: AuthPage) => void;
   /** Bot check of the sign-up form; mounted only while that form is shown. */
   captcha?: React.ReactNode;
 }
 
-type Mode = "login" | "register" | "verify" | "forgot" | "reset";
+/** The forms a visitor can open; the others need a code sent from one of them. */
+export type AuthPage = "login" | "register" | "forgot";
+
+type CodeStep = "verify" | "reset";
+type Mode = AuthPage | CodeStep;
 
 /** Seconds before another code can be requested; matches the server. */
 const RESEND_COOLDOWN_S = 60;
@@ -124,11 +130,14 @@ export function AuthCard({
   onResetPassword,
   onBackToHome,
   homeUrl = "/",
-  defaultMode = "login",
+  page,
+  onPageChange,
   captcha,
 }: AuthCardProps) {
   const { t } = useTranslation();
-  const [mode, setMode] = useState<Mode>(defaultMode);
+  const [shownPage, setShownPage] = useState(page);
+  const [codeStep, setCodeStep] = useState<CodeStep | null>(null);
+  const mode: Mode = codeStep ?? page;
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -148,17 +157,34 @@ export function AuthCard({
     return () => clearTimeout(timer);
   }, [cooldown]);
 
-  function switchMode(next: Mode, sent?: CodeSent) {
-    setCheckSpam(sent?.checkSpam ?? false);
+  /** Forgets what belongs to the form being left; the email stays. */
+  function clearForm() {
+    setCheckSpam(false);
     setError(null);
     setNotice(null);
     setCode("");
-    if (next === "reset" || next === "login" || next === "register") {
-      setPassword("");
-      setPasswordRepeat("");
-    }
-    if (next === "verify" || next === "reset") setCooldown(RESEND_COOLDOWN_S);
-    setMode(next);
+    setPassword("");
+    setPasswordRepeat("");
+  }
+
+  // Also when the page changes from outside, by "back" of the browser
+  if (page !== shownPage) {
+    setShownPage(page);
+    setCodeStep(null);
+    clearForm();
+  }
+
+  function openPage(next: AuthPage) {
+    setCodeStep(null);
+    clearForm();
+    if (next !== page) onPageChange(next);
+  }
+
+  function askForCode(step: CodeStep, sent: CodeSent) {
+    clearForm();
+    setCheckSpam(sent.checkSpam);
+    setCooldown(RESEND_COOLDOWN_S);
+    setCodeStep(step);
   }
 
   /** Runs a request with the loading state; shows its error, if any. */
@@ -190,13 +216,13 @@ export function AuthCard({
             { email, password, name, rememberMe },
             mode === "login",
           );
-          if (result) switchMode("verify", result);
+          if (result) askForCode("verify", result);
         });
       case "verify":
         return run(() => onVerifyEmail(email, code, rememberMe));
       case "forgot":
         return run(async () => {
-          switchMode("reset", await onForgotPassword(email));
+          askForCode("reset", await onForgotPassword(email));
         });
       case "reset":
         if (password !== passwordRepeat) {
@@ -395,7 +421,7 @@ export function AuthCard({
             <div className="text-right text-sm">
               <button
                 type="button"
-                onClick={() => switchMode("forgot")}
+                onClick={() => openPage("forgot")}
                 className="font-medium text-primary underline cursor-pointer"
               >
                 {t("authCard.forgotPassword")}
@@ -455,7 +481,7 @@ export function AuthCard({
               <button
                 type="button"
                 onClick={() =>
-                  switchMode(mode === "login" ? "register" : "login")
+                  openPage(mode === "login" ? "register" : "login")
                 }
                 className="font-medium text-primary underline cursor-pointer"
               >
@@ -467,7 +493,7 @@ export function AuthCard({
           ) : (
             <button
               type="button"
-              onClick={() => switchMode("login")}
+              onClick={() => openPage("login")}
               className="font-medium text-primary underline cursor-pointer"
             >
               {t("authCard.backToSignIn")}

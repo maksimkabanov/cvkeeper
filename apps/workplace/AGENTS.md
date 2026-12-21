@@ -61,6 +61,9 @@ holds only what is easy to break without noticing; how a feature works is in the
   before it, visible, with `autoComplete="username"`. Every field has a `name` and the exact `autoComplete`
   (`current-password`, `new-password`, `one-time-code`). Each step or mode of a form has its own `key`. While a request
   runs, fields are `readOnly`, never `disabled`.
+- Signing in, signing up and resetting a password have addresses (`AUTH_PATHS` of `features/account/auth-pages.ts`): link to
+  them. A page opened without a session shows the sign-in at its own address, never by a redirect, and opens there
+  afterwards; a move to another form carries that address in `state.from`.
 - `SignupCaptcha` is mounted only in the sign-up form: the privacy policy says Cloudflare's script loads nowhere else.
 
 ## Profiles

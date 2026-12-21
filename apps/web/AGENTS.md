@@ -35,7 +35,8 @@ This version has breaking changes — APIs, conventions, and file structure may 
 - Import pictures from `assets/`: there is no `public/` folder, and the Docker image would not copy one.
 - `components/home/edit-on-page.tsx` puts a frame over the job title of the Highlight picture, in percent: check it after
   drawing the pictures again.
-- "Create a resume" links to `/workplace?signup` (`signUpPath`), which opens the sign-up form of the workplace.
+- "Create a resume" links to `/workplace/register` (`signUpPath`) and "Sign in" to `/workplace/login` (`signInPath`): both
+  send a signed-in user on to the profiles.
 - A new language also needs a sample resume, `LOCALES` of `scripts/capture-templates.mjs` (then draw the pictures), the
   sharing picture and `OG_LOCALES` in `lib/site.ts`, the pattern in `next.config.mjs`, and the texts that list the
   languages (`templates`, `about`, `faq`).
