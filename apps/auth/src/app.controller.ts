@@ -46,6 +46,7 @@ import {
   CommonJwtAuthGuard,
 } from '@repo/common-auth';
 import { EmailChangeService } from './email-change/email-change.service';
+import { type MailLanguage, RequestLanguage } from './mail/mail-language';
 import { JwtRefreshGuard } from './jwt-refresh.strategy';
 import { authCookieOptions } from './auth-cookies';
 import { CredentialRateLimit, MailRateLimit } from './rate-limits';
@@ -130,8 +131,9 @@ export class AuthController {
   async login(
     @Res({ passthrough: true }) res: express.Response,
     @Body() loginDto: LoginDto,
+    @RequestLanguage() language: MailLanguage,
   ) {
-    const session = await this.signIn.login(loginDto);
+    const session = await this.signIn.login(loginDto, language);
     return this.sendSession(res, session);
   }
 
@@ -163,10 +165,13 @@ export class AuthController {
       'All email codes of the day are sent (`SERVICE_LIMIT_REACHED`)',
     type: ServiceLimitReachedDto,
   })
-  async register(@Body() registerDto: RegisterDto): Promise<RegisterResult> {
+  async register(
+    @Body() registerDto: RegisterDto,
+    @RequestLanguage() language: MailLanguage,
+  ): Promise<RegisterResult> {
     // First, so a bot learns nothing about the email and triggers no mail
     await this.captcha.verify(registerDto.captchaToken);
-    return this.signIn.register(registerDto);
+    return this.signIn.register(registerDto, language);
   }
 
   @Post('verify-email')
@@ -202,8 +207,11 @@ export class AuthController {
       'All email codes of the day are sent (`SERVICE_LIMIT_REACHED`)',
     type: ServiceLimitReachedDto,
   })
-  async resendVerification(@Body() dto: EmailDto): Promise<CodeSentDto> {
-    return this.signIn.resendVerification(dto.email);
+  async resendVerification(
+    @Body() dto: EmailDto,
+    @RequestLanguage() language: MailLanguage,
+  ): Promise<CodeSentDto> {
+    return this.signIn.resendVerification(dto.email, language);
   }
 
   @Post('forgot-password')
@@ -223,8 +231,11 @@ export class AuthController {
       'All email codes of the day are sent (`SERVICE_LIMIT_REACHED`)',
     type: ServiceLimitReachedDto,
   })
-  async forgotPassword(@Body() dto: EmailDto): Promise<CodeSentDto> {
-    return this.passwordReset.forgotPassword(dto.email);
+  async forgotPassword(
+    @Body() dto: EmailDto,
+    @RequestLanguage() language: MailLanguage,
+  ): Promise<CodeSentDto> {
+    return this.passwordReset.forgotPassword(dto.email, language);
   }
 
   @Post('reset-password')
@@ -329,11 +340,13 @@ export class AuthController {
   async changeEmail(
     @CurrentUserId() userId: string,
     @Body() dto: ChangeEmailDto,
+    @RequestLanguage() language: MailLanguage,
   ): Promise<CodeSentDto> {
     await this.emailChange.requestChange(
       userId,
       dto.newEmail,
       dto.currentPassword,
+      language,
     );
     // The own server sends every email change code
     return { success: true, checkSpam: true };
@@ -367,12 +380,14 @@ export class AuthController {
     @Req() req: express.Request,
     @CurrentUserId() userId: string,
     @Body() dto: ConfirmEmailChangeDto,
+    @RequestLanguage() language: MailLanguage,
   ): Promise<LoginResult> {
     const cookies = req.cookies as
       Record<string, string | undefined> | undefined;
     const session = await this.emailChange.confirmChange(
       userId,
       dto.code,
+      language,
       cookies?.refresh_token,
     );
     return this.sendSession(res, session);

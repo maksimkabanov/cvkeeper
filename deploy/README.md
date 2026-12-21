@@ -195,6 +195,22 @@ them. Once, on the server:
 6. Send a code to a Gmail address and look at **Show original**: SPF, DKIM and DMARC must say `PASS`.
    [mail-tester.com](https://www.mail-tester.com) gives a score for the same.
 
+### The icon next to the sender
+
+Mail programs do not take it from the email; each has a source of its own, and none is required for mail to arrive.
+
+- **Gmail**: make a Google account for the exact address of `MAIL_FROM` (Google mails it a code, so the address needs a
+  mailbox or an alias) and set the logo as its profile picture. It may take a day to show. The official way, BIMI, needs a
+  paid certificate (VMC or CMC).
+- **Apple Mail**: Branded Mail in [Apple Business](https://support.apple.com/guide/business/abcb761b19d2/web), free, after
+  Apple has verified the organization, the domain and the logo.
+- **Yahoo and AOL**: BIMI, reported to work without a certificate. A `TXT` record `default._bimi.maxkab.com` with
+  `v=BIMI1; l=https://cvkeeper.maxkab.com/bimi.svg;`. It works only when DMARC is `p=quarantine` or `p=reject`. That policy
+  covers all mail of `maxkab.com`, iCloud's too: first make sure that every sender of the domain passes DMARC, or its mail
+  goes to spam.
+
+### The log
+
 What it sent and what the recipients answered is in its log: `docker compose logs mail`. A mail a server refuses for
 a while stays in the `mail_queue` volume and is tried again for days.
 

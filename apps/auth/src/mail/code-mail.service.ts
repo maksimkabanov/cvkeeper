@@ -7,6 +7,7 @@ import {
 } from '../email-codes/email-code.service';
 import { ServiceLimitReachedException } from '../limit-reached';
 import { codeEmail, emailChangedEmail } from './code-emails';
+import type { MailLanguage } from './mail-language';
 import { MailMessage, MailService, MailVia } from './mail.service';
 import type { ActiveUser } from '../users';
 
@@ -70,6 +71,7 @@ export class CodeMailService implements OnApplicationShutdown {
   async sendCode(
     user: ActiveUser,
     purpose: EmailCodePurpose,
+    language: MailLanguage,
     { wait = false } = {},
   ): Promise<CodeSent> {
     const via = await this.viaFor(purpose);
@@ -78,7 +80,7 @@ export class CodeMailService implements OnApplicationShutdown {
     });
     if (!code) return { sent: false, checkSpam: via === MailVia.OWN };
 
-    const delivery = this.sendCodeTo(user.email, purpose, code, via);
+    const delivery = this.sendCodeTo(user.email, purpose, language, code, via);
     if (!wait || via === MailVia.OWN) {
       return { sent: true, checkSpam: via === MailVia.OWN };
     }
@@ -99,6 +101,7 @@ export class CodeMailService implements OnApplicationShutdown {
   async sendEmailChangeCode(
     userId: string,
     newEmail: string,
+    language: MailLanguage,
   ): Promise<boolean> {
     const purpose = EmailCodePurpose.CHANGE_EMAIL;
     const code = await this.emailCodes.issue(userId, purpose, {
@@ -106,14 +109,14 @@ export class CodeMailService implements OnApplicationShutdown {
       newEmail,
     });
     if (!code) return false;
-    void this.sendCodeTo(newEmail, purpose, code, MailVia.OWN);
+    void this.sendCodeTo(newEmail, purpose, language, code, MailVia.OWN);
     return true;
   }
 
   /** Tells the old address that the account has moved to another one. */
-  sendEmailChangedNotice(oldEmail: string) {
+  sendEmailChangedNotice(oldEmail: string, language: MailLanguage) {
     void this.sendInBackground(
-      emailChangedEmail(oldEmail),
+      emailChangedEmail(oldEmail, language),
       'email change notice',
       MailVia.OWN,
     );
@@ -142,11 +145,12 @@ export class CodeMailService implements OnApplicationShutdown {
   private sendCodeTo(
     email: string,
     purpose: EmailCodePurpose,
+    language: MailLanguage,
     code: string,
     via: MailVia,
   ) {
     return this.sendInBackground(
-      codeEmail(email, purpose, code, EMAIL_CODE_TTL_MS / 60_000),
+      codeEmail(email, purpose, language, code, EMAIL_CODE_TTL_MS / 60_000),
       `${purpose} code`,
       via,
     );

@@ -7,6 +7,7 @@ import {
   EmailCodeService,
 } from '../email-codes/email-code.service';
 import { CodeMailService } from '../mail/code-mail.service';
+import type { MailLanguage } from '../mail/mail-language';
 import { PrismaService } from '../prisma.service';
 import { TokenService } from '../tokens/token.service';
 import { findUserByEmail } from '../users';
@@ -25,11 +26,18 @@ export class PasswordResetService {
    * Sends a reset code, through the own server. Same answer whether or not
    * the account exists.
    */
-  async forgotPassword(email: string): Promise<CodeSentDto> {
+  async forgotPassword(
+    email: string,
+    language: MailLanguage,
+  ): Promise<CodeSentDto> {
     await this.codeMail.assertCodesLeftToday();
     const user = await findUserByEmail(this.prisma, email);
     if (user) {
-      await this.codeMail.sendCode(user, EmailCodePurpose.RESET_PASSWORD);
+      await this.codeMail.sendCode(
+        user,
+        EmailCodePurpose.RESET_PASSWORD,
+        language,
+      );
     }
     return { success: true, checkSpam: true };
   }

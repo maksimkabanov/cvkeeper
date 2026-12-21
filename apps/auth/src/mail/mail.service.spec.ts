@@ -1,4 +1,3 @@
-import { codeEmail } from './code-emails';
 import { readSmtpConfig } from './mail.service';
 
 describe('readSmtpConfig', () => {
@@ -82,16 +81,5 @@ describe('readSmtpConfig of the own server', () => {
       readSmtpConfig({ ...env, OWN_MAIL_FROM: 'B <b@example.com>' }, 'OWN')
         ?.from,
     ).toBe('B <b@example.com>');
-  });
-});
-
-describe('codeEmail', () => {
-  it('carries the code and its lifetime', () => {
-    const mail = codeEmail('user@example.com', 'RESET_PASSWORD', '042517', 15);
-
-    expect(mail.to).toBe('user@example.com');
-    expect(mail.subject).toContain('password reset');
-    expect(mail.text).toContain('042517');
-    expect(mail.text).toContain('15 minutes');
   });
 });

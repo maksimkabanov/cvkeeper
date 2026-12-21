@@ -75,11 +75,12 @@ export function useAuthApp({ env = {}, override = (b) => b }: Options = {}) {
   const post = (
     path: string,
     body: object = {},
-    { ip = newIp(), cookies = [] as string[] } = {},
+    { ip = newIp(), cookies = [] as string[], language = 'en' } = {},
   ) =>
     request(app.getHttpServer())
       .post(`/api/auth/${path}`)
       .set('X-Forwarded-For', ip)
+      .set('Accept-Language', language)
       .set(
         'Cookie',
         cookies.map((cookie) => cookie.split(';')[0]),
@@ -132,8 +133,12 @@ export function useAuthApp({ env = {}, override = (b) => b }: Options = {}) {
         { email, password: PASSWORD, rememberMe },
         { ip },
       ).expect(200);
-      return (path: string, body: object = {}, cookies = cookiesOf(answer)) =>
-        post(path, body, { ip, cookies });
+      return (
+        path: string,
+        body: object = {},
+        cookies = cookiesOf(answer),
+        language = 'en',
+      ) => post(path, body, { ip, cookies, language });
     },
   };
 }

@@ -76,6 +76,19 @@ lifetimes are constants next to the code that applies them (`token-lifetimes.ts`
   `LIMIT_REACHED` (`limit-reached.ts`) with `metric` `emailCodes` or `emailChanges` (once in 30 days). The other routes
   stay silent. A 429 without a body code is the one-minute cooldown.
 
+## Emails
+
+- Texts are in `src/mail/email-texts.ts`, in every language of the interface; the layout is `src/mail/email-layout.ts`.
+  The language is that of the request (`@RequestLanguage()`, from `Accept-Language`, which the workplace sets to the
+  language of its interface); it is not stored.
+- Mail programs find the code for autofill by guessing, so nothing may confuse them: the sentence before the code calls it
+  a code, the digits are one piece of text (space them with CSS only), and no other six digits in a row stand anywhere in
+  the HTML, colours included. `code-emails.spec.ts` checks it.
+- No code in the subject: it shows on locked screens.
+- Pictures are links to files of the site at fixed addresses (`/apple-icon.png`), never attachments, and an email must
+  read well without them.
+- The HTML does not escape its texts: never put anything a user wrote into it.
+
 ## Nothing reveals an account
 
 - `resend-verification` and `forgot-password` answer success for any email (or the 503 of the daily limit, for any

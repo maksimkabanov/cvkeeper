@@ -40,6 +40,8 @@ holds only what is easy to break without noticing; how a feature works is in the
 
 - `linkPreview` of `src/locales/*.json` equals `meta.home` of `apps/web/locales/*.json`: change both together.
 - A new language also needs an entry in `PAGES` of `localized-pages.ts` and in the `map` of `nginx.conf`.
+- `sendInterfaceLanguage` (`main.tsx`) sets `Accept-Language` of every axios request to the language of the interface:
+  `auth` writes its emails in it.
 - Icons are files of `apps/web`. After changing one, raise `ICONS_VERSION` in `localized-pages.ts`.
 
 ## Forms and saving

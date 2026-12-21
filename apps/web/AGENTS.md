@@ -42,6 +42,8 @@ This version has breaking changes — APIs, conventions, and file structure may 
 - The project has one icon, `app/icon.svg` (the same sign as `components/logo.tsx`). `pnpm --filter web draw:icons` draws
   every other size from it: `favicon.ico`, `apple-icon.png` and the pictures of `app/manifest.ts` (`assets/icons/`). The
   workplace and Swagger UI (through the gateway) show these files: do not add an icon to another app.
+- Emails show `/apple-icon.png`, and mail programs may show `/bimi.svg` (`app/bimi.svg/route.ts`, the sign redrawn by hand in
+  SVG Tiny PS) next to the sender: keep both addresses, and change the second with the icon.
 - A messenger sends no cookie, so the language of a preview comes from the address alone. `proxy.ts` therefore redirects
   an address without a locale to the saved language, unless that is English, the default.
 - `/social/<locale>.jpg` are the sharing pictures at fixed addresses, for the workplace. The site's own pages use the

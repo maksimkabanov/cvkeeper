@@ -1,49 +1,57 @@
 import { EmailCodePurpose } from '../email-codes/email-code.service';
+import {
+  type EmailBlock,
+  layoutHtml,
+  layoutText,
+  SITE_URL,
+} from './email-layout';
+import { EMAIL_TEXTS } from './email-texts';
+import type { MailLanguage } from './mail-language';
 import { MailMessage } from './mail.service';
 
-const TEMPLATES: Record<
-  EmailCodePurpose,
-  { subject: string; intro: string; outro: string }
-> = {
-  VERIFY_EMAIL: {
-    subject: 'Your CVKeeper verification code',
-    intro: 'Use this code to confirm your email address:',
-    outro: 'If you did not sign up for CVKeeper, ignore this email.',
-  },
-  RESET_PASSWORD: {
-    subject: 'Your CVKeeper password reset code',
-    intro: 'Use this code to set a new password:',
-    outro:
-      'If you did not ask to reset your password, ignore this email: your password stays the same.',
-  },
-  CHANGE_EMAIL: {
-    subject: 'Your CVKeeper email change code',
-    intro: 'Use this code to make this the email address of your account:',
-    outro:
-      'If you did not ask to change your email, ignore this email: nothing changes without the code.',
-  },
-};
-
-/** The email that carries a one-time code. */
+/** The email that carries a one-time code. The subject shows on locked screens, so it does not hold the code. */
 export function codeEmail(
   to: string,
   purpose: EmailCodePurpose,
+  language: MailLanguage,
   code: string,
   ttlMinutes: number,
 ): MailMessage {
-  const { subject, intro, outro } = TEMPLATES[purpose];
+  const { codes, expires } = EMAIL_TEXTS[language];
+  const { subject, title, intro, outro } = codes[purpose];
+  const blocks: EmailBlock[] = [
+    { type: 'text', text: intro },
+    { type: 'code', code },
+    { type: 'text', text: expires(ttlMinutes) },
+    { type: 'note', text: outro },
+  ];
   return {
     to,
     subject,
-    text: `${intro}\n\n${code}\n\nThe code expires in ${ttlMinutes} minutes.\n\n${outro}\n`,
+    text: layoutText(blocks),
+    html: layoutHtml(language, title, blocks),
   };
 }
 
 /** Tells the old address that the account has moved to another one. */
-export function emailChangedEmail(to: string): MailMessage {
+export function emailChangedEmail(
+  to: string,
+  language: MailLanguage,
+): MailMessage {
+  const { subject, title, intro, outro, link } = EMAIL_TEXTS[language].changed;
+  const blocks: EmailBlock[] = [
+    { type: 'text', text: intro },
+    {
+      type: 'link',
+      before: outro,
+      text: link,
+      url: `${SITE_URL}/${language}/privacy`,
+    },
+  ];
   return {
     to,
-    subject: 'Your CVKeeper email address was changed',
-    text: 'Your CVKeeper account now uses another email address. Sign in with the new one; this address no longer works.\n\nIf this was not you, contact us at once: our address is in the privacy policy on the site.\n',
+    subject,
+    text: layoutText(blocks),
+    html: layoutHtml(language, title, blocks),
   };
 }

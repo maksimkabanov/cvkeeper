@@ -75,7 +75,7 @@ This repository (`cvkeeper`) is a Turborepo monorepo managed with `pnpm`.
   for: name it as not checked in the PR.
 - A new language goes into `Locale` of `@repo/i18n`, `RESUME_LANGUAGES` of `api`, `renderer` (with `LABELS`) and
   `workplace`, the dictionaries of `web` and `workplace`, the `locales` of every resume template and the names of
-  months in `dates.ts` of the profile editor; then `pnpm api:generate`. `apps/web/AGENTS.md` and
+  months in `dates.ts` of the profile editor, and the emails of `auth` (`MAIL_LANGUAGES`, `email-texts.ts`); then `pnpm api:generate`. `apps/web/AGENTS.md` and
   `apps/workplace/AGENTS.md` name the rest.
 
 ### NestJS services and Prisma
