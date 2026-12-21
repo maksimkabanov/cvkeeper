@@ -137,7 +137,8 @@ This repository (`cvkeeper`) is a Turborepo monorepo managed with `pnpm`.
 - All client-side network requests MUST go through the Gateway (relative `/api/...`; in local dev the gateway is
   `http://localhost:8000`).
 - NEVER hardcode backend ports (`3001`, `3002`, `3004`) inside frontend application code.
-- Nginx routes `/api/auth/*` to the `auth` service, `/api/render/*` to `renderer`, `/api/*` to the `api` service,
+- Nginx routes `/api/auth/*` to the `auth` service, `/api/render/*` to `renderer` (except
+  `/api/render/pdf`, which gets a 404: only `api` calls it), `/api/*` to the `api` service,
   `/workplace/*` and `/<locale>/workplace/*` to `workplace` and the rest to `web`. The Docker stack's gateway
   (`apps/gateway/nginx.conf`) reaches them by compose service name, always through a variable in `proxy_pass` (`set $web_upstream http://web:3000;`) with Docker's `resolver 127.0.0.11`, so a recreated container's new IP is picked up without restarting the gateway; `nginx.dev.conf` by `127.0.0.1` ports. Its `client_max_body_size` (1 MB) must match `REQUEST_BODY_LIMIT` of `api` and `renderer` (`/api/resume-import` has its own, larger one), and it must pass `X-Forwarded-For` (`proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for`), which the rate limits of `auth` rely on.
 - The Docker stack's gateway adds the security headers (HSTS, `nosniff`, `frame-ancestors 'self'`) to every answer. An
