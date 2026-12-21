@@ -12,9 +12,11 @@ Repository-wide rules are in the root `AGENTS.md`.
 - `POST /api/render/preview` with `{ templateId, settings?, data }`: the HTML document (`text/html`), sent with
   `Cache-Control: no-transform` so Cloudflare in front of production leaves it as is: its Email Address Obfuscation
   would show emails as `[email protected]`, since its decoding script cannot load in the sandboxed iframe.
-- `POST /api/render/pdf` with the same body: the A4 PDF (`application/pdf`, an attachment named after the person). Only
-  the queue of `api` calls it, inside the network and with `RENDERER_KEY` (`PrintKeyGuard`); the gateway answers 404 to
-  this path, as a direct request would get around the user's limit. For one release it also takes an access token.
+  With `editable: true` the elements carry the data they show (see Marks for editing); only the preview takes it.
+- `POST /api/render/pdf` with the same body, without `editable`: the A4 PDF (`application/pdf`, an attachment named after
+  the person). Only the queue of `api` calls it, inside the network and with `RENDERER_KEY` (`PrintKeyGuard`); the gateway
+  answers 404 to this path, as a direct request would get around the user's limit. For one release it also takes an access
+  token.
 - `GET /api/render/sample`: the sample resume (`src/render/sample-resume.ts`) as JSON, which the workplace's templates
   page shows every template with. The templates, the preview and the sample need an access token (`CommonJwtAuthGuard`).
 - `GET /api/render/fonts/:family/:file`: font files of `@fontsource` packages, public, with CORS `*` (the preview runs in a
@@ -76,8 +78,8 @@ Repository-wide rules are in the root `AGENTS.md`.
   without migrating those rows.
 - Templates are loaded once when `NODE_ENV=production`, otherwise read again on every request, so edits show up
   without a restart.
-- Handlebars runs with `knownHelpersOnly`: the only helpers are `icon` (SVG by name from `src/render/icons.ts`) and `eq`.
-  Never add a helper that returns unescaped data.
+- Handlebars runs with `knownHelpersOnly`: the only helpers are `icon` (SVG by name from `src/render/icons.ts`), `eq` and
+  `mark` (see Marks for editing). Never add a helper that returns unescaped data.
 - The template's root is one element with `class="cv {{rootClass}}"` (`cv--tags-plain` / `cv--tags-pill`). Page
   margins come from `--pg-margin-*` in `style.css`.
 - A paragraph moves to the next page whole; only one taller than a page is split, between its lines. Turning
@@ -108,3 +110,20 @@ Repository-wide rules are in the root `AGENTS.md`.
 - `src/render/sample-resume.ts` is a made-up English resume that fills every field, with work entries with two projects,
   one and none, and grouped skills; `render.service.spec.ts` checks that each template shows them. It is also the
   public example of the templates, so keep it realistic. Render it with every template after a change and look at the page breaks.
+
+## Marks for editing
+
+The page of the profile editor (item 28 of `docs/roadmap.md`) lets the user click what they see, so with `editable` every
+element says which data it shows:
+
+- `data-edit="work[0]"` is the path of a section, an entry or an item of a list; `data-edit-fields="startDate endDate"`
+  names the fields of that entry when the element shows some of them. What an element is about is its closest mark.
+- Templates write them with `{{mark path}}` and `{{mark path "startDate" ...}}`, `path` being the one the view model gives
+  to every entry and `TextItem`. An element that shows data has a mark in every template; a computed text (the total
+  experience) has none.
+- Indexes are those of the data **as it was sent**: the view model leaves out blank entries but counts them. So a client
+  that edits by path sends its document as it is, not cleaned of blanks first.
+- The marks change nothing on the page, and a page without `editable`, so every PDF, has none
+  (`render.service.spec.ts` checks both). Controls for editing are drawn by the workplace over the page, never put into it:
+  they would move the page breaks.
+- The paginator copies attributes, so an entry split between pages has its mark on each of them.

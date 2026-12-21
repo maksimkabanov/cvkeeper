@@ -1,10 +1,21 @@
 import { SAMPLE_RESUME } from './sample-resume';
 import { resolveSettings } from './settings';
-import { buildView, countryName, phoneUrl, safeUrl } from './view-model';
+import {
+  buildView,
+  countryName,
+  phoneUrl,
+  safeUrl,
+  type TextItem,
+} from './view-model';
 
 const settings = resolveSettings({ showPhoto: true, tagStyle: 'pill' });
 const withLevels = { ...settings, showSkillLevel: true };
 const now = new Date(Date.UTC(2026, 11, 12));
+
+const shown = (items?: TextItem[]) => items?.map((item) => item.text);
+/** Items as they are without `editable`: no paths. */
+const unmarked = (...texts: string[]) =>
+  texts.map((text) => ({ text, path: '' }));
 
 describe('buildView', () => {
   it('nests linked projects in their work entry and keeps the rest apart', () => {
@@ -37,12 +48,17 @@ describe('buildView', () => {
       withLevels,
       now,
     );
-    expect(view.skillTags).toEqual(['React (Expert)', 'Go']);
+    expect(shown(view.skillTags)).toEqual(['React (Expert)', 'Go']);
     expect(view.skillGroups).toEqual([]);
     // Levels are shown only when the setting asks for them.
     expect(
-      buildView({ skills: [{ name: 'React', level: 'Expert' }] }, settings, now)
-        .skillTags,
+      shown(
+        buildView(
+          { skills: [{ name: 'React', level: 'Expert' }] },
+          settings,
+          now,
+        ).skillTags,
+      ),
     ).toEqual(['React']);
 
     const grouped = buildView(
@@ -57,8 +73,8 @@ describe('buildView', () => {
     );
     expect(grouped.skillTags).toEqual([]);
     expect(grouped.skillGroups).toEqual([
-      { name: 'Frontend (Expert)', keywords: ['React'] },
-      { name: 'Go', keywords: [] },
+      { path: '', name: 'Frontend (Expert)', keywords: unmarked('React') },
+      { path: '', name: 'Go', keywords: [] },
     ]);
   });
 
@@ -68,7 +84,7 @@ describe('buildView', () => {
       withLevels,
       now,
     );
-    expect(view.skillTags).toEqual(['React', 'CSS']);
+    expect(shown(view.skillTags)).toEqual(['React', 'CSS']);
     expect(view.skillGroups).toEqual([]);
 
     const leveled = buildView(
@@ -82,7 +98,11 @@ describe('buildView', () => {
     );
     expect(leveled.skillTags).toEqual([]);
     expect(leveled.skillGroups).toEqual([
-      { name: 'Frontend (Expert)', keywords: ['React', 'CSS'] },
+      {
+        path: '',
+        name: 'Frontend (Expert)',
+        keywords: unmarked('React', 'CSS'),
+      },
     ]);
     // With levels hidden, the level does not keep the skill a group.
     expect(
@@ -95,14 +115,14 @@ describe('buildView', () => {
         settings,
         now,
       ).skillTags,
-    ).toEqual(['React', 'CSS']);
+    ).toEqual(unmarked('React', 'CSS'));
 
     const nameOnly = buildView(
       { skills: [{ name: 'Go', level: 'Junior' }] },
       withLevels,
       now,
     );
-    expect(nameOnly.skillTags).toEqual(['Go (Junior)']);
+    expect(shown(nameOnly.skillTags)).toEqual(['Go (Junior)']);
   });
 
   it('labels profiles with their link, else the network and username', () => {
@@ -207,10 +227,10 @@ describe('buildView', () => {
       expect.objectContaining({
         url: 'https://upc.edu',
         urlLabel: 'upc.edu',
-        courses: ['Compilers'],
+        courses: unmarked('Compilers'),
       }),
     );
-    expect(view.skillTags).toEqual(['React (Expert)', 'Go']);
+    expect(shown(view.skillTags)).toEqual(['React (Expert)', 'Go']);
     expect(view.extras).toEqual([
       expect.objectContaining({
         key: 'certificates',
@@ -272,8 +292,8 @@ describe('buildView', () => {
     expect(view.basics.name).toBe('');
     expect(view.basics.profiles).toEqual([]);
     expect(view.work).toHaveLength(1);
-    expect(view.work[0]?.highlights).toEqual(['Yes']);
-    expect(view.languages).toEqual(['English (Native)']);
+    expect(shown(view.work[0]?.highlights)).toEqual(['Yes']);
+    expect(shown(view.languages)).toEqual(['English (Native)']);
     expect(buildView('nonsense', settings, now).work).toEqual([]);
   });
 
@@ -297,6 +317,59 @@ describe('buildView', () => {
         dates: 'Jun 2019',
       }),
     );
+  });
+});
+
+describe('buildView for editing', () => {
+  it('counts the entries it leaves out in the paths', () => {
+    const view = buildView(
+      {
+        basics: { profiles: [{ network: 'Empty' }, { username: 'x' }] },
+        work: [
+          null,
+          {
+            id: 'a',
+            name: 'Acme',
+            highlights: ['', 'Yes'],
+            keywords: [1, 'Go'],
+          },
+        ],
+        projects: [{ name: 'Own' }, { workId: 'a', name: 'Nested' }],
+        skills: [{ level: 'No name' }, { name: 'React' }],
+        education: ['x', { institution: 'UPC', courses: [' ', 'Compilers'] }],
+        languages: [{ fluency: 'B2' }, { language: 'English' }],
+        awards: [{ summary: 'No title' }, { title: 'Prize' }],
+      },
+      settings,
+      now,
+      true,
+    );
+    expect(view.basics.profiles[0]?.path).toBe('basics.profiles[1]');
+    expect(view.work[0]?.path).toBe('work[1]');
+    expect(view.work[0]?.highlights).toEqual([
+      { text: 'Yes', path: 'work[1].highlights[1]' },
+    ]);
+    expect(view.work[0]?.keywords[0]?.path).toBe('work[1].keywords[1]');
+    expect(view.work[0]?.projects[0]?.path).toBe('projects[1]');
+    expect(view.projects[0]?.path).toBe('projects[0]');
+    expect(view.skillTags[0]?.path).toBe('skills[1]');
+    expect(view.education[0]?.courses[0]?.path).toBe('education[1].courses[1]');
+    expect(view.languages[0]?.path).toBe('languages[1]');
+    expect(view.extras[0]?.path).toBe('awards');
+    expect(view.extras[0]?.items[0]?.path).toBe('awards[1]');
+  });
+
+  it('points the tags of an only skill to its keywords', () => {
+    const view = buildView(
+      { skills: [{ name: 'Frontend', keywords: ['React', 'CSS'] }] },
+      settings,
+      now,
+      true,
+    );
+    expect(view.skillTags.map((tag) => tag.path)).toEqual([
+      'skills[0].keywords[0]',
+      'skills[0].keywords[1]',
+    ]);
   });
 });
 

@@ -82,3 +82,18 @@ export class RenderRequestDto {
   @IsObject()
   data: Record<string, unknown>;
 }
+
+/** The body of a preview: that of a print, and what only a screen needs. */
+export class PreviewRequestDto extends RenderRequestDto {
+  @ApiPropertyOptional({
+    default: false,
+    description:
+      'Mark the elements of the page with the data they show: `data-edit` ' +
+      'holds the path of an entry or a list item (`work[0]`, ' +
+      '`work[0].highlights[2]`), `data-edit-fields` the fields of it the ' +
+      'element shows, separated by spaces. The page looks the same',
+  })
+  @IsOptional()
+  @IsBoolean()
+  editable?: boolean;
+}

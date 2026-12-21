@@ -182,6 +182,27 @@ describe('renderer HTTP', () => {
       .expect(400);
   });
 
+  it('marks a preview for editing, but not a print', async () => {
+    const body = {
+      templateId: 'simple',
+      data: { basics: { name: 'Jane' } },
+      editable: true,
+    };
+    const preview = await request(server())
+      .post('/api/render/preview')
+      .set('Authorization', `Bearer ${token()}`)
+      .send(body)
+      .expect(200);
+    expect(preview.text).toContain(
+      'data-edit="basics" data-edit-fields="name"',
+    );
+    await request(server())
+      .post('/api/render/pdf')
+      .set('Authorization', KEY)
+      .send(body)
+      .expect(400);
+  });
+
   it('serves template fonts to the sandboxed preview', async () => {
     const response = await request(server())
       .get('/api/render/fonts/roboto/roboto-latin-400-normal.woff2')
