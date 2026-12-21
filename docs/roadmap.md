@@ -25,14 +25,14 @@ module starts once people use the product and 2–3 outsourcing companies have c
 
 | Stage | Item | Depends on |
 | ----- | ---- | ---------- |
-| **0. Ready for people** | [15. Off-site backups and monitoring](#15-off-site-backups-and-monitoring), the rest | — |
-| | [18. Frontend modules and lazy loading](#18-frontend-modules-and-lazy-loading) | — |
-| | [25. Feedback](#25-feedback) | — |
+| **0. Ready for people** | [29. Staging and releases by command](#29-staging-and-releases-by-command) | — |
+| | [15. Off-site backups and monitoring](#15-off-site-backups-and-monitoring), the rest | — |
 | | [26. Launch checklist](#26-launch-checklist) | — |
+| | [25. Feedback](#25-feedback) | — |
 | | [20. Product analytics](#20-product-analytics) | — |
-| | [10. Reading a resume file](#10-reading-a-resume-file), first step: one PDF | — |
-| | [27. Tailoring to a vacancy](#27-tailoring-to-a-vacancy), the next feature; inviting people does not wait for it | 10 |
-| | [28. Editing on the page](#28-editing-on-the-page) | — |
+| | [18. Frontend modules and lazy loading](#18-frontend-modules-and-lazy-loading) | — |
+| | [28. Editing on the page](#28-editing-on-the-page), the rest, if people use it | — |
+| | [27. Tailoring to a vacancy](#27-tailoring-to-a-vacancy), the next feature; inviting people does not wait for it | — |
 | **1. First people** | Invite 10–20 people and choose what comes next by what they do; talk to 2–3 outsourcing companies meanwhile | stage 0 |
 | **2. When people ask for it** | [22. A print page of its own](#22-a-print-page-of-its-own) | — |
 | | [3. Template presets and font choice](#3-template-presets) | — |
@@ -42,7 +42,7 @@ module starts once people use the product and 2–3 outsourcing companies have c
 | | [4. Job queue, file storage, Tasks screen](#4-job-queue-file-storage-and-tasks-screen) | 2, 6 |
 | | [5. Printing through the queue (single, batch, ZIP)](#5-printing-through-the-queue) | 4, 6 |
 | | [21. Anonymized company resumes](#21-anonymized-company-resumes) | 6 |
-| **4. Companies: growth** | [11. Batch upload](#11-batch-upload) | 4, 6, 10 |
+| **4. Companies: growth** | [11. Batch upload](#11-batch-upload), with the rest of [10. Reading a resume file](#10-reading-a-resume-file) | 4, 6 |
 | | [7. Employee edits as revisions](#7-employee-revisions) | 6 |
 | **5. On request** | [1. Nonce-based CSP in the renderer](#1-nonce-based-csp-in-the-renderer) | — |
 | | [8. Custom Handlebars templates](#8-custom-templates) | 1, 3 |
@@ -130,9 +130,8 @@ Needed only before item 8, so it waits for it.
 ## 2. Plans and limits
 
 Limits are enforced from the first feature that needs them; payments come later (item 12). Until then a plan is
-assigned by hand. Work that lands before this item (file reading, presets) uses fixed limits, the same for everyone;
-the file reading counter is the first metric of `UsageCounter`. `Entitlements` of `api` exists already with the limits of
-Free for everyone (10 profiles, 3 parses in 30 days and 20 prints in 30 days, each from the first one).
+assigned by hand. `Entitlements` and `UsageCounter` of `api` exist already, with the limits of Free for
+everyone (10 profiles, 3 parses and 20 prints in 30 days, each from the first one).
 
 ```
 Plan:         code, audience (INDIVIDUAL | COMPANY), limits Json
@@ -161,7 +160,7 @@ Starting limits (accepted as a first draft, to be tuned):
 | AI actions (item 27)       | 3 in 30 days | —            | 100, 20 a day | 300     | 3000     |
 | Storage                    | 100 MB       | 1 GB         | 1 GB          | 5 GB    | 20 GB    |
 
-**Requests come before plans. Done (`PlanRequest` of `auth`):** a limit that a plan raises opens a window with Plus and
+**Requests come before plans** (`PlanRequest` of `auth`, in use): a limit that a plan raises opens a window with Plus and
 Plus with AI, neither on sale yet, where a person asks for one; the admin sees who asked, at which price and what led
 them there. Their number decides whether this item and item 12 are worth building. The first ones may get Plus by hand.
 
@@ -197,11 +196,10 @@ Resume:       + userTemplateId?      -- templateId stays for built-in templates
 
 A generic job table in the `api` database serves printing (item 5) and parsing (items 10–11).
 
-**Done for parsing one file** (`Job` and `src/resume-import/parse-queue.ts` of `api`): claims, leases, retries and
-clean-up. A user has one `PARSE` job at a time, so the oldest first is fair without `QueueState`, and the file waits in
-the table itself. **Done for single prints** too (`src/prints/print-queue.ts`; shared parts in
-`src/jobs`). Batches, `QueueState`, file storage and the Tasks screen are still to come; the fields below are the
-plan for them.
+The queue itself is in use for parsing one file and for single prints (`src/jobs` of `api`; its rules are in
+`apps/api/AGENTS.md`, Queues): claims, leases, retries and clean-up. A user has one job of a type at a time, so the
+oldest first is fair without `QueueState`, and the file waits in the table itself. Batches, `QueueState`, file storage
+and the Tasks screen are still to come; the fields below are the plan for them.
 
 ```
 Job:           id, ownerId, createdById, type (PRINT | PARSE), status (QUEUED | RUNNING | DONE | FAILED | CANCELED),
@@ -248,8 +246,8 @@ StoredFile: id, ownerId, kind (PRINT_PDF | PRINT_ZIP | UPLOAD_PENDING | FONT), n
 
 ## 5. Printing through the queue
 
-Every print, single or batch, goes through the queue. A print does not need a saved resume: the user picks a template
-and the profiles to print.
+Single prints go through the queue already (`apps/api/AGENTS.md`, Printing); this item adds batches. A print
+does not need a saved resume: the user picks a template and the profiles to print.
 
 ```
 POST /api/print-batches
@@ -262,14 +260,9 @@ POST /api/print-batches
 - `api` builds the render request from the stored profile and template, so clients no longer send arbitrary content
   to the renderer. A job stores references (profile id, template id and version), not the data; the profile is read
   when the job runs.
-- **Done: single prints go through the queue** (`POST /api/prints/jobs`; a user has one running print at a time). The job
-  still holds the request the client sent, unsaved changes included, and the PDF waits in it for an hour. The routes and
-  the references above come with batches. The gateway answers 404 to
-  `/api/render/pdf`, so a direct request cannot get around the limit.
-- A single print waits for its job (long poll up to ~25 s), so it feels as it does today. A batch shows on the Tasks
-  screen and ends as a ZIP of PDFs in the file manager.
-- Limits: batch size and prints per month by plan (item 2); at most 200 queued jobs per account. The queue's fair
-  share has replaced the places per user that the renderer counted in its memory.
+- Until then the job of a single print holds the request the client sent, unsaved changes included.
+- A batch shows on the Tasks screen and ends as a ZIP of PDFs in the file manager.
+- Limits: batch size and prints per month by plan (item 2); at most 200 queued jobs per account.
 - Only profiles the user may see can be printed (item 6).
 
 ## 6. Employees and company accounts
@@ -395,27 +388,18 @@ Companies upload their own fonts and use them in presets and custom templates.
 
 ## 10. Reading a resume file
 
-Turns an uploaded resume (PDF or DOCX) into JSON Resume for a new profile. It is built in two steps:
+Turns an uploaded resume into JSON Resume for a new profile. Reading one PDF is built (`/api/resume-import`; its rules
+are in `apps/api/AGENTS.md`, Reading resume files). What is left comes with item 11: many files at once, and DOCX, for
+which it is still open how to turn it into something the model reads.
 
-1. **One PDF (stage 0).** The file waits in the queue of item 4, up to three files are read at a time, and the result
-   becomes a new profile. The limit of Free and a daily cap on attempts apply from the start. **Done (`/api/resume-import` and the profiles page of the workplace)**, off until
-   the server gets the API key, which must not happen before the privacy policy that names the provider is published.
-2. **Many files (with item 11).** DOCX comes here at the earliest: how to turn it into something the model reads is still open.
-
-The rules below hold for both steps unless they name one.
+The decisions below hold for both.
 
 - **External model, not local:** the server has no memory to spare for one (see constraints). Claude Haiku 5.5 reads a
   PDF directly and answers in a fixed JSON schema (structured outputs); it refuses a format for the
   whole resume as too large, so the file is sent twice, for two groups of sections. Measured on made-up resumes of 1–2
-  pages: 8–16k input and 2–4k output tokens, $0.002–0.004 and 8–13 s a file. The privacy policy must name the provider as a processor of uploaded resumes.
+  pages: 8–16k input and 2–4k output tokens, $0.002–0.004 and 8–13 s a file.
 - A `ResumeExtractor` interface keeps the provider replaceable (for example by a local OpenAI-compatible server on
   other hardware).
-- A `PARSE` job, three at a time per `api` container. The model's values may break
-  the rules of a profile: the workplace repairs them as for an imported document, and saving validates them.
-- The workplace asks for the limits first (`refusal` of `GET /api/resume-import`): when one is reached, it says which and
-  until when instead of opening the dialog. The dialog takes the title of the new profile together with the file.
-- A single upload is stored as a profile at once and opens in the editor for review. If the user left meanwhile, the
-  draft waits on the server for 7 days, as it cost them one of a few readings.
 - **Upload limits** (defaults; per plan in item 2): a file is PDF or DOCX (checked by content, not extension), up to
   5 MB and about 10 pages (counted as 30,000 input tokens, so no PDF parser meets an unknown file); one upload holds up to 20 files and 50 MB; pending files of an account up to 200 MB. Files
   over a limit are refused at upload with a reason each. The upload endpoint gets its own body limit at the gateway;
@@ -423,7 +407,6 @@ The rules below hold for both steps unless they name one.
 - **A cap of the whole service** (`SERVICE_READS`, 200 files a day): new accounts get around the limits of a user, this
   one keeps the model's bill bounded. Over it the upload gets 503 with the time files are read again.
 - The stored file is deleted right after parsing, whatever the result.
-- Limits: parses by plan, plus a daily cap on attempts per user.
 
 ## 11. Batch upload
 
@@ -451,15 +434,10 @@ provider: the provider's webhooks only change `Subscription`.
 - **Off-site copies are built but off.** The `offsite` service logs `not configured` in production, so every backup lies
   on the same disk as the database. Set up R2, the key pair and Healthchecks.io, then run `deploy/restore-check.sh` on
   the server (`deploy/README.md`, Off-site backups).
-- **Errors of the services:** `api`, `auth` and `renderer` report to Sentry (EU region) once `SENTRY_DSN` is set
-  (`deploy/README.md`, Error reports). Check that a report arrives from production.
-- **Errors of the workplace** go to Sentry through `api` (`POST /api/client-errors`), without resume content, into a
-  project of their own (`SENTRY_CLIENT_DSN`). Next:
-  upload the source maps of each build from CI (needs `SENTRY_AUTH_TOKEN`), as minified calls are hard to read. Errors
-  of `web` are not reported yet.
-- **Uptime:** UptimeRobot (free plan) asks the site, the workplace and the health routes of `api` (with its database),
-  `auth` and `renderer` through Cloudflare every 5 minutes and emails when one stops answering. The routes are built
-  (`/api/health`, `/api/auth/health`, `/api/render/health`); the account and the monitors are set up by hand
+- **Errors:** the services and the workplace report to Sentry (root `AGENTS.md`, Error reports). Check that a report of
+  each arrives from production. Next: upload the source maps of the workplace from CI (needs `SENTRY_AUTH_TOKEN`), as
+  minified calls are hard to read. Errors of `web` are not reported yet.
+- **Uptime:** the health routes answer in production. Check that the UptimeRobot monitors are set up
   (`deploy/README.md`, Uptime monitoring).
 - **Tracing (later, once there are real users):** to find slow requests, mostly PDF printing in `renderer`, resume
   import through the model and heavy reads; writes are unlikely to be slow. Decided:
@@ -474,9 +452,10 @@ provider: the provider's webhooks only change `Subscription`.
 
 ## 18. Frontend modules and lazy loading
 
-The workplace loads all pages at once: about 1 MB of JavaScript (314 KB gzipped). Only the JSON editor is loaded lazily.
+The workplace loads almost all pages at once: about 1.2 MB of JavaScript (374 KB gzipped, December 2026). Only the JSON
+editor and the admin pages are loaded lazily.
 
-- Pages load through `React.lazy`.
+- The other pages load through `React.lazy` too.
 - Code of one audience lives in its own folder (`features/company`, later perhaps `features/recruiting`); shared
   features stay outside. Audience folders do not import each other, enforced by an ESLint rule.
 - A tab left open over a deploy asks for chunks the new image no longer has: handle `vite:preloadError` with one reload,
@@ -501,8 +480,7 @@ copy. Instead a resume keeps its differences from the profile it shows.
 
 Shows where people stop. It comes before the first people are invited: what they did earlier cannot be recovered.
 
-- Five events are enough to start: sign-up, first profile, PDF import (once item 10 lands), first print, return after a
-  week.
+- Five events are enough to start: sign-up, first profile, PDF import, first print, return after a week.
 - Events only, never resume content; preferably without cookies, so no consent banner is needed.
 - The tool must not need another heavy service on the server.
 
@@ -528,24 +506,12 @@ start. It never attaches resume data by itself.
 
 ## 26. Launch checklist
 
-What a check of the product against this plan found on 2026-12-16, besides the items above.
-
-**Production settings**
+Settings of production that are still missing, checked on 2026-12-21.
 
 - The sign-up captcha is off: `GET /api/auth/captcha` answers `{"siteKey":null}`. Set the Turnstile keys
   (`deploy/README.md`).
-- Plain `http://` is answered without a redirect: turn on "Always Use HTTPS" in Cloudflare.
+- Plain `http://` is answered with the page, not a redirect: turn on "Always Use HTTPS" in Cloudflare.
 - A lawyer has not reviewed the privacy policy and the terms.
-
-**Caching** needs nothing new besides smaller first loads (item 18):
-
-- Scripts, styles and pictures with a hash in the name are cached for a year by the browser and Cloudflare; the pages
-  that name them are checked on every visit, so a release shows at once.
-- The site's pages are built ahead. The renderer keeps compiled templates and the paginator in memory. The workplace
-  asks for the template catalog and the sample resume once per session. Uploaded photos have a
-  versioned address and are cached for a year.
-- Left uncached on purpose: profiles and lists (another tab or device may have changed them), previews (cheap, and
-  different after every edit) and PDFs (they would put resume data in one more place).
 
 ## 27. Tailoring to a vacancy
 
@@ -664,12 +630,10 @@ claims ("led", "designed") cannot be found by code: the card shows the evidence 
 
 ## 28. Editing on the page
 
-The profile editor shows a form, and the result only in the print dialog. A second mode shows the resume itself, laid
-out as the PDF will be, and lets the user change it there. The form stays: it can do everything, the page the frequent
+The mode "Page" of the profile editor shows the resume laid out as the PDF will be, and lets the user change there what
+it shows (`apps/workplace/AGENTS.md`, Editing on the page). The form stays: it can do everything, the page the frequent
 things.
 
-- **A switch "Form | Page" in the profile editor.** Both modes edit the same unsaved document, with the same checks and
-  the same save button. The page has a choice of template and settings, the last ones used for printing.
 - **Hovering** an entry frames it and offers up, down, edit, delete and add. **Clicking** a text, dates or tags opens a small
   form beside it with just those fields; the page follows while the user types.
 - **The column of sections** scrolls to a section that has entries and adds one that has none.
@@ -685,14 +649,52 @@ Decisions:
   pages. The last page stays on screen until the next one is laid out, so nothing flickers.
 - Sections keep the order of the template; moving them is not part of this.
 
-Steps, each a PR:
+Left, each a PR, once use shows that it is worth going on:
 
-1. Done: the renderer marks the elements of a preview with the data they show (`apps/renderer/AGENTS.md`, Marks for
-   editing).
-2. Done: the mode "Page" with a preview without flicker, highlighting and changing what is there (`apps/workplace/AGENTS.md`,
-   Editing on the page). A section that is not on the page opens in the form. Now decide by use whether to go on.
-3. Adding, deleting and moving entries, tags, sections that are empty.
-4. The keyboard, and phones: a tap opens the fields at the bottom already; tags and dates are small to hit.
+1. Adding, deleting and moving entries, tags, sections that are empty.
+2. The keyboard, and phones: a tap opens the fields at the bottom already; tags and dates are small to hit.
+
+## 29. Staging and releases by command
+
+Today every merge into `main` goes live by itself. A staging stack takes over that role, and production changes only on
+command.
+
+```
+PR -> main -> CI builds the sha-<commit> images -> staging follows main by itself
+                                                        |  looked at, fine
+                               promote (a command) -> branch production -> production
+```
+
+- **`production` is a pointer, not a line of work.** It names the commit of `main` that production runs, moves only by
+  fast-forward and never gets commits of its own. A merge into it by hand would make a commit without images.
+- **Images are not built again:** production gets the same `sha-<commit>` images that were looked at on staging.
+- **Promoting is a workflow run by hand** (`promote.yml`): it takes a commit, the latest of `main` by default,
+  checks that it is on `main` and that all its images are in GHCR, and moves the branch.
+- **`deployer.sh` gets the branch and the name of the GitHub environment and its address from `.env`.** Today `main`,
+  `production` and the site's address are written in it.
+- **Staging runs on the same server**: production takes about 0.6 of its 8 GB. It gets limits of CPU and memory, as
+  printing uses whole cores.
+- **It shares nothing with production:** its own checkout, compose project, database, keys and Cloudflare Tunnel. With
+  the tunnel token of production, Cloudflare would send it a part of the real visitors.
+- `cvkeeper-staging.maxkab.com`, closed with Cloudflare Access. The free certificate of Cloudflare does not cover
+  `staging.cvkeeper.maxkab.com`.
+- Mail goes to Mailpit. The data is made up, never a copy of production, so there are no backups. Its error reports, if
+  any, go to a Sentry project of their own.
+
+What changes in the work:
+
+- **A release is a promotion, not a merge.** A migration may drop a column only once the code that does not use it
+  runs in production. The rule in `AGENTS.md` (Docker images) must say so.
+- An urgent fix goes through `main` too, with everything merged since the last promotion. So promote often, and hide
+  unfinished work behind a flag.
+- Rolling back stays as it is (`IMAGE_TAG` in `.env`).
+
+Steps:
+
+1. The settings of `deployer.sh`, the compose file of staging, `promote.yml`, tests and documentation. Production keeps
+   following `main`.
+2. Create `production` at the commit that runs, protect it, and point production at it.
+3. Start staging on the server. The tunnel and the Access rule are made by hand in Cloudflare.
 
 ## Later ideas
 

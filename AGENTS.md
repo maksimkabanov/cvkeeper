@@ -149,6 +149,8 @@ This repository (`cvkeeper`) is a Turborepo monorepo managed with `pnpm`.
 - The Docker stack's gateway adds the security headers (HSTS, `nosniff`, `frame-ancestors 'self'`) to every answer. An
   `add_header` inside a `location` drops them there: repeat them or set the header in the app. It also sends every 4xx
   and 5xx with `Cache-Control: no-store`, as Cloudflare would keep a 404 of Next.js for a year.
+- Left uncached on purpose: profiles and lists (another tab or device may have changed them), previews (cheap, and
+  different after every edit) and PDFs (they would put resume data in one more place).
 
 ---
 
