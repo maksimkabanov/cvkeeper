@@ -635,10 +635,13 @@ The mode "Page" of the profile editor shows the resume laid out as the PDF will 
 it shows (`apps/workplace/AGENTS.md`, Editing on the page). The form stays: it can do everything, the page the frequent
 things.
 
-- **Hovering** an entry frames it and offers up, down, edit, delete and add. **Clicking** a text, dates or tags opens a small
+- **Hovering** an entry offers up, down, tags and delete over it, "+" on its lower edge for one more after it, and a
+  button with a text under the last entry of the section. **Clicking** a text, dates or tags opens a small
   form beside it with just those fields; the page follows while the user types.
 - **The menu of sections** has two groups: those in the resume, each with "+" for one more entry, and those that can be
   added. It is the same in the form; on a phone it opens from the bottom.
+- **"Add a section"** below the resume offers what it does not have, with the summary, the photo, the location and the
+  links, which are fields of the basics but look like sections.
 - **On a phone** the form is the default mode, and a tap on the page opens the fields in a panel at the bottom.
 
 Decisions:
@@ -650,10 +653,6 @@ Decisions:
 - **The server renders each change.** Filling a template takes well under a millisecond, and the browser lays out the
   pages. The last page stays on screen until the next one is laid out, so nothing flickers.
 - Sections keep the order of the template; moving them is not part of this.
-
-Next, one PR: on the page itself, a button with a text under the last entry of the section under the mouse, "+" on the
-lower edge of an entry in place of the one among its icons, and "Add a section" below the resume, always in sight, which
-also offers the summary, the photo, the location and the links while they are empty.
 
 Left, one PR: the keyboard, and phones, where a tap opens the fields at the bottom already but tags and dates are small to
 hit.

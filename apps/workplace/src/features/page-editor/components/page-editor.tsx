@@ -8,7 +8,10 @@ import { ResumePreview, type LaidOutPage } from "../../resumes/components/resume
 import { TemplatePicker } from "../../resumes/components/template-picker";
 import { TemplateSettings } from "../../resumes/components/template-settings";
 import { useTemplateChoice } from "../../resumes/components/use-template-choice";
-import { EditOverlay, TOOLBAR_HEIGHT } from "./edit-overlay";
+import type { BasicsPart } from "../model/missing";
+import { toolbarHeight } from "../toolbar-height";
+import { AddSection } from "./add-section";
+import { EditOverlay } from "./edit-overlay";
 import { useEntryActions, type Editing } from "./use-entry-actions";
 
 export type PageEditorHandle = {
@@ -23,7 +26,16 @@ export type PageEditorHandle = {
  * It changes the same document as the form, through `ResumeFormProvider`. Not `active`
  * while the print dialog, which has the same choice of template, is open.
  */
-export function PageEditor({ active, ref }: { active: boolean; ref?: Ref<PageEditorHandle> }) {
+export function PageEditor({
+  active,
+  onAddSection,
+  ref,
+}: {
+  active: boolean;
+  /** Adds the first entry of a section, as the menu of sections does. */
+  onAddSection: (id: SectionId) => void;
+  ref?: Ref<PageEditorHandle>;
+}) {
   const { tr, locale } = useProfileT();
   const { content } = useResumeDocument();
   const { failed, retry, chosen, chooseTemplate, chooseSetting } = useTemplateChoice(active);
@@ -38,7 +50,7 @@ export function PageEditor({ active, ref }: { active: boolean; ref?: Ref<PageEdi
       const mark = page.current?.marks.find((candidate) => candidate.path === id);
       if (!mark || !box.current) return false;
       const { top } = box.current.getBoundingClientRect();
-      window.scrollBy({ top: top + mark.top - TOOLBAR_HEIGHT, behavior: "smooth" });
+      window.scrollBy({ top: top + mark.top - toolbarHeight(), behavior: "smooth" });
       return true;
     },
     addTo: (id) => {
@@ -48,11 +60,11 @@ export function PageEditor({ active, ref }: { active: boolean; ref?: Ref<PageEdi
       if (section) {
         const bottom = section.top + section.height;
         // At once: a form that opens out of sight is hidden and loses the focus
-        window.scrollBy({ top: top + bottom - 2 * TOOLBAR_HEIGHT, behavior: "instant" });
+        window.scrollBy({ top: top + bottom - 2 * toolbarHeight(), behavior: "instant" });
         actions.add({ path: [id] }, { ...section, top: bottom, height: 0 });
       } else {
         // In sight until the page shows the entry: only the template knows where it goes
-        const inSight = Math.max(0, TOOLBAR_HEIGHT - top) + 64;
+        const inSight = Math.max(0, toolbarHeight() - top) + 64;
         actions.add(
           { path: [id] },
           { left: width / 4, top: inSight, width: width / 2, height: 0 },
@@ -61,6 +73,20 @@ export function PageEditor({ active, ref }: { active: boolean; ref?: Ref<PageEdi
       return true;
     },
   }));
+
+  /** Edits a part of the basics the page does not show yet, under the header until it does. */
+  const addPart = (part: BasicsPart) => {
+    const [header] = page.current?.marks ?? [];
+    if (!header || !box.current) return;
+    const { left, width } = header;
+    const bottom = header.top + header.height;
+    const { top } = box.current.getBoundingClientRect();
+    window.scrollBy({ top: top + bottom - 2 * toolbarHeight(), behavior: "instant" });
+    const place = { left, top: bottom, width, height: 0 };
+    if (part === "profiles") actions.add({ path: ["basics", "profiles"] }, place);
+    else if (part === "location") actions.edit({ ...place, path: "basics.location", fields: [] });
+    else actions.edit({ ...place, path: "basics", fields: [part] });
+  };
 
   if (failed) {
     return (
@@ -129,6 +155,13 @@ export function PageEditor({ active, ref }: { active: boolean; ref?: Ref<PageEdi
             page.current = laidOut;
             return <EditOverlay page={laidOut} editing={editing} actions={actions} />;
           }}
+        />
+      </div>
+      <div className="flex justify-center">
+        <AddSection
+          showsPhoto={chosen.template.settings.showPhoto !== undefined && chosen.shown.showPhoto === true}
+          onAddPart={addPart}
+          onAddSection={onAddSection}
         />
       </div>
     </Stack>

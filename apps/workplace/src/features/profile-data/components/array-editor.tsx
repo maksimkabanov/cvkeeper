@@ -407,8 +407,8 @@ function SortableItem({
         setNodeRef(node);
         card.current = node;
       }}
-      // Clear of the toolbar, which sticks to the top
-      className="scroll-mt-32"
+      // Clear of the toolbar, which sticks to the top and has two rows on phones
+      className="scroll-mt-40 lg:scroll-mt-28"
       style={style}
       withBorder
       radius="md"
