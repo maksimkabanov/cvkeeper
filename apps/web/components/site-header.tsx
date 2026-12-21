@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { type Locale } from "@repo/i18n";
-import { getLocalizedHref, getWorkspacePath } from "@repo/ui/lib/utils";
+import { getLocalizedHref } from "@repo/ui/lib/utils";
 import { getTranslations } from "../lib/i18n";
-import { SITE_NAME, signUpPath } from "../lib/site";
+import { SITE_NAME, signInPath, signUpPath } from "../lib/site";
 import { buttonClass } from "./button-link";
 import { Logo } from "./logo";
 import { MobileMenu } from "./mobile-menu";
@@ -14,7 +14,7 @@ export function SiteHeader({ locale }: { locale: Locale }) {
     href: getLocalizedHref(page, locale),
     label: t(page),
   }));
-  const signIn = { href: getWorkspacePath(locale), label: t("signIn") };
+  const signIn = { href: signInPath(locale), label: t("signIn") };
 
   return (
     <header className="sticky top-0 z-50 border-b border-border/70 bg-background/85 backdrop-blur-md">

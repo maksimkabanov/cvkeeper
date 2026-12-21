@@ -2,9 +2,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { type Locale } from "@repo/i18n";
-import { cn, getLocalizedHref, getWorkspacePath } from "@repo/ui/lib/utils";
+import { cn, getLocalizedHref } from "@repo/ui/lib/utils";
 import { resources } from "../../lib/i18n";
-import { signUpPath } from "../../lib/site";
+import { signInPath, signUpPath } from "../../lib/site";
 import { templateShot, type TemplateId } from "../../lib/template-shots";
 import { buttonClass } from "../button-link";
 
@@ -101,7 +101,7 @@ export function Hero({ locale }: { locale: Locale }) {
             <p className="mt-4 text-muted-foreground lg:hidden">
               {hero.account}{" "}
               <a
-                href={getWorkspacePath(locale)}
+                href={signInPath(locale)}
                 className="font-medium text-primary underline underline-offset-4"
               >
                 {nav.signIn}

@@ -45,9 +45,13 @@ export async function localeOf(params: LocaleParams): Promise<Locale> {
   return isLocale(locale) ? locale : defaultLocale;
 }
 
-/** Where "Create a resume" leads: the workplace, with its sign-up form open for a visitor who is not signed in. */
+/** Where "Sign in" leads; who is signed in already gets to the profiles. */
+export const signInPath = (locale: Locale) =>
+  getWorkspacePath(locale, "/login");
+
+/** Where "Create a resume" leads: the sign-up form; who is signed in already gets to the profiles. */
 export const signUpPath = (locale: Locale) =>
-  getWorkspacePath(locale, "?signup");
+  getWorkspacePath(locale, "/register");
 
 /** The addresses of a page in every language, for `hreflang`. */
 export function alternateUrls(page: SitePage): Record<string, string> {
