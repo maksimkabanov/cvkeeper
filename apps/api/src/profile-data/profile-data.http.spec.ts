@@ -139,6 +139,7 @@ function summaryOf(row: ProfileRow) {
     id: row.id,
     title: row.title,
     project: row.project,
+    createdAt: row.createdAt,
     updatedAt: row.updatedAt,
     name: content.basics?.name ?? null,
     label: content.basics?.label ?? null,
@@ -656,6 +657,7 @@ describe('profile-data and resumes HTTP API', () => {
         items: [
           {
             id: created.id,
+            createdAt: created.createdAt,
             title: 'Backend CV',
             project: '',
             updatedAt: created.updatedAt,
@@ -706,6 +708,9 @@ describe('profile-data and resumes HTTP API', () => {
       [{ limit: 101 }],
       [{ limit: 'ten' }],
       [{ cursor: 'not-a-cursor' }],
+      [{ sort: 'id' }],
+      [{ group: 'content' }],
+      [{ sort: 'title_asc', cursor: 'not-a-cursor' }],
       [{ unknown: 'x' }],
     ])('rejects list query %j with 400', async (query) => {
       await request(app.getHttpServer())

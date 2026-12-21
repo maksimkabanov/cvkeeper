@@ -168,6 +168,7 @@ describe('ProfileDataService', () => {
       id,
       title: `CV ${id}`,
       project: 'Acme',
+      createdAt: new Date('2025-12-31'),
       updatedAt: new Date(updatedAt),
       name: 'Jane Doe',
       label: 'Engineer',
@@ -189,6 +190,7 @@ describe('ProfileDataService', () => {
             id: 'pd-1',
             title: 'CV pd-1',
             project: 'Acme',
+            createdAt: new Date('2025-12-31'),
             updatedAt: new Date('2026-01-02'),
             name: 'Jane Doe',
             label: 'Engineer',
@@ -244,6 +246,37 @@ describe('ProfileDataService', () => {
       expect(sql.values).toEqual(
         expect.arrayContaining([new Date('2026-01-04'), 'pd-3', 2]),
       );
+    });
+
+    it('orders and pages a grouped list by its group, title and id', async () => {
+      const query = { limit: 1, sort: 'title_asc', group: 'label' } as const;
+      $queryRaw.mockResolvedValueOnce([
+        { ...summaryRow('pd-3', '2026-01-04'), groupKey: 'engineer' },
+        { ...summaryRow('pd-2', '2026-01-03'), groupKey: 'engineer' },
+      ]);
+      const first = await service.findPage(USER, query);
+      expect(first.items).toHaveLength(1);
+      expect(first.items[0]).not.toHaveProperty('groupKey');
+
+      $queryRaw.mockResolvedValueOnce([]);
+      await service.findPage(USER, { ...query, cursor: first.nextCursor! });
+      const sql = ($queryRaw.mock.calls[1] as [Prisma.Sql])[0];
+      expect(sql.sql).toMatch(/ORDER BY "groupKey" = '', "groupKey", title /);
+      expect(sql.values).toEqual(
+        expect.arrayContaining(['engineer', 'CV pd-3', 'pd-3', 2]),
+      );
+    });
+
+    it('rejects a cursor of another arrangement', async () => {
+      $queryRaw.mockResolvedValueOnce([
+        summaryRow('pd-3', '2026-01-04'),
+        summaryRow('pd-2', '2026-01-03'),
+      ]);
+      const { nextCursor } = await service.findPage(USER, { limit: 1 });
+
+      await expect(
+        service.findPage(USER, { sort: 'title_asc', cursor: nextCursor! }),
+      ).rejects.toBeInstanceOf(BadRequestException);
     });
 
     it('filters by title and project with LIKE wildcards escaped', async () => {

@@ -1,6 +1,12 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsOptional, IsString, MaxLength } from 'class-validator';
+import { IsIn, IsOptional, IsString, MaxLength } from 'class-validator';
 import { PageQueryDto } from '../../pagination/pagination';
+import {
+  PROFILE_GROUPS,
+  PROFILE_SORTS,
+  type ProfileGroup,
+  type ProfileSort,
+} from '../profile-order';
 import { PROFILE_DATA_TITLE_MAX_LENGTH } from './profile-data.dto';
 
 /** List sections of a JSON Resume document whose items a summary counts. */
@@ -31,6 +37,25 @@ export class ProfileDataQueryDto extends PageQueryDto {
   @IsString()
   @MaxLength(PROFILE_DATA_TITLE_MAX_LENGTH)
   q?: string;
+
+  @ApiPropertyOptional({
+    // No `default` here: the generated client would send it with every request
+    enum: PROFILE_SORTS,
+    description:
+      'The order of the list, or within each group; updated_desc when not given. A cursor belongs to the sort and the group it was made with',
+  })
+  @IsOptional()
+  @IsIn(PROFILE_SORTS)
+  sort?: ProfileSort;
+
+  @ApiPropertyOptional({
+    enum: PROFILE_GROUPS,
+    description:
+      'Keeps records with the same project, basics.label or basics.name together, case and extra spaces ignored: groups by name, records without a value last',
+  })
+  @IsOptional()
+  @IsIn(PROFILE_GROUPS)
+  group?: ProfileGroup;
 }
 
 export class SectionCountsDto {
@@ -60,6 +85,9 @@ export class ProfileDataSummaryDto {
     description: 'The vacancy or project it is meant for; empty when none',
   })
   project: string;
+
+  @ApiProperty({ type: 'string', format: 'date-time' })
+  createdAt: Date;
 
   @ApiProperty({ type: 'string', format: 'date-time' })
   updatedAt: Date;

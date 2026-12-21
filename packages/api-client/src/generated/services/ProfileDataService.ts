@@ -228,11 +228,13 @@ export class ProfileDataService {
         });
     }
     /**
-     * List profile data records of the user, newest first
+     * List profile data records of the user, newest first by default
      * Paged by cursor. Items are summaries without the document: GET /:id for the whole record.
      * @param limit Most items to return
      * @param cursor `nextCursor` of the previous page; omit for the first page
      * @param q Only records whose title or project contains this text, case ignored
+     * @param sort The order of the list, or within each group; updated_desc when not given. A cursor belongs to the sort and the group it was made with
+     * @param group Keeps records with the same project, basics.label or basics.name together, case and extra spaces ignored: groups by name, records without a value last
      * @returns any A page of summaries
      * @throws ApiError
      */
@@ -240,6 +242,8 @@ export class ProfileDataService {
         limit: number = 50,
         cursor?: string,
         q?: string,
+        sort?: 'updated_desc' | 'created_desc' | 'title_asc' | 'title_desc',
+        group?: 'project' | 'label' | 'name',
     ): CancelablePromise<{
         items: Array<{
             id: string;
@@ -248,6 +252,7 @@ export class ProfileDataService {
              * The vacancy or project it is meant for; empty when none
              */
             project: string;
+            createdAt: string;
             updatedAt: string;
             /**
              * basics.name
@@ -305,9 +310,11 @@ export class ProfileDataService {
                 'limit': limit,
                 'cursor': cursor,
                 'q': q,
+                'sort': sort,
+                'group': group,
             },
             errors: {
-                400: `Invalid limit, cursor or q`,
+                400: `Invalid limit, cursor, q, sort or group`,
             },
         });
     }

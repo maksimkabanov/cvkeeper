@@ -84,7 +84,7 @@
             "in": "query",
             "description": "`nextCursor` of the previous page; omit for the first page",
             "schema": {
-              "maxLength": 200,
+              "maxLength": 4000,
               "type": "string"
             }
           },
@@ -96,6 +96,35 @@
             "schema": {
               "maxLength": 200,
               "type": "string"
+            }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "description": "The order of the list, or within each group; updated_desc when not given. A cursor belongs to the sort and the group it was made with",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "updated_desc",
+                "created_desc",
+                "title_asc",
+                "title_desc"
+              ]
+            }
+          },
+          {
+            "name": "group",
+            "required": false,
+            "in": "query",
+            "description": "Keeps records with the same project, basics.label or basics.name together, case and extra spaces ignored: groups by name, records without a value last",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "project",
+                "label",
+                "name"
+              ]
             }
           }
         ],
@@ -111,7 +140,7 @@
             }
           },
           "400": {
-            "description": "Invalid limit, cursor or q"
+            "description": "Invalid limit, cursor, q, sort or group"
           }
         },
         "security": [
@@ -119,7 +148,7 @@
             "bearer": []
           }
         ],
-        "summary": "List profile data records of the user, newest first",
+        "summary": "List profile data records of the user, newest first by default",
         "tags": [
           "profile-data"
         ]
@@ -511,7 +540,7 @@
             "in": "query",
             "description": "`nextCursor` of the previous page; omit for the first page",
             "schema": {
-              "maxLength": 200,
+              "maxLength": 4000,
               "type": "string"
             }
           }
@@ -1876,6 +1905,10 @@
             "type": "string",
             "description": "The vacancy or project it is meant for; empty when none"
           },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
           "updatedAt": {
             "type": "string",
             "format": "date-time"
@@ -1923,6 +1956,7 @@
           "id",
           "title",
           "project",
+          "createdAt",
           "updatedAt",
           "name",
           "label",

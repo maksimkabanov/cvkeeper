@@ -74,7 +74,7 @@ export class ProfileDataController {
 
   @Get()
   @ApiOperation({
-    summary: 'List profile data records of the user, newest first',
+    summary: 'List profile data records of the user, newest first by default',
     description:
       'Paged by cursor. Items are summaries without the document: GET /:id for the whole record.',
   })
@@ -83,7 +83,10 @@ export class ProfileDataController {
     description: 'A page of summaries',
     type: ProfileDataPageDto,
   })
-  @ApiResponse({ status: 400, description: 'Invalid limit, cursor or q' })
+  @ApiResponse({
+    status: 400,
+    description: 'Invalid limit, cursor, q, sort or group',
+  })
   async findPage(
     @CurrentUserId() userId: string,
     @Query() query: ProfileDataQueryDto,
