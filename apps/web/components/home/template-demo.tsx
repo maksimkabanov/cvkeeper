@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { locales, type Locale } from "@repo/i18n";
-import { cn } from "@repo/ui/lib/utils";
+import { cn, getLocalizedHref } from "@repo/ui/lib/utils";
 import {
   hasColors,
   TEMPLATE_IDS,
@@ -22,6 +23,7 @@ const LANGUAGE_NAMES: Record<Locale, string> = {
 type DemoTexts = {
   title: string;
   text: string;
+  all: string;
   template: string;
   color: string;
   language: string;
@@ -86,10 +88,7 @@ export function TemplateDemo({
   const [language, setLanguage] = useState<Locale>(locale);
 
   return (
-    <section
-      id="templates"
-      className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-10 sm:px-6 sm:py-14 lg:grid-cols-2 lg:gap-20"
-    >
+    <section className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-10 sm:px-6 sm:py-14 lg:grid-cols-2 lg:gap-20">
       <div>
         <h2 className="text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">
           {texts.title}
@@ -137,6 +136,12 @@ export function TemplateDemo({
             </p>
           </div>
         </div>
+        <Link
+          href={getLocalizedHref("templates", locale)}
+          className="mt-6 inline-block font-medium text-primary underline underline-offset-4"
+        >
+          {texts.all}
+        </Link>
       </div>
 
       <ResumeSheet

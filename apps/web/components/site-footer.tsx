@@ -1,19 +1,14 @@
 import Link from "next/link";
-import { locales, type Locale } from "@repo/i18n";
+import { type Locale } from "@repo/i18n";
 import { getLocalizedHref } from "@repo/ui/lib/utils";
 import { getTranslations } from "../lib/i18n";
 import { SITE_NAME } from "../lib/site";
+import { FooterLanguages } from "./footer-languages";
 import { Logo } from "./logo";
-
-const LANGUAGE_NAMES: Record<Locale, string> = {
-  en: "English",
-  es: "Español",
-  ru: "Русский",
-};
 
 type Column = {
   title: string;
-  links: { href: string; label: string; lang?: Locale }[];
+  links: { href: string; label: string }[];
 };
 
 export function SiteFooter({ locale }: { locale: Locale }) {
@@ -39,14 +34,6 @@ export function SiteFooter({ locale }: { locale: Locale }) {
         page("terms", t("footer.terms")),
       ],
     },
-    {
-      title: t("footer.language"),
-      links: locales.map((lang) => ({
-        href: `/${lang}`,
-        label: LANGUAGE_NAMES[lang],
-        lang,
-      })),
-    },
   ];
 
   return (
@@ -66,12 +53,10 @@ export function SiteFooter({ locale }: { locale: Locale }) {
             <nav key={title} aria-label={title}>
               <p className="text-sm font-medium">{title}</p>
               <ul className="mt-3 space-y-2.5 text-sm text-muted-foreground">
-                {links.map(({ href, label, lang }) => (
+                {links.map(({ href, label }) => (
                   <li key={href}>
                     <Link
                       href={href}
-                      hrefLang={lang}
-                      lang={lang}
                       className="transition-colors hover:text-foreground"
                     >
                       {label}
@@ -81,6 +66,7 @@ export function SiteFooter({ locale }: { locale: Locale }) {
               </ul>
             </nav>
           ))}
+          <FooterLanguages title={t("footer.language")} />
         </div>
         <p className="text-sm text-muted-foreground md:col-span-2">
           © {new Date().getFullYear()} {SITE_NAME}. {t("footer.rights")}

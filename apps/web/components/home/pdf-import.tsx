@@ -1,10 +1,8 @@
 import Image from "next/image";
-import { ArrowRight, FileText, FileUp } from "lucide-react";
+import { ArrowRight, FileText } from "lucide-react";
 import { type Locale } from "@repo/i18n";
 import { resources } from "../../lib/i18n";
-import { pdfImportPath } from "../../lib/site";
 import { templateShot } from "../../lib/template-shots";
-import { buttonClass } from "../button-link";
 import { Points } from "./points";
 
 function Field({ label, value }: { label: string; value: string }) {
@@ -24,18 +22,9 @@ export function PdfImport({ locale }: { locale: Locale }) {
   const { mock } = pdf;
 
   return (
-    <section
-      id="pdf"
-      className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-8 px-4 py-10 sm:px-6 sm:py-14 lg:grid-cols-2 lg:gap-16"
-    >
+    <section className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-8 px-4 py-10 sm:px-6 sm:py-14 lg:grid-cols-2 lg:gap-16">
       <Points title={pdf.title} text={pdf.text} points={pdf.points}>
-        <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
-          <a href={pdfImportPath(locale)} className={buttonClass("primary")}>
-            <FileUp className="size-4" aria-hidden />
-            {resources[locale].home.hero.secondary}
-          </a>
-          <p className="text-sm text-muted-foreground">{pdf.limit}</p>
-        </div>
+        <p className="mt-5 text-sm text-muted-foreground">{pdf.limit}</p>
       </Points>
 
       <div

@@ -1,15 +1,10 @@
 import Image from "next/image";
-import {
-  ArrowRight,
-  BadgeCheck,
-  FileUp,
-  MousePointerClick,
-  Palette,
-} from "lucide-react";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { type Locale } from "@repo/i18n";
-import { cn } from "@repo/ui/lib/utils";
+import { cn, getLocalizedHref, getWorkspacePath } from "@repo/ui/lib/utils";
 import { resources } from "../../lib/i18n";
-import { pdfImportPath, signUpPath } from "../../lib/site";
+import { signUpPath } from "../../lib/site";
 import { templateShot, type TemplateId } from "../../lib/template-shots";
 import { buttonClass } from "../button-link";
 
@@ -40,41 +35,42 @@ const SHEETS: {
   },
 ];
 
-/** What the product does, at the bottom of the first screen; each leads to its section. */
-function Facts({ locale }: { locale: Locale }) {
-  const { facts } = resources[locale].home.hero;
-  const items = [
-    { icon: FileUp, text: facts.pdf, href: "#pdf" },
-    { icon: MousePointerClick, text: facts.editing, href: "#editing" },
-    { icon: Palette, text: facts.templates, href: "#templates" },
-    { icon: BadgeCheck, text: facts.free, href: "#faq" },
-  ];
+/** The whole way from here to a resume, at the bottom of the first screen. Not links: the button above is the way in. */
+function Steps({ locale }: { locale: Locale }) {
+  const { steps } = resources[locale].home.hero;
 
   return (
-    <div className="relative border-y border-border bg-white">
-      <ul className="mx-auto grid max-w-6xl grid-cols-2 gap-x-4 px-4 py-2 sm:px-6 lg:grid-cols-4">
-        {items.map(({ icon: Icon, text, href }) => (
-          <li key={href}>
-            <a
-              href={href}
-              className="flex h-full items-center gap-2.5 rounded-md py-3 text-sm font-medium transition-colors outline-none hover:text-primary focus-visible:ring-3 focus-visible:ring-ring/50 sm:text-base"
+    <section
+      aria-label={steps.title}
+      className="relative border-y border-border bg-white"
+    >
+      <ol className="mx-auto grid max-w-6xl gap-x-6 gap-y-4 px-4 py-5 sm:grid-cols-3 sm:px-6">
+        {steps.items.map(({ title, text }, index) => (
+          <li key={title} className="flex items-center gap-3">
+            <span
+              aria-hidden
+              className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/10 font-semibold text-primary"
             >
-              <Icon className="size-5 shrink-0 text-primary" aria-hidden />
-              {text}
-            </a>
+              {index + 1}
+            </span>
+            <div className="leading-snug">
+              <p className="font-medium">{title}</p>
+              <p className="text-sm text-muted-foreground">{text}</p>
+            </div>
           </li>
         ))}
-      </ul>
-    </div>
+      </ol>
+    </section>
   );
 }
 
 /**
- * The first screen. It is kept low enough for the facts under it, and on a laptop the start of the next section, to
+ * The first screen. It is kept low enough for the steps under it, and on a laptop the start of the next section, to
  * show without scrolling: otherwise visitors take it for the whole page.
  */
 export function Hero({ locale }: { locale: Locale }) {
   const { hero } = resources[locale].home;
+  const { nav } = resources[locale];
   const { items } = resources[locale].templates;
 
   return (
@@ -91,18 +87,26 @@ export function Hero({ locale }: { locale: Locale }) {
             </p>
             <div className="mt-6 flex flex-col gap-3 sm:mt-7 sm:flex-row">
               <a href={signUpPath(locale)} className={buttonClass("primary")}>
-                {resources[locale].nav.create}
+                {nav.create}
                 <ArrowRight className="size-4" aria-hidden />
               </a>
-              <a
-                href={pdfImportPath(locale)}
+              <Link
+                href={getLocalizedHref("about", locale)}
                 className={buttonClass("outline")}
               >
-                <FileUp className="size-4" aria-hidden />
-                {hero.secondary}
-              </a>
+                {nav.about}
+              </Link>
             </div>
-            <p className="mt-3 text-sm text-muted-foreground">{hero.note}</p>
+            {/* On a wide screen, "Sign in" is in the header; on a phone it hides in the menu. */}
+            <p className="mt-4 text-muted-foreground lg:hidden">
+              {hero.account}{" "}
+              <a
+                href={getWorkspacePath(locale)}
+                className="font-medium text-primary underline underline-offset-4"
+              >
+                {nav.signIn}
+              </a>
+            </p>
           </div>
 
           {/* Shorter than the sheets: they run off the bottom edge of the section. */}
@@ -125,7 +129,7 @@ export function Hero({ locale }: { locale: Locale }) {
           </div>
         </div>
       </section>
-      <Facts locale={locale} />
+      <Steps locale={locale} />
     </>
   );
 }

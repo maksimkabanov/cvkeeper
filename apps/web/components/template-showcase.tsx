@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowRight, Check } from "lucide-react";
+import { Check } from "lucide-react";
 import { type Locale } from "@repo/i18n";
 import {
   hasColors,
@@ -9,8 +9,6 @@ import {
   type ShotColor,
   type TemplateId,
 } from "../lib/template-shots";
-import { signUpPath } from "../lib/site";
-import { buttonClass } from "./button-link";
 import { ColorSwatches, type ColorNames } from "./color-swatches";
 import { ResumeSheet } from "./resume-sheet";
 
@@ -25,7 +23,6 @@ export function TemplateShowcase({
   colorLabel,
   colorNames,
   imageAlt,
-  createLabel,
 }: {
   locale: Locale;
   template: TemplateId;
@@ -36,7 +33,6 @@ export function TemplateShowcase({
   colorLabel: string;
   colorNames: ColorNames;
   imageAlt: string;
-  createLabel: string;
 }) {
   const [color, setColor] = useState(initialColor);
 
@@ -81,13 +77,6 @@ export function TemplateShowcase({
             />
           </div>
         )}
-        <a
-          href={signUpPath(locale)}
-          className={buttonClass("primary", "mt-8 w-full sm:w-auto")}
-        >
-          {createLabel}
-          <ArrowRight className="size-4" aria-hidden />
-        </a>
       </div>
     </section>
   );
