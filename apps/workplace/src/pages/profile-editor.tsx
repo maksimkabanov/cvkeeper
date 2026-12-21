@@ -351,7 +351,7 @@ function ProfileEditor({ id }: { id: string }) {
     } else if (pageEditor.current?.showSection(next)) {
       show("page", next);
     } else {
-      // Nothing of it on the page to click: the form adds the first entry
+      // It has entries, but the page shows none of them: they are blank
       openForm(next);
     }
   };

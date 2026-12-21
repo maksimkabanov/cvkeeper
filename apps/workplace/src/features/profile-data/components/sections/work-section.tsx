@@ -1,10 +1,8 @@
-import { Button, Group, Stack, Text, Title } from "@mantine/core";
-import { modals } from "@mantine/modals";
+import { Stack, Text, Title } from "@mantine/core";
 import {
   addWorkProject,
   newWorkId,
   projectsOf,
-  removeWork,
   renameWork,
 } from "../../model/employer-projects";
 import { useProfileT } from "../../i18n";
@@ -13,6 +11,7 @@ import { useResumeDocument } from "../resume-form";
 import { join, period, sectionOf, str, WORK_PROJECT_FIELDS, type Item } from "./definitions";
 import { ItemFields } from "./item-fields";
 import { MoveProjectMenu } from "./projects-section";
+import { useRemoveWork } from "./use-remove-work";
 
 /** Heading of a project card inside its work entry: no company again. */
 const workProjectHeading = (item: Item, present: string) => ({
@@ -49,53 +48,6 @@ function WorkProjects({ workIndex }: { workIndex: number }) {
       />
     </Stack>
   );
-}
-
-/** Asks whether the projects of a work entry go with it or stay. */
-function useRemoveWork() {
-  const { tr } = useProfileT();
-  const { content, update } = useResumeDocument();
-
-  return (index: number, forget: () => void) => {
-    const remove = (withProjects: boolean) => {
-      forget();
-      update((doc) => removeWork(doc, index, withProjects));
-    };
-    const count = projectsOf(content, content.work?.[index]?.id).length;
-    if (count === 0) return remove(false);
-
-    const modalId = modals.open({
-      title: tr("profileEditor.sections.work.removeTitle"),
-      children: (
-        <Stack gap="md">
-          <Text size="sm">{tr("profileEditor.sections.work.removeText", { count })}</Text>
-          <Group justify="flex-end" gap="xs">
-            <Button variant="default" onClick={() => modals.close(modalId)}>
-              {tr("profiles.cancel")}
-            </Button>
-            <Button
-              variant="light"
-              onClick={() => {
-                modals.close(modalId);
-                remove(false);
-              }}
-            >
-              {tr("profileEditor.sections.work.keepProjects")}
-            </Button>
-            <Button
-              color="red"
-              onClick={() => {
-                modals.close(modalId);
-                remove(true);
-              }}
-            >
-              {tr("profileEditor.sections.work.removeWithProjects")}
-            </Button>
-          </Group>
-        </Stack>
-      ),
-    });
-  };
 }
 
 export function WorkSectionForm() {

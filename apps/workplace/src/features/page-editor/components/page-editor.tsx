@@ -4,18 +4,16 @@ import { LayoutTemplate } from "lucide-react";
 import { useResumeDocument } from "../../profile-data/components/resume-form";
 import type { SectionId } from "../../profile-data/components/sections";
 import { useProfileT } from "../../profile-data/i18n";
+import { sectionItemCount } from "../../profile-data/model/employer-projects";
 import { ResumePreview, type LaidOutPage } from "../../resumes/components/resume-preview";
 import { TemplatePicker } from "../../resumes/components/template-picker";
 import { TemplateSettings } from "../../resumes/components/template-settings";
 import { useTemplateChoice } from "../../resumes/components/use-template-choice";
-import type { Mark } from "../model/marks";
-import { EditOverlay } from "./edit-overlay";
-
-/** The toolbar of the editor sticks to the top and covers this much of the page. */
-const TOOLBAR_HEIGHT = 96;
+import { EditOverlay, TOOLBAR_HEIGHT } from "./edit-overlay";
+import { useEntryActions, type Editing } from "./use-entry-actions";
 
 export type PageEditorHandle = {
-  /** Scrolls to a section; `false` when the page does not show it. */
+  /** Scrolls to a section, or adds the first entry of an empty one; `false` when it can do neither. */
   showSection: (id: SectionId) => boolean;
 };
 
@@ -29,16 +27,24 @@ export function PageEditor({ active, ref }: { active: boolean; ref?: Ref<PageEdi
   const { content } = useResumeDocument();
   const { failed, retry, chosen, chooseTemplate, chooseSetting } = useTemplateChoice(active);
   const [choosing, setChoosing] = useState(false);
-  const [editing, setEditing] = useState<Mark>();
+  const [editing, setEditing] = useState<Editing>();
+  const actions = useEntryActions(editing, setEditing);
   const box = useRef<HTMLDivElement>(null);
   const page = useRef<LaidOutPage>(undefined);
 
   useImperativeHandle(ref, () => ({
     showSection: (id) => {
       const mark = page.current?.marks.find((candidate) => candidate.path === id);
-      if (!mark || !box.current) return false;
-      const top = box.current.getBoundingClientRect().top + mark.top - TOOLBAR_HEIGHT;
-      window.scrollBy({ top, behavior: "smooth" });
+      if (!page.current || !box.current) return false;
+      const { top, width } = box.current.getBoundingClientRect();
+      if (mark) {
+        window.scrollBy({ top: top + mark.top - TOOLBAR_HEIGHT, behavior: "smooth" });
+        return true;
+      }
+      if (id === "basics" || sectionItemCount(content, id) > 0) return false;
+      // In sight until the page shows the entry: only the template knows where it goes
+      const inSight = Math.max(0, TOOLBAR_HEIGHT - top) + 64;
+      actions.add({ path: [id] }, { left: width / 4, top: inSight, width: width / 2, height: 0 });
       return true;
     },
   }));
@@ -108,7 +114,7 @@ export function PageEditor({ active, ref }: { active: boolean; ref?: Ref<PageEdi
           failedText={tr("resumeEditor.previewFailed")}
           overlay={(laidOut) => {
             page.current = laidOut;
-            return <EditOverlay page={laidOut} editing={editing} onEdit={setEditing} />;
+            return <EditOverlay page={laidOut} editing={editing} actions={actions} />;
           }}
         />
       </div>

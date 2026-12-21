@@ -82,3 +82,15 @@ describe("samePlace", () => {
     expect(samePlace(content, {}, ["basics"])).toBe(true);
   });
 });
+
+describe("samePlace after a move", () => {
+  const [a, b] = [{ name: "A" }, { name: "B" }];
+
+  it("refuses an entry that stands elsewhere now", () => {
+    expect(samePlace({ work: [a, b] }, { work: [b, a] }, ["work", 0, "highlights", 0])).toBe(false);
+  });
+
+  it("takes one that was only changed", () => {
+    expect(samePlace({ work: [a, b] }, { work: [{ name: "A2" }, b] }, ["work", 0])).toBe(true);
+  });
+});

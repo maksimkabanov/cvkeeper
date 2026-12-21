@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Button, Group, Stack, Text } from "@mantine/core";
 import { useResumeDocument } from "../../profile-data/components/resume-form";
 import { ItemFields, type FieldHandlers } from "../../profile-data/components/sections/item-fields";
@@ -10,7 +10,16 @@ import type { EditTarget } from "../model/target";
 const INPUTS = "input:not([type=file]):not([type=hidden]), textarea:not([aria-hidden=true])";
 
 /** The fields of what was clicked on the page, made of the fields of the form. */
-export function TargetForm({ target, onDone }: { target: EditTarget; onDone: () => void }) {
+export function TargetForm({
+  target,
+  buttons,
+  onDone,
+}: {
+  target: EditTarget;
+  /** What can be done with the entry as a whole. */
+  buttons: ReactNode;
+  onDone: () => void;
+}) {
   const { tr } = useProfileT();
   const { update } = useResumeDocument();
   const [all, setAll] = useState(false);
@@ -33,9 +42,12 @@ export function TargetForm({ target, onDone }: { target: EditTarget; onDone: () 
 
   return (
     <Stack gap="sm" ref={root}>
-      <Text fw={600} size="sm">
-        {tr(`profileEditor.sections.${target.section}.title`)}
-      </Text>
+      <Group justify="space-between" gap="xs" wrap="nowrap">
+        <Text fw={600} size="sm">
+          {tr(`profileEditor.sections.${target.section}.title`)}
+        </Text>
+        {buttons}
+      </Group>
       <ItemFields
         section={target.labels}
         base={target.base}

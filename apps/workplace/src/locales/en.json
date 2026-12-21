@@ -508,10 +508,13 @@
       "page": "Page"
     },
     "page": {
-      "hint": "Click a text, a date or a tag to change it. The PDF will look the same.",
+      "hint": "Click a text, a date or a tag to change it. The PDF will look the same. Buttons beside an entry add, move and remove.",
       "template": "Template and settings",
       "allFields": "All fields",
       "start": "Fill in the basics",
+      "tags": "Tags",
+      "removed": "Removed",
+      "undo": "Undo",
       "done": "Done"
     }
   },

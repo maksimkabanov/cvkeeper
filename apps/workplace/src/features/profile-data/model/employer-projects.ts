@@ -144,17 +144,20 @@ export function renameWork(content: JsonResume, workIndex: number, name: string 
 
 /**
  * Adds an empty project to a work entry, right after the entry's last
- * project, so `projects` stays grouped by company. Returns its index.
+ * project, so `projects` stays grouped by company, or right after the project
+ * at `after`. Returns its index.
  */
 export function addWorkProject(
   content: JsonResume,
   workIndex: number,
+  after?: number,
 ): { content: JsonResume; index: number } {
   const entry = content.work?.[workIndex];
   if (!entry?.id) return { content, index: -1 };
   const projects = [...(content.projects ?? [])];
   const own = projectsOf(content, entry.id);
-  const index = own.length > 0 ? own[own.length - 1] + 1 : projects.length;
+  const previous = after ?? own[own.length - 1];
+  const index = previous !== undefined ? previous + 1 : projects.length;
   projects.splice(index, 0, withEmployer({}, entry));
   return { content: { ...content, projects }, index };
 }
