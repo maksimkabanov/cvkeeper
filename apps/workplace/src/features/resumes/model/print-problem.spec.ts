@@ -2,12 +2,12 @@ import { AxiosError, AxiosHeaders, type AxiosResponse } from "axios";
 import { describe, expect, it } from "vitest";
 import { printProblemOf } from "./print-problem";
 
-function refusal(status: number, headers: Record<string, string> = {}) {
+function refusal(status: number, headers: Record<string, string> = {}, data?: unknown) {
   const response: AxiosResponse = {
     status,
     statusText: "",
     headers,
-    data: undefined,
+    data,
     config: { headers: new AxiosHeaders() },
   };
   return new AxiosError("refused", undefined, undefined, undefined, response);
@@ -28,6 +28,18 @@ describe("printProblemOf", () => {
 
   it("falls back to a minute without a usable Retry-After", () => {
     expect(printProblemOf(refusal(429)).values).toEqual({ minutes: 1 });
+  });
+
+  it("says when the next PDF comes once the limit of the account is reached", () => {
+    const availableAt = "2027-01-20T10:00:00.000Z";
+    const body = { code: "LIMIT_REACHED", metric: "prints", limit: 20, availableAt };
+
+    expect(printProblemOf(refusal(403, {}, body))).toEqual({
+      key: "resumeEditor.pdfUsedUp",
+      values: { limit: 20 },
+      availableAt: new Date(availableAt),
+    });
+    expect(printProblemOf(refusal(403)).key).toBe("resumeEditor.pdfFailed");
   });
 
   it("tells a busy renderer from other failures", () => {

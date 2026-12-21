@@ -20,18 +20,19 @@ import { notifications } from "@mantine/notifications";
 import { ArrowLeft, FileDown, Save } from "lucide-react";
 import { ProfileDataService, ResumesService } from "@repo/api-client";
 import { usePageTitle } from "../features/page-title/use-page-title";
-import { downloadBlob, statusOf } from "../features/profile-data/api";
+import { statusOf } from "../features/profile-data/api";
 import type { NamedProfile } from "../features/profile-data/components/profile-heading";
 import { useProfileT } from "../features/profile-data/i18n";
 import { summaryOf } from "../features/profile-data/model/summary";
 import type { ProfileData } from "../features/profile-data/model/types";
-import { printResume, templateCatalog, type PrintRequest } from "../features/resumes/api";
+import { templateCatalog, type PrintRequest } from "../features/resumes/api";
+import { PdfAllowance } from "../features/resumes/components/pdf-allowance";
 import { ProfilePicker } from "../features/resumes/components/profile-picker";
 import { ResumePreview } from "../features/resumes/components/resume-preview";
 import { TemplatePicker } from "../features/resumes/components/template-picker";
 import { TemplateSettings } from "../features/resumes/components/template-settings";
+import { usePdfDownload } from "../features/resumes/components/use-pdf-download";
 import { pdfFileName } from "../features/resumes/model/file-name";
-import { printProblemOf } from "../features/resumes/model/print-problem";
 import {
   draftSnapshot,
   resolveSettings,
@@ -89,7 +90,7 @@ export function ResumeEditorPage() {
   const [saved, setSaved] = useState("");
   const [titleEdited, setTitleEdited] = useState(!isNew);
   const [saving, setSaving] = useState(false);
-  const [printing, setPrinting] = useState(false);
+  const { printing, allowance, download } = usePdfDownload();
   // What seeds a new resume, taken once: changing the interface language
   // later must not reset the draft.
   const [seedLanguage] = useState(() => resumeLanguageOf(locale));
@@ -245,17 +246,8 @@ export function ResumeEditorPage() {
         }
       : undefined;
 
-  const downloadPdf = async () => {
-    if (!rendered || printing) return;
-    setPrinting(true);
-    try {
-      downloadBlob(pdfFileName(title), await printResume(rendered));
-    } catch (error) {
-      const { key, values } = printProblemOf(error);
-      notifications.show({ color: "red", message: tr(key, values) });
-    } finally {
-      setPrinting(false);
-    }
+  const downloadPdf = () => {
+    if (rendered) void download(pdfFileName(title), rendered);
   };
 
   useHotkeys([["mod+S", () => void save()]], []);
@@ -319,10 +311,11 @@ export function ResumeEditorPage() {
           )}
         </Group>
         <Group gap="sm" wrap="nowrap" ml="auto" className="shrink-0">
+          <PdfAllowance allowance={allowance} />
           <Button
             variant="default"
             leftSection={<FileDown size={16} />}
-            onClick={() => void downloadPdf()}
+            onClick={downloadPdf}
             disabled={!rendered}
             loading={printing}
             visibleFrom="sm"
@@ -332,7 +325,7 @@ export function ResumeEditorPage() {
           <ActionIcon
             variant="default"
             size="input-sm"
-            onClick={() => void downloadPdf()}
+            onClick={downloadPdf}
             disabled={!rendered}
             loading={printing}
             aria-label={tr("resumeEditor.downloadPdf")}

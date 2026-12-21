@@ -1,5 +1,5 @@
 import axios from "axios";
-import { RenderService, RenderTemplatesService } from "@repo/api-client";
+import { PrintsService, RenderService, RenderTemplatesService } from "@repo/api-client";
 import type { CatalogTemplate } from "./model/settings";
 
 let catalog: Promise<CatalogTemplate[]> | undefined;
@@ -36,13 +36,36 @@ export function sampleResume(): Promise<object> {
 export type PrintRequest = Parameters<typeof RenderService.renderControllerPreview>[0];
 
 /**
- * The resume as an A4 PDF from the renderer (`POST /api/render/pdf`). Asked
+ * The resume as an A4 PDF, counted against the user's limit. Asked
  * with axios itself: the generated client reads every answer as text, which
  * breaks binary data. The global axios instance still refreshes the session.
  */
 export async function printResume(request: PrintRequest): Promise<Blob> {
-  const response = await axios.post<Blob>("/api/render/pdf", request, {
-    responseType: "blob",
-  });
-  return response.data;
+  try {
+    const response = await axios.post<Blob>("/api/prints", request, {
+      responseType: "blob",
+    });
+    return response.data;
+  } catch (error) {
+    // The body of a refusal comes as a blob too
+    if (axios.isAxiosError(error) && error.response?.data instanceof Blob) {
+      error.response.data = parsed(await error.response.data.text());
+    }
+    throw error;
+  }
 }
+
+function parsed(text: string): unknown {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return undefined;
+  }
+}
+
+/** How many PDFs the user may still get. */
+export type PrintAllowance = Awaited<
+  ReturnType<typeof PrintsService.printsControllerAllowance>
+>;
+
+export const printAllowance = () => PrintsService.printsControllerAllowance();

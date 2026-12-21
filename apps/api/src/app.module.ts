@@ -4,6 +4,7 @@ import { AppController } from './app.controller';
 import { ClientErrorsModule } from './client-errors/client-errors.module';
 import { HealthController } from './health/health.controller';
 import { PrismaModule } from './prisma.module';
+import { PrintsModule } from './prints/prints.module';
 import { ProfileDataModule } from './profile-data/profile-data.module';
 import { ResumeImportModule } from './resume-import/resume-import.module';
 import { ResumesModule } from './resumes/resumes.module';
@@ -17,6 +18,7 @@ import { UsersModule } from './users/users.module';
     ProfileDataModule,
     ResumesModule,
     ResumeImportModule,
+    PrintsModule,
     ClientErrorsModule,
   ],
   controllers: [AppController, HealthController],

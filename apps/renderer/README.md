@@ -26,7 +26,8 @@ The preview and the PDF are the same document, so they have the same pages.
 - **No network while printing.** Every request of the printed page is answered inside the process: the document, the font
   files, nothing else. Resume data cannot make the server fetch a URL.
 - **Fair turns.** Two prints run at once and 16 wait. One user has one running print, at most 3 waiting and 30 PDFs an
-  hour. Above their own limit they get a 429 with `Retry-After`; when the service is full, a 503.
+  hour. Above their own limit they get a 429 with `Retry-After`; when the service is full, a 503. The limit of a plan is
+  counted by `api`, which asks for the PDFs.
 - **Recovery.** One browser is shared. It starts with the first print and again after a crash. A print is stopped after 20
   seconds.
 - **Readable by parsers.** Applicant tracking systems read the text of the PDF, so links are printed in full and tags are

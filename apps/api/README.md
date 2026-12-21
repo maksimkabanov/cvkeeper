@@ -13,6 +13,8 @@ The core API: profiles (JSON Resume documents) and resumes. NestJS, Prisma, Post
 - **Limits.** One service, `Entitlements`, knows what a user may do, so plans can be added in one place; today everyone
   has the same limits, such as 10 profiles. A check takes an advisory lock per user first, so parallel requests cannot
   pass a limit together. A limit over time counts from the first use, not from the start of a calendar week or month.
+- **PDFs.** The user asks `api`, which counts the PDF (20 in 30 days) and then has `renderer` print it. The use is given
+  back when no PDF comes out. If `api` crashes in the middle of a print, that use is lost.
 - **Reading a resume file.** A PDF goes to a Claude model, which answers in a fixed JSON format; the result is a draft the
   user checks before saving. One file a week per user; a failed reading is
   given back, but at most three files a day reach the model. As an account costs only an email, the whole service also

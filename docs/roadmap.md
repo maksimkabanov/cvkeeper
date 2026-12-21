@@ -131,8 +131,8 @@ Needed only before item 8, so it waits for it.
 Limits are enforced from the first feature that needs them; payments come later (item 12). Until then a plan is
 assigned by hand. Work that lands before this item (file reading, presets) uses fixed limits, the same for everyone;
 the file reading counter is the first metric of `UsageCounter`. `Entitlements` of `api` exists already with the limits of
-Free for everyone (10 profiles, 1 parse in 7 days); one more fixed limit, 30 PDFs an hour per user, is in `renderer`,
-which has no database.
+Free for everyone (10 profiles, 1 parse in 7 days, 20 prints in 30 days from the first one). `renderer`, which has no
+database, also refuses more than 30 PDFs an hour per user: protection against floods, not a limit of a plan.
 
 ```
 Plan:         code, audience (INDIVIDUAL | COMPANY), limits Json
@@ -155,7 +155,7 @@ Starting limits (accepted as a first draft, to be tuned):
 | Presets / custom templates    | 2 / 0  | 10 / 3         | 20 / 10     | 50 / 30      |
 | Custom font families          | —      | —              | 5           | 20           |
 | Employees / managers          | —      | —              | 50 / 5      | 500 / 25     |
-| Prints per month              | 20     | 300            | 2000        | 20000        |
+| Prints in 30 days             | 20     | 300            | 2000        | 20000        |
 | Print batch size              | 1      | 20             | 50          | 100          |
 | Parses per month              | 1 a week | 50           | 300         | 3000         |
 | Tailorings (item 27)          | 3 a week | 100          | 300         | 3000         |
@@ -250,8 +250,9 @@ POST /api/print-batches
 - `api` builds the render request from the stored profile and template, so clients no longer send arbitrary content
   to the renderer. A job stores references (profile id, template id and version), not the data; the profile is read
   when the job runs.
-- The renderer gets an internal print endpoint; the public `/api/render/pdf` is removed from the gateway once the
-  workplace uses the queue.
+- Prints already go through `api` (`POST /api/prints`), which counts them. **Next release:** close the public
+  `/api/render/pdf` at the gateway; it stays for one release for tabs opened before, and until then a direct request gets
+  around the limit.
 - A single print waits for its job (long poll up to ~25 s), so it feels as it does today. A batch shows on the Tasks
   screen and ends as a ZIP of PDFs in the file manager.
 - Limits: batch size and prints per month by plan (item 2); at most 200 queued jobs per account. The queue's fair

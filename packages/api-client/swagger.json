@@ -658,7 +658,8 @@
                       "enum": [
                         "profiles",
                         "parses",
-                        "parseAttempts"
+                        "parseAttempts",
+                        "prints"
                       ]
                     },
                     "limit": {
@@ -2065,7 +2066,8 @@
                       "enum": [
                         "profiles",
                         "parses",
-                        "parseAttempts"
+                        "parseAttempts",
+                        "prints"
                       ]
                     },
                     "limit": {
@@ -2936,7 +2938,8 @@
                               "enum": [
                                 "profiles",
                                 "parses",
-                                "parseAttempts"
+                                "parseAttempts",
+                                "prints"
                               ]
                             },
                             "limit": {
@@ -3108,7 +3111,8 @@
                               "enum": [
                                 "profiles",
                                 "parses",
-                                "parseAttempts"
+                                "parseAttempts",
+                                "prints"
                               ]
                             },
                             "limit": {
@@ -3217,7 +3221,8 @@
                       "enum": [
                         "profiles",
                         "parses",
-                        "parseAttempts"
+                        "parseAttempts",
+                        "prints"
                       ]
                     },
                     "limit": {
@@ -3935,6 +3940,157 @@
         "summary": "Forget a reading that is over, with its draft",
         "tags": [
           "Resume import"
+        ]
+      }
+    },
+    "/api/prints": {
+      "get": {
+        "operationId": "PrintsController_allowance",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "limit": {
+                      "type": "number",
+                      "description": "PDFs the user may get in a period"
+                    },
+                    "days": {
+                      "type": "number",
+                      "description": "Length of the period in days"
+                    },
+                    "remaining": {
+                      "type": "number",
+                      "description": "PDFs the user may still get now"
+                    },
+                    "availableAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "When the next PDF may be printed, if none may be now"
+                    }
+                  },
+                  "required": [
+                    "limit",
+                    "days",
+                    "remaining"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "How many PDFs the user may still get",
+        "tags": [
+          "Prints"
+        ]
+      },
+      "post": {
+        "description": "Takes the body of `POST /api/render/preview`; the renderer checks it. A print that gives no PDF is not counted.",
+        "operationId": "PrintsController_print",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The PDF, as an attachment named after the person",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Refused by the renderer"
+          },
+          "403": {
+            "description": "The limit of the account is reached",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "number",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "LIMIT_REACHED"
+                      ]
+                    },
+                    "metric": {
+                      "type": "string",
+                      "enum": [
+                        "profiles",
+                        "parses",
+                        "parseAttempts",
+                        "prints"
+                      ]
+                    },
+                    "limit": {
+                      "type": "number",
+                      "example": 10
+                    },
+                    "availableAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "When a limit over time allows the next use"
+                    }
+                  },
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "code",
+                    "metric",
+                    "limit"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No template with this id"
+          },
+          "429": {
+            "description": "Too many prints in a short time; `Retry-After` says in how many seconds to try again"
+          },
+          "503": {
+            "description": "Too many prints at once, or the print took too long"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Print a resume to an A4 PDF, counted against the limit",
+        "tags": [
+          "Prints"
         ]
       }
     },

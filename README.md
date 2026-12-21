@@ -50,7 +50,10 @@ public key and check a token themselves, in memory. The browser calls `auth` onl
 app opens and to renew the access token every 15 minutes. So a busy `api` puts no load on `auth`, and while `auth` is
 down, editing goes on until the access token runs out.
 
-**The one call between services is deleting an account.** Each service keeps its own database, so a deletion must reach
+**`api` asks `renderer` for the PDFs.** It counts each one against the user's limit in its database, which `renderer` does
+not have, and passes the user's own access token on, so `renderer` checks it as it does for a preview.
+
+**Deleting an account goes from `auth` to the others.** Each service keeps its own database, so a deletion must reach
 every service that holds data of the user. Today that is `api`:
 
 1. `auth`, in one transaction, clears the name, email and password, marks the user deleted, ends their sessions and
@@ -92,7 +95,7 @@ queue.
 **The browser decides page breaks, and the PDF reuses them.** CSS printing breaks pages in places the preview cannot
 show. Here one script lays the resume out on A4 pages; the preview runs it in an iframe and the PDF is the same document
 printed by headless Chromium. The price is a browser on the server, so printing is for signed-in users only and limited:
-two at a time, with fair turns between users, and 30 PDFs an hour per user.
+two at a time, with fair turns between users, and 20 PDFs in 30 days per user.
 
 **Resumes are one JSONB document.** A profile is always read and saved whole, and JSON Resume is an existing standard,
 so a table per section would add joins and no benefit. The API validates every field against the schema, and lists read

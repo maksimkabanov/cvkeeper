@@ -47,6 +47,12 @@ and left out of Swagger.
 - `ResumeSettingsDto` has the same rules as the renderer's `RenderSettingsDto`: change both together.
 - Templates live in the renderer only; `templateId` is not checked here.
 
+## Printing
+
+- `POST /api/prints` counts the PDF (`prints`), has the renderer print it in the name of the user (their own access
+  token) and gives the use back when there is no PDF. The renderer validates the body: do not repeat its DTO here.
+- `PRINT_TIMEOUT_MS` must stay below the 60 s the gateway waits for the api.
+
 ## Reading resume files
 
 - A file goes through the queue: `ParseQueue` holds the state in the table `Job`, `ParseWorker` reads. `main.ts` starts the

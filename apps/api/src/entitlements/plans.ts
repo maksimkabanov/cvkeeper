@@ -9,6 +9,8 @@ export type PlanLimits = {
   parses: FlowLimit;
   /** Files sent to the model, read or not: keeps failures from being free. */
   parseAttempts: FlowLimit;
+  /** Resumes printed to PDF. */
+  prints: FlowLimit;
 };
 
 /** Metrics whose use is counted over time, in `UsageCounter`. */
@@ -21,4 +23,5 @@ export const FREE_PLAN: PlanLimits = {
   profiles: 10,
   parses: { limit: 1, days: 7 },
   parseAttempts: { limit: 3, days: 1 },
+  prints: { limit: 20, days: 30 },
 };

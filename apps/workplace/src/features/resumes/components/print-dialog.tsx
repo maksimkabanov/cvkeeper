@@ -1,22 +1,21 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { Alert, Button, Center, Group, Loader, Modal, Paper, Stack, Text } from "@mantine/core";
-import { notifications } from "@mantine/notifications";
 import { FileDown } from "lucide-react";
-import { downloadBlob } from "../../profile-data/api";
 import { useProfileT } from "../../profile-data/i18n";
-import { printResume, templateCatalog, type PrintRequest } from "../api";
+import { templateCatalog, type PrintRequest } from "../api";
 import { profilePdfName } from "../model/file-name";
 import { loadPrintChoice, savePrintChoice, type PrintChoice } from "../model/print-choice";
-import { printProblemOf } from "../model/print-problem";
 import {
   resolveSettings,
   resumeLanguageOf,
   settingsToSave,
   type CatalogTemplate,
 } from "../model/settings";
+import { PdfAllowance } from "./pdf-allowance";
 import { ResumePreview } from "./resume-preview";
 import { TemplatePicker } from "./template-picker";
 import { TemplateSettings } from "./template-settings";
+import { usePdfDownload } from "./use-pdf-download";
 
 /** Profile data to print, saved or not; see `profilePdfName` for the name of the file. */
 export type PrintSource = { title: string; content: object };
@@ -64,7 +63,7 @@ function PrintForm({
   const [templates, setTemplates] = useState<CatalogTemplate[]>();
   const [failed, setFailed] = useState(false);
   const [choice, setChoice] = useState<PrintChoice>(loadPrintChoice);
-  const [printing, setPrinting] = useState(false);
+  const { printing, allowance, download } = usePdfDownload();
 
   const load = useCallback(() => {
     setFailed(false);
@@ -90,17 +89,8 @@ function PrintForm({
         }
       : undefined;
 
-  const downloadPdf = async () => {
-    if (!request || !source || printing) return;
-    setPrinting(true);
-    try {
-      downloadBlob(profilePdfName(source), await printResume(request));
-    } catch (error) {
-      const { key, values } = printProblemOf(error);
-      notifications.show({ color: "red", message: tr(key, values) });
-    } finally {
-      setPrinting(false);
-    }
+  const downloadPdf = () => {
+    if (request && source) void download(profilePdfName(source), request);
   };
 
   return (
@@ -112,9 +102,10 @@ function PrintForm({
           {source ? tr("print.titleOf", { title: source.title }) : tr("print.title")}
         </Modal.Title>
         <Group gap="xs" wrap="nowrap" className="shrink-0">
+          <PdfAllowance allowance={allowance} />
           <Button
             leftSection={<FileDown size={16} />}
-            onClick={() => void downloadPdf()}
+            onClick={downloadPdf}
             disabled={!request}
             loading={printing}
           >

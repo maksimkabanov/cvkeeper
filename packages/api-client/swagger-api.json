@@ -868,6 +868,93 @@
         ]
       }
     },
+    "/api/prints": {
+      "get": {
+        "operationId": "PrintsController_allowance",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrintAllowanceDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "How many PDFs the user may still get",
+        "tags": [
+          "Prints"
+        ]
+      },
+      "post": {
+        "description": "Takes the body of `POST /api/render/preview`; the renderer checks it. A print that gives no PDF is not counted.",
+        "operationId": "PrintsController_print",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The PDF, as an attachment named after the person",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Refused by the renderer"
+          },
+          "403": {
+            "description": "The limit of the account is reached",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "$ref": "#/components/schemas/LimitReachedDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No template with this id"
+          },
+          "429": {
+            "description": "Too many prints in a short time; `Retry-After` says in how many seconds to try again"
+          },
+          "503": {
+            "description": "Too many prints at once, or the print took too long"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Print a resume to an A4 PDF, counted against the limit",
+        "tags": [
+          "Prints"
+        ]
+      }
+    },
     "/api/client-errors": {
       "post": {
         "description": "Sent on only when error reports are on. The message is passed on only when it is known to hold no data of a user.",
@@ -1576,7 +1663,8 @@
             "enum": [
               "profiles",
               "parses",
-              "parseAttempts"
+              "parseAttempts",
+              "prints"
             ]
           },
           "limit": {
@@ -2378,6 +2466,33 @@
         "required": [
           "fileName",
           "content"
+        ]
+      },
+      "PrintAllowanceDto": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "number",
+            "description": "PDFs the user may get in a period"
+          },
+          "days": {
+            "type": "number",
+            "description": "Length of the period in days"
+          },
+          "remaining": {
+            "type": "number",
+            "description": "PDFs the user may still get now"
+          },
+          "availableAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the next PDF may be printed, if none may be now"
+          }
+        },
+        "required": [
+          "limit",
+          "days",
+          "remaining"
         ]
       },
       "ClientStackFrameDto": {
