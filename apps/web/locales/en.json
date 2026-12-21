@@ -39,18 +39,49 @@
     "hero": {
       "title": "One career.",
       "titleAccent": "A resume for every job.",
-      "subtitle": "Fill in your experience once. Make a copy for each role, choose a template and download a PDF with the same pages you saw on screen.",
-      "secondary": "See the templates",
-      "pdf": {
-        "question": "Already have a resume as a PDF?",
-        "link": "Fill in your profile from it"
-      },
-      "note": "Free. Export your data or delete it whenever you like.",
-      "imageAlt": "The same resume in the {template} template"
+      "subtitle": "Upload your old resume or fill in a profile once. After that, a new version for a job takes minutes.",
+      "secondary": "Upload a PDF",
+      "note": "Free, no card needed.",
+      "imageAlt": "The same resume in the {template} template",
+      "facts": {
+        "pdf": "Filled in from your PDF",
+        "editing": "Edit right on the page",
+        "templates": "3 templates, 3 languages",
+        "free": "Free, no card"
+      }
+    },
+    "pdf": {
+      "title": "Your old PDF becomes a profile",
+      "text": "Do not retype your career. AI reads the file and fills in the fields, usually in 10–20 seconds.",
+      "points": [
+        "Jobs, projects, skills and education go to their places",
+        "You check the result: AI can make mistakes",
+        "The file is deleted once it is read"
+      ],
+      "limit": "3 files in 30 days, each up to about 10 pages",
+      "file": "Resume_final_2.pdf",
+      "mock": {
+        "position": "Position",
+        "positionValue": "Senior Frontend Engineer",
+        "company": "Company",
+        "period": "Period",
+        "periodValue": "Apr 2021 – present"
+      }
+    },
+    "editing": {
+      "title": "Click the page. Change the text.",
+      "text": "Your resume is on screen just as it will print. Click a line, a date or a skill, and only its fields open.",
+      "points": [
+        "The page follows while you type",
+        "Add, move and remove jobs in place",
+        "Prefer a form? It is one switch away"
+      ],
+      "field": "Job title",
+      "done": "Done"
     },
     "demo": {
       "title": "Change the look. Keep the text.",
-      "text": "These are real pages from cvkeeper. Switch the template, colour and language, and see what happens to the same resume.",
+      "text": "Real pages from cvkeeper. Try it: switch the template, colour and language.",
       "template": "Template",
       "color": "Colour",
       "language": "Language",
@@ -63,37 +94,11 @@
         "slate": "Graphite"
       }
     },
-    "steps": {
-      "title": "From a blank page to a PDF in three steps",
-      "items": [
-        {
-          "title": "Fill in your profile",
-          "text": "Jobs, projects, skills, education: type them in, or let AI fill them in from the PDF you already have. Either way, you think about the content and not about the layout."
-        },
-        {
-          "title": "Choose a template",
-          "text": "Set the colour, the photo, the style of skills and the language. The preview shows finished pages as you go."
-        },
-        {
-          "title": "Download the PDF",
-          "text": "A4, ready to send or print. Next time you change a line in the profile and download it again."
-        }
-      ],
-      "mock": {
-        "position": "Position",
-        "positionValue": "Senior Frontend Engineer",
-        "company": "Company",
-        "period": "Period",
-        "periodValue": "Apr 2021 – present",
-        "file": "Alex Morgan.pdf",
-        "pages": "A4, 2 pages"
-      }
-    },
-    "features": {
-      "title": "Made for people who apply more than once",
+    "versions": {
+      "title": "A version for every vacancy",
       "copies": {
-        "title": "A copy for each role",
-        "text": "Duplicate a profile and shift the focus: one for a product company, one for a lead position. Print each copy with the template you like.",
+        "title": "Copy and shift the focus",
+        "text": "The original stays as it was.",
         "base": "Main profile",
         "variants": [
           "Product company",
@@ -101,58 +106,76 @@
           "Freelance"
         ]
       },
+      "groups": {
+        "title": "Keep vacancies in order",
+        "text": "Group profiles by vacancy, job title or name.",
+        "items": [
+          {
+            "name": "Northwind Analytics",
+            "profiles": [
+              "Team lead",
+              "Senior engineer"
+            ]
+          },
+          {
+            "name": "Lumen Health",
+            "profiles": [
+              "Frontend engineer"
+            ]
+          }
+        ]
+      },
       "replace": {
-        "title": "Fix a word everywhere at once",
-        "text": "Find and replace works across several profiles and shows every change before it is saved. Links, emails and dates stay untouched.",
+        "title": "Fix a word everywhere",
+        "text": "Find and replace across profiles. You see every change before it is saved.",
         "before": "React.js",
         "after": "React",
         "found": "12 matches in 4 profiles"
-      },
-      "projects": {
-        "title": "Projects inside jobs",
-        "text": "For those who worked with several clients at one company: each project keeps its own role, stack and results.",
-        "company": "Harbor Systems",
-        "items": [
-          "Branch Appointments",
-          "Payments portal",
-          "Internal CRM"
-        ]
-      },
-      "ats": {
-        "title": "Text that machines can read",
-        "text": "The PDF holds real text in the right order, with commas between skills and visible links, so applicant tracking systems can parse it.",
-        "label": "What a parser sees",
-        "lines": [
-          "Alex Morgan",
-          "Senior Frontend Engineer",
-          "Skills: React, TypeScript, Angular",
-          "Northwind Analytics, Apr 2021 – present"
-        ]
-      },
-      "pages": {
-        "title": "Pages break where they should",
-        "text": "A project stays on one page when it fits, and a paragraph moves to the next page whole. Only one longer than a page is split, between its lines."
-      },
-      "json": {
-        "title": "An open format inside",
-        "text": "Profiles follow JSON Resume, an open standard. Import a file you already have, export it back, or edit the JSON by hand."
+      }
+    },
+    "features": {
+      "title": "The small things are taken care of",
+      "items": {
+        "ats": {
+          "title": "Readable by ATS",
+          "text": "Real text in the right order, with visible links."
+        },
+        "pages": {
+          "title": "Clean page breaks",
+          "text": "A project that fits on a page is not cut in two."
+        },
+        "preview": {
+          "title": "No surprises in the PDF",
+          "text": "It has the same pages you saw on screen."
+        },
+        "projects": {
+          "title": "Projects inside jobs",
+          "text": "Each has its own role, stack and results."
+        },
+        "photo": {
+          "title": "Any photo will do",
+          "text": "Even HEIC from an iPhone. It is cropped to a square for you."
+        },
+        "json": {
+          "title": "An open format",
+          "text": "Import and export JSON Resume, or edit it by hand."
+        }
       }
     },
     "data": {
       "title": "Your resume belongs to you",
-      "text": "A resume holds your phone number, your address and your whole career. We treat it that way.",
       "items": [
         {
           "title": "Take it with you",
-          "text": "Export any profile as a JSON Resume file that other tools can open."
+          "text": "Export any profile as a JSON Resume file."
         },
         {
           "title": "Delete it for good",
-          "text": "Deleting the account removes it with all profiles and resumes. There is a button for it, no letters to support."
+          "text": "One button removes the account with all profiles and resumes."
         },
         {
           "title": "Nobody reads it for ads",
-          "text": "Your resumes are not sold and not shown to recruiters. They are only for you to send."
+          "text": "Resumes are not sold and not shown to recruiters."
         }
       ],
       "link": "Read the privacy policy"
@@ -168,8 +191,9 @@
   },
   "templates": {
     "title": "Three templates, one set of data",
-    "intro": "Pick one now and change it later: your text stays where it is. Every template prints to A4 and keeps its text readable for recruiters' software.",
+    "intro": "Change it whenever you like: your text stays where it is.",
     "choose": "Colour",
+    "create": "Create with this template",
     "items": {
       "classic": {
         "name": "Classic",
@@ -211,26 +235,26 @@
   },
   "about": {
     "title": "A resume is data. The layout can wait.",
-    "intro": "You may know this folder: Resume_final.pdf, Resume_final_2.pdf, Resume_lead_NEW.pdf. Get a new phone number and you have to open every one of them. cvkeeper is made to end that.",
+    "intro": "You may know this folder: Resume_final.pdf, Resume_final_2.pdf, Resume_lead_NEW.pdf. cvkeeper is made to end that.",
     "blocks": [
       {
         "title": "What is wrong with a document",
-        "text": "In a text editor the content and the layout are one thing. Add a line and the second page moves. Want another look? Copy everything by hand. After a year there are five files and nobody remembers which one is current."
+        "text": "In a text editor the content and the layout are one thing. Add a line and the second page moves. After a year there are five files, and nobody remembers which one is current."
       },
       {
         "title": "What we do differently",
-        "text": "Your experience lives in a profile: plain fields without any formatting. A template turns it into pages. A resume is simply a profile shown with a template, so when the profile changes, its resumes change too."
+        "text": "Your experience lives in a profile, without any formatting. A template turns it into pages. Change the profile, and its resumes change too."
       },
       {
         "title": "Why an open format",
-        "text": "Profiles are stored as JSON Resume, a public standard with tools made by many people. You can take your data elsewhere at any time, and that keeps us honest."
+        "text": "Profiles are stored as JSON Resume, a public standard. You can take your data elsewhere at any time."
       }
     ],
     "principlesTitle": "What we stick to",
     "principles": [
       {
         "title": "We promise only what works",
-        "text": "This site describes the product as it is today. New features appear here once you can use them."
+        "text": "New features appear here once you can use them."
       },
       {
         "title": "The preview is the result",
@@ -248,7 +272,7 @@
     "items": [
       {
         "question": "Is it free?",
-        "answer": "Yes. Today every feature is free, and no card is needed. An account can have up to 10 profiles. Paid plans are planned but not on sale yet: Plus for €3.99 a month (up to 50 profiles, 30 PDF imports a month and 20 PDFs a day) and Plus with AI for €11.99 (also tailoring to a vacancy, edits and cover letters), VAT included. You can ask for one on the Account page; it charges nothing, and we will email you when the plan opens."
+        "answer": "Yes. Today every feature is free, and no card is needed. An account can have up to 10 profiles and download 20 PDFs in 30 days. Paid plans are planned but not on sale yet: Plus for €3.99 a month (up to 50 profiles, 30 PDF imports a month and 20 PDFs a day) and Plus with AI for €11.99 (also tailoring to a vacancy, edits and cover letters), VAT included. You can ask for one on the Account page; it charges nothing, and we will email you when the plan opens."
       },
       {
         "question": "What is the difference between a profile and a resume?",
@@ -261,6 +285,10 @@
       {
         "question": "Can I import the resume I already have?",
         "answer": "Yes. Import a PDF, and AI fills in a profile from it for you to check: three files in 30 days, each up to about 10 pages. A JSON Resume file can be imported at any time. Word files are not read: save them as a PDF first."
+      },
+      {
+        "question": "Can I edit the resume right on its page?",
+        "answer": "Yes. Switch the profile editor to Page: the resume is shown as it will print. Click a text, a date or a tag to change it; buttons beside an entry add, move and remove it. The form with all fields is still there, and both change the same profile."
       },
       {
         "question": "Will an applicant tracking system read the PDF?",
