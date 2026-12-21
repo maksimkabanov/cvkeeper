@@ -27,8 +27,13 @@
 }
 
 @layer base {
+  /* The height of the sticky header, and no more: Next.js scrolls a new page down when its top is above this line. */
   html {
-    scroll-padding-top: 5rem;
+    scroll-padding-top: 4rem;
+  }
+  /* Air between the header and a block opened by its address. */
+  main [id] {
+    scroll-margin-top: 1rem;
   }
   h1,
   h2,

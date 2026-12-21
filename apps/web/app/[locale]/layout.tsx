@@ -24,7 +24,8 @@ export default async function RootLayout({
   if (!isLocale(locale)) notFound();
 
   return (
-    <html lang={locale}>
+    // The attribute lets Next.js open a new page at its top at once, without the smooth scrolling of `globals.css`.
+    <html lang={locale} data-scroll-behavior="smooth">
       <body className="flex min-h-dvh flex-col antialiased">{children}</body>
     </html>
   );
