@@ -38,13 +38,21 @@ export function reportError(error: unknown, operation: ErrorOperation): void {
   sentCount += 1;
 
   const version = import.meta.env.VITE_APP_VERSION;
-  ClientErrorsService.clientErrorsControllerReport({
-    app: "workplace",
+  const body = {
+    app: "workplace" as const,
     ...report,
     operation,
     route: routeOf(window.location.pathname),
     ...(version && { version }),
-  }).catch(() => undefined);
+  };
+  const send = () =>
+    void ClientErrorsService.clientErrorsControllerReport(body).catch(
+      () => undefined,
+    );
+  // A lost connection is reported once it is back
+  if (navigator.onLine === false)
+    window.addEventListener("online", send, { once: true });
+  else send();
 }
 
 /** Lets a test start again from no reports sent. */

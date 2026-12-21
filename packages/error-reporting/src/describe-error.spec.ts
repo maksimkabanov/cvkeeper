@@ -7,6 +7,10 @@ describe("describeError", () => {
     "this.mail.send is not a function",
     "fetch failed",
     "api answered 500",
+    "renderer answered 404",
+    "api did not answer",
+    "Too many documents are being printed, try again shortly",
+    "The operation was aborted due to timeout",
   ])("keeps a message that cannot quote a user: %s", (message) => {
     expect(describeError(new Error(message)).message).toBe(message);
   });

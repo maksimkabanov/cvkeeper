@@ -1,4 +1,5 @@
 import { ServiceUnavailableException } from '@nestjs/common';
+import { reportError } from '@repo/error-reporting';
 import { TooManyPrintsException } from './too-many-prints';
 
 /** When a user with a full queue may try again: a few prints fit in it. */
@@ -55,9 +56,12 @@ export class Limiter {
       );
     }
     if (this.queue.length >= this.limits.waiting) {
-      throw new ServiceUnavailableException(
+      const error = new ServiceUnavailableException(
         'Too many documents are being printed, try again shortly',
       );
+      // A 503 is not reported by itself, but nobody should be turned away
+      reportError(error, { operation: 'print' });
+      throw error;
     }
     return new Promise((start) => this.queue.push({ userId, start }));
   }

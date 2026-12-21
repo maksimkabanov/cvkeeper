@@ -24,7 +24,8 @@ holds only what is easy to break without noticing; how a feature works is in the
 
 - Errors of rendering reach `onCaughtError` / `onUncaughtError` of the root (`main.tsx`), the rest the `window`
   listeners of `installErrorReports`; both report through `reportError` of `features/error-reports`. Failed requests are
-  not reported here: the services report theirs.
+  not reported here: the services report theirs. The exception is a print (`printFailureOf`): one that got no answer, or
+  one from the gateway, is reported as `print`.
 - A part of a page that may fail on its own (the preview, the JSON editor) sits in a `SectionErrorBoundary`, so the rest
   of the page and its unsaved edits stay.
 

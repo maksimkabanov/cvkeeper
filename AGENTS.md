@@ -96,6 +96,9 @@ This repository (`cvkeeper`) is a Turborepo monorepo managed with `pnpm`.
 - An error that is caught and only logged (mail, background jobs) is not seen there: add
   `reportError(error, { operation: '<what-failed>' })` next to the log line. `operation` is a fixed text of ours, never
   built from data.
+- Every failed print is reported once, by the one who knows the cause: `renderer` its 5xx (a full queue and a timeout
+  too), `api` a `renderer` that refuses or does not answer, the workplace a lost connection or an answer of the gateway.
+  Limits (403, 429) are not failures.
 - **A report must never hold user data.** It is built from a list of allowed parts (`describe-error.ts`): the type, the
   codes, the calls of the stack, the route pattern. Messages can quote a resume or an email, so only those that match
   `SAFE_MESSAGES` are sent; the rest stay in the container's log. For the same reason the package uses `@sentry/core`

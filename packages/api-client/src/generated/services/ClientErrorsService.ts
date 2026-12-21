@@ -27,7 +27,7 @@ export class ClientErrorsService {
                 lineno: number;
                 colno: number;
             }>;
-            operation: 'render' | 'error' | 'unhandled-rejection';
+            operation: 'render' | 'error' | 'unhandled-rejection' | 'print';
             route?: string;
             version?: string;
         },

@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
 import { notifications } from "@mantine/notifications";
 import { downloadBlob } from "../../profile-data/api";
+import { reportError } from "../../error-reports/report-error";
 import { usePlanOffer } from "../../plans/offer-context";
 import { useProfileT } from "../../profile-data/i18n";
 import { printAllowance, printResume, type PrintAllowance, type PrintRequest } from "../api";
+import { printFailureOf } from "../model/print-failure";
 import { printProblemOf } from "../model/print-problem";
 
 /** Downloads resumes as PDFs and tells how many the user may still get. */
@@ -27,6 +29,8 @@ export function usePdfDownload() {
     try {
       downloadBlob(fileName, await printResume(request));
     } catch (error) {
+      const failure = printFailureOf(error);
+      if (failure) reportError(failure, "print");
       const { key, values, availableAt } = printProblemOf(error);
       const date = availableAt
         ? new Intl.DateTimeFormat(locale, { dateStyle: "long", timeStyle: "short" }).format(

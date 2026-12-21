@@ -33,8 +33,11 @@ const SAFE_MESSAGES = [
   /^Maximum call stack size exceeded$/,
   /^Invalid time value$/,
   /^fetch failed$/,
-  /^api answered \d{3}$/,
+  /^(api|renderer) answered \d{3}$/,
+  /^api did not answer$/,
   /^Printing took too long, try again$/,
+  /^Too many documents are being printed, try again shortly$/,
+  /^The operation was aborted due to timeout$/,
   /^Chromium exited$/,
   // The same mistakes as Firefox and Safari word them
   /^[\w$.]{1,80} is (undefined|null)$/,

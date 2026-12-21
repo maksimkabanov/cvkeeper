@@ -69,6 +69,25 @@ describe("reportError", () => {
     expect(send).toHaveBeenCalledTimes(20);
   });
 
+  it("waits for the connection to come back", () => {
+    const addEventListener = vi.fn();
+    vi.stubGlobal("navigator", { onLine: false });
+    vi.stubGlobal("window", { ...window, addEventListener });
+    try {
+      reportError(ownError(1), "print");
+      expect(send).not.toHaveBeenCalled();
+      const [event, listener] = addEventListener.mock.calls[0] as [
+        string,
+        () => void,
+      ];
+      expect(event).toBe("online");
+      listener();
+      expect(send).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.stubGlobal("navigator", { onLine: true });
+    }
+  });
+
   it("does not throw when sending fails", async () => {
     send.mockRejectedValue(new Error("offline"));
     expect(() => reportError(ownError(1), "error")).not.toThrow();

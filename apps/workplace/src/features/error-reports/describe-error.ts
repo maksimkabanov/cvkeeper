@@ -2,7 +2,7 @@ import { ApiError } from "@repo/api-client";
 import axios from "axios";
 
 /** Where the error was caught; the API knows the same words. */
-export type ErrorOperation = "render" | "error" | "unhandled-rejection";
+export type ErrorOperation = "render" | "error" | "unhandled-rejection" | "print";
 
 export type StackFrame = {
   /** A path of this app's bundle, without the site and the query. */

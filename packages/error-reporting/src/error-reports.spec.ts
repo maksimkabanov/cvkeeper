@@ -164,6 +164,15 @@ describe("error reports", () => {
     expect(await events()).toHaveLength(1);
   });
 
+  it("tells errors of one place apart by their messages", async () => {
+    for (const status of [400, 404, 400]) {
+      reportError(new Error(`renderer answered ${status}`), {
+        operation: "ask-renderer",
+      });
+    }
+    expect(await events()).toHaveLength(2);
+  });
+
   it("reports an error of a browser app under the app's name", async () => {
     reportClientError(
       "workplace",

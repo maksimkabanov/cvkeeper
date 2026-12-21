@@ -22,6 +22,7 @@ export const CLIENT_ERROR_OPERATIONS = [
   'render',
   'error',
   'unhandled-rejection',
+  'print',
 ] as const;
 
 export const CLIENT_ERROR_MAX_FRAMES = 50;
