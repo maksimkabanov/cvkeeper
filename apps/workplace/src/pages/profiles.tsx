@@ -39,9 +39,11 @@ import { ProfileHeading } from "../features/profile-data/components/profile-head
 import { usePdfImport } from "../features/profile-data/components/pdf-import";
 import { usePlanOffer } from "../features/plans/offer-context";
 import { useResumeImport } from "../features/profile-data/components/resume-import";
-import { useInfiniteList, type FetchPage } from "../features/lists/infinite-list";
 import { LoadMore } from "../features/lists/load-more";
+import { ArrangeControls } from "../features/profile-data/components/arrange-controls";
+import { useArrangedProfiles } from "../features/profile-data/components/use-arranged-profiles";
 import { useProfileT } from "../features/profile-data/i18n";
+import { groupsOf } from "../features/profile-data/model/arrange";
 import { freeTitle } from "../features/profile-data/model/names";
 import { asksForPdfImport, withoutPdfImport } from "../features/profile-data/model/pdf-request";
 import { profileTeaser, summaryOf } from "../features/profile-data/model/summary";
@@ -165,9 +167,6 @@ function StartOption({
   );
 }
 
-const fetchPage: FetchPage<ProfileDataSummary> = (cursor) =>
-  ProfileDataService.profileDataControllerFindPage(undefined, cursor);
-
 export function ProfilesPage() {
   const { tr } = useProfileT();
   usePageTitle(tr("workplace.profiles.title"));
@@ -175,7 +174,7 @@ export function ProfilesPage() {
   const { ask: askNames, dialog: nameDialog } = useNameDialog();
   const importResume = useResumeImport();
   const { offerPlans } = usePlanOffer();
-  const list = useInfiniteList(fetchPage);
+  const { list, arrangement, arrange, rearranged } = useArrangedProfiles();
   const print = useProfilePrint();
   const profiles = list.items;
   // Only a failed first page replaces the list; a later one fails at its end.
@@ -343,6 +342,20 @@ export function ProfilesPage() {
     }
   };
 
+  const card = (profile: ProfileDataSummary) => (
+    <ProfileCard
+      key={profile.id}
+      profile={profile}
+      onOpen={() => navigate(`/profiles/${profile.id}`)}
+      onPrint={() => print.open(profile.id)}
+      onRename={() => void onRename(profile)}
+      onDuplicate={() => void onDuplicate(profile)}
+      onExport={() => void onExport(profile)}
+      onDelete={() => onDelete(profile)}
+    />
+  );
+  const { group } = arrangement;
+
   return (
     <Stack gap="lg" maw={1100}>
       {nameDialog}
@@ -392,6 +405,11 @@ export function ProfilesPage() {
         )}
       </Group>
 
+      {/* Stays while the server arranges the list anew */}
+      {(profiles ? profiles.length > 1 : rearranged) && (
+        <ArrangeControls value={arrangement} onChange={arrange} />
+      )}
+
       {failed ? (
         <Alert color="red" title={tr("profiles.loadFailed")}>
           <Button size="xs" variant="light" color="red" onClick={list.reload}>
@@ -439,20 +457,24 @@ export function ProfilesPage() {
           </Stack>
         </Card>
       ) : (
-        <SimpleGrid cols={{ base: 1, md: 2 }} spacing="md">
-          {profiles.map((profile) => (
-            <ProfileCard
-              key={profile.id}
-              profile={profile}
-              onOpen={() => navigate(`/profiles/${profile.id}`)}
-              onPrint={() => print.open(profile.id)}
-              onRename={() => void onRename(profile)}
-              onDuplicate={() => void onDuplicate(profile)}
-              onExport={() => void onExport(profile)}
-              onDelete={() => onDelete(profile)}
-            />
+        <Stack gap="xl">
+          {groupsOf(profiles, group).map(({ key, title, items, last }) => (
+            <section key={key}>
+              {group && (
+                <Group gap="xs" mb="sm" wrap="nowrap" align="baseline">
+                  <Title order={3} size="h4" className="min-w-0 wrap-anywhere">
+                    {title || tr(`profiles.arrange.ungrouped.${group}`)}
+                  </Title>
+                  {/* The last group may go on with the next page */}
+                  {!(last && list.hasMore) && <Text c="dimmed">{items.length}</Text>}
+                </Group>
+              )}
+              <SimpleGrid cols={{ base: 1, md: 2 }} spacing="md">
+                {items.map(card)}
+              </SimpleGrid>
+            </section>
           ))}
-        </SimpleGrid>
+        </Stack>
       )}
       {profiles && profiles.length > 0 && (
         <LoadMore

@@ -101,6 +101,27 @@
     "deleteTitle": "Delete profile?",
     "deleteText": "“{title}” will be deleted for good. Export it first if you may need it.",
     "actions": "Actions",
+    "arrange": {
+      "sortLabel": "Sort by",
+      "sort": {
+        "updated_desc": "Recently updated",
+        "created_desc": "Newest first",
+        "title_asc": "Title, A to Z",
+        "title_desc": "Title, Z to A"
+      },
+      "groupLabel": "Group by",
+      "group": {
+        "none": "No grouping",
+        "project": "Vacancy or project",
+        "label": "Job title",
+        "name": "Person's name"
+      },
+      "ungrouped": {
+        "project": "No vacancy or project",
+        "label": "No job title",
+        "name": "No name"
+      }
+    },
     "noSummary": "No summary yet",
     "updated": "Updated {date}",
     "errorGeneric": "Something went wrong. Please try again.",

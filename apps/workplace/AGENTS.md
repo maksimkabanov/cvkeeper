@@ -59,6 +59,8 @@ holds only what is easy to break without noticing; how a feature works is in the
 
 - Limits and formats of a document come from the API's OpenAPI document (`pnpm api:generate`): do not copy them here. Only
   what OpenAPI cannot express goes into `EXTRA_FORMATS` (`model/validate.ts`).
+- The list is sorted and grouped in the browser once it is loaded to its end; with more pages left, the api does it
+  (`useArrangedProfiles`). Both give the same order: change `model/arrange.ts` and the api's `profile-order.ts` together.
 - The title, the `project` and the job title are separate parts: never join them into the title. Titles may repeat.
 - The title and the `project` are the user's private notes: they must not get into a PDF or its file name.
 - Change the link between projects and work (`projects[].workId` = `work[].id`) only through `model/employer-projects.ts`:
