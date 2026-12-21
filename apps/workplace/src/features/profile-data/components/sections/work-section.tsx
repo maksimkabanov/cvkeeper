@@ -10,12 +10,9 @@ import {
 import { useProfileT } from "../../i18n";
 import { ArrayEditor } from "../array-editor";
 import { useResumeDocument } from "../resume-form";
-import { join, period, sectionOf, str, type Item } from "./definitions";
+import { join, period, sectionOf, str, WORK_PROJECT_FIELDS, type Item } from "./definitions";
 import { ItemFields } from "./item-fields";
 import { MoveProjectMenu } from "./projects-section";
-
-/** Fields of a project done at a work entry: its company is the entry. */
-const WORK_PROJECT_FIELDS = sectionOf("projects").fields.filter((def) => def.key !== "entity");
 
 /** Heading of a project card inside its work entry: no company again. */
 const workProjectHeading = (item: Item, present: string) => ({

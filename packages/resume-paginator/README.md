@@ -32,6 +32,7 @@ rounding or collapsed margins.
 - `dom-host.ts` implements that interface over the DOM.
 - `browser.ts` is the script that `renderer` puts into each document. It waits for fonts and images, makes the pages and
   reports their number and height with `postMessage`.
+- `edit-marks.ts` adds to that message where the elements with `data-edit` are, for editing a resume on its page.
 
 Templates steer it with attributes: `data-pg-avoid`, `data-pg-keep` and `data-pg="block"`.
 

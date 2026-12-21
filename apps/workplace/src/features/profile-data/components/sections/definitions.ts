@@ -39,6 +39,31 @@ export const period = (item: Item, present: string, start = "startDate", end = "
   return `${from || "…"} — ${to || present}`;
 };
 
+export const IMAGE_FIELD: FieldDef = { key: "image", kind: "image" };
+export const COUNTRY_FIELD: FieldDef = { key: "countryCode", kind: "country" };
+
+export const BASICS_FIELDS: FieldDef[] = [
+  { key: "name", kind: "text" },
+  { key: "label", kind: "text" },
+  { key: "email", kind: "text" },
+  { key: "phone", kind: "text" },
+  { key: "url", kind: "text", full: true },
+  { key: "summary", kind: "long" },
+];
+
+export const LOCATION_FIELDS: FieldDef[] = [
+  { key: "city", kind: "text" },
+  { key: "region", kind: "text" },
+  { key: "postalCode", kind: "text" },
+  { key: "address", kind: "long" },
+];
+
+export const PROFILE_FIELDS: FieldDef[] = [
+  { key: "network", kind: "text" },
+  { key: "username", kind: "text" },
+  { key: "url", kind: "text", full: true },
+];
+
 /**
  * Sections that are lists, in the order of the editor's menu: the ones
  * most resumes have first, as most resume templates print them.
@@ -218,3 +243,6 @@ export const sectionOf = (id: ListSectionId) => {
   if (!section) throw new Error(`Unknown section ${id}`);
   return section;
 };
+
+/** Fields of a project done at a work entry: its company is the entry. */
+export const WORK_PROJECT_FIELDS = sectionOf("projects").fields.filter((def) => def.key !== "entity");

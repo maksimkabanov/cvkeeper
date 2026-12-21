@@ -7,6 +7,8 @@ The app behind sign-in: profiles, the editor, templates, printing and the accoun
 
 - **Editing.** Each section is a form, and any section or card can be edited as JSON instead. What the form manages itself,
   such as links between jobs and projects, is left out of that text and kept.
+- **Editing on the page.** The mode "Page" shows the resume as it will be printed; a click on a text, dates or tags opens just
+  their fields beside them. Both modes change the same unsaved document.
 - **Import repairs.** A JSON file from another tool is not refused for its values. Dates, links and field names from other tools are repaired where possible, and the dialog lists
   every change and everything left out.
 - **PDF import.** `api` reads the file with an AI model; the file waits in a queue, and the page asks for its place every
@@ -20,7 +22,8 @@ The app behind sign-in: profiles, the editor, templates, printing and the accoun
   stored version of the first one does not change. At the account's limit nothing is created and the changes stay in the form.
 - **Unsaved changes.** Links, "back", a reload and closing the tab all ask first.
 - **Preview.** The document comes from `renderer` and runs in an iframe without access to the app. It reports its height
-  with `postMessage`; messages from any other window are ignored.
+  with `postMessage`; messages from any other window are ignored. After a change the last page stays until the new one is
+  laid out.
 - **Sessions.** On a 401 the API client refreshes the session once and repeats the request.
 
 ## Structure

@@ -34,7 +34,8 @@ Repository-wide rules are in the root `AGENTS.md`.
 - `RenderService` inlines the CSS of the chosen font, `PAGE_CSS` and the browser script of `@repo/resume-paginator`, the
   accent colour as `--accent`, a CSP that allows no requests other than fonts and the photo, and the filled template
   inside `.pg-page.pg-measure > .pg-body`. The script then copies it onto pages and posts
-  `{ type: "cvkeeper:paginated", pages, height }` to the parent window.
+  `{ type: "cvkeeper:paginated", pages, height }` to the parent window, for an `editable` page with `marks`: the path,
+  the fields and the place of every marked element (`edit-marks.ts` of the paginator).
 
 ## Printing to PDF
 

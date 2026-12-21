@@ -78,5 +78,18 @@ holds only what is easy to break without noticing; how a feature works is in the
   `POST /api/prints/jobs`, each one counts a PDF of the user's limit.
 - `localStorage` keeps the last template and settings, never resume data. Check what is read back value by value: the
   renderer rejects unknown ones.
-- The preview iframe has `sandbox="allow-scripts"` only, and a new `key` for every document, or "back" breaks.
+- The preview iframe has `sandbox="allow-scripts"` only, and a new `key` for every document, or "back" breaks. The next
+  document is laid out behind the shown one, transparent but as tall: browsers put off the work of a frame out of view.
 - Saved resumes are out of the menu on purpose (item 19 of `docs/roadmap.md`); their pages still work by address.
+
+## Editing on the page
+
+The mode "Page" of the profile editor (`features/page-editor`, `?view=page`), item 28 of `docs/roadmap.md`.
+
+- The page says once, when laid out, where its elements are and what they show (`marks`); pointing and clicking are worked
+  out in `EditOverlay`, over the iframe. Put no controls into the page: they would move its page breaks.
+- The page is not trusted: `targetOf` turns a mark into fields the editor knows, or into nothing.
+- Send the document **as it is**, never through `cleanResume`: the paths count blank items of a list too.
+- The page may be a moment older than the document: `samePlace` refuses a click whose lists have changed since.
+- The small forms are made of the fields of the form (`ItemFields`). A new field of a section goes into its definition, and
+  both modes have it.

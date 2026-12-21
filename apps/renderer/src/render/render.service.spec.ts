@@ -163,7 +163,7 @@ describe('RenderService', () => {
 
       it('adds nothing but the marks, and only when asked', () => {
         const plain = render(SAMPLE_RESUME);
-        expect(plain).not.toContain('data-edit');
+        expect(marks(plain)).toEqual([]);
         expect(render(SAMPLE_RESUME, true).replace(ATTRIBUTES, '')).toBe(plain);
       });
 

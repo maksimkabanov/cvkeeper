@@ -1,11 +1,13 @@
 import { DomHost } from "./dom-host";
+import { editMarks } from "./edit-marks";
 import { paginate } from "./paginate";
 
 /**
  * Runs inside a rendered resume: waits for fonts and images, lays the
  * content out on pages, fits them to the window width, and tells the
  * embedding page how many pages there are and how tall the document is:
- * `{ type: "cvkeeper:paginated", pages, height }`.
+ * `{ type: "cvkeeper:paginated", pages, height }`, for a page rendered for
+ * editing with `marks`, see `editMarks`.
  */
 async function run(): Promise<void> {
   const measure = document.querySelector<HTMLElement>(".pg-measure");
@@ -47,11 +49,13 @@ async function run(): Promise<void> {
     );
     const scale = Math.min(1, (width - 2 * (gap || 0)) / page.offsetWidth);
     document.documentElement.style.setProperty("--pg-scale", String(scale));
+    const marks = editMarks(page, scale);
     window.parent.postMessage(
       {
         type: "cvkeeper:paginated",
         pages: count,
         height: document.documentElement.scrollHeight,
+        ...(marks.length > 0 && { marks }),
       },
       "*",
     );

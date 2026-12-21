@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Alert, Center, Loader, Paper, Text } from "@mantine/core";
 import { RenderService } from "@repo/api-client";
+import { parseMarks, type Mark } from "../../page-editor/model/marks";
 import type { ResumeSettings } from "../model/settings";
 
 /** How long the preview waits for the next change before rendering. */
@@ -9,7 +10,7 @@ const DEBOUNCE_MS = 400;
 /** Height of one A4 page at 96 dpi: the frame's size before the first page. */
 const PAGE_HEIGHT = 1123;
 
-type PaginatedMessage = { type: "cvkeeper:paginated"; height: number };
+type PaginatedMessage = { type: "cvkeeper:paginated"; height: number; marks?: unknown };
 
 const isPaginated = (data: unknown): data is PaginatedMessage =>
   typeof data === "object" &&
@@ -17,10 +18,22 @@ const isPaginated = (data: unknown): data is PaginatedMessage =>
   (data as { type?: unknown }).type === "cvkeeper:paginated" &&
   typeof (data as { height?: unknown }).height === "number";
 
+type Document = { version: number; html: string; data: object };
+
+/** A document whose pages are laid out. */
+export type LaidOutPage = Document & {
+  height: number;
+  /** What its elements show, for a page rendered with `overlay`. */
+  marks: Mark[];
+};
+
 /**
  * The resume as the renderer lays it out on A4 pages, in a sandboxed iframe
  * (scripts only, opaque origin). The page fits itself to the frame width and
- * reports its height, which the frame takes.
+ * reports its height, which the frame takes. A new document is laid out unseen
+ * behind the last one and takes its place when ready, so changes do not flicker.
+ *
+ * With `overlay` the page is rendered for editing, and what it returns lies over the frame.
  */
 export function ResumePreview({
   templateId,
@@ -28,31 +41,37 @@ export function ResumePreview({
   data,
   title,
   failedText,
+  overlay,
 }: {
   templateId: string;
   settings: ResumeSettings;
   data: object;
   title: string;
   failedText: string;
+  overlay?: (page: LaidOutPage) => ReactNode;
 }) {
-  const frame = useRef<HTMLIFrameElement>(null);
   // Each document gets a frame of its own: a new `srcDoc` in the same frame
   // adds an entry to the browser's history, and "back" would step through them.
-  const [shown, setShown] = useState<{ version: number; html: string }>();
-  const [height, setHeight] = useState(PAGE_HEIGHT);
+  const frames = useRef(new Map<number, HTMLIFrameElement>());
+  const lastVersion = useRef(0);
+  const [shown, setShown] = useState<LaidOutPage>();
+  const [next, setNext] = useState<Document>();
   const [loading, setLoading] = useState(false);
   const [failed, setFailed] = useState(false);
 
-  const request = JSON.stringify({ templateId, settings, data });
+  const editable = overlay !== undefined;
+  const request = JSON.stringify({ templateId, settings, data, ...(editable && { editable }) });
 
   useEffect(() => {
     let current = true;
     setLoading(true);
     const timer = window.setTimeout(() => {
-      RenderService.renderControllerPreview(JSON.parse(request))
-        .then((document) => {
+      const body = JSON.parse(request);
+      RenderService.renderControllerPreview(body)
+        .then((html) => {
           if (!current) return;
-          setShown((last) => ({ version: (last?.version ?? 0) + 1, html: document }));
+          lastVersion.current += 1;
+          setNext({ version: lastVersion.current, html, data: body.data });
           setFailed(false);
         })
         .catch(() => current && setFailed(true))
@@ -66,40 +85,69 @@ export function ResumePreview({
 
   useEffect(() => {
     const onMessage = (event: MessageEvent) => {
-      if (event.source !== frame.current?.contentWindow) return;
-      if (isPaginated(event.data)) setHeight(Math.ceil(event.data.height));
+      if (!isPaginated(event.data)) return;
+      const document = [next, shown].find(
+        (candidate) =>
+          candidate && frames.current.get(candidate.version)?.contentWindow === event.source,
+      );
+      if (!document) return;
+      setShown({
+        version: document.version,
+        html: document.html,
+        data: document.data,
+        height: Math.ceil(event.data.height),
+        marks: parseMarks(event.data.marks),
+      });
+      if (document === next) setNext(undefined);
     };
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
-  }, []);
+  }, [next, shown]);
+
+  const height = shown?.height ?? PAGE_HEIGHT;
+  const documents: Document[] = [shown, next].filter((document) => document !== undefined);
 
   return (
-    <Paper withBorder radius="lg" className="relative overflow-hidden bg-[#e5e7eb]">
+    <Paper withBorder radius="lg" className="overflow-hidden bg-[#e5e7eb]">
       {failed && (
         <Alert color="red" radius={0}>
           <Text size="sm">{failedText}</Text>
         </Alert>
       )}
-      {shown === undefined ? (
+      {documents.length === 0 ? (
         !failed && (
           <Center h={480}>
             <Loader />
           </Center>
         )
       ) : (
-        <iframe
-          key={shown.version}
-          ref={frame}
-          title={title}
-          sandbox="allow-scripts"
-          srcDoc={shown.html}
-          className="block w-full border-0"
-          style={{ height }}
-        />
-      )}
-      {loading && shown !== undefined && (
-        <div className="absolute right-3 top-3">
-          <Loader size="sm" />
+        <div className="relative" style={{ height }}>
+          {documents.map((document) => {
+            // As tall as the shown one: browsers put off the work of a frame out of view
+            const waiting = shown !== undefined && document !== shown;
+            return (
+              <iframe
+                key={document.version}
+                ref={(frame) => {
+                  if (frame) frames.current.set(document.version, frame);
+                  else frames.current.delete(document.version);
+                }}
+                title={title}
+                sandbox="allow-scripts"
+                srcDoc={document.html}
+                aria-hidden={waiting || undefined}
+                tabIndex={waiting ? -1 : undefined}
+                className={`absolute inset-x-0 top-0 block w-full border-0 ${waiting ? "pointer-events-none opacity-0" : ""}`}
+                style={{ height }}
+              />
+            );
+          })}
+          {shown && overlay?.(shown)}
+          {(loading || next) && shown && (
+            <div className="pointer-events-none absolute right-3 top-3">
+              <Loader size="sm" />
+            </div>
+          )}
         </div>
       )}
     </Paper>

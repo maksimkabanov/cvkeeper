@@ -3,7 +3,14 @@ import { Group, SimpleGrid, Stack, Text, Title } from "@mantine/core";
 import { fieldRows, isFullRow, type FieldDef } from "../../model/field-rows";
 import type { Path } from "../../model/types";
 import { useProfileT } from "../../i18n";
-import { DateField, LongTextField, StringListField, TextField } from "../fields";
+import {
+  CountryField,
+  DateField,
+  ImageField,
+  LongTextField,
+  StringListField,
+  TextField,
+} from "../fields";
 import { TagInput } from "../tag-input";
 import type { SectionId } from "./definitions";
 
@@ -51,6 +58,10 @@ export function Field({
       return <DateField {...props} />;
     case "long":
       return <LongTextField {...props} />;
+    case "country":
+      return <CountryField {...props} />;
+    case "image":
+      return <ImageField {...props} />;
     case "tags":
       return <TagInput {...props} />;
     case "list":
