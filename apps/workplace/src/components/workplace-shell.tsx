@@ -10,12 +10,9 @@ import {
 } from "lucide-react";
 import { AuthGuard, useAuth } from "./auth-guard";
 import { useTranslation } from "@repo/i18n";
+import { APP_VERSION } from "../app-version";
+import { FeedbackButton } from "../features/feedback/feedback-button";
 import { mayLeave } from "../features/unsaved/ask-to-leave";
-
-/** The last merged pull request in this build (set by CI), or "dev" for a build made elsewhere. */
-const APP_VERSION = import.meta.env.VITE_APP_VERSION
-  ? `v${import.meta.env.VITE_APP_VERSION}`
-  : "dev";
 
 type WorkplaceShellProps = {
   children: React.ReactNode;
@@ -171,11 +168,12 @@ function WorkplaceLayout({ children }: WorkplaceShellProps) {
 
       <div className="flex min-w-0 flex-1 flex-col">
         <main className="flex-1 p-4 sm:p-6">{children}</main>
-        {/* Phones only: on wider screens some pages fill the window exactly, so it is in the sidebar */}
-        <footer className="px-4 pb-4 text-center text-xs text-muted-foreground md:hidden">
+        {/* Phones only: on wider screens some pages fill the window exactly, so it is in the sidebar. The space under it is for the feedback button */}
+        <footer className="px-4 pb-16 text-center text-xs text-muted-foreground md:hidden">
           {APP_VERSION}
         </footer>
       </div>
+      <FeedbackButton />
     </div>
   );
 }

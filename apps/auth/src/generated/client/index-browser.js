@@ -172,6 +172,20 @@ exports.Prisma.PlanRequestScalarFieldEnum = {
   createdAt: 'createdAt'
 };
 
+exports.Prisma.FeedbackScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  type: 'type',
+  text: 'text',
+  page: 'page',
+  language: 'language',
+  browser: 'browser',
+  viewport: 'viewport',
+  version: 'version',
+  createdAt: 'createdAt',
+  fixedAt: 'fixedAt'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -203,12 +217,19 @@ exports.PlanRequestSource = exports.$Enums.PlanRequestSource = {
   ACCOUNT: 'ACCOUNT'
 };
 
+exports.FeedbackType = exports.$Enums.FeedbackType = {
+  SUGGESTION: 'SUGGESTION',
+  BUG: 'BUG',
+  OTHER: 'OTHER'
+};
+
 exports.Prisma.ModelName = {
   User: 'User',
   RefreshToken: 'RefreshToken',
   EmailCode: 'EmailCode',
   AccountDeletion: 'AccountDeletion',
-  PlanRequest: 'PlanRequest'
+  PlanRequest: 'PlanRequest',
+  Feedback: 'Feedback'
 };
 
 /**

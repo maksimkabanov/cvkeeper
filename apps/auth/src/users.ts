@@ -49,6 +49,22 @@ export const limitsIdOf = (user: Pick<User, 'id' | 'limitsId'>) =>
   user.limitsId ?? user.id;
 
 /**
+ * The ids of the accounts that share the limits of the user: a deleted account
+ * of the same email counts too (`User.limitsId`).
+ */
+export async function idsWithLimitsOf(
+  prisma: PrismaService,
+  user: Pick<User, 'id' | 'limitsId'>,
+): Promise<string[]> {
+  const limitsId = limitsIdOf(user);
+  const accounts = await prisma.user.findMany({
+    where: { OR: [{ id: limitsId }, { limitsId }] },
+    select: { id: true },
+  });
+  return [...new Set([user.id, ...accounts.map(({ id }) => id)])];
+}
+
+/**
  * Turns a violation of the unique `User.email` into a 409. A check before the
  * write is not enough: a parallel request may take the email in between.
  */

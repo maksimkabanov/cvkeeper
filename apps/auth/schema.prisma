@@ -130,3 +130,35 @@ model PlanRequest {
   @@unique([userId, plan])
   @@index([createdAt(sort: Desc), id(sort: Desc)])
 }
+
+enum FeedbackType {
+  SUGGESTION
+  BUG
+  OTHER
+}
+
+/// What a user wrote to us from the workplace (see src/feedback).
+model Feedback {
+  id        String       @id @default(cuid())
+  userId    String
+  type      FeedbackType
+  /// Empty once the account is deleted: the row stays for a day more, as the
+  /// daily limit counts rows.
+  text      String?
+  /// The page as a pattern, without ids: `/profiles/:id?view=page`.
+  page      String
+  /// Of the interface.
+  language  String
+  /// The `User-Agent` of the browser.
+  browser   String
+  /// Size of the browser window in CSS pixels: `1440x800`.
+  viewport  String
+  /// The build of the workplace: `v149`.
+  version   String
+  createdAt DateTime     @default(now())
+  /// When the admin marked it as fixed; empty while it is open.
+  fixedAt   DateTime?
+
+  @@index([createdAt(sort: Desc), id(sort: Desc)])
+  @@index([userId, createdAt])
+}

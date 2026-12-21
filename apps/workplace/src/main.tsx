@@ -52,7 +52,8 @@ ReactDOM.createRoot(document.getElementById("root")!, rootErrorOptions).render(
   <React.StrictMode>
     <MantineProvider theme={theme} defaultColorScheme="light">
       <ModalsProvider>
-        <Notifications position="bottom-right" />
+        {/* Above the feedback button, which is in the same corner */}
+        <Notifications position="bottom-right" styles={{ root: { marginBottom: 56 } }} />
         <I18nProvider resources={resources} onNavigate={openInLanguage}>
           <RouterProvider router={router} future={{ v7_startTransition: true }} />
         </I18nProvider>

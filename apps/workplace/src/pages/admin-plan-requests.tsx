@@ -1,7 +1,8 @@
 import { useCallback, useState } from "react";
-import { Link, Navigate } from "react-router-dom";
-import { Alert, Anchor, Button, Center, Group, Loader, Stack, Table, Text, Title } from "@mantine/core";
+import { Navigate } from "react-router-dom";
+import { Alert, Button, Center, Group, Loader, Stack, Table, Text, Title } from "@mantine/core";
 import { AuthService } from "@repo/api-client";
+import { AdminLinks } from "../features/admin/admin-links";
 import { useInfiniteList, type FetchPage } from "../features/lists/infinite-list";
 import { LoadMore } from "../features/lists/load-more";
 import { usePageTitle } from "../features/page-title/use-page-title";
@@ -46,9 +47,7 @@ export default function AdminPlanRequestsPage() {
               "\u00a0"}
           </Text>
         </div>
-        <Anchor component={Link} to="/admin/users" size="sm">
-          {tr("admin.users.title")}
-        </Anchor>
+        <AdminLinks />
       </Group>
 
       {list.failed && requests === undefined ? (
