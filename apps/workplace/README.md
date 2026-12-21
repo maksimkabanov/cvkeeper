@@ -8,7 +8,7 @@ The app behind sign-in: profiles, the editor, templates, printing and the accoun
 - **Editing.** Each section is a form, and any section or card can be edited as JSON instead. What the form manages itself,
   such as links between jobs and projects, is left out of that text and kept.
 - **Editing on the page.** The mode "Page" shows the resume as it will be printed; a click on a text, dates or tags opens just
-  their fields beside them. Both modes change the same unsaved document.
+  their fields beside them, and buttons beside an entry add, move and remove (with an undo). Both modes change the same unsaved document.
 - **Import repairs.** A JSON file from another tool is not refused for its values. Dates, links and field names from other tools are repaired where possible, and the dialog lists
   every change and everything left out.
 - **PDF import.** `api` reads the file with an AI model; the file waits in a queue, and the page asks for its place every

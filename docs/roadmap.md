@@ -649,10 +649,8 @@ Decisions:
   pages. The last page stays on screen until the next one is laid out, so nothing flickers.
 - Sections keep the order of the template; moving them is not part of this.
 
-Left, each a PR, once use shows that it is worth going on:
-
-1. Adding, deleting and moving entries, tags, sections that are empty.
-2. The keyboard, and phones: a tap opens the fields at the bottom already; tags and dates are small to hit.
+Left, one PR: the keyboard, and phones, where a tap opens the fields at the bottom already but tags and dates are small to
+hit.
 
 ## 29. Staging and releases by command
 

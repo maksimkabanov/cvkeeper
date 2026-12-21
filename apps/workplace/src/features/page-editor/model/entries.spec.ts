@@ -1,0 +1,144 @@
+import { describe, expect, it } from "vitest";
+import type { JsonResume } from "../../profile-data/model/types";
+import {
+  addEntry,
+  canAdd,
+  entryPathOf,
+  indexesOf,
+  isBlankEntry,
+  moveEntry,
+  movedIndex,
+  pathWithout,
+  placeOf,
+  removeEntry,
+  restoreEntry,
+} from "./entries";
+
+const content = {
+  basics: { profiles: [{ network: "GitHub" }, { network: "LinkedIn" }] },
+  work: [{ id: "a", name: "Acme" }, { id: "b", name: "Beta" }],
+  projects: [
+    { name: "Own 1" },
+    { name: "Acme 1", workId: "a", entity: "Acme" },
+    { name: "Own 2" },
+    { name: "Acme 2", workId: "a", entity: "Acme" },
+  ],
+} as JsonResume;
+
+const ofAcme = { path: ["projects"], workId: "a" };
+const own = { path: ["projects"] };
+const names = (doc: JsonResume) => doc.projects?.map((project) => project.name);
+
+describe("placeOf", () => {
+  it("tells projects of a work entry from the user's own", () => {
+    expect(placeOf(content, ["projects", 1])).toEqual({ list: ofAcme, index: 1 });
+    expect(placeOf(content, ["projects", 2])).toEqual({ list: own, index: 2 });
+    expect(indexesOf(content, ofAcme)).toEqual([1, 3]);
+    expect(indexesOf(content, own)).toEqual([0, 2]);
+  });
+
+  it("knows only entries of sections and online profiles", () => {
+    expect(placeOf(content, ["basics", "profiles", 1])).toEqual({
+      list: { path: ["basics", "profiles"] },
+      index: 1,
+    });
+    for (const path of [["work"], ["basics"], ["basics", 0], ["work", 0, "highlights", 1]]) {
+      expect(placeOf(content, path)).toBeUndefined();
+    }
+  });
+});
+
+describe("entryPathOf", () => {
+  it.each([
+    [["work", 0, "highlights", 2], ["work", 0]],
+    [["work"], ["work"]],
+    [["basics", "location"], ["basics"]],
+    [["basics", "profiles", 1], ["basics", "profiles", 1]],
+  ])("finds the entry of %j", (path, entry) => {
+    expect(entryPathOf(path)).toEqual(entry);
+  });
+});
+
+describe("pathWithout", () => {
+  it("follows the entries after the removed one", () => {
+    expect(pathWithout(["work", 3, "highlights", 1], ["work", 1])).toEqual(["work", 2, "highlights", 1]);
+    for (const path of [["work", 0], ["skills", 3], ["work"], ["basics"]]) {
+      expect(pathWithout(path, ["work", 1])).toBe(path);
+    }
+  });
+});
+
+describe("moveEntry", () => {
+  it("moves among the entries that show together", () => {
+    expect(names(moveEntry(content, ofAcme, 1, 1))).toEqual([
+      "Own 1",
+      "Acme 2",
+      "Own 2",
+      "Acme 1",
+    ]);
+    expect(movedIndex(content, ofAcme, 1, 1)).toBe(3);
+  });
+
+  it("stays at the ends", () => {
+    expect(moveEntry(content, own, 0, -1)).toBe(content);
+    expect(movedIndex(content, own, 2, 1)).toBeUndefined();
+    expect(movedIndex(content, own, 1, 1)).toBeUndefined();
+  });
+});
+
+describe("addEntry", () => {
+  it("adds after an entry or to the end", () => {
+    const below = addEntry(content, { path: ["work"] }, 0);
+    expect(below.index).toBe(1);
+    expect(below.content.work?.map((item) => item.name)).toEqual(["Acme", undefined, "Beta"]);
+    expect(below.content.work?.[1]?.id).toMatch(/^[a-z0-9]{10}$/);
+    expect(addEntry(content, own).index).toBe(4);
+    expect(addEntry({}, { path: ["skills"] })).toEqual({ content: { skills: [{}] }, index: 0 });
+    expect(addEntry({}, { path: ["basics", "profiles"] }).content).toEqual({
+      basics: { profiles: [{}] },
+    });
+  });
+
+  it("links a project to its work entry", () => {
+    const link = { workId: "a", entity: "Acme" };
+    const below = addEntry(content, ofAcme, 1);
+    expect(below.index).toBe(2);
+    expect(below.content.projects?.[2]).toEqual(link);
+    const last = addEntry(content, ofAcme);
+    expect(last.index).toBe(4);
+    expect(last.content.projects?.[4]).toEqual(link);
+  });
+
+  it("knows the limit of the API", () => {
+    expect(canAdd(content, own)).toBe(true);
+    const full = { projects: Array.from({ length: 10_000 }, () => ({})) } as JsonResume;
+    expect(canAdd(full, ofAcme)).toBe(false);
+  });
+});
+
+describe("removeEntry and restoreEntry", () => {
+  it("undo each other", () => {
+    const removed = removeEntry(content, own, 2);
+    expect(names(removed)).toEqual(["Own 1", "Acme 1", "Acme 2"]);
+    expect(restoreEntry(removed, own, 2, content.projects?.[2])).toEqual(content);
+  });
+
+  it("drop an empty list and bring it back", () => {
+    const one = { skills: [{ name: "Go" }] } as JsonResume;
+    const removed = removeEntry(one, { path: ["skills"] }, 0);
+    expect(removed.skills).toBeUndefined();
+    expect(restoreEntry(removed, { path: ["skills"] }, 0, { name: "Go" })).toEqual(one);
+  });
+});
+
+describe("isBlankEntry", () => {
+  it("does not count the links of a new entry", () => {
+    const added = addEntry(content, ofAcme);
+    expect(isBlankEntry(added.content, ofAcme, added.index)).toBe(true);
+    expect(isBlankEntry(content, ofAcme, 1)).toBe(false);
+    expect(isBlankEntry({ work: [{ id: "a", name: " ", highlights: [""] }] } as JsonResume, { path: ["work"] }, 0)).toBe(true);
+    const withProject = addEntry({ work: [{ id: "a" }] } as JsonResume, ofAcme).content;
+    expect(isBlankEntry(withProject, { path: ["work"] }, 0)).toBe(false);
+    expect(isBlankEntry({ projects: [{ entity: "Acme" }] } as JsonResume, own, 0)).toBe(false);
+  });
+});

@@ -90,6 +90,11 @@ The mode "Page" of the profile editor (`features/page-editor`, `?view=page`), it
   out in `EditOverlay`, over the iframe. Put no controls into the page: they would move its page breaks.
 - The page is not trusted: `targetOf` turns a mark into fields the editor knows, or into nothing.
 - Send the document **as it is**, never through `cleanResume`: the paths count blank items of a list too.
-- The page may be a moment older than the document: `samePlace` refuses a click whose lists have changed since.
+- The page may be a moment older than the document: `samePlace` refuses a click whose lists have changed or
+  were reordered since.
+- Entries are added, moved and removed through `useEntryActions` and `model/entries.ts`, which keep the projects of a
+  company among themselves. The same buttons stand over the entry under the mouse and in its form, as touch has no hover.
+- A new entry that is left blank goes away when its form closes, and the paths after it move up (`pathWithout`). Most
+  templates do not show a blank entry, so its form stands at a place given by us until the page has it.
 - The small forms are made of the fields of the form (`ItemFields`). A new field of a section goes into its definition, and
   both modes have it.

@@ -112,13 +112,18 @@ export function targetOf(
 
 /**
  * Whether a path leads to the same place in both documents: no list on its
- * way got longer or shorter. The page on the screen may be a moment older than the document,
+ * way got longer, shorter or another order. The page on the screen may be a moment older than the document,
  * and a click on it must not change the neighbour of what was clicked.
  */
 export function samePlace(shown: unknown, content: unknown, path: Path): boolean {
   return path.every((part, index) => {
     if (typeof part !== "number") return true;
     const [before, now] = [shown, content].map((root) => getAt(root, path.slice(0, index)));
-    return Array.isArray(before) && Array.isArray(now) && before.length === now.length;
+    if (!Array.isArray(before) || !Array.isArray(now) || before.length !== now.length) return false;
+    const item = JSON.stringify(before[part]);
+    // What stood here was changed, unless it stands somewhere else now
+    return (
+      JSON.stringify(now[part]) === item || !now.some((other) => JSON.stringify(other) === item)
+    );
   });
 }
