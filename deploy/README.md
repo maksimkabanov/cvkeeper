@@ -277,7 +277,7 @@ Without `GITHUB_DEPLOY_TOKEN` nothing is reported; if GitHub does not answer, th
 
 When the token expires, deploys go on and the log says `could not report the deploy to GitHub`: put a new one in `.env`.
 
-**An email about a failure.** `.github/workflows/deploy-failed.yml` fails when a deploy does, and GitHub then writes to
+**An email about a failure.** `.github/workflows/deploy-status.yml` fails when a deploy does, and GitHub then writes to
 the owner of the token (Settings > Notifications > Actions).
 
 **Missing variables.** Before it moves to a commit, the deployer compares `deploy/.env` with what the commit's compose
