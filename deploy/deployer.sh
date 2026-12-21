@@ -1,9 +1,9 @@
 #!/bin/sh
 # Entry point of the deployer service (deploy/docker-compose.yml). Every DEPLOY_INTERVAL seconds it
 # fast-forwards this checkout to origin/main, pulls the images and updates every service whose image or
-# configuration changed. It leaves itself out: after a change to the deployer service run
-# `docker compose up -d deployer` by hand. A change to this script takes effect on its own: the deployer
-# restarts it once the checkout has the new version.
+# configuration changed, by a commit or by an edit of .env. It leaves itself out: after a change to the deployer
+# service run `docker compose up -d --no-deps deployer` by hand. A change to this script takes effect on its own: the
+# deployer restarts it once the checkout has the new version.
 #
 # The checkout moves to a commit only once CI has pushed that commit's images (`sha-<commit>`), and the
 # services run exactly those images, so the compose file and the images always come from the same commit.
@@ -309,6 +309,8 @@ while true; do
     images=$(docker compose config --images | sort -u)
     # shellcheck disable=SC2086
     current="$(git -C .. rev-parse HEAD) $(docker image inspect --format '{{.Id}}' $images | tr '\n' ' ')"
+    # The configuration of every service with the values of .env filled in, so an edit of .env is a change too
+    current="$current $(docker compose config --hash '*' | sort | tr '\n' ' ')"
     # A version that failed is tried again only after retry_rounds rounds, or as soon as something changes
     if [ "$current" = "$failed" ] && [ "$skipped" -lt "$retry_rounds" ]; then
       skipped=$((skipped + 1))

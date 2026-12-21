@@ -144,6 +144,8 @@ This repository (`cvkeeper`) is a Turborepo monorepo managed with `pnpm`.
   old one and the old one stops once the new one is healthy. So every app service has a healthcheck in
   `deploy/docker-compose.yml` (a new service needs one too), and a migration must work with the previous release's
   code: add in one release, drop in a later one.
+- Never run, or tell the user to run, `docker compose up` on the production server: it recreates the database and may
+  start an old image (`deploy/README.md`, Day to day). An edit of `deploy/.env` is applied by the deployer.
 - UptimeRobot watches production from outside through the gateway (`deploy/README.md`, Uptime monitoring): the site,
   `/workplace/`, `/api/health` of `api` (503 when its database does not answer) and `/api/auth/health`,
   `/api/render/health`. These routes answer with `Cache-Control: no-store` and no data. A new service gets such a route

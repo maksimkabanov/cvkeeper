@@ -221,8 +221,7 @@ both keys are set it is off and anyone can sign up.
 
 1. In the Cloudflare dashboard open Turnstile > **Add widget**: hostname `cvkeeper.maxkab.com`, mode **Managed**.
 2. In `deploy/.env` set `TURNSTILE_SITE_KEY=` and `TURNSTILE_SECRET_KEY=` to the keys it shows. With only one of them
-   `auth` does not start.
-3. `docker compose up -d auth`.
+   `auth` does not start, so save them together. The deployer applies them within a minute.
 
 The form asks `auth` for the site key, so no image has to be rebuilt. If `auth` cannot reach Cloudflare or the secret
 key is wrong, it lets sign-ups through and logs `Captcha not checked`.
@@ -335,7 +334,7 @@ Set up once:
 4. Optionally **Status pages > New status page** with these monitors, to give visitors a link. The free one has no
    custom domain or design. It shows only the names of the monitors, so keep them as plain as above.
 5. Check that alerts arrive: stop one service for a little over 5 minutes with `docker compose stop renderer` (in
-   `~/cvkeeper-deploy/deploy`), wait for the email, then `docker compose up -d renderer` and wait for the second.
+   `~/cvkeeper-deploy/deploy`), wait for the email, then `docker compose start renderer` and wait for the second.
 
 During a deploy the old container answers until the new one is healthy, so a deploy does not set the monitors off. A
 server that restarts does, and should.
@@ -377,7 +376,7 @@ Set up once:
    OFFSITE_PING_URL=https://hc-ping.com/<uuid>
    ```
 
-7. `docker compose up -d --no-deps offsite`, then `docker compose logs offsite`: four lines say `stored`.
+7. The deployer applies them within a minute. Then `docker compose logs offsite`: four lines say `stored`.
 8. Run the check below.
 
 **Check that the copies can be restored**, after the setup and every few months. It restores the newest ones into a
@@ -406,9 +405,12 @@ Run these in `~/cvkeeper-deploy/deploy`:
 - Status: `docker compose ps`; logs: `docker compose logs -f <service>`.
 - Roll back: set `IMAGE_TAG=sha-<commit>` in `.env`; the deployer applies it within a minute. While it is set the
   checkout follows `origin/main` without waiting for images. Remove it to follow `main` again.
-- By hand, outside the deployer, `docker compose up` runs the `:main` images; the deployer moves the services back to
-  the `sha-<commit>` images of its checkout (a rolling update) on its next deploy.
-- After a change to the `deployer` service itself: `docker compose up -d deployer` (it never recreates itself).
+- Change a setting: edit `.env`; the deployer applies it within a minute to the services that use it.
+- **Do not run `docker compose up` for the other services by hand**, not even for one of them: it runs the `:main` image
+  that was pulled last, which may be an old one, and recreates `postgres` and `mail` too, as the host's version of
+  compose hashes their configuration differently from the deployer's. The database is then away for some seconds, and
+  the service stays on the old image until the next deploy. To start what you stopped, use `docker compose start`.
+- After a change to the `deployer` service itself: `docker compose up -d --no-deps deployer` (it never recreates itself).
   A change to `deployer.sh` needs nothing: the deployer restarts the script once its checkout has the new version.
 - Restore a dump, e.g. of the api database. It goes into an empty database, so the current one is dropped: make sure
   the dump is good first (`deploy/restore-check.sh` does that for an off-site copy).
@@ -418,7 +420,7 @@ Run these in `~/cvkeeper-deploy/deploy`:
   docker compose exec -T postgres dropdb -U cvkeeper --force cvkeeper_api
   docker compose exec -T postgres createdb -U cvkeeper cvkeeper_api
   gunzip -c backups/last/cvkeeper_api-latest.sql.gz | docker compose exec -T postgres psql -U cvkeeper -d cvkeeper_api -v ON_ERROR_STOP=1
-  docker compose up -d
+  docker compose start backup auth api deployer
   ```
 
   A dump also brings back the accounts deleted after it was made. Save their ids from the api database **before**
