@@ -4,7 +4,6 @@ import { Alert, Badge, Button, Center, Group, Loader, Stack, Table, Text, TextIn
 import { useDebouncedValue } from "@mantine/hooks";
 import { Search } from "lucide-react";
 import { AuthService } from "@repo/api-client";
-import { AdminLinks } from "../features/admin/admin-links";
 import { statusOf } from "../features/profile-data/api";
 import { usePageTitle } from "../features/page-title/use-page-title";
 import { useInfiniteList, type FetchPage } from "../features/lists/infinite-list";
@@ -57,7 +56,6 @@ export default function AdminUsersPage() {
               : "\u00a0"}
           </Text>
         </div>
-        <AdminLinks />
         <TextInput
           w={{ base: "100%", sm: 320 }}
           leftSection={<Search size={16} />}

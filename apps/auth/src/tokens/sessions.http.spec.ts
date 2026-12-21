@@ -86,7 +86,30 @@ describe('Sessions', () => {
 });
 
 describe('Requests of a signed-in user', () => {
-  const { get, login, addUser } = useAuthApp();
+  const { get, login, addUser, fake } = useAuthApp();
+
+  it('tells only an admin about being one', async () => {
+    const user = await addUser('role@example.com');
+    const cookies = cookiesOf(
+      await login('role@example.com', PASSWORD).expect(200),
+    );
+    const me = async () =>
+      (await get('me').set('Cookie', cookies).expect(200)).body as object;
+
+    expect(Object.keys(await me()).sort()).toEqual([
+      'createdAt',
+      'email',
+      'emailVerified',
+      'id',
+      'name',
+      'updatedAt',
+    ]);
+
+    fake.user.rows.find((row) => row.id === user.id)!.role = 'ADMIN';
+    const admin = await me();
+    expect(admin).toMatchObject({ admin: true });
+    expect(admin).not.toHaveProperty('role');
+  });
 
   it('are limited per user, with the seconds to wait', async () => {
     await addUser('busy@example.com');

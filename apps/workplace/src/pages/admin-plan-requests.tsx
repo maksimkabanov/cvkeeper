@@ -1,8 +1,7 @@
 import { useCallback, useState } from "react";
 import { Navigate } from "react-router-dom";
-import { Alert, Button, Center, Group, Loader, Stack, Table, Text, Title } from "@mantine/core";
+import { Alert, Button, Center, Loader, Stack, Table, Text, Title } from "@mantine/core";
 import { AuthService } from "@repo/api-client";
-import { AdminLinks } from "../features/admin/admin-links";
 import { useInfiniteList, type FetchPage } from "../features/lists/infinite-list";
 import { LoadMore } from "../features/lists/load-more";
 import { usePageTitle } from "../features/page-title/use-page-title";
@@ -39,16 +38,13 @@ export default function AdminPlanRequestsPage() {
 
   return (
     <Stack gap="lg" maw={1100}>
-      <Group justify="space-between" align="flex-end" gap="md">
-        <div>
-          <Title order={2}>{tr("admin.planRequests.title")}</Title>
-          <Text c="dimmed" mt={4}>
-            {totals?.map(({ plan, count }) => `${tr(`plans.${plan}.name`)}: ${count}`).join(" · ") ??
-              "\u00a0"}
-          </Text>
-        </div>
-        <AdminLinks />
-      </Group>
+      <div>
+        <Title order={2}>{tr("admin.planRequests.title")}</Title>
+        <Text c="dimmed" mt={4}>
+          {totals?.map(({ plan, count }) => `${tr(`plans.${plan}.name`)}: ${count}`).join(" · ") ??
+            "\u00a0"}
+        </Text>
+      </div>
 
       {list.failed && requests === undefined ? (
         <Alert color="red" title={tr("admin.planRequests.loadFailed")}>

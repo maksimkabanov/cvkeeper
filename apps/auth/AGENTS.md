@@ -47,7 +47,8 @@ lifetimes are constants next to the code that applies them (`token-lifetimes.ts`
 
 - `User.role` is given only by hand in the database (`deploy/README.md`). An admin route takes
   `@UseGuards(CommonJwtAuthGuard, AdminGuard)` (`src/admin`); the guard reads the role from the database on every request,
-  not from the token, so taking it away works at once. The role is never sent in an answer about the account.
+  not from the token, so taking it away works at once. The role is never sent in an answer about the
+  account; only `GET /api/auth/me` of an admin has `admin: true`, for the menu of the workplace, and nobody else's has the field.
 - The admin sees only accounts that are not deleted, and only what `AdminUserDto` lists.
 - A list for the admin is paged with `admin/paging.ts`.
 

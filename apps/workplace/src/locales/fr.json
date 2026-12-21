@@ -677,6 +677,7 @@
     "close": "Fermer"
   },
   "admin": {
+    "menu": "Administration",
     "users": {
       "title": "Comptes",
       "total": "Comptes au total : {count}",

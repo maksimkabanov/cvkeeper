@@ -421,13 +421,28 @@ export class AuthService {
         });
     }
     /**
+     * The account of the session
      * @returns any
      * @throws ApiError
      */
-    public static authControllerMe(): CancelablePromise<any> {
+    public static authControllerMe(): CancelablePromise<{
+        id: string;
+        name: string;
+        emailVerified?: string;
+        createdAt: string;
+        updatedAt: string;
+        email: string;
+        /**
+         * Only in the answer to an admin: shows the menu of the admin pages. Access is checked by each admin route.
+         */
+        admin?: boolean;
+    }> {
         return __request(OpenAPI, {
             method: 'GET',
             url: '/api/auth/me',
+            errors: {
+                401: `Not signed in`,
+            },
         });
     }
     /**

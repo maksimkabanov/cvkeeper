@@ -170,7 +170,7 @@ function hashToken(token: string): string {
 }
 
 /** What a client may see of the account. */
-function cleanUser({
+export function cleanUser({
   id,
   name,
   email,

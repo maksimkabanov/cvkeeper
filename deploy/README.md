@@ -447,7 +447,7 @@ Run these in `~/cvkeeper-deploy/deploy`:
   ```
 - Make an account an admin, who can open the list of accounts at `/workplace/admin/users`, the requests for paid
   plans at `/workplace/admin/plan-requests` and what users wrote with the feedback button at `/workplace/admin/feedback`
-  (no menu leads there). The role is read on every request, so `'USER'` takes it away at once.
+  (all in the menu, which only an admin gets). The role is read on every request, so `'USER'` takes it away at once.
 
   ```bash
   docker compose exec -T postgres psql -U cvkeeper -d cvkeeper_auth -c "UPDATE \"User\" SET role = 'ADMIN' WHERE email = 'you@example.com'"

@@ -3,7 +3,6 @@ import { Navigate } from "react-router-dom";
 import { Alert, Anchor, Badge, Button, Card, Center, Group, Loader, SegmentedControl, Stack, Text, Title } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { AuthService } from "@repo/api-client";
-import { AdminLinks } from "../features/admin/admin-links";
 import { useInfiniteList, type FetchPage } from "../features/lists/infinite-list";
 import { LoadMore } from "../features/lists/load-more";
 import { usePageTitle } from "../features/page-title/use-page-title";
@@ -67,15 +66,12 @@ export default function AdminFeedbackPage() {
 
   return (
     <Stack gap="lg" maw={900}>
-      <Group justify="space-between" align="flex-end" gap="md">
-        <div>
-          <Title order={2}>{tr("admin.feedback.title")}</Title>
-          <Text c="dimmed" mt={4}>
-            {open === undefined ? "\u00a0" : tr("admin.feedback.openCount", { count: open })}
-          </Text>
-        </div>
-        <AdminLinks />
-      </Group>
+      <div>
+        <Title order={2}>{tr("admin.feedback.title")}</Title>
+        <Text c="dimmed" mt={4}>
+          {open === undefined ? "\u00a0" : tr("admin.feedback.openCount", { count: open })}
+        </Text>
+      </div>
       <SegmentedControl
         w="fit-content"
         value={state}

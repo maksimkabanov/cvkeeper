@@ -17,8 +17,9 @@ holds only what is easy to break without noticing; how a feature works is in the
 - Lists of api records use `useInfiniteList` and `LoadMore`. Their items are summaries: load the whole record by id where
   it is needed, and after a change update the shown items with `update` instead of loading the list again.
 
-- Admin pages (`pages/admin-*.tsx`) are routes loaded with `lazy`, with no menu item; the server decides who sees them,
-  and a 403 sends the user to the profiles as an unknown address does. A new one goes into `AdminLinks`.
+- Admin pages (`pages/admin-*.tsx`) are routes loaded with `lazy`, with menu items in `features/admin/admin-nav.tsx`, a chunk
+  only an admin downloads (`useAuth().isAdmin`): never put them into the shell. The server decides who sees the pages,
+  and a 403 sends the user to the profiles as an unknown address does. A new one goes into `ITEMS` there.
 - The feedback button (`features/feedback`) sits over the bottom right corner of every page: keep controls out of it (the
   sticky bar of `profile-replace.tsx` leaves it room). `feedbackPageOf` sends the page without ids and without anything
   typed: a new query parameter goes into `SHOWN` only when it names a part of the page.

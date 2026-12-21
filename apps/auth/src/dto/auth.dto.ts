@@ -1,4 +1,9 @@
-import { ApiProperty, ApiPropertyOptional, PickType } from '@nestjs/swagger';
+import {
+  ApiProperty,
+  ApiPropertyOptional,
+  OmitType,
+  PickType,
+} from '@nestjs/swagger';
 import {
   IsBoolean,
   IsEmail,
@@ -220,6 +225,23 @@ export class AccountDto extends PickType(User, [
   'createdAt',
   'updatedAt',
 ] as const) {}
+
+/** The account of the session, as `GET /api/auth/me` answers: `CurrentAccount`. */
+export class CurrentAccountDto extends OmitType(AccountDto, [
+  'email',
+] as const) {
+  /** Only a deleted account has none, and that one has no session. */
+  @ApiProperty({ type: String })
+  email!: string;
+
+  @ApiPropertyOptional({
+    type: Boolean,
+    enum: [true],
+    description:
+      'Only in the answer to an admin: shows the menu of the admin pages. Access is checked by each admin route.',
+  })
+  admin?: true;
+}
 
 export class LoginResult {
   @ApiProperty({ type: () => AccountDto })

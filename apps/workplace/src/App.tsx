@@ -44,7 +44,7 @@ export function App() {
           <Route path="resumes/:id" element={<ResumeEditorPage />} />
           <Route path="templates" element={<TemplatesPage />} />
           <Route path="account" element={<AccountPage />} />
-          {/* No menu item: an admin opens them by their address */}
+          {/* Their menu items are in `AdminNav`, which only an admin downloads */}
           <Route element={<AdminPages />}>
             <Route path="admin/users" element={<AdminUsersPage />} />
             <Route path="admin/plan-requests" element={<AdminPlanRequestsPage />} />

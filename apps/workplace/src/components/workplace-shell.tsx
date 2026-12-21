@@ -1,4 +1,4 @@
-import React from "react";
+import React, { lazy, Suspense } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { cn } from "@repo/ui/lib/utils";
 import {
@@ -9,10 +9,19 @@ import {
   Settings,
 } from "lucide-react";
 import { AuthGuard, useAuth } from "./auth-guard";
+import { NavLink } from "./nav-link";
 import { useTranslation } from "@repo/i18n";
 import { APP_VERSION } from "../app-version";
 import { FeedbackButton } from "../features/feedback/feedback-button";
 import { mayLeave } from "../features/unsaved/ask-to-leave";
+
+/**
+ * Downloaded and rendered only for an admin, so it never flashes for the others.
+ * If it does not load, the page works without it.
+ */
+const AdminNav = lazy(() =>
+  import("../features/admin/admin-nav").catch(() => ({ default: () => null })),
+);
 
 type WorkplaceShellProps = {
   children: React.ReactNode;
@@ -97,7 +106,7 @@ function AccountLink({
 
 function WorkplaceLayout({ children }: WorkplaceShellProps) {
   const { t } = useTranslation();
-  const location = useLocation();
+  const { isAdmin } = useAuth();
 
   const navItems = [
     {
@@ -134,32 +143,22 @@ function WorkplaceLayout({ children }: WorkplaceShellProps) {
 
         {/* Phones: the two sections side by side; wider screens: a column */}
         <nav className="grid grid-cols-2 gap-1 p-2 md:flex md:flex-col">
-          {navItems.map((item) => {
-            const isActive = location.pathname.startsWith(item.route);
-
-            return (
-              <Link
-                key={item.route}
-                to={item.route}
-                aria-current={isActive ? "page" : undefined}
-                className={cn(
-                  "flex min-w-0 flex-col items-center gap-1 rounded-lg px-1 py-1.5 text-xs transition-colors md:flex-row md:gap-2 md:px-3 md:py-2 md:text-sm",
-                  isActive
-                    ? "bg-primary text-primary-foreground"
-                    : "text-muted-foreground hover:bg-muted hover:text-foreground",
-                )}
-              >
-                <item.icon className="size-4 shrink-0" />
-                <span className="max-w-full truncate">{item.label}</span>
-              </Link>
-            );
-          })}
+          {navItems.map((item) => (
+            <NavLink key={item.route} to={item.route} label={item.label} icon={item.icon} />
+          ))}
         </nav>
 
         <div className="hidden space-y-2 p-4 md:block">
           <AccountLink className="w-full" />
           <LogoutButton className="w-full" />
         </div>
+
+        {/* Below the rest, so nothing moves when it appears */}
+        {isAdmin && (
+          <Suspense fallback={null}>
+            <AdminNav />
+          </Suspense>
+        )}
 
         <p className="mt-auto hidden px-7 pb-4 text-xs text-muted-foreground md:block">
           {APP_VERSION}
