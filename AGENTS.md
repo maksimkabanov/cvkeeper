@@ -145,7 +145,10 @@ This repository (`cvkeeper`) is a Turborepo monorepo managed with `pnpm`.
   `deploy/docker-compose.yml` (a new service needs one too), and a migration must work with the previous release's
   code: add in one release, drop in a later one.
 - Never run, or tell the user to run, `docker compose up` on the production server: it recreates the database and may
-  start an old image (`deploy/README.md`, Day to day). An edit of `deploy/.env` is applied by the deployer.
+  start an old image (`deploy/README.md`, Day to day). An edit of `deploy/.env` is applied by the deployer. The default
+  of `IMAGE_TAG` in `deploy/docker-compose.yml` is a tag that does not exist, so that such an `up` fails: keep it.
+- Images of others in `deploy/docker-compose.yml` are pinned by digest (`name:tag@sha256:...`), or a new push of the tag
+  would restart the database unasked; `pnpm test:deploy` checks it.
 - UptimeRobot watches production from outside through the gateway (`deploy/README.md`, Uptime monitoring): the site,
   `/workplace/`, `/api/health` of `api` (503 when its database does not answer) and `/api/auth/health`,
   `/api/render/health`. These routes answer with `Cache-Control: no-store` and no data. A new service gets such a route

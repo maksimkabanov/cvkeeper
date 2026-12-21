@@ -53,7 +53,7 @@ restore() {
   docker exec "$postgres" createdb -U "$user" "$database"
   # The key goes through a pipe only: never into a file or a command line
   printf '%s\n' "$key" |
-    docker compose run --rm --no-deps -T -v "$work:/work:ro" offsite age --decrypt --identity - /work/copy.age |
+    IMAGE_TAG=main docker compose run --rm --no-deps -T -v "$work:/work:ro" offsite age --decrypt --identity - /work/copy.age |
     gzip -dc |
     docker exec -i "$postgres" psql -q -U "$user" -d "$database" -v ON_ERROR_STOP=1 >/dev/null
 

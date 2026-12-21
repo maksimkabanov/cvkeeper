@@ -51,7 +51,7 @@ if [ ! -f .env ]; then
     echo "GITHUB_DEPLOY_TOKEN="
     echo
     echo "# Optional: pin every app image to one build, e.g. sha-<commit>, to roll back"
-    echo "# IMAGE_TAG=main"
+    echo "# IMAGE_TAG=sha-"
   } > .env
   echo "Wrote $(pwd)/.env with new secrets."
 fi
@@ -65,6 +65,10 @@ if ! grep -Eq '^SMTP_PASS=.+' .env; then
   echo "Put the Resend API key into $(pwd)/.env (SMTP_PASS=...), then run this script again."
   exit 1
 fi
+
+# The compose file has no usable default, so that nobody starts the stack by hand later; the deployer takes over from here
+IMAGE_TAG=$(sed -n 's/^IMAGE_TAG=//p' .env | tail -n 1)
+export IMAGE_TAG="${IMAGE_TAG:-main}"
 
 mkdir -p backups
 docker compose pull
