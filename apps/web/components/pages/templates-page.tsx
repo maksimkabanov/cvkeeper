@@ -31,6 +31,7 @@ export function TemplatesPage({ locale }: { locale: Locale }) {
             {...templates.items[template]}
             initialColor={INITIAL_COLORS[template]}
             colorLabel={templates.choose}
+            createLabel={templates.create}
             colorNames={home.demo.colors}
             imageAlt={home.hero.imageAlt.replace(
               "{template}",
@@ -40,7 +41,7 @@ export function TemplatesPage({ locale }: { locale: Locale }) {
         ))}
       </div>
       <section className="border-t border-border">
-        <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
+        <div className="mx-auto max-w-6xl px-4 py-12 sm:py-16 sm:px-6">
           <h2 className="text-3xl font-semibold tracking-[-0.03em]">
             {templates.common.title}
           </h2>

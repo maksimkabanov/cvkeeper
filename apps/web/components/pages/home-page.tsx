@@ -5,12 +5,14 @@ import { resources } from "../../lib/i18n";
 import { CallToAction } from "../call-to-action";
 import { FaqList } from "../faq-list";
 import { Features } from "../home/features";
+import { EditOnPage } from "../home/edit-on-page";
 import { Hero } from "../home/hero";
-import { Steps } from "../home/steps";
+import { PdfImport } from "../home/pdf-import";
 import { TemplateDemo } from "../home/template-demo";
+import { Versions } from "../home/versions";
 
 /** How many of the questions the home page shows. */
-const FAQ_COUNT = 5;
+const FAQ_COUNT = 4;
 
 export function HomePage({ locale }: { locale: Locale }) {
   const { home, templates, faq } = resources[locale];
@@ -19,6 +21,8 @@ export function HomePage({ locale }: { locale: Locale }) {
   return (
     <>
       <Hero locale={locale} />
+      <PdfImport locale={locale} />
+      <EditOnPage locale={locale} />
       <TemplateDemo
         locale={locale}
         texts={home.demo}
@@ -29,46 +33,46 @@ export function HomePage({ locale }: { locale: Locale }) {
         }}
         imageAlt={home.hero.imageAlt}
       />
-      <Steps locale={locale} />
+      <Versions locale={locale} />
       <Features locale={locale} />
 
       <section className="bg-pine text-white">
-        <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-28">
-          <div className="grid gap-x-16 gap-y-6 lg:grid-cols-2">
-            <h2 className="text-3xl font-semibold tracking-[-0.03em] sm:text-5xl">
+        <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-10 gap-y-3">
+            <h2 className="text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">
               {home.data.title}
             </h2>
-            <div className="text-lg leading-relaxed text-white/75">
-              <p>{home.data.text}</p>
-              <Link
-                href={getLocalizedHref("privacy", locale)}
-                className="mt-4 inline-block font-medium text-white underline decoration-white/40 underline-offset-4 hover:decoration-white"
-              >
-                {home.data.link}
-              </Link>
-            </div>
+            <Link
+              href={getLocalizedHref("privacy", locale)}
+              className="font-medium underline decoration-white/40 underline-offset-4 hover:decoration-white"
+            >
+              {home.data.link}
+            </Link>
           </div>
-          <dl className="mt-16 grid gap-10 md:grid-cols-3">
+          <dl className="mt-8 grid gap-6 md:grid-cols-3 md:gap-10">
             {home.data.items.map(({ title, text }) => (
-              <div key={title} className="border-t border-white/20 pt-6">
+              <div key={title} className="border-t border-white/20 pt-4">
                 <dt className="text-xl font-semibold tracking-tight">
                   {title}
                 </dt>
-                <dd className="mt-2 leading-relaxed text-white/75">{text}</dd>
+                <dd className="mt-1.5 leading-relaxed text-white/75">{text}</dd>
               </div>
             ))}
           </dl>
         </div>
       </section>
 
-      <section className="mx-auto grid max-w-6xl gap-10 px-4 py-20 sm:px-6 sm:py-28 lg:grid-cols-[1fr_2fr]">
+      <section
+        id="faq"
+        className="mx-auto grid max-w-6xl gap-6 px-4 py-10 sm:px-6 sm:py-14 lg:grid-cols-[1fr_2fr] lg:gap-10"
+      >
         <div>
           <h2 className="text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">
             {home.faq.title}
           </h2>
           <Link
             href={getLocalizedHref("faq", locale)}
-            className="mt-4 inline-block font-medium text-primary underline underline-offset-4"
+            className="mt-3 inline-block font-medium text-primary underline underline-offset-4"
           >
             {home.faq.more}
           </Link>

@@ -39,18 +39,49 @@
     "hero": {
       "title": "Una carrera.",
       "titleAccent": "Un currículum para cada oferta.",
-      "subtitle": "Escribe tu experiencia una vez. Haz una copia para cada puesto, elige una plantilla y descarga un PDF con las mismas páginas que viste en pantalla.",
-      "secondary": "Ver las plantillas",
-      "pdf": {
-        "question": "¿Ya tienes un currículum en PDF?",
-        "link": "Rellena tu perfil a partir de él"
-      },
-      "note": "Gratis. Exporta tus datos o bórralos cuando quieras.",
-      "imageAlt": "El mismo currículum en la plantilla {template}"
+      "subtitle": "Sube tu currículum antiguo o rellena un perfil una vez. Después, una versión nueva para una oferta lleva minutos.",
+      "secondary": "Subir un PDF",
+      "note": "Gratis y sin tarjeta.",
+      "imageAlt": "El mismo currículum en la plantilla {template}",
+      "facts": {
+        "pdf": "Se rellena desde tu PDF",
+        "editing": "Edita en la propia página",
+        "templates": "3 plantillas, 3 idiomas",
+        "free": "Gratis, sin tarjeta"
+      }
+    },
+    "pdf": {
+      "title": "Tu PDF antiguo se convierte en un perfil",
+      "text": "No vuelvas a teclear tu carrera. La IA lee el archivo y rellena los campos, normalmente en 10–20 segundos.",
+      "points": [
+        "Trabajos, proyectos, habilidades y estudios, cada uno en su sitio",
+        "Tú revisas el resultado: la IA puede equivocarse",
+        "El archivo se borra en cuanto se lee"
+      ],
+      "limit": "3 archivos cada 30 días, de hasta unas 10 páginas",
+      "file": "CV_final_2.pdf",
+      "mock": {
+        "position": "Puesto",
+        "positionValue": "Frontend sénior",
+        "company": "Empresa",
+        "period": "Periodo",
+        "periodValue": "abr 2021 – actualidad"
+      }
+    },
+    "editing": {
+      "title": "Haz clic en la página. Cambia el texto.",
+      "text": "Ves tu currículum tal como se imprimirá. Haz clic en una línea, una fecha o una habilidad y se abren solo sus campos.",
+      "points": [
+        "La página cambia mientras escribes",
+        "Añade, mueve y quita trabajos ahí mismo",
+        "¿Prefieres un formulario? Está a un clic"
+      ],
+      "field": "Puesto",
+      "done": "Listo"
     },
     "demo": {
       "title": "Cambia el aspecto. El texto se queda.",
-      "text": "Son páginas reales de cvkeeper. Cambia la plantilla, el color y el idioma y mira qué le pasa al mismo currículum.",
+      "text": "Páginas reales de cvkeeper. Pruébalo: cambia la plantilla, el color y el idioma.",
       "template": "Plantilla",
       "color": "Color",
       "language": "Idioma",
@@ -63,37 +94,11 @@
         "slate": "Grafito"
       }
     },
-    "steps": {
-      "title": "De la página en blanco al PDF en tres pasos",
-      "items": [
-        {
-          "title": "Rellena tu perfil",
-          "text": "Trabajos, proyectos, habilidades, estudios: escríbelos tú o deja que la IA los rellene a partir del PDF que ya tienes. En ambos casos piensas en el contenido y no en la maquetación."
-        },
-        {
-          "title": "Elige una plantilla",
-          "text": "Ajusta el color, la foto, el estilo de las habilidades y el idioma. La vista previa muestra las páginas terminadas al momento."
-        },
-        {
-          "title": "Descarga el PDF",
-          "text": "En A4, listo para enviar o imprimir. La próxima vez cambias una línea del perfil y lo descargas de nuevo."
-        }
-      ],
-      "mock": {
-        "position": "Puesto",
-        "positionValue": "Frontend sénior",
-        "company": "Empresa",
-        "period": "Periodo",
-        "periodValue": "abr 2021 – actualidad",
-        "file": "Alex Morgan.pdf",
-        "pages": "A4, 2 páginas"
-      }
-    },
-    "features": {
-      "title": "Para quien se presenta a más de una oferta",
+    "versions": {
+      "title": "Una versión para cada oferta",
       "copies": {
-        "title": "Una copia para cada puesto",
-        "text": "Duplica un perfil y cambia el enfoque: uno para una empresa de producto, otro para liderar un equipo. Imprime cada copia con la plantilla que quieras.",
+        "title": "Copia y cambia el enfoque",
+        "text": "El original se queda como estaba.",
         "base": "Perfil principal",
         "variants": [
           "Empresa de producto",
@@ -101,58 +106,76 @@
           "Freelance"
         ]
       },
+      "groups": {
+        "title": "Las ofertas, en orden",
+        "text": "Agrupa los perfiles por oferta, puesto o nombre.",
+        "items": [
+          {
+            "name": "Northwind Analytics",
+            "profiles": [
+              "Líder de equipo",
+              "Frontend sénior"
+            ]
+          },
+          {
+            "name": "Lumen Health",
+            "profiles": [
+              "Frontend"
+            ]
+          }
+        ]
+      },
       "replace": {
         "title": "Corrige una palabra en todas partes",
-        "text": "Buscar y reemplazar funciona en varios perfiles y muestra cada cambio antes de guardarlo. Los enlaces, correos y fechas no se tocan.",
+        "text": "Busca y reemplaza en varios perfiles. Ves cada cambio antes de guardarlo.",
         "before": "React.js",
         "after": "React",
         "found": "12 coincidencias en 4 perfiles"
-      },
-      "projects": {
-        "title": "Proyectos dentro de cada trabajo",
-        "text": "Para quien trabajó con varios clientes en una misma empresa: cada proyecto tiene su papel, sus tecnologías y sus resultados.",
-        "company": "Harbor Systems",
-        "items": [
-          "Cita en oficina",
-          "Portal de pagos",
-          "CRM interno"
-        ]
-      },
-      "ats": {
-        "title": "Texto que las máquinas leen",
-        "text": "El PDF contiene texto real en el orden correcto, con comas entre habilidades y enlaces visibles, para que los sistemas de selección (ATS) puedan interpretarlo.",
-        "label": "Lo que ve un programa",
-        "lines": [
-          "Alex Morgan",
-          "Frontend sénior",
-          "Habilidades: React, TypeScript, Angular",
-          "Northwind Analytics, abr 2021 – actualidad"
-        ]
-      },
-      "pages": {
-        "title": "Páginas que se cortan donde deben",
-        "text": "Un proyecto no se parte si cabe en una página, y un párrafo pasa entero a la siguiente. Solo se divide, entre líneas, el que ocupa más de una página."
-      },
-      "json": {
-        "title": "Un formato abierto por dentro",
-        "text": "Los perfiles siguen JSON Resume, un estándar abierto. Importa un archivo que ya tengas, expórtalo de nuevo o edita el JSON a mano."
+      }
+    },
+    "features": {
+      "title": "De los detalles nos ocupamos nosotros",
+      "items": {
+        "ats": {
+          "title": "Legible para los ATS",
+          "text": "Texto real en el orden correcto y con enlaces visibles."
+        },
+        "pages": {
+          "title": "Páginas bien cortadas",
+          "text": "Un proyecto que cabe en una página no se parte en dos."
+        },
+        "preview": {
+          "title": "Un PDF sin sorpresas",
+          "text": "Tiene las mismas páginas que viste en pantalla."
+        },
+        "projects": {
+          "title": "Proyectos dentro del trabajo",
+          "text": "Cada uno con su papel, tecnologías y resultados."
+        },
+        "photo": {
+          "title": "Vale cualquier foto",
+          "text": "Incluso HEIC de un iPhone. La recortamos en un cuadrado."
+        },
+        "json": {
+          "title": "Un formato abierto",
+          "text": "Importa y exporta JSON Resume, o edítalo a mano."
+        }
       }
     },
     "data": {
       "title": "Tu currículum es tuyo",
-      "text": "Un currículum contiene tu teléfono, tu dirección y toda tu carrera. Lo tratamos como tal.",
       "items": [
         {
           "title": "Llévatelo contigo",
-          "text": "Exporta cualquier perfil como archivo JSON Resume, que otras herramientas pueden abrir."
+          "text": "Exporta cualquier perfil como archivo JSON Resume."
         },
         {
           "title": "Bórralo del todo",
-          "text": "Al borrar la cuenta se eliminan todos los perfiles y currículums. Hay un botón para ello, sin escribir a soporte."
+          "text": "Un botón elimina la cuenta con todos los perfiles y currículums."
         },
         {
           "title": "Sin publicidad a tu costa",
-          "text": "Tus currículums no se venden ni se muestran a reclutadores. Solo los envías tú."
+          "text": "Tus currículums no se venden ni se muestran a reclutadores."
         }
       ],
       "link": "Leer la política de privacidad"
@@ -168,8 +191,9 @@
   },
   "templates": {
     "title": "Tres plantillas, los mismos datos",
-    "intro": "Elige una ahora y cámbiala después: tu texto sigue en su sitio. Todas se imprimen en A4 y su texto lo leen los programas de selección.",
+    "intro": "Cámbiala cuando quieras: tu texto sigue en su sitio.",
     "choose": "Color",
+    "create": "Crear con esta plantilla",
     "items": {
       "classic": {
         "name": "Clásica",
@@ -211,26 +235,26 @@
   },
   "about": {
     "title": "Un currículum son datos. El diseño puede esperar.",
-    "intro": "Quizá conoces esta carpeta: CV_final.pdf, CV_final_2.pdf, CV_lead_NUEVO.pdf. Cambias de teléfono y hay que abrirlos todos. cvkeeper está hecho para acabar con eso.",
+    "intro": "Quizá conoces esta carpeta: CV_final.pdf, CV_final_2.pdf, CV_lead_NUEVO.pdf. cvkeeper está hecho para acabar con eso.",
     "blocks": [
       {
         "title": "Qué falla en un documento",
-        "text": "En un editor de texto, contenido y maquetación son una sola cosa. Añades una línea y se mueve la segunda página. ¿Quieres otro aspecto? Cópialo todo a mano. Al cabo de un año hay cinco archivos y nadie recuerda cuál es el bueno."
+        "text": "En un editor de texto, contenido y maquetación son una sola cosa. Añades una línea y se mueve la segunda página. Al cabo de un año hay cinco archivos y nadie recuerda cuál es el bueno."
       },
       {
         "title": "Qué hacemos distinto",
-        "text": "Tu experiencia vive en un perfil: campos sencillos sin formato. Una plantilla los convierte en páginas. Un currículum es un perfil visto con una plantilla, así que cuando cambia el perfil cambian también sus currículums."
+        "text": "Tu experiencia vive en un perfil, sin formato. Una plantilla la convierte en páginas. Cambias el perfil y cambian también sus currículums."
       },
       {
         "title": "Por qué un formato abierto",
-        "text": "Los perfiles se guardan en JSON Resume, un estándar público con herramientas hechas por mucha gente. Puedes llevarte tus datos cuando quieras, y eso nos mantiene honestos."
+        "text": "Los perfiles se guardan en JSON Resume, un estándar público. Puedes llevarte tus datos cuando quieras."
       }
     ],
     "principlesTitle": "A qué nos atenemos",
     "principles": [
       {
         "title": "Prometemos solo lo que funciona",
-        "text": "Este sitio describe el producto tal como es hoy. Las novedades aparecerán aquí cuando puedas usarlas."
+        "text": "Las novedades aparecen aquí cuando ya puedes usarlas."
       },
       {
         "title": "La vista previa es el resultado",
@@ -248,7 +272,7 @@
     "items": [
       {
         "question": "¿Es gratis?",
-        "answer": "Sí. Hoy todas las funciones son gratuitas y no hace falta tarjeta. Una cuenta puede tener hasta 10 perfiles. Preparamos planes de pago, pero aún no están a la venta: Plus por 3,99 € al mes (hasta 50 perfiles, 30 importaciones de PDF al mes y 20 PDF al día) y Plus con IA por 11,99 € (además, adaptación a una oferta, cambios y cartas de presentación), IVA incluido. Puedes solicitar uno en la página Cuenta: no cobramos nada y te escribiremos cuando esté disponible."
+        "answer": "Sí. Hoy todas las funciones son gratuitas y no hace falta tarjeta. Una cuenta puede tener hasta 10 perfiles y descargar 20 PDF cada 30 días. Preparamos planes de pago, pero aún no están a la venta: Plus por 3,99 € al mes (hasta 50 perfiles, 30 importaciones de PDF al mes y 20 PDF al día) y Plus con IA por 11,99 € (además, adaptación a una oferta, cambios y cartas de presentación), IVA incluido. Puedes solicitar uno en la página Cuenta: no cobramos nada y te escribiremos cuando esté disponible."
       },
       {
         "question": "¿Qué diferencia hay entre un perfil y un currículum?",
@@ -261,6 +285,10 @@
       {
         "question": "¿Puedo importar el currículum que ya tengo?",
         "answer": "Sí. Importa un PDF y la IA rellenará un perfil para que lo revises: tres archivos cada 30 días, de hasta unas 10 páginas cada uno. Un archivo JSON Resume se puede importar en cualquier momento. No leemos archivos de Word: guárdalos antes como PDF."
+      },
+      {
+        "question": "¿Puedo editar el currículum en su propia página?",
+        "answer": "Sí. Cambia el editor del perfil al modo Página: el currículum se ve tal como se imprimirá. Haz clic en un texto, una fecha o una etiqueta para cambiarlo; los botones junto a una entrada la añaden, mueven o quitan. El formulario con todos los campos sigue ahí, y ambos cambian el mismo perfil."
       },
       {
         "question": "¿Leerá el PDF un sistema de selección (ATS)?",

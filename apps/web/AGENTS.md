@@ -13,11 +13,15 @@ This version has breaking changes — APIs, conventions, and file structure may 
 - Pages get their language from the address (`app/[locale]`), and all of them are built ahead. Read texts as
   `resources[locale].home...` (typed); a client component gets only the texts it shows, as props, so the dictionaries stay
   out of the browser bundle.
+- The first screen of the home page must show that more follows: at 1440x800 and 375x812, in every language, the row of
+  facts under the hero is on screen without scrolling. Keep sections short: a heading, a sentence and a picture.
 - A new page goes into `SITE_PAGES` of `lib/site.ts` (sitemap and `hreflang`) and takes its metadata from `pageMetadata`.
 - Pictures of resumes are real pages: `pnpm --filter web capture:templates` draws them with the built renderer from
   `locales/sample-resume/*.json` into `assets/` (the sharing pictures too, with the hero's title). Run it after
   `pnpm build` when a template, a sample or the hero's title changes. `assets/templates/index.ts` is generated.
 - Import pictures from `assets/`: there is no `public/` folder, and the Docker image would not copy one.
+- `components/home/edit-on-page.tsx` puts a frame over the job title of the Highlight picture, in percent: check it after
+  drawing the pictures again.
 - "Create a resume" links to `/workplace?signup` (`signUpPath`), which opens the sign-up form of the workplace.
 
 ## Icon and link previews

@@ -86,16 +86,19 @@ export function TemplateDemo({
   const [language, setLanguage] = useState<Locale>(locale);
 
   return (
-    <section className="mx-auto grid max-w-6xl items-center gap-12 px-4 py-20 sm:px-6 sm:py-28 lg:grid-cols-2 lg:gap-20">
+    <section
+      id="templates"
+      className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-10 sm:px-6 sm:py-14 lg:grid-cols-2 lg:gap-20"
+    >
       <div>
-        <h2 className="text-3xl font-semibold tracking-[-0.03em] sm:text-5xl">
+        <h2 className="text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">
           {texts.title}
         </h2>
-        <p className="mt-5 text-lg leading-relaxed text-muted-foreground">
+        <p className="mt-4 text-lg leading-relaxed text-muted-foreground">
           {texts.text}
         </p>
 
-        <div className="mt-10 space-y-7">
+        <div className="mt-7 space-y-5">
           <div>
             <p className="mb-2.5 text-sm font-medium">{texts.template}</p>
             <Choices
@@ -139,7 +142,7 @@ export function TemplateDemo({
       <ResumeSheet
         image={templateShot(language, template, color)}
         alt={imageAlt.replace("{template}", names[template])}
-        className="mx-auto w-full max-w-[32rem]"
+        className="mx-auto w-full max-w-[24rem]"
       />
     </section>
   );
