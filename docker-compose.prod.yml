@@ -71,6 +71,8 @@ services:
     environment:
       - DATABASE_URL=postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/cvkeeper_api
       - JWT_PUBLIC_KEY=${JWT_PUBLIC_KEY:?JWT_PUBLIC_KEY is required}
+      # Prints the PDFs that api counts
+      - RENDERER_INTERNAL_URL=http://renderer:3004
       # Optional: the Claude API key that reads resume files; off while it is empty
       - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
     depends_on:

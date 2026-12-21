@@ -6,6 +6,7 @@ const METRICS = [
   'profiles',
   'parses',
   'parseAttempts',
+  'prints',
 ] as const satisfies (keyof PlanLimits)[];
 
 /** Body of the 403 for a limit, so clients can name it. */

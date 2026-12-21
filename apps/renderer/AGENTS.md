@@ -12,7 +12,9 @@ Repository-wide rules are in the root `AGENTS.md`.
 - `POST /api/render/preview` with `{ templateId, settings?, data }`: the HTML document (`text/html`), sent with
   `Cache-Control: no-transform` so Cloudflare in front of production leaves it as is: its Email Address Obfuscation
   would show emails as `[email protected]`, since its decoding script cannot load in the sandboxed iframe.
-- `POST /api/render/pdf` with the same body: the A4 PDF (`application/pdf`, an attachment named after the person).
+- `POST /api/render/pdf` with the same body: the A4 PDF (`application/pdf`, an attachment named after the person). Only
+  `api` calls it, for `POST /api/prints`, which counts the user's limit. The gateway still lets it through for tabs opened
+  before that route existed; the next release closes it (item 5 of `docs/roadmap.md`).
 - `GET /api/render/sample`: the sample resume (`src/render/sample-resume.ts`) as JSON, which the workplace's templates
   page shows every template with. These four need an access token (`CommonJwtAuthGuard`).
 - `GET /api/render/fonts/:family/:file`: font files of `@fontsource` packages, public, with CORS `*` (the preview runs in a
@@ -52,7 +54,8 @@ Repository-wide rules are in the root `AGENTS.md`.
 - The places are shared among users (`Limiter`): a user has one running print and up to 3 waiting, and a free place
   goes to the longest waiting print of a user who has none running. A user gets at most 30 PDFs an hour (`PrintQuota`,
   a sliding window; refused and failed prints do not count). Over either limit the answer is a 429 with `Retry-After`.
-  Both live in memory, so they hold for one renderer and start over with a restart.
+  Both live in memory, so they hold for one renderer and start over with a restart: they protect the service, while the
+  limit of a plan is counted by `api` in its database.
 - The generated API client reads binary answers as text, so the workplace asks for the PDF with axios
   (`responseType: "blob"`) in `src/features/resumes/api.ts`.
 

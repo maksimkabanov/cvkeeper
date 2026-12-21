@@ -1,0 +1,42 @@
+import { useCallback, useEffect, useState } from "react";
+import { notifications } from "@mantine/notifications";
+import { downloadBlob } from "../../profile-data/api";
+import { useProfileT } from "../../profile-data/i18n";
+import { printAllowance, printResume, type PrintAllowance, type PrintRequest } from "../api";
+import { printProblemOf } from "../model/print-problem";
+
+/** Downloads resumes as PDFs and tells how many the user may still get. */
+export function usePdfDownload() {
+  const { tr, locale } = useProfileT();
+  const [printing, setPrinting] = useState(false);
+  const [allowance, setAllowance] = useState<PrintAllowance>();
+
+  // Only a hint: without an answer the server still decides
+  const loadAllowance = useCallback(
+    () => printAllowance().then(setAllowance, () => undefined),
+    [],
+  );
+
+  useEffect(() => void loadAllowance(), [loadAllowance]);
+
+  const download = async (fileName: string, request: PrintRequest) => {
+    if (printing) return;
+    setPrinting(true);
+    try {
+      downloadBlob(fileName, await printResume(request));
+    } catch (error) {
+      const { key, values, availableAt } = printProblemOf(error);
+      const date = availableAt
+        ? new Intl.DateTimeFormat(locale, { dateStyle: "long", timeStyle: "short" }).format(
+            availableAt,
+          )
+        : "";
+      notifications.show({ color: "red", message: tr(key, { ...values, date }) });
+    } finally {
+      setPrinting(false);
+      void loadAllowance();
+    }
+  };
+
+  return { printing, allowance, download };
+}

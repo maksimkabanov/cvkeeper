@@ -61,6 +61,7 @@ describe('Entitlements', () => {
     profiles: 2,
     parses: { limit: 2, days: 7 },
     parseAttempts: { limit: 3, days: 1 },
+    prints: { limit: 20, days: 30 },
   };
 
   const spend = () => service.spend(tx, ACCOUNT, 'parses');
@@ -77,13 +78,14 @@ describe('Entitlements', () => {
 
   afterEach(() => jest.useRealTimers());
 
-  it('gives everyone 10 profiles, one parse a week and three attempts a day', async () => {
+  it('gives everyone the limits of Free', async () => {
     jest.restoreAllMocks();
 
     await expect(service.limitsOf(ACCOUNT.userId)).resolves.toEqual({
       profiles: 10,
       parses: { limit: 1, days: 7 },
       parseAttempts: { limit: 3, days: 1 },
+      prints: { limit: 20, days: 30 },
     });
   });
 
