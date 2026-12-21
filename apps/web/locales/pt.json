@@ -3,8 +3,8 @@
     "siteName": "cvkeeper",
     "tagline": "Uma carreira. Um currículo para cada vaga.",
     "home": {
-      "title": "cvkeeper: um perfil, um currículo para cada vaga",
-      "description": "Preencha sua experiência uma vez, copie para cada cargo, escolha um modelo e baixe um PDF pronto para imprimir. Grátis, baseado no formato aberto JSON Resume."
+      "title": "cvkeeper: criador de currículos grátis com modelos prontos",
+      "description": "Escreva sua experiência uma vez, escolha um modelo e baixe um PDF. Faça uma versão para cada vaga. Grátis."
     },
     "templates": {
       "title": "Modelos de currículo",
@@ -38,9 +38,9 @@
   },
   "home": {
     "hero": {
-      "title": "Uma carreira.",
-      "titleAccent": "Um currículo para cada vaga.",
-      "subtitle": "Guarde sua experiência em um só perfil e tenha uma versão para cada vaga em minutos.",
+      "title": "Criador de currículos.",
+      "titleAccent": "Seu texto, nosso design.",
+      "subtitle": "Escreva sua experiência em campos simples, escolha um modelo e baixe um PDF.",
       "account": "Já tem uma conta?",
       "steps": {
         "title": "Como funciona",
@@ -50,20 +50,20 @@
             "text": "Grátis, sem cartão"
           },
           {
-            "title": "Preencha seu perfil",
-            "text": "À mão ou a partir de um PDF antigo"
+            "title": "Conte sua experiência",
+            "text": "Digite ou envie um PDF antigo"
           },
           {
-            "title": "Baixe o PDF",
-            "text": "Em qualquer um dos três modelos"
+            "title": "Escolha um modelo e baixe o PDF",
+            "text": "O texto se encaixa sozinho"
           }
         ]
       },
       "imageAlt": "O mesmo currículo no modelo {template}"
     },
     "pdf": {
-      "title": "Seu PDF antigo vira um perfil",
-      "text": "Não redigite sua carreira. A IA lê o arquivo e preenche os campos, em geral em 10 a 20 segundos.",
+      "title": "Já tem um currículo? Envie o PDF",
+      "text": "Não é preciso digitar tudo de novo. A IA lê o arquivo e preenche os campos, em geral em 10–20 segundos.",
       "points": [
         "Empregos, projetos, competências e formação vão para o lugar certo",
         "Você confere o resultado: a IA pode errar",
@@ -92,7 +92,7 @@
     },
     "demo": {
       "title": "Mude o visual. Mantenha o texto.",
-      "text": "Páginas reais do cvkeeper. Experimente: troque o modelo, a cor e o idioma.",
+      "text": "Você escreve o texto uma vez, e o modelo cuida do visual. Experimente: troque o modelo, a cor e o idioma.",
       "template": "Modelo",
       "color": "Cor",
       "language": "Idioma",
@@ -107,7 +107,8 @@
       "all": "Comparar os modelos"
     },
     "versions": {
-      "title": "Uma versão para cada vaga",
+      "title": "Vai se candidatar a muitas vagas?",
+      "text": "Tenha uma versão do currículo para cada uma. Cada versão é um perfil separado.",
       "copies": {
         "title": "Copie e mude o foco",
         "text": "O original continua como estava.",
@@ -146,8 +147,8 @@
       }
     },
     "why": {
-      "title": "Por que o cvkeeper e não um documento",
-      "text": "Em um documento, o currículo se desmonta a cada edição. Nós separamos o conteúdo do design, por isso cada nova versão sai rápido.",
+      "title": "Por que é melhor que o Word?",
+      "text": "Em um documento, uma edição pode desalinhar a página inteira. Aqui seu texto fica em um perfil, separado do design: mude um, e o outro continua em ordem.",
       "link": "Conheça nossa abordagem"
     },
     "features": {

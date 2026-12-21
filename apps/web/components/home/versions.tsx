@@ -45,7 +45,8 @@ function Profile({ name, main }: { name: string; main?: boolean }) {
 
 /** Copies of a profile for different jobs, and what keeps many of them in order. */
 export function Versions({ locale }: { locale: Locale }) {
-  const { title, copies, groups, replace } = resources[locale].home.versions;
+  const { title, text, copies, groups, replace } =
+    resources[locale].home.versions;
 
   return (
     <section className="bg-mist">
@@ -53,6 +54,9 @@ export function Versions({ locale }: { locale: Locale }) {
         <h2 className="text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">
           {title}
         </h2>
+        <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted-foreground">
+          {text}
+        </p>
         <div className="mt-8 grid gap-4 md:grid-cols-3">
           <Card title={copies.title} text={copies.text}>
             <div className="w-full max-w-64">

@@ -26,8 +26,6 @@ export function HomePage({ locale }: { locale: Locale }) {
     <>
       <JsonLd data={productJsonLd(locale)} />
       <Hero locale={locale} />
-      <PdfImport locale={locale} />
-      <EditOnPage locale={locale} />
       <TemplateDemo
         locale={locale}
         texts={home.demo}
@@ -38,9 +36,10 @@ export function HomePage({ locale }: { locale: Locale }) {
         }}
         imageAlt={home.hero.imageAlt}
       />
-      <Versions locale={locale} />
+      <EditOnPage locale={locale} />
+      <PdfImport locale={locale} />
 
-      <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
+      <section className="mx-auto max-w-6xl border-t border-border px-4 py-10 sm:px-6 sm:py-14">
         <h2 className="text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">
           {home.why.title}
         </h2>
@@ -55,8 +54,6 @@ export function HomePage({ locale }: { locale: Locale }) {
           {home.why.link}
         </Link>
       </section>
-
-      <Features locale={locale} />
 
       <section className="bg-pine text-white">
         <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
@@ -84,7 +81,11 @@ export function HomePage({ locale }: { locale: Locale }) {
         </div>
       </section>
 
-      <section className="mx-auto grid max-w-6xl gap-6 px-4 py-10 sm:px-6 sm:py-14 lg:grid-cols-[1fr_2fr] lg:gap-10">
+      {/* For those who already apply for many jobs; a newcomer has the whole idea by now. */}
+      <Versions locale={locale} />
+      <Features locale={locale} />
+
+      <section className="mx-auto grid max-w-6xl gap-6 border-t border-border px-4 py-10 sm:px-6 sm:py-14 lg:grid-cols-[1fr_2fr] lg:gap-10">
         <div>
           <h2 className="text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">
             {home.faq.title}

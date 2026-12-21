@@ -3,8 +3,8 @@
     "siteName": "cvkeeper",
     "tagline": "Une carrière. Un CV pour chaque offre.",
     "home": {
-      "title": "cvkeeper : un profil, un CV pour chaque offre",
-      "description": "Saisissez votre expérience une seule fois, copiez-la pour chaque poste, choisissez un modèle et téléchargez un PDF prêt à imprimer. Gratuit, basé sur le format ouvert JSON Resume."
+      "title": "cvkeeper : créateur de CV gratuit avec modèles prêts à l’emploi",
+      "description": "Saisissez votre expérience une seule fois, choisissez un modèle et téléchargez un PDF. Faites une version pour chaque offre. Gratuit."
     },
     "templates": {
       "title": "Modèles de CV",
@@ -38,9 +38,9 @@
   },
   "home": {
     "hero": {
-      "title": "Une carrière.",
-      "titleAccent": "Un CV pour chaque offre.",
-      "subtitle": "Gardez votre expérience dans un seul profil et obtenez une version pour chaque offre en quelques minutes.",
+      "title": "Créateur de CV.",
+      "titleAccent": "Vous écrivez, nous mettons en page.",
+      "subtitle": "Saisissez votre expérience dans des champs simples, choisissez un modèle et téléchargez un PDF.",
       "account": "Vous avez déjà un compte ?",
       "steps": {
         "title": "Comment ça marche",
@@ -50,20 +50,20 @@
             "text": "Gratuit, sans carte bancaire"
           },
           {
-            "title": "Remplissez votre profil",
-            "text": "À la main ou depuis un ancien PDF"
+            "title": "Racontez votre expérience",
+            "text": "Saisissez-la ou importez un ancien PDF"
           },
           {
-            "title": "Téléchargez le PDF",
-            "text": "Avec l’un des trois modèles"
+            "title": "Choisissez un modèle, téléchargez le PDF",
+            "text": "Le texte se met en place tout seul"
           }
         ]
       },
       "imageAlt": "Le même CV avec le modèle {template}"
     },
     "pdf": {
-      "title": "Votre ancien PDF devient un profil",
-      "text": "Inutile de ressaisir votre carrière. L’IA lit le fichier et remplit les champs, en général en 10 à 20 secondes.",
+      "title": "Vous avez déjà un CV ? Importez le PDF",
+      "text": "Inutile de tout ressaisir. L’IA lit le fichier et remplit les champs, en général en 10 à 20 secondes.",
       "points": [
         "Postes, projets, compétences et formation trouvent leur place",
         "Vous vérifiez le résultat : l’IA peut se tromper",
@@ -92,7 +92,7 @@
     },
     "demo": {
       "title": "Changez le style. Gardez le texte.",
-      "text": "De vraies pages de cvkeeper. Essayez : changez le modèle, la couleur et la langue.",
+      "text": "Vous écrivez le texte une fois, le modèle le met en page. Essayez : changez le modèle, la couleur et la langue.",
       "template": "Modèle",
       "color": "Couleur",
       "language": "Langue",
@@ -107,7 +107,8 @@
       "all": "Comparer les modèles"
     },
     "versions": {
-      "title": "Une version pour chaque offre",
+      "title": "Vous répondez à beaucoup d’offres ?",
+      "text": "Gardez une version de votre CV pour chacune. Chaque version est un profil à part.",
       "copies": {
         "title": "Copiez et changez l’accent",
         "text": "L’original reste tel quel.",
@@ -146,8 +147,8 @@
       }
     },
     "why": {
-      "title": "Pourquoi cvkeeper plutôt qu’un document",
-      "text": "Dans un document, la mise en page d’un CV se défait à chaque modification. Nous séparons le contenu de la présentation : chaque nouvelle version se fait vite.",
+      "title": "En quoi est-ce mieux que Word ?",
+      "text": "Dans un document, une modification peut décaler toute la page. Ici, votre texte est gardé dans un profil, à part de la présentation : changez l’un, l’autre reste en ordre.",
       "link": "Découvrir notre approche"
     },
     "features": {

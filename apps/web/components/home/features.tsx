@@ -19,7 +19,7 @@ export function Features({ locale }: { locale: Locale }) {
   };
 
   return (
-    <section className="mx-auto max-w-6xl border-t border-border px-4 py-10 sm:px-6 sm:py-14">
+    <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
       <h2 className="text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">
         {title}
       </h2>
