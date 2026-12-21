@@ -12,6 +12,8 @@ The app behind sign-in: profiles, the editor, templates, printing and the accoun
 - **PDF import.** `api` reads the file with an AI model; the file waits in a queue, and the page asks for its place every
   2 seconds. The result gets the same repairs. With the dialog still open it becomes a new profile at once; after a closed
   dialog or tab the button says that it is ready, and the user saves or deletes it. The button is hidden while `api` cannot read files.
+- **Printing.** The PDF waits in a queue of `api` and downloads by itself. A connection lost meanwhile does not lose it,
+  and a print that takes over 3 seconds says that it waits.
 - **Conflicts.** If the profile was saved elsewhere, the text on the screen stays and the user picks: keep editing, load the
   stored version or overwrite it. An equal stored version counts as a save whose answer got lost.
 - **Save as a new profile.** The menu of the save button puts what is on the screen into another profile and opens it; the

@@ -530,6 +530,8 @@
     "pdfUsedUp": "You have used all {limit} PDFs. You can download the next one from {date}.",
     "pdfLimit": "Too many PDFs in a short time. Try again in {minutes} min.",
     "pdfBusy": "The server is busy printing. Try again in a minute.",
+    "pdfQueued": "Your PDF is in the print queue. It will download by itself, just keep this page open.",
+    "pdfRefused": "This resume cannot be printed because of an error on our side. Trying again will not help.",
     "created": "Resume created",
     "saved": "Changes saved",
     "saveFailed": "Could not save. Please try again.",
