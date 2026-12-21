@@ -7,6 +7,24 @@ import path from "node:path";
 import { afterEach, beforeEach, test } from "node:test";
 import { fileURLToPath } from "node:url";
 
+const compose = fs.readFileSync(new URL("./docker-compose.yml", import.meta.url), "utf8");
+const images = [...compose.matchAll(/^ {4}image: (\S+)$/gm)].map(([, image]) => image);
+const isOurs = (image) => image.startsWith("ghcr.io/maksimkabanov/");
+
+test("pins the images of others by digest, so a new push of a tag restarts nothing", () => {
+  const others = images.filter((image) => !isOurs(image));
+
+  assert.ok(others.some((image) => image.startsWith("postgres:")));
+  assert.deepEqual(others.filter((image) => !/:[^@]+@sha256:[0-9a-f]{64}$/.test(image)), []);
+});
+
+test("gives our images no default tag that exists, so `docker compose up` by hand fails", () => {
+  const ours = images.filter(isOurs);
+
+  assert.ok(ours.length > 0);
+  assert.deepEqual(ours.filter((image) => !image.endsWith(":${IMAGE_TAG:-only-the-deployer-starts-this}")), []);
+});
+
 const script = fileURLToPath(new URL("./deployer.sh", import.meta.url));
 
 // One service, `web`; its containers are files that hold "<config hash> <image id>". Line N of $ROOT/rounds is what

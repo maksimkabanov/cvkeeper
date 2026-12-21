@@ -395,7 +395,7 @@ docker compose exec -T offsite offsite cat "$(docker compose exec -T offsite off
 ```
 
 ```bash
-docker compose run --rm --no-deps -T -v "$PWD:/work:ro" offsite age -d -i - /work/api.age > api.sql.gz
+IMAGE_TAG=main docker compose run --rm --no-deps -T -v "$PWD:/work:ro" offsite age -d -i - /work/api.age > api.sql.gz
 ```
 
 ## Day to day
@@ -406,10 +406,17 @@ Run these in `~/cvkeeper-deploy/deploy`:
 - Roll back: set `IMAGE_TAG=sha-<commit>` in `.env`; the deployer applies it within a minute. While it is set the
   checkout follows `origin/main` without waiting for images. Remove it to follow `main` again.
 - Change a setting: edit `.env`; the deployer applies it within a minute to the services that use it.
-- **Do not run `docker compose up` for the other services by hand**, not even for one of them: it runs the `:main` image
-  that was pulled last, which may be an old one, and recreates `postgres` and `mail` too, as the host's version of
-  compose hashes their configuration differently from the deployer's. The database is then away for some seconds, and
-  the service stays on the old image until the next deploy. To start what you stopped, use `docker compose start`.
+- **Do not run `docker compose up` for the other services by hand**, not even for one of them: it recreates
+  `postgres` and `mail` too, as the host's version of compose hashes their configuration differently from the
+  deployer's, and the database is then away for some seconds. For an app service it stops with
+  `only-the-deployer-starts-this: not found` before it changes anything; do not get around that by setting `IMAGE_TAG`.
+  Nothing stops `up` for `postgres`, `mail` or another service with an image of others. To start what you stopped, use
+  `docker compose start`.
+- <a id="updating-the-images-of-others"></a>**Updating the images of others** (Postgres, Postfix, `cloudflared`, ...):
+  they are pinned by digest, so security fixes come only when you change them in `docker-compose.yml` in a PR; look
+  once a month. `docker buildx imagetools inspect postgres:16-alpine` prints the digest of the newest one. Merging it
+  recreates the service: for `postgres` and `mail` that is an outage of some seconds, so pick a quiet hour. Never change
+  the major version of Postgres this way: its data needs a dump and a restore.
 - After a change to the `deployer` service itself: `docker compose up -d --no-deps deployer` (it never recreates itself).
   A change to `deployer.sh` needs nothing: the deployer restarts the script once its checkout has the new version.
 - Restore a dump, e.g. of the api database. It goes into an empty database, so the current one is dropped: make sure

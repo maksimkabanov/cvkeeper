@@ -2,6 +2,13 @@
 # Runs the images CI pushes to GHCR on every green push to main; the deployer service keeps them current.
 # Set up once with deploy/setup.sh (see deploy/README.md); never touches the dev databases or docker-compose*.yml stacks.
 
+# Images of others are pinned by digest: a tag can be pushed again, and the deployer, which pulls every minute, would then
+# restart the database at a moment nobody chose. To update one, change its tag and digest here in a PR
+# (deploy/README.md, Updating the images of others).
+#
+# IMAGE_TAG comes from the deployer. Its default is a tag that does not exist, so `docker compose up` by hand stops at the
+# pull, before it touches a container, instead of starting an old image and recreating the database.
+
 name: cvkeeper-prod
 
 volumes:
@@ -24,7 +31,7 @@ services:
   # The production database: its own container and volume. Not published to the host.
   # init-dbs.sql creates cvkeeper_api and cvkeeper_auth on first start only.
   postgres:
-    image: postgres:16-alpine
+    image: postgres:16.16-alpine@sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:?POSTGRES_USER is required}
@@ -42,7 +49,7 @@ services:
 
   # Daily dumps of both databases into deploy/backups/ (kept 7 days, 4 weeks, 6 months)
   backup:
-    image: prodrigestivill/postgres-backup-local:16
+    image: prodrigestivill/postgres-backup-local:16@sha256:3bf33549cd42c2556b6d3024e52ec2f97ab7e2be4d6f9a656baed100336daea3
     restart: unless-stopped
     environment:
       POSTGRES_HOST: postgres
@@ -67,7 +74,7 @@ services:
   # Copies the dumps to S3 storage, encrypted, and reports to a monitor (README.md, Off-site backups).
   # Without the OFFSITE_* values in .env it only logs that it is not configured.
   offsite:
-    image: ghcr.io/maksimkabanov/cvkeeper-offsite:${IMAGE_TAG:-main}
+    image: ghcr.io/maksimkabanov/cvkeeper-offsite:${IMAGE_TAG:-only-the-deployer-starts-this}
     restart: unless-stopped
     environment:
       - OFFSITE_S3_ENDPOINT=${OFFSITE_S3_ENDPOINT:-}
@@ -89,7 +96,7 @@ services:
   # with DKIM (deploy/README.md, Mail). Not published to the host: only auth reaches it, on the compose network.
   # The deployer stops it before starting a new one, as two must never share the queue.
   mail:
-    image: boky/postfix:v5.2.1-alpine
+    image: boky/postfix:v5.2.1-alpine@sha256:f88cc3667ca4f48e0f96edc63fb1689b8f47430724b383938908449d17aa060b
     restart: unless-stopped
     environment:
       # The name the server greets with: must be what the PTR record of the server's IP gives
@@ -113,7 +120,7 @@ services:
 
   # Applies its migrations on start
   auth:
-    image: ghcr.io/maksimkabanov/cvkeeper-auth:${IMAGE_TAG:-main}
+    image: ghcr.io/maksimkabanov/cvkeeper-auth:${IMAGE_TAG:-only-the-deployer-starts-this}
     restart: unless-stopped
     environment:
       - DATABASE_URL=postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/cvkeeper_auth
@@ -152,7 +159,7 @@ services:
 
   # Applies its migrations on start
   api:
-    image: ghcr.io/maksimkabanov/cvkeeper-api:${IMAGE_TAG:-main}
+    image: ghcr.io/maksimkabanov/cvkeeper-api:${IMAGE_TAG:-only-the-deployer-starts-this}
     restart: unless-stopped
     # Lets the old container finish reading a resume file or a print (READ_TIMEOUT_MS, PRINT_TIMEOUT_MS of api)
     stop_grace_period: 70s
@@ -184,7 +191,7 @@ services:
 
   # Resume pages and PDFs; prints with the headless Chromium in its image.
   renderer:
-    image: ghcr.io/maksimkabanov/cvkeeper-renderer:${IMAGE_TAG:-main}
+    image: ghcr.io/maksimkabanov/cvkeeper-renderer:${IMAGE_TAG:-only-the-deployer-starts-this}
     restart: unless-stopped
     # Reaps the processes Chromium leaves behind.
     init: true
@@ -202,7 +209,7 @@ services:
       - app-network
 
   web:
-    image: ghcr.io/maksimkabanov/cvkeeper-web:${IMAGE_TAG:-main}
+    image: ghcr.io/maksimkabanov/cvkeeper-web:${IMAGE_TAG:-only-the-deployer-starts-this}
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
@@ -211,7 +218,7 @@ services:
       - app-network
 
   workplace:
-    image: ghcr.io/maksimkabanov/cvkeeper-workplace:${IMAGE_TAG:-main}
+    image: ghcr.io/maksimkabanov/cvkeeper-workplace:${IMAGE_TAG:-only-the-deployer-starts-this}
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8080/workplace/"]
@@ -221,7 +228,7 @@ services:
 
   # Swagger UI of auth and api at /docs/; the gateway expects it
   docs:
-    image: swaggerapi/swagger-ui
+    image: swaggerapi/swagger-ui:latest@sha256:a6c9dae9b7bf7aa691ad8cf76574d0a9c3c8ce6e0d3946d6bb55acc36f24c4e5
     restart: unless-stopped
     environment:
       URLS: "[{ url: '/docs/auth/', name: 'Auth Service' }, { url: '/docs/core/', name: 'Core API' }]"
@@ -233,7 +240,7 @@ services:
 
   # Not published to the host: only the tunnel reaches it.
   gateway:
-    image: ghcr.io/maksimkabanov/cvkeeper-gateway:${IMAGE_TAG:-main}
+    image: ghcr.io/maksimkabanov/cvkeeper-gateway:${IMAGE_TAG:-only-the-deployer-starts-this}
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1/gateway-health"]
@@ -252,7 +259,7 @@ services:
   # Pinned: every new image restarts the tunnel connector, so update it on purpose. During a deploy a second connector
   # runs next to the old one; Cloudflare sends traffic to both until the old one drains and stops.
   cloudflared:
-    image: cloudflare/cloudflared:2026.12.0
+    image: cloudflare/cloudflared:2026.12.0@sha256:cfe98613e211b393c5dd7dfd7adc4d302a16d87d7601b5f193edf343cc1e0254
     restart: unless-stopped
     command: tunnel --no-autoupdate run
     # Lets the old connector drain open requests (its default grace period is 30 s)
@@ -272,8 +279,9 @@ services:
 
   # Every minute: pulls main into this checkout and new images from GHCR, then recreates what changed.
   # The checkout is mounted at its own host path, so compose inside resolves bind mounts as on the host.
+  # Its version of compose decides the configuration hashes: with another one, postgres and mail are recreated once.
   deployer:
-    image: docker:cli
+    image: docker:29.10.2-cli@sha256:cc8dfc3346c62e18fef4a763004e6a4a09edbe23c2796b5a531bc416fea27439
     restart: unless-stopped
     working_dir: ${DEPLOY_ROOT:?DEPLOY_ROOT is required}/deploy
     entrypoint: ["sh", "./deployer.sh"]
