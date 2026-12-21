@@ -10,7 +10,8 @@ import { fileURLToPath } from "node:url";
 const script = fileURLToPath(new URL("./deployer.sh", import.meta.url));
 
 // One service, `web`; its containers are files that hold "<config hash> <image id>". Line N of $ROOT/rounds is what
-// round N sees: the commit of origin/main and the health of a new container.
+// round N sees: the commit of origin/main, the health of a new container and, optionally, a value that SETTING in .env
+// (part of the configuration of `web`) gets before that round.
 const STAND_INS = {
   apk: "exit 0",
   git: `for last; do :; done
@@ -24,6 +25,8 @@ case "$*" in
 esac`,
   sleep: `[ "$1" = 999 ] || exit 0
 next=$(($(cat "$ROOT/round") + 1)); echo "$next" > "$ROOT/round"
+setting=$(sed -n "\${next}p" "$ROOT/rounds" | cut -d' ' -f3)
+[ -z "$setting" ] || echo "SETTING=$setting" >> .env
 [ "$next" -le "$(wc -l < "$ROOT/rounds")" ] || kill "$PPID"`,
   wget: `for url; do :; done
 while [ $# -gt 1 ]; do
@@ -34,15 +37,16 @@ echo "$url $body" >> "$ROOT/calls"
 [ ! -e "$ROOT/github-down" ] || exit 1
 echo "{\\"id\\":7,\\"statuses_url\\":\\"https://api.github.com/repos/owner/repo/deployments/7/statuses\\"}"`,
   docker: `tag=\${IMAGE_TAG:-$(sed -n 's/^IMAGE_TAG=//p' .env)}
+setting=$(sed -n 's/^SETTING=/-/p' .env | tail -n 1)
 for last; do :; done
 case "$*" in
   "compose config") printf 'name: test\\nservices:\\n  web:\\n    image: web:%s\\n' "$tag" ;;
   "compose config --services") printf 'web\\ndeployer\\n' ;;
-  "compose config --hash web") echo "web hash-$tag" ;;
+  "compose config --hash "*) echo "web hash-$tag$setting" ;;
   "compose config --images") echo "web:$tag" ;;
   *"-f - config --images") [ ! -e "$ROOT/invalid-compose" ] || exit 1 ;;
   "compose ps --all --quiet web") ls "$ROOT/containers" ;;
-  "compose up"*--scale*) echo "hash-$tag id-web:$tag" > "$ROOT/containers/$tag" ;;
+  "compose up"*--scale*) echo "hash-$tag$setting id-web:$tag" > "$ROOT/containers/$tag$setting" ;;
   "image inspect"*) echo "id-$last" ;;
   inspect*config-hash*) cat "$ROOT/containers/$last" ;;
   inspect*State*) echo "running $(sed -n "$(cat "$ROOT/round")p" "$ROOT/rounds" | cut -d' ' -f2)" ;;
@@ -145,6 +149,14 @@ test("reports each commit as a deployment of its own", () => {
     "in_progress",
     "success",
   ]);
+});
+
+test("applies an edit of .env without a new commit, once", () => {
+  const log = deploy("old healthy", "old healthy edited", "old healthy");
+
+  assert.deepEqual(containers(), ["sha-old-edited"]);
+  assert.deepEqual(reports(), ["create old", "in_progress", "success"]);
+  assert.equal(log.match(/deploying old/g).length, 2);
 });
 
 test("reports the pinned commit on a rollback", () => {
