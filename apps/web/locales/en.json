@@ -248,7 +248,7 @@
     "items": [
       {
         "question": "Is it free?",
-        "answer": "Yes. Today every feature is free, and no card is needed. An account can have up to 10 profiles. If paid plans appear, we will describe them here first."
+        "answer": "Yes. Today every feature is free, and no card is needed. An account can have up to 10 profiles. Paid plans are planned but not on sale yet: Plus for €3.99 a month (up to 50 profiles, 30 PDF imports a month and 20 PDFs a day) and Plus with AI for €11.99 (also tailoring to a vacancy, edits and cover letters), VAT included. You can ask for one on the Account page; it charges nothing, and we will email you when the plan opens."
       },
       {
         "question": "What is the difference between a profile and a resume?",
@@ -260,7 +260,7 @@
       },
       {
         "question": "Can I import the resume I already have?",
-        "answer": "Yes. Import a PDF, and AI fills in a profile from it for you to check: one file a week, up to about 10 pages. A JSON Resume file can be imported at any time. Word files are not read: save them as a PDF first."
+        "answer": "Yes. Import a PDF, and AI fills in a profile from it for you to check: three files in 30 days, each up to about 10 pages. A JSON Resume file can be imported at any time. Word files are not read: save them as a PDF first."
       },
       {
         "question": "Will an applicant tracking system read the PDF?",
@@ -309,6 +309,7 @@
           "Account: your name, email address and whether it is confirmed. Of your password, only a hash.",
           "Profiles and resumes: everything you enter or import, such as contacts, photo, work history and education, and the settings of your resumes. A PDF you import is stored only until it is read, and its name and the text read from it until you save them as a profile or delete them.",
           "Sign-in sessions and one-time email codes, as hashes with their dates. While you change your email, the new address is kept with its code.",
+          "Requests for a paid plan, if you leave one: the plan, the price shown, the date and whether you came from a limit or from the Account page.",
           "Technical logs: the time, requested address, result and browser type of requests, and errors. IP addresses are used to limit sign-in attempts; our sign-in service holds them in memory for about a minute."
         ]
       },
@@ -326,6 +327,7 @@
         ],
         "items": [
           "To provide the service you signed up for: your account, storing your profiles, and making previews and PDFs, and reading a resume file you import (performance of a contract, Article 6(1)(b) GDPR).",
+          "To email you about a paid plan you asked for, and to decide which plans to offer (steps at your request before a contract, Article 6(1)(b) GDPR, and our legitimate interest, Article 6(1)(f) GDPR).",
           "To keep the service secure and working: logs, limits on attempts and use, the bot check at sign-up and backups (our legitimate interest, Article 6(1)(f) GDPR)."
         ]
       },
@@ -365,13 +367,13 @@
       {
         "title": "How long we keep it",
         "paragraphs": [
-          "We keep your data until you delete it or your account. You can delete the account on the Account page of the workspace; this removes your account, profiles and resumes right away, or within minutes if part of the service is down. Sign-in sessions and email codes are deleted within about two days after they stop working. An imported PDF is deleted as soon as it is read, usually within minutes and at the latest after about a day; the text read from it, if you do not save it, after 7 days. Neither gets into our backups, only into the copies of the server Contabo keeps for 10 days.",
+          "We keep your data until you delete it or your account. You can delete the account on the Account page of the workspace; this removes your account, profiles, resumes and requests for paid plans right away, or within minutes if part of the service is down. To withdraw only a request for a paid plan, write to {email}. Sign-in sessions and email codes are deleted within about two days after they stop working. An imported PDF is deleted as soon as it is read, usually within minutes and at the latest after about a day; the text read from it, if you do not save it, after 7 days. Neither gets into our backups, only into the copies of the server Contabo keeps for 10 days.",
           "After that, this remains:",
           "If you do not confirm your email after signing up, we delete the account within about eight days."
         ],
         "items": [
           "Backups, where deleted data stays for up to 6 months until they expire. We use them only to recover from a failure.",
-          "The technical identifier of the deleted account, without your name or email, so that the account is not created again and is deleted again if a backup is restored. With it stay the counters of the limits you used, such as how many files were read this week, without their contents.",
+          "The technical identifier of the deleted account, without your name or email, so that the account is not created again and is deleted again if a backup is restored. With it stay the counters of the limits you used, such as how many files were read this month, without their contents.",
           "For 30 days, a one-way fingerprint of your email (a keyed hash, from which the address cannot be read back). If you sign up again with the same email, the new account goes on with the limits the deleted one used instead of starting them anew. It holds none of the old account’s data."
         ]
       },
@@ -436,7 +438,7 @@
       {
         "title": "Price",
         "paragraphs": [
-          "CVKeeper is free now. If paid features appear, we will tell you the price in advance, and nothing will be charged without your consent."
+          "CVKeeper is free now. We plan paid plans. A request for one is not an order and binds neither you nor us; the price and contents may change before the start. We will tell you the final price in advance, and nothing will be charged without your consent."
         ],
         "items": []
       },

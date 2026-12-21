@@ -131,7 +131,7 @@ Needed only before item 8, so it waits for it.
 Limits are enforced from the first feature that needs them; payments come later (item 12). Until then a plan is
 assigned by hand. Work that lands before this item (file reading, presets) uses fixed limits, the same for everyone;
 the file reading counter is the first metric of `UsageCounter`. `Entitlements` of `api` exists already with the limits of
-Free for everyone (10 profiles, 1 parse in 7 days, 20 prints in 30 days from the first one). `renderer`, which has no
+Free for everyone (10 profiles, 3 parses in 30 days and 20 prints in 30 days, each from the first one). `renderer`, which has no
 database, also refuses more than 30 PDFs an hour per user: protection against floods, not a limit of a plan.
 
 ```
@@ -149,17 +149,28 @@ UsageCounter: ownerId, metric, periodStart, value
 
 Starting limits (accepted as a first draft, to be tuned):
 
-| Limit                         | Free   | Pro (personal) | Team        | Business     |
-| ----------------------------- | ------ | -------------- | ----------- | ------------ |
-| Profiles                      | 10     | 30             | 200         | 2000         |
-| Presets / custom templates    | 2 / 0  | 10 / 3         | 20 / 10     | 50 / 30      |
-| Custom font families          | —      | —              | 5           | 20           |
-| Employees / managers          | —      | —              | 50 / 5      | 500 / 25     |
-| Prints in 30 days             | 20     | 300            | 2000        | 20000        |
-| Print batch size              | 1      | 20             | 50          | 100          |
-| Parses per month              | 1 a week | 50           | 300         | 3000         |
-| Tailorings (item 27)          | 3 a week | 100          | 300         | 3000         |
-| Storage                       | 100 MB | 1 GB           | 5 GB        | 20 GB        |
+| Limit                      | Free         | Plus         | Plus with AI  | Team    | Business |
+| -------------------------- | ------------ | ------------ | ------------- | ------- | -------- |
+| Profiles                   | 10           | 50           | 50            | 200     | 2000     |
+| Presets / custom templates | 2 / 0        | 10 / 3       | 10 / 3        | 20 / 10 | 50 / 30  |
+| Custom font families       | —            | —            | —             | 5       | 20       |
+| Employees / managers       | —            | —            | —             | 50 / 5  | 500 / 25 |
+| Prints in 30 days or a day | 20           | 20 a day     | 20 a day      | 2000    | 20000    |
+| Print batch size           | 1            | 20           | 20            | 50      | 100      |
+| Parses in 30 days          | 3 in 30 days | 30, 10 a day | 30, 10 a day  | 300     | 3000     |
+| AI actions (item 27)       | 3 in 30 days | —            | 100, 20 a day | 300     | 3000     |
+| Storage                    | 100 MB       | 1 GB         | 1 GB          | 5 GB    | 20 GB    |
+
+**Requests come before plans. Done (`PlanRequest` of `auth`):** a limit that a plan raises opens a window with Plus and
+Plus with AI, neither on sale yet, where a person asks for one; the admin sees who asked, at which price and what led
+them there. Their number decides whether this item and item 12 are worth building. The first ones may get Plus by hand.
+
+- Prices are shown to consumers with VAT: €3.99 and €11.99 a month. A payment provider takes about 5% and €0.50 a
+  payment (to check when one is chosen), a fifth of the cheaper plan, so it should not cost less.
+- An AI action is one changed resume or one cover letter; editing five resumes takes five. With thinking counted as
+  output, an action costs an estimated $0.035–0.07 with Claude Sonnet 5.5 and twenty times less with Claude Haiku 5.5, so 100 a
+  month cost up to $7 or $0.4. Measure it (item 27) before the plan is sold.
+- 30 files a month cost up to $0.12. `SERVICE_READS` (200 files a day for everyone) must grow with the number of plans sold.
 
 ## 3. Template presets
 
@@ -384,7 +395,7 @@ Companies upload their own fonts and use them in presets and custom templates.
 Turns an uploaded resume (PDF or DOCX) into JSON Resume for a new profile. It is built in two steps:
 
 1. **One PDF (stage 0).** The file waits in the queue of item 4, up to three files are read at a time, and the result
-   becomes a new profile. The weekly limit of Free and a daily cap on attempts apply from the start. **Done (`/api/resume-import` and the profiles page of the workplace)**, off until
+   becomes a new profile. The limit of Free and a daily cap on attempts apply from the start. **Done (`/api/resume-import` and the profiles page of the workplace)**, off until
    the server gets the API key, which must not happen before the privacy policy that names the provider is published.
 2. **Many files (with item 11).** DOCX comes here at the earliest: how to turn it into something the model reads is still open.
 
@@ -401,7 +412,7 @@ The rules below hold for both steps unless they name one.
 - The workplace asks for the limits first (`refusal` of `GET /api/resume-import`): when one is reached, it says which and
   until when instead of opening the dialog. The dialog takes the title of the new profile together with the file.
 - A single upload is stored as a profile at once and opens in the editor for review. If the user left meanwhile, the
-  draft waits on the server for 7 days, as it cost them the one reading a week.
+  draft waits on the server for 7 days, as it cost them one of a few readings.
 - **Upload limits** (defaults; per plan in item 2): a file is PDF or DOCX (checked by content, not extension), up to
   5 MB and about 10 pages (counted as 30,000 input tokens, so no PDF parser meets an unknown file); one upload holds up to 20 files and 50 MB; pending files of an account up to 200 MB. Files
   over a limit are refused at upload with a reason each. The upload endpoint gets its own body limit at the gateway;
@@ -635,7 +646,7 @@ claims ("led", "designed") cannot be found by code: the card shows the evidence 
 - The edits are applied in the workplace to the version they were made for (`updatedAt`). If the profile changed
   meanwhile, edits whose old text is still there remain and the others are marked as outdated.
 - The vacancy itself is not stored as a record; that comes with tracking which resume went where (later ideas).
-- **Limits:** a metric of its own, `tailorings`, 3 a week on Free as a first draft, plus a daily cap on attempts.
+- **Limits:** a metric of its own, AI actions (item 2), 3 in 30 days on Free as a first draft, plus a daily cap on attempts.
 - **Model:** start with Claude Haiku 5.5, as for files, and compare it with Claude Sonnet 5.5 on about 20 made-up pairs of
   profile and vacancy: invented facts, edits dropped by the checks, useful edits. With an estimated 6k input and 3k
   output tokens a request costs about $0.002 and $0.04 respectively; measure it before setting the limits.
@@ -666,7 +677,7 @@ Not planned yet; each needs its own decision before it gets a number.
 
 - Payment provider (item 12).
 - Final plan limits (item 2): the table above is a starting point.
-- Tailorings per plan (item 27): 3 a week on Free is a guess until the cost is measured.
+- Tailorings per plan (item 27): 3 in 30 days on Free is a guess until the cost is measured.
 - How to read DOCX files (item 10): convert them to PDF, extract the text, or refuse them.
 - Which analytics tool to use (item 20).
 - How overrides of a variant behave when the profile entry they refer to changes or is deleted (item 19).

@@ -248,7 +248,7 @@
     "items": [
       {
         "question": "¿Es gratis?",
-        "answer": "Sí. Hoy todas las funciones son gratuitas y no hace falta tarjeta. Una cuenta puede tener hasta 10 perfiles. Si llegan planes de pago, los describiremos aquí primero."
+        "answer": "Sí. Hoy todas las funciones son gratuitas y no hace falta tarjeta. Una cuenta puede tener hasta 10 perfiles. Preparamos planes de pago, pero aún no están a la venta: Plus por 3,99 € al mes (hasta 50 perfiles, 30 importaciones de PDF al mes y 20 PDF al día) y Plus con IA por 11,99 € (además, adaptación a una oferta, cambios y cartas de presentación), IVA incluido. Puedes solicitar uno en la página Cuenta: no cobramos nada y te escribiremos cuando esté disponible."
       },
       {
         "question": "¿Qué diferencia hay entre un perfil y un currículum?",
@@ -260,7 +260,7 @@
       },
       {
         "question": "¿Puedo importar el currículum que ya tengo?",
-        "answer": "Sí. Importa un PDF y la IA rellenará un perfil para que lo revises: un archivo por semana, de hasta unas 10 páginas. Un archivo JSON Resume se puede importar en cualquier momento. No leemos archivos de Word: guárdalos antes como PDF."
+        "answer": "Sí. Importa un PDF y la IA rellenará un perfil para que lo revises: tres archivos cada 30 días, de hasta unas 10 páginas cada uno. Un archivo JSON Resume se puede importar en cualquier momento. No leemos archivos de Word: guárdalos antes como PDF."
       },
       {
         "question": "¿Leerá el PDF un sistema de selección (ATS)?",
@@ -309,6 +309,7 @@
           "Cuenta: tu nombre, tu correo electrónico y si está confirmado. De tu contraseña, solo un hash.",
           "Perfiles y currículums: todo lo que introduces o importas, como contactos, foto, experiencia laboral y formación, y los ajustes de tus currículums. Un PDF que importes se guarda solo hasta que se lee, y su nombre y el texto leído, hasta que los guardes como perfil o los elimines.",
           "Sesiones y códigos de un solo uso enviados por correo, en forma de hash y con sus fechas. Mientras cambias tu email, la nueva dirección se guarda junto a su código.",
+          "Solicitudes de un plan de pago, si dejas alguna: el plan, el precio mostrado, la fecha y si llegaste por un límite o desde la página Cuenta.",
           "Registros técnicos: la hora, la dirección solicitada, el resultado y el tipo de navegador de las peticiones, y los errores. Las direcciones IP sirven para limitar los intentos de acceso; nuestro servicio de acceso las mantiene en memoria alrededor de un minuto."
         ]
       },
@@ -326,6 +327,7 @@
         ],
         "items": [
           "Para prestar el servicio en el que te has registrado: tu cuenta, guardar tus perfiles y generar vistas previas y PDF, y leer el archivo de currículum que importes (ejecución de un contrato, artículo 6.1.b del RGPD).",
+          "Para escribirte sobre un plan de pago que hayas solicitado y decidir qué planes ofrecer (medidas previas a un contrato a petición tuya, artículo 6.1.b del RGPD, y nuestro interés legítimo, artículo 6.1.f del RGPD).",
           "Para que el servicio funcione y sea seguro: registros, límites de intentos y de uso, comprobación contra bots al registrarse y copias de seguridad (nuestro interés legítimo, artículo 6.1.f del RGPD)."
         ]
       },
@@ -365,13 +367,13 @@
       {
         "title": "Cuánto tiempo los conservamos",
         "paragraphs": [
-          "Conservamos tus datos hasta que los elimines o elimines tu cuenta. Puedes eliminarla en la página Cuenta del espacio de trabajo: la cuenta, los perfiles y los currículums se borran al momento, o en unos minutos si una parte del servicio no está disponible. Las sesiones y los códigos de correo se eliminan en unos dos días desde que dejan de funcionar. Un PDF importado se elimina en cuanto se lee, normalmente en unos minutos y como máximo en un día aproximadamente; el texto leído, si no lo guardas, a los 7 días. Ninguno de los dos llega a nuestras copias de seguridad, solo a las copias del servidor que Contabo guarda durante 10 días.",
+          "Conservamos tus datos hasta que los elimines o elimines tu cuenta. Puedes eliminarla en la página Cuenta del espacio de trabajo: la cuenta, los perfiles, los currículums y las solicitudes de planes de pago se borran al momento, o en unos minutos si una parte del servicio no está disponible. Para retirar solo la solicitud de un plan, escribe a {email}. Las sesiones y los códigos de correo se eliminan en unos dos días desde que dejan de funcionar. Un PDF importado se elimina en cuanto se lee, normalmente en unos minutos y como máximo en un día aproximadamente; el texto leído, si no lo guardas, a los 7 días. Ninguno de los dos llega a nuestras copias de seguridad, solo a las copias del servidor que Contabo guarda durante 10 días.",
           "Después queda:",
           "Si no confirmas tu correo después de registrarte, eliminamos la cuenta en un plazo aproximado de ocho días."
         ],
         "items": [
           "Las copias de seguridad, donde los datos eliminados permanecen hasta 6 meses, hasta que caducan. Solo las usamos para recuperarnos de un fallo.",
-          "El identificador técnico de la cuenta eliminada, sin tu nombre ni tu correo, para que no se vuelva a crear y se elimine de nuevo si restauramos una copia. Con él se conservan los contadores de los límites que usaste, por ejemplo cuántos archivos se leyeron esta semana, sin su contenido.",
+          "El identificador técnico de la cuenta eliminada, sin tu nombre ni tu correo, para que no se vuelva a crear y se elimine de nuevo si restauramos una copia. Con él se conservan los contadores de los límites que usaste, por ejemplo cuántos archivos se leyeron este mes, sin su contenido.",
           "Durante 30 días, una huella irreversible de tu correo (un hash con clave secreta, del que no se puede recuperar la dirección). Si vuelves a registrarte con el mismo correo, la nueva cuenta continúa con los límites que gastó la eliminada en lugar de empezarlos de nuevo. No contiene ningún dato de la cuenta antigua."
         ]
       },
@@ -436,7 +438,7 @@
       {
         "title": "Precio",
         "paragraphs": [
-          "Ahora CVKeeper es gratuito. Si aparecen funciones de pago, te informaremos antes del precio y no cobraremos nada sin tu consentimiento."
+          "Ahora CVKeeper es gratuito. Tenemos previstos planes de pago. Solicitar uno no es un pedido y no te obliga ni a ti ni a nosotros; el precio y el contenido pueden cambiar antes del lanzamiento. Te informaremos antes del precio final y no cobraremos nada sin tu consentimiento."
         ],
         "items": []
       },
