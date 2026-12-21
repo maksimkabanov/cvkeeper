@@ -17,7 +17,7 @@ import {
   removeEntry,
   restoreEntry,
   type EntryList,
-} from "../model/entries";
+} from "../../profile-data/model/entries";
 import type { Box, Mark } from "../model/marks";
 
 /** The mark being edited, as it was when clicked. */

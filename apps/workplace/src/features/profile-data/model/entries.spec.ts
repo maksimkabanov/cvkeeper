@@ -1,13 +1,15 @@
 import { describe, expect, it } from "vitest";
-import type { JsonResume } from "../../profile-data/model/types";
+import type { JsonResume } from "./types";
 import {
   addEntry,
   canAdd,
   entryPathOf,
+  hasSection,
   indexesOf,
   isBlankEntry,
   moveEntry,
   movedIndex,
+  openEntry,
   pathWithout,
   placeOf,
   removeEntry,
@@ -140,5 +142,41 @@ describe("isBlankEntry", () => {
     const withProject = addEntry({ work: [{ id: "a" }] } as JsonResume, ofAcme).content;
     expect(isBlankEntry(withProject, { path: ["work"] }, 0)).toBe(false);
     expect(isBlankEntry({ projects: [{ entity: "Acme" }] } as JsonResume, own, 0)).toBe(false);
+  });
+});
+
+describe("hasSection", () => {
+  it("does not count blank entries unless the section is open", () => {
+    const blank = { languages: [{}] } as JsonResume;
+    expect(hasSection(blank, "languages")).toBe(false);
+    expect(hasSection(blank, "languages", true)).toBe(true);
+    expect(hasSection({}, "languages", true)).toBe(false);
+    expect(hasSection({ languages: [{ language: "English" }] }, "languages")).toBe(true);
+  });
+
+  it("does not take projects done at a company for the user's own", () => {
+    const ofCompany = {
+      work: [{ id: "a", name: "Acme" }],
+      projects: [{ name: "Acme 1", workId: "a" }],
+    } as JsonResume;
+    expect(hasSection(ofCompany, "projects")).toBe(false);
+    expect(hasSection(content, "projects")).toBe(true);
+  });
+});
+
+describe("openEntry", () => {
+  it("adds an entry to the end", () => {
+    const opened = openEntry({ skills: [{ name: "Go" }] }, { path: ["skills"] });
+    expect(opened).toEqual({ content: { skills: [{ name: "Go" }, {}] }, index: 1 });
+  });
+
+  it("opens the last entry again while it is blank", () => {
+    const blank = { skills: [{ name: "Go" }, {}] } as JsonResume;
+    expect(openEntry(blank, { path: ["skills"] })).toEqual({ content: blank, index: 1 });
+  });
+
+  it("adds nothing to a full list", () => {
+    const full = { skills: Array.from({ length: 1000 }, () => ({ name: "Go" })) } as JsonResume;
+    expect(openEntry(full, { path: ["skills"] })).toEqual({ content: full, index: undefined });
   });
 });

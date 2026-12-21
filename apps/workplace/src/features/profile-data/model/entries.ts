@@ -1,12 +1,12 @@
-import { cleanResume, getAt, moveItem, setAt } from "../../profile-data/model/document";
+import { cleanResume, getAt, moveItem, setAt } from "./document";
 import {
   addWorkProject,
   newWorkId,
   ownProjects,
   projectsOf,
-} from "../../profile-data/model/employer-projects";
-import { schemaAt } from "../../profile-data/model/schema";
-import type { JsonResume, Path } from "../../profile-data/model/types";
+} from "./employer-projects";
+import { schemaAt } from "./schema";
+import type { JsonResume, Path } from "./types";
 
 /** Entries that stand together on the page and move among each other. */
 export type EntryList = {
@@ -156,4 +156,23 @@ export function isBlankEntry(content: JsonResume, list: EntryList, index: number
   if (entry.workId !== undefined) delete entry.entity;
   delete entry.workId;
   return Object.keys(cleanResume(entry)).length === 0;
+}
+
+/**
+ * Whether the resume has a section, not counting blank entries. Those of the section
+ * that is `open` count too: the user has just added them.
+ */
+export function hasSection(content: JsonResume, section: keyof JsonResume, open = false): boolean {
+  const list: EntryList = { path: [section] };
+  return indexesOf(content, list).some((index) => open || !isBlankEntry(content, list, index));
+}
+
+/** Adds an entry to the end of a list, unless the last one is still blank or the list is full. */
+export function openEntry(
+  content: JsonResume,
+  list: EntryList,
+): { content: JsonResume; index: number | undefined } {
+  const last = indexesOf(content, list).pop();
+  if (last !== undefined && isBlankEntry(content, list, last)) return { content, index: last };
+  return canAdd(content, list) ? addEntry(content, list) : { content, index: undefined };
 }

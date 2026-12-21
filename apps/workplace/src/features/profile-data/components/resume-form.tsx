@@ -12,6 +12,8 @@ type ResumeFormValue = {
   issues: ReadonlyMap<string, ResumeIssue>;
   /** Counts a JSON editor with text not put into the document yet; returns how to take it back. */
   trackJsonDraft: () => () => void;
+  /** An entry added from outside of its list. */
+  added?: Path;
 };
 
 const ResumeFormContext = createContext<ResumeFormValue | null>(null);
@@ -22,6 +24,7 @@ export function ResumeFormProvider({
   update,
   issues,
   trackJsonDraft,
+  added,
   children,
 }: {
   content: JsonResume;
@@ -29,6 +32,7 @@ export function ResumeFormProvider({
   update: (edit: (content: JsonResume) => JsonResume) => void;
   issues: readonly ResumeIssue[];
   trackJsonDraft: () => () => void;
+  added?: Path;
   children: ReactNode;
 }) {
   const value = useMemo(
@@ -38,8 +42,9 @@ export function ResumeFormProvider({
       update,
       issues: new Map(issues.map((issue) => [issue.path, issue])),
       trackJsonDraft,
+      added,
     }),
-    [content, change, update, issues, trackJsonDraft],
+    [content, change, update, issues, trackJsonDraft, added],
   );
   return (
     <ResumeFormContext.Provider value={value}>
@@ -69,6 +74,12 @@ export function useResumeField<T>(path: Path) {
 export function useResumeDocument() {
   const { content, update } = useResumeForm();
   return { content, update };
+}
+
+/** Whether a path is that of the entry just added from outside of its list. */
+export function useIsAdded(): (path: Path) => boolean {
+  const { added } = useResumeForm();
+  return (path) => added !== undefined && pathKey(added) === pathKey(path);
 }
 
 /** Marks the document as having unfinished JSON edits while `dirty`. */
