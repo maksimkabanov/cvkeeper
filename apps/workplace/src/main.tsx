@@ -15,8 +15,10 @@ import "./index.css";
 import ru from "./locales/ru.json";
 import en from "./locales/en.json";
 import es from "./locales/es.json";
+import fr from "./locales/fr.json";
+import pt from "./locales/pt.json";
 
-const resources = { ru, en, es };
+const resources = { ru, en, es, fr, pt };
 
 // Errors nobody caught go to the API, which passes them on to Sentry.
 installErrorReports();

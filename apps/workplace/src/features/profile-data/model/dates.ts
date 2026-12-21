@@ -9,21 +9,24 @@ export type DateFix = {
   partial?: boolean;
 };
 
-/** Month names by the first three letters, in English, Russian and Spanish. */
+/**
+ * Month names by the first three letters, in the languages of the interface; by four where three are not enough: the
+ * French `juin` and `juillet`.
+ */
 const MONTHS: Record<string, number> = {};
 const NAMES = [
   ["jan", "янв", "ene"],
-  ["feb", "фев"],
+  ["feb", "фев", "fev", "fév"],
   ["mar", "мар"],
-  ["apr", "апр", "abr"],
-  ["may", "май", "мая"],
-  ["jun", "июн"],
-  ["jul", "июл"],
-  ["aug", "авг", "ago"],
+  ["apr", "апр", "abr", "avr"],
+  ["may", "май", "мая", "mai"],
+  ["jun", "июн", "juin"],
+  ["jul", "июл", "juil"],
+  ["aug", "авг", "ago", "aoû", "aou"],
   ["sep", "сен", "set"],
-  ["oct", "окт"],
+  ["oct", "окт", "out"],
   ["nov", "ноя"],
-  ["dec", "дек", "dic"],
+  ["dec", "дек", "dic", "déc", "dez"],
 ];
 NAMES.forEach((names, index) => names.forEach((name) => (MONTHS[name] = index + 1)));
 
@@ -34,7 +37,7 @@ const pad = (value: number) => String(value).padStart(2, "0");
 function monthOf(word: string): number | undefined {
   const letters = word.toLowerCase().replace(/\.$/, "");
   if (letters.length < 3) return undefined;
-  return MONTHS[letters.slice(0, 3)];
+  return MONTHS[letters.slice(0, 4)] ?? MONTHS[letters.slice(0, 3)];
 }
 
 /** A JSON Resume date from its parts, or `null` if the parts are not a date. */
@@ -85,10 +88,10 @@ export function normalizeDate(raw: string): DateFix | null {
     return value === null ? null : { value, partial: true };
   }
 
-  // Month names: Apr 2022, April, 2022, 15 Apr 2022, Apr 15, 2022, 2022 Apr
+  // Month names: Apr 2022, April, 2022, 15 Apr 2022, Apr 15, 2022, 2022 Apr, abril de 2022
   const words = text.replace(/,/g, " ").split(" ").filter(Boolean);
   const numbers = words.filter((word) => /^\d+$/.test(word));
-  const names = words.filter((word) => !/^\d+$/.test(word));
+  const names = words.filter((word) => !/^\d+$/.test(word) && word.toLowerCase() !== "de");
   const year = numbers.find((word) => word.length === 4);
   const day = numbers.find((word) => word.length <= 2);
   if (names.length === 1 && year && numbers.length === (day ? 2 : 1)) {

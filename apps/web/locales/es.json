@@ -230,7 +230,7 @@
     "common": {
       "title": "En todas las plantillas",
       "items": [
-        "Títulos, fechas y duraciones en español, inglés o ruso",
+        "Títulos, fechas y duraciones en español, inglés, francés, portugués o ruso",
         "Niveles de habilidad visibles u ocultos",
         "Los proyectos no se parten entre páginas si caben en una",
         "Las mismas páginas en la vista previa y en el PDF"
@@ -318,7 +318,7 @@
         {
           "label": "Títulos en otro idioma",
           "document": "Traducir y maquetar de nuevo",
-          "cvkeeper": "Cambias entre español, inglés y ruso"
+          "cvkeeper": "Cambias entre español, inglés, francés, portugués y ruso"
         }
       ]
     },
@@ -376,7 +376,7 @@
         },
         {
           "label": "Idiomas",
-          "value": "Español, inglés y ruso"
+          "value": "Español, inglés, francés, portugués y ruso"
         },
         {
           "label": "Importación",
@@ -418,7 +418,7 @@
       },
       {
         "question": "¿Qué idiomas hay?",
-        "answer": "El sitio y la aplicación funcionan en español, inglés y ruso. Los títulos y las fechas del currículum están en esos mismos idiomas. El texto puede estar en cualquier idioma en que lo escribas; no se traduce."
+        "answer": "El sitio y la aplicación funcionan en español, inglés, francés, portugués y ruso. Los títulos y las fechas del currículum están en esos mismos idiomas. El texto puede estar en cualquier idioma en que lo escribas; no se traduce."
       },
       {
         "question": "¿Cómo adapto el currículum a una oferta?",

@@ -2308,6 +2308,8 @@
             "enum": [
               "en",
               "es",
+              "fr",
+              "pt",
               "ru"
             ],
             "description": "Language of headings, dates and durations"

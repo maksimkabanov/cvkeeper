@@ -12,7 +12,7 @@ export type TagStyle = (typeof TAG_STYLES)[number];
 export const RESUME_FONTS = ['arial', 'times', 'roboto', 'inter'] as const;
 export type ResumeFont = (typeof RESUME_FONTS)[number];
 
-export const RESUME_LANGUAGES = ['en', 'es', 'ru'] as const;
+export const RESUME_LANGUAGES = ['en', 'es', 'fr', 'pt', 'ru'] as const;
 export type ResumeLanguage = (typeof RESUME_LANGUAGES)[number];
 
 /** `#rrggbb`. */

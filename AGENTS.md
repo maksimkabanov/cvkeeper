@@ -66,6 +66,18 @@ This repository (`cvkeeper`) is a Turborepo monorepo managed with `pnpm`.
   else (a file of another app, an environment variable) must name it in `inputs` or `env` of `turbo.json`, or it will
   answer with an old result.
 
+### Languages
+
+- The interface and the resumes come in the same languages: `en`, `es`, `fr`, `pt` (Brazilian) and `ru`. A changed
+  text is translated into all of them in the same PR, once, when the English one is final.
+- To save tokens, read and edit only the keys that change, not whole dictionaries.
+- Check the layout in a browser in English only. The layout in the other languages is a separate task, done when asked
+  for: name it as not checked in the PR.
+- A new language goes into `Locale` of `@repo/i18n`, `RESUME_LANGUAGES` of `api`, `renderer` (with `LABELS`) and
+  `workplace`, the dictionaries of `web` and `workplace`, the `locales` of every resume template and the names of
+  months in `dates.ts` of the profile editor; then `pnpm api:generate`. `apps/web/AGENTS.md` and
+  `apps/workplace/AGENTS.md` name the rest.
+
 ### NestJS services and Prisma
 
 - `apps/api` and `apps/auth` are NestJS apps; module resolution MUST use `Node16` / `nodenext` with matching `module` settings in `tsconfig.json`.

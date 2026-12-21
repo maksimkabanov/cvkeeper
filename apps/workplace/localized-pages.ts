@@ -1,6 +1,8 @@
 import type { Plugin } from "vite";
 import en from "./src/locales/en.json" with { type: "json" };
 import es from "./src/locales/es.json" with { type: "json" };
+import fr from "./src/locales/fr.json" with { type: "json" };
+import pt from "./src/locales/pt.json" with { type: "json" };
 import ru from "./src/locales/ru.json" with { type: "json" };
 
 /** Messengers want an absolute address of the picture. The same as `SITE_URL` of `apps/web/lib/site.ts`. */
@@ -9,6 +11,8 @@ const SITE_URL = "https://cvkeeper.maxkab.com";
 const PAGES = {
   en: { file: "index.html", ogLocale: "en_US", texts: en.linkPreview },
   es: { file: "index.es.html", ogLocale: "es_ES", texts: es.linkPreview },
+  fr: { file: "index.fr.html", ogLocale: "fr_FR", texts: fr.linkPreview },
+  pt: { file: "index.pt.html", ogLocale: "pt_BR", texts: pt.linkPreview },
   ru: { file: "index.ru.html", ogLocale: "ru_RU", texts: ru.linkPreview },
 };
 

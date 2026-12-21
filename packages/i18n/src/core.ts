@@ -1,6 +1,6 @@
-export type Locale = "ru" | "en" | "es";
+export type Locale = "en" | "es" | "fr" | "pt" | "ru";
 export const defaultLocale: Locale = "en";
-export const locales: Locale[] = ["en", "es", "ru"];
+export const locales: Locale[] = ["en", "es", "fr", "pt", "ru"];
 
 export function isLocale(locale: string): locale is Locale {
   return locales.includes(locale as Locale);

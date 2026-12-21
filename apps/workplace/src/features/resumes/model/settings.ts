@@ -33,7 +33,7 @@ export type CatalogTemplate = Awaited<
   ReturnType<typeof RenderTemplatesService.templatesControllerList>
 >[number];
 
-export const RESUME_LANGUAGES = ["en", "es", "ru"] as const;
+export const RESUME_LANGUAGES = ["en", "es", "fr", "pt", "ru"] as const;
 export type ResumeLanguage = (typeof RESUME_LANGUAGES)[number];
 
 export const TAG_STYLES = ["plain", "pill"] as const;
@@ -53,6 +53,8 @@ export const FONT_NAMES: Record<ResumeFont, string> = {
 export const LANGUAGE_NAMES: Record<ResumeLanguage, string> = {
   en: "English",
   es: "Español",
+  fr: "Français",
+  pt: "Português",
   ru: "Русский",
 };
 

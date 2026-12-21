@@ -17,6 +17,24 @@ import esHighlightIndigo from "./es-highlight-indigo.webp";
 import esHighlightRose from "./es-highlight-rose.webp";
 import esHighlightSlate from "./es-highlight-slate.webp";
 import esSimplePlain from "./es-simple-plain.webp";
+import frClassicTeal from "./fr-classic-teal.webp";
+import frClassicIndigo from "./fr-classic-indigo.webp";
+import frClassicRose from "./fr-classic-rose.webp";
+import frClassicSlate from "./fr-classic-slate.webp";
+import frHighlightTeal from "./fr-highlight-teal.webp";
+import frHighlightIndigo from "./fr-highlight-indigo.webp";
+import frHighlightRose from "./fr-highlight-rose.webp";
+import frHighlightSlate from "./fr-highlight-slate.webp";
+import frSimplePlain from "./fr-simple-plain.webp";
+import ptClassicTeal from "./pt-classic-teal.webp";
+import ptClassicIndigo from "./pt-classic-indigo.webp";
+import ptClassicRose from "./pt-classic-rose.webp";
+import ptClassicSlate from "./pt-classic-slate.webp";
+import ptHighlightTeal from "./pt-highlight-teal.webp";
+import ptHighlightIndigo from "./pt-highlight-indigo.webp";
+import ptHighlightRose from "./pt-highlight-rose.webp";
+import ptHighlightSlate from "./pt-highlight-slate.webp";
+import ptSimplePlain from "./pt-simple-plain.webp";
 import ruClassicTeal from "./ru-classic-teal.webp";
 import ruClassicIndigo from "./ru-classic-indigo.webp";
 import ruClassicRose from "./ru-classic-rose.webp";
@@ -69,6 +87,40 @@ export const TEMPLATE_SHOTS = {
     },
     simple: {
       plain: esSimplePlain,
+    },
+  },
+  fr: {
+    classic: {
+      teal: frClassicTeal,
+      indigo: frClassicIndigo,
+      rose: frClassicRose,
+      slate: frClassicSlate,
+    },
+    highlight: {
+      teal: frHighlightTeal,
+      indigo: frHighlightIndigo,
+      rose: frHighlightRose,
+      slate: frHighlightSlate,
+    },
+    simple: {
+      plain: frSimplePlain,
+    },
+  },
+  pt: {
+    classic: {
+      teal: ptClassicTeal,
+      indigo: ptClassicIndigo,
+      rose: ptClassicRose,
+      slate: ptClassicSlate,
+    },
+    highlight: {
+      teal: ptHighlightTeal,
+      indigo: ptHighlightIndigo,
+      rose: ptHighlightRose,
+      slate: ptHighlightSlate,
+    },
+    simple: {
+      plain: ptSimplePlain,
     },
   },
   ru: {

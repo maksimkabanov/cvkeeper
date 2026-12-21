@@ -8,6 +8,8 @@ import { withLocale } from "../lib/with-locale";
 const LANGUAGE_NAMES: Record<Locale, string> = {
   en: "English",
   es: "Español",
+  fr: "Français",
+  pt: "Português",
   ru: "Русский",
 };
 

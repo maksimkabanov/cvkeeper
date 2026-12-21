@@ -31,7 +31,7 @@ flowchart LR
 
 | Path | What it does |
 | --- | --- |
-| [`apps/web`](apps/web/README.md) | Public site in English, Spanish and Russian, built ahead as static pages |
+| [`apps/web`](apps/web/README.md) | Public site in English, Spanish, French, Portuguese and Russian, built ahead as static pages |
 | [`apps/workplace`](apps/workplace/README.md) | The app behind sign-in: profiles, templates, printing, account |
 | [`apps/api`](apps/api/README.md) | Profiles, resumes, reading resume files through a queue |
 | [`apps/auth`](apps/auth/README.md) | Accounts, email codes, tokens |

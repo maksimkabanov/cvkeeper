@@ -12,6 +12,8 @@ const localeLabels: Record<Locale, string> = {
   en: "English",
   ru: "Русский",
   es: "Español",
+  fr: "Français",
+  pt: "Português",
 };
 
 type LanguageSelectorProps = {
