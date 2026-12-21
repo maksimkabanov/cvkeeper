@@ -27,7 +27,7 @@ export function SiteHeader({ locale }: { locale: Locale }) {
           {SITE_NAME}
         </Link>
 
-        <nav className="mr-auto hidden items-center gap-7 md:flex">
+        <nav className="mr-auto hidden items-center gap-7 lg:flex">
           {links.map(({ href, label }) => (
             <Link
               key={href}
@@ -39,12 +39,12 @@ export function SiteHeader({ locale }: { locale: Locale }) {
           ))}
         </nav>
 
-        <div className="hidden md:block">
+        <div className="hidden lg:block">
           <NextLanguageSelector currentLocale={locale} label={t("language")} />
         </div>
         <a
           href={signIn.href}
-          className="hidden px-2 text-sm font-medium transition-colors hover:text-primary md:block"
+          className="hidden px-2 text-sm font-medium transition-colors hover:text-primary lg:block"
         >
           {signIn.label}
         </a>

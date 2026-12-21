@@ -3,6 +3,7 @@
 import { usePathname, useRouter } from "next/navigation";
 import { LanguageSelector } from "@repo/ui/components/language-selector";
 import { Locale } from "@repo/i18n";
+import { withLocale } from "../lib/with-locale";
 
 type NextLanguageSelectorProps = {
   label?: string;
@@ -19,10 +20,8 @@ export function NextLanguageSelector({
   const handleLanguageChange = (newLocale: Locale) => {
     if (!pathname) return;
 
-    const segments = pathname.split("/");
-    segments[1] = newLocale;
-
-    router.push(segments.join("/"));
+    // The same page in the other language: the reader stays where they were.
+    router.push(withLocale(pathname, newLocale), { scroll: false });
   };
 
   return (

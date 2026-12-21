@@ -26,7 +26,7 @@ export function MobileMenu({
 
   return (
     <div
-      className="md:hidden"
+      className="lg:hidden"
       onKeyDown={(event) => event.key === "Escape" && close()}
     >
       <button

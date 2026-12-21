@@ -12,7 +12,7 @@ export function EditOnPage({ locale }: { locale: Locale }) {
   const { editing, pdf } = resources[locale].home;
 
   return (
-    <section id="editing" className="bg-mist">
+    <section className="bg-mist">
       <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-8 px-4 py-10 sm:px-6 sm:py-14 lg:grid-cols-2 lg:gap-16">
         <div
           aria-hidden

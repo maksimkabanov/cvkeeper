@@ -1,7 +1,7 @@
-import { Fragment } from "react";
 import type { Metadata } from "next";
 import { getRawTranslations, getTranslations } from "../../lib/i18n";
-import { CONTACT_EMAIL, LEGAL_UPDATED, SITE_OWNER } from "../../lib/legal";
+import { LEGAL_UPDATED } from "../../lib/legal";
+import { ContactText } from "../contact-text";
 import { localeOf, pageMetadata, type LocaleParams } from "../../lib/site";
 
 /** Namespace of the text in the locale files. */
@@ -19,26 +19,6 @@ export async function legalMetadata(
     title: t("title"),
     description: t("description"),
   });
-}
-
-/** A paragraph with `{owner}` filled in and `{email}` as a link. */
-function LegalText({ text }: { text: string }) {
-  return text
-    .replace("{owner}", SITE_OWNER)
-    .split("{email}")
-    .map((part, index) => (
-      <Fragment key={index}>
-        {index > 0 && (
-          <a
-            href={`mailto:${CONTACT_EMAIL}`}
-            className="text-foreground underline underline-offset-4"
-          >
-            {CONTACT_EMAIL}
-          </a>
-        )}
-        {part}
-      </Fragment>
-    ));
 }
 
 /** The privacy policy or the terms, from the locale files. */
@@ -81,21 +61,21 @@ export async function LegalPage({
             <h2 className="text-xl font-semibold text-foreground">{title}</h2>
             {paragraphs.slice(0, leading).map((text) => (
               <p key={text}>
-                <LegalText text={text} />
+                <ContactText text={text} />
               </p>
             ))}
             {items.length > 0 && (
               <ul className="list-disc space-y-2 pl-5">
                 {items.map((text) => (
                   <li key={text}>
-                    <LegalText text={text} />
+                    <ContactText text={text} />
                   </li>
                 ))}
               </ul>
             )}
             {paragraphs.slice(leading).map((text) => (
               <p key={text}>
-                <LegalText text={text} />
+                <ContactText text={text} />
               </p>
             ))}
           </section>

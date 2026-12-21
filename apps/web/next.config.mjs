@@ -5,7 +5,7 @@ const nextConfig = {
       {
         // Cloudflare's Email Address Obfuscation would replace the contact address with "[email protected]" until
         // its script runs; it leaves a page marked no-transform as it is.
-        source: "/:locale(en|es|ru)?/:page(privacy|terms|faq)",
+        source: "/:locale(en|es|ru)?/:page(privacy|terms|faq|about)",
         headers: [{ key: "Cache-Control", value: "no-cache, no-transform" }],
       },
     ];

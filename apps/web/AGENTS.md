@@ -13,8 +13,18 @@ This version has breaking changes — APIs, conventions, and file structure may 
 - Pages get their language from the address (`app/[locale]`), and all of them are built ahead. Read texts as
   `resources[locale].home...` (typed); a client component gets only the texts it shows, as props, so the dictionaries stay
   out of the browser bundle.
-- The first screen of the home page must show that more follows: at 1440x800 and 375x812, in every language, the row of
-  facts under the hero is on screen without scrolling. Keep sections short: a heading, a sentence and a picture.
+- The first screen of the home page must show that more follows: at 1440x800 and 375x812, in every language, the
+  steps under the hero are on screen without scrolling. Keep sections short: a heading, a sentence and a picture, and say
+  a thing once.
+- One way in: "Sign in" and "Create a resume" in the header of every page, and one large "Create a resume" in the hero.
+  Do not add more buttons to the sign-up, under this or another name.
+- Changing the language keeps the page and the place on it (`withLocale`, `scroll: false`).
+- `/about` is the page that explains the approach, for people, search engines and AI assistants: whole sentences that make
+  sense on their own, a comparison, who the product does not suit, and the facts with the limits. Do not shorten it to
+  slogans; the home page has the short version. Its sections have addresses (`/about#ats`): the ids are the same in every
+  language and must not change, as others link to them. Name what is only planned as planned, and no numbers we lack.
+  Its limits must match `apps/api/src/entitlements/plans.ts`.
+- `/llms.txt` and the JSON-LD (`lib/structured-data.ts`) are made from the same texts: write no facts in them by hand.
 - A new page goes into `SITE_PAGES` of `lib/site.ts` (sitemap and `hreflang`) and takes its metadata from `pageMetadata`.
 - Pictures of resumes are real pages: `pnpm --filter web capture:templates` draws them with the built renderer from
   `locales/sample-resume/*.json` into `assets/` (the sharing pictures too, with the hero's title). Run it after
@@ -41,4 +51,4 @@ This version has breaking changes — APIs, conventions, and file structure may 
   together and set `LEGAL_UPDATED`.
 - The privacy policy must stay true: a change that stores new personal data, sets a cookie, sends data to another company
   or changes how long data or backups are kept (`deploy/docker-compose.yml`) updates it in the same PR.
-- Both pages and `/faq`, which names the address too, are sent with `Cache-Control: no-transform` (`next.config.mjs`), or Cloudflare hides the contact address.
+- Both pages, `/faq` and `/about`, which name the address too, are sent with `Cache-Control: no-transform` (`next.config.mjs`), or Cloudflare hides the contact address.

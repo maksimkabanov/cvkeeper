@@ -1,11 +1,12 @@
 import { type Locale } from "@repo/i18n";
 import { resources } from "../../lib/i18n";
+import { breadcrumbJsonLd } from "../../lib/structured-data";
 import {
   TEMPLATE_IDS,
   type ShotColor,
   type TemplateId,
 } from "../../lib/template-shots";
-import { CallToAction } from "../call-to-action";
+import { JsonLd } from "../json-ld";
 import { PageIntro } from "../page-intro";
 import { TemplateShowcase } from "../template-showcase";
 
@@ -21,6 +22,7 @@ export function TemplatesPage({ locale }: { locale: Locale }) {
 
   return (
     <>
+      <JsonLd data={breadcrumbJsonLd(locale, "templates")} />
       <PageIntro title={templates.title}>{templates.intro}</PageIntro>
       <div className="mx-auto max-w-6xl px-4 sm:px-6 [&>section:first-child]:border-t-0">
         {TEMPLATE_IDS.map((template) => (
@@ -31,7 +33,6 @@ export function TemplatesPage({ locale }: { locale: Locale }) {
             {...templates.items[template]}
             initialColor={INITIAL_COLORS[template]}
             colorLabel={templates.choose}
-            createLabel={templates.create}
             colorNames={home.demo.colors}
             imageAlt={home.hero.imageAlt.replace(
               "{template}",
@@ -57,7 +58,6 @@ export function TemplatesPage({ locale }: { locale: Locale }) {
           </ul>
         </div>
       </section>
-      <CallToAction locale={locale} />
     </>
   );
 }

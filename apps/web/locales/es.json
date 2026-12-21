@@ -11,8 +11,8 @@
       "description": "Tres plantillas de currículum con texto legible en el PDF: Clásica, Destacada y Sencilla. Cambia el color, la foto y el idioma sin tocar el contenido."
     },
     "about": {
-      "title": "Acerca de",
-      "description": "Por qué cvkeeper guarda tu experiencia separada de su aspecto y qué ganas con ello."
+      "title": "Por qué cvkeeper: un creador de currículums que separa tus datos del diseño",
+      "description": "En qué se diferencia un currículum guardado como datos de un documento de Word o Google Docs, para quién es cvkeeper, cuánto cuesta y qué no hace todavía."
     },
     "faq": {
       "title": "Preguntas y respuestas",
@@ -27,28 +27,39 @@
   },
   "nav": {
     "templates": "Plantillas",
-    "about": "Acerca de",
+    "about": "Por qué cvkeeper",
     "faq": "Preguntas",
     "signIn": "Entrar",
     "create": "Crear currículum",
     "language": "Idioma",
     "menu": "Menú",
-    "skip": "Ir al contenido"
+    "skip": "Ir al contenido",
+    "home": "Inicio"
   },
   "home": {
     "hero": {
       "title": "Una carrera.",
       "titleAccent": "Un currículum para cada oferta.",
-      "subtitle": "Sube tu currículum antiguo o rellena un perfil una vez. Después, una versión nueva para una oferta lleva minutos.",
-      "secondary": "Subir un PDF",
-      "note": "Gratis y sin tarjeta.",
-      "imageAlt": "El mismo currículum en la plantilla {template}",
-      "facts": {
-        "pdf": "Se rellena desde tu PDF",
-        "editing": "Edita en la propia página",
-        "templates": "3 plantillas, 3 idiomas",
-        "free": "Gratis, sin tarjeta"
-      }
+      "subtitle": "Guarda tu experiencia en un perfil y saca en minutos una versión para cada oferta.",
+      "account": "¿Ya tienes cuenta?",
+      "steps": {
+        "title": "Cómo funciona",
+        "items": [
+          {
+            "title": "Crea una cuenta",
+            "text": "Gratis y sin tarjeta"
+          },
+          {
+            "title": "Rellena tu perfil",
+            "text": "A mano o desde un PDF antiguo"
+          },
+          {
+            "title": "Descarga el PDF",
+            "text": "Con cualquiera de tres plantillas"
+          }
+        ]
+      },
+      "imageAlt": "El mismo currículum en la plantilla {template}"
     },
     "pdf": {
       "title": "Tu PDF antiguo se convierte en un perfil",
@@ -92,7 +103,8 @@
         "indigo": "Índigo",
         "rose": "Carmesí",
         "slate": "Grafito"
-      }
+      },
+      "all": "Comparar las plantillas"
     },
     "versions": {
       "title": "Una versión para cada oferta",
@@ -133,6 +145,11 @@
         "found": "12 coincidencias en 4 perfiles"
       }
     },
+    "why": {
+      "title": "Por qué cvkeeper y no un documento",
+      "text": "Un currículum en un documento se descoloca con cada cambio. Nosotros separamos el contenido del diseño, y cada versión nueva sale rápido.",
+      "link": "Leer sobre nuestro enfoque"
+    },
     "features": {
       "title": "De los detalles nos ocupamos nosotros",
       "items": {
@@ -144,10 +161,6 @@
           "title": "Páginas bien cortadas",
           "text": "Un proyecto que cabe en una página no se parte en dos."
         },
-        "preview": {
-          "title": "Un PDF sin sorpresas",
-          "text": "Tiene las mismas páginas que viste en pantalla."
-        },
         "projects": {
           "title": "Proyectos dentro del trabajo",
           "text": "Cada uno con su papel, tecnologías y resultados."
@@ -155,10 +168,6 @@
         "photo": {
           "title": "Vale cualquier foto",
           "text": "Incluso HEIC de un iPhone. La recortamos en un cuadrado."
-        },
-        "json": {
-          "title": "Un formato abierto",
-          "text": "Importa y exporta JSON Resume, o edítalo a mano."
         }
       }
     },
@@ -183,17 +192,12 @@
     "faq": {
       "title": "Preguntas frecuentes",
       "more": "Todas las preguntas"
-    },
-    "cta": {
-      "title": "Tu próximo currículum puede empezar hoy",
-      "text": "Escribe tu experiencia una vez. Después, cada versión nueva lleva minutos."
     }
   },
   "templates": {
     "title": "Tres plantillas, los mismos datos",
     "intro": "Cámbiala cuando quieras: tu texto sigue en su sitio.",
     "choose": "Color",
-    "create": "Crear con esta plantilla",
     "items": {
       "classic": {
         "name": "Clásica",
@@ -235,26 +239,116 @@
   },
   "about": {
     "title": "Un currículum son datos. El diseño puede esperar.",
-    "intro": "Quizá conoces esta carpeta: CV_final.pdf, CV_final_2.pdf, CV_lead_NUEVO.pdf. cvkeeper está hecho para acabar con eso.",
+    "intro": "cvkeeper es un creador de currículums en línea y gratuito. Guardas tu experiencia en un perfil, haces una versión para cada oferta y descargas un PDF. El diseño se elige aparte, así que cambiar una cosa nunca estropea la otra.",
+    "contents": "En esta página",
     "blocks": [
       {
-        "title": "Qué falla en un documento",
-        "text": "En un editor de texto, contenido y maquetación son una sola cosa. Añades una línea y se mueve la segunda página. Al cabo de un año hay cinco archivos y nadie recuerda cuál es el bueno."
+        "id": "problem",
+        "title": "Qué falla en un currículum hecho en un documento",
+        "paragraphs": [
+          "Quizá conoces esta carpeta: CV_final.pdf, CV_final_2.pdf, CV_lead_NUEVO.pdf. En un editor de texto, contenido y maquetación son una sola cosa: añades una línea y se mueve la segunda página. ¿Quieres otro aspecto? Cópialo todo a mano.",
+          "Al cabo de un año hay cinco archivos y nadie recuerda cuál es el bueno. El tiempo se va en sangrías y saltos de página, y no en contar lo que has hecho."
+        ]
       },
       {
-        "title": "Qué hacemos distinto",
-        "text": "Tu experiencia vive en un perfil, sin formato. Una plantilla la convierte en páginas. Cambias el perfil y cambian también sus currículums."
+        "id": "approach",
+        "title": "Nuestro enfoque: un currículum son datos",
+        "paragraphs": [
+          "Tu experiencia vive en un perfil: trabajos, proyectos, habilidades, estudios, idiomas. Son campos sencillos, sin fuentes ni márgenes. Una plantilla los convierte en páginas terminadas.",
+          "Por eso puedes cambiar la plantilla, el color o el idioma de los títulos con un clic, y el texto se queda como lo escribiste. También nos ocupamos de los saltos de página: un proyecto que cabe en una página no se parte en dos."
+        ]
       },
       {
-        "title": "Por qué un formato abierto",
-        "text": "Los perfiles se guardan en JSON Resume, un estándar público. Puedes llevarte tus datos cuando quieras."
+        "id": "tailoring",
+        "title": "Cómo adaptar el currículum a una oferta",
+        "paragraphs": [
+          "Copia el perfil y cambia la copia: sube los proyectos que importan, reescribe el resumen, quita lo que no viene al caso. El original se queda como estaba.",
+          "Los perfiles se pueden agrupar por oferta. Si hay que cambiar una expresión en varias versiones, buscar y reemplazar muestra cada cambio antes de guardarlo."
+        ]
+      },
+      {
+        "id": "pdf-import",
+        "title": "No empiezas con una página en blanco",
+        "paragraphs": [
+          "Sube en PDF el currículum que ya tienes. La IA lo lee y rellena el perfil, normalmente en 10–20 segundos. Puede equivocarse, así que repasa el resultado.",
+          "Después edita como prefieras: en un formulario o en la propia página del currículum, haciendo clic en el texto que quieras cambiar."
+        ]
+      },
+      {
+        "id": "ats",
+        "title": "Un PDF que leen las personas y los sistemas de selección",
+        "paragraphs": [
+          "El PDF se imprime a partir de las mismas páginas que ves en pantalla. Contiene texto real en orden de lectura, no una imagen, y los enlaces aparecen escritos. Los sistemas de selección (ATS) pueden extraer el texto de un archivo así.",
+          "No podemos prometer cómo se comporta cada sistema. Si dudas, elige la plantilla Sencilla: una columna, sin foto ni color."
+        ]
+      },
+      {
+        "id": "your-data",
+        "title": "Puedes llevarte tus datos",
+        "paragraphs": [
+          "Los perfiles siguen JSON Resume, un estándar abierto para currículums. Cualquier perfil se puede exportar a un archivo y abrir en otra herramienta. No te retenemos con tus propios datos.",
+          "La cuenta se borra con un botón, junto con todos los perfiles y currículums."
+        ]
       }
     ],
+    "compare": {
+      "title": "Un documento o cvkeeper",
+      "document": "Un documento en un editor de texto",
+      "rows": [
+        {
+          "label": "Otro aspecto",
+          "document": "Maquetar de nuevo a mano",
+          "cvkeeper": "Eliges otra plantilla y el texto se queda"
+        },
+        {
+          "label": "Una versión para una oferta",
+          "document": "Otro archivo con un nombre parecido",
+          "cvkeeper": "Una copia del perfil, agrupada por oferta"
+        },
+        {
+          "label": "La misma corrección en todas las versiones",
+          "document": "Abrir cada archivo",
+          "cvkeeper": "Buscar y reemplazar en varios perfiles"
+        },
+        {
+          "label": "Saltos de página",
+          "document": "Se mueven con cada cambio",
+          "cvkeeper": "Los coloca la plantilla"
+        },
+        {
+          "label": "Títulos en otro idioma",
+          "document": "Traducir y maquetar de nuevo",
+          "cvkeeper": "Cambias entre español, inglés y ruso"
+        }
+      ]
+    },
+    "fit": {
+      "title": "Para quién es",
+      "groups": [
+        {
+          "title": "Te encaja si",
+          "items": [
+            "te presentas a puestos distintos y necesitas varias versiones",
+            "tienes muchos proyectos, también para varios clientes dentro de una empresa",
+            "te presentas en más de un idioma",
+            "quieres un PDF cuidado sin encargarte de la maquetación"
+          ]
+        },
+        {
+          "title": "No es la mejor opción si",
+          "items": [
+            "necesitas un diseño propio y único: hay tres plantillas y la fuente no se puede cambiar",
+            "quieres que se traduzca el texto: solo se traducen los títulos y las fechas",
+            "necesitas un archivo de Word: cvkeeper genera PDF"
+          ]
+        }
+      ]
+    },
     "principlesTitle": "A qué nos atenemos",
     "principles": [
       {
         "title": "Prometemos solo lo que funciona",
-        "text": "Las novedades aparecen aquí cuando ya puedes usarlas."
+        "text": "Este sitio describe el producto tal como es hoy. Las novedades aparecen aquí cuando ya puedes usarlas."
       },
       {
         "title": "La vista previa es el resultado",
@@ -262,9 +356,53 @@
       },
       {
         "title": "Tus datos no son el producto",
-        "text": "No vendemos tu currículum ni lo mostramos a terceros."
+        "text": "No vendemos tu currículum ni lo mostramos a reclutadores o anunciantes."
       }
-    ]
+    ],
+    "facts": {
+      "title": "cvkeeper en pocas palabras",
+      "items": [
+        {
+          "label": "Precio",
+          "value": "Gratis y sin tarjeta"
+        },
+        {
+          "label": "Límites gratuitos",
+          "value": "10 perfiles, 20 PDF y 3 importaciones de PDF cada 30 días"
+        },
+        {
+          "label": "Plantillas",
+          "value": "Destacada, Clásica y Sencilla"
+        },
+        {
+          "label": "Idiomas",
+          "value": "Español, inglés y ruso"
+        },
+        {
+          "label": "Importación",
+          "value": "PDF y JSON Resume"
+        },
+        {
+          "label": "Exportación",
+          "value": "PDF (A4) y JSON Resume"
+        }
+      ],
+      "more": "Más respuestas"
+    },
+    "business": {
+      "title": "Cómo gana dinero cvkeeper",
+      "paragraphs": [
+        "Hoy cvkeeper es gratuito y todavía no hay nada a la venta. Los planes de pago están en preparación: Plus por 3,99 € al mes, con límites más altos, y Plus con IA por 11,99 € al mes, que además ayudará a adaptar el currículum a una oferta. El IVA está incluido.",
+        "El dinero debe venir de quienes necesitan más, no de sus datos. No vendemos currículums, no los mostramos a reclutadores y no ponemos anuncios a su lado."
+      ]
+    },
+    "contact": {
+      "title": "Quién hace cvkeeper",
+      "paragraphs": [
+        "{owner} desarrolla y gestiona cvkeeper. El producto avanza a pasos pequeños, y lo que se describe aquí ya funciona, salvo donde dice «en preparación».",
+        "Preguntas, ideas, colaboración o inversión: {email}."
+      ]
+    }
   },
   "faq": {
     "title": "Preguntas y respuestas",
@@ -277,6 +415,10 @@
       {
         "question": "¿Qué diferencia hay entre un perfil y un currículum?",
         "answer": "Un perfil es tu experiencia en forma de datos: trabajos, proyectos, habilidades. Un currículum es un perfil visto con una plantilla, un color y un idioma. Un perfil se puede imprimir con cualquier plantilla."
+      },
+      {
+        "question": "¿Qué idiomas hay?",
+        "answer": "El sitio y la aplicación funcionan en español, inglés y ruso. Los títulos y las fechas del currículum están en esos mismos idiomas. El texto puede estar en cualquier idioma en que lo escribas; no se traduce."
       },
       {
         "question": "¿Cómo adapto el currículum a una oferta?",
@@ -297,10 +439,6 @@
       {
         "question": "¿Puedo cambiar la fuente o crear mi propia plantilla?",
         "answer": "Todavía no. Puedes cambiar el color de acento, la foto, el estilo de las habilidades y el idioma; la fuente la define la plantilla."
-      },
-      {
-        "question": "¿Qué idiomas hay?",
-        "answer": "El sitio y la aplicación funcionan en español, inglés y ruso. Los títulos y las fechas del currículum están en esos mismos idiomas. El texto puede estar en cualquier idioma en que lo escribas; no se traduce."
       },
       {
         "question": "¿Cómo borro mis datos?",

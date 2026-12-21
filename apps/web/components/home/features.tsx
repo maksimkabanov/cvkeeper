@@ -1,7 +1,5 @@
 import {
-  Braces,
   Camera,
-  Eye,
   FolderTree,
   ScanText,
   SeparatorHorizontal,
@@ -16,18 +14,16 @@ export function Features({ locale }: { locale: Locale }) {
   const icons: Record<keyof typeof items, LucideIcon> = {
     ats: ScanText,
     pages: SeparatorHorizontal,
-    preview: Eye,
     projects: FolderTree,
     photo: Camera,
-    json: Braces,
   };
 
   return (
-    <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
+    <section className="mx-auto max-w-6xl border-t border-border px-4 py-10 sm:px-6 sm:py-14">
       <h2 className="text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">
         {title}
       </h2>
-      <ul className="mt-8 grid gap-x-10 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="mt-8 grid gap-x-10 gap-y-6 sm:grid-cols-2">
         {(Object.keys(icons) as (keyof typeof items)[]).map((id) => {
           const Icon = icons[id];
           return (

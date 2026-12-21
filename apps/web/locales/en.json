@@ -11,8 +11,8 @@
       "description": "Three resume templates with readable PDF text: Classic, Highlight and Simple. Change the colour, photo and language without touching the content."
     },
     "about": {
-      "title": "About",
-      "description": "Why cvkeeper keeps your experience apart from the way it looks, and what that gives you."
+      "title": "Why cvkeeper: a resume builder that keeps your data apart from the design",
+      "description": "How a resume kept as data differs from a document in Word or Google Docs, who cvkeeper suits, what it costs and what it cannot do yet."
     },
     "faq": {
       "title": "Questions and answers",
@@ -27,28 +27,39 @@
   },
   "nav": {
     "templates": "Templates",
-    "about": "About",
+    "about": "Why cvkeeper",
     "faq": "FAQ",
     "signIn": "Sign in",
     "create": "Create a resume",
     "language": "Language",
     "menu": "Menu",
-    "skip": "Skip to content"
+    "skip": "Skip to content",
+    "home": "Home"
   },
   "home": {
     "hero": {
       "title": "One career.",
       "titleAccent": "A resume for every job.",
-      "subtitle": "Upload your old resume or fill in a profile once. After that, a new version for a job takes minutes.",
-      "secondary": "Upload a PDF",
-      "note": "Free, no card needed.",
-      "imageAlt": "The same resume in the {template} template",
-      "facts": {
-        "pdf": "Filled in from your PDF",
-        "editing": "Edit right on the page",
-        "templates": "3 templates, 3 languages",
-        "free": "Free, no card"
-      }
+      "subtitle": "Keep your experience in one profile and get a separate version for each job in minutes.",
+      "account": "Already have an account?",
+      "steps": {
+        "title": "How it works",
+        "items": [
+          {
+            "title": "Create an account",
+            "text": "Free, no card needed"
+          },
+          {
+            "title": "Fill in your profile",
+            "text": "Yourself or from an old PDF"
+          },
+          {
+            "title": "Download the PDF",
+            "text": "In any of three templates"
+          }
+        ]
+      },
+      "imageAlt": "The same resume in the {template} template"
     },
     "pdf": {
       "title": "Your old PDF becomes a profile",
@@ -92,7 +103,8 @@
         "indigo": "Indigo",
         "rose": "Crimson",
         "slate": "Graphite"
-      }
+      },
+      "all": "Compare the templates"
     },
     "versions": {
       "title": "A version for every vacancy",
@@ -133,6 +145,11 @@
         "found": "12 matches in 4 profiles"
       }
     },
+    "why": {
+      "title": "Why cvkeeper and not a document",
+      "text": "A resume in a document falls apart with every edit. We keep the content apart from the design, so each new version is quick.",
+      "link": "Read about our approach"
+    },
     "features": {
       "title": "The small things are taken care of",
       "items": {
@@ -144,10 +161,6 @@
           "title": "Clean page breaks",
           "text": "A project that fits on a page is not cut in two."
         },
-        "preview": {
-          "title": "No surprises in the PDF",
-          "text": "It has the same pages you saw on screen."
-        },
         "projects": {
           "title": "Projects inside jobs",
           "text": "Each has its own role, stack and results."
@@ -155,10 +168,6 @@
         "photo": {
           "title": "Any photo will do",
           "text": "Even HEIC from an iPhone. It is cropped to a square for you."
-        },
-        "json": {
-          "title": "An open format",
-          "text": "Import and export JSON Resume, or edit it by hand."
         }
       }
     },
@@ -183,17 +192,12 @@
     "faq": {
       "title": "Common questions",
       "more": "All questions"
-    },
-    "cta": {
-      "title": "Your next resume can start today",
-      "text": "Write your experience down once. After that, every new version takes minutes."
     }
   },
   "templates": {
     "title": "Three templates, one set of data",
     "intro": "Change it whenever you like: your text stays where it is.",
     "choose": "Colour",
-    "create": "Create with this template",
     "items": {
       "classic": {
         "name": "Classic",
@@ -235,26 +239,116 @@
   },
   "about": {
     "title": "A resume is data. The layout can wait.",
-    "intro": "You may know this folder: Resume_final.pdf, Resume_final_2.pdf, Resume_lead_NEW.pdf. cvkeeper is made to end that.",
+    "intro": "cvkeeper is a free online resume builder. You keep your experience in a profile, make a version for each job and download a PDF. The design is chosen separately, so changing one never breaks the other.",
+    "contents": "On this page",
     "blocks": [
       {
-        "title": "What is wrong with a document",
-        "text": "In a text editor the content and the layout are one thing. Add a line and the second page moves. After a year there are five files, and nobody remembers which one is current."
+        "id": "problem",
+        "title": "What is wrong with a resume in a document",
+        "paragraphs": [
+          "You may know this folder: Resume_final.pdf, Resume_final_2.pdf, Resume_lead_NEW.pdf. In a text editor the content and the layout are one thing: add a line, and the second page moves. Want another look? Copy everything by hand.",
+          "After a year there are five files, and nobody remembers which one is current. The time goes into indents and page breaks instead of what you have done."
+        ]
       },
       {
-        "title": "What we do differently",
-        "text": "Your experience lives in a profile, without any formatting. A template turns it into pages. Change the profile, and its resumes change too."
+        "id": "approach",
+        "title": "Our approach: a resume is data",
+        "paragraphs": [
+          "Your experience lives in a profile: jobs, projects, skills, education, languages. These are plain fields without fonts or margins. A template turns them into finished pages.",
+          "So you can change the template, the colour or the language of the headings with one click, and the text stays as you wrote it. Page breaks are taken care of too: a project that fits on a page is not cut in two."
+        ]
       },
       {
-        "title": "Why an open format",
-        "text": "Profiles are stored as JSON Resume, a public standard. You can take your data elsewhere at any time."
+        "id": "tailoring",
+        "title": "How to tailor a resume to a vacancy",
+        "paragraphs": [
+          "Copy the profile and change the copy: move the right projects up, rewrite the summary, remove what does not matter for this job. The original stays as it was.",
+          "Profiles can be grouped by vacancy. When a wording has to change in several versions, find and replace shows every change before it is saved."
+        ]
+      },
+      {
+        "id": "pdf-import",
+        "title": "You do not start from an empty page",
+        "paragraphs": [
+          "Upload the resume you already have as a PDF. AI reads it and fills in the profile, usually in 10–20 seconds. It can make mistakes, so look through the result.",
+          "Then edit the way you like: in a form, or right on the page of the resume, by clicking the text you want to change."
+        ]
+      },
+      {
+        "id": "ats",
+        "title": "A PDF that people and applicant tracking systems can read",
+        "paragraphs": [
+          "The PDF is printed from the same pages you see on screen. It holds real text in reading order, not a picture, and links are written out. Applicant tracking systems (ATS) can take the text from such a file.",
+          "We cannot promise how a particular system behaves. If in doubt, choose the Simple template: one column, no photo and no colour."
+        ]
+      },
+      {
+        "id": "your-data",
+        "title": "Your data can leave with you",
+        "paragraphs": [
+          "Profiles follow JSON Resume, an open standard for resumes. Any profile can be exported to a file and opened in another tool. We do not hold you by your own data.",
+          "The account is deleted with one button, together with all profiles and resumes."
+        ]
       }
     ],
+    "compare": {
+      "title": "A document or cvkeeper",
+      "document": "A document in a text editor",
+      "rows": [
+        {
+          "label": "Another look",
+          "document": "Lay it out again by hand",
+          "cvkeeper": "Choose another template, the text stays"
+        },
+        {
+          "label": "A version for a vacancy",
+          "document": "One more file with a similar name",
+          "cvkeeper": "A copy of the profile, grouped by vacancy"
+        },
+        {
+          "label": "The same fix in every version",
+          "document": "Open each file",
+          "cvkeeper": "Find and replace across profiles"
+        },
+        {
+          "label": "Page breaks",
+          "document": "Move after every edit",
+          "cvkeeper": "Placed by the template"
+        },
+        {
+          "label": "Headings in another language",
+          "document": "Translate and lay out again",
+          "cvkeeper": "Switch between English, Spanish and Russian"
+        }
+      ]
+    },
+    "fit": {
+      "title": "Who it suits",
+      "groups": [
+        {
+          "title": "A good fit if you",
+          "items": [
+            "apply for different roles and need several versions",
+            "have many projects, also for several clients inside one company",
+            "apply in more than one language",
+            "want a tidy PDF without doing the layout"
+          ]
+        },
+        {
+          "title": "Not the best choice if you",
+          "items": [
+            "need a unique design of your own: there are three templates, and fonts cannot be changed",
+            "want the text translated: only headings and dates are",
+            "need a Word file: cvkeeper makes PDFs"
+          ]
+        }
+      ]
+    },
     "principlesTitle": "What we stick to",
     "principles": [
       {
         "title": "We promise only what works",
-        "text": "New features appear here once you can use them."
+        "text": "This site describes the product as it is today. New features appear here once you can use them."
       },
       {
         "title": "The preview is the result",
@@ -262,9 +356,53 @@
       },
       {
         "title": "Your data is not the product",
-        "text": "No selling, no showing your resume to third parties."
+        "text": "No selling, no showing your resume to recruiters or advertisers."
       }
-    ]
+    ],
+    "facts": {
+      "title": "cvkeeper in short",
+      "items": [
+        {
+          "label": "Price",
+          "value": "Free, no card needed"
+        },
+        {
+          "label": "Free limits",
+          "value": "10 profiles, 20 PDFs and 3 PDF imports in 30 days"
+        },
+        {
+          "label": "Templates",
+          "value": "Highlight, Classic and Simple"
+        },
+        {
+          "label": "Languages",
+          "value": "English, Spanish and Russian"
+        },
+        {
+          "label": "Import",
+          "value": "PDF and JSON Resume"
+        },
+        {
+          "label": "Export",
+          "value": "PDF (A4) and JSON Resume"
+        }
+      ],
+      "more": "More answers"
+    },
+    "business": {
+      "title": "How cvkeeper earns money",
+      "paragraphs": [
+        "Today cvkeeper is free, and nothing is on sale yet. Paid plans are planned: Plus for €3.99 a month with higher limits, and Plus with AI for €11.99 a month, which will also help tailor a resume to a vacancy. Prices include VAT.",
+        "Money is meant to come from people who need more, not from their data. We do not sell resumes, do not show them to recruiters and do not place ads next to them."
+      ]
+    },
+    "contact": {
+      "title": "Who makes cvkeeper",
+      "paragraphs": [
+        "cvkeeper is made and run by {owner}. The product is developed in small steps, and what is described here already works, except where it says “planned”.",
+        "Questions, ideas, partnership or investment: {email}."
+      ]
+    }
   },
   "faq": {
     "title": "Questions and answers",
@@ -277,6 +415,10 @@
       {
         "question": "What is the difference between a profile and a resume?",
         "answer": "A profile is your experience as data: jobs, projects, skills. A resume is a profile shown with a template, a colour and a language. One profile can be printed with any template."
+      },
+      {
+        "question": "Which languages are supported?",
+        "answer": "The site and the app work in English, Spanish and Russian. Resume headings and dates come in the same three languages. The text of the resume itself can be in any language you write it in; it is not translated."
       },
       {
         "question": "How do I adapt a resume to a vacancy?",
@@ -297,10 +439,6 @@
       {
         "question": "Can I change fonts or make my own template?",
         "answer": "Not yet. You can change the accent colour, photo, style of skills and language; the fonts belong to the template."
-      },
-      {
-        "question": "Which languages are supported?",
-        "answer": "The site and the app work in English, Spanish and Russian. Resume headings and dates come in the same three languages. The text of the resume itself can be in any language you write it in; it is not translated."
       },
       {
         "question": "How do I delete my data?",
