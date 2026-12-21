@@ -501,6 +501,18 @@
       "leaveText": "Se perderán los cambios hechos en el editor JSON.",
       "leave": "Salir",
       "stay": "Quedarse"
+    },
+    "view": {
+      "label": "Cómo editar",
+      "form": "Formulario",
+      "page": "Página"
+    },
+    "page": {
+      "hint": "Haz clic en un texto, una fecha o una etiqueta para cambiarlo. El PDF se verá igual.",
+      "template": "Plantilla y ajustes",
+      "allFields": "Todos los campos",
+      "start": "Rellenar los datos básicos",
+      "done": "Listo"
     }
   },
   "resumes": {

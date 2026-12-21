@@ -501,6 +501,18 @@
       "leaveText": "The changes you made in the JSON editor will be lost.",
       "leave": "Leave",
       "stay": "Stay"
+    },
+    "view": {
+      "label": "How to edit",
+      "form": "Form",
+      "page": "Page"
+    },
+    "page": {
+      "hint": "Click a text, a date or a tag to change it. The PDF will look the same.",
+      "template": "Template and settings",
+      "allFields": "All fields",
+      "start": "Fill in the basics",
+      "done": "Done"
     }
   },
   "resumes": {

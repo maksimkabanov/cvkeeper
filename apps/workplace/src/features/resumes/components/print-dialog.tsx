@@ -1,22 +1,16 @@
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Alert, Button, Center, Group, Loader, Modal, Paper, Stack, Text } from "@mantine/core";
 import { FileDown } from "lucide-react";
 import { usePlanOffer } from "../../plans/offer-context";
 import { useProfileT } from "../../profile-data/i18n";
-import { templateCatalog, type PrintRequest } from "../api";
+import type { PrintRequest } from "../api";
 import { profilePdfName } from "../model/file-name";
-import { loadPrintChoice, savePrintChoice, type PrintChoice } from "../model/print-choice";
-import {
-  resolveSettings,
-  resumeLanguageOf,
-  settingsToSave,
-  type CatalogTemplate,
-} from "../model/settings";
 import { PdfAllowance } from "./pdf-allowance";
 import { ResumePreview } from "./resume-preview";
 import { TemplatePicker } from "./template-picker";
 import { TemplateSettings } from "./template-settings";
 import { usePdfDownload } from "./use-pdf-download";
+import { useTemplateChoice } from "./use-template-choice";
 
 /** Profile data to print, saved or not; see `profilePdfName` for the name of the file. */
 export type PrintSource = { title: string; content: object };
@@ -62,34 +56,10 @@ function PrintForm({
   nothingToPrint: ReactNode;
 }) {
   const { tr, locale } = useProfileT();
-  const [templates, setTemplates] = useState<CatalogTemplate[]>();
-  const [failed, setFailed] = useState(false);
-  const [choice, setChoice] = useState<PrintChoice>(loadPrintChoice);
+  const { failed, retry, chosen, chooseTemplate, chooseSetting } = useTemplateChoice();
   const { printing, allowance, download } = usePdfDownload();
-
-  const load = useCallback(() => {
-    setFailed(false);
-    templateCatalog().then(setTemplates, () => setFailed(true));
-  }, []);
-
-  useEffect(load, [load]);
-
-  const choose = (next: PrintChoice) => {
-    setChoice(next);
-    savePrintChoice(next);
-  };
-
-  // A stored template may be gone from the catalog.
-  const template = templates?.find((t) => t.id === choice.templateId) ?? templates?.[0];
-  const shown = template && resolveSettings(template, choice.settings, resumeLanguageOf(locale));
   const request: PrintRequest | undefined =
-    template && shown && source
-      ? {
-          templateId: template.id,
-          settings: { ...settingsToSave(template, choice.settings), language: shown.language },
-          data: source.content,
-        }
-      : undefined;
+    chosen && source ? { ...chosen.request, data: source.content } : undefined;
 
   const downloadPdf = () => {
     if (request && source) void download(profilePdfName(source), request);
@@ -122,11 +92,11 @@ function PrintForm({
           nothingToPrint
         ) : failed ? (
           <Alert color="red" title={tr("templates.loadFailed")} maw={600}>
-            <Button size="xs" variant="light" color="red" onClick={load}>
+            <Button size="xs" variant="light" color="red" onClick={retry}>
               {tr("templates.retry")}
             </Button>
           </Alert>
-        ) : !templates || !template || !shown ? (
+        ) : !chosen ? (
           <Center py="xl">
             <Loader />
           </Center>
@@ -139,19 +109,17 @@ function PrintForm({
                   {tr("resumeEditor.templateLabel")}
                 </Text>
                 <TemplatePicker
-                  templates={templates}
-                  value={template.id}
+                  templates={chosen.templates}
+                  value={chosen.template.id}
                   locale={locale}
-                  onChange={(templateId) => choose({ ...choice, templateId })}
+                  onChange={chooseTemplate}
                 />
               </Paper>
               <Paper withBorder radius="lg" p="md">
                 <TemplateSettings
-                  template={template}
-                  shown={shown}
-                  onChange={(key, value) =>
-                    choose({ ...choice, settings: { ...choice.settings, [key]: value } })
-                  }
+                  template={chosen.template}
+                  shown={chosen.shown}
+                  onChange={chooseSetting}
                 />
               </Paper>
             </Stack>

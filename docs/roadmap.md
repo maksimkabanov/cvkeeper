@@ -689,9 +689,10 @@ Steps, each a PR:
 
 1. Done: the renderer marks the elements of a preview with the data they show (`apps/renderer/AGENTS.md`, Marks for
    editing).
-2. The mode "Page": a preview without flicker, highlighting, changing what is there. Then decide by use whether to go on.
+2. Done: the mode "Page" with a preview without flicker, highlighting and changing what is there (`apps/workplace/AGENTS.md`,
+   Editing on the page). A section that is not on the page opens in the form. Now decide by use whether to go on.
 3. Adding, deleting and moving entries, tags, sections that are empty.
-4. Phones and the keyboard.
+4. The keyboard, and phones: a tap opens the fields at the bottom already; tags and dates are small to hit.
 
 ## Later ideas
 

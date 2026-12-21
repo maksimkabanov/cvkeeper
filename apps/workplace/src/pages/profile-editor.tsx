@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import {
@@ -15,6 +15,7 @@ import {
   Menu,
   NavLink,
   Paper,
+  SegmentedControl,
   Select,
   Stack,
   Text,
@@ -39,6 +40,8 @@ import {
   Save,
 } from "lucide-react";
 import { ProfileDataService } from "@repo/api-client";
+import { SectionErrorBoundary } from "../features/error-reports/section-error-boundary";
+import { PageEditor, type PageEditorHandle } from "../features/page-editor/components/page-editor";
 import { usePageTitle } from "../features/page-title/use-page-title";
 import {
   downloadText,
@@ -96,6 +99,9 @@ function ProfileEditor({ id }: { id: string }) {
   const section: SectionId = isSection(searchParams.get("section"))
     ? (searchParams.get("section") as SectionId)
     : "basics";
+  /** The page shows the resume itself in place of the form. */
+  const onPage = searchParams.get("view") === "page";
+  const pageEditor = useRef<PageEditorHandle>(null);
 
   const [profile, setProfile] = useState<ProfileData>();
   const [loadError, setLoadError] = useState<"notFound" | "failed">();
@@ -313,13 +319,15 @@ function ProfileEditor({ id }: { id: string }) {
     downloadText(fileName, text);
   };
 
-  const selectSection = (next: SectionId) => {
-    if (next === section) return;
-    const open = () => {
-      setSearchParams(next === "basics" ? {} : { section: next }, { replace: true });
-      // The new section starts at its top, not where the last one was scrolled to
-      window.scrollTo({ top: 0 });
-    };
+  const show = (view: "form" | "page", next: SectionId) => {
+    setSearchParams(
+      { ...(view === "page" && { view }), ...(next !== "basics" && { section: next }) },
+      { replace: true },
+    );
+  };
+
+  /** Goes on with `open`, which drops the open JSON editors, after asking about their text. */
+  const leaveJson = (open: () => void) => {
     if (!jsonDirty) return open();
     modals.openConfirmModal({
       title: tr("profileEditor.json.leaveTitle"),
@@ -328,6 +336,24 @@ function ProfileEditor({ id }: { id: string }) {
       confirmProps: { color: "red" },
       onConfirm: open,
     });
+  };
+
+  const openForm = (next: SectionId) =>
+    leaveJson(() => {
+      show("form", next);
+      // The new section starts at its top, not where the last one was scrolled to
+      window.scrollTo({ top: 0 });
+    });
+
+  const selectSection = (next: SectionId) => {
+    if (!onPage) {
+      if (next !== section) openForm(next);
+    } else if (pageEditor.current?.showSection(next)) {
+      show("page", next);
+    } else {
+      // Nothing of it on the page to click: the form adds the first entry
+      openForm(next);
+    }
   };
 
   if (loadError) {
@@ -554,6 +580,17 @@ function ProfileEditor({ id }: { id: string }) {
         </Alert>
       )}
 
+      <SegmentedControl
+        value={onPage ? "page" : "form"}
+        onChange={(view) => leaveJson(() => show(view === "page" ? "page" : "form", section))}
+        data={[
+          { value: "form", label: tr("profileEditor.view.form") },
+          { value: "page", label: tr("profileEditor.view.page") },
+        ]}
+        aria-label={tr("profileEditor.view.label")}
+        className="self-start"
+      />
+
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start">
         {/* Section navigation on phones and tablets: a picker with the previous and next section */}
         <Group gap={6} wrap="nowrap" className="lg:hidden">
@@ -652,29 +689,37 @@ function ProfileEditor({ id }: { id: string }) {
           </div>
         </Paper>
 
-        {/* The selected section */}
-        <Paper withBorder radius="lg" p={{ base: "md", sm: "lg" }} className="min-w-0 flex-1">
-          <ResumeFormProvider
-            content={content}
-            change={change}
-            update={update}
-            issues={issues}
-            trackJsonDraft={trackJsonDraft}
-          >
-            <SectionForm key={`${section}-${formVersion}`} id={section} />
-          </ResumeFormProvider>
-          {next && (
-            <Group justify="flex-end" mt="lg" className="lg:hidden">
-              <Button
-                variant="light"
-                rightSection={<ArrowRight size={16} />}
-                onClick={() => selectSection(next)}
-              >
-                {sectionNext}
-              </Button>
-            </Group>
+        <ResumeFormProvider
+          content={content}
+          change={change}
+          update={update}
+          issues={issues}
+          trackJsonDraft={trackJsonDraft}
+        >
+          {onPage ? (
+            <div className="min-w-0 flex-1">
+              <SectionErrorBoundary>
+                <PageEditor key={formVersion} ref={pageEditor} active={!printOpened} />
+              </SectionErrorBoundary>
+            </div>
+          ) : (
+            /* The selected section */
+            <Paper withBorder radius="lg" p={{ base: "md", sm: "lg" }} className="min-w-0 flex-1">
+              <SectionForm key={`${section}-${formVersion}`} id={section} />
+              {next && (
+                <Group justify="flex-end" mt="lg" className="lg:hidden">
+                  <Button
+                    variant="light"
+                    rightSection={<ArrowRight size={16} />}
+                    onClick={() => selectSection(next)}
+                  >
+                    {sectionNext}
+                  </Button>
+                </Group>
+              )}
+            </Paper>
           )}
-        </Paper>
+        </ResumeFormProvider>
       </div>
     </Stack>
   );

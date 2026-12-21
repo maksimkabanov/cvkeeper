@@ -1,10 +1,11 @@
-export type FieldKind = "text" | "long" | "date" | "tags" | "list";
+export type FieldKind = "text" | "long" | "date" | "tags" | "list" | "country" | "image";
 export type FieldDef = { key: string; kind: FieldKind; full?: boolean };
 
 /** Fields of a period, shown together on a row of their own. */
 const RANGE_KEYS = new Set(["startDate", "endDate"]);
 
-const isShort = (def: FieldDef) => !def.full && (def.kind === "text" || def.kind === "date");
+const SHORT_KINDS: readonly FieldKind[] = ["text", "date", "country"];
+const isShort = (def: FieldDef) => !def.full && SHORT_KINDS.includes(def.kind);
 const inRange = (def: FieldDef) => RANGE_KEYS.has(def.key);
 
 /**

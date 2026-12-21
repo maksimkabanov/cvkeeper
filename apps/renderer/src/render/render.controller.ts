@@ -39,7 +39,8 @@ export class RenderController {
     summary: 'Render resume data with a template as a paged HTML document',
     description:
       'The document lays itself out on A4 pages in the browser and posts ' +
-      '`{ type: "cvkeeper:paginated", pages, height }` to its parent window. ' +
+      '`{ type: "cvkeeper:paginated", pages, height }` to its parent window, ' +
+      'with `editable` also `marks`: where each marked element is. ' +
       'Show it in a sandboxed iframe (`sandbox="allow-scripts"`, no ' +
       '`allow-same-origin`); printing it gives the same pages as the preview.',
   })
