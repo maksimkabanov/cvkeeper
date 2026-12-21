@@ -4158,7 +4158,8 @@
                     "enum": [
                       "render",
                       "error",
-                      "unhandled-rejection"
+                      "unhandled-rejection",
+                      "print"
                     ]
                   },
                   "route": {

@@ -1,6 +1,9 @@
 import { ServiceUnavailableException } from '@nestjs/common';
+import { reportError } from '@repo/error-reporting';
 import { Limiter } from './limiter';
 import { TooManyPrintsException } from './too-many-prints';
+
+jest.mock('@repo/error-reporting', () => ({ reportError: jest.fn() }));
 
 const tick = () => new Promise((resolve) => setImmediate(resolve));
 
@@ -30,6 +33,8 @@ function harness(limiter: Limiter) {
 }
 
 describe('Limiter', () => {
+  beforeEach(() => jest.mocked(reportError).mockClear());
+
   it('runs at most the given number of jobs at once', async () => {
     const jobs = harness(
       new Limiter({ active: 2, waiting: 5, waitingPerUser: 5 }),
@@ -78,13 +83,14 @@ describe('Limiter', () => {
     await expect(jobs.add('a', 'a3')).rejects.toBeInstanceOf(
       TooManyPrintsException,
     );
+    expect(reportError).not.toHaveBeenCalled();
     const other = jobs.add('b', 'b1');
 
     await jobs.finish('a1', 'a2', 'b1');
     await expect(other).resolves.toBeUndefined();
   });
 
-  it('refuses everyone when the queue is full', async () => {
+  it('refuses everyone when the queue is full and reports it', async () => {
     const jobs = harness(
       new Limiter({ active: 1, waiting: 1, waitingPerUser: 1 }),
     );
@@ -92,6 +98,10 @@ describe('Limiter', () => {
     void jobs.add('b', 'b1');
     await expect(jobs.add('c', 'c1')).rejects.toBeInstanceOf(
       ServiceUnavailableException,
+    );
+    expect(reportError).toHaveBeenCalledWith(
+      expect.any(ServiceUnavailableException),
+      { operation: 'print' },
     );
     await jobs.finish('a1', 'b1');
   });

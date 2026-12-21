@@ -163,9 +163,8 @@ function send(
 ): void {
   const last = frames.filter((frame) => frame.in_app).at(-1) ?? frames.at(-1);
   const place = last ? `${last.filename}:${last.lineno}` : "";
-  if (wasJustReported([type, ...codes, place, ...Object.values(tags)])) {
-    return;
-  }
+  const parts = [type, message, ...codes, place, ...Object.values(tags)];
+  if (wasJustReported(parts)) return;
 
   target.captureEvent(
     {

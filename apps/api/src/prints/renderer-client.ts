@@ -1,5 +1,6 @@
 import {
   HttpException,
+  HttpStatus,
   Injectable,
   ServiceUnavailableException,
 } from '@nestjs/common';
@@ -62,7 +63,10 @@ export class RendererClient {
         body: JSON.stringify(request),
         signal: AbortSignal.timeout(PRINT_TIMEOUT_MS),
       });
-      if (!response.ok) throw await refusalOf(response);
+      if (!response.ok) {
+        reportRefusal(response.status);
+        throw await refusalOf(response);
+      }
       return {
         pdf: Buffer.from(await response.arrayBuffer()),
         disposition:
@@ -77,6 +81,20 @@ export class RendererClient {
       );
     }
   }
+}
+
+/**
+ * A refused print is a mistake of ours: the workplace sends what the renderer
+ * takes. Not reported are 429, an answer on purpose, and 5xx, which the
+ * renderer reports itself with its cause.
+ */
+function reportRefusal(status: number): void {
+  if (status === (HttpStatus.TOO_MANY_REQUESTS as number) || status >= 500) {
+    return;
+  }
+  reportError(new Error(`renderer answered ${status}`), {
+    operation: 'ask-renderer',
+  });
 }
 
 async function refusalOf(response: Response): Promise<RendererRefusal> {
