@@ -45,7 +45,7 @@ describe('CodeMailService', () => {
     const send = jest.fn().mockResolvedValue(undefined);
     const { service, emailCodes } = setup('123456', send);
 
-    await service.sendCode(user, EmailCodePurpose.VERIFY_EMAIL);
+    await service.sendCode(user, EmailCodePurpose.VERIFY_EMAIL, 'en');
 
     expect(emailCodes.issue).toHaveBeenCalledWith(
       user.id,
@@ -65,7 +65,7 @@ describe('CodeMailService', () => {
     const send = jest.fn();
     const { service } = setup(null, send);
 
-    await service.sendCode(user, EmailCodePurpose.RESET_PASSWORD);
+    await service.sendCode(user, EmailCodePurpose.RESET_PASSWORD, 'en');
 
     expect(send).not.toHaveBeenCalled();
   });
@@ -74,7 +74,7 @@ describe('CodeMailService', () => {
     const send = jest.fn(() => new Promise<void>(() => undefined));
     const { service } = setup('123456', send);
 
-    await service.sendCode(user, EmailCodePurpose.RESET_PASSWORD);
+    await service.sendCode(user, EmailCodePurpose.RESET_PASSWORD, 'en');
 
     expect(send).toHaveBeenCalled();
   });
@@ -85,7 +85,7 @@ describe('CodeMailService', () => {
       () => new Promise<void>((resolve) => (finish = resolve)),
     );
     const { service } = setup('123456', send);
-    await service.sendCode(user, EmailCodePurpose.VERIFY_EMAIL);
+    await service.sendCode(user, EmailCodePurpose.VERIFY_EMAIL, 'en');
 
     const stopped = jest.fn();
     const stopping = service.onApplicationShutdown().then(stopped);
@@ -103,9 +103,14 @@ describe('CodeMailService', () => {
       const send = jest.fn(() => new Promise<void>(() => undefined));
       const { service } = setup('123456', send);
 
-      const result = service.sendCode(user, EmailCodePurpose.VERIFY_EMAIL, {
-        wait: true,
-      });
+      const result = service.sendCode(
+        user,
+        EmailCodePurpose.VERIFY_EMAIL,
+        'en',
+        {
+          wait: true,
+        },
+      );
       await jest.advanceTimersByTimeAsync(RESEND_WAIT_MS);
 
       await expect(result).resolves.toEqual({ sent: true, checkSpam: true });
@@ -127,7 +132,7 @@ describe('CodeMailService', () => {
         .mockImplementation(() => undefined);
       const via = () => (send.mock.calls.at(-1) as unknown[])[1];
 
-      await service.sendCode(user, EmailCodePurpose.VERIFY_EMAIL, {
+      await service.sendCode(user, EmailCodePurpose.VERIFY_EMAIL, 'en', {
         wait: true,
       });
       expect(send.mock.calls.map((call: unknown[]) => call[1])).toEqual([
@@ -138,11 +143,11 @@ describe('CodeMailService', () => {
         operation: 'send-mail-resend',
       });
 
-      await service.sendCode(user, EmailCodePurpose.VERIFY_EMAIL);
+      await service.sendCode(user, EmailCodePurpose.VERIFY_EMAIL, 'en');
       expect(via()).toBe('OWN');
 
       jest.advanceTimersByTime(RESEND_PAUSE_MS);
-      await service.sendCode(user, EmailCodePurpose.VERIFY_EMAIL);
+      await service.sendCode(user, EmailCodePurpose.VERIFY_EMAIL, 'en');
       expect(via()).toBe('RESEND');
     } finally {
       jest.useRealTimers();
@@ -157,7 +162,7 @@ describe('CodeMailService', () => {
       .mockImplementation(() => undefined);
 
     await expect(
-      service.sendCode(user, EmailCodePurpose.RESET_PASSWORD),
+      service.sendCode(user, EmailCodePurpose.RESET_PASSWORD, 'en'),
     ).resolves.toEqual({ sent: true, checkSpam: true });
     await new Promise((resolve) => setImmediate(resolve));
     expect(logError).toHaveBeenCalled();

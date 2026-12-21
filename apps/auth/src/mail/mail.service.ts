@@ -4,7 +4,9 @@ import nodemailer, { Transporter } from 'nodemailer';
 export type MailMessage = {
   to: string;
   subject: string;
+  /** The same message for programs that show no HTML. */
   text: string;
+  html: string;
 };
 
 /**

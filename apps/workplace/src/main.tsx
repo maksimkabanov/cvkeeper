@@ -9,6 +9,7 @@ import { installRefreshOnUnauthorized } from "@repo/api-client/refresh-on-unauth
 import App from "./App";
 import { installErrorReports, rootErrorOptions } from "./features/error-reports/install-error-reports";
 import { ErrorPage } from "./pages/error";
+import { sendInterfaceLanguage } from "./request-language";
 import { theme } from "./theme";
 import "./index.css";
 
@@ -25,6 +26,9 @@ installErrorReports();
 
 // Access tokens live 15 minutes: renew them via the refresh cookie on 401.
 installRefreshOnUnauthorized();
+
+// Emails come in the language of the interface.
+sendInterfaceLanguage();
 
 const getBasename = () => {
   const pathname = window.location.pathname;

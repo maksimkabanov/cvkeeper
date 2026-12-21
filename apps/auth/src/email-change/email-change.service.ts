@@ -16,6 +16,7 @@ import {
 } from '../email-codes/email-code.service';
 import { LimitReachedException } from '../limit-reached';
 import { CodeMailService } from '../mail/code-mail.service';
+import type { MailLanguage } from '../mail/mail-language';
 import { PrismaService } from '../prisma.service';
 import { TokenService } from '../tokens/token.service';
 import { AuthSession } from '../types';
@@ -46,6 +47,7 @@ export class EmailChangeService {
     userId: string,
     newEmail: string,
     password: string,
+    language: MailLanguage,
   ): Promise<void> {
     // First, so a stolen session cannot be used to probe emails
     const user = await this.account.confirmPassword(userId, password);
@@ -73,7 +75,12 @@ export class EmailChangeService {
         codesAt,
       );
     }
-    if (!(await this.codeMail.sendEmailChangeCode(user.id, email))) {
+    const sent = await this.codeMail.sendEmailChangeCode(
+      user.id,
+      email,
+      language,
+    );
+    if (!sent) {
       throw new HttpException(
         'Too many codes requested, try again later',
         HttpStatus.TOO_MANY_REQUESTS,
@@ -88,6 +95,7 @@ export class EmailChangeService {
   async confirmChange(
     userId: string,
     code: string,
+    language: MailLanguage,
     refreshToken?: string,
   ): Promise<AuthSession> {
     const user = await findActiveUser(this.prisma, userId);
@@ -121,7 +129,7 @@ export class EmailChangeService {
       ])
       .catch(rethrowTakenEmail);
 
-    this.codeMail.sendEmailChangedNotice(user.email);
+    this.codeMail.sendEmailChangedNotice(user.email, language);
     return this.tokens.createSession(asActive(changed), persistent);
   }
 

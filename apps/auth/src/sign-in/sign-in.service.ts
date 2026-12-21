@@ -23,6 +23,7 @@ import {
 } from '../email-codes/email-code.service';
 import { normalizeEmail } from '../email';
 import { CodeMailService } from '../mail/code-mail.service';
+import type { MailLanguage } from '../mail/mail-language';
 import { PrismaService } from '../prisma.service';
 import { TokenService } from '../tokens/token.service';
 import { AuthSession } from '../types';
@@ -51,7 +52,10 @@ export class SignInService {
    * Creates an account with an unverified email and sends a verification
    * code. No session yet: it is issued by `verifyEmail`.
    */
-  async register(dto: RegisterDto): Promise<RegisterResult> {
+  async register(
+    dto: RegisterDto,
+    language: MailLanguage,
+  ): Promise<RegisterResult> {
     // Before the account is made: without a code it could not be confirmed
     await this.codeMail.assertCodesLeftToday();
 
@@ -85,6 +89,7 @@ export class SignInService {
     const { checkSpam } = await this.codeMail.sendCode(
       user,
       EmailCodePurpose.VERIFY_EMAIL,
+      language,
       { wait: true },
     );
 
@@ -122,13 +127,20 @@ export class SignInService {
    * Sends a new verification code. Answers the same whether or not the
    * account exists, so it cannot be used to probe emails.
    */
-  async resendVerification(email: string): Promise<CodeSentDto> {
+  async resendVerification(
+    email: string,
+    language: MailLanguage,
+  ): Promise<CodeSentDto> {
     await this.codeMail.assertCodesLeftToday();
     // Before the lookup: the same for every email
     const checkSpam = await this.codeMail.verificationCheckSpam();
     const user = await findUserByEmail(this.prisma, email);
     if (user && !user.emailVerified) {
-      await this.codeMail.sendCode(user, EmailCodePurpose.VERIFY_EMAIL);
+      await this.codeMail.sendCode(
+        user,
+        EmailCodePurpose.VERIFY_EMAIL,
+        language,
+      );
     }
     return { success: true, checkSpam };
   }
@@ -136,7 +148,7 @@ export class SignInService {
   // ==========================================
   // LOGIN
   // ==========================================
-  async login(dto: LoginDto): Promise<AuthSession> {
+  async login(dto: LoginDto, language: MailLanguage): Promise<AuthSession> {
     const user = await findUserByEmail(this.prisma, dto.email);
     if (!user || !user.passwordHash) {
       throw new UnauthorizedException('Invalid email or password');
@@ -157,6 +169,7 @@ export class SignInService {
       const { checkSpam } = await this.codeMail.sendCode(
         user,
         EmailCodePurpose.VERIFY_EMAIL,
+        language,
       );
       const body: EmailNotVerifiedDto = {
         statusCode: HttpStatus.FORBIDDEN,
