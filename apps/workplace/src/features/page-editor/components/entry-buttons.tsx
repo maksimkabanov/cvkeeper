@@ -9,12 +9,21 @@ import type { Box } from "../model/marks";
 import { targetOf } from "../model/target";
 import type { EntryActions } from "./use-entry-actions";
 
+/** The key of the text that offers one more entry of a list. */
+export const addLabelOf = (list: EntryList) =>
+  list.path[0] === "basics"
+    ? "profileEditor.sections.basics.addProfile"
+    : list.workId
+      ? "profileEditor.sections.work.addProject"
+      : `profileEditor.sections.${list.path[0]}.add`;
+
 /** What can be done with an entry as a whole, or with the section or the basics at `path`. */
 export function EntryButtons({
   path,
   box,
   actions,
   disabled = false,
+  adds = true,
   size = "md",
 }: {
   /** A path of `entryPathOf`. */
@@ -24,6 +33,8 @@ export function EntryButtons({
   actions: EntryActions;
   /** The page is older than the document, so `path` may be another entry. */
   disabled?: boolean;
+  /** Whether "+" is among them; `false` when a button of its own stands beside. */
+  adds?: boolean;
   size?: "md" | "lg";
 }) {
   const { tr } = useProfileT();
@@ -79,12 +90,6 @@ export function EntryButtons({
   const hasTags = targetOf({ path: key, fields: [] }, content)?.allFields.some(
     (field) => field.key === "keywords",
   );
-  const addLabel =
-    list.path[0] === "basics"
-      ? "profileEditor.sections.basics.addProfile"
-      : list.workId
-        ? "profileEditor.sections.work.addProject"
-        : `profileEditor.sections.${list.path[0]}.add`;
   const canMove = (by: number) => movedIndex(content, list, index, by) !== undefined;
 
   return (
@@ -98,7 +103,7 @@ export function EntryButtons({
           path: ["projects"],
           workId,
         })}
-      {addButton(addLabel, <Plus size={16} />, list, index)}
+      {adds && addButton(addLabelOf(list), <Plus size={16} />, list, index)}
       {button(
         tr("profileEditor.array.moveUp"),
         <ChevronUp size={16} />,

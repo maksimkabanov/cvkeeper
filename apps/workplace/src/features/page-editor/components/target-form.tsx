@@ -11,11 +11,14 @@ import type { EditTarget } from "../model/target";
 export function TargetForm({
   target,
   buttons,
+  addAnother,
   onDone,
 }: {
   target: EditTarget;
   /** What can be done with the entry as a whole. */
   buttons: ReactNode;
+  /** A button that goes on with the next entry. */
+  addAnother?: ReactNode;
   onDone: () => void;
 }) {
   const { tr } = useProfileT();
@@ -66,6 +69,7 @@ export function TargetForm({
           {tr("profileEditor.page.done")}
         </Button>
       </Group>
+      {addAnother}
     </Stack>
   );
 }

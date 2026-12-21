@@ -37,6 +37,7 @@ import {
 import { ProfileDataService } from "@repo/api-client";
 import { SectionErrorBoundary } from "../features/error-reports/section-error-boundary";
 import { PageEditor, type PageEditorHandle } from "../features/page-editor/components/page-editor";
+import { TOOLBAR_ID } from "../features/page-editor/toolbar-height";
 import { usePageTitle } from "../features/page-title/use-page-title";
 import {
   downloadText,
@@ -417,6 +418,7 @@ function ProfileEditor({ id }: { id: string }) {
       />
       {/* Toolbar: back, title, state, actions */}
       <Paper
+        id={TOOLBAR_ID}
         withBorder
         radius="lg"
         p="sm"
@@ -621,7 +623,7 @@ function ProfileEditor({ id }: { id: string }) {
           {onPage ? (
             <div className="min-w-0 flex-1">
               <SectionErrorBoundary>
-                <PageEditor key={formVersion} ref={pageEditor} active={!printOpened} />
+                <PageEditor key={formVersion} ref={pageEditor} active={!printOpened} onAddSection={addTo} />
               </SectionErrorBoundary>
             </div>
           ) : (

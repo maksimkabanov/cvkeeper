@@ -103,7 +103,10 @@ The mode "Page" of the profile editor (`features/page-editor`, `?view=page`), it
 - The page may be a moment older than the document: `samePlace` refuses a click whose lists have changed or
   were reordered since.
 - Entries are added, moved and removed through `useEntryActions` and `profile-data/model/entries.ts`, which keep the projects of a
-  company among themselves. The same buttons stand over the entry under the mouse and in its form, as touch has no hover.
+  company among themselves. The buttons over the entry under the mouse are in its form too, as touch has no hover.
+- Nothing may need a hover to be added: "+" on the edge of an entry and the button under a section are for the mouse; on
+  phones the form has "add another", and "Add a section" stands below the resume (`missingParts`) on every screen.
+- The toolbar has two rows on phones: scroll clear of it with `toolbarHeight()`, not a number.
 - A new entry that is left blank goes away when its form closes, and the paths after it move up (`pathWithout`). Most
   templates do not show a blank entry, so its form stands at a place given by us until the page has it.
 - The small forms are made of the fields of the form (`ItemFields`). A new field of a section goes into its definition, and

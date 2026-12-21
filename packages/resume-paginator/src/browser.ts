@@ -54,7 +54,8 @@ async function run(): Promise<void> {
       {
         type: "cvkeeper:paginated",
         pages: count,
-        height: document.documentElement.scrollHeight,
+        // Not `scrollHeight`, which is never less than the frame: it could only grow
+        height: Math.ceil(document.documentElement.getBoundingClientRect().height),
         ...(marks.length > 0 && { marks }),
       },
       "*",

@@ -26,7 +26,11 @@ describe('marks of a laid out page', () => {
 
   afterAll(() => browser.onModuleDestroy());
 
-  const open = async (width: number, editable: boolean) => {
+  const open = async (
+    width: number,
+    editable: boolean,
+    data: Record<string, unknown> = SAMPLE_RESUME,
+  ) => {
     const context = await (
       await browser.get()
     ).newContext({ viewport: { width, height: 900 } });
@@ -38,7 +42,7 @@ describe('marks of a laid out page', () => {
     );
     const html = service.render({
       templateId: 'classic',
-      data: SAMPLE_RESUME,
+      data,
       editable,
     });
     await page.route('**/*', (route) =>
@@ -47,6 +51,13 @@ describe('marks of a laid out page', () => {
     await page.goto('http://preview.invalid/');
     return { page, laid: await page.evaluate<Laid>('window.laid') };
   };
+
+  it('is as tall as its pages, also in a taller window', async () => {
+    const { page, laid } = await open(390, true, { basics: { name: 'Ann' } });
+    expect(laid.height).toBeGreaterThan(400);
+    expect(laid.height).toBeLessThan(600);
+    await page.context().close();
+  });
 
   // Full size, and scaled down to a phone
   it.each([1000, 390])(

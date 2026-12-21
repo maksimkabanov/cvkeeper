@@ -1,22 +1,33 @@
 import { useEffect, useRef, useState, type PointerEvent } from "react";
-import { Button, Drawer, Paper, Popover } from "@mantine/core";
+import { ActionIcon, Button, Drawer, Paper, Popover, Tooltip } from "@mantine/core";
 import { useMediaQuery } from "@mantine/hooks";
+import { Plus } from "lucide-react";
 import { useResumeDocument } from "../../profile-data/components/resume-form";
 import { useProfileT } from "../../profile-data/i18n";
 import { parsePath, pathKey } from "../../profile-data/model/types";
 import type { LaidOutPage } from "../../resumes/components/resume-preview";
-import { entryPathOf } from "../../profile-data/model/entries";
+import {
+  canAdd,
+  entryPathOf,
+  indexesOf,
+  isBlankEntry,
+  placeOf,
+} from "../../profile-data/model/entries";
 import { markAt, sameMark, type Box, type Mark } from "../model/marks";
 import { samePlace, targetOf } from "../model/target";
-import { EntryButtons } from "./entry-buttons";
+import { toolbarHeight } from "../toolbar-height";
+import { addLabelOf, EntryButtons } from "./entry-buttons";
 import { TargetForm } from "./target-form";
 import type { Editing, EntryActions } from "./use-entry-actions";
 
 /** Height of the buttons over an entry, which stand right above it. */
 const BUTTONS_HEIGHT = 32;
 
-/** The toolbar of the editor sticks to the top and covers this much of the page. */
-export const TOOLBAR_HEIGHT = 96;
+/** How far a button under an entry overlaps it, so the pointer gets there without leaving the entry. */
+const OVERLAP = 4;
+
+/** An entry narrower than this, one of several in a line, has no room for "+" on its edge. */
+const MIN_INSERT_WIDTH = 160;
 
 const boxStyle = ({ left, top, width, height }: Box) => ({ left, top, width, height });
 
@@ -51,6 +62,10 @@ export function EditOverlay({
   const [hovered, setHovered] = useState<Mark>();
   /** The entry or the section under the pointer, which gets the buttons. */
   const [entry, setEntry] = useState<Mark>();
+  /** The section under the pointer, which gets a button under its last entry. */
+  const [section, setSection] = useState<Mark>();
+  /** The entry under the pointer that gets "+" on its lower edge. */
+  const [insertion, setInsertion] = useState<Mark>();
   const layer = useRef<HTMLDivElement>(null);
 
   const isCurrent = (mark: Mark) => samePlace(page.data, content, parsePath(mark.path));
@@ -66,8 +81,29 @@ export function EditOverlay({
     mark.fields.length === 0 &&
     pathKey(entryPathOf(parsePath(mark.path))) === mark.path &&
     isCurrent(mark);
+  const isSection = (mark: Mark) =>
+    mark.fields.length === 0 &&
+    mark.path !== "basics" &&
+    parsePath(mark.path).length === 1 &&
+    isCurrent(mark);
+  /** Of an element split between pages, the part it ends with. */
+  const endOf = (path: string) =>
+    page.marks.filter((mark) => mark.path === path && mark.fields.length === 0).pop();
+  const isLast = ({ list, index }: NonNullable<ReturnType<typeof placeOf>>) =>
+    indexesOf(content, list).pop() === index;
+  /**
+   * The last one of a list is left out: under a section stands its button, and the last project
+   * of a company ends where the company does, so "+" there would be taken for that of the company.
+   */
+  const canInsert = (mark: Mark) => {
+    if (!isWhole(mark) || mark.width < MIN_INSERT_WIDTH || endOf(mark.path) !== mark) return false;
+    const place = placeOf(content, parsePath(mark.path));
+    return place !== undefined && !isLast(place) && canAdd(content, place.list);
+  };
   const leave = () => {
     setHovered(undefined);
+    setSection(undefined);
+    setInsertion(undefined);
     setEntry(undefined);
   };
 
@@ -87,11 +123,18 @@ export function EditOverlay({
     if (top === undefined || height === undefined || !layer.current) return;
     const from = layer.current.getBoundingClientRect().top + top;
     const bottom = window.innerHeight * (narrow ? 0.3 : 0.9);
-    if (from + height < TOOLBAR_HEIGHT || from > bottom) {
-      window.scrollBy({ top: from - TOOLBAR_HEIGHT - 2 * BUTTONS_HEIGHT, behavior: "smooth" });
+    if (from + height < toolbarHeight() || from > bottom) {
+      window.scrollBy({ top: from - toolbarHeight() - 2 * BUTTONS_HEIGHT, behavior: "smooth" });
     }
     // Only when the page is laid out anew or something else is edited: the user may scroll away
   }, [page.version, editing?.path, top, height, narrow]);
+
+  const editedPlace = editing && placeOf(content, entryPathOf(parsePath(editing.path)));
+  const canAddAnother =
+    narrow &&
+    editedPlace !== undefined &&
+    !isBlankEntry(content, editedPlace.list, editedPlace.index) &&
+    canAdd(content, editedPlace.list);
 
   const form = editing && target && (
     <TargetForm
@@ -102,8 +145,29 @@ export function EditOverlay({
           path={entryPathOf(parsePath(editing.path))}
           box={anchor ?? editing}
           actions={actions}
+          adds={!narrow}
           size={narrow ? "lg" : "md"}
         />
+      }
+      addAnother={
+        canAddAnother && (
+          <Button
+            variant="light"
+            size="md"
+            fullWidth
+            leftSection={<Plus size={18} />}
+            onClick={() => {
+              const { left, top, width, height } = anchor ?? editing;
+              actions.add(
+                editedPlace.list,
+                { left, top: top + height, width, height: 0 },
+                editedPlace.index,
+              );
+            }}
+          >
+            {tr(addLabelOf(editedPlace.list))}
+          </Button>
+        )
       }
       onDone={close}
     />
@@ -111,6 +175,25 @@ export function EditOverlay({
   // The hovered one may be from before the last layout
   const outlined = hovered && sameMark(page.marks, hovered);
   const whole = entry && sameMark(page.marks, entry);
+  const below = ({ left, top, width, height }: Box): Box => ({
+    left,
+    top: top + height,
+    width,
+    height: 0,
+  });
+
+  const sectionEnd = section && isCurrent(section) ? endOf(section.path) : undefined;
+  const sectionList = sectionEnd && { path: [sectionEnd.path] };
+  const edge = insertion && sameMark(page.marks, insertion);
+  const inserted = edge && canInsert(edge) ? edge : undefined;
+  const insertedPlace = inserted && placeOf(content, parsePath(inserted.path));
+  const place = whole && placeOf(content, parsePath(whole.path));
+  /** One of the buttons beside adds the same already. */
+  const addsBeside =
+    place !== undefined &&
+    (inserted?.path === whole?.path ||
+      (isLast(place) && place.list.workId === undefined && place.list.path[0] !== "basics"));
+
   // An empty resume has only its header, with nothing in it to click
   const [header] = page.marks;
   const empty = page.marks.every(({ path, fields }) => path === "basics" && fields.length === 0);
@@ -125,6 +208,17 @@ export function EditOverlay({
             if (event.pointerType !== "mouse") return;
             setHovered(at(event, canEdit));
             setEntry(at(event, isWhole));
+            const inEntry = at(event, (mark) => isWhole(mark) && !isSection(mark)) !== undefined;
+            const y = event.clientY - event.currentTarget.getBoundingClientRect().top;
+            // On its way to a button the pointer crosses the gap below, where there is nothing else
+            const kept = (mark: Mark | undefined) =>
+              mark && !inEntry && Math.abs(y - mark.top - mark.height) < BUTTONS_HEIGHT
+                ? mark
+                : undefined;
+            const [nextSection, nextInsertion] = [at(event, isSection), at(event, canInsert)];
+            // The heading of the next section begins behind the button of this one
+            setSection((last) => kept(last) ?? nextSection);
+            setInsertion((last) => nextInsertion ?? kept(last));
           }}
           onClick={(event) => {
             const mark = at(event, canEdit);
@@ -132,7 +226,44 @@ export function EditOverlay({
             else close();
           }}
         />
-        {whole && (
+        {sectionEnd && sectionList && canAdd(content, sectionList) && (
+          <Button
+            variant="default"
+            size="compact-sm"
+            leftSection={<Plus size={14} />}
+            className="!absolute z-10 shadow-sm"
+            style={{ left: sectionEnd.left, top: sectionEnd.top + sectionEnd.height - OVERLAP }}
+            onClick={() => {
+              actions.add(sectionList, below(sectionEnd));
+              leave();
+            }}
+          >
+            {tr(addLabelOf(sectionList))}
+          </Button>
+        )}
+        {inserted && insertedPlace && (
+          <Tooltip label={tr(addLabelOf(insertedPlace.list))} openDelay={300} withArrow>
+            <ActionIcon
+              variant="default"
+              size={24}
+              radius="xl"
+              aria-label={tr(addLabelOf(insertedPlace.list))}
+              className="!absolute z-10 -translate-x-1/2 shadow-sm"
+              style={{
+                left: inserted.left + inserted.width / 2,
+                top: inserted.top + inserted.height - OVERLAP,
+              }}
+              onClick={() => {
+                actions.add(insertedPlace.list, below(inserted), insertedPlace.index);
+                leave();
+              }}
+            >
+              <Plus size={14} />
+            </ActionIcon>
+          </Tooltip>
+        )}
+        {/* A section has only its button to add */}
+        {whole && !isSection(whole) && (
           <Paper
             withBorder
             shadow="sm"
@@ -153,6 +284,7 @@ export function EditOverlay({
               box={whole}
               actions={actions}
               disabled={!isCurrent(whole)}
+              adds={!addsBeside}
             />
           </Paper>
         )}
@@ -190,7 +322,7 @@ export function EditOverlay({
             // A tall form covers what it edits rather than leave the window or lie over the toolbar
             middlewares={{
               flip: true,
-              shift: { crossAxis: true, padding: { top: TOOLBAR_HEIGHT, bottom: 8, left: 8, right: 8 } },
+              shift: { crossAxis: true, padding: { top: toolbarHeight(), bottom: 8, left: 8, right: 8 } },
             }}
             width={460}
             shadow="lg"
