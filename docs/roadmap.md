@@ -21,6 +21,7 @@ this order:
 
 | Item | Why here |
 | ---- | -------- |
+| [15. Off-site backups](#15-off-site-backups-and-monitoring), turning them on | The privacy policy already says that Cloudflare stores them |
 | [29. Staging and releases by command](#29-staging-and-releases-by-command) | People use production now, and today every merge goes live unseen |
 | [20. Product analytics](#20-product-analytics) | Without it nobody knows how many visitors leave before the sign-up |
 | [28. Editing on the page](#28-editing-on-the-page), the rest | Most people open a link from LinkedIn on a phone |
@@ -155,23 +156,18 @@ Checked on production on 2026-12-21. A step is deleted once it is done; the item
 
 **Must be done**
 
-- [ ] **Turn on the sign-up captcha.** `GET /api/auth/captcha` answers `{"siteKey":null}`. All users share 300 email codes
-  a day, so one bot could close sign-up for everybody. Set both Turnstile keys (`deploy/README.md`).
-- [ ] **Redirect `http://` to `https://`.** Plain HTTP is answered with the page: turn on "Always Use HTTPS" in Cloudflare.
 - [ ] **Check our own mail server with Gmail.** It sends password resets, and sign-up codes after the first 90 of a day. SPF,
   DKIM and DMARC must say `PASS`, and the mail must not land in spam (`deploy/README.md`).
 - [ ] **Walk the whole way on a real phone, from a link opened inside the LinkedIn app:** sign up, import a PDF, edit,
   download the PDF. The download is a `blob:` link (`downloadBlob`), which browsers inside apps often ignore. If it fails
   there, tell the user to open the page in their browser.
-- [ ] **Correct the texts about fonts.** The FAQ and "Why cvkeeper" say in all five languages that the font cannot be
-  changed; the print dialog has offered a choice of fonts since December 17.
 
 **Should be done**
 
-- [ ] **Turn on the off-site backups** ([item 15](#15-off-site-backups-and-monitoring)). The privacy policy already says
-  that Cloudflare stores them.
 - [ ] **Check what warns us:** the UptimeRobot monitors, the emails of Sentry, the credit and the monthly spend limit of the
   Claude workspace.
+- [ ] **Check in the Contabo panel** that Auto Backup is on for the server and its last copy is fresh: until the off-site
+  copies are on, it is the only copy outside the server.
 - [ ] **Write down the numbers before the post** ([item 20](#20-product-analytics)), to have something to compare with.
 - [ ] **Look at the link in LinkedIn's Post Inspector,** which also refreshes a preview LinkedIn has kept.
 
@@ -286,9 +282,11 @@ editor and the admin pages are loaded lazily.
 ### 15. Off-site backups and monitoring
 
 - **Off-site copies are built but off.** The `offsite` service logs `not configured` in production, so our dumps lie on the
-  same disk as the database; the only other copy is Contabo's daily copy of the whole server, in the same account. Set up
-  R2, the key pair and Healthchecks.io, then run `deploy/restore-check.sh` on the server (`deploy/README.md`, Off-site
-  backups).
+  same disk as the database; the only other copy is Contabo's daily copy of the whole server, kept for 10 days in the
+  same account. Decided: that is enough for the post, and R2 follows right after it, as the privacy policy already
+  names Cloudflare as the storage of our backups. Activate R2 in Cloudflare (by hand, it is a paid plan with a free
+  tier), set up the bucket, the key pair and Healthchecks.io, then run `deploy/restore-check.sh` on the server
+  (`deploy/README.md`, Off-site backups).
 - **Errors:** upload the source maps of the workplace from CI (needs `SENTRY_AUTH_TOKEN`), as minified calls are hard to
   read. Errors of `web` are not reported yet.
 - **Tracing (later, once there are real users):** to find slow requests, mostly PDF printing in `renderer`, resume
