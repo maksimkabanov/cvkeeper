@@ -278,6 +278,8 @@ When the token expires, deploys go on and the log says `could not report the dep
 
 **An email about a failure.** `.github/workflows/deploy-status.yml` fails when a deploy does, and GitHub then writes to
 the owner of the token (Settings > Notifications > Actions).
+On the Actions page a deploy that succeeded is green and a failed one red. The grey, skipped run "Deploy started" is not
+a failure: there is nothing to report yet.
 
 **Missing variables.** Before it moves to a commit, the deployer compares `deploy/.env` with what the commit's compose
 file requires (`${NAME:?...}`). If a variable is missing or empty, the site stays on the old version and the failed deploy

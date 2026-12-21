@@ -1,7 +1,15 @@
 name: Deploy status
 
 # The deployer on the server reports its deploys to GitHub (deploy/README.md, Deploy status). GitHub sends no email about
-# a failed deployment, but it does about a failed workflow: this one fails with the reason.
+# a failed deployment, but it does about a failed workflow: this one fails with the reason. A deploy that succeeded is
+# green, and the title says what happened. The run about the start of a deploy has nothing to do, so GitHub shows it as
+# skipped.
+run-name: >-
+  ${{ github.event.deployment_status.state == 'in_progress' && 'Deploy started'
+  || github.event.deployment_status.state == 'success' && 'Deploy succeeded'
+  || github.event.deployment_status.state == 'failure' && 'Deploy failed'
+  || 'Deploy status' }}
+
 on:
   deployment_status:
 
@@ -9,14 +17,18 @@ permissions: {}
 
 jobs:
   notify:
-    if: github.event.deployment_status.state == 'failure'
+    if: github.event.deployment_status.state == 'success' || github.event.deployment_status.state == 'failure'
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
-      - name: Fail with the reason
+      - name: Report the result
         env:
+          STATE: ${{ github.event.deployment_status.state }}
           REASON: ${{ github.event.deployment_status.description }}
           COMMIT: ${{ github.event.deployment.sha }}
         run: |
-          echo "::error::Deploy of $COMMIT failed. $REASON"
-          exit 1
+          if [ "$STATE" != success ]; then
+            echo "::error::Deploy of $COMMIT failed. $REASON"
+            exit 1
+          fi
+          echo "::notice::Deployed $COMMIT. $REASON"
