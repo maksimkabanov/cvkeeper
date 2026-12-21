@@ -49,6 +49,9 @@ sequenceDiagram
   HMAC of the email for 30 days: an account made again with that email gets a new id and none of the old data, but its
   token carries the first account's id as `limitsId`, so the limits it already used do not start anew. The HMAC key is
   derived from `JWT_REFRESH_SECRET`; a new secret only makes deleted accounts unrecognizable.
+- **Requests for paid plans.** No plan is on sale yet; a user may ask for one, from the window that opens at a limit or from
+  the account page. The request keeps the price that was shown and what led to it, so demand is known before payments are
+  built. It lives here and not in `api`, because only `auth` knows whom to write to. It changes no limit.
 - **Captcha.** Sign-up is checked with Cloudflare Turnstile. If Cloudflare is down, sign-up still works; a refused token
   never passes.
 

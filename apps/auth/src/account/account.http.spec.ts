@@ -34,6 +34,9 @@ describe('POST /api/auth/delete-account', () => {
     await fake.emailCode.create({
       data: { userId: user.id, newEmail: 'next@example.com' },
     });
+    for (const { id } of [user, other]) {
+      await fake.planRequest.create({ data: { userId: id, plan: 'PLUS' } });
+    }
 
     const answer = await user
       .post('delete-account', { password: PASSWORD })
@@ -57,6 +60,7 @@ describe('POST /api/auth/delete-account', () => {
       deletedAt: null,
     });
     expect(fake.refreshToken.rows.map((row) => row.userId)).toEqual([other.id]);
+    expect(fake.planRequest.rows.map((row) => row.userId)).toEqual([other.id]);
     // Kept for the daily limits, but worth nothing
     expect(fake.emailCode.rows).toEqual([
       expect.objectContaining({

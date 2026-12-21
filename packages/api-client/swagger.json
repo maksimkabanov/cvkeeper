@@ -5333,25 +5333,180 @@
         ]
       }
     },
+    "/api/auth/plan-requests": {
+      "get": {
+        "operationId": "AuthController_planOffers",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "plans": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "plan": {
+                            "allOf": [
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "PLUS",
+                                  "AI"
+                                ]
+                              }
+                            ]
+                          },
+                          "priceCents": {
+                            "type": "number",
+                            "description": "A month with VAT, in euro cents"
+                          },
+                          "requested": {
+                            "type": "boolean",
+                            "description": "The user has asked for it"
+                          }
+                        },
+                        "required": [
+                          "plan",
+                          "priceCents",
+                          "requested"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "plans"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in"
+          }
+        },
+        "summary": "The paid plans, and which of them the user has asked for",
+        "tags": [
+          "auth"
+        ]
+      },
+      "post": {
+        "description": "No plan is on sale yet: this charges nothing and changes no limit. Asking for the same plan again changes nothing.",
+        "operationId": "AuthController_requestPlan",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "plan": {
+                    "allOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "PLUS",
+                          "AI"
+                        ]
+                      }
+                    ]
+                  },
+                  "source": {
+                    "description": "The limit that led to the plans, or the account page",
+                    "allOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "PROFILES",
+                          "PARSES",
+                          "PRINTS",
+                          "ACCOUNT"
+                        ],
+                        "description": "The limit that led to the plans, or the account page"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "plan",
+                  "source"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "plans": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "plan": {
+                            "allOf": [
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "PLUS",
+                                  "AI"
+                                ]
+                              }
+                            ]
+                          },
+                          "priceCents": {
+                            "type": "number",
+                            "description": "A month with VAT, in euro cents"
+                          },
+                          "requested": {
+                            "type": "boolean",
+                            "description": "The user has asked for it"
+                          }
+                        },
+                        "required": [
+                          "plan",
+                          "priceCents",
+                          "requested"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "plans"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in"
+          }
+        },
+        "summary": "Ask for a paid plan",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
     "/api/auth/admin/users": {
       "get": {
         "operationId": "AuthController_adminUsers",
         "parameters": [
           {
-            "name": "search",
-            "required": false,
-            "in": "query",
-            "description": "Part of the name or the email, in any case",
-            "schema": {
-              "maxLength": 200,
-              "type": "string"
-            }
-          },
-          {
             "name": "limit",
             "required": false,
             "in": "query",
-            "description": "Most accounts to return",
+            "description": "Most items to return",
             "schema": {
               "minimum": 1,
               "maximum": 100,
@@ -5364,6 +5519,16 @@
             "required": false,
             "in": "query",
             "description": "`nextCursor` of the previous page; omit for the first page",
+            "schema": {
+              "maxLength": 200,
+              "type": "string"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "description": "Part of the name or the email, in any case",
             "schema": {
               "maxLength": 200,
               "type": "string"
@@ -5432,6 +5597,151 @@
           }
         },
         "summary": "Accounts for the admin, newest first, with search",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/auth/admin/plan-requests": {
+      "get": {
+        "operationId": "AuthController_adminPlanRequests",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Most items to return",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50,
+              "type": "number"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "`nextCursor` of the previous page; omit for the first page",
+            "schema": {
+              "maxLength": 200,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "priceCents": {
+                            "type": "number"
+                          },
+                          "createdAt": {
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "plan": {
+                            "allOf": [
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "PLUS",
+                                  "AI"
+                                ]
+                              }
+                            ]
+                          },
+                          "source": {
+                            "allOf": [
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "PROFILES",
+                                  "PARSES",
+                                  "PRINTS",
+                                  "ACCOUNT"
+                                ],
+                                "description": "The limit that led to the plans, or the account page"
+                              }
+                            ]
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "email": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "priceCents",
+                          "createdAt",
+                          "plan",
+                          "source",
+                          "name",
+                          "email"
+                        ]
+                      }
+                    },
+                    "nextCursor": {
+                      "type": "string",
+                      "nullable": true,
+                      "description": "Pass as `cursor` for the next page; null on the last one"
+                    },
+                    "totals": {
+                      "description": "Requests of each plan, on every page together",
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "plan": {
+                            "allOf": [
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "PLUS",
+                                  "AI"
+                                ]
+                              }
+                            ]
+                          },
+                          "count": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "plan",
+                          "count"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "items",
+                    "nextCursor",
+                    "totals"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The account is not an admin"
+          }
+        },
+        "summary": "Requests for paid plans, newest first",
         "tags": [
           "auth"
         ]

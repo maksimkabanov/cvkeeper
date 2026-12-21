@@ -549,10 +549,91 @@
         ]
       }
     },
+    "/api/auth/plan-requests": {
+      "get": {
+        "operationId": "AuthController_planOffers",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanOffersDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in"
+          }
+        },
+        "summary": "The paid plans, and which of them the user has asked for",
+        "tags": [
+          "auth"
+        ]
+      },
+      "post": {
+        "description": "No plan is on sale yet: this charges nothing and changes no limit. Asking for the same plan again changes nothing.",
+        "operationId": "AuthController_requestPlan",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddPlanRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanOffersDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in"
+          }
+        },
+        "summary": "Ask for a paid plan",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
     "/api/auth/admin/users": {
       "get": {
         "operationId": "AuthController_adminUsers",
         "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Most items to return",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50,
+              "type": "number"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "`nextCursor` of the previous page; omit for the first page",
+            "schema": {
+              "maxLength": 200,
+              "type": "string"
+            }
+          },
           {
             "name": "search",
             "required": false,
@@ -562,12 +643,38 @@
               "maxLength": 200,
               "type": "string"
             }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsersPageDto"
+                }
+              }
+            }
           },
+          "403": {
+            "description": "The account is not an admin"
+          }
+        },
+        "summary": "Accounts for the admin, newest first, with search",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/auth/admin/plan-requests": {
+      "get": {
+        "operationId": "AuthController_adminPlanRequests",
+        "parameters": [
           {
             "name": "limit",
             "required": false,
             "in": "query",
-            "description": "Most accounts to return",
+            "description": "Most items to return",
             "schema": {
               "minimum": 1,
               "maximum": 100,
@@ -592,7 +699,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/UsersPageDto"
+                  "$ref": "#/components/schemas/PlanRequestsPageDto"
                 }
               }
             }
@@ -601,7 +708,7 @@
             "description": "The account is not an admin"
           }
         },
-        "summary": "Accounts for the admin, newest first, with search",
+        "summary": "Requests for paid plans, newest first",
         "tags": [
           "auth"
         ]
@@ -954,6 +1061,86 @@
           "password"
         ]
       },
+      "PlanCode": {
+        "type": "string",
+        "enum": [
+          "PLUS",
+          "AI"
+        ]
+      },
+      "PlanOfferDto": {
+        "type": "object",
+        "properties": {
+          "plan": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PlanCode"
+              }
+            ]
+          },
+          "priceCents": {
+            "type": "number",
+            "description": "A month with VAT, in euro cents"
+          },
+          "requested": {
+            "type": "boolean",
+            "description": "The user has asked for it"
+          }
+        },
+        "required": [
+          "plan",
+          "priceCents",
+          "requested"
+        ]
+      },
+      "PlanOffersDto": {
+        "type": "object",
+        "properties": {
+          "plans": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlanOfferDto"
+            }
+          }
+        },
+        "required": [
+          "plans"
+        ]
+      },
+      "PlanRequestSource": {
+        "type": "string",
+        "enum": [
+          "PROFILES",
+          "PARSES",
+          "PRINTS",
+          "ACCOUNT"
+        ],
+        "description": "The limit that led to the plans, or the account page"
+      },
+      "AddPlanRequestDto": {
+        "type": "object",
+        "properties": {
+          "plan": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PlanCode"
+              }
+            ]
+          },
+          "source": {
+            "description": "The limit that led to the plans, or the account page",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PlanRequestSource"
+              }
+            ]
+          }
+        },
+        "required": [
+          "plan",
+          "source"
+        ]
+      },
       "AdminUserDto": {
         "type": "object",
         "properties": {
@@ -1004,6 +1191,97 @@
           "items",
           "nextCursor",
           "total"
+        ]
+      },
+      "AdminPlanRequestDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "priceCents": {
+            "type": "number"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "plan": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PlanCode"
+              }
+            ]
+          },
+          "source": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PlanRequestSource"
+              }
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "priceCents",
+          "createdAt",
+          "plan",
+          "source",
+          "name",
+          "email"
+        ]
+      },
+      "PlanRequestTotalDto": {
+        "type": "object",
+        "properties": {
+          "plan": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PlanCode"
+              }
+            ]
+          },
+          "count": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "plan",
+          "count"
+        ]
+      },
+      "PlanRequestsPageDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminPlanRequestDto"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true,
+            "description": "Pass as `cursor` for the next page; null on the last one"
+          },
+          "totals": {
+            "description": "Requests of each plan, on every page together",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlanRequestTotalDto"
+            }
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor",
+          "totals"
         ]
       }
     }

@@ -163,6 +163,15 @@ exports.Prisma.AccountDeletionScalarFieldEnum = {
   requestedAt: 'requestedAt'
 };
 
+exports.Prisma.PlanRequestScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  plan: 'plan',
+  priceCents: 'priceCents',
+  source: 'source',
+  createdAt: 'createdAt'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -182,11 +191,24 @@ exports.Role = exports.$Enums.Role = {
   ADMIN: 'ADMIN'
 };
 
+exports.PlanCode = exports.$Enums.PlanCode = {
+  PLUS: 'PLUS',
+  AI: 'AI'
+};
+
+exports.PlanRequestSource = exports.$Enums.PlanRequestSource = {
+  PROFILES: 'PROFILES',
+  PARSES: 'PARSES',
+  PRINTS: 'PRINTS',
+  ACCOUNT: 'ACCOUNT'
+};
+
 exports.Prisma.ModelName = {
   User: 'User',
   RefreshToken: 'RefreshToken',
   EmailCode: 'EmailCode',
-  AccountDeletion: 'AccountDeletion'
+  AccountDeletion: 'AccountDeletion',
+  PlanRequest: 'PlanRequest'
 };
 
 /**
