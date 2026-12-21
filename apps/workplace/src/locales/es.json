@@ -101,7 +101,7 @@
     "deleteTitle": "¿Eliminar el perfil?",
     "deleteText": "«{title}» se eliminará para siempre. Expórtalo antes si puedes necesitarlo.",
     "actions": "Acciones",
-    "emptyProfile": "Aún no hay nada",
+    "noSummary": "Aún no hay resumen",
     "updated": "Actualizado {date}",
     "errorGeneric": "Algo salió mal. Inténtalo de nuevo.",
     "loadFailed": "No se pudieron cargar los perfiles",

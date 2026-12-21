@@ -261,6 +261,21 @@ export class ProfileDataService {
              * Where to load basics.image from: its own http(s) URL, or for an uploaded photo the GET .../photo endpoint (versioned by updatedAt, so it can be cached)
              */
             imageUrl: string | null;
+            /**
+             * The first 200 characters of basics.summary; null when it is blank
+             */
+            summary: string | null;
+            /**
+             * Position of the first work entry
+             */
+            workPosition: string | null;
+            /**
+             * Employer of the first work entry
+             */
+            workName: string | null;
+            /**
+             * No longer shown; kept for tabs still open on the previous release
+             */
             sectionCounts: {
                 skills: number;
                 work: number;

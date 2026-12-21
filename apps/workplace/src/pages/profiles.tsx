@@ -4,7 +4,6 @@ import {
   ActionIcon,
   Alert,
   Avatar,
-  Badge,
   Button,
   Card,
   Center,
@@ -42,11 +41,10 @@ import { usePlanOffer } from "../features/plans/offer-context";
 import { useResumeImport } from "../features/profile-data/components/resume-import";
 import { useInfiniteList, type FetchPage } from "../features/lists/infinite-list";
 import { LoadMore } from "../features/lists/load-more";
-import { LIST_SECTIONS } from "../features/profile-data/components/sections";
 import { useProfileT } from "../features/profile-data/i18n";
 import { freeTitle } from "../features/profile-data/model/names";
 import { asksForPdfImport, withoutPdfImport } from "../features/profile-data/model/pdf-request";
-import { summaryOf } from "../features/profile-data/model/summary";
+import { profileTeaser, summaryOf } from "../features/profile-data/model/summary";
 import { withCompactPhoto } from "../features/profile-data/model/image";
 import { resumeFile, titleForImport } from "../features/profile-data/model/transfer";
 import type { JsonResume, ProfileDataSummary } from "../features/profile-data/model/types";
@@ -70,10 +68,7 @@ function ProfileCard({
   onDelete: () => void;
 }) {
   const { tr, locale } = useProfileT();
-  const filled = LIST_SECTIONS.map((section) => ({
-    id: section.id,
-    count: profile.sectionCounts[section.id as keyof typeof profile.sectionCounts] ?? 0,
-  })).filter((section) => section.count > 0);
+  const teaser = profileTeaser(profile);
   const updated = new Intl.DateTimeFormat(locale, {
     dateStyle: "medium",
     timeStyle: "short",
@@ -120,19 +115,9 @@ function ProfileCard({
         </Menu>
       </Group>
 
-      <Group gap={6} mt="md">
-        {filled.length === 0 ? (
-          <Text size="xs" c="dimmed">
-            {tr("profiles.emptyProfile")}
-          </Text>
-        ) : (
-          filled.map((section) => (
-            <Badge key={section.id} variant="light" color="gray" radius="sm" tt="none">
-              {tr(`profileEditor.sections.${section.id}.title`)} · {section.count}
-            </Badge>
-          ))
-        )}
-      </Group>
+      <Text size="sm" mt="md" lineClamp={2} c={teaser ? undefined : "dimmed"} className="wrap-anywhere">
+        {teaser ?? tr("profiles.noSummary")}
+      </Text>
       <Group justify="space-between" gap="sm" mt="auto" pt="sm">
         <Text size="xs" c="dimmed">
           {tr("profiles.updated", { date: updated })}

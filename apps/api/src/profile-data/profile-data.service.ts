@@ -20,6 +20,7 @@ import {
   ProfileDataSummaryDto,
   SectionCountsDto,
   SUMMARY_SECTIONS,
+  SUMMARY_TEXT_LENGTH,
 } from './dto/profile-data-summary.dto';
 
 const COPY_SUFFIX = ' (copy)';
@@ -74,6 +75,11 @@ export type SummaryRow = {
   /** basics.image when it is a link; null for an uploaded photo or none. */
   imageLink: string | null;
   hasPhoto: boolean;
+  /** The start of basics.summary; null when it is blank. */
+  summary: string | null;
+  /** Of the first work entry. */
+  workPosition: string | null;
+  workName: string | null;
   sectionCounts: Record<string, number>;
 };
 
@@ -100,6 +106,10 @@ const SECTION_COUNTS = Prisma.sql`jsonb_build_object(${Prisma.join(
   ),
 )})`;
 
+/** Constants of the query as SQL literals: no parameters for them. */
+const BLANKS = Prisma.raw(String.raw`E' \t\r\n'`);
+const SUMMARY_LENGTH = Prisma.raw(String(SUMMARY_TEXT_LENGTH));
+
 /**
  * Summaries of a user's records, newest first, read field by field
  * from the document in the database: neither the document nor an uploaded
@@ -118,6 +128,9 @@ export function summaryQuery(
       content #>> '{basics,label}' AS label,
       CASE WHEN left(${image}, 5) = 'data:' THEN NULL ELSE ${image} END AS "imageLink",
       coalesce(left(${image}, 5) = 'data:', false) AS "hasPhoto",
+      nullif(left(btrim(content #>> '{basics,summary}', ${BLANKS}), ${SUMMARY_LENGTH}), '') AS summary,
+      content #>> '{work,0,position}' AS "workPosition",
+      content #>> '{work,0,name}' AS "workName",
       ${SECTION_COUNTS} AS "sectionCounts"
     FROM "ProfileData"
     WHERE "createdById" = ${userId}
@@ -146,6 +159,9 @@ export function toSummary(row: SummaryRow): ProfileDataSummaryDto {
     name: row.name,
     label: row.label,
     imageUrl: row.hasPhoto ? photoPath(row.id, row.updatedAt) : row.imageLink,
+    summary: row.summary,
+    workPosition: row.workPosition,
+    workName: row.workName,
     sectionCounts,
   };
 }

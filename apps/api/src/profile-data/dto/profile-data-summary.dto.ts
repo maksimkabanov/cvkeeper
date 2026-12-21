@@ -18,6 +18,9 @@ export const SUMMARY_SECTIONS = [
   'references',
 ] as const;
 
+/** Characters of `basics.summary` a list shows: enough for two lines. */
+export const SUMMARY_TEXT_LENGTH = 200;
+
 export class ProfileDataQueryDto extends PageQueryDto {
   @ApiPropertyOptional({
     maxLength: PROFILE_DATA_TITLE_MAX_LENGTH,
@@ -75,7 +78,32 @@ export class ProfileDataSummaryDto {
   })
   imageUrl: string | null;
 
-  @ApiProperty({ type: () => SectionCountsDto })
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description: `The first ${SUMMARY_TEXT_LENGTH} characters of basics.summary; null when it is blank`,
+  })
+  summary: string | null;
+
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description: 'Position of the first work entry',
+  })
+  workPosition: string | null;
+
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description: 'Employer of the first work entry',
+  })
+  workName: string | null;
+
+  @ApiProperty({
+    type: () => SectionCountsDto,
+    description:
+      'No longer shown; kept for tabs still open on the previous release',
+  })
   sectionCounts: SectionCountsDto;
 }
 
