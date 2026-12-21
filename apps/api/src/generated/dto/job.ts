@@ -20,6 +20,9 @@ export class Job {
   @ApiPropertyOptional({ type: Object })
   result?: object;
 
+  @ApiPropertyOptional({ type: Buffer })
+  pdf?: Buffer;
+
   @ApiPropertyOptional({ type: String })
   problem?: string;
 

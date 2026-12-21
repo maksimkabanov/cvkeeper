@@ -1,16 +1,17 @@
 import {
-  HttpException,
   HttpStatus,
   Injectable,
   ServiceUnavailableException,
 } from '@nestjs/common';
+import { getRendererKey } from '@repo/common-auth';
 import { reportError } from '@repo/error-reporting';
 
 /**
- * Longest wait for a PDF: its turn in the renderer's queue and the print
- * itself (at most 20 s). Below the 60 s the gateway waits for the api.
+ * Longest wait for a PDF: its turn in the renderer, where the two containers
+ * of a deploy may meet, and the print itself (at most 20 s). Below the lease of
+ * `PrintQueue` and the `stop_grace_period` of deploy/docker-compose.yml.
  */
-const PRINT_TIMEOUT_MS = 30_000;
+const PRINT_TIMEOUT_MS = 45_000;
 
 export type PrintedPdf = {
   pdf: Buffer;
@@ -18,15 +19,22 @@ export type PrintedPdf = {
   disposition: string;
 };
 
-/** The renderer refused or failed; its status and body go to the client. */
-export class RendererRefusal extends HttpException {
-  constructor(
-    status: number,
-    body: Record<string, unknown>,
-    /** `Retry-After` of the renderer, in seconds. */
-    readonly retryAfter?: string,
-  ) {
-    super(body, status);
+/** The renderer answered, but not with a PDF. */
+export class RendererRefusal extends Error {
+  constructor(readonly status: number) {
+    super(`renderer answered ${status}`);
+  }
+
+  /**
+   * Whether another try would end the same: the request is wrong. A 401 is
+   * about our key and a 429 about the moment.
+   */
+  get final(): boolean {
+    return (
+      this.status < 500 &&
+      this.status !== (HttpStatus.UNAUTHORIZED as number) &&
+      this.status !== (HttpStatus.TOO_MANY_REQUESTS as number)
+    );
   }
 }
 
@@ -47,25 +55,28 @@ export function readRendererInternalUrl(
 @Injectable()
 export class RendererClient {
   private readonly rendererUrl = readRendererInternalUrl();
+  private readonly key = getRendererKey();
 
-  /**
-   * Prints a resume in the name of the user: the renderer checks their token
-   * and the request itself, and shares its places among users.
-   */
-  async print(accessToken: string, request: unknown): Promise<PrintedPdf> {
+  /** Prints a request as the queue stores it: JSON, which the renderer checks. */
+  async print(request: Uint8Array): Promise<PrintedPdf> {
     try {
       const response = await fetch(`${this.rendererUrl}/api/render/pdf`, {
         method: 'POST',
         headers: {
-          Authorization: `Bearer ${accessToken}`,
+          Authorization: `Bearer ${this.key}`,
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify(request),
+        body: Buffer.from(request),
         signal: AbortSignal.timeout(PRINT_TIMEOUT_MS),
       });
       if (!response.ok) {
-        reportRefusal(response.status);
-        throw await refusalOf(response);
+        await response.body?.cancel();
+        const refusal = new RendererRefusal(response.status);
+        // The renderer reports its own 5xx with the cause
+        if (response.status < 500) {
+          reportError(refusal, { operation: 'ask-renderer' });
+        }
+        throw refusal;
       }
       return {
         pdf: Buffer.from(await response.arrayBuffer()),
@@ -74,36 +85,10 @@ export class RendererClient {
       };
     } catch (error) {
       if (error instanceof RendererRefusal) throw error;
-      // No answer: a 503 is not reported by itself
       reportError(error, { operation: 'ask-renderer' });
-      throw new ServiceUnavailableException(
-        'The document could not be printed, try again shortly',
-      );
+      throw new ServiceUnavailableException('The renderer did not answer', {
+        cause: error,
+      });
     }
   }
-}
-
-/**
- * A refused print is a mistake of ours: the workplace sends what the renderer
- * takes. Not reported are 429, an answer on purpose, and 5xx, which the
- * renderer reports itself with its cause.
- */
-function reportRefusal(status: number): void {
-  if (status === (HttpStatus.TOO_MANY_REQUESTS as number) || status >= 500) {
-    return;
-  }
-  reportError(new Error(`renderer answered ${status}`), {
-    operation: 'ask-renderer',
-  });
-}
-
-async function refusalOf(response: Response): Promise<RendererRefusal> {
-  const body = (await response.json().catch(() => undefined)) as unknown;
-  return new RendererRefusal(
-    response.status,
-    typeof body === 'object' && body !== null
-      ? (body as Record<string, unknown>)
-      : { statusCode: response.status, message: 'Printing failed' },
-    response.headers.get('retry-after') ?? undefined,
-  );
 }

@@ -50,8 +50,9 @@ public key and check a token themselves, in memory. The browser calls `auth` onl
 app opens and to renew the access token every 15 minutes. So a busy `api` puts no load on `auth`, and while `auth` is
 down, editing goes on until the access token runs out.
 
-**`api` asks `renderer` for the PDFs.** It counts each one against the user's limit in its database, which `renderer` does
-not have, and passes the user's own access token on, so `renderer` checks it as it does for a preview.
+**`api` asks `renderer` for the PDFs.** It counts each one against the user's limit and keeps it in a queue in its
+database, which `renderer` does not have. A worker of `api` sends the print to `renderer` with a secret only the two know,
+as the user's own access token may run out while the print waits.
 
 **Deleting an account goes from `auth` to the others.** Each service keeps its own database, so a deletion must reach
 every service that holds data of the user. Today that is `api`:
@@ -89,13 +90,17 @@ an upload is answered at once with its place in the queue, and workers take jobs
 lease: three files are read at a time, two containers of a rolling deploy never read the same file, and a file of a
 crashed worker is read again. The job, the file and the counter of the user's limit (three files in 30 days, a failed reading
 given back, and a cap of 200 files a day for the whole service, as accounts are cheap) share one transaction. The file is deleted once it is read and never gets into the backups. The price is a
-worker that polls every 2 seconds, and a file that leaves the server for the model. Printing will move to the same
-queue.
+worker that polls every 2 seconds, and a file that leaves the server for the model.
+
+**Printing goes through the same queue.** A burst of prints or a restart loses none of them: up to 200 wait in the table,
+two are printed at a time, and a user has one running print, so many prints of one person do not hold up the others.
+A failed print is tried once more, then given back. The price is that a copy of the resume and the PDF lie in the
+database for a while, the PDF for an hour.
 
 **The browser decides page breaks, and the PDF reuses them.** CSS printing breaks pages in places the preview cannot
 show. Here one script lays the resume out on A4 pages; the preview runs it in an iframe and the PDF is the same document
 printed by headless Chromium. The price is a browser on the server, so printing is for signed-in users only and limited:
-two at a time, with fair turns between users, and 20 PDFs in 30 days per user.
+two at a time, and 20 PDFs in 30 days per user.
 
 **Resumes are one JSONB document.** A profile is always read and saved whole, and JSON Resume is an existing standard,
 so a table per section would add joins and no benefit. The API validates every field against the schema, and lists read
@@ -140,10 +145,8 @@ One job dumps the databases daily and another sends encrypted copies off-site. D
 
 ## Known limits
 
-- Rate limits (per IP on public routes, per user on every route with an access token) and the print queue live in the
-  memory of one process. More renderers need printing to move to the Postgres
-  queue that reading files already uses.
-- The HTTP tests of `api` run against an in-memory stand-in for Prisma; only the queue has e2e tests against a real
+- Rate limits (per IP on public routes, per user on every route with an access token) live in the memory of one process.
+- The HTTP tests of `api` run against an in-memory stand-in for Prisma; only the queues have e2e tests against a real
   Postgres, so other raw SQL is not covered in CI yet.
 - `workplace` uses two component libraries, shadcn for the shell and Mantine for the editor's forms. It was faster to
   build and costs bundle size.

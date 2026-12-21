@@ -154,13 +154,15 @@ services:
   api:
     image: ghcr.io/maksimkabanov/cvkeeper-api:${IMAGE_TAG:-main}
     restart: unless-stopped
-    # Lets the old container finish reading a resume file (READ_TIMEOUT_MS of api)
+    # Lets the old container finish reading a resume file or a print (READ_TIMEOUT_MS, PRINT_TIMEOUT_MS of api)
     stop_grace_period: 70s
     environment:
       - DATABASE_URL=postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/cvkeeper_api
       - JWT_PUBLIC_KEY=${JWT_PUBLIC_KEY:?JWT_PUBLIC_KEY is required}
       # Prints the PDFs that api counts
       - RENDERER_INTERNAL_URL=http://renderer:3004
+      # The secret with which api asks renderer for PDFs
+      - RENDERER_KEY=${RENDERER_KEY:?RENDERER_KEY is required}
       # Optional: the Claude API key that reads resume files; off while it is empty
       - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
       # Optional: where unexpected errors are reported (README.md, Error reports)
@@ -174,6 +176,9 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      # Updated first on a deploy: the renderer takes the api of the previous release, not the other way round
+      renderer:
+        condition: service_started
     networks:
       - app-network
 
@@ -185,6 +190,8 @@ services:
     init: true
     environment:
       - JWT_PUBLIC_KEY=${JWT_PUBLIC_KEY:?JWT_PUBLIC_KEY is required}
+      # The secret with which api asks renderer for PDFs
+      - RENDERER_KEY=${RENDERER_KEY:?RENDERER_KEY is required}
       # Optional: where unexpected errors are reported (README.md, Error reports)
       - SENTRY_DSN=${SENTRY_DSN:-}
       - SENTRY_RELEASE=${IMAGE_TAG:-main}

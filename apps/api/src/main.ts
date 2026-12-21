@@ -6,6 +6,7 @@ import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { startErrorReports } from '@repo/error-reporting';
 import { AppModule } from './app.module';
 import { configureApp } from './configure-app';
+import { PrintWorker } from './prints/print-worker';
 import { ParseWorker } from './resume-import/parse-worker';
 
 async function bootstrap() {
@@ -28,6 +29,7 @@ async function bootstrap() {
   const port = process.env.PORT ?? 3002;
   await app.listen(port);
   app.get(ParseWorker).start();
+  app.get(PrintWorker).start();
   console.log(`API running on http://localhost:${port}/docs`);
 }
 void bootstrap();

@@ -1,4 +1,5 @@
 import { ServiceUnavailableException } from '@nestjs/common';
+import { getRendererKey } from '@repo/common-auth';
 import { reportError } from '@repo/error-reporting';
 import {
   readRendererInternalUrl,
@@ -25,7 +26,8 @@ describe('readRendererInternalUrl', () => {
 
 describe('RendererClient', () => {
   const renderer = jest.spyOn(globalThis, 'fetch');
-  const print = () => new RendererClient().print('token', {});
+  const REQUEST = Buffer.from('{"templateId":"classic"}');
+  const print = () => new RendererClient().print(REQUEST);
 
   beforeEach(() => {
     renderer.mockReset();
@@ -33,27 +35,46 @@ describe('RendererClient', () => {
   });
   afterAll(() => renderer.mockRestore());
 
-  it.each([400, 401, 404])(
-    'reports a print refused with %d',
-    async (status) => {
-      renderer.mockResolvedValue(Response.json({}, { status }));
+  it('sends the request as it is, with the key of the renderer', async () => {
+    renderer.mockResolvedValue(
+      new Response('%PDF-', { headers: { 'content-disposition': 'x' } }),
+    );
 
-      await expect(print()).rejects.toBeInstanceOf(RendererRefusal);
+    await expect(print()).resolves.toEqual({
+      pdf: Buffer.from('%PDF-'),
+      disposition: 'x',
+    });
 
-      expect(reportError).toHaveBeenCalledTimes(1);
-      expect(reportError).toHaveBeenCalledWith(
-        new Error(`renderer answered ${status}`),
-        { operation: 'ask-renderer' },
-      );
-    },
-  );
+    const [url, init] = renderer.mock.calls[0];
+    expect(url).toBe('http://127.0.0.1:3004/api/render/pdf');
+    expect(init?.headers).toMatchObject({
+      Authorization: `Bearer ${getRendererKey()}`,
+    });
+    expect(init?.body).toEqual(REQUEST);
+  });
 
-  it.each([429, 500, 503])(
+  it.each([
+    [400, true],
+    [404, true],
+    [401, false],
+    [429, false],
+  ])('reports a print refused with %d', async (status, final) => {
+    renderer.mockResolvedValue(Response.json({}, { status }));
+
+    await expect(print()).rejects.toMatchObject({ status, final });
+
+    expect(reportError).toHaveBeenCalledTimes(1);
+    expect(reportError).toHaveBeenCalledWith(new RendererRefusal(status), {
+      operation: 'ask-renderer',
+    });
+  });
+
+  it.each([500, 503])(
     'leaves %d to the renderer, which reports its failures',
     async (status) => {
       renderer.mockResolvedValue(Response.json({}, { status }));
 
-      await expect(print()).rejects.toBeInstanceOf(RendererRefusal);
+      await expect(print()).rejects.toMatchObject({ status, final: false });
 
       expect(reportError).not.toHaveBeenCalled();
     },

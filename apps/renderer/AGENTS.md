@@ -13,10 +13,10 @@ Repository-wide rules are in the root `AGENTS.md`.
   `Cache-Control: no-transform` so Cloudflare in front of production leaves it as is: its Email Address Obfuscation
   would show emails as `[email protected]`, since its decoding script cannot load in the sandboxed iframe.
 - `POST /api/render/pdf` with the same body: the A4 PDF (`application/pdf`, an attachment named after the person). Only
-  `api` calls it, for `POST /api/prints`, which counts the user's limit; it does so inside the
-  network, and the gateway answers 404 to this path, as a direct request would get around the limit.
+  the queue of `api` calls it, inside the network and with `RENDERER_KEY` (`PrintKeyGuard`); the gateway answers 404 to
+  this path, as a direct request would get around the user's limit. For one release it also takes an access token.
 - `GET /api/render/sample`: the sample resume (`src/render/sample-resume.ts`) as JSON, which the workplace's templates
-  page shows every template with. These four need an access token (`CommonJwtAuthGuard`).
+  page shows every template with. The templates, the preview and the sample need an access token (`CommonJwtAuthGuard`).
 - `GET /api/render/fonts/:family/:file`: font files of `@fontsource` packages, public, with CORS `*` (the preview runs in a
   sandboxed iframe with an opaque origin). Excluded from Swagger. The
   `font` setting uses it (see Templates).
@@ -50,12 +50,8 @@ Repository-wide rules are in the root `AGENTS.md`.
   system libraries (Debian, not Alpine) and runs as `node` on port 3004; run it with `init: true` / `--init` so
   Chromium's child processes are reaped. It builds with `pnpm --filter "renderer..."`, not turbo: the root `turbo.json`
   names `@repo/api-client`, which the pruned repository lacks.
-- At most 2 prints run at once and 16 wait; more get a 503, as does a print that takes over 20 s.
-- The places are shared among users (`Limiter`): a user has one running print and up to 3 waiting, and a free place
-  goes to the longest waiting print of a user who has none running. A user gets at most 30 PDFs an hour (`PrintQuota`,
-  a sliding window; refused and failed prints do not count). Over either limit the answer is a 429 with `Retry-After`.
-  Both live in memory, so they hold for one renderer and start over with a restart: they protect the service, while the
-  limit of a plan is counted by `api` in its database.
+- At most 2 prints run at once and 16 wait (`Limiter`); more get a 503, as does a print that takes over 20 s. This only
+  protects the memory: turns among users and limits of a user are up to the queue of `api`.
 - The generated API client reads binary answers as text, so the workplace asks for the PDF with axios
   (`responseType: "blob"`) in `src/features/resumes/api.ts`.
 

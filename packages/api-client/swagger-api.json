@@ -895,7 +895,7 @@
         ]
       },
       "post": {
-        "description": "Takes the body of `POST /api/render/preview`; the renderer checks it. A print that gives no PDF is not counted.",
+        "description": "The same queue as `POST /api/prints/jobs`, but the answer is the PDF. A print that takes over 50 seconds is given up.",
         "operationId": "PrintsController_print",
         "parameters": [],
         "requestBody": {
@@ -921,9 +921,6 @@
               }
             }
           },
-          "400": {
-            "description": "Refused by the renderer"
-          },
           "403": {
             "description": "The limit of the account is reached",
             "content": {
@@ -934,14 +931,11 @@
               }
             }
           },
-          "404": {
-            "description": "No template with this id"
-          },
-          "429": {
-            "description": "Too many prints in a short time; `Retry-After` says in how many seconds to try again"
+          "422": {
+            "description": "Refused by the renderer"
           },
           "503": {
-            "description": "Too many prints at once, or the print took too long"
+            "description": "The queue is full, or the print failed or took too long"
           }
         },
         "security": [
@@ -949,7 +943,139 @@
             "bearer": []
           }
         ],
-        "summary": "Print a resume to an A4 PDF, counted against the limit",
+        "summary": "Print a resume to an A4 PDF within one request",
+        "tags": [
+          "Prints"
+        ]
+      }
+    },
+    "/api/prints/jobs": {
+      "post": {
+        "description": "Takes the body of `POST /api/render/preview`; the renderer checks it when the print runs. A print that gives no PDF is not counted.",
+        "operationId": "PrintsController_add",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrintJobDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The limit of the account is reached",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LimitReachedDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The queue is full"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Put a print of a resume into the queue, counted by the limit",
+        "tags": [
+          "Prints"
+        ]
+      }
+    },
+    "/api/prints/jobs/{id}": {
+      "get": {
+        "description": "Answers when the print is over, or after 25 seconds with its state: ask again then.",
+        "operationId": "PrintsController_wait",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrintJobDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such print, or it is too old"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Wait for a print to end",
+        "tags": [
+          "Prints"
+        ]
+      }
+    },
+    "/api/prints/jobs/{id}/pdf": {
+      "get": {
+        "operationId": "PrintsController_pdf",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The PDF, as an attachment named after the person",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "There is no PDF, or no longer"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The PDF of a print, kept for an hour",
         "tags": [
           "Prints"
         ]
@@ -2493,6 +2619,39 @@
           "limit",
           "days",
           "remaining"
+        ]
+      },
+      "PrintJobDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "QUEUED",
+              "RUNNING",
+              "DONE",
+              "FAILED"
+            ]
+          },
+          "position": {
+            "type": "number",
+            "description": "Place in the queue from 1, while the print waits"
+          },
+          "problem": {
+            "type": "string",
+            "enum": [
+              "REFUSED",
+              "FAILED"
+            ],
+            "description": "Why there is no PDF: REFUSED when the renderer does not take the request, so trying again does not help"
+          }
+        },
+        "required": [
+          "id",
+          "status"
         ]
       },
       "ClientStackFrameDto": {

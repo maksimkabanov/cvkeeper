@@ -18,16 +18,15 @@ The preview and the PDF are the same document, so they have the same pages.
 
 ## Behaviour worth knowing
 
-- **Signed-in users only.** The preview, the PDF, the template list and the sample need an access token, verified with
+- **Signed-in users only.** The preview, the template list and the sample need an access token, verified with
   the public key the same way as in `api`; only the font files are public, as the sandboxed preview loads them without
   cookies. A Chromium on the server is not a free printer for anyone on the internet.
 - **Lenient input.** A preview is drawn while the user types, so a wrong value is left out of the page instead of failing
   the request. Strict validation is the job of `api`.
 - **No network while printing.** Every request of the printed page is answered inside the process: the document, the font
   files, nothing else. Resume data cannot make the server fetch a URL.
-- **Fair turns.** Two prints run at once and 16 wait. One user has one running print, at most 3 waiting and 30 PDFs an
-  hour. Above their own limit they get a 429 with `Retry-After`; when the service is full, a 503. The limit of a plan is
-  counted by `api`, which asks for the PDFs.
+- **Two at a time.** Two prints run at once and 16 wait, which protects the memory. Turns among users and their limits are
+  up to the queue of `api`, the only one that may ask for PDFs.
 - **Recovery.** One browser is shared. It starts with the first print and again after a crash. A print is stopped after 20
   seconds.
 - **Readable by parsers.** Applicant tracking systems read the text of the PDF, so links are printed in full and tags are

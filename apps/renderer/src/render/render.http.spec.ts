@@ -2,6 +2,7 @@ import { generateKeyPairSync } from 'node:crypto';
 import type { INestApplication } from '@nestjs/common';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
+import { getRendererKey } from '@repo/common-auth';
 import { sign } from 'jsonwebtoken';
 import request from 'supertest';
 import type { App } from 'supertest/types';
@@ -25,6 +26,8 @@ const token = (userId = 'user-a') =>
     algorithm: 'RS256',
     expiresIn: 300,
   });
+
+const KEY = `Bearer ${getRendererKey()}`;
 
 describe('renderer HTTP', () => {
   let app: INestApplication<App>;
@@ -80,7 +83,7 @@ describe('renderer HTTP', () => {
   it('prints a resume to PDF', async () => {
     const response = await request(server())
       .post('/api/render/pdf')
-      .set('Cookie', `access_token=${token()}`)
+      .set('Authorization', KEY)
       .send({ templateId: 'classic', data: SAMPLE_RESUME })
       .buffer(true)
       .parse((res, done) => {
@@ -96,35 +99,31 @@ describe('renderer HTTP', () => {
     expect((response.body as Buffer).subarray(0, 5).toString()).toBe('%PDF-');
   });
 
-  it('tells a user with too many prints when to try again', async () => {
-    let finish!: () => void;
-    const finished = new Promise<void>((resolve) => (finish = resolve));
+  it('takes an access token for the api of the previous release', async () => {
     const printHtml = jest
       .spyOn(app.get(PrintService), 'printHtml')
-      .mockImplementation(async () => {
-        await finished;
-        return { pdf: Buffer.from('%PDF-'), pages: 1 };
-      });
-    const print = async (userId: string) =>
-      request(server())
-        .post('/api/render/pdf')
-        .set('Cookie', `access_token=${token(userId)}`)
-        .send({ templateId: 'classic', data: {} });
-
-    // One runs, three wait, and whichever comes fifth is refused.
-    const prints = Array.from({ length: 5 }, () => print('user-b'));
-    const refused = await Promise.race(prints);
-    expect(refused.status).toBe(429);
-    expect(Number(refused.headers['retry-after'])).toBeGreaterThan(0);
-    expect(refused.body).toMatchObject({ statusCode: 429 });
-
-    // Another user still gets a place.
-    const other = print('user-c');
-    finish();
-    expect((await other).status).toBe(200);
-    const statuses = (await Promise.all(prints)).map(({ status }) => status);
-    expect(statuses.sort()).toEqual([200, 200, 200, 200, 429]);
+      .mockResolvedValue({ pdf: Buffer.from('%PDF-'), pages: 1 });
+    await request(server())
+      .post('/api/render/pdf')
+      .set('Authorization', `Bearer ${token()}`)
+      .send({ templateId: 'classic', data: {} })
+      .expect(200);
     printHtml.mockRestore();
+  });
+
+  it('prints for nobody with a wrong key', async () => {
+    for (const authorization of ['', 'Bearer wrong', getRendererKey()]) {
+      await request(server())
+        .post('/api/render/pdf')
+        .set('Authorization', authorization)
+        .send({ templateId: 'classic', data: {} })
+        .expect(401);
+    }
+    // The key opens nothing else
+    await request(server())
+      .get('/api/render/sample')
+      .set('Authorization', KEY)
+      .expect(401);
   });
 
   it('serves the sample resume', async () => {
@@ -170,7 +169,7 @@ describe('renderer HTTP', () => {
     await send({ templateId: 'missing', data: {} }).expect(404);
     await request(server())
       .post('/api/render/pdf')
-      .set('Authorization', `Bearer ${token()}`)
+      .set('Authorization', KEY)
       .send({ templateId: 'missing', data: {} })
       .expect(404);
   });

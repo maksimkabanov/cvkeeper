@@ -35,8 +35,8 @@ export class PrintsService {
         });
     }
     /**
-     * Print a resume to an A4 PDF, counted against the limit
-     * Takes the body of `POST /api/render/preview`; the renderer checks it. A print that gives no PDF is not counted.
+     * Print a resume to an A4 PDF within one request
+     * The same queue as `POST /api/prints/jobs`, but the answer is the PDF. A print that takes over 50 seconds is given up.
      * @param requestBody
      * @returns binary The PDF, as an attachment named after the person
      * @throws ApiError
@@ -50,11 +50,93 @@ export class PrintsService {
             body: requestBody,
             mediaType: 'application/json',
             errors: {
-                400: `Refused by the renderer`,
                 403: `The limit of the account is reached`,
-                404: `No template with this id`,
-                429: `Too many prints in a short time; \`Retry-After\` says in how many seconds to try again`,
-                503: `Too many prints at once, or the print took too long`,
+                422: `Refused by the renderer`,
+                503: `The queue is full, or the print failed or took too long`,
+            },
+        });
+    }
+    /**
+     * Put a print of a resume into the queue, counted by the limit
+     * Takes the body of `POST /api/render/preview`; the renderer checks it when the print runs. A print that gives no PDF is not counted.
+     * @param requestBody
+     * @returns any
+     * @throws ApiError
+     */
+    public static printsControllerAdd(
+        requestBody: Record<string, any>,
+    ): CancelablePromise<{
+        id: string;
+        status: 'QUEUED' | 'RUNNING' | 'DONE' | 'FAILED';
+        /**
+         * Place in the queue from 1, while the print waits
+         */
+        position?: number;
+        /**
+         * Why there is no PDF: REFUSED when the renderer does not take the request, so trying again does not help
+         */
+        problem?: 'REFUSED' | 'FAILED';
+    }> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/prints/jobs',
+            body: requestBody,
+            mediaType: 'application/json',
+            errors: {
+                403: `The limit of the account is reached`,
+                503: `The queue is full`,
+            },
+        });
+    }
+    /**
+     * Wait for a print to end
+     * Answers when the print is over, or after 25 seconds with its state: ask again then.
+     * @param id
+     * @returns any
+     * @throws ApiError
+     */
+    public static printsControllerWait(
+        id: string,
+    ): CancelablePromise<{
+        id: string;
+        status: 'QUEUED' | 'RUNNING' | 'DONE' | 'FAILED';
+        /**
+         * Place in the queue from 1, while the print waits
+         */
+        position?: number;
+        /**
+         * Why there is no PDF: REFUSED when the renderer does not take the request, so trying again does not help
+         */
+        problem?: 'REFUSED' | 'FAILED';
+    }> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/prints/jobs/{id}',
+            path: {
+                'id': id,
+            },
+            errors: {
+                404: `No such print, or it is too old`,
+            },
+        });
+    }
+    /**
+     * The PDF of a print, kept for an hour
+     * @param id
+     * @returns binary The PDF, as an attachment named after the person
+     * @throws ApiError
+     */
+    public static printsControllerPdf(
+        id: string,
+    ): CancelablePromise<Blob> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/prints/jobs/{id}/pdf',
+            path: {
+                'id': id,
+            },
+            errors: {
+                404: `There is no PDF, or no longer`,
             },
         });
     }

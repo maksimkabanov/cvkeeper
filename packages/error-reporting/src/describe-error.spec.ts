@@ -11,6 +11,7 @@ describe("describeError", () => {
     "api did not answer",
     "Too many documents are being printed, try again shortly",
     "The operation was aborted due to timeout",
+    "Gave up prints nobody finished",
   ])("keeps a message that cannot quote a user: %s", (message) => {
     expect(describeError(new Error(message)).message).toBe(message);
   });

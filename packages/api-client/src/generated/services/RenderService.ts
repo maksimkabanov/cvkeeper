@@ -64,7 +64,7 @@ export class RenderService {
     }
     /**
      * Print resume data with a template to an A4 PDF
-     * Takes the same body as `POST /api/render/preview` and gives the pages the preview shows. The page is printed without network access: a photo must be a `data:` URL, an https photo is left out.
+     * For the queue of `api` only, which comes with `RENDERER_KEY`. Takes the same body as `POST /api/render/preview` and gives the pages the preview shows. The page is printed without network access: a photo must be a `data:` URL, an https photo is left out.
      * @param requestBody
      * @returns binary The PDF, as an attachment named after the person
      * @throws ApiError
@@ -103,7 +103,6 @@ export class RenderService {
             mediaType: 'application/json',
             errors: {
                 404: `No template with this id`,
-                429: `The user has too many prints waiting or got too many PDFs within an hour; \`Retry-After\` says in how many seconds to try again`,
                 503: `Too many prints at once, or the print took too long`,
             },
         });

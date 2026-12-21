@@ -128,7 +128,7 @@ git clone https://github.com/maksimkabanov/cvkeeper.git ~/cvkeeper-deploy
 ```
 
 Use a separate clone, not a working copy: the deployer resets it to `origin/main`. The first run writes
-`deploy/.env` with a fresh database password and JWT keys. Put the tunnel token into `TUNNEL_TOKEN=` and the Resend
+`deploy/.env` with a fresh database password, JWT keys and the secret between `api` and `renderer` (`RENDERER_KEY`). Put the tunnel token into `TUNNEL_TOKEN=` and the Resend
 API key into `SMTP_PASS=` there, and set up the DNS of the own mail server (see [Mail](#mail)) and run `setup.sh` again: it pulls the images and starts the stack. Keep a copy of `deploy/.env` somewhere safe; without it
 the database and issued tokens cannot be used.
 

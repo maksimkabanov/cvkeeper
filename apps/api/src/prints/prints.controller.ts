@@ -3,9 +3,9 @@ import {
   Controller,
   Get,
   HttpCode,
+  HttpStatus,
+  Param,
   Post,
-  Req,
-  Res,
   StreamableFile,
   UseGuards,
 } from '@nestjs/common';
@@ -21,12 +21,13 @@ import {
   type Account,
   CommonJwtAuthGuard,
   CurrentAccount,
+  CurrentUserId,
 } from '@repo/common-auth';
-import type { Request, Response } from 'express';
 import { LimitReachedDto } from '../entitlements/limit-reached';
 import { PrintAllowanceDto } from './dto/print-allowance.dto';
+import { PrintJobDto } from './dto/print-job.dto';
 import { PrintsService } from './prints.service';
-import { RendererRefusal } from './renderer-client';
+import type { PrintedPdf } from './renderer-client';
 
 @ApiTags('Prints')
 @ApiBearerAuth()
@@ -42,13 +43,67 @@ export class PrintsController {
     return this.prints.allowance(account);
   }
 
-  @Post()
-  @HttpCode(200)
+  @Post('jobs')
+  @HttpCode(HttpStatus.ACCEPTED)
   @ApiOperation({
-    summary: 'Print a resume to an A4 PDF, counted against the limit',
+    summary: 'Put a print of a resume into the queue, counted by the limit',
     description:
-      'Takes the body of `POST /api/render/preview`; the renderer checks it. ' +
-      'A print that gives no PDF is not counted.',
+      'Takes the body of `POST /api/render/preview`; the renderer checks it ' +
+      'when the print runs. A print that gives no PDF is not counted.',
+  })
+  @ApiBody({ schema: { type: 'object', additionalProperties: true } })
+  @ApiResponse({ status: 202, type: PrintJobDto })
+  @ApiResponse({
+    status: 403,
+    description: 'The limit of the account is reached',
+    type: LimitReachedDto,
+  })
+  @ApiResponse({ status: 503, description: 'The queue is full' })
+  add(
+    @CurrentAccount() account: Account,
+    @Body() body: Record<string, unknown>,
+  ): Promise<PrintJobDto> {
+    return this.prints.add(account, body);
+  }
+
+  @Get('jobs/:id')
+  @ApiOperation({
+    summary: 'Wait for a print to end',
+    description:
+      'Answers when the print is over, or after 25 seconds with its state: ask again then.',
+  })
+  @ApiResponse({ status: 200, type: PrintJobDto })
+  @ApiResponse({ status: 404, description: 'No such print, or it is too old' })
+  wait(
+    @CurrentUserId() userId: string,
+    @Param('id') id: string,
+  ): Promise<PrintJobDto> {
+    return this.prints.wait(userId, id);
+  }
+
+  @Get('jobs/:id/pdf')
+  @ApiOperation({ summary: 'The PDF of a print, kept for an hour' })
+  @ApiProduces('application/pdf')
+  @ApiResponse({
+    status: 200,
+    description: 'The PDF, as an attachment named after the person',
+    schema: { type: 'string', format: 'binary' },
+  })
+  @ApiResponse({ status: 404, description: 'There is no PDF, or no longer' })
+  async pdf(
+    @CurrentUserId() userId: string,
+    @Param('id') id: string,
+  ): Promise<StreamableFile> {
+    return fileOf(await this.prints.pdf(userId, id));
+  }
+
+  @Post()
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Print a resume to an A4 PDF within one request',
+    description:
+      'The same queue as `POST /api/prints/jobs`, but the answer is the PDF. ' +
+      'A print that takes over 50 seconds is given up.',
   })
   @ApiBody({ schema: { type: 'object', additionalProperties: true } })
   @ApiProduces('application/pdf')
@@ -57,53 +112,27 @@ export class PrintsController {
     description: 'The PDF, as an attachment named after the person',
     schema: { type: 'string', format: 'binary' },
   })
-  @ApiResponse({ status: 400, description: 'Refused by the renderer' })
   @ApiResponse({
     status: 403,
     description: 'The limit of the account is reached',
     type: LimitReachedDto,
   })
-  @ApiResponse({ status: 404, description: 'No template with this id' })
-  @ApiResponse({
-    status: 429,
-    description:
-      'Too many prints in a short time; `Retry-After` says in how many seconds to try again',
-  })
+  @ApiResponse({ status: 422, description: 'Refused by the renderer' })
   @ApiResponse({
     status: 503,
-    description: 'Too many prints at once, or the print took too long',
+    description: 'The queue is full, or the print failed or took too long',
   })
   async print(
     @CurrentAccount() account: Account,
-    @Req() request: Request,
-    @Res({ passthrough: true }) response: Response,
     @Body() body: Record<string, unknown>,
   ): Promise<StreamableFile> {
-    try {
-      const { pdf, disposition } = await this.prints.print(
-        account,
-        accessTokenOf(request),
-        body,
-      );
-      return new StreamableFile(pdf, {
-        type: 'application/pdf',
-        disposition,
-        length: pdf.length,
-      });
-    } catch (error) {
-      if (error instanceof RendererRefusal && error.retryAfter) {
-        response.setHeader('Retry-After', error.retryAfter);
-      }
-      throw error;
-    }
+    return fileOf(await this.prints.print(account, body));
   }
 }
 
-/** The token `CommonJwtAuthGuard` has accepted: the cookie goes first there too. */
-function accessTokenOf(request: Request): string {
-  const cookies = request.cookies as Record<string, string | undefined>;
-  return (
-    cookies.access_token ??
-    (request.headers.authorization ?? '').replace(/^bearer\s+/i, '')
-  );
-}
+const fileOf = ({ pdf, disposition }: PrintedPdf) =>
+  new StreamableFile(pdf, {
+    type: 'application/pdf',
+    disposition,
+    length: pdf.length,
+  });
