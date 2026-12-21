@@ -111,7 +111,7 @@ describe('resume import HTTP API', () => {
       enabled: true,
       maxFileBytes: RESUME_FILE_MAX_BYTES,
       ...FREE_PLAN.parses,
-      remaining: 1,
+      remaining: FREE_PLAN.parses.limit,
       job: JOB,
     });
     const { body: status } = await get().expect(200);
@@ -138,7 +138,7 @@ describe('resume import HTTP API', () => {
     const { body } = await get().expect(200);
 
     expect(body).toMatchObject({
-      remaining: 1,
+      remaining: FREE_PLAN.parses.limit,
       refusal: {
         code: 'LIMIT_REACHED',
         metric: 'profiles',

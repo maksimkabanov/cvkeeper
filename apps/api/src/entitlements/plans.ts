@@ -21,7 +21,7 @@ export type FlowMetric = {
 /** The one plan there is until item 2 of docs/roadmap.md adds the others. */
 export const FREE_PLAN: PlanLimits = {
   profiles: 10,
-  parses: { limit: 1, days: 7 },
+  parses: { limit: 3, days: 30 },
   parseAttempts: { limit: 3, days: 1 },
   prints: { limit: 20, days: 30 },
 };
