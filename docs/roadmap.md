@@ -32,6 +32,7 @@ module starts once people use the product and 2–3 outsourcing companies have c
 | | [20. Product analytics](#20-product-analytics) | — |
 | | [10. Reading a resume file](#10-reading-a-resume-file), first step: one PDF | — |
 | | [27. Tailoring to a vacancy](#27-tailoring-to-a-vacancy), the next feature; inviting people does not wait for it | 10 |
+| | [28. Editing on the page](#28-editing-on-the-page) | — |
 | **1. First people** | Invite 10–20 people and choose what comes next by what they do; talk to 2–3 outsourcing companies meanwhile | stage 0 |
 | **2. When people ask for it** | [22. A print page of its own](#22-a-print-page-of-its-own) | — |
 | | [3. Template presets and font choice](#3-template-presets) | — |
@@ -660,6 +661,37 @@ claims ("led", "designed") cannot be found by code: the card shows the evidence 
 1. `api`: the format, the checks and the comparison of models; then the job, the limit and the endpoints.
 2. `workplace`: the page, applying the edits, saving a copy; the privacy policy in the same release.
 3. Later, by what people do: reordering bullets and sections, a cover letter, a vacancy kept as a record.
+
+## 28. Editing on the page
+
+The profile editor shows a form, and the result only in the print dialog. A second mode shows the resume itself, laid
+out as the PDF will be, and lets the user change it there. The form stays: it can do everything, the page the frequent
+things.
+
+- **A switch "Form | Page" in the profile editor.** Both modes edit the same unsaved document, with the same checks and
+  the same save button. The page has a choice of template and settings, the last ones used for printing.
+- **Hovering** an entry frames it and offers up, down, edit, delete and add. **Clicking** a text, dates or tags opens a small
+  form beside it with just those fields; the page follows while the user types.
+- **The column of sections** scrolls to a section that has entries and adds one that has none.
+- **On a phone** the form is the default mode, and a tap on the page opens the fields in a panel at the bottom.
+
+Decisions:
+
+- **No typing into the page itself** (`contenteditable`). Much of what it shows is computed (dates, durations, a language
+  with its level), and a paragraph may be split between two pages. The small forms are made of the fields of the form.
+- **The controls lie over the iframe, not in it**, so they never move a page break. The page reports what the pointer is on
+  and where; the workplace takes only paths it knows, as a page is not trusted. The iframe keeps its sandbox.
+- **The server renders each change.** Filling a template takes well under a millisecond, and the browser lays out the
+  pages. The last page stays on screen until the next one is laid out, so nothing flickers.
+- Sections keep the order of the template; moving them is not part of this.
+
+Steps, each a PR:
+
+1. Done: the renderer marks the elements of a preview with the data they show (`apps/renderer/AGENTS.md`, Marks for
+   editing).
+2. The mode "Page": a preview without flicker, highlighting, changing what is there. Then decide by use whether to go on.
+3. Adding, deleting and moving entries, tags, sections that are empty.
+4. Phones and the keyboard.
 
 ## Later ideas
 

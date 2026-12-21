@@ -32,8 +32,11 @@ export function sampleResume(): Promise<object> {
   return sample;
 }
 
-/** What the renderer prints: the same body as the preview. */
-export type PrintRequest = Parameters<typeof RenderService.renderControllerPreview>[0];
+/** What the renderer prints: the body of the preview without its marks for editing. */
+export type PrintRequest = Omit<
+  Parameters<typeof RenderService.renderControllerPreview>[0],
+  "editable"
+>;
 
 /**
  * The resume as an A4 PDF, counted against the user's limit. Asked

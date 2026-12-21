@@ -2,7 +2,29 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { RESUME_LANGUAGES } from '../render/labels';
-import { loadLocales, TemplateLibrary } from './template-library';
+import {
+  loadLocales,
+  markAttributes,
+  TemplateLibrary,
+} from './template-library';
+
+describe('markAttributes', () => {
+  it('names the path and the fields an element shows', () => {
+    expect(markAttributes('work[2].highlights[0]')).toBe(
+      ' data-edit="work[2].highlights[0]"',
+    );
+    expect(markAttributes('awards[1]', 'title', '', 'awarder')).toBe(
+      ' data-edit="awards[1]" data-edit-fields="title awarder"',
+    );
+  });
+
+  it('gives nothing without a path or for text that is not one', () => {
+    expect(markAttributes('')).toBe('');
+    expect(markAttributes(undefined, 'name')).toBe('');
+    expect(markAttributes('x" onclick="alert(1)')).toBe('');
+    expect(markAttributes('work[0]', 'a" b')).toBe(' data-edit="work[0]"');
+  });
+});
 
 describe('loadLocales', () => {
   let dir: string;

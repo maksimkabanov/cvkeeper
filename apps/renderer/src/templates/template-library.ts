@@ -33,6 +33,24 @@ export interface LoadedTemplate {
 
 const ID = /^[a-z0-9-]+$/;
 
+/** Paths and field names as the view model builds them, never data. */
+const MARK_PATH = /^[a-zA-Z]+(\.[a-zA-Z]+|\[\d+\])*$/;
+const MARK_FIELDS = /^[a-zA-Z]+( [a-zA-Z]+)*$/;
+
+/**
+ * The attributes that tie an element to the data it shows: ` data-edit="work[0]"`
+ * and, when it shows some fields of that entry, ` data-edit-fields="startDate
+ * endDate"`. Nothing without a path, so a page that is not edited has none.
+ */
+export function markAttributes(path: unknown, ...fields: unknown[]): string {
+  if (typeof path !== 'string' || !MARK_PATH.test(path)) return '';
+  const names = fields.filter(Boolean).join(' ');
+  return (
+    ` data-edit="${path}"` +
+    (MARK_FIELDS.test(names) ? ` data-edit-fields="${names}"` : '')
+  );
+}
+
 /** Helpers templates may use; nothing else is allowed in them. */
 function createHandlebars(): typeof Handlebars {
   const hbs = Handlebars.create();
@@ -41,6 +59,12 @@ function createHandlebars(): typeof Handlebars {
     (name: unknown) => new hbs.SafeString(iconSvg(name)),
   );
   hbs.registerHelper('eq', (a: unknown, b: unknown) => a === b);
+  // The last argument is Handlebars' own options
+  hbs.registerHelper(
+    'mark',
+    (...args: unknown[]) =>
+      new hbs.SafeString(markAttributes(args[0], ...args.slice(1, -1))),
+  );
   return hbs;
 }
 
@@ -83,7 +107,7 @@ function load(dir: string, id: string, hbs: typeof Handlebars): LoadedTemplate {
   const render = hbs.compile<ResumeView>(
     readFileSync(join(dir, 'template.hbs'), 'utf8'),
     {
-      knownHelpers: { icon: true, eq: true },
+      knownHelpers: { icon: true, eq: true, mark: true },
       knownHelpersOnly: true,
       preventIndent: true,
     },

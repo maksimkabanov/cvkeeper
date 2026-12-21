@@ -11,7 +11,21 @@ import type { RenderSettings } from './settings';
  * limited to safe schemes here.
  */
 
+/**
+ * Where a value sits in the resume data, e.g. `work[2].highlights[0]`, for the
+ * `mark` helper. Empty unless the page is rendered for editing. Indexes are
+ * those of the data as it was sent, counting the entries left out here.
+ */
+export type DataPath = string;
+
+/** One text of a list: a highlight, a tag, a language. */
+export interface TextItem {
+  text: string;
+  path: DataPath;
+}
+
 export interface Profile {
+  path: DataPath;
   network: string;
   username: string;
   url: string | null;
@@ -25,6 +39,7 @@ export interface Profile {
 }
 
 export interface ProjectView {
+  path: DataPath;
   name: string;
   description: string;
   url: string | null;
@@ -38,11 +53,12 @@ export interface ProjectView {
   type: string;
   /** Roles, entity and type in one line, e.g. `Maintainer · Acme · library`. */
   details: string;
-  highlights: string[];
-  keywords: string[];
+  highlights: TextItem[];
+  keywords: TextItem[];
 }
 
 export interface WorkView {
+  path: DataPath;
   name: string;
   position: string;
   url: string | null;
@@ -52,14 +68,15 @@ export interface WorkView {
   description: string;
   dates: string | null;
   summary: string;
-  highlights: string[];
+  highlights: TextItem[];
   /** Technologies used at this place of work (`work[].keywords`). */
-  keywords: string[];
+  keywords: TextItem[];
   /** Projects linked to this entry by `projects[].workId`. */
   projects: ProjectView[];
 }
 
 export interface EducationView {
+  path: DataPath;
   institution: string;
   url: string | null;
   urlLabel: string;
@@ -67,27 +84,42 @@ export interface EducationView {
   studyType: string;
   dates: string | null;
   score: string;
-  courses: string[];
+  courses: TextItem[];
 }
 
 /** One entry of a generic section (certificates, awards, ...). */
 export interface ItemView {
+  path: DataPath;
+  /** The fields of the data the texts below come from; empty when none. */
+  fields: { title: string; subtitle: string; dates: string; summary: string };
   title: string;
   subtitle: string;
   dates: string | null;
   summary: string;
   url: string | null;
   urlLabel: string;
-  highlights: string[];
+  highlights: TextItem[];
 }
 
 export interface ExtraSection {
+  path: DataPath;
   key: string;
   title: string;
   items: ItemView[];
 }
 
 export interface ResumeView {
+  /** Paths of the sections every template has a place for. */
+  paths: Record<
+    | 'basics'
+    | 'location'
+    | 'skills'
+    | 'work'
+    | 'projects'
+    | 'education'
+    | 'languages',
+    DataPath
+  >;
   basics: {
     name: string;
     label: string;
@@ -110,13 +142,13 @@ export interface ResumeView {
    * `React (Expert)`, when no skill has keywords, or the keywords of the
    * only skill when no level of it is shown.
    */
-  skillTags: string[];
+  skillTags: TextItem[];
   /**
    * Skills, when some have keywords and there are several or the level of
    * the only one is shown: shown as `Name (level): keyword, keyword`, some without
    * keywords.
    */
-  skillGroups: { name: string; keywords: string[] }[];
+  skillGroups: { path: DataPath; name: string; keywords: TextItem[] }[];
   work: WorkView[];
   /** Total work experience, e.g. `15 years 1 month`. */
   workDuration: string | null;
@@ -124,7 +156,7 @@ export interface ResumeView {
   projects: ProjectView[];
   education: EducationView[];
   /** `English (Upper-Intermediate)` and so on. */
-  languages: string[];
+  languages: TextItem[];
   extras: ExtraSection[];
   labels: Labels;
   settings: RenderSettings;
@@ -140,11 +172,39 @@ const isRecord = (value: unknown): value is Data =>
 const text = (value: unknown): string =>
   typeof value === 'string' ? value.trim() : '';
 
-const records = (value: unknown): Data[] =>
-  Array.isArray(value) ? value.filter(isRecord) : [];
+/** An object of a list in the data, with its path. */
+interface Entry {
+  data: Data;
+  path: DataPath;
+}
+
+/** `path` of the item at `index`; stays empty when nothing is marked. */
+const itemPath = (path: DataPath, index: number): DataPath =>
+  path && `${path}[${index}]`;
+
+const fieldPath = (path: DataPath, field: string): DataPath =>
+  path && `${path}.${field}`;
+
+const records = (value: unknown, path: DataPath): Entry[] =>
+  Array.isArray(value)
+    ? value.flatMap((data: unknown, index) =>
+        isRecord(data) ? [{ data, path: itemPath(path, index) }] : [],
+      )
+    : [];
 
 const texts = (value: unknown): string[] =>
   Array.isArray(value) ? value.map(text).filter(Boolean) : [];
+
+/** The texts of the list `field` of an entry, with their paths. */
+const textItems = ({ data, path }: Entry, field: string): TextItem[] => {
+  const value = data[field];
+  if (!Array.isArray(value)) return [];
+  const list = fieldPath(path, field);
+  return value.flatMap((item: unknown, index) => {
+    const shown = text(item);
+    return shown ? [{ text: shown, path: itemPath(list, index) }] : [];
+  });
+};
 
 const join = (parts: string[], separator = ', ') =>
   parts.filter(Boolean).join(separator);
@@ -191,11 +251,14 @@ export function countryName(value: unknown, language: string): string {
 const withNote = (name: string, note: string) =>
   note ? `${name} (${note})` : name;
 
+/** `editable` fills the paths, for a page whose elements are to be edited. */
 export function buildView(
   data: unknown,
   settings: RenderSettings,
   now: Date = new Date(),
+  editable = false,
 ): ResumeView {
+  const root = (path: string): DataPath => (editable ? path : '');
   const resume: Data = isRecord(data) ? data : {};
   const language = settings.language;
   const basics: Data = isRecord(resume.basics) ? resume.basics : {};
@@ -205,11 +268,13 @@ export function buildView(
    * A project; `employer` is the name of the work entry it is nested in,
    * whose repetition as the project's entity is left out.
    */
-  const project = (item: Data, employer = ''): ProjectView => {
+  const project = (entry: Entry, employer = ''): ProjectView => {
+    const { data: item, path } = entry;
     const roles = texts(item.roles);
     const entity = text(item.entity) === employer ? '' : text(item.entity);
     const type = text(item.type);
     return {
+      path,
       name: text(item.name),
       description: text(item.description),
       ...link(item.url),
@@ -218,50 +283,62 @@ export function buildView(
       entity,
       type,
       details: join([join(roles), entity, type], ' · '),
-      highlights: texts(item.highlights),
-      keywords: texts(item.keywords),
+      highlights: textItems(entry, 'highlights'),
+      keywords: textItems(entry, 'keywords'),
     };
   };
 
-  const allProjects = records(resume.projects);
-  const workItems = records(resume.work);
+  const allProjects = records(resume.projects, root('projects'));
+  const workItems = records(resume.work, root('work'));
   const workIds = new Set(
-    workItems.map((item) => text(item.id)).filter(Boolean),
+    workItems.map(({ data: item }) => text(item.id)).filter(Boolean),
   );
 
-  const work = workItems.map((item): WorkView => ({
-    name: text(item.name),
-    position: text(item.position),
-    ...link(item.url),
-    location: text(item.location),
-    description: text(item.description),
-    dates: formatRange(item.startDate, item.endDate, language),
-    summary: text(item.summary),
-    highlights: texts(item.highlights),
-    keywords: texts(item.keywords),
-    projects: allProjects
-      .filter((p) => text(item.id) !== '' && text(p.workId) === text(item.id))
-      .map((p) => project(p, text(item.name))),
-  }));
+  const work = workItems.map((entry): WorkView => {
+    const { data: item, path } = entry;
+    return {
+      path,
+      name: text(item.name),
+      position: text(item.position),
+      ...link(item.url),
+      location: text(item.location),
+      description: text(item.description),
+      dates: formatRange(item.startDate, item.endDate, language),
+      summary: text(item.summary),
+      highlights: textItems(entry, 'highlights'),
+      keywords: textItems(entry, 'keywords'),
+      projects: allProjects
+        .filter(
+          ({ data: p }) =>
+            text(item.id) !== '' && text(p.workId) === text(item.id),
+        )
+        .map((p) => project(p, text(item.name))),
+    };
+  });
 
-  const skills = records(resume.skills).filter((skill) => text(skill.name));
-  const grouped = skills.some((skill) => texts(skill.keywords).length > 0);
+  const skills = records(resume.skills, root('skills')).filter(
+    ({ data: skill }) => text(skill.name),
+  );
+  const grouped = skills.some(
+    ({ data: skill }) => texts(skill.keywords).length > 0,
+  );
   const level = (skill: Data) =>
     settings.showSkillLevel ? text(skill.level) : '';
   const skillName = (skill: Data) => withNote(text(skill.name), level(skill));
   const onlySkill =
-    skills.length === 1 && skills[0] && !level(skills[0])
+    skills.length === 1 && skills[0] && !level(skills[0].data)
       ? skills[0]
       : undefined;
 
   const image = text(basics.image);
   const website = link(basics.url);
-  const profiles = records(basics.profiles)
-    .map((profile): Profile => {
+  const profiles = records(basics.profiles, root('basics.profiles'))
+    .map(({ data: profile, path }): Profile => {
       const url = safeUrl(profile.url);
       const network = text(profile.network);
       const username = text(profile.username);
       return {
+        path,
         network,
         username,
         url,
@@ -275,60 +352,86 @@ export function buildView(
 
   const labels = LABELS[language];
   const item = (
-    entry: Data,
-    fields: { title: string; subtitle?: string; summary?: string },
+    entry: Entry,
+    fields: {
+      title: string;
+      subtitle?: string;
+      dates?: string;
+      summary?: string;
+    },
     dates: string | null,
   ): ItemView => ({
-    title: text(entry[fields.title]),
-    subtitle: fields.subtitle ? text(entry[fields.subtitle]) : '',
+    path: entry.path,
+    fields: { subtitle: '', dates: '', summary: '', ...fields },
+    title: text(entry.data[fields.title]),
+    subtitle: fields.subtitle ? text(entry.data[fields.subtitle]) : '',
     dates,
-    summary: fields.summary ? text(entry[fields.summary]) : '',
-    ...link(entry.url),
-    highlights: texts(entry.highlights),
+    summary: fields.summary ? text(entry.data[fields.summary]) : '',
+    ...link(entry.data.url),
+    highlights: textItems(entry, 'highlights'),
   });
 
   const extras: ExtraSection[] = [
     {
       key: 'volunteer',
       title: labels.volunteer,
-      items: records(resume.volunteer).map((entry) =>
+      items: records(resume.volunteer, root('volunteer')).map((entry) =>
         item(
           entry,
-          { title: 'organization', subtitle: 'position', summary: 'summary' },
-          formatRange(entry.startDate, entry.endDate, language),
+          {
+            title: 'organization',
+            subtitle: 'position',
+            dates: 'startDate endDate',
+            summary: 'summary',
+          },
+          formatRange(entry.data.startDate, entry.data.endDate, language),
         ),
       ),
     },
     {
       key: 'certificates',
       title: labels.certificates,
-      items: records(resume.certificates).map((entry) =>
+      items: records(resume.certificates, root('certificates')).map((entry) =>
         item(
           entry,
-          { title: 'name', subtitle: 'issuer' },
-          formatRange(entry.date, undefined, language, { openEnded: false }),
+          { title: 'name', subtitle: 'issuer', dates: 'date' },
+          formatRange(entry.data.date, undefined, language, {
+            openEnded: false,
+          }),
         ),
       ),
     },
     {
       key: 'awards',
       title: labels.awards,
-      items: records(resume.awards).map((entry) =>
+      items: records(resume.awards, root('awards')).map((entry) =>
         item(
           entry,
-          { title: 'title', subtitle: 'awarder', summary: 'summary' },
-          formatRange(entry.date, undefined, language, { openEnded: false }),
+          {
+            title: 'title',
+            subtitle: 'awarder',
+            dates: 'date',
+            summary: 'summary',
+          },
+          formatRange(entry.data.date, undefined, language, {
+            openEnded: false,
+          }),
         ),
       ),
     },
     {
       key: 'publications',
       title: labels.publications,
-      items: records(resume.publications).map((entry) =>
+      items: records(resume.publications, root('publications')).map((entry) =>
         item(
           entry,
-          { title: 'name', subtitle: 'publisher', summary: 'summary' },
-          formatRange(entry.releaseDate, undefined, language, {
+          {
+            title: 'name',
+            subtitle: 'publisher',
+            dates: 'releaseDate',
+            summary: 'summary',
+          },
+          formatRange(entry.data.releaseDate, undefined, language, {
             openEnded: false,
           }),
         ),
@@ -337,26 +440,36 @@ export function buildView(
     {
       key: 'interests',
       title: labels.interests,
-      items: records(resume.interests).map((entry) => ({
-        ...item(entry, { title: 'name' }, null),
-        summary: join(texts(entry.keywords)),
+      items: records(resume.interests, root('interests')).map((entry) => ({
+        ...item(entry, { title: 'name', summary: 'keywords' }, null),
+        summary: join(texts(entry.data.keywords)),
       })),
     },
     {
       key: 'references',
       title: labels.references,
-      items: records(resume.references).map((entry) =>
+      items: records(resume.references, root('references')).map((entry) =>
         item(entry, { title: 'name', summary: 'reference' }, null),
       ),
     },
   ]
     .map((section) => ({
       ...section,
+      path: root(section.key),
       items: section.items.filter((entry) => entry.title),
     }))
     .filter((section) => section.items.length > 0);
 
   return {
+    paths: {
+      basics: root('basics'),
+      location: root('basics.location'),
+      skills: root('skills'),
+      work: root('work'),
+      projects: root('projects'),
+      education: root('education'),
+      languages: root('languages'),
+    },
     basics: {
       name: text(basics.name),
       label: text(basics.label),
@@ -374,36 +487,50 @@ export function buildView(
       profiles,
     },
     skillTags: !grouped
-      ? skills.map(skillName)
+      ? skills.map(({ data, path }) => ({ text: skillName(data), path }))
       : onlySkill
-        ? texts(onlySkill.keywords)
+        ? textItems(onlySkill, 'keywords')
         : [],
     skillGroups:
       grouped && !onlySkill
         ? skills.map((skill) => ({
-            name: skillName(skill),
-            keywords: texts(skill.keywords),
+            path: skill.path,
+            name: skillName(skill.data),
+            keywords: textItems(skill, 'keywords'),
           }))
         : [],
     work,
-    workDuration: formatDuration(totalMonths(workItems, now), language),
+    workDuration: formatDuration(
+      totalMonths(
+        workItems.map(({ data: item }) => item),
+        now,
+      ),
+      language,
+    ),
     projects: allProjects
-      .filter((p) => !workIds.has(text(p.workId)))
+      .filter(({ data: p }) => !workIds.has(text(p.workId)))
       .map((p) => project(p)),
-    education: records(resume.education).map((entry) => ({
-      institution: text(entry.institution),
-      ...link(entry.url),
-      area: text(entry.area),
-      studyType: text(entry.studyType),
-      dates: formatRange(entry.startDate, entry.endDate, language, {
-        openEnded: false,
-      }),
-      score: text(entry.score),
-      courses: texts(entry.courses),
-    })),
-    languages: records(resume.languages)
-      .filter((entry) => text(entry.language))
-      .map((entry) => withNote(text(entry.language), text(entry.fluency))),
+    education: records(resume.education, root('education')).map((record) => {
+      const { data: entry, path } = record;
+      return {
+        path,
+        institution: text(entry.institution),
+        ...link(entry.url),
+        area: text(entry.area),
+        studyType: text(entry.studyType),
+        dates: formatRange(entry.startDate, entry.endDate, language, {
+          openEnded: false,
+        }),
+        score: text(entry.score),
+        courses: textItems(record, 'courses'),
+      };
+    }),
+    languages: records(resume.languages, root('languages'))
+      .filter(({ data: entry }) => text(entry.language))
+      .map(({ data: entry, path }) => ({
+        text: withNote(text(entry.language), text(entry.fluency)),
+        path,
+      })),
     extras,
     labels,
     settings,

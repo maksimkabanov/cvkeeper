@@ -135,6 +135,112 @@ describe('RenderService', () => {
     },
   );
 
+  describe.each(['classic', 'highlight', 'simple'])(
+    'marks for editing with "%s"',
+    (templateId) => {
+      const render = (data: object, editable?: boolean) =>
+        service.render({
+          templateId,
+          settings: { showPhoto: true },
+          data: data as Record<string, unknown>,
+          editable,
+        });
+      const ATTRIBUTES =
+        / data-edit="([^"]*)"(?: data-edit-fields="([^"]*)")?/g;
+      const at = (path: string) =>
+        path
+          .split(/[.[\]]+/)
+          .filter(Boolean)
+          .reduce<unknown>(
+            (value, key) => (value as Record<string, unknown>)[key],
+            SAMPLE_RESUME,
+          );
+      const marks = (html: string) =>
+        [...html.matchAll(ATTRIBUTES)].map(([, path = '', fields = '']) => ({
+          path,
+          fields: fields.split(' ').filter(Boolean),
+        }));
+
+      it('adds nothing but the marks, and only when asked', () => {
+        const plain = render(SAMPLE_RESUME);
+        expect(plain).not.toContain('data-edit');
+        expect(render(SAMPLE_RESUME, true).replace(ATTRIBUTES, '')).toBe(plain);
+      });
+
+      it('marks everything the sample resume shows with data it has', () => {
+        const found = marks(render(SAMPLE_RESUME, true));
+        for (const { path, fields } of found) {
+          const value = at(path);
+          expect(value).toBeDefined();
+          // An element shows at least one of the fields it names
+          if (fields.length > 0) {
+            expect(
+              fields.some((key) => key in (value as Record<string, unknown>)),
+            ).toBe(true);
+          }
+        }
+
+        const marked = new Set(
+          found.flatMap(({ path, fields }) =>
+            fields.length > 0 ? fields.map((key) => `${path}.${key}`) : [path],
+          ),
+        );
+        const { basics, meta: _meta, ...sections } = SAMPLE_RESUME;
+        const expected = [
+          'basics',
+          ...['name', 'label', 'email', 'phone', 'url', 'summary'].map(
+            (key) => `basics.${key}`,
+          ),
+          ...basics.profiles.map((_, index) => `basics.profiles[${index}]`),
+          'basics.location.city',
+          'work[0].name',
+          'work[0].position',
+          'work[0].location',
+          'work[0].description',
+          'work[0].startDate',
+          'work[0].url',
+          'work[0].summary',
+          'work[0].highlights',
+          'work[0].highlights[1]',
+          'work[0].keywords',
+          'work[0].keywords[4]',
+          'projects[0].name',
+          'projects[3].roles',
+          'projects[3].type',
+          'projects[4].description',
+          'education[0].institution',
+          'education[0].studyType',
+          'education[0].startDate',
+          'education[0].score',
+          'education[0].courses[2]',
+          'volunteer[0].organization',
+          'volunteer[0].position',
+          'volunteer[0].endDate',
+          'certificates[0].date',
+          'awards[0].awarder',
+          'publications[0].releaseDate',
+          'interests[0].keywords',
+          'references[0].reference',
+          // Every section and every entry of it
+          ...Object.entries(sections).flatMap(([key, items]) => [
+            key,
+            ...items.map((_, index) => `${key}[${index}]`),
+          ]),
+        ];
+        expect(expected.filter((path) => !marked.has(path))).toEqual([]);
+      });
+
+      it('puts no data into the marks', () => {
+        const html = render(
+          { work: [{ id: '" onclick="x', name: '" onclick="x' }] },
+          true,
+        );
+        expect(html).not.toContain('" onclick');
+        expect(marks(html).map(({ path }) => path)).toContain('work[0]');
+      });
+    },
+  );
+
   it.each(['classic', 'highlight'])(
     'shows the photo of the sample resume with "%s"',
     (templateId) => {

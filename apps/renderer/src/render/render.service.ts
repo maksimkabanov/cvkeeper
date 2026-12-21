@@ -3,7 +3,7 @@ import { PAGE_CSS } from '@repo/resume-paginator';
 import { readFileSync } from 'node:fs';
 import { fontCss } from '../fonts/fonts';
 import { TemplateLibrary } from '../templates/template-library';
-import type { RenderRequestDto } from './dto/render-request.dto';
+import type { PreviewRequestDto } from './dto/render-request.dto';
 import { resolveSettings } from './settings';
 import { buildView } from './view-model';
 
@@ -55,13 +55,13 @@ export class RenderService {
    * A complete HTML document: the template filled with the data, laid out on
    * A4 pages by the inlined paginator once fonts and images have loaded.
    */
-  render(request: RenderRequestDto, now: Date = new Date()): string {
+  render(request: PreviewRequestDto, now: Date = new Date()): string {
     return this.document(request, now).html;
   }
 
   /** The HTML document with the name of the person whose resume it is. */
   document(
-    request: RenderRequestDto,
+    request: PreviewRequestDto,
     now: Date = new Date(),
   ): { html: string; name: string } {
     const template = this.library.get(request.templateId);
@@ -71,7 +71,7 @@ export class RenderService {
       );
     }
     const settings = resolveSettings(template.meta.settings, request.settings);
-    const view = buildView(request.data, settings, now);
+    const view = buildView(request.data, settings, now, request.editable);
     const title = view.basics.name || template.locales[settings.language].name;
 
     const html = `<!DOCTYPE html>

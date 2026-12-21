@@ -17,7 +17,7 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { CommonJwtAuthGuard } from '@repo/common-auth';
-import { RenderRequestDto } from './dto/render-request.dto';
+import { PreviewRequestDto } from './dto/render-request.dto';
 import { RenderService } from './render.service';
 import { SAMPLE_RESUME } from './sample-resume';
 
@@ -46,7 +46,7 @@ export class RenderController {
   @ApiProduces('text/html')
   @ApiOkResponse({ type: String, description: 'The HTML document' })
   @ApiNotFoundResponse({ description: 'No template with this id' })
-  preview(@Body() request: RenderRequestDto): string {
+  preview(@Body() request: PreviewRequestDto): string {
     return this.renderer.render(request);
   }
 
