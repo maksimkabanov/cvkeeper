@@ -25,6 +25,7 @@ import { LimitReachedDto, ServiceLimitReachedDto } from './limit-reached';
 import { CaptchaService } from './captcha/captcha.service';
 import {
   CaptchaConfigDto,
+  CurrentAccountDto,
   ChangeEmailDto,
   ChangePasswordDto,
   ConfirmEmailChangeDto,
@@ -60,7 +61,7 @@ import { PlanRequestsService } from './plans/plan-requests.service';
 import { PasswordResetService } from './password-reset/password-reset.service';
 import { SignInService } from './sign-in/sign-in.service';
 import { TokenService } from './tokens/token.service';
-import { AuthSession } from './types';
+import { type AuthSession, type CurrentAccount } from './types';
 
 @ApiTags('auth')
 @Controller('api/auth')
@@ -439,7 +440,10 @@ export class AuthController {
 
   @UseGuards(CommonJwtAuthGuard)
   @Get('me')
-  async me(@CurrentUserId() userId: string) {
+  @ApiOperation({ summary: 'The account of the session' })
+  @ApiResponse({ status: 200, type: CurrentAccountDto })
+  @ApiResponse({ status: 401, description: 'Not signed in' })
+  me(@CurrentUserId() userId: string): Promise<CurrentAccount> {
     return this.signIn.me(userId);
   }
 

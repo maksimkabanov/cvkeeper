@@ -677,6 +677,7 @@
     "close": "Cerrar"
   },
   "admin": {
+    "menu": "Administración",
     "users": {
       "title": "Cuentas",
       "total": "{count} cuentas en total",

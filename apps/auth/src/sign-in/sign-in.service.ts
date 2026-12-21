@@ -21,18 +21,20 @@ import {
   EmailCodePurpose,
   EmailCodeService,
 } from '../email-codes/email-code.service';
+import { Role } from '../generated/client';
 import { normalizeEmail } from '../email';
 import { CodeMailService } from '../mail/code-mail.service';
 import type { MailLanguage } from '../mail/mail-language';
 import { PrismaService } from '../prisma.service';
-import { TokenService } from '../tokens/token.service';
-import { AuthSession } from '../types';
+import { cleanUser, TokenService } from '../tokens/token.service';
+import { AuthSession, CurrentAccount } from '../types';
 import { hashEmail } from '../email-hash';
 import {
   asActive,
   findUserByEmail,
   limitsIdOf,
   rethrowTakenEmail,
+  findActiveUser,
 } from '../users';
 
 /** Accounts and sign-in: registration, email verification, login, profile. */
@@ -185,23 +187,14 @@ export class SignInService {
   // ==========================================
   // GET CURRENT USER PROFILE
   // ==========================================
-  async me(userId: string) {
-    const user = await this.prisma.user.findUnique({
-      where: { id: userId, deletedAt: null },
-      select: {
-        id: true,
-        email: true,
-        name: true,
-        emailVerified: true,
-        createdAt: true,
-        updatedAt: true,
-      },
-    });
+  async me(userId: string): Promise<CurrentAccount> {
+    const user = await findActiveUser(this.prisma, userId);
+    if (!user) throw new NotFoundException('User not found');
 
-    if (!user) {
-      throw new NotFoundException('User not found');
-    }
-
-    return user;
+    return {
+      ...cleanUser(user),
+      // Nothing at all for the others, so their answer does not hint at it
+      ...(user.role === Role.ADMIN && { admin: true as const }),
+    };
   }
 }

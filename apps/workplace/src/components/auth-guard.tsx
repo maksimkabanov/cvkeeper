@@ -25,6 +25,8 @@ import {
 import { format } from "../features/profile-data/i18n";
 
 type AuthContextValue = {
+  /** Shows the admin menu; every admin route checks the access itself. */
+  isAdmin: boolean;
   /** Ends the session on the server and returns to the sign-in card. */
   logout: () => Promise<void>;
   /**
@@ -56,6 +58,7 @@ function checkSpamOf(err: unknown): boolean {
 
 export function AuthGuard({ children }: { children: React.ReactNode }) {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
+  const [isAdmin, setIsAdmin] = useState(false);
   // The site's "Create a resume" links to `/workplace?signup`
   const [startMode, setStartMode] = useState<"login" | "register">(() =>
     new URLSearchParams(window.location.search).has("signup")
@@ -68,9 +71,19 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
   // Check the current session on load
   useEffect(() => {
     AuthService.authControllerMe()
-      .then(() => setIsAuthenticated(true))
+      .then((account) => {
+        setIsAdmin(account.admin === true);
+        setIsAuthenticated(true);
+      })
       .catch(() => setIsAuthenticated(false));
   }, []);
+
+  /** Opens the workplace after a sign-in. Without an answer, only the admin menu is missing. */
+  const enter = async () => {
+    const account = await AuthService.authControllerMe().catch(() => undefined);
+    setIsAdmin(account?.admin === true);
+    setIsAuthenticated(true);
+  };
 
   /**
    * Error for the mail of the day being used up, with when it goes out again;
@@ -109,7 +122,7 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
           password: data.password,
           rememberMe: data.rememberMe,
         });
-        setIsAuthenticated(true);
+        await enter();
         return;
       }
       const { checkSpam } = await AuthService.authControllerRegister({
@@ -155,7 +168,7 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
     } catch (err) {
       throw statusOf(err) === 400 ? invalidCode() : generic(err);
     }
-    setIsAuthenticated(true);
+    await enter();
   };
 
   const handleResendCode = async (email: string) => {
@@ -238,7 +251,7 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <AuthContext.Provider value={{ logout, deleteAccount }}>
+    <AuthContext.Provider value={{ isAdmin, logout, deleteAccount }}>
       {children}
     </AuthContext.Provider>
   );
