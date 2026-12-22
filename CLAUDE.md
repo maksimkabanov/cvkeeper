@@ -17,6 +17,8 @@ The only exception is translation files (locale dictionaries under `packages/i18
   infrastructure (compose, nginx, `deploy/`, CI, `.env.example`), docs (`AGENTS.md`, `README.md`, `docs/`). Skip empty
   kinds; a PR of a few files stays one commit. Split by whole files, never by hunks, and run the checks once, before
   the first commit. Fixes after a review go in one commit. Messages are imperative (`add template CRUD`, not `fixes`).
+- Keep a PR under about 500 changed lines, not counting generated code, translations and lock files. Split a larger task
+  into PRs that each work on their own, already in the plan; when it cannot be split, say why in the PR.
 - Before opening a PR, rebase on `origin/main` if it moved.
 - Open PRs with `gh pr create`, filling in `.github/pull_request_template.md`.
 
@@ -32,11 +34,17 @@ A task is done only when all of these hold:
 
 Run `/verify` (`.claude/skills/verify`) to check all of this before opening a PR.
 
+When a PR changes logic, a migration, authentication, access to data, `deploy/` or CI, also run `/code-review` before
+opening it, fix the real findings and name in the PR those left as they are. Texts, translations and docs do not need it.
+
 Never weaken a check to make it pass: no skipped tests, no `any` or `@ts-ignore` to silence errors, no edits to CI to dodge a failure. If something cannot be made to pass, stop and say why.
 
 ## How to work
 
 - For anything larger than a small fix, propose a short plan first and wait for approval.
+- Fix a bug by first writing a test that fails because of it. Where a test is not possible, say why in the PR.
+- When the same mistake happens twice, prevent it with a test, a lint rule or the guard hook. Add a rule to `AGENTS.md`
+  only when none of these can catch it.
 - Follow an existing module as the pattern instead of inventing a new structure (e.g. `apps/api/src/profile-data` for a CRUD module).
 - Do not read or edit generated code (`src/generated/**`, `packages/api-client/swagger*.json`); regenerate it with the commands in `AGENTS.md`.
 - Do not read `.env` files; they hold local secrets.
