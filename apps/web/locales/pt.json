@@ -474,7 +474,7 @@
         "paragraphs": [],
         "items": [
           "Conta: seu nome, endereço de e-mail e se ele foi confirmado. Da sua senha, apenas um hash.",
-          "Perfis e currículos: tudo o que você digita ou importa, como contatos, foto, histórico profissional e formação, e as configurações dos seus currículos. Um PDF importado é guardado só até ser lido; o nome dele e o texto extraído, até você salvá-los como perfil ou excluí-los. Quando você imprime um currículo, uma cópia é guardada até a impressão, e o PDF pronto por cerca de uma hora.",
+          "Perfis e currículos: tudo o que você digita ou importa, como contatos, foto, histórico profissional e formação, as configurações dos seus currículos, e como você organizou a lista de perfis e imprimiu pela última vez. Um PDF importado é guardado só até ser lido; o nome dele e o texto extraído, até você salvá-los como perfil ou excluí-los. Quando você imprime um currículo, uma cópia é guardada até a impressão, e o PDF pronto por cerca de uma hora.",
           "Sessões de acesso e códigos de uso único enviados por e-mail, como hashes com suas datas. Enquanto você muda seu e-mail, o novo endereço é guardado com o código.",
           "Pedidos de um plano pago, se você deixar algum: o plano, o preço mostrado, a data e se você veio de um limite ou da página Conta.",
           "Mensagens que você envia pelo botão de feedback: o texto, o tipo, a data, a página em que você estava, a versão do aplicativo, o idioma, o tamanho da janela e o tipo de navegador.",
