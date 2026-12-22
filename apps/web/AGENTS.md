@@ -22,8 +22,8 @@ This version has breaking changes — APIs, conventions, and file structure may 
 - One way in: "Sign in" and "Create a resume" in the header of every page, and one large "Create a resume" in the hero.
   Do not add more buttons to the sign-up, under this or another name.
 - Changing the language keeps the page and the place on it (`LanguageLinks`: the line at the very top and the footer).
-- The `LANGUAGE` cookie holds a choice, so only a click on a language writes it (`languageCookie` of `@repo/i18n`). Never
-  set it in `proxy.ts` or on a page view: links are loaded ahead, and a shared link would change the reader's language.
+- The `LANGUAGE` cookie holds a choice, so only a click on a language writes it (`languageCookie` of `@repo/i18n`), and
+  the workplace, opened from a page of the site by someone who chose none. Never set it in `proxy.ts` or on a page view: links are loaded ahead, and a shared link would change the reader's language.
 - `/about` is the page that explains the approach, for people, search engines and AI assistants: whole sentences that make
   sense on their own, a comparison, who the product does not suit, and the facts with the limits. Do not shorten it to
   slogans; the home page has the short version. Its sections have addresses (`/about#ats`): the ids are the same in every

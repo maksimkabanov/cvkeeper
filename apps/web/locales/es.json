@@ -522,7 +522,7 @@
         ],
         "items": [
           "access_token y refresh_token mantienen tu sesión: hasta que cierras el navegador o, con «Recordarme», hasta 400 días.",
-          "LANGUAGE recuerda durante un año el idioma que eliges en el sitio. Solo se guarda cuando eliges uno.",
+          "LANGUAGE recuerda durante un año el idioma que eliges. Si no has elegido ninguno, es el de la página desde la que abres la aplicación.",
           "Cloudflare puede instalar sus propias cookies estrictamente necesarias para la seguridad."
         ]
       },

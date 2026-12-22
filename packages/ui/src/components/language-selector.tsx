@@ -18,23 +18,10 @@ const localeLabels: Record<Locale, string> = {
 
 type LanguageSelectorProps = {
   label?: string;
-  currentLocale?: Locale;
-  onLanguageChange?: (newLocale: Locale) => void;
 };
 
-export function LanguageSelector({
-  label,
-  currentLocale,
-  onLanguageChange,
-}: LanguageSelectorProps) {
-  const { locale: contextLocale, setLocale } = useTranslation();
-  const activeLocale: Locale = currentLocale || contextLocale || "ru";
-
-  const handleSelect = (newLocale: Locale) => {
-    setLocale(newLocale);
-    // Lets the host app react too, e.g. Next.js moving to the new locale's URL.
-    onLanguageChange?.(newLocale);
-  };
+export function LanguageSelector({ label }: LanguageSelectorProps) {
+  const { locale: activeLocale, setLocale } = useTranslation();
 
   return (
     <DropdownMenu>
@@ -42,7 +29,7 @@ export function LanguageSelector({
         className="flex h-9 w-[140px] items-center justify-between rounded-md border border-input bg-background px-3 py-2 text-sm font-medium ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 hover:bg-accent hover:text-accent-foreground cursor-pointer"
         aria-label={label || "Select Language"}
       >
-        <span>{localeLabels[activeLocale] || activeLocale}</span>
+        <span>{localeLabels[activeLocale]}</span>
         <span className="text-xs text-muted-foreground">▼</span>
       </DropdownMenuTrigger>
 
@@ -54,7 +41,7 @@ export function LanguageSelector({
             <DropdownMenuItem
               key={loc}
               disabled={isCurrent}
-              onClick={() => handleSelect(loc)}
+              onClick={() => setLocale(loc)}
               className={`flex w-full px-2 py-1.5 cursor-pointer text-sm ${
                 isCurrent ? "font-bold text-primary" : ""
               }`}
