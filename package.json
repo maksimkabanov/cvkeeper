@@ -14,6 +14,7 @@
     "test:hooks": "node --test .claude/hooks/*.test.mjs",
     "test:deploy": "node --test deploy/*.test.mjs deploy/offsite/*.test.mjs",
     "test:env": "node --test scripts/*.test.mjs",
+    "test:browser": "node apps/e2e/run.mjs",
     "keys:generate": "node scripts/generate-jwt-keys.mjs",
     "db:migrate": "pnpm -r --workspace-concurrency=1 db:migrate",
     "db:status": "pnpm -r --workspace-concurrency=1 --no-bail db:status"
