@@ -147,7 +147,7 @@ server (a kernel update of `unattended-upgrades` does not reboot by itself).
   failure `auth` leaves Resend alone for 10 minutes and reports it to Sentry (`send-mail-resend`).
 
 Mail of our own server lands in spam more often, so the answer of a route that sends a code says `checkSpam`, and the
-sign-in card and the Account page then ask the user to look in the spam folder. `auth` stops at 300 codes a day over
+sign-in card and the Account page then ask the user to look in the spam folder. `auth` stops at 2000 codes a day over
 both servers (`EMAIL_CODES_A_DAY`), as a new address that suddenly sends a lot loses trust; it reports that to Sentry
 too.
 
