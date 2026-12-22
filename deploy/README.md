@@ -245,7 +245,7 @@ When the credit or the spend limit runs out, users are told to try later and Sen
 
 `api`, `auth` and `renderer` report unexpected errors to [Sentry](https://sentry.io), which sends an email about a new
 one. `api` also passes on the errors of the workplace in the browser, tagged `service: workplace`, to a project of
-their own. Without `SENTRY_DSN` nothing is sent. The reports hold no user data (root `AGENTS.md`, Error reports): when a
+their own. Without `SENTRY_DSN` nothing is sent. The reports hold no user data (`packages/error-reporting/AGENTS.md`): when a
 message is hidden, find it by its time in `docker compose logs <service>`.
 
 Publish the privacy policy that names Sentry before turning it on. Set up once:

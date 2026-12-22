@@ -8,6 +8,9 @@ This file holds what applies to the whole repository. Rules of one app or packag
 - `apps/renderer/AGENTS.md`: resume templates, the preview document, page-break attributes.
 - `apps/workplace/AGENTS.md`: the profile editor and its validation.
 - `apps/web/AGENTS.md`: the Next.js version notice, promo pages, legal pages.
+- `apps/gateway/AGENTS.md`: routes, headers and caching of the gateway.
+- `packages/error-reporting/AGENTS.md`: what is reported to Sentry and what a report may hold.
+- `deploy/AGENTS.md`: Docker images, compose files, production.
 
 Put a new rule in the nearest file that covers every place it applies to.
 
@@ -110,69 +113,30 @@ This repository (`cvkeeper`) is a Turborepo monorepo managed with `pnpm`.
 
 ### Error reports
 
-- `main.ts` of `api`, `auth` and `renderer` calls `startErrorReports('<service>')`; without `SENTRY_DSN` it does nothing.
-  `configureApp` calls `useErrorReports(app)`, which reports every answer of 500 and above except 503.
-- An error that is caught and only logged (mail, background jobs) is not seen there: add
-  `reportError(error, { operation: '<what-failed>' })` next to the log line. `operation` is a fixed text of ours, never
-  built from data.
-- Every failed print is reported once, by the one who knows the cause: `renderer` its 5xx (a full queue and a timeout
-  too), `api` a `renderer` that refuses or does not answer, the workplace a lost connection or an answer of the gateway.
-  Limits (403, 429) are not failures.
-- **A report must never hold user data.** It is built from a list of allowed parts (`describe-error.ts`): the type, the
-  codes, the calls of the stack, the route pattern. Messages can quote a resume or an email, so only those that match
-  `SAFE_MESSAGES` are sent; the rest stay in the container's log. For the same reason the package uses `@sentry/core`
-  alone, which collects nothing by itself (and takes about 20 MB instead of the 67 MB of `@sentry/node`): do not
-  replace it with a full SDK or add its integrations.
-- The same error is reported once an hour per process, so an outage does not use up the quota.
-- The workplace sends its errors to `POST /api/client-errors` of `api` (`features/error-reports`), which passes them on
-  with `reportClientError`: the browser holds no DSN, and its message goes through the same `SAFE_MESSAGES`. The browser
-  sends only the type, the calls of its own bundle (paths, no site) and the page as a pattern (`/profiles/:id`); the DTO
-  refuses anything else. Do not add a Sentry SDK to a frontend. They go to a Sentry project of their own,
-  `SENTRY_CLIENT_DSN` of `api` (to `SENTRY_DSN` while it is unset), so the noise of browsers stays apart from errors of
-  the services.
+- `api`, `auth` and `renderer` report answers of 500 and above (except 503) to Sentry by themselves. An error that is
+  caught and only logged is not seen there: add `reportError(error, { operation: '<what-failed>' })` next to the log
+  line, with a fixed text of ours, never built from data.
+- **A report must never hold user data**, and no app gets a Sentry SDK of its own. Before changing what is reported, in a
+  service or in the workplace, read `packages/error-reporting/AGENTS.md`.
 
 ### Docker images
 
-- Every app image except the gateway builds from the repository root (`docker build -f apps/<app>/Dockerfile .`) the
-  way `apps/renderer/Dockerfile` does: `turbo prune <app> --docker`, `pnpm install`, `pnpm --filter "<app>..." run build`
-  (not turbo: the root `turbo.json` names packages the pruned repository lacks), then a Debian slim runner with a
-  production-only install and the build output, running as `node`. So whatever an app imports at runtime (`dotenv`
-  included) must be in `dependencies`, not `devDependencies`. The root `.dockerignore` keeps `node_modules`, build
-  output and `.env` files out of every image.
-- `api` and `auth` run `prisma migrate deploy` on start, then the app: the compose stacks need no separate migration
-  step (`pnpm db:migrate` is for databases on the host). `init-dbs.sql` creates both databases on Postgres' first start.
-- Production deploys are rolling (`deploy/deployer.sh`, see `deploy/README.md`): the new container starts next to the
-  old one and the old one stops once the new one is healthy. So every app service has a healthcheck in
-  `deploy/docker-compose.yml` (a new service needs one too), and a migration must work with the previous release's
-  code: add in one release, drop in a later one.
+- Before changing a Dockerfile, a compose file, `deploy/` or the images in `ci.yml`, or adding a service, read
+  `deploy/AGENTS.md`.
 - Never run, or tell the user to run, `docker compose up` on the production server: it recreates the database and may
-  start an old image (`deploy/README.md`, Day to day). An edit of `deploy/.env` is applied by the deployer. The default
-  of `IMAGE_TAG` in `deploy/docker-compose.yml` is a tag that does not exist, so that such an `up` fails: keep it.
-- Images of others in `deploy/docker-compose.yml` are pinned by digest (`name:tag@sha256:...`), or a new push of the tag
-  would restart the database unasked; `pnpm test:deploy` checks it.
-- UptimeRobot watches production from outside through the gateway (`deploy/README.md`, Uptime monitoring): the site,
-  `/workplace/`, `/api/health` of `api` (503 when its database does not answer) and `/api/auth/health`,
-  `/api/render/health`. These routes answer with `Cache-Control: no-store` and no data. A new service gets such a route
-  and a monitor; keep the container healthchecks off the database, so a database outage does not stop deploys.
-- `workplace` is the static Vite build served by nginx on 8080 (`apps/workplace/nginx.conf`), which answers every app
-  route with the index page of its language. `web` runs `next start` on 3000.
-- `docker-compose.yml` (project `cvkeeper-stack`, with Mailpit) and `docker-compose.prod.yml` (project `cvkeeper`, real
-  SMTP) list the same services; change both together.
+  start an old image (`deploy/README.md`, Day to day).
+- Deploys are rolling, so a migration must work with the previous release's code: add in one release, drop in a later one.
+- Whatever an app imports at runtime (`dotenv` included) must be in `dependencies`, not `devDependencies`: the images
+  install production dependencies only.
+- `docker-compose.yml` and `docker-compose.prod.yml` list the same services; change both together.
 
 ### API & Nginx Gateway Routing
 
+- Before changing the gateway, a public route prefix, security headers or caching, read `apps/gateway/AGENTS.md`.
+- The gateway's `client_max_body_size` (1 MB) must match `REQUEST_BODY_LIMIT` of `api` and `renderer`.
 - All client-side network requests MUST go through the Gateway (relative `/api/...`; in local dev the gateway is
   `http://localhost:8000`).
 - NEVER hardcode backend ports (`3001`, `3002`, `3004`) inside frontend application code.
-- Nginx routes `/api/auth/*` to the `auth` service, `/api/render/*` to `renderer` (except
-  `/api/render/pdf`, which gets a 404: only `api` calls it), `/api/*` to the `api` service,
-  `/workplace/*` and `/<locale>/workplace/*` to `workplace` and the rest to `web`. The Docker stack's gateway
-  (`apps/gateway/nginx.conf`) reaches them by compose service name, always through a variable in `proxy_pass` (`set $web_upstream http://web:3000;`) with Docker's `resolver 127.0.0.11`, so a recreated container's new IP is picked up without restarting the gateway; `nginx.dev.conf` by `127.0.0.1` ports. Its `client_max_body_size` (1 MB) must match `REQUEST_BODY_LIMIT` of `api` and `renderer` (`/api/resume-import` has its own, larger one), and it must pass `X-Forwarded-For` (`proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for`), which the rate limits of `auth` rely on.
-- The Docker stack's gateway adds the security headers (HSTS, `nosniff`, `frame-ancestors 'self'`) to every answer. An
-  `add_header` inside a `location` drops them there: repeat them or set the header in the app. It also sends every 4xx
-  and 5xx with `Cache-Control: no-store`, as Cloudflare would keep a 404 of Next.js for a year.
-- Left uncached on purpose: profiles and lists (another tab or device may have changed them), previews (cheap, and
-  different after every edit) and PDFs (they would put resume data in one more place).
 
 ---
 
@@ -199,9 +163,6 @@ This repository (`cvkeeper`) is a Turborepo monorepo managed with `pnpm`.
 - Whole stack in Docker: root `.env` from `.env.example` (keys from `pnpm keys:generate`), then `docker compose up --build`;
   site at `http://localhost`, Mailpit at `http://localhost:8025`, Swagger UI at `http://localhost/docs/`. Stop the
   containers of `docker-compose.dev.yml` first: both publish port 8025. Wipe its database: `docker compose down -v`.
-- Server: `docker compose -f docker-compose.prod.yml up -d --build` (real SMTP, no Mailpit, TLS in front of port 80).
-- One image: `docker build -f apps/<app>/Dockerfile -t cvkeeper-<app> .` from the root (`api`, `auth`, `renderer`, `web`,
-  `workplace`; the gateway builds from `apps/gateway`).
 - Unit tests of the per-user rate limit: `pnpm --filter @repo/common-auth test` (Vitest)
 - Unit tests of the error reports: `pnpm --filter @repo/error-reporting test` (Vitest, with a stand-in for Sentry)
 - Names of variables missing in the local `.env` files: `pnpm env:check` (also run by `pnpm dev`); add them, empty, with
@@ -215,8 +176,4 @@ This repository (`cvkeeper`) is a Turborepo monorepo managed with `pnpm`.
 - Local databases: `docker compose -f docker-compose.dev.yml up -d postgres` (creates `cvkeeper_api` and `cvkeeper_auth`), then `pnpm db:migrate`
 - Prisma migrations live in `apps/<app>/migrations/`; without a database, write the SQL by hand and check it with `npx prisma migrate diff --from-schema <old schema> --to-schema schema.prisma --script` in the app folder
 - Regenerate the API client after changing controllers or DTOs: `pnpm api:generate`
-- Production: `deploy/docker-compose.yml` on a Contabo VPS (Ubuntu, x86), at https://cvkeeper.maxkab.com via a Cloudflare
-  Tunnel. CI pushes amd64 images to GHCR after every green push to `main` and the stack's `deployer` container rolls
-  them out within a minute; setup and operations, off-site backups included, in `deploy/README.md`. A new app service needs its image in the
-  `images` matrix of `ci.yml` and a service in `deploy/docker-compose.yml`.
 - Clean build artifacts: `rm -rf apps/*/dist packages/*/dist`
