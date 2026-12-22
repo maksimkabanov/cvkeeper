@@ -1,0 +1,43 @@
+# Docker images and production
+
+Repository-wide rules are in the root `AGENTS.md`.
+
+These rules cover the Dockerfiles, the compose files in the root and `deploy/`.
+
+## Rules
+
+- Every app image except the gateway builds from the repository root (`docker build -f apps/<app>/Dockerfile .`) the
+  way `apps/renderer/Dockerfile` does: `turbo prune <app> --docker`, `pnpm install`, `pnpm --filter "<app>..." run build`
+  (not turbo: the root `turbo.json` names packages the pruned repository lacks), then a Debian slim runner with a
+  production-only install and the build output, running as `node`. So whatever an app imports at runtime (`dotenv`
+  included) must be in `dependencies`, not `devDependencies`. The root `.dockerignore` keeps `node_modules`, build
+  output and `.env` files out of every image.
+- `api` and `auth` run `prisma migrate deploy` on start, then the app: the compose stacks need no separate migration
+  step (`pnpm db:migrate` is for databases on the host). `init-dbs.sql` creates both databases on Postgres' first start.
+- Production deploys are rolling (`deploy/deployer.sh`, see `deploy/README.md`): the new container starts next to the
+  old one and the old one stops once the new one is healthy. So every app service has a healthcheck in
+  `deploy/docker-compose.yml` (a new service needs one too), and a migration must work with the previous release's
+  code: add in one release, drop in a later one.
+- Never run, or tell the user to run, `docker compose up` on the production server: it recreates the database and may
+  start an old image (`deploy/README.md`, Day to day). An edit of `deploy/.env` is applied by the deployer. The default
+  of `IMAGE_TAG` in `deploy/docker-compose.yml` is a tag that does not exist, so that such an `up` fails: keep it.
+- Images of others in `deploy/docker-compose.yml` are pinned by digest (`name:tag@sha256:...`), or a new push of the tag
+  would restart the database unasked; `pnpm test:deploy` checks it.
+- UptimeRobot watches production from outside through the gateway (`deploy/README.md`, Uptime monitoring): the site,
+  `/workplace/`, `/api/health` of `api` (503 when its database does not answer) and `/api/auth/health`,
+  `/api/render/health`. These routes answer with `Cache-Control: no-store` and no data. A new service gets such a route
+  and a monitor; keep the container healthchecks off the database, so a database outage does not stop deploys.
+- `workplace` is the static Vite build served by nginx on 8080 (`apps/workplace/nginx.conf`), which answers every app
+  route with the index page of its language. `web` runs `next start` on 3000.
+- `docker-compose.yml` (project `cvkeeper-stack`, with Mailpit) and `docker-compose.prod.yml` (project `cvkeeper`, real
+  SMTP) list the same services; change both together.
+
+## Commands
+
+- Server: `docker compose -f docker-compose.prod.yml up -d --build` (real SMTP, no Mailpit, TLS in front of port 80).
+- One image: `docker build -f apps/<app>/Dockerfile -t cvkeeper-<app> .` from the root (`api`, `auth`, `renderer`, `web`,
+  `workplace`; the gateway builds from `apps/gateway`).
+- Production: `deploy/docker-compose.yml` on a Contabo VPS (Ubuntu, x86), at https://cvkeeper.maxkab.com via a Cloudflare
+  Tunnel. CI pushes amd64 images to GHCR after every green push to `main` and the stack's `deployer` container rolls
+  them out within a minute; setup and operations, off-site backups included, in `deploy/README.md`. A new app service needs its image in the
+  `images` matrix of `ci.yml` and a service in `deploy/docker-compose.yml`.

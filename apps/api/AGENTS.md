@@ -60,7 +60,7 @@ and left out of Swagger.
 - The request is deleted when the print ends and the PDF after `PDF_KEPT_MS`: the privacy policy promises both.
 - `PRINT_TIMEOUT_MS` must stay below `LEASE_SECONDS` of `PrintQueue` and `stop_grace_period` of
   `deploy/docker-compose.yml`, `PDF_WAIT_MS` below the 60 s the gateway waits for the api.
-- A failed print must reach Sentry (root `AGENTS.md`, Error reports): report where the cause is known, once.
+- A failed print must reach Sentry (`packages/error-reporting/AGENTS.md`): report where the cause is known, once.
 
 ## Queues
 

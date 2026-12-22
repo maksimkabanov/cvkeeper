@@ -206,7 +206,7 @@ PR -> main -> CI builds the sha-<commit> images -> staging follows main by itsel
 What changes in the work:
 
 - **A release is a promotion, not a merge.** A migration may drop a column only once the code that does not use it
-  runs in production. The rule in `AGENTS.md` (Docker images) must say so.
+  runs in production. The rule in `deploy/AGENTS.md` must say so.
 - An urgent fix goes through `main` too, with everything merged since the last promotion. So promote often, and hide
   unfinished work behind a flag.
 - Rolling back stays as it is (`IMAGE_TAG` in `.env`).
