@@ -1,0 +1,61 @@
+# What staging changes of docker-compose.yml: laid over it by COMPOSE_FILE in the .env that `setup.sh staging` writes
+# (deploy/README.md, Staging). Everything not named here is as in production, so a new service needs only its limits.
+
+name: cvkeeper-staging
+
+services:
+  # Mailpit in place of Postfix, for the mail of both SMTP servers of auth: nothing leaves the server.
+  # The inbox is on the server's own port 8026 only.
+  mail:
+    image: axllent/mailpit:v1.35.1@sha256:1f1a10999bb1ff72519f4d2693b1e08d878dd90f3beeb6abb5ecf1889f960721
+    environment: !override
+      MP_SMTP_BIND_ADDR: 0.0.0.0:587
+      # auth signs in to its first server, with any password here
+      MP_SMTP_AUTH_ACCEPT_ANY: "true"
+      MP_SMTP_AUTH_ALLOW_INSECURE: "true"
+      MP_MAX_MESSAGES: 500
+    volumes: !reset []
+    ports:
+      - "127.0.0.1:8026:8025"
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+    mem_limit: 128m
+    cpus: 0.25
+
+  # The data is made up: nothing to back up
+  backup:
+    profiles: [production-only]
+  offsite:
+    profiles: [production-only]
+
+  # Limits, so that staging never takes the server from production
+  postgres:
+    mem_limit: 384m
+    cpus: 0.5
+  auth:
+    mem_limit: 384m
+    cpus: 0.5
+  api:
+    mem_limit: 384m
+    cpus: 0.5
+  renderer:
+    mem_limit: 1g
+    cpus: 1
+  web:
+    mem_limit: 384m
+    cpus: 0.5
+  workplace:
+    mem_limit: 64m
+    cpus: 0.25
+  docs:
+    mem_limit: 64m
+    cpus: 0.25
+  gateway:
+    mem_limit: 64m
+    cpus: 0.25
+  cloudflared:
+    mem_limit: 128m
+    cpus: 0.25
+  deployer:
+    mem_limit: 256m
+    cpus: 0.5

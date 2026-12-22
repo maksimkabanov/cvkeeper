@@ -93,7 +93,9 @@ jobs:
           SMTP_USER: ci
           SMTP_PASS: ci
           MAIL_FROM: ci
-        run: docker compose config --quiet
+        run: |
+          docker compose config --quiet
+          docker compose -f docker-compose.yml -f docker-compose.staging.yml config --quiet
 
   # The main paths of a user in a real browser, against the images built as in production (apps/e2e).
   browser-tests:

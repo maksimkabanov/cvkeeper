@@ -1,13 +1,13 @@
 #!/bin/sh
 # Entry point of the deployer service (deploy/docker-compose.yml). Every DEPLOY_INTERVAL seconds it
-# fast-forwards this checkout to origin/main, pulls the images and updates every service whose image or
-# configuration changed, by a commit or by an edit of .env. It leaves itself out: after a change to the deployer
-# service run `docker compose up -d --no-deps deployer` by hand. A change to this script takes effect on its own: the
-# deployer restarts it once the checkout has the new version.
+# moves this checkout to the latest commit of the branch it follows (DEPLOY_BRANCH in .env, `main` without it), pulls the
+# images and updates every service whose image or configuration changed, by a commit or by an edit of .env. It leaves
+# itself out: after a change to the deployer service run `docker compose up -d --no-deps deployer` by hand. A change to
+# this script takes effect on its own: the deployer restarts it once the checkout has the new version.
 #
 # The checkout moves to a commit only once CI has pushed that commit's images (`sha-<commit>`), and the
 # services run exactly those images, so the compose file and the images always come from the same commit.
-# IMAGE_TAG in .env (a rollback) overrides that: the checkout then follows origin/main right away.
+# IMAGE_TAG in .env (a rollback) overrides that: the checkout then follows the branch right away.
 #
 # A service is updated without downtime (a rolling update): a container of the new version starts next to the
 # old one, and only once it is healthy does the old one stop. The gateway and the tunnel find both through
@@ -32,8 +32,6 @@ stop_first=${DEPLOY_STOP_FIRST:-postgres backup offsite mail}
 
 # Reports to GitHub (deploy/README.md, Deploy status). GitHub being away must never hold up a deploy: a failed call is
 # only logged. The token is read from .env here, so adding it needs no recreated deployer.
-environment=production
-site_url=https://cvkeeper.maxkab.com
 # The commit last reported and the number GitHub gave its deployment
 reported=""
 deployment=""
@@ -43,6 +41,16 @@ reporting=""
 # The value of a variable in .env
 from_env_file() {
   sed -n "s/^$1=//p" .env 2>/dev/null | tail -n 1 | tr -d "\"' \r"
+}
+
+# What tells one stack from another (staging, production). Read from .env every round, so a change needs no restart.
+read_settings() {
+  branch=$(from_env_file DEPLOY_BRANCH)
+  branch=${branch:-main}
+  environment=$(from_env_file DEPLOY_ENVIRONMENT)
+  environment=${environment:-production}
+  site_url=$(from_env_file DEPLOY_SITE_URL)
+  site_url=${site_url:-https://cvkeeper.maxkab.com}
 }
 
 # POSTs a JSON body to the repository's deployments API and prints the answer
@@ -191,11 +199,16 @@ update() {
   log "$service: updated"
 }
 
+# The compose project that the files and .env give
+project_name() {
+  docker compose config | sed -n 's/^name: //p'
+}
+
 # Removes containers of services the compose file no longer has (what `docker compose up --remove-orphans` does)
 remove_orphans() {
   # One line, space-separated: `case` below matches " name " in it
   known=" deployer $(echo "$1" | tr '\n' ' ') "
-  project=$(docker compose config | sed -n 's/^name: //p')
+  project=$(project_name)
   [ -n "$project" ] || return 0
   docker ps --all --filter "label=com.docker.compose.project=$project" \
     --format '{{.ID}} {{.Label "com.docker.compose.service"}}' |
@@ -252,11 +265,11 @@ missing_images() {
     done
 }
 
-# Moves the checkout to origin/main, unless CI has not pushed the images of that commit yet
+# Moves the checkout to the latest commit of its branch, unless CI has not pushed the images of that commit yet
 waiting_for=""
-follow_main() {
-  git -C .. fetch --quiet origin main || { log "git fetch failed"; return; }
-  target=$(git -C .. rev-parse origin/main)
+follow_branch() {
+  git -C .. fetch --quiet origin "$branch" || { log "git fetch failed"; return; }
+  target=$(git -C .. rev-parse "origin/$branch")
   lacking=$(missing_variables "$target")
   if [ -n "$lacking" ]; then
     report_missing "$target" "$lacking"
@@ -283,6 +296,12 @@ git config --global --add safe.directory '*'
 # This script as it started; once the checkout has another version, the deployer restarts with it
 script=$(cat "$0")
 
+# The project this container belongs to. An .env that lost its COMPOSE_FILE would give the name of another stack, and the
+# deployer of staging would then replace the containers of production.
+own_project=$(docker inspect --format '{{index .Config.Labels "com.docker.compose.project"}}' "$(hostname)")
+[ -n "$own_project" ] || log "cannot tell which project this deployer belongs to"
+foreign=""
+
 last=""
 failed=""
 # Rounds to wait before a failed version is tried again
@@ -290,7 +309,8 @@ retry_rounds=${DEPLOY_RETRY_ROUNDS:-10}
 skipped=0
 
 while true; do
-  follow_main
+  read_settings
+  follow_branch
   if [ "$(cat "$0")" != "$script" ]; then
     log "deployer.sh changed, restarting it"
     exec sh "$0"
@@ -301,6 +321,15 @@ while true; do
   else
     export IMAGE_TAG="sha-$(git -C .. rev-parse HEAD)"
   fi
+
+  project=$(project_name)
+  if [ -n "$own_project" ] && [ "$project" != "$own_project" ]; then
+    [ "$project" = "$foreign" ] || log "not deploying: .env gives the project '$project', this deployer is of '$own_project'"
+    foreign=$project
+    sleep "$interval"
+    continue
+  fi
+  foreign=""
 
   # In the order compose starts them, so dependencies are updated first
   services=$(docker compose config --services | grep -vx deployer)

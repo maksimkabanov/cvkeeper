@@ -5,9 +5,9 @@ name: Deploy status
 # green, and the title says what happened. The run about the start of a deploy has nothing to do, so GitHub shows it as
 # skipped.
 run-name: >-
-  ${{ github.event.deployment_status.state == 'in_progress' && 'Deploy started'
-  || github.event.deployment_status.state == 'success' && 'Deploy succeeded'
-  || github.event.deployment_status.state == 'failure' && 'Deploy failed'
+  ${{ github.event.deployment_status.state == 'in_progress' && format('Deploy to {0} started', github.event.deployment.environment)
+  || github.event.deployment_status.state == 'success' && format('Deploy to {0} succeeded', github.event.deployment.environment)
+  || github.event.deployment_status.state == 'failure' && format('Deploy to {0} failed', github.event.deployment.environment)
   || 'Deploy status' }}
 
 on:

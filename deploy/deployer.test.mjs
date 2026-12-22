@@ -34,7 +34,8 @@ const STAND_INS = {
   apk: "exit 0",
   git: `for last; do :; done
 case "$*" in
-  *"rev-parse origin/main"*) sed -n "$(cat "$ROOT/round")p" "$ROOT/rounds" | cut -d' ' -f1 ;;
+  *"fetch "*) echo "$last" >> "$ROOT/branches" ;;
+  *"rev-parse origin/"*) sed -n "$(cat "$ROOT/round")p" "$ROOT/rounds" | cut -d' ' -f1 ;;
   *rev-parse*HEAD*) cat "$ROOT/head" ;;
   *rev-parse*) echo "$last" ;;
   *"reset "*) echo "$last" > "$ROOT/head" ;;
@@ -66,6 +67,7 @@ case "$*" in
   "compose ps --all --quiet web") ls "$ROOT/containers" ;;
   "compose up"*--scale*) echo "hash-$tag$setting id-web:$tag" > "$ROOT/containers/$tag$setting" ;;
   "image inspect"*) echo "id-$last" ;;
+  inspect*compose.project*) cat "$ROOT/own-project" 2>/dev/null || echo test ;;
   inspect*config-hash*) cat "$ROOT/containers/$last" ;;
   inspect*State*) echo "running $(sed -n "$(cat "$ROOT/round")p" "$ROOT/rounds" | cut -d' ' -f2)" ;;
   inspect*) echo "/$last" ;;
@@ -94,6 +96,8 @@ const envFile = (content) => fs.writeFileSync(at("deploy", ".env"), `${content}\
 const composeFile = (content) => fs.writeFileSync(at("deploy", "docker-compose.yml"), content);
 const running = (commit) =>
   fs.writeFileSync(at("containers", `sha-${commit}`), `hash-sha-${commit} id-web:sha-${commit}\n`);
+const branches = () => [...new Set(fs.readFileSync(at("branches"), "utf8").trim().split("\n"))];
+const calls = () => fs.readFileSync(at("calls"), "utf8");
 const containers = () => fs.readdirSync(at("containers"));
 
 function deploy(...rounds) {
@@ -137,6 +141,27 @@ test("reports a deploy from start to success", () => {
   assert.match(fs.readFileSync(at("headers"), "utf8"), /^Authorization: Bearer secret$/m);
 });
 
+test("follows main and reports to production without settings of its own", () => {
+  deploy("new healthy");
+
+  assert.deepEqual(branches(), ["main"]);
+  assert.match(calls(), /"environment":"production"/);
+  assert.match(calls(), /"environment_url":"https:\/\/cvkeeper\.maxkab\.com"/);
+});
+
+test("follows the branch and reports to the environment that .env names", () => {
+  envFile(
+    "GITHUB_DEPLOY_TOKEN=secret\nDEPLOY_BRANCH=production\nDEPLOY_ENVIRONMENT=staging\nDEPLOY_SITE_URL=https://staging.example.com",
+  );
+  deploy("new healthy");
+
+  assert.deepEqual(containers(), ["sha-new"]);
+  assert.deepEqual(branches(), ["production"]);
+  assert.match(calls(), /"environment":"staging"/);
+  assert.match(calls(), /"environment_url":"https:\/\/staging\.example\.com"/);
+  assert.doesNotMatch(calls(), /maxkab/);
+});
+
 test("reports nothing when there is nothing to change", () => {
   deploy("old healthy", "old healthy");
 
@@ -175,6 +200,15 @@ test("applies an edit of .env without a new commit, once", () => {
   assert.deepEqual(containers(), ["sha-old-edited"]);
   assert.deepEqual(reports(), ["create old", "in_progress", "success"]);
   assert.equal(log.match(/deploying old/g).length, 2);
+});
+
+test("never touches a project other than its own", () => {
+  fs.writeFileSync(at("own-project"), "cvkeeper-staging\n");
+  const log = deploy("new healthy", "newer healthy");
+
+  assert.deepEqual(containers(), ["sha-old"]);
+  assert.deepEqual(reports(), []);
+  assert.equal(log.match(/not deploying: .env gives the project 'test'/g).length, 1);
 });
 
 test("reports the pinned commit on a rollback", () => {
