@@ -11,7 +11,7 @@ UserTemplate: id, ownerId, name, kind (PRESET | CUSTOM), baseTemplateId,
 Resume:       + userTemplateId?      -- templateId stays for built-in templates
 ```
 
-- Not urgent for individuals: the browser already remembers the last template and its settings.
+- Not urgent for individuals: the api already remembers the last template and its settings.
 - The font is already a setting: a short list of checked fonts (Arial, Times New Roman, Roboto, Inter) instead of the
   whole `@fontsource` catalog, as each needs Cyrillic letters and a check of page breaks and PDF text. Companies get
   their own fonts later (item 9).
