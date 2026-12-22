@@ -33,7 +33,8 @@ import {
 } from "lucide-react";
 import { ProfileDataService } from "@repo/api-client";
 import { usePageTitle } from "../features/page-title/use-page-title";
-import { downloadText, profileLimitOf, statusOf } from "../features/profile-data/api";
+import { useSaveFile } from "../features/downloads/save-file-context";
+import { profileLimitOf, statusOf } from "../features/profile-data/api";
 import { useNameDialog, type ProfileNames } from "../features/profile-data/components/name-dialog";
 import { ProfileHeading } from "../features/profile-data/components/profile-heading";
 import { usePdfImport } from "../features/profile-data/components/pdf-import";
@@ -169,6 +170,7 @@ function StartOption({
 
 export function ProfilesPage() {
   const { tr } = useProfileT();
+  const { saveFile } = useSaveFile();
   usePageTitle(tr("workplace.profiles.title"));
   const navigate = useNavigate();
   const { ask: askNames, dialog: nameDialog } = useNameDialog();
@@ -336,7 +338,7 @@ export function ProfilesPage() {
         record.title,
         await withCompactPhoto(record.content as JsonResume),
       );
-      downloadText(fileName, text);
+      saveFile({ name: fileName, blob: new Blob([text], { type: "application/json" }) });
     } catch {
       fail();
     }

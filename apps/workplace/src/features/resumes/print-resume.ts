@@ -1,11 +1,15 @@
 import axios from "axios";
 import type { PrintsService } from "@repo/api-client";
 import type { PrintRequest } from "./api";
+import { downloadAddress } from "../downloads/download-address";
 import { PrintFailedError } from "./model/print-failed";
 
 type PrintJob = Awaited<ReturnType<typeof PrintsService.printsControllerAdd>>;
 
 const JOBS = "/api/prints/jobs";
+
+/** A printed PDF, which the API keeps for an hour. */
+export type PrintedResume = { pdf: Blob; open: () => Promise<void> };
 
 /** Requests in a row that may get no answer before the print is given up. */
 const LOST_ANSWERS_MAX = 5;
@@ -20,7 +24,7 @@ const RETRY_DELAY_MS = 2_000;
  * which breaks binary data. The global axios instance still refreshes the
  * session.
  */
-export async function printResume(request: PrintRequest): Promise<Blob> {
+export async function printResume(request: PrintRequest): Promise<PrintedResume> {
   let { data: job } = await axios.post<PrintJob>(JOBS, request);
   const url = `${JOBS}/${encodeURIComponent(job.id)}`;
   while (job.status === "QUEUED" || job.status === "RUNNING") {
@@ -31,7 +35,17 @@ export async function printResume(request: PrintRequest): Promise<Blob> {
   const { data } = await patiently(() =>
     axios.get<Blob>(`${url}/pdf`, { responseType: "blob" }).catch(readRefusal),
   );
-  return data;
+  return { pdf: data, open: () => openPdf(url) };
+}
+
+/**
+ * Downloads the PDF from its own address, which counts no new print. The print
+ * is asked for first: that renews the session, which a frame cannot do, and
+ * tells when the PDF is gone.
+ */
+async function openPdf(url: string): Promise<void> {
+  await patiently(() => axios.get<PrintJob>(url));
+  downloadAddress(`${url}/pdf`);
 }
 
 /** Repeats a request that got no answer of the API. */
