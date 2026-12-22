@@ -1,0 +1,114 @@
+# 27. Tailoring to a vacancy
+
+A person pastes the text of a vacancy and gets a list of edits to their profile, each accepted or rejected on its own.
+It is more useful than a general "improve the text" button, and every edit can be checked against the profile, so the
+model is easier to keep from inventing experience.
+
+## What the user sees
+
+"Tailor to a vacancy" in the profile editor and in the menu of a profile in the list opens a page of its own,
+`/profiles/:id/tailor`, with three steps.
+
+```
+1. Vacancy                           2. Waiting          3. Edits
++----------------------------------+                     +---------------------------------------+
+| Vacancy text *                   |   progress of       | Backend developer, Acme               |
+| [ paste the whole text        ]  |   the job; the      | Requirements: 6 shown, 2 hidden,      |
+|                                  |   page can be       |               1 not in the profile    |
+| Your wishes (optional)           |   left              |---------------------------------------|
+| [ "stress team leadership,    ]  |                     | Work > Globex > bullet 2              |
+| [  keep it to one page"       ]  |                     |  - Worked on services in Go           |
+|                                  |                     |  + Built Go services with a gRPC API  |
+| What is sent, and where          |                     |  Why: asks for gRPC; it is in project |
+| [ Suggest edits ]   2 left       |                     |  "Billing"                            |
++----------------------------------+                     |  [ Accept ] [ Edit ] [ Reject ]       |
+                                                         |---------------------------------------|
+                                                         | Not in your profile: Kafka            |
+                                                         |  Worked with it? Add it yourself      |
+                                                         |---------------------------------------|
+                                                         | [ Save as a copy ] [ Change this one ]|
+                                                         +---------------------------------------+
+```
+
+- **The vacancy is one text field**, not a form: people copy the whole page, and the model finds the parts. No
+  link to the page either: job sites refuse such requests, and fetching addresses of users is a risk for the server.
+- **Wishes are a second, optional field.** They set emphasis, tone and length. They are no source of facts:
+  "add five years of Java" changes nothing, and the answer says so in `notes`.
+- Edits are grouped by section, with the changed words highlighted. Nothing is accepted beforehand. "Edit" opens the
+  new text for changes by hand. On a phone the cards go one under another.
+- **A requirement the profile does not show becomes a question, never an edit.** It links to the section where the user
+  can add it.
+- **Saving makes a copy by default**, with the vacancy in `project`, so the original stays general (item 19 is
+  postponed). The copy counts against the limit of profiles; at the limit only "Change this one" is offered.
+- After saving the editor opens, with printing one click away.
+
+## Request
+
+```
+POST /api/tailorings
+{ profileId, updatedAt,           -- 409 if the saved profile is newer
+  vacancy,                        -- up to 20,000 characters
+  wishes }                        -- up to 1,000 characters, may be ""
+```
+
+`api` reads the profile itself and sends the model three marked blocks: the profile (compact JSON Resume without name,
+contacts, photo, links and references), the vacancy and the wishes.
+
+## Answer of the model
+
+One call gives both the vacancy as JSON and the edits: the vacancy is read once, and the edits refer to its requirements.
+
+```
+{ isVacancy,                      -- false: nothing else is filled in, the use is given back
+  vacancy: { title, company, language,
+             requirements: [{ id, text, kind: MUST | NICE,
+                              status: SHOWN | HIDDEN | MISSING,
+                              evidence: [path] }] },
+  edits: [{ kind: REPLACE | ADD_KEYWORD,
+            path,                 -- "/work/0/highlights/2", a JSON Pointer into the profile that was sent
+            text,                 -- the new text, or the keyword
+            requirementIds, evidence: [path],
+            reason }],            -- one short sentence
+  notes: [text] }                 -- wishes that could not be followed, and why
+```
+
+- `HIDDEN`: the profile has it, but not where a reader would notice. This is what edits are for.
+- The old text is not in the answer: `api` takes it from the profile by `path`. This saves output, and the model cannot
+  misquote it.
+- The vacancy and the edits are written in their own languages: edits in the language of the profile even when the
+  vacancy is in another one; `reason` and `notes` in the language of the interface.
+- About 15 edits at most, the most useful first.
+
+## Keeping the model from inventing
+
+The prompt forbids new facts, but the guarantees are in code. `api` drops an edit that:
+
+- points to nothing, or to a field outside the list of fields that may change: `basics.label`, `basics.summary`,
+  `summary`, `description` and `highlights` of jobs and projects, and `keywords` of jobs, projects and skills. Employers,
+  positions, dates, education, certificates and languages never change;
+- has no `evidence`, or evidence that points to nothing;
+- adds a keyword found nowhere in the profile (synonyms aside);
+- breaks the length limits of `JsonResumeDto`.
+
+An edit with a number, or with a technology from the vacancy, that its evidence lacks is dropped too. Other invented
+claims ("led", "designed") cannot be found by code: the card shows the evidence beside the new text, and the user decides.
+
+## How it is built
+
+- A `TAILOR` job in the queue of item 4. `Job` is made for files today (`fileName`, `file`), so it gets an `input`
+  column, deleted when the job ends, as the file is. The edits are kept for 7 days. One running job per user, as for parsing.
+- The edits are applied in the workplace to the version they were made for (`updatedAt`). If the profile changed
+  meanwhile, edits whose old text is still there remain and the others are marked as outdated.
+- The vacancy itself is not stored as a record; that comes with tracking which resume went where (later ideas).
+- **Limits:** a metric of its own, AI actions (item 2), 3 in 30 days on Free as a first draft, plus a daily cap on attempts.
+- **Model:** start with Claude Haiku 5.5, as for files, and compare it with Claude Sonnet 5.5 on about 20 made-up pairs of
+  profile and vacancy: invented facts, edits dropped by the checks, useful edits. With an estimated 6k input and 3k
+  output tokens a request costs about $0.002 and $0.04 respectively; measure it before setting the limits.
+- **The privacy policy must change first.** It says that Anthropic is used only for importing a PDF. The page also says
+  before sending what goes to the model.
+
+## Steps
+
+1. `api`: the format, the checks and the comparison of models; then the job, the limit and the endpoints.
+2. `workplace`: the page, applying the edits, saving a copy; the privacy policy in the same release.
+3. Later, by what people do: reordering bullets and sections, a cover letter, a vacancy kept as a record.

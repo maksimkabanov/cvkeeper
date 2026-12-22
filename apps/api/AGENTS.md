@@ -85,7 +85,7 @@ and left out of Swagger.
 
 ## Asking a language model
 
-The rules and their reasons are in "Requests to a language model" of `docs/roadmap.md`.
+The rules and their reasons are in `docs/roadmap/requests-to-a-language-model.md`.
 
 - The answer is JSON enforced by a schema (`output_config.format`), all fields required, and holds only what is new:
   never a whole resume that `api` already has. Check in code what the schema cannot.
