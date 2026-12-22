@@ -40,6 +40,8 @@ holds only what is easy to break without noticing; how a feature works is in the
 - A refusal for a limit that a paid plan raises (`profiles`, `parses`, `prints`) opens the plans with `usePlanOffer`
   (`features/plans`), with the reason. Limits that protect the service (attempts a day, all files of the day, prints an
   hour) stay plain messages: no plan lifts them.
+- What is left of `prints` is shown only when it runs low (`allowanceLevel`), so it does not put people off trying; of
+  `parses`, which are few, always.
 - A dialog that can lead to that window passes `closeOnEscape={!offering}`, or Escape closes both.
 
 ## Languages, icons and link previews

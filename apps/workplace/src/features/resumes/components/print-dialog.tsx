@@ -5,7 +5,7 @@ import { usePlanOffer } from "../../plans/offer-context";
 import { useProfileT } from "../../profile-data/i18n";
 import type { PrintRequest } from "../api";
 import { profilePdfName } from "../model/file-name";
-import { PdfAllowance } from "./pdf-allowance";
+import { PdfAllowance, PreviewHint } from "./pdf-allowance";
 import { ResumePreview } from "./resume-preview";
 import { TemplatePicker } from "./template-picker";
 import { TemplateSettings } from "./template-settings";
@@ -125,13 +125,16 @@ function PrintForm({
             </Stack>
             <div className="lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain">
               {request ? (
-                <ResumePreview
-                  templateId={request.templateId}
-                  settings={request.settings ?? {}}
-                  data={request.data}
-                  title={tr("resumeEditor.previewTitle")}
-                  failedText={tr("resumeEditor.previewFailed")}
-                />
+                <>
+                  <PreviewHint allowance={allowance} />
+                  <ResumePreview
+                    templateId={request.templateId}
+                    settings={request.settings ?? {}}
+                    data={request.data}
+                    title={tr("resumeEditor.previewTitle")}
+                    failedText={tr("resumeEditor.previewFailed")}
+                  />
+                </>
               ) : (
                 <Center py="xl">
                   <Loader />

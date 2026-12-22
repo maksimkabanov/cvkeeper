@@ -26,7 +26,7 @@ import { useProfileT } from "../features/profile-data/i18n";
 import { summaryOf } from "../features/profile-data/model/summary";
 import type { ProfileData } from "../features/profile-data/model/types";
 import { templateCatalog, type PrintRequest } from "../features/resumes/api";
-import { PdfAllowance } from "../features/resumes/components/pdf-allowance";
+import { PdfAllowance, PreviewHint } from "../features/resumes/components/pdf-allowance";
 import { ProfilePicker } from "../features/resumes/components/profile-picker";
 import { ResumePreview } from "../features/resumes/components/resume-preview";
 import { TemplatePicker } from "../features/resumes/components/template-picker";
@@ -393,6 +393,7 @@ export function ResumeEditorPage() {
         <div className="lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain">
           {rendered && (
             <SectionErrorBoundary>
+              <PreviewHint allowance={allowance} />
               <ResumePreview
                 templateId={rendered.templateId}
                 settings={rendered.settings ?? {}}

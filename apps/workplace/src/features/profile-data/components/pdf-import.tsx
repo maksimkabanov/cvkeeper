@@ -72,6 +72,9 @@ export function usePdfImport({
   /** The file chosen in this dialog: stored without asking once it is read. */
   const [awaited, setAwaited] = useState<string>();
 
+  const dateText = (date: Date) =>
+    new Intl.DateTimeFormat(locale, { dateStyle: "long", timeStyle: "short" }).format(date);
+
   const job = status?.job;
   const active = isActive(job);
   const title =
@@ -107,6 +110,19 @@ export function usePdfImport({
     await loadStatus();
   };
 
+  /** After a file is read: how many more may be. */
+  const tellRemaining = () => {
+    if (!status) return;
+    const { remaining, limit, availableAt } = status;
+    notifications.show({
+      color: remaining === 0 ? "yellow" : "green",
+      autoClose: 10_000,
+      message: availableAt
+        ? tr("profiles.pdf.doneLast", { date: dateText(new Date(availableAt)) })
+        : tr("profiles.pdf.done", { remaining, limit }),
+    });
+  };
+
   const store = async (ready: PdfJob) => {
     setBusy(true);
     setProblem(undefined);
@@ -115,6 +131,7 @@ export function usePdfImport({
       const document = importDocument(content);
       await onCreate(title.trim(), document.content);
       showReport(document);
+      tellRemaining();
       await dismiss(ready);
     } catch (error) {
       const limit = profileLimitOf(error);
@@ -142,9 +159,6 @@ export function usePdfImport({
   }, [storeAtOnce]);
 
   if (!status || (!status.enabled && !job)) return { dialog: null };
-
-  const dateText = (date: Date) =>
-    new Intl.DateTimeFormat(locale, { dateStyle: "long", timeStyle: "short" }).format(date);
 
   const problemText = ({ key, availableAt, limit }: PdfProblem) =>
     key === "profiles"
@@ -244,6 +258,15 @@ export function usePdfImport({
   const shownProblem = problem ?? (job?.status === "FAILED" && !file ? jobProblemOf(job) : undefined);
   const refusal = status.refusal && limitProblemOf(status.refusal);
 
+  const { limit, days, remaining, renewsAt } = status;
+  const remainingText = [
+    tr("profiles.pdf.remaining", { remaining, limit }),
+    tr("profiles.pdf.advice"),
+    renewsAt
+      ? tr("profiles.pdf.renewsAt", { date: dateText(new Date(renewsAt)) })
+      : tr("profiles.pdf.renews", { days }),
+  ].join(" ");
+
   const titleField = (
     <TextInput
       data-autofocus
@@ -324,6 +347,14 @@ export function usePdfImport({
               value={file}
               onChange={onFile}
             />
+            {!refusal &&
+              (status.remaining === 1 ? (
+                <Alert color="yellow">{remainingText}</Alert>
+              ) : (
+                <Text size="sm" fw={500}>
+                  {remainingText}
+                </Text>
+              ))}
             <Text size="sm" c="dimmed">
               {tr("profiles.pdf.privacy")}{" "}
               <Anchor href={`/${locale}/privacy`} target="_blank" size="sm" underline="always">
@@ -333,14 +364,6 @@ export function usePdfImport({
             {shownProblem && <Alert color="yellow">{problemText(shownProblem)}</Alert>}
             {refusal && refusal.key !== shownProblem?.key && (
               <Alert color="yellow">{problemText(refusal)}</Alert>
-            )}
-            {!refusal && (
-              <Text size="sm" fw={500}>
-                {tr("profiles.pdf.remaining", {
-                  remaining: status.remaining,
-                  days: status.days,
-                })}
-              </Text>
             )}
             <Group justify="flex-end">
               <Button

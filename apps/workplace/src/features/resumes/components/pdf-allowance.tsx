@@ -1,29 +1,53 @@
-import { Text } from "@mantine/core";
+import { Badge, Text } from "@mantine/core";
 import { useProfileT } from "../../profile-data/i18n";
 import type { PrintAllowance } from "../api";
+import { allowanceLevel, needsPreviewHint } from "../model/allowance";
 
-/** How many PDFs are left, next to the button that downloads one; only the numbers on phones. */
+/**
+ * How many PDFs are left, next to the button that downloads one, once there
+ * are few; only the numbers on phones and tablets.
+ */
 export function PdfAllowance({ allowance }: { allowance: PrintAllowance | undefined }) {
   const { tr, locale } = useProfileT();
-  if (!allowance) return null;
+  const level = allowance && allowanceLevel(allowance);
+  if (!level) return null;
 
-  const { limit, remaining, availableAt } = allowance;
-  const text = availableAt
-    ? tr("resumeEditor.pdfNoneLeft", {
-        date: new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(
-          new Date(availableAt),
-        ),
-      })
-    : tr("resumeEditor.pdfLeft", { remaining, limit });
+  const { limit, remaining, renewsAt, availableAt } = allowance;
+  const dateText = (date: string) =>
+    new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(new Date(date));
+  const text =
+    level === "none" && availableAt
+      ? tr("resumeEditor.pdfNoneLeft", { date: dateText(availableAt) })
+      : level === "last" && renewsAt
+        ? tr("resumeEditor.pdfLastLeft", { remaining, limit, date: dateText(renewsAt) })
+        : tr("resumeEditor.pdfLeft", { remaining, limit });
+  const look = {
+    color: level === "low" ? "gray" : "orange",
+    variant: "light",
+    size: "lg",
+    tt: "none",
+    className: "shrink-0",
+  } as const;
 
   return (
     <>
-      <Text size="xs" c="dimmed" visibleFrom="sm">
+      <Badge {...look} visibleFrom="md">
         {text}
-      </Text>
-      <Text size="xs" c="dimmed" hiddenFrom="sm" role="img" aria-label={text}>
+      </Badge>
+      <Badge {...look} hiddenFrom="md" role="img" aria-label={text}>
         {remaining}/{limit}
-      </Text>
+      </Badge>
     </>
+  );
+}
+
+/** Over the preview until the user has a few PDFs: it is free to look at. */
+export function PreviewHint({ allowance }: { allowance: PrintAllowance | undefined }) {
+  const { tr } = useProfileT();
+  if (!allowance || !needsPreviewHint(allowance)) return null;
+  return (
+    <Text size="sm" c="dimmed" mb="xs">
+      {tr("resumeEditor.previewHint")}
+    </Text>
   );
 }
