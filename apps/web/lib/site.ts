@@ -53,13 +53,13 @@ export const signInPath = (locale: Locale) =>
 export const signUpPath = (locale: Locale) =>
   getWorkspacePath(locale, "/register");
 
-/** The addresses of a page in every language, for `hreflang`. */
+/** The addresses of a page in every language, for `hreflang`. The one without a language leads to the visitor's. */
 export function alternateUrls(page: SitePage): Record<string, string> {
   return {
     ...Object.fromEntries(
       locales.map((locale) => [locale, `${SITE_URL}/${locale}${page}`]),
     ),
-    "x-default": `${SITE_URL}/${defaultLocale}${page}`,
+    "x-default": `${SITE_URL}${page || "/"}`,
   };
 }
 

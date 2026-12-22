@@ -522,7 +522,7 @@
         ],
         "items": [
           "access_token et refresh_token maintiennent votre connexion : jusqu’à la fermeture du navigateur ou, avec « Se souvenir de moi », jusqu’à 400 jours.",
-          "NEXT_LOCALE retient la langue du site jusqu’à la fermeture du navigateur.",
+          "LANGUAGE retient pendant un an la langue que vous choisissez sur le site. Il n’est déposé que lorsque vous en choisissez une.",
           "Cloudflare peut déposer ses propres cookies strictement nécessaires à la sécurité."
         ]
       },

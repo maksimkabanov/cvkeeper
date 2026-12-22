@@ -3,7 +3,7 @@ import { type Locale } from "@repo/i18n";
 import { getLocalizedHref } from "@repo/ui/lib/utils";
 import { getTranslations } from "../lib/i18n";
 import { SITE_NAME } from "../lib/site";
-import { FooterLanguages } from "./footer-languages";
+import { LanguageLinks } from "./language-links";
 import { Logo } from "./logo";
 
 type Column = {
@@ -66,7 +66,14 @@ export function SiteFooter({ locale }: { locale: Locale }) {
               </ul>
             </nav>
           ))}
-          <FooterLanguages title={t("footer.language")} />
+          <nav aria-label={t("footer.language")}>
+            <p className="text-sm font-medium">{t("footer.language")}</p>
+            <LanguageLinks
+              current={locale}
+              className="mt-3 space-y-2.5 text-sm text-muted-foreground"
+              linkClassName="transition-colors hover:text-foreground"
+            />
+          </nav>
         </div>
         <p className="text-sm text-muted-foreground md:col-span-2">
           © {new Date().getFullYear()} {SITE_NAME}. {t("footer.rights")}

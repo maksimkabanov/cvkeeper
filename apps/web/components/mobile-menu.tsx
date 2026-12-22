@@ -10,16 +10,9 @@ type MobileMenuProps = {
   label: string;
   links: NavLink[];
   signIn: NavLink;
-  /** The language selector. */
-  children: React.ReactNode;
 };
 
-export function MobileMenu({
-  label,
-  links,
-  signIn,
-  children,
-}: MobileMenuProps) {
+export function MobileMenu({ label, links, signIn }: MobileMenuProps) {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
   const itemClass = "block py-3 text-lg font-medium";
@@ -54,7 +47,6 @@ export function MobileMenu({
             {signIn.label}
           </a>
         </nav>
-        <div className="mt-4">{children}</div>
       </div>
     </div>
   );

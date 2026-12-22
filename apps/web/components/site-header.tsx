@@ -6,7 +6,6 @@ import { SITE_NAME, signInPath, signUpPath } from "../lib/site";
 import { buttonClass } from "./button-link";
 import { Logo } from "./logo";
 import { MobileMenu } from "./mobile-menu";
-import { NextLanguageSelector } from "./next-language-selector";
 
 export function SiteHeader({ locale }: { locale: Locale }) {
   const t = getTranslations({ locale, namespace: "nav" });
@@ -39,9 +38,6 @@ export function SiteHeader({ locale }: { locale: Locale }) {
           ))}
         </nav>
 
-        <div className="hidden lg:block">
-          <NextLanguageSelector currentLocale={locale} label={t("language")} />
-        </div>
         <a
           href={signIn.href}
           className="hidden px-2 text-sm font-medium transition-colors hover:text-primary lg:block"
@@ -54,9 +50,7 @@ export function SiteHeader({ locale }: { locale: Locale }) {
         >
           {t("create")}
         </a>
-        <MobileMenu label={t("menu")} links={links} signIn={signIn}>
-          <NextLanguageSelector currentLocale={locale} label={t("language")} />
-        </MobileMenu>
+        <MobileMenu label={t("menu")} links={links} signIn={signIn} />
       </div>
     </header>
   );
