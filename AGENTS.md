@@ -34,6 +34,7 @@ This repository (`cvkeeper`) is a Turborepo monorepo managed with `pnpm`.
   - `gateway`: Nginx gateway configuration: `nginx.conf` for the Docker stack (Port 80), `nginx.dev.conf` for local dev
     (Port 8000).
   - `workplace`: The signed-in app (Vite + React, served under `/workplace`).
+  - `e2e`: Browser tests of the whole stack; nothing of it is deployed.
 - **`packages/`**:
   - `@repo/common-auth`: Verification of RS256 access tokens (strategy, guard, decorators, key loading), bundled via `tsup` into `dist/`.
     `CommonJwtAuthGuard` also limits each signed-in user to `USER_REQUESTS_PER_WINDOW` requests a minute per process,
@@ -158,6 +159,11 @@ This repository (`cvkeeper`) is a Turborepo monorepo managed with `pnpm`.
   for docker, git, wget, rclone and age; also part of `pnpm test`)
 - E2E tests (need a throwaway database in `DATABASE_URL`, migrated; they delete every job in it; CI runs them):
   `pnpm --filter api test:e2e`
+- Browser tests of the main paths of a user (`apps/e2e`, Playwright): `pnpm test:browser` builds the whole stack in Docker
+  as a project of its own (ports 18080 and 18025, a new database, throwaway keys), tests it and removes it; `--keep` leaves
+  it running, other arguments go to Playwright. Once per machine: `pnpm --filter e2e exec playwright install
+  chromium-headless-shell`. CI runs them on every pull request. Add one only for a path whose failure would stop people
+  from using the product; everything else is a unit test.
 - Headless Chromium for PDF printing and the renderer's tests (once per machine, after `pnpm install`):
   `pnpm --filter renderer exec playwright-core install chromium-headless-shell`
 - Whole stack in Docker: root `.env` from `.env.example` (keys from `pnpm keys:generate`), then `docker compose up --build`;
