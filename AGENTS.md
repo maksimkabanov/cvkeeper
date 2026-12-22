@@ -22,6 +22,9 @@ Planned features, their order and the decisions already made are in [`docs/roadm
 for each item in `docs/roadmap/`. Before planning a task read that file and only the item the task belongs to, and update
 them when a decision changes. When an item is finished, delete its file and its lines in the plan.
 
+This repository is public. Costs and margins, the current state of production (what is off, missing or weak) and launch
+checklists go to the owner's private repository `cvkeeper-notes`, never to the roadmap or a PR description.
+
 ## Project Architecture Overview
 
 This repository (`cvkeeper`) is a Turborepo monorepo managed with `pnpm`.

@@ -13,25 +13,19 @@ This file holds the order and what applies to every item. The details of an item
 
 ## The plan
 
-### Now: before the post on LinkedIn
+### Next
 
-The post of 2026-12-22 asks people to try cvkeeper. Nothing new is built for it: only
-[26. Launch checklist](roadmap/26-launch-checklist.md).
-
-### Next: right after the post
-
-The first days belong to people: answer feedback, fix what breaks, write down the numbers of item 20 every day. Then, in
-this order:
+The first days after the post on LinkedIn (2026-12-22) belong to people: answer feedback, fix what breaks, write down
+the numbers of item 20 every day. Then, in this order:
 
 | Item | Why here |
 | ---- | -------- |
-| [15. Off-site backups](roadmap/15-off-site-backups-and-monitoring.md), turning them on | The privacy policy already says that Cloudflare stores them |
 | [29. Staging and releases by command](roadmap/29-staging-and-releases-by-command.md) | People use production now, and today every merge goes live unseen |
 | [20. Product analytics](roadmap/20-product-analytics.md) | Without it nobody knows how many visitors leave before the sign-up |
 | [28. Editing on the page](roadmap/28-editing-on-the-page.md), the rest | Most people open a link from LinkedIn on a phone |
 | [30. Trying it without an account](roadmap/30-trying-it-without-an-account.md) | If many visit and few sign up |
 | [18. Frontend modules and lazy loading](roadmap/18-frontend-modules-and-lazy-loading.md) | The app loads about 400 KB (gzipped) before the sign-up form shows; a reload after a deploy is part of it |
-| [15. Off-site backups and monitoring](roadmap/15-off-site-backups-and-monitoring.md), the rest | Readable errors of the workplace, errors of `web` |
+| [15. Monitoring](roadmap/15-monitoring.md) | Readable errors of the workplace, errors of `web` |
 | [27. Tailoring to a vacancy](roadmap/27-tailoring-to-a-vacancy.md) | The next large feature, and what the paid plan promises |
 
 The numbers may change the order:

@@ -102,8 +102,8 @@ claims ("led", "designed") cannot be found by code: the card shows the evidence 
 - The vacancy itself is not stored as a record; that comes with tracking which resume went where (later ideas).
 - **Limits:** a metric of its own, AI actions (item 2), 3 in 30 days on Free as a first draft, plus a daily cap on attempts.
 - **Model:** start with Claude Haiku 5.5, as for files, and compare it with Claude Sonnet 5.5 on about 20 made-up pairs of
-  profile and vacancy: invented facts, edits dropped by the checks, useful edits. With an estimated 6k input and 3k
-  output tokens a request costs about $0.002 and $0.04 respectively; measure it before setting the limits.
+  profile and vacancy: invented facts, edits dropped by the checks, useful edits. Measure the cost of a
+  request before setting the limits.
 - **The privacy policy must change first.** It says that Anthropic is used only for importing a PDF. The page also says
   before sending what goes to the model.
 

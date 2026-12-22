@@ -8,7 +8,7 @@ The decisions below hold for both.
 - **External model, not local:** the server has no memory to spare for one (see constraints). Claude Haiku 5.5 reads a
   PDF directly and answers in a fixed JSON schema (structured outputs); it refuses a format for the
   whole resume as too large, so the file is sent twice, for two groups of sections. Measured on made-up resumes of 1–2
-  pages: 8–16k input and 2–4k output tokens, $0.002–0.004 and 8–13 s a file.
+  pages: 8–13 s a file.
 - A `ResumeExtractor` interface keeps the provider replaceable (for example by a local OpenAI-compatible server on
   other hardware).
 - **Upload limits** (defaults; per plan in item 2): a file is PDF or DOCX (checked by content, not extension), up to

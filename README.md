@@ -85,3 +85,8 @@ The reasoning, security and known limits are in [Architecture](docs/architecture
 The project is developed with Claude Code. The [rules it follows](AGENTS.md), the
 [definition of done](CLAUDE.md) and a [hook](.claude/hooks/guard.mjs) that blocks pushes to `main`
 and reading of secrets are part of the repository.
+
+## License
+
+Copyright © 2026 Maksim Kabanov. All rights reserved. The code is public to be read; there is no license to use, copy or
+distribute it.
