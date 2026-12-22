@@ -185,6 +185,7 @@ This repository (`cvkeeper`) is a Turborepo monorepo managed with `pnpm`.
 - Types of the NestJS apps with their specs: `pnpm check-types` (Jest only transpiles specs, so they are checked here)
 - Unit tests of one app: `pnpm --filter api test` (Jest, `*.spec.ts` next to the code, config in the app's `package.json` + `tsconfig.spec.json`)
 - Unit tests of the API client: `pnpm --filter @repo/api-client test` (Vitest, `*.spec.ts` next to the code)
+- Unit tests of the choice of a language: `pnpm --filter @repo/i18n test` (Vitest)
 - Unit tests of the workplace app: `pnpm --filter workplace test` (Vitest, `*.spec.ts` next to the code)
 - Unit tests of the paginator: `pnpm --filter @repo/resume-paginator test` (Vitest; the DOM side has no unit tests, check
   page breaks in a browser)

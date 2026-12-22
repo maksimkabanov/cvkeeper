@@ -522,7 +522,7 @@
         ],
         "items": [
           "access_token and refresh_token keep you signed in: until you close the browser or, with “Remember me”, for up to 400 days.",
-          "NEXT_LOCALE remembers the language of the site until you close the browser.",
+          "LANGUAGE remembers the language you choose on the site for one year. It is set only when you choose one.",
           "Cloudflare may set its own cookies that are strictly necessary for security."
         ]
       },

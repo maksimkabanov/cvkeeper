@@ -21,7 +21,9 @@ This version has breaking changes — APIs, conventions, and file structure may 
   they are explained. What matters to people who apply for many jobs (versions, groups, ATS) comes after that.
 - One way in: "Sign in" and "Create a resume" in the header of every page, and one large "Create a resume" in the hero.
   Do not add more buttons to the sign-up, under this or another name.
-- Changing the language keeps the page and the place on it (`withLocale`, `scroll: false`).
+- Changing the language keeps the page and the place on it (`LanguageLinks`: the line at the very top and the footer).
+- The `LANGUAGE` cookie holds a choice, so only a click on a language writes it (`languageCookie` of `@repo/i18n`). Never
+  set it in `proxy.ts` or on a page view: links are loaded ahead, and a shared link would change the reader's language.
 - `/about` is the page that explains the approach, for people, search engines and AI assistants: whole sentences that make
   sense on their own, a comparison, who the product does not suit, and the facts with the limits. Do not shorten it to
   slogans; the home page has the short version. Its sections have addresses (`/about#ats`): the ids are the same in every
@@ -49,7 +51,7 @@ This version has breaking changes — APIs, conventions, and file structure may 
 - Emails show `/apple-icon.png`, and mail programs may show `/bimi.svg` (`app/bimi.svg/route.ts`, the sign redrawn by hand in
   SVG Tiny PS) next to the sender: keep both addresses, and change the second with the icon.
 - A messenger sends no cookie, so the language of a preview comes from the address alone. `proxy.ts` therefore redirects
-  an address without a locale to the saved language, unless that is English, the default.
+  an address without a locale to one with it: the chosen language, then that of the browser, then English.
 - `/social/<locale>.jpg` are the sharing pictures at fixed addresses, for the workplace. The site's own pages use the
   hashed ones.
 
