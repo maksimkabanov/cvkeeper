@@ -278,7 +278,7 @@ When the token expires, deploys go on and the log says `could not report the dep
 
 **An email about a failure.** `.github/workflows/deploy-status.yml` fails when a deploy does, and GitHub then writes to
 the owner of the token (Settings > Notifications > Actions).
-On the Actions page a deploy that succeeded is green and a failed one red. The grey, skipped run "Deploy started" is not
+On the Actions page a deploy that succeeded is green and a failed one red. The grey, skipped run "Deploy to ... started" is not
 a failure: there is nothing to report yet.
 
 **Missing variables.** Before it moves to a commit, the deployer compares `deploy/.env` with what the commit's compose
@@ -292,6 +292,62 @@ docker compose logs deployer | grep "optional variables" | tail -n 1
 
 A build that is still running, or a commit whose images failed to build, is not a deploy yet: see the repository's
 Actions page.
+
+The titles of these runs name the environment, `production` or `staging`.
+
+## Staging
+
+`cvkeeper-staging`, a second stack on the same server at `https://cvkeeper-staging.maxkab.com`, to look at a commit before
+people get it. It is `docker-compose.yml` with `docker-compose.staging.yml` laid over it (`COMPOSE_FILE` in its `.env`),
+and shares nothing with production: its own checkout, database, keys and tunnel.
+
+- Mail stays in Mailpit: `ssh -L 8026:127.0.0.1:8026 deploy@<IP>`, then `http://localhost:8026`.
+- The data is made up, never a copy of production, so there are no backups.
+- Every service has limits of CPU and memory, so staging cannot take the server from production.
+- Links in emails and the addresses the site gives to search engines name production: they are written in the code.
+
+Setup, once:
+
+1. A tunnel of its own, as in [Cloudflare Tunnel](#1-cloudflare-tunnel): `cloudflared tunnel create cvkeeper-staging`, then
+   `cloudflared tunnel route dns cvkeeper-staging cvkeeper-staging.maxkab.com`. Never use the token of production:
+   Cloudflare would send staging a part of the real visitors.
+2. **Before the stack starts**, Cloudflare Zero Trust > Access > Applications: a self-hosted application for
+   `cvkeeper-staging.maxkab.com` with a policy that allows only your email.
+3. On the server, as `deploy`:
+
+   ```bash
+   git clone https://github.com/maksimkabanov/cvkeeper.git ~/cvkeeper-staging
+   ~/cvkeeper-staging/deploy/setup.sh staging
+   ```
+
+   Put the token into `TUNNEL_TOKEN=` of `~/cvkeeper-staging/deploy/.env` and run `setup.sh staging` again. For the deploy
+   status, put a `GITHUB_DEPLOY_TOKEN` there too.
+
+What tells the stacks apart, in `.env` (the deployer reads them every round):
+
+| Variable             | Without it                    | Staging                                |
+| -------------------- | ----------------------------- | -------------------------------------- |
+| `DEPLOY_BRANCH`      | `main`                        | `main`                                 |
+| `DEPLOY_ENVIRONMENT` | `production`                  | `staging`                              |
+| `DEPLOY_SITE_URL`    | `https://cvkeeper.maxkab.com` | `https://cvkeeper-staging.maxkab.com`  |
+| `COMPOSE_FILE`       | `docker-compose.yml`          | both compose files                     |
+
+## Releases
+
+**Not in use yet:** production still follows `main`, so a merge is a release. Once staging has proved itself, production
+gets `DEPLOY_BRANCH=production`, and this section applies.
+
+The branch `production` names the commit of `main` that production runs. Nothing is ever committed to it. To release, run
+the workflow **Promote** on the Actions page, or:
+
+```bash
+gh workflow run promote.yml
+```
+
+`-f commit=<id>` releases an older commit than the latest of `main`. `promote.sh` refuses a commit that is not on `main`, has no images
+or is behind what production runs; to go back, set `IMAGE_TAG` ([Day to day](#day-to-day)). GitHub does not let the workflow
+push a commit whose workflow files differ from those of every branch. If that stops an older commit, run
+`deploy/promote.sh <id>` in your own clone.
 
 ## Uptime monitoring
 
@@ -406,7 +462,7 @@ Run these in `~/cvkeeper-deploy/deploy`:
 
 - Status: `docker compose ps`; logs: `docker compose logs -f <service>`.
 - Roll back: set `IMAGE_TAG=sha-<commit>` in `.env`; the deployer applies it within a minute. While it is set the
-  checkout follows `origin/main` without waiting for images. Remove it to follow `main` again.
+  checkout follows its branch without waiting for images. Remove it to follow `main` again.
 - Change a setting: edit `.env`; the deployer applies it within a minute to the services that use it.
 - **Do not run `docker compose up` for the other services by hand**, not even for one of them: it recreates
   `postgres` and `mail` too, as the host's version of compose hashes their configuration differently from the
