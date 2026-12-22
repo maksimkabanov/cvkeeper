@@ -779,5 +779,17 @@
     "sent": "Thank you! We got your message.",
     "failed": "Could not send the message. Please try again.",
     "limit": "You have sent the most messages allowed for a day. Please try again later."
+  },
+  "saveFile": {
+    "title": "Your file is ready",
+    "close": "Close",
+    "share": "Save or send",
+    "open": "Open the PDF",
+    "openFailed": "Could not open the PDF. Please try again.",
+    "openGone": "This PDF is no longer stored. Please download it again.",
+    "otherwise": "Did not work? This browser inside an app may block files. Open cvkeeper in Safari or Chrome and sign in there.",
+    "onlyBrowser": "This browser inside an app cannot save files. Open cvkeeper in Safari or Chrome and sign in there.",
+    "copy": "Copy the address",
+    "copied": "Copied"
   }
 }

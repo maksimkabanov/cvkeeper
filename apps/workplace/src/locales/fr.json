@@ -779,5 +779,17 @@
     "sent": "Merci ! Nous avons bien reçu votre message.",
     "failed": "Impossible d’envoyer le message. Veuillez réessayer.",
     "limit": "Vous avez envoyé le nombre maximal de messages pour une journée. Veuillez réessayer plus tard."
+  },
+  "saveFile": {
+    "title": "Votre fichier est prêt",
+    "close": "Fermer",
+    "share": "Enregistrer ou envoyer",
+    "open": "Ouvrir le PDF",
+    "openFailed": "Impossible d’ouvrir le PDF. Veuillez réessayer.",
+    "openGone": "Ce PDF n’est plus conservé. Veuillez le télécharger à nouveau.",
+    "otherwise": "Cela n’a pas fonctionné ? Le navigateur intégré à une application peut bloquer les fichiers. Ouvrez cvkeeper dans Safari ou Chrome et connectez-vous-y.",
+    "onlyBrowser": "Le navigateur intégré à cette application ne peut pas enregistrer de fichiers. Ouvrez cvkeeper dans Safari ou Chrome et connectez-vous-y.",
+    "copy": "Copier l’adresse",
+    "copied": "Copiée"
   }
 }
