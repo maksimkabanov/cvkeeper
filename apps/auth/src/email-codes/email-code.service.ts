@@ -32,7 +32,7 @@ export const EMAIL_CODES_PER_USER_A_DAY = 10;
  * Codes sent to all users in 24 hours, through both servers. Bounds what the
  * own server sends, whose address loses trust when it sends much at once.
  */
-export const EMAIL_CODES_A_DAY = 300;
+export const EMAIL_CODES_A_DAY = 2000;
 /**
  * Codes sent through Resend in 24 hours. Its free plan sends 100 emails a day
  * (`deploy/README.md`); the rest is a margin. Over it codes go through the own
