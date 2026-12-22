@@ -126,6 +126,13 @@ exports.Prisma.UserScalarFieldEnum = {
   deletedAt: 'deletedAt'
 };
 
+exports.Prisma.UserPreferencesScalarFieldEnum = {
+  userId: 'userId',
+  profileList: 'profileList',
+  print: 'print',
+  updatedAt: 'updatedAt'
+};
+
 exports.Prisma.UsageCounterScalarFieldEnum = {
   userId: 'userId',
   metric: 'metric',
@@ -177,12 +184,12 @@ exports.Prisma.SortOrder = {
   desc: 'desc'
 };
 
-exports.Prisma.JsonNullValueInput = {
+exports.Prisma.NullableJsonNullValueInput = {
+  DbNull: Prisma.DbNull,
   JsonNull: Prisma.JsonNull
 };
 
-exports.Prisma.NullableJsonNullValueInput = {
-  DbNull: Prisma.DbNull,
+exports.Prisma.JsonNullValueInput = {
   JsonNull: Prisma.JsonNull
 };
 
@@ -215,6 +222,7 @@ exports.JobStatus = exports.$Enums.JobStatus = {
 
 exports.Prisma.ModelName = {
   User: 'User',
+  UserPreferences: 'UserPreferences',
   UsageCounter: 'UsageCounter',
   ProfileData: 'ProfileData',
   Resume: 'Resume',

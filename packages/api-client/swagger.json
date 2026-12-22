@@ -4404,6 +4404,265 @@
         ]
       }
     },
+    "/api/preferences": {
+      "get": {
+        "operationId": "PreferencesController_find",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "profileList": {
+                      "nullable": true,
+                      "description": "null until the user has chosen",
+                      "type": "object",
+                      "allOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "sort": {
+                              "type": "string",
+                              "enum": [
+                                "updated_desc",
+                                "created_desc",
+                                "title_asc",
+                                "title_desc"
+                              ]
+                            },
+                            "group": {
+                              "type": "string",
+                              "enum": [
+                                "project",
+                                "label",
+                                "name"
+                              ],
+                              "description": "Left out: the list has no groups"
+                            }
+                          },
+                          "required": [
+                            "sort"
+                          ]
+                        }
+                      ]
+                    },
+                    "print": {
+                      "nullable": true,
+                      "description": "null until the user has chosen",
+                      "type": "object",
+                      "allOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "templateId": {
+                              "type": "string",
+                              "example": "classic",
+                              "pattern": "^[a-z0-9-]{1,64}$"
+                            },
+                            "settings": {
+                              "type": "object",
+                              "properties": {
+                                "tagStyle": {
+                                  "type": "string",
+                                  "enum": [
+                                    "plain",
+                                    "pill"
+                                  ]
+                                },
+                                "accentColor": {
+                                  "type": "string",
+                                  "example": "#1f2937",
+                                  "pattern": "^#[0-9a-fA-F]{6}$"
+                                },
+                                "showPhoto": {
+                                  "type": "boolean"
+                                },
+                                "showSkillLevel": {
+                                  "type": "boolean",
+                                  "description": "Show the level of each skill after its name"
+                                },
+                                "smartPageBreaks": {
+                                  "type": "boolean",
+                                  "default": true,
+                                  "description": "Keep paragraphs, entries and headings together across pages; when off, the content runs on to the next page like plain text"
+                                },
+                                "font": {
+                                  "type": "string",
+                                  "enum": [
+                                    "arial",
+                                    "times",
+                                    "roboto",
+                                    "inter"
+                                  ],
+                                  "description": "Font of the whole page"
+                                },
+                                "language": {
+                                  "type": "string",
+                                  "enum": [
+                                    "en",
+                                    "es",
+                                    "fr",
+                                    "pt",
+                                    "ru"
+                                  ],
+                                  "description": "Language of headings, dates and durations"
+                                }
+                              }
+                            }
+                          },
+                          "required": [
+                            "settings"
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "profileList",
+                    "print"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "How the user likes the workplace",
+        "tags": [
+          "preferences"
+        ]
+      },
+      "patch": {
+        "description": "Each given part replaces the stored one as a whole; the others stay.",
+        "operationId": "PreferencesController_update",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "profileList": {
+                    "type": "object",
+                    "properties": {
+                      "sort": {
+                        "type": "string",
+                        "enum": [
+                          "updated_desc",
+                          "created_desc",
+                          "title_asc",
+                          "title_desc"
+                        ]
+                      },
+                      "group": {
+                        "type": "string",
+                        "enum": [
+                          "project",
+                          "label",
+                          "name"
+                        ],
+                        "description": "Left out: the list has no groups"
+                      }
+                    },
+                    "required": [
+                      "sort"
+                    ]
+                  },
+                  "print": {
+                    "type": "object",
+                    "properties": {
+                      "templateId": {
+                        "type": "string",
+                        "example": "classic",
+                        "pattern": "^[a-z0-9-]{1,64}$"
+                      },
+                      "settings": {
+                        "type": "object",
+                        "properties": {
+                          "tagStyle": {
+                            "type": "string",
+                            "enum": [
+                              "plain",
+                              "pill"
+                            ]
+                          },
+                          "accentColor": {
+                            "type": "string",
+                            "example": "#1f2937",
+                            "pattern": "^#[0-9a-fA-F]{6}$"
+                          },
+                          "showPhoto": {
+                            "type": "boolean"
+                          },
+                          "showSkillLevel": {
+                            "type": "boolean",
+                            "description": "Show the level of each skill after its name"
+                          },
+                          "smartPageBreaks": {
+                            "type": "boolean",
+                            "default": true,
+                            "description": "Keep paragraphs, entries and headings together across pages; when off, the content runs on to the next page like plain text"
+                          },
+                          "font": {
+                            "type": "string",
+                            "enum": [
+                              "arial",
+                              "times",
+                              "roboto",
+                              "inter"
+                            ],
+                            "description": "Font of the whole page"
+                          },
+                          "language": {
+                            "type": "string",
+                            "enum": [
+                              "en",
+                              "es",
+                              "fr",
+                              "pt",
+                              "ru"
+                            ],
+                            "description": "Language of headings, dates and durations"
+                          }
+                        }
+                      }
+                    },
+                    "required": [
+                      "settings"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Stored"
+          },
+          "400": {
+            "description": "An unknown field or value"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Change the preferences of the user",
+        "tags": [
+          "preferences"
+        ]
+      }
+    },
     "/api/client-errors": {
       "post": {
         "description": "Sent on only when error reports are on. The message is passed on only when it is known to hold no data of a user.",

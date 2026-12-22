@@ -1,0 +1,110 @@
+/* generated using openapi-typescript-codegen -- do not edit */
+/* istanbul ignore file */
+/* tslint:disable */
+/* eslint-disable */
+import type { CancelablePromise } from '../core/CancelablePromise';
+import { OpenAPI } from '../core/OpenAPI';
+import { request as __request } from '../core/request';
+export class PreferencesService {
+    /**
+     * How the user likes the workplace
+     * @returns any
+     * @throws ApiError
+     */
+    public static preferencesControllerFind(): CancelablePromise<{
+        /**
+         * null until the user has chosen
+         */
+        profileList: {
+            sort: 'updated_desc' | 'created_desc' | 'title_asc' | 'title_desc';
+            /**
+             * Left out: the list has no groups
+             */
+            group?: 'project' | 'label' | 'name';
+        } | null;
+        /**
+         * null until the user has chosen
+         */
+        print: {
+            templateId?: string;
+            settings: {
+                tagStyle?: 'plain' | 'pill';
+                accentColor?: string;
+                showPhoto?: boolean;
+                /**
+                 * Show the level of each skill after its name
+                 */
+                showSkillLevel?: boolean;
+                /**
+                 * Keep paragraphs, entries and headings together across pages; when off, the content runs on to the next page like plain text
+                 */
+                smartPageBreaks?: boolean;
+                /**
+                 * Font of the whole page
+                 */
+                font?: 'arial' | 'times' | 'roboto' | 'inter';
+                /**
+                 * Language of headings, dates and durations
+                 */
+                language?: 'en' | 'es' | 'fr' | 'pt' | 'ru';
+            };
+        } | null;
+    }> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/preferences',
+        });
+    }
+    /**
+     * Change the preferences of the user
+     * Each given part replaces the stored one as a whole; the others stay.
+     * @param requestBody
+     * @returns void
+     * @throws ApiError
+     */
+    public static preferencesControllerUpdate(
+        requestBody: {
+            profileList?: {
+                sort: 'updated_desc' | 'created_desc' | 'title_asc' | 'title_desc';
+                /**
+                 * Left out: the list has no groups
+                 */
+                group?: 'project' | 'label' | 'name';
+            };
+            print?: {
+                templateId?: string;
+                settings: {
+                    tagStyle?: 'plain' | 'pill';
+                    accentColor?: string;
+                    showPhoto?: boolean;
+                    /**
+                     * Show the level of each skill after its name
+                     */
+                    showSkillLevel?: boolean;
+                    /**
+                     * Keep paragraphs, entries and headings together across pages; when off, the content runs on to the next page like plain text
+                     */
+                    smartPageBreaks?: boolean;
+                    /**
+                     * Font of the whole page
+                     */
+                    font?: 'arial' | 'times' | 'roboto' | 'inter';
+                    /**
+                     * Language of headings, dates and durations
+                     */
+                    language?: 'en' | 'es' | 'fr' | 'pt' | 'ru';
+                };
+            };
+        },
+    ): CancelablePromise<void> {
+        return __request(OpenAPI, {
+            method: 'PATCH',
+            url: '/api/preferences',
+            body: requestBody,
+            mediaType: 'application/json',
+            errors: {
+                400: `An unknown field or value`,
+            },
+        });
+    }
+}
