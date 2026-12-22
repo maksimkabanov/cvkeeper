@@ -2978,6 +2978,11 @@
                       "type": "number",
                       "description": "Files the user may still read now"
                     },
+                    "renewsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "When the whole limit is available again, if any of it is used"
+                    },
                     "availableAt": {
                       "type": "string",
                       "format": "date-time",
@@ -3150,6 +3155,11 @@
                     "remaining": {
                       "type": "number",
                       "description": "Files the user may still read now"
+                    },
+                    "renewsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "When the whole limit is available again, if any of it is used"
                     },
                     "availableAt": {
                       "type": "string",
@@ -4035,6 +4045,11 @@
                     "remaining": {
                       "type": "number",
                       "description": "PDFs the user may still get now"
+                    },
+                    "renewsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "When the whole limit is available again, if any of it is used"
                     },
                     "availableAt": {
                       "type": "string",

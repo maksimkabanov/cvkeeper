@@ -177,12 +177,17 @@ describe('Entitlements', () => {
     await expect(left()).resolves.toEqual(full);
 
     await spend();
-    await expect(left()).resolves.toEqual({ ...full, remaining: 1 });
+    await expect(left()).resolves.toEqual({
+      ...full,
+      remaining: 1,
+      renewsAt: WEEK_LATER,
+    });
 
     await spend();
     await expect(left()).resolves.toEqual({
       ...full,
       remaining: 0,
+      renewsAt: WEEK_LATER,
       availableAt: WEEK_LATER,
     });
 

@@ -25,6 +25,10 @@ export class PrintsService {
          */
         remaining: number;
         /**
+         * When the whole limit is available again, if any of it is used
+         */
+        renewsAt?: string;
+        /**
          * When the next PDF may be printed, if none may be now
          */
         availableAt?: string;

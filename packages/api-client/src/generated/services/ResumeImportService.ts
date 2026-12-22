@@ -33,6 +33,10 @@ export class ResumeImportService {
          */
         remaining: number;
         /**
+         * When the whole limit is available again, if any of it is used
+         */
+        renewsAt?: string;
+        /**
          * When the next file may be read, if none may be now
          */
         availableAt?: string;
@@ -109,6 +113,10 @@ export class ResumeImportService {
          * Files the user may still read now
          */
         remaining: number;
+        /**
+         * When the whole limit is available again, if any of it is used
+         */
+        renewsAt?: string;
         /**
          * When the next file may be read, if none may be now
          */

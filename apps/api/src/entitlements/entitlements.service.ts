@@ -163,7 +163,9 @@ export class Entitlements {
   async allowance(
     { userId, limitsId }: Account,
     metric: FlowMetric,
-  ): Promise<FlowLimit & { remaining: number; availableAt?: Date }> {
+  ): Promise<
+    FlowLimit & { remaining: number; renewsAt?: Date; availableAt?: Date }
+  > {
     const { limit, days } = (await this.limitsOf(userId))[metric];
     const current = await this.currentPeriod(
       this.prisma,
@@ -175,6 +177,7 @@ export class Entitlements {
       limit,
       days,
       remaining,
+      ...(current && { renewsAt: current.end }),
       ...(current && remaining === 0 && { availableAt: current.end }),
     };
   }

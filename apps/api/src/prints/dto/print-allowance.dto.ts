@@ -14,6 +14,14 @@ export class PrintAllowanceDto {
   @ApiPropertyOptional({
     type: String,
     format: 'date-time',
+    description:
+      'When the whole limit is available again, if any of it is used',
+  })
+  renewsAt?: Date;
+
+  @ApiPropertyOptional({
+    type: String,
+    format: 'date-time',
     description: 'When the next PDF may be printed, if none may be now',
   })
   availableAt?: Date;
