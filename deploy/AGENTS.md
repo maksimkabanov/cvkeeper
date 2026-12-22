@@ -23,6 +23,10 @@ These rules cover the Dockerfiles, the compose files in the root and `deploy/`.
   of `IMAGE_TAG` in `deploy/docker-compose.yml` is a tag that does not exist, so that such an `up` fails: keep it.
 - Images of others in `deploy/docker-compose.yml` are pinned by digest (`name:tag@sha256:...`), or a new push of the tag
   would restart the database unasked; `pnpm test:deploy` checks it.
+- Staging is `deploy/docker-compose.yml` with `deploy/docker-compose.staging.yml` over it (`deploy/README.md`, Staging). A
+  new service needs limits (`mem_limit`, `cpus`) there, or the profile `production-only`; `pnpm test:deploy` checks it.
+  Anything that would reach real people or real data (mail, backups, keys of others) must be replaced or off there.
+- `deployer.sh` runs both stacks: what differs between them comes from `.env`, with production as the default.
 - UptimeRobot watches production from outside through the gateway (`deploy/README.md`, Uptime monitoring): the site,
   `/workplace/`, `/api/health` of `api` (503 when its database does not answer) and `/api/auth/health`,
   `/api/render/health`. These routes answer with `Cache-Control: no-store` and no data. A new service gets such a route

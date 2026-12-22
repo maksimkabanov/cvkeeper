@@ -1,0 +1,33 @@
+name: Promote
+
+# Releases a commit of main to production by moving the branch `production` (deploy/README.md, Releases). Run it on the
+# Actions page or with `gh workflow run promote.yml`.
+
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: Commit of main to release (empty for the latest)
+        required: false
+        type: string
+
+concurrency:
+  group: promote
+
+permissions:
+  contents: write
+
+jobs:
+  promote:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Move the branch production
+        env:
+          COMMIT: ${{ inputs.commit }}
+        run: deploy/promote.sh ${COMMIT:+"$COMMIT"}
