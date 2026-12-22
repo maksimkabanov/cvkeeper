@@ -3,7 +3,6 @@ import { RESUME_FONTS, TAG_STYLES, isResumeLanguage, type ResumeSettings } from 
 /** How the user printed last: the template and the settings they changed. */
 export type PrintChoice = { templateId?: string; settings: ResumeSettings };
 
-const STORAGE_KEY = "cvkeeper:print-choice";
 const HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
 const FLAGS = ["showPhoto", "showSkillLevel", "smartPageBreaks"] as const;
 
@@ -14,13 +13,7 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
  * Reads a stored choice. Values of an unknown kind are left out one by one:
  * the renderer rejects a request that holds one.
  */
-export function parsePrintChoice(text: string | null): PrintChoice {
-  let stored: unknown;
-  try {
-    stored = JSON.parse(text ?? "null");
-  } catch {
-    stored = null;
-  }
+export function parsePrintChoice(stored: unknown): PrintChoice {
   if (!isRecord(stored)) return { settings: {} };
 
   const own = isRecord(stored.settings) ? stored.settings : {};
@@ -42,22 +35,4 @@ export function parsePrintChoice(text: string | null): PrintChoice {
     ...(typeof stored.templateId === "string" && { templateId: stored.templateId }),
     settings,
   };
-}
-
-/** The choice kept in this browser; empty when storage is not available. */
-export function loadPrintChoice(): PrintChoice {
-  try {
-    return parsePrintChoice(window.localStorage.getItem(STORAGE_KEY));
-  } catch {
-    return { settings: {} };
-  }
-}
-
-/** Keeps the choice for the next print. Printing works without storage too. */
-export function savePrintChoice(choice: PrintChoice): void {
-  try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(choice));
-  } catch {
-    // Storage is full or blocked: the next print starts from the defaults.
-  }
 }

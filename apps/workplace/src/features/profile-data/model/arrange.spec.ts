@@ -1,10 +1,8 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import {
   arrangeProfiles,
   groupsOf,
-  loadArrangement,
   parseArrangement,
-  saveArrangement,
 } from "./arrange";
 import type { ProfileDataSummary } from "./types";
 
@@ -78,41 +76,17 @@ describe("groupsOf", () => {
 });
 
 describe("the stored arrangement", () => {
-  afterEach(() => vi.unstubAllGlobals());
-
-  it.each([null, "", "{", "null", "[]", "1", '{"sort":"id","group":"content"}'])(
+  it.each([null, undefined, [], 1, "title_asc", { sort: "id", group: "content" }])(
     "takes %j as the default",
-    (text) => {
-      expect(parseArrangement(text)).toEqual({ sort: "updated_desc" });
+    (stored) => {
+      expect(parseArrangement(stored)).toEqual({ sort: "updated_desc" });
     },
   );
 
   it("leaves out only the unknown value", () => {
-    expect(parseArrangement('{"sort":"id","group":"name"}')).toEqual({
+    expect(parseArrangement({ sort: "id", group: "name" })).toEqual({
       sort: "updated_desc",
       group: "name",
     });
-  });
-
-  it("is what was saved last", () => {
-    const items = new Map<string, string>();
-    vi.stubGlobal("window", {
-      localStorage: {
-        getItem: (key: string) => items.get(key) ?? null,
-        setItem: (key: string, value: string) => items.set(key, value),
-      },
-    });
-    saveArrangement({ sort: "title_asc", group: "project" });
-    expect(loadArrangement()).toEqual({ sort: "title_asc", group: "project" });
-  });
-
-  it("is the default when the browser blocks storage", () => {
-    vi.stubGlobal("window", {
-      get localStorage() {
-        throw new Error("blocked");
-      },
-    });
-    expect(() => saveArrangement({ sort: "title_asc" })).not.toThrow();
-    expect(loadArrangement()).toEqual({ sort: "updated_desc" });
   });
 });
