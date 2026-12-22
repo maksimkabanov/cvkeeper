@@ -11,9 +11,9 @@
 
 ## Checklist
 
-- [ ] `pnpm build` passes
-- [ ] `pnpm lint` and `pnpm check-types` pass
-- [ ] `pnpm test` passes
+<!-- Build, lint, types and tests are checked by CI. -->
+
+- [ ] `/code-review` was run, or the change does not need it (`CLAUDE.md`, Definition of done)
 - [ ] New or changed backend logic has unit tests
 - [ ] No checks were weakened (no skipped tests, `any`, `@ts-ignore`)
 - [ ] The relevant `AGENTS.md` (root or app) is updated if commands, conventions or architecture changed
