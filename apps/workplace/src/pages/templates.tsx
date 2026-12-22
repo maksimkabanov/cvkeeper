@@ -4,11 +4,11 @@ import { Alert, Button, Center, Loader, Paper, Stack, Text, Title } from "@manti
 import { Printer } from "lucide-react";
 import { usePageTitle } from "../features/page-title/use-page-title";
 import { useProfileT } from "../features/profile-data/i18n";
+import { preferenceOf, setPreference } from "../features/preferences/preferences";
 import { sampleResume, templateCatalog } from "../features/resumes/api";
 import { useProfilePrint } from "../features/resumes/components/profile-print-dialog";
 import { ResumePreview } from "../features/resumes/components/resume-preview";
 import { TemplatePicker } from "../features/resumes/components/template-picker";
-import { loadPrintChoice, savePrintChoice } from "../features/resumes/model/print-choice";
 import { templateText, type CatalogTemplate } from "../features/resumes/model/settings";
 import { SectionErrorBoundary } from "../features/error-reports/section-error-boundary";
 
@@ -77,7 +77,7 @@ export function TemplatesPage() {
             <Button
               onClick={() => {
                 // The print dialog opens with it.
-                savePrintChoice({ ...loadPrintChoice(), templateId: template.id });
+                setPreference("print", { ...preferenceOf("print"), templateId: template.id });
                 print.open();
               }}
               leftSection={<Printer size={16} />}

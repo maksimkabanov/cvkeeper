@@ -1,11 +1,10 @@
 import { useMemo, useState } from "react";
 import { ProfileDataService } from "@repo/api-client";
+import { preferenceOf, setPreference } from "../../preferences/preferences";
 import { useInfiniteList, type FetchPage } from "../../lists/infinite-list";
 import {
   arrangeProfiles,
-  loadArrangement,
   PROFILE_SORTS,
-  saveArrangement,
   type Arrangement,
 } from "../model/arrange";
 import type { ProfileDataSummary } from "../model/types";
@@ -16,7 +15,7 @@ import type { ProfileDataSummary } from "../model/types";
  * part of it cannot show what comes first.
  */
 export function useArrangedProfiles() {
-  const [arrangement, setArrangement] = useState(loadArrangement);
+  const [arrangement, setArrangement] = useState(() => preferenceOf("profileList"));
   const [initial] = useState(arrangement);
   /** What the api was asked for. */
   const [asked, setAsked] = useState(arrangement);
@@ -44,7 +43,7 @@ export function useArrangedProfiles() {
 
   const arrange = (next: Arrangement) => {
     setArrangement(next);
-    saveArrangement(next);
+    setPreference("profileList", next);
     if (!complete) setAsked(next);
   };
 

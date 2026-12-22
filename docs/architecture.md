@@ -36,7 +36,7 @@ every service that holds data of the user. Today that is `api`:
 2. `auth` sends the order to `api` right away, over the internal network to a route the gateway does not expose, with a
    token made for this purpose only. If `api` does not confirm, the order stays in the table and is sent again every
    minute, also after a restart.
-3. `api` deletes the user's profiles, resumes and jobs and keeps a mark that the user is deleted. Doing it twice changes
+3. `api` deletes the user's profiles, resumes, jobs and preferences and keeps a mark that the user is deleted. Doing it twice changes
    nothing, so repeating an order is safe.
 4. `auth` deletes the order once `api` confirms.
 

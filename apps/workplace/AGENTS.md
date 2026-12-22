@@ -26,6 +26,14 @@ holds only what is easy to break without noticing; how a feature works is in the
   sticky bar of `profile-replace.tsx` leaves it room). `feedbackPageOf` sends the page without ids and without anything
   typed: a new query parameter goes into `SHOWN` only when it names a part of the page.
 
+## Preferences
+
+- What the user chose for the look of the app (the arrangement of the profile list, the last template and print settings)
+  is kept by the api, not in `localStorage`, so it is the same on every device: `features/preferences`. `AuthGuard` loads
+  it next to `/me` before any page opens, so a page reads it with `preferenceOf` at once, without a request of its own.
+- A new preference is a part of `Preferences` and of the api's `UpdatePreferencesDto`. Check what is read back value by
+  value (`parsePrintChoice`): the renderer and the api reject unknown ones.
+
 ## Errors
 
 - Errors of rendering reach `onCaughtError` / `onUncaughtError` of the root (`main.tsx`), the rest the `window`
@@ -99,8 +107,6 @@ holds only what is easy to break without noticing; how a feature works is in the
 - Give files to the user only with `useSaveFile` (`features/downloads`): browsers inside apps, such as the one of LinkedIn,
   ignore a `blob:` download without an error, so there it opens a window with the share menu or the address of the PDF. A
   dialog that can lead to that window passes `closeOnEscape={!handing}`.
-- `localStorage` keeps the last template and settings, never resume data. Check what is read back value by value: the
-  renderer rejects unknown ones.
 - The preview iframe has `sandbox="allow-scripts"` only, and a new `key` for every document, or "back" breaks. The next
   document is laid out behind the shown one, transparent but as tall: browsers put off the work of a frame out of view.
 - Saved resumes are out of the menu on purpose (item 19 of `docs/roadmap.md`); their pages still work by address.

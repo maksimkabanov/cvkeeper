@@ -12,6 +12,7 @@ describe('UsersService', () => {
   const resume = { deleteMany: jest.fn() };
   const profileData = { deleteMany: jest.fn() };
   const job = { deleteMany: jest.fn() };
+  const userPreferences = { deleteMany: jest.fn() };
   const usageCounter = { deleteMany: jest.fn() };
   const $executeRaw = jest.fn();
   const prisma = {
@@ -19,6 +20,7 @@ describe('UsersService', () => {
     resume,
     profileData,
     job,
+    userPreferences,
     usageCounter,
     $executeRaw,
     $transaction: (run: (tx: unknown) => Promise<unknown>) => run(prisma),
@@ -72,6 +74,9 @@ describe('UsersService', () => {
       expect(resume.deleteMany).toHaveBeenCalledWith(owned);
       expect(profileData.deleteMany).toHaveBeenCalledWith(owned);
       expect(job.deleteMany).toHaveBeenCalledWith(owned);
+      expect(userPreferences.deleteMany).toHaveBeenCalledWith({
+        where: { userId: USER },
+      });
       // A new account of the same email goes on with the limits
       expect(usageCounter.deleteMany).not.toHaveBeenCalled();
     });

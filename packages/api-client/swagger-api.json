@@ -1110,6 +1110,65 @@
         ]
       }
     },
+    "/api/preferences": {
+      "get": {
+        "operationId": "PreferencesController_find",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PreferencesDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "How the user likes the workplace",
+        "tags": [
+          "preferences"
+        ]
+      },
+      "patch": {
+        "description": "Each given part replaces the stored one as a whole; the others stay.",
+        "operationId": "PreferencesController_update",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePreferencesDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Stored"
+          },
+          "400": {
+            "description": "An unknown field or value"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Change the preferences of the user",
+        "tags": [
+          "preferences"
+        ]
+      }
+    },
     "/api/client-errors": {
       "post": {
         "description": "Sent on only when error reports are on. The message is passed on only when it is known to hold no data of a user.",
@@ -2722,6 +2781,88 @@
           "id",
           "status"
         ]
+      },
+      "ProfileListPreferencesDto": {
+        "type": "object",
+        "properties": {
+          "sort": {
+            "type": "string",
+            "enum": [
+              "updated_desc",
+              "created_desc",
+              "title_asc",
+              "title_desc"
+            ]
+          },
+          "group": {
+            "type": "string",
+            "enum": [
+              "project",
+              "label",
+              "name"
+            ],
+            "description": "Left out: the list has no groups"
+          }
+        },
+        "required": [
+          "sort"
+        ]
+      },
+      "PrintPreferencesDto": {
+        "type": "object",
+        "properties": {
+          "templateId": {
+            "type": "string",
+            "example": "classic",
+            "pattern": "^[a-z0-9-]{1,64}$"
+          },
+          "settings": {
+            "$ref": "#/components/schemas/ResumeSettingsDto"
+          }
+        },
+        "required": [
+          "settings"
+        ]
+      },
+      "PreferencesDto": {
+        "type": "object",
+        "properties": {
+          "profileList": {
+            "nullable": true,
+            "description": "null until the user has chosen",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProfileListPreferencesDto"
+              }
+            ]
+          },
+          "print": {
+            "nullable": true,
+            "description": "null until the user has chosen",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PrintPreferencesDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "profileList",
+          "print"
+        ]
+      },
+      "UpdatePreferencesDto": {
+        "type": "object",
+        "properties": {
+          "profileList": {
+            "$ref": "#/components/schemas/ProfileListPreferencesDto"
+          },
+          "print": {
+            "$ref": "#/components/schemas/PrintPreferencesDto"
+          }
+        }
       },
       "ClientStackFrameDto": {
         "type": "object",

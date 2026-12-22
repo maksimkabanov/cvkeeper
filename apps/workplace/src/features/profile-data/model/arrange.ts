@@ -90,16 +90,8 @@ export function groupsOf(
   }));
 }
 
-const STORAGE_KEY = "cvkeeper:profile-arrangement";
-
 /** Reads a stored arrangement; unknown values are left out one by one. */
-export function parseArrangement(text: string | null): Arrangement {
-  let stored: unknown;
-  try {
-    stored = JSON.parse(text ?? "null");
-  } catch {
-    stored = null;
-  }
+export function parseArrangement(stored: unknown): Arrangement {
   const own = (typeof stored === "object" && stored !== null ? stored : {}) as Record<
     string,
     unknown
@@ -109,21 +101,4 @@ export function parseArrangement(text: string | null): Arrangement {
     sort: PROFILE_SORTS.find((name) => name === own.sort) ?? PROFILE_SORTS[0],
     ...(group && { group }),
   };
-}
-
-/** The arrangement kept in this browser; the default one without storage. */
-export function loadArrangement(): Arrangement {
-  try {
-    return parseArrangement(window.localStorage.getItem(STORAGE_KEY));
-  } catch {
-    return parseArrangement(null);
-  }
-}
-
-export function saveArrangement(arrangement: Arrangement): void {
-  try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(arrangement));
-  } catch {
-    // Storage is full or blocked: the next visit starts from the default.
-  }
 }

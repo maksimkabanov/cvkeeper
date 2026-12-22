@@ -32,6 +32,7 @@ import {
   destinationOf,
   signedOutRedirect,
 } from "../features/account/auth-pages";
+import { flushPreferences, loadPreferences } from "../features/preferences/preferences";
 import { usePageTitle } from "../features/page-title/use-page-title";
 import { format } from "../features/profile-data/i18n";
 
@@ -93,19 +94,31 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
   const captcha = useRef<SignupCaptchaHandle>(null);
   const { t, locale } = useTranslation();
 
-  // Check the current session on load
+  // Check the current session on load. The preferences are asked for at the same
+  // time, so the pages have them from the start and ask for a list only once.
   useEffect(() => {
+    const preferences = loadPreferences();
     AuthService.authControllerMe()
-      .then((account) => {
+      .then(async (account) => {
+        await preferences;
         setIsAdmin(account.admin === true);
         setIsAuthenticated(true);
       })
       .catch(() => setIsAuthenticated(false));
   }, []);
 
+  // A change made just before the page is closed or reloaded
+  useEffect(() => {
+    window.addEventListener("pagehide", flushPreferences);
+    return () => window.removeEventListener("pagehide", flushPreferences);
+  }, []);
+
   /** Opens the workplace after a sign-in. Without an answer, only the admin menu is missing. */
   const enter = async () => {
-    const account = await AuthService.authControllerMe().catch(() => undefined);
+    const [account] = await Promise.all([
+      AuthService.authControllerMe().catch(() => undefined),
+      loadPreferences(),
+    ]);
     setIsAdmin(account?.admin === true);
     setIsAuthenticated(true);
   };
@@ -244,6 +257,7 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
   };
 
   const logout = async () => {
+    flushPreferences();
     try {
       await AuthService.authControllerLogout();
     } finally {

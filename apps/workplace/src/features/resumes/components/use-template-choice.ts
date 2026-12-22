@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { useProfileT } from "../../profile-data/i18n";
+import { preferenceOf, setPreference } from "../../preferences/preferences";
 import { templateCatalog } from "../api";
-import { loadPrintChoice, savePrintChoice, type PrintChoice } from "../model/print-choice";
+import type { PrintChoice } from "../model/print-choice";
 import {
   resolveSettings,
   resumeLanguageOf,
@@ -18,7 +19,7 @@ export function useTemplateChoice(active = true) {
   const { locale } = useProfileT();
   const [templates, setTemplates] = useState<CatalogTemplate[]>();
   const [failed, setFailed] = useState(false);
-  const [choice, setChoice] = useState<PrintChoice>(loadPrintChoice);
+  const [choice, setChoice] = useState<PrintChoice>(() => preferenceOf("print"));
 
   const load = useCallback(() => {
     setFailed(false);
@@ -28,12 +29,12 @@ export function useTemplateChoice(active = true) {
   useEffect(load, [load]);
 
   useEffect(() => {
-    if (active) setChoice(loadPrintChoice());
+    if (active) setChoice(preferenceOf("print"));
   }, [active]);
 
   const choose = (next: PrintChoice) => {
     setChoice(next);
-    savePrintChoice(next);
+    setPreference("print", next);
   };
 
   // A stored template may be gone from the catalog.
