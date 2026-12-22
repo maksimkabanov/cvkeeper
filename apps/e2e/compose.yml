@@ -1,0 +1,13 @@
+# Laid over the root docker-compose.yml by run.mjs: ports of its own, so the tests run next to a development stack.
+services:
+  # Over TCP: the socket already answers while the first start creates the databases, and then the services would start
+  # too early. Every run is a first start.
+  postgres:
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$$POSTGRES_USER\""]
+  gateway:
+    ports: !override
+      - "127.0.0.1:18080:80"
+  mailpit:
+    ports: !override
+      - "127.0.0.1:18025:8025"

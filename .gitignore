@@ -48,3 +48,7 @@ deploy/mail/
 # Claude Code, per machine
 .claude/settings.local.json
 .claude/worktrees/
+
+# Playwright
+test-results/
+playwright-report/
