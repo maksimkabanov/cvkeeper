@@ -1,7 +1,10 @@
 import axios, { AxiosError, AxiosHeaders } from "axios";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { downloadAddress } from "../downloads/download-address";
 import { PrintFailedError } from "./model/print-failed";
 import { printResume } from "./print-resume";
+
+vi.mock("../downloads/download-address", () => ({ downloadAddress: vi.fn() }));
 
 const REQUEST = { templateId: "classic", data: {} };
 const PDF = new Blob(["%PDF-"]);
@@ -31,7 +34,7 @@ describe("printResume", () => {
   /** Lets the pauses between the requests pass. */
   const print = async () => {
     const result = printResume(REQUEST).then(
-      (pdf) => ({ pdf }),
+      ({ pdf }) => ({ pdf }),
       (error: unknown) => ({ error }),
     );
     await vi.runAllTimersAsync();
@@ -52,6 +55,22 @@ describe("printResume", () => {
       "/api/prints/jobs/job-1",
       "/api/prints/jobs/job-1/pdf",
     ]);
+  });
+
+  it("opens the PDF at its address only while the API has it", async () => {
+    get.mockResolvedValueOnce(job("DONE")).mockResolvedValueOnce({ data: PDF });
+    const { open } = await printResume(REQUEST);
+
+    get.mockRejectedValueOnce(answer(502)).mockResolvedValueOnce(job("DONE"));
+    const opened = open();
+    await vi.runAllTimersAsync();
+    await opened;
+    expect(downloadAddress).toHaveBeenCalledWith("/api/prints/jobs/job-1/pdf");
+
+    get.mockRejectedValueOnce(answer(404));
+    await expect(open()).rejects.toThrow();
+    expect(downloadAddress).toHaveBeenCalledTimes(1);
+    expect(post).toHaveBeenCalledTimes(1);
   });
 
   it("tells why the queue gave no PDF", async () => {

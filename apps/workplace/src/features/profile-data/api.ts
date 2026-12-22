@@ -25,18 +25,3 @@ export function validationMessages(error: unknown): string[] {
   if (Array.isArray(message)) return message.map(String);
   return typeof message === "string" ? [message] : [];
 }
-
-/** Saves text as a file in the browser's downloads. */
-export function downloadText(fileName: string, text: string): void {
-  downloadBlob(fileName, new Blob([text], { type: "application/json" }));
-}
-
-/** Saves a blob as a file in the browser's downloads. */
-export function downloadBlob(fileName: string, blob: Blob): void {
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = fileName;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 0);
-}

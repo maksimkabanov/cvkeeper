@@ -35,12 +35,12 @@ import {
   Save,
 } from "lucide-react";
 import { ProfileDataService } from "@repo/api-client";
+import { useSaveFile } from "../features/downloads/save-file-context";
 import { SectionErrorBoundary } from "../features/error-reports/section-error-boundary";
 import { PageEditor, type PageEditorHandle } from "../features/page-editor/components/page-editor";
 import { TOOLBAR_ID } from "../features/page-editor/toolbar-height";
 import { usePageTitle } from "../features/page-title/use-page-title";
 import {
-  downloadText,
   profileLimitOf,
   statusOf,
   validationMessages,
@@ -87,6 +87,7 @@ export function ProfileEditorPage() {
 
 function ProfileEditor({ id }: { id: string }) {
   const { tr } = useProfileT();
+  const { saveFile } = useSaveFile();
   const navigate = useNavigate();
   const importResume = useResumeImport();
   const { offerPlans } = usePlanOffer();
@@ -319,7 +320,7 @@ function ProfileEditor({ id }: { id: string }) {
 
   const onExport = async () => {
     const { fileName, text } = resumeFile(title || profile?.title || "", await withCompactPhoto(content));
-    downloadText(fileName, text);
+    saveFile({ name: fileName, blob: new Blob([text], { type: "application/json" }) });
   };
 
   const show = (view: "form" | "page", next: SectionId) => {

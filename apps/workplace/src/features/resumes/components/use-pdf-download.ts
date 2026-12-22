@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { notifications } from "@mantine/notifications";
-import { downloadBlob } from "../../profile-data/api";
+import { useSaveFile } from "../../downloads/save-file-context";
 import { reportError } from "../../error-reports/report-error";
 import { usePlanOffer } from "../../plans/offer-context";
 import { useProfileT } from "../../profile-data/i18n";
@@ -16,6 +16,7 @@ const SLOW_AFTER_MS = 3_000;
 export function usePdfDownload() {
   const { tr, locale } = useProfileT();
   const { offerPlans } = usePlanOffer();
+  const { saveFile } = useSaveFile();
   const [printing, setPrinting] = useState(false);
   const [allowance, setAllowance] = useState<PrintAllowance>();
 
@@ -40,7 +41,8 @@ export function usePdfDownload() {
       });
     }, SLOW_AFTER_MS);
     try {
-      downloadBlob(fileName, await printResume(request));
+      const { pdf, open } = await printResume(request);
+      saveFile({ name: fileName, blob: pdf, open });
     } catch (error) {
       const failure = printFailureOf(error);
       if (failure) reportError(failure, "print");
