@@ -13,7 +13,10 @@ The only exception is translation files (locale dictionaries under `packages/i18
 - One task = one branch, created from up-to-date `main`: `git switch main && git pull && git switch -c <type>/<short-name>`.
   Types: `feat/`, `fix/`, `chore/`, `test/`, `docs/`.
 - Never commit or push to `main`. Changes reach `main` only through a pull request with green CI.
-- Small, focused commits with imperative messages (`add template CRUD`, not `fixes`).
+- Split a PR into commits by kind, so each can be reviewed alone: code with its tests, generated code, translations,
+  infrastructure (compose, nginx, `deploy/`, CI, `.env.example`), docs (`AGENTS.md`, `README.md`, `docs/`). Skip empty
+  kinds; a PR of a few files stays one commit. Split by whole files, never by hunks, and run the checks once, before
+  the first commit. Fixes after a review go in one commit. Messages are imperative (`add template CRUD`, not `fixes`).
 - Before opening a PR, rebase on `origin/main` if it moved.
 - Open PRs with `gh pr create`, filling in `.github/pull_request_template.md`.
 
