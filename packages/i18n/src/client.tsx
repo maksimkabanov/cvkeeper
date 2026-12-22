@@ -1,18 +1,7 @@
 "use client";
 
-import React, {
-  createContext,
-  useContext,
-  useState,
-  useEffect,
-  useCallback,
-} from "react";
-import {
-  defaultLocale,
-  isLocale,
-  getNestedTranslation,
-  type Locale,
-} from "./core";
+import React, { createContext, useCallback, useContext, useState } from "react";
+import { defaultLocale, getNestedTranslation, type Locale } from "./core";
 
 type TranslationDictionary = Record<string, any>;
 
@@ -24,85 +13,27 @@ type I18nContextType = {
 
 const I18nContext = createContext<I18nContextType | null>(null);
 
-function getLocaleFromUrl(): Locale | null {
-  if (typeof window === "undefined") return null;
-  const segments = window.location.pathname.split("/").filter(Boolean);
-  const found = segments.find(isLocale);
-  return found && isLocale(found) ? found : null;
-}
-
-function resolveLocale(initialLocale?: string): Locale {
-  const urlLocale = getLocaleFromUrl();
-  if (urlLocale) return urlLocale;
-  if (initialLocale && isLocale(initialLocale)) return initialLocale;
-  return defaultLocale;
-}
-
 export function I18nProvider({
   children,
   initialLocale,
   resources,
-  basePath = "",
-  onNavigate,
+  onLocaleChange,
 }: {
   children: React.ReactNode;
-  initialLocale?: Locale;
+  initialLocale: Locale;
   resources: Record<Locale, TranslationDictionary>;
-  basePath?: string; // Например, "/workplace" для SPA
-  /** Opens the address of another language instead of switching in place. */
-  onNavigate?: (newPath: string, newLocale: Locale) => void;
+  /** A person chose another language: the host remembers it. */
+  onLocaleChange?: (locale: Locale) => void;
 }) {
-  const [locale, setLocaleState] = useState<Locale>(() =>
-    resolveLocale(initialLocale),
-  );
-
-  // Синхронизация, если initialLocale обновился сверху (например, при навигации в Next.js)
-  useEffect(() => {
-    if (initialLocale && isLocale(initialLocale) && initialLocale !== locale) {
-      setLocaleState(initialLocale);
-    }
-  }, [initialLocale, locale]);
-
-  useEffect(() => {
-    const handlePopState = () => {
-      const urlLocale = getLocaleFromUrl();
-      if (urlLocale) setLocaleState(urlLocale);
-    };
-    window.addEventListener("popstate", handlePopState);
-    return () => window.removeEventListener("popstate", handlePopState);
-  }, []);
+  const [locale, setLocaleState] = useState(initialLocale);
 
   const setLocale = useCallback(
     (newLocale: Locale) => {
-      if (!isLocale(newLocale) || newLocale === locale) return;
-
-      // With `onNavigate` the host decides: until it moves, nothing changes
-      if (!onNavigate) setLocaleState(newLocale);
-
-      if (typeof window !== "undefined") {
-        const cleanBase = basePath.replace(/^\/|\/$/g, "");
-        const segments = window.location.pathname.split("/").filter(Boolean);
-        const existingLocaleIndex = segments.findIndex(isLocale);
-
-        if (existingLocaleIndex !== -1) {
-          segments[existingLocaleIndex] = newLocale;
-        } else if (cleanBase && segments[0] === cleanBase) {
-          segments.splice(1, 0, newLocale);
-        } else {
-          segments.unshift(newLocale);
-        }
-
-        const newPath = "/" + segments.join("/") + window.location.search;
-
-        if (onNavigate) {
-          onNavigate(newPath, newLocale);
-        } else {
-          window.history.pushState({}, "", newPath);
-          window.dispatchEvent(new Event("localeChange"));
-        }
-      }
+      // First the host: what loads again for the new language must already be asked for in it
+      onLocaleChange?.(newLocale);
+      setLocaleState(newLocale);
     },
-    [locale, basePath, onNavigate],
+    [onLocaleChange],
   );
 
   const t = useCallback(

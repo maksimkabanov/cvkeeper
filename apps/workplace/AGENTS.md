@@ -46,8 +46,13 @@ holds only what is easy to break without noticing; how a feature works is in the
 
 - `linkPreview` of `src/locales/*.json` equals `meta.home` of `apps/web/locales/*.json`: change both together.
 - A new language also needs an entry in `PAGES` of `localized-pages.ts` and in the `map` of `nginx.conf`.
-- `sendInterfaceLanguage` (`main.tsx`) sets `Accept-Language` of every axios request to the language of the interface:
-  `auth` writes its emails in it.
+- Addresses of the app name no language, so a shared link opens in the language of its reader: the choice in the
+  `LANGUAGE` cookie, shared with the site, then the browser's (`src/language.ts`). `/ru/workplace/...` still works, as the
+  site links so and old links exist: `openInterface` takes the language out of the address, and saves it only when
+  nothing was chosen yet.
+- The language changes in place, without a reload: a text kept in state, not made while rendering, stays in the old one.
+- `applyLanguage` sets `Accept-Language` of every axios request to the language of the interface: `auth` writes its
+  emails in it.
 - Icons are files of `apps/web`. After changing one, raise `ICONS_VERSION` in `localized-pages.ts`.
 
 ## Forms and saving

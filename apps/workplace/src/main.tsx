@@ -9,7 +9,7 @@ import { installRefreshOnUnauthorized } from "@repo/api-client/refresh-on-unauth
 import App from "./App";
 import { installErrorReports, rootErrorOptions } from "./features/error-reports/install-error-reports";
 import { ErrorPage } from "./pages/error";
-import { sendInterfaceLanguage } from "./request-language";
+import { applyLanguage, chooseLanguage, openInterface } from "./language";
 import { theme } from "./theme";
 import "./index.css";
 
@@ -27,26 +27,15 @@ installErrorReports();
 // Access tokens live 15 minutes: renew them via the refresh cookie on 401.
 installRefreshOnUnauthorized();
 
-// Emails come in the language of the interface.
-sendInterfaceLanguage();
-
-const getBasename = () => {
-  const pathname = window.location.pathname;
-  const match = pathname.match(
-    /^(\/[a-zA-Z]{2,3}(?:-[a-zA-Z]{2,3})?)?\/workplace/i,
-  );
-  return match ? match[0] : "/workplace";
-};
+// Before the router: it takes the language out of the address.
+const locale = openInterface(window);
+applyLanguage(locale);
 
 // A data router: only this kind can hold back a navigation (`useUnsavedChanges`).
 const router = createBrowserRouter([{ path: "*", element: <App />, errorElement: <ErrorPage /> }], {
-  basename: getBasename(),
+  basename: "/workplace",
   future: { v7_relativeSplatPath: true },
 });
-
-// The locale is part of the router's basename, so another language is another
-// document. The browser then asks about unsaved changes itself (`beforeunload`).
-const openInLanguage = (path: string) => window.location.assign(path);
 
 ReactDOM.createRoot(document.getElementById("root")!, rootErrorOptions).render(
   <React.StrictMode>
@@ -54,7 +43,7 @@ ReactDOM.createRoot(document.getElementById("root")!, rootErrorOptions).render(
       <ModalsProvider>
         {/* Above the feedback button, which is in the same corner */}
         <Notifications position="bottom-right" styles={{ root: { marginBottom: 56 } }} />
-        <I18nProvider resources={resources} onNavigate={openInLanguage}>
+        <I18nProvider resources={resources} initialLocale={locale} onLocaleChange={chooseLanguage}>
           <RouterProvider router={router} future={{ v7_startTransition: true }} />
         </I18nProvider>
       </ModalsProvider>

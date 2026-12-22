@@ -15,6 +15,7 @@ import {
   type AuthSubmitResult,
   type ResetPasswordData,
 } from "@repo/ui/components/auth-card";
+import { LanguageSelector } from "@repo/ui/components/language-selector";
 import { useTranslation } from "@repo/i18n";
 import {
   SignupCaptcha,
@@ -276,23 +277,28 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
     }
     const page = authPage ?? "login";
     return (
-      <div className="flex min-h-screen items-center justify-center bg-muted/30 p-4">
+      <div className="flex min-h-screen flex-col items-center gap-4 bg-muted/30 p-4">
         <AuthPageTitle page={page} />
-        <AuthCard
-          onSubmit={handleAuthSubmit}
-          onVerifyEmail={handleVerifyEmail}
-          onResendCode={handleResendCode}
-          onForgotPassword={handleForgotPassword}
-          onResetPassword={handleResetPassword}
-          homeUrl="/"
-          page={page}
-          onPageChange={(next) =>
-            navigate(AUTH_PATHS[next], {
-              state: { from: destinationOf(location) },
-            })
-          }
-          captcha={<SignupCaptcha ref={captcha} />}
-        />
+        <div className="self-end">
+          <LanguageSelector label={t("account.language.title")} />
+        </div>
+        <div className="my-auto flex w-full justify-center">
+          <AuthCard
+            onSubmit={handleAuthSubmit}
+            onVerifyEmail={handleVerifyEmail}
+            onResendCode={handleResendCode}
+            onForgotPassword={handleForgotPassword}
+            onResetPassword={handleResetPassword}
+            homeUrl="/"
+            page={page}
+            onPageChange={(next) =>
+              navigate(AUTH_PATHS[next], {
+                state: { from: destinationOf(location) },
+              })
+            }
+            captcha={<SignupCaptcha ref={captcha} />}
+          />
+        </div>
       </div>
     );
   }

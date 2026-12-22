@@ -1,8 +1,8 @@
 import { defaultLocale, isLocale, type Locale } from "./core";
 
 /**
- * The cookie with the language a person chose. Only that choice writes it: a page that is merely opened, or loaded
- * ahead by a link, must not. The privacy policy names the cookie and its lifetime.
+ * The cookie with the language a person chose. A page of the site that is merely opened, or loaded ahead by a
+ * link, must not write it. The privacy policy names the cookie and its lifetime.
  */
 export const LANGUAGE_COOKIE = "LANGUAGE";
 const ONE_YEAR = 365 * 24 * 60 * 60;
