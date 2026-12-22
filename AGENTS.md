@@ -11,8 +11,9 @@ This file holds what applies to the whole repository. Rules of one app or packag
 
 Put a new rule in the nearest file that covers every place it applies to.
 
-The `README.md` of the root and of an app are for people: what it does, why it is built this way and what it costs. When
-a change makes one of their statements untrue, correct it in the same PR; rules stay in `AGENTS.md`.
+The `README.md` files are for people who see the project for the first time, so they stay short: what it does, what is
+interesting and links. The details are in `docs/` (`architecture.md`, `development.md`, `api.md`, `auth.md`). When a change
+makes a statement of either untrue, correct it in the same PR; rules stay in `AGENTS.md`.
 
 Planned features, their order and the decisions already made are in [`docs/roadmap.md`](docs/roadmap.md); read the
 item a task belongs to before planning it, and update the roadmap when a decision changes.
@@ -102,8 +103,8 @@ This repository (`cvkeeper`) is a Turborepo monorepo managed with `pnpm`.
   transaction that deletes the account and repeats it until the service confirms (`AccountDeliveryService`, today for
   `api` only). The service deletes the data, keeps the user's id with `deletedAt`, and refuses (401) every write of a
   deleted user inside the transaction of that write (`UsersService.lockActive` in `api`): an access token stays valid
-  for up to 15 minutes after the deletion. A new such service needs all of this, and a line in the README section "How
-  the services talk".
+  for up to 15 minutes after the deletion. A new such service needs all of this, and a line in "How the
+  services talk" of `docs/architecture.md`.
 - A token for one purpose between services carries an `aud` claim (`ACCOUNT_DELETION_AUDIENCE` in `@repo/common-auth`);
   access tokens have none, and `CommonJwtStrategy` rejects a token that has one.
 

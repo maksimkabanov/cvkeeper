@@ -1,7 +1,7 @@
 # apps/auth
 
 NestJS auth service with Prisma (port 3001), the only one that issues tokens. How sign-in works and why is in
-[`README.md`](README.md); this file holds what a change must not break. Key handling is in the root `AGENTS.md`.
+[`docs/auth.md`](../../docs/auth.md); this file holds what a change must not break. Key handling is in the root `AGENTS.md`.
 
 ## Layout
 

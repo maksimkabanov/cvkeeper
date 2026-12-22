@@ -3,7 +3,7 @@
 Turns resume data and a template into an HTML document laid out on A4 pages, and prints it to PDF. NestJS, Handlebars,
 headless Chromium. It has no database: every request brings its data.
 
-## From data to PDF
+## How it works
 
 ```mermaid
 flowchart LR
@@ -16,7 +16,7 @@ flowchart LR
 
 The preview and the PDF are the same document, so they have the same pages.
 
-## Behaviour worth knowing
+## Highlights
 
 - **Signed-in users only.** The preview, the template list and the sample need an access token, verified with
   the public key the same way as in `api`; only the font files are public, as the sandboxed preview loads them without

@@ -1,7 +1,7 @@
 # apps/api
 
 NestJS core API with Prisma (port 3002). Repository-wide rules are in the root `AGENTS.md`. This file holds only what is
-easy to break without noticing; how a feature works is in `README.md` and the comments of the code.
+easy to break without noticing; how a feature works is in `docs/api.md` and the comments of the code.
 
 ## Adding an entity
 
