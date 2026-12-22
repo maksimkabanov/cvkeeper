@@ -21,6 +21,8 @@ The only exception is translation files (locale dictionaries under `packages/i18
   into PRs that each work on their own, already in the plan; when it cannot be split, say why in the PR.
 - Before opening a PR, rebase on `origin/main` if it moved.
 - Open PRs with `gh pr create`, filling in `.github/pull_request_template.md`.
+- When a task is done, commit, push and open its PR without asking. Where the app offers Auto-fix for a PR, turn it on.
+  Merging is up to the owner.
 
 ## Definition of done
 
