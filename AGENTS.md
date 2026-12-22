@@ -18,8 +18,9 @@ The `README.md` files are for people who see the project for the first time, so 
 interesting and links. The details are in `docs/` (`architecture.md`, `development.md`, `api.md`, `auth.md`). When a change
 makes a statement of either untrue, correct it in the same PR; rules stay in `AGENTS.md`.
 
-Planned features, their order and the decisions already made are in [`docs/roadmap.md`](docs/roadmap.md); read the
-item a task belongs to before planning it, and update the roadmap when a decision changes.
+Planned features, their order and the decisions already made are in [`docs/roadmap.md`](docs/roadmap.md), with a file
+for each item in `docs/roadmap/`. Before planning a task read that file and only the item the task belongs to, and update
+them when a decision changes. When an item is finished, delete its file and its lines in the plan.
 
 ## Project Architecture Overview
 
