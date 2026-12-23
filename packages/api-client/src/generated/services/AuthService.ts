@@ -582,6 +582,28 @@ export class AuthService {
         });
     }
     /**
+     * Start the limits over time of an account anew
+     * Prints and files read into a profile. Not the number of profiles, nor the limits of emails and feedback.
+     * @param id
+     * @returns void
+     * @throws ApiError
+     */
+    public static authControllerAdminResetLimits(
+        id: string,
+    ): CancelablePromise<void> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/auth/admin/users/{id}/reset-limits',
+            path: {
+                'id': id,
+            },
+            errors: {
+                403: `The account is not an admin`,
+                404: `No such account`,
+            },
+        });
+    }
+    /**
      * Requests for paid plans, newest first
      * @param limit Most items to return
      * @param cursor `nextCursor` of the previous page; omit for the first page
