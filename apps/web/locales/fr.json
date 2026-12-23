@@ -470,7 +470,7 @@
         "title": "Ce que nous conservons",
         "paragraphs": [],
         "items": [
-          "Compte : votre nom, votre adresse e-mail, si elle est confirmée et la langue de l’application. De votre mot de passe, seulement une empreinte (hash).",
+          "Compte : votre nom, votre adresse e-mail, si elle est confirmée, la langue de l’application et si nous lui avons interdit de partager des CV. De votre mot de passe, seulement une empreinte (hash).",
           "Profils et CV : tout ce que vous saisissez ou importez, comme vos coordonnées, votre photo, votre parcours professionnel et votre formation, les réglages de vos CV, ainsi que votre dernière façon d’organiser la liste des profils et d’imprimer. Un PDF que vous importez n’est conservé que jusqu’à sa lecture ; son nom et le texte qui en est extrait, jusqu’à ce que vous les enregistriez dans un profil ou les supprimiez. Quand vous imprimez un CV, une copie en est conservée jusqu’à l’impression, et le PDF terminé pendant environ une heure.",
           "Sessions de connexion et codes à usage unique envoyés par e-mail, sous forme d’empreintes avec leurs dates. Pendant un changement d’adresse e-mail, la nouvelle adresse est conservée avec son code.",
           "Demandes de formule payante, si vous en laissez une : la formule, le prix affiché, la date et si vous veniez d’une limite ou de la page Compte.",
@@ -547,7 +547,7 @@
         ],
         "items": [
           "Les sauvegardes, où les données supprimées restent jusqu’à 6 mois, le temps qu’elles expirent. Nous ne les utilisons que pour rétablir le service après une panne.",
-          "L’identifiant technique du compte supprimé, sans votre nom ni votre adresse e-mail, pour que le compte ne soit pas recréé et qu’il soit de nouveau supprimé si une sauvegarde est restaurée. Avec lui restent les compteurs des limites que vous avez utilisées, comme le nombre de fichiers lus ce mois-ci ou de messages envoyés au cours du dernier jour, sans leur contenu.",
+          "L’identifiant technique du compte supprimé, sans votre nom ni votre adresse e-mail, pour que le compte ne soit pas recréé et qu’il soit de nouveau supprimé si une sauvegarde est restaurée. Avec lui restent les compteurs des limites que vous avez utilisées, comme le nombre de fichiers lus ce mois-ci ou de messages envoyés au cours du dernier jour, sans leur contenu. Si nous avons interdit au compte de partager des CV, cette marque est aussi conservée et passe à un nouveau compte de la même adresse e-mail, reconnu comme décrit ci-dessous.",
           "Pendant 30 jours, une empreinte à sens unique de votre adresse e-mail (un hash à clé, à partir duquel l’adresse ne peut pas être retrouvée). Si vous vous réinscrivez avec la même adresse, le nouveau compte reprend les limites déjà utilisées par le compte supprimé au lieu de repartir de zéro. Elle ne contient aucune donnée de l’ancien compte."
         ]
       },

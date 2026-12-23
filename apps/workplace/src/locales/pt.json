@@ -709,7 +709,16 @@
       "resetConfirm": "Redefinir",
       "resetCancel": "Cancelar",
       "resetDone": "Os limites de {email} foram redefinidos",
-      "resetFailed": "Não foi possível redefinir os limites. Tente novamente."
+      "resetFailed": "Não foi possível redefinir os limites. Tente novamente.",
+      "sharing": "Compartilhamento",
+      "blockSharing": "Bloquear",
+      "allowSharing": "Permitir",
+      "blocked": "bloqueado",
+      "blockTitle": "Bloquear o compartilhamento?",
+      "blockText": "Os links de currículos de {email} deixam de abrir e não é possível criar outros. Todo o resto funciona como antes.",
+      "blockDone": "{email} não pode mais compartilhar currículos",
+      "allowDone": "{email} pode compartilhar currículos de novo",
+      "sharingFailed": "Não foi possível alterar. Tente de novo."
     },
     "planRequests": {
       "title": "Pedidos de plano",

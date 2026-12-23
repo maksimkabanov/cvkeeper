@@ -709,7 +709,16 @@
       "resetConfirm": "Restablecer",
       "resetCancel": "Cancelar",
       "resetDone": "Los límites de {email} se han restablecido",
-      "resetFailed": "No se pudieron restablecer los límites. Inténtalo de nuevo."
+      "resetFailed": "No se pudieron restablecer los límites. Inténtalo de nuevo.",
+      "sharing": "Compartir",
+      "blockSharing": "Bloquear",
+      "allowSharing": "Permitir",
+      "blocked": "bloqueado",
+      "blockTitle": "¿Bloquear el uso compartido?",
+      "blockText": "Los enlaces a currículums de {email} dejan de abrirse y no se pueden crear otros. Todo lo demás funciona como antes.",
+      "blockDone": "{email} ya no puede compartir currículums",
+      "allowDone": "{email} puede volver a compartir currículums",
+      "sharingFailed": "No se pudo cambiar. Inténtalo de nuevo."
     },
     "planRequests": {
       "title": "Solicitudes de planes",
