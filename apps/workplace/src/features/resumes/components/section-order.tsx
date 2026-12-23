@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {
   closestCenter,
   DndContext,
@@ -14,12 +15,13 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { ActionIcon, Button, Group, Paper, Stack, Text } from "@mantine/core";
+import { ActionIcon, Badge, Button, Collapse, Group, Paper, Stack, Text } from "@mantine/core";
 import { GripVertical } from "lucide-react";
 import { useProfileT } from "../../profile-data/i18n";
 import { hasSection } from "../../profile-data/model/entries";
 import type { JsonResume } from "../../profile-data/model/types";
 import { isDefaultOrder, moveSection, type ResumeSection } from "../model/settings";
+import { FoldButton } from "./fold-button";
 
 const isShown = (content: JsonResume, section: ResumeSection): boolean =>
   section === "summary" ? Boolean(content.basics?.summary?.trim()) : hasSection(content, section);
@@ -27,6 +29,7 @@ const isShown = (content: JsonResume, section: ResumeSection): boolean =>
 /**
  * The sections the resume has, dragged into the order of the page. The order is
  * one for all resumes, so the sections this one lacks keep their places in it.
+ * Folded at first, when it only says whether the order was changed.
  */
 export function SectionOrder({
   order,
@@ -39,6 +42,7 @@ export function SectionOrder({
   onChange: (order: ResumeSection[] | undefined) => void;
 }) {
   const { tr } = useProfileT();
+  const [expanded, setExpanded] = useState(false);
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
@@ -54,37 +58,44 @@ export function SectionOrder({
   return (
     <div>
       <Group justify="space-between" gap="xs" mb={4}>
-        <Text size="sm" fw={500}>
+        <FoldButton expanded={expanded} onToggle={() => setExpanded(!expanded)}>
           {tr("resumeEditor.sectionOrder")}
-        </Text>
+        </FoldButton>
         {!isDefaultOrder(order) && (
-          <Button
-            variant="subtle"
-            color="gray"
-            size="compact-xs"
-            onClick={() => onChange(undefined)}
-          >
-            {tr("resumeEditor.sectionOrderReset")}
-          </Button>
+          <Group gap={4}>
+            <Badge size="sm" variant="light">
+              {tr("resumeEditor.sectionOrderChanged")}
+            </Badge>
+            <Button
+              variant="subtle"
+              color="gray"
+              size="compact-xs"
+              onClick={() => onChange(undefined)}
+            >
+              {tr("resumeEditor.sectionOrderReset")}
+            </Button>
+          </Group>
         )}
       </Group>
-      <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
-        <SortableContext items={sections} strategy={verticalListSortingStrategy}>
-          <Stack gap={4}>
-            {sections.map((section) => (
-              <SectionRow
-                key={section}
-                id={section}
-                title={tr(
-                  section === "summary"
-                    ? "profileEditor.fields.summary"
-                    : `profileEditor.sections.${section}.title`,
-                )}
-              />
-            ))}
-          </Stack>
-        </SortableContext>
-      </DndContext>
+      <Collapse expanded={expanded} keepMounted={false}>
+        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
+          <SortableContext items={sections} strategy={verticalListSortingStrategy}>
+            <Stack gap={4}>
+              {sections.map((section) => (
+                <SectionRow
+                  key={section}
+                  id={section}
+                  title={tr(
+                    section === "summary"
+                      ? "profileEditor.fields.summary"
+                      : `profileEditor.sections.${section}.title`,
+                  )}
+                />
+              ))}
+            </Stack>
+          </SortableContext>
+        </DndContext>
+      </Collapse>
     </div>
   );
 }
