@@ -48,24 +48,31 @@ describe('/api/shared-resumes/:code', () => {
   let hidden: string[] = [];
   let address = 0;
   let version = 0;
+  /** The version of the profile. */
+  let saved = 0;
   let closed = false;
 
   let restricted = false;
 
-  type Where = { code: string; updatedAt?: Date };
+  type Where = {
+    code: string;
+    updatedAt?: Date;
+    profileData?: { updatedAt: Date };
+  };
   const findUnique = jest.fn(({ where }: { where: Where }) => {
     const access =
       where.code === MEMBERS || restricted ? 'SIGNED_IN' : 'ANYONE';
     const exists =
       (where.code === MEMBERS || where.code.startsWith('open-')) &&
-      (where.updatedAt?.getTime() ?? version) === version;
+      (where.updatedAt?.getTime() ?? version) === version &&
+      (where.profileData?.updatedAt.getTime() ?? saved) === saved;
     return Promise.resolve(
       exists && !closed
         ? {
             access,
             hidden,
             updatedAt: new Date(version),
-            content: CONTENT,
+            profileData: { content: CONTENT, updatedAt: new Date(saved) },
             templateId: 'classic',
             settings: { language: 'es' },
           }
@@ -77,7 +84,10 @@ describe('/api/shared-resumes/:code', () => {
     process.env.JWT_PUBLIC_KEY = keys.publicKey;
     const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
       .overrideProvider(PrismaService)
-      .useValue({ resumeLink: { findUnique } })
+      .useValue({
+        resumeLink: { findUnique },
+        $transaction: (queries: Promise<unknown>[]) => Promise.all(queries),
+      })
       .compile();
     app = moduleRef.createNestApplication<NestExpressApplication>();
     configureApp(app as unknown as NestExpressApplication);
@@ -170,12 +180,15 @@ describe('/api/shared-resumes/:code', () => {
     },
   );
 
-  it('makes the page once for every version of a link', async () => {
+  it.each([
+    ['the link', () => (version += 1)],
+    ['the profile', () => (saved += 1)],
+  ])('makes the page once until %s changes', async (_what, change) => {
     await read(OPEN).expect(200);
     await read(OPEN).expect(200);
     expect(renderer).toHaveBeenCalledTimes(1);
 
-    version += 1;
+    change();
     renderer.mockResolvedValue(new Response('<html>Jane Doe</html>'));
     const response = await read(OPEN).expect(200);
     expect(response.body).toEqual({ html: '<html>Jane Doe</html>' });
@@ -197,7 +210,11 @@ describe('/api/shared-resumes/:code', () => {
 
   it('never shows a stranger what was closed to them while they asked', async () => {
     findUnique.mockImplementationOnce(() => {
-      const before = { access: 'ANYONE', updatedAt: new Date(version) };
+      const before = {
+        access: 'ANYONE',
+        updatedAt: new Date(version),
+        profileData: { updatedAt: new Date(saved) },
+      };
       version += 1;
       restricted = true;
       return Promise.resolve(before as never);

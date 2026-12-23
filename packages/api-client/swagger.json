@@ -3100,7 +3100,7 @@
     },
     "/api/resume-links": {
       "post": {
-        "description": "Readers see a copy of the profile taken now; `POST /:id/publish` renews it.",
+        "description": "Readers see the profile as it was last saved, without the hidden parts.",
         "operationId": "ResumeLinksController_create",
         "parameters": [],
         "requestBody": {
@@ -3349,15 +3349,6 @@
                       "type": "string",
                       "description": "Title the profile has now"
                     },
-                    "publishedAt": {
-                      "type": "string",
-                      "format": "date-time",
-                      "description": "When the copy that readers see was taken"
-                    },
-                    "outdated": {
-                      "type": "boolean",
-                      "description": "Whether the profile differs from what readers see"
-                    },
                     "createdAt": {
                       "type": "string",
                       "format": "date-time"
@@ -3376,8 +3367,6 @@
                     "settings",
                     "profileDataId",
                     "profileDataTitle",
-                    "publishedAt",
-                    "outdated",
                     "createdAt",
                     "updatedAt"
                   ]
@@ -3601,15 +3590,6 @@
                             "type": "string",
                             "description": "Title the profile has now"
                           },
-                          "publishedAt": {
-                            "type": "string",
-                            "format": "date-time",
-                            "description": "When the copy that readers see was taken"
-                          },
-                          "outdated": {
-                            "type": "boolean",
-                            "description": "Whether the profile differs from what readers see"
-                          },
                           "createdAt": {
                             "type": "string",
                             "format": "date-time"
@@ -3628,8 +3608,6 @@
                           "settings",
                           "profileDataId",
                           "profileDataTitle",
-                          "publishedAt",
-                          "outdated",
                           "createdAt",
                           "updatedAt"
                         ]
@@ -3914,15 +3892,6 @@
                       "type": "string",
                       "description": "Title the profile has now"
                     },
-                    "publishedAt": {
-                      "type": "string",
-                      "format": "date-time",
-                      "description": "When the copy that readers see was taken"
-                    },
-                    "outdated": {
-                      "type": "boolean",
-                      "description": "Whether the profile differs from what readers see"
-                    },
                     "createdAt": {
                       "type": "string",
                       "format": "date-time"
@@ -3941,8 +3910,6 @@
                     "settings",
                     "profileDataId",
                     "profileDataTitle",
-                    "publishedAt",
-                    "outdated",
                     "createdAt",
                     "updatedAt"
                   ]
@@ -3993,190 +3960,6 @@
           }
         ],
         "summary": "Close a link for good",
-        "tags": [
-          "resume-links"
-        ]
-      }
-    },
-    "/api/resume-links/{id}/publish": {
-      "post": {
-        "operationId": "ResumeLinksController_publish",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "id": {
-                      "type": "string"
-                    },
-                    "code": {
-                      "type": "string",
-                      "description": "The secret part of the address of the page"
-                    },
-                    "access": {
-                      "type": "string",
-                      "enum": [
-                        "ANYONE",
-                        "SIGNED_IN"
-                      ]
-                    },
-                    "hidden": {
-                      "type": "array",
-                      "items": {
-                        "type": "string",
-                        "enum": [
-                          "phone",
-                          "email",
-                          "photo",
-                          "references"
-                        ]
-                      }
-                    },
-                    "templateId": {
-                      "type": "string",
-                      "example": "classic"
-                    },
-                    "settings": {
-                      "type": "object",
-                      "properties": {
-                        "tagStyle": {
-                          "type": "string",
-                          "enum": [
-                            "plain",
-                            "pill"
-                          ]
-                        },
-                        "accentColor": {
-                          "type": "string",
-                          "example": "#1f2937",
-                          "pattern": "^#[0-9a-fA-F]{6}$"
-                        },
-                        "showPhoto": {
-                          "type": "boolean"
-                        },
-                        "showSkillLevel": {
-                          "type": "boolean",
-                          "description": "Show the level of each skill after its name"
-                        },
-                        "showDuration": {
-                          "type": "boolean",
-                          "description": "Show how long each job and separate project lasted after its dates"
-                        },
-                        "smartPageBreaks": {
-                          "type": "boolean",
-                          "default": true,
-                          "description": "Keep paragraphs, entries and headings together across pages; when off, the content runs on to the next page like plain text"
-                        },
-                        "font": {
-                          "type": "string",
-                          "enum": [
-                            "arial",
-                            "times",
-                            "roboto",
-                            "inter"
-                          ],
-                          "description": "Font of the whole page"
-                        },
-                        "sectionOrder": {
-                          "type": "array",
-                          "description": "Sections from top to bottom; those left out follow in the default order",
-                          "items": {
-                            "type": "string",
-                            "enum": [
-                              "summary",
-                              "skills",
-                              "work",
-                              "projects",
-                              "education",
-                              "volunteer",
-                              "certificates",
-                              "awards",
-                              "publications",
-                              "interests",
-                              "references",
-                              "languages"
-                            ]
-                          }
-                        },
-                        "language": {
-                          "type": "string",
-                          "enum": [
-                            "en",
-                            "es",
-                            "fr",
-                            "pt",
-                            "ru"
-                          ],
-                          "description": "Language of headings, dates and durations"
-                        }
-                      }
-                    },
-                    "profileDataId": {
-                      "type": "string"
-                    },
-                    "profileDataTitle": {
-                      "type": "string",
-                      "description": "Title the profile has now"
-                    },
-                    "publishedAt": {
-                      "type": "string",
-                      "format": "date-time",
-                      "description": "When the copy that readers see was taken"
-                    },
-                    "outdated": {
-                      "type": "boolean",
-                      "description": "Whether the profile differs from what readers see"
-                    },
-                    "createdAt": {
-                      "type": "string",
-                      "format": "date-time"
-                    },
-                    "updatedAt": {
-                      "type": "string",
-                      "format": "date-time"
-                    }
-                  },
-                  "required": [
-                    "id",
-                    "code",
-                    "access",
-                    "hidden",
-                    "templateId",
-                    "settings",
-                    "profileDataId",
-                    "profileDataTitle",
-                    "publishedAt",
-                    "outdated",
-                    "createdAt",
-                    "updatedAt"
-                  ]
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Link not found"
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Show readers the profile as it is now",
         "tags": [
           "resume-links"
         ]
