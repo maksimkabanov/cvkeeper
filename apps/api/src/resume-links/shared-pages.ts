@@ -23,8 +23,9 @@ type KeptPage = { html: string; expiry: NodeJS.Timeout };
 
 /**
  * Pages of shared resumes in the memory of this process, so a link opened many
- * times costs the renderer one page. The key must name the version of the link,
- * and the caller checks on every request that the reader may still see it.
+ * times costs the renderer one page. The key must name the versions of the link
+ * and its profile, and the caller checks on every request that the reader may
+ * still see it.
  */
 @Injectable()
 export class SharedPages {

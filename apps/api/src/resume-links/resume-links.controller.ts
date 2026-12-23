@@ -39,7 +39,7 @@ export class ResumeLinksController {
   @ApiOperation({
     summary: 'Share a profile as a resume by a link',
     description:
-      'Readers see a copy of the profile taken now; `POST /:id/publish` renews it.',
+      'Readers see the profile as it was last saved, without the hidden parts.',
   })
   @ApiResponse({ status: 201, type: ResumeLinkDto })
   @ApiResponse({
@@ -81,18 +81,6 @@ export class ResumeLinksController {
     @Body() dto: UpdateResumeLinkDto,
   ): Promise<ResumeLinkDto> {
     return this.links.update(id, userId, dto);
-  }
-
-  @Post(':id/publish')
-  @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Show readers the profile as it is now' })
-  @ApiResponse({ status: 200, type: ResumeLinkDto })
-  @ApiResponse({ status: 404, description: 'Link not found' })
-  publish(
-    @CurrentUserId() userId: string,
-    @Param('id') id: string,
-  ): Promise<ResumeLinkDto> {
-    return this.links.publish(id, userId);
   }
 
   @Delete(':id')
