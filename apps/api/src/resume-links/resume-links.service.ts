@@ -17,8 +17,7 @@ import {
 } from '../pagination/pagination';
 import { RendererClient, RendererRefusal } from '../prints/renderer-client';
 import { PrismaService } from '../prisma.service';
-import type { ResumeSettingsDto } from '../resumes/dto/resume-settings.dto';
-import { settingsToJson } from '../resumes/resumes.service';
+import type { ResumeSettingsDto } from '../resume-settings/resume-settings.dto';
 import { UsersService } from '../users/users.service';
 import {
   CreateResumeLinkDto,
@@ -30,6 +29,10 @@ import { HIDDEN_BY_DEFAULT, type HideablePart } from './hidden-parts';
 
 /** 128 random bits: the address is the only key to a resume open to anyone. */
 const newCode = () => randomBytes(16).toString('base64url');
+
+/** The validated settings as plain JSON with only the given fields. */
+const settingsToJson = (settings: ResumeSettingsDto = {}) =>
+  JSON.parse(JSON.stringify(settings)) as Prisma.InputJsonObject;
 
 const SHOWN = {
   id: true,

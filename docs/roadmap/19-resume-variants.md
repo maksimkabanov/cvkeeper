@@ -1,6 +1,6 @@
 # 19. Resume variants
 
-**Postponed.** Saved resumes had only a template and settings, so they are being removed: a variant gets a table of its
+**Postponed.** Saved resumes had only a template and settings, so they were removed: a variant gets a table of its
 own. Until then a copy of the profile serves another role. Item 21 does not wait for it.
 
 To aim a resume at another role, a user copies the profile today, and a new phone number has to be changed in every

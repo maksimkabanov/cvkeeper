@@ -18,7 +18,6 @@ import { ResumeLinksService } from '../src/resume-links/resume-links.service';
 import { SharedPages } from '../src/resume-links/shared-pages';
 import { OpenLinks } from '../src/resume-links/open-links';
 import { SharedResumesService } from '../src/resume-links/shared-resumes.service';
-import { ResumesService } from '../src/resumes/resumes.service';
 import { UsersModule } from '../src/users/users.module';
 import { UsersService } from '../src/users/users.service';
 
@@ -33,20 +32,27 @@ describe('records of a user (e2e)', () => {
   let close: () => Promise<void>;
   let prisma: PrismaService;
   let profiles: ProfileDataService;
-  let resumes: ResumesService;
   let users: UsersService;
   let links: ResumeLinksService;
   let shared: SharedResumesService;
 
   const addProfile = (owner = userId) =>
     profiles.create(owner, { title: 'CV', content: {} });
+  /**
+   * A row of the table "Resume", which no code uses any more. It stays for one
+   * release, as the previous one still reads it during the deploy.
+   */
   const addResume = async (owner = userId) => {
     const { id } = await addProfile(owner);
-    return resumes.create(owner, {
-      title: 'Resume',
-      profileDataId: id,
-      templateId: 'classic',
-    });
+    await prisma.$executeRaw`
+      INSERT INTO "Resume" ("id", "title", "profileDataId", "templateId", "createdById", "updatedAt")
+      VALUES (${`resume-of-${id}`}, 'Resume', ${id}, 'classic', ${owner}, now())`;
+    return id;
+  };
+  const countResumes = async (owner: string) => {
+    const [{ count }] = await prisma.$queryRaw<[{ count: number }]>`
+      SELECT count(*)::int AS count FROM "Resume" WHERE "createdById" = ${owner}`;
+    return count;
   };
 
   const addLink = async (owner = userId) => {
@@ -66,7 +72,6 @@ describe('records of a user (e2e)', () => {
       imports: [PrismaModule, EntitlementsModule, UsersModule],
       providers: [
         ProfileDataService,
-        ResumesService,
         ResumeLinksService,
         OpenLinks,
         SharedResumesService,
@@ -80,7 +85,6 @@ describe('records of a user (e2e)', () => {
     close = () => moduleRef.close();
     prisma = moduleRef.get(PrismaService);
     profiles = moduleRef.get(ProfileDataService);
-    resumes = moduleRef.get(ResumesService);
     users = moduleRef.get(UsersService);
     links = moduleRef.get(ResumeLinksService);
     shared = moduleRef.get(SharedResumesService);
@@ -94,7 +98,6 @@ describe('records of a user (e2e)', () => {
 
   afterAll(async () => {
     const createdById = { startsWith: run };
-    await prisma.resume.deleteMany({ where: { createdById } });
     await prisma.resumeLink.deleteMany({ where: { createdById } });
     await prisma.profileData.deleteMany({ where: { createdById } });
     await prisma.job.deleteMany({ where: { createdById } });
@@ -132,18 +135,16 @@ describe('records of a user (e2e)', () => {
     });
 
     it('deletes a profile with its resumes and no others', async () => {
-      const { id, profileDataId } = await addResume();
+      const id = await addResume();
       const other = await addResume();
 
-      await profiles.remove(profileDataId, userId);
+      await profiles.remove(id, userId);
 
-      await expect(profiles.findOne(profileDataId, userId)).rejects.toThrow(
+      await expect(profiles.findOne(id, userId)).rejects.toThrow(
         NotFoundException,
       );
-      await expect(resumes.findOne(id, userId)).rejects.toThrow(
-        NotFoundException,
-      );
-      await expect(resumes.findOne(other.id, userId)).resolves.toEqual(other);
+      await expect(profiles.findOne(other, userId)).resolves.toBeDefined();
+      await expect(countResumes(userId)).resolves.toBe(1);
     });
 
     it('takes no cursor of a list in another order', async () => {
@@ -157,26 +158,30 @@ describe('records of a user (e2e)', () => {
     });
   });
 
-  describe('resumes', () => {
-    it('lists every resume of the user once, the latest change first', async () => {
+  describe('links to resumes', () => {
+    it('lists every link of the user once, the latest change first', async () => {
       const { id: profileDataId } = await addProfile();
       const days = [1, 3, 2, 3, 3];
-      await prisma.resume.createMany({
+      await prisma.resumeLink.createMany({
         data: days.map((day, index) => ({
           id: `${userId}-${index}`,
-          title: 'Resume',
+          code: `${userId}-${index}`,
+          access: 'ANYONE',
           profileDataId,
           templateId: 'classic',
           createdById: userId,
           updatedAt: new Date(Date.UTC(2026, 0, day)),
         })),
       });
-      await addResume(`${userId}-other`);
+      await addLink(`${userId}-other`);
 
       const ids: string[] = [];
       let cursor: string | undefined;
       do {
-        const page = await resumes.findPage(userId, { limit: 2, cursor });
+        const page = await links.findPage(accountOf(userId), {
+          limit: 2,
+          cursor,
+        });
         ids.push(...page.items.map(({ id }) => id));
         cursor = page.nextCursor ?? undefined;
       } while (cursor !== undefined && ids.length <= days.length);
@@ -184,9 +189,7 @@ describe('records of a user (e2e)', () => {
       // Of the same moment: by id, so that no page skips or repeats one
       expect(ids).toEqual([4, 3, 1, 2, 0].map((index) => `${userId}-${index}`));
     });
-  });
 
-  describe('links to resumes', () => {
     it('shows readers the profile as it was last saved', async () => {
       const { id, code, profileDataId } = await addLink();
       const readerSees = async () => {
@@ -386,7 +389,7 @@ describe('records of a user (e2e)', () => {
         });
       }
       const left = async (owner: string) => ({
-        resumes: await prisma.resume.count({ where: { createdById: owner } }),
+        resumes: await countResumes(owner),
         profiles: await prisma.profileData.count({
           where: { createdById: owner },
         }),

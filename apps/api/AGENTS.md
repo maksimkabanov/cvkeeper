@@ -46,7 +46,7 @@ and left out of Swagger.
   Alphabetical order uses the collation `natural_order`, which matches `Intl.Collator("en", { numeric: true })`.
 - Keep the parameters of `summaryQuery` in their order: the fake of the HTTP test reads them by position.
 
-## Resumes
+## Settings of a template
 
 - `ResumeSettingsDto` has the same rules as the renderer's `RenderSettingsDto`: change both together.
 - Templates live in the renderer only; `templateId` is not checked here.
@@ -132,7 +132,7 @@ After changing a DTO or a controller run `pnpm api:generate`: the workplace read
 - Nested request DTOs need `@ValidateNested()` + `@Type(() => Dto)`, or their fields are not checked.
 - Write a lazy Swagger type as `type: () => Dto` inline: any other function name breaks `pnpm api:generate`.
 - Do not use the generated `*_relations.ts` as response types: circular relations break it too.
-- Type a JSON column in a response by extending the generated DTO with `OmitType` (see `ResumeDto.settings`).
+- Type a JSON column in a response with a DTO of its own (as `ResumeLinkDto.settings`): the generated one says `object`.
 - `prisma generate` does not delete the DTO files of removed models: delete them by hand.
 
 ## Tests

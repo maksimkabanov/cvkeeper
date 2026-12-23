@@ -15,7 +15,8 @@ import { SharedPrintQueue } from './shared-print-queue';
 
 /**
  * What a reader of a link gets: the real app with a stand-in for the database
- * and for the renderer. What the owner does is in test/records.e2e-spec.ts.
+ * and for the renderer. What the owner does is in test/records.e2e-spec.ts, but
+ * for the check of what they send.
  */
 const keys = generateKeyPairSync('rsa', {
   modulusLength: 2048,
@@ -415,5 +416,30 @@ describe('/api/shared-resumes/:code', () => {
 
     address += 100;
     await read(OPEN).expect(200);
+  });
+
+  describe('the body of a link', () => {
+    const valid = { profileDataId: 'pd-1', templateId: 'classic' };
+
+    it.each([
+      ['an unknown setting', { settings: { margin: 10 } }],
+      ['a wrong colour', { settings: { accentColor: 'red' } }],
+      ['a list for the settings', { settings: [] }],
+      ['a template that is a path', { templateId: '../classic' }],
+      ['an unknown access', { access: 'NOBODY' }],
+      ['an unknown hidden part', { hidden: ['name'] }],
+    ])('is refused with %s', async (_name, part) => {
+      const cookie = `access_token=${tokenFor(60)}`;
+      await request(app.getHttpServer())
+        .post('/api/resume-links')
+        .set('Cookie', cookie)
+        .send({ ...valid, ...part })
+        .expect(400);
+      await request(app.getHttpServer())
+        .patch('/api/resume-links/link-1')
+        .set('Cookie', cookie)
+        .send(part)
+        .expect(400);
+    });
   });
 });
