@@ -15,6 +15,10 @@ describe("pdfFileName", () => {
     expect(pdfFileName("   ")).toBe("resume.pdf");
     expect(pdfFileName("x".repeat(300))).toBe(`${"x".repeat(100)}.pdf`);
   });
+
+  it("does not cut an emoji in half", () => {
+    expect(pdfFileName(`${"x".repeat(99)}😀`)).toBe(`${"x".repeat(99)}.pdf`);
+  });
 });
 
 describe("profilePdfName", () => {

@@ -14,5 +14,5 @@ export function profilePdfName({ title, content }: { title: string; content: obj
 /** A file name for a downloaded resume: its title, else `resume`. */
 export function pdfFileName(title: string): string {
   const base = title.replace(UNSAFE, " ").replace(/\s+/g, " ").trim();
-  return `${base.slice(0, 100).trim() || "resume"}.pdf`;
+  return `${base.slice(0, 100).replace(/\p{Cs}/gu, "").trim() || "resume"}.pdf`;
 }

@@ -16,6 +16,11 @@ describe("repairResume", () => {
     expect(repairResume(content)).toEqual({ content, repairs: [] });
   });
 
+  it("does not cut an emoji in half", () => {
+    const { content } = repairResume({ basics: { name: `${"n".repeat(199)}😀` } });
+    expect(content.basics?.name).toBe("n".repeat(199));
+  });
+
   it("cuts long texts and long lists to their limits", () => {
     const { content, repairs } = repairResume({
       basics: { name: `${"n".repeat(199)} tail` },

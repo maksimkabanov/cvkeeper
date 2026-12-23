@@ -812,6 +812,33 @@ describe('profile-data HTTP API', () => {
       expect(body.content).toEqual(content);
     });
 
+    it('leaves out characters Postgres refuses to store', async () => {
+      const { body } = await request(app.getHttpServer())
+        .post(PROFILES)
+        .set(asUser('user-a'))
+        .send({
+          title: 'C\0V',
+          content: {
+            basics: { name: 'Jane\0 😀', summary: 'Cut in an emoji \ud83d' },
+            work: [{ highlights: ['\0Led a team', '\ude00'] }],
+          },
+        })
+        .expect(201);
+
+      expect(body.title).toBe('CV');
+      expect(body.content).toEqual({
+        basics: { name: 'Jane 😀', summary: 'Cut in an emoji ' },
+        work: [{ highlights: ['Led a team', ''] }],
+      });
+
+      const { body: list } = await request(app.getHttpServer())
+        .get(PROFILES)
+        .query({ q: 'C\0V' })
+        .set(asUser('user-a'))
+        .expect(200);
+      expect(list.items).toHaveLength(1);
+    });
+
     it('replaces content as a whole on update', async () => {
       const { body: created } = await createAs('user-a');
 

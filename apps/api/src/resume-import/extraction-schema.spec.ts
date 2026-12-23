@@ -53,7 +53,7 @@ describe('withoutBlanks', () => {
       withoutBlanks({
         a: '',
         b: [' ', { c: [] }],
-        d: { e: ' x\0 ', f: {} },
+        d: { e: ' x\0 ', f: {}, g: '\ud83d' },
       }),
     ).toEqual({ d: { e: 'x' } });
     expect(withoutBlanks({ a: [{ b: '' }] })).toBeUndefined();

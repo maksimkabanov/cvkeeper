@@ -2,6 +2,7 @@ import { ValidationPipe } from '@nestjs/common';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { useErrorReports } from '@repo/error-reporting';
 import cookieParser from 'cookie-parser';
+import { StorableTextPipe } from './storable-text';
 
 /**
  * Largest JSON body the API accepts. A resume may embed its photo as a
@@ -32,6 +33,7 @@ export function configureApp(
   app.use(cookieParser());
 
   app.useGlobalPipes(
+    new StorableTextPipe(),
     new ValidationPipe({
       whitelist: true,
       forbidNonWhitelisted: true,

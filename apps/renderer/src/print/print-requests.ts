@@ -40,10 +40,13 @@ export function printRequest(url: string): PrintRequest {
 /** Characters file systems or `Content-Disposition` do not take. */
 const UNSAFE = /[\\/:*?"<>|\p{Cc}]+/gu;
 
+/** Half of a character made of two, such as a cut emoji: `encodeURIComponent` throws on it. */
+const HALF_CHARACTERS = /\p{Cs}/gu;
+
 /** A file name for the PDF: the person's name, else `resume`. */
 export function pdfFileName(name: string): string {
   const base = name.replace(UNSAFE, ' ').replace(/\s+/g, ' ').trim();
-  return `${base.slice(0, 100).trim() || 'resume'}.pdf`;
+  return `${base.slice(0, 100).replace(HALF_CHARACTERS, '').trim() || 'resume'}.pdf`;
 }
 
 /**

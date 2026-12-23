@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import type { Account } from '@repo/common-auth';
 import { Entitlements } from '../entitlements/entitlements.service';
+import { storableText } from '../storable-text';
 import {
   ImportedResumeDto,
   ResumeFileProblemDto,
@@ -61,8 +62,7 @@ export class ResumeImportService {
       throw new ServiceUnavailableException('Reading files is switched off');
     }
     if (!isPdf(file.buffer)) throw notAPdf();
-    // The database stores no NUL characters
-    const name = file.originalname.replaceAll('\0', '').slice(0, FILE_NAME_MAX);
+    const name = storableText(file.originalname.slice(0, FILE_NAME_MAX));
     await this.queue.add(account, name, file.buffer);
     this.worker.wake();
     return this.status(account);
