@@ -1,16 +1,30 @@
-import { Injectable, ServiceUnavailableException } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import type { Account } from '@repo/common-auth';
-import { reportError } from '@repo/error-reporting';
 import { Entitlements } from '../entitlements/entitlements.service';
 import { JobStatus, JobType } from '../generated/client';
-import { JobQueue, type Run } from '../jobs/job-queue';
+import { ACTIVE, JobQueue, type Run } from '../jobs/job-queue';
 import { PrismaService } from '../prisma.service';
 import { UsersService } from '../users/users.service';
 import type { PrintJobDto, PrintProblem } from './dto/print-job.dto';
 import type { PrintedPdf } from './renderer-client';
 
-/** Prints that wait or run, of all users together: it protects the disk. */
-export const QUEUE_MAX = 200;
+/**
+ * Prints of one user that wait or run: more than a person needs at once. Their
+ * requests are kept in the database until they are printed.
+ */
+export const USER_PRINTS_MAX = 5;
+
+/** Prints one process asks the renderer for at once: as many as it runs. */
+export const CONCURRENT_PRINTS = 2;
+
+/**
+ * How long a waiting print is kept when nobody asks for it: enough to reload
+ * the page. Whoever closed it gets the print back after that.
+ */
+export const AWAY_MS = 15_000;
+
+/** What a print is taken to need before the first one is done. */
+const USUAL_PRINT_MS = 1_500;
 
 /** How often a print is tried when the renderer, not the request, is to blame. */
 export const ATTEMPTS_MAX = 2;
@@ -34,6 +48,8 @@ export type ClaimedPrint = Run & { request: Uint8Array };
  */
 @Injectable()
 export class PrintQueue extends JobQueue {
+  private printMs = USUAL_PRINT_MS;
+
   constructor(
     prisma: PrismaService,
     private readonly users: UsersService,
@@ -54,14 +70,18 @@ export class PrintQueue extends JobQueue {
     return this.prisma.$transaction(
       async (tx) => {
         await this.users.lockActive(tx, account.userId);
-        // Parallel prints may pass it by a few
-        if ((await this.countActive(tx)) >= QUEUE_MAX) {
-          const error = new ServiceUnavailableException(
-            'Too many documents are being printed, try again shortly',
+        const mine = await tx.job.count({
+          where: {
+            createdById: account.userId,
+            type: TYPE,
+            status: { in: ACTIVE },
+          },
+        });
+        if (mine >= USER_PRINTS_MAX) {
+          throw new HttpException(
+            'Your other documents are still being printed',
+            HttpStatus.TOO_MANY_REQUESTS,
           );
-          // A 503 is not reported by itself, but nobody should be turned away
-          reportError(error, { operation: 'print-queue' });
-          throw error;
         }
         const use = await this.entitlements.spend(tx, account, 'prints');
         const { id } = await tx.job.create({
@@ -73,6 +93,7 @@ export class PrintQueue extends JobQueue {
             file: new Uint8Array(Buffer.from(JSON.stringify(request))),
             usePeriodStart: use.periodStart,
             limitsId: use.limitsId,
+            keptUntil: new Date(Date.now() + AWAY_MS),
           },
           select: { id: true },
         });
@@ -95,9 +116,77 @@ export class PrintQueue extends JobQueue {
       status,
       ...(problem !== null && { problem: problem as PrintProblem }),
       ...(status === JobStatus.QUEUED && {
-        position: await this.positionOf(createdAt, id),
+        secondsLeft: await this.secondsLeft(userId, createdAt, id),
+      }),
+      ...(status === JobStatus.RUNNING && {
+        secondsLeft: Math.ceil(this.printMs / 1000),
       }),
     };
+  }
+
+  /** Somebody waits for the print: keeps it for `AWAY_MS` more. */
+  async keep(userId: string, id: string): Promise<void> {
+    await this.prisma.job.updateMany({
+      where: {
+        id,
+        createdById: userId,
+        type: TYPE,
+        status: JobStatus.QUEUED,
+        // Never sets it: one of the previous release is not asked for this way
+        keptUntil: { not: null },
+      },
+      data: { keptUntil: new Date(Date.now() + AWAY_MS) },
+    });
+  }
+
+  /**
+   * Gives up the waiting prints of those who have closed the page and gives
+   * them back. Safe to run in two containers at once.
+   */
+  async cancelAbandoned(): Promise<void> {
+    const abandoned = {
+      type: TYPE,
+      status: JobStatus.QUEUED,
+      keptUntil: { lt: new Date() },
+    };
+    const jobs = await this.prisma.job.findMany({
+      where: abandoned,
+      select: { id: true },
+    });
+    for (const { id } of jobs) {
+      // Asked again: the user may have come back since
+      await this.finishFailed({ id }, 'FAILED', abandoned);
+    }
+  }
+
+  /** Learns how long a print takes, for `secondsLeft`. */
+  tookMs(ms: number): void {
+    this.printMs += (ms - this.printMs) / 5;
+  }
+
+  /** About how long until a waiting print is done. */
+  private async secondsLeft(
+    userId: string,
+    createdAt: Date,
+    id: string,
+  ): Promise<number> {
+    const ahead = {
+      type: TYPE,
+      OR: [
+        { status: JobStatus.RUNNING },
+        {
+          status: JobStatus.QUEUED,
+          OR: [{ createdAt: { lt: createdAt } }, { createdAt, id: { lt: id } }],
+        },
+      ],
+    };
+    const [all, mine] = await Promise.all([
+      this.prisma.job.count({ where: ahead }),
+      this.prisma.job.count({ where: { ...ahead, createdById: userId } }),
+    ]);
+    // Those of one user are printed one after another
+    const turns = Math.max(all / CONCURRENT_PRINTS, mine) + 1;
+    return Math.ceil((turns * this.printMs) / 1000);
   }
 
   async pdf(userId: string, id: string): Promise<PrintedPdf | undefined> {

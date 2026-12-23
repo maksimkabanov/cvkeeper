@@ -5,7 +5,7 @@ import {
 } from '@nestjs/common';
 import { reportError } from '@repo/error-reporting';
 import type { Entitlements } from '../entitlements/entitlements.service';
-import type { PrintQueue } from './print-queue';
+import { AWAY_MS, type PrintQueue } from './print-queue';
 import type { PrintWorker } from './print-worker';
 import { PrintsService } from './prints.service';
 
@@ -25,6 +25,7 @@ describe('PrintsService', () => {
     find: jest.fn(),
     pdf: jest.fn(),
     dismiss: jest.fn(),
+    keep: jest.fn(),
     abandon: jest.fn(),
   };
   const worker = { wake: jest.fn() };
@@ -57,9 +58,32 @@ describe('PrintsService', () => {
 
   it('answers with the state when the wait is over', async () => {
     queue.find.mockResolvedValue(state('RUNNING'));
-    await expect(service.wait('user-a', 'job-1', 0)).resolves.toEqual(
-      state('RUNNING'),
-    );
+    await expect(
+      service.wait('user-a', 'job-1', { waitMs: 0 }),
+    ).resolves.toEqual(state('RUNNING'));
+  });
+
+  it('keeps a print only while somebody waits for it', async () => {
+    jest.useFakeTimers();
+    try {
+      queue.find.mockResolvedValue(state('QUEUED'));
+      const gone = new AbortController();
+      const waiting = service.wait('user-a', 'job-1', { signal: gone.signal });
+      // Never a pause in which the print could be given up
+      for (const _half of [1, 2]) {
+        queue.keep.mockClear();
+        await jest.advanceTimersByTimeAsync(AWAY_MS / 2);
+        expect(queue.keep).toHaveBeenCalledWith('user-a', 'job-1');
+      }
+      gone.abort();
+      await jest.advanceTimersByTimeAsync(1_000);
+      await expect(waiting).resolves.toEqual(state('QUEUED'));
+      queue.keep.mockClear();
+      await jest.advanceTimersByTimeAsync(AWAY_MS);
+      expect(queue.keep).not.toHaveBeenCalled();
+    } finally {
+      jest.useRealTimers();
+    }
   });
 
   it('does not know the print of another user', async () => {

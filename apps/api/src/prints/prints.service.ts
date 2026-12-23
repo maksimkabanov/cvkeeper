@@ -23,8 +23,13 @@ export const PDF_WAIT_MS = 50_000;
 /** Another container may print the job, so its end is looked up. */
 const LOOK_EVERY_MS = 300;
 
+/** How often a request tells that somebody waits. Well below `AWAY_MS`. */
+const KEEP_EVERY_MS = 5_000;
+
 const isOver = ({ status }: PrintJobDto) =>
   status === JobStatus.DONE || status === JobStatus.FAILED;
+
+type WaitOptions = { waitMs?: number; signal?: AbortSignal };
 
 @Injectable()
 export class PrintsService {
@@ -38,23 +43,34 @@ export class PrintsService {
     return this.entitlements.allowance(account, 'prints');
   }
 
-  /** Puts a print into the queue and answers with its place there. */
+  /** Puts a print into the queue and answers with the time left. */
   async add(account: Account, request: unknown): Promise<PrintJobDto> {
     const id = await this.queue.add(account, request);
     this.worker.wake();
     return this.job(account.userId, id);
   }
 
-  /** The print once it is over, or as it is after `waitMs`. */
+  /**
+   * The print once it is over, or as it is after `waitMs` or when `signal`
+   * tells that the user has left. A print that nobody waits for is given up
+   * (`AWAY_MS`), so the wait keeps it.
+   */
   async wait(
     userId: string,
     id: string,
-    waitMs = JOB_WAIT_MS,
+    { waitMs = JOB_WAIT_MS, signal }: WaitOptions = {},
   ): Promise<PrintJobDto> {
     const end = Date.now() + waitMs;
+    let keepAt = 0;
     for (;;) {
+      const over = Date.now() >= end || signal?.aborted;
+      // Also at the end: the next request comes a moment later
+      if (over || Date.now() >= keepAt) {
+        await this.queue.keep(userId, id);
+        keepAt = Date.now() + KEEP_EVERY_MS;
+      }
       const job = await this.job(userId, id);
-      if (isOver(job) || Date.now() >= end) return job;
+      if (isOver(job) || over) return job;
       await new Promise((resolve) => setTimeout(resolve, LOOK_EVERY_MS));
     }
   }
@@ -76,7 +92,7 @@ export class PrintsService {
   ): Promise<PrintedPdf> {
     const { userId } = account;
     const { id } = await this.add(account, request);
-    let job = await this.wait(userId, id, waitMs);
+    let job = await this.wait(userId, id, { waitMs });
     if (!isOver(job)) {
       if (await this.queue.abandon(id)) {
         const error = new ServiceUnavailableException(
