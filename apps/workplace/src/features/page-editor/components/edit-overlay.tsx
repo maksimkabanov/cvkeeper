@@ -310,6 +310,7 @@ export function EditOverlay({
           {form}
         </Drawer>
       ) : (
+        editing &&
         anchor && (
           <Popover
             // Another element gets a popover of its own, placed anew

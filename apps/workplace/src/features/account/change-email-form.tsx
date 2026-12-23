@@ -94,7 +94,7 @@ export function ChangeEmailForm({
       });
       reset();
       setCooldown(0);
-      onChanged(user.email);
+      onChanged(user.email ?? newEmail.trim());
       notifications.show({ color: "green", message: tr("account.email.done") });
     } catch (error) {
       const failed = confirmProblem(statusOf(error), limitRefusalOf(error));

@@ -1,4 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import type { ResumeLanguage } from '../../render/labels';
 import { TAG_STYLES, type TagStyle } from '../../render/settings';
 
 /** Settings a template offers; a missing one does not apply to it. */
@@ -31,12 +32,21 @@ export class TemplateLocaleDto {
 }
 
 /** Name and description of a template in every resume language. */
-export class TemplateLocalesDto {
+export class TemplateLocalesDto implements Record<
+  ResumeLanguage,
+  TemplateLocaleDto
+> {
   @ApiProperty({ type: () => TemplateLocaleDto })
   en: TemplateLocaleDto;
 
   @ApiProperty({ type: () => TemplateLocaleDto })
   es: TemplateLocaleDto;
+
+  @ApiProperty({ type: () => TemplateLocaleDto })
+  fr: TemplateLocaleDto;
+
+  @ApiProperty({ type: () => TemplateLocaleDto })
+  pt: TemplateLocaleDto;
 
   @ApiProperty({ type: () => TemplateLocaleDto })
   ru: TemplateLocaleDto;
