@@ -51,6 +51,9 @@ lifetimes are constants next to the code that applies them (`token-lifetimes.ts`
   account; only `GET /api/auth/me` of an admin has `admin: true`, for the menu of the workplace, and nobody else's has the field.
 - The admin sees only accounts that are not deleted, and only what `AdminUserDto` lists.
 - A list for the admin is paged with `admin/paging.ts`.
+- "Reset limits" clears the usage counters of `api` (`Entitlements.reset`) by the account's `limitsId`, not its `id`. The
+  limits of `auth` itself (codes, email changes, feedback) guard against abuse and are not reset.
+- `auth` calls `api` only through `InternalApiService`, with a token for one purpose.
 
 ## Plans
 

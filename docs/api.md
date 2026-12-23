@@ -11,6 +11,7 @@ The rules behind [`apps/api`](../apps/api/README.md), one by one.
 - **Limits.** One service, `Entitlements`, knows what a user may do, so plans can be added in one place; today everyone
   has the same limits, such as 10 profiles. A check takes an advisory lock per user first, so parallel requests cannot
   pass a limit together. A limit over time counts from the first use, not from the start of a calendar week or month.
+  An admin can start the limits over time of one user anew.
 - **PDFs.** The user asks `api`, which counts the PDF (20 in 30 days) and puts it into a queue in the same transaction.
   Two are printed at a time by `renderer`, one of a user at a time. A print that fails is tried once more, then the use
   is given back; one whose container crashed is taken over by another. The PDF waits an hour for the user.

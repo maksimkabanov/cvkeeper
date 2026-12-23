@@ -113,7 +113,8 @@ This repository (`cvkeeper`) is a Turborepo monorepo managed with `pnpm`.
   deleted user inside the transaction of that write (`UsersService.lockActive` in `api`): an access token stays valid
   for up to 15 minutes after the deletion. A new such service needs all of this, and a line in "How the
   services talk" of `docs/architecture.md`.
-- A token for one purpose between services carries an `aud` claim (`ACCOUNT_DELETION_AUDIENCE` in `@repo/common-auth`);
+- A token for one purpose between services carries an `aud` claim (`ACCOUNT_DELETION_AUDIENCE`, `LIMITS_RESET_AUDIENCE` in
+  `@repo/common-auth`);
   access tokens have none, and `CommonJwtStrategy` rejects a token that has one.
 
 ### Error reports
