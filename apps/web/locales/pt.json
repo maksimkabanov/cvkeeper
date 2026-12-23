@@ -117,6 +117,10 @@
         "Você confere o resultado: a IA pode errar",
         "O arquivo é excluído assim que é lido"
       ],
+      "linkedin": {
+        "title": "Não tem currículo, mas tem perfil no LinkedIn?",
+        "text": "No computador, abra seu perfil, salve-o como PDF pelo menu e envie esse arquivo. O LinkedIn inclui só algumas das suas competências: adicione as outras."
+      },
       "limit": "3 arquivos em 30 dias, cada um com até cerca de 10 páginas",
       "file": "Curriculo_final_2.pdf",
       "mock": {
@@ -402,7 +406,7 @@
       },
       {
         "question": "Posso importar o currículo que já tenho?",
-        "answer": "Sim. Importe um PDF, e a IA preenche um perfil a partir dele para você conferir: três arquivos em 30 dias, cada um com até cerca de 10 páginas. Um arquivo JSON Resume pode ser importado a qualquer momento. Arquivos do Word não são lidos: salve-os antes como PDF."
+        "answer": "Sim. Importe um PDF, e a IA preenche um perfil a partir dele para você conferir: três arquivos em 30 dias, cada um com até cerca de 10 páginas. Um arquivo JSON Resume pode ser importado a qualquer momento. Arquivos do Word não são lidos: salve-os antes como PDF. Não tem currículo, mas tem perfil no LinkedIn? No computador, abra seu perfil, salve-o como PDF pelo menu e envie esse arquivo. O LinkedIn inclui só algumas das suas competências: adicione as outras."
       },
       {
         "question": "Posso editar o currículo direto na página dele?",

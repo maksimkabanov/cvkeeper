@@ -117,6 +117,10 @@
         "You check the result: AI can make mistakes",
         "The file is deleted once it is read"
       ],
+      "linkedin": {
+        "title": "No resume, but a LinkedIn profile?",
+        "text": "On a computer, open your profile, save it as a PDF from its menu and upload that file. LinkedIn puts only a few of your skills in it, so add the rest."
+      },
       "limit": "3 files in 30 days, each up to about 10 pages",
       "file": "Resume_final_2.pdf",
       "mock": {
@@ -402,7 +406,7 @@
       },
       {
         "question": "Can I import the resume I already have?",
-        "answer": "Yes. Import a PDF, and AI fills in a profile from it for you to check: three files in 30 days, each up to about 10 pages. A JSON Resume file can be imported at any time. Word files are not read: save them as a PDF first."
+        "answer": "Yes. Import a PDF, and AI fills in a profile from it for you to check: three files in 30 days, each up to about 10 pages. A JSON Resume file can be imported at any time. Word files are not read: save them as a PDF first. No resume, but a LinkedIn profile? On a computer, open your profile, save it as a PDF from its menu and upload that file. LinkedIn puts only a few of your skills in it, so add the rest."
       },
       {
         "question": "Can I edit the resume right on its page?",
