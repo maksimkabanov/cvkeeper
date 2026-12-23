@@ -1,6 +1,7 @@
 import { lazy, Suspense } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { Center, Loader } from "@mantine/core";
+import { loadPage } from "./features/lazy-pages/load-page";
 import { AccountPage } from "./pages/account";
 import { ProfileReplacePage } from "./pages/profile-replace";
 import { ProfilesPage } from "./pages/profiles";
@@ -10,7 +11,7 @@ import { ResumesPage } from "./pages/resumes";
 import { TemplatesPage } from "./pages/templates";
 
 /** One chunk with all the admin pages, which only an admin downloads. */
-const AdminRoutes = lazy(() => import("./features/admin/admin-routes"));
+const AdminRoutes = lazy(() => loadPage(() => import("./features/admin/admin-routes")));
 
 /** The pages of the app. The server decides what an admin may see; `isAdmin` only keeps the pages out of sight. */
 export function WorkplaceRoutes({ isAdmin }: { isAdmin: boolean }) {

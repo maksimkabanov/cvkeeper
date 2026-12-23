@@ -15,6 +15,10 @@ export function holdUnsaved(): () => void {
   };
 }
 
+export function hasUnsaved(): boolean {
+  return unsavedPages > 0;
+}
+
 /** Asks whether to leave and lose the changes; closing the question means "stay". */
 export function askToLeave(t: Translate): Promise<boolean> {
   return new Promise((resolve) => {
@@ -35,5 +39,5 @@ export function askToLeave(t: Translate): Promise<boolean> {
  * true when nothing is unsaved or the user agrees to lose it.
  */
 export async function mayLeave(t: Translate): Promise<boolean> {
-  return unsavedPages === 0 || askToLeave(t);
+  return !hasUnsaved() || askToLeave(t);
 }

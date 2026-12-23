@@ -47,7 +47,9 @@ const SAFE_MESSAGES = [
   /^Cannot destructure property '[\w$]{1,60}' of '[\w$.]{1,80}' as it is (undefined|null)\.$/,
   // React's production errors without their arguments, which the workplace cuts off
   /^Minified React error #\d{1,4}$/,
-  /^Failed to fetch dynamically imported module: https?:\/\/[\w.:-]{1,100}\/[\w/.-]{1,200}$/,
+  // A file of the workplace that did not load, as Chromium, Firefox and Safari word it
+  /^(Failed to fetch|error loading) dynamically imported module: https?:\/\/[\w.:-]{1,100}\/[\w/.-]{1,200}$/,
+  /^Importing a module script failed\.$/,
 ];
 
 /** The message itself if it cannot quote a user, otherwise `HIDDEN_MESSAGE`. */
