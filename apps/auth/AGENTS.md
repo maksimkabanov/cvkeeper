@@ -28,6 +28,9 @@ per concern, in a folder of its own. Limits and lifetimes are constants next to 
   in its transaction (`lockActiveUser`) and refuses when what the request proved no longer holds (`lockUnchangedUser`):
   a check before the transaction misses a parallel change. After a change pass `createSession` the row it returned.
   Tested in `test/session-end.e2e-spec.ts`.
+- A token for one purpose between services carries an `aud` claim (`ACCOUNT_DELETION_AUDIENCE`, `LIMITS_RESET_AUDIENCE`,
+  `SHARING_BLOCK_AUDIENCE` in `@repo/common-auth`); access tokens have none, and `CommonJwtStrategy` rejects a token that
+  has one.
 - "Remember me" is stored with the refresh token and carried over whenever a session is renewed.
 
 ## Accounts
@@ -49,6 +52,18 @@ per concern, in a folder of its own. Limits and lifetimes are constants next to 
   codes, counters in `api`) is kept, not deleted, so deleting an account does not start the limits anew.
 - A new account of an email whose account was deleted inherits its `limitsId`, which goes into the access token. Count
   a new per-user limit by `limitsId`, not by `id`.
+
+## Deleting an account
+
+A service that stores data of a user must learn of the account's deletion. `auth` writes an order for it in the
+transaction that deletes the account and repeats it until the service confirms (`AccountDeliveryService`, today for `api`
+only). The service:
+
+- deletes the data and keeps the user's id with `deletedAt`;
+- refuses (401) every write of a deleted user inside the transaction of that write (`UsersService.lockActive` in `api`), as
+  an access token stays valid for up to 15 minutes after the deletion.
+
+A new such service needs all of this, and a line in "How the services talk" of `docs/architecture.md`.
 
 ## Admin
 

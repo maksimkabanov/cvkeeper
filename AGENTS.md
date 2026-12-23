@@ -123,14 +123,9 @@ This repository (`cvkeeper`) is a Turborepo monorepo managed with `pnpm`.
   it. In production it is required; elsewhere both have the same default.
 - PEM keys are stored on one line with `\n` for line breaks; generate a full set with `pnpm keys:generate`. Locally they live in `apps/<app>/.env` (see `apps/<app>/.env.example`); docker-compose takes them from the root `.env` (see `.env.example`) and refuses to start without them. CI sets no keys: unit tests and Swagger generation create throwaway key pairs. Real values belong only in the deployment environment.
 
-- A service that stores data of a user must learn of the account's deletion: `auth` writes an order for it in the
-  transaction that deletes the account and repeats it until the service confirms (`AccountDeliveryService`, today for
-  `api` only). The service deletes the data, keeps the user's id with `deletedAt`, and refuses (401) every write of a
-  deleted user inside the transaction of that write (`UsersService.lockActive` in `api`): an access token stays valid
-  for up to 15 minutes after the deletion. A new such service needs all of this, and a line in "How the
-  services talk" of `docs/architecture.md`.
-- A token for one purpose between services carries an `aud` claim (`ACCOUNT_DELETION_AUDIENCE`, `LIMITS_RESET_AUDIENCE`,
-  `SHARING_BLOCK_AUDIENCE` in `@repo/common-auth`); access tokens have none, and `CommonJwtStrategy` rejects a token that has one.
+- Deleting an account must reach every service that stores data of a user, and such a service refuses writes of a deleted
+  user: read "Deleting an account" in `apps/auth/AGENTS.md` before adding one.
+- A token for one purpose between services carries an `aud` claim, an access token none: see `apps/auth/AGENTS.md`, Tokens.
 
 ### Error reports
 
@@ -163,22 +158,16 @@ This repository (`cvkeeper`) is a Turborepo monorepo managed with `pnpm`.
 
 ## Command Reference
 
+The setup of a machine, the whole stack in Docker and the tests of single packages are in
+[`docs/development.md`](docs/development.md).
+
 - Start development environment: `pnpm dev`
 - Build all apps and packages: `pnpm build`
 - Run all unit tests: `pnpm test` (builds dependencies first)
 - Lint: `pnpm lint` (ESLint, no warnings allowed); fix what it can in one app: `pnpm --filter api exec eslint src --fix`
 - Types of the NestJS apps with their specs: `pnpm check-types` (Jest only transpiles specs, so they are checked here)
 - Unit tests of one app: `pnpm --filter api test` (Jest, `*.spec.ts` next to the code, config in the app's `package.json` + `tsconfig.spec.json`)
-- Unit tests of the API client: `pnpm --filter @repo/api-client test` (Vitest, `*.spec.ts` next to the code)
-- Unit tests of the choice of a language: `pnpm --filter @repo/i18n test` (Vitest)
 - Unit tests of the workplace app: `pnpm --filter workplace test` (Vitest, `*.spec.ts` next to the code)
-- Unit tests of the paginator: `pnpm --filter @repo/resume-paginator test` (Vitest; the DOM side has no unit tests, check
-  page breaks in a browser)
-- Unit tests of the fingerprint that decides whether CI repeats the browser tests: `pnpm --filter e2e test` (Node's test
-  runner)
-- Unit tests of the agent guard hook (`.claude/hooks`): `pnpm test:hooks` (Node's test runner; also part of `pnpm test`)
-- Tests of the deployer and the off-site backup script (`deploy`): `pnpm test:deploy` (Node's test runner with stand-ins
-  for docker, git, wget, rclone and age; also part of `pnpm test`)
 - E2E tests (each app needs a throwaway database of its own in `DATABASE_URL`, migrated; those of `api` delete every job
   in it; CI runs them): `pnpm --filter api test:e2e`, `pnpm --filter auth test:e2e`
 - Browser tests of the main paths of a user (`apps/e2e`, Playwright): `pnpm test:browser` builds the whole stack in Docker
@@ -186,22 +175,8 @@ This repository (`cvkeeper`) is a Turborepo monorepo managed with `pnpm`.
   it running, other arguments go to Playwright. Once per machine: `pnpm --filter e2e exec playwright install
   chromium-headless-shell`. CI runs them on every pull request. Add one only for a path whose failure would stop people
   from using the product; everything else is a unit test.
-- Headless Chromium for PDF printing and the renderer's tests (once per machine, after `pnpm install`):
-  `pnpm --filter renderer exec playwright-core install chromium-headless-shell`
-- Whole stack in Docker: root `.env` from `.env.example` (keys from `pnpm keys:generate`), then `docker compose up --build`;
-  site at `http://localhost`, Mailpit at `http://localhost:8025`, Swagger UI at `http://localhost/docs/`. Stop the
-  containers of `docker-compose.dev.yml` first: both publish port 8025. Wipe its database: `docker compose down -v`.
-- Unit tests of the per-user rate limit: `pnpm --filter @repo/common-auth test` (Vitest)
-- Unit tests of the error reports: `pnpm --filter @repo/error-reporting test` (Vitest, with a stand-in for Sentry)
-- Names of variables missing in the local `.env` files: `pnpm env:check` (also run by `pnpm dev`); add them, empty, with
-  the comments of the examples: `pnpm env:sync`. Neither prints a value. Unit tests: `pnpm test:env`.
-- Generate JWT keys and `RENDERER_KEY` for `.env`: `pnpm keys:generate`
-- Local gateway: `pnpm dev` also starts it, with the host's nginx (`brew install nginx`) and `apps/gateway/nginx.dev.conf`,
-  at `http://localhost:8000` (macOS lets only root bind ports below 1024). It proxies to the apps on `127.0.0.1`.
-- Local mail catcher for verification and reset codes: `docker compose -f docker-compose.dev.yml up -d mailpit` (inbox at `http://localhost:8025`)
 - Generate Prisma Client: `pnpm --filter api db:generate` / `pnpm --filter auth db:generate`
 - Apply all migrations to the Postgres in each app's `DATABASE_URL`: `pnpm db:migrate` (`prisma migrate deploy` in every app that has migrations); see what is applied: `pnpm db:status`
-- Local databases: `docker compose -f docker-compose.dev.yml up -d postgres` (creates `cvkeeper_api` and `cvkeeper_auth`), then `pnpm db:migrate`
 - Prisma migrations live in `apps/<app>/migrations/`; without a database, write the SQL by hand and check it with `npx prisma migrate diff --from-schema <old schema> --to-schema schema.prisma --script` in the app folder
 - Regenerate the API client after changing controllers or DTOs: `pnpm api:generate`
 - Clean build artifacts: `rm -rf apps/*/dist packages/*/dist`
