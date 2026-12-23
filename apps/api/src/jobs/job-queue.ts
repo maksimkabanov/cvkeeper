@@ -11,7 +11,7 @@ export type Run = { id: string; attempts: number };
 
 export type QueueRules = {
   type: JobType;
-  /** The limit a job is paid with; a failed job gives its use back. */
+  /** The limit a job is paid with; a failed job gives its use back, see `failuresCount`. */
   metric: FlowMetric;
   /** How often a job is run when it is not to blame for the failure. */
   attemptsMax: number;
@@ -21,6 +21,8 @@ export type QueueRules = {
   waitMaxMs: number;
   /** How long a job that is over is kept. */
   keptMs: number;
+  /** A failed job gives nothing back: the limit is against abuse. */
+  failuresCount?: boolean;
 };
 
 /**
@@ -153,7 +155,7 @@ export abstract class JobQueue {
         },
       });
       if (count === 0) return false;
-      if (outcome.status === JobStatus.FAILED) {
+      if (outcome.status === JobStatus.FAILED && !this.rules.failuresCount) {
         const { createdById, limitsId, usePeriodStart } =
           await tx.job.findUniqueOrThrow({
             where: { id },

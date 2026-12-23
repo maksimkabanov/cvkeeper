@@ -4,10 +4,14 @@ import { EntitlementsModule } from '../entitlements/entitlements.module';
 import { PrintsModule } from '../prints/prints.module';
 import { UsersModule } from '../users/users.module';
 import { PageQueue } from './page-queue';
+import { OpenLinks } from './open-links';
 import { PageTickets } from './page-tickets';
 import { ResumeLinksController } from './resume-links.controller';
 import { ResumeLinksService } from './resume-links.service';
 import { SharedPages } from './shared-pages';
+import { SharedPdfsService } from './shared-pdfs.service';
+import { SharedPrintQueue } from './shared-print-queue';
+import { SharedPrintWorker } from './shared-print-worker';
 import { SharedResumesController } from './shared-resumes.controller';
 import { SharedResumesService } from './shared-resumes.service';
 
@@ -33,6 +37,10 @@ export const PAGES_PER_MINUTE = 300;
     SharedPages,
     PageQueue,
     PageTickets,
+    OpenLinks,
+    SharedPdfsService,
+    SharedPrintQueue,
+    SharedPrintWorker,
   ],
 })
 export class ResumeLinksModule {}

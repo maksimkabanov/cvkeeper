@@ -11,6 +11,7 @@ import { PrismaService } from '../prisma.service';
 import { PAGES_PER_MINUTE } from './resume-links.module';
 import { PAGES_AT_ONCE } from './page-queue';
 import { PageTickets, type Ticket } from './page-tickets';
+import { SharedPrintQueue } from './shared-print-queue';
 
 /**
  * What a reader of a link gets: the real app with a stand-in for the database
@@ -94,6 +95,9 @@ describe('/api/shared-resumes/:code', () => {
   let app: INestApplication<App>;
   const previousKey = process.env.JWT_PUBLIC_KEY;
   const renderer = jest.spyOn(globalThis, 'fetch');
+  /** The queue of PDFs; tested in test/shared-print-queue.e2e-spec.ts. */
+  const find = jest.fn();
+  const pdf = jest.fn();
   let hidden: string[] = [];
   let sharingBlockedAt: Date | null = null;
   let address = 0;
@@ -140,6 +144,8 @@ describe('/api/shared-resumes/:code', () => {
         resumeLink: { findUnique },
         $transaction: (queries: Promise<unknown>[]) => Promise.all(queries),
       })
+      .overrideProvider(SharedPrintQueue)
+      .useValue({ find, pdf })
       .overrideProvider(PageTickets)
       .useValue(new TicketsInMemory())
       .compile();
@@ -363,6 +369,29 @@ describe('/api/shared-resumes/:code', () => {
     expect(await waiting).toBe(404);
     await Promise.all(first);
     expect(renderer).toHaveBeenCalledTimes(PAGES_AT_ONCE);
+  });
+
+  it('gives a printed PDF to readers and lets nobody keep it', async () => {
+    find.mockResolvedValue('DONE');
+    pdf.mockResolvedValue({
+      pdf: Buffer.from('%PDF-1.7'),
+      disposition: 'attachment; filename="Jane.pdf"',
+    });
+    const path = `/api/shared-resumes/${OPEN}/pdf`;
+    const prepared = await request(app.getHttpServer()).post(path).expect(200);
+    expect(prepared.body).toEqual({ ready: true });
+
+    const response = await read(`${OPEN}/pdf`).expect(200);
+    expect(response.headers).toMatchObject({
+      'content-type': 'application/pdf',
+      'content-disposition': 'attachment; filename="Jane.pdf"',
+      'cache-control': 'private, no-store',
+      'x-robots-tag': 'noindex, nofollow',
+    });
+    await read(`${MEMBERS}/pdf`).expect(401);
+    await request(app.getHttpServer())
+      .post(`/api/shared-resumes/${MEMBERS}/pdf`)
+      .expect(401);
   });
 
   it('refuses a ticket that is not a random id', async () => {

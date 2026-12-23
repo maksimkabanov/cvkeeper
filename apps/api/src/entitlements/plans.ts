@@ -13,6 +13,8 @@ export type PlanLimits = {
   parseAttempts: FlowLimit;
   /** Resumes printed to PDF. */
   prints: FlowLimit;
+  /** PDFs made for the readers of the user's links: only against abuse, no page tells it. */
+  sharedPrints: FlowLimit;
 };
 
 /** Metrics whose use is counted over time, in `UsageCounter`. */
@@ -30,4 +32,5 @@ export const FREE_PLAN: PlanLimits = {
   parses: { limit: 3, days: 30 },
   parseAttempts: { limit: 3, days: 1 },
   prints: { limit: 20, days: 30 },
+  sharedPrints: { limit: 20, days: 1 },
 };
