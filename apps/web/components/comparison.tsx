@@ -3,13 +3,7 @@ import { resources } from "../lib/i18n";
 import { SITE_NAME } from "../lib/site";
 
 /** A document against cvkeeper, row by row. On a phone each row becomes a block, as three columns do not fit. */
-export function Comparison({
-  locale,
-  rows,
-}: {
-  locale: Locale;
-  rows?: number;
-}) {
+export function Comparison({ locale }: { locale: Locale }) {
   const { compare } = resources[locale].about;
   const cell = "block py-1 md:table-cell md:px-5 md:py-4";
 
@@ -33,7 +27,7 @@ export function Comparison({
         </tr>
       </thead>
       <tbody className="block md:table-row-group">
-        {compare.rows.slice(0, rows).map((row) => (
+        {compare.rows.map((row) => (
           <tr
             key={row.label}
             className="block border-t border-border py-3 md:table-row md:py-0"

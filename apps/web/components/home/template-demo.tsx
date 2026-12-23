@@ -90,7 +90,7 @@ export function TemplateDemo({
   const [language, setLanguage] = useState<Locale>(locale);
 
   return (
-    <section className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-10 sm:px-6 sm:py-14 lg:grid-cols-2 lg:gap-20">
+    <section className="mx-auto grid max-w-6xl items-center gap-10 border-t border-border px-4 py-10 sm:px-6 sm:py-14 lg:grid-cols-2 lg:gap-20">
       <div>
         <h2 className="text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">
           {texts.title}
