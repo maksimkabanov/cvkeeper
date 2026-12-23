@@ -14,6 +14,7 @@ flowchart LR
     auth --> authdb[(Postgres cvkeeper_auth)]
     api --> apidb[(Postgres cvkeeper_api, with the job queue)]
     api -->|resume PDF from the queue| claude[Claude API]
+    api -->|PDFs and shared pages| renderer
     auth -.->|delete user data, retried until confirmed; reset limits| api
 ```
 
@@ -24,8 +25,8 @@ public key and check a token themselves, in memory. The browser calls `auth` onl
 app opens and to renew the access token every 15 minutes. So a busy `api` puts no load on `auth`, and while `auth` is
 down, editing goes on until the access token runs out.
 
-**`api` asks `renderer` for the PDFs.** It counts each one against the user's limit and keeps it in a queue in its
-database, which `renderer` does not have. A worker of `api` sends the print to `renderer` with a secret only the two know,
+**`api` asks `renderer` for the PDFs and the pages of shared resumes.** A PDF is counted against the
+user's limit and waits in a queue in the database of `api`, as `renderer` has none. A worker of `api` sends the print to `renderer` with a secret only the two know,
 as the user's own access token may run out while the print waits.
 
 **Deleting an account goes from `auth` to the others.** Each service keeps its own database, so a deletion must reach
@@ -79,8 +80,16 @@ database for a while, the PDF for an hour.
 
 **The browser decides page breaks, and the PDF reuses them.** CSS printing breaks pages in places the preview cannot
 show. Here one script lays the resume out on A4 pages; the preview runs it in an iframe and the PDF is the same document
-printed by headless Chromium. The price is a browser on the server, so printing is for signed-in users only and limited:
-two at a time, and 20 PDFs in 30 days per user.
+printed by headless Chromium. The price is a browser on the server, so printing is limited: two
+at a time, and 20 PDFs in 30 days per user. Readers of a shared resume may print without an account, but only that resume
+(see the next point).
+
+**A shared resume is a page drawn from the profile, not a copy.** Readers see what was saved last at the same address, and
+closing the link takes it away at once, as `api` reads the link on every request. What the owner hides is cut out before
+the page is made. A link can spread, so work is done once for all readers: the page of a version is kept in memory for five
+minutes, and its PDF in the database for up to a week. Readers beyond that wait for their turn and are told how long. The
+price is that an edit reaches everyone who has the link, hence a question before saving, and that an owner who keeps
+changing a resume runs into 20 new PDFs a day for its readers.
 
 **Resumes are one JSONB document.** A profile is always read and saved whole, and JSON Resume is an existing standard,
 so a table per section would add joins and no benefit. The API validates every field against the schema, and lists read
