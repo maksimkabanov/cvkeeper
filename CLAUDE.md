@@ -41,6 +41,15 @@ opening it, fix the real findings and name in the PR those left as they are. Tex
 
 Never weaken a check to make it pass: no skipped tests, no `any` or `@ts-ignore` to silence errors, no edits to CI to dodge a failure. If something cannot be made to pass, stop and say why.
 
+## Tests
+
+- Test behaviour through the public interface (a route, an exported function, what is on the screen), not the
+  implementation: no assertions on private methods, on calls between our own classes or on the text of a query.
+- Put equal cases into one table (`it.each`).
+- Mock only the outer boundaries: the network, time, the database.
+- Do not add a test unless you can name the bug it would catch.
+- In the PR description list the scenarios that were tested and what is not covered.
+
 ## How to work
 
 - For anything larger than a small fix, propose a short plan first and wait for approval.

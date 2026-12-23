@@ -162,8 +162,8 @@ This repository (`cvkeeper`) is a Turborepo monorepo managed with `pnpm`.
 - Unit tests of the agent guard hook (`.claude/hooks`): `pnpm test:hooks` (Node's test runner; also part of `pnpm test`)
 - Tests of the deployer and the off-site backup script (`deploy`): `pnpm test:deploy` (Node's test runner with stand-ins
   for docker, git, wget, rclone and age; also part of `pnpm test`)
-- E2E tests (need a throwaway database in `DATABASE_URL`, migrated; they delete every job in it; CI runs them):
-  `pnpm --filter api test:e2e`
+- E2E tests (each app needs a throwaway database of its own in `DATABASE_URL`, migrated; those of `api` delete every job
+  in it; CI runs them): `pnpm --filter api test:e2e`, `pnpm --filter auth test:e2e`
 - Browser tests of the main paths of a user (`apps/e2e`, Playwright): `pnpm test:browser` builds the whole stack in Docker
   as a project of its own (ports 18080 and 18025, a new database, throwaway keys), tests it and removes it; `--keep` leaves
   it running, other arguments go to Playwright. Once per machine: `pnpm --filter e2e exec playwright install

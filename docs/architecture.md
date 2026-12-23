@@ -124,7 +124,7 @@ One job dumps the databases daily and another sends encrypted copies off-site. D
 ## Known limits
 
 - Rate limits (per IP on public routes, per user on every route with an access token) live in the memory of one process.
-- The HTTP tests of `api` run against an in-memory stand-in for Prisma; only the queues have e2e tests against a real
-  Postgres, so other raw SQL is not covered in CI yet.
+- The HTTP tests of `api` and `auth` run against in-memory stand-ins for Prisma. What only a real Postgres can show (raw
+  SQL, locks, requests at the same moment) is in their e2e tests, which need a database and so run in CI, not in `pnpm test`.
 - `workplace` uses two component libraries, shadcn for the shell and Mantine for the editor's forms. It was faster to
   build and costs bundle size.

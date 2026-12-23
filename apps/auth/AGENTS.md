@@ -13,6 +13,8 @@ lifetimes are constants next to the code that applies them (`token-lifetimes.ts`
 
 - A flow is tested over HTTP in the `*.http.spec.ts` of its folder, with `useAuthApp()` from `test/auth-app.ts`: the whole
   service over an in-memory database (`test/fake-prisma.ts`), with helpers for accounts, devices and emailed codes.
+- What needs a real Postgres (requests at the same moment, transactions that fail) is tested the same way in
+  `test/*.e2e-spec.ts`: the database in memory neither locks nor rolls back.
 - Give every test an email of its own: the tests of a file share the database.
 - A service gets a unit spec only for what HTTP cannot show (expiry, limits, failures). Do not test one rule in both.
 
@@ -29,6 +31,7 @@ lifetimes are constants next to the code that applies them (`token-lifetimes.ts`
 - Emails are stored trimmed and lower-cased: put `@NormalizeEmail()` on every email in a DTO and look users up with
   `findUserByEmail`. A write that sets `User.email` needs `.catch(rethrowTakenEmail)`: a check before it misses a
   parallel request.
+- To add a row only when there is none, use `createMany` with `skipDuplicates`: of two `upsert` at once Prisma fails one.
 - No session before the email is confirmed. So an account not confirmed in 7 days is deleted here alone, without
   telling `api`.
 - A wrong password of a signed-in user gets 403, not 401: clients answer a 401 by refreshing the session.

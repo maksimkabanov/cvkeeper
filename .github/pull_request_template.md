@@ -4,7 +4,8 @@
 
 ## Acceptance criteria
 
-<!-- Verifiable statements. For each one, say how it was verified (test, command, manual check). -->
+<!-- Verifiable statements. For each one, say how it was verified (test, command, manual check)
+     and name the scenarios its tests cover. -->
 
 - [ ] Criterion 1 — verified by: ...
 - [ ] Criterion 2 — verified by: ...
@@ -22,3 +23,7 @@
 ## Remaining work / risks
 
 <!-- Known limitations and what was deliberately left out. -->
+
+Not covered by tests:
+
+- ...
