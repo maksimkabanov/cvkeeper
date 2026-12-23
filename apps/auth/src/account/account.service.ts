@@ -35,12 +35,12 @@ export class AccountService {
     const user = await this.confirmPassword(userId, password);
     const now = new Date();
 
-    // upsert and conditions: a parallel request may have deleted it already
+    // A parallel request may have deleted it already. Not an upsert: of two at
+    // once it fails one on the key of the row
     await this.prisma.$transaction([
-      this.prisma.accountDeletion.upsert({
-        where: { userId },
-        create: { userId },
-        update: {},
+      this.prisma.accountDeletion.createMany({
+        data: [{ userId }],
+        skipDuplicates: true,
       }),
       this.prisma.refreshToken.deleteMany({ where: { userId } }),
       this.prisma.planRequest.deleteMany({ where: { userId } }),
