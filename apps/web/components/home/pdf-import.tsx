@@ -25,6 +25,12 @@ export function PdfImport({ locale }: { locale: Locale }) {
     <section className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-8 border-t border-border px-4 py-10 sm:px-6 sm:py-14 lg:grid-cols-2 lg:gap-16">
       <Points title={pdf.title} text={pdf.text} points={pdf.points}>
         <p className="mt-5 text-sm text-muted-foreground">{pdf.limit}</p>
+        <p className="mt-5 border-l-2 border-primary/30 pl-4 leading-relaxed text-muted-foreground">
+          <strong className="block font-semibold text-foreground">
+            {pdf.linkedin.title}
+          </strong>
+          {pdf.linkedin.text}
+        </p>
       </Points>
 
       <div
