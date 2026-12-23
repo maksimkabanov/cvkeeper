@@ -21,10 +21,6 @@ function matches(row: Row, where: Record<string, unknown>): boolean {
         matches(row, part),
       );
     }
-    if (key === 'userId_plan') {
-      // The compound unique key of `PlanRequest`
-      return matches(row, condition as Record<string, unknown>);
-    }
     const value = row[key];
     if (typeof condition === 'object' && condition && 'contains' in condition) {
       // Every search of the service ignores case
@@ -72,16 +68,17 @@ function apply(row: Row, data: Record<string, unknown>) {
 
 function table(
   defaults: (data: Record<string, unknown>) => Row,
-  unique?: string,
+  unique: string[] = [],
 ) {
   const rows: Row[] = [];
-  /** The error of a unique column, when another row has the value. */
+  /** The error of the unique key, when another row has its values. */
   const violation = (data: Record<string, unknown>, self?: Row) =>
-    unique !== undefined &&
-    data[unique] !== undefined &&
+    unique.length > 0 &&
     // As in SQL, empty values never clash
-    data[unique] !== null &&
-    rows.some((row) => row !== self && row[unique] === data[unique])
+    unique.every((key) => data[key] !== undefined && data[key] !== null) &&
+    rows.some(
+      (row) => row !== self && unique.every((key) => row[key] === data[key]),
+    )
       ? new Prisma.PrismaClientKnownRequestError('Unique constraint failed', {
           code: 'P2002',
           clientVersion: 'fake',
@@ -116,6 +113,12 @@ function table(
       const row = defaults(data);
       rows.push(row);
       return Promise.resolve(row);
+    },
+    /** As with `skipDuplicates`: leaves out rows whose unique key is taken. */
+    createMany: ({ data }: { data: Record<string, unknown>[] }) => {
+      const added = data.filter((each) => !violation(each));
+      rows.push(...added.map(defaults));
+      return Promise.resolve({ count: added.length });
     },
     update: ({
       where,
@@ -171,18 +174,6 @@ function table(
         );
       return Promise.resolve(found);
     },
-    upsert: ({
-      where,
-      create,
-    }: {
-      where: Record<string, unknown>;
-      create: Record<string, unknown>;
-    }) => {
-      const existing = rows.find((row) => matches(row, where));
-      const row = existing ?? defaults(create);
-      if (!existing) rows.push(row);
-      return Promise.resolve(row);
-    },
     deleteMany: ({ where }: { where: Record<string, unknown> }) => {
       const gone = rows.filter((row) => matches(row, where));
       for (const row of gone) rows.splice(rows.indexOf(row), 1);
@@ -221,7 +212,7 @@ export function createFakePrisma() {
         updatedAt: now(),
         ...data,
       }),
-      'email',
+      ['email'],
     ),
     emailCode: table((data) => ({
       id: id('code'),
@@ -238,16 +229,22 @@ export function createFakePrisma() {
       createdAt: now(),
       ...data,
     })),
-    accountDeletion: table((data) => ({
-      id: id('deletion'),
-      requestedAt: now(),
-      ...data,
-    })),
-    planRequest: table((data) => ({
-      id: id('request'),
-      createdAt: now(),
-      ...data,
-    })),
+    accountDeletion: table(
+      (data) => ({
+        id: id('deletion'),
+        requestedAt: now(),
+        ...data,
+      }),
+      ['userId'],
+    ),
+    planRequest: table(
+      (data) => ({
+        id: id('request'),
+        createdAt: now(),
+        ...data,
+      }),
+      ['userId', 'plan'],
+    ),
     feedback: table((data) => ({
       id: id('feedback'),
       createdAt: now(),

@@ -43,10 +43,10 @@ export class PlanRequestsService {
     if (!(await findActiveUser(this.prisma, userId))) {
       throw new UnauthorizedException('User not found');
     }
-    await this.prisma.planRequest.upsert({
-      where: { userId_plan: { userId, plan } },
-      create: { userId, plan, source, priceCents: priceOf(plan) },
-      update: {},
+    // Not an upsert: of two requests at once it fails one on the unique key
+    await this.prisma.planRequest.createMany({
+      data: [{ userId, plan, source, priceCents: priceOf(plan) }],
+      skipDuplicates: true,
     });
     return this.offers(userId);
   }

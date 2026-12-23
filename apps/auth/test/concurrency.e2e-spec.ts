@@ -1,0 +1,167 @@
+import type { Response } from 'supertest';
+
+import { PrismaService } from '../src/prisma.service';
+import { cookiesOf, PASSWORD, useAuthApp, wrong } from './auth-app';
+
+const AT_ONCE = 5;
+const RUN = `e2e-${process.pid}-${Date.now()}`;
+
+/**
+ * What only a real Postgres can show: requests at the same moment and
+ * transactions that fail. The rest is tested in `src` with a database in memory.
+ */
+describe('auth at the same moment (e2e)', () => {
+  let fetchMock: jest.SpiedFunction<typeof fetch>;
+  const prisma = new PrismaService();
+
+  // The api, which is told about deleted accounts
+  beforeAll(() => {
+    fetchMock = jest
+      .spyOn(globalThis, 'fetch')
+      .mockImplementation(() =>
+        Promise.resolve(new Response(null, { status: 204 })),
+      );
+  });
+  // Before `useAuthApp`, whose hook closes the connection
+  afterAll(async () => {
+    const users = await prisma.user.findMany({
+      where: { name: RUN },
+      select: { id: true },
+    });
+    const userId = { in: [...users.map(({ id }) => id), ...deleted] };
+    await prisma.refreshToken.deleteMany({ where: { userId } });
+    await prisma.emailCode.deleteMany({ where: { userId } });
+    await prisma.planRequest.deleteMany({ where: { userId } });
+    await prisma.accountDeletion.deleteMany({ where: { userId } });
+    await prisma.user.deleteMany({ where: { id: userId } });
+    fetchMock.mockRestore();
+  });
+
+  const { post, codeFor, mailTo } = useAuthApp({
+    override: (builder) =>
+      builder.overrideProvider(PrismaService).useValue(prisma),
+  });
+
+  /** Accounts the tests delete: these lose their name. */
+  const deleted: string[] = [];
+  let count = 0;
+  const newEmail = () => `${RUN}-${++count}@example.com`;
+
+  const register = (email: string) =>
+    post('register', { name: RUN, email, password: PASSWORD });
+  /** A confirmed account, signed in: its first session. */
+  const signUp = async (email: string) => {
+    await register(email).expect(201);
+    const answer = await post('verify-email', {
+      email,
+      code: codeFor(email),
+    }).expect(200);
+    return cookiesOf(answer);
+  };
+  const login = async (email: string) =>
+    cookiesOf(await post('login', { email, password: PASSWORD }).expect(200));
+
+  const atOnce = (send: (index: number) => PromiseLike<Response>) =>
+    Promise.all(Array.from({ length: AT_ONCE }, (_, index) => send(index)));
+  const statuses = (answers: Response[]) =>
+    answers.map(({ status }) => status).sort();
+  /** One request of all passed, the others got `refusal`. */
+  const onlyOne = (passed: number, refusal: number) =>
+    [passed, ...Array<number>(AT_ONCE - 1).fill(refusal)].sort();
+
+  it('creates one account of an email, however it is written', async () => {
+    const email = newEmail();
+
+    const answers = await atOnce((index) =>
+      register(index % 2 ? email.toUpperCase() : email),
+    );
+
+    expect(statuses(answers)).toEqual(onlyOne(201, 409));
+    expect(mailTo(email)).toHaveLength(1);
+  });
+
+  it('starts one session with a code', async () => {
+    const email = newEmail();
+    await register(email).expect(201);
+    const code = codeFor(email);
+
+    const answers = await atOnce(() => post('verify-email', { email, code }));
+
+    expect(statuses(answers)).toEqual(onlyOne(200, 400));
+  });
+
+  it('counts every wrong guess of a code', async () => {
+    const email = newEmail();
+    await register(email).expect(201);
+    const code = codeFor(email);
+
+    await atOnce(() => post('verify-email', { email, code: wrong(code) }));
+
+    await post('verify-email', { email, code }).expect(400);
+  });
+
+  it('renews a session once with a refresh token', async () => {
+    const cookies = await signUp(newEmail());
+
+    const answers = await atOnce(() => post('refresh', {}, { cookies }));
+
+    expect(statuses(answers)).toEqual(onlyOne(201, 401));
+  });
+
+  it('changes nothing when the new email was taken since its code was sent', async () => {
+    const email = newEmail();
+    const taken = newEmail();
+    const here = await signUp(email);
+    const there = await login(email);
+    await post(
+      'change-email',
+      { newEmail: taken, currentPassword: PASSWORD },
+      { cookies: here },
+    ).expect(200);
+    const code = codeFor(taken);
+    await register(taken).expect(201);
+
+    await post('confirm-email-change', { code }, { cookies: here }).expect(409);
+
+    await post('refresh', {}, { cookies: there }).expect(201);
+    await login(email);
+  });
+
+  it('stores one request for a plan', async () => {
+    const email = newEmail();
+    const cookies = await signUp(email);
+
+    const answers = await atOnce(() =>
+      post('plan-requests', { plan: 'PLUS', source: 'ACCOUNT' }, { cookies }),
+    );
+
+    expect(statuses(answers)).toEqual(Array(AT_ONCE).fill(200));
+    const { id: userId } = await prisma.user.findUniqueOrThrow({
+      where: { email },
+    });
+    await expect(prisma.planRequest.count({ where: { userId } })).resolves.toBe(
+      1,
+    );
+  });
+
+  it('deletes an account once, and lets its email sign up again', async () => {
+    const email = newEmail();
+    const cookies = await signUp(email);
+    const { id } = await prisma.user.findUniqueOrThrow({ where: { email } });
+    deleted.push(id);
+
+    const answers = await atOnce(() =>
+      post('delete-account', { password: PASSWORD }, { cookies }),
+    );
+
+    // Those that come after the deletion find no account
+    expect(statuses(answers)[0]).toBe(200);
+    expect(answers.filter(({ status }) => status >= 500)).toEqual([]);
+    await post('refresh', {}, { cookies }).expect(401);
+    await signUp(email);
+    // The new account goes on with the limits of the old one
+    await expect(
+      prisma.user.findUniqueOrThrow({ where: { email } }),
+    ).resolves.toMatchObject({ limitsId: id });
+  });
+});
