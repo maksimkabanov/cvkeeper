@@ -110,8 +110,13 @@ describe('the queue of shared pages (e2e)', () => {
   it('makes few pages at once in two containers and turns nobody away', async () => {
     let now = 0;
     let most = 0;
+    let allStarted = () => {};
+    const together = new Promise<void>((resolve) => (allStarted = resolve));
     const make = async () => {
       most = Math.max(most, ++now);
+      // The first ones wait for each other, however slow the machine is
+      if (now === PAGES_AT_ONCE) allStarted();
+      await together;
       await new Promise((resolve) => setTimeout(resolve, 20));
       now -= 1;
       return 'made';
@@ -179,6 +184,21 @@ describe('the queue of shared pages (e2e)', () => {
     await reader('last', () => Promise.resolve('last')).turn;
     expect(await prisma.pageTicket.count()).toBe(0);
   }, 20_000);
+
+  it('forgets a place whose time ends in the very moment another reader comes', async () => {
+    const now = new Date();
+    const gone = ticketFor('gone');
+    await prisma.pageTicket.create({
+      data: { ...gone, request: 'r', createdAt: now, keptUntil: now },
+    });
+    jest.useFakeTimers({ now, doNotFake: ['nextTick', 'setImmediate'] });
+    try {
+      await containers[0].get(PageTickets).enter(ticketFor('next'), 'r', 1_000);
+    } finally {
+      jest.useRealTimers();
+    }
+    expect(await prisma.pageTicket.count({ where: { id: gone.id } })).toBe(0);
+  });
 
   it('makes a page once for two readers and tells the second to look', async () => {
     let finish = () => {};
