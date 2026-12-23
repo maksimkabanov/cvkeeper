@@ -1,14 +1,8 @@
-import {
-  ForbiddenException,
-  ServiceUnavailableException,
-} from '@nestjs/common';
-import { reportError } from '@repo/error-reporting';
+import { ForbiddenException } from '@nestjs/common';
 import type { Entitlements } from '../entitlements/entitlements.service';
 import type { PrismaService } from '../prisma.service';
 import type { UsersService } from '../users/users.service';
-import { PrintQueue, QUEUE_MAX } from './print-queue';
-
-jest.mock('@repo/error-reporting', () => ({ reportError: jest.fn() }));
+import { PrintQueue, USER_PRINTS_MAX } from './print-queue';
 
 const ACCOUNT = { userId: 'user-2', limitsId: 'user-1' };
 const PERIOD = new Date('2026-12-17T10:00:00.000Z');
@@ -18,6 +12,7 @@ const RUN = { id: 'job-1', attempts: 1 };
 describe('PrintQueue', () => {
   const job = {
     count: jest.fn(),
+    findMany: jest.fn(),
     create: jest.fn(),
     updateMany: jest.fn(),
     findUniqueOrThrow: jest.fn(),
@@ -37,6 +32,7 @@ describe('PrintQueue', () => {
   beforeEach(() => {
     jest.resetAllMocks();
     job.count.mockResolvedValue(0);
+    job.findMany.mockResolvedValue([]);
     job.create.mockResolvedValue({ id: 'job-1' });
     job.updateMany.mockResolvedValue({ count: 1 });
     job.findUniqueOrThrow.mockResolvedValue({
@@ -69,15 +65,12 @@ describe('PrintQueue', () => {
     expect(JSON.parse(Buffer.from(data.file).toString())).toEqual(request);
   });
 
-  it('reports a full queue and does not count the print', async () => {
-    job.count.mockResolvedValue(QUEUE_MAX);
+  it('refuses one print too many of a user and does not count it', async () => {
+    job.count.mockResolvedValue(USER_PRINTS_MAX);
 
-    await expect(queue.add(ACCOUNT, {})).rejects.toThrow(
-      ServiceUnavailableException,
-    );
+    await expect(queue.add(ACCOUNT, {})).rejects.toMatchObject({ status: 429 });
 
     expect(entitlements.spend).not.toHaveBeenCalled();
-    expect(reportError).toHaveBeenCalledTimes(1);
   });
 
   it('stores nothing when the limit is reached', async () => {
@@ -86,7 +79,6 @@ describe('PrintQueue', () => {
     await expect(queue.add(ACCOUNT, {})).rejects.toThrow(ForbiddenException);
 
     expect(job.create).not.toHaveBeenCalled();
-    expect(reportError).not.toHaveBeenCalled();
   });
 
   it('removes the request once the PDF is there', async () => {

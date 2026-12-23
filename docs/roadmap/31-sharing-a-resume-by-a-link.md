@@ -23,11 +23,20 @@ download. The page has the cvkeeper logo, which leads to the home page.
   link and its profile, and a few at once; readers wait for a turn in the database (item 32). The link itself is read on every request, as a closed one must stop working at once, and
   answers are `private, no-store`: Cloudflare keeps none.
 - **The browser asks for the page, not the server of `web`**, or `api` would count all readers as one IP address.
-- **No button for a PDF.** Printing from the browser cannot be prevented, and we do not promise it.
+- **A reader may download a PDF** (decided on 2026-12-23, instead of leaving it to the browser). Finished PDFs are kept, so
+  an unchanged resume is printed once. The reader has no counter, and nothing is taken from the PDFs of the owner. What is
+  closed is only the misuse of changing the profile to have it printed again and again: new PDFs of a resume are limited a
+  day, however many links it has had, and above it the reader is told that the limit of prints of this resume is reached for
+  today.
 - Deleting the profile, after a warning, or the account closes its links.
 - Against abuse: the page names an address to report it to, blocking by an admin of the user (not of one link, or a new
   one is a click away), a limit of active links (5), a limit of requests.
 - The section is called "Resume links", not "Public resumes": a link may be for signed-in users only.
+
+## Left
+
+- `api`, then `web`: the PDF for readers (see Decisions). It keeps to every rule of the page: a closed link, signed-in users
+  only, hidden parts, the limit per IP address, and strangers do not take the renderer away from users.
 
 ## Later, when people ask
 

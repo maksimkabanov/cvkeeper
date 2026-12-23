@@ -77,6 +77,10 @@ and left out of Swagger.
   is given back. The renderer validates the request: do not repeat its DTO here.
 - The workplace uses `POST /api/prints/jobs` and its long poll. `POST /api/prints` waits for the same queue within one
   request, for tabs opened before that; remove it in a later release.
+- A waiting print belongs to an open page: `PrintsService.wait` keeps it (`Job.keptUntil`), and after `AWAY_MS` without a
+  request it is given up and given back. A new way to wait must call `PrintQueue.keep` too. A running print always ends.
+  `secondsLeft` counts the queue: ask it once for an answer, not in a loop.
+- A user has at most `USER_PRINTS_MAX` prints that wait or run; there is no limit for all users together.
 - The request is deleted when the print ends and the PDF after `PDF_KEPT_MS`: the privacy policy promises both.
 - `PRINT_TIMEOUT_MS` must stay below `LEASE_SECONDS` of `PrintQueue` and `stop_grace_period` of
   `deploy/docker-compose.yml`, `PDF_WAIT_MS` below the 60 s the gateway waits for the api.

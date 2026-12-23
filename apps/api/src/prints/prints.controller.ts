@@ -6,6 +6,7 @@ import {
   HttpStatus,
   Param,
   Post,
+  Res,
   StreamableFile,
   UseGuards,
 } from '@nestjs/common';
@@ -23,6 +24,7 @@ import {
   CurrentAccount,
   CurrentUserId,
 } from '@repo/common-auth';
+import type { Response } from 'express';
 import { LimitReachedDto } from '../entitlements/limit-reached';
 import { PrintAllowanceDto } from './dto/print-allowance.dto';
 import { PrintJobDto } from './dto/print-job.dto';
@@ -58,7 +60,10 @@ export class PrintsController {
     description: 'The limit of the account is reached',
     type: LimitReachedDto,
   })
-  @ApiResponse({ status: 503, description: 'The queue is full' })
+  @ApiResponse({
+    status: 429,
+    description: 'Too many prints of the user wait or run',
+  })
   add(
     @CurrentAccount() account: Account,
     @Body() body: Record<string, unknown>,
@@ -70,15 +75,21 @@ export class PrintsController {
   @ApiOperation({
     summary: 'Wait for a print to end',
     description:
-      'Answers when the print is over, or after 25 seconds with its state: ask again then.',
+      'Answers when the print is over, or after 25 seconds with its state: ask again then. ' +
+      'A waiting print nobody asks for is given up after 15 seconds and not counted.',
   })
   @ApiResponse({ status: 200, type: PrintJobDto })
   @ApiResponse({ status: 404, description: 'No such print, or it is too old' })
   wait(
     @CurrentUserId() userId: string,
     @Param('id') id: string,
+    @Res({ passthrough: true }) response: Response,
   ): Promise<PrintJobDto> {
-    return this.prints.wait(userId, id);
+    // Also after the answer, when nobody listens any more
+    const gone = new AbortController();
+    response.once('close', () => gone.abort());
+    if (response.destroyed) gone.abort();
+    return this.prints.wait(userId, id, { signal: gone.signal });
   }
 
   @Get('jobs/:id/pdf')
@@ -119,8 +130,12 @@ export class PrintsController {
   })
   @ApiResponse({ status: 422, description: 'Refused by the renderer' })
   @ApiResponse({
+    status: 429,
+    description: 'Too many prints of the user wait or run',
+  })
+  @ApiResponse({
     status: 503,
-    description: 'The queue is full, or the print failed or took too long',
+    description: 'The print failed or took too long',
   })
   async print(
     @CurrentAccount() account: Account,

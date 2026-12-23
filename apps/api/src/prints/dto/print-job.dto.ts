@@ -13,9 +13,9 @@ export class PrintJobDto {
   status: JobStatus;
 
   @ApiPropertyOptional({
-    description: 'Place in the queue from 1, while the print waits',
+    description: 'About how long until the PDF is there, until it is',
   })
-  position?: number;
+  secondsLeft?: number;
 
   @ApiPropertyOptional({
     enum: PROBLEMS,

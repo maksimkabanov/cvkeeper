@@ -9570,6 +9570,7 @@ export namespace Prisma {
     limitsId: string | null
     attempts: number | null
     lockedUntil: Date | null
+    keptUntil: Date | null
     createdById: string | null
     createdAt: Date | null
     finishedAt: Date | null
@@ -9587,6 +9588,7 @@ export namespace Prisma {
     limitsId: string | null
     attempts: number | null
     lockedUntil: Date | null
+    keptUntil: Date | null
     createdById: string | null
     createdAt: Date | null
     finishedAt: Date | null
@@ -9605,6 +9607,7 @@ export namespace Prisma {
     limitsId: number
     attempts: number
     lockedUntil: number
+    keptUntil: number
     createdById: number
     createdAt: number
     finishedAt: number
@@ -9632,6 +9635,7 @@ export namespace Prisma {
     limitsId?: true
     attempts?: true
     lockedUntil?: true
+    keptUntil?: true
     createdById?: true
     createdAt?: true
     finishedAt?: true
@@ -9649,6 +9653,7 @@ export namespace Prisma {
     limitsId?: true
     attempts?: true
     lockedUntil?: true
+    keptUntil?: true
     createdById?: true
     createdAt?: true
     finishedAt?: true
@@ -9667,6 +9672,7 @@ export namespace Prisma {
     limitsId?: true
     attempts?: true
     lockedUntil?: true
+    keptUntil?: true
     createdById?: true
     createdAt?: true
     finishedAt?: true
@@ -9772,6 +9778,7 @@ export namespace Prisma {
     limitsId: string | null
     attempts: number
     lockedUntil: Date | null
+    keptUntil: Date | null
     createdById: string
     createdAt: Date
     finishedAt: Date | null
@@ -9809,6 +9816,7 @@ export namespace Prisma {
     limitsId?: boolean
     attempts?: boolean
     lockedUntil?: boolean
+    keptUntil?: boolean
     createdById?: boolean
     createdAt?: boolean
     finishedAt?: boolean
@@ -9828,6 +9836,7 @@ export namespace Prisma {
     limitsId?: boolean
     attempts?: boolean
     lockedUntil?: boolean
+    keptUntil?: boolean
     createdById?: boolean
     createdAt?: boolean
     finishedAt?: boolean
@@ -9847,6 +9856,7 @@ export namespace Prisma {
     limitsId?: boolean
     attempts?: boolean
     lockedUntil?: boolean
+    keptUntil?: boolean
     createdById?: boolean
     createdAt?: boolean
     finishedAt?: boolean
@@ -9866,12 +9876,13 @@ export namespace Prisma {
     limitsId?: boolean
     attempts?: boolean
     lockedUntil?: boolean
+    keptUntil?: boolean
     createdById?: boolean
     createdAt?: boolean
     finishedAt?: boolean
   }
 
-  export type JobOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "type" | "status" | "fileName" | "file" | "result" | "pdf" | "problem" | "usePeriodStart" | "limitsId" | "attempts" | "lockedUntil" | "createdById" | "createdAt" | "finishedAt", ExtArgs["result"]["job"]>
+  export type JobOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "type" | "status" | "fileName" | "file" | "result" | "pdf" | "problem" | "usePeriodStart" | "limitsId" | "attempts" | "lockedUntil" | "keptUntil" | "createdById" | "createdAt" | "finishedAt", ExtArgs["result"]["job"]>
   export type JobInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     createdBy?: boolean | UserDefaultArgs<ExtArgs>
   }
@@ -9929,6 +9940,11 @@ export namespace Prisma {
        * pause before the next attempt of a queued one.
        */
       lockedUntil: Date | null
+      /**
+       * A waiting PRINT is given up after this time: nobody has asked for it
+       * lately. Empty in other jobs and those of the previous release.
+       */
+      keptUntil: Date | null
       createdById: string
       createdAt: Date
       finishedAt: Date | null
@@ -10368,6 +10384,7 @@ export namespace Prisma {
     readonly limitsId: FieldRef<"Job", 'String'>
     readonly attempts: FieldRef<"Job", 'Int'>
     readonly lockedUntil: FieldRef<"Job", 'DateTime'>
+    readonly keptUntil: FieldRef<"Job", 'DateTime'>
     readonly createdById: FieldRef<"Job", 'String'>
     readonly createdAt: FieldRef<"Job", 'DateTime'>
     readonly finishedAt: FieldRef<"Job", 'DateTime'>
@@ -10905,6 +10922,7 @@ export namespace Prisma {
     limitsId: 'limitsId',
     attempts: 'attempts',
     lockedUntil: 'lockedUntil',
+    keptUntil: 'keptUntil',
     createdById: 'createdById',
     createdAt: 'createdAt',
     finishedAt: 'finishedAt'
@@ -11585,6 +11603,7 @@ export namespace Prisma {
     limitsId?: StringNullableFilter<"Job"> | string | null
     attempts?: IntFilter<"Job"> | number
     lockedUntil?: DateTimeNullableFilter<"Job"> | Date | string | null
+    keptUntil?: DateTimeNullableFilter<"Job"> | Date | string | null
     createdById?: StringFilter<"Job"> | string
     createdAt?: DateTimeFilter<"Job"> | Date | string
     finishedAt?: DateTimeNullableFilter<"Job"> | Date | string | null
@@ -11604,6 +11623,7 @@ export namespace Prisma {
     limitsId?: SortOrderInput | SortOrder
     attempts?: SortOrder
     lockedUntil?: SortOrderInput | SortOrder
+    keptUntil?: SortOrderInput | SortOrder
     createdById?: SortOrder
     createdAt?: SortOrder
     finishedAt?: SortOrderInput | SortOrder
@@ -11626,6 +11646,7 @@ export namespace Prisma {
     limitsId?: StringNullableFilter<"Job"> | string | null
     attempts?: IntFilter<"Job"> | number
     lockedUntil?: DateTimeNullableFilter<"Job"> | Date | string | null
+    keptUntil?: DateTimeNullableFilter<"Job"> | Date | string | null
     createdById?: StringFilter<"Job"> | string
     createdAt?: DateTimeFilter<"Job"> | Date | string
     finishedAt?: DateTimeNullableFilter<"Job"> | Date | string | null
@@ -11645,6 +11666,7 @@ export namespace Prisma {
     limitsId?: SortOrderInput | SortOrder
     attempts?: SortOrder
     lockedUntil?: SortOrderInput | SortOrder
+    keptUntil?: SortOrderInput | SortOrder
     createdById?: SortOrder
     createdAt?: SortOrder
     finishedAt?: SortOrderInput | SortOrder
@@ -11671,6 +11693,7 @@ export namespace Prisma {
     limitsId?: StringNullableWithAggregatesFilter<"Job"> | string | null
     attempts?: IntWithAggregatesFilter<"Job"> | number
     lockedUntil?: DateTimeNullableWithAggregatesFilter<"Job"> | Date | string | null
+    keptUntil?: DateTimeNullableWithAggregatesFilter<"Job"> | Date | string | null
     createdById?: StringWithAggregatesFilter<"Job"> | string
     createdAt?: DateTimeWithAggregatesFilter<"Job"> | Date | string
     finishedAt?: DateTimeNullableWithAggregatesFilter<"Job"> | Date | string | null
@@ -12183,6 +12206,7 @@ export namespace Prisma {
     limitsId?: string | null
     attempts?: number
     lockedUntil?: Date | string | null
+    keptUntil?: Date | string | null
     createdAt?: Date | string
     finishedAt?: Date | string | null
     createdBy: UserCreateNestedOneWithoutJobsInput
@@ -12201,6 +12225,7 @@ export namespace Prisma {
     limitsId?: string | null
     attempts?: number
     lockedUntil?: Date | string | null
+    keptUntil?: Date | string | null
     createdById: string
     createdAt?: Date | string
     finishedAt?: Date | string | null
@@ -12219,6 +12244,7 @@ export namespace Prisma {
     limitsId?: NullableStringFieldUpdateOperationsInput | string | null
     attempts?: IntFieldUpdateOperationsInput | number
     lockedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    keptUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     finishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdBy?: UserUpdateOneRequiredWithoutJobsNestedInput
@@ -12237,6 +12263,7 @@ export namespace Prisma {
     limitsId?: NullableStringFieldUpdateOperationsInput | string | null
     attempts?: IntFieldUpdateOperationsInput | number
     lockedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    keptUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdById?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     finishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -12255,6 +12282,7 @@ export namespace Prisma {
     limitsId?: string | null
     attempts?: number
     lockedUntil?: Date | string | null
+    keptUntil?: Date | string | null
     createdById: string
     createdAt?: Date | string
     finishedAt?: Date | string | null
@@ -12273,6 +12301,7 @@ export namespace Prisma {
     limitsId?: NullableStringFieldUpdateOperationsInput | string | null
     attempts?: IntFieldUpdateOperationsInput | number
     lockedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    keptUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     finishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
@@ -12290,6 +12319,7 @@ export namespace Prisma {
     limitsId?: NullableStringFieldUpdateOperationsInput | string | null
     attempts?: IntFieldUpdateOperationsInput | number
     lockedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    keptUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdById?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     finishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -12885,6 +12915,7 @@ export namespace Prisma {
     limitsId?: SortOrder
     attempts?: SortOrder
     lockedUntil?: SortOrder
+    keptUntil?: SortOrder
     createdById?: SortOrder
     createdAt?: SortOrder
     finishedAt?: SortOrder
@@ -12906,6 +12937,7 @@ export namespace Prisma {
     limitsId?: SortOrder
     attempts?: SortOrder
     lockedUntil?: SortOrder
+    keptUntil?: SortOrder
     createdById?: SortOrder
     createdAt?: SortOrder
     finishedAt?: SortOrder
@@ -12923,6 +12955,7 @@ export namespace Prisma {
     limitsId?: SortOrder
     attempts?: SortOrder
     lockedUntil?: SortOrder
+    keptUntil?: SortOrder
     createdById?: SortOrder
     createdAt?: SortOrder
     finishedAt?: SortOrder
@@ -13816,6 +13849,7 @@ export namespace Prisma {
     limitsId?: string | null
     attempts?: number
     lockedUntil?: Date | string | null
+    keptUntil?: Date | string | null
     createdAt?: Date | string
     finishedAt?: Date | string | null
   }
@@ -13833,6 +13867,7 @@ export namespace Prisma {
     limitsId?: string | null
     attempts?: number
     lockedUntil?: Date | string | null
+    keptUntil?: Date | string | null
     createdAt?: Date | string
     finishedAt?: Date | string | null
   }
@@ -13995,6 +14030,7 @@ export namespace Prisma {
     limitsId?: StringNullableFilter<"Job"> | string | null
     attempts?: IntFilter<"Job"> | number
     lockedUntil?: DateTimeNullableFilter<"Job"> | Date | string | null
+    keptUntil?: DateTimeNullableFilter<"Job"> | Date | string | null
     createdById?: StringFilter<"Job"> | string
     createdAt?: DateTimeFilter<"Job"> | Date | string
     finishedAt?: DateTimeNullableFilter<"Job"> | Date | string | null
@@ -14734,6 +14770,7 @@ export namespace Prisma {
     limitsId?: string | null
     attempts?: number
     lockedUntil?: Date | string | null
+    keptUntil?: Date | string | null
     createdAt?: Date | string
     finishedAt?: Date | string | null
   }
@@ -14824,6 +14861,7 @@ export namespace Prisma {
     limitsId?: NullableStringFieldUpdateOperationsInput | string | null
     attempts?: IntFieldUpdateOperationsInput | number
     lockedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    keptUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     finishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
@@ -14841,6 +14879,7 @@ export namespace Prisma {
     limitsId?: NullableStringFieldUpdateOperationsInput | string | null
     attempts?: IntFieldUpdateOperationsInput | number
     lockedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    keptUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     finishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
@@ -14858,6 +14897,7 @@ export namespace Prisma {
     limitsId?: NullableStringFieldUpdateOperationsInput | string | null
     attempts?: IntFieldUpdateOperationsInput | number
     lockedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    keptUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     finishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
