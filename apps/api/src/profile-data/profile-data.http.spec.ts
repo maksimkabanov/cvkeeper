@@ -1102,55 +1102,23 @@ describe('profile-data HTTP API', () => {
       expect(await contentOf('user-b', theirs)).toEqual(withSkill);
     });
 
-    it('searches only the chosen profiles', async () => {
+    it('changes only the chosen profiles', async () => {
       const first = await addProfile('user-a', withSkill);
       const second = await addProfile('user-a', withSkill);
 
-      const found = await preview('user-a', {
-        ...text,
-        profileIds: [first],
-      });
-      expect(found.profiles.map(({ id }) => id)).toEqual([first]);
+      const found = chosen(await preview('user-a', text));
+      const profiles = found.filter(({ id }) => id === first);
+      await post('user-a', 'replace', { ...text, profiles }).expect(200);
 
-      await post('user-a', 'replace', {
-        ...text,
-        profiles: chosen(found),
-      }).expect(200);
       expect(await contentOf('user-a', first)).toEqual(replacedSkill);
       expect(await contentOf('user-a', second)).toEqual(withSkill);
     });
 
-    it('reads past the first batch of the chosen profiles', async () => {
-      const profileIds = prisma.seedProfiles('user-a', 25, withSkill);
-      prisma.seedProfiles('user-a', 1, withSkill);
-      const found = await preview('user-a', { ...text, profileIds });
-      expect(found.profiles.map(({ id }) => id).sort()).toEqual(
-        [...profileIds].sort(),
-      );
-    });
-
-    it('answers 404 when a chosen profile belongs to another user', async () => {
-      const own = await addProfile('user-a', withSkill);
-      const foreign = await addProfile('user-b', withSkill);
-      for (const other of [foreign, 'unknown']) {
-        await post('user-a', 'replace/preview', {
-          ...text,
-          profileIds: [own, other],
-        }).expect(404);
-      }
-    });
-
-    it.each([
-      ['an empty list', []],
-      ['null', null],
-      ['the same id twice', ['a', 'a']],
-      ['an empty id', ['']],
-      ['a value that is no list', 'a'],
-      ['too many ids', Array.from({ length: 101 }, (_, i) => `id-${i}`)],
-    ])('rejects %s as the chosen profiles', async (_name, profileIds) => {
+    it('refuses a choice of profiles to search instead of searching all', async () => {
+      const id = await addProfile('user-a', withSkill);
       await post('user-a', 'replace/preview', {
         ...text,
-        profileIds,
+        profileIds: [id],
       }).expect(400);
     });
 

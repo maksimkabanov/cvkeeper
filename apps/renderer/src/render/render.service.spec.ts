@@ -12,7 +12,7 @@ describe('RenderService', () => {
   const service = new RenderService(library);
 
   it('ships the built-in templates', () => {
-    // Saved resumes hold these ids: one may be added, never renamed or removed.
+    // Links and preferences hold these ids: one may be added, never renamed or removed.
     expect(library.list().map((t) => t.meta.id)).toEqual(TEMPLATE_IDS);
   });
 
