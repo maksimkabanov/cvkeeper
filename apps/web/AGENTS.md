@@ -13,6 +13,10 @@ This version has breaking changes — APIs, conventions, and file structure may 
 - Pages get their language from the address (`app/[locale]`), and all of them are built ahead. Read texts as
   `resources[locale].home...` (typed); a client component gets only the texts it shows, as props, so the dictionaries stay
   out of the browser bundle.
+- An address without a locale (`/`, `/faq`) stays as it is: `proxy.ts` shows the page of the chosen language, then of the
+  browser's, then the English one, and no shared cache may keep the answer. Its canonical address is the one with the
+  locale. On such a page `usePathname()` differs between the build and the browser: what is drawn from it must be the
+  same for both (`withLocale`).
 - The first screen of the home page must show that more follows: at 1440x800 and 375x812 the
   steps under the hero are on screen without scrolling. Keep sections short: a heading, a sentence and a picture, and say
   a thing once.
@@ -52,8 +56,8 @@ This version has breaking changes — APIs, conventions, and file structure may 
   workplace and Swagger UI (through the gateway) show these files: do not add an icon to another app.
 - Emails show `/apple-icon.png`, and mail programs may show `/bimi.svg` (`app/bimi.svg/route.ts`, the sign redrawn by hand in
   SVG Tiny PS) next to the sender: keep both addresses, and change the second with the icon.
-- A messenger sends no cookie, so the language of a preview comes from the address alone. `proxy.ts` therefore redirects
-  an address without a locale to one with it: the chosen language, then that of the browser, then English.
+- A messenger sends no cookie, so the language of a preview comes from the address alone. An address without
+  a locale has a preview in the language the messenger asks for, mostly English; share one with a locale to fix it.
 - `/social/<locale>.jpg` are the sharing pictures at fixed addresses, for the workplace. The site's own pages use the
   hashed ones.
 

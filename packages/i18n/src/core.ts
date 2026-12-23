@@ -6,6 +6,16 @@ export function isLocale(locale: string): locale is Locale {
   return locales.includes(locale as Locale);
 }
 
+/**
+ * The address of the same page in `locale`, for the links with which a person changes the language. For `ru`, the
+ * link to Russian, both `/en/faq` and `/faq` give `/ru/faq`. It redirects nobody.
+ */
+export function withLocale(pathname: string, locale: Locale): string {
+  const segments = pathname.split("/").filter(Boolean);
+  const page = isLocale(segments[0] ?? "") ? segments.slice(1) : segments;
+  return `/${[locale, ...page].join("/")}`;
+}
+
 export function getNestedTranslation(obj: unknown, path: string): unknown {
   if (!obj || typeof obj !== "object") return undefined;
   const keys = path.split(".");

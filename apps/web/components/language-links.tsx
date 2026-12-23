@@ -2,8 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { languageCookie, locales, type Locale } from "@repo/i18n";
-import { withLocale } from "../lib/with-locale";
+import {
+  languageCookie,
+  locales,
+  withLocale,
+  type Locale,
+} from "@repo/i18n";
 
 const LANGUAGE_NAMES: Record<Locale, string> = {
   en: "English",
