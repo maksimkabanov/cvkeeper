@@ -13,7 +13,11 @@ import {
   type ProfileGroup,
   type ProfileSort,
 } from '../../profile-data/profile-order';
-import { ResumeSettingsDto } from '../../resumes/dto/resume-settings.dto';
+import {
+  RESUME_LANGUAGES,
+  ResumeSettingsDto,
+  type ResumeLanguage,
+} from '../../resumes/dto/resume-settings.dto';
 import { TEMPLATE_ID } from '../../resumes/dto/resume.dto';
 
 const isGiven = (_object: object, value: unknown) => value !== undefined;
@@ -61,6 +65,14 @@ export class UpdatePreferencesDto {
   @ValidateNested()
   @Type(() => PrintPreferencesDto)
   print?: PrintPreferencesDto;
+
+  @ApiPropertyOptional({
+    enum: RESUME_LANGUAGES,
+    description: 'Language of the interface',
+  })
+  @ValidateIf(isGiven)
+  @IsIn(RESUME_LANGUAGES)
+  language?: ResumeLanguage;
 }
 
 export class PreferencesDto {
@@ -77,4 +89,11 @@ export class PreferencesDto {
     description: 'null until the user has chosen',
   })
   print: PrintPreferencesDto | null;
+
+  @ApiProperty({
+    enum: RESUME_LANGUAGES,
+    nullable: true,
+    description: 'Language of the interface; null until the user has chosen',
+  })
+  language: ResumeLanguage | null;
 }

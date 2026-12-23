@@ -1,4 +1,5 @@
 import { PreferencesService } from "@repo/api-client";
+import { isLocale, type Locale } from "@repo/i18n";
 import { parseArrangement, type Arrangement } from "../profile-data/model/arrange";
 import { parsePrintChoice, type PrintChoice } from "../resumes/model/print-choice";
 
@@ -6,6 +7,8 @@ import { parsePrintChoice, type PrintChoice } from "../resumes/model/print-choic
 export type Preferences = {
   profileList: Arrangement;
   print: PrintChoice;
+  /** Of the interface. Without a choice it is that of the cookie or the browser (`language.ts`). */
+  language: Locale | undefined;
 };
 
 /** The app waits for the preferences to open; without an answer by then it opens with the defaults. */
@@ -15,17 +18,21 @@ export const SAVE_DELAY_MS = 400;
 /** A save without an answer must not hold back the later ones. */
 export const SAVE_TIMEOUT_MS = 10_000;
 
-const parsed = (stored?: { profileList: unknown; print: unknown }): Preferences => ({
+const parsed = (stored?: { profileList: unknown; print: unknown; language: unknown }): Preferences => ({
   profileList: parseArrangement(stored?.profileList),
   print: parsePrintChoice(stored?.print),
+  language: typeof stored?.language === "string" && isLocale(stored.language) ? stored.language : undefined,
 });
 
 let current = parsed();
 /**
- * Whether `current` started from what the api keeps. If not, nothing is saved:
- * a part is stored as a whole, so one built on the defaults would wipe it.
+ * Whether `current` started from what the api keeps. If not, only the
+ * language is saved: any other part is stored as a whole, so one built on the
+ * defaults would wipe it.
  */
 let loaded = false;
+/** Whether a load has ended since the last sign-out, also without an answer: until then a choice has no account. */
+let opened = false;
 let unsent: Partial<Preferences> = {};
 let timer: ReturnType<typeof setTimeout> | undefined;
 /** Saves go one after another, or an older one could arrive last. */
@@ -55,16 +62,33 @@ function takeUnsent(): Partial<Preferences> | undefined {
 /**
  * Loads the preferences of the user who has signed in, in place of those of
  * the one before. Never rejects: without them the app works with the defaults.
+ * A language picked on the sign-in form is a choice of who signs in there: it
+ * takes the place of the stored one.
  */
 export async function loadPreferences(): Promise<void> {
   const own = ++session;
+  const picked = opened ? undefined : current.language;
+  takeUnsent();
+  current = { ...parsed(), language: picked };
+  loaded = false;
+  opened = false;
+  const stored = await within(PreferencesService.preferencesControllerFind(), LOAD_TIMEOUT_MS);
+  if (own !== session) return;
+  // Picked before this load, or while it ran
+  const { language } = current;
+  if (stored) current = parsed(stored);
+  loaded = stored !== undefined;
+  opened = true;
+  if (language && language !== stored?.language) setPreference("language", language);
+}
+
+/** The user has signed out: what is chosen from now on is not theirs. */
+export function forgetPreferences(): void {
+  session++;
   takeUnsent();
   current = parsed();
   loaded = false;
-  const stored = await within(PreferencesService.preferencesControllerFind(), LOAD_TIMEOUT_MS);
-  if (own !== session || !stored) return;
-  current = parsed(stored);
-  loaded = true;
+  opened = false;
 }
 
 export function preferenceOf<K extends keyof Preferences>(part: K): Preferences[K] {
@@ -74,7 +98,7 @@ export function preferenceOf<K extends keyof Preferences>(part: K): Preferences[
 /** Changes a part as a whole. A failed save is not shown: the choice holds until the page is closed. */
 export function setPreference<K extends keyof Preferences>(part: K, value: Preferences[K]): void {
   current = { ...current, [part]: value };
-  if (!loaded) return;
+  if (!loaded && !(opened && part === "language")) return;
   unsent = { ...unsent, [part]: value };
   clearTimeout(timer);
   timer = setTimeout(save, SAVE_DELAY_MS);

@@ -1,5 +1,6 @@
 import React, {
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useRef,
@@ -32,7 +33,12 @@ import {
   destinationOf,
   signedOutRedirect,
 } from "../features/account/auth-pages";
-import { flushPreferences, loadPreferences } from "../features/preferences/preferences";
+import {
+  flushPreferences,
+  forgetPreferences,
+  loadPreferences,
+  preferenceOf,
+} from "../features/preferences/preferences";
 import { usePageTitle } from "../features/page-title/use-page-title";
 import { format } from "../features/profile-data/i18n";
 
@@ -92,20 +98,31 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
   const location = useLocation();
   const navigate = useNavigate();
   const captcha = useRef<SignupCaptchaHandle>(null);
-  const { t, locale } = useTranslation();
+  const { t, locale, setLocale } = useTranslation();
+
+  /** Loads the preferences and goes on in the language of the account, if it has one. */
+  const applyPreferences = useCallback(async () => {
+    await loadPreferences();
+    const language = preferenceOf("language");
+    if (language) setLocale(language);
+  }, [setLocale]);
 
   // Check the current session on load. The preferences are asked for at the same
   // time, so the pages have them from the start and ask for a list only once.
   useEffect(() => {
-    const preferences = loadPreferences();
+    const preferences = applyPreferences();
     AuthService.authControllerMe()
       .then(async (account) => {
         await preferences;
         setIsAdmin(account.admin === true);
         setIsAuthenticated(true);
       })
-      .catch(() => setIsAuthenticated(false));
-  }, []);
+      .catch(() => {
+        // They may have come although `/me` failed; the form is for anyone
+        forgetPreferences();
+        setIsAuthenticated(false);
+      });
+  }, [applyPreferences]);
 
   // A change made just before the page is closed or reloaded
   useEffect(() => {
@@ -117,7 +134,7 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
   const enter = async () => {
     const [account] = await Promise.all([
       AuthService.authControllerMe().catch(() => undefined),
-      loadPreferences(),
+      applyPreferences(),
     ]);
     setIsAdmin(account?.admin === true);
     setIsAuthenticated(true);
@@ -251,6 +268,7 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
    * the next sign-in does not return to the page that was open.
    */
   const leave = () => {
+    forgetPreferences();
     // The page goes first, or its unsaved changes would hold the navigation back
     flushSync(() => setIsAuthenticated(false));
     navigate(AUTH_PATHS.login, { replace: true });

@@ -40,7 +40,8 @@ export function LanguageSelector({ label }: LanguageSelectorProps) {
           return (
             <DropdownMenuItem
               key={loc}
-              disabled={isCurrent}
+              // Not disabled: a language that was only guessed becomes a choice with a click
+              aria-current={isCurrent ? "true" : undefined}
               onClick={() => setLocale(loc)}
               className={`flex w-full px-2 py-1.5 cursor-pointer text-sm ${
                 isCurrent ? "font-bold text-primary" : ""

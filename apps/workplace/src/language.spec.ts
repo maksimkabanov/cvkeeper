@@ -1,5 +1,6 @@
 import axios, { type InternalAxiosRequestConfig } from "axios";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { forgetPreferences, preferenceOf } from "./features/preferences/preferences";
 import { applyLanguage, chooseLanguage, openInterface } from "./language";
 
 function open(address: string, { cookie = "", languages = ["en"] } = {}) {
@@ -81,6 +82,7 @@ describe("the language of the interface", () => {
   afterEach(() => {
     delete axios.defaults.headers.common["Accept-Language"];
     vi.unstubAllGlobals();
+    forgetPreferences();
   });
 
   it("goes into the document and every request", async () => {
@@ -102,5 +104,6 @@ describe("the language of the interface", () => {
 
     expect(page.cookie).toContain("LANGUAGE=fr;");
     expect(await sentLanguage()).toBe("fr");
+    expect(preferenceOf("language")).toBe("fr");
   });
 });

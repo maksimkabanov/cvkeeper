@@ -470,7 +470,7 @@
         "title": "Qué guardamos",
         "paragraphs": [],
         "items": [
-          "Cuenta: tu nombre, tu correo electrónico y si está confirmado. De tu contraseña, solo un hash.",
+          "Cuenta: tu nombre, tu correo electrónico, si está confirmado y el idioma que eliges para la aplicación. De tu contraseña, solo un hash.",
           "Perfiles y currículums: todo lo que introduces o importas, como contactos, foto, experiencia laboral y formación, los ajustes de tus currículums, y cómo ordenaste la lista de perfiles e imprimiste por última vez. Un PDF que importes se guarda solo hasta que se lee, y su nombre y el texto leído, hasta que los guardes como perfil o los elimines. Cuando imprimes un currículum, se guarda una copia hasta que se imprime, y el PDF terminado, alrededor de una hora.",
           "Sesiones y códigos de un solo uso enviados por correo, en forma de hash y con sus fechas. Mientras cambias tu email, la nueva dirección se guarda junto a su código.",
           "Solicitudes de un plan de pago, si dejas alguna: el plan, el precio mostrado, la fecha y si llegaste por un límite o desde la página Cuenta.",
@@ -519,7 +519,7 @@
         ],
         "items": [
           "access_token y refresh_token mantienen tu sesión: hasta que cierras el navegador o, con «Recordarme», hasta 400 días.",
-          "LANGUAGE recuerda durante un año el idioma que eliges. Si no has elegido ninguno, es el de la página desde la que abres la aplicación.",
+          "LANGUAGE recuerda durante un año el idioma que eliges. Si no has elegido ninguno, es el de la página desde la que abres la aplicación. Al iniciar sesión, pasa a ser el idioma guardado en tu cuenta, si has elegido uno.",
           "Cloudflare puede instalar sus propias cookies estrictamente necesarias para la seguridad."
         ]
       },

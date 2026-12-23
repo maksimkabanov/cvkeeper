@@ -28,9 +28,10 @@ holds only what is easy to break without noticing; how a feature works is in the
 
 ## Preferences
 
-- What the user chose for the look of the app (the arrangement of the profile list, the last template and print settings)
-  is kept by the api, not in `localStorage`, so it is the same on every device: `features/preferences`. `AuthGuard` loads
-  it next to `/me` before any page opens, so a page reads it with `preferenceOf` at once, without a request of its own.
+- What the user chose for the look of the app (the arrangement of the profile list, the last template and print settings,
+  the language) is kept by the api, not in `localStorage`, so it is the same on every device: `features/preferences`.
+  `AuthGuard` loads it next to `/me` before any page opens, so a page reads it with `preferenceOf` at once, without a
+  request of its own.
 - A new preference is a part of `Preferences` and of the api's `UpdatePreferencesDto`. Check what is read back value by
   value (`parsePrintChoice`): the renderer and the api reject unknown ones.
 
@@ -60,6 +61,8 @@ holds only what is easy to break without noticing; how a feature works is in the
   `LANGUAGE` cookie, shared with the site, then the browser's (`src/language.ts`). `/ru/workplace/...` still works, as the
   site links so and old links exist: `openInterface` takes the language out of the address, and saves it only when
   nothing was chosen yet.
+- After a sign-in the language of the account (`language` of the preferences) wins over the cookie and is written to it.
+  The account gets only what a person picked, here or on the sign-in form, never a guess from the browser or the address.
 - The language changes in place, without a reload: a text kept in state, not made while rendering, stays in the old one.
 - `applyLanguage` sets `Accept-Language` of every axios request to the language of the interface: `auth` writes its
   emails in it.

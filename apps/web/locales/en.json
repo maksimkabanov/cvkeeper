@@ -470,7 +470,7 @@
         "title": "What we store",
         "paragraphs": [],
         "items": [
-          "Account: your name, email address and whether it is confirmed. Of your password, only a hash.",
+          "Account: your name, email address, whether it is confirmed, and the language you choose for the app. Of your password, only a hash.",
           "Profiles and resumes: everything you enter or import, such as contacts, photo, work history and education, the settings of your resumes, and how you last arranged the list of profiles and printed. A PDF you import is stored only until it is read, and its name and the text read from it until you save them as a profile or delete them. When you print a resume, a copy of it is stored until it is printed, and the finished PDF for about an hour.",
           "Sign-in sessions and one-time email codes, as hashes with their dates. While you change your email, the new address is kept with its code.",
           "Requests for a paid plan, if you leave one: the plan, the price shown, the date and whether you came from a limit or from the Account page.",
@@ -519,7 +519,7 @@
         ],
         "items": [
           "access_token and refresh_token keep you signed in: until you close the browser or, with “Remember me”, for up to 400 days.",
-          "LANGUAGE remembers for one year the language you choose. If you have not chosen one, it is the language of the page from which you open the app.",
+          "LANGUAGE remembers for one year the language you choose. If you have not chosen one, it is the language of the page from which you open the app. When you sign in, it becomes the language kept in your account, if you have chosen one.",
           "Cloudflare may set its own cookies that are strictly necessary for security."
         ]
       },

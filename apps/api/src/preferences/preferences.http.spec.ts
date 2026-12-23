@@ -21,7 +21,12 @@ const tokenOf = (userId: string) =>
     expiresIn: '5m',
   });
 
-type Row = { userId: string; profileList?: object; print?: object };
+type Row = {
+  userId: string;
+  profileList?: object;
+  print?: object;
+  language?: string;
+};
 
 describe('/api/preferences', () => {
   let app: INestApplication<App>;
@@ -101,13 +106,18 @@ describe('/api/preferences', () => {
     expect((await read('user-a')).body).toEqual({
       profileList: null,
       print: null,
+      language: null,
     });
   });
 
   it('changes one part and leaves the other', async () => {
     await change('user-a', { profileList }).expect(204);
     await change('user-a', { print }).expect(204);
-    expect((await read('user-a')).body).toEqual({ profileList, print });
+    expect((await read('user-a')).body).toEqual({
+      profileList,
+      print,
+      language: null,
+    });
   });
 
   it('replaces a part as a whole, so a group can be taken away', async () => {
@@ -116,6 +126,17 @@ describe('/api/preferences', () => {
     expect((await read('user-a')).body).toEqual({
       profileList: { sort: 'title_asc' },
       print,
+      language: null,
+    });
+  });
+
+  it('keeps the language of the interface next to the rest', async () => {
+    await change('user-a', { print }).expect(204);
+    await change('user-a', { language: 'ru' }).expect(204);
+    expect((await read('user-a')).body).toEqual({
+      profileList: null,
+      print,
+      language: 'ru',
     });
   });
 
@@ -124,6 +145,7 @@ describe('/api/preferences', () => {
     expect((await read('user-b')).body).toEqual({
       profileList: null,
       print: null,
+      language: null,
     });
   });
 
@@ -156,6 +178,8 @@ describe('/api/preferences', () => {
       'a section named twice',
       { print: { settings: { sectionOrder: ['work', 'work'] } } },
     ],
+    ['a language we do not have', { language: 'de' }],
+    ['null for the language', { language: null }],
     ['a wrong colour', { print: { settings: { accentColor: 'red' } } }],
   ])('refuses %s', async (_name, body) => {
     await change('user-a', body).expect(400);
