@@ -1,0 +1,126 @@
+import axios, { type AxiosInstance, type AxiosError } from 'axios';
+import { nextNotice, type WaitNotice } from './wait-notice';
+
+/** The api answers a reader who waits within 15 seconds. */
+const ANSWER_TIMEOUT_MS = 30_000;
+
+/** Below the 15 seconds the place of a reader who is away is kept. */
+const LOST_RETRY_MS = 2_000;
+
+/** Requests in a row without an answer before the reader is told. */
+const LOST_MAX = 10;
+
+/** The `ThrottlerGuard` of the api counts the requests of a minute. */
+const BUSY_RETRY_SECONDS = 60;
+
+/** What survives a reload: the place in the queue and what the reader was told. */
+type Place = { ticket: string; notice?: number };
+
+/**
+ * Asks for the page of a shared resume until it is there, waiting for a turn
+ * when the service is busy. Rejects when the api refuses, or does not answer
+ * for a while.
+ */
+export async function openSharedResume(
+  code: string,
+  {
+    client,
+    signal,
+    onNotice,
+  }: { client: AxiosInstance; signal: AbortSignal; onNotice: (notice: WaitNotice) => void },
+): Promise<string> {
+  const key = `cvkeeper:turn:${code}`;
+  const place = storedPlace(key) ?? { ticket: crypto.randomUUID() };
+  const started = Date.now();
+  let lost = 0;
+
+  const tell = (left: number) => {
+    place.notice = nextNotice(place.notice, { waited: (Date.now() - started) / 1000, left });
+    store(key, place);
+    onNotice(place.notice);
+  };
+  store(key, place);
+  // After a reload it goes on with what was on the screen
+  onNotice(place.notice);
+
+  try {
+    for (;;) {
+      try {
+        const { data } = await client.get<{ html?: string; waitSeconds?: number }>(
+          `/api/shared-resumes/${code}`,
+          { params: { ticket: place.ticket }, signal, timeout: ANSWER_TIMEOUT_MS },
+        );
+        if (data.html !== undefined) {
+          store(key, undefined);
+          return data.html;
+        }
+        lost = 0;
+        tell(data.waitSeconds ?? 0);
+      } catch (error) {
+        if (signal.aborted || !axios.isAxiosError(error)) throw error;
+        if (error.response?.status === 429) {
+          const seconds = retryAfter(error);
+          tell(seconds);
+          await pause(seconds * 1000, signal);
+        } else if (isLost(error) && ++lost < LOST_MAX) {
+          await pause(LOST_RETRY_MS, signal);
+        } else {
+          throw error;
+        }
+      }
+    }
+  } catch (error) {
+    // Whoever reloads or leaves keeps the place; a refusal ends the wait
+    if (!signal.aborted) store(key, undefined);
+    throw error;
+  }
+}
+
+/** No answer at all, or one of the gateway while the api is away. */
+function isLost({ response }: AxiosError): boolean {
+  if (!response) return true;
+  const { status, data } = response;
+  // The api puts `statusCode` into its own refusals
+  const ofApi = typeof data === 'object' && data !== null && 'statusCode' in data;
+  return status >= 502 && status <= 504 && !ofApi;
+}
+
+function retryAfter({ response }: AxiosError): number {
+  const seconds = Number(response?.headers['retry-after']);
+  return seconds > 0 ? seconds : BUSY_RETRY_SECONDS;
+}
+
+function pause(ms: number, signal: AbortSignal): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const stop = () => {
+      clearTimeout(timer);
+      reject(signal.reason as Error);
+    };
+    const timer = setTimeout(() => {
+      signal.removeEventListener('abort', stop);
+      resolve();
+    }, ms);
+    if (signal.aborted) stop();
+    else signal.addEventListener('abort', stop, { once: true });
+  });
+}
+
+/** Without a storage (some private windows) a reload only loses the place. */
+function storedPlace(key: string): Place | undefined {
+  try {
+    const { ticket, notice } = JSON.parse(sessionStorage.getItem(key) ?? '{}') as Partial<Place>;
+    if (typeof ticket !== 'string') return undefined;
+    return { ticket, ...(typeof notice === 'number' && { notice }) };
+  } catch {
+    return undefined;
+  }
+}
+
+function store(key: string, place: Place | undefined): void {
+  try {
+    if (place) sessionStorage.setItem(key, JSON.stringify(place));
+    else sessionStorage.removeItem(key);
+  } catch {
+    // See `storedPlace`
+  }
+}

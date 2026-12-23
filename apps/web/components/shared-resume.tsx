@@ -4,6 +4,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import axios from "axios";
 import { installRefreshOnUnauthorized } from "@repo/api-client/refresh-on-unauthorized";
+import { openSharedResume } from "@repo/api-client/shared-resume";
+import type { WaitNotice } from "@repo/api-client/wait-notice";
 import { buttonClass } from "./button-link";
 
 /** Height of one A4 page at 96 dpi: the frame's size until the page says its own. */
@@ -24,14 +26,14 @@ const PROBLEM_OF_STATUS: Record<number, Problem> = {
 /** The code of the link, which only the address of the page has. */
 const codeOfAddress = () => /^\/r\/([^/]+)/.exec(location.pathname)?.[1];
 
-async function load(): Promise<State> {
+async function load(
+  signal: AbortSignal,
+  onNotice: (notice: WaitNotice) => void,
+): Promise<State> {
   const code = codeOfAddress();
   if (!code) return "missing";
   try {
-    const { data } = await client.get<{ html: string }>(
-      `/api/shared-resumes/${code}`,
-    );
-    return { html: data.html };
+    return { html: await openSharedResume(code, { client, signal, onNotice }) };
   } catch (error) {
     const status = axios.isAxiosError(error) ? error.response?.status : 0;
     return PROBLEM_OF_STATUS[status ?? 0] ?? "failed";
@@ -41,6 +43,9 @@ async function load(): Promise<State> {
 type Texts = Record<Problem, { title: string; text: string }> & {
   title: string;
   loading: string;
+  busy: string;
+  underMinute: string;
+  minutes: string;
   retry: string;
   signInButton: string;
   home: string;
@@ -56,16 +61,15 @@ export function SharedResume({
   home: string;
 }) {
   const [state, setState] = useState<State>("loading");
+  const [notice, setNotice] = useState<WaitNotice>();
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    let current = true;
-    void load().then((loaded) => {
-      if (current) setState(loaded);
+    const left = new AbortController();
+    void load(left.signal, setNotice).then((loaded) => {
+      if (!left.signal.aborted) setState(loaded);
     });
-    return () => {
-      current = false;
-    };
+    return () => left.abort();
   }, [attempt]);
 
   const retry = () => {
@@ -84,12 +88,23 @@ export function SharedResume({
 
   if (state === "loading") {
     return (
-      <p
+      <div
         role="status"
-        className="m-auto px-4 py-24 text-center text-muted-foreground"
+        className="m-auto max-w-xl px-4 py-24 text-center text-muted-foreground"
       >
-        {texts.loading}
-      </p>
+        {notice === undefined ? (
+          <p>{texts.loading}</p>
+        ) : (
+          <>
+            <p className="text-lg">{texts.busy}</p>
+            <p className="mt-3">
+              {notice === 0
+                ? texts.underMinute
+                : texts.minutes.replace("{minutes}", String(notice))}
+            </p>
+          </>
+        )}
+      </div>
     );
   }
   if (typeof state === "object") {
