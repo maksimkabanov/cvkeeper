@@ -729,7 +729,7 @@
     },
     "/api/resume-links": {
       "post": {
-        "description": "Readers see a copy of the profile taken now; `POST /:id/publish` renews it.",
+        "description": "Readers see the profile as it was last saved, without the hidden parts.",
         "operationId": "ResumeLinksController_create",
         "parameters": [],
         "requestBody": {
@@ -906,45 +906,6 @@
           }
         ],
         "summary": "Close a link for good",
-        "tags": [
-          "resume-links"
-        ]
-      }
-    },
-    "/api/resume-links/{id}/publish": {
-      "post": {
-        "operationId": "ResumeLinksController_publish",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ResumeLinkDto"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Link not found"
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Show readers the profile as it is now",
         "tags": [
           "resume-links"
         ]
@@ -2911,15 +2872,6 @@
             "type": "string",
             "description": "Title the profile has now"
           },
-          "publishedAt": {
-            "type": "string",
-            "format": "date-time",
-            "description": "When the copy that readers see was taken"
-          },
-          "outdated": {
-            "type": "boolean",
-            "description": "Whether the profile differs from what readers see"
-          },
           "createdAt": {
             "type": "string",
             "format": "date-time"
@@ -2938,8 +2890,6 @@
           "settings",
           "profileDataId",
           "profileDataTitle",
-          "publishedAt",
-          "outdated",
           "createdAt",
           "updatedAt"
         ]

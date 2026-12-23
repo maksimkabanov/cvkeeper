@@ -57,7 +57,7 @@ export class UpdateResumeLinkDto extends PickType(UpdateResumeDto, [
   hidden?: HideablePart[];
 }
 
-/** A link as its owner sees it, without the copy of the profile. */
+/** A link as its owner sees it. */
 export class ResumeLinkDto {
   @ApiProperty()
   id: string;
@@ -82,18 +82,6 @@ export class ResumeLinkDto {
 
   @ApiProperty({ description: 'Title the profile has now' })
   profileDataTitle: string;
-
-  @ApiProperty({
-    type: 'string',
-    format: 'date-time',
-    description: 'When the copy that readers see was taken',
-  })
-  publishedAt: Date;
-
-  @ApiProperty({
-    description: 'Whether the profile differs from what readers see',
-  })
-  outdated: boolean;
 
   @ApiProperty({ type: 'string', format: 'date-time' })
   createdAt: Date;

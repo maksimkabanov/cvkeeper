@@ -8,7 +8,7 @@ import { request as __request } from '../core/request';
 export class ResumeLinksService {
     /**
      * Share a profile as a resume by a link
-     * Readers see a copy of the profile taken now; `POST /:id/publish` renews it.
+     * Readers see the profile as it was last saved, without the hidden parts.
      * @param requestBody
      * @returns any
      * @throws ApiError
@@ -101,14 +101,6 @@ export class ResumeLinksService {
          * Title the profile has now
          */
         profileDataTitle: string;
-        /**
-         * When the copy that readers see was taken
-         */
-        publishedAt: string;
-        /**
-         * Whether the profile differs from what readers see
-         */
-        outdated: boolean;
         createdAt: string;
         updatedAt: string;
     }> {
@@ -177,14 +169,6 @@ export class ResumeLinksService {
              * Title the profile has now
              */
             profileDataTitle: string;
-            /**
-             * When the copy that readers see was taken
-             */
-            publishedAt: string;
-            /**
-             * Whether the profile differs from what readers see
-             */
-            outdated: boolean;
             createdAt: string;
             updatedAt: string;
         }>;
@@ -301,14 +285,6 @@ export class ResumeLinksService {
          * Title the profile has now
          */
         profileDataTitle: string;
-        /**
-         * When the copy that readers see was taken
-         */
-        publishedAt: string;
-        /**
-         * Whether the profile differs from what readers see
-         */
-        outdated: boolean;
         createdAt: string;
         updatedAt: string;
     }> {
@@ -338,79 +314,6 @@ export class ResumeLinksService {
         return __request(OpenAPI, {
             method: 'DELETE',
             url: '/api/resume-links/{id}',
-            path: {
-                'id': id,
-            },
-            errors: {
-                404: `Link not found`,
-            },
-        });
-    }
-    /**
-     * Show readers the profile as it is now
-     * @param id
-     * @returns any
-     * @throws ApiError
-     */
-    public static resumeLinksControllerPublish(
-        id: string,
-    ): CancelablePromise<{
-        id: string;
-        /**
-         * The secret part of the address of the page
-         */
-        code: string;
-        access: 'ANYONE' | 'SIGNED_IN';
-        hidden: Array<'phone' | 'email' | 'photo' | 'references'>;
-        templateId: string;
-        settings: {
-            tagStyle?: 'plain' | 'pill';
-            accentColor?: string;
-            showPhoto?: boolean;
-            /**
-             * Show the level of each skill after its name
-             */
-            showSkillLevel?: boolean;
-            /**
-             * Show how long each job and separate project lasted after its dates
-             */
-            showDuration?: boolean;
-            /**
-             * Keep paragraphs, entries and headings together across pages; when off, the content runs on to the next page like plain text
-             */
-            smartPageBreaks?: boolean;
-            /**
-             * Font of the whole page
-             */
-            font?: 'arial' | 'times' | 'roboto' | 'inter';
-            /**
-             * Sections from top to bottom; those left out follow in the default order
-             */
-            sectionOrder?: Array<'summary' | 'skills' | 'work' | 'projects' | 'education' | 'volunteer' | 'certificates' | 'awards' | 'publications' | 'interests' | 'references' | 'languages'>;
-            /**
-             * Language of headings, dates and durations
-             */
-            language?: 'en' | 'es' | 'fr' | 'pt' | 'ru';
-        };
-        profileDataId: string;
-        /**
-         * Title the profile has now
-         */
-        profileDataTitle: string;
-        /**
-         * When the copy that readers see was taken
-         */
-        publishedAt: string;
-        /**
-         * Whether the profile differs from what readers see
-         */
-        outdated: boolean;
-        createdAt: string;
-        updatedAt: string;
-    }> {
-        return __request(OpenAPI, {
-            method: 'POST',
-            url: '/api/resume-links/{id}/publish',
             path: {
                 'id': id,
             },

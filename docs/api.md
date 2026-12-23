@@ -15,8 +15,8 @@ The rules behind [`apps/api`](../apps/api/README.md), one by one.
 - **PDFs.** The user asks `api`, which counts the PDF (20 in 30 days) and puts it into a queue in the same transaction.
   Two are printed at a time by `renderer`, one of a user at a time. A print that fails is tried once more, then the use
   is given back; one whose container crashed is taken over by another. The PDF waits an hour for the user.
-- **Links to resumes.** A link shows a copy of the profile, taken when it was published, so an unfinished edit does not
-  reach readers; publishing again keeps the address. The address holds 128 random bits. Anyone with it may read, or only
+- **Links to resumes.** A link shows the profile as it was last saved, so a saved edit reaches readers at once, at the
+  same address. The address holds 128 random bits. Anyone with it may read, or only
   signed-in users. The phone and the references are left out unless the owner shows them, and what is hidden is cut before
   the page is made. The page of a version is made once and kept in memory for five minutes, but the link is read on every
   request, so a closed one stops working at once. A user has at most five links; deleting the profile closes them. An admin can

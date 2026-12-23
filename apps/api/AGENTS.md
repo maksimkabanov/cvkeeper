@@ -54,10 +54,11 @@ and left out of Swagger.
 
 - `src/resume-links`: `ResumeLinksService` is for the owner, `SharedResumesService` for readers. `GET /api/shared-resumes/:code`
   is the only route under `/api` that works without an account, so it is limited by IP address.
-- Readers get the copy in `ResumeLink.content`, never the live profile. What the owner hides is cut from it by
-  `withoutHidden` before the renderer sees it: a new part goes into `HIDEABLE_PARTS` and there.
+- Readers get the profile as it was last saved, so every way to change `ProfileData.content` changes what they see: the
+  workplace must warn the owner before it. What the owner hides is cut from it by `withoutHidden` before the renderer sees
+  it: a new part goes into `HIDEABLE_PARTS` and there.
 - The answer is JSON with the document inside, not HTML: opened by its address, a page of a stranger would run on our origin.
-- `SharedPages` keeps made pages in memory by link and version (`updatedAt`), and limits how many are made at once, so
+- `SharedPages` keeps made pages in memory by the versions (`updatedAt`) of the link and its profile, and limits how many are made at once, so
   strangers cannot take the renderer away from users. A closed link must stop working at once: read the link on every
   request before asking for its page, and let no browser or proxy keep the answer (`no-store`). The privacy policy names
   `PAGE_KEPT_MS`.
@@ -126,6 +127,11 @@ they need no database. `test/*.e2e-spec.ts` need one, and delete every job in it
 
 What a service does with the database is tested through these two, not by the calls it makes to a mocked Prisma. What only
 Postgres can show (SQL, locks, keys, the order of a list) goes into `test/`.
+
+## Pending: leftovers of the copies behind links
+
+`ResumeLink` still has the columns `content` and `publishedAt`, which the code no longer knows: the previous release uses
+them during a rolling deploy. Once this release is deployed, drop them in a migration and remove this section.
 
 ## Pending: leftovers of organizations
 

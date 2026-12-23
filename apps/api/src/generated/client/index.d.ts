@@ -48,8 +48,7 @@ export type ProfileData = $Result.DefaultSelection<Prisma.$ProfileDataPayload>
 export type Resume = $Result.DefaultSelection<Prisma.$ResumePayload>
 /**
  * Model ResumeLink
- * A resume shared by a link: a copy of a profile, taken when it was
- * published, so later edits show only once the user publishes them.
+ * A resume shared by a link: the profile as it was last saved.
  */
 export type ResumeLink = $Result.DefaultSelection<Prisma.$ResumeLinkPayload>
 /**
@@ -7139,7 +7138,6 @@ export namespace Prisma {
     id: string | null
     code: string | null
     profileDataId: string | null
-    publishedAt: Date | null
     access: $Enums.LinkAccess | null
     templateId: string | null
     createdById: string | null
@@ -7151,7 +7149,6 @@ export namespace Prisma {
     id: string | null
     code: string | null
     profileDataId: string | null
-    publishedAt: Date | null
     access: $Enums.LinkAccess | null
     templateId: string | null
     createdById: string | null
@@ -7163,8 +7160,6 @@ export namespace Prisma {
     id: number
     code: number
     profileDataId: number
-    content: number
-    publishedAt: number
     hidden: number
     access: number
     templateId: number
@@ -7180,7 +7175,6 @@ export namespace Prisma {
     id?: true
     code?: true
     profileDataId?: true
-    publishedAt?: true
     access?: true
     templateId?: true
     createdById?: true
@@ -7192,7 +7186,6 @@ export namespace Prisma {
     id?: true
     code?: true
     profileDataId?: true
-    publishedAt?: true
     access?: true
     templateId?: true
     createdById?: true
@@ -7204,8 +7197,6 @@ export namespace Prisma {
     id?: true
     code?: true
     profileDataId?: true
-    content?: true
-    publishedAt?: true
     hidden?: true
     access?: true
     templateId?: true
@@ -7292,8 +7283,6 @@ export namespace Prisma {
     id: string
     code: string
     profileDataId: string
-    content: JsonValue
-    publishedAt: Date
     hidden: string[]
     access: $Enums.LinkAccess
     templateId: string
@@ -7324,8 +7313,6 @@ export namespace Prisma {
     id?: boolean
     code?: boolean
     profileDataId?: boolean
-    content?: boolean
-    publishedAt?: boolean
     hidden?: boolean
     access?: boolean
     templateId?: boolean
@@ -7341,8 +7328,6 @@ export namespace Prisma {
     id?: boolean
     code?: boolean
     profileDataId?: boolean
-    content?: boolean
-    publishedAt?: boolean
     hidden?: boolean
     access?: boolean
     templateId?: boolean
@@ -7358,8 +7343,6 @@ export namespace Prisma {
     id?: boolean
     code?: boolean
     profileDataId?: boolean
-    content?: boolean
-    publishedAt?: boolean
     hidden?: boolean
     access?: boolean
     templateId?: boolean
@@ -7375,8 +7358,6 @@ export namespace Prisma {
     id?: boolean
     code?: boolean
     profileDataId?: boolean
-    content?: boolean
-    publishedAt?: boolean
     hidden?: boolean
     access?: boolean
     templateId?: boolean
@@ -7386,7 +7367,7 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type ResumeLinkOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "code" | "profileDataId" | "content" | "publishedAt" | "hidden" | "access" | "templateId" | "settings" | "createdById" | "createdAt" | "updatedAt", ExtArgs["result"]["resumeLink"]>
+  export type ResumeLinkOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "code" | "profileDataId" | "hidden" | "access" | "templateId" | "settings" | "createdById" | "createdAt" | "updatedAt", ExtArgs["result"]["resumeLink"]>
   export type ResumeLinkInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     createdBy?: boolean | UserDefaultArgs<ExtArgs>
     profileData?: boolean | ProfileDataDefaultArgs<ExtArgs>
@@ -7416,11 +7397,6 @@ export namespace Prisma {
        * Deleting the profile closes its links.
        */
       profileDataId: string
-      /**
-       * The copy, whole: `hidden` is cut out each time it is shown.
-       */
-      content: Prisma.JsonValue
-      publishedAt: Date
       /**
        * What readers do not get, of HIDEABLE_PARTS.
        */
@@ -7862,8 +7838,6 @@ export namespace Prisma {
     readonly id: FieldRef<"ResumeLink", 'String'>
     readonly code: FieldRef<"ResumeLink", 'String'>
     readonly profileDataId: FieldRef<"ResumeLink", 'String'>
-    readonly content: FieldRef<"ResumeLink", 'Json'>
-    readonly publishedAt: FieldRef<"ResumeLink", 'DateTime'>
     readonly hidden: FieldRef<"ResumeLink", 'String[]'>
     readonly access: FieldRef<"ResumeLink", 'LinkAccess'>
     readonly templateId: FieldRef<"ResumeLink", 'String'>
@@ -9618,8 +9592,6 @@ export namespace Prisma {
     id: 'id',
     code: 'code',
     profileDataId: 'profileDataId',
-    content: 'content',
-    publishedAt: 'publishedAt',
     hidden: 'hidden',
     access: 'access',
     templateId: 'templateId',
@@ -10153,8 +10125,6 @@ export namespace Prisma {
     id?: StringFilter<"ResumeLink"> | string
     code?: StringFilter<"ResumeLink"> | string
     profileDataId?: StringFilter<"ResumeLink"> | string
-    content?: JsonFilter<"ResumeLink">
-    publishedAt?: DateTimeFilter<"ResumeLink"> | Date | string
     hidden?: StringNullableListFilter<"ResumeLink">
     access?: EnumLinkAccessFilter<"ResumeLink"> | $Enums.LinkAccess
     templateId?: StringFilter<"ResumeLink"> | string
@@ -10170,8 +10140,6 @@ export namespace Prisma {
     id?: SortOrder
     code?: SortOrder
     profileDataId?: SortOrder
-    content?: SortOrder
-    publishedAt?: SortOrder
     hidden?: SortOrder
     access?: SortOrder
     templateId?: SortOrder
@@ -10190,8 +10158,6 @@ export namespace Prisma {
     OR?: ResumeLinkWhereInput[]
     NOT?: ResumeLinkWhereInput | ResumeLinkWhereInput[]
     profileDataId?: StringFilter<"ResumeLink"> | string
-    content?: JsonFilter<"ResumeLink">
-    publishedAt?: DateTimeFilter<"ResumeLink"> | Date | string
     hidden?: StringNullableListFilter<"ResumeLink">
     access?: EnumLinkAccessFilter<"ResumeLink"> | $Enums.LinkAccess
     templateId?: StringFilter<"ResumeLink"> | string
@@ -10207,8 +10173,6 @@ export namespace Prisma {
     id?: SortOrder
     code?: SortOrder
     profileDataId?: SortOrder
-    content?: SortOrder
-    publishedAt?: SortOrder
     hidden?: SortOrder
     access?: SortOrder
     templateId?: SortOrder
@@ -10228,8 +10192,6 @@ export namespace Prisma {
     id?: StringWithAggregatesFilter<"ResumeLink"> | string
     code?: StringWithAggregatesFilter<"ResumeLink"> | string
     profileDataId?: StringWithAggregatesFilter<"ResumeLink"> | string
-    content?: JsonWithAggregatesFilter<"ResumeLink">
-    publishedAt?: DateTimeWithAggregatesFilter<"ResumeLink"> | Date | string
     hidden?: StringNullableListFilter<"ResumeLink">
     access?: EnumLinkAccessWithAggregatesFilter<"ResumeLink"> | $Enums.LinkAccess
     templateId?: StringWithAggregatesFilter<"ResumeLink"> | string
@@ -10674,8 +10636,6 @@ export namespace Prisma {
   export type ResumeLinkCreateInput = {
     id?: string
     code: string
-    content: JsonNullValueInput | InputJsonValue
-    publishedAt?: Date | string
     hidden?: ResumeLinkCreatehiddenInput | string[]
     access: $Enums.LinkAccess
     templateId: string
@@ -10690,8 +10650,6 @@ export namespace Prisma {
     id?: string
     code: string
     profileDataId: string
-    content: JsonNullValueInput | InputJsonValue
-    publishedAt?: Date | string
     hidden?: ResumeLinkCreatehiddenInput | string[]
     access: $Enums.LinkAccess
     templateId: string
@@ -10704,8 +10662,6 @@ export namespace Prisma {
   export type ResumeLinkUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
     code?: StringFieldUpdateOperationsInput | string
-    content?: JsonNullValueInput | InputJsonValue
-    publishedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     hidden?: ResumeLinkUpdatehiddenInput | string[]
     access?: EnumLinkAccessFieldUpdateOperationsInput | $Enums.LinkAccess
     templateId?: StringFieldUpdateOperationsInput | string
@@ -10720,8 +10676,6 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     code?: StringFieldUpdateOperationsInput | string
     profileDataId?: StringFieldUpdateOperationsInput | string
-    content?: JsonNullValueInput | InputJsonValue
-    publishedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     hidden?: ResumeLinkUpdatehiddenInput | string[]
     access?: EnumLinkAccessFieldUpdateOperationsInput | $Enums.LinkAccess
     templateId?: StringFieldUpdateOperationsInput | string
@@ -10735,8 +10689,6 @@ export namespace Prisma {
     id?: string
     code: string
     profileDataId: string
-    content: JsonNullValueInput | InputJsonValue
-    publishedAt?: Date | string
     hidden?: ResumeLinkCreatehiddenInput | string[]
     access: $Enums.LinkAccess
     templateId: string
@@ -10749,8 +10701,6 @@ export namespace Prisma {
   export type ResumeLinkUpdateManyMutationInput = {
     id?: StringFieldUpdateOperationsInput | string
     code?: StringFieldUpdateOperationsInput | string
-    content?: JsonNullValueInput | InputJsonValue
-    publishedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     hidden?: ResumeLinkUpdatehiddenInput | string[]
     access?: EnumLinkAccessFieldUpdateOperationsInput | $Enums.LinkAccess
     templateId?: StringFieldUpdateOperationsInput | string
@@ -10763,8 +10713,6 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     code?: StringFieldUpdateOperationsInput | string
     profileDataId?: StringFieldUpdateOperationsInput | string
-    content?: JsonNullValueInput | InputJsonValue
-    publishedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     hidden?: ResumeLinkUpdatehiddenInput | string[]
     access?: EnumLinkAccessFieldUpdateOperationsInput | $Enums.LinkAccess
     templateId?: StringFieldUpdateOperationsInput | string
@@ -11353,8 +11301,6 @@ export namespace Prisma {
     id?: SortOrder
     code?: SortOrder
     profileDataId?: SortOrder
-    content?: SortOrder
-    publishedAt?: SortOrder
     hidden?: SortOrder
     access?: SortOrder
     templateId?: SortOrder
@@ -11368,7 +11314,6 @@ export namespace Prisma {
     id?: SortOrder
     code?: SortOrder
     profileDataId?: SortOrder
-    publishedAt?: SortOrder
     access?: SortOrder
     templateId?: SortOrder
     createdById?: SortOrder
@@ -11380,7 +11325,6 @@ export namespace Prisma {
     id?: SortOrder
     code?: SortOrder
     profileDataId?: SortOrder
-    publishedAt?: SortOrder
     access?: SortOrder
     templateId?: SortOrder
     createdById?: SortOrder
@@ -12343,8 +12287,6 @@ export namespace Prisma {
   export type ResumeLinkCreateWithoutCreatedByInput = {
     id?: string
     code: string
-    content: JsonNullValueInput | InputJsonValue
-    publishedAt?: Date | string
     hidden?: ResumeLinkCreatehiddenInput | string[]
     access: $Enums.LinkAccess
     templateId: string
@@ -12358,8 +12300,6 @@ export namespace Prisma {
     id?: string
     code: string
     profileDataId: string
-    content: JsonNullValueInput | InputJsonValue
-    publishedAt?: Date | string
     hidden?: ResumeLinkCreatehiddenInput | string[]
     access: $Enums.LinkAccess
     templateId: string
@@ -12522,8 +12462,6 @@ export namespace Prisma {
     id?: StringFilter<"ResumeLink"> | string
     code?: StringFilter<"ResumeLink"> | string
     profileDataId?: StringFilter<"ResumeLink"> | string
-    content?: JsonFilter<"ResumeLink">
-    publishedAt?: DateTimeFilter<"ResumeLink"> | Date | string
     hidden?: StringNullableListFilter<"ResumeLink">
     access?: EnumLinkAccessFilter<"ResumeLink"> | $Enums.LinkAccess
     templateId?: StringFilter<"ResumeLink"> | string
@@ -12653,8 +12591,6 @@ export namespace Prisma {
   export type ResumeLinkCreateWithoutProfileDataInput = {
     id?: string
     code: string
-    content: JsonNullValueInput | InputJsonValue
-    publishedAt?: Date | string
     hidden?: ResumeLinkCreatehiddenInput | string[]
     access: $Enums.LinkAccess
     templateId: string
@@ -12667,8 +12603,6 @@ export namespace Prisma {
   export type ResumeLinkUncheckedCreateWithoutProfileDataInput = {
     id?: string
     code: string
-    content: JsonNullValueInput | InputJsonValue
-    publishedAt?: Date | string
     hidden?: ResumeLinkCreatehiddenInput | string[]
     access: $Enums.LinkAccess
     templateId: string
@@ -13093,8 +13027,6 @@ export namespace Prisma {
     id?: string
     code: string
     profileDataId: string
-    content: JsonNullValueInput | InputJsonValue
-    publishedAt?: Date | string
     hidden?: ResumeLinkCreatehiddenInput | string[]
     access: $Enums.LinkAccess
     templateId: string
@@ -13218,8 +13150,6 @@ export namespace Prisma {
   export type ResumeLinkUpdateWithoutCreatedByInput = {
     id?: StringFieldUpdateOperationsInput | string
     code?: StringFieldUpdateOperationsInput | string
-    content?: JsonNullValueInput | InputJsonValue
-    publishedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     hidden?: ResumeLinkUpdatehiddenInput | string[]
     access?: EnumLinkAccessFieldUpdateOperationsInput | $Enums.LinkAccess
     templateId?: StringFieldUpdateOperationsInput | string
@@ -13233,8 +13163,6 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     code?: StringFieldUpdateOperationsInput | string
     profileDataId?: StringFieldUpdateOperationsInput | string
-    content?: JsonNullValueInput | InputJsonValue
-    publishedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     hidden?: ResumeLinkUpdatehiddenInput | string[]
     access?: EnumLinkAccessFieldUpdateOperationsInput | $Enums.LinkAccess
     templateId?: StringFieldUpdateOperationsInput | string
@@ -13247,8 +13175,6 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     code?: StringFieldUpdateOperationsInput | string
     profileDataId?: StringFieldUpdateOperationsInput | string
-    content?: JsonNullValueInput | InputJsonValue
-    publishedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     hidden?: ResumeLinkUpdatehiddenInput | string[]
     access?: EnumLinkAccessFieldUpdateOperationsInput | $Enums.LinkAccess
     templateId?: StringFieldUpdateOperationsInput | string
@@ -13270,8 +13196,6 @@ export namespace Prisma {
   export type ResumeLinkCreateManyProfileDataInput = {
     id?: string
     code: string
-    content: JsonNullValueInput | InputJsonValue
-    publishedAt?: Date | string
     hidden?: ResumeLinkCreatehiddenInput | string[]
     access: $Enums.LinkAccess
     templateId: string
@@ -13314,8 +13238,6 @@ export namespace Prisma {
   export type ResumeLinkUpdateWithoutProfileDataInput = {
     id?: StringFieldUpdateOperationsInput | string
     code?: StringFieldUpdateOperationsInput | string
-    content?: JsonNullValueInput | InputJsonValue
-    publishedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     hidden?: ResumeLinkUpdatehiddenInput | string[]
     access?: EnumLinkAccessFieldUpdateOperationsInput | $Enums.LinkAccess
     templateId?: StringFieldUpdateOperationsInput | string
@@ -13328,8 +13250,6 @@ export namespace Prisma {
   export type ResumeLinkUncheckedUpdateWithoutProfileDataInput = {
     id?: StringFieldUpdateOperationsInput | string
     code?: StringFieldUpdateOperationsInput | string
-    content?: JsonNullValueInput | InputJsonValue
-    publishedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     hidden?: ResumeLinkUpdatehiddenInput | string[]
     access?: EnumLinkAccessFieldUpdateOperationsInput | $Enums.LinkAccess
     templateId?: StringFieldUpdateOperationsInput | string
@@ -13342,8 +13262,6 @@ export namespace Prisma {
   export type ResumeLinkUncheckedUpdateManyWithoutProfileDataInput = {
     id?: StringFieldUpdateOperationsInput | string
     code?: StringFieldUpdateOperationsInput | string
-    content?: JsonNullValueInput | InputJsonValue
-    publishedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     hidden?: ResumeLinkUpdatehiddenInput | string[]
     access?: EnumLinkAccessFieldUpdateOperationsInput | $Enums.LinkAccess
     templateId?: StringFieldUpdateOperationsInput | string

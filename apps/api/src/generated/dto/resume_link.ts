@@ -11,12 +11,6 @@ export class ResumeLink {
   @ApiProperty({ type: String })
   profileDataId: string;
 
-  @ApiProperty({ type: Object })
-  content: object;
-
-  @ApiProperty({ type: Date })
-  publishedAt: Date;
-
   @ApiProperty({ isArray: true, type: String })
   hidden: string[];
 
