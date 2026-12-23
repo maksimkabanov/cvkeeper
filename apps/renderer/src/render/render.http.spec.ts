@@ -45,7 +45,8 @@ describe('renderer HTTP', () => {
 
   afterAll(async () => {
     await app.close();
-    process.env.JWT_PUBLIC_KEY = previousKey;
+    if (previousKey === undefined) delete process.env.JWT_PUBLIC_KEY;
+    else process.env.JWT_PUBLIC_KEY = previousKey;
   });
 
   const server = () => app.getHttpServer();
@@ -134,52 +135,56 @@ describe('renderer HTTP', () => {
     expect(response.body).toEqual(SAMPLE_RESUME);
   });
 
-  it('requires a valid token', async () => {
+  it.each([
+    ['post', 'preview'],
+    ['post', 'pdf'],
+    ['get', 'templates'],
+    ['get', 'sample'],
+  ] as const)('requires a valid token to %s %s', async (method, path) => {
     await request(server())
-      .post('/api/render/preview')
-      .send({ templateId: 'classic', data: {} })
+      [method](`/api/render/${path}`)
+      .send(method === 'post' ? { templateId: 'classic', data: {} } : undefined)
       .expect(401);
-    await request(server())
-      .post('/api/render/pdf')
-      .send({ templateId: 'classic', data: {} })
-      .expect(401);
-    await request(server()).get('/api/render/templates').expect(401);
-    await request(server()).get('/api/render/sample').expect(401);
   });
 
-  it('validates the request', async () => {
-    const send = (body: object) =>
-      request(server())
-        .post('/api/render/preview')
-        .set('Authorization', `Bearer ${token()}`)
-        .send(body);
-    await send({ templateId: 'classic' }).expect(400);
-    await send({ templateId: 'classic', data: [] }).expect(400);
-    await send({
-      templateId: 'classic',
-      data: {},
-      settings: { accentColor: 'red' },
-    }).expect(400);
-    await send({
-      templateId: 'classic',
-      data: {},
-      settings: { language: 'de' },
-    }).expect(400);
-    await send({ templateId: 'classic', data: {}, extra: 1 }).expect(400);
-    await send({ templateId: 'missing', data: {} }).expect(404);
-    await request(server())
-      .post('/api/render/pdf')
-      .set('Authorization', KEY)
-      .send({ templateId: 'missing', data: {} })
-      .expect(404);
+  const withSettings = (settings: object) => ({
+    templateId: 'classic',
+    data: {},
+    settings,
   });
-
-  it('rejects an unknown font', async () => {
+  it.each([
+    ['no data', { templateId: 'classic' }],
+    ['data that is a list', { templateId: 'classic', data: [] }],
+    ['an unknown field', { templateId: 'classic', data: {}, extra: 1 }],
+    ['a colour that is not #rrggbb', withSettings({ accentColor: 'red' })],
+    ['an unknown language', withSettings({ language: 'de' })],
+    ['an unknown font', withSettings({ font: 'comic' })],
+    ['an order that is no list', withSettings({ sectionOrder: 'work' })],
+    [
+      'an order with a section twice',
+      withSettings({ sectionOrder: ['work', 'work'] }),
+    ],
+    [
+      'an order with an unknown section',
+      withSettings({ sectionOrder: ['work', 'hobbies'] }),
+    ],
+  ])('rejects %s', async (_name, body) => {
     await request(server())
       .post('/api/render/preview')
       .set('Authorization', `Bearer ${token()}`)
-      .send({ templateId: 'classic', settings: { font: 'comic' }, data: {} })
+      .send(body)
       .expect(400);
+  });
+
+  it.each([
+    ['preview', () => `Bearer ${token()}`],
+    ['pdf', () => KEY],
+  ])('answers 404 for a %s with an unknown template', async (path, key) => {
+    await request(server())
+      .post(`/api/render/${path}`)
+      .set('Authorization', key())
+      .send({ templateId: 'missing', data: {} })
+      .expect(404);
   });
 
   it('takes null for an order as none', async () => {
@@ -193,17 +198,6 @@ describe('renderer HTTP', () => {
       })
       .expect(200);
   });
-
-  it.each([['work'], [['work', 'work']], [['work', 'hobbies']]])(
-    'rejects %j as the order of sections',
-    async (sectionOrder) => {
-      await request(server())
-        .post('/api/render/preview')
-        .set('Authorization', `Bearer ${token()}`)
-        .send({ templateId: 'classic', settings: { sectionOrder }, data: {} })
-        .expect(400);
-    },
-  );
 
   it('marks a preview for editing, but not a print', async () => {
     const body = {

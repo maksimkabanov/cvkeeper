@@ -83,7 +83,9 @@ describe('Mail servers over the Resend quota', () => {
   });
 
   it('tells every email the same on resend-verification', async () => {
-    for (const email of ['over@example.com', 'stranger@example.com']) {
+    await post('register', signUp('waiting@example.com')).expect(201);
+
+    for (const email of ['waiting@example.com', 'stranger@example.com']) {
       const answer = await post('resend-verification', { email }).expect(200);
       expect(answer.body).toEqual({ success: true, checkSpam: true });
     }
@@ -93,31 +95,17 @@ describe('Mail servers over the Resend quota', () => {
 describe('Mail servers when Resend fails', () => {
   const { post, mailTo, setFailing } = useAuthApp();
 
-  it('sends the code through the own server and tells to look in spam', async () => {
-    setFailing('RESEND', true);
+  it('sends codes through the own server, also for a while after', async () => {
+    for (const [email, fails] of [
+      ['failed@example.com', true],
+      ['after@example.com', false],
+    ] as const) {
+      setFailing('RESEND', fails);
 
-    const answer = await post('register', signUp('failed@example.com')).expect(
-      201,
-    );
+      const answer = await post('register', signUp(email)).expect(201);
 
-    expect(answer.body).toEqual({
-      email: 'failed@example.com',
-      checkSpam: true,
-    });
-    expect(mailTo('failed@example.com').map(({ via }) => via)).toEqual(['OWN']);
-  });
-
-  it('leaves Resend alone for a while after it failed', async () => {
-    setFailing('RESEND', false);
-
-    const answer = await post('register', signUp('after@example.com')).expect(
-      201,
-    );
-
-    expect(answer.body).toEqual({
-      email: 'after@example.com',
-      checkSpam: true,
-    });
-    expect(mailTo('after@example.com').map(({ via }) => via)).toEqual(['OWN']);
+      expect(answer.body).toEqual({ email, checkSpam: true });
+      expect(mailTo(email).map(({ via }) => via)).toEqual(['OWN']);
+    }
   });
 });

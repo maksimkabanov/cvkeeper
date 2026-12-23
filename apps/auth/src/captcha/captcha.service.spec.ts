@@ -90,21 +90,33 @@ describe('CaptchaService', () => {
     },
   );
 
-  it('lets through with a warning when Cloudflare is unreachable', async () => {
-    fetchMock.mockRejectedValue(new Error('network down'));
-    await expect(new CaptchaService().verify('token')).resolves.toBeUndefined();
-    expect(warn).toHaveBeenCalled();
-  });
+  it.each([
+    [
+      'a warning when Cloudflare is unreachable',
+      () => fetchMock.mockRejectedValue(new Error('network down')),
+      () => warn,
+    ],
+    [
+      'a warning when the answer is not JSON',
+      () =>
+        fetchMock.mockResolvedValue(
+          new Response('Bad gateway', { status: 502 }),
+        ),
+      () => warn,
+    ],
+    [
+      'an error when our secret is wrong',
+      () =>
+        answer(
+          { success: false, 'error-codes': ['invalid-input-secret'] },
+          400,
+        ),
+      () => error,
+    ],
+  ])('lets through with %s', async (_name, respond, log) => {
+    respond();
 
-  it('lets through with a warning when the answer is not JSON', async () => {
-    fetchMock.mockResolvedValue(new Response('Bad gateway', { status: 502 }));
     await expect(new CaptchaService().verify('token')).resolves.toBeUndefined();
-    expect(warn).toHaveBeenCalled();
-  });
-
-  it('lets through with an error when our secret is wrong', async () => {
-    answer({ success: false, 'error-codes': ['invalid-input-secret'] }, 400);
-    await expect(new CaptchaService().verify('token')).resolves.toBeUndefined();
-    expect(error).toHaveBeenCalled();
+    expect(log()).toHaveBeenCalled();
   });
 });
