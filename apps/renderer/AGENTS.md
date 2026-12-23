@@ -58,8 +58,8 @@ What the owner hides (a phone, the references) must be cut from `data` by `api`:
 - `src/print/`: `PrintService` opens the preview document in headless Chromium (`playwright-core`), waits for the
   paginator's `cvkeeper:paginated` message and prints with the page's own `@page` rules, so the PDF has the pages the
   preview shows. One browser (`PrintBrowser`) is shared, launched on the first print and again after a crash;
-  `CHROMIUM_PATH` points at a system Chromium, otherwise Playwright's build is used (install command in the root
-  `AGENTS.md`). The renderer's tests print with the real browser, so they need it too.
+  `CHROMIUM_PATH` points at a system Chromium, otherwise Playwright's build is used (install command in
+  `docs/development.md`). The renderer's tests print with the real browser, so they need it too.
 - The printed page has no network: it is opened at `http://print.invalid/` and every request is answered in-process
   (`print-requests.ts`): the document, font files from disk, nothing else. So resume data cannot make the server fetch
   a URL, and an https photo is left out of the PDF (the workplace stores photos as `data:` URLs). Keep it that way.
