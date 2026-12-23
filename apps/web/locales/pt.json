@@ -470,7 +470,7 @@
         "title": "O que guardamos",
         "paragraphs": [],
         "items": [
-          "Conta: seu nome, endereço de e-mail, se ele foi confirmado e o idioma que você escolhe para o aplicativo. Da sua senha, apenas um hash.",
+          "Conta: seu nome, endereço de e-mail, se ele foi confirmado e o idioma do aplicativo. Da sua senha, apenas um hash.",
           "Perfis e currículos: tudo o que você digita ou importa, como contatos, foto, histórico profissional e formação, as configurações dos seus currículos, e como você organizou a lista de perfis e imprimiu pela última vez. Um PDF importado é guardado só até ser lido; o nome dele e o texto extraído, até você salvá-los como perfil ou excluí-los. Quando você imprime um currículo, uma cópia é guardada até a impressão, e o PDF pronto por cerca de uma hora.",
           "Sessões de acesso e códigos de uso único enviados por e-mail, como hashes com suas datas. Enquanto você muda seu e-mail, o novo endereço é guardado com o código.",
           "Pedidos de um plano pago, se você deixar algum: o plano, o preço mostrado, a data e se você veio de um limite ou da página Conta.",
@@ -515,11 +515,11 @@
       {
         "title": "Cookies",
         "paragraphs": [
-          "Usamos apenas os cookies de que o site precisa, por isso não há aviso de consentimento. Não há análise de audiência nem rastreamento."
+          "Usamos apenas os cookies de que o site precisa, por isso não há aviso de consentimento. Não há análise de audiência nem rastreamento.",
+          "O aplicativo também lembra o idioma na aba do navegador, não em um cookie, até você fechar a aba."
         ],
         "items": [
           "access_token e refresh_token mantêm você conectado: até fechar o navegador ou, com “Lembrar de mim”, por até 400 dias.",
-          "LANGUAGE lembra por um ano o idioma que você escolhe. Se você não escolheu nenhum, é o da página pela qual você abre o aplicativo. Quando você entra, ele passa a ser o idioma salvo na sua conta, se você escolheu um.",
           "A Cloudflare pode definir seus próprios cookies estritamente necessários para a segurança."
         ]
       },
