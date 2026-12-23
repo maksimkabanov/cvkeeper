@@ -1,0 +1,65 @@
+{
+  "admin": {
+    "menu": "Administración",
+    "users": {
+      "title": "Cuentas",
+      "total": "{count} cuentas en total",
+      "found": "Encontradas: {count}",
+      "search": "Nombre o email",
+      "name": "Nombre",
+      "email": "Email",
+      "registered": "Registro",
+      "unconfirmed": "sin confirmar",
+      "empty": "No se encontraron cuentas.",
+      "loadFailed": "No se pudieron cargar las cuentas",
+      "limits": "Límites",
+      "resetLimits": "Restablecer límites",
+      "resetTitle": "¿Restablecer los límites?",
+      "resetText": "{email} volverá a tener todas las impresiones en PDF y todos los reconocimientos de archivos. El número de perfiles no cambia.",
+      "resetConfirm": "Restablecer",
+      "resetCancel": "Cancelar",
+      "resetDone": "Los límites de {email} se han restablecido",
+      "resetFailed": "No se pudieron restablecer los límites. Inténtalo de nuevo.",
+      "sharing": "Compartir",
+      "blockSharing": "Bloquear",
+      "allowSharing": "Permitir",
+      "blocked": "bloqueado",
+      "blockTitle": "¿Bloquear el uso compartido?",
+      "blockText": "Los enlaces a currículums de {email} dejan de abrirse y no se pueden crear otros. Todo lo demás funciona como antes.",
+      "blockDone": "{email} ya no puede compartir currículums",
+      "allowDone": "{email} puede volver a compartir currículums",
+      "sharingFailed": "No se pudo cambiar. Inténtalo de nuevo."
+    },
+    "planRequests": {
+      "title": "Solicitudes de planes",
+      "plan": "Plan",
+      "price": "Precio mostrado",
+      "source": "Origen",
+      "date": "Fecha",
+      "empty": "Aún no hay solicitudes.",
+      "loadFailed": "No se pudieron cargar las solicitudes",
+      "sources": {
+        "PROFILES": "Límite de perfiles",
+        "PARSES": "Límite de reconocimiento",
+        "PRINTS": "Límite de PDF",
+        "ACCOUNT": "Página de la cuenta"
+      }
+    },
+    "feedback": {
+      "title": "Comentarios",
+      "openCount": "Abiertos: {count}",
+      "state": "Mostrar",
+      "states": {
+        "open": "Abiertos",
+        "fixed": "Corregidos",
+        "all": "Todos"
+      },
+      "fix": "Marcar como corregido",
+      "reopen": "Volver a abrir",
+      "fixedAt": "Corregido: {date}",
+      "empty": "No hay nada aquí.",
+      "loadFailed": "No se pudieron cargar los comentarios",
+      "markFailed": "No se pudo guardar la marca"
+    }
+  }
+}

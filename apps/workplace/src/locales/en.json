@@ -757,69 +757,6 @@
       "references": "References"
     }
   },
-  "admin": {
-    "menu": "Admin",
-    "users": {
-      "title": "Accounts",
-      "total": "{count} accounts in all",
-      "found": "Found: {count}",
-      "search": "Name or email",
-      "name": "Name",
-      "email": "Email",
-      "registered": "Signed up",
-      "unconfirmed": "not confirmed",
-      "empty": "No accounts found.",
-      "loadFailed": "Could not load the accounts",
-      "limits": "Limits",
-      "resetLimits": "Reset limits",
-      "resetTitle": "Reset the limits?",
-      "resetText": "{email} gets the full number of PDF prints and file recognitions again. The number of profiles does not change.",
-      "resetConfirm": "Reset",
-      "resetCancel": "Cancel",
-      "resetDone": "The limits of {email} are reset",
-      "resetFailed": "Could not reset the limits. Try again.",
-      "sharing": "Sharing",
-      "blockSharing": "Block",
-      "allowSharing": "Allow",
-      "blocked": "blocked",
-      "blockTitle": "Block sharing?",
-      "blockText": "The resume links of {email} stop opening, and new ones cannot be made. Everything else works as before.",
-      "blockDone": "{email} can no longer share resumes",
-      "allowDone": "{email} can share resumes again",
-      "sharingFailed": "Could not change this. Try again."
-    },
-    "planRequests": {
-      "title": "Plan requests",
-      "plan": "Plan",
-      "price": "Price shown",
-      "source": "Came from",
-      "date": "Requested",
-      "empty": "No requests yet.",
-      "loadFailed": "Could not load the requests",
-      "sources": {
-        "PROFILES": "Profile limit",
-        "PARSES": "Recognition limit",
-        "PRINTS": "PDF limit",
-        "ACCOUNT": "Account page"
-      }
-    },
-    "feedback": {
-      "title": "Feedback",
-      "openCount": "Open: {count}",
-      "state": "Show",
-      "states": {
-        "open": "Open",
-        "fixed": "Fixed",
-        "all": "All"
-      },
-      "fix": "Mark as fixed",
-      "reopen": "Open again",
-      "fixedAt": "Fixed {date}",
-      "empty": "Nothing here.",
-      "loadFailed": "Could not load the feedback",
-      "markFailed": "Could not save the mark"
-    }
-  },
   "plans": {
     "title": "Plans",
     "limitTitle": "Need a higher limit?",

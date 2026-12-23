@@ -757,69 +757,6 @@
       "references": "Références"
     }
   },
-  "admin": {
-    "menu": "Administration",
-    "users": {
-      "title": "Comptes",
-      "total": "Comptes au total : {count}",
-      "found": "Trouvés : {count}",
-      "search": "Nom ou e-mail",
-      "name": "Nom",
-      "email": "E-mail",
-      "registered": "Inscription",
-      "unconfirmed": "non confirmé",
-      "empty": "Aucun compte trouvé.",
-      "loadFailed": "Impossible de charger les comptes",
-      "limits": "Limites",
-      "resetLimits": "Réinitialiser les limites",
-      "resetTitle": "Réinitialiser les limites ?",
-      "resetText": "{email} disposera à nouveau de toutes ses impressions PDF et analyses de fichiers. Le nombre de profils ne change pas.",
-      "resetConfirm": "Réinitialiser",
-      "resetCancel": "Annuler",
-      "resetDone": "Les limites de {email} ont été réinitialisées",
-      "resetFailed": "Impossible de réinitialiser les limites. Réessayez.",
-      "sharing": "Partage",
-      "blockSharing": "Bloquer",
-      "allowSharing": "Autoriser",
-      "blocked": "bloqué",
-      "blockTitle": "Bloquer le partage ?",
-      "blockText": "Les liens vers les CV de {email} ne s’ouvrent plus et il n’est plus possible d’en créer. Tout le reste fonctionne comme avant.",
-      "blockDone": "{email} ne peut plus partager de CV",
-      "allowDone": "{email} peut de nouveau partager des CV",
-      "sharingFailed": "La modification a échoué. Réessayez."
-    },
-    "planRequests": {
-      "title": "Demandes de formule",
-      "plan": "Formule",
-      "price": "Prix affiché",
-      "source": "Origine",
-      "date": "Date de la demande",
-      "empty": "Pas encore de demande.",
-      "loadFailed": "Impossible de charger les demandes",
-      "sources": {
-        "PROFILES": "Limite de profils",
-        "PARSES": "Limite d’analyses",
-        "PRINTS": "Limite de PDF",
-        "ACCOUNT": "Page Compte"
-      }
-    },
-    "feedback": {
-      "title": "Avis",
-      "openCount": "Ouverts : {count}",
-      "state": "Afficher",
-      "states": {
-        "open": "Ouverts",
-        "fixed": "Corrigés",
-        "all": "Tous"
-      },
-      "fix": "Marquer comme corrigé",
-      "reopen": "Rouvrir",
-      "fixedAt": "Corrigé : {date}",
-      "empty": "Rien ici.",
-      "loadFailed": "Impossible de charger les avis",
-      "markFailed": "Impossible d’enregistrer le changement"
-    }
-  },
   "plans": {
     "title": "Formules",
     "limitTitle": "Besoin d’une limite plus élevée ?",
