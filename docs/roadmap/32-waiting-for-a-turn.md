@@ -2,7 +2,7 @@
 
 When the service is busy a person waits for a turn in a queue in the database instead of getting an error. A reload of the
 page goes on with the same place, and whoever closed the page leaves the queue. Pages of shared resumes have such a
-queue in `api` (`apps/api/AGENTS.md`, Links to resumes); the rest is below.
+queue in `api` (`apps/api/AGENTS.md`, Links to resumes) and show the wait (`apps/web/AGENTS.md`); the rest is below.
 
 ## Decisions
 
@@ -22,8 +22,6 @@ queue in `api` (`apps/api/AGENTS.md`, Links to resumes); the rest is below.
 
 ## Left, one PR each
 
-1. `web`: the page `/r/...` sends `ticket` with `GET /api/shared-resumes/:code`, asks again on `waitSeconds` and shows
-   the texts above. After a 429 or a lost connection it goes on waiting. The ticket and the time shown last are kept in `sessionStorage`.
 2. Printing: the workplace remembers the job and goes on with it after a reload; a print still waiting is cancelled and
    given back 15 seconds after the page is closed, a running one ends. A limit of waiting prints per user replaces
    `QUEUE_MAX` of `PrintQueue`. `GET /api/prints/jobs/:id` tells the time left instead of the place.
