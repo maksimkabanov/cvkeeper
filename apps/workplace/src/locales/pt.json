@@ -71,12 +71,6 @@
       "empty": "Você ainda não tem perfis. Comece com uma destas opções:",
       "new": "Novo perfil"
     },
-    "resumes": {
-      "title": "Currículos",
-      "description": "Dados de um perfil mostrados com um modelo e suas configurações. Abra um para ajustá-lo e ver as páginas que serão impressas.",
-      "empty": "Ainda não há currículos. Crie um: escolha um perfil e um modelo e veja os dois juntos.",
-      "new": "Novo currículo"
-    },
     "logout": "Sair"
   },
   "profiles": {
@@ -173,19 +167,8 @@
     }
   },
   "profileReplace": {
-    "select": "Selecionar",
-    "openAll": "Localizar e substituir em todos",
-    "openChosen": "Localizar e substituir nos selecionados ({count})",
     "title": "Localizar e substituir",
     "description": "Muda uma palavra ou frase em todos os seus perfis de uma vez. Você vê cada ocorrência antes de qualquer substituição. Links, e-mails, telefones e datas não são alterados.",
-    "scope": {
-      "all": "Buscando em todos os perfis.",
-      "chosen": "Currículos selecionados: {titles}",
-      "shared": "Estes currículos mostram os mesmos perfis e também vão mudar: {titles}",
-      "nothing": "Nenhuma ocorrência nos currículos selecionados",
-      "gone": "Um currículo selecionado não existe mais. Volte e selecione os currículos de novo.",
-      "changed": "Os currículos selecionados mudaram nesse meio-tempo. Confira-os e busque de novo."
-    },
     "find": "Localizar",
     "replacement": "Substituir por",
     "wholeWords": "Só palavras inteiras",
@@ -544,26 +527,7 @@
       "done": "Pronto"
     }
   },
-  "resumes": {
-    "open": "Abrir",
-    "duplicate": "Duplicar",
-    "duplicated": "“{title}” criado",
-    "delete": "Excluir",
-    "deleteTitle": "Excluir currículo?",
-    "deleteText": "“{title}” será excluído. Os dados do perfil permanecem.",
-    "cancel": "Cancelar",
-    "actions": "Ações",
-    "updated": "Atualizado em {date}",
-    "unknownTemplate": "Modelo não disponível",
-    "errorGeneric": "Algo deu errado. Tente novamente.",
-    "loadFailed": "Não foi possível carregar os currículos",
-    "retry": "Tentar novamente"
-  },
   "resumeEditor": {
-    "newTitle": "Novo currículo",
-    "back": "Voltar aos currículos",
-    "create": "Criar currículo",
-    "save": "Salvar",
     "downloadPdf": "Baixar PDF",
     "pdfFailed": "Não foi possível criar o PDF. Tente novamente.",
     "pdfLeft": "PDFs restantes: {remaining} de {limit}",
@@ -577,22 +541,13 @@
     "pdfUnderMinute": "Falta menos de um minuto",
     "pdfMinutes": "Faltam cerca de {minutes} min",
     "pdfRefused": "Este currículo não pode ser impresso por causa de um erro do nosso lado. Tentar de novo não vai ajudar.",
-    "created": "Currículo criado",
-    "saved": "Alterações salvas",
-    "saveFailed": "Não foi possível salvar. Tente novamente.",
-    "unsaved": "Alterações não salvas",
-    "notFound": "Currículo não encontrado",
-    "failed": "Não foi possível carregar o currículo",
     "noProfiles": "Ainda não há perfis",
     "noProfilesText": "Um currículo mostra um dos seus perfis. Crie um perfil primeiro.",
     "toProfiles": "Ir para os perfis",
-    "titleLabel": "Título do currículo",
-    "titleRequired": "Dê um título ao currículo",
     "profileLabel": "Dados do perfil",
     "profileHint": "O que o currículo mostra",
     "templateLabel": "Modelo",
     "otherTemplates": "Outros modelos",
-    "unknownTemplate": "O modelo salvo não está mais disponível. Escolha outro.",
     "settingsTitle": "Configurações",
     "font": "Fonte",
     "accentColor": "Cor de destaque",

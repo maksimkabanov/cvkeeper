@@ -71,12 +71,6 @@
       "empty": "You have no profiles yet. Start with one of these:",
       "new": "New profile"
     },
-    "resumes": {
-      "title": "Resumes",
-      "description": "Profile data shown with a template and your settings. Open one to adjust it and see the pages it prints.",
-      "empty": "No resumes yet. Create one: pick profile data and a template, and see them together.",
-      "new": "New resume"
-    },
     "logout": "Sign out"
   },
   "profiles": {
@@ -173,19 +167,8 @@
     }
   },
   "profileReplace": {
-    "select": "Select",
-    "openAll": "Find and replace in all",
-    "openChosen": "Find and replace in selected ({count})",
     "title": "Find and replace",
     "description": "Changes a word or phrase in all your profiles at once. You see every match before anything is replaced. Links, emails, phones and dates are not touched.",
-    "scope": {
-      "all": "Searching all profiles.",
-      "chosen": "Selected resumes: {titles}",
-      "shared": "These resumes show the same profiles and will change too: {titles}",
-      "nothing": "No matches in the selected resumes",
-      "gone": "A selected resume no longer exists. Go back and select the resumes again.",
-      "changed": "The selected resumes changed in the meantime. Check them and search again."
-    },
     "find": "Find",
     "replacement": "Replace with",
     "wholeWords": "Whole words only",
@@ -544,26 +527,7 @@
       "done": "Done"
     }
   },
-  "resumes": {
-    "open": "Open",
-    "duplicate": "Duplicate",
-    "duplicated": "Created “{title}”",
-    "delete": "Delete",
-    "deleteTitle": "Delete resume?",
-    "deleteText": "“{title}” will be deleted. Its profile data stays.",
-    "cancel": "Cancel",
-    "actions": "Actions",
-    "updated": "Updated {date}",
-    "unknownTemplate": "Template no longer available",
-    "errorGeneric": "Something went wrong. Please try again.",
-    "loadFailed": "Could not load resumes",
-    "retry": "Try again"
-  },
   "resumeEditor": {
-    "newTitle": "New resume",
-    "back": "Back to resumes",
-    "create": "Create resume",
-    "save": "Save",
     "downloadPdf": "Download PDF",
     "pdfFailed": "Could not create the PDF. Please try again.",
     "pdfLeft": "PDFs left: {remaining} of {limit}",
@@ -577,22 +541,13 @@
     "pdfUnderMinute": "Less than a minute left",
     "pdfMinutes": "About {minutes} min left",
     "pdfRefused": "This resume cannot be printed because of an error on our side. Trying again will not help.",
-    "created": "Resume created",
-    "saved": "Changes saved",
-    "saveFailed": "Could not save. Please try again.",
-    "unsaved": "Unsaved changes",
-    "notFound": "Resume not found",
-    "failed": "Could not load the resume",
     "noProfiles": "No profile data yet",
     "noProfilesText": "A resume shows one of your profiles. Create a profile first.",
     "toProfiles": "Go to profiles",
-    "titleLabel": "Resume title",
-    "titleRequired": "Give the resume a title",
     "profileLabel": "Profile data",
     "profileHint": "What the resume shows",
     "templateLabel": "Template",
     "otherTemplates": "Other templates",
-    "unknownTemplate": "The saved template is no longer available. Pick another one.",
     "settingsTitle": "Settings",
     "font": "Font",
     "accentColor": "Accent colour",
