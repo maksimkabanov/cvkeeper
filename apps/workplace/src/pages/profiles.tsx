@@ -22,12 +22,10 @@ import {
   Copy,
   Download,
   FileJson,
-  FileUp,
   MoreHorizontal,
   Pencil,
   Plus,
   Printer,
-  Replace,
   Share2,
   Trash2,
 } from "lucide-react";
@@ -42,7 +40,8 @@ import { usePdfImport } from "../features/profile-data/components/pdf-import";
 import { usePlanOffer } from "../features/plans/offer-context";
 import { useResumeImport } from "../features/profile-data/components/resume-import";
 import { LoadMore } from "../features/lists/load-more";
-import { ArrangeControls } from "../features/profile-data/components/arrange-controls";
+import { ListMenu } from "../features/profile-data/components/list-menu";
+import { NewProfileMenu } from "../features/profile-data/components/new-profile-menu";
 import { useArrangedProfiles } from "../features/profile-data/components/use-arranged-profiles";
 import { useProfileT } from "../features/profile-data/i18n";
 import { groupsOf } from "../features/profile-data/model/arrange";
@@ -359,47 +358,39 @@ export function ProfilesPage() {
       <Group justify="space-between" align="flex-end" gap="md">
         <div>
           <Title order={2}>{tr("workplace.profiles.title")}</Title>
-          <Text c="dimmed" mt={4}>
+          {/* On phones it gives way to the profiles once there are some */}
+          <Text c="dimmed" mt={4} className={profiles?.length === 0 ? undefined : "max-md:hidden"}>
             {tr("workplace.profiles.description")}
           </Text>
         </div>
-        {/* An empty list offers the same actions in its panel */}
+        {/* An empty list offers the same ways to start in its panel */}
         {profiles?.length !== 0 && (
-          <Group gap="xs">
-            {/* Stays while the server arranges the list anew */}
-            {(profiles ? profiles.length > 1 : rearranged) && (
-              <ArrangeControls value={arrangement} onChange={arrange} />
-            )}
-            {profiles && (
-              <Button
-                variant="default"
-                leftSection={<Replace size={16} />}
-                onClick={() => navigate("/profiles/replace")}
-              >
-                {tr("profileReplace.title")}
-              </Button>
-            )}
-            {pdf.action && (
+          <Group gap="xs" className="max-md:w-full">
+            {pdf.action?.pending && (
               <Button
                 variant={pdf.action.ready ? "light" : "default"}
                 color={pdf.action.ready ? "green" : undefined}
                 leftSection={pdf.action.icon}
                 loading={pdf.action.loading}
                 onClick={pdf.action.open}
+                className="max-md:w-full"
               >
                 {pdf.action.label}
               </Button>
             )}
-            <PickFile onPick={onImport} accept="application/json,.json">
-              {(props) => (
-                <Button {...props} variant="default" leftSection={<FileUp size={16} />}>
-                  {tr("profiles.import")}
-                </Button>
-              )}
-            </PickFile>
-            <Button leftSection={<Plus size={16} />} onClick={onNew}>
-              {tr("workplace.profiles.new")}
-            </Button>
+            <NewProfileMenu
+              pdf={pdf.action?.pending ? undefined : pdf.action}
+              onBlank={() => void onNew()}
+              onJson={(file) => void onImport(file)}
+            />
+            {/* Stays while the server arranges the list anew */}
+            {(profiles || rearranged) && (
+              <ListMenu
+                arrangement={profiles?.length === 1 ? undefined : arrangement}
+                onArrange={arrange}
+                onReplace={() => navigate("/profiles/replace")}
+              />
+            )}
           </Group>
         )}
       </Group>
