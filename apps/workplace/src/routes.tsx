@@ -2,11 +2,23 @@ import { lazy, Suspense } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { Center, Loader } from "@mantine/core";
 import { loadPage } from "./features/lazy-pages/load-page";
-import { AccountPage } from "./pages/account";
-import { ProfileReplacePage } from "./pages/profile-replace";
-import { ProfilesPage } from "./pages/profiles";
-import { ProfileEditorPage } from "./pages/profile-editor";
-import { TemplatesPage } from "./pages/templates";
+
+// Each page is a file of its own, so that the sign-in form does not wait for the editor
+const ProfilesPage = lazy(() =>
+  loadPage(() => import("./pages/profiles").then((page) => ({ default: page.ProfilesPage }))),
+);
+const ProfileReplacePage = lazy(() =>
+  loadPage(() => import("./pages/profile-replace").then((page) => ({ default: page.ProfileReplacePage }))),
+);
+const ProfileEditorPage = lazy(() =>
+  loadPage(() => import("./pages/profile-editor").then((page) => ({ default: page.ProfileEditorPage }))),
+);
+const TemplatesPage = lazy(() =>
+  loadPage(() => import("./pages/templates").then((page) => ({ default: page.TemplatesPage }))),
+);
+const AccountPage = lazy(() =>
+  loadPage(() => import("./pages/account").then((page) => ({ default: page.AccountPage }))),
+);
 
 /** One chunk with all the admin pages, which only an admin downloads. */
 const AdminRoutes = lazy(() => loadPage(() => import("./features/admin/admin-routes")));
@@ -14,34 +26,25 @@ const AdminRoutes = lazy(() => loadPage(() => import("./features/admin/admin-rou
 /** The pages of the app. The server decides what an admin may see; `isAdmin` only keeps the pages out of sight. */
 export function WorkplaceRoutes({ isAdmin }: { isAdmin: boolean }) {
   return (
-    <Routes>
-      <Route path="profiles" element={<ProfilesPage />} />
-      <Route path="profiles/replace" element={<ProfileReplacePage />} />
-      <Route path="profiles/:id" element={<ProfileEditorPage />} />
-      <Route path="templates" element={<TemplatesPage />} />
-      <Route path="account" element={<AccountPage />} />
-      {/* The app starts with the profiles */}
-      <Route index element={<Navigate to="/profiles" replace />} />
-      {/* Unknown paths lead there too. For an admin the chunk decides, so that no address of its pages is named here,
-          in what everyone downloads */}
-      <Route
-        path="*"
-        element={
-          isAdmin ? (
-            <Suspense
-              fallback={
-                <Center py="xl">
-                  <Loader />
-                </Center>
-              }
-            >
-              <AdminRoutes />
-            </Suspense>
-          ) : (
-            <Navigate to="/profiles" replace />
-          )
-        }
-      />
-    </Routes>
+    <Suspense
+      fallback={
+        <Center py="xl">
+          <Loader />
+        </Center>
+      }
+    >
+      <Routes>
+        <Route path="profiles" element={<ProfilesPage />} />
+        <Route path="profiles/replace" element={<ProfileReplacePage />} />
+        <Route path="profiles/:id" element={<ProfileEditorPage />} />
+        <Route path="templates" element={<TemplatesPage />} />
+        <Route path="account" element={<AccountPage />} />
+        {/* The app starts with the profiles */}
+        <Route index element={<Navigate to="/profiles" replace />} />
+        {/* Unknown paths lead there too. For an admin the chunk decides, so that no address of its pages is named here,
+            in what everyone downloads */}
+        <Route path="*" element={isAdmin ? <AdminRoutes /> : <Navigate to="/profiles" replace />} />
+      </Routes>
+    </Suspense>
   );
 }
