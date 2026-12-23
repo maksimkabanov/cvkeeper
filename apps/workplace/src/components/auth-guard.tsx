@@ -31,6 +31,7 @@ import {
   AUTH_PATHS,
   authPageOf,
   destinationOf,
+  sharedResumeOf,
   signedOutRedirect,
 } from "../features/account/auth-pages";
 import {
@@ -290,16 +291,23 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
     leave();
   };
 
-  // Spinner while the session is being checked
-  if (isAuthenticated === null) {
+  const authPage = authPageOf(location.pathname);
+  const sharedResume = sharedResumeOf(location);
+  const toResume = isAuthenticated === true && sharedResume !== undefined;
+
+  // A page of the site, out of reach of the router
+  useEffect(() => {
+    if (toResume) window.location.replace(sharedResume);
+  }, [toResume, sharedResume]);
+
+  // Spinner while the session is being checked, or the resume opens
+  if (isAuthenticated === null || toResume) {
     return (
       <div className="flex h-screen items-center justify-center">
         <div className="size-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
       </div>
     );
   }
-
-  const authPage = authPageOf(location.pathname);
 
   if (!isAuthenticated) {
     const redirect = signedOutRedirect(location);
@@ -326,7 +334,8 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
             page={page}
             onPageChange={(next) =>
               navigate(AUTH_PATHS[next], {
-                state: { from: destinationOf(location) },
+                // Not in the address: the sign-up form runs a script of Cloudflare
+                state: { from: destinationOf(location), resume: sharedResume },
               })
             }
             captcha={<SignupCaptcha ref={captcha} />}

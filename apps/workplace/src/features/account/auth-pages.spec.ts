@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { authPageOf, destinationOf, signedOutRedirect } from "./auth-pages";
+import { authPageOf, destinationOf, sharedResumeOf, signedOutRedirect } from "./auth-pages";
 
 const at = (address: string, state: unknown = null) => {
   const { pathname, search, hash } = new URL(address, "http://localhost");
@@ -38,6 +38,28 @@ describe("destinationOf", () => {
       "/profiles?import=pdf",
     );
     expect(destinationOf(at("/login", { from: 1 }))).toBe("/profiles");
+  });
+});
+
+describe("sharedResumeOf", () => {
+  it.each([
+    ["/login#/r/2Syf4M7oT8FUSCoe-_x1Zw", "/r/2Syf4M7oT8FUSCoe-_x1Zw"],
+    ["/register#/r/abc", "/r/abc"],
+    ["/login", undefined],
+    ["/login#//evil.example", undefined],
+    ["/login#/r/..%2F..%2Fapi", undefined],
+    ["/login#/r//evil.example", undefined],
+    ["/login#/r/abc/../../workplace", undefined],
+    ["/login#https://evil.example/r/abc", undefined],
+    ["/profiles/42#/r/abc", undefined],
+  ])("%s leads to %s", (address, resume) => {
+    expect(sharedResumeOf(at(address))).toBe(resume);
+  });
+
+  it("is kept on the way to another form", () => {
+    expect(sharedResumeOf(at("/register", { resume: "/r/abc" }))).toBe("/r/abc");
+    expect(sharedResumeOf(at("/register", { resume: "//evil.example" }))).toBeUndefined();
+    expect(sharedResumeOf(at("/register", { resume: undefined }))).toBeUndefined();
   });
 });
 
