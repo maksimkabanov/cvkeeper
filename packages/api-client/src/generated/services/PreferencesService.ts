@@ -61,6 +61,10 @@ export class PreferencesService {
          * Language of the interface; null until the user has chosen
          */
         language: 'en' | 'es' | 'fr' | 'pt' | 'ru' | null;
+        /**
+         * Ask before a change that readers of a shared resume see; null until the user has chosen
+         */
+        warnAboutReaders: boolean | null;
     }> {
         return __request(OpenAPI, {
             method: 'GET',
@@ -119,6 +123,10 @@ export class PreferencesService {
              * Language of the interface
              */
             language?: 'en' | 'es' | 'fr' | 'pt' | 'ru';
+            /**
+             * Ask before a change that readers of a shared resume see
+             */
+            warnAboutReaders?: boolean;
         },
     ): CancelablePromise<void> {
         return __request(OpenAPI, {

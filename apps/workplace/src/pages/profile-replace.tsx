@@ -15,6 +15,7 @@ import {
   TextInput,
   Title,
 } from "@mantine/core";
+import { modals } from "@mantine/modals";
 import { notifications } from "@mantine/notifications";
 import { ArrowLeft, Search } from "lucide-react";
 import { ProfileDataService, ResumesService } from "@repo/api-client";
@@ -42,6 +43,9 @@ import {
   type TextChange,
 } from "../features/profile-data/model/replace";
 import { replaceTextSchema } from "../features/profile-data/model/schema";
+import { preferenceOf } from "../features/preferences/preferences";
+import { openLinksOf } from "../features/resume-links/api";
+import { useResumeLinks } from "../features/resume-links/links-context";
 
 const RESUME_PAGE = 100;
 
@@ -229,6 +233,7 @@ export function ProfileReplacePage() {
     wholeWords: true,
   });
   const scope = useChosenResumes();
+  const { latestLinks } = useResumeLinks();
   /** The matches with the query they were found with. */
   const [found, setFound] = useState<{ query: ReplaceQuery; preview: ReplacePreview }>();
   const [skipped, setSkipped] = useState<Skipped>(new Set());
@@ -281,7 +286,7 @@ export function ProfileReplacePage() {
   const chosen = found ? chosenChanges(found.preview.profiles, skipped) : [];
   const count = chosen.reduce((sum, { paths }) => sum + paths.length, 0);
 
-  const onReplace = async () => {
+  const replace = async () => {
     if (!found || busy || count === 0) return;
     setBusy("replace");
     try {
@@ -304,6 +309,28 @@ export function ProfileReplacePage() {
     } finally {
       setBusy(undefined);
     }
+  };
+
+  /** Asks first when readers of shared profiles would see the change at once. */
+  const onReplace = async () => {
+    if (busy || !preferenceOf("warnAboutReaders")) return replace();
+    setBusy("replace");
+    const links = await latestLinks();
+    setBusy(undefined);
+    const shared = (found?.preview.profiles ?? []).filter(
+      ({ id }) => chosen.some((profile) => profile.id === id) && openLinksOf(links, id).length > 0,
+    );
+    if (shared.length === 0) return replace();
+    modals.openConfirmModal({
+      title: tr("share.replace.title"),
+      children: (
+        <Text size="sm" className="[overflow-wrap:anywhere]">
+          {tr("share.replace.text", { titles: shared.map(({ title }) => title).join(", ") })}
+        </Text>
+      ),
+      labels: { confirm: tr("profileReplace.replace"), cancel: tr("profiles.cancel") },
+      onConfirm: () => void replace(),
+    });
   };
 
   return (

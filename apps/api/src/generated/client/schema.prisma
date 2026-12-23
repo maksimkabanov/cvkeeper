@@ -40,14 +40,16 @@ model User {
 /// How the user likes the workplace, the same on every device. One row per
 /// user, made by their first choice; a part not chosen yet is empty.
 model UserPreferences {
-  userId      String   @id
+  userId           String   @id
   /// Sort and group of the profile list, see ProfileListPreferencesDto.
-  profileList Json?    @db.JsonB
+  profileList      Json?    @db.JsonB
   /// Template and settings of the last print, see PrintPreferencesDto.
-  print       Json?    @db.JsonB
+  print            Json?    @db.JsonB
   /// Of the interface, one of RESUME_LANGUAGES. Empty until the user picks one: a guess is not stored.
-  language    String?
-  updatedAt   DateTime @updatedAt
+  language         String?
+  /// Whether to ask before a change that readers of a shared resume see. Empty until the user chooses: then we ask.
+  warnAboutReaders Boolean?
+  updatedAt        DateTime @updatedAt
 
   user User @relation(fields: [userId], references: [id], onDelete: Restrict)
 }

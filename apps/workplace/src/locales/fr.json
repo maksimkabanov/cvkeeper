@@ -636,6 +636,11 @@
       "title": "Langue de l’interface",
       "description": "La langue de l’application. La langue d’un CV se choisit au moment de l’imprimer."
     },
+    "sharing": {
+      "title": "CV partagés",
+      "warn": "Demander avant de modifier un profil partagé",
+      "description": "Les lecteurs d’un lien voient aussitôt chaque modification enregistrée."
+    },
     "email": {
       "title": "Changer d’e-mail",
       "description": "Nous enverrons un code à la nouvelle adresse. Votre e-mail ne change qu’une fois ce code saisi. Vous restez connecté ici et serez déconnecté de vos autres appareils dans les 15 minutes. Vous pouvez changer d’e-mail une fois tous les 30 jours.",
@@ -715,6 +720,22 @@
     "changeFailed": "Impossible de modifier le lien. Réessayez.",
     "delete": "Supprimer le lien",
     "deleteText": "L’adresse cessera définitivement de fonctionner. Un nouveau lien en aura une autre.",
+    "deleteProfile": "Ce profil est partagé par un lien. Ses liens cesseront définitivement de fonctionner.",
+    "save": {
+      "title": "Les lecteurs verront cette modification",
+      "text": "Ce profil est partagé par un lien. Une fois enregistré, toute personne qui ouvre le lien verra la nouvelle version.",
+      "save": "Enregistrer",
+      "stop": "Supprimer ses liens et enregistrer",
+      "hint": "Les adresses supprimées cessent définitivement de fonctionner.",
+      "never": "Ne plus demander",
+      "neverHint": "Vous pouvez réactiver la question sur la page du compte.",
+      "stopFailed": "Impossible de supprimer tous les liens : le profil n’a pas été enregistré. Réessayez.",
+      "onlyStopped": "Les liens sont supprimés, mais le profil n’est pas encore enregistré."
+    },
+    "replace": {
+      "title": "Les lecteurs verront cette modification",
+      "text": "Partagés par un lien : {titles}. Toute personne qui ouvre ces liens verra aussitôt le nouveau texte."
+    },
     "access": {
       "label": "Qui peut l’ouvrir",
       "ANYONE": {

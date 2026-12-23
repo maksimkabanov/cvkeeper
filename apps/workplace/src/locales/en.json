@@ -636,6 +636,11 @@
       "title": "Interface language",
       "description": "The language of the app. The language of a resume is chosen when you print it."
     },
+    "sharing": {
+      "title": "Shared resumes",
+      "warn": "Ask before changing a shared profile",
+      "description": "Readers of a link see every saved change at once."
+    },
     "email": {
       "title": "Change email",
       "description": "We will send a code to the new address. Your email changes only after you enter it. You stay signed in here and are signed out on your other devices within 15 minutes. You can change your email once every 30 days.",
@@ -715,6 +720,22 @@
     "changeFailed": "Could not change the link. Please try again.",
     "delete": "Delete the link",
     "deleteText": "The address will stop working for good. A new link will have another one.",
+    "deleteProfile": "This profile is shared by a link. Its links will stop working for good.",
+    "save": {
+      "title": "Readers will see this change",
+      "text": "This profile is shared by a link. Once you save it, everyone who opens the link sees the new version.",
+      "save": "Save",
+      "stop": "Delete its links and save",
+      "hint": "Deleted addresses stop working for good.",
+      "never": "Do not ask again",
+      "neverHint": "You can turn the question on again on the Account page.",
+      "stopFailed": "Could not delete all the links, so the profile was not saved. Please try again.",
+      "onlyStopped": "The links are deleted, but the profile is not saved yet."
+    },
+    "replace": {
+      "title": "Readers will see this change",
+      "text": "Shared by a link: {titles}. Everyone who opens these links will see the new text at once."
+    },
     "access": {
       "label": "Who can open it",
       "ANYONE": {

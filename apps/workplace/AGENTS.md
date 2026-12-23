@@ -124,6 +124,9 @@ holds only what is easy to break without noticing; how a feature works is in the
 - Neither a user stopped from sharing (403 with `SHARING_BLOCKED`) nor one at the limit of links is led to the offer of
   plans: no plan in it raises that limit.
 - Readers see the saved profile: where a form has unsaved changes, pass `unsaved` to `share`.
+- Whatever changes the content of a saved profile asks first when the preference `warnAboutReaders` is on and
+  `openLinksOf` finds links in `latestLinks()`, as the editor and find and replace do. The title and the `project` are not shown to readers,
+  so changing only them asks nothing.
 
 ## Editing on the page
 

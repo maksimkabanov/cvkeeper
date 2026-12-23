@@ -5648,12 +5648,18 @@
                       ],
                       "nullable": true,
                       "description": "Language of the interface; null until the user has chosen"
+                    },
+                    "warnAboutReaders": {
+                      "type": "boolean",
+                      "nullable": true,
+                      "description": "Ask before a change that readers of a shared resume see; null until the user has chosen"
                     }
                   },
                   "required": [
                     "profileList",
                     "print",
-                    "language"
+                    "language",
+                    "warnAboutReaders"
                   ]
                 }
               }
@@ -5805,6 +5811,10 @@
                       "ru"
                     ],
                     "description": "Language of the interface"
+                  },
+                  "warnAboutReaders": {
+                    "type": "boolean",
+                    "description": "Ask before a change that readers of a shared resume see"
                   }
                 }
               }

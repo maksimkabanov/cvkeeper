@@ -1,6 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import {
+  IsBoolean,
   IsIn,
   IsObject,
   Matches,
@@ -73,6 +74,13 @@ export class UpdatePreferencesDto {
   @ValidateIf(isGiven)
   @IsIn(RESUME_LANGUAGES)
   language?: ResumeLanguage;
+
+  @ApiPropertyOptional({
+    description: 'Ask before a change that readers of a shared resume see',
+  })
+  @ValidateIf(isGiven)
+  @IsBoolean()
+  warnAboutReaders?: boolean;
 }
 
 export class PreferencesDto {
@@ -96,4 +104,12 @@ export class PreferencesDto {
     description: 'Language of the interface; null until the user has chosen',
   })
   language: ResumeLanguage | null;
+
+  @ApiProperty({
+    type: Boolean,
+    nullable: true,
+    description:
+      'Ask before a change that readers of a shared resume see; null until the user has chosen',
+  })
+  warnAboutReaders: boolean | null;
 }

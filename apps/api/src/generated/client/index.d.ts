@@ -2902,12 +2902,14 @@ export namespace Prisma {
   export type UserPreferencesMinAggregateOutputType = {
     userId: string | null
     language: string | null
+    warnAboutReaders: boolean | null
     updatedAt: Date | null
   }
 
   export type UserPreferencesMaxAggregateOutputType = {
     userId: string | null
     language: string | null
+    warnAboutReaders: boolean | null
     updatedAt: Date | null
   }
 
@@ -2916,6 +2918,7 @@ export namespace Prisma {
     profileList: number
     print: number
     language: number
+    warnAboutReaders: number
     updatedAt: number
     _all: number
   }
@@ -2924,12 +2927,14 @@ export namespace Prisma {
   export type UserPreferencesMinAggregateInputType = {
     userId?: true
     language?: true
+    warnAboutReaders?: true
     updatedAt?: true
   }
 
   export type UserPreferencesMaxAggregateInputType = {
     userId?: true
     language?: true
+    warnAboutReaders?: true
     updatedAt?: true
   }
 
@@ -2938,6 +2943,7 @@ export namespace Prisma {
     profileList?: true
     print?: true
     language?: true
+    warnAboutReaders?: true
     updatedAt?: true
     _all?: true
   }
@@ -3019,6 +3025,7 @@ export namespace Prisma {
     profileList: JsonValue | null
     print: JsonValue | null
     language: string | null
+    warnAboutReaders: boolean | null
     updatedAt: Date
     _count: UserPreferencesCountAggregateOutputType | null
     _min: UserPreferencesMinAggregateOutputType | null
@@ -3044,6 +3051,7 @@ export namespace Prisma {
     profileList?: boolean
     print?: boolean
     language?: boolean
+    warnAboutReaders?: boolean
     updatedAt?: boolean
     user?: boolean | UserDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["userPreferences"]>
@@ -3053,6 +3061,7 @@ export namespace Prisma {
     profileList?: boolean
     print?: boolean
     language?: boolean
+    warnAboutReaders?: boolean
     updatedAt?: boolean
     user?: boolean | UserDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["userPreferences"]>
@@ -3062,6 +3071,7 @@ export namespace Prisma {
     profileList?: boolean
     print?: boolean
     language?: boolean
+    warnAboutReaders?: boolean
     updatedAt?: boolean
     user?: boolean | UserDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["userPreferences"]>
@@ -3071,10 +3081,11 @@ export namespace Prisma {
     profileList?: boolean
     print?: boolean
     language?: boolean
+    warnAboutReaders?: boolean
     updatedAt?: boolean
   }
 
-  export type UserPreferencesOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"userId" | "profileList" | "print" | "language" | "updatedAt", ExtArgs["result"]["userPreferences"]>
+  export type UserPreferencesOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"userId" | "profileList" | "print" | "language" | "warnAboutReaders" | "updatedAt", ExtArgs["result"]["userPreferences"]>
   export type UserPreferencesInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     user?: boolean | UserDefaultArgs<ExtArgs>
   }
@@ -3104,6 +3115,10 @@ export namespace Prisma {
        * Of the interface, one of RESUME_LANGUAGES. Empty until the user picks one: a guess is not stored.
        */
       language: string | null
+      /**
+       * Whether to ask before a change that readers of a shared resume see. Empty until the user chooses: then we ask.
+       */
+      warnAboutReaders: boolean | null
       updatedAt: Date
     }, ExtArgs["result"]["userPreferences"]>
     composites: {}
@@ -3533,6 +3548,7 @@ export namespace Prisma {
     readonly profileList: FieldRef<"UserPreferences", 'Json'>
     readonly print: FieldRef<"UserPreferences", 'Json'>
     readonly language: FieldRef<"UserPreferences", 'String'>
+    readonly warnAboutReaders: FieldRef<"UserPreferences", 'Boolean'>
     readonly updatedAt: FieldRef<"UserPreferences", 'DateTime'>
   }
     
@@ -10803,6 +10819,7 @@ export namespace Prisma {
     profileList: 'profileList',
     print: 'print',
     language: 'language',
+    warnAboutReaders: 'warnAboutReaders',
     updatedAt: 'updatedAt'
   };
 
@@ -10992,6 +11009,13 @@ export namespace Prisma {
 
 
   /**
+   * Reference to a field of type 'Boolean'
+   */
+  export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
+    
+
+
+  /**
    * Reference to a field of type 'Int'
    */
   export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int'>
@@ -11148,6 +11172,7 @@ export namespace Prisma {
     profileList?: JsonNullableFilter<"UserPreferences">
     print?: JsonNullableFilter<"UserPreferences">
     language?: StringNullableFilter<"UserPreferences"> | string | null
+    warnAboutReaders?: BoolNullableFilter<"UserPreferences"> | boolean | null
     updatedAt?: DateTimeFilter<"UserPreferences"> | Date | string
     user?: XOR<UserScalarRelationFilter, UserWhereInput>
   }
@@ -11157,6 +11182,7 @@ export namespace Prisma {
     profileList?: SortOrderInput | SortOrder
     print?: SortOrderInput | SortOrder
     language?: SortOrderInput | SortOrder
+    warnAboutReaders?: SortOrderInput | SortOrder
     updatedAt?: SortOrder
     user?: UserOrderByWithRelationInput
   }
@@ -11169,6 +11195,7 @@ export namespace Prisma {
     profileList?: JsonNullableFilter<"UserPreferences">
     print?: JsonNullableFilter<"UserPreferences">
     language?: StringNullableFilter<"UserPreferences"> | string | null
+    warnAboutReaders?: BoolNullableFilter<"UserPreferences"> | boolean | null
     updatedAt?: DateTimeFilter<"UserPreferences"> | Date | string
     user?: XOR<UserScalarRelationFilter, UserWhereInput>
   }, "userId">
@@ -11178,6 +11205,7 @@ export namespace Prisma {
     profileList?: SortOrderInput | SortOrder
     print?: SortOrderInput | SortOrder
     language?: SortOrderInput | SortOrder
+    warnAboutReaders?: SortOrderInput | SortOrder
     updatedAt?: SortOrder
     _count?: UserPreferencesCountOrderByAggregateInput
     _max?: UserPreferencesMaxOrderByAggregateInput
@@ -11192,6 +11220,7 @@ export namespace Prisma {
     profileList?: JsonNullableWithAggregatesFilter<"UserPreferences">
     print?: JsonNullableWithAggregatesFilter<"UserPreferences">
     language?: StringNullableWithAggregatesFilter<"UserPreferences"> | string | null
+    warnAboutReaders?: BoolNullableWithAggregatesFilter<"UserPreferences"> | boolean | null
     updatedAt?: DateTimeWithAggregatesFilter<"UserPreferences"> | Date | string
   }
 
@@ -11720,6 +11749,7 @@ export namespace Prisma {
     profileList?: NullableJsonNullValueInput | InputJsonValue
     print?: NullableJsonNullValueInput | InputJsonValue
     language?: string | null
+    warnAboutReaders?: boolean | null
     updatedAt?: Date | string
     user: UserCreateNestedOneWithoutPreferencesInput
   }
@@ -11729,6 +11759,7 @@ export namespace Prisma {
     profileList?: NullableJsonNullValueInput | InputJsonValue
     print?: NullableJsonNullValueInput | InputJsonValue
     language?: string | null
+    warnAboutReaders?: boolean | null
     updatedAt?: Date | string
   }
 
@@ -11736,6 +11767,7 @@ export namespace Prisma {
     profileList?: NullableJsonNullValueInput | InputJsonValue
     print?: NullableJsonNullValueInput | InputJsonValue
     language?: NullableStringFieldUpdateOperationsInput | string | null
+    warnAboutReaders?: NullableBoolFieldUpdateOperationsInput | boolean | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     user?: UserUpdateOneRequiredWithoutPreferencesNestedInput
   }
@@ -11745,6 +11777,7 @@ export namespace Prisma {
     profileList?: NullableJsonNullValueInput | InputJsonValue
     print?: NullableJsonNullValueInput | InputJsonValue
     language?: NullableStringFieldUpdateOperationsInput | string | null
+    warnAboutReaders?: NullableBoolFieldUpdateOperationsInput | boolean | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -11753,6 +11786,7 @@ export namespace Prisma {
     profileList?: NullableJsonNullValueInput | InputJsonValue
     print?: NullableJsonNullValueInput | InputJsonValue
     language?: string | null
+    warnAboutReaders?: boolean | null
     updatedAt?: Date | string
   }
 
@@ -11760,6 +11794,7 @@ export namespace Prisma {
     profileList?: NullableJsonNullValueInput | InputJsonValue
     print?: NullableJsonNullValueInput | InputJsonValue
     language?: NullableStringFieldUpdateOperationsInput | string | null
+    warnAboutReaders?: NullableBoolFieldUpdateOperationsInput | boolean | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -11768,6 +11803,7 @@ export namespace Prisma {
     profileList?: NullableJsonNullValueInput | InputJsonValue
     print?: NullableJsonNullValueInput | InputJsonValue
     language?: NullableStringFieldUpdateOperationsInput | string | null
+    warnAboutReaders?: NullableBoolFieldUpdateOperationsInput | boolean | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -12451,6 +12487,11 @@ export namespace Prisma {
     not?: NestedStringNullableFilter<$PrismaModel> | string | null
   }
 
+  export type BoolNullableFilter<$PrismaModel = never> = {
+    equals?: boolean | BooleanFieldRefInput<$PrismaModel> | null
+    not?: NestedBoolNullableFilter<$PrismaModel> | boolean | null
+  }
+
   export type UserScalarRelationFilter = {
     is?: UserWhereInput
     isNot?: UserWhereInput
@@ -12461,18 +12502,21 @@ export namespace Prisma {
     profileList?: SortOrder
     print?: SortOrder
     language?: SortOrder
+    warnAboutReaders?: SortOrder
     updatedAt?: SortOrder
   }
 
   export type UserPreferencesMaxOrderByAggregateInput = {
     userId?: SortOrder
     language?: SortOrder
+    warnAboutReaders?: SortOrder
     updatedAt?: SortOrder
   }
 
   export type UserPreferencesMinOrderByAggregateInput = {
     userId?: SortOrder
     language?: SortOrder
+    warnAboutReaders?: SortOrder
     updatedAt?: SortOrder
   }
   export type JsonNullableWithAggregatesFilter<$PrismaModel = never> =
@@ -12518,6 +12562,14 @@ export namespace Prisma {
     _count?: NestedIntNullableFilter<$PrismaModel>
     _min?: NestedStringNullableFilter<$PrismaModel>
     _max?: NestedStringNullableFilter<$PrismaModel>
+  }
+
+  export type BoolNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: boolean | BooleanFieldRefInput<$PrismaModel> | null
+    not?: NestedBoolNullableWithAggregatesFilter<$PrismaModel> | boolean | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedBoolNullableFilter<$PrismaModel>
+    _max?: NestedBoolNullableFilter<$PrismaModel>
   }
 
   export type IntFilter<$PrismaModel = never> = {
@@ -13132,6 +13184,10 @@ export namespace Prisma {
     set?: string | null
   }
 
+  export type NullableBoolFieldUpdateOperationsInput = {
+    set?: boolean | null
+  }
+
   export type UserUpdateOneRequiredWithoutPreferencesNestedInput = {
     create?: XOR<UserCreateWithoutPreferencesInput, UserUncheckedCreateWithoutPreferencesInput>
     connectOrCreate?: UserCreateOrConnectWithoutPreferencesInput
@@ -13513,6 +13569,11 @@ export namespace Prisma {
     endsWith?: string | StringFieldRefInput<$PrismaModel>
     not?: NestedStringNullableFilter<$PrismaModel> | string | null
   }
+
+  export type NestedBoolNullableFilter<$PrismaModel = never> = {
+    equals?: boolean | BooleanFieldRefInput<$PrismaModel> | null
+    not?: NestedBoolNullableFilter<$PrismaModel> | boolean | null
+  }
   export type NestedJsonNullableFilter<$PrismaModel = never> =
     | PatchUndefined<
         Either<Required<NestedJsonNullableFilterBase<$PrismaModel>>, Exclude<keyof Required<NestedJsonNullableFilterBase<$PrismaModel>>, 'path'>>,
@@ -13552,6 +13613,14 @@ export namespace Prisma {
     _count?: NestedIntNullableFilter<$PrismaModel>
     _min?: NestedStringNullableFilter<$PrismaModel>
     _max?: NestedStringNullableFilter<$PrismaModel>
+  }
+
+  export type NestedBoolNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: boolean | BooleanFieldRefInput<$PrismaModel> | null
+    not?: NestedBoolNullableWithAggregatesFilter<$PrismaModel> | boolean | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedBoolNullableFilter<$PrismaModel>
+    _max?: NestedBoolNullableFilter<$PrismaModel>
   }
 
   export type NestedIntWithAggregatesFilter<$PrismaModel = never> = {
@@ -13782,6 +13851,7 @@ export namespace Prisma {
     profileList?: NullableJsonNullValueInput | InputJsonValue
     print?: NullableJsonNullValueInput | InputJsonValue
     language?: string | null
+    warnAboutReaders?: boolean | null
     updatedAt?: Date | string
   }
 
@@ -13789,6 +13859,7 @@ export namespace Prisma {
     profileList?: NullableJsonNullValueInput | InputJsonValue
     print?: NullableJsonNullValueInput | InputJsonValue
     language?: string | null
+    warnAboutReaders?: boolean | null
     updatedAt?: Date | string
   }
 
@@ -13944,6 +14015,7 @@ export namespace Prisma {
     profileList?: NullableJsonNullValueInput | InputJsonValue
     print?: NullableJsonNullValueInput | InputJsonValue
     language?: NullableStringFieldUpdateOperationsInput | string | null
+    warnAboutReaders?: NullableBoolFieldUpdateOperationsInput | boolean | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -13951,6 +14023,7 @@ export namespace Prisma {
     profileList?: NullableJsonNullValueInput | InputJsonValue
     print?: NullableJsonNullValueInput | InputJsonValue
     language?: NullableStringFieldUpdateOperationsInput | string | null
+    warnAboutReaders?: NullableBoolFieldUpdateOperationsInput | boolean | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 

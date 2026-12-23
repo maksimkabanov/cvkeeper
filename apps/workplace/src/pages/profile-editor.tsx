@@ -69,7 +69,10 @@ import { withCompactPhoto } from "../features/profile-data/model/image";
 import { resumeFile } from "../features/profile-data/model/transfer";
 import type { JsonResume, Path, ProfileData } from "../features/profile-data/model/types";
 import { validateResume } from "../features/profile-data/model/validate";
+import { preferenceOf } from "../features/preferences/preferences";
+import { SaveSharedDialog } from "../features/resume-links/components/save-shared-dialog";
 import { SharedMark } from "../features/resume-links/components/shared-mark";
+import { openLinksOf } from "../features/resume-links/api";
 import { useResumeLinks } from "../features/resume-links/links-context";
 import { PrintDialog } from "../features/resumes/components/print-dialog";
 import { useUnsavedChanges } from "../features/unsaved/use-unsaved-changes";
@@ -93,7 +96,7 @@ function ProfileEditor({ id }: { id: string }) {
   const navigate = useNavigate();
   const importResume = useResumeImport();
   const { offerPlans } = usePlanOffer();
-  const { share } = useResumeLinks();
+  const { share, sharing, latestLinks, deleteLinksOf } = useResumeLinks();
   const { ask: askNames, dialog: nameDialog } = useNameDialog();
   const [searchParams, setSearchParams] = useSearchParams();
   const section: SectionId = isSection(searchParams.get("section"))
@@ -113,6 +116,8 @@ function ProfileEditor({ id }: { id: string }) {
   const [saving, setSaving] = useState(false);
   /** The dialog of "save as new" is open: the shortcut must not save over this profile. */
   const [savingAsNew, setSavingAsNew] = useState(false);
+  /** The stored version to save over, while the user decides about the readers of a shared profile. */
+  const [shared, setShared] = useState<ProfileData>();
   /** The stored record a refused save did not know about, while the user decides. */
   const [conflict, setConflict] = useState<ProfileData>();
   /** Open JSON editors with text not put into `content` yet. */
@@ -126,7 +131,7 @@ function ProfileEditor({ id }: { id: string }) {
   const accept = useCallback((record: ProfileData) => {
     // Records saved before projects were linked get their links here
     const recordContent = linkProjects(record.content as JsonResume).content;
-    setProfile(record);
+    setProfile({ ...record, content: recordContent });
     setTitle(record.title);
     setProject(record.project);
     setContent(recordContent);
@@ -196,9 +201,9 @@ function ProfileEditor({ id }: { id: string }) {
 
   useUnsavedChanges(dirty);
 
-  /** Saves the form over the version `updatedAt`; a newer stored one opens the conflict dialog. */
-  const store = async (updatedAt: string) => {
-    if (!profile) return;
+  /** Saves the form over the version `updatedAt`; a newer stored one opens the conflict dialog. Tells whether it is saved. */
+  const store = async (updatedAt: string): Promise<boolean> => {
+    if (!profile) return false;
     const sent = { title: title.trim(), project: project.trim(), content: cleanResume(content) };
     const done = (record: ProfileData) => {
       setProfile(record);
@@ -208,11 +213,12 @@ function ProfileEditor({ id }: { id: string }) {
       setProject((current) => (current === project ? sent.project : current));
       setContent((current) => (current === content ? sent.content : current));
       notifications.show({ color: "green", message: tr("profileEditor.saved") });
+      return true;
     };
     setSaving(true);
     setServerErrors([]);
     try {
-      done(await ProfileDataService.profileDataControllerUpdate(profile.id, { ...sent, updatedAt }));
+      return done(await ProfileDataService.profileDataControllerUpdate(profile.id, { ...sent, updatedAt }));
     } catch (error) {
       const stored =
         statusOf(error) === 409
@@ -225,19 +231,58 @@ function ProfileEditor({ id }: { id: string }) {
       ) {
         return done(stored);
       }
-      if (stored) return setConflict(stored);
+      if (stored) {
+        setConflict(stored);
+        return false;
+      }
       const messages = validationMessages(error);
       setServerErrors(messages);
       if (messages.length === 0) {
         notifications.show({ color: "red", message: tr("profileEditor.saveFailed") });
       }
+      return false;
     } finally {
       setSaving(false);
     }
   };
 
+  /** Saves the form over `base`, after asking when readers of the profile would see the change. */
+  const saveOver = async (base: ProfileData) => {
+    // The title and the project are private notes: readers do not see them
+    const changed = !sameJson(cleanResume(base.content as JsonResume), cleanResume(content));
+    if (changed && preferenceOf("warnAboutReaders")) {
+      setSaving(true);
+      const links = await latestLinks();
+      setSaving(false);
+      if (openLinksOf(links, base.id).length > 0) return setShared(base);
+    }
+    await store(base.updatedAt);
+  };
+
   const save = async () => {
-    if (canSave && profile) await store(profile.updatedAt);
+    // Not under a window: its question would open behind the one with the links
+    if (canSave && profile && !shared && !sharing) await saveOver(profile);
+  };
+
+  /** Deletes the links before saving, or readers would see the change. */
+  const stopSharingAndSave = async (base: ProfileData) => {
+    setSaving(true);
+    try {
+      // Links are deleted for good: not for a save that would be refused
+      const stored = await ProfileDataService.profileDataControllerFindOne(base.id);
+      if (stored.updatedAt !== base.updatedAt) {
+        setSaving(false);
+        return setConflict(stored);
+      }
+      await deleteLinksOf(base.id);
+    } catch {
+      setSaving(false);
+      notifications.show({ color: "red", message: tr("share.save.stopFailed") });
+      return;
+    }
+    if (!(await store(base.updatedAt))) {
+      notifications.show({ color: "yellow", message: tr("share.save.onlyStopped") });
+    }
   };
 
   /** Saves the form as another profile and opens it; the stored version of this one stays as it was. */
@@ -287,7 +332,7 @@ function ProfileEditor({ id }: { id: string }) {
     if (!conflict) return;
     setConflict(undefined);
     // The version the dialog showed: one saved after it is a conflict again
-    void store(conflict.updatedAt);
+    void saveOver(conflict);
   };
 
   useHotkeys([["mod+S", () => void save()]], []);
@@ -424,6 +469,13 @@ function ProfileEditor({ id }: { id: string }) {
         onLoad={loadStored}
         onOverwrite={overwriteStored}
         onClose={() => setConflict(undefined)}
+      />
+      <SaveSharedDialog
+        opened={shared !== undefined}
+        onSave={() => shared && void store(shared.updatedAt)}
+        onSaveAsNew={() => void saveAsNew()}
+        onStopSharing={() => shared && void stopSharingAndSave(shared)}
+        onClose={() => setShared(undefined)}
       />
       {/* Toolbar: back, title, state, actions */}
       <Paper
