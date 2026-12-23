@@ -647,6 +647,7 @@
     }
   },
   "print": {
+    "changeLook": "Mudar a aparência",
     "open": "Imprimir",
     "title": "Impressão",
     "titleOf": "Impressão: {title}",

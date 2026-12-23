@@ -647,6 +647,7 @@
     }
   },
   "print": {
+    "changeLook": "Изменить вид",
     "open": "Печать",
     "title": "Печать",
     "titleOf": "Печать: {title}",
