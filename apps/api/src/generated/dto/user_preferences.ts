@@ -10,6 +10,9 @@ export class UserPreferences {
   @ApiPropertyOptional({ type: Object })
   print?: object;
 
+  @ApiPropertyOptional({ type: String })
+  language?: string;
+
   @ApiProperty({ type: Date })
   updatedAt: Date;
 }

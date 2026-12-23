@@ -130,6 +130,7 @@ exports.Prisma.UserPreferencesScalarFieldEnum = {
   userId: 'userId',
   profileList: 'profileList',
   print: 'print',
+  language: 'language',
   updatedAt: 'updatedAt'
 };
 

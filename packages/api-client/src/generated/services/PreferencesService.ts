@@ -53,6 +53,10 @@ export class PreferencesService {
                 language?: 'en' | 'es' | 'fr' | 'pt' | 'ru';
             };
         } | null;
+        /**
+         * Language of the interface; null until the user has chosen
+         */
+        language: 'en' | 'es' | 'fr' | 'pt' | 'ru' | null;
     }> {
         return __request(OpenAPI, {
             method: 'GET',
@@ -103,6 +107,10 @@ export class PreferencesService {
                     language?: 'en' | 'es' | 'fr' | 'pt' | 'ru';
                 };
             };
+            /**
+             * Language of the interface
+             */
+            language?: 'en' | 'es' | 'fr' | 'pt' | 'ru';
         },
     ): CancelablePromise<void> {
         return __request(OpenAPI, {

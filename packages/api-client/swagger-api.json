@@ -2867,11 +2867,24 @@
                 "$ref": "#/components/schemas/PrintPreferencesDto"
               }
             ]
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "es",
+              "fr",
+              "pt",
+              "ru"
+            ],
+            "nullable": true,
+            "description": "Language of the interface; null until the user has chosen"
           }
         },
         "required": [
           "profileList",
-          "print"
+          "print",
+          "language"
         ]
       },
       "UpdatePreferencesDto": {
@@ -2882,6 +2895,17 @@
           },
           "print": {
             "$ref": "#/components/schemas/PrintPreferencesDto"
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "es",
+              "fr",
+              "pt",
+              "ru"
+            ],
+            "description": "Language of the interface"
           }
         }
       },

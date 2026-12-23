@@ -4665,11 +4665,24 @@
                           ]
                         }
                       ]
+                    },
+                    "language": {
+                      "type": "string",
+                      "enum": [
+                        "en",
+                        "es",
+                        "fr",
+                        "pt",
+                        "ru"
+                      ],
+                      "nullable": true,
+                      "description": "Language of the interface; null until the user has chosen"
                     }
                   },
                   "required": [
                     "profileList",
-                    "print"
+                    "print",
+                    "language"
                   ]
                 }
               }
@@ -4806,6 +4819,17 @@
                     "required": [
                       "settings"
                     ]
+                  },
+                  "language": {
+                    "type": "string",
+                    "enum": [
+                      "en",
+                      "es",
+                      "fr",
+                      "pt",
+                      "ru"
+                    ],
+                    "description": "Language of the interface"
                   }
                 }
               }
