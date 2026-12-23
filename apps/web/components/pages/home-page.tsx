@@ -7,15 +7,14 @@ import { FaqList } from "../faq-list";
 import { JsonLd } from "../json-ld";
 import { Hero } from "../home/hero";
 import { PdfImport } from "../home/pdf-import";
-import { TemplateDemo } from "../home/template-demo";
+import { TemplateExamples } from "../home/template-examples";
 import { Versions } from "../home/versions";
 
 /** How many of the questions the home page shows. */
 const FAQ_COUNT = 3;
 
 export function HomePage({ locale }: { locale: Locale }) {
-  const { home, templates, faq } = resources[locale];
-  const { classic, highlight, simple, timeline, banner } = templates.items;
+  const { home, faq } = resources[locale];
 
   return (
     <>
@@ -23,18 +22,7 @@ export function HomePage({ locale }: { locale: Locale }) {
       <Hero locale={locale} />
       <Versions locale={locale} />
       <PdfImport locale={locale} />
-      <TemplateDemo
-        locale={locale}
-        texts={home.demo}
-        names={{
-          classic: classic.name,
-          highlight: highlight.name,
-          simple: simple.name,
-          timeline: timeline.name,
-          banner: banner.name,
-        }}
-        imageAlt={home.hero.imageAlt}
-      />
+      <TemplateExamples locale={locale} />
 
       <section className="bg-pine text-white">
         <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">

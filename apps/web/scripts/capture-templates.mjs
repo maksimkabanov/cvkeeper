@@ -1,5 +1,5 @@
 // Takes the pictures of resumes the site shows: the first page of every built-in template, in every language of the
-// site and every colour of the demo, drawn by the real renderer from `locales/sample-resume/<locale>.json`. Writes them
+// site and every colour of the templates page, drawn by the real renderer from `locales/sample-resume/<locale>.json`. Writes them
 // and the module that imports them to `assets/templates/`, and the social sharing pictures to `assets/social/`.
 //
 // Run it after a template or a sample resume changes: `pnpm --filter web capture:templates`. It needs a built renderer
@@ -207,7 +207,7 @@ writeFileSync(
   `// Written by scripts/capture-templates.mjs. Do not edit.
 ${shots.map((shot) => `import ${variable(shot.name)} from "./${shot.name}.webp";`).join("\n")}
 
-/** Accent colours of the demo. */
+/** Accent colours of the templates page. */
 export const SHOT_COLORS = ${JSON.stringify(COLORS, null, 2)
     .replace(/"(\w+)":/g, "$1:")
     .replace(/"\n}/, '",\n}')} as const;
