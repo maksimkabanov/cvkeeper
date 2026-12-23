@@ -5,7 +5,7 @@ import { useResumeDocument } from "../../profile-data/components/resume-form";
 import type { SectionId } from "../../profile-data/components/sections";
 import { useProfileT } from "../../profile-data/i18n";
 import { ResumePreview, type LaidOutPage } from "../../resumes/components/resume-preview";
-import { TemplatePicker } from "../../resumes/components/template-picker";
+import { FoldedTemplatePicker } from "../../resumes/components/template-picker";
 import { TemplateSettings } from "../../resumes/components/template-settings";
 import { useTemplateChoice } from "../../resumes/components/use-template-choice";
 import type { BasicsPart } from "../model/missing";
@@ -130,7 +130,7 @@ export function PageEditor({
         overlayProps={{ backgroundOpacity: 0.1 }}
       >
         <Stack gap="lg">
-          <TemplatePicker
+          <FoldedTemplatePicker
             templates={chosen.templates}
             value={chosen.template.id}
             locale={locale}

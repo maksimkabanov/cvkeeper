@@ -29,7 +29,7 @@ import { templateCatalog, type PrintRequest } from "../features/resumes/api";
 import { PdfAllowance, PreviewHint } from "../features/resumes/components/pdf-allowance";
 import { ProfilePicker } from "../features/resumes/components/profile-picker";
 import { ResumePreview } from "../features/resumes/components/resume-preview";
-import { TemplatePicker } from "../features/resumes/components/template-picker";
+import { FoldedTemplatePicker } from "../features/resumes/components/template-picker";
 import { TemplateSettings } from "../features/resumes/components/template-settings";
 import { usePdfDownload } from "../features/resumes/components/use-pdf-download";
 import { pdfFileName } from "../features/resumes/model/file-name";
@@ -368,7 +368,7 @@ export function ResumeEditorPage() {
             <Text fw={600} size="sm" mb="xs">
               {tr("resumeEditor.templateLabel")}
             </Text>
-            <TemplatePicker
+            <FoldedTemplatePicker
               templates={loaded.templates}
               value={draft.templateId}
               locale={locale}
