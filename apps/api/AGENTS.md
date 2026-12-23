@@ -127,6 +127,7 @@ The rules and their reasons are in `docs/roadmap/requests-to-a-language-model.md
 
 After changing a DTO or a controller run `pnpm api:generate`: the workplace reads its limits from the result.
 
+- The document is public (`/docs/core/`), and the workplace downloads it: descriptions must not mention an admin.
 - Nested request DTOs need `@ValidateNested()` + `@Type(() => Dto)`, or their fields are not checked.
 - Write a lazy Swagger type as `type: () => Dto` inline: any other function name breaks `pnpm api:generate`.
 - Do not use the generated `*_relations.ts` as response types: circular relations break it too.

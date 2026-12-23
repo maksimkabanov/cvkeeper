@@ -20,11 +20,14 @@ export function WorkplaceRoutes({ isAdmin }: { isAdmin: boolean }) {
       <Route path="profiles/:id" element={<ProfileEditorPage />} />
       <Route path="templates" element={<TemplatesPage />} />
       <Route path="account" element={<AccountPage />} />
-      {/* Not declared for the others, so for them an admin address is an unknown one */}
-      {isAdmin && (
-        <Route
-          path="admin/*"
-          element={
+      {/* The app starts with the profiles */}
+      <Route index element={<Navigate to="/profiles" replace />} />
+      {/* Unknown paths lead there too. For an admin the chunk decides, so that no address of its pages is named here,
+          in what everyone downloads */}
+      <Route
+        path="*"
+        element={
+          isAdmin ? (
             <Suspense
               fallback={
                 <Center py="xl">
@@ -34,11 +37,11 @@ export function WorkplaceRoutes({ isAdmin }: { isAdmin: boolean }) {
             >
               <AdminRoutes />
             </Suspense>
-          }
-        />
-      )}
-      {/* The app starts with the profiles; unknown paths lead there too */}
-      <Route path="*" element={<Navigate to="/profiles" replace />} />
+          ) : (
+            <Navigate to="/profiles" replace />
+          )
+        }
+      />
     </Routes>
   );
 }

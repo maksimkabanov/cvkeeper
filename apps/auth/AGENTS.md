@@ -5,8 +5,8 @@ NestJS auth service with Prisma (port 3001), the only one that issues tokens. Ho
 
 ## Layout
 
-`src/app.controller.ts` holds every route; the logic lives in one service per concern, in a folder of its own. Limits and
-lifetimes are constants next to the code that applies them (`token-lifetimes.ts`, `rate-limits.ts`,
+`src/app.controller.ts` holds every route but those of the admin (`src/admin/admin.controller.ts`); the logic lives in one service
+per concern, in a folder of its own. Limits and lifetimes are constants next to the code that applies them (`token-lifetimes.ts`, `rate-limits.ts`,
 `email-codes/email-code.service.ts`, `cleanup/cleanup.service.ts`): read them there.
 
 ## Tests
@@ -52,10 +52,14 @@ lifetimes are constants next to the code that applies them (`token-lifetimes.ts`
 
 ## Admin
 
-- `User.role` is given only by hand in the database (`deploy/README.md`). An admin route takes
-  `@UseGuards(CommonJwtAuthGuard, AdminGuard)` (`src/admin`); the guard reads the role from the database on every request,
-  not from the token, so taking it away works at once. The role is never sent in an answer about the
-  account; only `GET /api/auth/me` of an admin has `admin: true`, for the menu of the workplace, and nobody else's has the field.
+- `User.role` is given only by hand in the database (`deploy/README.md`). An admin route goes into
+  `AdminController`, which has `@UseGuards(CommonJwtAuthGuard, AdminGuard)` for all of them; the guard reads the role from
+  the database on every request, not from the token, so taking it away works at once. The role is never sent in an
+  answer about the account; only `GET /api/auth/me` of an admin has `admin: true`, for the menu of the workplace, and nobody else's has the field.
+- The document at `docs-json`, public at `/docs/auth/`, names nothing of the admin part: `publicApiDocument`
+  (`src/api-document.ts`) leaves out the routes with the tag `admin` and the schemas only they use. The API client is
+  generated from `fullApiDocument`. Descriptions of the other routes must not mention an admin either
+  (`api-document.http.spec.ts`).
 - The admin sees only accounts that are not deleted, and only what `AdminUserDto` lists.
 - A list for the admin is paged with `admin/paging.ts`.
 - "Reset limits" clears the usage counters of `api` (`Entitlements.reset`) by the account's `limitsId`, not its `id`. The

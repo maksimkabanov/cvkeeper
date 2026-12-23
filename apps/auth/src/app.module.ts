@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
 import { AccountDeliveryService } from './account/account-delivery.service';
 import { AccountService } from './account/account.service';
+import { AdminController } from './admin/admin.controller';
 import { AdminGuard } from './admin/admin.guard';
 import { AdminService } from './admin/admin.service';
 import { AuthController } from './app.controller';
@@ -25,7 +26,7 @@ import { TokenService } from './tokens/token.service';
 
 @Module({
   imports: [JwtModule.register({}), CommonAuthModule, RateLimitModule],
-  controllers: [AuthController, HealthController],
+  controllers: [AuthController, AdminController, HealthController],
   providers: [
     AccountService,
     AccountDeliveryService,

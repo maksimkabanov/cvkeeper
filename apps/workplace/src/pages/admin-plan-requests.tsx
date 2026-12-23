@@ -1,27 +1,27 @@
 import { useCallback, useState } from "react";
 import { Navigate } from "react-router-dom";
 import { Alert, Button, Center, Loader, Stack, Table, Text, Title } from "@mantine/core";
-import { AuthService } from "@repo/api-client";
+import { AdminService } from "@repo/api-client";
 import { useInfiniteList, type FetchPage } from "../features/lists/infinite-list";
 import { LoadMore } from "../features/lists/load-more";
+import { useAdminT } from "../features/admin/i18n";
 import { usePageTitle } from "../features/page-title/use-page-title";
 import { priceText } from "../features/plans/model/offer";
 import { statusOf } from "../features/profile-data/api";
-import { useProfileT } from "../features/profile-data/i18n";
 
-type RequestsPage = Awaited<ReturnType<typeof AuthService.authControllerAdminPlanRequests>>;
+type RequestsPage = Awaited<ReturnType<typeof AdminService.adminControllerPlanRequestsPage>>;
 type PlanRequest = RequestsPage["items"][number];
 
 /** Who asked for a paid plan, for an admin only (see `AdminUsersPage`). */
 export default function AdminPlanRequestsPage() {
-  const { tr, locale } = useProfileT();
+  const { tr, locale } = useAdminT();
   usePageTitle(tr("admin.planRequests.title"));
   const [totals, setTotals] = useState<RequestsPage["totals"]>();
   const [forbidden, setForbidden] = useState(false);
 
   const fetchPage = useCallback<FetchPage<PlanRequest>>(async (cursor) => {
     try {
-      const page = await AuthService.authControllerAdminPlanRequests(undefined, cursor);
+      const page = await AdminService.adminControllerPlanRequestsPage(undefined, cursor);
       setTotals(page.totals);
       return page;
     } catch (error) {

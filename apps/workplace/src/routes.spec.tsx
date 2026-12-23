@@ -5,6 +5,7 @@ import { renderToString } from "react-dom/server";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { describe, expect, it } from "vitest";
 import AdminRoutes from "./features/admin/admin-routes";
+import adminTexts from "./features/admin/locales/en.json";
 import en from "./locales/en.json";
 import { WorkplaceRoutes } from "./routes";
 
@@ -26,6 +27,10 @@ describe("WorkplaceRoutes", () => {
       expect(render(address, <WorkplaceRoutes isAdmin />)).not.toBe(unknown);
     },
   );
+
+  it("starts with the profiles for an admin too, without waiting for the admin chunk", () => {
+    expect(render("/", <WorkplaceRoutes isAdmin />)).toBe(render("/", <WorkplaceRoutes isAdmin={false} />));
+  });
 });
 
 describe("AdminRoutes", () => {
@@ -33,7 +38,7 @@ describe("AdminRoutes", () => {
     render(
       address,
       <Routes>
-        <Route path="admin/*" element={<AdminRoutes />} />
+        <Route path="*" element={<AdminRoutes />} />
       </Routes>,
     );
 
@@ -45,9 +50,9 @@ describe("AdminRoutes", () => {
   });
 
   it.each([
-    ["users", en.admin.users.title],
-    ["plan-requests", en.admin.planRequests.title],
-    ["feedback", en.admin.feedback.title],
+    ["users", adminTexts.admin.users.title],
+    ["plan-requests", adminTexts.admin.planRequests.title],
+    ["feedback", adminTexts.admin.feedback.title],
   ])("opens /admin/%s with a way back", (path, title) => {
     const html = admin(`/admin/${path}`);
     expect(html).toContain(title);

@@ -1,12 +1,12 @@
 import { ShieldCheck } from "lucide-react";
-import { useTranslation } from "@repo/i18n";
 import { SideLink } from "../../components/side-link";
+import { useAdminT } from "./i18n";
 
 /** The way to the admin pages. Import it only lazily, for an admin (see `WorkplaceShell`). */
 export default function AdminLink({ className, iconOnly }: { className?: string; iconOnly?: boolean }) {
-  const { t } = useTranslation();
+  const { tr } = useAdminT();
 
   return (
-    <SideLink to="/admin" label={t("admin.menu")} icon={ShieldCheck} iconOnly={iconOnly} className={className} />
+    <SideLink to="/admin" label={tr("admin.menu")} icon={ShieldCheck} iconOnly={iconOnly} className={className} />
   );
 }

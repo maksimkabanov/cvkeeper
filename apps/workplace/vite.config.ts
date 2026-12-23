@@ -7,6 +7,14 @@ export default defineConfig({
   plugins: [react(), localizedPages()],
   // Served under /workplace behind the gateway
   base: "/workplace/",
+  build: {
+    rollupOptions: {
+      output: {
+        // Everyone downloads the list of the chunks: by default their names tell of the admin pages
+        chunkFileNames: "assets/[hash].js",
+      },
+    },
+  },
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),

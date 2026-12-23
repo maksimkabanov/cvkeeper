@@ -1,12 +1,12 @@
 import { Link, Navigate, Outlet, Route, Routes } from "react-router-dom";
 import { Button, Stack } from "@mantine/core";
 import { ArrowLeft } from "lucide-react";
-import { useTranslation } from "@repo/i18n";
 import AdminPage from "../../pages/admin";
 import { ADMIN_SECTIONS } from "./admin-sections";
+import { useAdminT } from "./i18n";
 
 function SectionLayout() {
-  const { t } = useTranslation();
+  const { tr } = useAdminT();
 
   return (
     <Stack gap="sm">
@@ -20,22 +20,27 @@ function SectionLayout() {
         px={12}
         leftSection={<ArrowLeft size={18} />}
       >
-        {t("admin.menu")}
+        {tr("admin.menu")}
       </Button>
       <Outlet />
     </Stack>
   );
 }
 
-/** Everything under `/admin`. Import it only lazily, for an admin (see `WorkplaceRoutes`). */
+/**
+ * Everything under `/admin`, and what the app does with an unknown address. Import it only lazily, for an admin (see
+ * `WorkplaceRoutes`).
+ */
 export default function AdminRoutes() {
   return (
     <Routes>
-      <Route index element={<AdminPage />} />
-      <Route element={<SectionLayout />}>
-        {ADMIN_SECTIONS.map(({ path, Page }) => (
-          <Route key={path} path={path} element={<Page />} />
-        ))}
+      <Route path="admin">
+        <Route index element={<AdminPage />} />
+        <Route element={<SectionLayout />}>
+          {ADMIN_SECTIONS.map(({ path, Page }) => (
+            <Route key={path} path={path} element={<Page />} />
+          ))}
+        </Route>
       </Route>
       <Route path="*" element={<Navigate to="/profiles" replace />} />
     </Routes>

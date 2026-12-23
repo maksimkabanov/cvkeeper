@@ -2,14 +2,14 @@ import { useCallback, useState } from "react";
 import { Navigate } from "react-router-dom";
 import { Alert, Anchor, Badge, Button, Card, Center, Group, Loader, SegmentedControl, Stack, Text, Title } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
-import { AuthService } from "@repo/api-client";
+import { AdminService } from "@repo/api-client";
 import { useInfiniteList, type FetchPage } from "../features/lists/infinite-list";
 import { LoadMore } from "../features/lists/load-more";
+import { useAdminT } from "../features/admin/i18n";
 import { usePageTitle } from "../features/page-title/use-page-title";
 import { statusOf } from "../features/profile-data/api";
-import { useProfileT } from "../features/profile-data/i18n";
 
-type Feedback = Awaited<ReturnType<typeof AuthService.authControllerAdminFeedback>>["items"][number];
+type Feedback = Awaited<ReturnType<typeof AdminService.adminControllerFeedbackPage>>["items"][number];
 
 const STATES = ["open", "fixed", "all"] as const;
 type State = (typeof STATES)[number];
@@ -18,7 +18,7 @@ const COLORS: Record<Feedback["type"], string> = { SUGGESTION: "blue", BUG: "red
 
 /** What users wrote to us, for an admin only (see `AdminUsersPage`). */
 export default function AdminFeedbackPage() {
-  const { tr, locale } = useProfileT();
+  const { tr, locale } = useAdminT();
   usePageTitle(tr("admin.feedback.title"));
   const [state, setState] = useState<State>("open");
   const [open, setOpen] = useState<number>();
@@ -28,7 +28,7 @@ export default function AdminFeedbackPage() {
   const fetchPage = useCallback<FetchPage<Feedback>>(
     async (cursor) => {
       try {
-        const page = await AuthService.authControllerAdminFeedback(
+        const page = await AdminService.adminControllerFeedbackPage(
           undefined,
           cursor,
           state === "all" ? undefined : state,
@@ -53,7 +53,7 @@ export default function AdminFeedbackPage() {
   const mark = async ({ id }: Feedback, fixed: boolean) => {
     setMarking(id);
     try {
-      await AuthService.authControllerAdminMarkFeedback(id, { fixed });
+      await AdminService.adminControllerMarkFeedback(id, { fixed });
       const fixedAt = fixed ? new Date().toISOString() : null;
       list.update((shown) => shown.map((item) => (item.id === id ? { ...item, fixedAt } : item)));
       setOpen((count) => count !== undefined ? count + (fixed ? -1 : 1) : count);

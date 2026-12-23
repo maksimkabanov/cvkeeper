@@ -1,0 +1,247 @@
+/* generated using openapi-typescript-codegen -- do not edit */
+/* istanbul ignore file */
+/* tslint:disable */
+/* eslint-disable */
+import type { CancelablePromise } from '../core/CancelablePromise';
+import { OpenAPI } from '../core/OpenAPI';
+import { request as __request } from '../core/request';
+export class AdminService {
+    /**
+     * Accounts for the admin, newest first, with search
+     * @param limit Most items to return
+     * @param cursor `nextCursor` of the previous page; omit for the first page
+     * @param search Part of the name or the email, in any case
+     * @returns any
+     * @throws ApiError
+     */
+    public static adminControllerUsers(
+        limit: number = 50,
+        cursor?: string,
+        search?: string,
+    ): CancelablePromise<{
+        items: Array<{
+            id: string;
+            name: string;
+            email?: string;
+            emailVerified?: string;
+            sharingBlockedAt?: string;
+            createdAt: string;
+        }>;
+        /**
+         * Pass as `cursor` for the next page; null on the last one
+         */
+        nextCursor: string | null;
+        /**
+         * Accounts that match the search, on every page together
+         */
+        total: number;
+    }> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/auth/admin/users',
+            query: {
+                'limit': limit,
+                'cursor': cursor,
+                'search': search,
+            },
+            errors: {
+                403: `The account is not an admin`,
+            },
+        });
+    }
+    /**
+     * Start the limits over time of an account anew
+     * Prints and files read into a profile. Not the number of profiles, nor the limits of emails and feedback.
+     * @param id
+     * @returns void
+     * @throws ApiError
+     */
+    public static adminControllerResetLimits(
+        id: string,
+    ): CancelablePromise<void> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/auth/admin/users/{id}/reset-limits',
+            path: {
+                'id': id,
+            },
+            errors: {
+                403: `The account is not an admin`,
+                404: `No such account`,
+            },
+        });
+    }
+    /**
+     * Stop an account from sharing resumes
+     * Its links open for nobody and it cannot make new ones.
+     * @param id
+     * @returns void
+     * @throws ApiError
+     */
+    public static adminControllerBlockSharing(
+        id: string,
+    ): CancelablePromise<void> {
+        return __request(OpenAPI, {
+            method: 'PUT',
+            url: '/api/auth/admin/users/{id}/sharing-block',
+            path: {
+                'id': id,
+            },
+            errors: {
+                403: `The account is not an admin`,
+                404: `No such account`,
+            },
+        });
+    }
+    /**
+     * Allow an account to share resumes again
+     * The links it had open again.
+     * @param id
+     * @returns void
+     * @throws ApiError
+     */
+    public static adminControllerAllowSharing(
+        id: string,
+    ): CancelablePromise<void> {
+        return __request(OpenAPI, {
+            method: 'DELETE',
+            url: '/api/auth/admin/users/{id}/sharing-block',
+            path: {
+                'id': id,
+            },
+            errors: {
+                403: `The account is not an admin`,
+                404: `No such account`,
+            },
+        });
+    }
+    /**
+     * Requests for paid plans, newest first
+     * @param limit Most items to return
+     * @param cursor `nextCursor` of the previous page; omit for the first page
+     * @returns any
+     * @throws ApiError
+     */
+    public static adminControllerPlanRequestsPage(
+        limit: number = 50,
+        cursor?: string,
+    ): CancelablePromise<{
+        items: Array<{
+            id: string;
+            priceCents: number;
+            createdAt: string;
+            plan: 'PLUS' | 'AI';
+            source: 'PROFILES' | 'PARSES' | 'PRINTS' | 'ACCOUNT';
+            name: string;
+            email: string;
+        }>;
+        /**
+         * Pass as `cursor` for the next page; null on the last one
+         */
+        nextCursor: string | null;
+        /**
+         * Requests of each plan, on every page together
+         */
+        totals: Array<{
+            plan: 'PLUS' | 'AI';
+            count: number;
+        }>;
+    }> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/auth/admin/plan-requests',
+            query: {
+                'limit': limit,
+                'cursor': cursor,
+            },
+            errors: {
+                403: `The account is not an admin`,
+            },
+        });
+    }
+    /**
+     * What users wrote to us, newest first
+     * @param limit Most items to return
+     * @param cursor `nextCursor` of the previous page; omit for the first page
+     * @param state Omit for all of it
+     * @returns any
+     * @throws ApiError
+     */
+    public static adminControllerFeedbackPage(
+        limit: number = 50,
+        cursor?: string,
+        state?: 'open' | 'fixed',
+    ): CancelablePromise<{
+        items: Array<{
+            id: string;
+            type: 'SUGGESTION' | 'BUG' | 'OTHER';
+            text: string;
+            page: string;
+            /**
+             * Language of the interface
+             */
+            language: string;
+            /**
+             * The `User-Agent` of the browser
+             */
+            browser: string;
+            viewport: string;
+            version: string;
+            createdAt: string;
+            fixedAt: string | null;
+            name: string;
+            email: string;
+        }>;
+        /**
+         * Pass as `cursor` for the next page; null on the last one
+         */
+        nextCursor: string | null;
+        /**
+         * Not fixed yet, whatever the query asks for
+         */
+        open: number;
+    }> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/auth/admin/feedback',
+            query: {
+                'limit': limit,
+                'cursor': cursor,
+                'state': state,
+            },
+            errors: {
+                403: `The account is not an admin`,
+            },
+        });
+    }
+    /**
+     * Mark feedback as fixed, or open it again
+     * @param id
+     * @param requestBody
+     * @returns void
+     * @throws ApiError
+     */
+    public static adminControllerMarkFeedback(
+        id: string,
+        requestBody: {
+            /**
+             * false opens it again
+             */
+            fixed: boolean;
+        },
+    ): CancelablePromise<void> {
+        return __request(OpenAPI, {
+            method: 'PATCH',
+            url: '/api/auth/admin/feedback/{id}',
+            path: {
+                'id': id,
+            },
+            body: requestBody,
+            mediaType: 'application/json',
+            errors: {
+                403: `The account is not an admin`,
+                404: `No such feedback`,
+            },
+        });
+    }
+}

@@ -5,21 +5,21 @@ import { useDebouncedValue } from "@mantine/hooks";
 import { modals } from "@mantine/modals";
 import { notifications } from "@mantine/notifications";
 import { Search } from "lucide-react";
-import { AuthService } from "@repo/api-client";
+import { AdminService } from "@repo/api-client";
 import { statusOf } from "../features/profile-data/api";
+import { useAdminT } from "../features/admin/i18n";
 import { usePageTitle } from "../features/page-title/use-page-title";
 import { useInfiniteList, type FetchPage } from "../features/lists/infinite-list";
 import { LoadMore } from "../features/lists/load-more";
-import { useProfileT } from "../features/profile-data/i18n";
 
-type AdminUser = Awaited<ReturnType<typeof AuthService.authControllerAdminUsers>>["items"][number];
+type AdminUser = Awaited<ReturnType<typeof AdminService.adminControllerUsers>>["items"][number];
 
 /**
  * The accounts, for an admin only. One whose role was taken away meanwhile is
  * sent to the profiles, as from an unknown address.
  */
 export default function AdminUsersPage() {
-  const { tr, locale } = useProfileT();
+  const { tr, locale } = useAdminT();
   usePageTitle(tr("admin.users.title"));
   const [typed, setTyped] = useState("");
   const [search] = useDebouncedValue(typed.trim(), 300);
@@ -32,7 +32,7 @@ export default function AdminUsersPage() {
   const fetchPage = useCallback<FetchPage<AdminUser>>(
     async (cursor) => {
       try {
-        const page = await AuthService.authControllerAdminUsers(undefined, cursor, search || undefined);
+        const page = await AdminService.adminControllerUsers(undefined, cursor, search || undefined);
         setTotal({ search, count: page.total });
         return page;
       } catch (error) {
@@ -52,7 +52,7 @@ export default function AdminUsersPage() {
   const resetLimits = async ({ id, email }: AdminUser) => {
     setBusy({ id, action: "limits" });
     try {
-      await AuthService.authControllerAdminResetLimits(id);
+      await AdminService.adminControllerResetLimits(id);
       notifications.show({ color: "green", message: tr("admin.users.resetDone", { email: email ?? "" }) });
     } catch {
       notifications.show({ color: "red", message: tr("admin.users.resetFailed") });
@@ -64,8 +64,8 @@ export default function AdminUsersPage() {
   const setSharingBlocked = async ({ id, email }: AdminUser, blocked: boolean) => {
     setBusy({ id, action: "sharing" });
     try {
-      if (blocked) await AuthService.authControllerAdminBlockSharing(id);
-      else await AuthService.authControllerAdminAllowSharing(id);
+      if (blocked) await AdminService.adminControllerBlockSharing(id);
+      else await AdminService.adminControllerAllowSharing(id);
       const sharingBlockedAt = blocked ? new Date().toISOString() : null;
       list.update((shown) => shown.map((user) => (user.id === id ? { ...user, sharingBlockedAt } : user)));
       notifications.show({

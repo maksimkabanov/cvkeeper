@@ -636,7 +636,7 @@
         },
         "responses": {
           "204": {
-            "description": "Kept for the admin"
+            "description": "Kept"
           },
           "401": {
             "description": "Not signed in"
@@ -660,7 +660,7 @@
     },
     "/api/auth/admin/users": {
       "get": {
-        "operationId": "AuthController_adminUsers",
+        "operationId": "AdminController_users",
         "parameters": [
           {
             "name": "limit",
@@ -712,14 +712,14 @@
         },
         "summary": "Accounts for the admin, newest first, with search",
         "tags": [
-          "auth"
+          "admin"
         ]
       }
     },
     "/api/auth/admin/users/{id}/reset-limits": {
       "post": {
         "description": "Prints and files read into a profile. Not the number of profiles, nor the limits of emails and feedback.",
-        "operationId": "AuthController_adminResetLimits",
+        "operationId": "AdminController_resetLimits",
         "parameters": [
           {
             "name": "id",
@@ -743,14 +743,14 @@
         },
         "summary": "Start the limits over time of an account anew",
         "tags": [
-          "auth"
+          "admin"
         ]
       }
     },
     "/api/auth/admin/users/{id}/sharing-block": {
       "put": {
         "description": "Its links open for nobody and it cannot make new ones.",
-        "operationId": "AuthController_adminBlockSharing",
+        "operationId": "AdminController_blockSharing",
         "parameters": [
           {
             "name": "id",
@@ -774,12 +774,12 @@
         },
         "summary": "Stop an account from sharing resumes",
         "tags": [
-          "auth"
+          "admin"
         ]
       },
       "delete": {
         "description": "The links it had open again.",
-        "operationId": "AuthController_adminAllowSharing",
+        "operationId": "AdminController_allowSharing",
         "parameters": [
           {
             "name": "id",
@@ -803,13 +803,13 @@
         },
         "summary": "Allow an account to share resumes again",
         "tags": [
-          "auth"
+          "admin"
         ]
       }
     },
     "/api/auth/admin/plan-requests": {
       "get": {
-        "operationId": "AuthController_adminPlanRequests",
+        "operationId": "AdminController_planRequestsPage",
         "parameters": [
           {
             "name": "limit",
@@ -851,13 +851,13 @@
         },
         "summary": "Requests for paid plans, newest first",
         "tags": [
-          "auth"
+          "admin"
         ]
       }
     },
     "/api/auth/admin/feedback": {
       "get": {
-        "operationId": "AuthController_adminFeedback",
+        "operationId": "AdminController_feedbackPage",
         "parameters": [
           {
             "name": "limit",
@@ -912,13 +912,13 @@
         },
         "summary": "What users wrote to us, newest first",
         "tags": [
-          "auth"
+          "admin"
         ]
       }
     },
     "/api/auth/admin/feedback/{id}": {
       "patch": {
-        "operationId": "AuthController_adminMarkFeedback",
+        "operationId": "AdminController_markFeedback",
         "parameters": [
           {
             "name": "id",
@@ -952,7 +952,7 @@
         },
         "summary": "Mark feedback as fixed, or open it again",
         "tags": [
-          "auth"
+          "admin"
         ]
       }
     }
