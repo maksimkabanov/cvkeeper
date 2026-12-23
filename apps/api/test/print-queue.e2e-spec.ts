@@ -7,10 +7,12 @@ import { PrismaModule } from '../src/prisma.module';
 import { PrismaService } from '../src/prisma.service';
 import {
   ATTEMPTS_MAX,
+  CONCURRENT_PRINTS,
   PDF_KEPT_MS,
   PrintQueue,
+  USER_PRINTS_MAX,
 } from '../src/prints/print-queue';
-import { CONCURRENT_PRINTS, PrintWorker } from '../src/prints/print-worker';
+import { PrintWorker } from '../src/prints/print-worker';
 import { RendererClient } from '../src/prints/renderer-client';
 import { ParseQueue } from '../src/resume-import/parse-queue';
 import { UsersModule } from '../src/users/users.module';
@@ -114,10 +116,6 @@ describe('the queue of prints (e2e)', () => {
     const first = await queue.add(many, {});
     await queue.add(many, {});
     const single = await queue.add(one, {});
-    await expect(queue.find(one.userId, single)).resolves.toMatchObject({
-      status: 'QUEUED',
-      position: 3,
-    });
 
     // Claimed at the same moment, by both containers
     const claimed = await Promise.all(
@@ -175,11 +173,126 @@ describe('the queue of prints (e2e)', () => {
 
   it('refuses a print over the limit and stores nothing', async () => {
     const account = newAccount();
-    for (let i = 0; i < LIMIT; i += 1) await queue.add(account, {});
+    for (let i = 0; i < LIMIT; i += 1) {
+      await queue.add(account, {});
+      await prisma.job.updateMany({ data: { status: 'DONE' } });
+    }
     await expect(queue.add(account, {})).rejects.toMatchObject({
       status: 403,
     });
     expect(await prisma.job.count()).toBe(LIMIT);
+  });
+
+  it('lets each user have a few prints at a time', async () => {
+    const account = newAccount();
+    const added = await Promise.allSettled(
+      Array.from({ length: USER_PRINTS_MAX + 1 }, () => queue.add(account, {})),
+    );
+    expect(added.filter(({ status }) => status === 'rejected')).toMatchObject([
+      { reason: { status: 429 } },
+    ]);
+    expect(await left(account)).toBe(LIMIT - USER_PRINTS_MAX);
+    await expect(queue.add(newAccount(), {})).resolves.toEqual(
+      expect.any(String),
+    );
+  });
+
+  describe('when the user has closed the page', () => {
+    const passAway = () =>
+      prisma.job.updateMany({
+        where: { keptUntil: { not: null } },
+        data: { keptUntil: PAST },
+      });
+    const cancel = () =>
+      Promise.all(
+        containers.map((each) => each.get(PrintQueue).cancelAbandoned()),
+      );
+
+    it('gives a waiting print back once and does not print it', async () => {
+      const account = newAccount();
+      const id = await queue.add(account, {});
+      await cancel();
+      await expect(queue.find(account.userId, id)).resolves.toMatchObject({
+        status: 'QUEUED',
+      });
+
+      await passAway();
+      await cancel();
+
+      await expect(queue.find(account.userId, id)).resolves.toMatchObject({
+        status: 'FAILED',
+      });
+      expect(await left(account)).toBe(LIMIT);
+      await expect(queue.claim()).resolves.toBeUndefined();
+    });
+
+    it('keeps the print of a user who is back in time', async () => {
+      const account = newAccount();
+      const id = await queue.add(account, {});
+      await passAway();
+      await queue.keep('stranger', id);
+      await queue.keep(account.userId, id);
+      await cancel();
+      await expect(queue.claim()).resolves.toMatchObject({ id });
+    });
+
+    it('keeps a print that fails once while the user waits', async () => {
+      const account = newAccount();
+      const id = await queue.add(account, {});
+      const run = await queue.claim();
+      await passAway();
+      await queue.keep(account.userId, id);
+      await queue.retry(run!);
+      await cancel();
+      await expireLeases();
+      await expect(queue.claim()).resolves.toMatchObject({ id, attempts: 2 });
+    });
+
+    it('does not count the prints the user has left', async () => {
+      const account = newAccount();
+      for (let i = 0; i < USER_PRINTS_MAX; i += 1) await queue.add(account, {});
+      await passAway();
+      await queue.add(account, {});
+      expect(await left(account)).toBe(LIMIT - 1);
+    });
+
+    it('ends a running print normally', async () => {
+      const account = newAccount();
+      const id = await queue.add(account, {});
+      const run = await queue.claim();
+      await passAway();
+      await cancel();
+      await expect(queue.succeed(run!, PRINTED)).resolves.toBe(true);
+      await expect(queue.pdf(account.userId, id)).resolves.toEqual(PRINTED);
+    });
+
+    it('leaves a print of the previous release alone', async () => {
+      const account = newAccount();
+      const id = await queue.add(account, {});
+      await prisma.job.updateMany({ data: { keptUntil: null } });
+      await queue.keep(account.userId, id);
+      await cancel();
+      await expect(prisma.job.findFirst()).resolves.toMatchObject({
+        status: 'QUEUED',
+        keptUntil: null,
+      });
+    });
+  });
+
+  it('tells a longer time to those who are later', async () => {
+    const many = newAccount();
+    const one = newAccount();
+    const times: number[] = [];
+    // Each print takes ten seconds
+    for (let i = 0; i < 100; i += 1) queue.tookMs(10_000);
+    const secondsOf = async (account: typeof many) => {
+      const id = await queue.add(account, {});
+      return (await queue.secondsLeft(account.userId, id))!;
+    };
+    for (let i = 0; i < 3; i += 1) times.push(await secondsOf(many));
+    // Those of one user go one after another, others go beside them
+    expect(times).toEqual([10, 20, 30]);
+    expect(await secondsOf(one)).toBe(25);
   });
 
   it('keeps the prints apart from the files to read', async () => {

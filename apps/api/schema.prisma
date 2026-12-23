@@ -213,6 +213,9 @@ model Job {
   /// Nobody may take the job before this time: the lease of a running job, the
   /// pause before the next attempt of a queued one.
   lockedUntil    DateTime?
+  /// A waiting PRINT is given up after this time: nobody has asked for it
+  /// lately. Empty in other jobs and those of the previous release.
+  keptUntil      DateTime?
   createdById    String
   createdAt      DateTime  @default(now())
   finishedAt     DateTime?

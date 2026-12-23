@@ -4170,8 +4170,11 @@
           "422": {
             "description": "Refused by the renderer"
           },
+          "429": {
+            "description": "Too many prints of the user wait or run"
+          },
           "503": {
-            "description": "The queue is full, or the print failed or took too long"
+            "description": "The print failed or took too long"
           }
         },
         "security": [
@@ -4221,9 +4224,9 @@
                         "FAILED"
                       ]
                     },
-                    "position": {
+                    "secondsLeft": {
                       "type": "number",
-                      "description": "Place in the queue from 1, while the print waits"
+                      "description": "About how long until the PDF is there, until it is"
                     },
                     "problem": {
                       "type": "string",
@@ -4293,8 +4296,8 @@
               }
             }
           },
-          "503": {
-            "description": "The queue is full"
+          "429": {
+            "description": "Too many prints of the user wait or run"
           }
         },
         "security": [
@@ -4310,7 +4313,7 @@
     },
     "/api/prints/jobs/{id}": {
       "get": {
-        "description": "Answers when the print is over, or after 25 seconds with its state: ask again then.",
+        "description": "Answers when the print is over, or after 25 seconds with its state: ask again then. A waiting print nobody asks for is given up after 15 seconds and not counted.",
         "operationId": "PrintsController_wait",
         "parameters": [
           {
@@ -4342,9 +4345,9 @@
                         "FAILED"
                       ]
                     },
-                    "position": {
+                    "secondsLeft": {
                       "type": "number",
-                      "description": "Place in the queue from 1, while the print waits"
+                      "description": "About how long until the PDF is there, until it is"
                     },
                     "problem": {
                       "type": "string",

@@ -19,6 +19,8 @@ describe('PrintWorker', () => {
     fail: jest.fn(),
     retry: jest.fn(),
     cleanUp: jest.fn(),
+    cancelAbandoned: jest.fn(),
+    tookMs: jest.fn(),
   };
   const renderer = { print: jest.fn() };
   let worker: PrintWorker;

@@ -1,15 +1,17 @@
 import { Injectable } from '@nestjs/common';
 import { reportError } from '@repo/error-reporting';
 import { QueueWorker } from '../jobs/queue-worker';
-import { ATTEMPTS_MAX, type ClaimedPrint, PrintQueue } from './print-queue';
+import {
+  ATTEMPTS_MAX,
+  type ClaimedPrint,
+  CONCURRENT_PRINTS,
+  PrintQueue,
+} from './print-queue';
 import {
   type PrintedPdf,
   RendererClient,
   RendererRefusal,
 } from './renderer-client';
-
-/** Prints this process asks for at once: as many as the renderer runs. */
-export const CONCURRENT_PRINTS = 2;
 
 /** Has the renderer print the jobs of the queue. */
 @Injectable()
@@ -23,6 +25,7 @@ export class PrintWorker extends QueueWorker {
 
   /** Prints one document. False when none waits. */
   async runNext(): Promise<boolean> {
+    await this.queue.cancelAbandoned();
     const job = await this.queue.claim();
     if (!job) return false;
     const printed = await this.print(job);
@@ -39,8 +42,11 @@ export class PrintWorker extends QueueWorker {
     request,
   }: ClaimedPrint): Promise<PrintedPdf | undefined> {
     const run = { id, attempts };
+    const started = Date.now();
     try {
-      return await this.renderer.print(request);
+      const printed = await this.renderer.print(request);
+      this.queue.tookMs(Date.now() - started);
+      return printed;
     } catch (error) {
       this.logger.error('Printing a document failed', error);
       if (error instanceof RendererRefusal && error.final) {
