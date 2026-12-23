@@ -29,6 +29,9 @@
     "title": "CV",
     "description": "Un CV partagé avec cvkeeper.",
     "loading": "Ouverture du CV…",
+    "busy": "Nous sommes très sollicités en ce moment. Patientez, le CV s’ouvrira tout seul.",
+    "underMinute": "Il reste moins d’une minute",
+    "minutes": "Il reste environ {minutes} min",
     "missing": {
       "title": "Ce CV n’est pas disponible",
       "text": "Le lien contient une erreur, ou son propriétaire l’a fermé."
@@ -551,7 +554,7 @@
         "title": "Cookies",
         "paragraphs": [
           "Nous n’utilisons que les cookies nécessaires au site, il n’y a donc pas de bandeau de consentement. Il n’y a ni mesure d’audience ni suivi.",
-          "L’application retient aussi sa langue dans l’onglet du navigateur, et non dans un cookie, jusqu’à la fermeture de l’onglet."
+          "L’application retient aussi sa langue dans l’onglet du navigateur, et non dans un cookie, jusqu’à la fermeture de l’onglet. Quand vous ouvrez un CV partagé, l’onglet garde aussi un numéro aléatoire qui conserve votre tour ; il est supprimé à l’ouverture du CV."
         ],
         "items": [
           "access_token et refresh_token maintiennent votre connexion : jusqu’à la fermeture du navigateur ou, avec « Se souvenir de moi », jusqu’à 400 jours.",

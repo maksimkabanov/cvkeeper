@@ -29,6 +29,9 @@
     "title": "Currículum",
     "description": "Un currículum compartido con cvkeeper.",
     "loading": "Abriendo el currículum…",
+    "busy": "Ahora mismo tenemos mucha actividad. Espera, por favor: el currículum se abrirá solo.",
+    "underMinute": "Queda menos de un minuto",
+    "minutes": "Quedan unos {minutes} min",
     "missing": {
       "title": "Este currículum no está disponible",
       "text": "El enlace tiene un error o su dueño lo ha cerrado."
@@ -551,7 +554,7 @@
         "title": "Cookies",
         "paragraphs": [
           "Solo usamos las cookies que el sitio necesita, por eso no hay aviso de consentimiento. No hay analítica ni seguimiento.",
-          "La aplicación también recuerda su idioma en la pestaña del navegador, no en una cookie, hasta que cierras la pestaña."
+          "La aplicación también recuerda su idioma en la pestaña del navegador, no en una cookie, hasta que cierras la pestaña. Cuando abres un currículum compartido, la pestaña también guarda un número aleatorio que conserva tu turno; se borra al abrirse el currículum."
         ],
         "items": [
           "access_token y refresh_token mantienen tu sesión: hasta que cierras el navegador o, con «Recordarme», hasta 400 días.",
