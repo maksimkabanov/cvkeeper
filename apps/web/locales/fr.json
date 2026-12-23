@@ -117,6 +117,10 @@
         "Vous vérifiez le résultat : l’IA peut se tromper",
         "Le fichier est supprimé dès qu’il est lu"
       ],
+      "linkedin": {
+        "title": "Pas de CV, mais un profil LinkedIn ?",
+        "text": "Sur un ordinateur, ouvrez votre profil, enregistrez-le en PDF depuis son menu et importez ce fichier. LinkedIn n’y met que quelques compétences : ajoutez les autres."
+      },
       "limit": "3 fichiers en 30 jours, d’environ 10 pages maximum chacun",
       "file": "CV_final_2.pdf",
       "mock": {
@@ -402,7 +406,7 @@
       },
       {
         "question": "Puis-je importer le CV que j’ai déjà ?",
-        "answer": "Oui. Importez un PDF, et l’IA en tire un profil que vous vérifiez : trois fichiers en 30 jours, d’environ 10 pages maximum chacun. Un fichier JSON Resume peut être importé à tout moment. Les fichiers Word ne sont pas lus : enregistrez-les d’abord en PDF."
+        "answer": "Oui. Importez un PDF, et l’IA en tire un profil que vous vérifiez : trois fichiers en 30 jours, d’environ 10 pages maximum chacun. Un fichier JSON Resume peut être importé à tout moment. Les fichiers Word ne sont pas lus : enregistrez-les d’abord en PDF. Pas de CV, mais un profil LinkedIn ? Sur un ordinateur, ouvrez votre profil, enregistrez-le en PDF depuis son menu et importez ce fichier. LinkedIn n’y met que quelques compétences : ajoutez les autres."
       },
       {
         "question": "Puis-je modifier le CV directement sur sa page ?",
