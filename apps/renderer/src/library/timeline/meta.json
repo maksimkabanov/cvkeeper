@@ -1,0 +1,9 @@
+{
+  "id": "timeline",
+  "order": 4,
+  "settings": {
+    "tagStyle": "plain",
+    "accentColor": "#1e3a5f",
+    "showPhoto": false
+  }
+}

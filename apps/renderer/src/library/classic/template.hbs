@@ -1,149 +1,16 @@
-{{#*inline "tags"}}
-<ul class="cv-tags">{{#each items}}<li class="cv-tag"{{mark path}}><span class="cv-tag-text">{{text}}</span>{{#unless @last}}<span class="cv-sep">,</span>{{/unless}}</li>{{#unless @last}} {{/unless}}{{/each}}</ul>
-{{/inline}}
-{{#*inline "technologies"}}
-{{#if keywords.length}}
-<div class="cv-tech" data-pg="block"{{mark path "keywords"}}><span class="cv-tech-label">{{@root.labels.technologies}}:</span> {{> tags items=keywords}}</div>
-{{/if}}
-{{/inline}}
-{{#*inline "courses"}}
-{{#if items.length}}
-<div class="cv-tech" data-pg="block"{{mark path "courses"}}><span class="cv-tech-label">{{@root.labels.courses}}:</span> {{> tags items=items}}</div>
-{{/if}}
-{{/inline}}
-{{#*inline "link"}}
-{{#if url}}<div class="cv-link"{{mark path "url"}}><a href="{{url}}">{{urlLabel}}</a></div>{{/if}}
-{{/inline}}
-{{#*inline "highlights"}}
-{{#if items.length}}
-<ul class="cv-highlights"{{mark path "highlights"}}>{{#each items}}<li{{mark path}}>{{text}}</li>{{/each}}</ul>
-{{/if}}
+{{!-- The company and the place first, then the position and the dates. --}}
+{{#*inline "work-head"}}
+<div data-pg="block" data-pg-keep>
+  {{#if name}}<div{{mark path "name location"}}><h3 class="cv-title">{{name}}{{#if location}}<span class="cv-place"> · {{location}}</span>{{/if}}</h3></div>{{else}}{{#if location}}<div{{mark path "name location"}}>{{location}}</div>{{/if}}{{/if}}
+  <div class="cv-row"><div class="cv-org"{{mark path "position"}}>{{position}}</div>{{#if dates}}<div class="cv-dates"{{mark path "startDate endDate"}}>{{dates}}</div>{{/if}}</div>
+</div>
+{{> link}}
+{{#if description}}<div class="cv-muted" data-pg-keep{{mark path "description"}}>{{description}}</div>{{/if}}
 {{/inline}}
 <main class="cv cv-classic {{rootClass}}">
-  <header class="cv-header"{{mark paths.basics}}>
-    {{#if basics.image}}<img class="cv-photo"{{mark paths.basics "image"}} src="{{basics.image}}" alt="">{{/if}}
-    <div class="cv-contacts">
-      {{#if basics.name}}<div class="cv-name"{{mark paths.basics "name"}}>{{basics.name}}</div>{{/if}}
-      {{#if basics.email}}<a class="cv-email"{{mark paths.basics "email"}} href="mailto:{{basics.email}}">{{basics.email}}</a>{{/if}}
-      {{#if basics.phone}}<div{{mark paths.basics "phone"}}>{{#if basics.phoneUrl}}<a href="{{basics.phoneUrl}}">{{basics.phone}}</a>{{else}}{{basics.phone}}{{/if}}</div>{{/if}}
-      {{#if basics.url}}<a href="{{basics.url}}"{{mark paths.basics "url"}}>{{basics.urlLabel}}</a>{{/if}}
-      {{#if basics.location}}<div{{mark paths.location "city region countryCode"}}>{{basics.location}}</div>{{/if}}
-    </div>
-    {{#if basics.profiles.length}}
-    <ul class="cv-profiles">
-      {{#each basics.profiles}}
-      <li{{mark path}}><span class="cv-profile-icon">{{icon icon}}</span>{{#if url}}<a href="{{url}}" title="{{network}}">{{label}}</a>{{else}}<span title="{{network}}">{{label}}</span>{{/if}}</li>
-      {{/each}}
-    </ul>
-    {{/if}}
+  <header class="cv-header" data-pg="block"{{mark paths.basics}}>
+    {{> photo}}
+    {{> identity}}
   </header>
-
-  {{#if basics.label}}<h1 class="cv-title"{{mark paths.basics "label"}}>{{basics.label}}</h1>{{/if}}
-
-  {{#if basics.summary}}
-  <section class="cv-section"{{mark paths.basics "summary"}}>
-    <h2>{{labels.summary}}</h2>
-    <p class="cv-summary">{{basics.summary}}</p>
-  </section>
-  {{/if}}
-
-  {{#if skillTags.length}}
-  <section class="cv-section"{{mark paths.skills}}>
-    <h2>{{labels.skills}}</h2>
-    <div data-pg="block">{{> tags items=skillTags}}</div>
-  </section>
-  {{/if}}
-  {{#if skillGroups.length}}
-  <section class="cv-section"{{mark paths.skills}}>
-    <h2>{{labels.skills}}</h2>
-    {{#each skillGroups}}
-    <div class="cv-skill-group" data-pg="block"{{mark path}}><span class="cv-skill-name">{{name}}{{#if keywords.length}}:{{/if}}</span>{{#if keywords.length}} {{> tags items=keywords}}{{/if}}</div>
-    {{/each}}
-  </section>
-  {{/if}}
-
-  {{#if work.length}}
-  <section class="cv-section"{{mark paths.work}}>
-    <h2>{{labels.work}}{{#if workDuration}} <span class="cv-heading-note">({{workDuration}})</span>{{/if}}</h2>
-    {{#each work}}
-    <article class="cv-entry" data-pg-avoid{{mark path}}>
-      {{#if name}}<h3 class="cv-company" data-pg-keep{{mark path "name location"}}>{{name}}{{#if location}} <span class="cv-company-location">· {{location}}</span>{{/if}}</h3>{{/if}}
-      <div class="cv-row" data-pg-keep>
-        <span class="cv-position"{{mark path "position"}}>{{position}}</span>
-        {{#if dates}}<span class="cv-dates"{{mark path "startDate endDate"}}>{{dates}}</span>{{/if}}
-      </div>
-      {{> link}}
-      {{#if description}}<p class="cv-text cv-muted"{{mark path "description"}}>{{description}}</p>{{/if}}
-      {{#if summary}}<p class="cv-text"{{mark path "summary"}}>{{summary}}</p>{{/if}}
-      {{> highlights items=highlights}}
-      {{#each projects}}
-      <div class="cv-project" data-pg-avoid{{mark path}}>
-        <h4 class="cv-project-name"{{mark path "name"}}>{{name}}</h4>
-        {{#if details}}<p class="cv-text cv-muted"{{mark path "roles entity type"}}>{{details}}</p>{{/if}}
-        {{> link}}
-        {{#if description}}<p class="cv-text"{{mark path "description"}}>{{description}}</p>{{/if}}
-        {{> highlights items=highlights}}
-        {{> technologies keywords=keywords}}
-      </div>
-      {{/each}}
-      {{> technologies keywords=keywords}}
-    </article>
-    {{/each}}
-  </section>
-  {{/if}}
-
-  {{#if projects.length}}
-  <section class="cv-section"{{mark paths.projects}}>
-    <h2>{{labels.projects}}</h2>
-    {{#each projects}}
-    <article class="cv-entry" data-pg-avoid{{mark path}}>
-      <div class="cv-row" data-pg-keep>
-        <h3 class="cv-company"{{mark path "name"}}>{{name}}</h3>
-        {{#if dates}}<span class="cv-dates"{{mark path "startDate endDate"}}>{{dates}}</span>{{/if}}
-      </div>
-      {{#if details}}<p class="cv-text cv-muted"{{mark path "roles entity type"}}>{{details}}</p>{{/if}}
-      {{> link}}
-      {{#if description}}<p class="cv-text"{{mark path "description"}}>{{description}}</p>{{/if}}
-      {{> highlights items=highlights}}
-      {{> technologies keywords=keywords}}
-    </article>
-    {{/each}}
-  </section>
-  {{/if}}
-
-  {{#if education.length}}
-  <section class="cv-section"{{mark paths.education}}>
-    <h2>{{labels.education}}</h2>
-    {{#each education}}
-    <div class="cv-item" data-pg-avoid{{mark path}}>
-      <div class="cv-row" data-pg-keep><span{{mark path "institution"}}>{{institution}}</span>{{#if dates}}<span{{mark path "startDate endDate"}}>{{dates}}</span>{{/if}}</div>
-      {{> link}}
-      {{#if studyType}}<div{{mark path "studyType area"}}>{{studyType}}{{#if area}}, {{area}}{{/if}}</div>{{else}}{{#if area}}<div{{mark path "studyType area"}}>{{area}}</div>{{/if}}{{/if}}
-      {{#if score}}<div{{mark path "score"}}>{{score}}</div>{{/if}}
-      {{> courses items=courses}}
-    </div>
-    {{/each}}
-  </section>
-  {{/if}}
-
-  {{#each extras}}
-  <section class="cv-section"{{mark path}}>
-    <h2>{{title}}</h2>
-    {{#each items}}
-    <div class="cv-item" data-pg-avoid{{mark path}}>
-      <div class="cv-row" data-pg-keep><span{{mark path fields.title fields.subtitle}}>{{title}}{{#if subtitle}}, {{subtitle}}{{/if}}</span>{{#if dates}}<span{{mark path fields.dates}}>{{dates}}</span>{{/if}}</div>
-      {{> link}}
-      {{#if summary}}<p class="cv-text"{{mark path fields.summary}}>{{summary}}</p>{{/if}}
-      {{> highlights items=highlights}}
-    </div>
-    {{/each}}
-  </section>
-  {{/each}}
-
-  {{#if languages.length}}
-  <section class="cv-section"{{mark paths.languages}}>
-    <h2>{{labels.languages}}</h2>
-    <p>{{#each languages}}{{#unless @first}}, {{/unless}}<span{{mark path}}>{{text}}</span>{{/each}}</p>
-  </section>
-  {{/if}}
+  {{> sections}}
 </main>

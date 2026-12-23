@@ -15,7 +15,7 @@ const FAQ_COUNT = 3;
 
 export function HomePage({ locale }: { locale: Locale }) {
   const { home, templates, faq } = resources[locale];
-  const { classic, highlight, simple } = templates.items;
+  const { classic, highlight, simple, timeline, banner } = templates.items;
 
   return (
     <>
@@ -30,6 +30,8 @@ export function HomePage({ locale }: { locale: Locale }) {
           classic: classic.name,
           highlight: highlight.name,
           simple: simple.name,
+          timeline: timeline.name,
+          banner: banner.name,
         }}
         imageAlt={home.hero.imageAlt}
       />

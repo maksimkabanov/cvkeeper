@@ -4,40 +4,36 @@ import { RenderService } from './render.service';
 import { SAMPLE_PHOTO } from './sample-photo';
 import { SAMPLE_RESUME } from './sample-resume';
 
+const TEMPLATE_IDS = ['classic', 'highlight', 'simple', 'timeline', 'banner'];
+
 describe('RenderService', () => {
   const library = new TemplateLibrary();
   const service = new RenderService(library);
 
-  it('ships the three built-in templates', () => {
-    expect(library.list().map((t) => t.meta.id)).toEqual([
-      'classic',
-      'highlight',
-      'simple',
-    ]);
+  it('ships the built-in templates', () => {
+    // Saved resumes hold these ids: one may be added, never renamed or removed.
+    expect(library.list().map((t) => t.meta.id)).toEqual(TEMPLATE_IDS);
   });
 
-  it.each(['classic', 'highlight', 'simple'])(
-    'renders the sample resume with "%s"',
-    (templateId) => {
-      const html = service.render({ templateId, data: SAMPLE_RESUME });
-      expect(html.startsWith('<!DOCTYPE html>')).toBe(true);
-      expect(html).toContain('Alex Morgan');
-      expect(html).toContain('Report Viewer');
-      expect(html).toContain('Content-Security-Policy');
-      // A system font by default: the page looks the same saved to a file or opened
-      // where the font route is out of reach.
-      expect(html).toContain("--font: Arial, 'Liberation Sans'");
-      expect(html).not.toContain('@font-face');
-      expect(html).not.toContain('/api/render/fonts/');
-      // The paginator and its page styles are inlined.
-      expect(html).toContain('class="pg-page pg-measure"');
-      expect(html).toContain('cvkeeper:paginated');
-      // Phones must not enlarge the text of the fixed-size pages.
-      expect(html).toContain('-webkit-text-size-adjust: 100%');
-    },
-  );
+  it.each(TEMPLATE_IDS)('renders the sample resume with "%s"', (templateId) => {
+    const html = service.render({ templateId, data: SAMPLE_RESUME });
+    expect(html.startsWith('<!DOCTYPE html>')).toBe(true);
+    expect(html).toContain('Alex Morgan');
+    expect(html).toContain('Report Viewer');
+    expect(html).toContain('Content-Security-Policy');
+    // A system font by default: the page looks the same saved to a file or opened
+    // where the font route is out of reach.
+    expect(html).toContain("--font: Arial, 'Liberation Sans'");
+    expect(html).not.toContain('@font-face');
+    expect(html).not.toContain('/api/render/fonts/');
+    // The paginator and its page styles are inlined.
+    expect(html).toContain('class="pg-page pg-measure"');
+    expect(html).toContain('cvkeeper:paginated');
+    // Phones must not enlarge the text of the fixed-size pages.
+    expect(html).toContain('-webkit-text-size-adjust: 100%');
+  });
 
-  it.each(['classic', 'highlight', 'simple'])(
+  it.each(TEMPLATE_IDS)(
     'shows every section and field of the sample resume with "%s"',
     (templateId) => {
       const html = service.render({
@@ -86,7 +82,7 @@ describe('RenderService', () => {
     },
   );
 
-  describe.each(['classic', 'highlight', 'simple'])(
+  describe.each(TEMPLATE_IDS)(
     'text that resume parsers read with "%s"',
     (templateId) => {
       it.each(['plain', 'pill'] as const)(
@@ -135,123 +131,134 @@ describe('RenderService', () => {
     },
   );
 
-  describe.each(['classic', 'highlight', 'simple'])(
-    'marks for editing with "%s"',
-    (templateId) => {
-      const render = (data: object, editable?: boolean) =>
-        service.render({
-          templateId,
-          settings: { showPhoto: true },
-          data: data as Record<string, unknown>,
-          editable,
-        });
-      const ATTRIBUTES =
-        / data-edit="([^"]*)"(?: data-edit-fields="([^"]*)")?/g;
-      const at = (path: string) =>
-        path
-          .split(/[.[\]]+/)
-          .filter(Boolean)
-          .reduce<unknown>(
-            (value, key) => (value as Record<string, unknown>)[key],
-            SAMPLE_RESUME,
-          );
-      const marks = (html: string) =>
-        [...html.matchAll(ATTRIBUTES)].map(([, path = '', fields = '']) => ({
-          path,
-          fields: fields.split(' ').filter(Boolean),
-        }));
-
-      it('adds nothing but the marks, and only when asked', () => {
-        const plain = render(SAMPLE_RESUME);
-        expect(marks(plain)).toEqual([]);
-        expect(render(SAMPLE_RESUME, true).replace(ATTRIBUTES, '')).toBe(plain);
+  describe.each(TEMPLATE_IDS)('marks for editing with "%s"', (templateId) => {
+    const render = (data: object, editable?: boolean) =>
+      service.render({
+        templateId,
+        settings: { showPhoto: true },
+        data: data as Record<string, unknown>,
+        editable,
       });
+    const ATTRIBUTES = / data-edit="([^"]*)"(?: data-edit-fields="([^"]*)")?/g;
+    const at = (path: string) =>
+      path
+        .split(/[.[\]]+/)
+        .filter(Boolean)
+        .reduce<unknown>(
+          (value, key) => (value as Record<string, unknown>)[key],
+          SAMPLE_RESUME,
+        );
+    const marks = (html: string) =>
+      [...html.matchAll(ATTRIBUTES)].map(([, path = '', fields = '']) => ({
+        path,
+        fields: fields.split(' ').filter(Boolean),
+      }));
 
-      it('marks everything the sample resume shows with data it has', () => {
-        const found = marks(render(SAMPLE_RESUME, true));
-        for (const { path, fields } of found) {
-          const value = at(path);
-          expect(value).toBeDefined();
-          // An element shows at least one of the fields it names
-          if (fields.length > 0) {
-            expect(
-              fields.some((key) => key in (value as Record<string, unknown>)),
-            ).toBe(true);
-          }
+    it('adds nothing but the marks, and only when asked', () => {
+      const plain = render(SAMPLE_RESUME);
+      expect(marks(plain)).toEqual([]);
+      expect(render(SAMPLE_RESUME, true).replace(ATTRIBUTES, '')).toBe(plain);
+    });
+
+    it('marks everything the sample resume shows with data it has', () => {
+      const found = marks(render(SAMPLE_RESUME, true));
+      for (const { path, fields } of found) {
+        const value = at(path);
+        expect(value).toBeDefined();
+        // An element shows at least one of the fields it names
+        if (fields.length > 0) {
+          expect(
+            fields.some((key) => key in (value as Record<string, unknown>)),
+          ).toBe(true);
         }
+      }
 
-        const marked = new Set(
-          found.flatMap(({ path, fields }) =>
-            fields.length > 0 ? fields.map((key) => `${path}.${key}`) : [path],
-          ),
-        );
-        const { basics, meta: _meta, ...sections } = SAMPLE_RESUME;
-        const expected = [
-          'basics',
-          ...['name', 'label', 'email', 'phone', 'url', 'summary'].map(
-            (key) => `basics.${key}`,
-          ),
-          ...basics.profiles.map((_, index) => `basics.profiles[${index}]`),
-          'basics.location.city',
-          'work[0].name',
-          'work[0].position',
-          'work[0].location',
-          'work[0].description',
-          'work[0].startDate',
-          'work[0].url',
-          'work[0].summary',
-          'work[0].highlights',
-          'work[0].highlights[1]',
-          'work[0].keywords',
-          'work[0].keywords[4]',
-          'projects[0].name',
-          'projects[3].roles',
-          'projects[3].type',
-          'projects[4].description',
-          'education[0].institution',
-          'education[0].studyType',
-          'education[0].startDate',
-          'education[0].score',
-          'education[0].courses[2]',
-          'volunteer[0].organization',
-          'volunteer[0].position',
-          'volunteer[0].endDate',
-          'certificates[0].date',
-          'awards[0].awarder',
-          'publications[0].releaseDate',
-          'interests[0].keywords',
-          'references[0].reference',
-          // Every section and every entry of it
-          ...Object.entries(sections).flatMap(([key, items]) => [
-            key,
-            ...items.map((_, index) => `${key}[${index}]`),
-          ]),
-        ];
-        expect(expected.filter((path) => !marked.has(path))).toEqual([]);
-      });
+      const marked = new Set(
+        found.flatMap(({ path, fields }) =>
+          fields.length > 0 ? fields.map((key) => `${path}.${key}`) : [path],
+        ),
+      );
+      const { basics, meta: _meta, ...sections } = SAMPLE_RESUME;
+      const expected = [
+        'basics',
+        ...['name', 'label', 'email', 'phone', 'url', 'summary'].map(
+          (key) => `basics.${key}`,
+        ),
+        ...basics.profiles.map((_, index) => `basics.profiles[${index}]`),
+        'basics.location.city',
+        'work[0].name',
+        'work[0].position',
+        'work[0].location',
+        'work[0].description',
+        'work[0].startDate',
+        'work[0].url',
+        'work[0].summary',
+        'work[0].highlights',
+        'work[0].highlights[1]',
+        'work[0].keywords',
+        'work[0].keywords[4]',
+        'projects[0].name',
+        'projects[3].roles',
+        'projects[3].type',
+        'projects[4].description',
+        'education[0].institution',
+        'education[0].studyType',
+        'education[0].startDate',
+        'education[0].score',
+        'education[0].courses[2]',
+        'volunteer[0].organization',
+        'volunteer[0].position',
+        'volunteer[0].endDate',
+        'certificates[0].date',
+        'awards[0].awarder',
+        'publications[0].releaseDate',
+        'interests[0].keywords',
+        'references[0].reference',
+        // Every section and every entry of it
+        ...Object.entries(sections).flatMap(([key, items]) => [
+          key,
+          ...items.map((_, index) => `${key}[${index}]`),
+        ]),
+      ];
+      expect(expected.filter((path) => !marked.has(path))).toEqual([]);
+    });
 
-      it('puts no data into the marks', () => {
-        const html = render(
-          { work: [{ id: '" onclick="x', name: '" onclick="x' }] },
-          true,
-        );
-        expect(html).not.toContain('" onclick');
-        expect(marks(html).map(({ path }) => path)).toContain('work[0]');
-      });
-    },
-  );
+    it('puts no data into the marks', () => {
+      const html = render(
+        { work: [{ id: '" onclick="x', name: '" onclick="x' }] },
+        true,
+      );
+      expect(html).not.toContain('" onclick');
+      expect(marks(html).map(({ path }) => path)).toContain('work[0]');
+    });
+  });
 
-  it.each(['classic', 'highlight'])(
+  it.each(TEMPLATE_IDS.filter((id) => id !== 'simple'))(
     'shows the photo of the sample resume with "%s"',
     (templateId) => {
-      const html = service.render({ templateId, data: SAMPLE_RESUME });
+      const html = service.render({
+        templateId,
+        settings: { showPhoto: true },
+        data: SAMPLE_RESUME,
+      });
       // Handlebars escapes the base64 padding; the browser reads it back.
       const src = SAMPLE_PHOTO.replaceAll('=', '&#x3D;');
       expect(html).toContain(`class="cv-photo" src="${src}"`);
     },
   );
 
-  it.each(['classic', 'highlight', 'simple'])(
+  it.each(TEMPLATE_IDS)(
+    'starts a job without a name and a position with its place in "%s"',
+    (templateId) => {
+      const html = service.render({
+        templateId,
+        data: { work: [{ location: 'Madrid', startDate: '2020' }] },
+      });
+      expect(html).toContain('>Madrid<');
+    },
+  );
+
+  it.each(TEMPLATE_IDS)(
     'hides skill levels unless asked with "%s"',
     (templateId) => {
       const html = service.render({ templateId, data: SAMPLE_RESUME });
@@ -270,23 +277,20 @@ describe('RenderService', () => {
     expect(html).toContain('cv--tags-plain');
   });
 
-  it.each(['classic', 'highlight', 'simple'])(
-    'sets "%s" in the requested font',
-    (templateId) => {
-      const html = service.render({
-        templateId,
-        settings: { font: 'roboto' },
-        data: SAMPLE_RESUME,
-      });
-      expect(html).toContain('--font: Roboto,');
-      expect(html).toContain('@font-face');
-      // The template names no font of its own.
-      const css = library.get(templateId)?.css ?? '';
-      expect(css.match(/font-family:[^;]*/g)).toEqual([
-        'font-family: var(--font)',
-      ]);
-    },
-  );
+  it.each(TEMPLATE_IDS)('sets "%s" in the requested font', (templateId) => {
+    const html = service.render({
+      templateId,
+      settings: { font: 'roboto' },
+      data: SAMPLE_RESUME,
+    });
+    expect(html).toContain('--font: Roboto,');
+    expect(html).toContain('@font-face');
+    // The template names no font of its own.
+    const css = library.get(templateId)?.css ?? '';
+    expect(css.match(/font-family:[^;]*/g)).toEqual([
+      'font-family: var(--font)',
+    ]);
+  });
 
   it('lays out with smart page breaks unless they are turned off', () => {
     const render = (smartPageBreaks?: boolean) =>

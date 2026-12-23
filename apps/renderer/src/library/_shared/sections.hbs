@@ -1,0 +1,94 @@
+{{#if basics.summary}}
+<section class="cv-section"{{mark paths.basics "summary"}}>
+  <h2>{{labels.summary}}</h2>
+  <p>{{basics.summary}}</p>
+</section>
+{{/if}}
+
+{{#if skillTags.length}}
+<section class="cv-section"{{mark paths.skills}}>
+  <h2>{{labels.skills}}</h2>
+  <div data-pg="block">{{> tags items=skillTags}}</div>
+</section>
+{{/if}}
+{{#if skillGroups.length}}
+<section class="cv-section"{{mark paths.skills}}>
+  <h2>{{labels.skills}}</h2>
+  {{#each skillGroups}}
+  <div class="cv-skill-group" data-pg="block"{{mark path}}><span class="cv-skill-name">{{name}}{{#if keywords.length}}:{{/if}}</span>{{#if keywords.length}} {{> tags items=keywords}}{{/if}}</div>
+  {{/each}}
+</section>
+{{/if}}
+
+{{#if work.length}}
+<section class="cv-section"{{mark paths.work}}>
+  <h2>{{labels.work}}{{#if workDuration}} <span class="cv-heading-note">· {{workDuration}}</span>{{/if}}</h2>
+  {{#each work}}
+  <article class="cv-entry" data-pg-avoid{{mark path}}>
+    {{> work-head}}
+    {{#if summary}}<p{{mark path "summary"}}>{{summary}}</p>{{/if}}
+    {{> highlights items=highlights}}
+    {{#each projects}}
+    <div class="cv-project" data-pg-avoid{{mark path}}>
+      <div class="cv-project-name" data-pg-keep{{mark path "name roles entity type"}}>{{name}}{{#if details}}<span class="cv-muted"> · {{details}}</span>{{/if}}</div>
+      {{> link}}
+      {{#if description}}<p{{mark path "description"}}>{{description}}</p>{{/if}}
+      {{> highlights items=highlights}}
+      {{> technologies keywords=keywords}}
+    </div>
+    {{/each}}
+    {{> technologies keywords=keywords}}
+  </article>
+  {{/each}}
+</section>
+{{/if}}
+
+{{#if projects.length}}
+<section class="cv-section"{{mark paths.projects}}>
+  <h2>{{labels.projects}}</h2>
+  {{#each projects}}
+  <article class="cv-entry" data-pg-avoid{{mark path}}>
+    {{> head title=name titleFields="name" sub=details subFields="roles entity type" datesFields="startDate endDate"}}
+    {{> link}}
+    {{#if description}}<p{{mark path "description"}}>{{description}}</p>{{/if}}
+    {{> highlights items=highlights}}
+    {{> technologies keywords=keywords}}
+  </article>
+  {{/each}}
+</section>
+{{/if}}
+
+{{#if education.length}}
+<section class="cv-section"{{mark paths.education}}>
+  <h2>{{labels.education}}</h2>
+  {{#each education}}
+  <div class="cv-entry" data-pg-avoid{{mark path}}>
+    {{> head title=institution titleFields="institution" sub=studyType sub2=area subFields="studyType area" datesFields="startDate endDate"}}
+    {{> link}}
+    {{#if score}}<div{{mark path "score"}}>{{score}}</div>{{/if}}
+    {{> courses items=courses}}
+  </div>
+  {{/each}}
+</section>
+{{/if}}
+
+{{#each extras}}
+<section class="cv-section"{{mark path}}>
+  <h2>{{title}}</h2>
+  {{#each items}}
+  <div class="cv-entry" data-pg-avoid{{mark path}}>
+    {{> head titleFields=fields.title sub=subtitle subFields=fields.subtitle datesFields=fields.dates}}
+    {{> link}}
+    {{#if summary}}<p{{mark path fields.summary}}>{{summary}}</p>{{/if}}
+    {{> highlights items=highlights}}
+  </div>
+  {{/each}}
+</section>
+{{/each}}
+
+{{#if languages.length}}
+<section class="cv-section"{{mark paths.languages}}>
+  <h2>{{labels.languages}}</h2>
+  <p>{{#each languages}}{{#unless @first}}, {{/unless}}<span{{mark path}}>{{text}}</span>{{/each}}</p>
+</section>
+{{/if}}

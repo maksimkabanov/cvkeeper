@@ -1,0 +1,5 @@
+<div class="cv-identity">
+  {{#if basics.name}}<h1 class="cv-name"{{mark paths.basics "name"}}>{{basics.name}}</h1>{{/if}}
+  {{#if basics.label}}<div class="cv-label"{{mark paths.basics "label"}}>{{basics.label}}</div>{{/if}}
+  {{> contacts}}
+</div>

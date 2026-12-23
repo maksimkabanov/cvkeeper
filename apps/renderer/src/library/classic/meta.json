@@ -1,7 +1,8 @@
 {
   "id": "classic",
+  "order": 1,
   "settings": {
-    "tagStyle": "pill",
+    "tagStyle": "plain",
     "accentColor": "#1f2937",
     "showPhoto": true
   }

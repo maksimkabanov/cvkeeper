@@ -1,156 +1,29 @@
 :root {
-  --pg-margin-top: 0mm;
-  --pg-margin-right: 15mm;
-  --pg-margin-bottom: 14mm;
-  --pg-margin-left: 15mm;
-  --ink: #111827;
-  --muted: #374151;
+  --pg-margin-top: 15mm;
+  --pg-margin-right: 17mm;
+  --pg-margin-bottom: 15mm;
+  --pg-margin-left: 17mm;
 }
 
-.cv {
-  font-family: var(--font);
-  font-size: 10.5pt;
-  line-height: 1.45;
-  color: var(--ink);
-  letter-spacing: 0.01em;
-}
-.cv a { color: inherit; }
-.cv p, .cv ul, .cv h1, .cv h2, .cv h3, .cv h4 { margin: 0; }
-.cv .icon { display: block; width: 100%; height: 100%; }
+/* Everything of the person in the middle, as on a letterhead. */
+.cv-header { display: flex; align-items: center; gap: 6mm; }
+.cv-identity { flex: 1; text-align: center; }
+.cv-photo { width: 26mm; height: 32mm; }
+.cv-name { font-size: 22pt; font-weight: 700; line-height: 1.2; color: var(--accent-ink); }
+.cv-label { font-size: 11.5pt; margin-top: 0.5mm; }
+.cv-contacts { margin-top: 1.5mm; }
 
-/* Page 1 starts with the band; later pages keep a top margin. */
-.pg-body > .cv { padding-top: 12mm; }
-.pg-page:first-child .cv,
-.pg-measure .cv { padding-top: 0; }
-
-.cv-header {
-  display: flex;
-  align-items: center;
-  gap: 6mm;
-  margin: 0 calc(-1 * var(--pg-margin-right)) 0 calc(-1 * var(--pg-margin-left));
-  padding: 2mm 8mm;
-  background: color-mix(in srgb, var(--accent) 7%, #f3f6f9);
-  min-height: 24mm;
-  box-sizing: border-box;
-}
-.cv-photo {
-  width: 22mm;
-  height: 22mm;
-  border-radius: 50%;
-  object-fit: cover;
-  flex: none;
-}
-.cv-profiles {
-  display: flex;
-  flex-direction: column;
-  gap: 1.2mm;
-  list-style: none;
-  padding: 0;
-  font-size: 9.5pt;
-  line-height: 1.2;
-}
-/* Pushed to the right edge; `.cv ul` would reset a plain `.cv-profiles` margin. */
-.cv-header > .cv-profiles { margin-left: auto; }
-.cv-profiles li { display: flex; align-items: center; gap: 2mm; }
-.cv-profile-icon { display: block; width: 5.5mm; height: 5.5mm; flex: none; color: #000; }
-.cv-contacts {
-  font-size: 10pt;
-  line-height: 1.35;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-}
-.cv-name { font-size: 13pt; color: var(--accent); }
-
-.cv-title {
-  margin-top: 7mm;
-  text-align: center;
-  font-size: 23pt;
-  font-weight: 400;
-  color: var(--accent);
-}
-
-.cv-section { padding-top: 6mm; }
+.cv-section { margin-top: 5mm; }
 .cv-section > h2 {
-  font-size: 18pt;
-  font-weight: 400;
-  text-transform: uppercase;
-  color: var(--accent);
-  border-bottom: 1.5px solid var(--ink);
-  margin-bottom: 2.5mm;
-  line-height: 1.25;
-}
-.cv-heading-note { text-transform: none; }
-.cv-section[data-pg-continued] { padding-top: 0; }
-.cv-summary { line-height: 1.55; }
-
-.cv-entry + .cv-entry { margin-top: 4mm; }
-.cv-company {
-  font-size: 15pt;
-  font-weight: 400;
-  font-style: italic;
-  text-decoration: underline;
-  text-underline-offset: 2px;
-  margin-bottom: 1.5mm;
-}
-.cv-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 6mm;
-}
-.cv-entry > .cv-row { font-size: 12.5pt; margin-bottom: 1mm; }
-.cv-dates { white-space: nowrap; }
-.cv-muted { color: var(--muted); font-style: italic; }
-.cv-company-location {
-  font-size: 10.5pt;
-  font-style: normal;
-  color: var(--muted);
-  display: inline-block;
-  text-decoration: none;
-}
-.cv-text { padding-left: 5mm; margin-top: 1mm; }
-/* The link of an entry, as text: on paper and to a parser it is the link. */
-.cv-link { color: var(--muted); overflow-wrap: anywhere; }
-.cv-entry .cv-link { padding-left: 5mm; }
-.cv-highlights {
-  list-style: none;
-  padding-left: 5mm;
-  margin-top: 2.5mm;
-}
-.cv-highlights > li::before { content: '\2022\00a0'; }
-.cv-highlights > li[data-pg-continued]::before { content: none; }
-.cv-project { margin-top: 2.5mm; }
-.cv-project-name {
-  font-size: 10.5pt;
+  font-size: 11pt;
   font-weight: 700;
-  font-style: italic;
+  text-transform: uppercase;
+  color: var(--accent-ink);
+  border-bottom: 0.75pt solid var(--accent-ink);
+  padding-bottom: 0.6mm;
+  margin-bottom: 2mm;
 }
-.cv-tech {
-  padding-left: 5mm;
-  margin-top: 2mm;
-}
-.cv-tech-label { font-style: italic; }
-.cv-skill-group + .cv-skill-group { margin-top: 1.5mm; }
-.cv-skill-name { font-weight: 700; }
-.cv-item + .cv-item { margin-top: 2.5mm; }
-
-/* Tags: a line of comma-separated words, or pills. */
-.cv-tags { display: inline; padding: 0; list-style: none; }
-.cv-tag { display: inline; }
-/*
- * The comma between tags is text in the page, so a resume parser reads
- * `a, b` in either style. With pills the pill is the tag's text, and the
- * comma follows it outside, pale but visible, so a reader that looks at the
- * page instead of its text also sees where one tag ends.
- */
-.cv--tags-pill .cv-sep { margin-left: 0.4mm; color: #6b7280; font-weight: 400; }
-.cv--tags-pill .cv-tag { white-space: nowrap; }
-.cv--tags-pill .cv-tags { line-height: 2; }
-.cv--tags-pill .cv-tag-text {
-  display: inline-block;
-  line-height: 1.4;
-  padding: 0 1.6mm;
-  border-radius: 2mm;
-  background: color-mix(in srgb, var(--accent) 10%, #eef0f3);
-}
+.cv-entry + .cv-entry { margin-top: 3.5mm; }
+.cv-place { font-weight: 400; }
+.cv-org { font-style: italic; }
+.cv-project { padding-left: 4.5mm; }

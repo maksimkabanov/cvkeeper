@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import Handlebars from 'handlebars';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { iconSvg } from '../render/icons';
 import { RESUME_LANGUAGES, type ResumeLanguage } from '../render/labels';
 import type { TemplateSettings } from '../render/settings';
@@ -10,9 +10,18 @@ import type { ResumeView } from '../render/view-model';
 /** Folder of the built-in templates: `src/library` (copied to `dist/library`). */
 export const LIBRARY_DIR = join(__dirname, '..', 'library');
 
+/**
+ * What the templates share: `base.css`, put before the `style.css` of each, and
+ * a partial for each `<name>.hbs`. A template changes one of them for itself
+ * with an inline partial of the same name. The name is no template id.
+ */
+const SHARED_DIR = join(LIBRARY_DIR, '_shared');
+
 /** `meta.json` of a template. */
 export interface TemplateMeta {
   id: string;
+  /** Place in the catalog. The first one is what a new resume starts with. */
+  order: number;
   /** Settings the template offers, with its defaults. */
   settings: TemplateSettings;
 }
@@ -65,6 +74,13 @@ function createHandlebars(): typeof Handlebars {
     (...args: unknown[]) =>
       new hbs.SafeString(markAttributes(args[0], ...args.slice(1, -1))),
   );
+  for (const file of readdirSync(SHARED_DIR)) {
+    if (!file.endsWith('.hbs')) continue;
+    hbs.registerPartial(
+      basename(file, '.hbs'),
+      readFileSync(join(SHARED_DIR, file), 'utf8'),
+    );
+  }
   return hbs;
 }
 
@@ -115,14 +131,17 @@ function load(dir: string, id: string, hbs: typeof Handlebars): LoadedTemplate {
   return {
     meta,
     locales: loadLocales(dir, id),
-    css: readFileSync(join(dir, 'style.css'), 'utf8'),
+    css: [join(SHARED_DIR, 'base.css'), join(dir, 'style.css')]
+      .map((file) => readFileSync(file, 'utf8'))
+      .join('\n'),
     render: (view) => render(view),
   };
 }
 
 /**
  * The built-in templates: one folder per template under `library/` with
- * `meta.json`, `template.hbs`, `style.css` and `locales/<language>.json`. Loaded once in production;
+ * `meta.json`, `template.hbs`, `style.css` and `locales/<language>.json`, and
+ * what they share in `library/_shared/`. Loaded once in production;
  * read again on every call elsewhere, so template edits show up without a
  * restart.
  */
@@ -146,12 +165,15 @@ export class TemplateLibrary {
   private templates(): Map<string, LoadedTemplate> {
     if (this.cache) return this.cache;
     const hbs = createHandlebars();
-    const templates = new Map<string, LoadedTemplate>();
-    for (const id of readdirSync(LIBRARY_DIR).sort()) {
-      const dir = join(LIBRARY_DIR, id);
-      if (!ID.test(id) || !existsSync(join(dir, 'meta.json'))) continue;
-      templates.set(id, load(dir, id, hbs));
-    }
+    const templates = new Map(
+      readdirSync(LIBRARY_DIR)
+        .filter(
+          (id) => ID.test(id) && existsSync(join(LIBRARY_DIR, id, 'meta.json')),
+        )
+        .map((id) => load(join(LIBRARY_DIR, id), id, hbs))
+        .sort((a, b) => a.meta.order - b.meta.order)
+        .map((template) => [template.meta.id, template]),
+    );
     if (process.env.NODE_ENV === 'production') this.cache = templates;
     return templates;
   }

@@ -1,0 +1,7 @@
+<ul class="cv-contacts">
+  {{#if basics.location}}<li{{mark paths.location "city region countryCode"}}>{{basics.location}}</li>{{/if}}
+  {{#if basics.email}}<li{{mark paths.basics "email"}}><a href="mailto:{{basics.email}}">{{basics.email}}</a></li>{{/if}}
+  {{#if basics.phone}}<li{{mark paths.basics "phone"}}>{{#if basics.phoneUrl}}<a href="{{basics.phoneUrl}}">{{basics.phone}}</a>{{else}}{{basics.phone}}{{/if}}</li>{{/if}}
+  {{#if basics.url}}<li{{mark paths.basics "url"}}><a href="{{basics.url}}">{{basics.urlLabel}}</a></li>{{/if}}
+  {{#each basics.profiles}}<li{{mark path}}>{{#if url}}<a href="{{url}}">{{label}}</a>{{else}}{{label}}{{/if}}</li>{{/each}}
+</ul>

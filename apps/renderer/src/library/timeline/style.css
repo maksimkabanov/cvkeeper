@@ -1,0 +1,42 @@
+:root {
+  --pg-margin-top: 16mm;
+  --pg-margin-right: 16mm;
+  --pg-margin-bottom: 15mm;
+  --pg-margin-left: 16mm;
+  /* Width of the column with the dates. */
+  --side: 37mm;
+}
+
+.cv-header { display: flex; justify-content: space-between; align-items: center; gap: 8mm; }
+.cv-photo { width: 26mm; height: 32mm; border-radius: 1mm; }
+.cv-name { font-size: 24pt; font-weight: 700; line-height: 1.15; color: var(--accent-ink); }
+.cv-label { font-size: 12pt; margin-top: 0.5mm; }
+.cv-contacts { margin-top: 2mm; color: #444b55; }
+
+/* The texts stand right of the dates; headings start at the left edge. */
+.cv-section { margin-top: 5.5mm; padding-left: var(--side); }
+.cv-section > h2 {
+  margin-left: calc(-1 * var(--side));
+  font-size: 11pt;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--accent-ink);
+  border-top: 1pt solid var(--accent-ink);
+  padding-top: 1.2mm;
+  margin-bottom: 1.5mm;
+}
+.cv-entry + .cv-entry { margin-top: 4.5mm; }
+/*
+ * A grid, not `position`: a positioned element is painted after the rest, so in
+ * the text of the PDF the titles would come after everything else.
+ */
+.cv-row {
+  display: grid;
+  grid-template-columns: var(--side) 1fr;
+  gap: 0;
+  margin-left: calc(-1 * var(--side));
+}
+.cv-row > :first-child { grid-column: 2; }
+/* Long dates, as in French, take a second line rather than run into the title. */
+.cv-dates { grid-area: 1 / 1; padding-right: 3mm; white-space: normal; font-size: 9.5pt; color: #444b55; }
+.cv-org { font-weight: 500; }

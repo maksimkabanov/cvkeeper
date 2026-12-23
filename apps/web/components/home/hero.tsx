@@ -16,7 +16,7 @@ const SHEETS: {
   fromX: string;
 }[] = [
   {
-    template: "simple",
+    template: "banner",
     color: "slate",
     className: "left-0 top-[9%] w-[56%] -rotate-9 [animation-delay:150ms]",
     fromX: "35%",
