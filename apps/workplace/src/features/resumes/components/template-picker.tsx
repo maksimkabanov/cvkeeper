@@ -80,3 +80,43 @@ export function TemplatePicker({ templates, value, locale, onChange }: TemplateP
     </Stack>
   );
 }
+
+/**
+ * The templates by name alone, in rows that wrap, with the words about the chosen one below: on narrow screens the cards
+ * would push the example they switch out of sight.
+ */
+export function TemplateChips({ templates, value, locale, onChange }: TemplatePickerProps) {
+  const chosen = templates.find((template) => template.id === value);
+  return (
+    <Stack gap="xs">
+      <div role="radiogroup" className="flex flex-wrap gap-2">
+        {templates.map((template) => {
+          const selected = template.id === value;
+          return (
+            <UnstyledButton
+              key={template.id}
+              role="radio"
+              aria-checked={selected}
+              onClick={() => onChange(template.id)}
+              className={cn(
+                "flex h-10 items-center gap-2 rounded-full border px-3.5 text-sm transition-colors",
+                selected ? "border-primary bg-primary/5 font-semibold" : "border-border",
+              )}
+            >
+              <span
+                className="size-2.5 shrink-0 rounded-full"
+                style={{ background: template.settings.accentColor ?? "#9ca3af" }}
+              />
+              {templateText(template, locale).name}
+            </UnstyledButton>
+          );
+        })}
+      </div>
+      {chosen && (
+        <Text size="sm" c="dimmed">
+          {templateText(chosen, locale).description}
+        </Text>
+      )}
+    </Stack>
+  );
+}
