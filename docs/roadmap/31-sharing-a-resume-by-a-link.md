@@ -25,17 +25,15 @@ download. The page has the cvkeeper logo, which leads to the home page.
 - **The browser asks for the page, not the server of `web`**, or `api` would count all readers as one IP address.
 - **No button for a PDF.** Printing from the browser cannot be prevented, and we do not promise it.
 - Deleting the profile, after a warning, or the account closes its links.
-- Against abuse: "Report this page", blocking by an admin, a limit of active links (5), a limit
-  of requests.
+- Against abuse: "Report this page", blocking by an admin of the user (not of one link, or a new one is a click away), a limit
+  of active links (5), a limit of requests.
 - The section is called "Resume links", not "Public resumes": a link may be for signed-in users only.
 
 ## Left, one PR each
 
-1. Blocking by an admin, of the user and not of one link, or a new one is a click away. Only `auth` knows who is an admin,
-   so it asks `api` with a token for this purpose, as for the limits. Must be in place before the third step.
-2. `web`: the page `/r/...` over `GET /api/shared-resumes/:code`, `noindex`, the report of a page; the privacy policy says
+1. `web`: the page `/r/...` over `GET /api/shared-resumes/:code`, `noindex`, the report of a page; the privacy policy says
    that search engines are asked to stay out.
-3. `workplace`: "Share" next to printing, the icon and the question before saving, the return after signing in,
+2. `workplace`: "Share" next to printing, the icon and the question before saving, the return after signing in,
    translations; the texts of the site.
 
 ## Later, when people ask

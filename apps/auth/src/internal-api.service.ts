@@ -19,6 +19,8 @@ export function readApiInternalUrl(
   return 'http://127.0.0.1:3002';
 }
 
+type Order = { subject: string; audience: string };
+
 /** Gives orders to the api over routes the gateway does not expose. */
 @Injectable()
 export class InternalApiService {
@@ -26,13 +28,24 @@ export class InternalApiService {
 
   constructor(private readonly jwtService: JwtService) {}
 
+  /** Has the api delete what the route holds of `subject`, see `order`. */
+  delete(path: string, about: Order): Promise<void> {
+    return this.order('DELETE', path, about);
+  }
+
+  /** Has the api set what the route holds of `subject`, see `order`. */
+  put(path: string, about: Order): Promise<void> {
+    return this.order('PUT', path, about);
+  }
+
   /**
-   * Has the api delete what the route holds of `subject`, with a token good
-   * for this purpose (`audience`) only. Rejects unless the api confirms.
+   * Sends a token that names the `subject` and is good for this purpose
+   * (`audience`) only. Rejects unless the api confirms.
    */
-  async delete(
+  private async order(
+    method: 'PUT' | 'DELETE',
     path: string,
-    { subject, audience }: { subject: string; audience: string },
+    { subject, audience }: Order,
   ): Promise<void> {
     const token = await this.jwtService.signAsync(
       {},
@@ -45,7 +58,7 @@ export class InternalApiService {
       },
     );
     const response = await fetch(`${this.apiUrl}${path}`, {
-      method: 'DELETE',
+      method,
       headers: { Authorization: `Bearer ${token}` },
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });

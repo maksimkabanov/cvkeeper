@@ -557,6 +557,7 @@ export class AuthService {
             name: string;
             email?: string;
             emailVerified?: string;
+            sharingBlockedAt?: string;
             createdAt: string;
         }>;
         /**
@@ -594,6 +595,50 @@ export class AuthService {
         return __request(OpenAPI, {
             method: 'POST',
             url: '/api/auth/admin/users/{id}/reset-limits',
+            path: {
+                'id': id,
+            },
+            errors: {
+                403: `The account is not an admin`,
+                404: `No such account`,
+            },
+        });
+    }
+    /**
+     * Stop an account from sharing resumes
+     * Its links open for nobody and it cannot make new ones.
+     * @param id
+     * @returns void
+     * @throws ApiError
+     */
+    public static authControllerAdminBlockSharing(
+        id: string,
+    ): CancelablePromise<void> {
+        return __request(OpenAPI, {
+            method: 'PUT',
+            url: '/api/auth/admin/users/{id}/sharing-block',
+            path: {
+                'id': id,
+            },
+            errors: {
+                403: `The account is not an admin`,
+                404: `No such account`,
+            },
+        });
+    }
+    /**
+     * Allow an account to share resumes again
+     * The links it had open again.
+     * @param id
+     * @returns void
+     * @throws ApiError
+     */
+    public static authControllerAdminAllowSharing(
+        id: string,
+    ): CancelablePromise<void> {
+        return __request(OpenAPI, {
+            method: 'DELETE',
+            url: '/api/auth/admin/users/{id}/sharing-block',
             path: {
                 'id': id,
             },

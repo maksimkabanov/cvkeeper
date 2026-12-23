@@ -3378,7 +3378,7 @@
             "description": "Invalid body, an unknown template, or profile data of another user"
           },
           "403": {
-            "description": "The user has as many links as they may have",
+            "description": "The user has as many links as they may have, or an admin has stopped them from sharing (`code` is `SHARING_BLOCKED`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -3617,11 +3617,16 @@
                       "type": "string",
                       "nullable": true,
                       "description": "Pass as `cursor` for the next page; null on the last page"
+                    },
+                    "blocked": {
+                      "type": "boolean",
+                      "description": "Whether an admin has stopped the user from sharing: the links open for nobody"
                     }
                   },
                   "required": [
                     "items",
-                    "nextCursor"
+                    "nextCursor",
+                    "blocked"
                   ]
                 }
               }
@@ -7451,6 +7456,10 @@
                             "format": "date-time",
                             "type": "string"
                           },
+                          "sharingBlockedAt": {
+                            "format": "date-time",
+                            "type": "string"
+                          },
                           "createdAt": {
                             "format": "date-time",
                             "type": "string"
@@ -7518,6 +7527,66 @@
           }
         },
         "summary": "Start the limits over time of an account anew",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/auth/admin/users/{id}/sharing-block": {
+      "put": {
+        "description": "Its links open for nobody and it cannot make new ones.",
+        "operationId": "AuthController_adminBlockSharing",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Blocked"
+          },
+          "403": {
+            "description": "The account is not an admin"
+          },
+          "404": {
+            "description": "No such account"
+          }
+        },
+        "summary": "Stop an account from sharing resumes",
+        "tags": [
+          "auth"
+        ]
+      },
+      "delete": {
+        "description": "The links it had open again.",
+        "operationId": "AuthController_adminAllowSharing",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Allowed"
+          },
+          "403": {
+            "description": "The account is not an admin"
+          },
+          "404": {
+            "description": "No such account"
+          }
+        },
+        "summary": "Allow an account to share resumes again",
         "tags": [
           "auth"
         ]

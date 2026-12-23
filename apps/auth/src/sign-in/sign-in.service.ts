@@ -68,7 +68,8 @@ export class SignInService {
 
     const passwordHash = await bcrypt.hash(dto.password, 10);
     const email = normalizeEmail(dto.email);
-    // A deleted account of this email passes on the limits it used
+    // A deleted account of this email passes on the limits it used and the
+    // block on sharing, which `api` keeps under the same `limitsId`
     const deleted = await this.prisma.user.findFirst({
       where: { emailHash: hashEmail(email), deletedAt: { not: null } },
       orderBy: { deletedAt: 'desc' },
@@ -82,6 +83,7 @@ export class SignInService {
             name: dto.name,
             passwordHash,
             limitsId: deleted && limitsIdOf(deleted),
+            sharingBlockedAt: deleted?.sharingBlockedAt,
           },
         })
         .catch(rethrowTakenEmail),

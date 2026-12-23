@@ -60,6 +60,8 @@ lifetimes are constants next to the code that applies them (`token-lifetimes.ts`
 - A list for the admin is paged with `admin/paging.ts`.
 - "Reset limits" clears the usage counters of `api` (`Entitlements.reset`) by the account's `limitsId`, not its `id`. The
   limits of `auth` itself (codes, email changes, feedback) guard against abuse and are not reset.
+- Blocking an account from sharing resumes is enforced by `api`; `User.sharingBlockedAt` here is what the admin sees, written
+  only after `api` confirmed. A new account of the same email inherits it with the `limitsId`.
 - `auth` calls `api` only through `InternalApiService`, with a token for one purpose.
 
 ## Plans

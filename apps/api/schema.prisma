@@ -26,6 +26,9 @@ model User {
   id        String    @id
   createdAt DateTime  @default(now())
   deletedAt DateTime?
+  /// When an admin stopped the user from sharing resumes: their links open for
+  /// nobody and new ones are refused.
+  sharingBlockedAt DateTime?
 
   profileData ProfileData[]
   resumes     Resume[]

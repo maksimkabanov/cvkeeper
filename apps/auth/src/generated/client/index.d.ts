@@ -1432,6 +1432,7 @@ export namespace Prisma {
     emailHash: string | null
     limitsId: string | null
     role: $Enums.Role | null
+    sharingBlockedAt: Date | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -1447,6 +1448,7 @@ export namespace Prisma {
     emailHash: string | null
     limitsId: string | null
     role: $Enums.Role | null
+    sharingBlockedAt: Date | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -1462,6 +1464,7 @@ export namespace Prisma {
     emailHash: number
     limitsId: number
     role: number
+    sharingBlockedAt: number
     createdAt: number
     updatedAt: number
     _all: number
@@ -1479,6 +1482,7 @@ export namespace Prisma {
     emailHash?: true
     limitsId?: true
     role?: true
+    sharingBlockedAt?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -1494,6 +1498,7 @@ export namespace Prisma {
     emailHash?: true
     limitsId?: true
     role?: true
+    sharingBlockedAt?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -1509,6 +1514,7 @@ export namespace Prisma {
     emailHash?: true
     limitsId?: true
     role?: true
+    sharingBlockedAt?: true
     createdAt?: true
     updatedAt?: true
     _all?: true
@@ -1597,6 +1603,7 @@ export namespace Prisma {
     emailHash: string | null
     limitsId: string | null
     role: $Enums.Role
+    sharingBlockedAt: Date | null
     createdAt: Date
     updatedAt: Date
     _count: UserCountAggregateOutputType | null
@@ -1629,6 +1636,7 @@ export namespace Prisma {
     emailHash?: boolean
     limitsId?: boolean
     role?: boolean
+    sharingBlockedAt?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }, ExtArgs["result"]["user"]>
@@ -1644,6 +1652,7 @@ export namespace Prisma {
     emailHash?: boolean
     limitsId?: boolean
     role?: boolean
+    sharingBlockedAt?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }, ExtArgs["result"]["user"]>
@@ -1659,6 +1668,7 @@ export namespace Prisma {
     emailHash?: boolean
     limitsId?: boolean
     role?: boolean
+    sharingBlockedAt?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }, ExtArgs["result"]["user"]>
@@ -1674,11 +1684,12 @@ export namespace Prisma {
     emailHash?: boolean
     limitsId?: boolean
     role?: boolean
+    sharingBlockedAt?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type UserOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "email" | "emailVerified" | "emailChangedAt" | "passwordHash" | "deletedAt" | "emailHash" | "limitsId" | "role" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
+  export type UserOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "email" | "emailVerified" | "emailChangedAt" | "passwordHash" | "deletedAt" | "emailHash" | "limitsId" | "role" | "sharingBlockedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
 
   export type $UserPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "User"
@@ -1719,6 +1730,11 @@ export namespace Prisma {
        * database (see deploy/README.md).
        */
       role: $Enums.Role
+      /**
+       * When an admin stopped the account from sharing resumes. `api` enforces it
+       * and has its own copy; this one is what the admin sees.
+       */
+      sharingBlockedAt: Date | null
       createdAt: Date
       updatedAt: Date
     }, ExtArgs["result"]["user"]>
@@ -2154,6 +2170,7 @@ export namespace Prisma {
     readonly emailHash: FieldRef<"User", 'String'>
     readonly limitsId: FieldRef<"User", 'String'>
     readonly role: FieldRef<"User", 'Role'>
+    readonly sharingBlockedAt: FieldRef<"User", 'DateTime'>
     readonly createdAt: FieldRef<"User", 'DateTime'>
     readonly updatedAt: FieldRef<"User", 'DateTime'>
   }
@@ -7809,6 +7826,7 @@ export namespace Prisma {
     emailHash: 'emailHash',
     limitsId: 'limitsId',
     role: 'role',
+    sharingBlockedAt: 'sharingBlockedAt',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
   };
@@ -8047,6 +8065,7 @@ export namespace Prisma {
     emailHash?: StringNullableFilter<"User"> | string | null
     limitsId?: StringNullableFilter<"User"> | string | null
     role?: EnumRoleFilter<"User"> | $Enums.Role
+    sharingBlockedAt?: DateTimeNullableFilter<"User"> | Date | string | null
     createdAt?: DateTimeFilter<"User"> | Date | string
     updatedAt?: DateTimeFilter<"User"> | Date | string
   }
@@ -8062,6 +8081,7 @@ export namespace Prisma {
     emailHash?: SortOrderInput | SortOrder
     limitsId?: SortOrderInput | SortOrder
     role?: SortOrder
+    sharingBlockedAt?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -8080,6 +8100,7 @@ export namespace Prisma {
     emailHash?: StringNullableFilter<"User"> | string | null
     limitsId?: StringNullableFilter<"User"> | string | null
     role?: EnumRoleFilter<"User"> | $Enums.Role
+    sharingBlockedAt?: DateTimeNullableFilter<"User"> | Date | string | null
     createdAt?: DateTimeFilter<"User"> | Date | string
     updatedAt?: DateTimeFilter<"User"> | Date | string
   }, "id" | "email">
@@ -8095,6 +8116,7 @@ export namespace Prisma {
     emailHash?: SortOrderInput | SortOrder
     limitsId?: SortOrderInput | SortOrder
     role?: SortOrder
+    sharingBlockedAt?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     _count?: UserCountOrderByAggregateInput
@@ -8116,6 +8138,7 @@ export namespace Prisma {
     emailHash?: StringNullableWithAggregatesFilter<"User"> | string | null
     limitsId?: StringNullableWithAggregatesFilter<"User"> | string | null
     role?: EnumRoleWithAggregatesFilter<"User"> | $Enums.Role
+    sharingBlockedAt?: DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
     createdAt?: DateTimeWithAggregatesFilter<"User"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"User"> | Date | string
   }
@@ -8451,6 +8474,7 @@ export namespace Prisma {
     emailHash?: string | null
     limitsId?: string | null
     role?: $Enums.Role
+    sharingBlockedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -8466,6 +8490,7 @@ export namespace Prisma {
     emailHash?: string | null
     limitsId?: string | null
     role?: $Enums.Role
+    sharingBlockedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -8481,6 +8506,7 @@ export namespace Prisma {
     emailHash?: NullableStringFieldUpdateOperationsInput | string | null
     limitsId?: NullableStringFieldUpdateOperationsInput | string | null
     role?: EnumRoleFieldUpdateOperationsInput | $Enums.Role
+    sharingBlockedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -8496,6 +8522,7 @@ export namespace Prisma {
     emailHash?: NullableStringFieldUpdateOperationsInput | string | null
     limitsId?: NullableStringFieldUpdateOperationsInput | string | null
     role?: EnumRoleFieldUpdateOperationsInput | $Enums.Role
+    sharingBlockedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -8511,6 +8538,7 @@ export namespace Prisma {
     emailHash?: string | null
     limitsId?: string | null
     role?: $Enums.Role
+    sharingBlockedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -8526,6 +8554,7 @@ export namespace Prisma {
     emailHash?: NullableStringFieldUpdateOperationsInput | string | null
     limitsId?: NullableStringFieldUpdateOperationsInput | string | null
     role?: EnumRoleFieldUpdateOperationsInput | $Enums.Role
+    sharingBlockedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -8541,6 +8570,7 @@ export namespace Prisma {
     emailHash?: NullableStringFieldUpdateOperationsInput | string | null
     limitsId?: NullableStringFieldUpdateOperationsInput | string | null
     role?: EnumRoleFieldUpdateOperationsInput | $Enums.Role
+    sharingBlockedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -8977,6 +9007,7 @@ export namespace Prisma {
     emailHash?: SortOrder
     limitsId?: SortOrder
     role?: SortOrder
+    sharingBlockedAt?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -8992,6 +9023,7 @@ export namespace Prisma {
     emailHash?: SortOrder
     limitsId?: SortOrder
     role?: SortOrder
+    sharingBlockedAt?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -9007,6 +9039,7 @@ export namespace Prisma {
     emailHash?: SortOrder
     limitsId?: SortOrder
     role?: SortOrder
+    sharingBlockedAt?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }

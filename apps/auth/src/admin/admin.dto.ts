@@ -63,6 +63,7 @@ export class AdminUserDto extends PickType(User, [
   'email',
   'emailVerified',
   'createdAt',
+  'sharingBlockedAt',
 ] as const) {}
 
 export class UsersPageDto {

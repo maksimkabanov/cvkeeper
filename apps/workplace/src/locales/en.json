@@ -709,7 +709,16 @@
       "resetConfirm": "Reset",
       "resetCancel": "Cancel",
       "resetDone": "The limits of {email} are reset",
-      "resetFailed": "Could not reset the limits. Try again."
+      "resetFailed": "Could not reset the limits. Try again.",
+      "sharing": "Sharing",
+      "blockSharing": "Block",
+      "allowSharing": "Allow",
+      "blocked": "blocked",
+      "blockTitle": "Block sharing?",
+      "blockText": "The resume links of {email} stop opening, and new ones cannot be made. Everything else works as before.",
+      "blockDone": "{email} can no longer share resumes",
+      "allowDone": "{email} can share resumes again",
+      "sharingFailed": "Could not change this. Try again."
     },
     "planRequests": {
       "title": "Plan requests",

@@ -24,6 +24,7 @@ const createdUser = {
   emailHash: null,
   limitsId: null,
   emailChangedAt: null,
+  sharingBlockedAt: null,
   role: Role.USER,
   createdAt: new Date(),
   updatedAt: new Date(),

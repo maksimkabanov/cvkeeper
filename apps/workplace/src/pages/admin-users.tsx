@@ -26,7 +26,8 @@ export default function AdminUsersPage() {
   /** The total of the search it came with: an older search may answer late. */
   const [total, setTotal] = useState<{ search: string; count: number }>();
   const [forbidden, setForbidden] = useState(false);
-  const [resetting, setResetting] = useState<string>();
+  /** The account an action runs for: one at a time. */
+  const [busy, setBusy] = useState<{ id: string; action: "limits" | "sharing" }>();
 
   const fetchPage = useCallback<FetchPage<AdminUser>>(
     async (cursor) => {
@@ -49,16 +50,47 @@ export default function AdminUsersPage() {
   const date = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" });
 
   const resetLimits = async ({ id, email }: AdminUser) => {
-    setResetting(id);
+    setBusy({ id, action: "limits" });
     try {
       await AuthService.authControllerAdminResetLimits(id);
       notifications.show({ color: "green", message: tr("admin.users.resetDone", { email: email ?? "" }) });
     } catch {
       notifications.show({ color: "red", message: tr("admin.users.resetFailed") });
     } finally {
-      setResetting(undefined);
+      setBusy(undefined);
     }
   };
+
+  const setSharingBlocked = async ({ id, email }: AdminUser, blocked: boolean) => {
+    setBusy({ id, action: "sharing" });
+    try {
+      if (blocked) await AuthService.authControllerAdminBlockSharing(id);
+      else await AuthService.authControllerAdminAllowSharing(id);
+      const sharingBlockedAt = blocked ? new Date().toISOString() : null;
+      list.update((shown) => shown.map((user) => (user.id === id ? { ...user, sharingBlockedAt } : user)));
+      notifications.show({
+        color: "green",
+        message: tr(blocked ? "admin.users.blockDone" : "admin.users.allowDone", { email: email ?? "" }),
+      });
+    } catch {
+      notifications.show({ color: "red", message: tr("admin.users.sharingFailed") });
+    } finally {
+      setBusy(undefined);
+    }
+  };
+
+  const askToBlock = (user: AdminUser) =>
+    modals.openConfirmModal({
+      title: tr("admin.users.blockTitle"),
+      children: (
+        <Text size="sm" className="wrap-anywhere">
+          {tr("admin.users.blockText", { email: user.email ?? "" })}
+        </Text>
+      ),
+      labels: { confirm: tr("admin.users.blockSharing"), cancel: tr("admin.users.resetCancel") },
+      confirmProps: { color: "red" },
+      onConfirm: () => void setSharingBlocked(user, true),
+    });
 
   const askToReset = (user: AdminUser) =>
     modals.openConfirmModal({
@@ -106,7 +138,7 @@ export default function AdminUsersPage() {
       ) : users.length === 0 ? (
         <Text c="dimmed">{tr("admin.users.empty")}</Text>
       ) : (
-        <Table.ScrollContainer minWidth={640}>
+        <Table.ScrollContainer minWidth={820}>
           <Table striped highlightOnHover>
             <Table.Thead>
               <Table.Tr>
@@ -114,6 +146,7 @@ export default function AdminUsersPage() {
                 <Table.Th>{tr("admin.users.email")}</Table.Th>
                 <Table.Th>{tr("admin.users.registered")}</Table.Th>
                 <Table.Th>{tr("admin.users.limits")}</Table.Th>
+                <Table.Th>{tr("admin.users.sharing")}</Table.Th>
               </Table.Tr>
             </Table.Thead>
             <Table.Tbody>
@@ -135,12 +168,32 @@ export default function AdminUsersPage() {
                     <Button
                       size="xs"
                       variant="default"
-                      loading={resetting === user.id}
-                      disabled={resetting !== undefined && resetting !== user.id}
+                      loading={busy?.id === user.id && busy.action === "limits"}
+                      disabled={busy !== undefined}
                       onClick={() => askToReset(user)}
                     >
                       {tr("admin.users.resetLimits")}
                     </Button>
+                  </Table.Td>
+                  <Table.Td>
+                    <Group gap="xs" wrap="nowrap">
+                      <Button
+                        size="xs"
+                        variant="default"
+                        loading={busy?.id === user.id && busy.action === "sharing"}
+                        disabled={busy !== undefined}
+                        onClick={() =>
+                          user.sharingBlockedAt ? void setSharingBlocked(user, false) : askToBlock(user)
+                        }
+                      >
+                        {tr(user.sharingBlockedAt ? "admin.users.allowSharing" : "admin.users.blockSharing")}
+                      </Button>
+                      {user.sharingBlockedAt && (
+                        <Badge size="xs" color="red" variant="light">
+                          {tr("admin.users.blocked")}
+                        </Badge>
+                      )}
+                    </Group>
                   </Table.Td>
                 </Table.Tr>
               ))}

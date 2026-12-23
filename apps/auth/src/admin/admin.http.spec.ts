@@ -73,6 +73,7 @@ describe('GET /api/auth/admin/users', () => {
       'emailVerified',
       'id',
       'name',
+      'sharingBlockedAt',
     ]);
   });
 
@@ -199,5 +200,99 @@ describe('POST /api/auth/admin/users/:id/reset-limits', () => {
     expect((await resetAs('anna@example.com', userId)).status).toBe(403);
     await auth.post(`admin/users/${userId}/reset-limits`).expect(401);
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
+describe('/api/auth/admin/users/:id/sharing-block', () => {
+  const auth = useAuthApp();
+  let userId: string;
+  let apiAnswer: number;
+  /** Orders the api got: the method, the path and whom the token names. */
+  let orders: string[];
+
+  beforeAll(async () => {
+    await auth.addUser('boss@example.com');
+    auth.fake.user.rows.find((row) => row.email === 'boss@example.com')!.role =
+      'ADMIN';
+    userId = (await auth.addUser('anna@example.com')).id;
+  });
+
+  beforeEach(() => {
+    apiAnswer = 204;
+    orders = [];
+    jest.spyOn(globalThis, 'fetch').mockImplementation((url, init) => {
+      const token = new Headers(init?.headers)
+        .get('Authorization')!
+        .replace('Bearer ', '');
+      const { sub } = new JwtService({}).verify<{ sub: string }>(token, {
+        publicKey: process.env.JWT_PUBLIC_KEY,
+        algorithms: ['RS256'],
+        audience: 'sharing-block',
+      });
+      orders.push(`${init?.method} ${new URL(url as string).pathname} ${sub}`);
+      return Promise.resolve(new Response(null, { status: apiAnswer }));
+    });
+  });
+
+  afterEach(() => jest.restoreAllMocks());
+
+  const as = async (email: string) => {
+    const answer = await auth.login(email, PASSWORD).expect(200);
+    const cookies = cookiesOf(answer).map((cookie) => cookie.split(';')[0]);
+    const block = (method: 'put' | 'delete', id = userId) =>
+      request(auth.server())
+        [method](`/api/auth/admin/users/${id}/sharing-block`)
+        .set('Cookie', cookies);
+    const shownAsBlocked = async () => {
+      const { body } = await request(auth.server())
+        .get('/api/auth/admin/users?search=anna')
+        .set('Cookie', cookies)
+        .expect(200);
+      return body.items[0].sharingBlockedAt !== null;
+    };
+    return { block, shownAsBlocked };
+  };
+
+  it('has the api block the account and allow it again', async () => {
+    const { block, shownAsBlocked } = await as('boss@example.com');
+
+    await block('put').expect(204);
+    expect(await shownAsBlocked()).toBe(true);
+    await block('delete').expect(204);
+    expect(await shownAsBlocked()).toBe(false);
+
+    expect(orders).toEqual([
+      `PUT /internal/sharing-block ${userId}`,
+      `DELETE /internal/sharing-block ${userId}`,
+    ]);
+  });
+
+  it('names the deleted account of the same email too', async () => {
+    const { block } = await as('boss@example.com');
+    const again = await auth.addUser('again@example.com');
+    auth.fake.user.rows.find((row) => row.id === again.id)!.limitsId =
+      'first-id';
+
+    await block('put', again.id).expect(204);
+    expect(orders).toEqual([
+      'PUT /internal/sharing-block first-id',
+      `PUT /internal/sharing-block ${again.id}`,
+    ]);
+  });
+
+  it('shows no block the api did not confirm', async () => {
+    const { block, shownAsBlocked } = await as('boss@example.com');
+    apiAnswer = 503;
+    await block('put').expect(500);
+    expect(await shownAsBlocked()).toBe(false);
+  });
+
+  it('refuses everyone but an admin, and an unknown account', async () => {
+    const user = await as('anna@example.com');
+    await user.block('put').expect(403);
+    await user.block('delete').expect(403);
+    const admin = await as('boss@example.com');
+    await admin.block('put', 'nobody').expect(404);
+    expect(orders).toEqual([]);
   });
 });

@@ -709,7 +709,16 @@
       "resetConfirm": "Réinitialiser",
       "resetCancel": "Annuler",
       "resetDone": "Les limites de {email} ont été réinitialisées",
-      "resetFailed": "Impossible de réinitialiser les limites. Réessayez."
+      "resetFailed": "Impossible de réinitialiser les limites. Réessayez.",
+      "sharing": "Partage",
+      "blockSharing": "Bloquer",
+      "allowSharing": "Autoriser",
+      "blocked": "bloqué",
+      "blockTitle": "Bloquer le partage ?",
+      "blockText": "Les liens vers les CV de {email} ne s’ouvrent plus et il n’est plus possible d’en créer. Tout le reste fonctionne comme avant.",
+      "blockDone": "{email} ne peut plus partager de CV",
+      "allowDone": "{email} peut de nouveau partager des CV",
+      "sharingFailed": "La modification a échoué. Réessayez."
     },
     "planRequests": {
       "title": "Demandes de formule",

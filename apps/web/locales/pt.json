@@ -470,7 +470,7 @@
         "title": "O que guardamos",
         "paragraphs": [],
         "items": [
-          "Conta: seu nome, endereço de e-mail, se ele foi confirmado e o idioma do aplicativo. Da sua senha, apenas um hash.",
+          "Conta: seu nome, endereço de e-mail, se ele foi confirmado, o idioma do aplicativo e se impedimos a conta de compartilhar currículos. Da sua senha, apenas um hash.",
           "Perfis e currículos: tudo o que você digita ou importa, como contatos, foto, histórico profissional e formação, as configurações dos seus currículos, e como você organizou a lista de perfis e imprimiu pela última vez. Um PDF importado é guardado só até ser lido; o nome dele e o texto extraído, até você salvá-los como perfil ou excluí-los. Quando você imprime um currículo, uma cópia é guardada até a impressão, e o PDF pronto por cerca de uma hora.",
           "Sessões de acesso e códigos de uso único enviados por e-mail, como hashes com suas datas. Enquanto você muda seu e-mail, o novo endereço é guardado com o código.",
           "Pedidos de um plano pago, se você deixar algum: o plano, o preço mostrado, a data e se você veio de um limite ou da página Conta.",
@@ -547,7 +547,7 @@
         ],
         "items": [
           "Backups, onde os dados excluídos ficam por até 6 meses, até expirarem. Nós os usamos apenas para nos recuperar de uma falha.",
-          "O identificador técnico da conta excluída, sem seu nome ou e-mail, para que a conta não seja criada de novo e seja excluída outra vez se um backup for restaurado. Com ele ficam os contadores dos limites que você usou, como quantos arquivos foram lidos neste mês ou quantas mensagens foram enviadas no último dia, sem o conteúdo deles.",
+          "O identificador técnico da conta excluída, sem seu nome ou e-mail, para que a conta não seja criada de novo e seja excluída outra vez se um backup for restaurado. Com ele ficam os contadores dos limites que você usou, como quantos arquivos foram lidos neste mês ou quantas mensagens foram enviadas no último dia, sem o conteúdo deles. Se impedimos a conta de compartilhar currículos, essa marca também permanece e passa para uma nova conta com o mesmo e-mail, reconhecida como descrito abaixo.",
           "Por 30 dias, uma impressão digital unidirecional do seu e-mail (um hash com chave, a partir do qual o endereço não pode ser recuperado). Se você se cadastrar de novo com o mesmo e-mail, a nova conta continua com os limites já usados pela conta excluída, em vez de recomeçar do zero. Ela não contém nenhum dado da conta antiga."
         ]
       },

@@ -46,6 +46,7 @@ describe('/api/shared-resumes/:code', () => {
   const previousKey = process.env.JWT_PUBLIC_KEY;
   const renderer = jest.spyOn(globalThis, 'fetch');
   let hidden: string[] = [];
+  let sharingBlockedAt: Date | null = null;
   let address = 0;
   let version = 0;
   /** The version of the profile. */
@@ -75,6 +76,7 @@ describe('/api/shared-resumes/:code', () => {
             profileData: { content: CONTENT, updatedAt: new Date(saved) },
             templateId: 'classic',
             settings: { language: 'es' },
+            createdBy: { sharingBlockedAt },
           }
         : null,
     );
@@ -98,6 +100,7 @@ describe('/api/shared-resumes/:code', () => {
     hidden = [];
     closed = false;
     restricted = false;
+    sharingBlockedAt = null;
     address += 1;
     // Pages made for one test are not those of the next
     version += 1;
@@ -172,6 +175,17 @@ describe('/api/shared-resumes/:code', () => {
     expect(renderer).not.toHaveBeenCalled();
   });
 
+  it('shows no resume of a user who may not share', async () => {
+    await read(OPEN).expect(200);
+    renderer.mockClear();
+
+    // The page is made and kept already
+    sharingBlockedAt = new Date();
+    await read(OPEN).expect(404);
+    await read(MEMBERS, tokenFor(300)).expect(404);
+    expect(renderer).not.toHaveBeenCalled();
+  });
+
   it.each([404, 500])(
     'answers 503 when the renderer answers %d',
     async (status) => {
@@ -213,6 +227,7 @@ describe('/api/shared-resumes/:code', () => {
       const before = {
         access: 'ANYONE',
         updatedAt: new Date(version),
+        createdBy: { sharingBlockedAt },
         profileData: { updatedAt: new Date(saved) },
       };
       version += 1;

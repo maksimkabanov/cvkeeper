@@ -5,12 +5,12 @@ import {
   NotFoundException,
   ServiceUnavailableException,
 } from '@nestjs/common';
+import type { Account } from '@repo/common-auth';
 import { Entitlements } from '../entitlements/entitlements.service';
 import { LinkAccess, Prisma } from '../generated/client';
 import {
   afterCursor,
   LIST_ORDER,
-  Page,
   PageQueryDto,
   pageArgs,
   toPage,
@@ -23,6 +23,7 @@ import { UsersService } from '../users/users.service';
 import {
   CreateResumeLinkDto,
   ResumeLinkDto,
+  ResumeLinkPageDto,
   UpdateResumeLinkDto,
 } from './dto/resume-link.dto';
 import { HIDDEN_BY_DEFAULT, type HideablePart } from './hidden-parts';
@@ -56,9 +57,10 @@ export class ResumeLinksService {
   ) {}
 
   async create(
-    userId: string,
+    account: Account,
     dto: CreateResumeLinkDto,
   ): Promise<ResumeLinkDto> {
+    const { userId } = account;
     await this.assertTemplate(dto.templateId);
     const noProfile = () =>
       new BadRequestException(
@@ -66,6 +68,7 @@ export class ResumeLinksService {
       );
     const making = this.prisma.$transaction(async (tx) => {
       await this.users.lockActive(tx, userId);
+      await this.users.assertMayShare(tx, account);
       await this.entitlements.assertLinkRoom(tx, userId);
       const profile = await tx.profileData.findFirst({
         where: { id: dto.profileDataId, createdById: userId },
@@ -101,9 +104,10 @@ export class ResumeLinksService {
 
   /** A page of the user's links, the latest change first. */
   async findPage(
-    userId: string,
+    account: Account,
     query: PageQueryDto,
-  ): Promise<Page<ResumeLinkDto>> {
+  ): Promise<ResumeLinkPageDto> {
+    const { userId } = account;
     const { limit, take, after } = pageArgs(query);
     const { items, nextCursor } = toPage(
       await this.prisma.resumeLink.findMany({
@@ -114,7 +118,11 @@ export class ResumeLinksService {
       }),
       limit,
     );
-    return { items: items.map(toDto), nextCursor };
+    return {
+      items: items.map(toDto),
+      nextCursor,
+      blocked: await this.users.isSharingBlocked(account),
+    };
   }
 
   /** Changes who reads the resume and how it looks. */

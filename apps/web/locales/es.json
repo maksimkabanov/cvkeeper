@@ -470,7 +470,7 @@
         "title": "Qué guardamos",
         "paragraphs": [],
         "items": [
-          "Cuenta: tu nombre, tu correo electrónico, si está confirmado y el idioma de la aplicación. De tu contraseña, solo un hash.",
+          "Cuenta: tu nombre, tu correo electrónico, si está confirmado, el idioma de la aplicación y si le hemos impedido compartir currículums. De tu contraseña, solo un hash.",
           "Perfiles y currículums: todo lo que introduces o importas, como contactos, foto, experiencia laboral y formación, los ajustes de tus currículums, y cómo ordenaste la lista de perfiles e imprimiste por última vez. Un PDF que importes se guarda solo hasta que se lee, y su nombre y el texto leído, hasta que los guardes como perfil o los elimines. Cuando imprimes un currículum, se guarda una copia hasta que se imprime, y el PDF terminado, alrededor de una hora.",
           "Sesiones y códigos de un solo uso enviados por correo, en forma de hash y con sus fechas. Mientras cambias tu email, la nueva dirección se guarda junto a su código.",
           "Solicitudes de un plan de pago, si dejas alguna: el plan, el precio mostrado, la fecha y si llegaste por un límite o desde la página Cuenta.",
@@ -547,7 +547,7 @@
         ],
         "items": [
           "Las copias de seguridad, donde los datos eliminados permanecen hasta 6 meses, hasta que caducan. Solo las usamos para recuperarnos de un fallo.",
-          "El identificador técnico de la cuenta eliminada, sin tu nombre ni tu correo, para que no se vuelva a crear y se elimine de nuevo si restauramos una copia. Con él se conservan los contadores de los límites que usaste, por ejemplo cuántos archivos se leyeron este mes o cuántos mensajes se enviaron en el último día, sin su contenido.",
+          "El identificador técnico de la cuenta eliminada, sin tu nombre ni tu correo, para que no se vuelva a crear y se elimine de nuevo si restauramos una copia. Con él se conservan los contadores de los límites que usaste, por ejemplo cuántos archivos se leyeron este mes o cuántos mensajes se enviaron en el último día, sin su contenido. Si impedimos a la cuenta compartir currículums, esa marca también se conserva y pasa a una cuenta nueva con el mismo correo, reconocida como se describe abajo.",
           "Durante 30 días, una huella irreversible de tu correo (un hash con clave secreta, del que no se puede recuperar la dirección). Si vuelves a registrarte con el mismo correo, la nueva cuenta continúa con los límites que gastó la eliminada en lugar de empezarlos de nuevo. No contiene ningún dato de la cuenta antigua."
         ]
       },

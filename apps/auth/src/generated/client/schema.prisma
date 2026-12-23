@@ -22,27 +22,30 @@ generator prismaClassGenerator {
 /// to, but its limits carry over to a new account of the same email (see
 /// src/account).
 model User {
-  id             String    @id @default(cuid())
-  name           String
+  id               String    @id @default(cuid())
+  name             String
   /// Empty once the account is deleted.
-  email          String?   @unique
-  emailVerified  DateTime?
+  email            String?   @unique
+  emailVerified    DateTime?
   /// When the email was last changed: it can change once in 30 days.
-  emailChangedAt DateTime?
+  emailChangedAt   DateTime?
   /// @DtoHide
-  passwordHash   String?
+  passwordHash     String?
   /// When the account was deleted.
-  deletedAt      DateTime?
+  deletedAt        DateTime?
   /// Deleted accounts only: HMAC of the email the account had, to recognize it
   /// when it signs up again. Cleared 30 days after the deletion.
   /// @DtoHide
-  emailHash      String?
+  emailHash        String?
   /// Whose limits the account uses: the id of the first account of the same
   /// email, when it was deleted before this one was made. Empty: its own.
-  limitsId       String?
+  limitsId         String?
   /// What the account may do besides using the app. Given only by hand, in the
   /// database (see deploy/README.md).
-  role           Role      @default(USER)
+  role             Role      @default(USER)
+  /// When an admin stopped the account from sharing resumes. `api` enforces it
+  /// and has its own copy; this one is what the admin sees.
+  sharingBlockedAt DateTime?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

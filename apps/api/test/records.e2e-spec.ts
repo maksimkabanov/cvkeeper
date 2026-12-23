@@ -19,6 +19,9 @@ import { UsersModule } from '../src/users/users.module';
 import { UsersService } from '../src/users/users.service';
 
 /** What the records of a user rely on Postgres for: locks, keys, order. */
+/** An account whose limits are its own. */
+const accountOf = (userId: string) => ({ userId, limitsId: userId });
+
 describe('records of a user (e2e)', () => {
   const run = `e2e-records-${process.pid}-${Date.now()}`;
   let count = 0;
@@ -44,7 +47,10 @@ describe('records of a user (e2e)', () => {
 
   const addLink = async (owner = userId) => {
     const { id } = await addProfile(owner);
-    return links.create(owner, { profileDataId: id, templateId: 'classic' });
+    return links.create(accountOf(owner), {
+      profileDataId: id,
+      templateId: 'classic',
+    });
   };
 
   const sharedPage = jest.fn<Promise<string>, [{ data: unknown }]>(() =>
@@ -210,7 +216,10 @@ describe('records of a user (e2e)', () => {
 
       const made = await Promise.allSettled(
         Array.from({ length: FREE_PLAN.links + 3 }, () =>
-          links.create(userId, { profileDataId, templateId: 'classic' }),
+          links.create(accountOf(userId), {
+            profileDataId,
+            templateId: 'classic',
+          }),
         ),
       );
 
@@ -236,7 +245,10 @@ describe('records of a user (e2e)', () => {
       await prisma.$transaction(async (tx) => {
         await tx.profileData.delete({ where: { id: profileDataId } });
         refused = expect(
-          links.create(userId, { profileDataId, templateId: 'classic' }),
+          links.create(accountOf(userId), {
+            profileDataId,
+            templateId: 'classic',
+          }),
         ).rejects.toThrow(BadRequestException);
         await new Promise((resolve) => setTimeout(resolve, 300));
       });
@@ -249,7 +261,7 @@ describe('records of a user (e2e)', () => {
       try {
         const templateId = 'clasic';
         await expect(
-          links.create(userId, { profileDataId, templateId }),
+          links.create(accountOf(userId), { profileDataId, templateId }),
         ).rejects.toThrow(BadRequestException);
         await expect(links.update(id, userId, { templateId })).rejects.toThrow(
           BadRequestException,
@@ -257,6 +269,53 @@ describe('records of a user (e2e)', () => {
       } finally {
         sharedPage.mockResolvedValue('<html>');
       }
+    });
+
+    it('stops a user from sharing until it is allowed again', async () => {
+      const { id, profileDataId } = await addLink();
+      const share = () =>
+        links.create(accountOf(userId), {
+          profileDataId,
+          templateId: 'classic',
+        });
+
+      await users.setSharingBlocked(userId, true);
+      await expect(share()).rejects.toMatchObject({
+        status: 403,
+        response: { code: 'SHARING_BLOCKED' },
+      });
+      await expect(
+        links.findPage(accountOf(userId), {}),
+      ).resolves.toMatchObject({
+        blocked: true,
+        items: [{ id }],
+      });
+
+      await users.setSharingBlocked(userId, false);
+      await expect(share()).resolves.toBeDefined();
+      await expect(
+        links.findPage(accountOf(userId), {}),
+      ).resolves.toMatchObject({
+        blocked: false,
+      });
+    });
+
+    it('can be blocked before the user has stored anything', async () => {
+      await users.setSharingBlocked(userId, true);
+      await expect(addLink()).rejects.toThrow('may not share');
+    });
+
+    it('keeps the block for a new account of the same email', async () => {
+      await users.setSharingBlocked('first-account', true);
+      const { id: profileDataId } = await addProfile();
+      const again = { userId, limitsId: 'first-account' };
+
+      await expect(
+        links.create(again, { profileDataId, templateId: 'classic' }),
+      ).rejects.toThrow('may not share');
+      await expect(links.findPage(again, {})).resolves.toMatchObject({
+        blocked: true,
+      });
     });
 
     it('gives a stranger nothing', async () => {
@@ -270,9 +329,14 @@ describe('records of a user (e2e)', () => {
         await expect(attempt).rejects.toThrow(NotFoundException);
       }
       await expect(
-        links.create(stranger, { profileDataId, templateId: 'classic' }),
+        links.create(accountOf(stranger), {
+          profileDataId,
+          templateId: 'classic',
+        }),
       ).rejects.toThrow(BadRequestException);
-      await expect(links.findPage(stranger, {})).resolves.toMatchObject({
+      await expect(
+        links.findPage(accountOf(stranger), {}),
+      ).resolves.toMatchObject({
         items: [],
       });
       await expect(links.remove(id, userId)).resolves.toBeUndefined();

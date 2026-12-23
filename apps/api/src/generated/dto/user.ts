@@ -9,4 +9,7 @@ export class User {
 
   @ApiPropertyOptional({ type: Date })
   deletedAt?: Date;
+
+  @ApiPropertyOptional({ type: Date })
+  sharingBlockedAt?: Date;
 }
