@@ -8,7 +8,7 @@ import { preferenceOf, setPreference } from "../features/preferences/preferences
 import { sampleResume, templateCatalog } from "../features/resumes/api";
 import { useProfilePrint } from "../features/resumes/components/profile-print-dialog";
 import { ResumePreview } from "../features/resumes/components/resume-preview";
-import { TemplatePicker } from "../features/resumes/components/template-picker";
+import { TemplateChips, TemplatePicker } from "../features/resumes/components/template-picker";
 import { templateText, type CatalogTemplate } from "../features/resumes/model/settings";
 import { SectionErrorBoundary } from "../features/error-reports/section-error-boundary";
 
@@ -39,6 +39,19 @@ export function TemplatesPage() {
   const template =
     templates.find((t) => t.id === searchParams.get("template")) ?? templates[0];
 
+  const picker = template && {
+    templates,
+    value: template.id,
+    locale,
+    onChange: (templateId: string) => setSearchParams({ template: templateId }, { replace: true }),
+  };
+  const printWithIt = () => {
+    if (!template) return;
+    // The print dialog opens with it.
+    setPreference("print", { ...preferenceOf("print"), templateId: template.id });
+    print.open();
+  };
+
   return (
     // As in the resume editor: on wide screens the page fills the viewport and
     // the list and the preview scroll on their own.
@@ -46,7 +59,7 @@ export function TemplatesPage() {
       {print.dialog}
       <div className="shrink-0">
         <Title order={2}>{tr("templates.title")}</Title>
-        <Text c="dimmed" mt={4}>
+        <Text c="dimmed" mt={4} className="max-lg:hidden">
           {tr("templates.description")}
         </Text>
       </div>
@@ -57,31 +70,20 @@ export function TemplatesPage() {
             {tr("templates.retry")}
           </Button>
         </Alert>
-      ) : !loaded || !template ? (
+      ) : !loaded || !template || !picker ? (
         <Center py="xl">
           <Loader />
         </Center>
       ) : (
-        <div className="grid gap-6 lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(280px,340px)_minmax(0,1fr)]">
-          <Stack gap="md" className="lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain">
+        <div className="grid grid-cols-1 gap-6 lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(280px,340px)_minmax(0,1fr)]">
+          <div className="lg:hidden">
+            <TemplateChips {...picker} />
+          </div>
+          <Stack gap="md" className="max-lg:hidden lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain">
             <Paper withBorder radius="lg" p="md">
-              <TemplatePicker
-                templates={templates}
-                value={template.id}
-                locale={locale}
-                onChange={(templateId) =>
-                  setSearchParams({ template: templateId }, { replace: true })
-                }
-              />
+              <TemplatePicker {...picker} />
             </Paper>
-            <Button
-              onClick={() => {
-                // The print dialog opens with it.
-                setPreference("print", { ...preferenceOf("print"), templateId: template.id });
-                print.open();
-              }}
-              leftSection={<Printer size={16} />}
-            >
+            <Button onClick={printWithIt} leftSection={<Printer size={16} />}>
               {tr("templates.use")}
             </Button>
           </Stack>
@@ -97,6 +99,12 @@ export function TemplatesPage() {
                 failedText={tr("templates.previewFailed")}
               />
             </SectionErrorBoundary>
+          </div>
+          {/* In sight at any place of the example; the corner is for the feedback button */}
+          <div className="sticky bottom-3 z-10 pr-14 lg:hidden">
+            <Button fullWidth h={42} px="sm" className="shadow-lg" onClick={printWithIt} leftSection={<Printer size={16} />}>
+              {tr("templates.use")}
+            </Button>
           </div>
         </div>
       )}
