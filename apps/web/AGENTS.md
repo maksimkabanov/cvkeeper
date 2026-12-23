@@ -52,6 +52,15 @@ This version has breaking changes — APIs, conventions, and file structure may 
   sharing picture and `OG_LOCALES` in `lib/site.ts`, the pattern in `next.config.mjs`, and the texts that list the
   languages (`templates`, `about`, `faq`).
 
+## Shared resumes
+
+- `/r/<code>` shows a resume shared by a link. `proxy.ts` answers every such address with the one page `app/[locale]/r`,
+  built ahead, so that opening links costs the server nothing and unknown codes fill no cache.
+- The browser asks `api` for the resume (`components/shared-resume.tsx`), never the server of `web`: `api` limits readers
+  by IP address and would take all of them for one.
+- The document is a stranger's: it stays in an iframe without `allow-same-origin`, and only its height is taken from it.
+- The page is `noindex` by a header, and says nowhere outside the iframe whose resume it is, nor in its link preview.
+
 ## Icon and link previews
 
 - The project has one icon, `app/icon.svg` (the same sign as `components/logo.tsx`). `pnpm --filter web draw:icons` draws

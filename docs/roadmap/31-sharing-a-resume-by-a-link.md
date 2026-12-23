@@ -25,16 +25,25 @@ download. The page has the cvkeeper logo, which leads to the home page.
 - **The browser asks for the page, not the server of `web`**, or `api` would count all readers as one IP address.
 - **No button for a PDF.** Printing from the browser cannot be prevented, and we do not promise it.
 - Deleting the profile, after a warning, or the account closes its links.
-- Against abuse: "Report this page", blocking by an admin of the user (not of one link, or a new one is a click away), a limit
-  of active links (5), a limit of requests.
+- Against abuse: the page names an address to report it to, blocking by an admin of the user (not of one link, or a new
+  one is a click away), a limit of active links (5), a limit of requests.
 - The section is called "Resume links", not "Public resumes": a link may be for signed-in users only.
 
 ## Left, one PR each
 
-1. `web`: the page `/r/...` over `GET /api/shared-resumes/:code`, `noindex`, the report of a page; the privacy policy says
-   that search engines are asked to stay out.
-2. `workplace`: "Share" next to printing, the icon and the question before saving, the return after signing in,
-   translations; the texts of the site.
+1. `workplace` and `api`: the links in the interface.
+   - "Share" next to printing makes a link with the template and settings chosen there, the access and the hidden parts.
+     A user with a block on sharing gets a clear message.
+   - A small icon on a profile that has links, in the list and in the editor: copy the address (`/r/<code>`), change or
+     delete a link. `GET /api/resume-links` gives all links of the user at once, as there are at most five.
+   - The question before saving such a profile, and the warning of find and replace (see Decisions). "Do not ask again"
+     needs a field in `UserPreferences` and `UpdatePreferencesDto`, and a switch on the Account page.
+   - A warning before deleting a profile that has links.
+   - The return to the resume after signing in: "Sign in" of the page `/r/...` (`components/shared-resume.tsx` of `web`)
+     leads to the profiles today. Take only an address of the form `/r/<code>` from the query, never any other.
+   - Translations, and the texts of the site: the feature is not promised there before this.
+2. `api`: drop the columns `content` and `publishedAt` of `ResumeLink` (Pending in `apps/api/AGENTS.md`), once the release
+   without them is deployed.
 
 ## Later, when people ask
 
