@@ -22,7 +22,7 @@ export function PdfImport({ locale }: { locale: Locale }) {
   const { mock } = pdf;
 
   return (
-    <section className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-8 px-4 py-10 sm:px-6 sm:py-14 lg:grid-cols-2 lg:gap-16">
+    <section className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-8 border-t border-border px-4 py-10 sm:px-6 sm:py-14 lg:grid-cols-2 lg:gap-16">
       <Points title={pdf.title} text={pdf.text} points={pdf.points}>
         <p className="mt-5 text-sm text-muted-foreground">{pdf.limit}</p>
       </Points>

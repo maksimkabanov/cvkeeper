@@ -1,107 +1,86 @@
-import { ArrowRight, FileUser } from "lucide-react";
+import { FileUser } from "lucide-react";
 import { type Locale } from "@repo/i18n";
 import { cn } from "@repo/ui/lib/utils";
 import { resources } from "../../lib/i18n";
 
-function Card({
-  title,
-  text,
-  children,
-}: {
-  title: string;
-  text: string;
-  /** A small drawing of the feature; decoration for a screen reader. */
-  children: React.ReactNode;
-}) {
-  return (
-    <article className="reveal flex flex-col rounded-3xl border border-border bg-white p-6">
-      <div
-        aria-hidden
-        className="mb-5 flex flex-1 items-center justify-center md:min-h-48"
-      >
-        {children}
-      </div>
-      <h3 className="text-xl font-semibold tracking-tight">{title}</h3>
-      <p className="mt-1.5 leading-relaxed text-muted-foreground">{text}</p>
-    </article>
-  );
-}
+type Resume = { name: string; position: string; skills: string[] };
 
-function Profile({ name, main }: { name: string; main?: boolean }) {
+/** The top of a resume in short. What a version changed against `base` is marked. */
+function ResumeCard({ resume, base }: { resume: Resume; base?: Resume }) {
+  const { name, position, skills } = resume;
+  const mark = "bg-primary/10 text-primary";
+
   return (
     <div
       className={cn(
-        "flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium",
-        main
-          ? "border-primary bg-primary text-white"
-          : "border-border bg-white",
+        "rounded-2xl border bg-white p-4 shadow-sm sm:p-5",
+        base ? "border-border" : "border-primary",
       )}
     >
-      <FileUser className={cn("size-4 shrink-0", !main && "text-primary")} />
-      {name}
+      <p className="flex items-center gap-2 text-sm text-muted-foreground">
+        <FileUser className="size-4 shrink-0 text-primary" />
+        {name}
+      </p>
+      <p className="mt-2 text-lg font-semibold tracking-tight">
+        <span className={cn(base && `${mark} -mx-1 rounded px-1`)}>
+          {position}
+        </span>
+      </p>
+      <p className="mt-2 flex flex-wrap gap-1.5 text-sm">
+        {skills.map((skill, index) => (
+          <span
+            key={skill}
+            className={cn(
+              "rounded-md px-2 py-0.5",
+              base && skill !== base.skills[index] ? mark : "bg-mist",
+            )}
+          >
+            {skill}
+          </span>
+        ))}
+      </p>
     </div>
   );
 }
 
-/** Copies of a profile for different jobs, and what keeps many of them in order. */
+/** The main resume and the versions made from it: the reason to keep a resume here. */
 export function Versions({ locale }: { locale: Locale }) {
-  const { title, text, copies, groups, replace } =
+  const { title, text, base, copies, points, note } =
     resources[locale].home.versions;
 
   return (
-    <section className="bg-mist">
-      <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
-        <h2 className="text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">
-          {title}
-        </h2>
-        <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted-foreground">
-          {text}
-        </p>
-        <div className="mt-8 grid gap-4 md:grid-cols-3">
-          <Card title={copies.title} text={copies.text}>
-            <div className="w-full max-w-64">
-              <Profile name={copies.base} main />
-              <div className="ml-4 space-y-2 border-l-2 border-primary/30 pt-2 pl-4">
-                {copies.variants.map((variant) => (
-                  <Profile key={variant} name={variant} />
-                ))}
-              </div>
-            </div>
-          </Card>
+    <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
+      <h2 className="text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">
+        {title}
+      </h2>
+      <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted-foreground">
+        {text}
+      </p>
 
-          <Card title={groups.title} text={groups.text}>
-            <div className="w-full max-w-64 space-y-3">
-              {groups.items.map(({ name, profiles }) => (
-                <div key={name} className="space-y-2">
-                  <p className="text-xs font-medium text-muted-foreground">
-                    {name}
-                  </p>
-                  {profiles.map((profile) => (
-                    <Profile key={profile} name={profile} />
-                  ))}
-                </div>
-              ))}
-            </div>
-          </Card>
-
-          <Card title={replace.title} text={replace.text}>
-            <div className="text-center">
-              <div className="flex items-center justify-center gap-3 text-lg font-medium">
-                <span className="rounded-lg bg-red-50 px-3 py-1.5 text-red-800 line-through decoration-red-800/50">
-                  {replace.before}
-                </span>
-                <ArrowRight className="size-4 text-muted-foreground" />
-                <span className="rounded-lg bg-primary/10 px-3 py-1.5 text-primary">
-                  {replace.after}
-                </span>
-              </div>
-              <p className="mt-3 text-sm text-muted-foreground">
-                {replace.found}
-              </p>
-            </div>
-          </Card>
+      {/* A drawing of what the text says; decoration for a screen reader. */}
+      <div
+        aria-hidden
+        className="mt-8 grid items-center rounded-3xl bg-mist p-5 sm:p-8 md:grid-cols-[1fr_1.2fr]"
+      >
+        <ResumeCard resume={base} />
+        <div className="ml-6 space-y-4 border-l-2 border-primary/30 pt-4 pl-5 md:ml-10 md:py-2 md:pl-10">
+          {copies.map((copy) => (
+            <ResumeCard key={copy.name} resume={copy} base={base} />
+          ))}
         </div>
       </div>
+
+      <dl className="mt-8 grid gap-6 md:grid-cols-3 md:gap-10">
+        {points.map(({ title, text }) => (
+          <div key={title}>
+            <dt className="text-lg font-semibold tracking-tight">{title}</dt>
+            <dd className="mt-1 leading-relaxed text-muted-foreground">
+              {text}
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <p className="mt-6 text-sm text-muted-foreground">{note}</p>
     </section>
   );
 }
