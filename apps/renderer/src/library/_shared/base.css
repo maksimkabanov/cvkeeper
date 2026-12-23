@@ -37,6 +37,21 @@
   align-items: baseline;
   gap: 6mm;
 }
+/* On a phone the dates go under a title that leaves them no room. */
+[data-pg-view='unpaged'] .cv-row { flex-wrap: wrap; gap: 0 6mm; }
+/* Nor may a word be wider than the screen: what sticks out is cut off. */
+[data-pg-view='unpaged'] .cv { overflow-wrap: anywhere; }
+[data-pg-view='unpaged'] .cv--tags-pill .cv-tag { white-space: normal; }
+/*
+ * The photo stays beside the name while the longest word of the name fits there,
+ * else each takes a line of its own. `break-word` keeps that word whole in
+ * `min-content`, `anywhere` would not.
+ */
+[data-pg-view='unpaged'] .cv-header { flex-wrap: wrap; }
+[data-pg-view='unpaged'] .cv-identity { flex: 1 1 min-content; min-width: 0; }
+[data-pg-view='unpaged'] :is(.cv-name, .cv-label) { overflow-wrap: break-word; }
+/* At 20pt a surname of some 20 letters still fits a phone in one line. */
+[data-pg-view='unpaged'] .cv .cv-name { font-size: 20pt; }
 .cv-title { font-size: 10.5pt; font-weight: 700; }
 .cv-dates { white-space: nowrap; }
 /* The link of an entry, as text: on paper and to a parser it is the link. */

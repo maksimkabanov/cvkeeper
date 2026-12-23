@@ -40,3 +40,6 @@
 /* Long dates, as in French, take a second line rather than run into the title. */
 .cv-dates { grid-area: 1 / 1; padding-right: 3mm; white-space: normal; font-size: 9.5pt; color: #444b55; }
 .cv-org { font-weight: 500; }
+/* No room for a column of dates on a phone: they stand under the title. */
+[data-pg-view='unpaged'] { --side: 0mm; }
+[data-pg-view='unpaged'] .cv-row { display: block; }

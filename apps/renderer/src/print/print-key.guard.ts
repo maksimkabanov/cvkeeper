@@ -1,9 +1,6 @@
-import { createHash, timingSafeEqual } from 'node:crypto';
 import { ExecutionContext, Injectable } from '@nestjs/common';
-import { CommonJwtAuthGuard, getRendererKey } from '@repo/common-auth';
-import type { Request } from 'express';
-
-const digest = (text: string) => createHash('sha256').update(text).digest();
+import { CommonJwtAuthGuard } from '@repo/common-auth';
+import { RendererKeyGuard } from '../renderer-key.guard';
 
 /**
  * Lets `api` print: its queue outlives the access token of the user who
@@ -14,15 +11,12 @@ const digest = (text: string) => createHash('sha256').update(text).digest();
  */
 @Injectable()
 export class PrintKeyGuard extends CommonJwtAuthGuard {
-  private readonly key = digest(`Bearer ${getRendererKey()}`);
+  private readonly rendererKey = new RendererKeyGuard();
 
   override canActivate(
     context: ExecutionContext,
   ): ReturnType<CommonJwtAuthGuard['canActivate']> {
-    const { authorization = '' } = context
-      .switchToHttp()
-      .getRequest<Request>().headers;
-    if (timingSafeEqual(digest(authorization), this.key)) return true;
+    if (this.rendererKey.hasKey(context)) return true;
     return super.canActivate(context);
   }
 }

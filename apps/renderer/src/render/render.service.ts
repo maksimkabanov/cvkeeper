@@ -3,7 +3,10 @@ import { PAGE_CSS } from '@repo/resume-paginator';
 import { readFileSync } from 'node:fs';
 import { fontCss } from '../fonts/fonts';
 import { TemplateLibrary } from '../templates/template-library';
-import type { PreviewRequestDto } from './dto/render-request.dto';
+import type {
+  PreviewRequestDto,
+  RenderRequestDto,
+} from './dto/render-request.dto';
 import { resolveSettings } from './settings';
 import { buildView } from './view-model';
 
@@ -28,13 +31,23 @@ function paginator(): string {
  * from this service, and the photo as an https or `data:` URL. Nothing else,
  * so data shown in the page cannot make it reach out anywhere.
  */
-const CSP = [
-  "default-src 'none'",
-  "style-src 'unsafe-inline'",
-  "script-src 'unsafe-inline'",
-  'font-src *',
-  'img-src data: https:',
-].join('; ');
+const csp = (images: string) =>
+  [
+    "default-src 'none'",
+    "style-src 'unsafe-inline'",
+    "script-src 'unsafe-inline'",
+    'font-src *',
+    `img-src ${images}`,
+  ].join('; ');
+
+/**
+ * What a page read by others has on top: links open in a tab of their own and
+ * do not tell the site they lead to where the resume is. An https photo is left
+ * out, as in the PDF: its host would see who reads the resume.
+ */
+const SHARED_HEAD = `<meta name="referrer" content="no-referrer">
+<base target="_blank">
+`;
 
 /** Keeps text from closing the element it is inlined into. */
 const inline = (content: string, tag: 'style' | 'script') =>
@@ -59,10 +72,19 @@ export class RenderService {
     return this.document(request, now).html;
   }
 
+  /**
+   * The document for readers of a shared resume: pages on a computer, one
+   * column on a phone, see `SHARED_HEAD` for the rest.
+   */
+  renderShared(request: RenderRequestDto, now: Date = new Date()): string {
+    return this.document(request, now, true).html;
+  }
+
   /** The HTML document with the name of the person whose resume it is. */
   document(
     request: PreviewRequestDto,
     now: Date = new Date(),
+    shared = false,
   ): { html: string; name: string } {
     const template = this.library.get(request.templateId);
     if (!template) {
@@ -74,12 +96,16 @@ export class RenderService {
     const view = buildView(request.data, settings, now, request.editable);
     const title = view.basics.name || template.locales[settings.language].name;
 
+    const layout =
+      (settings.smartPageBreaks ? '' : ' data-pg-flow') +
+      (shared ? ' data-pg-narrow' : '');
+
     const html = `<!DOCTYPE html>
 <html lang="${settings.language}">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="${CSP}">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="${csp(shared ? 'data:' : 'data: https:')}">
+${shared ? SHARED_HEAD : ''}<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escapeHtml(title)}</title>
 <style>${inline(fontCss(settings.font), 'style')}</style>
 <style>${inline(PAGE_CSS, 'style')}</style>
@@ -87,7 +113,7 @@ export class RenderService {
 <style>${inline(template.css, 'style')}</style>
 </head>
 <body>
-<div class="pg-page pg-measure"${settings.smartPageBreaks ? '' : ' data-pg-flow'}><div class="pg-body">${template.render(view)}</div></div>
+<div class="pg-page pg-measure"${layout}><div class="pg-body">${template.render(view)}</div></div>
 <script>${inline(paginator(), 'script')}</script>
 </body>
 </html>
