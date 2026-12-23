@@ -115,7 +115,7 @@
       "points": [
         {
           "title": "¿Te piden un cambio?",
-          "text": "Abre la versión de esa empresa, corrígela y vuelve a descargar el PDF."
+          "text": "Abre la versión de esa empresa, corrígela y vuelve a descargar el PDF. Si enviaste un enlace, basta con guardar."
         },
         {
           "title": "¿React.js en un sitio y React en otro?",
@@ -319,6 +319,11 @@
           "cvkeeper": "Buscar y reemplazar en varios perfiles"
         },
         {
+          "label": "Enviarlo a alguien",
+          "document": "Adjuntar el archivo de nuevo tras cada cambio",
+          "cvkeeper": "Un PDF o un enlace que muestra la versión guardada"
+        },
+        {
           "label": "Saltos de página",
           "document": "Se mueven con cada cambio",
           "cvkeeper": "Los coloca la plantilla"
@@ -376,7 +381,7 @@
         },
         {
           "label": "Límites gratuitos",
-          "value": "10 perfiles, 20 PDF y 3 importaciones de PDF cada 30 días"
+          "value": "10 perfiles, 5 enlaces a currículums, 20 PDF y 3 importaciones de PDF cada 30 días"
         },
         {
           "label": "Plantillas",
@@ -397,6 +402,10 @@
         {
           "label": "Exportación",
           "value": "PDF (A4) y JSON Resume"
+        },
+        {
+          "label": "Compartir",
+          "value": "Con un enlace a una página, para cualquiera o para usuarios con sesión iniciada"
         }
       ],
       "more": "Más respuestas"
@@ -443,6 +452,10 @@
       {
         "question": "¿Puedo editar el currículum en su propia página?",
         "answer": "Sí. Cambia el editor del perfil al modo Página: el currículum se ve tal como se imprimirá. Haz clic en un texto, una fecha o una etiqueta para cambiarlo; los botones junto a una entrada la añaden, mueven o quitan. El formulario con todos los campos sigue ahí, y ambos cambian el mismo perfil."
+      },
+      {
+        "question": "¿Puedo compartir el currículum con un enlace en lugar de un archivo?",
+        "answer": "Sí. Elige Compartir al imprimir un perfil o en su menú y envía el enlace. Se abre como una página y muestra el perfil tal como lo guardaste por última vez, así que una corrección no necesita un enlace nuevo. Tú decides si puede abrirlo cualquiera o solo usuarios con sesión iniciada, y si se ven el correo, el teléfono, la foto y las referencias; al principio, el teléfono y las referencias están ocultos. Puedes eliminar un enlace en cualquier momento y tener hasta 5 a la vez. Pedimos a los buscadores que no muestren estas páginas."
       },
       {
         "question": "¿Leerá el PDF un sistema de selección (ATS)?",

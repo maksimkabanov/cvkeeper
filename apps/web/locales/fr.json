@@ -115,7 +115,7 @@
       "points": [
         {
           "title": "On vous demande une correction ?",
-          "text": "Ouvrez la version de cette entreprise, corrigez-la et téléchargez à nouveau le PDF."
+          "text": "Ouvrez la version de cette entreprise, corrigez-la et téléchargez à nouveau le PDF. Si vous avez envoyé un lien, il suffit d’enregistrer."
         },
         {
           "title": "React.js ici, React ailleurs ?",
@@ -319,6 +319,11 @@
           "cvkeeper": "Rechercher et remplacer dans tous les profils"
         },
         {
+          "label": "L’envoyer à quelqu’un",
+          "document": "Joindre à nouveau le fichier après chaque modification",
+          "cvkeeper": "Un PDF, ou un lien qui montre la version enregistrée"
+        },
+        {
           "label": "Sauts de page",
           "document": "Se décalent à chaque modification",
           "cvkeeper": "Placés par le modèle"
@@ -376,7 +381,7 @@
         },
         {
           "label": "Limites gratuites",
-          "value": "10 profils, 20 PDF et 3 imports de PDF en 30 jours"
+          "value": "10 profils, 5 liens vers des CV, 20 PDF et 3 imports de PDF en 30 jours"
         },
         {
           "label": "Modèles",
@@ -397,6 +402,10 @@
         {
           "label": "Export",
           "value": "PDF (A4) et JSON Resume"
+        },
+        {
+          "label": "Partage",
+          "value": "Par un lien vers une page, pour tous ou pour les utilisateurs connectés"
         }
       ],
       "more": "Plus de réponses"
@@ -443,6 +452,10 @@
       {
         "question": "Puis-je modifier le CV directement sur sa page ?",
         "answer": "Oui. Passez l’éditeur de profil en mode Page : le CV s’affiche tel qu’il sera imprimé. Cliquez sur un texte, une date ou un mot-clé pour le modifier ; des boutons à côté de chaque élément permettent d’en ajouter, de le déplacer et de le supprimer. Le formulaire avec tous les champs reste disponible, et les deux modifient le même profil."
+      },
+      {
+        "question": "Puis-je partager un CV par un lien plutôt que par un fichier ?",
+        "answer": "Oui. Choisissez Partager au moment d’imprimer un profil ou dans son menu, puis envoyez le lien. Il s’ouvre comme une page et montre le profil tel que vous l’avez enregistré pour la dernière fois : une correction ne demande donc pas de nouveau lien. Vous décidez s’il s’ouvre pour tous ou seulement pour les utilisateurs connectés, et si l’e-mail, le téléphone, la photo et les références sont visibles ; au départ, le téléphone et les références sont masqués. Vous pouvez supprimer un lien à tout moment et en avoir jusqu’à 5 à la fois. Nous demandons aux moteurs de recherche de ne pas référencer ces pages."
       },
       {
         "question": "Un logiciel de recrutement pourra-t-il lire le PDF ?",

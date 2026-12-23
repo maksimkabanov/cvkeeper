@@ -115,7 +115,7 @@
       "points": [
         {
           "title": "The recruiter asks for a change?",
-          "text": "Open that company’s version, fix it and download the PDF again."
+          "text": "Open that company’s version, fix it and download the PDF again. If you sent a link, saving is enough."
         },
         {
           "title": "React.js in one place, React in another?",
@@ -319,6 +319,11 @@
           "cvkeeper": "Find and replace across profiles"
         },
         {
+          "label": "Sending it to someone",
+          "document": "Attach the file again after every edit",
+          "cvkeeper": "A PDF, or a link that shows the saved version"
+        },
+        {
           "label": "Page breaks",
           "document": "Move after every edit",
           "cvkeeper": "Placed by the template"
@@ -376,7 +381,7 @@
         },
         {
           "label": "Free limits",
-          "value": "10 profiles, 20 PDFs and 3 PDF imports in 30 days"
+          "value": "10 profiles, 5 links to resumes, 20 PDFs and 3 PDF imports in 30 days"
         },
         {
           "label": "Templates",
@@ -397,6 +402,10 @@
         {
           "label": "Export",
           "value": "PDF (A4) and JSON Resume"
+        },
+        {
+          "label": "Sharing",
+          "value": "By a link to a page, for anyone or for signed-in users"
         }
       ],
       "more": "More answers"
@@ -443,6 +452,10 @@
       {
         "question": "Can I edit the resume right on its page?",
         "answer": "Yes. Switch the profile editor to Page: the resume is shown as it will print. Click a text, a date or a tag to change it; buttons beside an entry add, move and remove it. The form with all fields is still there, and both change the same profile."
+      },
+      {
+        "question": "Can I share a resume by a link instead of a file?",
+        "answer": "Yes. Choose Share when you print a profile or in its menu, and send the link. It opens as a page and shows the profile as you last saved it, so a correction needs no new link. You decide whether anyone may open it or only signed-in users, and whether the email, phone, photo and references are shown; the phone and references are hidden at first. You can delete a link at any time and have up to 5 at once. We ask search engines not to list these pages."
       },
       {
         "question": "Will an applicant tracking system read the PDF?",
