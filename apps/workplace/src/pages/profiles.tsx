@@ -29,6 +29,7 @@ import {
   Plus,
   Printer,
   Replace,
+  Share2,
   Trash2,
 } from "lucide-react";
 import { ProfileDataService } from "@repo/api-client";
@@ -51,12 +52,15 @@ import { profileTeaser, summaryOf } from "../features/profile-data/model/summary
 import { withCompactPhoto } from "../features/profile-data/model/image";
 import { resumeFile, titleForImport } from "../features/profile-data/model/transfer";
 import type { JsonResume, ProfileDataSummary } from "../features/profile-data/model/types";
+import { SharedMark } from "../features/resume-links/components/shared-mark";
+import { useResumeLinks } from "../features/resume-links/links-context";
 import { useProfilePrint } from "../features/resumes/components/profile-print-dialog";
 
 function ProfileCard({
   profile,
   onOpen,
   onPrint,
+  onShare,
   onRename,
   onDuplicate,
   onExport,
@@ -65,6 +69,7 @@ function ProfileCard({
   profile: ProfileDataSummary;
   onOpen: () => void;
   onPrint: () => void;
+  onShare: () => void;
   onRename: () => void;
   onDuplicate: () => void;
   onExport: () => void;
@@ -94,6 +99,7 @@ function ProfileCard({
           )}
           <ProfileHeading profile={profile} size="lg" />
         </button>
+        <SharedMark profileId={profile.id} />
         <Menu position="bottom-end" withinPortal shadow="md">
           <Menu.Target>
             <ActionIcon variant="subtle" color="gray" aria-label={tr("profiles.actions")}>
@@ -109,6 +115,9 @@ function ProfileCard({
             </Menu.Item>
             <Menu.Item leftSection={<Download size={14} />} onClick={onExport}>
               {tr("profiles.export")}
+            </Menu.Item>
+            <Menu.Item leftSection={<Share2 size={14} />} onClick={onShare}>
+              {tr("share.action")}
             </Menu.Item>
             <Menu.Divider />
             <Menu.Item color="red" leftSection={<Trash2 size={14} />} onClick={onDelete}>
@@ -178,6 +187,7 @@ export function ProfilesPage() {
   const { offerPlans } = usePlanOffer();
   const { list, arrangement, arrange, rearranged } = useArrangedProfiles();
   const print = useProfilePrint();
+  const { share, reload: reloadLinks } = useResumeLinks();
   const profiles = list.items;
   // Only a failed first page replaces the list; a later one fails at its end.
   const failed = list.failed && profiles === undefined;
@@ -299,6 +309,7 @@ export function ProfilesPage() {
         try {
           await ProfileDataService.profileDataControllerRemove(profile.id);
           list.update((items) => items.filter((item) => item.id !== profile.id));
+          reloadLinks();
         } catch (error) {
           if (statusOf(error) === 409) {
             // The menu has no resumes, so the message leads to them.
@@ -350,6 +361,7 @@ export function ProfilesPage() {
       profile={profile}
       onOpen={() => navigate(`/profiles/${profile.id}`)}
       onPrint={() => print.open(profile.id)}
+      onShare={() => share({ profileId: profile.id })}
       onRename={() => void onRename(profile)}
       onDuplicate={() => void onDuplicate(profile)}
       onExport={() => void onExport(profile)}

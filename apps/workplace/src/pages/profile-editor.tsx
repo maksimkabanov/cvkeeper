@@ -69,6 +69,8 @@ import { withCompactPhoto } from "../features/profile-data/model/image";
 import { resumeFile } from "../features/profile-data/model/transfer";
 import type { JsonResume, Path, ProfileData } from "../features/profile-data/model/types";
 import { validateResume } from "../features/profile-data/model/validate";
+import { SharedMark } from "../features/resume-links/components/shared-mark";
+import { useResumeLinks } from "../features/resume-links/links-context";
 import { PrintDialog } from "../features/resumes/components/print-dialog";
 import { useUnsavedChanges } from "../features/unsaved/use-unsaved-changes";
 
@@ -91,6 +93,7 @@ function ProfileEditor({ id }: { id: string }) {
   const navigate = useNavigate();
   const importResume = useResumeImport();
   const { offerPlans } = usePlanOffer();
+  const { share } = useResumeLinks();
   const { ask: askNames, dialog: nameDialog } = useNameDialog();
   const [searchParams, setSearchParams] = useSearchParams();
   const section: SectionId = isSection(searchParams.get("section"))
@@ -409,7 +412,12 @@ function ProfileEditor({ id }: { id: string }) {
 
   return (
     <Stack gap="md" maw={1200}>
-      <PrintDialog opened={printOpened} source={printSource} onClose={closePrint} />
+      <PrintDialog
+        opened={printOpened}
+        source={printSource}
+        onClose={closePrint}
+        onShare={() => share({ profileId: profile.id, unsaved: dirty })}
+      />
       {nameDialog}
       <SaveConflictDialog
         storedAt={conflict?.updatedAt}
@@ -464,6 +472,7 @@ function ProfileEditor({ id }: { id: string }) {
                 styles={{ input: { height: 26, minHeight: 26, color: "var(--mantine-color-dimmed)" } }}
               />
             </div>
+            <SharedMark profileId={profile.id} unsaved={dirty} />
             <ActionIcon
               variant="default"
               size="lg"
