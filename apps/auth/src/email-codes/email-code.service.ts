@@ -5,7 +5,7 @@ import * as crypto from 'crypto';
 import { EmailCode } from '../generated/client';
 import { MailVia } from '../mail/mail.service';
 import { PrismaService } from '../prisma.service';
-import { idsWithLimitsOf } from '../users';
+import { ActiveUser, idsWithLimitsOf, lockUnchangedUser } from '../users';
 
 /** What a code is for; stored in `EmailCode.purpose`. */
 export const EmailCodePurpose = {
@@ -57,47 +57,55 @@ export class EmailCodeService {
   /**
    * Creates a code and returns it in plain text for the email, or `null` when
    * the previous code of this purpose was sent less than a minute ago or a
-   * daily limit is reached (the previous code stays valid). `sentVia` is the
+   * daily limit is reached (the previous code stays valid). Also `null` when
+   * the email or the password changed since `user` was read. `sentVia` is the
    * server the code will go through, `newEmail` the address a CHANGE_EMAIL
    * code is for.
    */
   async issue(
-    userId: string,
+    user: ActiveUser,
     purpose: EmailCodePurpose,
     { sentVia, newEmail }: { sentVia: MailVia; newEmail?: string },
   ): Promise<string | null> {
+    const userId = user.id;
     const now = new Date();
-
-    const latest = await this.prisma.emailCode.findFirst({
-      where: { userId, purpose },
-      orderBy: { createdAt: 'desc' },
-    });
-    if (
-      latest &&
-      now.getTime() - latest.createdAt.getTime() < EMAIL_CODE_RESEND_COOLDOWN_MS
-    ) {
-      return null;
-    }
+    // Before the transaction: it counts over other connections
     if (await this.isDailyLimitReached(userId, purpose, now)) return null;
 
-    await this.prisma.emailCode.updateMany({
-      where: { userId, purpose, consumedAt: null },
-      data: { consumedAt: now },
-    });
+    // Locked, so that requests at the same moment get one code
+    return this.prisma.$transaction(async (tx) => {
+      if (!(await lockUnchangedUser(tx, user))) return null;
 
-    const code = crypto.randomInt(0, 1_000_000).toString().padStart(6, '0');
-    await this.prisma.emailCode.create({
-      data: {
-        userId,
-        purpose,
-        codeHash: this.hash(userId, purpose, code),
-        newEmail,
-        sentVia,
-        expiresAt: new Date(now.getTime() + EMAIL_CODE_TTL_MS),
-      },
-    });
+      const latest = await tx.emailCode.findFirst({
+        where: { userId, purpose },
+        orderBy: { createdAt: 'desc' },
+      });
+      if (
+        latest &&
+        now.getTime() - latest.createdAt.getTime() <
+          EMAIL_CODE_RESEND_COOLDOWN_MS
+      ) {
+        return null;
+      }
 
-    return code;
+      await tx.emailCode.updateMany({
+        where: { userId, purpose, consumedAt: null },
+        data: { consumedAt: now },
+      });
+
+      const code = crypto.randomInt(0, 1_000_000).toString().padStart(6, '0');
+      await tx.emailCode.create({
+        data: {
+          userId,
+          purpose,
+          codeHash: this.hash(userId, purpose, code),
+          newEmail,
+          sentVia,
+          expiresAt: new Date(now.getTime() + EMAIL_CODE_TTL_MS),
+        },
+      });
+      return code;
+    });
   }
 
   /**

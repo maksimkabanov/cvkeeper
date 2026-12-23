@@ -75,7 +75,7 @@ export class CodeMailService implements OnApplicationShutdown {
     { wait = false } = {},
   ): Promise<CodeSent> {
     const via = await this.viaFor(purpose);
-    const code = await this.emailCodes.issue(user.id, purpose, {
+    const code = await this.emailCodes.issue(user, purpose, {
       sentVia: via,
     });
     if (!code) return { sent: false, checkSpam: via === MailVia.OWN };
@@ -96,15 +96,15 @@ export class CodeMailService implements OnApplicationShutdown {
   /**
    * Issues an email change code and sends it to the new address, through the
    * own server. Returns `false` when nothing is sent: within the resend
-   * cooldown or over a daily limit.
+   * cooldown, over a daily limit or when the account has just changed.
    */
   async sendEmailChangeCode(
-    userId: string,
+    user: ActiveUser,
     newEmail: string,
     language: MailLanguage,
   ): Promise<boolean> {
     const purpose = EmailCodePurpose.CHANGE_EMAIL;
-    const code = await this.emailCodes.issue(userId, purpose, {
+    const code = await this.emailCodes.issue(user, purpose, {
       sentVia: MailVia.OWN,
       newEmail,
     });

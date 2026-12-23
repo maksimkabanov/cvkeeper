@@ -1,6 +1,7 @@
 import { reportError } from '@repo/error-reporting';
 
 import { createFakePrisma } from '../../test/fake-prisma';
+import { ActiveUser } from '../users';
 import {
   EMAIL_CODE_MAX_ATTEMPTS,
   EMAIL_CODE_RESEND_COOLDOWN_MS,
@@ -18,7 +19,17 @@ const { VERIFY_EMAIL, RESET_PASSWORD } = EmailCodePurpose;
 
 function setup() {
   const { fake, prisma } = createFakePrisma();
-  return { fake, codes: new EmailCodeService(prisma) };
+  const codes = new EmailCodeService(prisma);
+  /** Issues a code to an account, made when there is none of this id. */
+  const issue = async (id: string, purpose: EmailCodePurpose) => {
+    const user =
+      (await prisma.user.findUnique({ where: { id } })) ??
+      (await prisma.user.create({
+        data: { id, email: `${id}@example.com`, name: 'Test User' },
+      }));
+    return codes.issue(user as ActiveUser, purpose, { sentVia: 'OWN' });
+  };
+  return { fake, codes, issue };
 }
 
 /** A code that differs from `code` in its last digit. */
@@ -30,9 +41,9 @@ describe('EmailCodeService', () => {
   afterEach(() => jest.useRealTimers());
 
   it('issues a 6-digit code and stores only its hash', async () => {
-    const { fake, codes } = setup();
+    const { fake, issue } = setup();
 
-    const code = await codes.issue(USER, VERIFY_EMAIL, { sentVia: 'OWN' });
+    const code = await issue(USER, VERIFY_EMAIL);
 
     expect(code).toMatch(/^\d{6}$/);
     expect(fake.emailCode.rows).toHaveLength(1);
@@ -41,23 +52,23 @@ describe('EmailCodeService', () => {
   });
 
   it('accepts the right code once', async () => {
-    const { codes } = setup();
-    const code = (await codes.issue(USER, VERIFY_EMAIL, { sentVia: 'OWN' }))!;
+    const { codes, issue } = setup();
+    const code = (await issue(USER, VERIFY_EMAIL))!;
 
     expect(await codes.consume(USER, VERIFY_EMAIL, code)).toBe(true);
     expect(await codes.consume(USER, VERIFY_EMAIL, code)).toBe(false);
   });
 
   it('rejects a wrong code', async () => {
-    const { codes } = setup();
-    const code = (await codes.issue(USER, VERIFY_EMAIL, { sentVia: 'OWN' }))!;
+    const { codes, issue } = setup();
+    const code = (await issue(USER, VERIFY_EMAIL))!;
 
     expect(await codes.consume(USER, VERIFY_EMAIL, wrong(code))).toBe(false);
   });
 
   it('does not accept a code for another purpose or user', async () => {
-    const { codes } = setup();
-    const code = (await codes.issue(USER, VERIFY_EMAIL, { sentVia: 'OWN' }))!;
+    const { codes, issue } = setup();
+    const code = (await issue(USER, VERIFY_EMAIL))!;
 
     expect(await codes.consume(USER, RESET_PASSWORD, code)).toBe(false);
     expect(await codes.consume('user-2', VERIFY_EMAIL, code)).toBe(false);
@@ -66,16 +77,16 @@ describe('EmailCodeService', () => {
   it.each(['12345', '1234567', 'abcdef', ''])(
     'rejects the malformed code "%s"',
     async (bad) => {
-      const { codes } = setup();
-      await codes.issue(USER, VERIFY_EMAIL, { sentVia: 'OWN' });
+      const { codes, issue } = setup();
+      await issue(USER, VERIFY_EMAIL);
 
       expect(await codes.consume(USER, VERIFY_EMAIL, bad)).toBe(false);
     },
   );
 
   it(`stops accepting the code after ${EMAIL_CODE_MAX_ATTEMPTS} wrong guesses`, async () => {
-    const { codes } = setup();
-    const code = (await codes.issue(USER, VERIFY_EMAIL, { sentVia: 'OWN' }))!;
+    const { codes, issue } = setup();
+    const code = (await issue(USER, VERIFY_EMAIL))!;
 
     for (let i = 0; i < EMAIL_CODE_MAX_ATTEMPTS; i++) {
       expect(await codes.consume(USER, VERIFY_EMAIL, wrong(code))).toBe(false);
@@ -85,8 +96,8 @@ describe('EmailCodeService', () => {
   });
 
   it('accepts the right code after fewer wrong guesses than the limit', async () => {
-    const { codes } = setup();
-    const code = (await codes.issue(USER, VERIFY_EMAIL, { sentVia: 'OWN' }))!;
+    const { codes, issue } = setup();
+    const code = (await issue(USER, VERIFY_EMAIL))!;
 
     for (let i = 0; i < EMAIL_CODE_MAX_ATTEMPTS - 1; i++) {
       await codes.consume(USER, VERIFY_EMAIL, wrong(code));
@@ -97,8 +108,8 @@ describe('EmailCodeService', () => {
 
   it('rejects an expired code', async () => {
     jest.useFakeTimers({ now: new Date('2026-12-11T10:00:00Z') });
-    const { codes } = setup();
-    const code = (await codes.issue(USER, VERIFY_EMAIL, { sentVia: 'OWN' }))!;
+    const { codes, issue } = setup();
+    const code = (await issue(USER, VERIFY_EMAIL))!;
 
     jest.setSystemTime(Date.now() + EMAIL_CODE_TTL_MS + 1);
 
@@ -107,24 +118,20 @@ describe('EmailCodeService', () => {
 
   it('sends no new code within the resend cooldown', async () => {
     jest.useFakeTimers({ now: new Date('2026-12-11T10:00:00Z') });
-    const { codes } = setup();
-    const first = (await codes.issue(USER, VERIFY_EMAIL, { sentVia: 'OWN' }))!;
+    const { codes, issue } = setup();
+    const first = (await issue(USER, VERIFY_EMAIL))!;
 
     jest.setSystemTime(Date.now() + EMAIL_CODE_RESEND_COOLDOWN_MS - 1);
 
-    expect(
-      await codes.issue(USER, VERIFY_EMAIL, { sentVia: 'OWN' }),
-    ).toBeNull();
+    expect(await issue(USER, VERIFY_EMAIL)).toBeNull();
     expect(await codes.consume(USER, VERIFY_EMAIL, first)).toBe(true);
   });
 
   it('cooldown is per purpose', async () => {
-    const { codes } = setup();
-    await codes.issue(USER, VERIFY_EMAIL, { sentVia: 'OWN' });
+    const { issue } = setup();
+    await issue(USER, VERIFY_EMAIL);
 
-    expect(await codes.issue(USER, RESET_PASSWORD, { sentVia: 'OWN' })).toMatch(
-      /^\d{6}$/,
-    );
+    expect(await issue(USER, RESET_PASSWORD)).toMatch(/^\d{6}$/);
   });
 
   describe('daily limits', () => {
@@ -137,11 +144,11 @@ describe('EmailCodeService', () => {
     });
 
     /** Uses up the codes of one user and purpose; returns the last one. */
-    async function useUp(codes: EmailCodeService) {
+    async function useUp(issue: ReturnType<typeof setup>['issue']) {
       let last = '';
       for (let i = 0; i < EMAIL_CODES_PER_USER_A_DAY; i++) {
         pass(EMAIL_CODE_RESEND_COOLDOWN_MS);
-        last = (await codes.issue(USER, RESET_PASSWORD, { sentVia: 'OWN' }))!;
+        last = (await issue(USER, RESET_PASSWORD))!;
         expect(last).toMatch(/^\d{6}$/);
       }
       pass(EMAIL_CODE_RESEND_COOLDOWN_MS);
@@ -149,75 +156,59 @@ describe('EmailCodeService', () => {
     }
 
     it('stops the codes of a user, the last one stays valid', async () => {
-      const { codes } = setup();
-      const last = await useUp(codes);
+      const { codes, issue } = setup();
+      const last = await useUp(issue);
 
-      expect(
-        await codes.issue(USER, RESET_PASSWORD, { sentVia: 'OWN' }),
-      ).toBeNull();
+      expect(await issue(USER, RESET_PASSWORD)).toBeNull();
       expect(await codes.consume(USER, RESET_PASSWORD, last)).toBe(true);
       expect(reportError).not.toHaveBeenCalled();
     });
 
     it('counts used codes too', async () => {
-      const { codes } = setup();
-      await codes.consume(USER, RESET_PASSWORD, await useUp(codes));
+      const { codes, issue } = setup();
+      await codes.consume(USER, RESET_PASSWORD, await useUp(issue));
 
-      expect(
-        await codes.issue(USER, RESET_PASSWORD, { sentVia: 'OWN' }),
-      ).toBeNull();
+      expect(await issue(USER, RESET_PASSWORD)).toBeNull();
     });
 
     it('is per user and purpose, and over after a day', async () => {
-      const { codes } = setup();
-      await useUp(codes);
+      const { issue } = setup();
+      await useUp(issue);
 
-      expect(await codes.issue(USER, VERIFY_EMAIL, { sentVia: 'OWN' })).toMatch(
-        /^\d{6}$/,
-      );
-      expect(
-        await codes.issue('user-2', RESET_PASSWORD, { sentVia: 'OWN' }),
-      ).toMatch(/^\d{6}$/);
+      expect(await issue(USER, VERIFY_EMAIL)).toMatch(/^\d{6}$/);
+      expect(await issue('user-2', RESET_PASSWORD)).toMatch(/^\d{6}$/);
       pass(DAY_MS);
-      expect(
-        await codes.issue(USER, RESET_PASSWORD, { sentVia: 'OWN' }),
-      ).toMatch(/^\d{6}$/);
+      expect(await issue(USER, RESET_PASSWORD)).toMatch(/^\d{6}$/);
     });
 
     it('stops and reports when all users together got too many', async () => {
-      const { codes } = setup();
+      const { issue } = setup();
       for (let i = 0; i < EMAIL_CODES_A_DAY; i++) {
-        expect(
-          await codes.issue(`many-${i}`, VERIFY_EMAIL, { sentVia: 'OWN' }),
-        ).not.toBeNull();
+        expect(await issue(`many-${i}`, VERIFY_EMAIL)).not.toBeNull();
       }
       expect(reportError).not.toHaveBeenCalled();
 
-      expect(
-        await codes.issue(USER, VERIFY_EMAIL, { sentVia: 'OWN' }),
-      ).toBeNull();
+      expect(await issue(USER, VERIFY_EMAIL)).toBeNull();
       expect(reportError).toHaveBeenCalledWith(expect.any(Error), {
         operation: 'email-codes-daily-limit',
       });
 
       pass(DAY_MS);
-      expect(await codes.issue(USER, VERIFY_EMAIL, { sentVia: 'OWN' })).toMatch(
-        /^\d{6}$/,
-      );
+      expect(await issue(USER, VERIFY_EMAIL)).toMatch(/^\d{6}$/);
     });
   });
 
   it('a new code replaces the previous one', async () => {
     jest.useFakeTimers({ now: new Date('2026-12-11T10:00:00Z') });
-    const { codes } = setup();
-    const first = (await codes.issue(USER, VERIFY_EMAIL, { sentVia: 'OWN' }))!;
+    const { codes, issue } = setup();
+    const first = (await issue(USER, VERIFY_EMAIL))!;
 
     jest.setSystemTime(Date.now() + EMAIL_CODE_RESEND_COOLDOWN_MS);
-    let second = (await codes.issue(USER, VERIFY_EMAIL, { sentVia: 'OWN' }))!;
+    let second = (await issue(USER, VERIFY_EMAIL))!;
     // Codes are random: make sure the two differ for this check
     while (second === first) {
       jest.setSystemTime(Date.now() + EMAIL_CODE_RESEND_COOLDOWN_MS);
-      second = (await codes.issue(USER, VERIFY_EMAIL, { sentVia: 'OWN' }))!;
+      second = (await issue(USER, VERIFY_EMAIL))!;
     }
 
     expect(await codes.consume(USER, VERIFY_EMAIL, first)).toBe(false);

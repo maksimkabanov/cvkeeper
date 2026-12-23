@@ -44,6 +44,35 @@ export async function findActiveUser(
   return activeOrNull(await prisma.user.findUnique({ where: { id } }));
 }
 
+/**
+ * Locks the row of the user until the transaction ends and returns the user as
+ * they are now, unless the account is deleted. Whatever starts sessions, issues
+ * codes or changes what proves who the user is takes this lock first, so none
+ * misses the other.
+ */
+export async function lockActiveUser(
+  tx: Prisma.TransactionClient,
+  id: string,
+): Promise<ActiveUser | null> {
+  await tx.$queryRaw`SELECT "id" FROM "User" WHERE "id" = ${id} FOR UPDATE`;
+  return activeOrNull(await tx.user.findUnique({ where: { id } }));
+}
+
+/**
+ * As `lockActiveUser`, but `null` also when the email or the password is no
+ * longer that of `checked`: what a request proved with them does not hold.
+ */
+export async function lockUnchangedUser(
+  tx: Prisma.TransactionClient,
+  checked: ActiveUser,
+): Promise<ActiveUser | null> {
+  const user = await lockActiveUser(tx, checked.id);
+  return user?.email === checked.email &&
+    user.passwordHash === checked.passwordHash
+    ? user
+    : null;
+}
+
 /** The id whose counters the limits of the user are kept under. */
 export const limitsIdOf = (user: Pick<User, 'id' | 'limitsId'>) =>
   user.limitsId ?? user.id;

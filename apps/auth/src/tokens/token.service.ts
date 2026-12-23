@@ -3,11 +3,17 @@ import { JwtService } from '@nestjs/jwt';
 import { getJwtPrivateKey, JWT_ALGORITHM } from '@repo/common-auth';
 import * as crypto from 'crypto';
 
+import { Prisma } from '../generated/client';
 import { PrismaService } from '../prisma.service';
 import { getJwtRefreshSecret, JWT_REFRESH_ALGORITHM } from '../refresh-secret';
 import { ACCESS_TOKEN_TTL_MS, refreshTokenTtlMs } from '../token-lifetimes';
 import { AuthSession, SafeUser } from '../types';
-import { ActiveUser, findActiveUser, limitsIdOf } from '../users';
+import {
+  ActiveUser,
+  limitsIdOf,
+  lockActiveUser,
+  lockUnchangedUser,
+} from '../users';
 
 /** Issues, rotates and revokes access and refresh tokens. */
 @Injectable()
@@ -17,13 +23,23 @@ export class TokenService {
     private readonly jwtService: JwtService,
   ) {}
 
-  /** Starts a session: a new token pair for the user. */
+  /**
+   * Starts a session: a new token pair for the user. Refuses with 401 when the
+   * email or the password changed since `user` was read: what they proved then
+   * is no longer true, and the change has ended every session.
+   */
   async createSession(
     user: ActiveUser,
     persistent: boolean,
   ): Promise<AuthSession> {
-    const tokens = await this.generateAndSaveTokens(user, persistent);
-    return { user: cleanUser(user), tokens, persistent };
+    return this.prisma.$transaction(async (tx) => {
+      const current = await lockUnchangedUser(tx, user);
+      if (!current) {
+        throw new UnauthorizedException('The account has changed');
+      }
+      const tokens = await this.generateAndSaveTokens(tx, current, persistent);
+      return { user: cleanUser(current), tokens, persistent };
+    });
   }
 
   // ==========================================
@@ -46,30 +62,27 @@ export class TokenService {
       throw new UnauthorizedException('Invalid or expired refresh token');
     }
 
-    // Revoke the old token only if it is still active, in the same query:
-    // of two parallel requests with one token, only one gets a new pair.
-    const revoked = await this.prisma.refreshToken.updateMany({
-      where: { id: matchedTokenRecord.id, revokedAt: null },
-      data: { revokedAt: now },
+    return this.prisma.$transaction(async (tx) => {
+      const user = await lockActiveUser(tx, userId);
+      if (!user) {
+        throw new UnauthorizedException('User not found');
+      }
+
+      // Revoke the old token only if it is still active, in the same query:
+      // of two parallel requests with one token, only one gets a new pair.
+      const revoked = await tx.refreshToken.updateMany({
+        where: { id: matchedTokenRecord.id, revokedAt: null },
+        data: { revokedAt: now },
+      });
+      if (revoked.count !== 1) {
+        throw new UnauthorizedException('Invalid or expired refresh token');
+      }
+
+      // Issue a new pair, keeping the "remember me" choice of the old token
+      const { persistent } = matchedTokenRecord;
+      const tokens = await this.generateAndSaveTokens(tx, user, persistent);
+      return { user: cleanUser(user), tokens, persistent };
     });
-    if (revoked.count !== 1) {
-      throw new UnauthorizedException('Invalid or expired refresh token');
-    }
-
-    const user = await findActiveUser(this.prisma, userId);
-    if (!user) {
-      throw new UnauthorizedException('User not found');
-    }
-
-    // Issue a new pair, keeping the "remember me" choice of the old token
-    const { persistent } = matchedTokenRecord;
-    const tokens = await this.generateAndSaveTokens(user, persistent);
-
-    return {
-      user: cleanUser(user),
-      tokens,
-      persistent,
-    };
   }
 
   // ==========================================
@@ -91,17 +104,6 @@ export class TokenService {
     return { success: true };
   }
 
-  /** Signs the user out everywhere. */
-  async revokeAllUserTokens(userId: string) {
-    return this.prisma.refreshToken.updateMany({
-      where: {
-        userId,
-        revokedAt: null,
-      },
-      data: { revokedAt: new Date() },
-    });
-  }
-
   /** Whether the session of a refresh token was started with "remember me". */
   async isPersistent(userId: string, refreshToken?: string): Promise<boolean> {
     if (!refreshToken) return false;
@@ -111,7 +113,11 @@ export class TokenService {
     return record?.persistent ?? false;
   }
 
-  private async generateAndSaveTokens(user: ActiveUser, persistent: boolean) {
+  private async generateAndSaveTokens(
+    tx: Prisma.TransactionClient,
+    user: ActiveUser,
+    persistent: boolean,
+  ) {
     const userId = user.id;
     // `limitsId` tells the other services whose limits the user spends
     const payload = {
@@ -143,25 +149,11 @@ export class TokenService {
     const tokenHash = hashToken(refreshToken);
     const expiresAt = new Date(Date.now() + refreshTtlMs);
 
-    await this.saveRefreshToken(userId, tokenHash, expiresAt, persistent);
+    await tx.refreshToken.create({
+      data: { userId, tokenHash, expiresAt, persistent },
+    });
 
     return { accessToken, refreshToken };
-  }
-
-  private async saveRefreshToken(
-    userId: string,
-    tokenHash: string,
-    expiresAt: Date,
-    persistent: boolean,
-  ) {
-    return this.prisma.refreshToken.create({
-      data: {
-        userId,
-        tokenHash,
-        expiresAt,
-        persistent,
-      },
-    });
   }
 }
 
