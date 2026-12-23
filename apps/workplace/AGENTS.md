@@ -19,10 +19,13 @@ holds only what is easy to break without noticing; how a feature works is in the
 - Lists of api records use `useInfiniteList` and `LoadMore`. Their items are summaries: load the whole record by id where
   it is needed, and after a change update the shown items with `update` instead of loading the list again.
 
-- Ordinary users must not notice that admin pages exist. Their components are in lazy chunks only an admin downloads
-  (`useAuth().isAdmin`): the link in the shell (`features/admin/admin-link.tsx`) and the pages (`admin-routes.tsx`). For the
-  others the routes are not declared, so `/admin/...` acts as any unknown address (`routes.spec.tsx`). The server decides
-  who sees the data; a 403 sends to the profiles. A new page goes into `ADMIN_SECTIONS` (`admin-sections.ts`).
+- Ordinary users must not notice that admin pages exist, and nothing they download may name an address or a text of them.
+  All of it is in lazy chunks only an admin downloads (`useAuth().isAdmin`): the link in the shell
+  (`features/admin/admin-link.tsx`), the pages with their routes (`admin-routes.tsx`), the texts (`features/admin/locales`,
+  read with `useAdminT`) and `AdminService` of the API client. Import none of these from the rest of the app. For the
+  others `/admin/...` acts as any unknown address (`routes.spec.tsx`). The server decides who sees the data; a 403
+  sends to the profiles. A new page goes into `ADMIN_SECTIONS` (`admin-sections.ts`).
+- Chunks are named by their hash alone (`vite.config.ts`): the main bundle lists them, and a name would tell what is inside.
 - The feedback button (`features/feedback`) sits over the bottom right corner of every page: keep controls out of it (the
   sticky bar of `profile-replace.tsx` leaves it room). `feedbackPageOf` sends the page without ids and without anything
   typed: a new query parameter goes into `SHOWN` only when it names a part of the page.
