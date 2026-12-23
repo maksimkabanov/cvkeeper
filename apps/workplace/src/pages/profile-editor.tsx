@@ -7,7 +7,6 @@ import {
   Badge,
   Button,
   Center,
-  FileButton,
   Group,
   List,
   Loader,
@@ -35,6 +34,7 @@ import {
   Save,
 } from "lucide-react";
 import { ProfileDataService } from "@repo/api-client";
+import { PickFile } from "../components/pick-file";
 import { useSaveFile } from "../features/downloads/save-file-context";
 import { SectionErrorBoundary } from "../features/error-reports/section-error-boundary";
 import { PageEditor, type PageEditorHandle } from "../features/page-editor/components/page-editor";
@@ -350,8 +350,7 @@ function ProfileEditor({ id }: { id: string }) {
       },
     });
 
-  const onImport = async (file: File | null) => {
-    if (!file) return;
+  const onImport = async (file: File) => {
     const imported = await importResume(file);
     if (!imported) return;
     imported.showReport();
@@ -546,13 +545,13 @@ function ProfileEditor({ id }: { id: string }) {
                 {tr("profileEditor.allSaved")}
               </Badge>
             )}
-            <FileButton onChange={onImport} accept="application/json,.json">
+            <PickFile onPick={onImport} accept="application/json,.json">
               {(props) => (
                 <Button {...props} variant="default" size="sm" leftSection={<FileUp size={15} />} visibleFrom="sm">
                   {tr("profiles.import")}
                 </Button>
               )}
-            </FileButton>
+            </PickFile>
             <Button variant="default" size="sm" leftSection={<Download size={15} />} onClick={onExport} visibleFrom="sm">
               {tr("profiles.export")}
             </Button>
@@ -563,13 +562,13 @@ function ProfileEditor({ id }: { id: string }) {
                 </ActionIcon>
               </Menu.Target>
               <Menu.Dropdown>
-                <FileButton onChange={onImport} accept="application/json,.json">
+                <PickFile onPick={onImport} accept="application/json,.json">
                   {(props) => (
                     <Menu.Item {...props} leftSection={<FileUp size={14} />} hiddenFrom="sm">
                       {tr("profiles.import")}
                     </Menu.Item>
                   )}
-                </FileButton>
+                </PickFile>
                 <Menu.Item leftSection={<Download size={14} />} onClick={onExport} hiddenFrom="sm">
                   {tr("profiles.export")}
                 </Menu.Item>

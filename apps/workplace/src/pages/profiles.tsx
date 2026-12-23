@@ -7,7 +7,6 @@ import {
   Button,
   Card,
   Center,
-  FileButton,
   Group,
   Loader,
   Menu,
@@ -33,6 +32,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { ProfileDataService } from "@repo/api-client";
+import { PickFile } from "../components/pick-file";
 import { usePageTitle } from "../features/page-title/use-page-title";
 import { useSaveFile } from "../features/downloads/save-file-context";
 import { profileLimitOf } from "../features/profile-data/api";
@@ -248,8 +248,7 @@ export function ProfilesPage() {
     if (names) await create(names);
   };
 
-  const onImport = async (file: File | null) => {
-    if (!file) return;
+  const onImport = async (file: File) => {
     const imported = await importResume(file);
     if (!imported) return;
     const names = await askNames({
@@ -391,13 +390,13 @@ export function ProfilesPage() {
                 {pdf.action.label}
               </Button>
             )}
-            <FileButton onChange={onImport} accept="application/json,.json">
+            <PickFile onPick={onImport} accept="application/json,.json">
               {(props) => (
                 <Button {...props} variant="default" leftSection={<FileUp size={16} />}>
                   {tr("profiles.import")}
                 </Button>
               )}
-            </FileButton>
+            </PickFile>
             <Button leftSection={<Plus size={16} />} onClick={onNew}>
               {tr("workplace.profiles.new")}
             </Button>
@@ -428,7 +427,7 @@ export function ProfilesPage() {
                 text={tr("profiles.start.blank.text")}
                 onClick={() => void onNew()}
               />
-              <FileButton onChange={onImport} accept="application/json,.json">
+              <PickFile onPick={onImport} accept="application/json,.json">
                 {(props) => (
                   <StartOption
                     {...props}
@@ -437,7 +436,7 @@ export function ProfilesPage() {
                     text={tr("profiles.start.json.text")}
                   />
                 )}
-              </FileButton>
+              </PickFile>
               {pdf.action && (
                 <StartOption
                   icon={pdf.action.icon}
