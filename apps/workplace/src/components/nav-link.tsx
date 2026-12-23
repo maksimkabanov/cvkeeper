@@ -8,7 +8,7 @@ type NavLinkProps = {
   icon: LucideIcon;
 };
 
-/** An item of the menu: the icon above the text on phones, beside it on wider screens. */
+/** An item of the menu: in the middle of its half of the row on phones, one below the other on wider screens. */
 export function NavLink({ to, label, icon: Icon }: NavLinkProps) {
   const isActive = useLocation().pathname.startsWith(to);
 
@@ -17,7 +17,7 @@ export function NavLink({ to, label, icon: Icon }: NavLinkProps) {
       to={to}
       aria-current={isActive ? "page" : undefined}
       className={cn(
-        "flex min-w-0 flex-col items-center gap-1 rounded-lg px-1 py-1.5 text-xs transition-colors md:flex-row md:gap-2 md:px-3 md:py-2 md:text-sm",
+        "flex min-w-0 items-center gap-2 rounded-lg px-3 py-2 text-sm transition-colors max-md:justify-center",
         isActive
           ? "bg-primary text-primary-foreground"
           : "text-muted-foreground hover:bg-muted hover:text-foreground",

@@ -101,7 +101,12 @@ function ProfileCard({
         <SharedMark profileId={profile.id} />
         <Menu position="bottom-end" withinPortal shadow="md">
           <Menu.Target>
-            <ActionIcon variant="subtle" color="gray" aria-label={tr("profiles.actions")}>
+            <ActionIcon
+              variant="subtle"
+              color="gray"
+              aria-label={tr("profiles.actions")}
+              className="pointer-coarse:-m-1.5 pointer-coarse:size-10"
+            >
               <MoreHorizontal size={18} />
             </ActionIcon>
           </Menu.Target>

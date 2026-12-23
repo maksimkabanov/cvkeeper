@@ -12,9 +12,11 @@ import {
   Title,
 } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
+import { LogOut } from "lucide-react";
 import { AuthService } from "@repo/api-client";
 import { LanguageSelector } from "@repo/ui/components/language-selector";
 import { useAuth } from "../components/auth-guard";
+import { useSignOut } from "../components/use-sign-out";
 import { AccountEmailField } from "../features/account/account-email-field";
 import { ChangeEmailForm } from "../features/account/change-email-form";
 import { usePlanOffer } from "../features/plans/offer-context";
@@ -45,6 +47,7 @@ export function AccountPage() {
   const { tr } = useProfileT();
   usePageTitle(tr("account.title"));
   const { offerPlans } = usePlanOffer();
+  const signOut = useSignOut();
   const [me, setMe] = useState<Me>();
   const [confirming, setConfirming] = useState(false);
   const [warns, setWarns] = useState(() => preferenceOf("warnAboutReaders"));
@@ -59,7 +62,18 @@ export function AccountPage() {
   return (
     <Stack gap="lg" maw={640}>
       <div>
-        <Title order={2}>{tr("account.title")}</Title>
+        <Group justify="space-between" wrap="nowrap">
+          <Title order={2}>{tr("account.title")}</Title>
+          {/* Wider screens have it in the menu */}
+          <Button
+            variant="default"
+            leftSection={<LogOut size={16} />}
+            onClick={() => void signOut()}
+            className="shrink-0 md:hidden"
+          >
+            {tr("workplace.logout")}
+          </Button>
+        </Group>
         {me && (
           <Text c="dimmed" mt={4} className="break-words">
             {me.name} · {me.email}

@@ -10,10 +10,11 @@ import {
 import { AuthGuard, useAuth } from "./auth-guard";
 import { NavLink } from "./nav-link";
 import { SideLink } from "./side-link";
+import { useSignOut } from "./use-sign-out";
+import { useMatch } from "react-router-dom";
 import { useTranslation } from "@repo/i18n";
 import { APP_VERSION } from "../app-version";
 import { FeedbackButton } from "../features/feedback/feedback-button";
-import { mayLeave } from "../features/unsaved/ask-to-leave";
 import { homeAddress } from "../language";
 
 /**
@@ -41,34 +42,21 @@ export function WorkplaceShell({ children }: WorkplaceShellProps) {
   );
 }
 
-function LogoutButton({
-  className,
-  iconOnly = false,
-}: {
-  className?: string;
-  /** Only the icon, for the narrow top bar of phones. */
-  iconOnly?: boolean;
-}) {
+function LogoutButton({ className }: { className?: string }) {
   const { t } = useTranslation();
-  const { logout } = useAuth();
-  const label = t("workplace.logout", "Sign out");
-  const signOut = async () => {
-    if (await mayLeave(t)) await logout();
-  };
+  const signOut = useSignOut();
 
   return (
     <button
       type="button"
       onClick={() => void signOut()}
-      aria-label={iconOnly ? label : undefined}
-      title={iconOnly ? label : undefined}
       className={cn(
         "flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground cursor-pointer",
         className,
       )}
     >
       <LogOut className="size-4" />
-      {!iconOnly && label}
+      {t("workplace.logout", "Sign out")}
     </button>
   );
 }
@@ -90,6 +78,9 @@ function AccountLink({ className, iconOnly }: { className?: string; iconOnly?: b
 function WorkplaceLayout({ children }: WorkplaceShellProps) {
   const { t, locale } = useTranslation();
   const { isAdmin } = useAuth();
+  // A profile has a way back of its own, and on a phone its fields need the room
+  const profile = useMatch("/profiles/:id");
+  const inEditor = profile !== null && profile.params.id !== "replace";
 
   const navItems = [
     {
@@ -117,7 +108,7 @@ function WorkplaceLayout({ children }: WorkplaceShellProps) {
               {t("meta.siteName", "CVKeeper")}
             </span>
           </a>
-          {/* Phones: these share the logo's row. The admin link comes first, so nothing moves when it appears */}
+          {/* Phones: these share the logo's row; signing out is on the account page. The admin link comes first, so nothing moves when it appears */}
           <div className="ml-auto flex items-center gap-1 md:hidden">
             {isAdmin && (
               <Suspense fallback={null}>
@@ -125,12 +116,11 @@ function WorkplaceLayout({ children }: WorkplaceShellProps) {
               </Suspense>
             )}
             <AccountLink iconOnly className="px-2" />
-            <LogoutButton iconOnly className="px-2" />
           </div>
         </div>
 
         {/* Phones: the two sections side by side; wider screens: a column */}
-        <nav className="grid grid-cols-2 gap-1 p-2 md:flex md:flex-col">
+        <nav className={cn("grid grid-cols-2 gap-1 p-2 md:flex md:flex-col", inEditor && "max-md:hidden")}>
           {navItems.map((item) => (
             <NavLink key={item.route} to={item.route} label={item.label} icon={item.icon} />
           ))}
