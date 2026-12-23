@@ -757,7 +757,7 @@
             "description": "Invalid body, an unknown template, or profile data of another user"
           },
           "403": {
-            "description": "The user has as many links as they may have",
+            "description": "The user has as many links as they may have, or an admin has stopped them from sharing (`code` is `SHARING_BLOCKED`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -2957,11 +2957,16 @@
             "type": "string",
             "nullable": true,
             "description": "Pass as `cursor` for the next page; null on the last page"
+          },
+          "blocked": {
+            "type": "boolean",
+            "description": "Whether an admin has stopped the user from sharing: the links open for nobody"
           }
         },
         "required": [
           "items",
-          "nextCursor"
+          "nextCursor",
+          "blocked"
         ]
       },
       "UpdateResumeLinkDto": {

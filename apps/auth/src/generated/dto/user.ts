@@ -32,6 +32,9 @@ export class User {
   @ApiProperty({ enum: Role, enumName: 'Role' })
   role: Role = Role.USER;
 
+  @ApiPropertyOptional({ type: Date })
+  sharingBlockedAt?: Date;
+
   @ApiProperty({ type: Date })
   createdAt: Date;
 

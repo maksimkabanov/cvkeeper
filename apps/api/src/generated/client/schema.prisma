@@ -23,9 +23,12 @@ generator prismaClassGenerator {
 /// account by up to 15 minutes, and `deletedAt` keeps it from storing data.
 model User {
   /// The id issued by the auth service.
-  id        String    @id
-  createdAt DateTime  @default(now())
-  deletedAt DateTime?
+  id               String    @id
+  createdAt        DateTime  @default(now())
+  deletedAt        DateTime?
+  /// When an admin stopped the user from sharing resumes: their links open for
+  /// nobody and new ones are refused.
+  sharingBlockedAt DateTime?
 
   profileData ProfileData[]
   resumes     Resume[]

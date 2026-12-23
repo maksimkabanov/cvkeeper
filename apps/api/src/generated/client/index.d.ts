@@ -1605,18 +1605,21 @@ export namespace Prisma {
     id: string | null
     createdAt: Date | null
     deletedAt: Date | null
+    sharingBlockedAt: Date | null
   }
 
   export type UserMaxAggregateOutputType = {
     id: string | null
     createdAt: Date | null
     deletedAt: Date | null
+    sharingBlockedAt: Date | null
   }
 
   export type UserCountAggregateOutputType = {
     id: number
     createdAt: number
     deletedAt: number
+    sharingBlockedAt: number
     _all: number
   }
 
@@ -1625,18 +1628,21 @@ export namespace Prisma {
     id?: true
     createdAt?: true
     deletedAt?: true
+    sharingBlockedAt?: true
   }
 
   export type UserMaxAggregateInputType = {
     id?: true
     createdAt?: true
     deletedAt?: true
+    sharingBlockedAt?: true
   }
 
   export type UserCountAggregateInputType = {
     id?: true
     createdAt?: true
     deletedAt?: true
+    sharingBlockedAt?: true
     _all?: true
   }
 
@@ -1716,6 +1722,7 @@ export namespace Prisma {
     id: string
     createdAt: Date
     deletedAt: Date | null
+    sharingBlockedAt: Date | null
     _count: UserCountAggregateOutputType | null
     _min: UserMinAggregateOutputType | null
     _max: UserMaxAggregateOutputType | null
@@ -1739,6 +1746,7 @@ export namespace Prisma {
     id?: boolean
     createdAt?: boolean
     deletedAt?: boolean
+    sharingBlockedAt?: boolean
     profileData?: boolean | User$profileDataArgs<ExtArgs>
     resumes?: boolean | User$resumesArgs<ExtArgs>
     jobs?: boolean | User$jobsArgs<ExtArgs>
@@ -1751,21 +1759,24 @@ export namespace Prisma {
     id?: boolean
     createdAt?: boolean
     deletedAt?: boolean
+    sharingBlockedAt?: boolean
   }, ExtArgs["result"]["user"]>
 
   export type UserSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
     createdAt?: boolean
     deletedAt?: boolean
+    sharingBlockedAt?: boolean
   }, ExtArgs["result"]["user"]>
 
   export type UserSelectScalar = {
     id?: boolean
     createdAt?: boolean
     deletedAt?: boolean
+    sharingBlockedAt?: boolean
   }
 
-  export type UserOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "createdAt" | "deletedAt", ExtArgs["result"]["user"]>
+  export type UserOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "createdAt" | "deletedAt" | "sharingBlockedAt", ExtArgs["result"]["user"]>
   export type UserInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     profileData?: boolean | User$profileDataArgs<ExtArgs>
     resumes?: boolean | User$resumesArgs<ExtArgs>
@@ -1793,6 +1804,11 @@ export namespace Prisma {
       id: string
       createdAt: Date
       deletedAt: Date | null
+      /**
+       * When an admin stopped the user from sharing resumes: their links open for
+       * nobody and new ones are refused.
+       */
+      sharingBlockedAt: Date | null
     }, ExtArgs["result"]["user"]>
     composites: {}
   }
@@ -2224,6 +2240,7 @@ export namespace Prisma {
     readonly id: FieldRef<"User", 'String'>
     readonly createdAt: FieldRef<"User", 'DateTime'>
     readonly deletedAt: FieldRef<"User", 'DateTime'>
+    readonly sharingBlockedAt: FieldRef<"User", 'DateTime'>
   }
     
 
@@ -9542,7 +9559,8 @@ export namespace Prisma {
   export const UserScalarFieldEnum: {
     id: 'id',
     createdAt: 'createdAt',
-    deletedAt: 'deletedAt'
+    deletedAt: 'deletedAt',
+    sharingBlockedAt: 'sharingBlockedAt'
   };
 
   export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
@@ -9824,6 +9842,7 @@ export namespace Prisma {
     id?: StringFilter<"User"> | string
     createdAt?: DateTimeFilter<"User"> | Date | string
     deletedAt?: DateTimeNullableFilter<"User"> | Date | string | null
+    sharingBlockedAt?: DateTimeNullableFilter<"User"> | Date | string | null
     profileData?: ProfileDataListRelationFilter
     resumes?: ResumeListRelationFilter
     jobs?: JobListRelationFilter
@@ -9835,6 +9854,7 @@ export namespace Prisma {
     id?: SortOrder
     createdAt?: SortOrder
     deletedAt?: SortOrderInput | SortOrder
+    sharingBlockedAt?: SortOrderInput | SortOrder
     profileData?: ProfileDataOrderByRelationAggregateInput
     resumes?: ResumeOrderByRelationAggregateInput
     jobs?: JobOrderByRelationAggregateInput
@@ -9849,6 +9869,7 @@ export namespace Prisma {
     NOT?: UserWhereInput | UserWhereInput[]
     createdAt?: DateTimeFilter<"User"> | Date | string
     deletedAt?: DateTimeNullableFilter<"User"> | Date | string | null
+    sharingBlockedAt?: DateTimeNullableFilter<"User"> | Date | string | null
     profileData?: ProfileDataListRelationFilter
     resumes?: ResumeListRelationFilter
     jobs?: JobListRelationFilter
@@ -9860,6 +9881,7 @@ export namespace Prisma {
     id?: SortOrder
     createdAt?: SortOrder
     deletedAt?: SortOrderInput | SortOrder
+    sharingBlockedAt?: SortOrderInput | SortOrder
     _count?: UserCountOrderByAggregateInput
     _max?: UserMaxOrderByAggregateInput
     _min?: UserMinOrderByAggregateInput
@@ -9872,6 +9894,7 @@ export namespace Prisma {
     id?: StringWithAggregatesFilter<"User"> | string
     createdAt?: DateTimeWithAggregatesFilter<"User"> | Date | string
     deletedAt?: DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
+    sharingBlockedAt?: DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
   }
 
   export type UserPreferencesWhereInput = {
@@ -10327,6 +10350,7 @@ export namespace Prisma {
     id: string
     createdAt?: Date | string
     deletedAt?: Date | string | null
+    sharingBlockedAt?: Date | string | null
     profileData?: ProfileDataCreateNestedManyWithoutCreatedByInput
     resumes?: ResumeCreateNestedManyWithoutCreatedByInput
     jobs?: JobCreateNestedManyWithoutCreatedByInput
@@ -10338,6 +10362,7 @@ export namespace Prisma {
     id: string
     createdAt?: Date | string
     deletedAt?: Date | string | null
+    sharingBlockedAt?: Date | string | null
     profileData?: ProfileDataUncheckedCreateNestedManyWithoutCreatedByInput
     resumes?: ResumeUncheckedCreateNestedManyWithoutCreatedByInput
     jobs?: JobUncheckedCreateNestedManyWithoutCreatedByInput
@@ -10349,6 +10374,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    sharingBlockedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     profileData?: ProfileDataUpdateManyWithoutCreatedByNestedInput
     resumes?: ResumeUpdateManyWithoutCreatedByNestedInput
     jobs?: JobUpdateManyWithoutCreatedByNestedInput
@@ -10360,6 +10386,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    sharingBlockedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     profileData?: ProfileDataUncheckedUpdateManyWithoutCreatedByNestedInput
     resumes?: ResumeUncheckedUpdateManyWithoutCreatedByNestedInput
     jobs?: JobUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -10371,18 +10398,21 @@ export namespace Prisma {
     id: string
     createdAt?: Date | string
     deletedAt?: Date | string | null
+    sharingBlockedAt?: Date | string | null
   }
 
   export type UserUpdateManyMutationInput = {
     id?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    sharingBlockedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
   export type UserUncheckedUpdateManyInput = {
     id?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    sharingBlockedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
   export type UserPreferencesCreateInput = {
@@ -10960,18 +10990,21 @@ export namespace Prisma {
     id?: SortOrder
     createdAt?: SortOrder
     deletedAt?: SortOrder
+    sharingBlockedAt?: SortOrder
   }
 
   export type UserMaxOrderByAggregateInput = {
     id?: SortOrder
     createdAt?: SortOrder
     deletedAt?: SortOrder
+    sharingBlockedAt?: SortOrder
   }
 
   export type UserMinOrderByAggregateInput = {
     id?: SortOrder
     createdAt?: SortOrder
     deletedAt?: SortOrder
+    sharingBlockedAt?: SortOrder
   }
 
   export type StringWithAggregatesFilter<$PrismaModel = never> = {
@@ -12504,6 +12537,7 @@ export namespace Prisma {
     id: string
     createdAt?: Date | string
     deletedAt?: Date | string | null
+    sharingBlockedAt?: Date | string | null
     profileData?: ProfileDataCreateNestedManyWithoutCreatedByInput
     resumes?: ResumeCreateNestedManyWithoutCreatedByInput
     jobs?: JobCreateNestedManyWithoutCreatedByInput
@@ -12514,6 +12548,7 @@ export namespace Prisma {
     id: string
     createdAt?: Date | string
     deletedAt?: Date | string | null
+    sharingBlockedAt?: Date | string | null
     profileData?: ProfileDataUncheckedCreateNestedManyWithoutCreatedByInput
     resumes?: ResumeUncheckedCreateNestedManyWithoutCreatedByInput
     jobs?: JobUncheckedCreateNestedManyWithoutCreatedByInput
@@ -12540,6 +12575,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    sharingBlockedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     profileData?: ProfileDataUpdateManyWithoutCreatedByNestedInput
     resumes?: ResumeUpdateManyWithoutCreatedByNestedInput
     jobs?: JobUpdateManyWithoutCreatedByNestedInput
@@ -12550,6 +12586,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    sharingBlockedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     profileData?: ProfileDataUncheckedUpdateManyWithoutCreatedByNestedInput
     resumes?: ResumeUncheckedUpdateManyWithoutCreatedByNestedInput
     jobs?: JobUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -12560,6 +12597,7 @@ export namespace Prisma {
     id: string
     createdAt?: Date | string
     deletedAt?: Date | string | null
+    sharingBlockedAt?: Date | string | null
     resumes?: ResumeCreateNestedManyWithoutCreatedByInput
     jobs?: JobCreateNestedManyWithoutCreatedByInput
     preferences?: UserPreferencesCreateNestedOneWithoutUserInput
@@ -12570,6 +12608,7 @@ export namespace Prisma {
     id: string
     createdAt?: Date | string
     deletedAt?: Date | string | null
+    sharingBlockedAt?: Date | string | null
     resumes?: ResumeUncheckedCreateNestedManyWithoutCreatedByInput
     jobs?: JobUncheckedCreateNestedManyWithoutCreatedByInput
     preferences?: UserPreferencesUncheckedCreateNestedOneWithoutUserInput
@@ -12664,6 +12703,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    sharingBlockedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     resumes?: ResumeUpdateManyWithoutCreatedByNestedInput
     jobs?: JobUpdateManyWithoutCreatedByNestedInput
     preferences?: UserPreferencesUpdateOneWithoutUserNestedInput
@@ -12674,6 +12714,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    sharingBlockedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     resumes?: ResumeUncheckedUpdateManyWithoutCreatedByNestedInput
     jobs?: JobUncheckedUpdateManyWithoutCreatedByNestedInput
     preferences?: UserPreferencesUncheckedUpdateOneWithoutUserNestedInput
@@ -12716,6 +12757,7 @@ export namespace Prisma {
     id: string
     createdAt?: Date | string
     deletedAt?: Date | string | null
+    sharingBlockedAt?: Date | string | null
     profileData?: ProfileDataCreateNestedManyWithoutCreatedByInput
     jobs?: JobCreateNestedManyWithoutCreatedByInput
     preferences?: UserPreferencesCreateNestedOneWithoutUserInput
@@ -12726,6 +12768,7 @@ export namespace Prisma {
     id: string
     createdAt?: Date | string
     deletedAt?: Date | string | null
+    sharingBlockedAt?: Date | string | null
     profileData?: ProfileDataUncheckedCreateNestedManyWithoutCreatedByInput
     jobs?: JobUncheckedCreateNestedManyWithoutCreatedByInput
     preferences?: UserPreferencesUncheckedCreateNestedOneWithoutUserInput
@@ -12779,6 +12822,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    sharingBlockedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     profileData?: ProfileDataUpdateManyWithoutCreatedByNestedInput
     jobs?: JobUpdateManyWithoutCreatedByNestedInput
     preferences?: UserPreferencesUpdateOneWithoutUserNestedInput
@@ -12789,6 +12833,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    sharingBlockedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     profileData?: ProfileDataUncheckedUpdateManyWithoutCreatedByNestedInput
     jobs?: JobUncheckedUpdateManyWithoutCreatedByNestedInput
     preferences?: UserPreferencesUncheckedUpdateOneWithoutUserNestedInput
@@ -12832,6 +12877,7 @@ export namespace Prisma {
     id: string
     createdAt?: Date | string
     deletedAt?: Date | string | null
+    sharingBlockedAt?: Date | string | null
     profileData?: ProfileDataCreateNestedManyWithoutCreatedByInput
     resumes?: ResumeCreateNestedManyWithoutCreatedByInput
     jobs?: JobCreateNestedManyWithoutCreatedByInput
@@ -12842,6 +12888,7 @@ export namespace Prisma {
     id: string
     createdAt?: Date | string
     deletedAt?: Date | string | null
+    sharingBlockedAt?: Date | string | null
     profileData?: ProfileDataUncheckedCreateNestedManyWithoutCreatedByInput
     resumes?: ResumeUncheckedCreateNestedManyWithoutCreatedByInput
     jobs?: JobUncheckedCreateNestedManyWithoutCreatedByInput
@@ -12895,6 +12942,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    sharingBlockedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     profileData?: ProfileDataUpdateManyWithoutCreatedByNestedInput
     resumes?: ResumeUpdateManyWithoutCreatedByNestedInput
     jobs?: JobUpdateManyWithoutCreatedByNestedInput
@@ -12905,6 +12953,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    sharingBlockedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     profileData?: ProfileDataUncheckedUpdateManyWithoutCreatedByNestedInput
     resumes?: ResumeUncheckedUpdateManyWithoutCreatedByNestedInput
     jobs?: JobUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -12948,6 +12997,7 @@ export namespace Prisma {
     id: string
     createdAt?: Date | string
     deletedAt?: Date | string | null
+    sharingBlockedAt?: Date | string | null
     profileData?: ProfileDataCreateNestedManyWithoutCreatedByInput
     resumes?: ResumeCreateNestedManyWithoutCreatedByInput
     preferences?: UserPreferencesCreateNestedOneWithoutUserInput
@@ -12958,6 +13008,7 @@ export namespace Prisma {
     id: string
     createdAt?: Date | string
     deletedAt?: Date | string | null
+    sharingBlockedAt?: Date | string | null
     profileData?: ProfileDataUncheckedCreateNestedManyWithoutCreatedByInput
     resumes?: ResumeUncheckedCreateNestedManyWithoutCreatedByInput
     preferences?: UserPreferencesUncheckedCreateNestedOneWithoutUserInput
@@ -12984,6 +13035,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    sharingBlockedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     profileData?: ProfileDataUpdateManyWithoutCreatedByNestedInput
     resumes?: ResumeUpdateManyWithoutCreatedByNestedInput
     preferences?: UserPreferencesUpdateOneWithoutUserNestedInput
@@ -12994,6 +13046,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    sharingBlockedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     profileData?: ProfileDataUncheckedUpdateManyWithoutCreatedByNestedInput
     resumes?: ResumeUncheckedUpdateManyWithoutCreatedByNestedInput
     preferences?: UserPreferencesUncheckedUpdateOneWithoutUserNestedInput

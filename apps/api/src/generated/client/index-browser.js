@@ -123,7 +123,8 @@ exports.Prisma.TransactionIsolationLevel = makeStrictEnum({
 exports.Prisma.UserScalarFieldEnum = {
   id: 'id',
   createdAt: 'createdAt',
-  deletedAt: 'deletedAt'
+  deletedAt: 'deletedAt',
+  sharingBlockedAt: 'sharingBlockedAt'
 };
 
 exports.Prisma.UserPreferencesScalarFieldEnum = {
