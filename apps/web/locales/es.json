@@ -554,7 +554,7 @@
         "title": "Cookies",
         "paragraphs": [
           "Solo usamos las cookies que el sitio necesita, por eso no hay aviso de consentimiento. No hay analítica ni seguimiento.",
-          "La aplicación también recuerda su idioma en la pestaña del navegador, no en una cookie, hasta que cierras la pestaña. Cuando abres un currículum compartido, la pestaña también guarda un número aleatorio que conserva tu turno; se borra al abrirse el currículum."
+          "La aplicación también recuerda su idioma en la pestaña del navegador, no en una cookie, hasta que cierras la pestaña. Cuando abres un currículum compartido, la pestaña también guarda un número aleatorio que conserva tu turno; se borra al abrirse el currículum. Mientras se crea un PDF, guarda el número y el nombre de archivo de esa impresión."
         ],
         "items": [
           "access_token y refresh_token mantienen tu sesión: hasta que cierras el navegador o, con «Recordarme», hasta 400 días.",
