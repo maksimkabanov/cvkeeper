@@ -11,12 +11,20 @@ import cookieParser from 'cookie-parser';
 export const REQUEST_BODY_LIMIT = '1mb';
 
 /**
+ * Proxies whose `X-Forwarded-For` is believed, as in `auth`: the gateway, on
+ * the same host or in a private network. Then `req.ip`, which the limit of the
+ * public route counts by, is the reader's address.
+ */
+export const TRUSTED_PROXIES = 'loopback, linklocal, uniquelocal';
+
+/**
  * App-wide HTTP setup shared by `main.ts` and tests, so tests exercise the
  * same pipeline as production.
  */
 export function configureApp(
   app: NestExpressApplication,
 ): NestExpressApplication {
+  app.set('trust proxy', TRUSTED_PROXIES);
   app.useBodyParser('json', { limit: REQUEST_BODY_LIMIT });
 
   // The auth service sets the access token as an `access_token` cookie;

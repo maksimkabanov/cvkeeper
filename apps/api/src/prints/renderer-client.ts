@@ -6,6 +6,9 @@ import {
 import { getRendererKey } from '@repo/common-auth';
 import { reportError } from '@repo/error-reporting';
 
+/** Longest wait for a page: it is made in milliseconds, a reader waits for it. */
+const PAGE_TIMEOUT_MS = 10_000;
+
 /**
  * Longest wait for a PDF: its turn in the renderer, where the two containers
  * of a deploy may meet, and the print itself (at most 20 s). Below the lease of
@@ -19,7 +22,7 @@ export type PrintedPdf = {
   disposition: string;
 };
 
-/** The renderer answered, but not with a PDF. */
+/** The renderer answered, but not with what it was asked for. */
 export class RendererRefusal extends Error {
   constructor(readonly status: number) {
     super(`renderer answered ${status}`);
@@ -59,15 +62,47 @@ export class RendererClient {
 
   /** Prints a request as the queue stores it: JSON, which the renderer checks. */
   async print(request: Uint8Array): Promise<PrintedPdf> {
+    return this.ask(
+      'pdf',
+      Buffer.from(request),
+      PRINT_TIMEOUT_MS,
+      async (response) => ({
+        pdf: Buffer.from(await response.arrayBuffer()),
+        disposition:
+          response.headers.get('content-disposition') ?? 'attachment',
+      }),
+    );
+  }
+
+  /** The HTML page of a shared resume, for a reader `api` has let in. */
+  async sharedPage(request: {
+    templateId: string;
+    settings: unknown;
+    data: unknown;
+  }): Promise<string> {
+    return this.ask(
+      'shared',
+      JSON.stringify(request),
+      PAGE_TIMEOUT_MS,
+      (response) => response.text(),
+    );
+  }
+
+  private async ask<T>(
+    route: 'pdf' | 'shared',
+    body: Buffer<ArrayBuffer> | string,
+    timeout: number,
+    read: (response: Response) => Promise<T>,
+  ): Promise<T> {
     try {
-      const response = await fetch(`${this.rendererUrl}/api/render/pdf`, {
+      const response = await fetch(`${this.rendererUrl}/api/render/${route}`, {
         method: 'POST',
         headers: {
           Authorization: `Bearer ${this.key}`,
           'Content-Type': 'application/json',
         },
-        body: Buffer.from(request),
-        signal: AbortSignal.timeout(PRINT_TIMEOUT_MS),
+        body,
+        signal: AbortSignal.timeout(timeout),
       });
       if (!response.ok) {
         await response.body?.cancel();
@@ -78,11 +113,7 @@ export class RendererClient {
         }
         throw refusal;
       }
-      return {
-        pdf: Buffer.from(await response.arrayBuffer()),
-        disposition:
-          response.headers.get('content-disposition') ?? 'attachment',
-      };
+      return await read(response);
     } catch (error) {
       if (error instanceof RendererRefusal) throw error;
       reportError(error, { operation: 'ask-renderer' });

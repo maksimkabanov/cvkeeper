@@ -11,5 +11,6 @@ import { RendererClient } from './renderer-client';
   imports: [EntitlementsModule, UsersModule],
   controllers: [PrintsController],
   providers: [PrintsService, PrintQueue, PrintWorker, RendererClient],
+  exports: [RendererClient],
 })
 export class PrintsModule {}

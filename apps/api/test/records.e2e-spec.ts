@@ -1,13 +1,17 @@
 import {
   BadRequestException,
   ConflictException,
+  NotFoundException,
   UnauthorizedException,
 } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { EntitlementsModule } from '../src/entitlements/entitlements.module';
+import { FREE_PLAN } from '../src/entitlements/plans';
 import { PrismaModule } from '../src/prisma.module';
 import { PrismaService } from '../src/prisma.service';
+import { RendererClient, RendererRefusal } from '../src/prints/renderer-client';
 import { ProfileDataService } from '../src/profile-data/profile-data.service';
+import { ResumeLinksService } from '../src/resume-links/resume-links.service';
 import { ResumesService } from '../src/resumes/resumes.service';
 import { UsersModule } from '../src/users/users.module';
 import { UsersService } from '../src/users/users.service';
@@ -22,6 +26,7 @@ describe('records of a user (e2e)', () => {
   let profiles: ProfileDataService;
   let resumes: ResumesService;
   let users: UsersService;
+  let links: ResumeLinksService;
 
   const addProfile = (owner = userId) =>
     profiles.create(owner, { title: 'CV', content: {} });
@@ -34,10 +39,22 @@ describe('records of a user (e2e)', () => {
     });
   };
 
+  const addLink = async (owner = userId) => {
+    const { id } = await addProfile(owner);
+    return links.create(owner, { profileDataId: id, templateId: 'classic' });
+  };
+
+  const sharedPage = jest.fn(() => Promise.resolve('<html>'));
+
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({
       imports: [PrismaModule, EntitlementsModule, UsersModule],
-      providers: [ProfileDataService, ResumesService],
+      providers: [
+        ProfileDataService,
+        ResumesService,
+        ResumeLinksService,
+        { provide: RendererClient, useValue: { sharedPage } },
+      ],
     }).compile();
     await moduleRef.init();
     close = () => moduleRef.close();
@@ -45,6 +62,7 @@ describe('records of a user (e2e)', () => {
     profiles = moduleRef.get(ProfileDataService);
     resumes = moduleRef.get(ResumesService);
     users = moduleRef.get(UsersService);
+    links = moduleRef.get(ResumeLinksService);
   });
 
   beforeEach(() => {
@@ -56,6 +74,7 @@ describe('records of a user (e2e)', () => {
   afterAll(async () => {
     const createdById = { startsWith: run };
     await prisma.resume.deleteMany({ where: { createdById } });
+    await prisma.resumeLink.deleteMany({ where: { createdById } });
     await prisma.profileData.deleteMany({ where: { createdById } });
     await prisma.job.deleteMany({ where: { createdById } });
     await prisma.userPreferences.deleteMany({ where: { userId: createdById } });
@@ -140,11 +159,151 @@ describe('records of a user (e2e)', () => {
     });
   });
 
+  describe('links to resumes', () => {
+    const contentOf = async (id: string) =>
+      (await prisma.resumeLink.findUniqueOrThrow({ where: { id } })).content;
+
+    it('shows readers an edit only once it is published, at the same address', async () => {
+      const { id, code, profileDataId } = await addLink();
+      const edited = { basics: { name: 'Jane' } };
+
+      await profiles.update(profileDataId, userId, { content: edited });
+      await expect(contentOf(id)).resolves.toEqual({});
+      const { items } = await links.findPage(userId, {});
+      expect(items).toMatchObject([{ id, outdated: true }]);
+
+      await expect(links.publish(id, userId)).resolves.toMatchObject({
+        code,
+        outdated: false,
+      });
+      await expect(contentOf(id)).resolves.toEqual(edited);
+    });
+
+    it('is not outdated by a new private title of the profile', async () => {
+      const { profileDataId } = await addLink();
+
+      await profiles.update(profileDataId, userId, { title: 'For Acme' });
+
+      const { items } = await links.findPage(userId, {});
+      expect(items).toMatchObject([
+        { outdated: false, profileDataTitle: 'For Acme' },
+      ]);
+    });
+
+    it('hides the phone and the references unless told otherwise', async () => {
+      const link = await addLink();
+      expect(link).toMatchObject({
+        access: 'ANYONE',
+        hidden: ['phone', 'references'],
+      });
+
+      await expect(
+        links.update(link.id, userId, { access: 'SIGNED_IN', hidden: [] }),
+      ).resolves.toMatchObject({
+        access: 'SIGNED_IN',
+        hidden: [],
+        templateId: 'classic',
+      });
+    });
+
+    it('keeps the limit when links are made at the same moment', async () => {
+      const { id: profileDataId } = await addProfile();
+
+      const made = await Promise.allSettled(
+        Array.from({ length: FREE_PLAN.links + 3 }, () =>
+          links.create(userId, { profileDataId, templateId: 'classic' }),
+        ),
+      );
+
+      expect(made.filter(({ status }) => status === 'fulfilled')).toHaveLength(
+        FREE_PLAN.links,
+      );
+    });
+
+    it('closes the links of a deleted profile', async () => {
+      const { id, profileDataId } = await addLink();
+
+      await profiles.remove(profileDataId, userId);
+
+      await expect(
+        prisma.resumeLink.findUnique({ where: { id } }),
+      ).resolves.toBeNull();
+    });
+
+    it('publishes the profile as it is when the copy is written', async () => {
+      const { id, profileDataId } = await addLink();
+      const latest = { basics: { name: 'Latest' } };
+      let publishing: Promise<unknown> | undefined;
+
+      await prisma.$transaction(async (tx) => {
+        // Another publishing of the same link is about to end
+        await tx.resumeLink.update({ where: { id }, data: { hidden: [] } });
+        publishing = links.publish(id, userId);
+        await new Promise((resolve) => setTimeout(resolve, 300));
+        await profiles.update(profileDataId, userId, { content: latest });
+      });
+      await publishing;
+
+      await expect(contentOf(id)).resolves.toEqual(latest);
+    });
+
+    it('answers 400 when the profile is deleted at the same moment', async () => {
+      const { id: profileDataId } = await addProfile();
+      let refused: Promise<void> | undefined;
+
+      await prisma.$transaction(async (tx) => {
+        await tx.profileData.delete({ where: { id: profileDataId } });
+        refused = expect(
+          links.create(userId, { profileDataId, templateId: 'classic' }),
+        ).rejects.toThrow(BadRequestException);
+        await new Promise((resolve) => setTimeout(resolve, 300));
+      });
+      await refused;
+    });
+
+    it('takes no template the renderer does not know', async () => {
+      const { id, profileDataId } = await addLink();
+      sharedPage.mockRejectedValue(new RendererRefusal(404));
+      try {
+        const templateId = 'clasic';
+        await expect(
+          links.create(userId, { profileDataId, templateId }),
+        ).rejects.toThrow(BadRequestException);
+        await expect(links.update(id, userId, { templateId })).rejects.toThrow(
+          BadRequestException,
+        );
+      } finally {
+        sharedPage.mockResolvedValue('<html>');
+      }
+    });
+
+    it('gives a stranger nothing', async () => {
+      const { id, profileDataId } = await addLink();
+      const stranger = `${userId}-stranger`;
+
+      for (const attempt of [
+        links.update(id, stranger, { hidden: [] }),
+        links.publish(id, stranger),
+        links.remove(id, stranger),
+      ]) {
+        await expect(attempt).rejects.toThrow(NotFoundException);
+      }
+      await expect(
+        links.create(stranger, { profileDataId, templateId: 'classic' }),
+      ).rejects.toThrow(BadRequestException);
+      await expect(links.findPage(stranger, {})).resolves.toMatchObject({
+        items: [],
+      });
+      await expect(links.remove(id, userId)).resolves.toBeUndefined();
+    });
+  });
+
   describe('deletion of an account', () => {
     it('deletes what the user owns but the used limits, and nothing of others', async () => {
       const other = `${userId}-other`;
       for (const owner of [userId, other]) {
         await addResume(owner);
+        await addLink(owner);
         await prisma.job.create({
           data: {
             createdById: owner,
@@ -170,6 +329,9 @@ describe('records of a user (e2e)', () => {
         profiles: await prisma.profileData.count({
           where: { createdById: owner },
         }),
+        links: await prisma.resumeLink.count({
+          where: { createdById: owner },
+        }),
         jobs: await prisma.job.count({ where: { createdById: owner } }),
         preferences: await prisma.userPreferences.count({
           where: { userId: owner },
@@ -183,13 +345,15 @@ describe('records of a user (e2e)', () => {
       await expect(left(userId)).resolves.toEqual({
         resumes: 0,
         profiles: 0,
+        links: 0,
         jobs: 0,
         preferences: 0,
         counters: 1,
       });
       await expect(left(other)).resolves.toEqual({
         resumes: 1,
-        profiles: 1,
+        profiles: 2,
+        links: 1,
         jobs: 1,
         preferences: 1,
         counters: 1,

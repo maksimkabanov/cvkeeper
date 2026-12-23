@@ -31,6 +31,7 @@ model User {
   resumes     Resume[]
   jobs        Job[]
   preferences UserPreferences?
+  resumeLinks ResumeLink[]
 }
 
 /// How the user likes the workplace, the same on every device. One row per
@@ -77,6 +78,7 @@ model ProfileData {
 
   createdBy User     @relation(fields: [createdById], references: [id], onDelete: Restrict)
   resumes   Resume[]
+  links     ResumeLink[]
 
   /// Lists are paged newest first: `updatedAt desc, id desc` of one user.
   @@index([createdById, updatedAt(sort: Desc), id(sort: Desc)])
@@ -101,6 +103,42 @@ model Resume {
 
   createdBy   User        @relation(fields: [createdById], references: [id], onDelete: Restrict)
   profileData ProfileData @relation(fields: [profileDataId], references: [id], onDelete: NoAction)
+
+  /// Lists are paged newest first: `updatedAt desc, id desc` of one user.
+  @@index([createdById, updatedAt(sort: Desc), id(sort: Desc)])
+  @@index([profileDataId])
+}
+
+enum LinkAccess {
+  /// Whoever has the link.
+  ANYONE
+  /// Only signed-in users.
+  SIGNED_IN
+}
+
+/// A resume shared by a link: a copy of a profile, taken when it was
+/// published, so later edits show only once the user publishes them.
+model ResumeLink {
+  id            String     @id @default(cuid())
+  /// The secret part of the address, see `newCode`.
+  code          String     @unique
+  /// Deleting the profile closes its links.
+  profileDataId String
+  /// The copy, whole: `hidden` is cut out each time it is shown.
+  content       Json       @db.JsonB
+  publishedAt   DateTime   @default(now())
+  /// What readers do not get, of HIDEABLE_PARTS.
+  hidden        String[]
+  access        LinkAccess
+  templateId    String
+  /// Render settings, see ResumeSettingsDto.
+  settings      Json       @default("{}") @db.JsonB
+  createdById   String
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+
+  createdBy   User        @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  profileData ProfileData @relation(fields: [profileDataId], references: [id], onDelete: Cascade)
 
   /// Lists are paged newest first: `updatedAt desc, id desc` of one user.
   @@index([createdById, updatedAt(sort: Desc), id(sort: Desc)])

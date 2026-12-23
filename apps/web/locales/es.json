@@ -475,13 +475,21 @@
           "Sesiones y códigos de un solo uso enviados por correo, en forma de hash y con sus fechas. Mientras cambias tu email, la nueva dirección se guarda junto a su código.",
           "Solicitudes de un plan de pago, si dejas alguna: el plan, el precio mostrado, la fecha y si llegaste por un límite o desde la página Cuenta.",
           "Mensajes que envías con el botón de comentarios: el texto, su tipo, la fecha, la página en la que estabas, la versión de la aplicación, el idioma, el tamaño de la ventana y el tipo de navegador.",
-          "Registros técnicos: la hora, la dirección solicitada, el resultado y el tipo de navegador de las peticiones, y los errores. Las direcciones IP sirven para limitar los intentos de acceso; nuestro servicio de acceso las mantiene en memoria alrededor de un minuto."
+          "Registros técnicos: la hora, la dirección solicitada, el resultado y el tipo de navegador de las peticiones, y los errores. Las direcciones IP sirven para limitar los intentos de acceso y la frecuencia con la que se abren los currículums compartidos; nuestros servicios las mantienen en memoria alrededor de un minuto."
         ]
       },
       {
         "title": "Qué es mejor no incluir",
         "paragraphs": [
           "Un currículum no necesita datos sobre tu salud, religión, opiniones políticas, afiliación sindical, origen étnico u orientación sexual. Por favor, no los añadas. Si incluyes a otras personas, por ejemplo como referencias, asegúrate de que están de acuerdo. Lo mismo vale para un PDF que importes."
+        ],
+        "items": []
+      },
+      {
+        "title": "Currículums que compartes mediante un enlace",
+        "paragraphs": [
+          "Cuando compartes un currículum mediante un enlace, guardamos una copia del perfil tal como estaba en ese momento, quién puede abrirlo y qué has decidido ocultar. Cualquiera que tenga el enlace puede leer el currículum sin cuenta, o solo los usuarios que hayan iniciado sesión, si así lo eliges. Tu teléfono y tus referencias están ocultos salvo que decidas mostrarlos.",
+          "Conservamos la copia hasta que cierres el enlace o elimines el perfil o tu cuenta. Entonces el enlace deja de funcionar al momento, pero no podemos recuperar lo que un lector ya haya guardado."
         ],
         "items": []
       },

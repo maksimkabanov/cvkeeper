@@ -475,13 +475,21 @@
           "Sessões de acesso e códigos de uso único enviados por e-mail, como hashes com suas datas. Enquanto você muda seu e-mail, o novo endereço é guardado com o código.",
           "Pedidos de um plano pago, se você deixar algum: o plano, o preço mostrado, a data e se você veio de um limite ou da página Conta.",
           "Mensagens que você envia pelo botão de feedback: o texto, o tipo, a data, a página em que você estava, a versão do aplicativo, o idioma, o tamanho da janela e o tipo de navegador.",
-          "Registros técnicos: a hora, o endereço solicitado, o resultado e o tipo de navegador das requisições, e os erros. Os endereços IP são usados para limitar as tentativas de acesso; nosso serviço de login os mantém na memória por cerca de um minuto."
+          "Registros técnicos: a hora, o endereço solicitado, o resultado e o tipo de navegador das requisições, e os erros. Os endereços IP são usados para limitar as tentativas de acesso e a frequência com que currículos compartilhados são abertos; nossos serviços os mantêm na memória por cerca de um minuto."
         ]
       },
       {
         "title": "O que deixar de fora",
         "paragraphs": [
           "Um currículo não precisa de informações sobre saúde, religião, opiniões políticas, filiação sindical, origem étnica ou orientação sexual. Por favor, não as inclua. Se incluir outras pessoas, como referências, certifique-se de que elas concordam. O mesmo vale para um PDF que você importar."
+        ],
+        "items": []
+      },
+      {
+        "title": "Currículos que você compartilha por um link",
+        "paragraphs": [
+          "Quando você compartilha um currículo por um link, guardamos uma cópia do perfil como ele estava naquele momento, quem pode abri-lo e o que você escolheu ocultar. Qualquer pessoa que tenha o link pode ler o currículo sem conta, ou só usuários conectados, se você preferir. Seu telefone e suas referências ficam ocultos, a menos que você decida mostrá-los.",
+          "Guardamos a cópia até você fechar o link ou excluir o perfil ou sua conta. O link então para de funcionar na hora, mas não podemos recuperar o que um leitor já tiver salvado."
         ],
         "items": []
       },

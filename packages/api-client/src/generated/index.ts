@@ -16,4 +16,6 @@ export { ProfileDataService } from './services/ProfileDataService';
 export { RenderService } from './services/RenderService';
 export { RenderTemplatesService } from './services/RenderTemplatesService';
 export { ResumeImportService } from './services/ResumeImportService';
+export { ResumeLinksService } from './services/ResumeLinksService';
 export { ResumesService } from './services/ResumesService';
+export { SharedResumesService } from './services/SharedResumesService';

@@ -162,6 +162,21 @@ exports.Prisma.ResumeScalarFieldEnum = {
   updatedAt: 'updatedAt'
 };
 
+exports.Prisma.ResumeLinkScalarFieldEnum = {
+  id: 'id',
+  code: 'code',
+  profileDataId: 'profileDataId',
+  content: 'content',
+  publishedAt: 'publishedAt',
+  hidden: 'hidden',
+  access: 'access',
+  templateId: 'templateId',
+  settings: 'settings',
+  createdById: 'createdById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
 exports.Prisma.JobScalarFieldEnum = {
   id: 'id',
   type: 'type',
@@ -209,6 +224,11 @@ exports.Prisma.JsonNullValueFilter = {
   JsonNull: Prisma.JsonNull,
   AnyNull: Prisma.AnyNull
 };
+exports.LinkAccess = exports.$Enums.LinkAccess = {
+  ANYONE: 'ANYONE',
+  SIGNED_IN: 'SIGNED_IN'
+};
+
 exports.JobType = exports.$Enums.JobType = {
   PARSE: 'PARSE',
   PRINT: 'PRINT'
@@ -227,6 +247,7 @@ exports.Prisma.ModelName = {
   UsageCounter: 'UsageCounter',
   ProfileData: 'ProfileData',
   Resume: 'Resume',
+  ResumeLink: 'ResumeLink',
   Job: 'Job'
 };
 

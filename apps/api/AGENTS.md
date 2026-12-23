@@ -50,6 +50,15 @@ and left out of Swagger.
 - `ResumeSettingsDto` has the same rules as the renderer's `RenderSettingsDto`: change both together.
 - Templates live in the renderer only; `templateId` is not checked here.
 
+## Links to resumes
+
+- `src/resume-links`: `ResumeLinksService` is for the owner, `SharedResumesService` for readers. `GET /api/shared-resumes/:code`
+  is the only route under `/api` that works without an account, so it is limited by IP address.
+- Readers get the copy in `ResumeLink.content`, never the live profile. What the owner hides is cut from it by
+  `withoutHidden` before the renderer sees it: a new part goes into `HIDEABLE_PARTS` and there.
+- The answer is JSON with the document inside, not HTML: opened by its address, a page of a stranger would run on our origin.
+- Cache no page: a closed link must stop working at once.
+
 ## Printing
 
 - Every print goes through the queue: `PrintQueue` counts it (`prints`) and holds it in the table `Job`, `PrintWorker` asks

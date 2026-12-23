@@ -475,13 +475,21 @@
           "Sessions de connexion et codes à usage unique envoyés par e-mail, sous forme d’empreintes avec leurs dates. Pendant un changement d’adresse e-mail, la nouvelle adresse est conservée avec son code.",
           "Demandes de formule payante, si vous en laissez une : la formule, le prix affiché, la date et si vous veniez d’une limite ou de la page Compte.",
           "Messages que vous envoyez avec le bouton d’avis : le texte, son type, la date, la page où vous étiez, la version de l’application, la langue, la taille de la fenêtre et le type de navigateur.",
-          "Journaux techniques : l’heure, l’adresse demandée, le résultat et le type de navigateur des requêtes, ainsi que les erreurs. Les adresses IP servent à limiter les tentatives de connexion ; notre service de connexion les garde en mémoire pendant environ une minute."
+          "Journaux techniques : l’heure, l’adresse demandée, le résultat et le type de navigateur des requêtes, ainsi que les erreurs. Les adresses IP servent à limiter les tentatives de connexion et la fréquence d’ouverture des CV partagés ; nos services les gardent en mémoire pendant environ une minute."
         ]
       },
       {
         "title": "Ce qu’il vaut mieux ne pas indiquer",
         "paragraphs": [
           "Un CV n’a pas besoin d’informations sur votre santé, votre religion, vos opinions politiques, votre appartenance syndicale, votre origine ethnique ou votre orientation sexuelle. Merci de ne pas en ajouter. Si vous mentionnez d’autres personnes, par exemple des références, assurez-vous qu’elles sont d’accord. Il en va de même pour un PDF que vous importez."
+        ],
+        "items": []
+      },
+      {
+        "title": "CV que vous partagez par un lien",
+        "paragraphs": [
+          "Quand vous partagez un CV par un lien, nous conservons une copie du profil tel qu’il était à ce moment-là, qui peut l’ouvrir et ce que vous avez choisi de masquer. Toute personne qui a le lien peut lire le CV sans compte, ou seulement les utilisateurs connectés si vous le choisissez. Votre numéro de téléphone et vos références sont masqués, sauf si vous décidez de les afficher.",
+          "Nous gardons la copie jusqu’à ce que vous fermiez le lien ou supprimiez le profil ou votre compte. Le lien cesse alors aussitôt de fonctionner, mais nous ne pouvons pas reprendre ce qu’un lecteur a déjà enregistré."
         ],
         "items": []
       },
