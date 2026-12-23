@@ -3,8 +3,8 @@
     "siteName": "cvkeeper",
     "tagline": "Une carrière. Un CV pour chaque offre.",
     "home": {
-      "title": "cvkeeper : créateur de CV gratuit avec modèles prêts à l’emploi",
-      "description": "Saisissez votre expérience une seule fois, choisissez un modèle et téléchargez un PDF. Faites une version pour chaque offre. Gratuit."
+      "title": "cvkeeper : créateur de CV gratuit, avec une version pour chaque offre",
+      "description": "Importez un ancien PDF ou saisissez votre expérience, faites une copie pour chaque offre, changez l’essentiel et téléchargez un PDF. Gratuit."
     },
     "templates": {
       "title": "Modèles de CV",
@@ -38,9 +38,9 @@
   },
   "home": {
     "hero": {
-      "title": "Créateur de CV.",
-      "titleAccent": "Vous écrivez, nous mettons en page.",
-      "subtitle": "Saisissez votre expérience dans des champs simples, choisissez un modèle et téléchargez un PDF.",
+      "title": "Un seul CV.",
+      "titleAccent": "Une version pour chaque offre.",
+      "subtitle": "Un créateur de CV : importez un ancien PDF ou saisissez votre expérience, faites une copie pour l’offre, changez l’essentiel et téléchargez le fichier prêt.",
       "account": "Vous avez déjà un compte ?",
       "steps": {
         "title": "Comment ça marche",
@@ -54,15 +54,63 @@
             "text": "Saisissez-la ou importez un ancien PDF"
           },
           {
-            "title": "Choisissez un modèle, téléchargez le PDF",
-            "text": "Le texte se met en place tout seul"
+            "title": "Faites une version, téléchargez le PDF",
+            "text": "Modifiez une copie pour l’offre et choisissez un modèle"
           }
         ]
       },
       "imageAlt": "Le même CV avec le modèle {template}"
     },
+    "versions": {
+      "title": "Une autre offre ? Modifiez une copie, pas l’original",
+      "text": "Copiez votre CV principal et mettez en avant ce que cherche l’entreprise. Le CV principal reste tel quel.",
+      "base": {
+        "name": "CV principal",
+        "position": "Développement full stack",
+        "skills": [
+          "React",
+          "Node.js",
+          "PostgreSQL"
+        ]
+      },
+      "copies": [
+        {
+          "name": "Pour Northwind Analytics",
+          "position": "Développement backend",
+          "skills": [
+            "Node.js",
+            "PostgreSQL",
+            "React"
+          ]
+        },
+        {
+          "name": "Pour Lumen Health",
+          "position": "Développement frontend",
+          "skills": [
+            "React",
+            "TypeScript",
+            "Accessibilité"
+          ]
+        }
+      ],
+      "points": [
+        {
+          "title": "On vous demande une correction ?",
+          "text": "Ouvrez la version de cette entreprise, corrigez-la et téléchargez à nouveau le PDF."
+        },
+        {
+          "title": "React.js ici, React ailleurs ?",
+          "text": "Remplacez-le dans toutes les versions à la fois. Vous voyez chaque modification avant de l’enregistrer."
+        },
+        {
+          "title": "Beaucoup de candidatures ?",
+          "text": "Regroupez les versions par offre pour retrouver vite la bonne."
+        }
+      ],
+      "note": "Dans l’application, chaque version s’appelle un profil."
+    },
     "pdf": {
-      "title": "Vous avez déjà un CV ? Importez le PDF",
+      "title": "Partez du CV que vous avez déjà",
       "text": "Inutile de tout ressaisir. L’IA lit le fichier et remplit les champs, en général en 10 à 20 secondes.",
       "points": [
         "Postes, projets, compétences et formation trouvent leur place",
@@ -79,24 +127,13 @@
         "periodValue": "avr. 2021 – aujourd’hui"
       }
     },
-    "editing": {
-      "title": "Cliquez sur la page. Modifiez le texte.",
-      "text": "Votre CV s’affiche tel qu’il sera imprimé. Cliquez sur une ligne, une date ou une compétence : seuls ses champs s’ouvrent.",
-      "points": [
-        "La page se met à jour pendant la saisie",
-        "Ajoutez, déplacez et supprimez des postes sur place",
-        "Vous préférez un formulaire ? Il est à un clic"
-      ],
-      "field": "Intitulé du poste",
-      "done": "Terminé"
-    },
     "demo": {
-      "title": "Changez le style. Gardez le texte.",
-      "text": "Vous écrivez le texte une fois, le modèle le met en page. Essayez : changez le modèle, la couleur et la langue.",
+      "title": "Choisissez le style",
+      "text": "Trois modèles, votre couleur et des titres en cinq langues. Essayez ici : le texte ne change pas.",
       "template": "Modèle",
       "color": "Couleur",
       "language": "Langue",
-      "languageNote": "Le modèle traduit les titres et les dates. Le texte, c’est vous qui l’écrivez, dans une copie du profil.",
+      "languageNote": "Le modèle traduit les titres et les dates. Le texte est le vôtre : écrivez-le dans une autre version.",
       "noColor": "Le modèle Simple n’a ni couleur ni photo, et c’est voulu.",
       "colors": {
         "teal": "Bleu canard",
@@ -106,86 +143,20 @@
       },
       "all": "Comparer les modèles"
     },
-    "versions": {
-      "title": "Vous répondez à beaucoup d’offres ?",
-      "text": "Gardez une version de votre CV pour chacune. Chaque version est un profil à part.",
-      "copies": {
-        "title": "Copiez et changez l’accent",
-        "text": "L’original reste tel quel.",
-        "base": "Profil principal",
-        "variants": [
-          "Éditeur de logiciels",
-          "Chef d’équipe",
-          "Freelance"
-        ]
-      },
-      "groups": {
-        "title": "Gardez vos offres en ordre",
-        "text": "Regroupez les profils par offre, par poste ou par nom.",
-        "items": [
-          {
-            "name": "Northwind Analytics",
-            "profiles": [
-              "Chef d’équipe",
-              "Ingénieur senior"
-            ]
-          },
-          {
-            "name": "Lumen Health",
-            "profiles": [
-              "Ingénieur frontend"
-            ]
-          }
-        ]
-      },
-      "replace": {
-        "title": "Corrigez un mot partout",
-        "text": "Recherchez et remplacez dans tous les profils. Vous voyez chaque modification avant de l’enregistrer.",
-        "before": "React.js",
-        "after": "React",
-        "found": "12 occurrences dans 4 profils"
-      }
-    },
-    "why": {
-      "title": "En quoi est-ce mieux que Word ?",
-      "text": "Dans un document, une modification peut décaler toute la page. Ici, votre texte est gardé dans un profil, à part de la présentation : changez l’un, l’autre reste en ordre.",
-      "link": "Découvrir notre approche"
-    },
-    "features": {
-      "title": "Les petits détails sont réglés",
-      "items": {
-        "ats": {
-          "title": "Lisible par les ATS",
-          "text": "Du vrai texte, dans le bon ordre, avec des liens visibles."
-        },
-        "pages": {
-          "title": "Des sauts de page propres",
-          "text": "Un projet qui tient sur une page n’est pas coupé en deux."
-        },
-        "projects": {
-          "title": "Des projets dans les postes",
-          "text": "Chacun a son rôle, ses technologies et ses résultats."
-        },
-        "photo": {
-          "title": "Toute photo convient",
-          "text": "Même en HEIC depuis un iPhone. Elle est recadrée en carré pour vous."
-        }
-      }
-    },
     "data": {
-      "title": "Votre CV vous appartient",
+      "title": "Gratuit, et vos données restent les vôtres",
       "items": [
         {
-          "title": "Emportez-le",
-          "text": "Exportez n’importe quel profil dans un fichier JSON Resume."
+          "title": "Gratuit, sans carte bancaire",
+          "text": "Jusqu’à 10 versions, et 20 PDF en 30 jours."
         },
         {
-          "title": "Supprimez-le pour de bon",
-          "text": "Un bouton supprime le compte avec tous les profils et CV."
+          "title": "Emportez-le ou supprimez-le",
+          "text": "Téléchargez un PDF ou un fichier JSON Resume, un format ouvert pour les CV. Un bouton supprime le compte et tout son contenu."
         },
         {
-          "title": "Personne ne le lit pour la publicité",
-          "text": "Les CV ne sont ni vendus ni montrés aux recruteurs."
+          "title": "Pas à vendre",
+          "text": "Nous ne vendons pas les CV et ne les montrons pas aux recruteurs."
         }
       ],
       "link": "Lire la politique de confidentialité"
@@ -374,6 +345,10 @@
         {
           "label": "Modèles",
           "value": "Accent, Classique et Simple"
+        },
+        {
+          "label": "Photo",
+          "value": "Toutes, même en HEIC depuis un iPhone ; recadrée en carré pour vous"
         },
         {
           "label": "Langues",

@@ -3,8 +3,8 @@
     "siteName": "cvkeeper",
     "tagline": "Una carrera. Un currículum para cada oferta.",
     "home": {
-      "title": "cvkeeper: creador de currículums gratis con plantillas listas",
-      "description": "Escribe tu experiencia una vez, elige una plantilla y descarga un PDF. Haz una versión distinta para cada oferta. Gratis."
+      "title": "cvkeeper: creador de currículums gratis, con una versión para cada oferta",
+      "description": "Sube un PDF antiguo o escribe tu experiencia, haz una copia para cada oferta, cambia lo importante y descarga un PDF. Gratis."
     },
     "templates": {
       "title": "Plantillas de currículum",
@@ -38,9 +38,9 @@
   },
   "home": {
     "hero": {
-      "title": "Creador de currículums.",
-      "titleAccent": "Tu texto, nuestro diseño.",
-      "subtitle": "Escribe tu experiencia en campos sencillos, elige una plantilla y descarga un PDF.",
+      "title": "Un currículum.",
+      "titleAccent": "Una versión para cada oferta.",
+      "subtitle": "Un creador de currículums: sube un PDF antiguo o escribe tu experiencia, haz una copia para la oferta, cambia lo importante y descarga el archivo listo.",
       "account": "¿Ya tienes cuenta?",
       "steps": {
         "title": "Cómo funciona",
@@ -54,15 +54,63 @@
             "text": "Escríbela o sube un PDF antiguo"
           },
           {
-            "title": "Elige plantilla y descarga el PDF",
-            "text": "El texto se coloca solo"
+            "title": "Haz una versión y descarga el PDF",
+            "text": "Edita una copia para la oferta y elige plantilla"
           }
         ]
       },
       "imageAlt": "El mismo currículum en la plantilla {template}"
     },
+    "versions": {
+      "title": "¿Otra oferta? Cambia una copia, no el original",
+      "text": "Copia tu currículum principal y destaca lo que busca esa empresa. El principal se queda como estaba.",
+      "base": {
+        "name": "Currículum principal",
+        "position": "Desarrollo full stack",
+        "skills": [
+          "React",
+          "Node.js",
+          "PostgreSQL"
+        ]
+      },
+      "copies": [
+        {
+          "name": "Para Northwind Analytics",
+          "position": "Desarrollo backend",
+          "skills": [
+            "Node.js",
+            "PostgreSQL",
+            "React"
+          ]
+        },
+        {
+          "name": "Para Lumen Health",
+          "position": "Desarrollo frontend",
+          "skills": [
+            "React",
+            "TypeScript",
+            "Accesibilidad"
+          ]
+        }
+      ],
+      "points": [
+        {
+          "title": "¿Te piden un cambio?",
+          "text": "Abre la versión de esa empresa, corrígela y vuelve a descargar el PDF."
+        },
+        {
+          "title": "¿React.js en un sitio y React en otro?",
+          "text": "Reemplázalo en todas las versiones a la vez. Ves cada cambio antes de guardarlo."
+        },
+        {
+          "title": "¿Muchas candidaturas?",
+          "text": "Agrupa las versiones por oferta y encontrarás enseguida la que buscas."
+        }
+      ],
+      "note": "En la aplicación, cada versión se llama perfil."
+    },
     "pdf": {
-      "title": "¿Ya tienes un currículum? Sube el PDF",
+      "title": "Empieza con el currículum que ya tienes",
       "text": "No hace falta volver a escribirlo todo. La IA lee el archivo y rellena los campos, normalmente en 10–20 segundos.",
       "points": [
         "Trabajos, proyectos, habilidades y estudios, cada uno en su sitio",
@@ -79,24 +127,13 @@
         "periodValue": "abr 2021 – actualidad"
       }
     },
-    "editing": {
-      "title": "Haz clic en la página. Cambia el texto.",
-      "text": "Ves tu currículum tal como se imprimirá. Haz clic en una línea, una fecha o una habilidad y se abren solo sus campos.",
-      "points": [
-        "La página cambia mientras escribes",
-        "Añade, mueve y quita trabajos ahí mismo",
-        "¿Prefieres un formulario? Está a un clic"
-      ],
-      "field": "Puesto",
-      "done": "Listo"
-    },
     "demo": {
-      "title": "Cambia el aspecto. El texto se queda.",
-      "text": "Escribes el texto una vez y la plantilla lo maqueta. Pruébalo: cambia la plantilla, el color y el idioma.",
+      "title": "Elige el aspecto",
+      "text": "Tres plantillas, tu color y títulos en cinco idiomas. Pruébalo aquí: el texto no cambia.",
       "template": "Plantilla",
       "color": "Color",
       "language": "Idioma",
-      "languageNote": "La plantilla traduce los títulos y las fechas. El texto lo escribes tú, en una copia del perfil.",
+      "languageNote": "La plantilla traduce los títulos y las fechas. El texto es tuyo: escríbelo en otra versión.",
       "noColor": "La Sencilla no lleva color ni foto, a propósito.",
       "colors": {
         "teal": "Turquesa",
@@ -106,86 +143,20 @@
       },
       "all": "Comparar las plantillas"
     },
-    "versions": {
-      "title": "¿Te presentas a muchas ofertas?",
-      "text": "Guarda una versión del currículum para cada una. Cada versión es un perfil aparte.",
-      "copies": {
-        "title": "Copia y cambia el enfoque",
-        "text": "El original se queda como estaba.",
-        "base": "Perfil principal",
-        "variants": [
-          "Empresa de producto",
-          "Líder de equipo",
-          "Freelance"
-        ]
-      },
-      "groups": {
-        "title": "Las ofertas, en orden",
-        "text": "Agrupa los perfiles por oferta, puesto o nombre.",
-        "items": [
-          {
-            "name": "Northwind Analytics",
-            "profiles": [
-              "Líder de equipo",
-              "Frontend sénior"
-            ]
-          },
-          {
-            "name": "Lumen Health",
-            "profiles": [
-              "Frontend"
-            ]
-          }
-        ]
-      },
-      "replace": {
-        "title": "Corrige una palabra en todas partes",
-        "text": "Busca y reemplaza en varios perfiles. Ves cada cambio antes de guardarlo.",
-        "before": "React.js",
-        "after": "React",
-        "found": "12 coincidencias en 4 perfiles"
-      }
-    },
-    "why": {
-      "title": "¿Por qué es mejor que Word?",
-      "text": "En un documento, un cambio puede descolocar toda la página. Aquí tu texto se guarda en un perfil, separado del diseño: cambias uno y el otro sigue en orden.",
-      "link": "Leer sobre nuestro enfoque"
-    },
-    "features": {
-      "title": "De los detalles nos ocupamos nosotros",
-      "items": {
-        "ats": {
-          "title": "Legible para los ATS",
-          "text": "Texto real en el orden correcto y con enlaces visibles."
-        },
-        "pages": {
-          "title": "Páginas bien cortadas",
-          "text": "Un proyecto que cabe en una página no se parte en dos."
-        },
-        "projects": {
-          "title": "Proyectos dentro del trabajo",
-          "text": "Cada uno con su papel, tecnologías y resultados."
-        },
-        "photo": {
-          "title": "Vale cualquier foto",
-          "text": "Incluso HEIC de un iPhone. La recortamos en un cuadrado."
-        }
-      }
-    },
     "data": {
-      "title": "Tu currículum es tuyo",
+      "title": "Gratis, y tus datos siguen siendo tuyos",
       "items": [
         {
-          "title": "Llévatelo contigo",
-          "text": "Exporta cualquier perfil como archivo JSON Resume."
+          "title": "Gratis y sin tarjeta",
+          "text": "Hasta 10 versiones, y 20 PDF cada 30 días."
         },
         {
-          "title": "Bórralo del todo",
-          "text": "Un botón elimina la cuenta con todos los perfiles y currículums."
+          "title": "Llévatelo o bórralo",
+          "text": "Descarga un PDF o un archivo JSON Resume, un formato abierto para currículums. Un botón elimina la cuenta con todo lo que contiene."
         },
         {
-          "title": "Sin publicidad a tu costa",
-          "text": "Tus currículums no se venden ni se muestran a reclutadores."
+          "title": "No está en venta",
+          "text": "No vendemos los currículums ni los mostramos a reclutadores."
         }
       ],
       "link": "Leer la política de privacidad"
@@ -374,6 +345,10 @@
         {
           "label": "Plantillas",
           "value": "Destacada, Clásica y Sencilla"
+        },
+        {
+          "label": "Foto",
+          "value": "Cualquiera, incluso HEIC de un iPhone; la recortamos en un cuadrado"
         },
         {
           "label": "Idiomas",

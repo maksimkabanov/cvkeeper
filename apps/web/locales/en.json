@@ -3,8 +3,8 @@
     "siteName": "cvkeeper",
     "tagline": "One career. A resume for every job.",
     "home": {
-      "title": "cvkeeper: a free resume builder with ready templates",
-      "description": "Write about your experience once, pick a template and download a PDF. Make a separate version for each job. Free."
+      "title": "cvkeeper: a free resume builder with a version for every job",
+      "description": "Upload an old PDF or type in your experience, make a copy for each job, change what matters and download a PDF. Free."
     },
     "templates": {
       "title": "Resume templates",
@@ -38,9 +38,9 @@
   },
   "home": {
     "hero": {
-      "title": "A resume builder.",
-      "titleAccent": "You write, we do the layout.",
-      "subtitle": "Type your experience into simple fields, pick a template and download a PDF.",
+      "title": "One resume.",
+      "titleAccent": "A version for every job.",
+      "subtitle": "A resume builder: upload an old PDF or type in your experience, make a copy for the job, change what matters and download the finished file.",
       "account": "Already have an account?",
       "steps": {
         "title": "How it works",
@@ -54,15 +54,63 @@
             "text": "Type it in or upload an old PDF"
           },
           {
-            "title": "Pick a template, get a PDF",
-            "text": "The text falls into place by itself"
+            "title": "Make a version, get a PDF",
+            "text": "Edit a copy for the job and pick a template"
           }
         ]
       },
       "imageAlt": "The same resume in the {template} template"
     },
+    "versions": {
+      "title": "A different job? Change a copy, not the original",
+      "text": "Copy your main resume and bring forward what this company is looking for. The main one stays as it was.",
+      "base": {
+        "name": "Main resume",
+        "position": "Full-stack developer",
+        "skills": [
+          "React",
+          "Node.js",
+          "PostgreSQL"
+        ]
+      },
+      "copies": [
+        {
+          "name": "For Northwind Analytics",
+          "position": "Backend developer",
+          "skills": [
+            "Node.js",
+            "PostgreSQL",
+            "React"
+          ]
+        },
+        {
+          "name": "For Lumen Health",
+          "position": "Frontend developer",
+          "skills": [
+            "React",
+            "TypeScript",
+            "Accessibility"
+          ]
+        }
+      ],
+      "points": [
+        {
+          "title": "The recruiter asks for a change?",
+          "text": "Open that company’s version, fix it and download the PDF again."
+        },
+        {
+          "title": "React.js in one place, React in another?",
+          "text": "Replace it in all versions at once. You see every change before it is saved."
+        },
+        {
+          "title": "Lots of applications?",
+          "text": "Group the versions by job, so the right one is easy to find."
+        }
+      ],
+      "note": "In the app, each version is called a profile."
+    },
     "pdf": {
-      "title": "Have an old resume? Upload the PDF",
+      "title": "Start with the resume you have",
       "text": "No need to type it all again. AI reads the file and fills in the fields, usually in 10–20 seconds.",
       "points": [
         "Jobs, projects, skills and education go to their places",
@@ -79,24 +127,13 @@
         "periodValue": "Apr 2021 – present"
       }
     },
-    "editing": {
-      "title": "Click the page. Change the text.",
-      "text": "Your resume is on screen just as it will print. Click a line, a date or a skill, and only its fields open.",
-      "points": [
-        "The page follows while you type",
-        "Add, move and remove jobs in place",
-        "Prefer a form? It is one switch away"
-      ],
-      "field": "Job title",
-      "done": "Done"
-    },
     "demo": {
-      "title": "Change the look. Keep the text.",
-      "text": "You write the text once, and the template lays it out. Try it: switch the template, colour and language.",
+      "title": "Pick the look",
+      "text": "Three templates, your colour, headings in five languages. Try it here: the text stays the same.",
       "template": "Template",
       "color": "Colour",
       "language": "Language",
-      "languageNote": "The template translates headings and dates. The text is written by you, in a copy of the profile.",
+      "languageNote": "The template translates headings and dates. The text is yours: write it in a separate version.",
       "noColor": "Simple has no colour and no photo, on purpose.",
       "colors": {
         "teal": "Teal",
@@ -106,86 +143,20 @@
       },
       "all": "Compare the templates"
     },
-    "versions": {
-      "title": "Applying for many jobs?",
-      "text": "Keep a version of your resume for each one. Every version is a profile of its own.",
-      "copies": {
-        "title": "Copy and shift the focus",
-        "text": "The original stays as it was.",
-        "base": "Main profile",
-        "variants": [
-          "Product company",
-          "Team lead",
-          "Freelance"
-        ]
-      },
-      "groups": {
-        "title": "Keep vacancies in order",
-        "text": "Group profiles by vacancy, job title or name.",
-        "items": [
-          {
-            "name": "Northwind Analytics",
-            "profiles": [
-              "Team lead",
-              "Senior engineer"
-            ]
-          },
-          {
-            "name": "Lumen Health",
-            "profiles": [
-              "Frontend engineer"
-            ]
-          }
-        ]
-      },
-      "replace": {
-        "title": "Fix a word everywhere",
-        "text": "Find and replace across profiles. You see every change before it is saved.",
-        "before": "React.js",
-        "after": "React",
-        "found": "12 matches in 4 profiles"
-      }
-    },
-    "why": {
-      "title": "How is it better than Word?",
-      "text": "In a document, one edit can shift the whole page. Here your text is kept in a profile, apart from the design: change one, and the other stays in order.",
-      "link": "Read about our approach"
-    },
-    "features": {
-      "title": "The small things are taken care of",
-      "items": {
-        "ats": {
-          "title": "Readable by ATS",
-          "text": "Real text in the right order, with visible links."
-        },
-        "pages": {
-          "title": "Clean page breaks",
-          "text": "A project that fits on a page is not cut in two."
-        },
-        "projects": {
-          "title": "Projects inside jobs",
-          "text": "Each has its own role, stack and results."
-        },
-        "photo": {
-          "title": "Any photo will do",
-          "text": "Even HEIC from an iPhone. It is cropped to a square for you."
-        }
-      }
-    },
     "data": {
-      "title": "Your resume belongs to you",
+      "title": "Free, and your data stays yours",
       "items": [
         {
-          "title": "Take it with you",
-          "text": "Export any profile as a JSON Resume file."
+          "title": "Free, no card needed",
+          "text": "Up to 10 versions, and 20 PDFs in 30 days."
         },
         {
-          "title": "Delete it for good",
-          "text": "One button removes the account with all profiles and resumes."
+          "title": "Take it or delete it",
+          "text": "Download a PDF or a JSON Resume file, an open format for resumes. One button deletes the account with everything in it."
         },
         {
-          "title": "Nobody reads it for ads",
-          "text": "Resumes are not sold and not shown to recruiters."
+          "title": "Not for sale",
+          "text": "We do not sell resumes or show them to recruiters."
         }
       ],
       "link": "Read the privacy policy"
@@ -374,6 +345,10 @@
         {
           "label": "Templates",
           "value": "Highlight, Classic and Simple"
+        },
+        {
+          "label": "Photo",
+          "value": "Any, even HEIC from an iPhone; cropped to a square for you"
         },
         {
           "label": "Languages",

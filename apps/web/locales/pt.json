@@ -3,8 +3,8 @@
     "siteName": "cvkeeper",
     "tagline": "Uma carreira. Um currículo para cada vaga.",
     "home": {
-      "title": "cvkeeper: criador de currículos grátis com modelos prontos",
-      "description": "Escreva sua experiência uma vez, escolha um modelo e baixe um PDF. Faça uma versão para cada vaga. Grátis."
+      "title": "cvkeeper: criador de currículos grátis, com uma versão para cada vaga",
+      "description": "Envie um PDF antigo ou digite sua experiência, faça uma cópia para cada vaga, mude o que importa e baixe um PDF. Grátis."
     },
     "templates": {
       "title": "Modelos de currículo",
@@ -38,9 +38,9 @@
   },
   "home": {
     "hero": {
-      "title": "Criador de currículos.",
-      "titleAccent": "Seu texto, nosso design.",
-      "subtitle": "Escreva sua experiência em campos simples, escolha um modelo e baixe um PDF.",
+      "title": "Um currículo.",
+      "titleAccent": "Uma versão para cada vaga.",
+      "subtitle": "Um criador de currículos: envie um PDF antigo ou digite sua experiência, faça uma cópia para a vaga, mude o que importa e baixe o arquivo pronto.",
       "account": "Já tem uma conta?",
       "steps": {
         "title": "Como funciona",
@@ -54,15 +54,63 @@
             "text": "Digite ou envie um PDF antigo"
           },
           {
-            "title": "Escolha um modelo e baixe o PDF",
-            "text": "O texto se encaixa sozinho"
+            "title": "Faça uma versão e baixe o PDF",
+            "text": "Edite uma cópia para a vaga e escolha um modelo"
           }
         ]
       },
       "imageAlt": "O mesmo currículo no modelo {template}"
     },
+    "versions": {
+      "title": "Outra vaga? Mude uma cópia, não o original",
+      "text": "Copie seu currículo principal e destaque o que a empresa procura. O principal continua como estava.",
+      "base": {
+        "name": "Currículo principal",
+        "position": "Desenvolvimento full stack",
+        "skills": [
+          "React",
+          "Node.js",
+          "PostgreSQL"
+        ]
+      },
+      "copies": [
+        {
+          "name": "Para a Northwind Analytics",
+          "position": "Desenvolvimento backend",
+          "skills": [
+            "Node.js",
+            "PostgreSQL",
+            "React"
+          ]
+        },
+        {
+          "name": "Para a Lumen Health",
+          "position": "Desenvolvimento frontend",
+          "skills": [
+            "React",
+            "TypeScript",
+            "Acessibilidade"
+          ]
+        }
+      ],
+      "points": [
+        {
+          "title": "Pediram uma alteração?",
+          "text": "Abra a versão daquela empresa, corrija e baixe o PDF de novo."
+        },
+        {
+          "title": "React.js em um lugar, React em outro?",
+          "text": "Substitua em todas as versões de uma vez. Você vê cada mudança antes de salvar."
+        },
+        {
+          "title": "Muitas candidaturas?",
+          "text": "Agrupe as versões por vaga e encontre logo a certa."
+        }
+      ],
+      "note": "No aplicativo, cada versão se chama perfil."
+    },
     "pdf": {
-      "title": "Já tem um currículo? Envie o PDF",
+      "title": "Comece com o currículo que você já tem",
       "text": "Não é preciso digitar tudo de novo. A IA lê o arquivo e preenche os campos, em geral em 10–20 segundos.",
       "points": [
         "Empregos, projetos, competências e formação vão para o lugar certo",
@@ -79,24 +127,13 @@
         "periodValue": "abr 2021 – atual"
       }
     },
-    "editing": {
-      "title": "Clique na página. Mude o texto.",
-      "text": "Seu currículo aparece na tela como será impresso. Clique em uma linha, uma data ou uma competência, e só os campos dela se abrem.",
-      "points": [
-        "A página acompanha o que você digita",
-        "Adicione, mova e remova empregos ali mesmo",
-        "Prefere um formulário? Está a um clique"
-      ],
-      "field": "Cargo",
-      "done": "Pronto"
-    },
     "demo": {
-      "title": "Mude o visual. Mantenha o texto.",
-      "text": "Você escreve o texto uma vez, e o modelo cuida do visual. Experimente: troque o modelo, a cor e o idioma.",
+      "title": "Escolha o visual",
+      "text": "Três modelos, sua cor e títulos em cinco idiomas. Experimente aqui: o texto não muda.",
       "template": "Modelo",
       "color": "Cor",
       "language": "Idioma",
-      "languageNote": "O modelo traduz os títulos e as datas. O texto é você quem escreve, em uma cópia do perfil.",
+      "languageNote": "O modelo traduz os títulos e as datas. O texto é seu: escreva-o em outra versão.",
       "noColor": "O modelo Simples não tem cor nem foto, de propósito.",
       "colors": {
         "teal": "Verde-azulado",
@@ -106,86 +143,20 @@
       },
       "all": "Comparar os modelos"
     },
-    "versions": {
-      "title": "Vai se candidatar a muitas vagas?",
-      "text": "Tenha uma versão do currículo para cada uma. Cada versão é um perfil separado.",
-      "copies": {
-        "title": "Copie e mude o foco",
-        "text": "O original continua como estava.",
-        "base": "Perfil principal",
-        "variants": [
-          "Empresa de produto",
-          "Líder de equipe",
-          "Freelancer"
-        ]
-      },
-      "groups": {
-        "title": "Mantenha as vagas em ordem",
-        "text": "Agrupe os perfis por vaga, cargo ou nome.",
-        "items": [
-          {
-            "name": "Northwind Analytics",
-            "profiles": [
-              "Líder de equipe",
-              "Engenheiro sênior"
-            ]
-          },
-          {
-            "name": "Lumen Health",
-            "profiles": [
-              "Engenheiro frontend"
-            ]
-          }
-        ]
-      },
-      "replace": {
-        "title": "Corrija uma palavra em todos",
-        "text": "Localize e substitua em todos os perfis. Você vê cada mudança antes de salvar.",
-        "before": "React.js",
-        "after": "React",
-        "found": "12 ocorrências em 4 perfis"
-      }
-    },
-    "why": {
-      "title": "Por que é melhor que o Word?",
-      "text": "Em um documento, uma edição pode desalinhar a página inteira. Aqui seu texto fica em um perfil, separado do design: mude um, e o outro continua em ordem.",
-      "link": "Conheça nossa abordagem"
-    },
-    "features": {
-      "title": "Os detalhes já estão resolvidos",
-      "items": {
-        "ats": {
-          "title": "Legível para ATS",
-          "text": "Texto de verdade na ordem certa, com links visíveis."
-        },
-        "pages": {
-          "title": "Quebras de página limpas",
-          "text": "Um projeto que cabe em uma página não é cortado ao meio."
-        },
-        "projects": {
-          "title": "Projetos dentro dos empregos",
-          "text": "Cada um com sua função, tecnologias e resultados."
-        },
-        "photo": {
-          "title": "Qualquer foto serve",
-          "text": "Até HEIC de um iPhone. Ela é cortada em um quadrado para você."
-        }
-      }
-    },
     "data": {
-      "title": "Seu currículo é seu",
+      "title": "Grátis, e seus dados continuam seus",
       "items": [
         {
-          "title": "Leve com você",
-          "text": "Exporte qualquer perfil como um arquivo JSON Resume."
+          "title": "Grátis, sem cartão",
+          "text": "Até 10 versões, e 20 PDFs em 30 dias."
         },
         {
-          "title": "Exclua de vez",
-          "text": "Um botão remove a conta com todos os perfis e currículos."
+          "title": "Leve com você ou exclua",
+          "text": "Baixe um PDF ou um arquivo JSON Resume, um formato aberto para currículos. Um botão exclui a conta com tudo o que há nela."
         },
         {
-          "title": "Ninguém lê para fazer anúncios",
-          "text": "Os currículos não são vendidos nem mostrados a recrutadores."
+          "title": "Não está à venda",
+          "text": "Não vendemos os currículos nem os mostramos a recrutadores."
         }
       ],
       "link": "Ler a política de privacidade"
@@ -374,6 +345,10 @@
         {
           "label": "Modelos",
           "value": "Destaque, Clássico e Simples"
+        },
+        {
+          "label": "Foto",
+          "value": "Qualquer uma, até HEIC de um iPhone; cortada em um quadrado para você"
         },
         {
           "label": "Idiomas",
