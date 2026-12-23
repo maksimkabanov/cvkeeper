@@ -29,6 +29,7 @@
     "backToHome": "Back to home",
     "errorInvalid": "Invalid email or password",
     "errorEmailExists": "An account with this email already exists",
+    "unreachable": "No connection to the service. Trying again…",
     "errorGeneric": "Something went wrong. Please try again.",
     "errorTooManyAttempts": "Too many attempts. Please wait a minute and try again.",
     "errorCaptcha": "We could not make sure you are not a bot. Please try again. If it keeps happening, turn off your ad blocker or use another browser.",

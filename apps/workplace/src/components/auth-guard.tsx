@@ -40,6 +40,7 @@ import {
   loadPreferences,
   preferenceOf,
 } from "../features/preferences/preferences";
+import { loadAccount } from "../features/account/load-account";
 import { usePageTitle } from "../features/page-title/use-page-title";
 import { format } from "../features/profile-data/i18n";
 import { homeAddress } from "../language";
@@ -97,6 +98,8 @@ function AuthPageTitle({ page }: { page: AuthPage }) {
 export function AuthGuard({ children }: { children: React.ReactNode }) {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
+  /** The session cannot be checked: the service does not answer. */
+  const [unreachable, setUnreachable] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
   const captcha = useRef<SignupCaptchaHandle>(null);
@@ -112,18 +115,32 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
   // Check the current session on load. The preferences are asked for at the same
   // time, so the pages have them from the start and ask for a list only once.
   useEffect(() => {
-    const preferences = applyPreferences();
-    AuthService.authControllerMe()
-      .then(async (account) => {
-        await preferences;
-        setIsAdmin(account.admin === true);
-        setIsAuthenticated(true);
-      })
-      .catch(() => {
+    const page = new AbortController();
+    let preferences = applyPreferences();
+    let lost = false;
+    const check = async () => {
+      const account = await loadAccount(page.signal, (times) => {
+        lost = true;
+        // One lost request is no news
+        setUnreachable(times > 1);
+      });
+      if (page.signal.aborted) return;
+      if (!account) {
         // They may have come although `/me` failed; the form is for anyone
         forgetPreferences();
         setIsAuthenticated(false);
-      });
+        return;
+      }
+      // Asked for while the service was away
+      if (lost) preferences = applyPreferences();
+      await preferences;
+      if (page.signal.aborted) return;
+      setIsAdmin(account.admin === true);
+      setIsAuthenticated(true);
+    };
+    // Rejects only when the page is gone
+    check().catch(() => undefined);
+    return () => page.abort();
   }, [applyPreferences]);
 
   // A change made just before the page is closed or reloaded
@@ -303,8 +320,11 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
   // Spinner while the session is being checked, or the resume opens
   if (isAuthenticated === null || toResume) {
     return (
-      <div className="flex h-screen items-center justify-center">
+      <div className="flex h-screen flex-col items-center justify-center gap-4 p-4 text-center">
         <div className="size-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+        <p role="status" className="text-sm text-muted-foreground">
+          {unreachable && isAuthenticated === null && t("authCard.unreachable")}
+        </p>
       </div>
     );
   }

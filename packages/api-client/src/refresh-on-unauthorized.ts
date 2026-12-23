@@ -74,9 +74,11 @@ export function installRefreshOnUnauthorized(
     config._authRetried = true;
     try {
       await refresh();
-    } catch {
-      // Refresh failed: surface the original 401 so callers show the login form.
-      throw error;
+    } catch (failure) {
+      // The session is over: surface the original 401 so callers show the login form.
+      if (axios.isAxiosError(failure) && failure.response?.status === 401) throw error;
+      // No answer or an outage tells nothing about the session: a 401 would.
+      throw failure;
     }
     return client.request(config);
   });

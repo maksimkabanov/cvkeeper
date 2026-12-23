@@ -149,6 +149,14 @@ describe('installRefreshOnUnauthorized', () => {
     expect(calls).toEqual(['/api/auth/me', REFRESH_URL]);
   });
 
+  it('does not pass an outage of the refresh off as the end of the session', async () => {
+    const { client } = createClient((config) => (config.url === REFRESH_URL ? 503 : 401));
+
+    await expect(client.get('/api/auth/me')).rejects.toMatchObject({
+      response: { status: 503 },
+    });
+  });
+
   it('retries a request only once', async () => {
     const { client, calls } = createClient((config) =>
       config.url === REFRESH_URL ? 200 : 401,
