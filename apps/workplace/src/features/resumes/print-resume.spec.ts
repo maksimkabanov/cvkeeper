@@ -2,7 +2,7 @@ import axios, { AxiosError, AxiosHeaders } from "axios";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { downloadAddress } from "../downloads/download-address";
 import { PrintFailedError } from "./model/print-failed";
-import { printResume } from "./print-resume";
+import { addPrint, printedResume } from "./print-resume";
 
 vi.mock("../downloads/download-address", () => ({ downloadAddress: vi.fn() }));
 
@@ -20,7 +20,12 @@ const answer = (status: number, data?: unknown) =>
     config: { headers: new AxiosHeaders() },
   });
 
-describe("printResume", () => {
+const printResume = async () => {
+  const added = await addPrint(REQUEST);
+  return printedResume(added.id, added, () => {});
+};
+
+describe("a print", () => {
   const post = vi.spyOn(axios, "post");
   const get = vi.spyOn(axios, "get");
 
@@ -33,7 +38,7 @@ describe("printResume", () => {
 
   /** Lets the pauses between the requests pass. */
   const print = async () => {
-    const result = printResume(REQUEST).then(
+    const result = printResume().then(
       ({ pdf }) => ({ pdf }),
       (error: unknown) => ({ error }),
     );
@@ -57,9 +62,23 @@ describe("printResume", () => {
     ]);
   });
 
+  it("goes on after a reload without counting another one, and tells each state", async () => {
+    get
+      .mockResolvedValueOnce({ data: { ...job("QUEUED").data, secondsLeft: 40 } })
+      .mockResolvedValueOnce(job("DONE"))
+      .mockResolvedValueOnce({ data: PDF });
+    const onWait = vi.fn();
+    await expect(printedResume("job-1", undefined, onWait)).resolves.toMatchObject({ pdf: PDF });
+    expect(post).not.toHaveBeenCalled();
+    expect(onWait.mock.calls.map(([{ status, secondsLeft }]) => [status, secondsLeft])).toEqual([
+      ["QUEUED", 40],
+      ["DONE", undefined],
+    ]);
+  });
+
   it("opens the PDF at its address only while the API has it", async () => {
     get.mockResolvedValueOnce(job("DONE")).mockResolvedValueOnce({ data: PDF });
-    const { open } = await printResume(REQUEST);
+    const { open } = await printResume();
 
     get.mockRejectedValueOnce(answer(502)).mockResolvedValueOnce(job("DONE"));
     const opened = open();
