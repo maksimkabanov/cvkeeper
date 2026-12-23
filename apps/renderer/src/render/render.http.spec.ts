@@ -182,6 +182,29 @@ describe('renderer HTTP', () => {
       .expect(400);
   });
 
+  it('takes null for an order as none', async () => {
+    await request(server())
+      .post('/api/render/preview')
+      .set('Authorization', `Bearer ${token()}`)
+      .send({
+        templateId: 'classic',
+        settings: { sectionOrder: null },
+        data: {},
+      })
+      .expect(200);
+  });
+
+  it.each([['work'], [['work', 'work']], [['work', 'hobbies']]])(
+    'rejects %j as the order of sections',
+    async (sectionOrder) => {
+      await request(server())
+        .post('/api/render/preview')
+        .set('Authorization', `Bearer ${token()}`)
+        .send({ templateId: 'classic', settings: { sectionOrder }, data: {} })
+        .expect(400);
+    },
+  );
+
   it('marks a preview for editing, but not a print', async () => {
     const body = {
       templateId: 'simple',

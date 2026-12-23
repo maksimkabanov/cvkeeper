@@ -139,6 +139,7 @@ export function PageEditor({
           <TemplateSettings
             template={chosen.template}
             shown={chosen.shown}
+            content={content}
             onChange={chooseSetting}
           />
         </Stack>

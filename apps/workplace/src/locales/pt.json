@@ -603,6 +603,8 @@
     "showSkillLevelHint": "Por exemplo, Frontend (Especialista)",
     "smartPageBreaks": "Quebras de página inteligentes",
     "smartPageBreaksHint": "Parágrafos, empregos e títulos não são divididos entre páginas. Desative para que o texto simplesmente continue na página seguinte",
+    "sectionOrder": "Ordem das seções",
+    "sectionOrderReset": "Redefinir",
     "language": "Idioma do currículo",
     "languageHint": "Títulos, datas e durações",
     "previewTitle": "Prévia do currículo",

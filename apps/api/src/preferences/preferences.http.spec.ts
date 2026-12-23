@@ -90,7 +90,11 @@ describe('/api/preferences', () => {
   const profileList = { sort: 'title_asc', group: 'project' };
   const print = {
     templateId: 'classic',
-    settings: { accentColor: '#0f766e', showPhoto: false },
+    settings: {
+      accentColor: '#0f766e',
+      showPhoto: false,
+      sectionOrder: ['work', 'skills'],
+    },
   };
 
   it('is empty until the user has chosen', async () => {
@@ -144,6 +148,14 @@ describe('/api/preferences', () => {
     ['a print without settings', { print: { templateId: 'classic' } }],
     ['a template that is a path', { print: { ...print, templateId: '../x' } }],
     ['an unknown setting', { print: { settings: { splitText: true } } }],
+    [
+      'an unknown section',
+      { print: { settings: { sectionOrder: ['hobbies'] } } },
+    ],
+    [
+      'a section named twice',
+      { print: { settings: { sectionOrder: ['work', 'work'] } } },
+    ],
     ['a wrong colour', { print: { settings: { accentColor: 'red' } } }],
   ])('refuses %s', async (_name, body) => {
     await change('user-a', body).expect(400);

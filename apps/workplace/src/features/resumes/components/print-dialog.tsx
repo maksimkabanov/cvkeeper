@@ -4,6 +4,7 @@ import { FileDown } from "lucide-react";
 import { useSaveFile } from "../../downloads/save-file-context";
 import { usePlanOffer } from "../../plans/offer-context";
 import { useProfileT } from "../../profile-data/i18n";
+import type { JsonResume } from "../../profile-data/model/types";
 import type { PrintRequest } from "../api";
 import { profilePdfName } from "../model/file-name";
 import { PdfAllowance, PreviewHint } from "./pdf-allowance";
@@ -14,7 +15,7 @@ import { usePdfDownload } from "./use-pdf-download";
 import { useTemplateChoice } from "./use-template-choice";
 
 /** Profile data to print, saved or not; see `profilePdfName` for the name of the file. */
-export type PrintSource = { title: string; content: object };
+export type PrintSource = { title: string; content: JsonResume };
 
 /**
  * Prints profile data without creating a resume: a template, its settings and
@@ -121,6 +122,7 @@ function PrintForm({
                 <TemplateSettings
                   template={chosen.template}
                   shown={chosen.shown}
+                  content={source?.content}
                   onChange={chooseSetting}
                 />
               </Paper>

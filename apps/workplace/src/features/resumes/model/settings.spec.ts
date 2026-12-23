@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
   draftSnapshot,
+  isDefaultOrder,
+  moveSection,
   offers,
   resolveSettings,
+  RESUME_SECTIONS,
   resumeLanguageOf,
   settingsToSave,
   templateText,
@@ -70,6 +73,7 @@ describe("resolveSettings", () => {
       showSkillLevel: false,
       smartPageBreaks: true,
       font: "arial",
+      sectionOrder: [...RESUME_SECTIONS],
       language: "ru",
     });
   });
@@ -95,8 +99,34 @@ describe("resolveSettings", () => {
       showSkillLevel: true,
       smartPageBreaks: false,
       font: "inter",
+      sectionOrder: [...RESUME_SECTIONS],
       language: "es",
     });
+  });
+});
+
+describe("the order of sections", () => {
+  it("puts the sections that are not named after the others, as the renderer does", () => {
+    const { sectionOrder } = resolveSettings(simple, { sectionOrder: ["languages", "work"] }, "en");
+    expect(sectionOrder.slice(0, 4)).toEqual(["languages", "work", "summary", "skills"]);
+    expect(sectionOrder).toHaveLength(RESUME_SECTIONS.length);
+  });
+
+  it("moves a section past the ones between, down and up", () => {
+    const down = moveSection(RESUME_SECTIONS, RESUME_SECTIONS, "summary", "work");
+    expect(down?.slice(0, 3)).toEqual(["skills", "work", "summary"]);
+    const up = moveSection(RESUME_SECTIONS, RESUME_SECTIONS, "education", "skills");
+    expect(up?.slice(0, 3)).toEqual(["summary", "education", "skills"]);
+  });
+
+  it("is nothing to store once it is the default again", () => {
+    // No projects of its own: they stay fourth, and the way back is the same
+    const shown = ["skills", "work", "education"] as const;
+    const moved = moveSection(RESUME_SECTIONS, shown, "work", "education") ?? [];
+    expect(moved.slice(0, 5)).toEqual(["summary", "skills", "education", "projects", "work"]);
+    expect(isDefaultOrder(moved)).toBe(false);
+    const back = ["skills", "education", "work"] as const;
+    expect(moveSection(moved, back, "work", "education")).toBeUndefined();
   });
 });
 

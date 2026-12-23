@@ -1,5 +1,6 @@
 import { ColorInput, SegmentedControl, Select, Stack, Switch, Text } from "@mantine/core";
 import { useProfileT } from "../../profile-data/i18n";
+import type { JsonResume } from "../../profile-data/model/types";
 import {
   FONT_NAMES,
   LANGUAGE_NAMES,
@@ -11,6 +12,7 @@ import {
   type ResumeLanguage,
   type ResumeSettings,
 } from "../model/settings";
+import { SectionOrder } from "./section-order";
 
 const HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
 
@@ -18,10 +20,13 @@ const HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
 export function TemplateSettings({
   template,
   shown,
+  content,
   onChange,
 }: {
   template: CatalogTemplate;
   shown: Required<ResumeSettings>;
+  /** The resume shown, for the sections it has. */
+  content: JsonResume | undefined;
   onChange: <K extends keyof ResumeSettings>(key: K, value: ResumeSettings[K]) => void;
 }) {
   const { tr } = useProfileT();
@@ -94,6 +99,13 @@ export function TemplateSettings({
         onChange={(value) => value && onChange("language", value as ResumeLanguage)}
         allowDeselect={false}
       />
+      {content && (
+        <SectionOrder
+          order={shown.sectionOrder}
+          content={content}
+          onChange={(order) => onChange("sectionOrder", order)}
+        />
+      )}
     </Stack>
   );
 }

@@ -603,6 +603,8 @@
     "showSkillLevelHint": "For example, Frontend (Expert)",
     "smartPageBreaks": "Smart page breaks",
     "smartPageBreaksHint": "Paragraphs, jobs and headings are not split between pages. Turn off to let the text simply run on to the next page",
+    "sectionOrder": "Order of sections",
+    "sectionOrderReset": "Reset",
     "language": "Resume language",
     "languageHint": "Headings, dates and durations",
     "previewTitle": "Resume preview",

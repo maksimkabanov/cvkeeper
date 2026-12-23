@@ -603,6 +603,8 @@
     "showSkillLevelHint": "Например, Frontend (Эксперт)",
     "smartPageBreaks": "Умные разрывы страниц",
     "smartPageBreaksHint": "Абзацы, места работы и заголовки не разрываются между страницами. Выключите, чтобы текст просто перетекал на следующую страницу",
+    "sectionOrder": "Порядок разделов",
+    "sectionOrderReset": "Сбросить",
     "language": "Язык резюме",
     "languageHint": "Заголовки, даты и сроки",
     "previewTitle": "Превью резюме",

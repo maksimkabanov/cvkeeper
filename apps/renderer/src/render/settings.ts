@@ -4,6 +4,23 @@ import { RESUME_LANGUAGES, type ResumeLanguage } from './labels';
 export const TAG_STYLES = ['plain', 'pill'] as const;
 export type TagStyle = (typeof TAG_STYLES)[number];
 
+/** The sections of a resume under its header, in the order they are shown by default. */
+export const RESUME_SECTIONS = [
+  'summary',
+  'skills',
+  'work',
+  'projects',
+  'education',
+  'volunteer',
+  'certificates',
+  'awards',
+  'publications',
+  'interests',
+  'references',
+  'languages',
+] as const;
+export type ResumeSection = (typeof RESUME_SECTIONS)[number];
+
 /** `#rrggbb`: the only colour form accepted, so it is safe inside CSS. */
 export const HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
 
@@ -25,13 +42,15 @@ export interface RenderSettings {
   smartPageBreaks: boolean;
   /** Font of the whole page. */
   font: ResumeFont;
+  /** Every section, in the order the page shows them. */
+  sectionOrder: readonly ResumeSection[];
   /** Language of headings, dates and durations. */
   language: ResumeLanguage;
 }
 
 /** Settings a template offers, each with its default. */
 export type TemplateSettings = Partial<
-  Omit<RenderSettings, 'font' | 'language'>
+  Omit<RenderSettings, 'font' | 'sectionOrder' | 'language'>
 >;
 
 const BASE_DEFAULTS: RenderSettings = {
@@ -41,14 +60,25 @@ const BASE_DEFAULTS: RenderSettings = {
   showSkillLevel: false,
   smartPageBreaks: true,
   font: DEFAULT_FONT,
+  sectionOrder: RESUME_SECTIONS,
   language: 'en',
 };
+
+/** The sections asked for, once each, then the rest in the default order. */
+const completeOrder = (
+  requested: readonly ResumeSection[],
+): ResumeSection[] => [
+  ...new Set([
+    ...requested.filter((section) => RESUME_SECTIONS.includes(section)),
+    ...RESUME_SECTIONS,
+  ]),
+];
 
 /**
  * The settings a page is rendered with: the request's, then the template's
  * defaults, then the base defaults. A setting the template does not offer
  * gets the base default whatever was requested; skill levels, page breaks, the
- * font and the language apply to every template.
+ * font, the order of sections and the language apply to every template.
  */
 export function resolveSettings(
   offered: TemplateSettings,
@@ -77,6 +107,7 @@ export function resolveSettings(
       offered.smartPageBreaks ??
       BASE_DEFAULTS.smartPageBreaks,
     font: RESUME_FONTS.includes(font) ? font : BASE_DEFAULTS.font,
+    sectionOrder: completeOrder(requested.sectionOrder ?? []),
     language: RESUME_LANGUAGES.includes(language)
       ? language
       : BASE_DEFAULTS.language,

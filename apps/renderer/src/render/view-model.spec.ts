@@ -1,10 +1,11 @@
 import { SAMPLE_RESUME } from './sample-resume';
-import { resolveSettings } from './settings';
+import { RESUME_SECTIONS, resolveSettings } from './settings';
 import {
   buildView,
   countryName,
   phoneUrl,
   safeUrl,
+  type ResumeView,
   type TextItem,
 } from './view-model';
 
@@ -16,6 +17,10 @@ const shown = (items?: TextItem[]) => items?.map((item) => item.text);
 /** Items as they are without `editable`: no paths. */
 const unmarked = (...texts: string[]) =>
   texts.map((text) => ({ text, path: '' }));
+
+/** The sections shown by `section-extra` that have entries. */
+const extrasOf = (view: ResumeView) =>
+  view.sections.flatMap(({ extra }) => (extra?.items.length ? [extra] : []));
 
 describe('buildView', () => {
   it('nests linked projects in their work entry and keeps the rest apart', () => {
@@ -231,7 +236,7 @@ describe('buildView', () => {
       }),
     );
     expect(shown(view.skillTags)).toEqual(['React (Expert)', 'Go']);
-    expect(view.extras).toEqual([
+    expect(extrasOf(view)).toEqual([
       expect.objectContaining({
         key: 'certificates',
         items: [
@@ -299,7 +304,7 @@ describe('buildView', () => {
 
   it('lists only the extra sections that have entries', () => {
     const view = buildView(SAMPLE_RESUME, settings, now);
-    expect(view.extras.map((section) => section.key)).toEqual([
+    expect(extrasOf(view).map((section) => section.key)).toEqual([
       'volunteer',
       'certificates',
       'awards',
@@ -308,9 +313,9 @@ describe('buildView', () => {
       'references',
     ]);
     expect(
-      buildView({ awards: [{ summary: 'No title' }] }, settings, now).extras,
+      extrasOf(buildView({ awards: [{ summary: 'No title' }] }, settings, now)),
     ).toEqual([]);
-    expect(view.extras[1]?.items[0]).toEqual(
+    expect(extrasOf(view)[1]?.items[0]).toEqual(
       expect.objectContaining({
         title: 'Professional Scrum Master I',
         subtitle: 'Scrum.org',
@@ -355,8 +360,8 @@ describe('buildView for editing', () => {
     expect(view.skillTags[0]?.path).toBe('skills[1]');
     expect(view.education[0]?.courses[0]?.path).toBe('education[1].courses[1]');
     expect(view.languages[0]?.path).toBe('languages[1]');
-    expect(view.extras[0]?.path).toBe('awards');
-    expect(view.extras[0]?.items[0]?.path).toBe('awards[1]');
+    expect(extrasOf(view)[0]?.path).toBe('awards');
+    expect(extrasOf(view)[0]?.items[0]?.path).toBe('awards[1]');
   });
 
   it('points the tags of an only skill to its keywords', () => {
@@ -381,6 +386,7 @@ describe('resolveSettings', () => {
       accentColor: '#0f766e',
       showPhoto: false,
       showSkillLevel: false,
+      sectionOrder: [...RESUME_SECTIONS],
       smartPageBreaks: true,
       font: 'arial',
       language: 'en',
@@ -392,6 +398,7 @@ describe('resolveSettings', () => {
         showSkillLevel: true,
         smartPageBreaks: false,
         font: 'inter',
+        sectionOrder: ['languages'],
         language: 'ru',
       }),
     ).toEqual({
@@ -403,6 +410,7 @@ describe('resolveSettings', () => {
       showSkillLevel: true,
       smartPageBreaks: false,
       font: 'inter',
+      sectionOrder: ['languages', ...RESUME_SECTIONS.slice(0, -1)],
       language: 'ru',
     });
   });

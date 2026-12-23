@@ -9,4 +9,4 @@ Decisions that stay:
 
 - **No typing into the page itself** (`contenteditable`). Much of what it shows is computed (dates, durations, a language
   with its level), and a paragraph may be split between two pages.
-- Sections keep the order of the template; moving them is not part of this.
+- Sections are moved in the settings of the template (`sectionOrder`), not by dragging them on the page.

@@ -1,5 +1,12 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { IsBoolean, IsIn, IsOptional, Matches } from 'class-validator';
+import {
+  ArrayUnique,
+  IsArray,
+  IsBoolean,
+  IsIn,
+  IsOptional,
+  Matches,
+} from 'class-validator';
 
 /*
  * The same settings and rules as `RenderSettingsDto` of the renderer
@@ -14,6 +21,22 @@ export type ResumeFont = (typeof RESUME_FONTS)[number];
 
 export const RESUME_LANGUAGES = ['en', 'es', 'fr', 'pt', 'ru'] as const;
 export type ResumeLanguage = (typeof RESUME_LANGUAGES)[number];
+
+export const RESUME_SECTIONS = [
+  'summary',
+  'skills',
+  'work',
+  'projects',
+  'education',
+  'volunteer',
+  'certificates',
+  'awards',
+  'publications',
+  'interests',
+  'references',
+  'languages',
+] as const;
+export type ResumeSection = (typeof RESUME_SECTIONS)[number];
 
 /** `#rrggbb`. */
 export const HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
@@ -61,6 +84,18 @@ export class ResumeSettingsDto {
   @IsOptional()
   @IsIn(RESUME_FONTS)
   font?: ResumeFont;
+
+  @ApiPropertyOptional({
+    enum: RESUME_SECTIONS,
+    isArray: true,
+    description:
+      'Sections from top to bottom; those left out follow in the default order',
+  })
+  @IsOptional()
+  @IsArray()
+  @ArrayUnique()
+  @IsIn(RESUME_SECTIONS, { each: true })
+  sectionOrder?: ResumeSection[];
 
   @ApiPropertyOptional({
     enum: RESUME_LANGUAGES,

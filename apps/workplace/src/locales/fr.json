@@ -603,6 +603,8 @@
     "showSkillLevelHint": "Par exemple, Frontend (Expert)",
     "smartPageBreaks": "Sauts de page intelligents",
     "smartPageBreaksHint": "Les paragraphes, les postes et les titres ne sont pas coupés entre deux pages. Désactivez pour que le texte continue simplement sur la page suivante",
+    "sectionOrder": "Ordre des sections",
+    "sectionOrderReset": "Réinitialiser",
     "language": "Langue du CV",
     "languageHint": "Titres, dates et durées",
     "previewTitle": "Aperçu du CV",
