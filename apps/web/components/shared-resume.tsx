@@ -1,6 +1,12 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import Link from "next/link";
 import axios from "axios";
 import { installRefreshOnUnauthorized } from "@repo/api-client/refresh-on-unauthorized";
@@ -53,7 +59,7 @@ type Texts = Record<Problem, { title: string; text: string }> & {
   underMinute: string;
   minutes: string;
   retry: string;
-  pdf: Record<"download" | "making" | "busy" | "limit" | "failed", string>;
+  pdf: Record<"download" | "busy" | "limit" | "failed", string>;
   signInButton: string;
   home: string;
 };
@@ -63,11 +69,19 @@ const timeLeft = (texts: Texts, minutes: number) =>
     ? texts.underMinute
     : texts.minutes.replace("{minutes}", String(minutes));
 
+/**
+ * The page under the address of a link. The header is part of it for the sake of its button, which is there once the
+ * resume is; `logo` and `create` are still rendered ahead by the server.
+ */
 export function SharedResume({
+  logo,
+  create,
   texts,
   signIn,
   home,
 }: {
+  logo: ReactNode;
+  create: ReactNode;
   texts: Texts;
   signIn: string;
   home: string;
@@ -98,6 +112,51 @@ export function SharedResume({
     return () => window.removeEventListener("pageshow", onShow);
   }, []);
 
+  return (
+    <>
+      <header className="border-b border-border/70">
+        <div className="relative mx-auto flex h-14 max-w-6xl items-center gap-3 px-4 sm:gap-5 sm:px-6">
+          <div className="mr-auto">{logo}</div>
+          {create}
+          {typeof state === "object" && (
+            <PdfButton texts={texts} onClosed={setState} />
+          )}
+        </div>
+      </header>
+      <main className="flex flex-1 flex-col">
+        {typeof state === "object" ? (
+          <Frame html={state.html} title={texts.title} />
+        ) : (
+          <Message
+            state={state}
+            notice={notice}
+            texts={texts}
+            signIn={signIn}
+            home={home}
+            onRetry={retry}
+          />
+        )}
+      </main>
+    </>
+  );
+}
+
+/** What is shown instead of the resume. */
+function Message({
+  state,
+  notice,
+  texts,
+  signIn,
+  home,
+  onRetry,
+}: {
+  state: "loading" | Problem;
+  notice: WaitNotice;
+  texts: Texts;
+  signIn: string;
+  home: string;
+  onRetry: () => void;
+}) {
   if (state === "loading") {
     return (
       <div
@@ -113,14 +172,6 @@ export function SharedResume({
           </>
         )}
       </div>
-    );
-  }
-  if (typeof state === "object") {
-    return (
-      <>
-        <PdfButton texts={texts} onClosed={setState} />
-        <Frame html={state.html} title={texts.title} />
-      </>
     );
   }
   const { title, text } = texts[state];
@@ -142,7 +193,7 @@ export function SharedResume({
         // Also under "Sign in": a session that could not be renewed for a moment looks like none
         <button
           type="button"
-          onClick={retry}
+          onClick={onRetry}
           className={buttonClass(
             state === "failed" ? "primary" : "outline",
             "mt-4 cursor-pointer",
@@ -160,7 +211,13 @@ export function SharedResume({
   );
 }
 
-/** Has the PDF made, which may take a while, and downloads it. */
+/** How long a refusal covers a part of the resume. */
+const REFUSAL_SHOWN_MS = 8_000;
+
+/**
+ * Has the PDF made, which may take a while, and downloads it. What it tells
+ * hangs under the header, so nothing on the page moves.
+ */
 function PdfButton({
   texts,
   onClosed,
@@ -174,6 +231,11 @@ function PdfButton({
   const [refusal, setRefusal] = useState<"limit" | "failed">();
   const left = useRef<AbortController>(undefined);
   useEffect(() => () => left.current?.abort(), []);
+  useEffect(() => {
+    if (!refusal) return;
+    const timer = setTimeout(() => setRefusal(undefined), REFUSAL_SHOWN_MS);
+    return () => clearTimeout(timer);
+  }, [refusal]);
 
   const download = async () => {
     const code = codeOfAddress();
@@ -205,29 +267,35 @@ function PdfButton({
 
   const Icon = making ? LoaderCircle : Download;
   return (
-    <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 px-4 py-4 print:hidden">
+    <>
       <button
         type="button"
         onClick={() => void download()}
         disabled={making}
+        aria-busy={making}
+        aria-label={texts.pdf.download}
         className={buttonClass(
           "outline",
-          "cursor-pointer disabled:cursor-default disabled:opacity-70",
+          "h-9 cursor-pointer rounded-lg px-3 text-sm disabled:cursor-default disabled:opacity-70 print:hidden",
         )}
       >
         <Icon
           aria-hidden
-          className={making ? "size-5 animate-spin" : "size-5"}
+          className={making ? "size-4 animate-spin" : "size-4"}
         />
-        {making ? texts.pdf.making : texts.pdf.download}
+        <span className="sm:hidden">PDF</span>
+        <span className="hidden sm:inline">{texts.pdf.download}</span>
       </button>
-      <p role="status" className="text-center text-sm text-muted-foreground empty:hidden">
+      <p
+        role="status"
+        className="absolute top-full right-4 z-10 mt-2 w-72 rounded-xl border border-border bg-white p-4 text-sm shadow-lg empty:hidden sm:right-6"
+      >
         {refusal && texts.pdf[refusal]}
         {making &&
           notice !== undefined &&
           `${texts.pdf.busy} ${timeLeft(texts, notice)}`}
       </p>
-    </div>
+    </>
   );
 }
 

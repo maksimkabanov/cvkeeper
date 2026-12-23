@@ -46,7 +46,6 @@
     },
     "pdf": {
       "download": "Download PDF",
-      "making": "Preparing the PDF…",
       "busy": "We are very busy right now. Please wait, the PDF will download by itself.",
       "limit": "The print limit of this resume is reached for today. Please come back tomorrow.",
       "failed": "The PDF could not be created. Try again later."

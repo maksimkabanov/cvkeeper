@@ -46,7 +46,6 @@
     },
     "pdf": {
       "download": "Télécharger le PDF",
-      "making": "Préparation du PDF…",
       "busy": "Nous sommes très sollicités en ce moment. Patientez, le PDF se téléchargera tout seul.",
       "limit": "La limite d’impressions de ce CV est atteinte pour aujourd’hui. Revenez demain.",
       "failed": "Impossible de créer le PDF. Réessayez plus tard."

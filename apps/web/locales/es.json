@@ -46,7 +46,6 @@
     },
     "pdf": {
       "download": "Descargar PDF",
-      "making": "Preparando el PDF…",
       "busy": "Ahora mismo tenemos mucha actividad. Espera, por favor: el PDF se descargará solo.",
       "limit": "Este currículum ha alcanzado su límite de impresiones de hoy. Vuelve mañana.",
       "failed": "No se ha podido crear el PDF. Vuelve a intentarlo más tarde."

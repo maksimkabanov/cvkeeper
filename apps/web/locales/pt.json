@@ -46,7 +46,6 @@
     },
     "pdf": {
       "download": "Baixar PDF",
-      "making": "Preparando o PDF…",
       "busy": "Estamos com muito movimento agora. Aguarde, o PDF será baixado sozinho.",
       "limit": "O limite de impressões deste currículo foi atingido por hoje. Volte amanhã.",
       "failed": "Não foi possível criar o PDF. Tente de novo mais tarde."
