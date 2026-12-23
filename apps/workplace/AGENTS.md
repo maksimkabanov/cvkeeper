@@ -125,6 +125,9 @@ holds only what is easy to break without noticing; how a feature works is in the
 - Give files to the user only with `useSaveFile` (`features/downloads`): browsers inside apps, such as the one of LinkedIn,
   ignore a `blob:` download without an error, so there it opens a window with the share menu or the address of the PDF. A
   dialog that can lead to that window passes `closeOnEscape={!handing}`.
+- On narrow screens the print dialog starts with the pages. The template and settings are behind `LookButton`, always in
+  sight at the bottom, and open in `LookDrawer` over the lower half: put nothing more above the pages. The page editor
+  uses the same drawer.
 - The preview iframe has `sandbox="allow-scripts"` only, and a new `key` for every document, or "back" breaks. The next
   document is laid out behind the shown one, transparent but as tall: browsers put off the work of a frame out of view.
 
