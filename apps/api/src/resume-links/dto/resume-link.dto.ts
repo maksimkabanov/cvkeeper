@@ -109,7 +109,7 @@ export class ResumeLinkPageDto {
 
   @ApiProperty({
     description:
-      'Whether an admin has stopped the user from sharing: the links open for nobody',
+      'Whether the user is stopped from sharing: the links open for nobody',
   })
   blocked: boolean;
 }

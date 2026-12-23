@@ -55,8 +55,8 @@ export class ResumeLinksController {
   @ApiResponse({
     status: 403,
     description:
-      'The user has as many links as they may have, or an admin has stopped ' +
-      'them from sharing (`code` is `SHARING_BLOCKED`)',
+      'The user has as many links as they may have, or is stopped from ' +
+      'sharing (`code` is `SHARING_BLOCKED`)',
     type: LimitReachedDto,
   })
   create(

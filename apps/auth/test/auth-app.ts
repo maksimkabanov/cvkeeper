@@ -94,6 +94,7 @@ export function useAuthApp({ env = {}, override = (b) => b }: Options = {}) {
     post,
     get: (path: string) =>
       request(app.getHttpServer()).get(`/api/auth/${path}`),
+    app: () => app,
     /** The server, for requests the helpers do not cover. */
     server: () => app.getHttpServer(),
     mailTo,

@@ -1,7 +1,10 @@
 import { ValidationPipe } from '@nestjs/common';
 import type { NestExpressApplication } from '@nestjs/platform-express';
+import { SwaggerModule } from '@nestjs/swagger';
 import { useErrorReports } from '@repo/error-reporting';
 import cookieParser from 'cookie-parser';
+
+import { publicApiDocument } from './api-document';
 
 /**
  * Proxies whose `X-Forwarded-For` is believed: the gateway runs on the same
@@ -32,6 +35,11 @@ export function configureApp(
   );
 
   useErrorReports(app);
+
+  // Made at the first request for it. The gateway shows it to anyone at /docs/auth/
+  SwaggerModule.setup('docs', app, () => publicApiDocument(app), {
+    jsonDocumentUrl: 'docs-json',
+  });
 
   return app;
 }

@@ -8,22 +8,10 @@ import {
   Req,
   UseGuards,
   Get,
-  Param,
-  Patch,
-  Query,
-  Delete,
-  Put,
 } from '@nestjs/common';
 import type express from 'express';
 import { ApiTags, ApiOperation, ApiResponse, ApiBody } from '@nestjs/swagger';
 import { AccountService } from './account/account.service';
-import {
-  AdminPageQueryDto,
-  UsersPageDto,
-  UsersQueryDto,
-} from './admin/admin.dto';
-import { AdminGuard } from './admin/admin.guard';
-import { AdminService } from './admin/admin.service';
 import { HoldErrors, HoldEveryAnswer } from './answer-time-floor';
 import { LimitReachedDto, ServiceLimitReachedDto } from './limit-reached';
 import { CaptchaService } from './captcha/captcha.service';
@@ -52,22 +40,13 @@ import {
 } from '@repo/common-auth';
 import { EmailChangeService } from './email-change/email-change.service';
 import { type MailLanguage, RequestLanguage } from './mail/mail-language';
-import {
-  AddFeedbackDto,
-  FeedbackPageDto,
-  FeedbackQueryDto,
-  MarkFeedbackDto,
-} from './feedback/feedback.dto';
+import { AddFeedbackDto } from './feedback/feedback.dto';
 import { FeedbackService } from './feedback/feedback.service';
 import { JwtRefreshGuard } from './jwt-refresh.strategy';
 import { authCookieOptions } from './auth-cookies';
 import { CredentialRateLimit, MailRateLimit } from './rate-limits';
 import { ACCESS_TOKEN_TTL_MS, refreshTokenTtlMs } from './token-lifetimes';
-import {
-  AddPlanRequestDto,
-  PlanOffersDto,
-  PlanRequestsPageDto,
-} from './plans/plan-requests.dto';
+import { AddPlanRequestDto, PlanOffersDto } from './plans/plan-requests.dto';
 import { PlanRequestsService } from './plans/plan-requests.service';
 import { PasswordResetService } from './password-reset/password-reset.service';
 import { SignInService } from './sign-in/sign-in.service';
@@ -84,7 +63,6 @@ export class AuthController {
     private readonly account: AccountService,
     private readonly emailChange: EmailChangeService,
     private readonly captcha: CaptchaService,
-    private readonly admin: AdminService,
     private readonly planRequests: PlanRequestsService,
     private readonly feedback: FeedbackService,
   ) {}
@@ -497,7 +475,7 @@ export class AuthController {
     description:
       'Signed-in users only, a few times a day, so that bots cannot flood it.',
   })
-  @ApiResponse({ status: 204, description: 'Kept for the admin' })
+  @ApiResponse({ status: 204, description: 'Kept' })
   @ApiResponse({ status: 401, description: 'Not signed in' })
   @ApiResponse({
     status: 429,
@@ -514,97 +492,5 @@ export class AuthController {
       language,
       browser: req.get('user-agent'),
     });
-  }
-
-  // ==========================================
-  // ADMIN
-  // ==========================================
-  @UseGuards(CommonJwtAuthGuard, AdminGuard)
-  @Get('admin/users')
-  @ApiOperation({
-    summary: 'Accounts for the admin, newest first, with search',
-  })
-  @ApiResponse({ status: 200, type: UsersPageDto })
-  @ApiResponse({ status: 403, description: 'The account is not an admin' })
-  adminUsers(@Query() query: UsersQueryDto): Promise<UsersPageDto> {
-    return this.admin.usersPage(query);
-  }
-
-  @UseGuards(CommonJwtAuthGuard, AdminGuard)
-  @Post('admin/users/:id/reset-limits')
-  @HttpCode(HttpStatus.NO_CONTENT)
-  @ApiOperation({
-    summary: 'Start the limits over time of an account anew',
-    description:
-      'Prints and files read into a profile. Not the number of profiles, nor the limits of emails and feedback.',
-  })
-  @ApiResponse({ status: 204, description: 'Reset' })
-  @ApiResponse({ status: 403, description: 'The account is not an admin' })
-  @ApiResponse({ status: 404, description: 'No such account' })
-  adminResetLimits(@Param('id') id: string): Promise<void> {
-    return this.admin.resetLimits(id);
-  }
-
-  @UseGuards(CommonJwtAuthGuard, AdminGuard)
-  @Put('admin/users/:id/sharing-block')
-  @HttpCode(HttpStatus.NO_CONTENT)
-  @ApiOperation({
-    summary: 'Stop an account from sharing resumes',
-    description: 'Its links open for nobody and it cannot make new ones.',
-  })
-  @ApiResponse({ status: 204, description: 'Blocked' })
-  @ApiResponse({ status: 403, description: 'The account is not an admin' })
-  @ApiResponse({ status: 404, description: 'No such account' })
-  adminBlockSharing(@Param('id') id: string): Promise<void> {
-    return this.admin.setSharingBlocked(id, true);
-  }
-
-  @UseGuards(CommonJwtAuthGuard, AdminGuard)
-  @Delete('admin/users/:id/sharing-block')
-  @HttpCode(HttpStatus.NO_CONTENT)
-  @ApiOperation({
-    summary: 'Allow an account to share resumes again',
-    description: 'The links it had open again.',
-  })
-  @ApiResponse({ status: 204, description: 'Allowed' })
-  @ApiResponse({ status: 403, description: 'The account is not an admin' })
-  @ApiResponse({ status: 404, description: 'No such account' })
-  adminAllowSharing(@Param('id') id: string): Promise<void> {
-    return this.admin.setSharingBlocked(id, false);
-  }
-
-  @UseGuards(CommonJwtAuthGuard, AdminGuard)
-  @Get('admin/plan-requests')
-  @ApiOperation({ summary: 'Requests for paid plans, newest first' })
-  @ApiResponse({ status: 200, type: PlanRequestsPageDto })
-  @ApiResponse({ status: 403, description: 'The account is not an admin' })
-  adminPlanRequests(
-    @Query() query: AdminPageQueryDto,
-  ): Promise<PlanRequestsPageDto> {
-    return this.planRequests.page(query);
-  }
-
-  @UseGuards(CommonJwtAuthGuard, AdminGuard)
-  @Get('admin/feedback')
-  @ApiOperation({ summary: 'What users wrote to us, newest first' })
-  @ApiResponse({ status: 200, type: FeedbackPageDto })
-  @ApiResponse({ status: 403, description: 'The account is not an admin' })
-  adminFeedback(@Query() query: FeedbackQueryDto): Promise<FeedbackPageDto> {
-    return this.feedback.page(query);
-  }
-
-  @UseGuards(CommonJwtAuthGuard, AdminGuard)
-  @Patch('admin/feedback/:id')
-  @HttpCode(HttpStatus.NO_CONTENT)
-  @ApiBody({ type: MarkFeedbackDto })
-  @ApiOperation({ summary: 'Mark feedback as fixed, or open it again' })
-  @ApiResponse({ status: 204, description: 'Marked' })
-  @ApiResponse({ status: 403, description: 'The account is not an admin' })
-  @ApiResponse({ status: 404, description: 'No such feedback' })
-  adminMarkFeedback(
-    @Param('id') id: string,
-    @Body() dto: MarkFeedbackDto,
-  ): Promise<void> {
-    return this.feedback.mark(id, dto.fixed);
   }
 }

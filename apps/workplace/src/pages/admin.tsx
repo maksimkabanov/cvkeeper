@@ -1,18 +1,18 @@
 import { Link } from "react-router-dom";
 import { Card, Group, Stack, Text, Title } from "@mantine/core";
 import { ChevronRight } from "lucide-react";
-import { useTranslation } from "@repo/i18n";
 import { ADMIN_SECTIONS } from "../features/admin/admin-sections";
 import { usePageTitle } from "../features/page-title/use-page-title";
+import { useAdminT } from "../features/admin/i18n";
 
 /** The list of the admin pages, for an admin only. */
 export default function AdminPage() {
-  const { t } = useTranslation();
-  usePageTitle(t("admin.menu"));
+  const { tr } = useAdminT();
+  usePageTitle(tr("admin.menu"));
 
   return (
     <Stack gap="lg" maw={600}>
-      <Title order={2}>{t("admin.menu")}</Title>
+      <Title order={2}>{tr("admin.menu")}</Title>
       <Stack gap="sm">
         {ADMIN_SECTIONS.map(({ path, title, icon: Icon }) => (
           <Card
@@ -27,7 +27,7 @@ export default function AdminPage() {
             <Group wrap="nowrap" gap="md">
               <Icon className="size-5 shrink-0" />
               <Text fw={500} className="min-w-0 flex-1">
-                {t(title)}
+                {tr(title)}
               </Text>
               <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
             </Group>

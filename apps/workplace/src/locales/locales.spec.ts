@@ -1,4 +1,9 @@
 import { describe, expect, it } from "vitest";
+import adminEn from "../features/admin/locales/en.json";
+import adminEs from "../features/admin/locales/es.json";
+import adminFr from "../features/admin/locales/fr.json";
+import adminPt from "../features/admin/locales/pt.json";
+import adminRu from "../features/admin/locales/ru.json";
 import en from "./en.json";
 import es from "./es.json";
 import fr from "./fr.json";
@@ -25,23 +30,17 @@ const blanksOf = (value: unknown, path = ""): string[] =>
         blanksOf(child, path ? `${path}.${key}` : key),
       );
 
-describe("translations", () => {
-  it.each([
-    ["es", es],
-    ["fr", fr],
-    ["pt", pt],
-    ["ru", ru],
-  ])("%s has the keys and placeholders of en", (_locale, dictionary) => {
-    expect(placeholdersOf(dictionary)).toEqual(placeholdersOf(en));
+const dictionaries = {
+  app: { en, es, fr, pt, ru },
+  admin: { en: adminEn, es: adminEs, fr: adminFr, pt: adminPt, ru: adminRu },
+};
+
+describe.each(Object.entries(dictionaries))("translations of the %s", (_name, languages) => {
+  it.each(Object.entries(languages))("%s has the keys and placeholders of en", (_locale, dictionary) => {
+    expect(placeholdersOf(dictionary)).toEqual(placeholdersOf(languages.en));
   });
 
-  it.each([
-    ["en", en],
-    ["es", es],
-    ["fr", fr],
-    ["pt", pt],
-    ["ru", ru],
-  ])("%s has no empty text", (_locale, dictionary) => {
+  it.each(Object.entries(languages))("%s has no empty text", (_locale, dictionary) => {
     expect(blanksOf(dictionary)).toEqual([]);
   });
 });

@@ -1,8 +1,8 @@
 import { NestFactory } from '@nestjs/core';
-import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { generateKeyPairSync } from 'crypto';
 import * as fs from 'fs/promises';
 import * as path from 'path';
+import { fullApiDocument } from './api-document';
 import { AppModule } from './app.module';
 
 // Swagger generation builds the module graph but never signs or verifies
@@ -20,13 +20,7 @@ process.env.JWT_REFRESH_SECRET ||= 'swagger-generation-only';
 async function generateSwagger() {
   const app = await NestFactory.create(AppModule, { logger: false });
 
-  const config = new DocumentBuilder()
-    .setTitle('CVKeeper Auth API')
-    .setDescription('Auth Microservice API')
-    .setVersion('1.0')
-    .build();
-
-  const document = SwaggerModule.createDocument(app, config);
+  const document = fullApiDocument(app);
 
   const outputPath = path.resolve(
     process.cwd(),
