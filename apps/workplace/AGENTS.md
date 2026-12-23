@@ -87,8 +87,8 @@ holds only what is easy to break without noticing; how a feature works is in the
   afterwards; a move to another form carries that address in `state.from`. Only a shared resume (`/r/<code>`, a page of the
   site) comes to a form after `#` and goes on in `state.resume`: `sharedResumeOf` takes no other address, and nothing else
   may lead out of the app.
-- Only a 401 means that nobody is signed in (`loadAccount`, and the refresh of `@repo/api-client`): any other failure is an
-  outage, and a sign-in form would tell a signed-in user that their session is gone.
+- Only an answer means that nobody is signed in (`loadAccount`, `isSessionUnknown`): any other failure is an outage, and a
+  sign-in form would tell a signed-in user that their session is gone.
 - `SignupCaptcha` is mounted only in the sign-up form: the privacy policy says Cloudflare's script loads nowhere else.
 
 ## Profiles
