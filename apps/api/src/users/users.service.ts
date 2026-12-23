@@ -46,6 +46,7 @@ export class UsersService {
         create: { id: userId, deletedAt },
         update: { deletedAt },
       });
+      await tx.resumeLink.deleteMany({ where: { createdById: userId } });
       // Resumes first: a profile used by one cannot be deleted
       await tx.resume.deleteMany({ where: { createdById: userId } });
       await tx.profileData.deleteMany({ where: { createdById: userId } });

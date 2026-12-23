@@ -4,6 +4,7 @@ import type { PlanLimits } from './plans';
 
 const METRICS = [
   'profiles',
+  'links',
   'parses',
   'parseAttempts',
   'prints',

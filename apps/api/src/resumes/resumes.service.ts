@@ -23,7 +23,9 @@ import {
 import { ResumeSettingsDto } from './dto/resume-settings.dto';
 
 /** The validated settings as plain JSON with only the given fields. */
-function toJson(settings: ResumeSettingsDto = {}): Prisma.InputJsonObject {
+export function settingsToJson(
+  settings: ResumeSettingsDto = {},
+): Prisma.InputJsonObject {
   return JSON.parse(JSON.stringify(settings)) as Prisma.InputJsonObject;
 }
 
@@ -53,7 +55,7 @@ export class ResumesService {
         title: dto.title,
         profileDataId: dto.profileDataId,
         templateId: dto.templateId,
-        settings: toJson(dto.settings),
+        settings: settingsToJson(dto.settings),
         createdById: userId,
       },
     });
@@ -113,7 +115,9 @@ export class ResumesService {
           profileDataId: dto.profileDataId,
         }),
         ...(dto.templateId !== undefined && { templateId: dto.templateId }),
-        ...(dto.settings !== undefined && { settings: toJson(dto.settings) }),
+        ...(dto.settings !== undefined && {
+          settings: settingsToJson(dto.settings),
+        }),
       },
     });
   }

@@ -53,6 +53,22 @@ describe('RendererClient', () => {
     expect(init?.body).toEqual(REQUEST);
   });
 
+  it('asks for the page of a shared resume with the same key', async () => {
+    renderer.mockResolvedValue(new Response('<html>'));
+    const request = { templateId: 'classic', settings: {}, data: {} };
+
+    await expect(new RendererClient().sharedPage(request)).resolves.toBe(
+      '<html>',
+    );
+
+    const [url, init] = renderer.mock.calls[0];
+    expect(url).toBe('http://127.0.0.1:3004/api/render/shared');
+    expect(init?.headers).toMatchObject({
+      Authorization: `Bearer ${getRendererKey()}`,
+    });
+    expect(JSON.parse(init?.body as string)).toEqual(request);
+  });
+
   it.each([
     [400, true],
     [404, true],

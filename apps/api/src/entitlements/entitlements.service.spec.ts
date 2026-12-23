@@ -69,6 +69,7 @@ describe('Entitlements', () => {
   const tx = prisma as unknown as Prisma.TransactionClient;
   const limits: PlanLimits = {
     profiles: 2,
+    links: 5,
     parses: { limit: 2, days: 7 },
     parseAttempts: { limit: 3, days: 1 },
     prints: { limit: 20, days: 30 },

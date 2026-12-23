@@ -3,7 +3,13 @@ import type { Account } from '@repo/common-auth';
 import type { Prisma } from '../generated/client';
 import { PrismaService } from '../prisma.service';
 import { LimitReachedDto, LimitReachedException } from './limit-reached';
-import { FlowLimit, FlowMetric, FREE_PLAN, PlanLimits } from './plans';
+import {
+  FlowLimit,
+  FlowMetric,
+  FREE_PLAN,
+  PlanLimits,
+  StockMetric,
+} from './plans';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -48,20 +54,32 @@ export class Entitlements {
     tx: Prisma.TransactionClient,
     userId: string,
   ): Promise<void> {
-    const refusal = await this.profileRefusal(tx, userId);
+    const refusal = await this.stockRefusal(tx, userId, 'profiles');
     if (refusal) throw refusal;
   }
 
-  private async profileRefusal(
-    db: Pick<Prisma.TransactionClient, 'profileData'>,
+  /** The same for one more link to a resume. */
+  async assertLinkRoom(
+    tx: Prisma.TransactionClient,
     userId: string,
+  ): Promise<void> {
+    const refusal = await this.stockRefusal(tx, userId, 'links');
+    if (refusal) throw refusal;
+  }
+
+  private async stockRefusal(
+    db: Pick<Prisma.TransactionClient, 'profileData' | 'resumeLink'>,
+    userId: string,
+    metric: StockMetric,
   ): Promise<LimitReachedException | undefined> {
-    const { profiles: limit } = await this.limitsOf(userId);
-    const count = await db.profileData.count({
-      where: { createdById: userId },
-    });
+    const limit = (await this.limitsOf(userId))[metric];
+    const where = { createdById: userId };
+    const count =
+      metric === 'profiles'
+        ? await db.profileData.count({ where })
+        : await db.resumeLink.count({ where });
     return count >= limit
-      ? new LimitReachedException('profiles', limit)
+      ? new LimitReachedException(metric, limit)
       : undefined;
   }
 
@@ -76,8 +94,8 @@ export class Entitlements {
   ): Promise<LimitReachedDto | undefined> {
     for (const metric of metrics) {
       const refusal =
-        metric === 'profiles'
-          ? await this.profileRefusal(this.prisma, account.userId)
+        metric === 'profiles' || metric === 'links'
+          ? await this.stockRefusal(this.prisma, account.userId, metric)
           : await this.flowRefusal(account, metric);
       if (refusal) return refusal.getResponse() as LimitReachedDto;
     }
