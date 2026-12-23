@@ -152,7 +152,7 @@
       "done": "El currículum se ha reconocido. Archivos restantes: {remaining} de {limit}.",
       "doneLast": "El currículum se ha reconocido. Era el último archivo por ahora: el siguiente se podrá leer a partir del {date}.",
       "notStored": "El currículum se ha leído, pero no se pudo guardar el perfil. No se pierde nada: inténtalo de nuevo aquí en un plazo de 7 días.",
-      "queued": "Tu archivo está en la cola. Puesto: {position}.",
+      "waiting": "Ahora mismo tenemos mucha actividad. Espera, por favor: tu archivo se leerá solo.",
       "canLeave": "Puedes cerrar esta ventana o la página: el resultado te esperará aquí.",
       "stateReading": "Leyendo el PDF…",
       "stateReady": "Currículum listo",
@@ -169,7 +169,7 @@
         "limit": "Has agotado el límite. Podrás leer el siguiente archivo a partir del {date}.",
         "attempts": "Demasiados intentos hoy. Inténtalo después del {date}.",
         "failed": "Ahora no se pudo leer el archivo. Inténtalo más tarde.",
-        "busy": "Hay demasiados archivos en espera. Inténtalo de nuevo en unos minutos.",
+        "busy": "Ahora mismo no se pueden leer archivos. Inténtalo de nuevo en unos minutos.",
         "serviceLimit": "Por hoy hemos leído todos los archivos que podíamos. Inténtalo después del {date}."
       }
     }

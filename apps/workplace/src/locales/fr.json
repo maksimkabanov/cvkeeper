@@ -152,7 +152,7 @@
       "done": "Le CV a été analysé. Fichiers restants : {remaining} sur {limit}.",
       "doneLast": "Le CV a été analysé. C’était le dernier fichier pour le moment : le prochain pourra être lu à partir du {date}.",
       "notStored": "Le CV a été lu, mais le profil n’a pas pu être enregistré. Rien n’est perdu : réessayez ici dans les 7 jours.",
-      "queued": "Votre fichier est dans la file d’attente. Position : {position}.",
+      "waiting": "Nous sommes très sollicités en ce moment. Patientez, votre fichier sera lu automatiquement.",
       "canLeave": "Vous pouvez fermer cette fenêtre ou la page : le résultat vous attendra ici.",
       "stateReading": "Lecture du PDF…",
       "stateReady": "Le CV est prêt",
@@ -169,7 +169,7 @@
         "limit": "La limite est atteinte. Le prochain fichier pourra être lu à partir du {date}.",
         "attempts": "Trop de tentatives aujourd’hui. Réessayez après le {date}.",
         "failed": "Le fichier n’a pas pu être lu pour le moment. Réessayez plus tard.",
-        "busy": "Trop de fichiers sont en attente. Réessayez dans quelques minutes.",
+        "busy": "Impossible de lire des fichiers pour le moment. Réessayez dans quelques minutes.",
         "serviceLimit": "Nous avons lu autant de fichiers que possible pour aujourd’hui. Réessayez après le {date}."
       }
     }
