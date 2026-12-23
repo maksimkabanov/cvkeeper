@@ -197,6 +197,17 @@ export class Entitlements {
     return new Date() < end ? { ...counter, end } : undefined;
   }
 
+  /**
+   * Forgets every use counted under a `limitsId`. A job paid for before that
+   * gives nothing back when it fails, as its period is gone. Safe to repeat.
+   */
+  async reset(limitsId: string): Promise<void> {
+    await this.prisma.$transaction(async (tx) => {
+      await lockCounters(tx, limitsId);
+      await tx.usageCounter.deleteMany({ where: { userId: limitsId } });
+    });
+  }
+
   /** Takes back a use that came to nothing, unless its period is over. */
   async giveBack(
     tx: Prisma.TransactionClient,

@@ -6,6 +6,7 @@ import {
   AccountDeletionGuard,
   AccountDeletionStrategy,
 } from "./account-deletion.strategy";
+import { LimitsResetGuard, LimitsResetStrategy } from "./limits-reset.strategy";
 
 /**
  * Verifies access tokens. Every service imports it; it needs only the
@@ -18,7 +19,14 @@ import {
     CommonJwtAuthGuard,
     AccountDeletionStrategy,
     AccountDeletionGuard,
+    LimitsResetStrategy,
+    LimitsResetGuard,
   ],
-  exports: [PassportModule, CommonJwtAuthGuard, AccountDeletionGuard],
+  exports: [
+    PassportModule,
+    CommonJwtAuthGuard,
+    AccountDeletionGuard,
+    LimitsResetGuard,
+  ],
 })
 export class CommonAuthModule {}

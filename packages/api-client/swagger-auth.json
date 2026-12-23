@@ -716,6 +716,37 @@
         ]
       }
     },
+    "/api/auth/admin/users/{id}/reset-limits": {
+      "post": {
+        "description": "Prints and files read into a profile. Not the number of profiles, nor the limits of emails and feedback.",
+        "operationId": "AuthController_adminResetLimits",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Reset"
+          },
+          "403": {
+            "description": "The account is not an admin"
+          },
+          "404": {
+            "description": "No such account"
+          }
+        },
+        "summary": "Start the limits over time of an account anew",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
     "/api/auth/admin/plan-requests": {
       "get": {
         "operationId": "AuthController_adminPlanRequests",

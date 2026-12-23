@@ -1,13 +1,19 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { LIMITS_RESET_AUDIENCE } from '@repo/common-auth';
 
+import { InternalApiService } from '../internal-api.service';
 import { PrismaService } from '../prisma.service';
+import { findActiveUser, limitsIdOf } from '../users';
 import { AdminUserDto, UsersPageDto, UsersQueryDto } from './admin.dto';
 import { pageArgs, toPage } from './paging';
 
-/** Reads the accounts for the admin pages. */
+/** What the admin pages show of the accounts and do to them. */
 @Injectable()
 export class AdminService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly api: InternalApiService,
+  ) {}
 
   /**
    * A page of the accounts that are not deleted (a deleted one keeps neither
@@ -46,5 +52,19 @@ export class AdminService {
       ...toPage(rows as AdminUserDto[], limit),
       total,
     };
+  }
+
+  /**
+   * Has the api forget what the account used of its limits over time. Unlike
+   * a deletion it is not repeated: when the api does not confirm, the request
+   * fails and the admin tries again.
+   */
+  async resetLimits(id: string): Promise<void> {
+    const user = await findActiveUser(this.prisma, id);
+    if (!user) throw new NotFoundException();
+    await this.api.delete('/internal/usage', {
+      subject: limitsIdOf(user),
+      audience: LIMITS_RESET_AUDIENCE,
+    });
   }
 }

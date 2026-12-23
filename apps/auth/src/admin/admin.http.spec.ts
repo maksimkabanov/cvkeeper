@@ -1,3 +1,4 @@
+import { JwtService } from '@nestjs/jwt';
 import request from 'supertest';
 
 import { cookiesOf, PASSWORD, useAuthApp } from '../../test/auth-app';
@@ -119,5 +120,84 @@ describe('GET /api/auth/admin/users', () => {
 
     row.role = 'USER';
     await former().expect(403);
+  });
+});
+
+describe('POST /api/auth/admin/users/:id/reset-limits', () => {
+  const auth = useAuthApp();
+  const { fake } = auth;
+  let fetchMock: jest.SpiedFunction<typeof fetch>;
+  let userId: string;
+
+  beforeAll(async () => {
+    await auth.addUser('boss@example.com');
+    fake.user.rows.find((row) => row.email === 'boss@example.com')!.role =
+      'ADMIN';
+    userId = (await auth.addUser('anna@example.com')).id;
+  });
+
+  beforeEach(() => {
+    fetchMock = jest
+      .spyOn(globalThis, 'fetch')
+      .mockImplementation(() =>
+        Promise.resolve(new Response(null, { status: 204 })),
+      );
+  });
+
+  afterEach(() => jest.restoreAllMocks());
+
+  const resetAs = async (email: string, id: string) =>
+    (await auth.device(email))(`admin/users/${id}/reset-limits`);
+
+  /** Whose limits the api was told to reset, by a token it would accept. */
+  const orderedFor = () => {
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe('http://127.0.0.1:3002/internal/usage');
+    expect(init?.method).toBe('DELETE');
+    const token = new Headers(init?.headers)
+      .get('Authorization')!
+      .replace('Bearer ', '');
+    return new JwtService({}).verify<{ sub: string }>(token, {
+      publicKey: process.env.JWT_PUBLIC_KEY,
+      algorithms: ['RS256'],
+      audience: 'limits-reset',
+    }).sub;
+  };
+
+  it('has the api reset the limits of the account', async () => {
+    expect((await resetAs('boss@example.com', userId)).status).toBe(204);
+    expect(orderedFor()).toBe(userId);
+  });
+
+  it('resets the counters shared with a deleted account of the email', async () => {
+    const again = await auth.addUser('again@example.com');
+    fake.user.rows.find((row) => row.id === again.id)!.limitsId = 'first-id';
+
+    const id = again.id;
+    expect((await resetAs('boss@example.com', id)).status).toBe(204);
+    expect(orderedFor()).toBe('first-id');
+  });
+
+  it('fails when the api does not confirm', async () => {
+    fetchMock.mockImplementation(() =>
+      Promise.resolve(new Response(null, { status: 503 })),
+    );
+    expect((await resetAs('boss@example.com', userId)).status).toBe(500);
+  });
+
+  it('knows neither a missing nor a deleted account', async () => {
+    const deleted = await fake.user.create({
+      data: { name: '', email: null, deletedAt: new Date() },
+    });
+    for (const id of ['nobody', deleted.id]) {
+      expect((await resetAs('boss@example.com', id)).status).toBe(404);
+    }
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('refuses everyone but an admin', async () => {
+    expect((await resetAs('anna@example.com', userId)).status).toBe(403);
+    await auth.post(`admin/users/${userId}/reset-limits`).expect(401);
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });

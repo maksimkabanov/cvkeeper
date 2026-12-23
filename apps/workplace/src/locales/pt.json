@@ -699,7 +699,15 @@
       "registered": "Cadastro",
       "unconfirmed": "não confirmado",
       "empty": "Nenhuma conta encontrada.",
-      "loadFailed": "Não foi possível carregar as contas"
+      "loadFailed": "Não foi possível carregar as contas",
+      "limits": "Limites",
+      "resetLimits": "Redefinir limites",
+      "resetTitle": "Redefinir os limites?",
+      "resetText": "{email} voltará a ter todas as impressões em PDF e todos os reconhecimentos de arquivos. O número de perfis não muda.",
+      "resetConfirm": "Redefinir",
+      "resetCancel": "Cancelar",
+      "resetDone": "Os limites de {email} foram redefinidos",
+      "resetFailed": "Não foi possível redefinir os limites. Tente novamente."
     },
     "planRequests": {
       "title": "Pedidos de plano",

@@ -39,6 +39,11 @@ function createCounterTable() {
       row = row ? { ...row, ...update } : { ...create };
       return Promise.resolve(row);
     },
+    deleteMany: ({ where }: { where: { userId: string } }) => {
+      const found = row?.userId === where.userId;
+      if (found) row = null;
+      return Promise.resolve({ count: found ? 1 : 0 });
+    },
     updateMany: ({ where }: { where: { periodStart: Date } }) => {
       const found =
         row !== null &&
@@ -55,7 +60,12 @@ describe('Entitlements', () => {
   const profileData = { count: jest.fn() };
   const usageCounter = createCounterTable();
   const $executeRaw = jest.fn();
-  const prisma = { profileData, usageCounter, $executeRaw };
+  const prisma = {
+    profileData,
+    usageCounter,
+    $executeRaw,
+    $transaction: (run: (tx: unknown) => Promise<unknown>) => run(prisma),
+  };
   const tx = prisma as unknown as Prisma.TransactionClient;
   const limits: PlanLimits = {
     profiles: 2,
@@ -216,6 +226,37 @@ describe('Entitlements', () => {
       metric: 'profiles',
       limit: 2,
     });
+  });
+
+  it('starts the limits anew after a reset, under the lock of the uses', async () => {
+    await spend();
+    await spend();
+    $executeRaw.mockClear();
+
+    await service.reset(ACCOUNT.limitsId);
+    const [[, ...values]] = $executeRaw.mock.calls as unknown[][];
+    expect(values).toEqual(['limits:user-1']);
+    await expect(service.allowance(ACCOUNT, 'parses')).resolves.toEqual({
+      limit: 2,
+      days: 7,
+      remaining: 2,
+    });
+
+    const later = new Date('2026-12-18T10:00:00.000Z');
+    jest.setSystemTime(later);
+    await spend();
+    expect(usageCounter.row()).toMatchObject({ periodStart: later, value: 1 });
+  });
+
+  it('gives nothing back for a use made before a reset', async () => {
+    const old = await spend();
+    await service.reset(ACCOUNT.limitsId);
+    jest.setSystemTime(new Date('2026-12-18T10:00:00.000Z'));
+    await spend();
+
+    await service.giveBack(tx, old);
+
+    expect(usageCounter.row()?.value).toBe(1);
   });
 
   it('allows another use for one given back', async () => {

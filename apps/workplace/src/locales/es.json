@@ -699,7 +699,15 @@
       "registered": "Registro",
       "unconfirmed": "sin confirmar",
       "empty": "No se encontraron cuentas.",
-      "loadFailed": "No se pudieron cargar las cuentas"
+      "loadFailed": "No se pudieron cargar las cuentas",
+      "limits": "Límites",
+      "resetLimits": "Restablecer límites",
+      "resetTitle": "¿Restablecer los límites?",
+      "resetText": "{email} volverá a tener todas las impresiones en PDF y todos los reconocimientos de archivos. El número de perfiles no cambia.",
+      "resetConfirm": "Restablecer",
+      "resetCancel": "Cancelar",
+      "resetDone": "Los límites de {email} se han restablecido",
+      "resetFailed": "No se pudieron restablecer los límites. Inténtalo de nuevo."
     },
     "planRequests": {
       "title": "Solicitudes de planes",

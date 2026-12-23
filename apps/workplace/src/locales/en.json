@@ -699,7 +699,15 @@
       "registered": "Signed up",
       "unconfirmed": "not confirmed",
       "empty": "No accounts found.",
-      "loadFailed": "Could not load the accounts"
+      "loadFailed": "Could not load the accounts",
+      "limits": "Limits",
+      "resetLimits": "Reset limits",
+      "resetTitle": "Reset the limits?",
+      "resetText": "{email} gets the full number of PDF prints and file recognitions again. The number of profiles does not change.",
+      "resetConfirm": "Reset",
+      "resetCancel": "Cancel",
+      "resetDone": "The limits of {email} are reset",
+      "resetFailed": "Could not reset the limits. Try again."
     },
     "planRequests": {
       "title": "Plan requests",
