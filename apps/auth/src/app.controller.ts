@@ -529,6 +529,21 @@ export class AuthController {
   }
 
   @UseGuards(CommonJwtAuthGuard, AdminGuard)
+  @Post('admin/users/:id/reset-limits')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({
+    summary: 'Start the limits over time of an account anew',
+    description:
+      'Prints and files read into a profile. Not the number of profiles, nor the limits of emails and feedback.',
+  })
+  @ApiResponse({ status: 204, description: 'Reset' })
+  @ApiResponse({ status: 403, description: 'The account is not an admin' })
+  @ApiResponse({ status: 404, description: 'No such account' })
+  adminResetLimits(@Param('id') id: string): Promise<void> {
+    return this.admin.resetLimits(id);
+  }
+
+  @UseGuards(CommonJwtAuthGuard, AdminGuard)
   @Get('admin/plan-requests')
   @ApiOperation({ summary: 'Requests for paid plans, newest first' })
   @ApiResponse({ status: 200, type: PlanRequestsPageDto })

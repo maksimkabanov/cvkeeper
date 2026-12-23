@@ -2,6 +2,8 @@ import { useCallback, useState } from "react";
 import { Navigate } from "react-router-dom";
 import { Alert, Badge, Button, Center, Group, Loader, Stack, Table, Text, TextInput, Title } from "@mantine/core";
 import { useDebouncedValue } from "@mantine/hooks";
+import { modals } from "@mantine/modals";
+import { notifications } from "@mantine/notifications";
 import { Search } from "lucide-react";
 import { AuthService } from "@repo/api-client";
 import { statusOf } from "../features/profile-data/api";
@@ -24,6 +26,7 @@ export default function AdminUsersPage() {
   /** The total of the search it came with: an older search may answer late. */
   const [total, setTotal] = useState<{ search: string; count: number }>();
   const [forbidden, setForbidden] = useState(false);
+  const [resetting, setResetting] = useState<string>();
 
   const fetchPage = useCallback<FetchPage<AdminUser>>(
     async (cursor) => {
@@ -44,6 +47,30 @@ export default function AdminUsersPage() {
   if (forbidden) return <Navigate to="/profiles" replace />;
 
   const date = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" });
+
+  const resetLimits = async ({ id, email }: AdminUser) => {
+    setResetting(id);
+    try {
+      await AuthService.authControllerAdminResetLimits(id);
+      notifications.show({ color: "green", message: tr("admin.users.resetDone", { email: email ?? "" }) });
+    } catch {
+      notifications.show({ color: "red", message: tr("admin.users.resetFailed") });
+    } finally {
+      setResetting(undefined);
+    }
+  };
+
+  const askToReset = (user: AdminUser) =>
+    modals.openConfirmModal({
+      title: tr("admin.users.resetTitle"),
+      children: (
+        <Text size="sm" className="wrap-anywhere">
+          {tr("admin.users.resetText", { email: user.email ?? "" })}
+        </Text>
+      ),
+      labels: { confirm: tr("admin.users.resetConfirm"), cancel: tr("admin.users.resetCancel") },
+      onConfirm: () => void resetLimits(user),
+    });
 
   return (
     <Stack gap="lg" maw={1100}>
@@ -86,6 +113,7 @@ export default function AdminUsersPage() {
                 <Table.Th>{tr("admin.users.name")}</Table.Th>
                 <Table.Th>{tr("admin.users.email")}</Table.Th>
                 <Table.Th>{tr("admin.users.registered")}</Table.Th>
+                <Table.Th>{tr("admin.users.limits")}</Table.Th>
               </Table.Tr>
             </Table.Thead>
             <Table.Tbody>
@@ -103,6 +131,17 @@ export default function AdminUsersPage() {
                     </Group>
                   </Table.Td>
                   <Table.Td>{date.format(new Date(user.createdAt))}</Table.Td>
+                  <Table.Td>
+                    <Button
+                      size="xs"
+                      variant="default"
+                      loading={resetting === user.id}
+                      disabled={resetting !== undefined && resetting !== user.id}
+                      onClick={() => askToReset(user)}
+                    >
+                      {tr("admin.users.resetLimits")}
+                    </Button>
+                  </Table.Td>
                 </Table.Tr>
               ))}
             </Table.Tbody>

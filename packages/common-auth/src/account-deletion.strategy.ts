@@ -1,12 +1,11 @@
 import { Injectable } from "@nestjs/common";
 import { AuthGuard, PassportStrategy } from "@nestjs/passport";
-import { ExtractJwt, Strategy } from "passport-jwt";
-import { getJwtPublicKey, JWT_ALGORITHM } from "./keys";
+import { Strategy } from "passport-jwt";
+import { serviceOrderOptions } from "./service-order";
 
 /**
  * Audience of the short-lived token with which the auth service tells another
- * service to delete the data of the user in `sub`. Access tokens have no
- * audience, so neither kind is accepted in place of the other.
+ * service to delete the data of the user in `sub`.
  */
 export const ACCOUNT_DELETION_AUDIENCE = "account-deletion";
 
@@ -18,14 +17,7 @@ export class AccountDeletionStrategy extends PassportStrategy(
   STRATEGY_NAME,
 ) {
   constructor() {
-    super({
-      // Never from a cookie: browsers do not call these routes
-      jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
-      ignoreExpiration: false,
-      secretOrKey: getJwtPublicKey(),
-      algorithms: [JWT_ALGORITHM],
-      audience: ACCOUNT_DELETION_AUDIENCE,
-    });
+    super(serviceOrderOptions(ACCOUNT_DELETION_AUDIENCE));
   }
 
   validate(payload: { sub: string }) {

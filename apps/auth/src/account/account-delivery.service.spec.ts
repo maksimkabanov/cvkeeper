@@ -4,10 +4,8 @@ import { JwtService } from '@nestjs/jwt';
 import { reportError } from '@repo/error-reporting';
 
 import { createFakePrisma } from '../../test/fake-prisma';
-import {
-  AccountDeliveryService,
-  readApiInternalUrl,
-} from './account-delivery.service';
+import { InternalApiService } from '../internal-api.service';
+import { AccountDeliveryService } from './account-delivery.service';
 
 jest.mock('@repo/error-reporting', () => ({ reportError: jest.fn() }));
 
@@ -30,7 +28,10 @@ describe('AccountDeliveryService', () => {
     fetchMock = jest.spyOn(globalThis, 'fetch');
     const created = createFakePrisma();
     fake = created.fake;
-    service = new AccountDeliveryService(created.prisma, jwt);
+    service = new AccountDeliveryService(
+      created.prisma,
+      new InternalApiService(jwt),
+    );
     await fake.accountDeletion.create({ data: { userId: 'user-1' } });
     await fake.accountDeletion.create({ data: { userId: 'user-2' } });
   });
@@ -102,17 +103,5 @@ describe('AccountDeliveryService', () => {
     } finally {
       jest.useRealTimers();
     }
-  });
-});
-
-describe('readApiInternalUrl', () => {
-  it('is required in production and has a local default elsewhere', () => {
-    expect(() => readApiInternalUrl({ NODE_ENV: 'production' })).toThrow(
-      'API_INTERNAL_URL',
-    );
-    expect(readApiInternalUrl({})).toBe('http://127.0.0.1:3002');
-    expect(readApiInternalUrl({ API_INTERNAL_URL: 'http://api:3002/' })).toBe(
-      'http://api:3002',
-    );
   });
 });
