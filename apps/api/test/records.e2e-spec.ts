@@ -131,13 +131,19 @@ describe('records of a user (e2e)', () => {
       await expect(profiles.findOne(id, userId)).resolves.toEqual(saved[0]);
     });
 
-    it('answers 409 when a resume appears between the check and the delete', async () => {
-      const { profileDataId } = await addResume();
-      jest.spyOn(prisma.resume, 'count').mockResolvedValue(0);
+    it('deletes a profile with its resumes and no others', async () => {
+      const { id, profileDataId } = await addResume();
+      const other = await addResume();
 
-      await expect(profiles.remove(profileDataId, userId)).rejects.toThrow(
-        ConflictException,
+      await profiles.remove(profileDataId, userId);
+
+      await expect(profiles.findOne(profileDataId, userId)).rejects.toThrow(
+        NotFoundException,
       );
+      await expect(resumes.findOne(id, userId)).rejects.toThrow(
+        NotFoundException,
+      );
+      await expect(resumes.findOne(other.id, userId)).resolves.toEqual(other);
     });
 
     it('takes no cursor of a list in another order', async () => {

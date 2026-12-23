@@ -35,7 +35,7 @@ import {
 import { ProfileDataService } from "@repo/api-client";
 import { usePageTitle } from "../features/page-title/use-page-title";
 import { useSaveFile } from "../features/downloads/save-file-context";
-import { profileLimitOf, statusOf } from "../features/profile-data/api";
+import { profileLimitOf } from "../features/profile-data/api";
 import { useNameDialog, type ProfileNames } from "../features/profile-data/components/name-dialog";
 import { ProfileHeading } from "../features/profile-data/components/profile-heading";
 import { usePdfImport } from "../features/profile-data/components/pdf-import";
@@ -316,32 +316,8 @@ export function ProfilesPage() {
           await ProfileDataService.profileDataControllerRemove(profile.id);
           list.update((items) => items.filter((item) => item.id !== profile.id));
           reloadLinks();
-        } catch (error) {
-          if (statusOf(error) === 409) {
-            // The menu has no resumes, so the message leads to them.
-            notifications.show({
-              color: "yellow",
-              autoClose: false,
-              message: (
-                <Stack gap="xs" align="flex-start">
-                  {tr("profiles.inUse")}
-                  <Button
-                    size="xs"
-                    variant="light"
-                    color="yellow"
-                    onClick={() => {
-                      notifications.clean();
-                      navigate("/resumes");
-                    }}
-                  >
-                    {tr("profiles.toResumes")}
-                  </Button>
-                </Stack>
-              ),
-            });
-          } else {
-            fail();
-          }
+        } catch {
+          fail();
         }
       },
     });

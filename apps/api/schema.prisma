@@ -94,9 +94,7 @@ model ProfileData {
 model Resume {
   id            String   @id @default(cuid())
   title         String
-  /// Profile data the resume shows. A profile used by resumes cannot be
-  /// deleted (NoAction, checked at the end of the statement, so one
-  /// statement may delete both): the api answers 409 instead.
+  /// Deleting the profile deletes its resumes.
   profileDataId String
   templateId    String
   /// Render settings (accent colour, tag style, ...), see ResumeSettingsDto.
@@ -107,7 +105,7 @@ model Resume {
   updatedAt     DateTime @updatedAt
 
   createdBy   User        @relation(fields: [createdById], references: [id], onDelete: Restrict)
-  profileData ProfileData @relation(fields: [profileDataId], references: [id], onDelete: NoAction)
+  profileData ProfileData @relation(fields: [profileDataId], references: [id], onDelete: Cascade)
 
   /// Lists are paged newest first: `updatedAt desc, id desc` of one user.
   @@index([createdById, updatedAt(sort: Desc), id(sort: Desc)])

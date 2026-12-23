@@ -1710,9 +1710,6 @@
           },
           "404": {
             "description": "Profile data not found"
-          },
-          "409": {
-            "description": "The profile data is used by resumes"
           }
         },
         "security": [

@@ -128,8 +128,6 @@
     "loadFailed": "Não foi possível carregar os perfis",
     "retry": "Tentar novamente",
     "limitReached": "Uma conta pode ter até {limit} perfis. Exclua um de que não precisa mais para adicionar outro.",
-    "inUse": "Há currículos que usam este perfil. Exclua-os ou associe-os a outros dados antes.",
-    "toResumes": "Abrir currículos",
     "start": {
       "blank": { "title": "Perfil em branco", "text": "Preencha você mesmo as seções." },
       "json": { "title": "De um JSON", "text": "Importe um arquivo JSON Resume." },

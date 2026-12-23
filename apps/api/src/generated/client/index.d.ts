@@ -6405,9 +6405,7 @@ export namespace Prisma {
       id: string
       title: string
       /**
-       * Profile data the resume shows. A profile used by resumes cannot be
-       * deleted (NoAction, checked at the end of the statement, so one
-       * statement may delete both): the api answers 409 instead.
+       * Deleting the profile deletes its resumes.
        */
       profileDataId: string
       templateId: string

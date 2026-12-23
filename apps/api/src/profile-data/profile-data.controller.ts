@@ -240,10 +240,6 @@ export class ProfileDataController {
     description: 'Profile data successfully deleted',
   })
   @ApiResponse({ status: 404, description: 'Profile data not found' })
-  @ApiResponse({
-    status: 409,
-    description: 'The profile data is used by resumes',
-  })
   async remove(@CurrentUserId() userId: string, @Param('id') id: string) {
     return this.profileDataService.remove(id, userId);
   }

@@ -320,30 +320,10 @@ export class ProfileDataService {
     });
   }
 
-  /** Deletes a record that no resume shows; one in use gets 409. */
+  /** Deletes a record with the resumes and links that show it. */
   async remove(id: string, userId: string) {
     await this.findOne(id, userId); // Ensures existence and ownership
 
-    const inUse = () =>
-      new ConflictException(
-        'This profile data is used by resumes; delete them or pick other data first',
-      );
-    if (
-      (await this.prisma.resume.count({ where: { profileDataId: id } })) > 0
-    ) {
-      throw inUse();
-    }
-    try {
-      return await this.prisma.profileData.delete({ where: { id } });
-    } catch (error) {
-      // A resume made between the check and the delete.
-      if (
-        error instanceof Prisma.PrismaClientKnownRequestError &&
-        error.code === 'P2003'
-      ) {
-        throw inUse();
-      }
-      throw error;
-    }
+    return this.prisma.profileData.delete({ where: { id } });
   }
 }
