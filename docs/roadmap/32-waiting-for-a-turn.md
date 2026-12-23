@@ -24,8 +24,7 @@ queue in `api` (`apps/api/AGENTS.md`, Links to resumes); the rest is below.
 
 1. `web`: the page `/r/...` sends `ticket` with `GET /api/shared-resumes/:code`, asks again on `waitSeconds` and shows
    the texts above. After a 429 or a lost connection it goes on waiting. The ticket and the time shown last are kept in `sessionStorage`.
-2. Printing: the workplace remembers the job and goes on with it after a reload; a print still waiting is cancelled and
-   given back 15 seconds after the page is closed, a running one ends. A limit of waiting prints per user replaces
-   `QUEUE_MAX` of `PrintQueue`. `GET /api/prints/jobs/:id` tells the time left instead of the place.
+2. Printing, `workplace`: it remembers the job and goes on with it after a reload within 15 seconds, and shows the texts
+   above with `secondsLeft` of `GET /api/prints/jobs/:id`. The `api` part is done (`apps/api/AGENTS.md`, Printing).
 3. The import of a file: the time left instead of the place, and no common `QUEUE_MAX`, as a user has one file at a time
    and `SERVICE_READS` limits the day. After this a request without a ticket is not needed either: drop it.
