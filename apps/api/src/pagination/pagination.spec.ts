@@ -37,6 +37,12 @@ describe('pagination', () => {
           'base64url',
         ),
       ],
+      [
+        'a NUL, which Postgres refuses',
+        Buffer.from(JSON.stringify(['2026-01-01T00:00:00Z', 'pd\0'])).toString(
+          'base64url',
+        ),
+      ],
     ])('rejects %s with 400', (_case, cursor) => {
       expect(() => decodeCursor(cursor)).toThrow(BadRequestException);
     });

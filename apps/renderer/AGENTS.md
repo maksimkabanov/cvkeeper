@@ -14,9 +14,8 @@ Repository-wide rules are in the root `AGENTS.md`.
   would show emails as `[email protected]`, since its decoding script cannot load in the sandboxed iframe.
   With `editable: true` the elements carry the data they show (see Marks for editing); only the preview takes it.
 - `POST /api/render/pdf` with the same body, without `editable`: the A4 PDF (`application/pdf`, an attachment named after
-  the person). Only the queue of `api` calls it, inside the network and with `RENDERER_KEY` (`PrintKeyGuard`); the gateway
-  answers 404 to this path, as a direct request would get around the user's limit. For one release it also takes an access
-  token.
+  the person). Only the queue of `api` calls it, inside the network and with `RENDERER_KEY` (`RendererKeyGuard`, no access
+  tokens); the gateway answers 404 to this path, as a direct request would get around the user's limit.
 - `POST /api/render/shared` with the body of a print: the HTML document for readers of a resume shared by a link, who may
   have no account. Only `api` calls it, with `RENDERER_KEY` (`RendererKeyGuard`, no access
   tokens), as it knows who may see the resume; the gateway answers 404. Left out of Swagger. See Shared pages.

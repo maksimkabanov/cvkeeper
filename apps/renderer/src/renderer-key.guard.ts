@@ -16,14 +16,10 @@ export class RendererKeyGuard implements CanActivate {
   private readonly key = digest(`Bearer ${getRendererKey()}`);
 
   canActivate(context: ExecutionContext): boolean {
-    if (this.hasKey(context)) return true;
-    throw new UnauthorizedException();
-  }
-
-  hasKey(context: ExecutionContext): boolean {
     const { authorization = '' } = context
       .switchToHttp()
       .getRequest<Request>().headers;
-    return timingSafeEqual(digest(authorization), this.key);
+    if (timingSafeEqual(digest(authorization), this.key)) return true;
+    throw new UnauthorizedException();
   }
 }
