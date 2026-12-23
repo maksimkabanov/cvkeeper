@@ -1,4 +1,4 @@
-import { generateKeyPairSync } from 'node:crypto';
+import { generateKeyPairSync, randomUUID } from 'node:crypto';
 import type { INestApplication } from '@nestjs/common';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
@@ -9,7 +9,8 @@ import { AppModule } from '../app.module';
 import { configureApp } from '../configure-app';
 import { PrismaService } from '../prisma.service';
 import { PAGES_PER_MINUTE } from './resume-links.module';
-import { PAGES_AT_ONCE, PAGES_WAITING } from './shared-pages';
+import { PAGES_AT_ONCE } from './page-queue';
+import { PageTickets, type Ticket } from './page-tickets';
 
 /**
  * What a reader of a link gets: the real app with a stand-in for the database
@@ -41,6 +42,54 @@ const CONTENT = {
   references: [{ name: 'John' }],
 };
 
+/** The table of tickets; its SQL is tested in test/page-queue.e2e-spec.ts. */
+class TicketsInMemory implements Pick<PageTickets, keyof PageTickets> {
+  private readonly line = new Map<string, { page: string; made: boolean }>();
+
+  enter({ id, page }: Ticket) {
+    const place = this.line.get(id);
+    this.line.set(id, { page, made: place?.made ?? false });
+    return Promise.resolve(place ? ('known' as const) : ('new' as const));
+  }
+
+  claim(ids: string[], atOnce: number) {
+    const made = [...this.line.values()].filter((place) => place.made);
+    const next = [...this.line].find(
+      ([id, place]) =>
+        ids.includes(id) &&
+        !place.made &&
+        !made.some(({ page }) => page === place.page),
+    );
+    if (!next || made.length >= atOnce) return Promise.resolve(undefined);
+    next[1].made = true;
+    return Promise.resolve(next[0]);
+  }
+
+  missing(ids: string[]) {
+    return Promise.resolve(ids.filter((id) => !this.line.has(id)));
+  }
+
+  leave(id: string, _request: string, keptMs: number) {
+    if (keptMs === 0) this.line.delete(id);
+    return Promise.resolve();
+  }
+
+  giveBack(id: string) {
+    const place = this.line.get(id);
+    if (place) place.made = false;
+    return Promise.resolve();
+  }
+
+  remove(id: string) {
+    this.line.delete(id);
+    return Promise.resolve();
+  }
+
+  pagesAhead(id: string) {
+    return Promise.resolve([...this.line.keys()].indexOf(id));
+  }
+}
+
 describe('/api/shared-resumes/:code', () => {
   let app: INestApplication<App>;
   const previousKey = process.env.JWT_PUBLIC_KEY;
@@ -70,6 +119,7 @@ describe('/api/shared-resumes/:code', () => {
     return Promise.resolve(
       exists && !closed
         ? {
+            id: where.code,
             access,
             hidden,
             updatedAt: new Date(version),
@@ -90,6 +140,8 @@ describe('/api/shared-resumes/:code', () => {
         resumeLink: { findUnique },
         $transaction: (queries: Promise<unknown>[]) => Promise.all(queries),
       })
+      .overrideProvider(PageTickets)
+      .useValue(new TicketsInMemory())
       .compile();
     app = moduleRef.createNestApplication<NestExpressApplication>();
     configureApp(app as unknown as NestExpressApplication);
@@ -225,6 +277,7 @@ describe('/api/shared-resumes/:code', () => {
   it('never shows a stranger what was closed to them while they asked', async () => {
     findUnique.mockImplementationOnce(() => {
       const before = {
+        id: OPEN,
         access: 'ANYONE',
         updatedAt: new Date(version),
         createdBy: { sharingBlockedAt },
@@ -238,37 +291,82 @@ describe('/api/shared-resumes/:code', () => {
     expect(renderer).not.toHaveBeenCalled();
   });
 
-  it('makes one page for readers who come together, and few pages at once', async () => {
+  /** Lets the renderer answer only once `finish` is called. */
+  const holdRenderer = () => {
     let finish = () => {};
     const finished = new Promise<void>((resolve) => (finish = resolve));
-    let atOnce = 0;
-    let most = 0;
+    const load = { now: 0, most: 0 };
     renderer.mockImplementation(async () => {
-      atOnce += 1;
-      most = Math.max(most, atOnce);
+      load.most = Math.max(load.most, ++load.now);
       await finished;
-      atOnce -= 1;
+      load.now -= 1;
       return new Response('<html>Jane</html>');
     });
-    const codes = Array.from(
-      { length: PAGES_AT_ONCE + PAGES_WAITING },
-      (_, index) => `open-${index}`.padEnd(22, '-'),
+    return { finish, load };
+  };
+
+  const until = async (done: () => boolean) => {
+    while (!done()) await new Promise((resolve) => setTimeout(resolve, 5));
+  };
+
+  const codesOf = (count: number) =>
+    Array.from({ length: count }, (_, index) =>
+      `open-${index}`.padEnd(22, '-'),
     );
+
+  it('makes one page for readers who come together, few at once, and turns nobody away', async () => {
+    const { finish, load } = holdRenderer();
+    const codes = codesOf(PAGES_AT_ONCE * 6);
     // `then` sends the request
     const readers = [...codes, ...codes].map((code) =>
       read(code).then(({ status }) => status),
     );
-    // Every reader's link is read, and the content of those whose turn it is
-    while (findUnique.mock.calls.length < readers.length + PAGES_AT_ONCE) {
-      await new Promise((resolve) => setTimeout(resolve, 5));
-    }
+    await until(() => load.now === PAGES_AT_ONCE);
 
-    await read(OPEN).expect(503);
     finish();
     expect(await Promise.all(readers)).toEqual(readers.map(() => 200));
     expect(renderer).toHaveBeenCalledTimes(codes.length);
-    expect(most).toBe(PAGES_AT_ONCE);
-    await read(OPEN).expect(200);
+    expect(load.most).toBe(PAGES_AT_ONCE);
+  });
+
+  it('tells a reader with a ticket how long it takes, then shows the page', async () => {
+    const { finish, load } = holdRenderer();
+    const first = codesOf(PAGES_AT_ONCE).map((code) =>
+      read(code).then(({ status }) => status),
+    );
+    await until(() => load.now === PAGES_AT_ONCE);
+    const ask = () => read(`${OPEN}?ticket=${randomUUID()}`);
+
+    const response = await ask().expect(200);
+    expect(response.body).toEqual({ waitSeconds: expect.any(Number) });
+    expect(renderer).toHaveBeenCalledTimes(PAGES_AT_ONCE);
+
+    finish();
+    await Promise.all(first);
+    expect((await ask().expect(200)).body).toEqual({
+      html: '<html>Jane</html>',
+    });
+  }, 10_000);
+
+  it('closes a link also to a reader who waits for its page', async () => {
+    const { finish, load } = holdRenderer();
+    const first = codesOf(PAGES_AT_ONCE).map((code) =>
+      read(code).then(({ status }) => status),
+    );
+    await until(() => load.now === PAGES_AT_ONCE);
+    findUnique.mockClear();
+    const waiting = read(OPEN).then(({ status }) => status);
+    await until(() => findUnique.mock.calls.length > 0);
+
+    closed = true;
+    finish();
+    expect(await waiting).toBe(404);
+    await Promise.all(first);
+    expect(renderer).toHaveBeenCalledTimes(PAGES_AT_ONCE);
+  });
+
+  it('refuses a ticket that is not a random id', async () => {
+    await read(`${OPEN}?ticket=1`).expect(400);
   });
 
   it('limits how many pages one address opens', async () => {

@@ -1,5 +1,12 @@
 import { ApiProperty, ApiPropertyOptional, PickType } from '@nestjs/swagger';
-import { ArrayUnique, IsArray, IsIn, ValidateIf } from 'class-validator';
+import {
+  ArrayUnique,
+  IsArray,
+  IsIn,
+  IsOptional,
+  IsUUID,
+  ValidateIf,
+} from 'class-validator';
 import { LinkAccess } from '../../generated/client';
 import { CreateResumeDto, UpdateResumeDto } from '../../resumes/dto/resume.dto';
 import { ResumeSettingsDto } from '../../resumes/dto/resume-settings.dto';
@@ -108,10 +115,30 @@ export class ResumeLinkPageDto {
   blocked: boolean;
 }
 
+export class SharedResumeQueryDto {
+  @ApiPropertyOptional({
+    format: 'uuid',
+    description:
+      'A random id the browser tab makes up and sends with every request for ' +
+      'the page, also after a reload: it holds the place of the reader',
+  })
+  @IsOptional()
+  @IsUUID()
+  ticket?: string;
+}
+
+/** The page, or how long it still takes: one of the two. */
 export class SharedResumeDto {
-  @ApiProperty({
+  @ApiPropertyOptional({
     description:
       'The HTML document. Show it only in a sandboxed iframe without `allow-same-origin`',
   })
-  html: string;
+  html?: string;
+
+  @ApiPropertyOptional({
+    description:
+      'The page is not made yet: about how many seconds are left. Ask again ' +
+      'at once with the same ticket; the place is lost 15 seconds later',
+  })
+  waitSeconds?: number;
 }
