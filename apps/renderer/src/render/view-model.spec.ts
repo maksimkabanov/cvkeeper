@@ -325,6 +325,29 @@ describe('buildView', () => {
   });
 });
 
+describe('buildView of unchecked data', () => {
+  it('shows a project once when jobs share an id', () => {
+    const view = buildView(
+      {
+        work: [
+          { id: 'a', name: 'First' },
+          { id: 'a', name: 'Second' },
+        ],
+        projects: [
+          { workId: 'a', name: 'One' },
+          { workId: 'a', name: 'Two' },
+        ],
+      },
+      settings,
+      now,
+    );
+    expect(
+      view.work.map(({ projects }) => projects.map(({ name }) => name)),
+    ).toEqual([['One', 'Two'], []]);
+    expect(view.projects).toEqual([]);
+  });
+});
+
 describe('buildView for editing', () => {
   it('counts the entries it leaves out in the paths', () => {
     const view = buildView(

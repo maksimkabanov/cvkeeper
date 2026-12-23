@@ -41,25 +41,38 @@ function errorPaths(errors: ValidationError[], parent = ''): string[] {
   });
 }
 
+/** A document that holds nothing but `value`, in the place `path` names. */
+function documentWith(path: string, value: string): unknown {
+  return path
+    .split('.')
+    .reduceRight<unknown>(
+      (inner, key) => (/^\d+$/.test(key) ? [inner] : { [key]: inner }),
+      value,
+    );
+}
+
 /**
  * The changes whose new value breaks a rule of the document. Only they are
  * looked at: a fault the document had before does not stop a replacement
  * somewhere else in it.
  */
 async function invalidPaths(
-  original: unknown,
-  options: ReplaceOptions,
+  { replacement }: ReplaceOptions,
   result: { content: unknown; changes: TextChange[] },
 ): Promise<Set<string>> {
   const breaks = (faults: string[], path: string) =>
     faults.some((fault) => path === fault || path.startsWith(`${fault}.`));
   const invalid = new Set<string>();
   const faults = await faultsOf(result.content);
-  for (const { path } of result.changes) {
-    if (!breaks(faults, path)) continue;
-    // A list reports a fault as a whole: try its item alone.
-    const alone = replaceText(original, options, new Set([path]));
-    if (breaks(await faultsOf(alone.content), path)) invalid.add(path);
+  for (const { path, segments, removal } of result.changes) {
+    if (removal || !breaks(faults, path)) continue;
+    // A list reports a fault as a whole: try the value alone. Not in the whole
+    // document, or the work would grow with its size times its faults.
+    const value = segments
+      .map(({ text, match }) => (match ? replacement : text))
+      .join('');
+    const alone = await faultsOf(documentWith(path, value));
+    if (alone.length > 0) invalid.add(path);
   }
   return invalid;
 }
@@ -107,7 +120,7 @@ export class ReplaceTextService {
         if (room === 0 || profiles.length === REPLACE_LIMITS.profiles) {
           return { profiles, truncated: true };
         }
-        const invalid = await invalidPaths(content, options, result);
+        const invalid = await invalidPaths(options, result);
         profiles.push({
           ...row,
           changes: result.changes.slice(0, room).map((change) => ({
@@ -178,7 +191,7 @@ export class ReplaceTextService {
           `paths of profile data ${id} name values without a match`,
         );
       }
-      const invalid = await invalidPaths(row.content, options, result);
+      const invalid = await invalidPaths(options, result);
       if (invalid.size > 0) {
         throw new BadRequestException(
           [...invalid].map(
