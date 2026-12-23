@@ -29,15 +29,10 @@ download. The page has the cvkeeper logo, which leads to the home page.
   one is a click away), a limit of active links (5), a limit of requests.
 - The section is called "Resume links", not "Public resumes": a link may be for signed-in users only.
 
-## Left, one PR each
+## Left
 
-1. `workplace` and `web`: the rest of the links in the interface. The window with the links, the icon and the warnings
-   are there (`features/resume-links`, `useResumeLinks`).
-   - The return to the resume after signing in: "Sign in" of the page `/r/...` (`components/shared-resume.tsx` of `web`)
-     leads to the profiles today. Take only an address of the form `/r/<code>` from the query, never any other.
-   - Translations, and the texts of the site: the feature is not promised there before this.
-2. `api`: drop the columns `content` and `publishedAt` of `ResumeLink` (Pending in `apps/api/AGENTS.md`), once the release
-   without them is deployed.
+- `api`: drop the columns `content` and `publishedAt` of `ResumeLink` (Pending in `apps/api/AGENTS.md`), once the release
+  without them is deployed.
 
 ## Later, when people ask
 
