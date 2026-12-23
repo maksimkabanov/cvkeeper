@@ -16,9 +16,13 @@ This version has breaking changes — APIs, conventions, and file structure may 
 - The first screen of the home page must show that more follows: at 1440x800 and 375x812 the
   steps under the hero are on screen without scrolling. Keep sections short: a heading, a sentence and a picture, and say
   a thing once.
-- The home page is for someone who has never heard of the product. The first screen says in plain words what it is (a
-  resume builder), what you do and what you get; no slogans, and no words of ours ("profile", "JSON Resume") before
-  they are explained. What matters to people who apply for many jobs (versions, groups, ATS) comes after that.
+- The home page is for someone who looks for a job now and has never heard of the product. Its one idea is versions: one
+  resume and a copy of it for every job. The first screen says it and, in plain words, what this is (a resume builder)
+  and what you do. Then come the versions, the start from an old PDF, the look, and price with data. A feature gets a
+  place there only as an answer to a situation of the reader ("the recruiter asks for a change"); the rest goes to
+  `/about` and `/faq`.
+- Plain words on the home page: "version", not "profile" (a note there says that the app calls it so), and no "JSON
+  Resume" or "ATS" without an explanation.
 - One way in: "Sign in" and "Create a resume" in the header of every page, and one large "Create a resume" in the hero.
   Do not add more buttons to the sign-up, under this or another name.
 - Changing the language keeps the page and the place on it (`LanguageLinks`: the line at the very top and the footer).
@@ -35,8 +39,6 @@ This version has breaking changes — APIs, conventions, and file structure may 
   `locales/sample-resume/*.json` into `assets/` (the sharing pictures too, with the hero's title). Run it after
   `pnpm build` when a template, a sample or the hero's title changes. `assets/templates/index.ts` is generated.
 - Import pictures from `assets/`: there is no `public/` folder, and the Docker image would not copy one.
-- `components/home/edit-on-page.tsx` puts a frame over the job title of the Highlight picture, in percent: check it after
-  drawing the pictures again.
 - "Create a resume" links to `/workplace/register` (`signUpPath`) and "Sign in" to `/workplace/login` (`signInPath`): both
   send a signed-in user on to the profiles.
 - A new language also needs a sample resume, `LOCALES` of `scripts/capture-templates.mjs` (then draw the pictures), the
