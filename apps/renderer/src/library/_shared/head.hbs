@@ -1,0 +1,8 @@
+{{!-- The first lines of an entry: title, sub and sub2 (with place), dates; *Fields name the data for the marks. --}}
+<div class="cv-row" data-pg-keep>
+  <div>
+    {{#if title}}<h3 class="cv-title"{{mark path titleFields}}>{{title}}</h3>{{/if}}
+    {{#if sub}}<div class="cv-org"{{mark path subFields}}>{{sub}}{{#if sub2}}, {{sub2}}{{/if}}{{#if place}}<span class="cv-muted"> · {{place}}</span>{{/if}}</div>{{else}}{{#if sub2}}<div class="cv-org"{{mark path subFields}}>{{sub2}}</div>{{else}}{{#if place}}<div class="cv-muted"{{mark path subFields}}>{{place}}</div>{{/if}}{{/if}}{{/if}}
+  </div>
+  {{#if dates}}<div class="cv-dates"{{mark path datesFields}}>{{dates}}</div>{{/if}}
+</div>

@@ -1,7 +1,8 @@
 {
   "id": "highlight",
+  "order": 2,
   "settings": {
-    "tagStyle": "pill",
+    "tagStyle": "plain",
     "accentColor": "#0f766e",
     "showPhoto": true
   }

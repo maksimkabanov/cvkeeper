@@ -1,151 +1,35 @@
 :root {
-  --pg-margin-top: 14mm;
-  --pg-margin-right: 14mm;
-  --pg-margin-bottom: 14mm;
-  --pg-margin-left: 14mm;
-  --tint: color-mix(in srgb, var(--accent) 7%, #fff);
-  --tint-strong: color-mix(in srgb, var(--accent) 16%, #fff);
+  --pg-margin-top: 15mm;
+  --pg-margin-right: 16mm;
+  --pg-margin-bottom: 15mm;
+  --pg-margin-left: 16mm;
 }
-
-.cv {
-  font-family: var(--font);
-  font-size: 9.5pt;
-  line-height: 1.5;
-  color: #1f2328;
-}
-.cv a { color: inherit; text-decoration: none; }
-.cv p, .cv ul, .cv h1, .cv h2, .cv h3 { margin: 0; }
-.cv .icon { width: 3.6mm; height: 3.6mm; flex: none; color: var(--accent); }
 
 .cv-header {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
+  align-items: center;
   gap: 8mm;
-  padding-bottom: 4mm;
-  border-bottom: 1mm solid var(--accent);
 }
-.cv-name {
-  font-size: 24pt;
-  font-weight: 700;
-  line-height: 1.15;
-  color: var(--accent);
-}
-.cv-label { font-size: 12pt; font-weight: 500; margin-top: 1mm; }
-.cv-contacts {
-  list-style: none;
-  padding: 0;
-  margin-top: 3mm;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1.5mm 5mm;
-}
-.cv-contacts li { display: flex; align-items: center; gap: 1.5mm; }
-.cv-photo {
-  width: 30mm;
-  height: 30mm;
-  border-radius: 3mm;
-  object-fit: cover;
-  flex: none;
-}
+.cv-photo { width: 28mm; height: 28mm; border-radius: 50%; }
+.cv-name { font-size: 26pt; font-weight: 700; line-height: 1.1; letter-spacing: -0.01em; }
+.cv-label { font-size: 13pt; font-weight: 500; margin-top: 1mm; color: var(--accent-ink); }
+.cv-contacts { margin-top: 2.5mm; color: #444b55; }
 
-.cv-section { margin-top: 5mm; }
+.cv-section { margin-top: 6mm; }
 .cv-section > h2 {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  font-size: 10pt;
+  font-size: 13pt;
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #fff;
-  background: var(--accent);
-  border-radius: 1.5mm;
-  padding: 1mm 3mm;
-  margin-bottom: 3mm;
+  color: var(--accent-ink);
+  border-bottom: 1.5pt solid color-mix(in srgb, var(--accent) 25%, #fff);
+  padding-bottom: 0.8mm;
+  margin-bottom: 2.5mm;
 }
-.cv-section[data-pg-continued] { margin-top: 0; }
-.cv-heading-note {
-  font-weight: 500;
-  letter-spacing: 0;
-  text-transform: none;
-  opacity: 0.9;
-}
-
-.cv-card {
-  background: var(--tint);
-  border-left: 1mm solid var(--accent);
-  border-radius: 0 2mm 2mm 0;
-  padding: 3mm 4mm;
-}
-.cv-card + .cv-card { margin-top: 3mm; }
-.cv-card[data-pg-continued] { padding-top: 2mm; }
-.cv-card-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 6mm;
-}
-.cv-position { font-size: 11pt; font-weight: 600; }
-.cv-org { color: var(--accent); font-weight: 500; }
-.cv-dates {
-  white-space: nowrap;
-  font-weight: 500;
-  font-size: 8.5pt;
-  color: var(--accent);
-  background: #fff;
-  border-radius: 999px;
-  padding: 0.3mm 2.5mm;
-}
-.cv-text { margin-top: 1.5mm; }
-.cv-muted { color: #57606a; }
-/* The link of an entry, as text: on paper and to a parser it is the link. */
-.cv-link { margin-top: 0.5mm; color: #57606a; overflow-wrap: anywhere; }
-.cv-tech-label {
-  display: block;
-  font-weight: 600;
-  margin-bottom: 0.5mm;
-}
-.cv-highlights { list-style: none; padding-left: 4.5mm; margin-top: 1.5mm; }
-/* A bullet in the text, not a list marker, so parsers see where each starts. */
-.cv-highlights > li::before {
-  content: '\2022';
-  display: inline-block;
-  width: 3.5mm;
-  margin-left: -3.5mm;
-  color: var(--accent);
-}
-.cv-highlights > li[data-pg-continued]::before { content: none; }
-.cv-tech { margin-top: 2mm; }
-.cv-project {
-  margin-top: 2.5mm;
-  background: #fff;
-  border-radius: 1.5mm;
-  padding: 2.5mm 3mm;
-}
-.cv-project-name { font-size: 10pt; font-weight: 600; }
-.cv-item + .cv-item { margin-top: 3mm; }
-.cv-skill-group + .cv-skill-group { margin-top: 2mm; }
-.cv-skill-name { font-weight: 600; }
-
-.cv-tags { display: inline; padding: 0; list-style: none; }
-.cv-tag { display: inline; }
-/*
- * The comma between tags is text in the page, so a resume parser reads
- * `a, b` in either style. With pills the pill is the tag's text, and the
- * comma follows it outside, pale but visible, so a reader that looks at the
- * page instead of its text also sees where one tag ends.
- */
-.cv--tags-pill .cv-sep { margin-left: 0.4mm; color: #6b7280; font-weight: 400; }
-.cv--tags-pill .cv-tag { white-space: nowrap; }
-.cv--tags-pill .cv-tags { line-height: 1.75; }
-.cv--tags-pill .cv-tag-text {
-  display: inline-block;
-  line-height: 1.5;
-  padding: 0.3mm 2.2mm;
-  border-radius: 999px;
-  background: var(--tint-strong);
-  color: color-mix(in srgb, var(--accent) 75%, #000);
-  font-weight: 500;
-  font-size: 8.5pt;
-}
+.cv-heading-note { font-size: 10pt; color: #555c66; }
+.cv-entry + .cv-entry { margin-top: 4.5mm; }
+.cv-title { font-size: 11pt; }
+.cv-org { font-weight: 600; color: var(--accent-ink); }
+.cv-org .cv-muted { font-weight: 400; }
+.cv-dates { color: #555c66; }
+.cv-highlights > li::before { color: var(--accent-ink); }
+.cv-project { padding-left: 3.5mm; border-left: 1.5pt solid color-mix(in srgb, var(--accent) 25%, #fff); }

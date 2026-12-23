@@ -8,7 +8,7 @@
     },
     "templates": {
       "title": "Resume templates",
-      "description": "Three resume templates with readable PDF text: Classic, Highlight and Simple. Change the colour, photo and language without touching the content."
+      "description": "Five resume templates with readable PDF text: Classic, Highlight, Simple, Timeline and Banner. Change the colour, photo and language without touching the content."
     },
     "about": {
       "title": "Why cvkeeper: a resume builder that keeps your data apart from the design",
@@ -133,7 +133,7 @@
     },
     "demo": {
       "title": "Pick the look",
-      "text": "Three templates, your colour, headings in five languages. Try it here: the text stays the same.",
+      "text": "Five templates, your colour, headings in five languages. Try it here: the text stays the same.",
       "template": "Template",
       "color": "Colour",
       "language": "Language",
@@ -171,13 +171,13 @@
     }
   },
   "templates": {
-    "title": "Three templates, one set of data",
+    "title": "Five templates, one set of data",
     "intro": "Change it whenever you like: your text stays where it is.",
     "choose": "Colour",
     "items": {
       "classic": {
         "name": "Classic",
-        "text": "A header band with a photo, ruled headings and projects nested in their jobs. Safe for banks, large companies and anyone who likes order.",
+        "text": "Name and contacts in the centre, ruled headings, the company before the position. For banks, large companies and formal applications.",
         "facts": [
           "Photo, can be hidden",
           "Any accent colour",
@@ -186,7 +186,7 @@
       },
       "highlight": {
         "name": "Highlight",
-        "text": "Headings on colour bars, jobs and projects in tinted cards. Easy to scan when there is a lot of experience to show.",
+        "text": "A large name, headings and companies in your colour, plenty of air. Modern and calm, and easy to scan.",
         "facts": [
           "Photo, can be hidden",
           "Any accent colour",
@@ -195,11 +195,29 @@
       },
       "simple": {
         "name": "Simple",
-        "text": "One plain column without photo or colour. Fits more on a page and suits companies that ask for a resume without decoration.",
+        "text": "One dense column without photo or colour. Fits the most on a page and suits companies that ask for a resume without decoration.",
         "facts": [
           "No photo, no colour",
           "The most compact",
           "One column, read from top to bottom"
+        ]
+      },
+      "timeline": {
+        "name": "Timeline",
+        "text": "Dates in a column of their own, texts beside them. The career is clear at a glance.",
+        "facts": [
+          "Dates on the left, always in sight",
+          "Photo, can be hidden",
+          "Any accent colour"
+        ]
+      },
+      "banner": {
+        "name": "Banner",
+        "text": "A coloured header with a photo and contacts, a calm single column below. For countries and jobs where a photo is usual.",
+        "facts": [
+          "The colour fills the header",
+          "Photo, can be hidden",
+          "Any accent colour"
         ]
       }
     },
@@ -313,7 +331,7 @@
         {
           "title": "Not the best choice if you",
           "items": [
-            "need a unique design of your own: there are three templates and four fonts, and you cannot add your own",
+            "need a unique design of your own: there are five templates and four fonts, and you cannot add your own",
             "want the text translated: only headings and dates are",
             "need a Word file: cvkeeper makes PDFs"
           ]
@@ -348,7 +366,7 @@
         },
         {
           "label": "Templates",
-          "value": "Highlight, Classic and Simple"
+          "value": "Classic, Highlight, Simple, Timeline and Banner"
         },
         {
           "label": "Photo",

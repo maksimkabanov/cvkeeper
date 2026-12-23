@@ -1,0 +1,41 @@
+:root {
+  --pg-margin-top: 0mm;
+  --pg-margin-right: 16mm;
+  --pg-margin-bottom: 15mm;
+  --pg-margin-left: 16mm;
+}
+
+/* Page 1 starts with the banner; later pages keep a top margin. */
+.pg-body > .cv { padding-top: 14mm; }
+.pg-page:first-child .cv,
+.pg-measure .cv { padding-top: 0; }
+
+.cv-header {
+  display: flex;
+  align-items: center;
+  gap: 7mm;
+  margin: 0 calc(-1 * var(--pg-margin-right)) 0 calc(-1 * var(--pg-margin-left));
+  padding: 9mm var(--pg-margin-right) 9mm var(--pg-margin-left);
+  color: #fff;
+  background: var(--accent-ink);
+}
+.cv-photo { width: 30mm; height: 30mm; border-radius: 50%; border: 0.8mm solid #fff; box-sizing: border-box; }
+.cv-name { font-size: 25pt; font-weight: 700; line-height: 1.15; }
+.cv-label { font-size: 12.5pt; margin-top: 0.5mm; }
+.cv-contacts { margin-top: 2.5mm; }
+
+.cv-section { margin-top: 5.5mm; }
+.cv-section > h2 {
+  font-size: 12pt;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--accent-ink);
+  margin-bottom: 1.5mm;
+}
+.cv-heading-note { font-size: 10pt; color: #555c66; }
+.cv-entry + .cv-entry { margin-top: 4mm; padding-top: 4mm; border-top: 0.75pt solid #d5d9de; }
+.cv-entry[data-pg-continued] { padding-top: 0; border-top: 0; }
+.cv-title { font-size: 11pt; }
+.cv-org { font-weight: 600; }
+.cv-org .cv-muted { font-weight: 400; }
+.cv-dates { font-weight: 600; color: var(--accent-ink); }

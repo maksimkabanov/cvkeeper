@@ -15,6 +15,8 @@ const INITIAL_COLORS: Record<TemplateId, ShotColor> = {
   highlight: "teal",
   classic: "slate",
   simple: "slate",
+  timeline: "indigo",
+  banner: "slate",
 };
 
 export function TemplatesPage({ locale }: { locale: Locale }) {

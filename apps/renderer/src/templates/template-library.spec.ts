@@ -80,4 +80,16 @@ describe('TemplateLibrary', () => {
       );
     }
   });
+
+  it('paints the text in reading order', () => {
+    // Positioned and half-transparent elements are painted after the rest, and
+    // the text of a PDF has the order of painting: a parser would read the
+    // titles after everything else.
+    for (const template of new TemplateLibrary().list()) {
+      const css = template.css.replace(/\/\*[\s\S]*?\*\//g, '');
+      expect(css).not.toMatch(
+        /(^|[\s;{])(position|opacity|transform|z-index)\s*:/,
+      );
+    }
+  });
 });

@@ -1,0 +1,9 @@
+{
+  "id": "banner",
+  "order": 5,
+  "settings": {
+    "tagStyle": "plain",
+    "accentColor": "#1e3a5f",
+    "showPhoto": true
+  }
+}

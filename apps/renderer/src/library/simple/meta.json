@@ -1,5 +1,6 @@
 {
   "id": "simple",
+  "order": 3,
   "settings": {
     "tagStyle": "plain"
   }

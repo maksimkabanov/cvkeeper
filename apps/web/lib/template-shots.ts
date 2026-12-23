@@ -3,7 +3,13 @@ import type { Locale } from "@repo/i18n";
 import { SHOT_COLORS, TEMPLATE_SHOTS } from "../assets/templates";
 
 /** Templates in the order the site shows them. */
-export const TEMPLATE_IDS = ["highlight", "classic", "simple"] as const;
+export const TEMPLATE_IDS = [
+  "classic",
+  "highlight",
+  "simple",
+  "timeline",
+  "banner",
+] as const;
 export type TemplateId = (typeof TEMPLATE_IDS)[number];
 
 export type ShotColor = keyof typeof SHOT_COLORS;
