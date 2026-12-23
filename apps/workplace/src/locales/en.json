@@ -75,6 +75,7 @@
     "logout": "Sign out"
   },
   "profiles": {
+    "listMenu": "List options",
     "titleLabel": "Profile title",
     "projectLabel": "Vacancy or project (optional)",
     "projectHint": "A note for you: it is not shown in the resume.",

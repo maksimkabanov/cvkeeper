@@ -75,6 +75,7 @@
     "logout": "Cerrar sesión"
   },
   "profiles": {
+    "listMenu": "Opciones de la lista",
     "titleLabel": "Título del perfil",
     "projectLabel": "Vacante o proyecto (opcional)",
     "projectHint": "Una nota para ti: no aparece en el currículum.",
