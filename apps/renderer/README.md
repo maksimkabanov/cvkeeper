@@ -18,9 +18,9 @@ The preview and the PDF are the same document, so they have the same pages.
 
 ## Highlights
 
-- **Signed-in users only.** The preview, the template list and the sample need an access token, verified with
+- **Not a free printer.** The preview, the template list and the sample need an access token, verified with
   the public key the same way as in `api`; only the font files are public, as the sandboxed preview loads them without
-  cookies. A Chromium on the server is not a free printer for anyone on the internet.
+  cookies. PDFs and the pages of shared resumes are made only for `api`, which has a key of its own.
 - **Lenient input.** A preview is drawn while the user types, so a wrong value is left out of the page instead of failing
   the request. Strict validation is the job of `api`.
 - **No network while printing.** Every request of the printed page is answered inside the process: the document, the font

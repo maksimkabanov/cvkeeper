@@ -124,7 +124,7 @@
       "points": [
         {
           "title": "On vous demande une correction ?",
-          "text": "Ouvrez la version de cette entreprise, corrigez-la et téléchargez à nouveau le PDF. Si vous avez envoyé un lien, il suffit d’enregistrer."
+          "text": "Ouvrez la version de cette entreprise, corrigez-la et téléchargez à nouveau le PDF. Si vous avez envoyé un lien plutôt qu’un fichier, il suffit d’enregistrer."
         },
         {
           "title": "React.js ici, React ailleurs ?",
@@ -414,7 +414,7 @@
         },
         {
           "label": "Partage",
-          "value": "Par un lien vers une page, pour tous ou pour les utilisateurs connectés"
+          "value": "Par un lien vers une page avec le PDF à télécharger, pour tous ou pour les utilisateurs connectés"
         }
       ],
       "more": "Plus de réponses"

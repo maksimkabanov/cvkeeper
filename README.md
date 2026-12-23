@@ -4,8 +4,8 @@ A resume builder where the pages you see are the pages you print. Live at **[cvk
 
 [![CI](https://github.com/maksimkabanov/cvkeeper/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/maksimkabanov/cvkeeper/actions/workflows/ci.yml)
 
-Write about your experience once, pick a template and download a PDF. An existing resume can be imported from PDF. The
-interface and the resumes come in five languages.
+Write about your experience once, pick a template and download a PDF, or send a link that always shows the last saved
+version. An existing resume can be imported from PDF. The interface and the resumes come in five languages.
 
 | Profile editor | Template, settings and live preview |
 | --- | --- |
@@ -44,14 +44,15 @@ flowchart LR
     auth --> authdb[(Postgres cvkeeper_auth)]
     api --> apidb[(Postgres cvkeeper_api, with the job queue)]
     api -->|resume PDF from the queue| claude[Claude API]
+    api -->|PDFs and shared pages| renderer
     auth -.->|delete user data, retried until confirmed| api
 ```
 
 | App | What it does |
 | --- | --- |
-| [`web`](apps/web/README.md) | Public site, static pages in five languages |
-| [`workplace`](apps/workplace/README.md) | The app behind sign-in: editor, templates, printing |
-| [`api`](apps/api/README.md) | Profiles, resumes, PDF import and the job queue |
+| [`web`](apps/web/README.md) | Public site in five languages and the page of a shared resume |
+| [`workplace`](apps/workplace/README.md) | The app behind sign-in: editor, templates, printing, sharing |
+| [`api`](apps/api/README.md) | Profiles, links to resumes, PDF import and the job queue |
 | [`auth`](apps/auth/README.md) | Accounts, email codes and tokens |
 | [`renderer`](apps/renderer/README.md) | Resume data in, HTML pages or a PDF out |
 | [`gateway`](apps/gateway/README.md) | The only entry point, routes by path |

@@ -1,6 +1,6 @@
 # api
 
-The core service: profiles, resumes, PDF import and the job queue. NestJS, Prisma, PostgreSQL.
+The core service: profiles, links to resumes, PDF import and the job queue. NestJS, Prisma, PostgreSQL.
 
 ## Highlights
 
@@ -8,6 +8,8 @@ The core service: profiles, resumes, PDF import and the job queue. NestJS, Prism
 - **Strict validation.** A profile is checked field by field against JSON Resume. Unknown fields are refused, not dropped.
 - **No silent overwrites.** A save names the version it started from. If another tab saved first, it gets a 409.
 - **PDF import.** A Claude model reads the file and answers in a fixed JSON format. The user checks the draft before saving.
+- **Links that can spread.** A shared page and its PDF are made once for all readers, without the parts the owner hides.
+  A closed link stops working at once.
 - **Queue in PostgreSQL.** Imports and prints survive a restart. Two containers never take the same job, and a job of a
   crashed one is taken over.
 - **Limits that hold.** Parallel requests cannot pass a limit together, and a failed import or print is given back.
