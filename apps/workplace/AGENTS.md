@@ -116,6 +116,15 @@ holds only what is easy to break without noticing; how a feature works is in the
   document is laid out behind the shown one, transparent but as tall: browsers put off the work of a frame out of view.
 - Saved resumes are out of the menu on purpose (item 19 of `docs/roadmap.md`); their pages still work by address.
 
+## Links to resumes
+
+- `useResumeLinks` (`features/resume-links`) holds the links of the user, loaded once for the whole app. Call its `reload`
+  after anything that closes links on the server, such as deleting a profile. A dialog the window opens over passes
+  `closeOnEscape={!sharing}`.
+- Neither a user stopped from sharing (403 with `SHARING_BLOCKED`) nor one at the limit of links is led to the offer of
+  plans: no plan in it raises that limit.
+- Readers see the saved profile: where a form has unsaved changes, pass `unsaved` to `share`.
+
 ## Editing on the page
 
 The mode "Page" of the profile editor (`features/page-editor`, `?view=page`), item 28 of `docs/roadmap.md`.
