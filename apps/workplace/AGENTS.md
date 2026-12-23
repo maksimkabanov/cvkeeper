@@ -57,12 +57,14 @@ holds only what is easy to break without noticing; how a feature works is in the
 
 - `linkPreview` of `src/locales/*.json` equals `meta.home` of `apps/web/locales/*.json`: change both together.
 - A new language also needs an entry in `PAGES` of `localized-pages.ts` and in the `map` of `nginx.conf`.
-- Addresses of the app name no language, so a shared link opens in the language of its reader: the choice in the
-  `LANGUAGE` cookie, shared with the site, then the browser's (`src/language.ts`). `/ru/workplace/...` still works, as the
-  site links so and old links exist: `openInterface` takes the language out of the address, and saves it only when
-  nothing was chosen yet.
-- After a sign-in the language of the account (`language` of the preferences) wins over the cookie and is written to it.
-  The account gets only what a person picked, here or on the sign-in form, never a guess from the browser or the address.
+- Addresses of the app name no language, so a shared link opens in the language of its reader: that of the account, and
+  before the sign-in that of the site's link, then of the browser (`src/language.ts`). The site links to
+  `/ru/workplace/...`: `openInterface` takes the language out of the address and keeps it in `sessionStorage`, only for
+  a reload of the form. There is no cookie with a language.
+- The account gets the language a person picked, here or on the sign-in form. One without a language gets that of the form
+  with the first sign-in (`loadPreferences`). The language of a link must never replace the one an account has.
+- A link to the home page is `homeAddress(locale)`: the site does not know the account, so the address names the
+  language when it is not the one the site would show by itself.
 - The language changes in place, without a reload: a text kept in state, not made while rendering, stays in the old one.
 - `applyLanguage` sets `Accept-Language` of every axios request to the language of the interface: `auth` writes its
   emails in it.

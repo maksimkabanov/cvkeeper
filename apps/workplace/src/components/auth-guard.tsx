@@ -17,7 +17,7 @@ import {
   type ResetPasswordData,
 } from "@repo/ui/components/auth-card";
 import { LanguageSelector } from "@repo/ui/components/language-selector";
-import { useTranslation } from "@repo/i18n";
+import { useTranslation, type Locale } from "@repo/i18n";
 import {
   SignupCaptcha,
   type SignupCaptchaHandle,
@@ -41,6 +41,7 @@ import {
 } from "../features/preferences/preferences";
 import { usePageTitle } from "../features/page-title/use-page-title";
 import { format } from "../features/profile-data/i18n";
+import { homeAddress } from "../language";
 
 type AuthContextValue = {
   /** Shows the admin menu; every admin route checks the access itself. */
@@ -100,9 +101,9 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
   const captcha = useRef<SignupCaptchaHandle>(null);
   const { t, locale, setLocale } = useTranslation();
 
-  /** Loads the preferences and goes on in the language of the account, if it has one. */
-  const applyPreferences = useCallback(async () => {
-    await loadPreferences();
+  /** Loads the preferences and goes on in the language of the account, if it has one; if not, it keeps `formLanguage`. */
+  const applyPreferences = useCallback(async (formLanguage?: Locale) => {
+    await loadPreferences(formLanguage);
     const language = preferenceOf("language");
     if (language) setLocale(language);
   }, [setLocale]);
@@ -134,7 +135,7 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
   const enter = async () => {
     const [account] = await Promise.all([
       AuthService.authControllerMe().catch(() => undefined),
-      applyPreferences(),
+      applyPreferences(locale),
     ]);
     setIsAdmin(account?.admin === true);
     setIsAuthenticated(true);
@@ -321,7 +322,7 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
             onResendCode={handleResendCode}
             onForgotPassword={handleForgotPassword}
             onResetPassword={handleResetPassword}
-            homeUrl="/"
+            homeUrl={homeAddress(locale)}
             page={page}
             onPageChange={(next) =>
               navigate(AUTH_PATHS[next], {

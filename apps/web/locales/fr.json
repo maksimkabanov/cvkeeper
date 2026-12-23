@@ -470,7 +470,7 @@
         "title": "Ce que nous conservons",
         "paragraphs": [],
         "items": [
-          "Compte : votre nom, votre adresse e-mail, si elle est confirmée et la langue que vous choisissez pour l’application. De votre mot de passe, seulement une empreinte (hash).",
+          "Compte : votre nom, votre adresse e-mail, si elle est confirmée et la langue de l’application. De votre mot de passe, seulement une empreinte (hash).",
           "Profils et CV : tout ce que vous saisissez ou importez, comme vos coordonnées, votre photo, votre parcours professionnel et votre formation, les réglages de vos CV, ainsi que votre dernière façon d’organiser la liste des profils et d’imprimer. Un PDF que vous importez n’est conservé que jusqu’à sa lecture ; son nom et le texte qui en est extrait, jusqu’à ce que vous les enregistriez dans un profil ou les supprimiez. Quand vous imprimez un CV, une copie en est conservée jusqu’à l’impression, et le PDF terminé pendant environ une heure.",
           "Sessions de connexion et codes à usage unique envoyés par e-mail, sous forme d’empreintes avec leurs dates. Pendant un changement d’adresse e-mail, la nouvelle adresse est conservée avec son code.",
           "Demandes de formule payante, si vous en laissez une : la formule, le prix affiché, la date et si vous veniez d’une limite ou de la page Compte.",
@@ -515,11 +515,11 @@
       {
         "title": "Cookies",
         "paragraphs": [
-          "Nous n’utilisons que les cookies nécessaires au site, il n’y a donc pas de bandeau de consentement. Il n’y a ni mesure d’audience ni suivi."
+          "Nous n’utilisons que les cookies nécessaires au site, il n’y a donc pas de bandeau de consentement. Il n’y a ni mesure d’audience ni suivi.",
+          "L’application retient aussi sa langue dans l’onglet du navigateur, et non dans un cookie, jusqu’à la fermeture de l’onglet."
         ],
         "items": [
           "access_token et refresh_token maintiennent votre connexion : jusqu’à la fermeture du navigateur ou, avec « Se souvenir de moi », jusqu’à 400 jours.",
-          "LANGUAGE retient pendant un an la langue que vous choisissez. Si vous n’en avez choisi aucune, c’est celle de la page depuis laquelle vous ouvrez l’application. Quand vous vous connectez, il prend la langue enregistrée dans votre compte, si vous en avez choisi une.",
           "Cloudflare peut déposer ses propres cookies strictement nécessaires à la sécurité."
         ]
       },

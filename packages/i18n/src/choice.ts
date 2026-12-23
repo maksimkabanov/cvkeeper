@@ -1,16 +1,5 @@
 import { defaultLocale, isLocale, type Locale } from "./core";
 
-/**
- * The cookie with the language a person chose. A page of the site that is merely opened, or loaded ahead by a
- * link, must not write it. The privacy policy names the cookie and its lifetime.
- */
-export const LANGUAGE_COOKIE = "LANGUAGE";
-const ONE_YEAR = 365 * 24 * 60 * 60;
-
-/** Remembers a choice, as a value for `document.cookie`. */
-export const languageCookie = (locale: Locale): string =>
-  `${LANGUAGE_COOKIE}=${locale}; Path=/; Max-Age=${ONE_YEAR}; SameSite=Lax`;
-
 /** The languages of an `Accept-Language` header, the most wanted first. */
 export function acceptedLanguages(header: string | null): string[] {
   return (header ?? "")
@@ -25,12 +14,8 @@ export function acceptedLanguages(header: string | null): string[] {
     .map(({ tag }) => tag);
 }
 
-/** The language for an address that names none: the choice, then the first language of the browser we have, then English. */
-export function preferredLocale(
-  chosen: string | undefined,
-  browserLanguages: readonly string[],
-): Locale {
-  if (chosen !== undefined && isLocale(chosen)) return chosen;
+/** The language for an address that names none: the first language of the browser we have, then English. */
+export function preferredLocale(browserLanguages: readonly string[]): Locale {
   return (
     browserLanguages
       .map((tag) => tag.toLowerCase().split("-")[0] ?? "")

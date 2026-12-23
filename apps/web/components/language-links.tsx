@@ -2,12 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  languageCookie,
-  locales,
-  withLocale,
-  type Locale,
-} from "@repo/i18n";
+import { locales, withLocale, type Locale } from "@repo/i18n";
 
 const LANGUAGE_NAMES: Record<Locale, string> = {
   en: "English",
@@ -23,7 +18,7 @@ type Props = {
   linkClassName?: string;
 };
 
-/** Links to the shown page in every language. A click is the choice of a language, and is remembered. */
+/** Links to the shown page in every language. The address keeps the choice: every link of a page leads on in its language. */
 export function LanguageLinks({ current, className, linkClassName }: Props) {
   const pathname = usePathname();
 
@@ -39,9 +34,6 @@ export function LanguageLinks({ current, className, linkClassName }: Props) {
             hrefLang={locale}
             lang={locale}
             aria-current={locale === current ? "true" : undefined}
-            onClick={() => {
-              document.cookie = languageCookie(locale);
-            }}
             className={linkClassName}
           >
             {LANGUAGE_NAMES[locale]}

@@ -7,7 +7,7 @@ import { parsePrintChoice, type PrintChoice } from "../resumes/model/print-choic
 export type Preferences = {
   profileList: Arrangement;
   print: PrintChoice;
-  /** Of the interface. Without a choice it is that of the cookie or the browser (`language.ts`). */
+  /** Of the interface. Without one it is that of the site's link or the browser (`language.ts`). */
   language: Locale | undefined;
 };
 
@@ -63,9 +63,10 @@ function takeUnsent(): Partial<Preferences> | undefined {
  * Loads the preferences of the user who has signed in, in place of those of
  * the one before. Never rejects: without them the app works with the defaults.
  * A language picked on the sign-in form is a choice of who signs in there: it
- * takes the place of the stored one.
+ * takes the place of the stored one. `formLanguage`, the one the form was
+ * shown in, is no choice: only an account without a language keeps it.
  */
-export async function loadPreferences(): Promise<void> {
+export async function loadPreferences(formLanguage?: Locale): Promise<void> {
   const own = ++session;
   const picked = opened ? undefined : current.language;
   takeUnsent();
@@ -80,6 +81,7 @@ export async function loadPreferences(): Promise<void> {
   loaded = stored !== undefined;
   opened = true;
   if (language && language !== stored?.language) setPreference("language", language);
+  else if (loaded && !current.language && formLanguage) setPreference("language", formLanguage);
 }
 
 /** The user has signed out: what is chosen from now on is not theirs. */

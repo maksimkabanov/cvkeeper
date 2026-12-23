@@ -1,18 +1,23 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import {
-  acceptedLanguages,
-  isLocale,
-  LANGUAGE_COOKIE,
-  preferredLocale,
-} from "@repo/i18n";
+import { acceptedLanguages, isLocale, preferredLocale } from "@repo/i18n";
+
+/** Held the chosen language until December 2026, for a year. Nothing reads it: remove this once it has expired everywhere. */
+const OLD_LANGUAGE_COOKIE = "LANGUAGE";
 
 /**
- * Shows a page whose address names no language in the visitor's one; the address stays as it is. It never saves a
- * language: Next.js loads the links of a page ahead, the ones to other languages too, so a cookie set here would change
- * the language without a click.
+ * Shows a page whose address names no language in the one of the visitor's browser; the address stays as it is. Nothing
+ * is remembered: a language chosen on the site is in the address, and one chosen in the app is in the account.
  */
 export function proxy(request: NextRequest) {
+  const response = answer(request);
+  if (request.cookies.has(OLD_LANGUAGE_COOKIE)) {
+    response.cookies.delete(OLD_LANGUAGE_COOKIE);
+  }
+  return response;
+}
+
+function answer(request: NextRequest): NextResponse {
   const { pathname } = request.nextUrl;
   const [first = ""] = pathname.split("/").filter(Boolean);
 
@@ -20,7 +25,6 @@ export function proxy(request: NextRequest) {
   if (isLocale(first) || first === "workplace") return NextResponse.next();
 
   const locale = preferredLocale(
-    request.cookies.get(LANGUAGE_COOKIE)?.value,
     acceptedLanguages(request.headers.get("accept-language")),
   );
   const url = request.nextUrl.clone();
