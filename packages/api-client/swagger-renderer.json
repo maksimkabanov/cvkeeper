@@ -287,6 +287,27 @@
             "default": "arial",
             "description": "Font of the whole page"
           },
+          "sectionOrder": {
+            "type": "array",
+            "description": "Sections from top to bottom; those left out follow in the default order",
+            "items": {
+              "type": "string",
+              "enum": [
+                "summary",
+                "skills",
+                "work",
+                "projects",
+                "education",
+                "volunteer",
+                "certificates",
+                "awards",
+                "publications",
+                "interests",
+                "references",
+                "languages"
+              ]
+            }
+          },
           "language": {
             "type": "string",
             "enum": [

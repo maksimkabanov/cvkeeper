@@ -40,6 +40,10 @@ export class ResumesService {
                  */
                 font?: 'arial' | 'times' | 'roboto' | 'inter';
                 /**
+                 * Sections from top to bottom; those left out follow in the default order
+                 */
+                sectionOrder?: Array<'summary' | 'skills' | 'work' | 'projects' | 'education' | 'volunteer' | 'certificates' | 'awards' | 'publications' | 'interests' | 'references' | 'languages'>;
+                /**
                  * Language of headings, dates and durations
                  */
                 language?: 'en' | 'es' | 'fr' | 'pt' | 'ru';
@@ -69,6 +73,10 @@ export class ResumesService {
              * Font of the whole page
              */
             font?: 'arial' | 'times' | 'roboto' | 'inter';
+            /**
+             * Sections from top to bottom; those left out follow in the default order
+             */
+            sectionOrder?: Array<'summary' | 'skills' | 'work' | 'projects' | 'education' | 'volunteer' | 'certificates' | 'awards' | 'publications' | 'interests' | 'references' | 'languages'>;
             /**
              * Language of headings, dates and durations
              */
@@ -162,6 +170,10 @@ export class ResumesService {
              */
             font?: 'arial' | 'times' | 'roboto' | 'inter';
             /**
+             * Sections from top to bottom; those left out follow in the default order
+             */
+            sectionOrder?: Array<'summary' | 'skills' | 'work' | 'projects' | 'education' | 'volunteer' | 'certificates' | 'awards' | 'publications' | 'interests' | 'references' | 'languages'>;
+            /**
              * Language of headings, dates and durations
              */
             language?: 'en' | 'es' | 'fr' | 'pt' | 'ru';
@@ -211,6 +223,10 @@ export class ResumesService {
                  */
                 font?: 'arial' | 'times' | 'roboto' | 'inter';
                 /**
+                 * Sections from top to bottom; those left out follow in the default order
+                 */
+                sectionOrder?: Array<'summary' | 'skills' | 'work' | 'projects' | 'education' | 'volunteer' | 'certificates' | 'awards' | 'publications' | 'interests' | 'references' | 'languages'>;
+                /**
                  * Language of headings, dates and durations
                  */
                 language?: 'en' | 'es' | 'fr' | 'pt' | 'ru';
@@ -240,6 +256,10 @@ export class ResumesService {
              * Font of the whole page
              */
             font?: 'arial' | 'times' | 'roboto' | 'inter';
+            /**
+             * Sections from top to bottom; those left out follow in the default order
+             */
+            sectionOrder?: Array<'summary' | 'skills' | 'work' | 'projects' | 'education' | 'volunteer' | 'certificates' | 'awards' | 'publications' | 'interests' | 'references' | 'languages'>;
             /**
              * Language of headings, dates and durations
              */
@@ -312,6 +332,10 @@ export class ResumesService {
              * Font of the whole page
              */
             font?: 'arial' | 'times' | 'roboto' | 'inter';
+            /**
+             * Sections from top to bottom; those left out follow in the default order
+             */
+            sectionOrder?: Array<'summary' | 'skills' | 'work' | 'projects' | 'education' | 'volunteer' | 'certificates' | 'awards' | 'publications' | 'interests' | 'references' | 'languages'>;
             /**
              * Language of headings, dates and durations
              */

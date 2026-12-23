@@ -32,6 +32,10 @@ export class RenderService {
                  * Font of the whole page
                  */
                 font?: 'arial' | 'times' | 'roboto' | 'inter';
+                /**
+                 * Sections from top to bottom; those left out follow in the default order
+                 */
+                sectionOrder?: Array<'summary' | 'skills' | 'work' | 'projects' | 'education' | 'volunteer' | 'certificates' | 'awards' | 'publications' | 'interests' | 'references' | 'languages'>;
                 language?: 'en' | 'es' | 'fr' | 'pt' | 'ru';
             };
             /**
@@ -92,6 +96,10 @@ export class RenderService {
                  * Font of the whole page
                  */
                 font?: 'arial' | 'times' | 'roboto' | 'inter';
+                /**
+                 * Sections from top to bottom; those left out follow in the default order
+                 */
+                sectionOrder?: Array<'summary' | 'skills' | 'work' | 'projects' | 'education' | 'volunteer' | 'certificates' | 'awards' | 'publications' | 'interests' | 'references' | 'languages'>;
                 language?: 'en' | 'es' | 'fr' | 'pt' | 'ru';
             };
             /**
