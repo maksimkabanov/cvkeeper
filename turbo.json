@@ -1,6 +1,7 @@
 {
   "$schema": "https://turbo.build/schema.json",
   "cacheMaxAge": "7d",
+  "globalDependencies": [".nvmrc"],
   "tasks": {
     "prisma:generate": {
       "inputs": ["schema.prisma", "prisma.config.ts"],
@@ -64,6 +65,12 @@
     },
     "test": {
       "dependsOn": ["^build"],
+      "outputs": []
+    },
+    "test:e2e": {
+      "dependsOn": ["^build"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/.github/workflows/ci.yml"],
+      "env": ["DATABASE_URL"],
       "outputs": []
     },
     "dev": {

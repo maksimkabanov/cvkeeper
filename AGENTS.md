@@ -74,6 +74,12 @@ This repository (`cvkeeper`) is a Turborepo monorepo managed with `pnpm`.
   the inputs are the files of the package itself and of the packages in its dependencies. A task that reads anything
   else (a file of another app, an environment variable) must name it in `inputs` or `env` of `turbo.json`, or it will
   answer with an old result.
+- The e2e tests of `api` and `auth` go through Turbo in CI too (`test:e2e`).
+- `browser-tests` are skipped when they already passed in the same pull request with the same code, whatever its comments
+  in TypeScript, documents and unit tests say. `apps/e2e/fingerprint.mjs` lists the files that have no effect on them;
+  add one only if neither the images nor the tests use it. "Re-run all jobs" on GitHub runs them anyway.
+- Merging requires `build-and-test` and `browser-tests`, also for an auto-merge, so neither job may be skipped as a whole
+  by a filter on paths: a required check that never starts blocks the pull request.
 
 ### Languages
 
@@ -159,6 +165,8 @@ This repository (`cvkeeper`) is a Turborepo monorepo managed with `pnpm`.
 - Unit tests of the workplace app: `pnpm --filter workplace test` (Vitest, `*.spec.ts` next to the code)
 - Unit tests of the paginator: `pnpm --filter @repo/resume-paginator test` (Vitest; the DOM side has no unit tests, check
   page breaks in a browser)
+- Unit tests of the fingerprint that decides whether CI repeats the browser tests: `pnpm --filter e2e test` (Node's test
+  runner)
 - Unit tests of the agent guard hook (`.claude/hooks`): `pnpm test:hooks` (Node's test runner; also part of `pnpm test`)
 - Tests of the deployer and the off-site backup script (`deploy`): `pnpm test:deploy` (Node's test runner with stand-ins
   for docker, git, wget, rclone and age; also part of `pnpm test`)

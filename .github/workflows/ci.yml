@@ -75,14 +75,15 @@ jobs:
 
       - name: E2E tests of api
         # The queues of resume files and prints against a real Postgres: locks and leases cannot be checked with a stand-in.
-        run: pnpm --filter api db:migrate && pnpm --filter api test:e2e
+        # Through Turbo, so they run only when api, its migrations, a package it uses or this file changed.
+        run: pnpm --filter api db:migrate && pnpm turbo run test:e2e --filter=api
 
       - name: E2E tests of auth
         # Requests at the same moment against a real Postgres. A database of its own, made by the migration: both apps
         # have a table "User".
         env:
           DATABASE_URL: postgresql://ci:ci@localhost:5432/ci_auth
-        run: pnpm --filter auth db:migrate && pnpm --filter auth test:e2e
+        run: pnpm --filter auth db:migrate && pnpm turbo run test:e2e --filter=auth
 
       - name: Check the deploy compose file
         # Placeholders only: the real values live in deploy/.env on the server.
@@ -105,6 +106,9 @@ jobs:
           docker compose -f docker-compose.yml -f docker-compose.staging.yml config --quiet
 
   # The main paths of a user in a real browser, against the images built as in production (apps/e2e).
+  # Skips the build and the tests when they already passed in this pull request with the same code: a change of comments,
+  # documents or unit tests alone does not repeat them (apps/e2e/fingerprint.mjs). "Re-run all jobs" always runs them.
+  # The job itself must always run: merging requires it.
   browser-tests:
     name: browser-tests
     if: github.event_name == 'pull_request'
@@ -123,11 +127,71 @@ jobs:
       - name: Install the test runner
         run: pnpm install --frozen-lockfile --filter e2e...
 
+      - name: Compute the fingerprint of the stack
+        id: stack
+        run: |
+          fingerprint=$(node apps/e2e/fingerprint.mjs)
+          echo "fingerprint=$fingerprint" >> "$GITHUB_OUTPUT"
+
+      - name: Look for a run that passed with it
+        id: passed
+        uses: actions/cache/restore@v4
+        with:
+          path: .browser-tests-passed
+          key: browser-tests-${{ steps.stack.outputs.fingerprint }}
+          lookup-only: true
+
+      - name: Look for a run that failed with it
+        # A test that failed once with this code is flaky: its earlier pass proves nothing.
+        id: failed
+        uses: actions/cache/restore@v4
+        with:
+          path: .browser-tests-failed
+          key: browser-tests-failed-${{ steps.stack.outputs.fingerprint }}
+          lookup-only: true
+
+      - name: Decide whether to test
+        id: decide
+        env:
+          PASSED: ${{ steps.passed.outputs.cache-hit }}
+          FAILED: ${{ steps.failed.outputs.cache-hit }}
+        run: |
+          if [ "$PASSED" = true ] && [ "$FAILED" != true ] && [ "$GITHUB_RUN_ATTEMPT" = 1 ]; then
+            echo "::notice::Browser tests skipped: they already passed with this code."
+            echo "needed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "needed=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Install headless Chromium
+        if: steps.decide.outputs.needed == 'true'
         run: pnpm --filter e2e exec playwright install chromium-headless-shell
 
       - name: Build the stack and test it
+        if: steps.decide.outputs.needed == 'true'
         run: pnpm test:browser --forbid-only
+
+      - name: Note that the tests passed
+        if: steps.decide.outputs.needed == 'true'
+        run: touch .browser-tests-passed
+
+      - name: Remember it for the next push
+        if: steps.decide.outputs.needed == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .browser-tests-passed
+          key: browser-tests-${{ steps.stack.outputs.fingerprint }}
+
+      - name: Note that the tests failed
+        if: failure() && steps.decide.outputs.needed == 'true'
+        run: touch .browser-tests-failed
+
+      - name: Remember the failure
+        if: failure() && steps.decide.outputs.needed == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .browser-tests-failed
+          key: browser-tests-failed-${{ steps.stack.outputs.fingerprint }}
 
       - name: Keep the report of a failure
         if: failure()
