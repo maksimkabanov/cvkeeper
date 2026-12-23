@@ -7,15 +7,13 @@ import { copyTitle } from './profile-data.service';
  */
 describe('copyTitle', () => {
   it.each([
-    ['a short title', 'CV', undefined, 'CV (copy)'],
-    ['a title over a given limit', 'x'.repeat(20), 12, 'xxxxx (copy)'],
+    ['a short title', 'CV', 'CV (copy)'],
     [
       'a title of the greatest length',
       't'.repeat(PROFILE_DATA_TITLE_MAX_LENGTH),
-      undefined,
       `${'t'.repeat(PROFILE_DATA_TITLE_MAX_LENGTH - 7)} (copy)`,
     ],
-  ])('marks %s as a copy', (_name, title, limit, expected) => {
-    expect(copyTitle(title, limit)).toBe(expected);
+  ])('marks %s as a copy', (_name, title, expected) => {
+    expect(copyTitle(title)).toBe(expected);
   });
 });

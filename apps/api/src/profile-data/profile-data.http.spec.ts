@@ -63,17 +63,6 @@ type ProfileRow = {
   updatedAt: Date;
 };
 
-type ResumeRow = {
-  id: string;
-  title: string;
-  profileDataId: string;
-  templateId: string;
-  settings: unknown;
-  createdById: string;
-  createdAt: Date;
-  updatedAt: Date;
-};
-
 const matches = <T extends object>(row: T, where: Partial<T>) =>
   Object.entries(where).every(([key, value]) => row[key as keyof T] === value);
 
@@ -163,7 +152,6 @@ function summaryOf(row: ProfileRow) {
 function createInMemoryPrisma() {
   let users: UserRow[] = [];
   let profiles: ProfileRow[] = [];
-  let resumes: ResumeRow[] = [];
   let nextId = 1;
 
   const client = {
@@ -180,7 +168,6 @@ function createInMemoryPrisma() {
     reset: () => {
       users = [];
       profiles = [];
-      resumes = [];
       nextId = 1;
     },
     /** Test setup helper: records past the limit of the api. */
@@ -352,75 +339,6 @@ function createInMemoryPrisma() {
         return Promise.resolve(row);
       },
     },
-    resume: {
-      deleteMany: ({ where }: { where: Partial<ResumeRow> }) => {
-        const count = resumes.length;
-        resumes = resumes.filter((row) => !matches(row, where));
-        return Promise.resolve({ count: count - resumes.length });
-      },
-      create: ({
-        data,
-      }: {
-        data: Omit<ResumeRow, 'id' | 'createdAt' | 'updatedAt'>;
-      }) => {
-        const now = new Date();
-        const row = {
-          ...data,
-          id: `rs-${nextId++}`,
-          createdAt: now,
-          updatedAt: now,
-        };
-        resumes.push(row);
-        return Promise.resolve(row);
-      },
-      findMany: ({
-        where,
-        take,
-        select,
-      }: {
-        where: {
-          createdById: string;
-          OR?: [unknown, { updatedAt: Date; id: { lt: string } }];
-        };
-        take: number;
-        select: Record<string, unknown>;
-      }) =>
-        Promise.resolve(
-          pageOf(resumes, where.createdById, keysetOf(where), take).map(
-            (row) => {
-              const full: Record<string, unknown> = {
-                ...row,
-                profileData: {
-                  title: profiles.find((p) => p.id === row.profileDataId)!
-                    .title,
-                },
-              };
-              // Only the selected fields, as Prisma returns them.
-              return Object.fromEntries(
-                Object.keys(select).map((field) => [field, full[field]]),
-              );
-            },
-          ),
-        ),
-      findFirst: ({ where }: { where: Partial<ResumeRow> }) =>
-        Promise.resolve(resumes.find((row) => matches(row, where)) ?? null),
-      update: ({
-        where,
-        data,
-      }: {
-        where: { id: string };
-        data: Partial<ResumeRow>;
-      }) => {
-        const row = resumes.find((r) => r.id === where.id)!;
-        Object.assign(row, data, { updatedAt: new Date() });
-        return Promise.resolve(row);
-      },
-      delete: ({ where }: { where: { id: string } }) => {
-        const row = resumes.find((r) => r.id === where.id)!;
-        resumes = resumes.filter((r) => r.id !== where.id);
-        return Promise.resolve(row);
-      },
-    },
   };
   return client;
 }
@@ -431,7 +349,7 @@ const tokenFor = (userId: string) =>
     expiresIn: '5m',
   });
 
-describe('profile-data and resumes HTTP API', () => {
+describe('profile-data HTTP API', () => {
   let app: INestApplication<App>;
   const prisma = createInMemoryPrisma();
   const previousSecrets = {
@@ -546,16 +464,7 @@ describe('profile-data and resumes HTTP API', () => {
         .set('Authorization', `Bearer ${token}`);
 
     it('deletes only the data of the user, and may be repeated', async () => {
-      const { body: profile } = await createAs('user-a');
-      await request(app.getHttpServer())
-        .post('/api/resumes')
-        .set(asUser('user-a'))
-        .send({
-          title: 'CV',
-          profileDataId: profile.id,
-          templateId: 'classic',
-        })
-        .expect(201);
+      await createAs('user-a');
       await createAs('user-b');
 
       await deleteWith(deletionToken('user-a')).expect(204);
@@ -569,7 +478,6 @@ describe('profile-data and resumes HTTP API', () => {
         return (body as { items: unknown[] }).items;
       };
       expect(await itemsOf(PROFILES, 'user-a')).toEqual([]);
-      expect(await itemsOf('/api/resumes', 'user-a')).toEqual([]);
       expect(await itemsOf(PROFILES, 'user-b')).toHaveLength(1);
     });
 
@@ -1106,208 +1014,6 @@ describe('profile-data and resumes HTTP API', () => {
         expect(kept).toEqual(created);
         const { body: list } = await request(app.getHttpServer())
           .get(PROFILES)
-          .set(asUser('user-b'))
-          .expect(200);
-        expect(list.items).toEqual([]);
-      },
-    );
-  });
-
-  describe('resumes', () => {
-    const RESUMES = '/api/resumes';
-
-    const createResume = (
-      userId: string,
-      profileDataId: string,
-      extra: object = {},
-    ) =>
-      request(app.getHttpServer())
-        .post(RESUMES)
-        .set(asUser(userId))
-        .send({
-          title: 'Backend, Acme',
-          profileDataId,
-          templateId: 'classic',
-          ...extra,
-        });
-
-    it('creates a resume and lists it', async () => {
-      const { body: profile } = await createAs('user-a');
-
-      const { body: created } = await createResume('user-a', profile.id, {
-        settings: {
-          accentColor: '#0f766e',
-          tagStyle: 'pill',
-          font: 'times',
-          showDuration: true,
-          language: 'ru',
-        },
-      }).expect(201);
-
-      expect(created).toEqual(
-        expect.objectContaining({
-          title: 'Backend, Acme',
-          profileDataId: profile.id,
-          templateId: 'classic',
-          settings: {
-            accentColor: '#0f766e',
-            tagStyle: 'pill',
-            font: 'times',
-            showDuration: true,
-            language: 'ru',
-          },
-          createdById: 'user-a',
-        }),
-      );
-      const { body: list } = await request(app.getHttpServer())
-        .get(RESUMES)
-        .set(asUser('user-a'))
-        .expect(200);
-      expect(list).toEqual({
-        items: [
-          {
-            id: created.id,
-            title: created.title,
-            templateId: created.templateId,
-            accentColor: created.settings.accentColor ?? null,
-            updatedAt: created.updatedAt,
-            profileDataId: created.profileDataId,
-            profileDataTitle: 'Backend CV',
-          },
-        ],
-        nextCursor: null,
-      });
-    });
-
-    it('stores empty settings when none are given', async () => {
-      const { body: profile } = await createAs('user-a');
-
-      const { body } = await createResume('user-a', profile.id).expect(201);
-      expect(body.settings).toEqual({});
-    });
-
-    it.each([
-      ['an unknown setting', { settings: { margin: 10 } }],
-      ['an unknown font', { settings: { font: 'comic' } }],
-      ['a colour that is not #rrggbb', { settings: { accentColor: 'red' } }],
-      ['an unknown tag style', { settings: { tagStyle: 'boxed' } }],
-      ['an unknown language', { settings: { language: 'de' } }],
-      ['a template id with odd characters', { templateId: '../classic' }],
-      ['a blank title', { title: '' }],
-    ])('rejects %s', async (_name, extra) => {
-      const { body: profile } = await createAs('user-a');
-
-      await createResume('user-a', profile.id, extra).expect(400);
-    });
-
-    it('shows no profile data of another user in a new or a changed resume', async () => {
-      const { body: foreign } = await createAs('user-b');
-      const { body: own } = await createAs('user-a');
-      const { body: created } = await createResume('user-a', own.id).expect(
-        201,
-      );
-
-      await createResume('user-a', foreign.id).expect(400);
-      await request(app.getHttpServer())
-        .patch(`${RESUMES}/${created.id}`)
-        .set(asUser('user-a'))
-        .send({ profileDataId: foreign.id })
-        .expect(400);
-    });
-
-    it('rejects a malformed cursor of the list', async () => {
-      await request(app.getHttpServer())
-        .get(RESUMES)
-        .query({ cursor: 'not-a-cursor' })
-        .set(asUser('user-a'))
-        .expect(400);
-    });
-
-    it('updates the given fields and replaces settings as a whole', async () => {
-      const { body: profile } = await createAs('user-a');
-      const { body: other } = await createAs('user-a', 'Frontend CV');
-      const { body: created } = await createResume('user-a', profile.id, {
-        settings: { accentColor: '#0f766e', showPhoto: true },
-      }).expect(201);
-
-      const { body: updated } = await request(app.getHttpServer())
-        .patch(`${RESUMES}/${created.id}`)
-        .set(asUser('user-a'))
-        .send({
-          profileDataId: other.id,
-          templateId: 'simple',
-          settings: { showPhoto: true },
-        })
-        .expect(200);
-
-      expect(updated).toEqual(
-        expect.objectContaining({
-          title: 'Backend, Acme',
-          profileDataId: other.id,
-          templateId: 'simple',
-          settings: { showPhoto: true },
-        }),
-      );
-    });
-
-    it('duplicates a resume', async () => {
-      const { body: profile } = await createAs('user-a');
-      const { body: created } = await createResume('user-a', profile.id).expect(
-        201,
-      );
-
-      const { body: copy } = await request(app.getHttpServer())
-        .post(`${RESUMES}/${created.id}/duplicate`)
-        .set(asUser('user-a'))
-        .expect(201);
-
-      expect(copy).toEqual(
-        expect.objectContaining({
-          title: 'Backend, Acme (copy)',
-          profileDataId: profile.id,
-          templateId: 'classic',
-        }),
-      );
-      expect(copy.id).not.toBe(created.id);
-    });
-
-    it('deletes profile data a resume shows', async () => {
-      const { body: profile } = await createAs('user-a');
-      await createResume('user-a', profile.id).expect(201);
-
-      await request(app.getHttpServer())
-        .delete(`${PROFILES}/${profile.id}`)
-        .set(asUser('user-a'))
-        .expect(200);
-    });
-
-    it.each([
-      ['read', 'get', '', undefined],
-      ['change', 'patch', '', { title: 'Taken over' }],
-      ['duplicate', 'post', '/duplicate', undefined],
-      ['delete', 'delete', '', undefined],
-    ] as const)(
-      'does not let another user %s a resume',
-      async (_action, method, path, body) => {
-        const { body: profile } = await createAs('user-a');
-        const { body: created } = await createResume(
-          'user-a',
-          profile.id,
-        ).expect(201);
-
-        await request(app.getHttpServer())
-          [method](`${RESUMES}/${created.id}${path}`)
-          .set(asUser('user-b'))
-          .send(body)
-          .expect(404);
-
-        const { body: kept } = await request(app.getHttpServer())
-          .get(`${RESUMES}/${created.id}`)
-          .set(asUser('user-a'))
-          .expect(200);
-        expect(kept).toEqual(created);
-        const { body: list } = await request(app.getHttpServer())
-          .get(RESUMES)
           .set(asUser('user-b'))
           .expect(200);
         expect(list.items).toEqual([]);

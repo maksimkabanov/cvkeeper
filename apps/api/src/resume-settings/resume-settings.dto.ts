@@ -8,6 +8,9 @@ import {
   Matches,
 } from 'class-validator';
 
+/** Id of a built-in template: its folder name in the renderer. */
+export const TEMPLATE_ID = /^[a-z0-9-]{1,64}$/;
+
 /*
  * The same settings and rules as `RenderSettingsDto` of the renderer
  * (apps/renderer/src/render/settings.ts), which reads them back when the

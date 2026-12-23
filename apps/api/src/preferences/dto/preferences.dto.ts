@@ -17,9 +17,9 @@ import {
 import {
   RESUME_LANGUAGES,
   ResumeSettingsDto,
+  TEMPLATE_ID,
   type ResumeLanguage,
-} from '../../resumes/dto/resume-settings.dto';
-import { TEMPLATE_ID } from '../../resumes/dto/resume.dto';
+} from '../../resume-settings/resume-settings.dto';
 
 const isGiven = (_object: object, value: unknown) => value !== undefined;
 

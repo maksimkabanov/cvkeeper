@@ -38,11 +38,8 @@ import {
 const COPY_SUFFIX = ' (copy)';
 
 /** Title of a duplicate: `<title> (copy)`, cut to fit the title limit. */
-export function copyTitle(
-  title: string,
-  maxLength = PROFILE_DATA_TITLE_MAX_LENGTH,
-): string {
-  const room = maxLength - COPY_SUFFIX.length;
+export function copyTitle(title: string): string {
+  const room = PROFILE_DATA_TITLE_MAX_LENGTH - COPY_SUFFIX.length;
   return `${title.slice(0, room)}${COPY_SUFFIX}`;
 }
 
@@ -320,7 +317,7 @@ export class ProfileDataService {
     });
   }
 
-  /** Deletes a record with the resumes and links that show it. */
+  /** Deletes a record with the links that show it. */
   async remove(id: string, userId: string) {
     await this.findOne(id, userId); // Ensures existence and ownership
 

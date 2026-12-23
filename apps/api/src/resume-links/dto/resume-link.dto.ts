@@ -1,14 +1,22 @@
-import { ApiProperty, ApiPropertyOptional, PickType } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { Type } from 'class-transformer';
 import {
   ArrayUnique,
   IsArray,
   IsIn,
+  IsNotEmpty,
+  IsObject,
+  IsString,
   IsUUID,
+  Matches,
   ValidateIf,
+  ValidateNested,
 } from 'class-validator';
 import { LinkAccess } from '../../generated/client';
-import { CreateResumeDto, UpdateResumeDto } from '../../resumes/dto/resume.dto';
-import { ResumeSettingsDto } from '../../resumes/dto/resume-settings.dto';
+import {
+  ResumeSettingsDto,
+  TEMPLATE_ID,
+} from '../../resume-settings/resume-settings.dto';
 import {
   HIDDEN_BY_DEFAULT,
   HIDEABLE_PARTS,
@@ -19,11 +27,29 @@ const ACCESS = Object.values(LinkAccess);
 
 const isGiven = (_object: object, value: unknown) => value !== undefined;
 
-export class CreateResumeLinkDto extends PickType(CreateResumeDto, [
-  'profileDataId',
-  'templateId',
-  'settings',
-] as const) {
+export class CreateResumeLinkDto {
+  @ApiProperty({
+    description: 'Profile data of the same user the resume shows',
+  })
+  @IsString()
+  @IsNotEmpty()
+  profileDataId: string;
+
+  @ApiProperty({
+    example: 'classic',
+    pattern: TEMPLATE_ID.source,
+    description: 'Id of a template from GET /api/render/templates',
+  })
+  @Matches(TEMPLATE_ID)
+  templateId: string;
+
+  @ApiPropertyOptional({ type: () => ResumeSettingsDto })
+  @ValidateIf(isGiven)
+  @IsObject()
+  @ValidateNested()
+  @Type(() => ResumeSettingsDto)
+  settings?: ResumeSettingsDto;
+
   @ApiPropertyOptional({ enum: ACCESS, default: LinkAccess.ANYONE })
   @ValidateIf(isGiven)
   @IsIn(ACCESS)
@@ -42,10 +68,22 @@ export class CreateResumeLinkDto extends PickType(CreateResumeDto, [
   hidden?: HideablePart[];
 }
 
-export class UpdateResumeLinkDto extends PickType(UpdateResumeDto, [
-  'templateId',
-  'settings',
-] as const) {
+export class UpdateResumeLinkDto {
+  @ApiPropertyOptional({ example: 'classic', pattern: TEMPLATE_ID.source })
+  @ValidateIf(isGiven)
+  @Matches(TEMPLATE_ID)
+  templateId?: string;
+
+  @ApiPropertyOptional({
+    type: () => ResumeSettingsDto,
+    description: 'Replaces the stored settings as a whole (no merge)',
+  })
+  @ValidateIf(isGiven)
+  @IsObject()
+  @ValidateNested()
+  @Type(() => ResumeSettingsDto)
+  settings?: ResumeSettingsDto;
+
   @ApiPropertyOptional({ enum: ACCESS })
   @ValidateIf(isGiven)
   @IsIn(ACCESS)

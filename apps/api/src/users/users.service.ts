@@ -97,7 +97,6 @@ export class UsersService {
         update: { deletedAt },
       });
       await tx.resumeLink.deleteMany({ where: { createdById: userId } });
-      await tx.resume.deleteMany({ where: { createdById: userId } });
       await tx.profileData.deleteMany({ where: { createdById: userId } });
       await tx.job.deleteMany({ where: { createdById: userId } });
       await tx.userPreferences.deleteMany({ where: { userId } });

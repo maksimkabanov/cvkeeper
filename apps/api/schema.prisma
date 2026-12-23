@@ -31,7 +31,6 @@ model User {
   sharingBlockedAt DateTime?
 
   profileData ProfileData[]
-  resumes     Resume[]
   jobs        Job[]
   preferences UserPreferences?
   resumeLinks ResumeLink[]
@@ -82,34 +81,10 @@ model ProfileData {
   updatedAt   DateTime @updatedAt
 
   createdBy User         @relation(fields: [createdById], references: [id], onDelete: Restrict)
-  resumes   Resume[]
   links     ResumeLink[]
 
   /// Lists are paged newest first: `updatedAt desc, id desc` of one user.
   @@index([createdById, updatedAt(sort: Desc), id(sort: Desc)])
-}
-
-/// A resume: profile data shown with a built-in template of the renderer
-/// (`templateId` is the template's folder name) and its settings.
-model Resume {
-  id            String   @id @default(cuid())
-  title         String
-  /// Deleting the profile deletes its resumes.
-  profileDataId String
-  templateId    String
-  /// Render settings (accent colour, tag style, ...), see ResumeSettingsDto.
-  settings      Json     @default("{}") @db.JsonB
-  /// The user the resume belongs to.
-  createdById   String
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
-
-  createdBy   User        @relation(fields: [createdById], references: [id], onDelete: Restrict)
-  profileData ProfileData @relation(fields: [profileDataId], references: [id], onDelete: Cascade)
-
-  /// Lists are paged newest first: `updatedAt desc, id desc` of one user.
-  @@index([createdById, updatedAt(sort: Desc), id(sort: Desc)])
-  @@index([profileDataId])
 }
 
 enum LinkAccess {
