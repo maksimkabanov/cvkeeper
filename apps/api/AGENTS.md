@@ -57,7 +57,10 @@ and left out of Swagger.
 - Readers get the copy in `ResumeLink.content`, never the live profile. What the owner hides is cut from it by
   `withoutHidden` before the renderer sees it: a new part goes into `HIDEABLE_PARTS` and there.
 - The answer is JSON with the document inside, not HTML: opened by its address, a page of a stranger would run on our origin.
-- Cache no page: a closed link must stop working at once.
+- `SharedPages` keeps made pages in memory by link and version (`updatedAt`), and limits how many are made at once, so
+  strangers cannot take the renderer away from users. A closed link must stop working at once: read the link on every
+  request before asking for its page, and let no browser or proxy keep the answer (`no-store`). The privacy policy names
+  `PAGE_KEPT_MS`.
 
 ## Printing
 

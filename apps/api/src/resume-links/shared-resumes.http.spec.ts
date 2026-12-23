@@ -9,6 +9,7 @@ import { AppModule } from '../app.module';
 import { configureApp } from '../configure-app';
 import { PrismaService } from '../prisma.service';
 import { PAGES_PER_MINUTE } from './resume-links.module';
+import { PAGES_AT_ONCE, PAGES_WAITING } from './shared-pages';
 
 /**
  * What a reader of a link gets: the real app with a stand-in for the database
@@ -46,14 +47,24 @@ describe('/api/shared-resumes/:code', () => {
   const renderer = jest.spyOn(globalThis, 'fetch');
   let hidden: string[] = [];
   let address = 0;
+  let version = 0;
+  let closed = false;
 
-  const findUnique = jest.fn(({ where }: { where: { code: string } }) => {
-    const access = { [OPEN]: 'ANYONE', [MEMBERS]: 'SIGNED_IN' }[where.code];
+  let restricted = false;
+
+  type Where = { code: string; updatedAt?: Date };
+  const findUnique = jest.fn(({ where }: { where: Where }) => {
+    const access =
+      where.code === MEMBERS || restricted ? 'SIGNED_IN' : 'ANYONE';
+    const exists =
+      (where.code === MEMBERS || where.code.startsWith('open-')) &&
+      (where.updatedAt?.getTime() ?? version) === version;
     return Promise.resolve(
-      access
+      exists && !closed
         ? {
             access,
             hidden,
+            updatedAt: new Date(version),
             content: CONTENT,
             templateId: 'classic',
             settings: { language: 'es' },
@@ -75,7 +86,11 @@ describe('/api/shared-resumes/:code', () => {
 
   beforeEach(() => {
     hidden = [];
+    closed = false;
+    restricted = false;
     address += 1;
+    // Pages made for one test are not those of the next
+    version += 1;
     findUnique.mockClear();
     renderer.mockReset();
     renderer.mockImplementation(() =>
@@ -154,6 +169,75 @@ describe('/api/shared-resumes/:code', () => {
       await read(OPEN).expect(503);
     },
   );
+
+  it('makes the page once for every version of a link', async () => {
+    await read(OPEN).expect(200);
+    await read(OPEN).expect(200);
+    expect(renderer).toHaveBeenCalledTimes(1);
+
+    version += 1;
+    renderer.mockResolvedValue(new Response('<html>Jane Doe</html>'));
+    const response = await read(OPEN).expect(200);
+    expect(response.body).toEqual({ html: '<html>Jane Doe</html>' });
+  });
+
+  it('checks who may read a page that is made already', async () => {
+    await read(MEMBERS, tokenFor(300)).expect(200);
+    await read(MEMBERS).expect(401);
+
+    closed = true;
+    await read(MEMBERS, tokenFor(300)).expect(404);
+  });
+
+  it('tries again after a page that could not be made', async () => {
+    renderer.mockResolvedValueOnce(Response.json({}, { status: 500 }));
+    await read(OPEN).expect(503);
+    await read(OPEN).expect(200);
+  });
+
+  it('never shows a stranger what was closed to them while they asked', async () => {
+    findUnique.mockImplementationOnce(() => {
+      const before = { access: 'ANYONE', updatedAt: new Date(version) };
+      version += 1;
+      restricted = true;
+      return Promise.resolve(before as never);
+    });
+    await read(OPEN).expect(401);
+    expect(renderer).not.toHaveBeenCalled();
+  });
+
+  it('makes one page for readers who come together, and few pages at once', async () => {
+    let finish = () => {};
+    const finished = new Promise<void>((resolve) => (finish = resolve));
+    let atOnce = 0;
+    let most = 0;
+    renderer.mockImplementation(async () => {
+      atOnce += 1;
+      most = Math.max(most, atOnce);
+      await finished;
+      atOnce -= 1;
+      return new Response('<html>Jane</html>');
+    });
+    const codes = Array.from(
+      { length: PAGES_AT_ONCE + PAGES_WAITING },
+      (_, index) => `open-${index}`.padEnd(22, '-'),
+    );
+    // `then` sends the request
+    const readers = [...codes, ...codes].map((code) =>
+      read(code).then(({ status }) => status),
+    );
+    // Every reader's link is read, and the content of those whose turn it is
+    while (findUnique.mock.calls.length < readers.length + PAGES_AT_ONCE) {
+      await new Promise((resolve) => setTimeout(resolve, 5));
+    }
+
+    await read(OPEN).expect(503);
+    finish();
+    expect(await Promise.all(readers)).toEqual(readers.map(() => 200));
+    expect(renderer).toHaveBeenCalledTimes(codes.length);
+    expect(most).toBe(PAGES_AT_ONCE);
+    await read(OPEN).expect(200);
+  });
 
   it('limits how many pages one address opens', async () => {
     for (let count = 0; count < PAGES_PER_MINUTE; count += 1) {

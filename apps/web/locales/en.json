@@ -489,7 +489,7 @@
         "title": "Resumes you share by a link",
         "paragraphs": [
           "When you share a resume by a link, we store a copy of the profile as it was then, who may open it and what you chose to hide. Everyone who has the link can read the resume without an account, or only signed-in users if you choose so. Your phone number and references are hidden unless you decide to show them.",
-          "We keep the copy until you close the link or delete the profile or your account. The link then stops working at once, but we cannot take back what a reader has already saved."
+          "We keep the copy until you close the link or delete the profile or your account. The link then stops working at once, but we cannot take back what a reader has already saved. The page made from the copy may stay in the memory of our server for up to five more minutes, where no reader can open it."
         ],
         "items": []
       },
