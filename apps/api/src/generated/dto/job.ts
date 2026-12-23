@@ -38,6 +38,9 @@ export class Job {
   @ApiPropertyOptional({ type: Date })
   lockedUntil?: Date;
 
+  @ApiPropertyOptional({ type: Date })
+  keptUntil?: Date;
+
   @ApiProperty({ type: String })
   createdById: string;
 
