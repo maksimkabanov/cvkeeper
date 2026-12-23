@@ -61,6 +61,9 @@ and left out of Swagger.
   strangers cannot take the renderer away from users. A closed link must stop working at once: read the link on every
   request before asking for its page, and let no browser or proxy keep the answer (`no-store`). The privacy policy names
   `PAGE_KEPT_MS`.
+- An admin blocks a user (`User.sharingBlockedAt`), not a link. Every way to show a shared resume must check it on each
+  request, and a reader gets the same 404 as for a closed link. The block is also kept under the `limitsId`: ask
+  `UsersService.isSharingBlocked`, not the user's row, whether the owner may share.
 
 ## Printing
 
