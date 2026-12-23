@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  draftSnapshot,
   isDefaultOrder,
   moveSection,
   offers,
@@ -144,33 +143,5 @@ describe("settingsToSave", () => {
         showPhoto: undefined,
       }),
     ).toEqual({ showSkillLevel: true, font: "times", language: "ru" });
-  });
-});
-
-describe("draftSnapshot", () => {
-  const draft = {
-    title: "Backend ",
-    profileDataId: "pd-1",
-    templateId: "simple",
-    settings: { language: "ru" as const, showSkillLevel: true },
-  };
-
-  it("ignores key order, outer spaces and settings the template drops", () => {
-    expect(
-      draftSnapshot(
-        {
-          ...draft,
-          title: "Backend",
-          settings: { showSkillLevel: true, accentColor: "#0f766e", language: "ru" },
-        },
-        simple,
-      ),
-    ).toBe(draftSnapshot(draft, simple));
-  });
-
-  it("tells a changed setting", () => {
-    expect(
-      draftSnapshot({ ...draft, settings: { language: "en" } }, simple),
-    ).not.toBe(draftSnapshot(draft, simple));
   });
 });

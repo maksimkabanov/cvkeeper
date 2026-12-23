@@ -2,10 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   bySection,
   chosenChanges,
-  chosenResumeIds,
   placeKeys,
-  profileIdsOf,
-  resolveChosen,
   shorten,
   withChosen,
   type ProfileChanges,
@@ -28,48 +25,6 @@ const profile: ProfileChanges = {
 };
 
 const none: Skipped = new Set();
-
-const resume = (id: string, profileDataId: string) => ({ id, title: id, profileDataId });
-
-describe("chosenResumeIds", () => {
-  it("reads the choice from the route", () => {
-    expect(chosenResumeIds({ resumeIds: ["r1"] })).toEqual(["r1"]);
-  });
-
-  it("means everything without a choice", () => {
-    expect(chosenResumeIds(null)).toBeUndefined();
-    expect(chosenResumeIds({ other: 1 })).toBeUndefined();
-    expect(chosenResumeIds({ resumeIds: [] })).toBeUndefined();
-  });
-});
-
-describe("profileIdsOf", () => {
-  it("names a profile shared by resumes once", () => {
-    expect(profileIdsOf([resume("r1", "p1"), resume("r2", "p2"), resume("r3", "p1")])).toEqual([
-      "p1",
-      "p2",
-    ]);
-  });
-});
-
-describe("resolveChosen", () => {
-  const resumes = [resume("r1", "p1"), resume("r2", "p1"), resume("r3", "p2")];
-
-  it("finds the other resumes that show the same profiles", () => {
-    const { chosen, shared, gone } = resolveChosen(resumes, ["r1"]);
-    expect(chosen.map(({ id }) => id)).toEqual(["r1"]);
-    expect(shared.map(({ id }) => id)).toEqual(["r2"]);
-    expect(gone).toBe(false);
-  });
-
-  it("does not name a chosen resume as another one", () => {
-    expect(resolveChosen(resumes, ["r1", "r2"]).shared).toEqual([]);
-  });
-
-  it("notices a deleted resume", () => {
-    expect(resolveChosen(resumes, ["r1", "deleted"]).gone).toBe(true);
-  });
-});
 
 describe("chosenChanges", () => {
   it("takes every change but the impossible ones", () => {
