@@ -355,6 +355,7 @@ function SortableItem({
       variant="subtle"
       color="gray"
       size="sm"
+      className="pointer-coarse:h-10 pointer-coarse:w-7"
       style={{ cursor: isDragging ? "grabbing" : "grab", touchAction: "none" }}
       aria-label={tr("profileEditor.array.drag")}
       {...attributes}
@@ -521,6 +522,7 @@ function ItemControls({
             size="md"
             aria-label={menuLabel}
             hiddenFrom="sm"
+            className="pointer-coarse:size-10"
           >
             <MoreVertical size={16} />
           </ActionIcon>

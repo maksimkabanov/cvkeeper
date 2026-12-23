@@ -511,6 +511,8 @@ function ProfileEditor({ id }: { id: string }) {
                 error={titleMissing ? tr("profileEditor.titleRequired") : undefined}
                 aria-label={tr("profiles.titleLabel")}
                 className="lg:min-w-0 lg:flex-1"
+                // The toolbar stays on the screen: no more of it than the text needs
+                styles={{ input: { height: 32, minHeight: 32 } }}
               />
               <TextInput
                 value={project}
@@ -535,26 +537,16 @@ function ProfileEditor({ id }: { id: string }) {
               <Printer size={16} />
             </ActionIcon>
           </Group>
-          <Group gap={6} wrap="nowrap" ml="auto" className="shrink-0">
+          <Group gap={6} wrap="nowrap" ml="auto" className="min-w-0 max-w-full">
             {dirty ? (
-              <Badge color="orange" variant="light" className="shrink-0">
+              <Badge color="orange" variant="light" className="min-w-0 shrink">
                 {tr("profileEditor.unsaved")}
               </Badge>
             ) : (
-              <Badge color="green" variant="light" className="shrink-0">
+              <Badge color="green" variant="light" className="min-w-0 shrink">
                 {tr("profileEditor.allSaved")}
               </Badge>
             )}
-            <PickFile onPick={onImport} accept="application/json,.json">
-              {(props) => (
-                <Button {...props} variant="default" size="sm" leftSection={<FileUp size={15} />} visibleFrom="sm">
-                  {tr("profiles.import")}
-                </Button>
-              )}
-            </PickFile>
-            <Button variant="default" size="sm" leftSection={<Download size={15} />} onClick={onExport} visibleFrom="sm">
-              {tr("profiles.export")}
-            </Button>
             {/* Around the menu: a closed menu takes its items away, and the file chosen after that would be lost */}
             <PickFile onPick={onImport} accept="application/json,.json">
               {({ onClick: pickJson }) => (
@@ -565,10 +557,10 @@ function ProfileEditor({ id }: { id: string }) {
                     </ActionIcon>
                   </Menu.Target>
                   <Menu.Dropdown>
-                    <Menu.Item leftSection={<FileUp size={14} />} onClick={pickJson} hiddenFrom="sm">
+                    <Menu.Item leftSection={<FileUp size={14} />} onClick={pickJson}>
                       {tr("profiles.import")}
                     </Menu.Item>
-                    <Menu.Item leftSection={<Download size={14} />} onClick={onExport} hiddenFrom="sm">
+                    <Menu.Item leftSection={<Download size={14} />} onClick={onExport}>
                       {tr("profiles.export")}
                     </Menu.Item>
                     <Menu.Item leftSection={<RotateCcw size={14} />} onClick={discard} disabled={!dirty}>
@@ -590,7 +582,7 @@ function ProfileEditor({ id }: { id: string }) {
                 {tr("print.open")}
               </Button>
             </Tooltip>
-            <Group gap={1} wrap="nowrap">
+            <Group gap={1} wrap="nowrap" className="shrink-0">
               <Tooltip
                 label={
                   jsonDirty

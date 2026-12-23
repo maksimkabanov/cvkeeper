@@ -8,6 +8,8 @@ holds only what is easy to break without noticing; how a feature works is in the
 - Profiles and resumes use Mantine and `@dnd-kit`; other pages use shadcn components from `@repo/ui`.
 - Every page must work on a 375 px phone. Mantine's breakpoints differ from Tailwind's: when one layout switches at a
   breakpoint, show and hide all its parts with the same system's classes.
+- The upper part of a phone's screen is for the content: the menu row is hidden in the profile editor, and signing out is on
+  the account page. Buttons people tap often are at least 40px tall there (`pointer-coarse:`).
 - No text field below 16px on phones, or iOS Safari zooms the page in: no `size="xs"` or `"sm"` in Mantine, and `Input`
   of `@repo/ui` instead of a styled `<input>`.
 - The version at the bottom (`v109`) is the number of the last merged pull request: CI reads it from the squash commit's
