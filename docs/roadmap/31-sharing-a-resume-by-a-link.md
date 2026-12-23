@@ -39,8 +39,6 @@ download. The page has the cvkeeper logo, which leads to the home page.
    - The return to the resume after signing in: "Sign in" of the page `/r/...` (`components/shared-resume.tsx` of `web`)
      leads to the profiles today. Take only an address of the form `/r/<code>` from the query, never any other.
    - Translations, and the texts of the site: the feature is not promised there before this.
-2. `api`: drop the columns `content` and `publishedAt` of `ResumeLink` (Pending in `apps/api/AGENTS.md`), once the release
-   without them is deployed.
 
 ## Later, when people ask
 

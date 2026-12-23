@@ -131,14 +131,3 @@ they need no database. `test/*.e2e-spec.ts` need one, and delete every job in it
 
 What a service does with the database is tested through these two, not by the calls it makes to a mocked Prisma. What only
 Postgres can show (SQL, locks, keys, the order of a list) goes into `test/`.
-
-## Pending: leftovers of the copies behind links
-
-`ResumeLink` still has the columns `content` and `publishedAt`, which the code no longer knows: the previous release uses
-them during a rolling deploy. Once this release is deployed, drop them in a migration and remove this section.
-
-## Pending: leftovers of organizations
-
-The database still has the tables `Organization`, `Membership` and `DeletedUser`, the `orgId` columns and the enums
-`OrganizationType` and `MembershipRole`, which the code no longer knows: the previous release reads the columns during a
-rolling deploy. Once this release is deployed, drop them in a migration and remove this section.
