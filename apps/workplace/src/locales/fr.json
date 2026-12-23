@@ -601,6 +601,8 @@
     "showPhoto": "Afficher la photo",
     "showSkillLevel": "Afficher les niveaux de compétence",
     "showSkillLevelHint": "Par exemple, Frontend (Expert)",
+    "showDuration": "Afficher la durée des emplois et des projets indépendants",
+    "showDurationHint": "Par exemple, avr. 2021 - mars 2023 · 2 ans. Les dates doivent indiquer le mois",
     "smartPageBreaks": "Sauts de page intelligents",
     "smartPageBreaksHint": "Les paragraphes, les postes et les titres ne sont pas coupés entre deux pages. Désactivez pour que le texte continue simplement sur la page suivante",
     "sectionOrder": "Ordre des sections",
