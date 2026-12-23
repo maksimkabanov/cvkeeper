@@ -49,7 +49,8 @@ and left out of Swagger.
 ## Settings of a template
 
 - `ResumeSettingsDto` has the same rules as the renderer's `RenderSettingsDto`: change both together.
-- Templates live in the renderer only; `templateId` is not checked here.
+- Templates live in the renderer only. A link asks it whether the `templateId` exists before storing it; preferences
+  store any id of the right form.
 
 ## Links to resumes
 
