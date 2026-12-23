@@ -141,6 +141,7 @@ model ResumeLink {
   createdBy   User         @relation(fields: [createdById], references: [id], onDelete: Restrict)
   profileData ProfileData  @relation(fields: [profileDataId], references: [id], onDelete: Cascade)
   tickets     PageTicket[]
+  jobs        Job[]
 
   /// Lists are paged newest first: `updatedAt desc, id desc` of one user.
   @@index([createdById, updatedAt(sort: Desc), id(sort: Desc)])
@@ -175,6 +176,8 @@ enum JobType {
   PARSE
   /// Prints a resume to PDF.
   PRINT
+  /// A PDF for the readers of a link, see `SharedPrintQueue`.
+  SHARED_PRINT
 }
 
 enum JobStatus {
@@ -216,13 +219,19 @@ model Job {
   /// A waiting PRINT is given up after this time: nobody has asked for it
   /// lately. Empty in other jobs and those of the previous release.
   keptUntil      DateTime?
+  /// Of a SHARED_PRINT: its link, which takes the PDF with it when it closes.
+  linkId         String?
+  /// Of a SHARED_PRINT: the version of the link and its profile (`OpenLink`).
+  page           String?   @unique
   createdById    String
   createdAt      DateTime  @default(now())
   finishedAt     DateTime?
 
-  createdBy User @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  createdBy User        @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  link      ResumeLink? @relation(fields: [linkId], references: [id], onDelete: Cascade)
 
   /// The queue is served oldest first.
   @@index([status, createdAt, id])
   @@index([createdById])
+  @@index([linkId])
 }

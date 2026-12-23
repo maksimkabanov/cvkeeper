@@ -142,3 +142,27 @@ export class SharedResumeDto {
   })
   waitSeconds?: number;
 }
+
+/** The PDF of a shared resume can be downloaded, or how long it still takes. */
+export class SharedPdfDto {
+  @ApiProperty()
+  ready: boolean;
+
+  @ApiPropertyOptional({
+    description:
+      'It is not made yet: about how many seconds are left. Ask again at once',
+  })
+  waitSeconds?: number;
+}
+
+/** Body of the 403 for a PDF: its owner changed the resume too often today. */
+export class SharedPdfLimitDto {
+  @ApiProperty({ example: 403 })
+  statusCode: number;
+
+  @ApiProperty()
+  message: string;
+
+  @ApiProperty({ enum: ['PDF_LIMIT_REACHED'] })
+  code: 'PDF_LIMIT_REACHED';
+}

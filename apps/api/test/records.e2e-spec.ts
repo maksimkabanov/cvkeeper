@@ -15,6 +15,7 @@ import { PageQueue } from '../src/resume-links/page-queue';
 import { PageTickets } from '../src/resume-links/page-tickets';
 import { ResumeLinksService } from '../src/resume-links/resume-links.service';
 import { SharedPages } from '../src/resume-links/shared-pages';
+import { OpenLinks } from '../src/resume-links/open-links';
 import { SharedResumesService } from '../src/resume-links/shared-resumes.service';
 import { ResumesService } from '../src/resumes/resumes.service';
 import { UsersModule } from '../src/users/users.module';
@@ -66,6 +67,7 @@ describe('records of a user (e2e)', () => {
         ProfileDataService,
         ResumesService,
         ResumeLinksService,
+        OpenLinks,
         SharedResumesService,
         SharedPages,
         PageQueue,

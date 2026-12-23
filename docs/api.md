@@ -37,6 +37,9 @@ The rules behind [`apps/api`](../apps/api/README.md), one by one.
 - **Preferences.** How the user arranges the list of profiles and printed last, the language and whether to ask before
   readers of a shared resume see a change are one row per user, so they are the same on every device. A change
   replaces one part and leaves the others; of two devices, the last change wins.
+- **PDFs of shared resumes.** A reader has no counter: an unchanged resume is printed once and its PDF is kept for the
+  next readers. New PDFs are limited to 20 a day for all links of an owner, so changing a profile again and again does
+  not keep the printer busy. They are printed one at a time, apart from the prints of users.
 - **Find and replace.** A preview lists every match, then the chosen ones change in one transaction. If a profile was
   edited in between, nothing is changed.
 - **Deleted accounts.** `auth` orders the deletion through a route the gateway does not expose, with a token made for

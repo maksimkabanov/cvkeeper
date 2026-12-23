@@ -41,6 +41,12 @@ export class Job {
   @ApiPropertyOptional({ type: Date })
   keptUntil?: Date;
 
+  @ApiPropertyOptional({ type: String })
+  linkId?: string;
+
+  @ApiPropertyOptional({ type: String })
+  page?: string;
+
   @ApiProperty({ type: String })
   createdById: string;
 

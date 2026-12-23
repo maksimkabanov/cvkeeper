@@ -73,6 +73,7 @@ describe('Entitlements', () => {
     parses: { limit: 2, days: 7 },
     parseAttempts: { limit: 3, days: 1 },
     prints: { limit: 20, days: 30 },
+    sharedPrints: { limit: 2, days: 1 },
   };
 
   const spend = () => service.spend(tx, ACCOUNT, 'parses');

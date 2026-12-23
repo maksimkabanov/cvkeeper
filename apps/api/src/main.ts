@@ -7,6 +7,7 @@ import { startErrorReports } from '@repo/error-reporting';
 import { AppModule } from './app.module';
 import { configureApp } from './configure-app';
 import { PrintWorker } from './prints/print-worker';
+import { SharedPrintWorker } from './resume-links/shared-print-worker';
 import { ParseWorker } from './resume-import/parse-worker';
 
 async function bootstrap() {
@@ -30,6 +31,7 @@ async function bootstrap() {
   await app.listen(port);
   app.get(ParseWorker).start();
   app.get(PrintWorker).start();
+  app.get(SharedPrintWorker).start();
   console.log(`API running on http://localhost:${port}/docs`);
 }
 void bootstrap();
