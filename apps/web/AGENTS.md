@@ -27,6 +27,8 @@ This version has breaking changes — APIs, conventions, and file structure may 
   `/about` and `/faq`.
 - Plain words on the home page: "version", not "profile" (a note there says that the app calls it so), and no "JSON
   Resume" or "ATS" without an explanation.
+- The home page shows a few templates as pictures, without switches: the product is about versions, not templates. All of
+  them, and their colours, are on `/templates`.
 - One way in: "Sign in" and "Create a resume" in the header of every page, and one large "Create a resume" in the hero.
   Do not add more buttons to the sign-up, under this or another name.
 - Changing the language keeps the page and the place on it (`LanguageLinks`: the line at the very top and the footer).

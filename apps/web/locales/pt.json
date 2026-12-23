@@ -131,20 +131,9 @@
         "periodValue": "abr 2021 – atual"
       }
     },
-    "demo": {
+    "look": {
       "title": "Escolha o visual",
-      "text": "Cinco modelos, sua cor e títulos em cinco idiomas. Experimente aqui: o texto não muda.",
-      "template": "Modelo",
-      "color": "Cor",
-      "language": "Idioma",
-      "languageNote": "O modelo traduz os títulos e as datas. O texto é seu: escreva-o em outra versão.",
-      "noColor": "O modelo Simples não tem cor nem foto, de propósito.",
-      "colors": {
-        "teal": "Verde-azulado",
-        "indigo": "Índigo",
-        "rose": "Carmim",
-        "slate": "Grafite"
-      },
+      "text": "Cinco modelos, sua cor e títulos em cinco idiomas. O texto não muda.",
       "all": "Comparar os modelos"
     },
     "data": {
@@ -174,6 +163,12 @@
     "title": "Cinco modelos, os mesmos dados",
     "intro": "Troque quando quiser: seu texto fica onde está.",
     "choose": "Cor",
+    "colors": {
+      "teal": "Verde-azulado",
+      "indigo": "Índigo",
+      "rose": "Carmim",
+      "slate": "Grafite"
+    },
     "items": {
       "classic": {
         "name": "Clássico",
