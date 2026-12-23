@@ -8,6 +8,7 @@ describe("parsePrintChoice", () => {
       settings: {
         showPhoto: false,
         showSkillLevel: true,
+        showDuration: true,
         smartPageBreaks: false,
         accentColor: "#0f766e",
         tagStyle: "pill" as const,

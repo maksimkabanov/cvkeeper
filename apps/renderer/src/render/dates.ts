@@ -83,6 +83,26 @@ export function totalMonths(
   return total;
 }
 
+/**
+ * How long one period has lasted by `now`, `2 years 3 months`. `null` when a date is known
+ * only by its year: `2020 - 2021` may be two months or two years.
+ */
+export function formatPeriodLength(
+  startDate: unknown,
+  endDate: unknown,
+  language: ResumeLanguage,
+  now: Date,
+): string | null {
+  if (parseDate(startDate)?.month == null) return null;
+  if (parseDate(endDate)?.month === null) return null;
+  // A planned end: the period lasts until now, as one without an end does.
+  const months = Math.min(
+    totalMonths([{ startDate, endDate }], now),
+    totalMonths([{ startDate }], now),
+  );
+  return formatDuration(months, language);
+}
+
 /** `15 years 1 month`, `2 años`, `3 года 5 месяцев`. */
 export function formatDuration(
   months: number,

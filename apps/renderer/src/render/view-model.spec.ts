@@ -378,6 +378,42 @@ describe('buildView for editing', () => {
   });
 });
 
+describe('the length of jobs and projects', () => {
+  const data = {
+    work: [{ name: 'Acme', startDate: '2021-04', endDate: '2023-03' }],
+    projects: [{ name: 'Kit', startDate: '2026-11' }],
+    education: [
+      { institution: 'UPC', startDate: '2009-09', endDate: '2013-06' },
+    ],
+    volunteer: [
+      { organization: 'Club', startDate: '2019-09', endDate: '2020-06' },
+    ],
+  };
+  const datesOf = (view: ResumeView) => [
+    view.work[0].dates,
+    view.projects[0].dates,
+    view.education[0].dates,
+    extrasOf(view)[0].items[0].dates,
+  ];
+
+  it('follows their dates, and only theirs, when asked for', () => {
+    const view = buildView(data, { ...settings, showDuration: true }, now);
+    expect(datesOf(view)).toEqual([
+      'Apr 2021 - Mar 2023 · 2\u00a0years',
+      'Nov 2026 - Present · 2\u00a0months',
+      'Sep 2009 - Jun 2013',
+      'Sep 2019 - Jun 2020',
+    ]);
+  });
+
+  it('is left out by default', () => {
+    expect(datesOf(buildView(data, settings, now)).slice(0, 2)).toEqual([
+      'Apr 2021 - Mar 2023',
+      'Nov 2026 - Present',
+    ]);
+  });
+});
+
 describe('resolveSettings', () => {
   it('takes requested values the template offers, else its defaults', () => {
     const offered = { tagStyle: 'pill', accentColor: '#0f766e' } as const;
@@ -386,6 +422,7 @@ describe('resolveSettings', () => {
       accentColor: '#0f766e',
       showPhoto: false,
       showSkillLevel: false,
+      showDuration: false,
       sectionOrder: [...RESUME_SECTIONS],
       smartPageBreaks: true,
       font: 'arial',
@@ -396,6 +433,7 @@ describe('resolveSettings', () => {
         tagStyle: 'plain',
         showPhoto: true,
         showSkillLevel: true,
+        showDuration: true,
         smartPageBreaks: false,
         font: 'inter',
         sectionOrder: ['languages'],
@@ -406,8 +444,9 @@ describe('resolveSettings', () => {
       accentColor: '#0f766e',
       // The template has no place for a photo.
       showPhoto: false,
-      // Skill levels, page breaks and the font apply to every template.
+      // Skill levels, durations, page breaks and the font apply to every template.
       showSkillLevel: true,
+      showDuration: true,
       smartPageBreaks: false,
       font: 'inter',
       sectionOrder: ['languages', ...RESUME_SECTIONS.slice(0, -1)],

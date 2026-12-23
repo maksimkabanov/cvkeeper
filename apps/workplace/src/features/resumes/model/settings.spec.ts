@@ -57,6 +57,7 @@ describe("offers", () => {
     expect(offers(simple, "language")).toBe(true);
     expect(offers(simple, "font")).toBe(true);
     expect(offers(simple, "showSkillLevel")).toBe(true);
+    expect(offers(simple, "showDuration")).toBe(true);
     expect(offers(simple, "smartPageBreaks")).toBe(true);
     expect(offers(classic, "showPhoto")).toBe(true);
   });
@@ -71,6 +72,7 @@ describe("resolveSettings", () => {
       accentColor: "#0f766e",
       showPhoto: true,
       showSkillLevel: false,
+      showDuration: false,
       smartPageBreaks: true,
       font: "arial",
       sectionOrder: [...RESUME_SECTIONS],
@@ -86,6 +88,7 @@ describe("resolveSettings", () => {
           accentColor: "#0f766e",
           showPhoto: true,
           showSkillLevel: true,
+          showDuration: true,
           smartPageBreaks: false,
           font: "inter",
         },
@@ -95,8 +98,9 @@ describe("resolveSettings", () => {
       tagStyle: "plain",
       accentColor: "#1f2937",
       showPhoto: false,
-      // Every template takes skill levels, page breaks and a font.
+      // Every template takes skill levels, durations, page breaks and a font.
       showSkillLevel: true,
+      showDuration: true,
       smartPageBreaks: false,
       font: "inter",
       sectionOrder: [...RESUME_SECTIONS],

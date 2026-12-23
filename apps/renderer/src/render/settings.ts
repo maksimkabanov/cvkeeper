@@ -34,6 +34,8 @@ export interface RenderSettings {
   showPhoto: boolean;
   /** Show `skills[].level` after the skill name, `Frontend (Expert)`. */
   showSkillLevel: boolean;
+  /** Show how long each job and separate project lasted after its dates. */
+  showDuration: boolean;
   /**
    * Keep paragraphs, entries and headings together across pages. Off, the
    * content runs on to the next page like plain text, split between lines
@@ -58,6 +60,7 @@ const BASE_DEFAULTS: RenderSettings = {
   accentColor: '#1f2937',
   showPhoto: false,
   showSkillLevel: false,
+  showDuration: false,
   smartPageBreaks: true,
   font: DEFAULT_FONT,
   sectionOrder: RESUME_SECTIONS,
@@ -77,8 +80,9 @@ const completeOrder = (
 /**
  * The settings a page is rendered with: the request's, then the template's
  * defaults, then the base defaults. A setting the template does not offer
- * gets the base default whatever was requested; skill levels, page breaks, the
- * font, the order of sections and the language apply to every template.
+ * gets the base default whatever was requested; skill levels, durations, page
+ * breaks, the font, the order of sections and the language apply to every
+ * template.
  */
 export function resolveSettings(
   offered: TemplateSettings,
@@ -102,6 +106,10 @@ export function resolveSettings(
       requested.showSkillLevel ??
       offered.showSkillLevel ??
       BASE_DEFAULTS.showSkillLevel,
+    showDuration:
+      requested.showDuration ??
+      offered.showDuration ??
+      BASE_DEFAULTS.showDuration,
     smartPageBreaks:
       requested.smartPageBreaks ??
       offered.smartPageBreaks ??
