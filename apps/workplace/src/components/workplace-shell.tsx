@@ -1,4 +1,4 @@
-import React, { lazy, Suspense } from "react";
+import React, { type ComponentType, lazy, Suspense } from "react";
 import { cn } from "@repo/ui/lib/utils";
 import {
   FileText,
@@ -20,7 +20,7 @@ import { homeAddress } from "../language";
  * Downloaded and rendered only for an admin, so it never flashes for the others.
  * If it does not load, the page works without it.
  */
-const AdminLink = lazy(() =>
+const AdminLink = lazy<ComponentType<{ className?: string; iconOnly?: boolean }>>(() =>
   import("../features/admin/admin-link").catch(() => ({ default: () => null })),
 );
 

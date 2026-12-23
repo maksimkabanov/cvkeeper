@@ -50,7 +50,7 @@ export function useJsonMode(path: Path) {
   };
 
   return {
-    open: () => void open(),
+    open: (): void => void open(),
     loading,
     /** Whether an editor is open here or in a card inside. */
     busy,

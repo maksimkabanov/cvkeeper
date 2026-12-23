@@ -7204,6 +7204,38 @@
                                   "description"
                                 ]
                               },
+                              "fr": {
+                                "type": "object",
+                                "properties": {
+                                  "name": {
+                                    "type": "string",
+                                    "example": "Classic"
+                                  },
+                                  "description": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "name",
+                                  "description"
+                                ]
+                              },
+                              "pt": {
+                                "type": "object",
+                                "properties": {
+                                  "name": {
+                                    "type": "string",
+                                    "example": "Classic"
+                                  },
+                                  "description": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "name",
+                                  "description"
+                                ]
+                              },
                               "ru": {
                                 "type": "object",
                                 "properties": {
@@ -7224,6 +7256,8 @@
                             "required": [
                               "en",
                               "es",
+                              "fr",
+                              "pt",
                               "ru"
                             ]
                           }

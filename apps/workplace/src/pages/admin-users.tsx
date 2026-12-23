@@ -66,7 +66,7 @@ export default function AdminUsersPage() {
     try {
       if (blocked) await AdminService.adminControllerBlockSharing(id);
       else await AdminService.adminControllerAllowSharing(id);
-      const sharingBlockedAt = blocked ? new Date().toISOString() : null;
+      const sharingBlockedAt = blocked ? new Date().toISOString() : undefined;
       list.update((shown) => shown.map((user) => (user.id === id ? { ...user, sharingBlockedAt } : user)));
       notifications.show({
         color: "green",
