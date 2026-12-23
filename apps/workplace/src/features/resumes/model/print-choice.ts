@@ -1,4 +1,10 @@
-import { RESUME_FONTS, TAG_STYLES, isResumeLanguage, type ResumeSettings } from "./settings";
+import {
+  RESUME_FONTS,
+  RESUME_SECTIONS,
+  TAG_STYLES,
+  isResumeLanguage,
+  type ResumeSettings,
+} from "./settings";
 
 /** How the user printed last: the template and the settings they changed. */
 export type PrintChoice = { templateId?: string; settings: ResumeSettings };
@@ -29,6 +35,13 @@ export function parsePrintChoice(stored: unknown): PrintChoice {
   if (tagStyle) settings.tagStyle = tagStyle;
   const font = RESUME_FONTS.find((name) => name === own.font);
   if (font) settings.font = font;
+  if (Array.isArray(own.sectionOrder)) {
+    const stored = new Set<unknown>(own.sectionOrder);
+    const order = [...stored].flatMap(
+      (name) => RESUME_SECTIONS.find((section) => section === name) ?? [],
+    );
+    if (order.length > 0) settings.sectionOrder = order;
+  }
   if (isResumeLanguage(own.language)) settings.language = own.language;
 
   return {

@@ -1,6 +1,8 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import {
+  ArrayUnique,
+  IsArray,
   IsBoolean,
   IsIn,
   IsObject,
@@ -12,7 +14,13 @@ import {
 } from 'class-validator';
 import { RESUME_FONTS, type ResumeFont } from '../../fonts/fonts';
 import { RESUME_LANGUAGES, type ResumeLanguage } from '../labels';
-import { HEX_COLOR, TAG_STYLES, type TagStyle } from '../settings';
+import {
+  HEX_COLOR,
+  RESUME_SECTIONS,
+  TAG_STYLES,
+  type ResumeSection,
+  type TagStyle,
+} from '../settings';
 
 export class RenderSettingsDto {
   @ApiPropertyOptional({ enum: TAG_STYLES })
@@ -54,6 +62,18 @@ export class RenderSettingsDto {
   @IsOptional()
   @IsIn(RESUME_FONTS)
   font?: ResumeFont;
+
+  @ApiPropertyOptional({
+    enum: RESUME_SECTIONS,
+    isArray: true,
+    description:
+      'Sections from top to bottom; those left out follow in the default order',
+  })
+  @IsOptional()
+  @IsArray()
+  @ArrayUnique()
+  @IsIn(RESUME_SECTIONS, { each: true })
+  sectionOrder?: ResumeSection[];
 
   @ApiPropertyOptional({ enum: RESUME_LANGUAGES, default: 'en' })
   @IsOptional()

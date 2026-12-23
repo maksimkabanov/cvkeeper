@@ -3,6 +3,7 @@ import { TemplateLibrary } from '../templates/template-library';
 import { RenderService } from './render.service';
 import { SAMPLE_PHOTO } from './sample-photo';
 import { SAMPLE_RESUME } from './sample-resume';
+import type { ResumeSection } from './settings';
 
 const TEMPLATE_IDS = ['classic', 'highlight', 'simple', 'timeline', 'banner'];
 
@@ -305,6 +306,40 @@ describe('RenderService', () => {
     expect(render(true)).toContain(smart);
     expect(render(false)).toContain(flow);
     expect(render(false)).not.toContain(smart);
+  });
+
+  it.each(TEMPLATE_IDS)('orders the sections of "%s"', (templateId) => {
+    const headings = (sectionOrder?: ResumeSection[]) =>
+      [
+        ...service
+          .render({
+            templateId,
+            settings: { sectionOrder },
+            data: SAMPLE_RESUME,
+          })
+          .matchAll(/<h2>([^<]+?) *</g),
+      ].map(([, heading]) => heading);
+    const usual = [
+      'Summary',
+      'Key skills',
+      'Work experience',
+      'Projects',
+      'Education',
+      'Volunteering',
+      'Certificates',
+      'Awards',
+      'Publications',
+      'Interests',
+      'References',
+      'Languages',
+    ];
+    expect(headings()).toEqual(usual);
+    // Those not named follow in the usual order.
+    const first = ['Languages', 'Awards', 'Work experience'];
+    expect(headings(['languages', 'awards', 'work'])).toEqual([
+      ...first,
+      ...usual.filter((heading) => !first.includes(heading)),
+    ]);
   });
 
   it('renders headings in the requested language', () => {

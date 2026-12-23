@@ -1,4 +1,5 @@
 import type { RenderTemplatesService, ResumesService } from "@repo/api-client";
+import { moveItem } from "../../profile-data/model/document";
 
 /** A stored resume, as the api returns it. */
 export type Resume = Awaited<
@@ -41,6 +42,23 @@ export const TAG_STYLES = ["plain", "pill"] as const;
 export const RESUME_FONTS = ["arial", "times", "roboto", "inter"] as const;
 export type ResumeFont = (typeof RESUME_FONTS)[number];
 
+/** The sections of a resume, in the order the renderer shows them by default. */
+export const RESUME_SECTIONS = [
+  "summary",
+  "skills",
+  "work",
+  "projects",
+  "education",
+  "volunteer",
+  "certificates",
+  "awards",
+  "publications",
+  "interests",
+  "references",
+  "languages",
+] as const;
+export type ResumeSection = (typeof RESUME_SECTIONS)[number];
+
 /** Names of the fonts, the same in every language. */
 export const FONT_NAMES: Record<ResumeFont, string> = {
   arial: "Arial",
@@ -65,6 +83,7 @@ const UNIVERSAL: SettingKey[] = [
   "showSkillLevel",
   "smartPageBreaks",
   "font",
+  "sectionOrder",
   "language",
 ];
 
@@ -114,9 +133,30 @@ export function resolveSettings(
     showSkillLevel: pick("showSkillLevel"),
     smartPageBreaks: pick("smartPageBreaks"),
     font: own.font ?? DEFAULT_FONT,
+    sectionOrder: [...new Set([...(own.sectionOrder ?? []), ...RESUME_SECTIONS])],
     language: isResumeLanguage(own.language) ? own.language : fallbackLanguage,
   };
 }
+
+/**
+ * The order after `section` was dropped on `target` in the list of the `shown`
+ * ones. The rest keep their places: other resumes may have them. Undefined for
+ * the default order, so nothing is stored for it.
+ */
+export function moveSection(
+  order: readonly ResumeSection[],
+  shown: readonly ResumeSection[],
+  section: ResumeSection,
+  target: ResumeSection,
+): ResumeSection[] | undefined {
+  const moved = moveItem(shown, shown.indexOf(section), shown.indexOf(target));
+  let place = 0;
+  const next = order.map((item) => (shown.includes(item) ? moved[place++] : item));
+  return isDefaultOrder(next) ? undefined : next;
+}
+
+export const isDefaultOrder = (order: readonly ResumeSection[]): boolean =>
+  RESUME_SECTIONS.every((section, index) => order[index] === section);
 
 /**
  * Settings to store with a resume: the ones the user set that the template

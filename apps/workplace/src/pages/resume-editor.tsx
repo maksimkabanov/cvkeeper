@@ -385,7 +385,12 @@ export function ResumeEditorPage() {
 
           {template && shown && (
             <Paper withBorder radius="lg" p="md">
-              <TemplateSettings template={template} shown={shown} onChange={setSetting} />
+              <TemplateSettings
+                template={template}
+                shown={shown}
+                content={profile?.content}
+                onChange={setSetting}
+              />
             </Paper>
           )}
         </Stack>

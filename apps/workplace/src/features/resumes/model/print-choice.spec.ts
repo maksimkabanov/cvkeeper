@@ -12,6 +12,7 @@ describe("parsePrintChoice", () => {
         accentColor: "#0f766e",
         tagStyle: "pill" as const,
         font: "roboto" as const,
+        sectionOrder: ["work" as const, "skills" as const],
         language: "es" as const,
       },
     };
@@ -20,6 +21,13 @@ describe("parsePrintChoice", () => {
 
   it.each([null, undefined, [], 1, "classic"])("takes %j as no choice", (stored) => {
     expect(parsePrintChoice(stored)).toEqual({ settings: {} });
+  });
+
+  it("leaves out unknown and repeated sections", () => {
+    const sectionOrder = ["work", "hobbies", "skills", "work", 1];
+    expect(parsePrintChoice({ settings: { sectionOrder } })).toEqual({
+      settings: { sectionOrder: ["work", "skills"] },
+    });
   });
 
   it("leaves out only the values the renderer would reject", () => {
@@ -31,6 +39,7 @@ describe("parsePrintChoice", () => {
         accentColor: "red",
         tagStyle: "bubble",
         font: "comic",
+        sectionOrder: "work",
         language: "de",
         // A setting of an earlier version
         splitText: true,

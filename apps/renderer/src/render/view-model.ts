@@ -1,7 +1,7 @@
 import { formatDuration, formatRange, totalMonths } from './dates';
 import { networkIcon } from './icons';
 import { LABELS, type Labels } from './labels';
-import type { RenderSettings } from './settings';
+import type { RenderSettings, ResumeSection } from './settings';
 
 /*
  * What templates see. The renderer gets resume data straight from the
@@ -103,9 +103,16 @@ export interface ItemView {
 
 export interface ExtraSection {
   path: DataPath;
-  key: string;
+  key: ResumeSection;
   title: string;
   items: ItemView[];
+}
+
+/** A section of the page: the partial of `sections.hbs` that shows it. */
+export interface SectionView {
+  partial: string;
+  /** What `section-extra` shows. */
+  extra?: ExtraSection;
 }
 
 export interface ResumeView {
@@ -157,7 +164,8 @@ export interface ResumeView {
   education: EducationView[];
   /** `English (Upper-Intermediate)` and so on. */
   languages: TextItem[];
-  extras: ExtraSection[];
+  /** The sections in the order of the page; one without data shows nothing. */
+  sections: SectionView[];
   labels: Labels;
   settings: RenderSettings;
   /** Classes for the template's root element. */
@@ -371,7 +379,7 @@ export function buildView(
     highlights: textItems(entry, 'highlights'),
   });
 
-  const extras: ExtraSection[] = [
+  const extraSections: Omit<ExtraSection, 'path'>[] = [
     {
       key: 'volunteer',
       title: labels.volunteer,
@@ -452,13 +460,12 @@ export function buildView(
         item(entry, { title: 'name', summary: 'reference' }, null),
       ),
     },
-  ]
-    .map((section) => ({
-      ...section,
-      path: root(section.key),
-      items: section.items.filter((entry) => entry.title),
-    }))
-    .filter((section) => section.items.length > 0);
+  ];
+  const extras: ExtraSection[] = extraSections.map((section) => ({
+    ...section,
+    path: root(section.key),
+    items: section.items.filter((entry) => entry.title),
+  }));
 
   return {
     paths: {
@@ -531,7 +538,12 @@ export function buildView(
         text: withNote(text(entry.language), text(entry.fluency)),
         path,
       })),
-    extras,
+    sections: settings.sectionOrder.map((section) => {
+      const extra = extras.find(({ key }) => key === section);
+      return extra
+        ? { partial: 'section-extra', extra }
+        : { partial: `section-${section}` };
+    }),
     labels,
     settings,
     rootClass: `cv--tags-${settings.tagStyle}`,

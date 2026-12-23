@@ -1,10 +1,15 @@
+{{!-- The body of a resume: a partial for each section, printed in the order of the `sectionOrder` setting. --}}
+
+{{#*inline "section-summary"}}
 {{#if basics.summary}}
 <section class="cv-section"{{mark paths.basics "summary"}}>
   <h2>{{labels.summary}}</h2>
   <p>{{basics.summary}}</p>
 </section>
 {{/if}}
+{{/inline}}
 
+{{#*inline "section-skills"}}
 {{#if skillTags.length}}
 <section class="cv-section"{{mark paths.skills}}>
   <h2>{{labels.skills}}</h2>
@@ -19,7 +24,9 @@
   {{/each}}
 </section>
 {{/if}}
+{{/inline}}
 
+{{#*inline "section-work"}}
 {{#if work.length}}
 <section class="cv-section"{{mark paths.work}}>
   <h2>{{labels.work}}{{#if workDuration}} <span class="cv-heading-note">· {{workDuration}}</span>{{/if}}</h2>
@@ -42,7 +49,9 @@
   {{/each}}
 </section>
 {{/if}}
+{{/inline}}
 
+{{#*inline "section-projects"}}
 {{#if projects.length}}
 <section class="cv-section"{{mark paths.projects}}>
   <h2>{{labels.projects}}</h2>
@@ -57,7 +66,9 @@
   {{/each}}
 </section>
 {{/if}}
+{{/inline}}
 
+{{#*inline "section-education"}}
 {{#if education.length}}
 <section class="cv-section"{{mark paths.education}}>
   <h2>{{labels.education}}</h2>
@@ -71,8 +82,11 @@
   {{/each}}
 </section>
 {{/if}}
+{{/inline}}
 
-{{#each extras}}
+{{#*inline "section-extra"}}
+{{#if extra.items.length}}
+{{#with extra}}
 <section class="cv-section"{{mark path}}>
   <h2>{{title}}</h2>
   {{#each items}}
@@ -84,11 +98,19 @@
   </div>
   {{/each}}
 </section>
-{{/each}}
+{{/with}}
+{{/if}}
+{{/inline}}
 
+{{#*inline "section-languages"}}
 {{#if languages.length}}
 <section class="cv-section"{{mark paths.languages}}>
   <h2>{{labels.languages}}</h2>
   <p>{{#each languages}}{{#unless @first}}, {{/unless}}<span{{mark path}}>{{text}}</span>{{/each}}</p>
 </section>
 {{/if}}
+{{/inline}}
+
+{{#each sections}}
+{{> (lookup this "partial") @root extra=extra}}
+{{/each}}
