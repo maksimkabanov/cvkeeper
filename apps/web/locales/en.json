@@ -475,13 +475,21 @@
           "Sign-in sessions and one-time email codes, as hashes with their dates. While you change your email, the new address is kept with its code.",
           "Requests for a paid plan, if you leave one: the plan, the price shown, the date and whether you came from a limit or from the Account page.",
           "Messages you send with the feedback button: the text, its kind, the date, the page you were on, the app version, the language, the window size and the browser type.",
-          "Technical logs: the time, requested address, result and browser type of requests, and errors. IP addresses are used to limit sign-in attempts; our sign-in service holds them in memory for about a minute."
+          "Technical logs: the time, requested address, result and browser type of requests, and errors. IP addresses are used to limit sign-in attempts and how often shared resumes are opened; our services hold them in memory for about a minute."
         ]
       },
       {
         "title": "What to leave out",
         "paragraphs": [
           "A resume does not need information about your health, religion, political views, trade union membership, ethnic origin or sexual orientation. Please do not add it. If you add other people, such as references, make sure they agree. The same goes for a PDF you import."
+        ],
+        "items": []
+      },
+      {
+        "title": "Resumes you share by a link",
+        "paragraphs": [
+          "When you share a resume by a link, we store a copy of the profile as it was then, who may open it and what you chose to hide. Everyone who has the link can read the resume without an account, or only signed-in users if you choose so. Your phone number and references are hidden unless you decide to show them.",
+          "We keep the copy until you close the link or delete the profile or your account. The link then stops working at once, but we cannot take back what a reader has already saved."
         ],
         "items": []
       },
