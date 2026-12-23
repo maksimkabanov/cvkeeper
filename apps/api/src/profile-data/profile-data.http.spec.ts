@@ -333,11 +333,6 @@ function createInMemoryPrisma() {
         Object.assign(row, data, { updatedAt });
         return Promise.resolve([{ ...row }]);
       },
-      delete: ({ where }: { where: { id: string } }) => {
-        const row = profiles.find((r) => r.id === where.id)!;
-        profiles = profiles.filter((r) => r.id !== where.id);
-        return Promise.resolve(row);
-      },
     },
   };
   return client;

@@ -35,6 +35,9 @@ import {
   sortKeyOf,
 } from './profile-order';
 
+const notFound = (id: string) =>
+  new NotFoundException(`ProfileData with ID ${id} not found`);
+
 const COPY_SUFFIX = ' (copy)';
 
 /** Title of a duplicate: `<title> (copy)`, cut to fit the title limit. */
@@ -262,9 +265,7 @@ export class ProfileDataService {
       where: { id, createdById: userId },
     });
 
-    if (!profileData) {
-      throw new NotFoundException(`ProfileData with ID ${id} not found`);
-    }
+    if (!profileData) throw notFound(id);
 
     return profileData;
   }
@@ -319,8 +320,12 @@ export class ProfileDataService {
 
   /** Deletes a record with the links that show it. */
   async remove(id: string, userId: string) {
-    await this.findOne(id, userId); // Ensures existence and ownership
-
-    return this.prisma.profileData.delete({ where: { id } });
+    const record = await this.findOne(id, userId);
+    const { count } = await this.prisma.profileData.deleteMany({
+      where: { id, createdById: userId },
+    });
+    // Another request deleted it in the meantime
+    if (count === 0) throw notFound(id);
+    return record;
   }
 }
