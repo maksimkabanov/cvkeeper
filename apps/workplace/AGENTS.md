@@ -13,6 +13,9 @@ holds only what is easy to break without noticing; how a feature works is in the
 - The version at the bottom (`v109`) is the number of the last merged pull request: CI reads it from the squash commit's
   title and passes it to the image as `VITE_APP_VERSION`. Other builds show `dev`.
 - Every page names its browser tab with `usePageTitle`.
+- The list of profiles has two controls beside its title, and no more: `NewProfileMenu` for every way to add a profile
+  and `ListMenu` for what concerns the whole list. A new action goes into one of them. The only extra button is the
+  reading of a PDF while it goes on or waits to be saved.
 - A plain list section of the profile editor is an entry of `LIST_SECTIONS` (`sections/definitions.ts`), not a new file.
 - The menu of sections (`section-nav.tsx`) lists the sections the resume has, then those to add. Blank entries do not make
   a section (`hasSection`). It has the same rows on phones, in a panel from the bottom, with "+" always in sight there.
