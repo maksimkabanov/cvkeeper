@@ -486,42 +486,40 @@ describe('profile-data and resumes HTTP API', () => {
       await request(app.getHttpServer()).get(PROFILES).expect(401);
     });
 
-    const expectRejected = (token: string) =>
-      request(app.getHttpServer())
+    it.each([
+      [
+        'signed with another private key',
+        () =>
+          sign(validPayload(), otherKeys.privateKey, { algorithm: 'RS256' }),
+      ],
+      [
+        'signed as HS256 with the public key as the secret',
+        () =>
+          handMadeToken({ alg: 'HS256', typ: 'JWT' }, validPayload(), (input) =>
+            createHmac('sha256', keys.publicKey)
+              .update(input)
+              .digest('base64url'),
+          ),
+      ],
+      [
+        'without a signature (alg: none)',
+        () =>
+          handMadeToken({ alg: 'none', typ: 'JWT' }, validPayload(), () => ''),
+      ],
+      [
+        'that expired',
+        () =>
+          sign(
+            { ...validPayload(), exp: Math.floor(Date.now() / 1000) - 10 },
+            keys.privateKey,
+            { algorithm: 'RS256' },
+          ),
+      ],
+    ])('rejects a token %s', async (_name, token) => {
+      await request(app.getHttpServer())
         .get(PROFILES)
-        .set('Authorization', `Bearer ${token}`)
+        .set('Authorization', `Bearer ${token()}`)
         .expect(401);
-
-    it('rejects a token signed with another private key', async () => {
-      await expectRejected(
-        sign(validPayload(), otherKeys.privateKey, { algorithm: 'RS256' }),
-      );
-    });
-
-    it('rejects an HS256 token signed with the public key as the secret', async () => {
-      await expectRejected(
-        handMadeToken({ alg: 'HS256', typ: 'JWT' }, validPayload(), (input) =>
-          createHmac('sha256', keys.publicKey)
-            .update(input)
-            .digest('base64url'),
-        ),
-      );
-    });
-
-    it('rejects an unsigned token (alg: none)', async () => {
-      await expectRejected(
-        handMadeToken({ alg: 'none', typ: 'JWT' }, validPayload(), () => ''),
-      );
-    });
-
-    it('rejects an expired token', async () => {
-      await expectRejected(
-        sign(
-          { ...validPayload(), exp: Math.floor(Date.now() / 1000) - 10 },
-          keys.privateKey,
-          { algorithm: 'RS256' },
-        ),
-      );
     });
 
     it('accepts the access token from the access_token cookie', async () => {
@@ -620,6 +618,11 @@ describe('profile-data and resumes HTTP API', () => {
           .post(`${url}/duplicate`)
           .set(asUser('user-a'));
 
+      await request(app.getHttpServer())
+        .post(PROFILES)
+        .set(asUser('user-a'))
+        .send({ title: 'One more', content: {} })
+        .expect(403);
       const { body: refusal } = await copy().expect(403);
       expect(refusal).toMatchObject({
         code: 'LIMIT_REACHED',
@@ -813,14 +816,24 @@ describe('profile-data and resumes HTTP API', () => {
         .expect(404);
     });
 
-    it('answers 404 for the photo of a record without an uploaded one', async () => {
-      const { body: created } = await createAs('user-a');
+    it.each([
+      ['no photo', {}],
+      ['a link to a photo', { image: 'https://example.com/me.png' }],
+    ])(
+      'answers 404 for the photo of a record with %s',
+      async (_name, basics) => {
+        const { body: created } = await request(app.getHttpServer())
+          .post(PROFILES)
+          .set(asUser('user-a'))
+          .send({ title: 'CV', content: { basics } })
+          .expect(201);
 
-      await request(app.getHttpServer())
-        .get(`${PROFILES}/${created.id}/photo`)
-        .set(asUser('user-a'))
-        .expect(404);
-    });
+        await request(app.getHttpServer())
+          .get(`${PROFILES}/${created.id}/photo`)
+          .set(asUser('user-a'))
+          .expect(404);
+      },
+    );
 
     it('rejects an invalid body', async () => {
       await request(app.getHttpServer())
@@ -947,15 +960,6 @@ describe('profile-data and resumes HTTP API', () => {
       await duplicate({ content: {} }).expect(400);
     });
 
-    it('does not duplicate a record of another user', async () => {
-      const { body: created } = await createAs('user-a');
-
-      await request(app.getHttpServer())
-        .post(`${PROFILES}/${created.id}/duplicate`)
-        .set(asUser('user-b'))
-        .expect(404);
-    });
-
     it('updates only the provided fields', async () => {
       const { body: created } = await createAs('user-a');
 
@@ -1079,30 +1083,35 @@ describe('profile-data and resumes HTTP API', () => {
         .expect(404);
     });
 
-    it('hides the records of another user', async () => {
-      const { body: created } = await createAs('user-a');
-      const stranger = asUser('user-b');
-      const url = `${PROFILES}/${created.id}`;
+    it.each([
+      ['read', 'get', '', undefined],
+      ['change', 'patch', '', { title: 'Hijacked' }],
+      ['duplicate', 'post', '/duplicate', undefined],
+      ['delete', 'delete', '', undefined],
+    ] as const)(
+      'does not let another user %s a record',
+      async (_action, method, path, body) => {
+        const { body: created } = await createAs('user-a');
+        const url = `${PROFILES}/${created.id}`;
 
-      const { body: list } = await request(app.getHttpServer())
-        .get(PROFILES)
-        .set(stranger)
-        .expect(200);
-      expect(list.items).toEqual([]);
-      await request(app.getHttpServer()).get(url).set(stranger).expect(404);
-      await request(app.getHttpServer())
-        .patch(url)
-        .set(stranger)
-        .send({ title: 'Hijacked' })
-        .expect(404);
-      await request(app.getHttpServer()).delete(url).set(stranger).expect(404);
+        await request(app.getHttpServer())
+          [method](`${url}${path}`)
+          .set(asUser('user-b'))
+          .send(body)
+          .expect(404);
 
-      const { body: stillThere } = await request(app.getHttpServer())
-        .get(url)
-        .set(asUser('user-a'))
-        .expect(200);
-      expect(stillThere.title).toBe('Backend CV');
-    });
+        const { body: kept } = await request(app.getHttpServer())
+          .get(url)
+          .set(asUser('user-a'))
+          .expect(200);
+        expect(kept).toEqual(created);
+        const { body: list } = await request(app.getHttpServer())
+          .get(PROFILES)
+          .set(asUser('user-b'))
+          .expect(200);
+        expect(list.items).toEqual([]);
+      },
+    );
   });
 
   describe('resumes', () => {
@@ -1190,10 +1199,27 @@ describe('profile-data and resumes HTTP API', () => {
       await createResume('user-a', profile.id, extra).expect(400);
     });
 
-    it('rejects profile data of another user', async () => {
+    it('shows no profile data of another user in a new or a changed resume', async () => {
       const { body: foreign } = await createAs('user-b');
+      const { body: own } = await createAs('user-a');
+      const { body: created } = await createResume('user-a', own.id).expect(
+        201,
+      );
 
       await createResume('user-a', foreign.id).expect(400);
+      await request(app.getHttpServer())
+        .patch(`${RESUMES}/${created.id}`)
+        .set(asUser('user-a'))
+        .send({ profileDataId: foreign.id })
+        .expect(400);
+    });
+
+    it('rejects a malformed cursor of the list', async () => {
+      await request(app.getHttpServer())
+        .get(RESUMES)
+        .query({ cursor: 'not-a-cursor' })
+        .set(asUser('user-a'))
+        .expect(400);
     });
 
     it('updates the given fields and replaces settings as a whole', async () => {

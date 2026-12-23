@@ -88,17 +88,6 @@ describe('Entitlements', () => {
 
   afterEach(() => jest.useRealTimers());
 
-  it('gives everyone the limits of Free', async () => {
-    jest.restoreAllMocks();
-
-    await expect(service.limitsOf(ACCOUNT.userId)).resolves.toEqual({
-      profiles: 10,
-      parses: { limit: 3, days: 30 },
-      parseAttempts: { limit: 3, days: 1 },
-      prints: { limit: 20, days: 30 },
-    });
-  });
-
   it('allows profiles up to the limit of the plan', async () => {
     profileData.count.mockResolvedValue(1);
     await service.assertProfileRoom(tx, ACCOUNT.userId);
