@@ -138,10 +138,34 @@ model ResumeLink {
 
   createdBy   User        @relation(fields: [createdById], references: [id], onDelete: Restrict)
   profileData ProfileData @relation(fields: [profileDataId], references: [id], onDelete: Cascade)
+  tickets     PageTicket[]
 
   /// Lists are paged newest first: `updatedAt desc, id desc` of one user.
   @@index([createdById, updatedAt(sort: Desc), id(sort: Desc)])
   @@index([profileDataId])
+}
+
+/// A place in the line of readers whose page of a shared resume has to be made,
+/// see src/resume-links/page-queue.ts. Gone once the reader has the page.
+model PageTicket {
+  /// The link and the random id the browser tab of the reader made up.
+  id          String    @id
+  linkId      String
+  /// The version of the page the reader waits for: a page is made once for all.
+  page        String
+  /// The last request with this ticket: an older one that ends late must not
+  /// take the place from it.
+  request     String
+  createdAt   DateTime
+  /// The reader has left for good when they have not asked again by then.
+  keptUntil   DateTime
+  /// The page is being made; when it passes, whoever made it has died.
+  lockedUntil DateTime?
+
+  link ResumeLink @relation(fields: [linkId], references: [id], onDelete: Cascade)
+
+  @@index([createdAt, id])
+  @@index([linkId])
 }
 
 enum JobType {

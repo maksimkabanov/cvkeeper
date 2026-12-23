@@ -4,6 +4,7 @@ import { UsageCounterRelations as _UsageCounterRelations } from './usage_counter
 import { ProfileDataRelations as _ProfileDataRelations } from './profile_data_relations';
 import { ResumeRelations as _ResumeRelations } from './resume_relations';
 import { ResumeLinkRelations as _ResumeLinkRelations } from './resume_link_relations';
+import { PageTicketRelations as _PageTicketRelations } from './page_ticket_relations';
 import { JobRelations as _JobRelations } from './job_relations';
 import { User as _User } from './user';
 import { UserPreferences as _UserPreferences } from './user_preferences';
@@ -11,6 +12,7 @@ import { UsageCounter as _UsageCounter } from './usage_counter';
 import { ProfileData as _ProfileData } from './profile_data';
 import { Resume as _Resume } from './resume';
 import { ResumeLink as _ResumeLink } from './resume_link';
+import { PageTicket as _PageTicket } from './page_ticket';
 import { Job as _Job } from './job';
 
 export namespace PrismaModel {
@@ -20,6 +22,7 @@ export namespace PrismaModel {
   export class ProfileDataRelations extends _ProfileDataRelations {}
   export class ResumeRelations extends _ResumeRelations {}
   export class ResumeLinkRelations extends _ResumeLinkRelations {}
+  export class PageTicketRelations extends _PageTicketRelations {}
   export class JobRelations extends _JobRelations {}
   export class User extends _User {}
   export class UserPreferences extends _UserPreferences {}
@@ -27,6 +30,7 @@ export namespace PrismaModel {
   export class ProfileData extends _ProfileData {}
   export class Resume extends _Resume {}
   export class ResumeLink extends _ResumeLink {}
+  export class PageTicket extends _PageTicket {}
   export class Job extends _Job {}
 
   export const extraModels = [
@@ -36,6 +40,7 @@ export namespace PrismaModel {
     ProfileDataRelations,
     ResumeRelations,
     ResumeLinkRelations,
+    PageTicketRelations,
     JobRelations,
     User,
     UserPreferences,
@@ -43,6 +48,7 @@ export namespace PrismaModel {
     ProfileData,
     Resume,
     ResumeLink,
+    PageTicket,
     Job,
   ];
 }

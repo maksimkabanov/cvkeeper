@@ -3,6 +3,8 @@ import { ThrottlerModule } from '@nestjs/throttler';
 import { EntitlementsModule } from '../entitlements/entitlements.module';
 import { PrintsModule } from '../prints/prints.module';
 import { UsersModule } from '../users/users.module';
+import { PageQueue } from './page-queue';
+import { PageTickets } from './page-tickets';
 import { ResumeLinksController } from './resume-links.controller';
 import { ResumeLinksService } from './resume-links.service';
 import { SharedPages } from './shared-pages';
@@ -10,10 +12,12 @@ import { SharedResumesController } from './shared-resumes.controller';
 import { SharedResumesService } from './shared-resumes.service';
 
 /**
- * Shared resumes one address may open in a minute. Far above what a person
- * reads, even with an office behind one address. Counted in memory, by process.
+ * Requests for shared resumes one address may send in a minute. A reader who
+ * waits for a turn sends about five, and a whole office may be behind one
+ * address. The renderer is protected by `PageQueue`, not by this limit. Counted
+ * in memory, by process.
  */
-export const PAGES_PER_MINUTE = 60;
+export const PAGES_PER_MINUTE = 300;
 
 @Module({
   imports: [
@@ -23,6 +27,12 @@ export const PAGES_PER_MINUTE = 60;
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: PAGES_PER_MINUTE }]),
   ],
   controllers: [ResumeLinksController, SharedResumesController],
-  providers: [ResumeLinksService, SharedResumesService, SharedPages],
+  providers: [
+    ResumeLinksService,
+    SharedResumesService,
+    SharedPages,
+    PageQueue,
+    PageTickets,
+  ],
 })
 export class ResumeLinksModule {}

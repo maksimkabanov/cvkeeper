@@ -20,7 +20,7 @@ download. The page has the cvkeeper logo, which leads to the home page.
 - **No search engines:** `X-Robots-Tag: noindex, nofollow`. Not `robots.txt`: a crawler kept out would never see
   `noindex` and could still list the address. The link preview in messengers is neutral, without the name.
 - **A small cache in the memory of `api`, no Redis.** Strangers open links, so a page is made once for every version of a
-  link and its profile, and a few at once. The link itself is read on every request, as a closed one must stop working at once, and
+  link and its profile, and a few at once; readers wait for a turn in the database (item 32). The link itself is read on every request, as a closed one must stop working at once, and
   answers are `private, no-store`: Cloudflare keeps none.
 - **The browser asks for the page, not the server of `web`**, or `api` would count all readers as one IP address.
 - **No button for a PDF.** Printing from the browser cannot be prevented, and we do not promise it.

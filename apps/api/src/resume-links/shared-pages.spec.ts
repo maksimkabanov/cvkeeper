@@ -5,43 +5,43 @@ describe('SharedPages', () => {
   const pages = () => {
     const shared = new SharedPages();
     const made: string[] = [];
-    const open = (key: string, html = key) =>
-      shared.get(key, () => {
-        made.push(key);
-        return Promise.resolve(html);
-      });
+    const open = (key: string, html = key) => {
+      if (shared.find(key) !== undefined) return;
+      made.push(key);
+      shared.keep(key, html);
+    };
     return { made, open };
   };
 
   afterEach(() => jest.useRealTimers());
 
-  it('makes a page anew once it is too old', async () => {
+  it('makes a page anew once it is too old', () => {
     jest.useFakeTimers();
     const { made, open } = pages();
 
-    await open('a');
+    open('a');
     jest.advanceTimersByTime(PAGE_KEPT_MS - 1);
-    await open('a');
+    open('a');
     expect(made).toEqual(['a']);
 
     jest.advanceTimersByTime(1);
-    await open('a');
+    open('a');
     expect(made).toEqual(['a', 'a']);
   });
 
-  it('lets go of the page opened longest ago when there is no room', async () => {
+  it('lets go of the page opened longest ago when there is no room', () => {
     jest.useFakeTimers();
     const { made, open } = pages();
     const third = 'x'.repeat(Math.floor(KEPT_CHARACTERS / 3));
 
-    for (const key of ['a', 'b', 'c']) await open(key, third);
-    await open('a', third);
-    await open('d', third);
+    for (const key of ['a', 'b', 'c']) open(key, third);
+    open('a', third);
+    open('d', third);
     made.length = 0;
 
-    for (const key of ['a', 'c', 'd']) await open(key, third);
+    for (const key of ['a', 'c', 'd']) open(key, third);
     expect(made).toEqual([]);
-    await open('b', third);
+    open('b', third);
     expect(made).toEqual(['b']);
   });
 });

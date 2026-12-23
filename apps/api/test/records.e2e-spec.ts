@@ -11,6 +11,8 @@ import { PrismaModule } from '../src/prisma.module';
 import { PrismaService } from '../src/prisma.service';
 import { RendererClient, RendererRefusal } from '../src/prints/renderer-client';
 import { ProfileDataService } from '../src/profile-data/profile-data.service';
+import { PageQueue } from '../src/resume-links/page-queue';
+import { PageTickets } from '../src/resume-links/page-tickets';
 import { ResumeLinksService } from '../src/resume-links/resume-links.service';
 import { SharedPages } from '../src/resume-links/shared-pages';
 import { SharedResumesService } from '../src/resume-links/shared-resumes.service';
@@ -66,6 +68,8 @@ describe('records of a user (e2e)', () => {
         ResumeLinksService,
         SharedResumesService,
         SharedPages,
+        PageQueue,
+        PageTickets,
         { provide: RendererClient, useValue: { sharedPage } },
       ],
     }).compile();
@@ -178,7 +182,9 @@ describe('records of a user (e2e)', () => {
       const { id, code, profileDataId } = await addLink();
       const readerSees = async () => {
         sharedPage.mockClear();
-        await shared.page(code, undefined);
+        await shared.page(code, undefined, {
+          signal: new AbortController().signal,
+        });
         return sharedPage.mock.calls[0]?.[0];
       };
       await expect(readerSees()).resolves.toMatchObject({ data: {} });
