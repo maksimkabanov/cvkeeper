@@ -52,8 +52,8 @@ and left out of Swagger.
 
 ## Links to resumes
 
-- `src/resume-links`: `ResumeLinksService` is for the owner, `SharedResumesService` for readers. `GET /api/shared-resumes/:code`
-  is the only route under `/api` that works without an account, so it is limited by IP address.
+- `src/resume-links`: `ResumeLinksService` is for the owner, `SharedResumesService` for readers. The routes under
+  `/api/shared-resumes/:code` are the only ones of `/api` that work without an account, so they are limited by IP address.
 - Readers get the profile as it was last saved, so every way to change `ProfileData.content` changes what they see: the
   workplace must warn the owner before it. What the owner hides is cut from it by `withoutHidden` before the renderer sees
   it: a new part goes into `HIDEABLE_PARTS` and there.
@@ -66,8 +66,13 @@ and left out of Swagger.
   reader's tab holds the place over a reload and a deploy. The process that has the request of the reader makes the page,
   so nobody waits for a reader who is away, and one who does not come back within `AWAY_MS` loses the place. Every wait
   must end below the 60 s of the gateway. The SQL is tested in `test/page-queue.e2e-spec.ts`.
-- An admin blocks a user (`User.sharingBlockedAt`), not a link. Every way to show a shared resume must check it on each
-  request, and a reader gets the same 404 as for a closed link. The block is also kept under the `limitsId`: ask
+- Readers may download a PDF: `SharedPrintQueue` prints a version of a link once for all of them, one at a time in all
+  containers. The job goes with its link (foreign key), a PDF of an earlier version within a minute (`cleanUp`), others
+  after `SHARED_PDF_KEPT_MS`, which the privacy policy names. The limit `sharedPrints` is only against owners who change a
+  profile to have it printed again and again: it is counted by owner, failures too, and the reader gets a 403 with
+  `PDF_LIMIT_REACHED` and no numbers.
+- An admin blocks a user (`User.sharingBlockedAt`), not a link. Every way to show a shared resume must ask `OpenLinks` on
+  each request, and a reader gets the same 404 as for a closed link. The block is also kept under the `limitsId`: ask
   `UsersService.isSharingBlocked`, not the user's row, whether the owner may share.
 
 ## Printing
