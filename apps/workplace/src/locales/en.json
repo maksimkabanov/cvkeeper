@@ -128,8 +128,6 @@
     "loadFailed": "Could not load profiles",
     "retry": "Try again",
     "limitReached": "An account can have up to {limit} profiles. Delete one you no longer need to add another.",
-    "inUse": "Resumes use this profile. Delete them or switch them to other data first.",
-    "toResumes": "Open resumes",
     "start": {
       "blank": { "title": "Blank profile", "text": "Fill in the sections yourself." },
       "json": { "title": "From JSON", "text": "Import a JSON Resume file." },

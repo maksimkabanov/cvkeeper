@@ -128,8 +128,6 @@
     "loadFailed": "Impossible de charger les profils",
     "retry": "Réessayer",
     "limitReached": "Un compte peut avoir jusqu’à {limit} profils. Supprimez-en un dont vous n’avez plus besoin pour en ajouter un autre.",
-    "inUse": "Des CV utilisent ce profil. Supprimez-les ou associez-les d’abord à d’autres données.",
-    "toResumes": "Ouvrir les CV",
     "start": {
       "blank": { "title": "Profil vierge", "text": "Remplissez vous-même les sections." },
       "json": { "title": "Depuis un JSON", "text": "Importez un fichier JSON Resume." },
