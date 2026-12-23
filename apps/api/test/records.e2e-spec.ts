@@ -118,6 +118,20 @@ describe('records of a user (e2e)', () => {
       await expect(profiles.findOne(id, userId)).resolves.toEqual(saved[0]);
     });
 
+    it('answers 404 when the profile is deleted at the same moment', async () => {
+      const { id } = await addProfile();
+      let refused: Promise<void> | undefined;
+
+      await prisma.$transaction(async (tx) => {
+        await tx.profileData.delete({ where: { id } });
+        refused = expect(profiles.remove(id, userId)).rejects.toThrow(
+          NotFoundException,
+        );
+        await new Promise((resolve) => setTimeout(resolve, 300));
+      });
+      await refused;
+    });
+
     it('takes no cursor of a list in another order', async () => {
       await addProfile();
       await addProfile();
