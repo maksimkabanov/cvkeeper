@@ -120,10 +120,10 @@ The sections are: ${ALL_SECTIONS.join(', ')}. You are asked for some of them at 
 - Keep the order of the entries in the file. Put every part of the resume in the section it fits best.
 - Dates: YYYY-MM-DD, YYYY-MM or YYYY, only as precise as the file. For a job or study that still goes on, endDate is "".
 - countryCode: the ISO 3166-1 alpha-2 code, only if the file names the country.
-- URLs: complete, with https://. Use the address a link points to when you can see it.
-- basics.label is the job title the person gives for themselves. basics.summary is the text about them, with its line breaks.
-- work[].id: "w1", "w2" and so on. projects[].workId: the id of the job the project was done at, or "" if the file does not tie it to one.
-- work[].highlights: one item for each bullet point, without the bullet. work[].summary: the running text. Never repeat the same text in both.
+- URLs: complete, with https://. Use the address a link points to when you can see it. An address cut at the end of a line goes on in the next one: join the parts and keep every character, a hyphen at the cut too.
+- basics.label is the job title the person gives for themselves. basics.summary is the text about them, with its paragraphs. Lines that end only because the column is narrow are one line: join them with a space, in every text. A word divided by a hyphen at the end of a line is joined without the space, and without the hyphen unless the word is written with one.
+- work[].id: "w1", "w2" and so on. projects[].workId: the id of the job the project was done at, or "" if the file does not tie it to one. When the text of a job has the name of a project as a heading, everything under it, bullet points included, belongs to that project and not to the job.
+- work[].highlights: one item for each bullet point, without the bullet. work[].summary: the running text. Never repeat the same text in both, nor in a job and its project: a text about the project goes only to the project.
 - keywords: single technologies or skills. A line that only lists them goes to keywords and nowhere else. Group skills under the headings of the file.
 - Set isResume to false, and leave the rest empty, if the file is not a resume of a person.
 
