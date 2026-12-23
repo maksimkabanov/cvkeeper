@@ -166,8 +166,6 @@ exports.Prisma.ResumeLinkScalarFieldEnum = {
   id: 'id',
   code: 'code',
   profileDataId: 'profileDataId',
-  content: 'content',
-  publishedAt: 'publishedAt',
   hidden: 'hidden',
   access: 'access',
   templateId: 'templateId',
