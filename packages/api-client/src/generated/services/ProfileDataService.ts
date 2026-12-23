@@ -624,7 +624,7 @@ export class ProfileDataService {
         });
     }
     /**
-     * Find a text in all or chosen profile data of the user
+     * Find a text in all profile data of the user
      * Shows what POST .../replace would change; stores nothing. Only text is searched, not links, emails, phones, dates or ids.
      * @param requestBody
      * @returns any The matches by record
@@ -648,10 +648,6 @@ export class ProfileDataService {
              * Skip matches inside a longer word
              */
             wholeWords?: boolean;
-            /**
-             * Records to search; omit to search all of the user
-             */
-            profileIds?: Array<string>;
         },
     ): CancelablePromise<{
         /**
@@ -698,8 +694,7 @@ export class ProfileDataService {
             body: requestBody,
             mediaType: 'application/json',
             errors: {
-                400: `Invalid find, replacement or profileIds`,
-                404: `A record of profileIds is not the user's`,
+                400: `Invalid find or replacement`,
             },
         });
     }

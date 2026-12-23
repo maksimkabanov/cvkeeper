@@ -338,7 +338,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ReplacePreviewDto"
+                "$ref": "#/components/schemas/ReplaceQueryDto"
               }
             }
           }
@@ -355,10 +355,7 @@
             }
           },
           "400": {
-            "description": "Invalid find, replacement or profileIds"
-          },
-          "404": {
-            "description": "A record of profileIds is not the user's"
+            "description": "Invalid find or replacement"
           }
         },
         "security": [
@@ -366,7 +363,7 @@
             "bearer": []
           }
         ],
-        "summary": "Find a text in all or chosen profile data of the user",
+        "summary": "Find a text in all profile data of the user",
         "tags": [
           "profile-data"
         ]
@@ -2166,7 +2163,7 @@
           }
         }
       },
-      "ReplacePreviewDto": {
+      "ReplaceQueryDto": {
         "type": "object",
         "properties": {
           "find": {
@@ -2190,15 +2187,6 @@
             "type": "boolean",
             "default": true,
             "description": "Skip matches inside a longer word"
-          },
-          "profileIds": {
-            "minItems": 1,
-            "maxItems": 100,
-            "description": "Records to search; omit to search all of the user",
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
           }
         },
         "required": [
