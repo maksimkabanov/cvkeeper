@@ -47,7 +47,7 @@ export class PrintsService {
   async add(account: Account, request: unknown): Promise<PrintJobDto> {
     const id = await this.queue.add(account, request);
     this.worker.wake();
-    return this.job(account.userId, id);
+    return this.withTime(account.userId, await this.job(account.userId, id));
   }
 
   /**
@@ -70,7 +70,8 @@ export class PrintsService {
         keepAt = Date.now() + KEEP_EVERY_MS;
       }
       const job = await this.job(userId, id);
-      if (isOver(job) || over) return job;
+      if (isOver(job)) return job;
+      if (over) return this.withTime(userId, job);
       await new Promise((resolve) => setTimeout(resolve, LOOK_EVERY_MS));
     }
   }
@@ -114,6 +115,14 @@ export class PrintsService {
       : new ServiceUnavailableException(
           'The document could not be printed, try again shortly',
         );
+  }
+
+  private async withTime(
+    userId: string,
+    job: PrintJobDto,
+  ): Promise<PrintJobDto> {
+    const secondsLeft = await this.queue.secondsLeft(userId, job.id);
+    return { ...job, ...(secondsLeft !== undefined && { secondsLeft }) };
   }
 
   private async job(userId: string, id: string): Promise<PrintJobDto> {

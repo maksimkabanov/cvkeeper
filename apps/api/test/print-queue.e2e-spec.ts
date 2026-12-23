@@ -236,6 +236,26 @@ describe('the queue of prints (e2e)', () => {
       await expect(queue.claim()).resolves.toMatchObject({ id });
     });
 
+    it('keeps a print that fails once while the user waits', async () => {
+      const account = newAccount();
+      const id = await queue.add(account, {});
+      const run = await queue.claim();
+      await passAway();
+      await queue.keep(account.userId, id);
+      await queue.retry(run!);
+      await cancel();
+      await expireLeases();
+      await expect(queue.claim()).resolves.toMatchObject({ id, attempts: 2 });
+    });
+
+    it('does not count the prints the user has left', async () => {
+      const account = newAccount();
+      for (let i = 0; i < USER_PRINTS_MAX; i += 1) await queue.add(account, {});
+      await passAway();
+      await queue.add(account, {});
+      expect(await left(account)).toBe(LIMIT - 1);
+    });
+
     it('ends a running print normally', async () => {
       const account = newAccount();
       const id = await queue.add(account, {});
@@ -267,7 +287,7 @@ describe('the queue of prints (e2e)', () => {
     for (let i = 0; i < 100; i += 1) queue.tookMs(10_000);
     const secondsOf = async (account: typeof many) => {
       const id = await queue.add(account, {});
-      return (await queue.find(account.userId, id))!.secondsLeft!;
+      return (await queue.secondsLeft(account.userId, id))!;
     };
     for (let i = 0; i < 3; i += 1) times.push(await secondsOf(many));
     // Those of one user go one after another, others go beside them

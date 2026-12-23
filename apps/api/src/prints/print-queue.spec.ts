@@ -12,6 +12,7 @@ const RUN = { id: 'job-1', attempts: 1 };
 describe('PrintQueue', () => {
   const job = {
     count: jest.fn(),
+    findMany: jest.fn(),
     create: jest.fn(),
     updateMany: jest.fn(),
     findUniqueOrThrow: jest.fn(),
@@ -31,6 +32,7 @@ describe('PrintQueue', () => {
   beforeEach(() => {
     jest.resetAllMocks();
     job.count.mockResolvedValue(0);
+    job.findMany.mockResolvedValue([]);
     job.create.mockResolvedValue({ id: 'job-1' });
     job.updateMany.mockResolvedValue({ count: 1 });
     job.findUniqueOrThrow.mockResolvedValue({

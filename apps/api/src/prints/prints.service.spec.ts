@@ -26,6 +26,7 @@ describe('PrintsService', () => {
     pdf: jest.fn(),
     dismiss: jest.fn(),
     keep: jest.fn(),
+    secondsLeft: jest.fn(),
     abandon: jest.fn(),
   };
   const worker = { wake: jest.fn() };
@@ -56,11 +57,12 @@ describe('PrintsService', () => {
     );
   });
 
-  it('answers with the state when the wait is over', async () => {
+  it('answers with the state and the time left when the wait is over', async () => {
     queue.find.mockResolvedValue(state('RUNNING'));
+    queue.secondsLeft.mockResolvedValue(2);
     await expect(
       service.wait('user-a', 'job-1', { waitMs: 0 }),
-    ).resolves.toEqual(state('RUNNING'));
+    ).resolves.toEqual({ ...state('RUNNING'), secondsLeft: 2 });
   });
 
   it('keeps a print only while somebody waits for it', async () => {

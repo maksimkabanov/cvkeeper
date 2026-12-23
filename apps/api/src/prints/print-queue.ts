@@ -23,6 +23,13 @@ export const CONCURRENT_PRINTS = 2;
  */
 export const AWAY_MS = 15_000;
 
+/**
+ * The same until the first request that waits for the print. During a deploy
+ * that request may reach a container of the release before `keep`, which holds
+ * it for 25 seconds.
+ */
+const FIRST_AWAY_MS = 45_000;
+
 /** What a print is taken to need before the first one is done. */
 const USUAL_PRINT_MS = 1_500;
 
@@ -67,6 +74,8 @@ export class PrintQueue extends JobQueue {
 
   /** Stores the request and counts the print in one transaction. */
   async add(account: Account, request: unknown): Promise<string> {
+    // Prints the user has left must not count against this one
+    await this.cancelAbandoned(account.userId);
     return this.prisma.$transaction(
       async (tx) => {
         await this.users.lockActive(tx, account.userId);
@@ -93,7 +102,7 @@ export class PrintQueue extends JobQueue {
             file: new Uint8Array(Buffer.from(JSON.stringify(request))),
             usePeriodStart: use.periodStart,
             limitsId: use.limitsId,
-            keptUntil: new Date(Date.now() + AWAY_MS),
+            keptUntil: new Date(Date.now() + FIRST_AWAY_MS),
           },
           select: { id: true },
         });
@@ -107,20 +116,14 @@ export class PrintQueue extends JobQueue {
   async find(userId: string, id: string): Promise<PrintJobDto | undefined> {
     const job = await this.prisma.job.findFirst({
       where: { id, createdById: userId, type: TYPE },
-      select: { status: true, problem: true, createdAt: true },
+      select: { status: true, problem: true },
     });
     if (!job) return undefined;
-    const { status, problem, createdAt } = job;
+    const { status, problem } = job;
     return {
       id,
       status,
       ...(problem !== null && { problem: problem as PrintProblem }),
-      ...(status === JobStatus.QUEUED && {
-        secondsLeft: await this.secondsLeft(userId, createdAt, id),
-      }),
-      ...(status === JobStatus.RUNNING && {
-        secondsLeft: Math.ceil(this.printMs / 1000),
-      }),
     };
   }
 
@@ -131,7 +134,8 @@ export class PrintQueue extends JobQueue {
         id,
         createdById: userId,
         type: TYPE,
-        status: JobStatus.QUEUED,
+        // Also while it runs: it may have to wait for another attempt
+        status: { in: ACTIVE },
         // Never sets it: one of the previous release is not asked for this way
         keptUntil: { not: null },
       },
@@ -141,10 +145,11 @@ export class PrintQueue extends JobQueue {
 
   /**
    * Gives up the waiting prints of those who have closed the page and gives
-   * them back. Safe to run in two containers at once.
+   * them back: of one user, or of all. Safe to run in two containers at once.
    */
-  async cancelAbandoned(): Promise<void> {
+  async cancelAbandoned(userId?: string): Promise<void> {
     const abandoned = {
+      ...(userId !== undefined && { createdById: userId }),
       type: TYPE,
       status: JobStatus.QUEUED,
       keptUntil: { lt: new Date() },
@@ -164,12 +169,18 @@ export class PrintQueue extends JobQueue {
     this.printMs += (ms - this.printMs) / 5;
   }
 
-  /** About how long until a waiting print is done. */
-  private async secondsLeft(
-    userId: string,
-    createdAt: Date,
-    id: string,
-  ): Promise<number> {
+  /**
+   * About how long until the print is done; undefined when it is over. It counts
+   * the prints before it, so ask once for an answer, not in a loop.
+   */
+  async secondsLeft(userId: string, id: string): Promise<number | undefined> {
+    const job = await this.prisma.job.findFirst({
+      where: { id, createdById: userId, type: TYPE, status: { in: ACTIVE } },
+      select: { status: true, createdAt: true },
+    });
+    if (!job) return undefined;
+    if (job.status === JobStatus.RUNNING) return Math.ceil(this.printMs / 1000);
+    const { createdAt } = job;
     const ahead = {
       type: TYPE,
       OR: [
