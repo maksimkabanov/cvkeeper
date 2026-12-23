@@ -7,7 +7,7 @@ describe("withLocale", () => {
     ["/faq", "/ru/faq"],
     ["/en", "/ru"],
     ["/", "/ru"],
-  ])("%s becomes %s", (from, to) => {
+  ])("links from %s to its Russian page %s", (from, to) => {
     expect(withLocale(from, "ru")).toBe(to);
   });
 });
