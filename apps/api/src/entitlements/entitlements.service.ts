@@ -20,15 +20,15 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 export type Use = { limitsId: string; metric: FlowMetric; periodStart: Date };
 
 /**
- * Makes the uses of one counter wait for each other. `UsersService.lockActive`
- * is not enough: the counter may be shared with the user's deleted accounts.
- */
-/**
  * `UsageCounter.userId` of the counters of the whole service, which no new
  * account can escape. No cuid looks like it.
  */
 export const SERVICE_LIMITS_ID = 'service';
 
+/**
+ * Makes the uses of one counter wait for each other. `UsersService.lockActive`
+ * is not enough: the counter may be shared with the user's deleted accounts.
+ */
 const lockCounters = (tx: Prisma.TransactionClient, limitsId: string) =>
   tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`limits:${limitsId}`}, 0))`;
 

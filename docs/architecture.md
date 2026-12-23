@@ -116,10 +116,9 @@ own that a user may belong to, added when the first company needs it (see the [r
   and replaced on every use.
 - Sign-in, codes and mail are rate-limited, and the time of a sign-in or password reset answer does not tell whether the
   account exists.
-- Every route of `renderer` but its font files needs an access token, like those of `api`: the preview and the PDF are
-  not a free rendering service for anyone. Every PDF counts against the user's limit, as the gateway closes the
-  renderer's own PDF route. The route for the page of a shared resume is closed too: it takes only the key of `api`,
-  which first checks who may see the resume.
+- Every route of `renderer` but its font files needs an access token, like those of `api`, or the key of `api`: it is not
+  a free rendering service for anyone. The routes for the PDF and the page of a shared resume take only the key, and the
+  gateway closes them: `api` first counts the PDF against the user's limit and checks who may see the resume.
 - The preview runs in a sandboxed iframe with an opaque origin. The printed page cannot reach the network, so resume
   data cannot make the server request a URL.
 - A resume file is sent to the model only for reading and deleted after it; nothing of it is logged.

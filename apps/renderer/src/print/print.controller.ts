@@ -16,14 +16,14 @@ import {
   ApiServiceUnavailableResponse,
   ApiTags,
 } from '@nestjs/swagger';
+import { RendererKeyGuard } from '../renderer-key.guard';
 import { RenderRequestDto } from '../render/dto/render-request.dto';
 import { attachmentDisposition } from './print-requests';
-import { PrintKeyGuard } from './print-key.guard';
 import { PrintService } from './print.service';
 
 @ApiTags('render')
 @ApiBearerAuth()
-@UseGuards(PrintKeyGuard)
+@UseGuards(RendererKeyGuard)
 @Controller('api/render')
 export class PrintController {
   constructor(private readonly printer: PrintService) {}

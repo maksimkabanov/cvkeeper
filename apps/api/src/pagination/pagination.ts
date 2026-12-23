@@ -69,7 +69,9 @@ export function decodeCursor(cursor: string): Cursor {
     parsed.length !== 2 ||
     typeof parsed[0] !== 'string' ||
     typeof parsed[1] !== 'string' ||
-    parsed[1] === ''
+    parsed[1] === '' ||
+    // Postgres refuses a parameter that holds a NUL
+    parsed[1].includes('\0')
   ) {
     throw invalid();
   }

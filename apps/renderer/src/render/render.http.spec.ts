@@ -8,7 +8,6 @@ import request from 'supertest';
 import type { App } from 'supertest/types';
 import { AppModule } from '../app.module';
 import { configureApp } from '../configure-app';
-import { PrintService } from '../print/print.service';
 import { SAMPLE_RESUME } from './sample-resume';
 
 // The hooks too: closing the app waits for the Chromium that printed
@@ -115,20 +114,13 @@ describe('renderer HTTP', () => {
     expect((response.body as Buffer).subarray(0, 5).toString()).toBe('%PDF-');
   });
 
-  it('takes an access token for the api of the previous release', async () => {
-    const printHtml = jest
-      .spyOn(app.get(PrintService), 'printHtml')
-      .mockResolvedValue({ pdf: Buffer.from('%PDF-'), pages: 1 });
-    await request(server())
-      .post('/api/render/pdf')
-      .set('Authorization', `Bearer ${token()}`)
-      .send({ templateId: 'classic', data: {} })
-      .expect(200);
-    printHtml.mockRestore();
-  });
-
-  it('prints for nobody with a wrong key', async () => {
-    for (const authorization of ['', 'Bearer wrong', getRendererKey()]) {
+  it('prints for nobody without the key', async () => {
+    for (const authorization of [
+      '',
+      'Bearer wrong',
+      getRendererKey(),
+      `Bearer ${token()}`,
+    ]) {
       await request(server())
         .post('/api/render/pdf')
         .set('Authorization', authorization)
