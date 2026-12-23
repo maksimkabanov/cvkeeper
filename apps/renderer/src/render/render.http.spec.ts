@@ -81,6 +81,21 @@ describe('renderer HTTP', () => {
     expect(response.text).toContain('Alex Morgan');
   });
 
+  it('shows how long a job lasted when asked to', async () => {
+    const response = await request(server())
+      .post('/api/render/preview')
+      .set('Authorization', `Bearer ${token()}`)
+      .send({
+        templateId: 'classic',
+        settings: { showDuration: true },
+        data: {
+          work: [{ name: 'Acme', startDate: '2021-04', endDate: '2023-03' }],
+        },
+      })
+      .expect(200);
+    expect(response.text).toContain('Apr 2021 - Mar 2023 · 2\u00a0years');
+  });
+
   it('prints a resume to PDF', async () => {
     const response = await request(server())
       .post('/api/render/pdf')

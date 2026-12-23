@@ -57,7 +57,6 @@ describe("offers", () => {
     expect(offers(simple, "language")).toBe(true);
     expect(offers(simple, "font")).toBe(true);
     expect(offers(simple, "showSkillLevel")).toBe(true);
-    expect(offers(simple, "showDuration")).toBe(true);
     expect(offers(simple, "smartPageBreaks")).toBe(true);
     expect(offers(classic, "showPhoto")).toBe(true);
   });

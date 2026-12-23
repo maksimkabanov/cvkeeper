@@ -389,27 +389,32 @@ describe('the length of jobs and projects', () => {
       { organization: 'Club', startDate: '2019-09', endDate: '2020-06' },
     ],
   };
-  const datesOf = (view: ResumeView) => [
-    view.work[0].dates,
-    view.projects[0].dates,
-    view.education[0].dates,
-    extrasOf(view)[0].items[0].dates,
-  ];
 
-  it('follows their dates, and only theirs, when asked for', () => {
-    const view = buildView(data, { ...settings, showDuration: true }, now);
-    expect(datesOf(view)).toEqual([
-      'Apr 2021 - Mar 2023 · 2\u00a0years',
-      'Nov 2026 - Present · 2\u00a0months',
+  it.each([
+    [
+      'follows the dates of jobs and projects only',
+      { showDuration: true },
+      [
+        'Apr 2021 - Mar 2023 · 2\u00a0years',
+        'Nov 2026 - Present · 2\u00a0months',
+      ],
+    ],
+    [
+      'is left out by default',
+      {},
+      ['Apr 2021 - Mar 2023', 'Nov 2026 - Present'],
+    ],
+  ])('%s', (_name, asked, workAndProject) => {
+    const view = buildView(data, { ...settings, ...asked }, now);
+    expect([
+      view.work[0].dates,
+      view.projects[0].dates,
+      view.education[0].dates,
+      extrasOf(view)[0].items[0].dates,
+    ]).toEqual([
+      ...workAndProject,
       'Sep 2009 - Jun 2013',
       'Sep 2019 - Jun 2020',
-    ]);
-  });
-
-  it('is left out by default', () => {
-    expect(datesOf(buildView(data, settings, now)).slice(0, 2)).toEqual([
-      'Apr 2021 - Mar 2023',
-      'Nov 2026 - Present',
     ]);
   });
 });

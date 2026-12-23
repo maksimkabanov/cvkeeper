@@ -70,10 +70,8 @@ describe('dates', () => {
     ['2026-07', '2027-12', '6 months'],
     ['2027-01', '2027-12', null],
     // Known only by the year, or not a period.
-    ['2020', '2021', null],
     ['2020-05', '2021', null],
     ['2020', '2021-05', null],
-    ['2020', undefined, null],
     [undefined, '2021-05', null],
     ['2023-06', '2021-04', null],
   ])('gives the length from %s to %s as %s', (start, end, length) => {

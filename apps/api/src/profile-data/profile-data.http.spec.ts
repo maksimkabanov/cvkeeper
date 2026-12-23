@@ -1140,6 +1140,7 @@ describe('profile-data and resumes HTTP API', () => {
           accentColor: '#0f766e',
           tagStyle: 'pill',
           font: 'times',
+          showDuration: true,
           language: 'ru',
         },
       }).expect(201);
@@ -1153,6 +1154,7 @@ describe('profile-data and resumes HTTP API', () => {
             accentColor: '#0f766e',
             tagStyle: 'pill',
             font: 'times',
+            showDuration: true,
             language: 'ru',
           },
           createdById: 'user-a',
