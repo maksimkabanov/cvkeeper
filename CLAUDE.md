@@ -36,8 +36,9 @@ A task is done only when all of these hold:
 
 Run `/verify` (`.claude/skills/verify`) to check all of this before opening a PR.
 
-When a PR changes logic, a migration, authentication, access to data, `deploy/` or CI, also run `/code-review` before
-opening it, fix the real findings and name in the PR those left as they are. Texts, translations and docs do not need it.
+When a PR changes a migration, authentication, access to data or `deploy/`, also run `/code-review medium` before opening
+it, fix the real findings and name in the PR those left as they are. Run it once per PR: check the fixes with tests, not
+with a second review. For any other PR the owner asks for a review when one is needed.
 
 Never weaken a check to make it pass: no skipped tests, no `any` or `@ts-ignore` to silence errors, no edits to CI to dodge a failure. If something cannot be made to pass, stop and say why.
 
@@ -53,6 +54,8 @@ Never weaken a check to make it pass: no skipped tests, no `any` or `@ts-ignore`
 ## How to work
 
 - For anything larger than a small fix, propose a short plan first and wait for approval.
+- One PR = one session, as every step reads the whole conversation again. When the PR is open and the next task is a new
+  one, suggest starting it in a new session; what it needs to know belongs in `docs/roadmap/`, not in the conversation.
 - Fix a bug by first writing a test that fails because of it. Where a test is not possible, say why in the PR.
 - When the same mistake happens twice, prevent it with a test, a lint rule or the guard hook. Add a rule to `AGENTS.md`
   only when none of these can catch it.
