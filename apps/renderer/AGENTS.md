@@ -30,7 +30,7 @@ Repository-wide rules are in the root `AGENTS.md`.
   only http(s)/mailto/tel links and https or PNG/JPEG `data:` photos. It also names the country of
   `basics.location.countryCode` in the resume language and makes a `tel:` link of the phone.
 - `src/render/settings.ts`: a setting the template does not offer in its `meta.json` gets the base default, whatever was
-  requested; `showSkillLevel`, `smartPageBreaks`, `font` and `language` apply to every template.
+  requested; `showSkillLevel`, `smartPageBreaks`, `font`, `sectionOrder` and `language` apply to every template.
 - `RenderService` inlines the CSS of the chosen font, `PAGE_CSS` and the browser script of `@repo/resume-paginator`, the
   accent colour as `--accent`, a CSP that allows no requests other than fonts and the photo, and the filled template
   inside `.pg-page.pg-measure > .pg-body`. The script then copies it onto pages and posts
@@ -70,6 +70,10 @@ Repository-wide rules are in the root `AGENTS.md`.
   the first lines of an entry, `work-head.hbs` those of a job, `base.css` the styles put before those of each template. A
   template is its header, `{{> sections}}` and its `style.css`; to change a part for itself it defines an inline partial of
   the same name (see `classic` and `simple`). Put a new field there, once, not in the templates.
+- The sections under the header come in the order of the `sectionOrder` setting; those it does not name follow in the
+  order of `RESUME_SECTIONS` (`src/render/settings.ts`). Each is a partial `section-<key>` of `sections.hbs`, the simple
+  ones share `section-extra`. The list of keys is the same in the api's `ResumeSettingsDto` and the workplace's
+  `settings.ts`: change all three together. So no style may depend on which section comes first or after another.
 - Every template reads in one column from top to bottom, and dates or a photo beside the text come from CSS alone: a
   sidebar would not break between pages and confuses some applicant tracking systems. No `position`, `opacity` or
   `transform` in the styles (a test checks): Chromium paints such elements last, so in the PDF their text comes last too.
