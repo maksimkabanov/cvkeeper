@@ -34,7 +34,7 @@ export class PageTickets {
     // Here and not on a timer: tickets nobody uses matter only to those who wait
     await this.prisma.pageTicket.deleteMany({
       where: {
-        keptUntil: { lt: now },
+        keptUntil: { lte: now },
         OR: [{ lockedUntil: null }, { lockedUntil: { lt: now } }],
       },
     });
