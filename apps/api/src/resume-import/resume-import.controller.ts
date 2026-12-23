@@ -91,7 +91,7 @@ export class ResumeImportController {
   @ApiResponse({
     status: 503,
     description:
-      'Switched off, the queue is full, or the files of the day are read (`SERVICE_LIMIT_REACHED`)',
+      'Switched off, or the files of the day are read (`SERVICE_LIMIT_REACHED`)',
     type: ServiceLimitReachedDto,
   })
   add(

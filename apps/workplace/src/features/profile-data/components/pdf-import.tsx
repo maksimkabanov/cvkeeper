@@ -14,6 +14,7 @@ import {
 import { notifications } from "@mantine/notifications";
 import { FileCheck, FileText, FileX } from "lucide-react";
 import { ResumeImportService } from "@repo/api-client";
+import { nextNotice, type WaitNotice } from "@repo/api-client/wait-notice";
 import { sourceOfPdfProblem } from "../../plans/model/offer";
 import { usePlanOffer } from "../../plans/offer-context";
 import { profileLimitOf, statusOf } from "../api";
@@ -46,6 +47,25 @@ export type PdfImportAction = {
 };
 
 /**
+ * What to tell about a file that waits for its turn (`nextNotice`). Being read
+ * takes a while too, but that is no reason to call the service busy.
+ */
+function useWaitNotice(job: PdfJob | undefined): WaitNotice {
+  const [wait, setWait] = useState<{ id: string; since: number; notice: WaitNotice }>();
+  useEffect(() => {
+    setWait((last) => {
+      if (!job || !isActive(job)) return undefined;
+      const { id, since, notice } =
+        last?.id === job.id ? last : { id: job.id, since: Date.now(), notice: undefined };
+      if (job.status !== "QUEUED" && notice === undefined) return { id, since, notice };
+      const waited = (Date.now() - since) / 1000;
+      return { id, since, notice: nextNotice(notice, { waited, left: job.secondsLeft ?? 0 }) };
+    });
+  }, [job]);
+  return wait?.notice;
+}
+
+/**
  * Makes a profile from a PDF: a dialog and the action that opens it, left out
  * while the api cannot read files. The api reads the file in the background:
  * the user may leave, and the action then tells how the reading goes.
@@ -76,6 +96,7 @@ export function usePdfImport({
     new Intl.DateTimeFormat(locale, { dateStyle: "long", timeStyle: "short" }).format(date);
 
   const job = status?.job;
+  const notice = useWaitNotice(job);
   const active = isActive(job);
   const title =
     typedTitle ??
@@ -289,10 +310,15 @@ export function usePdfImport({
         <Stack align="center" gap="sm" py="lg" role="status">
           <Loader />
           <Text size="sm" ta="center">
-            {job?.status === "QUEUED" && job.position !== undefined
-              ? tr("profiles.pdf.queued", { position: job.position })
-              : tr("profiles.pdf.reading")}
+            {tr(notice === undefined ? "profiles.pdf.reading" : "profiles.pdf.waiting")}
           </Text>
+          {notice !== undefined && (
+            <Text size="sm" ta="center">
+              {notice === 0
+                ? tr("resumeEditor.pdfUnderMinute")
+                : tr("resumeEditor.pdfMinutes", { minutes: notice })}
+            </Text>
+          )}
           {active && (
             <Text size="sm" c="dimmed" ta="center">
               {tr("profiles.pdf.canLeave")}

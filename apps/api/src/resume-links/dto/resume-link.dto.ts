@@ -3,7 +3,6 @@ import {
   ArrayUnique,
   IsArray,
   IsIn,
-  IsOptional,
   IsUUID,
   ValidateIf,
 } from 'class-validator';
@@ -116,15 +115,14 @@ export class ResumeLinkPageDto {
 }
 
 export class SharedResumeQueryDto {
-  @ApiPropertyOptional({
+  @ApiProperty({
     format: 'uuid',
     description:
       'A random id the browser tab makes up and sends with every request for ' +
       'the page, also after a reload: it holds the place of the reader',
   })
-  @IsOptional()
   @IsUUID()
-  ticket?: string;
+  ticket: string;
 }
 
 /** The page, or how long it still takes: one of the two. */

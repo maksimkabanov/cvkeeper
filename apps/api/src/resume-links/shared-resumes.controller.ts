@@ -46,8 +46,7 @@ export class SharedResumesController {
   @ApiOperation({
     summary: 'The page of a resume shared by a link',
     description:
-      'With a `ticket` it answers within 15 seconds, with the page or with ' +
-      'the time left. Without one it waits for the page up to 40 seconds.',
+      'Answers within 15 seconds, with the page or with the time left.',
   })
   @ApiResponse({ status: 200, type: SharedResumeDto })
   @ApiResponse({ status: 401, description: 'Open to signed-in users only' })

@@ -1,13 +1,9 @@
-import {
-  ConflictException,
-  Injectable,
-  ServiceUnavailableException,
-} from '@nestjs/common';
+import { ConflictException, Injectable } from '@nestjs/common';
 import type { Account } from '@repo/common-auth';
 import { Entitlements } from '../entitlements/entitlements.service';
 import type { FlowLimit } from '../entitlements/plans';
 import { JobStatus, JobType, type Prisma } from '../generated/client';
-import { JobQueue, type Run } from '../jobs/job-queue';
+import { ACTIVE, JobQueue, type Run } from '../jobs/job-queue';
 import { PrismaService } from '../prisma.service';
 import { UsersService } from '../users/users.service';
 import {
@@ -16,12 +12,13 @@ import {
 } from './dto/resume-import.dto';
 import type { ParseProblem } from './resume-extractor';
 
-/** Files that wait or are being read, of all users together. */
-export const QUEUE_MAX = 100;
+/** Files read at the same time by one process: each is held in memory. */
+export const CONCURRENT_READS = 3;
 
 /**
  * Files sent to the model in a day, of all users together. The limits of a
- * user cost an attacker only one email each; this one caps the bill.
+ * user cost an attacker only one email each; this one caps the bill, and with it
+ * the files that wait.
  */
 export const SERVICE_READS: FlowLimit = { limit: 200, days: 1 };
 
@@ -30,6 +27,9 @@ export const ATTEMPTS_MAX = 2;
 
 /** Longer than a reading may take (`READ_TIMEOUT_MS`), with time to store it. */
 const LEASE_SECONDS = 90;
+
+/** What a reading is taken to need before the first one is done. */
+const USUAL_READ_MS = 20_000;
 
 const RETRY_DELAY_MS = 30_000;
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -50,6 +50,8 @@ export type ClaimedJob = Run & { file: Uint8Array };
  */
 @Injectable()
 export class ParseQueue extends JobQueue {
+  private readMs = USUAL_READ_MS;
+
   constructor(
     prisma: PrismaService,
     private readonly users: UsersService,
@@ -82,10 +84,6 @@ export class ParseQueue extends JobQueue {
         });
         if (await tx.job.count({ where: mine })) {
           throw new ConflictException('Another file is being read or is ready');
-        }
-        // Parallel uploads may pass it by a few: it only protects the disk
-        if ((await this.countActive(tx)) >= QUEUE_MAX) {
-          throw new ServiceUnavailableException('The queue is full');
         }
         // No use in reading a file whose profile could not be saved
         await this.entitlements.assertProfileRoom(tx, userId);
@@ -134,10 +132,42 @@ export class ParseQueue extends JobQueue {
       status,
       fileName,
       ...(problem !== null && { problem: problem as ParseProblem }),
-      ...(status === JobStatus.QUEUED && {
-        position: await this.positionOf(createdAt, id),
+      ...((status === JobStatus.QUEUED || status === JobStatus.RUNNING) && {
+        secondsLeft: await this.secondsLeft({ id, status, createdAt }),
       }),
     };
+  }
+
+  /** Learns how long a reading takes, for `secondsLeft`. */
+  tookMs(ms: number): void {
+    this.readMs += (ms - this.readMs) / 5;
+  }
+
+  /** About how long until a file is read. */
+  private async secondsLeft({
+    id,
+    status,
+    createdAt,
+  }: {
+    id: string;
+    status: JobStatus;
+    createdAt: Date;
+  }): Promise<number> {
+    const ahead =
+      status === JobStatus.RUNNING
+        ? 0
+        : await this.prisma.job.count({
+            where: {
+              type: TYPE,
+              status: { in: ACTIVE },
+              OR: [
+                { createdAt: { lt: createdAt } },
+                { createdAt, id: { lt: id } },
+              ],
+            },
+          });
+    const turns = Math.floor(ahead / CONCURRENT_READS) + 1;
+    return Math.ceil((turns * this.readMs) / 1000);
   }
 
   async result(userId: string, id: string) {

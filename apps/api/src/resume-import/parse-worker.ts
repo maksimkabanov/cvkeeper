@@ -1,11 +1,13 @@
 import { Injectable } from '@nestjs/common';
 import { reportError } from '@repo/error-reporting';
 import { QueueWorker } from '../jobs/queue-worker';
-import { ATTEMPTS_MAX, ClaimedJob, ParseQueue } from './parse-queue';
+import {
+  ATTEMPTS_MAX,
+  ClaimedJob,
+  CONCURRENT_READS,
+  ParseQueue,
+} from './parse-queue';
 import { ResumeExtractor, ResumeFileError } from './resume-extractor';
-
-/** Files read at the same time by this process: each is held in memory. */
-export const CONCURRENT_READS = 3;
 
 /** Reads the files of the queue. */
 @Injectable()
@@ -36,8 +38,11 @@ export class ParseWorker extends QueueWorker {
   private async read(
     job: ClaimedJob,
   ): Promise<Record<string, unknown> | undefined> {
+    const started = Date.now();
     try {
-      return await this.extractor.read(Buffer.from(job.file));
+      const content = await this.extractor.read(Buffer.from(job.file));
+      this.queue.tookMs(Date.now() - started);
+      return content;
     } catch (error) {
       if (error instanceof ResumeFileError) {
         // The model's refusal of a request may also be our fault
