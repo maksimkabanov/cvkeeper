@@ -58,10 +58,14 @@ and left out of Swagger.
   workplace must warn the owner before it. What the owner hides is cut from it by `withoutHidden` before the renderer sees
   it: a new part goes into `HIDEABLE_PARTS` and there.
 - The answer is JSON with the document inside, not HTML: opened by its address, a page of a stranger would run on our origin.
-- `SharedPages` keeps made pages in memory by the versions (`updatedAt`) of the link and its profile, and limits how many are made at once, so
-  strangers cannot take the renderer away from users. A closed link must stop working at once: read the link on every
-  request before asking for its page, and let no browser or proxy keep the answer (`no-store`). The privacy policy names
-  `PAGE_KEPT_MS`.
+- `SharedPages` keeps made pages in memory by the versions (`updatedAt`) of the link and its profile. A closed link must
+  stop working at once: read the link on every request and after every wait before answering with its page, and let no
+  browser or proxy keep the answer (`no-store`). The privacy policy names `PAGE_KEPT_MS`.
+- A page that is not made yet waits in `PageQueue`, so strangers cannot take the renderer away from users
+  (`PAGES_AT_ONCE`). The line is in the table `PageTicket`, not in `Job`, as readers have no account: a ticket of the
+  reader's tab holds the place over a reload and a deploy. The process that has the request of the reader makes the page,
+  so nobody waits for a reader who is away, and one who does not come back within `AWAY_MS` loses the place. Every wait
+  must end below the 60 s of the gateway. The SQL is tested in `test/page-queue.e2e-spec.ts`.
 - An admin blocks a user (`User.sharingBlockedAt`), not a link. Every way to show a shared resume must check it on each
   request, and a reader gets the same 404 as for a closed link. The block is also kept under the `limitsId`: ask
   `UsersService.isSharingBlocked`, not the user's row, whether the owner may share.

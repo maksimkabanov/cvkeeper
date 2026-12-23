@@ -18,9 +18,9 @@ The rules behind [`apps/api`](../apps/api/README.md), one by one.
 - **Links to resumes.** A link shows the profile as it was last saved, so a saved edit reaches readers at once, at the
   same address. The address holds 128 random bits. Anyone with it may read, or only
   signed-in users. The phone and the references are left out unless the owner shows them, and what is hidden is cut before
-  the page is made. The page of a version is made once and kept in memory for five minutes, but the link is read on every
-  request, so a closed one stops working at once. A user has at most five links; deleting the profile closes them. An admin can
-  stop a user from sharing: the links open for nobody, as if closed, until the admin allows it again. A new account of the
+  the page is made. The page of a version is made once and kept in memory for five minutes; when many are to be
+  made, readers wait for their turn in the database and are told how long it takes. The link is read on every request, so
+  a closed one stops working at once. A user has at most five links; deleting the profile closes them. An admin can stop a user from sharing: the links open for nobody, as if closed, until the admin allows it again. A new account of the
   email of a deleted one keeps the block, as it does the limits.
 - **Reading a resume file.** A PDF goes to a Claude model, which answers in a fixed JSON format; the result is a draft the
   user checks before saving. Three files in 30 days per user; a failed reading is
