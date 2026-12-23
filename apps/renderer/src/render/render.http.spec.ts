@@ -142,6 +142,23 @@ describe('renderer HTTP', () => {
       .expect(401);
   });
 
+  it('renders a shared page for the key of the api only', async () => {
+    const ask = (authorization: string, extra: object = {}) =>
+      request(server())
+        .post('/api/render/shared')
+        .set('Authorization', authorization)
+        .send({ templateId: 'classic', data: SAMPLE_RESUME, ...extra });
+
+    const response = await ask(KEY).expect(200);
+    expect(response.headers['content-type']).toMatch(/^text\/html/);
+    expect(response.text).toContain('Alex Morgan');
+
+    await ask(`Bearer ${token()}`).expect(401);
+    await ask('').expect(401);
+    await ask(KEY, { editable: true }).expect(400);
+    await ask(KEY, { templateId: 'missing' }).expect(404);
+  });
+
   it('serves the sample resume', async () => {
     const response = await request(server())
       .get('/api/render/sample')

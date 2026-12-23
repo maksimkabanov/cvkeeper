@@ -65,6 +65,26 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   }
   .pg-page { box-shadow: 0 1px 4px rgb(0 0 0 / 0.18); }
 }
+/*
+ * Unpaged, for windows too narrow for a page (\`data-pg-narrow\`): the source
+ * itself, as wide as the window. A template adapts its own columns to it with
+ * \`[data-pg-view='unpaged']\`.
+ */
+html[data-pg-view='unpaged'] {
+  --pg-margin-right: 5mm;
+  --pg-margin-left: 5mm;
+  background: #fff;
+}
+html[data-pg-view='unpaged'] .pg-pages { display: none; }
+html[data-pg-view='unpaged'] .pg-measure {
+  position: static;
+  display: block;
+  width: auto;
+  padding-bottom: var(--pg-margin-bottom);
+  box-shadow: none;
+  visibility: visible;
+  pointer-events: auto;
+}
 @media print {
   @page { size: A4; margin: 0; }
   html { background: #fff; }
