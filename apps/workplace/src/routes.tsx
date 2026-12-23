@@ -25,8 +25,10 @@ export function WorkplaceRoutes({ isAdmin }: { isAdmin: boolean }) {
       <Route path="resumes/:id" element={<ResumeEditorPage />} />
       <Route path="templates" element={<TemplatesPage />} />
       <Route path="account" element={<AccountPage />} />
-      {/* The app starts with the profiles; unknown paths lead there too. For an admin the chunk decides, so that no
-          address of its pages is named here, in what everyone downloads */}
+      {/* The app starts with the profiles */}
+      <Route index element={<Navigate to="/profiles" replace />} />
+      {/* Unknown paths lead there too. For an admin the chunk decides, so that no address of its pages is named here,
+          in what everyone downloads */}
       <Route
         path="*"
         element={

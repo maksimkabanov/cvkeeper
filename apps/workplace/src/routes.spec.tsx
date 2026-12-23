@@ -27,6 +27,10 @@ describe("WorkplaceRoutes", () => {
       expect(render(address, <WorkplaceRoutes isAdmin />)).not.toBe(unknown);
     },
   );
+
+  it("starts with the profiles for an admin too, without waiting for the admin chunk", () => {
+    expect(render("/", <WorkplaceRoutes isAdmin />)).toBe(render("/", <WorkplaceRoutes isAdmin={false} />));
+  });
 });
 
 describe("AdminRoutes", () => {
