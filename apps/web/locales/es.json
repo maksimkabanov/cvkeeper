@@ -8,7 +8,7 @@
     },
     "templates": {
       "title": "Plantillas de currículum",
-      "description": "Tres plantillas de currículum con texto legible en el PDF: Clásica, Destacada y Sencilla. Cambia el color, la foto y el idioma sin tocar el contenido."
+      "description": "Cinco plantillas de currículum con texto legible en el PDF: Clásica, Destacada, Sencilla, Cronológica y Cabecera. Cambia el color, la foto y el idioma sin tocar el contenido."
     },
     "about": {
       "title": "Por qué cvkeeper: un creador de currículums que separa tus datos del diseño",
@@ -133,7 +133,7 @@
     },
     "demo": {
       "title": "Elige el aspecto",
-      "text": "Tres plantillas, tu color y títulos en cinco idiomas. Pruébalo aquí: el texto no cambia.",
+      "text": "Cinco plantillas, tu color y títulos en cinco idiomas. Pruébalo aquí: el texto no cambia.",
       "template": "Plantilla",
       "color": "Color",
       "language": "Idioma",
@@ -171,13 +171,13 @@
     }
   },
   "templates": {
-    "title": "Tres plantillas, los mismos datos",
+    "title": "Cinco plantillas, los mismos datos",
     "intro": "Cámbiala cuando quieras: tu texto sigue en su sitio.",
     "choose": "Color",
     "items": {
       "classic": {
         "name": "Clásica",
-        "text": "Cabecera con foto, títulos con línea y proyectos dentro de cada trabajo. Segura para bancos, grandes empresas y amantes del orden.",
+        "text": "Nombre y contactos centrados, títulos con línea y la empresa antes del puesto. Para bancos, grandes empresas y candidaturas formales.",
         "facts": [
           "Foto, se puede ocultar",
           "Cualquier color de acento",
@@ -186,7 +186,7 @@
       },
       "highlight": {
         "name": "Destacada",
-        "text": "Títulos sobre barras de color, trabajos y proyectos en tarjetas con fondo suave. Fácil de recorrer cuando hay mucha experiencia.",
+        "text": "Nombre grande, títulos y empresas en tu color y mucho espacio. Moderna, sobria y fácil de recorrer.",
         "facts": [
           "Foto, se puede ocultar",
           "Cualquier color de acento",
@@ -195,11 +195,29 @@
       },
       "simple": {
         "name": "Sencilla",
-        "text": "Una sola columna sin foto ni color. Cabe más en cada página y encaja con empresas que piden un currículum sin adornos.",
+        "text": "Una columna compacta sin foto ni color. Es la que más texto admite por página y encaja con empresas que piden un currículum sin adornos.",
         "facts": [
           "Sin foto ni color",
           "La más compacta",
           "Una columna que se lee de arriba abajo"
+        ]
+      },
+      "timeline": {
+        "name": "Cronológica",
+        "text": "Las fechas en su propia columna y los textos al lado. La trayectoria se ve de un vistazo.",
+        "facts": [
+          "Fechas a la izquierda, siempre a la vista",
+          "Foto, se puede ocultar",
+          "Cualquier color de acento"
+        ]
+      },
+      "banner": {
+        "name": "Cabecera",
+        "text": "Una cabecera de color con foto y contactos, y debajo una sola columna sobria. Para países y puestos en los que la foto es habitual.",
+        "facts": [
+          "El color llena la cabecera",
+          "Foto, se puede ocultar",
+          "Cualquier color de acento"
         ]
       }
     },
@@ -313,7 +331,7 @@
         {
           "title": "No es la mejor opción si",
           "items": [
-            "necesitas un diseño propio y único: hay tres plantillas y cuatro fuentes, y no puedes añadir las tuyas",
+            "necesitas un diseño propio y único: hay cinco plantillas y cuatro fuentes, y no puedes añadir las tuyas",
             "quieres que se traduzca el texto: solo se traducen los títulos y las fechas",
             "necesitas un archivo de Word: cvkeeper genera PDF"
           ]
@@ -348,7 +366,7 @@
         },
         {
           "label": "Plantillas",
-          "value": "Destacada, Clásica y Sencilla"
+          "value": "Clásica, Destacada, Sencilla, Cronológica y Cabecera"
         },
         {
           "label": "Foto",

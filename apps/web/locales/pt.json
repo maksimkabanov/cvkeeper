@@ -8,7 +8,7 @@
     },
     "templates": {
       "title": "Modelos de currículo",
-      "description": "Três modelos de currículo com texto legível no PDF: Clássico, Destaque e Simples. Mude a cor, a foto e o idioma sem mexer no conteúdo."
+      "description": "Cinco modelos de currículo com texto legível no PDF: Clássico, Destaque, Simples, Cronológico e Faixa. Mude a cor, a foto e o idioma sem mexer no conteúdo."
     },
     "about": {
       "title": "Por que o cvkeeper: um criador de currículos que separa seus dados do design",
@@ -133,7 +133,7 @@
     },
     "demo": {
       "title": "Escolha o visual",
-      "text": "Três modelos, sua cor e títulos em cinco idiomas. Experimente aqui: o texto não muda.",
+      "text": "Cinco modelos, sua cor e títulos em cinco idiomas. Experimente aqui: o texto não muda.",
       "template": "Modelo",
       "color": "Cor",
       "language": "Idioma",
@@ -171,13 +171,13 @@
     }
   },
   "templates": {
-    "title": "Três modelos, os mesmos dados",
+    "title": "Cinco modelos, os mesmos dados",
     "intro": "Troque quando quiser: seu texto fica onde está.",
     "choose": "Cor",
     "items": {
       "classic": {
         "name": "Clássico",
-        "text": "Uma faixa de cabeçalho com foto, títulos com linha e projetos dentro de seus empregos. Uma escolha segura para bancos, grandes empresas e quem gosta de ordem.",
+        "text": "Nome e contatos centralizados, títulos com linha e a empresa antes do cargo. Para bancos, grandes empresas e candidaturas formais.",
         "facts": [
           "Foto, pode ser ocultada",
           "Qualquer cor de destaque",
@@ -186,7 +186,7 @@
       },
       "highlight": {
         "name": "Destaque",
-        "text": "Títulos em barras coloridas, empregos e projetos em cartões com fundo suave. Fácil de percorrer quando há muita experiência para mostrar.",
+        "text": "Nome grande, títulos e empresas na sua cor e bastante espaço. Moderno, discreto e fácil de percorrer.",
         "facts": [
           "Foto, pode ser ocultada",
           "Qualquer cor de destaque",
@@ -195,11 +195,29 @@
       },
       "simple": {
         "name": "Simples",
-        "text": "Uma única coluna, sem foto nem cor. Cabe mais em uma página e serve para empresas que pedem um currículo sem enfeites.",
+        "text": "Uma coluna compacta, sem foto nem cor. É o que comporta mais texto por página e serve para empresas que pedem um currículo sem enfeites.",
         "facts": [
           "Sem foto, sem cor",
           "O mais compacto",
           "Uma coluna, lida de cima para baixo"
+        ]
+      },
+      "timeline": {
+        "name": "Cronológico",
+        "text": "As datas em uma coluna própria, os textos ao lado. A trajetória fica clara num relance.",
+        "facts": [
+          "Datas à esquerda, sempre à vista",
+          "Foto, pode ser ocultada",
+          "Qualquer cor de destaque"
+        ]
+      },
+      "banner": {
+        "name": "Faixa",
+        "text": "Um cabeçalho colorido com foto e contatos e, abaixo, uma única coluna discreta. Para países e vagas em que a foto é comum.",
+        "facts": [
+          "A cor preenche o cabeçalho",
+          "Foto, pode ser ocultada",
+          "Qualquer cor de destaque"
         ]
       }
     },
@@ -313,7 +331,7 @@
         {
           "title": "Não é a melhor escolha se você",
           "items": [
-            "precisa de um design único: há três modelos e quatro fontes, e não é possível adicionar os seus",
+            "precisa de um design único: há cinco modelos e quatro fontes, e não é possível adicionar os seus",
             "quer o texto traduzido: só os títulos e as datas são",
             "precisa de um arquivo do Word: o cvkeeper gera PDFs"
           ]
@@ -348,7 +366,7 @@
         },
         {
           "label": "Modelos",
-          "value": "Destaque, Clássico e Simples"
+          "value": "Clássico, Destaque, Simples, Cronológico e Faixa"
         },
         {
           "label": "Foto",

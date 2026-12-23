@@ -8,7 +8,7 @@
     },
     "templates": {
       "title": "Modèles de CV",
-      "description": "Trois modèles de CV au texte lisible dans le PDF : Classique, Accent et Simple. Changez la couleur, la photo et la langue sans toucher au contenu."
+      "description": "Cinq modèles de CV au texte lisible dans le PDF : Classique, Accent, Simple, Chronologique et Bandeau. Changez la couleur, la photo et la langue sans toucher au contenu."
     },
     "about": {
       "title": "Pourquoi cvkeeper : un créateur de CV qui sépare vos données de la mise en page",
@@ -133,7 +133,7 @@
     },
     "demo": {
       "title": "Choisissez le style",
-      "text": "Trois modèles, votre couleur et des titres en cinq langues. Essayez ici : le texte ne change pas.",
+      "text": "Cinq modèles, votre couleur et des titres en cinq langues. Essayez ici : le texte ne change pas.",
       "template": "Modèle",
       "color": "Couleur",
       "language": "Langue",
@@ -171,13 +171,13 @@
     }
   },
   "templates": {
-    "title": "Trois modèles, les mêmes données",
+    "title": "Cinq modèles, les mêmes données",
     "intro": "Changez-en quand vous voulez : votre texte ne bouge pas.",
     "choose": "Couleur",
     "items": {
       "classic": {
         "name": "Classique",
-        "text": "Un bandeau d’en-tête avec photo, des titres soulignés et des projets rangés dans leurs postes. Un choix sûr pour les banques, les grandes entreprises et tous ceux qui aiment l’ordre.",
+        "text": "Nom et coordonnées centrés, titres soulignés, l’entreprise avant le poste. Pour les banques, les grandes entreprises et les candidatures formelles.",
         "facts": [
           "Photo, peut être masquée",
           "Couleur d’accent au choix",
@@ -186,7 +186,7 @@
       },
       "highlight": {
         "name": "Accent",
-        "text": "Des titres sur des bandes de couleur, des postes et des projets dans des cartes teintées. Facile à parcourir quand l’expérience est riche.",
+        "text": "Un grand nom, des titres et des entreprises dans votre couleur, une mise en page aérée. Moderne, sobre et facile à parcourir.",
         "facts": [
           "Photo, peut être masquée",
           "Couleur d’accent au choix",
@@ -195,11 +195,29 @@
       },
       "simple": {
         "name": "Simple",
-        "text": "Une seule colonne, sans photo ni couleur. Il fait tenir plus de contenu sur une page et convient aux entreprises qui demandent un CV sans décoration.",
+        "text": "Une colonne dense, sans photo ni couleur. Il fait tenir le plus de texte sur une page et convient aux entreprises qui demandent un CV sans décoration.",
         "facts": [
           "Sans photo ni couleur",
           "Le plus compact",
           "Une colonne, à lire de haut en bas"
+        ]
+      },
+      "timeline": {
+        "name": "Chronologique",
+        "text": "Les dates dans leur propre colonne, les textes à côté. Le parcours se lit d’un coup d’œil.",
+        "facts": [
+          "Dates à gauche, toujours visibles",
+          "Photo, peut être masquée",
+          "Couleur d’accent au choix"
+        ]
+      },
+      "banner": {
+        "name": "Bandeau",
+        "text": "Un en-tête de couleur avec photo et coordonnées, puis une seule colonne sobre. Pour les pays et les métiers où la photo est d’usage.",
+        "facts": [
+          "La couleur remplit l’en-tête",
+          "Photo, peut être masquée",
+          "Couleur d’accent au choix"
         ]
       }
     },
@@ -313,7 +331,7 @@
         {
           "title": "Pas le meilleur choix si vous",
           "items": [
-            "avez besoin d’un design unique : il y a trois modèles et quatre polices, et vous ne pouvez pas ajouter les vôtres",
+            "avez besoin d’un design unique : il y a cinq modèles et quatre polices, et vous ne pouvez pas ajouter les vôtres",
             "voulez faire traduire le texte : seuls les titres et les dates le sont",
             "avez besoin d’un fichier Word : cvkeeper produit des PDF"
           ]
@@ -348,7 +366,7 @@
         },
         {
           "label": "Modèles",
-          "value": "Accent, Classique et Simple"
+          "value": "Classique, Accent, Simple, Chronologique et Bandeau"
         },
         {
           "label": "Photo",
