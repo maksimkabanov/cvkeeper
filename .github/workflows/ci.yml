@@ -16,7 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     services:
-      # For the e2e tests of api only
+      # For the e2e tests of api and auth only
       postgres:
         image: postgres:16-alpine
         env:
@@ -76,6 +76,13 @@ jobs:
       - name: E2E tests of api
         # The queues of resume files and prints against a real Postgres: locks and leases cannot be checked with a stand-in.
         run: pnpm --filter api db:migrate && pnpm --filter api test:e2e
+
+      - name: E2E tests of auth
+        # Requests at the same moment against a real Postgres. A database of its own, made by the migration: both apps
+        # have a table "User".
+        env:
+          DATABASE_URL: postgresql://ci:ci@localhost:5432/ci_auth
+        run: pnpm --filter auth db:migrate && pnpm --filter auth test:e2e
 
       - name: Check the deploy compose file
         # Placeholders only: the real values live in deploy/.env on the server.
