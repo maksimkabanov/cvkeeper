@@ -44,6 +44,13 @@
       "title": "No se ha podido abrir el currículum",
       "text": "Vuelve a intentarlo dentro de un minuto."
     },
+    "pdf": {
+      "download": "Descargar PDF",
+      "making": "Preparando el PDF…",
+      "busy": "Ahora mismo tenemos mucha actividad. Espera, por favor: el PDF se descargará solo.",
+      "limit": "Este currículum ha alcanzado su límite de impresiones de hoy. Vuelve mañana.",
+      "failed": "No se ha podido crear el PDF. Vuelve a intentarlo más tarde."
+    },
     "retry": "Reintentar",
     "report": "¿Hay algún problema con esta página? Envía su dirección a {email}."
   },
@@ -458,7 +465,7 @@
       },
       {
         "question": "¿Puedo compartir el currículum con un enlace en lugar de un archivo?",
-        "answer": "Sí. Elige Compartir al imprimir un perfil o en su menú y envía el enlace. Se abre como una página y muestra el perfil tal como lo guardaste por última vez, así que una corrección no necesita un enlace nuevo. Tú decides si puede abrirlo cualquiera o solo usuarios con sesión iniciada, y si se ven el correo, el teléfono, la foto y las referencias; al principio, el teléfono y las referencias están ocultos. Puedes eliminar un enlace en cualquier momento y tener hasta 5 a la vez. Pedimos a los buscadores que no muestren estas páginas."
+        "answer": "Sí. Elige Compartir al imprimir un perfil o en su menú y envía el enlace. Se abre como una página y muestra el perfil tal como lo guardaste por última vez, así que una corrección no necesita un enlace nuevo. Los lectores pueden descargarlo en PDF, y eso no gasta tus propios PDF. Tú decides si puede abrirlo cualquiera o solo usuarios con sesión iniciada, y si se ven el correo, el teléfono, la foto y las referencias; al principio, el teléfono y las referencias están ocultos. Puedes eliminar un enlace en cualquier momento y tener hasta 5 a la vez. Pedimos a los buscadores que no muestren estas páginas."
       },
       {
         "question": "¿Leerá el PDF un sistema de selección (ATS)?",
