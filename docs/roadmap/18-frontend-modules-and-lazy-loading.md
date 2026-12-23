@@ -1,13 +1,11 @@
 # 18. Frontend modules and lazy loading
 
-The workplace loads almost all pages at once: about 400 KB of JavaScript, gzipped (December 2026). Only the JSON
-editor and the admin pages are loaded lazily.
+Every page of the workplace is a file of its own (`routes.tsx`). What comes before the sign-in form is still about 310 KB
+of JavaScript, gzipped (December 2026).
 
-- The other pages load through `React.lazy` too, with `loadPage` as the admin pages: it reloads a tab left open over a
-  deploy.
 - Code of one audience lives in its own folder (`features/company`, later perhaps `features/recruiting`); shared
   features stay outside. Audience folders do not import each other, enforced by an ESLint rule.
-- **One dictionary at a time in the workplace.** All five are in the main bundle: about 48 KB of its 398 KB (gzip), while
+- **One dictionary at a time in the workplace.** All five are in the main bundle: about 48 KB of its 310 KB (gzip), while
   a user needs one, so about 38 KB are loaded for nothing, and each new language adds about 10 KB. Take the
   language from `openInterface`, load its dictionary with a dynamic `import()` before the first render, and show a way to
   retry when it does not load. The language changes in place, so load the new dictionary before switching to it.

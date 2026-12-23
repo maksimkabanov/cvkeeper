@@ -24,7 +24,7 @@ the numbers of item 20 every day. Then, in this order:
 | [20. Product analytics](roadmap/20-product-analytics.md) | Without it nobody knows how many visitors leave before the sign-up |
 | [28. Editing on the page](roadmap/28-editing-on-the-page.md), the rest | Most people open a link from LinkedIn on a phone |
 | [30. Trying it without an account](roadmap/30-trying-it-without-an-account.md) | If many visit and few sign up |
-| [18. Frontend modules and lazy loading](roadmap/18-frontend-modules-and-lazy-loading.md) | The app loads about 400 KB (gzipped) before the sign-up form shows |
+| [18. Frontend modules and lazy loading](roadmap/18-frontend-modules-and-lazy-loading.md) | The app still loads about 310 KB (gzipped) before the sign-up form shows; the languages are next |
 | [15. Monitoring](roadmap/15-monitoring.md) | Readable errors of the workplace, errors of `web` |
 | [27. Tailoring to a vacancy](roadmap/27-tailoring-to-a-vacancy.md) | The next large feature, and what the paid plan promises |
 
