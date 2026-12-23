@@ -7,7 +7,7 @@ const USER = {
 };
 
 describe('sign-up captcha over HTTP', () => {
-  const { get, post, mailTo } = useAuthApp({
+  const { fake, get, post, mailTo } = useAuthApp({
     env: {
       TURNSTILE_SITE_KEY: 'site-key',
       TURNSTILE_SECRET_KEY: 'secret-key',
@@ -34,10 +34,10 @@ describe('sign-up captcha over HTTP', () => {
     );
     await register({ ...USER, captchaToken: 'forged' }).expect(403);
     expect(mailTo(USER.email)).toHaveLength(0);
+    expect(fake.user.rows).toEqual([]);
   });
 
   it('registers with a valid token', async () => {
-    // 201, not 409: the refused attempts above left no account behind
     fetchMock.mockResolvedValueOnce(Response.json({ success: true }));
     await register({ ...USER, captchaToken: 'valid' }).expect(201);
     expect(mailTo(USER.email)).toHaveLength(1);

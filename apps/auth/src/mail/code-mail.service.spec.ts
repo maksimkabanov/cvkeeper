@@ -1,3 +1,4 @@
+import { Logger } from '@nestjs/common';
 import { reportError } from '@repo/error-reporting';
 import {
   EmailCodePurpose,
@@ -41,6 +42,8 @@ function setup(code: string | null, send: jest.Mock) {
 }
 
 describe('CodeMailService', () => {
+  afterEach(() => jest.restoreAllMocks());
+
   it('emails a freshly issued code to the user', async () => {
     const send = jest.fn().mockResolvedValue(undefined);
     const { service, emailCodes } = setup('123456', send);
@@ -127,9 +130,7 @@ describe('CodeMailService', () => {
         .mockRejectedValueOnce(new Error('Resend down'))
         .mockResolvedValue(undefined);
       const { service } = setup('123456', send);
-      jest
-        .spyOn(service['logger'], 'error')
-        .mockImplementation(() => undefined);
+      jest.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
       const via = () => (send.mock.calls.at(-1) as unknown[])[1];
 
       await service.sendCode(user, EmailCodePurpose.VERIFY_EMAIL, 'en', {
@@ -158,7 +159,7 @@ describe('CodeMailService', () => {
     const send = jest.fn().mockRejectedValue(new Error('SMTP down'));
     const { service } = setup('123456', send);
     const logError = jest
-      .spyOn(service['logger'], 'error')
+      .spyOn(Logger.prototype, 'error')
       .mockImplementation(() => undefined);
 
     await expect(

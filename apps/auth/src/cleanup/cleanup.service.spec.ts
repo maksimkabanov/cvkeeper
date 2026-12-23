@@ -129,17 +129,28 @@ describe('CleanupService', () => {
     });
   });
 
-  it('runs on start and then once a day until shutdown', () => {
+  it('runs on start and then once a day until shutdown', async () => {
     jest.useFakeTimers();
     try {
-      const run = jest.spyOn(service, 'deleteStale').mockResolvedValue();
+      const addExpired = () =>
+        fake.refreshToken.create({ data: { expiresAt: hoursAgo(25) } });
+      const left = () => fake.refreshToken.rows.length;
+
+      await addExpired();
       service.onApplicationBootstrap();
-      expect(run).toHaveBeenCalledTimes(1);
-      jest.advanceTimersByTime(24 * HOUR_MS);
-      expect(run).toHaveBeenCalledTimes(2);
+      await jest.advanceTimersByTimeAsync(0);
+      expect(left()).toBe(0);
+
+      await addExpired();
+      await jest.advanceTimersByTimeAsync(24 * HOUR_MS - 1);
+      expect(left()).toBe(1);
+      await jest.advanceTimersByTimeAsync(1);
+      expect(left()).toBe(0);
+
       service.onModuleDestroy();
-      jest.advanceTimersByTime(24 * HOUR_MS);
-      expect(run).toHaveBeenCalledTimes(2);
+      await addExpired();
+      await jest.advanceTimersByTimeAsync(48 * HOUR_MS);
+      expect(left()).toBe(1);
     } finally {
       jest.useRealTimers();
     }

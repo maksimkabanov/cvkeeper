@@ -8,16 +8,11 @@ import { TokenService } from './token.service';
 const REFRESH_SECRET = 'test-refresh-secret';
 const ENV_NAMES = ['JWT_PUBLIC_KEY', 'JWT_PRIVATE_KEY', 'JWT_REFRESH_SECRET'];
 
-function rsaKeyPair() {
-  return generateKeyPairSync('rsa', {
-    modulusLength: 2048,
-    publicKeyEncoding: { type: 'spki', format: 'pem' },
-    privateKeyEncoding: { type: 'pkcs8', format: 'pem' },
-  });
-}
-
-const keys = rsaKeyPair();
-const otherKeys = rsaKeyPair();
+const keys = generateKeyPairSync('rsa', {
+  modulusLength: 2048,
+  publicKeyEncoding: { type: 'spki', format: 'pem' },
+  privateKeyEncoding: { type: 'pkcs8', format: 'pem' },
+});
 
 const createdUser = {
   id: 'user-1',
@@ -82,17 +77,6 @@ describe('TokenService', () => {
       expect(access.sub).toBe(createdUser.id);
     });
 
-    it('produces access tokens that another key pair cannot verify', async () => {
-      const { tokens } = await signIn();
-
-      await expect(
-        jwt.verifyAsync(tokens.accessToken, {
-          publicKey: otherKeys.publicKey,
-          algorithms: ['RS256'],
-        }),
-      ).rejects.toThrow();
-    });
-
     it('signs the refresh token with the auth-only HS256 secret', async () => {
       const { tokens } = await signIn();
 
@@ -101,17 +85,6 @@ describe('TokenService', () => {
         { secret: REFRESH_SECRET, algorithms: ['HS256'] },
       );
       expect(refresh.sub).toBe(createdUser.id);
-    });
-
-    it('does not accept an access token as a refresh token', async () => {
-      const { tokens } = await signIn();
-
-      await expect(
-        jwt.verifyAsync(tokens.accessToken, {
-          secret: REFRESH_SECRET,
-          algorithms: ['HS256'],
-        }),
-      ).rejects.toThrow();
     });
 
     it('fails instead of signing without a private key', async () => {

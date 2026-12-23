@@ -46,6 +46,13 @@ describe('AccountDeliveryService', () => {
   const answer = (status: number) =>
     Promise.resolve(new Response(null, { status }));
 
+  /** Lets the requests under way end. */
+  const settle = async () => {
+    for (let i = 0; i < 20; i++) {
+      await new Promise((resolve) => setImmediate(resolve));
+    }
+  };
+
   it('orders the deletion with a short-lived token for that user', async () => {
     fetchMock.mockImplementation(() => answer(204));
     await service.deliver('user-1');
@@ -89,17 +96,30 @@ describe('AccountDeliveryService', () => {
     expect(pending()).toEqual(['user-1', 'user-2']);
   });
 
-  it('delivers on start and then every minute', () => {
-    jest.useFakeTimers();
+  it('delivers on start and then every minute until shutdown', async () => {
+    jest.useFakeTimers({ doNotFake: ['nextTick', 'setImmediate'] });
     try {
-      const run = jest.spyOn(service, 'deliverPending').mockResolvedValue();
+      const order = (userId: string) =>
+        fake.accountDeletion.create({ data: { userId } });
+      fetchMock.mockImplementation(() => answer(204));
+
       service.onApplicationBootstrap();
-      expect(run).toHaveBeenCalledTimes(1);
-      jest.advanceTimersByTime(60_000);
-      expect(run).toHaveBeenCalledTimes(2);
+      await settle();
+      expect(pending()).toEqual([]);
+
+      await order('user-3');
+      jest.advanceTimersByTime(59_999);
+      await settle();
+      expect(pending()).toEqual(['user-3']);
+      jest.advanceTimersByTime(1);
+      await settle();
+      expect(pending()).toEqual([]);
+
       service.onModuleDestroy();
-      jest.advanceTimersByTime(60_000);
-      expect(run).toHaveBeenCalledTimes(2);
+      await order('user-4');
+      jest.advanceTimersByTime(120_000);
+      await settle();
+      expect(pending()).toEqual(['user-4']);
     } finally {
       jest.useRealTimers();
     }
