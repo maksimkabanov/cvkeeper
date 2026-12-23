@@ -404,8 +404,6 @@ function createInMemoryPrisma() {
         ),
       findFirst: ({ where }: { where: Partial<ResumeRow> }) =>
         Promise.resolve(resumes.find((row) => matches(row, where)) ?? null),
-      count: ({ where }: { where: Partial<ResumeRow> }) =>
-        Promise.resolve(resumes.filter((row) => matches(row, where)).length),
       update: ({
         where,
         data,
@@ -1273,20 +1271,10 @@ describe('profile-data and resumes HTTP API', () => {
       expect(copy.id).not.toBe(created.id);
     });
 
-    it('keeps profile data a resume shows until the resume is gone', async () => {
+    it('deletes profile data a resume shows', async () => {
       const { body: profile } = await createAs('user-a');
-      const { body: created } = await createResume('user-a', profile.id).expect(
-        201,
-      );
+      await createResume('user-a', profile.id).expect(201);
 
-      await request(app.getHttpServer())
-        .delete(`${PROFILES}/${profile.id}`)
-        .set(asUser('user-a'))
-        .expect(409);
-      await request(app.getHttpServer())
-        .delete(`${RESUMES}/${created.id}`)
-        .set(asUser('user-a'))
-        .expect(200);
       await request(app.getHttpServer())
         .delete(`${PROFILES}/${profile.id}`)
         .set(asUser('user-a'))
