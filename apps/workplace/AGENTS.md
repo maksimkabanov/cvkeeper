@@ -109,8 +109,9 @@ holds only what is easy to break without noticing; how a feature works is in the
 - Templates, their names and settings come only from the renderer's catalog (`GET /api/render/templates`): do not
   hard-code them.
 - `resolveSettings` (`features/resumes/model/settings.ts`) must keep the same precedence as the renderer.
-- `printResume` waits for the print in the queue of `api` and repeats only requests that count nothing: never repeat
-  `POST /api/prints/jobs`, each one counts a PDF of the user's limit.
+- Print only with `usePrints` (`PrintsProvider`): it waits for the print, tells how long (`@repo/api-client/wait-notice`)
+  and remembers it in `sessionStorage`, so a reload goes on with it. It repeats only requests that count nothing: never
+  repeat `POST /api/prints/jobs`, each one counts a PDF of the user's limit.
 - Give files to the user only with `useSaveFile` (`features/downloads`): browsers inside apps, such as the one of LinkedIn,
   ignore a `blob:` download without an error, so there it opens a window with the share menu or the address of the PDF. A
   dialog that can lead to that window passes `closeOnEscape={!handing}`.

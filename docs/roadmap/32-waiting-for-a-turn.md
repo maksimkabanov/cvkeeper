@@ -22,7 +22,5 @@ queue in `api` (`apps/api/AGENTS.md`, Links to resumes) and show the wait (`apps
 
 ## Left, one PR each
 
-2. Printing, `workplace`: it remembers the job and goes on with it after a reload within 15 seconds, and shows the texts
-   above with `secondsLeft` of `GET /api/prints/jobs/:id`. The `api` part is done (`apps/api/AGENTS.md`, Printing).
 3. The import of a file: the time left instead of the place, and no common `QUEUE_MAX`, as a user has one file at a time
    and `SERVICE_READS` limits the day. After this a request without a ticket is not needed either: drop it.
