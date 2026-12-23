@@ -27,7 +27,7 @@ The rules behind [`apps/api`](../apps/api/README.md), one by one.
   user checks before saving. Three files in 30 days per user; a failed reading is
   given back, but at most three files a day reach the model. As an account costs only an email, the whole service also
   sends at most 200 files a day, which bounds the bill whatever the number of accounts.
-- **Queue of files.** An upload is answered at once with its place in the queue; three files are read at a time, so twenty
+- **Queue of files.** An upload is answered at once with the time left; three files are read at a time, so twenty
   people at once all get through and the last waits a minute or two. A worker takes a job with `FOR UPDATE SKIP LOCKED`
   and a lease: two containers of a deploy never read the same file at once, and the file of a crashed one is read again. An answer that
   comes after the lease is over is dropped. The model's failures are tried twice. The file is deleted once it is read,

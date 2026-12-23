@@ -23,7 +23,7 @@ Each rule in detail: [How api behaves](../../docs/api.md).
 | Cursors instead of page numbers | Stable while items are added, fast at any depth | No jump to page N |
 | A language model in the cloud reads resume files | Any layout and language, a fraction of a cent per file | The file leaves the server; a model can misread |
 | A queue in a Postgres table, not Redis or RabbitMQ | Joins the transaction that counts the reading or the print; no other service on a server with 8 GB | Workers poll every 2 seconds; not for thousands of jobs a second |
-| Files wait in the database, not on a disk | Both containers of a deploy see them; deleted with the job | Up to 500 MB there when the queue is full |
+| Files wait in the database, not on a disk | Both containers of a deploy see them; deleted with the job | Up to 1 GB there: 200 files a day of 5 MB |
 | Raw SQL for the summary list | Prisma cannot select parts of a JSON column | One query to maintain by hand |
 
 ## Run and test

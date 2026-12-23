@@ -65,7 +65,7 @@ same events.
 
 **Reading a resume file is a job in a Postgres queue.** A PDF goes to a Claude model, which answers in a fixed JSON
 format; the result is a draft profile the user checks before saving. A reading takes tens of seconds and costs money, so
-an upload is answered at once with its place in the queue, and workers take jobs with `FOR UPDATE SKIP LOCKED` and a
+an upload is answered at once with the time left, and workers take jobs with `FOR UPDATE SKIP LOCKED` and a
 lease: three files are read at a time, two containers of a rolling deploy never read the same file, and a file of a
 crashed worker is read again. The job, the file and the counter of the user's limit (three files in 30 days, a failed reading
 given back, and a cap of 200 files a day for the whole service, as accounts are cheap) share one transaction. The file is deleted once it is read and never gets into the backups. The price is a

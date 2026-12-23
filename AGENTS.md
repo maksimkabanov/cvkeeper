@@ -101,6 +101,16 @@ This repository (`cvkeeper`) is a Turborepo monorepo managed with `pnpm`.
 - The generated Prisma client and DTOs (`src/generated/**`) are committed to git, so builds and CI do not need a database.
 - Each app keeps its app-wide HTTP setup (cookie parser, global `ValidationPipe` with `whitelist` + `forbidNonWhitelisted`, ...) in `src/configure-app.ts`, applied by both `main.ts` and tests. Put new global middleware/pipes there, not in `main.ts`.
 
+### Waiting for a turn
+
+- Work that must wait stands in a queue in the database: never answer "try again later" because a queue is full. Floods are
+  stopped by the limits of a user or an IP address.
+- A person who waits is told only what `nextNotice` of `@repo/api-client/wait-notice` says: nothing at first and in a short
+  wait, then that the service is busy and about how many minutes are left. Never the word "queue", a place in it, seconds
+  or a countdown.
+- A reload goes on with the same place. Whoever closed the page loses it after 15 seconds, but an import of a file goes
+  on: the interface promises that one may leave.
+
 ### Keys and secrets
 
 - Access tokens are signed with **RS256**: only `auth` holds the private key (`JWT_PRIVATE_KEY`) and can issue tokens; every other service gets only the public key (`JWT_PUBLIC_KEY`) and can only verify them. Never give a service other than `auth` the private key or the refresh secret.
