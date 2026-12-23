@@ -31,11 +31,8 @@ download. The page has the cvkeeper logo, which leads to the home page.
 
 ## Left, one PR each
 
-1. `workplace` and `api`: the rest of the links in the interface, in two PRs: the warnings, then the return and the texts.
-   The window with the links and the icon are there (`features/resume-links`, `useResumeLinks`).
-   - The question before saving such a profile, and the warning of find and replace (see Decisions). "Do not ask again"
-     needs a field in `UserPreferences` and `UpdatePreferencesDto`, and a switch on the Account page.
-   - A warning before deleting a profile that has links.
+1. `workplace` and `web`: the rest of the links in the interface. The window with the links, the icon and the warnings
+   are there (`features/resume-links`, `useResumeLinks`).
    - The return to the resume after signing in: "Sign in" of the page `/r/...` (`components/shared-resume.tsx` of `web`)
      leads to the profiles today. Take only an address of the form `/r/<code>` from the query, never any other.
    - Translations, and the texts of the site: the feature is not promised there before this.
