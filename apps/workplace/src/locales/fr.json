@@ -689,6 +689,51 @@
     "titleOf": "Impression : {title}",
     "close": "Fermer"
   },
+  "share": {
+    "action": "Partager",
+    "mark": "Partagé par un lien",
+    "title": "Partager par un lien",
+    "close": "Fermer",
+    "loadFailed": "Impossible de charger vos liens",
+    "intro": "Les lecteurs ouvrent le CV comme une page, sans fichier. Ils voient le profil tel que vous l’avez enregistré pour la dernière fois : chaque enregistrement change donc ce qu’ils voient.",
+    "unsaved": "Vous avez des modifications non enregistrées. Les lecteurs les verront une fois enregistrées.",
+    "blocked": {
+      "title": "Le partage est désactivé pour votre compte",
+      "text": "Vos liens ne s’ouvrent pour personne et vous ne pouvez pas en créer d’autres."
+    },
+    "address": "Adresse",
+    "copy": "Copier",
+    "copied": "Copié",
+    "open": "Ouvrir",
+    "template": "Modèle : {template}",
+    "useLook": "Utiliser le style choisi pour l’impression",
+    "look": "Modèle : {template}, avec les réglages choisis pour l’impression.",
+    "create": "Créer un lien",
+    "createFailed": "Impossible de créer le lien. Réessayez.",
+    "another": "Créer un autre lien",
+    "limit": "Vous avez déjà {limit} liens. Supprimez-en un pour en créer un autre.",
+    "changeFailed": "Impossible de modifier le lien. Réessayez.",
+    "delete": "Supprimer le lien",
+    "deleteText": "L’adresse cessera définitivement de fonctionner. Un nouveau lien en aura une autre.",
+    "access": {
+      "label": "Qui peut l’ouvrir",
+      "ANYONE": {
+        "label": "Toute personne qui a le lien",
+        "hint": "Sans compte"
+      },
+      "SIGNED_IN": {
+        "label": "Utilisateurs connectés uniquement",
+        "hint": "Tout le monde peut s’inscrire : la protection est faible"
+      }
+    },
+    "parts": {
+      "label": "Ce que voient les lecteurs",
+      "email": "E-mail",
+      "phone": "Téléphone",
+      "photo": "Photo",
+      "references": "Références"
+    }
+  },
   "admin": {
     "menu": "Administration",
     "users": {

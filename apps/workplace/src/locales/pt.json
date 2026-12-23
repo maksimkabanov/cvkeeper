@@ -689,6 +689,51 @@
     "titleOf": "Impressão: {title}",
     "close": "Fechar"
   },
+  "share": {
+    "action": "Compartilhar",
+    "mark": "Compartilhado por link",
+    "title": "Compartilhar por um link",
+    "close": "Fechar",
+    "loadFailed": "Não foi possível carregar seus links",
+    "intro": "Os leitores abrem o currículo como uma página, sem arquivo. Eles veem o perfil como você o salvou pela última vez, então cada vez que você salva muda o que eles veem.",
+    "unsaved": "Você tem alterações não salvas. Os leitores as verão quando você salvar.",
+    "blocked": {
+      "title": "O compartilhamento está desativado na sua conta",
+      "text": "Seus links não abrem para ninguém, e você não pode criar outros."
+    },
+    "address": "Endereço",
+    "copy": "Copiar",
+    "copied": "Copiado",
+    "open": "Abrir",
+    "template": "Modelo: {template}",
+    "useLook": "Usar o visual escolhido para imprimir",
+    "look": "Modelo: {template}, com os ajustes que você escolheu para imprimir.",
+    "create": "Criar link",
+    "createFailed": "Não foi possível criar o link. Tente de novo.",
+    "another": "Criar outro link",
+    "limit": "Você já tem {limit} links. Exclua um para criar outro.",
+    "changeFailed": "Não foi possível alterar o link. Tente de novo.",
+    "delete": "Excluir o link",
+    "deleteText": "O endereço vai parar de funcionar para sempre. Um link novo terá outro.",
+    "access": {
+      "label": "Quem pode abrir",
+      "ANYONE": {
+        "label": "Qualquer pessoa com o link",
+        "hint": "Não precisa de conta"
+      },
+      "SIGNED_IN": {
+        "label": "Só usuários conectados",
+        "hint": "Qualquer um pode se cadastrar, então a proteção é fraca"
+      }
+    },
+    "parts": {
+      "label": "O que os leitores veem",
+      "email": "E-mail",
+      "phone": "Telefone",
+      "photo": "Foto",
+      "references": "Referências"
+    }
+  },
   "admin": {
     "menu": "Administração",
     "users": {

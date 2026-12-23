@@ -689,6 +689,51 @@
     "titleOf": "Print: {title}",
     "close": "Close"
   },
+  "share": {
+    "action": "Share",
+    "mark": "Shared by a link",
+    "title": "Share by a link",
+    "close": "Close",
+    "loadFailed": "Could not load your links",
+    "intro": "Readers open the resume as a page, without a file. They see the profile as you last saved it, so every save changes what they see.",
+    "unsaved": "You have unsaved changes. Readers will see them once you save.",
+    "blocked": {
+      "title": "Sharing is turned off for your account",
+      "text": "Your links open for nobody, and you cannot make new ones."
+    },
+    "address": "Address",
+    "copy": "Copy",
+    "copied": "Copied",
+    "open": "Open",
+    "template": "Template: {template}",
+    "useLook": "Use the look chosen for printing",
+    "look": "Template: {template}, with the settings you chose for printing.",
+    "create": "Create a link",
+    "createFailed": "Could not create the link. Please try again.",
+    "another": "Create another link",
+    "limit": "You already have {limit} links. Delete one to make another.",
+    "changeFailed": "Could not change the link. Please try again.",
+    "delete": "Delete the link",
+    "deleteText": "The address will stop working for good. A new link will have another one.",
+    "access": {
+      "label": "Who can open it",
+      "ANYONE": {
+        "label": "Anyone with the link",
+        "hint": "No account needed"
+      },
+      "SIGNED_IN": {
+        "label": "Signed-in users only",
+        "hint": "Anyone can sign up, so this is weak protection"
+      }
+    },
+    "parts": {
+      "label": "What readers see",
+      "email": "Email",
+      "phone": "Phone",
+      "photo": "Photo",
+      "references": "References"
+    }
+  },
   "admin": {
     "menu": "Admin",
     "users": {
