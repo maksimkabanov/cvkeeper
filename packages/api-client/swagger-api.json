@@ -965,6 +965,99 @@
         ]
       }
     },
+    "/api/shared-resumes/{code}/pdf": {
+      "post": {
+        "description": "Answers within 5 seconds: the PDF can be downloaded, or the time left. A resume that did not change is printed once for all readers.",
+        "operationId": "SharedResumesController_preparePdf",
+        "parameters": [
+          {
+            "name": "code",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharedPdfDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Open to signed-in users only"
+          },
+          "403": {
+            "description": "Too many new PDFs of this resume today",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharedPdfLimitDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such link, or it is closed"
+          },
+          "429": {
+            "description": "Too many requests from this IP"
+          },
+          "503": {
+            "description": "The PDF cannot be made now"
+          }
+        },
+        "summary": "Have the PDF of a shared resume made",
+        "tags": [
+          "shared-resumes"
+        ]
+      },
+      "get": {
+        "operationId": "SharedResumesController_pdf",
+        "parameters": [
+          {
+            "name": "code",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The PDF, as an attachment named after the person",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Open to signed-in users only"
+          },
+          "404": {
+            "description": "No such link, or no PDF yet"
+          },
+          "429": {
+            "description": "Too many requests from this IP"
+          }
+        },
+        "summary": "The PDF of a shared resume, once it is made",
+        "tags": [
+          "shared-resumes"
+        ]
+      }
+    },
     "/api/prints": {
       "get": {
         "operationId": "PrintsController_allowance",
@@ -2120,7 +2213,8 @@
               "links",
               "parses",
               "parseAttempts",
-              "prints"
+              "prints",
+              "sharedPrints"
             ]
           },
           "limit": {
@@ -2983,6 +3077,44 @@
             "description": "The page is not made yet: about how many seconds are left. Ask again at once with the same ticket; the place is lost 15 seconds later"
           }
         }
+      },
+      "SharedPdfDto": {
+        "type": "object",
+        "properties": {
+          "ready": {
+            "type": "boolean"
+          },
+          "waitSeconds": {
+            "type": "number",
+            "description": "It is not made yet: about how many seconds are left. Ask again at once"
+          }
+        },
+        "required": [
+          "ready"
+        ]
+      },
+      "SharedPdfLimitDto": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "number",
+            "example": 403
+          },
+          "message": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string",
+            "enum": [
+              "PDF_LIMIT_REACHED"
+            ]
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "code"
+        ]
       },
       "PrintAllowanceDto": {
         "type": "object",
