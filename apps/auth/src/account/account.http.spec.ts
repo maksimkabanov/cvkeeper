@@ -87,7 +87,10 @@ describe('POST /api/auth/delete-account', () => {
     const user = await signedIn('careful@example.com');
     await user.post('delete-account', { password: 'not-it' }).expect(403);
 
-    expect(fake.user.rows.some((row) => row.id === user.id)).toBe(true);
+    expect(fake.user.rows.find((row) => row.id === user.id)).toMatchObject({
+      email: 'careful@example.com',
+      deletedAt: null,
+    });
     expect(deliver).not.toHaveBeenCalled();
   });
 

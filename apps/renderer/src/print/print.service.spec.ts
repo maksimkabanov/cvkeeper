@@ -15,6 +15,8 @@ jest.setTimeout(60_000);
 const pdfPages = (pdf: Buffer) =>
   pdf.toString('latin1').match(/\/Type\s*\/Page(?!s)/g)?.length ?? 0;
 
+const TEMPLATE_IDS = new TemplateLibrary().list().map(({ meta }) => meta.id);
+
 describe('PrintService', () => {
   const browser = new PrintBrowser();
   const service = new PrintService(
@@ -24,7 +26,7 @@ describe('PrintService', () => {
 
   afterAll(() => browser.onModuleDestroy());
 
-  it.each(['classic', 'highlight', 'simple'])(
+  it.each(TEMPLATE_IDS)(
     'prints the sample resume with "%s" on the pages of the preview',
     async (templateId) => {
       const printed = await service.print({
@@ -42,7 +44,7 @@ describe('PrintService', () => {
     },
   );
 
-  it.each(['classic', 'highlight', 'simple'])(
+  it.each(TEMPLATE_IDS)(
     'splits a paragraph longer than a page between its lines with "%s"',
     async (templateId) => {
       const words = Array.from({ length: 1500 }, (_, i) => `word${i}`);
