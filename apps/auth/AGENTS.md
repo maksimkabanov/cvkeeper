@@ -24,6 +24,10 @@ lifetimes are constants next to the code that applies them (`token-lifetimes.ts`
 - Refresh tokens are issued and verified only here, with `getJwtRefreshSecret()`; their strategy and guard do not belong
   in `@repo/common-auth`.
 - A refresh token works once: it is revoked with a conditional update, so of two parallel requests one gets a new pair.
+- Whatever starts a session, ends all of them, issues a code or changes the email or password locks the `User` row first
+  in its transaction (`lockActiveUser`) and refuses when what the request proved no longer holds (`lockUnchangedUser`):
+  a check before the transaction misses a parallel change. After a change pass `createSession` the row it returned.
+  Tested in `test/session-end.e2e-spec.ts`.
 - "Remember me" is stored with the refresh token and carried over whenever a session is renewed.
 
 ## Accounts
