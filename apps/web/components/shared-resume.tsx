@@ -4,8 +4,12 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import axios from "axios";
 import { installRefreshOnUnauthorized } from "@repo/api-client/refresh-on-unauthorized";
-import { openSharedResume } from "@repo/api-client/shared-resume";
+import {
+  openSharedResume,
+  sharedPdfAddress,
+} from "@repo/api-client/shared-resume";
 import type { WaitNotice } from "@repo/api-client/wait-notice";
+import { Download, LoaderCircle } from "lucide-react";
 import { buttonClass } from "./button-link";
 
 /** Height of one A4 page at 96 dpi: the frame's size until the page says its own. */
@@ -23,6 +27,9 @@ const PROBLEM_OF_STATUS: Record<number, Problem> = {
   404: "missing",
 };
 
+const statusOf = (error: unknown) =>
+  axios.isAxiosError(error) ? error.response?.status : undefined;
+
 /** The code of the link, which only the address of the page has. */
 const codeOfAddress = () => /^\/r\/([^/]+)/.exec(location.pathname)?.[1];
 
@@ -35,8 +42,7 @@ async function load(
   try {
     return { html: await openSharedResume(code, { client, signal, onNotice }) };
   } catch (error) {
-    const status = axios.isAxiosError(error) ? error.response?.status : 0;
-    return PROBLEM_OF_STATUS[status ?? 0] ?? "failed";
+    return PROBLEM_OF_STATUS[statusOf(error) ?? 0] ?? "failed";
   }
 }
 
@@ -47,9 +53,15 @@ type Texts = Record<Problem, { title: string; text: string }> & {
   underMinute: string;
   minutes: string;
   retry: string;
+  pdf: Record<"download" | "making" | "busy" | "limit" | "failed", string>;
   signInButton: string;
   home: string;
 };
+
+const timeLeft = (texts: Texts, minutes: number) =>
+  minutes === 0
+    ? texts.underMinute
+    : texts.minutes.replace("{minutes}", String(minutes));
 
 export function SharedResume({
   texts,
@@ -97,18 +109,19 @@ export function SharedResume({
         ) : (
           <>
             <p className="text-lg">{texts.busy}</p>
-            <p className="mt-3">
-              {notice === 0
-                ? texts.underMinute
-                : texts.minutes.replace("{minutes}", String(notice))}
-            </p>
+            <p className="mt-3">{timeLeft(texts, notice)}</p>
           </>
         )}
       </div>
     );
   }
   if (typeof state === "object") {
-    return <Frame html={state.html} title={texts.title} />;
+    return (
+      <>
+        <PdfButton texts={texts} onClosed={setState} />
+        <Frame html={state.html} title={texts.title} />
+      </>
+    );
   }
   const { title, text } = texts[state];
   return (
@@ -143,6 +156,77 @@ export function SharedResume({
           {texts.home}
         </Link>
       )}
+    </div>
+  );
+}
+
+/** Has the PDF made, which may take a while, and downloads it. */
+function PdfButton({
+  texts,
+  onClosed,
+}: {
+  texts: Texts;
+  /** The link was closed, or the session is over. */
+  onClosed: (problem: Problem) => void;
+}) {
+  const [making, setMaking] = useState(false);
+  const [notice, setNotice] = useState<WaitNotice>();
+  const [refusal, setRefusal] = useState<"limit" | "failed">();
+  const left = useRef<AbortController>(undefined);
+  useEffect(() => () => left.current?.abort(), []);
+
+  const download = async () => {
+    const code = codeOfAddress();
+    if (!code) return;
+    const { signal } = (left.current = new AbortController());
+    setMaking(true);
+    setNotice(undefined);
+    setRefusal(undefined);
+    try {
+      const address = await sharedPdfAddress(code, {
+        client,
+        signal,
+        onNotice: setNotice,
+      });
+      // Its own address, as browsers inside apps ignore `blob:` downloads
+      const link = document.createElement("a");
+      link.href = address;
+      link.download = "";
+      link.click();
+    } catch (error) {
+      if (signal.aborted) return;
+      const status = statusOf(error) ?? 0;
+      const problem = PROBLEM_OF_STATUS[status];
+      if (problem) onClosed(problem);
+      else setRefusal(status === 403 ? "limit" : "failed");
+    }
+    setMaking(false);
+  };
+
+  const Icon = making ? LoaderCircle : Download;
+  return (
+    <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 px-4 py-4 print:hidden">
+      <button
+        type="button"
+        onClick={() => void download()}
+        disabled={making}
+        className={buttonClass(
+          "outline",
+          "cursor-pointer disabled:cursor-default disabled:opacity-70",
+        )}
+      >
+        <Icon
+          aria-hidden
+          className={making ? "size-5 animate-spin" : "size-5"}
+        />
+        {making ? texts.pdf.making : texts.pdf.download}
+      </button>
+      <p role="status" className="text-center text-sm text-muted-foreground empty:hidden">
+        {refusal && texts.pdf[refusal]}
+        {making &&
+          notice !== undefined &&
+          `${texts.pdf.busy} ${timeLeft(texts, notice)}`}
+      </p>
     </div>
   );
 }
