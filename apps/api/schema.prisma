@@ -23,9 +23,9 @@ generator prismaClassGenerator {
 /// account by up to 15 minutes, and `deletedAt` keeps it from storing data.
 model User {
   /// The id issued by the auth service.
-  id        String    @id
-  createdAt DateTime  @default(now())
-  deletedAt DateTime?
+  id               String    @id
+  createdAt        DateTime  @default(now())
+  deletedAt        DateTime?
   /// When an admin stopped the user from sharing resumes: their links open for
   /// nobody and new ones are refused.
   sharingBlockedAt DateTime?
@@ -40,14 +40,16 @@ model User {
 /// How the user likes the workplace, the same on every device. One row per
 /// user, made by their first choice; a part not chosen yet is empty.
 model UserPreferences {
-  userId      String   @id
+  userId           String   @id
   /// Sort and group of the profile list, see ProfileListPreferencesDto.
-  profileList Json?    @db.JsonB
+  profileList      Json?    @db.JsonB
   /// Template and settings of the last print, see PrintPreferencesDto.
-  print       Json?    @db.JsonB
+  print            Json?    @db.JsonB
   /// Of the interface, one of RESUME_LANGUAGES. Empty until the user picks one: a guess is not stored.
-  language    String?
-  updatedAt   DateTime @updatedAt
+  language         String?
+  /// Whether to ask before a change that readers of a shared resume see. Empty until the user chooses: then we ask.
+  warnAboutReaders Boolean?
+  updatedAt        DateTime @updatedAt
 
   user User @relation(fields: [userId], references: [id], onDelete: Restrict)
 }
@@ -79,7 +81,7 @@ model ProfileData {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
-  createdBy User     @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  createdBy User         @relation(fields: [createdById], references: [id], onDelete: Restrict)
   resumes   Resume[]
   links     ResumeLink[]
 
@@ -136,8 +138,8 @@ model ResumeLink {
   createdAt     DateTime   @default(now())
   updatedAt     DateTime   @updatedAt
 
-  createdBy   User        @relation(fields: [createdById], references: [id], onDelete: Restrict)
-  profileData ProfileData @relation(fields: [profileDataId], references: [id], onDelete: Cascade)
+  createdBy   User         @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  profileData ProfileData  @relation(fields: [profileDataId], references: [id], onDelete: Cascade)
   tickets     PageTicket[]
 
   /// Lists are paged newest first: `updatedAt desc, id desc` of one user.

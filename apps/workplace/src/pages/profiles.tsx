@@ -187,7 +187,7 @@ export function ProfilesPage() {
   const { offerPlans } = usePlanOffer();
   const { list, arrangement, arrange, rearranged } = useArrangedProfiles();
   const print = useProfilePrint();
-  const { share, reload: reloadLinks } = useResumeLinks();
+  const { share, latestLinks, reload: reloadLinks } = useResumeLinks();
   const profiles = list.items;
   // Only a failed first page replaces the list; a later one fails at its end.
   const failed = list.failed && profiles === undefined;
@@ -297,11 +297,17 @@ export function ProfilesPage() {
     }
   };
 
-  const onDelete = (profile: ProfileDataSummary) => {
+  const onDelete = async (profile: ProfileDataSummary) => {
+    const { items: links } = await latestLinks();
     modals.openConfirmModal({
       title: tr("profiles.deleteTitle"),
       children: (
-        <Text size="sm">{tr("profiles.deleteText", { title: profile.title })}</Text>
+        <Stack gap="sm">
+          <Text size="sm">{tr("profiles.deleteText", { title: profile.title })}</Text>
+          {links.some(({ profileDataId }) => profileDataId === profile.id) && (
+            <Alert color="yellow">{tr("share.deleteProfile")}</Alert>
+          )}
+        </Stack>
       ),
       labels: { confirm: tr("profiles.delete"), cancel: tr("profiles.cancel") },
       confirmProps: { color: "red" },
@@ -365,7 +371,7 @@ export function ProfilesPage() {
       onRename={() => void onRename(profile)}
       onDuplicate={() => void onDuplicate(profile)}
       onExport={() => void onExport(profile)}
-      onDelete={() => onDelete(profile)}
+      onDelete={() => void onDelete(profile)}
     />
   );
   const { group } = arrangement;

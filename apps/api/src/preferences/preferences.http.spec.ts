@@ -26,6 +26,7 @@ type Row = {
   profileList?: object;
   print?: object;
   language?: string;
+  warnAboutReaders?: boolean;
 };
 
 describe('/api/preferences', () => {
@@ -107,6 +108,7 @@ describe('/api/preferences', () => {
       profileList: null,
       print: null,
       language: null,
+      warnAboutReaders: null,
     });
   });
 
@@ -117,6 +119,7 @@ describe('/api/preferences', () => {
       profileList,
       print,
       language: null,
+      warnAboutReaders: null,
     });
   });
 
@@ -127,6 +130,7 @@ describe('/api/preferences', () => {
       profileList: { sort: 'title_asc' },
       print,
       language: null,
+      warnAboutReaders: null,
     });
   });
 
@@ -137,8 +141,21 @@ describe('/api/preferences', () => {
       profileList: null,
       print,
       language: 'ru',
+      warnAboutReaders: null,
     });
   });
+
+  it.each([false, true])(
+    'keeps the choice to be asked about readers: %s',
+    async (warnAboutReaders) => {
+      await change('user-a', { warnAboutReaders }).expect(204);
+      await change('user-a', { print }).expect(204);
+      expect((await read('user-a')).body).toMatchObject({
+        print,
+        warnAboutReaders,
+      });
+    },
+  );
 
   it('keeps users apart', async () => {
     await change('user-a', { profileList }).expect(204);
@@ -146,6 +163,7 @@ describe('/api/preferences', () => {
       profileList: null,
       print: null,
       language: null,
+      warnAboutReaders: null,
     });
   });
 
@@ -180,6 +198,7 @@ describe('/api/preferences', () => {
     ],
     ['a language we do not have', { language: 'de' }],
     ['null for the language', { language: null }],
+    ['a text for a yes or no', { warnAboutReaders: 'false' }],
     ['a wrong colour', { print: { settings: { accentColor: 'red' } } }],
   ])('refuses %s', async (_name, body) => {
     await change('user-a', body).expect(400);
