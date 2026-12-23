@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { acceptedLanguages, languageCookie, preferredLocale } from "./choice";
+import { acceptedLanguages, preferredLocale } from "./choice";
 
 describe("acceptedLanguages", () => {
   it("puts the most wanted language first", () => {
@@ -20,25 +20,11 @@ describe("acceptedLanguages", () => {
 });
 
 describe("preferredLocale", () => {
-  it("takes the choice over the browser", () => {
-    expect(preferredLocale("en", ["ru"])).toBe("en");
+  it.each([
+    ["the first language we have", ["de-DE", "pt-PT", "en"], "pt"],
+    ["a language in any case of letters", ["RU-ru"], "ru"],
+    ["English without a language we have", ["de", "*"], "en"],
+  ])("takes %s", (_, languages, locale) => {
+    expect(preferredLocale(languages)).toBe(locale);
   });
-
-  it("takes the first language of the browser we have", () => {
-    expect(preferredLocale(undefined, ["de-DE", "pt-PT", "en"])).toBe("pt");
-  });
-
-  it("ignores a choice we do not know", () => {
-    expect(preferredLocale("de", ["RU-ru"])).toBe("ru");
-  });
-
-  it("falls back to English", () => {
-    expect(preferredLocale(undefined, ["de", "*"])).toBe("en");
-  });
-});
-
-it("remembers a choice for a year on the whole site", () => {
-  expect(languageCookie("ru")).toBe(
-    "LANGUAGE=ru; Path=/; Max-Age=31536000; SameSite=Lax",
-  );
 });

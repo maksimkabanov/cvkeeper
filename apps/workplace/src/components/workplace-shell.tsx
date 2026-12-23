@@ -14,6 +14,7 @@ import { useTranslation } from "@repo/i18n";
 import { APP_VERSION } from "../app-version";
 import { FeedbackButton } from "../features/feedback/feedback-button";
 import { mayLeave } from "../features/unsaved/ask-to-leave";
+import { homeAddress } from "../language";
 
 /**
  * Downloaded and rendered only for an admin, so it never flashes for the others.
@@ -105,7 +106,7 @@ function AccountLink({
 }
 
 function WorkplaceLayout({ children }: WorkplaceShellProps) {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const { isAdmin } = useAuth();
 
   const navItems = [
@@ -126,7 +127,7 @@ function WorkplaceLayout({ children }: WorkplaceShellProps) {
       <aside className="border-b border-border/60 bg-muted/20 md:sticky md:top-0 md:flex md:h-screen md:w-56 md:shrink-0 md:flex-col md:overflow-y-auto md:border-b-0 md:border-r">
         <div className="flex h-14 shrink-0 items-center gap-2 border-b border-border/40 px-4 md:h-16">
           <a
-            href="/"
+            href={homeAddress(locale)}
             className="flex items-center gap-2 rounded-sm transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <FileText className="size-5 text-primary" />
