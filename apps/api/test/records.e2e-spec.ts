@@ -38,22 +38,6 @@ describe('records of a user (e2e)', () => {
 
   const addProfile = (owner = userId) =>
     profiles.create(owner, { title: 'CV', content: {} });
-  /**
-   * A row of the table "Resume", which no code uses any more. It stays for one
-   * release, as the previous one still reads it during the deploy.
-   */
-  const addResume = async (owner = userId) => {
-    const { id } = await addProfile(owner);
-    await prisma.$executeRaw`
-      INSERT INTO "Resume" ("id", "title", "profileDataId", "templateId", "createdById", "updatedAt")
-      VALUES (${`resume-of-${id}`}, 'Resume', ${id}, 'classic', ${owner}, now())`;
-    return id;
-  };
-  const countResumes = async (owner: string) => {
-    const [{ count }] = await prisma.$queryRaw<[{ count: number }]>`
-      SELECT count(*)::int AS count FROM "Resume" WHERE "createdById" = ${owner}`;
-    return count;
-  };
 
   const addLink = async (owner = userId) => {
     const { id } = await addProfile(owner);
@@ -132,19 +116,6 @@ describe('records of a user (e2e)', () => {
         expect(error).toBeInstanceOf(ConflictException);
       }
       await expect(profiles.findOne(id, userId)).resolves.toEqual(saved[0]);
-    });
-
-    it('deletes a profile with its resumes and no others', async () => {
-      const id = await addResume();
-      const other = await addResume();
-
-      await profiles.remove(id, userId);
-
-      await expect(profiles.findOne(id, userId)).rejects.toThrow(
-        NotFoundException,
-      );
-      await expect(profiles.findOne(other, userId)).resolves.toBeDefined();
-      await expect(countResumes(userId)).resolves.toBe(1);
     });
 
     it('takes no cursor of a list in another order', async () => {
@@ -366,7 +337,6 @@ describe('records of a user (e2e)', () => {
     it('deletes what the user owns but the used limits, and nothing of others', async () => {
       const other = `${userId}-other`;
       for (const owner of [userId, other]) {
-        await addResume(owner);
         await addLink(owner);
         await prisma.job.create({
           data: {
@@ -389,7 +359,6 @@ describe('records of a user (e2e)', () => {
         });
       }
       const left = async (owner: string) => ({
-        resumes: await countResumes(owner),
         profiles: await prisma.profileData.count({
           where: { createdById: owner },
         }),
@@ -407,7 +376,6 @@ describe('records of a user (e2e)', () => {
       await users.deleteUserData(userId);
 
       await expect(left(userId)).resolves.toEqual({
-        resumes: 0,
         profiles: 0,
         links: 0,
         jobs: 0,
@@ -415,8 +383,7 @@ describe('records of a user (e2e)', () => {
         counters: 1,
       });
       await expect(left(other)).resolves.toEqual({
-        resumes: 1,
-        profiles: 2,
+        profiles: 1,
         links: 1,
         jobs: 1,
         preferences: 1,
