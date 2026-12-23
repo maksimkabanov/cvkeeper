@@ -1,4 +1,9 @@
-import { formatDuration, formatRange, totalMonths } from './dates';
+import {
+  formatDuration,
+  formatPeriodLength,
+  formatRange,
+  totalMonths,
+} from './dates';
 import { networkIcon } from './icons';
 import { LABELS, type Labels } from './labels';
 import type { RenderSettings, ResumeSection } from './settings';
@@ -272,6 +277,17 @@ export function buildView(
   const basics: Data = isRecord(resume.basics) ? resume.basics : {};
   const location: Data = isRecord(basics.location) ? basics.location : {};
 
+  /** Dates of a job or a separate project, with their length when it is asked for. */
+  const period = ({ startDate, endDate }: Data): string | null => {
+    const dates = formatRange(startDate, endDate, language);
+    const length =
+      settings.showDuration &&
+      formatPeriodLength(startDate, endDate, language, now);
+    if (!dates || !length) return dates;
+    // In a narrow column the length takes the next line whole.
+    return `${dates} · ${length.replaceAll(' ', '\u00a0')}`;
+  };
+
   /**
    * A project; `employer` is the name of the work entry it is nested in,
    * whose repetition as the project's entity is left out.
@@ -286,7 +302,7 @@ export function buildView(
       name: text(item.name),
       description: text(item.description),
       ...link(item.url),
-      dates: formatRange(item.startDate, item.endDate, language),
+      dates: period(item),
       roles,
       entity,
       type,
@@ -311,7 +327,7 @@ export function buildView(
       ...link(item.url),
       location: text(item.location),
       description: text(item.description),
-      dates: formatRange(item.startDate, item.endDate, language),
+      dates: period(item),
       summary: text(item.summary),
       highlights: textItems(entry, 'highlights'),
       keywords: textItems(entry, 'keywords'),

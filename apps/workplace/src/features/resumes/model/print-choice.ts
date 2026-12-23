@@ -10,7 +10,7 @@ import {
 export type PrintChoice = { templateId?: string; settings: ResumeSettings };
 
 const HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
-const FLAGS = ["showPhoto", "showSkillLevel", "smartPageBreaks"] as const;
+const FLAGS = ["showPhoto", "showSkillLevel", "showDuration", "smartPageBreaks"] as const;
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);

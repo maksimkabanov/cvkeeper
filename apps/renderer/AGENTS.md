@@ -30,7 +30,7 @@ Repository-wide rules are in the root `AGENTS.md`.
   only http(s)/mailto/tel links and https or PNG/JPEG `data:` photos. It also names the country of
   `basics.location.countryCode` in the resume language and makes a `tel:` link of the phone.
 - `src/render/settings.ts`: a setting the template does not offer in its `meta.json` gets the base default, whatever was
-  requested; `showSkillLevel`, `smartPageBreaks`, `font`, `sectionOrder` and `language` apply to every template.
+  requested; `showSkillLevel`, `showDuration`, `smartPageBreaks`, `font`, `sectionOrder` and `language` apply to every template.
 - `RenderService` inlines the CSS of the chosen font, `PAGE_CSS` and the browser script of `@repo/resume-paginator`, the
   accent colour as `--accent`, a CSP that allows no requests other than fonts and the photo, and the filled template
   inside `.pg-page.pg-measure > .pg-body`. The script then copies it onto pages and posts
@@ -113,6 +113,10 @@ Repository-wide rules are in the root `AGENTS.md`.
   parser a hidden link is lost. Entries show it on a line of its own (the `link` partial, `.cv-link`). Skill levels
   follow the name in brackets, `Frontend (Expert)`, as language fluency does, only with the `showSkillLevel` setting
   (off by default).
+- With the `showDuration` setting (off by default) the dates of jobs and separate projects are followed by their length,
+  `Apr 2021 - Mar 2023 · 2 years`. It is part of the `dates` text, after the dates, so parsers read them as before. A period
+  with a date known only by its year gets none: `2020 - 2021` may be two months or two years. Projects
+  nested in a job show no dates, so no length either.
 - Templates are read by applicant tracking systems from the PDF's text, so whatever a parser needs must be text in
   the page, not CSS: tags (skills, technologies, courses, languages) have a real comma in a `.cv-sep` span after
   every tag but the last. With pills the pill is the inner `.cv-tag-text` and the comma stays visible after it, since

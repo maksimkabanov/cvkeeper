@@ -81,6 +81,7 @@ export type SettingKey = keyof ResumeSettings;
 /** Settings every template takes, whether it lists them or not. */
 const UNIVERSAL: SettingKey[] = [
   "showSkillLevel",
+  "showDuration",
   "smartPageBreaks",
   "font",
   "sectionOrder",
@@ -93,6 +94,7 @@ const BASE_DEFAULTS = {
   accentColor: "#1f2937",
   showPhoto: false,
   showSkillLevel: false,
+  showDuration: false,
   smartPageBreaks: true,
 } as const;
 const DEFAULT_FONT: ResumeFont = "arial";
@@ -131,6 +133,7 @@ export function resolveSettings(
     accentColor: pick("accentColor"),
     showPhoto: pick("showPhoto"),
     showSkillLevel: pick("showSkillLevel"),
+    showDuration: pick("showDuration"),
     smartPageBreaks: pick("smartPageBreaks"),
     font: own.font ?? DEFAULT_FONT,
     sectionOrder: [...new Set([...(own.sectionOrder ?? []), ...RESUME_SECTIONS])],

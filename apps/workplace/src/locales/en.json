@@ -601,6 +601,8 @@
     "showPhoto": "Show photo",
     "showSkillLevel": "Show skill levels",
     "showSkillLevelHint": "For example, Frontend (Expert)",
+    "showDuration": "Show how long jobs and separate projects lasted",
+    "showDurationHint": "For example, Apr 2021 - Mar 2023 · 2 years. Needs dates with months",
     "smartPageBreaks": "Smart page breaks",
     "smartPageBreaksHint": "Paragraphs, jobs and headings are not split between pages. Turn off to let the text simply run on to the next page",
     "sectionOrder": "Order of sections",

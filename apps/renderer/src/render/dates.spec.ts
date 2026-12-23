@@ -1,6 +1,7 @@
 import {
   formatDate,
   formatDuration,
+  formatPeriodLength,
   formatRange,
   parseDate,
   totalMonths,
@@ -58,6 +59,24 @@ describe('dates', () => {
   ])('adds up experience, counting %s', (_name, periods, expected) => {
     const now = new Date(Date.UTC(2026, 11, 12));
     expect(totalMonths(periods, now)).toBe(expected);
+  });
+
+  it.each([
+    ['2021-04', '2023-06', '2 years 3 months'],
+    ['2026-08', '2026-08', '1 month'],
+    // Without an end it runs to the current month.
+    ['2026-01', undefined, '1 year'],
+    // Time still ahead is not counted.
+    ['2026-07', '2027-12', '6 months'],
+    ['2027-01', '2027-12', null],
+    // Known only by the year, or not a period.
+    ['2020-05', '2021', null],
+    ['2020', '2021-05', null],
+    [undefined, '2021-05', null],
+    ['2023-06', '2021-04', null],
+  ])('gives the length from %s to %s as %s', (start, end, length) => {
+    const now = new Date(Date.UTC(2026, 11, 12));
+    expect(formatPeriodLength(start, end, 'en', now)).toBe(length);
   });
 
   it.each([

@@ -83,6 +83,12 @@ export function TemplateSettings({
         onChange={(event) => onChange("showSkillLevel", event.currentTarget.checked)}
       />
       <Switch
+        label={tr("resumeEditor.showDuration")}
+        description={tr("resumeEditor.showDurationHint")}
+        checked={shown.showDuration}
+        onChange={(event) => onChange("showDuration", event.currentTarget.checked)}
+      />
+      <Switch
         label={tr("resumeEditor.smartPageBreaks")}
         description={tr("resumeEditor.smartPageBreaksHint")}
         checked={shown.smartPageBreaks}
