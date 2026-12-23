@@ -51,7 +51,7 @@ describe('CodeMailService', () => {
     await service.sendCode(user, EmailCodePurpose.VERIFY_EMAIL, 'en');
 
     expect(emailCodes.issue).toHaveBeenCalledWith(
-      user.id,
+      user,
       EmailCodePurpose.VERIFY_EMAIL,
       { sentVia: 'RESEND' },
     );

@@ -251,8 +251,16 @@ export function createFakePrisma() {
       fixedAt: null,
       ...data,
     })),
-    /** The array form; the fake applies each query as it is built. */
-    $transaction: (queries: Promise<unknown>[]) => Promise.all(queries),
+    /**
+     * Neither form isolates or rolls back: the array applies each query as it
+     * is built, the function gets the fake itself.
+     */
+    $transaction: (
+      work: Promise<unknown>[] | ((tx: unknown) => Promise<unknown>),
+    ): Promise<unknown> =>
+      typeof work === 'function' ? work(fake) : Promise.all(work),
+    /** Only row locks are sent as raw SQL; there is nothing to lock here. */
+    $queryRaw: () => Promise.resolve([]),
   };
 
   return { fake, prisma: fake as unknown as PrismaService };

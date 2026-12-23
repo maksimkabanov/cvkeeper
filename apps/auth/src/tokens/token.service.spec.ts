@@ -1,8 +1,8 @@
 import { generateKeyPairSync } from 'node:crypto';
 import { JwtService } from '@nestjs/jwt';
 
+import { createFakePrisma } from '../../test/fake-prisma';
 import { Role } from '../generated/client';
-import { PrismaService } from '../prisma.service';
 import { TokenService } from './token.service';
 
 const REFRESH_SECRET = 'test-refresh-secret';
@@ -30,16 +30,10 @@ const createdUser = {
 };
 
 /** Starts a session for a user, the way every sign-in ends. */
-function signIn() {
-  const prisma = {
-    refreshToken: {
-      create: jest.fn().mockResolvedValue({}),
-    },
-  };
-  const service = new TokenService(
-    prisma as unknown as PrismaService,
-    new JwtService({}),
-  );
+async function signIn() {
+  const { fake, prisma } = createFakePrisma();
+  await fake.user.create({ data: createdUser });
+  const service = new TokenService(prisma, new JwtService({}));
   return service.createSession(createdUser, false);
 }
 

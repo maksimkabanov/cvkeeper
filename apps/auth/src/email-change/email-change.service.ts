@@ -25,6 +25,7 @@ import {
   asActive,
   findActiveUser,
   findUserByEmail,
+  lockUnchangedUser,
   rethrowTakenEmail,
 } from '../users';
 
@@ -75,11 +76,7 @@ export class EmailChangeService {
         codesAt,
       );
     }
-    const sent = await this.codeMail.sendEmailChangeCode(
-      user.id,
-      email,
-      language,
-    );
+    const sent = await this.codeMail.sendEmailChangeCode(user, email, language);
     if (!sent) {
       throw new HttpException(
         'Too many codes requested, try again later',
@@ -111,22 +108,26 @@ export class EmailChangeService {
     const now = new Date();
     // The address may have been taken since the code was sent: the unique
     // column decides
-    const [changed] = await this.prisma
-      .$transaction([
-        this.prisma.user.update({
-          where: { id: userId },
-          data: { email: newEmail, emailVerified: now, emailChangedAt: now },
-        }),
-        this.prisma.refreshToken.updateMany({
+    const changed = await this.prisma
+      .$transaction(async (tx) => {
+        // A new password ends an email change asked for with the old one
+        if (!(await lockUnchangedUser(tx, user))) {
+          throw new BadRequestException('Invalid or expired code');
+        }
+        await tx.refreshToken.updateMany({
           where: { userId, revokedAt: null },
           data: { revokedAt: now },
-        }),
+        });
         // Such as a password reset code in the old mailbox
-        this.prisma.emailCode.updateMany({
+        await tx.emailCode.updateMany({
           where: { userId, consumedAt: null },
           data: { consumedAt: now },
-        }),
-      ])
+        });
+        return tx.user.update({
+          where: { id: userId },
+          data: { email: newEmail, emailVerified: now, emailChangedAt: now },
+        });
+      })
       .catch(rethrowTakenEmail);
 
     this.codeMail.sendEmailChangedNotice(user.email, language);

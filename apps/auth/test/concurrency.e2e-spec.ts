@@ -100,6 +100,17 @@ describe('auth at the same moment (e2e)', () => {
     await post('verify-email', { email, code }).expect(400);
   });
 
+  it('sends one code of a kind a minute', async () => {
+    const email = newEmail();
+    await signUp(email);
+    const before = mailTo(email).length;
+
+    const answers = await atOnce(() => post('forgot-password', { email }));
+
+    expect(statuses(answers)).toEqual(Array(AT_ONCE).fill(200));
+    expect(mailTo(email)).toHaveLength(before + 1);
+  });
+
   it('renews a session once with a refresh token', async () => {
     const cookies = await signUp(newEmail());
 

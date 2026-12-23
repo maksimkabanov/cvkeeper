@@ -7,10 +7,17 @@ import * as bcrypt from 'bcrypt';
 
 import { EmailCodePurpose } from '../email-codes/email-code.service';
 import { hashEmail } from '../email-hash';
+import { Prisma } from '../generated/client';
 import { PrismaService } from '../prisma.service';
 import { TokenService } from '../tokens/token.service';
 import { AuthSession } from '../types';
-import { ActiveUser, findActiveUser, limitsIdOf } from '../users';
+import {
+  ActiveUser,
+  asActive,
+  findActiveUser,
+  limitsIdOf,
+  lockActiveUser,
+} from '../users';
 import { AccountDeliveryService } from './account-delivery.service';
 
 @Injectable()
@@ -35,40 +42,36 @@ export class AccountService {
     const user = await this.confirmPassword(userId, password);
     const now = new Date();
 
-    // A parallel request may have deleted it already. Not an upsert: of two at
-    // once it fails one on the key of the row
-    await this.prisma.$transaction([
-      this.prisma.accountDeletion.createMany({
-        data: [{ userId }],
-        skipDuplicates: true,
-      }),
-      this.prisma.refreshToken.deleteMany({ where: { userId } }),
-      this.prisma.planRequest.deleteMany({ where: { userId } }),
-      this.prisma.feedback.updateMany({
-        where: { userId },
-        data: { text: null, page: '', browser: '', viewport: '' },
-      }),
-      this.prisma.emailCode.updateMany({
-        where: { userId, consumedAt: null },
-        data: { consumedAt: now },
-      }),
-      // The address an email change was asked for
-      this.prisma.emailCode.updateMany({
-        where: { userId, newEmail: { not: null } },
-        data: { newEmail: null },
-      }),
-      this.prisma.user.updateMany({
-        where: { id: userId, deletedAt: null },
+    await this.prisma.$transaction(async (tx) => {
+      const { email, limitsId, id } = await this.lockChecked(tx, user);
+      await tx.user.update({
+        where: { id },
         data: {
           deletedAt: now,
           name: '',
           email: null,
           passwordHash: null,
-          emailHash: hashEmail(user.email),
-          limitsId: limitsIdOf(user),
+          emailHash: hashEmail(email),
+          limitsId: limitsIdOf({ id, limitsId }),
         },
-      }),
-    ]);
+      });
+      await tx.accountDeletion.create({ data: { userId } });
+      await tx.refreshToken.deleteMany({ where: { userId } });
+      await tx.planRequest.deleteMany({ where: { userId } });
+      await tx.feedback.updateMany({
+        where: { userId },
+        data: { text: null, page: '', browser: '', viewport: '' },
+      });
+      await tx.emailCode.updateMany({
+        where: { userId, consumedAt: null },
+        data: { consumedAt: now },
+      });
+      // The address an email change was asked for
+      await tx.emailCode.updateMany({
+        where: { userId, newEmail: { not: null } },
+        data: { newEmail: null },
+      });
+    });
 
     // Not awaited: the account is gone whether or not the api answers now
     void this.delivery.deliver(userId);
@@ -88,26 +91,38 @@ export class AccountService {
     const persistent = await this.tokens.isPersistent(userId, refreshToken);
 
     const passwordHash = await bcrypt.hash(newPassword, 10);
-    await this.prisma.$transaction([
-      this.prisma.user.update({
-        where: { id: userId },
-        data: { passwordHash },
-      }),
-      this.prisma.refreshToken.updateMany({
+    const now = new Date();
+    const changed = await this.prisma.$transaction(async (tx) => {
+      await this.lockChecked(tx, user);
+      await tx.refreshToken.updateMany({
         where: { userId, revokedAt: null },
-        data: { revokedAt: new Date() },
-      }),
+        data: { revokedAt: now },
+      });
       // An email change asked for with the old password must not go through
-      this.prisma.emailCode.updateMany({
+      await tx.emailCode.updateMany({
         where: {
           userId,
           purpose: EmailCodePurpose.CHANGE_EMAIL,
           consumedAt: null,
         },
-        data: { consumedAt: new Date() },
-      }),
-    ]);
-    return this.tokens.createSession(user, persistent);
+        data: { consumedAt: now },
+      });
+      return tx.user.update({ where: { id: userId }, data: { passwordHash } });
+    });
+    return this.tokens.createSession(asActive(changed), persistent);
+  }
+
+  /**
+   * Locks the user whose password was checked. A parallel request may have
+   * deleted the account or changed the password since.
+   */
+  private async lockChecked(tx: Prisma.TransactionClient, checked: ActiveUser) {
+    const user = await lockActiveUser(tx, checked.id);
+    if (!user) throw new UnauthorizedException('User not found');
+    if (user.passwordHash !== checked.passwordHash) {
+      throw new ForbiddenException('Wrong password');
+    }
+    return user;
   }
 
   /** The signed-in user, once they have given their password. */

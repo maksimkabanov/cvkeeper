@@ -5,7 +5,8 @@ The rules behind [`apps/auth`](../apps/auth/README.md), one by one.
 - **Keys.** Access tokens are signed with RS256. Other services get only the public key, and the algorithm is pinned, so a
   token forged with that public key is refused. A missing or wrong key stops the service at startup.
 - **Refresh.** The old token is revoked with a conditional update. Of two parallel requests with one token, only one gets a
-  new pair.
+  new pair. Whatever starts a session, sends a code or changes the email or password locks the account's row and
+  checks it again, so nothing begun with an old password or in an old mailbox outlives the change.
 - **Codes.** Six digits, stored as a hash, valid for 15 minutes and 5 attempts. An account gets at most one a minute and 10 a day
   of each kind, so a reset code cannot be guessed over weeks. The price: someone who knows an email can use up its codes
   for the day. All accounts together get 2000 a day, so our own mail server does not suddenly send so much that inboxes

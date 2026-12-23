@@ -9,15 +9,13 @@ import {
 import { CodeMailService } from '../mail/code-mail.service';
 import type { MailLanguage } from '../mail/mail-language';
 import { PrismaService } from '../prisma.service';
-import { TokenService } from '../tokens/token.service';
-import { findUserByEmail } from '../users';
+import { findUserByEmail, lockActiveUser } from '../users';
 
 /** Sets a new password with a code sent to the account's email. */
 @Injectable()
 export class PasswordResetService {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly tokens: TokenService,
     private readonly emailCodes: EmailCodeService,
     private readonly codeMail: CodeMailService,
   ) {}
@@ -60,25 +58,31 @@ export class PasswordResetService {
     }
 
     const passwordHash = await bcrypt.hash(dto.password, 10);
-    await this.prisma.$transaction([
-      this.prisma.user.update({
+    const now = new Date();
+    await this.prisma.$transaction(async (tx) => {
+      // The code proves the mailbox it was sent to: not after an email change
+      const current = await lockActiveUser(tx, user.id);
+      if (current?.email !== user.email) {
+        throw new BadRequestException('Invalid or expired code');
+      }
+      await tx.user.update({
         where: { id: user.id },
-        data: {
-          passwordHash,
-          emailVerified: user.emailVerified ?? new Date(),
-        },
-      }),
+        data: { passwordHash, emailVerified: current.emailVerified ?? now },
+      });
+      await tx.refreshToken.updateMany({
+        where: { userId: user.id, revokedAt: null },
+        data: { revokedAt: now },
+      });
       // An email change asked for with the old password must not go through
-      this.prisma.emailCode.updateMany({
+      await tx.emailCode.updateMany({
         where: {
           userId: user.id,
           purpose: EmailCodePurpose.CHANGE_EMAIL,
           consumedAt: null,
         },
-        data: { consumedAt: new Date() },
-      }),
-    ]);
-    await this.tokens.revokeAllUserTokens(user.id);
+        data: { consumedAt: now },
+      });
+    });
 
     return { success: true };
   }
