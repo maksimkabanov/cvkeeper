@@ -8,7 +8,7 @@ UserTemplate: id, ownerId, name, kind (PRESET | CUSTOM), baseTemplateId,
               settings Json          -- PRESET only
               hbs, css, fonts Json   -- CUSTOM only (item 8)
               viewModelVersion, createdById, createdAt, updatedAt
-Resume:       + userTemplateId?      -- templateId stays for built-in templates
+ResumeLink:   + userTemplateId?      -- templateId stays for built-in templates
 ```
 
 - Not urgent for individuals: the api already remembers the last template and its settings.

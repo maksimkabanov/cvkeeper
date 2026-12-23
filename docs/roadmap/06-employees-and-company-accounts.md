@@ -13,7 +13,7 @@ Organization:        id, name, createdAt                         -- a company, n
 User:                + organizationId?                           -- empty: an individual
 OrganizationManager: userId (key), role (OWNER | MANAGER)        -- the organization is the user's
 Employee:    id, organizationId, fullName, email?, userId?, createdById, createdAt
-ProfileData: + organizationId?                                   -- set: it belongs to the company; also on Resume
+ProfileData: + organizationId?                                   -- set: it belongs to the company
              + employeeId?
              + visibility (INTERNAL | SHARED_WITH_EMPLOYEE)     -- INTERNAL by default
              + employeeAccess (READ | EDIT)                     -- for a shared profile

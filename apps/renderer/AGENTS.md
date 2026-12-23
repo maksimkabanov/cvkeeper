@@ -102,8 +102,8 @@ What the owner hides (a phone, the references) must be cut from `data` by `api`:
   - Roboto and Inter load from the font route in the weights of `VARIANTS`; a template that needs another weight adds it there.
   - A new font needs Latin and Cyrillic letters, and either a package of files or a stand-in of the same width in the
     image. Print the sample with every template and check it with `pdffonts` and `pdftotext`.
-- A saved resume stores the font's id: never rename or remove one without migrating those rows.
-- A template id is stored in saved resumes (api `Resume.templateId`): never rename or delete a template folder
+- Links and preferences store the font's id: never rename or remove one without migrating those rows.
+- A template id is stored in links (api `ResumeLink.templateId`) and preferences: never rename or delete a template folder
   without migrating those rows.
 - Templates are loaded once when `NODE_ENV=production`, otherwise read again on every request, so edits show up
   without a restart.
