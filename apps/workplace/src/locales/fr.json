@@ -29,6 +29,7 @@
     "backToHome": "Retour à l’accueil",
     "errorInvalid": "E-mail ou mot de passe incorrect",
     "errorEmailExists": "Un compte existe déjà avec cet e-mail",
+    "unreachable": "Pas de connexion au service. Nouvelle tentative…",
     "errorGeneric": "Une erreur s’est produite. Veuillez réessayer.",
     "errorTooManyAttempts": "Trop de tentatives. Patientez une minute et réessayez.",
     "errorCaptcha": "Nous n’avons pas pu vérifier que vous n’êtes pas un robot. Veuillez réessayer. Si le problème persiste, désactivez votre bloqueur de publicité ou utilisez un autre navigateur.",

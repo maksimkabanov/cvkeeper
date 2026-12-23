@@ -29,6 +29,7 @@
     "toLogin": "Autorizarse",
     "errorInvalid": "Correo electrónico o contraseña incorrectos",
     "errorEmailExists": "Ya existe una cuenta con este correo electrónico",
+    "unreachable": "No hay conexión con el servicio. Volviendo a intentar…",
     "errorGeneric": "Algo salió mal. Por favor, inténtalo de nuevo.",
     "errorTooManyAttempts": "Demasiados intentos. Espera un minuto e inténtalo de nuevo.",
     "errorCaptcha": "No hemos podido comprobar que no eres un bot. Inténtalo de nuevo. Si sigue ocurriendo, desactiva el bloqueador de anuncios o usa otro navegador.",

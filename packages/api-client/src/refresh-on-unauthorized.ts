@@ -28,6 +28,17 @@ async function oneTabAtATime<T>(task: () => Promise<T>): Promise<T> {
   return locks ? await locks.request(REFRESH_LOCK, task) : task();
 }
 
+/** The 401s whose refresh got no answer about the session. */
+const sessionUnknown = new WeakSet<object>();
+
+/**
+ * Whether a failed request with a 401 leaves open if there is a session: the
+ * refresh failed for another reason, such as an outage.
+ */
+export function isSessionUnknown(error: unknown): boolean {
+  return typeof error === 'object' && error !== null && sessionUnknown.has(error);
+}
+
 type RetriableConfig = InternalAxiosRequestConfig & { _authRetried?: boolean };
 
 function isNoRefreshPath(url: string | undefined): boolean {
@@ -74,8 +85,11 @@ export function installRefreshOnUnauthorized(
     config._authRetried = true;
     try {
       await refresh();
-    } catch {
-      // Refresh failed: surface the original 401 so callers show the login form.
+    } catch (failure) {
+      if (!axios.isAxiosError(failure) || failure.response?.status !== 401) {
+        sessionUnknown.add(error);
+      }
+      // Surface the original 401 so callers show the login form.
       throw error;
     }
     return client.request(config);

@@ -29,6 +29,7 @@
     "backToHome": "Voltar ao início",
     "errorInvalid": "E-mail ou senha incorretos",
     "errorEmailExists": "Já existe uma conta com este e-mail",
+    "unreachable": "Sem conexão com o serviço. Tentando novamente…",
     "errorGeneric": "Algo deu errado. Tente novamente.",
     "errorTooManyAttempts": "Muitas tentativas. Espere um minuto e tente novamente.",
     "errorCaptcha": "Não conseguimos confirmar que você não é um robô. Tente novamente. Se continuar acontecendo, desative o bloqueador de anúncios ou use outro navegador.",

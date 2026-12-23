@@ -8,6 +8,7 @@ import axios, {
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   installRefreshOnUnauthorized,
+  isSessionUnknown,
   REFRESH_URL,
 } from './refresh-on-unauthorized';
 
@@ -147,6 +148,17 @@ describe('installRefreshOnUnauthorized', () => {
       response: { status: 401, data: { url: '/api/auth/me' } },
     });
     expect(calls).toEqual(['/api/auth/me', REFRESH_URL]);
+  });
+
+  it.each([
+    [401, false],
+    [503, true],
+  ])('tells the end of a session from an outage: a refresh with %i', async (status, unknown) => {
+    const { client } = createClient((config) => (config.url === REFRESH_URL ? status : 401));
+
+    const error: unknown = await client.get('/api/auth/me').catch((failure: unknown) => failure);
+    expect(error).toMatchObject({ response: { status: 401 } });
+    expect(isSessionUnknown(error)).toBe(unknown);
   });
 
   it('retries a request only once', async () => {
