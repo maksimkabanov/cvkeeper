@@ -5,6 +5,7 @@ import { PrintsModule } from '../prints/prints.module';
 import { UsersModule } from '../users/users.module';
 import { ResumeLinksController } from './resume-links.controller';
 import { ResumeLinksService } from './resume-links.service';
+import { SharedPages } from './shared-pages';
 import { SharedResumesController } from './shared-resumes.controller';
 import { SharedResumesService } from './shared-resumes.service';
 
@@ -22,6 +23,6 @@ export const PAGES_PER_MINUTE = 60;
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: PAGES_PER_MINUTE }]),
   ],
   controllers: [ResumeLinksController, SharedResumesController],
-  providers: [ResumeLinksService, SharedResumesService],
+  providers: [ResumeLinksService, SharedResumesService, SharedPages],
 })
 export class ResumeLinksModule {}
