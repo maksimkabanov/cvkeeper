@@ -109,6 +109,9 @@ After changing a DTO or a controller run `pnpm api:generate`: the workplace read
 HTTP tests boot the real `AppModule` with an in-memory `PrismaService` (`src/profile-data/profile-data.http.spec.ts`), so
 they need no database. `test/*.e2e-spec.ts` need one, and delete every job in it.
 
+What a service does with the database is tested through these two, not by the calls it makes to a mocked Prisma. What only
+Postgres can show (SQL, locks, keys, the order of a list) goes into `test/`.
+
 ## Pending: leftovers of organizations
 
 The database still has the tables `Organization`, `Membership` and `DeletedUser`, the `orgId` columns and the enums
