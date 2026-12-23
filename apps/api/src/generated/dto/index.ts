@@ -3,12 +3,14 @@ import { UserPreferencesRelations as _UserPreferencesRelations } from './user_pr
 import { UsageCounterRelations as _UsageCounterRelations } from './usage_counter_relations';
 import { ProfileDataRelations as _ProfileDataRelations } from './profile_data_relations';
 import { ResumeRelations as _ResumeRelations } from './resume_relations';
+import { ResumeLinkRelations as _ResumeLinkRelations } from './resume_link_relations';
 import { JobRelations as _JobRelations } from './job_relations';
 import { User as _User } from './user';
 import { UserPreferences as _UserPreferences } from './user_preferences';
 import { UsageCounter as _UsageCounter } from './usage_counter';
 import { ProfileData as _ProfileData } from './profile_data';
 import { Resume as _Resume } from './resume';
+import { ResumeLink as _ResumeLink } from './resume_link';
 import { Job as _Job } from './job';
 
 export namespace PrismaModel {
@@ -17,12 +19,14 @@ export namespace PrismaModel {
   export class UsageCounterRelations extends _UsageCounterRelations {}
   export class ProfileDataRelations extends _ProfileDataRelations {}
   export class ResumeRelations extends _ResumeRelations {}
+  export class ResumeLinkRelations extends _ResumeLinkRelations {}
   export class JobRelations extends _JobRelations {}
   export class User extends _User {}
   export class UserPreferences extends _UserPreferences {}
   export class UsageCounter extends _UsageCounter {}
   export class ProfileData extends _ProfileData {}
   export class Resume extends _Resume {}
+  export class ResumeLink extends _ResumeLink {}
   export class Job extends _Job {}
 
   export const extraModels = [
@@ -31,12 +35,14 @@ export namespace PrismaModel {
     UsageCounterRelations,
     ProfileDataRelations,
     ResumeRelations,
+    ResumeLinkRelations,
     JobRelations,
     User,
     UserPreferences,
     UsageCounter,
     ProfileData,
     Resume,
+    ResumeLink,
     Job,
   ];
 }

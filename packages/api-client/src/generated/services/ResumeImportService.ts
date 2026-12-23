@@ -47,7 +47,7 @@ export class ResumeImportService {
             statusCode: number;
             message: string;
             code: 'LIMIT_REACHED';
-            metric: 'profiles' | 'parses' | 'parseAttempts' | 'prints';
+            metric: 'profiles' | 'links' | 'parses' | 'parseAttempts' | 'prints';
             limit: number;
             /**
              * When a limit over time allows the next use
@@ -128,7 +128,7 @@ export class ResumeImportService {
             statusCode: number;
             message: string;
             code: 'LIMIT_REACHED';
-            metric: 'profiles' | 'parses' | 'parseAttempts' | 'prints';
+            metric: 'profiles' | 'links' | 'parses' | 'parseAttempts' | 'prints';
             limit: number;
             /**
              * When a limit over time allows the next use

@@ -727,61 +727,37 @@
         ]
       }
     },
-    "/api/resume-import": {
-      "get": {
-        "operationId": "ResumeImportController_status",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ResumeImportStatusDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Whether the user may read a file, and how the last one goes",
-        "tags": [
-          "Resume import"
-        ]
-      },
+    "/api/resume-links": {
       "post": {
-        "operationId": "ResumeImportController_add",
+        "description": "Readers see a copy of the profile taken now; `POST /:id/publish` renews it.",
+        "operationId": "ResumeLinksController_create",
         "parameters": [],
         "requestBody": {
           "required": true,
           "content": {
-            "multipart/form-data": {
+            "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ResumeFileDto"
+                "$ref": "#/components/schemas/CreateResumeLinkDto"
               }
             }
           }
         },
         "responses": {
-          "202": {
-            "description": "Accepted: ask for the status until `job` is over",
+          "201": {
+            "description": "",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ResumeImportStatusDto"
+                  "$ref": "#/components/schemas/ResumeLinkDto"
                 }
               }
             }
           },
           "400": {
-            "description": "Not one file in `file`"
+            "description": "Invalid body, an unknown template, or profile data of another user"
           },
           "403": {
-            "description": "A limit of the account is reached",
+            "description": "The user has as many links as they may have",
             "content": {
               "application/json": {
                 "schema": {
@@ -789,32 +765,6 @@
                 }
               }
             }
-          },
-          "409": {
-            "description": "Another file of the user is being read, or its draft waits"
-          },
-          "413": {
-            "description": "The file is too large"
-          },
-          "422": {
-            "description": "The file is not a PDF",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ResumeFileProblemDto"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Switched off, the queue is full, or the files of the day are read (`SERVICE_LIMIT_REACHED`)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ServiceLimitReachedDto"
-                }
-              }
-            }
           }
         },
         "security": [
@@ -822,21 +772,33 @@
             "bearer": []
           }
         ],
-        "summary": "Put a PDF into the queue of files to read",
+        "summary": "Share a profile as a resume by a link",
         "tags": [
-          "Resume import"
+          "resume-links"
         ]
-      }
-    },
-    "/api/resume-import/{id}": {
+      },
       "get": {
-        "operationId": "ResumeImportController_result",
+        "operationId": "ResumeLinksController_findPage",
         "parameters": [
           {
-            "name": "id",
-            "required": true,
-            "in": "path",
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Most items to return",
             "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50,
+              "type": "number"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "`nextCursor` of the previous page; omit for the first page",
+            "schema": {
+              "maxLength": 4000,
               "type": "string"
             }
           }
@@ -847,13 +809,13 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ImportedResumeDto"
+                  "$ref": "#/components/schemas/ResumeLinkPageDto"
                 }
               }
             }
           },
-          "404": {
-            "description": "No draft with this id"
+          "400": {
+            "description": "Invalid limit or cursor"
           }
         },
         "security": [
@@ -861,13 +823,65 @@
             "bearer": []
           }
         ],
-        "summary": "The draft that was read from a file",
+        "summary": "List links of the user, the latest change first",
         "tags": [
-          "Resume import"
+          "resume-links"
+        ]
+      }
+    },
+    "/api/resume-links/{id}": {
+      "patch": {
+        "operationId": "ResumeLinksController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateResumeLinkDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResumeLinkDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid body or template"
+          },
+          "404": {
+            "description": "Link not found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Change who may read a resume and how it looks",
+        "tags": [
+          "resume-links"
         ]
       },
       "delete": {
-        "operationId": "ResumeImportController_dismiss",
+        "operationId": "ResumeLinksController_remove",
         "parameters": [
           {
             "name": "id",
@@ -880,10 +894,10 @@
         ],
         "responses": {
           "204": {
-            "description": ""
+            "description": "Closed"
           },
           "404": {
-            "description": "No finished reading with this id"
+            "description": "Link not found"
           }
         },
         "security": [
@@ -891,9 +905,91 @@
             "bearer": []
           }
         ],
-        "summary": "Forget a reading that is over, with its draft",
+        "summary": "Close a link for good",
         "tags": [
-          "Resume import"
+          "resume-links"
+        ]
+      }
+    },
+    "/api/resume-links/{id}/publish": {
+      "post": {
+        "operationId": "ResumeLinksController_publish",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResumeLinkDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Link not found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Show readers the profile as it is now",
+        "tags": [
+          "resume-links"
+        ]
+      }
+    },
+    "/api/shared-resumes/{code}": {
+      "get": {
+        "operationId": "SharedResumesController_page",
+        "parameters": [
+          {
+            "name": "code",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharedResumeDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Open to signed-in users only"
+          },
+          "404": {
+            "description": "No such link, or it is closed"
+          },
+          "429": {
+            "description": "Too many requests from this IP"
+          },
+          "503": {
+            "description": "The page cannot be made now"
+          }
+        },
+        "summary": "The page of a resume shared by a link",
+        "tags": [
+          "shared-resumes"
         ]
       }
     },
@@ -1107,6 +1203,176 @@
         "summary": "The PDF of a print, kept for an hour",
         "tags": [
           "Prints"
+        ]
+      }
+    },
+    "/api/resume-import": {
+      "get": {
+        "operationId": "ResumeImportController_status",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResumeImportStatusDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Whether the user may read a file, and how the last one goes",
+        "tags": [
+          "Resume import"
+        ]
+      },
+      "post": {
+        "operationId": "ResumeImportController_add",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/ResumeFileDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted: ask for the status until `job` is over",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResumeImportStatusDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Not one file in `file`"
+          },
+          "403": {
+            "description": "A limit of the account is reached",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LimitReachedDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Another file of the user is being read, or its draft waits"
+          },
+          "413": {
+            "description": "The file is too large"
+          },
+          "422": {
+            "description": "The file is not a PDF",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResumeFileProblemDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Switched off, the queue is full, or the files of the day are read (`SERVICE_LIMIT_REACHED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceLimitReachedDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Put a PDF into the queue of files to read",
+        "tags": [
+          "Resume import"
+        ]
+      }
+    },
+    "/api/resume-import/{id}": {
+      "get": {
+        "operationId": "ResumeImportController_result",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportedResumeDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No draft with this id"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The draft that was read from a file",
+        "tags": [
+          "Resume import"
+        ]
+      },
+      "delete": {
+        "operationId": "ResumeImportController_dismiss",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "404": {
+            "description": "No finished reading with this id"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Forget a reading that is over, with its draft",
+        "tags": [
+          "Resume import"
         ]
       }
     },
@@ -1876,6 +2142,7 @@
             "type": "string",
             "enum": [
               "profiles",
+              "links",
               "parses",
               "parseAttempts",
               "prints"
@@ -2554,6 +2821,264 @@
           }
         }
       },
+      "CreateResumeLinkDto": {
+        "type": "object",
+        "properties": {
+          "profileDataId": {
+            "type": "string",
+            "description": "Profile data of the same user the resume shows"
+          },
+          "templateId": {
+            "type": "string",
+            "example": "classic",
+            "pattern": "^[a-z0-9-]{1,64}$",
+            "description": "Id of a template from GET /api/render/templates"
+          },
+          "settings": {
+            "$ref": "#/components/schemas/ResumeSettingsDto"
+          },
+          "access": {
+            "type": "string",
+            "enum": [
+              "ANYONE",
+              "SIGNED_IN"
+            ],
+            "default": "ANYONE"
+          },
+          "hidden": {
+            "type": "array",
+            "default": [
+              "phone",
+              "references"
+            ],
+            "description": "What readers do not get",
+            "items": {
+              "type": "string",
+              "enum": [
+                "phone",
+                "email",
+                "photo",
+                "references"
+              ]
+            }
+          }
+        },
+        "required": [
+          "profileDataId",
+          "templateId"
+        ]
+      },
+      "ResumeLinkDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string",
+            "description": "The secret part of the address of the page"
+          },
+          "access": {
+            "type": "string",
+            "enum": [
+              "ANYONE",
+              "SIGNED_IN"
+            ]
+          },
+          "hidden": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "phone",
+                "email",
+                "photo",
+                "references"
+              ]
+            }
+          },
+          "templateId": {
+            "type": "string",
+            "example": "classic"
+          },
+          "settings": {
+            "$ref": "#/components/schemas/ResumeSettingsDto"
+          },
+          "profileDataId": {
+            "type": "string"
+          },
+          "profileDataTitle": {
+            "type": "string",
+            "description": "Title the profile has now"
+          },
+          "publishedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the copy that readers see was taken"
+          },
+          "outdated": {
+            "type": "boolean",
+            "description": "Whether the profile differs from what readers see"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "access",
+          "hidden",
+          "templateId",
+          "settings",
+          "profileDataId",
+          "profileDataTitle",
+          "publishedAt",
+          "outdated",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "ResumeLinkPageDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ResumeLinkDto"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true,
+            "description": "Pass as `cursor` for the next page; null on the last page"
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ]
+      },
+      "UpdateResumeLinkDto": {
+        "type": "object",
+        "properties": {
+          "templateId": {
+            "type": "string",
+            "example": "classic",
+            "pattern": "^[a-z0-9-]{1,64}$"
+          },
+          "settings": {
+            "description": "Replaces the stored settings as a whole (no merge)",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ResumeSettingsDto"
+              }
+            ]
+          },
+          "access": {
+            "type": "string",
+            "enum": [
+              "ANYONE",
+              "SIGNED_IN"
+            ]
+          },
+          "hidden": {
+            "type": "array",
+            "description": "Replaces the stored list as a whole",
+            "items": {
+              "type": "string",
+              "enum": [
+                "phone",
+                "email",
+                "photo",
+                "references"
+              ]
+            }
+          }
+        }
+      },
+      "SharedResumeDto": {
+        "type": "object",
+        "properties": {
+          "html": {
+            "type": "string",
+            "description": "The HTML document. Show it only in a sandboxed iframe without `allow-same-origin`"
+          }
+        },
+        "required": [
+          "html"
+        ]
+      },
+      "PrintAllowanceDto": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "number",
+            "description": "PDFs the user may get in a period"
+          },
+          "days": {
+            "type": "number",
+            "description": "Length of the period in days"
+          },
+          "remaining": {
+            "type": "number",
+            "description": "PDFs the user may still get now"
+          },
+          "renewsAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the whole limit is available again, if any of it is used"
+          },
+          "availableAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the next PDF may be printed, if none may be now"
+          }
+        },
+        "required": [
+          "limit",
+          "days",
+          "remaining"
+        ]
+      },
+      "PrintJobDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "QUEUED",
+              "RUNNING",
+              "DONE",
+              "FAILED"
+            ]
+          },
+          "position": {
+            "type": "number",
+            "description": "Place in the queue from 1, while the print waits"
+          },
+          "problem": {
+            "type": "string",
+            "enum": [
+              "REFUSED",
+              "FAILED"
+            ],
+            "description": "Why there is no PDF: REFUSED when the renderer does not take the request, so trying again does not help"
+          }
+        },
+        "required": [
+          "id",
+          "status"
+        ]
+      },
       "ParseJobDto": {
         "type": "object",
         "properties": {
@@ -2740,71 +3265,6 @@
         "required": [
           "fileName",
           "content"
-        ]
-      },
-      "PrintAllowanceDto": {
-        "type": "object",
-        "properties": {
-          "limit": {
-            "type": "number",
-            "description": "PDFs the user may get in a period"
-          },
-          "days": {
-            "type": "number",
-            "description": "Length of the period in days"
-          },
-          "remaining": {
-            "type": "number",
-            "description": "PDFs the user may still get now"
-          },
-          "renewsAt": {
-            "type": "string",
-            "format": "date-time",
-            "description": "When the whole limit is available again, if any of it is used"
-          },
-          "availableAt": {
-            "type": "string",
-            "format": "date-time",
-            "description": "When the next PDF may be printed, if none may be now"
-          }
-        },
-        "required": [
-          "limit",
-          "days",
-          "remaining"
-        ]
-      },
-      "PrintJobDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "QUEUED",
-              "RUNNING",
-              "DONE",
-              "FAILED"
-            ]
-          },
-          "position": {
-            "type": "number",
-            "description": "Place in the queue from 1, while the print waits"
-          },
-          "problem": {
-            "type": "string",
-            "enum": [
-              "REFUSED",
-              "FAILED"
-            ],
-            "description": "Why there is no PDF: REFUSED when the renderer does not take the request, so trying again does not help"
-          }
-        },
-        "required": [
-          "id",
-          "status"
         ]
       },
       "ProfileListPreferencesDto": {

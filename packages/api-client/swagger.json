@@ -657,6 +657,7 @@
                       "type": "string",
                       "enum": [
                         "profiles",
+                        "links",
                         "parses",
                         "parseAttempts",
                         "prints"
@@ -2122,6 +2123,7 @@
                       "type": "string",
                       "enum": [
                         "profiles",
+                        "links",
                         "parses",
                         "parseAttempts",
                         "prints"
@@ -3096,6 +3098,1526 @@
         ]
       }
     },
+    "/api/resume-links": {
+      "post": {
+        "description": "Readers see a copy of the profile taken now; `POST /:id/publish` renews it.",
+        "operationId": "ResumeLinksController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "profileDataId": {
+                    "type": "string",
+                    "description": "Profile data of the same user the resume shows"
+                  },
+                  "templateId": {
+                    "type": "string",
+                    "example": "classic",
+                    "pattern": "^[a-z0-9-]{1,64}$",
+                    "description": "Id of a template from GET /api/render/templates"
+                  },
+                  "settings": {
+                    "type": "object",
+                    "properties": {
+                      "tagStyle": {
+                        "type": "string",
+                        "enum": [
+                          "plain",
+                          "pill"
+                        ]
+                      },
+                      "accentColor": {
+                        "type": "string",
+                        "example": "#1f2937",
+                        "pattern": "^#[0-9a-fA-F]{6}$"
+                      },
+                      "showPhoto": {
+                        "type": "boolean"
+                      },
+                      "showSkillLevel": {
+                        "type": "boolean",
+                        "description": "Show the level of each skill after its name"
+                      },
+                      "showDuration": {
+                        "type": "boolean",
+                        "description": "Show how long each job and separate project lasted after its dates"
+                      },
+                      "smartPageBreaks": {
+                        "type": "boolean",
+                        "default": true,
+                        "description": "Keep paragraphs, entries and headings together across pages; when off, the content runs on to the next page like plain text"
+                      },
+                      "font": {
+                        "type": "string",
+                        "enum": [
+                          "arial",
+                          "times",
+                          "roboto",
+                          "inter"
+                        ],
+                        "description": "Font of the whole page"
+                      },
+                      "sectionOrder": {
+                        "type": "array",
+                        "description": "Sections from top to bottom; those left out follow in the default order",
+                        "items": {
+                          "type": "string",
+                          "enum": [
+                            "summary",
+                            "skills",
+                            "work",
+                            "projects",
+                            "education",
+                            "volunteer",
+                            "certificates",
+                            "awards",
+                            "publications",
+                            "interests",
+                            "references",
+                            "languages"
+                          ]
+                        }
+                      },
+                      "language": {
+                        "type": "string",
+                        "enum": [
+                          "en",
+                          "es",
+                          "fr",
+                          "pt",
+                          "ru"
+                        ],
+                        "description": "Language of headings, dates and durations"
+                      }
+                    }
+                  },
+                  "access": {
+                    "type": "string",
+                    "enum": [
+                      "ANYONE",
+                      "SIGNED_IN"
+                    ],
+                    "default": "ANYONE"
+                  },
+                  "hidden": {
+                    "type": "array",
+                    "default": [
+                      "phone",
+                      "references"
+                    ],
+                    "description": "What readers do not get",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "phone",
+                        "email",
+                        "photo",
+                        "references"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "profileDataId",
+                  "templateId"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "The secret part of the address of the page"
+                    },
+                    "access": {
+                      "type": "string",
+                      "enum": [
+                        "ANYONE",
+                        "SIGNED_IN"
+                      ]
+                    },
+                    "hidden": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "phone",
+                          "email",
+                          "photo",
+                          "references"
+                        ]
+                      }
+                    },
+                    "templateId": {
+                      "type": "string",
+                      "example": "classic"
+                    },
+                    "settings": {
+                      "type": "object",
+                      "properties": {
+                        "tagStyle": {
+                          "type": "string",
+                          "enum": [
+                            "plain",
+                            "pill"
+                          ]
+                        },
+                        "accentColor": {
+                          "type": "string",
+                          "example": "#1f2937",
+                          "pattern": "^#[0-9a-fA-F]{6}$"
+                        },
+                        "showPhoto": {
+                          "type": "boolean"
+                        },
+                        "showSkillLevel": {
+                          "type": "boolean",
+                          "description": "Show the level of each skill after its name"
+                        },
+                        "showDuration": {
+                          "type": "boolean",
+                          "description": "Show how long each job and separate project lasted after its dates"
+                        },
+                        "smartPageBreaks": {
+                          "type": "boolean",
+                          "default": true,
+                          "description": "Keep paragraphs, entries and headings together across pages; when off, the content runs on to the next page like plain text"
+                        },
+                        "font": {
+                          "type": "string",
+                          "enum": [
+                            "arial",
+                            "times",
+                            "roboto",
+                            "inter"
+                          ],
+                          "description": "Font of the whole page"
+                        },
+                        "sectionOrder": {
+                          "type": "array",
+                          "description": "Sections from top to bottom; those left out follow in the default order",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "summary",
+                              "skills",
+                              "work",
+                              "projects",
+                              "education",
+                              "volunteer",
+                              "certificates",
+                              "awards",
+                              "publications",
+                              "interests",
+                              "references",
+                              "languages"
+                            ]
+                          }
+                        },
+                        "language": {
+                          "type": "string",
+                          "enum": [
+                            "en",
+                            "es",
+                            "fr",
+                            "pt",
+                            "ru"
+                          ],
+                          "description": "Language of headings, dates and durations"
+                        }
+                      }
+                    },
+                    "profileDataId": {
+                      "type": "string"
+                    },
+                    "profileDataTitle": {
+                      "type": "string",
+                      "description": "Title the profile has now"
+                    },
+                    "publishedAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "When the copy that readers see was taken"
+                    },
+                    "outdated": {
+                      "type": "boolean",
+                      "description": "Whether the profile differs from what readers see"
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "updatedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "code",
+                    "access",
+                    "hidden",
+                    "templateId",
+                    "settings",
+                    "profileDataId",
+                    "profileDataTitle",
+                    "publishedAt",
+                    "outdated",
+                    "createdAt",
+                    "updatedAt"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid body, an unknown template, or profile data of another user"
+          },
+          "403": {
+            "description": "The user has as many links as they may have",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "number",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "LIMIT_REACHED"
+                      ]
+                    },
+                    "metric": {
+                      "type": "string",
+                      "enum": [
+                        "profiles",
+                        "links",
+                        "parses",
+                        "parseAttempts",
+                        "prints"
+                      ]
+                    },
+                    "limit": {
+                      "type": "number",
+                      "example": 10
+                    },
+                    "availableAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "When a limit over time allows the next use"
+                    }
+                  },
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "code",
+                    "metric",
+                    "limit"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Share a profile as a resume by a link",
+        "tags": [
+          "resume-links"
+        ]
+      },
+      "get": {
+        "operationId": "ResumeLinksController_findPage",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Most items to return",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50,
+              "type": "number"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "`nextCursor` of the previous page; omit for the first page",
+            "schema": {
+              "maxLength": 4000,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "code": {
+                            "type": "string",
+                            "description": "The secret part of the address of the page"
+                          },
+                          "access": {
+                            "type": "string",
+                            "enum": [
+                              "ANYONE",
+                              "SIGNED_IN"
+                            ]
+                          },
+                          "hidden": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "enum": [
+                                "phone",
+                                "email",
+                                "photo",
+                                "references"
+                              ]
+                            }
+                          },
+                          "templateId": {
+                            "type": "string",
+                            "example": "classic"
+                          },
+                          "settings": {
+                            "type": "object",
+                            "properties": {
+                              "tagStyle": {
+                                "type": "string",
+                                "enum": [
+                                  "plain",
+                                  "pill"
+                                ]
+                              },
+                              "accentColor": {
+                                "type": "string",
+                                "example": "#1f2937",
+                                "pattern": "^#[0-9a-fA-F]{6}$"
+                              },
+                              "showPhoto": {
+                                "type": "boolean"
+                              },
+                              "showSkillLevel": {
+                                "type": "boolean",
+                                "description": "Show the level of each skill after its name"
+                              },
+                              "showDuration": {
+                                "type": "boolean",
+                                "description": "Show how long each job and separate project lasted after its dates"
+                              },
+                              "smartPageBreaks": {
+                                "type": "boolean",
+                                "default": true,
+                                "description": "Keep paragraphs, entries and headings together across pages; when off, the content runs on to the next page like plain text"
+                              },
+                              "font": {
+                                "type": "string",
+                                "enum": [
+                                  "arial",
+                                  "times",
+                                  "roboto",
+                                  "inter"
+                                ],
+                                "description": "Font of the whole page"
+                              },
+                              "sectionOrder": {
+                                "type": "array",
+                                "description": "Sections from top to bottom; those left out follow in the default order",
+                                "items": {
+                                  "type": "string",
+                                  "enum": [
+                                    "summary",
+                                    "skills",
+                                    "work",
+                                    "projects",
+                                    "education",
+                                    "volunteer",
+                                    "certificates",
+                                    "awards",
+                                    "publications",
+                                    "interests",
+                                    "references",
+                                    "languages"
+                                  ]
+                                }
+                              },
+                              "language": {
+                                "type": "string",
+                                "enum": [
+                                  "en",
+                                  "es",
+                                  "fr",
+                                  "pt",
+                                  "ru"
+                                ],
+                                "description": "Language of headings, dates and durations"
+                              }
+                            }
+                          },
+                          "profileDataId": {
+                            "type": "string"
+                          },
+                          "profileDataTitle": {
+                            "type": "string",
+                            "description": "Title the profile has now"
+                          },
+                          "publishedAt": {
+                            "type": "string",
+                            "format": "date-time",
+                            "description": "When the copy that readers see was taken"
+                          },
+                          "outdated": {
+                            "type": "boolean",
+                            "description": "Whether the profile differs from what readers see"
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "updatedAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "code",
+                          "access",
+                          "hidden",
+                          "templateId",
+                          "settings",
+                          "profileDataId",
+                          "profileDataTitle",
+                          "publishedAt",
+                          "outdated",
+                          "createdAt",
+                          "updatedAt"
+                        ]
+                      }
+                    },
+                    "nextCursor": {
+                      "type": "string",
+                      "nullable": true,
+                      "description": "Pass as `cursor` for the next page; null on the last page"
+                    }
+                  },
+                  "required": [
+                    "items",
+                    "nextCursor"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid limit or cursor"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List links of the user, the latest change first",
+        "tags": [
+          "resume-links"
+        ]
+      }
+    },
+    "/api/resume-links/{id}": {
+      "patch": {
+        "operationId": "ResumeLinksController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "templateId": {
+                    "type": "string",
+                    "example": "classic",
+                    "pattern": "^[a-z0-9-]{1,64}$"
+                  },
+                  "settings": {
+                    "description": "Replaces the stored settings as a whole (no merge)",
+                    "allOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "tagStyle": {
+                            "type": "string",
+                            "enum": [
+                              "plain",
+                              "pill"
+                            ]
+                          },
+                          "accentColor": {
+                            "type": "string",
+                            "example": "#1f2937",
+                            "pattern": "^#[0-9a-fA-F]{6}$"
+                          },
+                          "showPhoto": {
+                            "type": "boolean"
+                          },
+                          "showSkillLevel": {
+                            "type": "boolean",
+                            "description": "Show the level of each skill after its name"
+                          },
+                          "showDuration": {
+                            "type": "boolean",
+                            "description": "Show how long each job and separate project lasted after its dates"
+                          },
+                          "smartPageBreaks": {
+                            "type": "boolean",
+                            "default": true,
+                            "description": "Keep paragraphs, entries and headings together across pages; when off, the content runs on to the next page like plain text"
+                          },
+                          "font": {
+                            "type": "string",
+                            "enum": [
+                              "arial",
+                              "times",
+                              "roboto",
+                              "inter"
+                            ],
+                            "description": "Font of the whole page"
+                          },
+                          "sectionOrder": {
+                            "type": "array",
+                            "description": "Sections from top to bottom; those left out follow in the default order",
+                            "items": {
+                              "type": "string",
+                              "enum": [
+                                "summary",
+                                "skills",
+                                "work",
+                                "projects",
+                                "education",
+                                "volunteer",
+                                "certificates",
+                                "awards",
+                                "publications",
+                                "interests",
+                                "references",
+                                "languages"
+                              ]
+                            }
+                          },
+                          "language": {
+                            "type": "string",
+                            "enum": [
+                              "en",
+                              "es",
+                              "fr",
+                              "pt",
+                              "ru"
+                            ],
+                            "description": "Language of headings, dates and durations"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "access": {
+                    "type": "string",
+                    "enum": [
+                      "ANYONE",
+                      "SIGNED_IN"
+                    ]
+                  },
+                  "hidden": {
+                    "type": "array",
+                    "description": "Replaces the stored list as a whole",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "phone",
+                        "email",
+                        "photo",
+                        "references"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "The secret part of the address of the page"
+                    },
+                    "access": {
+                      "type": "string",
+                      "enum": [
+                        "ANYONE",
+                        "SIGNED_IN"
+                      ]
+                    },
+                    "hidden": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "phone",
+                          "email",
+                          "photo",
+                          "references"
+                        ]
+                      }
+                    },
+                    "templateId": {
+                      "type": "string",
+                      "example": "classic"
+                    },
+                    "settings": {
+                      "type": "object",
+                      "properties": {
+                        "tagStyle": {
+                          "type": "string",
+                          "enum": [
+                            "plain",
+                            "pill"
+                          ]
+                        },
+                        "accentColor": {
+                          "type": "string",
+                          "example": "#1f2937",
+                          "pattern": "^#[0-9a-fA-F]{6}$"
+                        },
+                        "showPhoto": {
+                          "type": "boolean"
+                        },
+                        "showSkillLevel": {
+                          "type": "boolean",
+                          "description": "Show the level of each skill after its name"
+                        },
+                        "showDuration": {
+                          "type": "boolean",
+                          "description": "Show how long each job and separate project lasted after its dates"
+                        },
+                        "smartPageBreaks": {
+                          "type": "boolean",
+                          "default": true,
+                          "description": "Keep paragraphs, entries and headings together across pages; when off, the content runs on to the next page like plain text"
+                        },
+                        "font": {
+                          "type": "string",
+                          "enum": [
+                            "arial",
+                            "times",
+                            "roboto",
+                            "inter"
+                          ],
+                          "description": "Font of the whole page"
+                        },
+                        "sectionOrder": {
+                          "type": "array",
+                          "description": "Sections from top to bottom; those left out follow in the default order",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "summary",
+                              "skills",
+                              "work",
+                              "projects",
+                              "education",
+                              "volunteer",
+                              "certificates",
+                              "awards",
+                              "publications",
+                              "interests",
+                              "references",
+                              "languages"
+                            ]
+                          }
+                        },
+                        "language": {
+                          "type": "string",
+                          "enum": [
+                            "en",
+                            "es",
+                            "fr",
+                            "pt",
+                            "ru"
+                          ],
+                          "description": "Language of headings, dates and durations"
+                        }
+                      }
+                    },
+                    "profileDataId": {
+                      "type": "string"
+                    },
+                    "profileDataTitle": {
+                      "type": "string",
+                      "description": "Title the profile has now"
+                    },
+                    "publishedAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "When the copy that readers see was taken"
+                    },
+                    "outdated": {
+                      "type": "boolean",
+                      "description": "Whether the profile differs from what readers see"
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "updatedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "code",
+                    "access",
+                    "hidden",
+                    "templateId",
+                    "settings",
+                    "profileDataId",
+                    "profileDataTitle",
+                    "publishedAt",
+                    "outdated",
+                    "createdAt",
+                    "updatedAt"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid body or template"
+          },
+          "404": {
+            "description": "Link not found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Change who may read a resume and how it looks",
+        "tags": [
+          "resume-links"
+        ]
+      },
+      "delete": {
+        "operationId": "ResumeLinksController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Closed"
+          },
+          "404": {
+            "description": "Link not found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Close a link for good",
+        "tags": [
+          "resume-links"
+        ]
+      }
+    },
+    "/api/resume-links/{id}/publish": {
+      "post": {
+        "operationId": "ResumeLinksController_publish",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "The secret part of the address of the page"
+                    },
+                    "access": {
+                      "type": "string",
+                      "enum": [
+                        "ANYONE",
+                        "SIGNED_IN"
+                      ]
+                    },
+                    "hidden": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "phone",
+                          "email",
+                          "photo",
+                          "references"
+                        ]
+                      }
+                    },
+                    "templateId": {
+                      "type": "string",
+                      "example": "classic"
+                    },
+                    "settings": {
+                      "type": "object",
+                      "properties": {
+                        "tagStyle": {
+                          "type": "string",
+                          "enum": [
+                            "plain",
+                            "pill"
+                          ]
+                        },
+                        "accentColor": {
+                          "type": "string",
+                          "example": "#1f2937",
+                          "pattern": "^#[0-9a-fA-F]{6}$"
+                        },
+                        "showPhoto": {
+                          "type": "boolean"
+                        },
+                        "showSkillLevel": {
+                          "type": "boolean",
+                          "description": "Show the level of each skill after its name"
+                        },
+                        "showDuration": {
+                          "type": "boolean",
+                          "description": "Show how long each job and separate project lasted after its dates"
+                        },
+                        "smartPageBreaks": {
+                          "type": "boolean",
+                          "default": true,
+                          "description": "Keep paragraphs, entries and headings together across pages; when off, the content runs on to the next page like plain text"
+                        },
+                        "font": {
+                          "type": "string",
+                          "enum": [
+                            "arial",
+                            "times",
+                            "roboto",
+                            "inter"
+                          ],
+                          "description": "Font of the whole page"
+                        },
+                        "sectionOrder": {
+                          "type": "array",
+                          "description": "Sections from top to bottom; those left out follow in the default order",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "summary",
+                              "skills",
+                              "work",
+                              "projects",
+                              "education",
+                              "volunteer",
+                              "certificates",
+                              "awards",
+                              "publications",
+                              "interests",
+                              "references",
+                              "languages"
+                            ]
+                          }
+                        },
+                        "language": {
+                          "type": "string",
+                          "enum": [
+                            "en",
+                            "es",
+                            "fr",
+                            "pt",
+                            "ru"
+                          ],
+                          "description": "Language of headings, dates and durations"
+                        }
+                      }
+                    },
+                    "profileDataId": {
+                      "type": "string"
+                    },
+                    "profileDataTitle": {
+                      "type": "string",
+                      "description": "Title the profile has now"
+                    },
+                    "publishedAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "When the copy that readers see was taken"
+                    },
+                    "outdated": {
+                      "type": "boolean",
+                      "description": "Whether the profile differs from what readers see"
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "updatedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "code",
+                    "access",
+                    "hidden",
+                    "templateId",
+                    "settings",
+                    "profileDataId",
+                    "profileDataTitle",
+                    "publishedAt",
+                    "outdated",
+                    "createdAt",
+                    "updatedAt"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Link not found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Show readers the profile as it is now",
+        "tags": [
+          "resume-links"
+        ]
+      }
+    },
+    "/api/shared-resumes/{code}": {
+      "get": {
+        "operationId": "SharedResumesController_page",
+        "parameters": [
+          {
+            "name": "code",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "html": {
+                      "type": "string",
+                      "description": "The HTML document. Show it only in a sandboxed iframe without `allow-same-origin`"
+                    }
+                  },
+                  "required": [
+                    "html"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Open to signed-in users only"
+          },
+          "404": {
+            "description": "No such link, or it is closed"
+          },
+          "429": {
+            "description": "Too many requests from this IP"
+          },
+          "503": {
+            "description": "The page cannot be made now"
+          }
+        },
+        "summary": "The page of a resume shared by a link",
+        "tags": [
+          "shared-resumes"
+        ]
+      }
+    },
+    "/api/prints": {
+      "get": {
+        "operationId": "PrintsController_allowance",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "limit": {
+                      "type": "number",
+                      "description": "PDFs the user may get in a period"
+                    },
+                    "days": {
+                      "type": "number",
+                      "description": "Length of the period in days"
+                    },
+                    "remaining": {
+                      "type": "number",
+                      "description": "PDFs the user may still get now"
+                    },
+                    "renewsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "When the whole limit is available again, if any of it is used"
+                    },
+                    "availableAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "When the next PDF may be printed, if none may be now"
+                    }
+                  },
+                  "required": [
+                    "limit",
+                    "days",
+                    "remaining"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "How many PDFs the user may still get",
+        "tags": [
+          "Prints"
+        ]
+      },
+      "post": {
+        "description": "The same queue as `POST /api/prints/jobs`, but the answer is the PDF. A print that takes over 50 seconds is given up.",
+        "operationId": "PrintsController_print",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The PDF, as an attachment named after the person",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The limit of the account is reached",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "number",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "LIMIT_REACHED"
+                      ]
+                    },
+                    "metric": {
+                      "type": "string",
+                      "enum": [
+                        "profiles",
+                        "links",
+                        "parses",
+                        "parseAttempts",
+                        "prints"
+                      ]
+                    },
+                    "limit": {
+                      "type": "number",
+                      "example": 10
+                    },
+                    "availableAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "When a limit over time allows the next use"
+                    }
+                  },
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "code",
+                    "metric",
+                    "limit"
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Refused by the renderer"
+          },
+          "503": {
+            "description": "The queue is full, or the print failed or took too long"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Print a resume to an A4 PDF within one request",
+        "tags": [
+          "Prints"
+        ]
+      }
+    },
+    "/api/prints/jobs": {
+      "post": {
+        "description": "Takes the body of `POST /api/render/preview`; the renderer checks it when the print runs. A print that gives no PDF is not counted.",
+        "operationId": "PrintsController_add",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "QUEUED",
+                        "RUNNING",
+                        "DONE",
+                        "FAILED"
+                      ]
+                    },
+                    "position": {
+                      "type": "number",
+                      "description": "Place in the queue from 1, while the print waits"
+                    },
+                    "problem": {
+                      "type": "string",
+                      "enum": [
+                        "REFUSED",
+                        "FAILED"
+                      ],
+                      "description": "Why there is no PDF: REFUSED when the renderer does not take the request, so trying again does not help"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "status"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The limit of the account is reached",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "number",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "LIMIT_REACHED"
+                      ]
+                    },
+                    "metric": {
+                      "type": "string",
+                      "enum": [
+                        "profiles",
+                        "links",
+                        "parses",
+                        "parseAttempts",
+                        "prints"
+                      ]
+                    },
+                    "limit": {
+                      "type": "number",
+                      "example": 10
+                    },
+                    "availableAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "When a limit over time allows the next use"
+                    }
+                  },
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "code",
+                    "metric",
+                    "limit"
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The queue is full"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Put a print of a resume into the queue, counted by the limit",
+        "tags": [
+          "Prints"
+        ]
+      }
+    },
+    "/api/prints/jobs/{id}": {
+      "get": {
+        "description": "Answers when the print is over, or after 25 seconds with its state: ask again then.",
+        "operationId": "PrintsController_wait",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "QUEUED",
+                        "RUNNING",
+                        "DONE",
+                        "FAILED"
+                      ]
+                    },
+                    "position": {
+                      "type": "number",
+                      "description": "Place in the queue from 1, while the print waits"
+                    },
+                    "problem": {
+                      "type": "string",
+                      "enum": [
+                        "REFUSED",
+                        "FAILED"
+                      ],
+                      "description": "Why there is no PDF: REFUSED when the renderer does not take the request, so trying again does not help"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "status"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such print, or it is too old"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Wait for a print to end",
+        "tags": [
+          "Prints"
+        ]
+      }
+    },
+    "/api/prints/jobs/{id}/pdf": {
+      "get": {
+        "operationId": "PrintsController_pdf",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The PDF, as an attachment named after the person",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "There is no PDF, or no longer"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The PDF of a print, kept for an hour",
+        "tags": [
+          "Prints"
+        ]
+      }
+    },
     "/api/resume-import": {
       "get": {
         "operationId": "ResumeImportController_status",
@@ -3161,6 +4683,7 @@
                               "type": "string",
                               "enum": [
                                 "profiles",
+                                "links",
                                 "parses",
                                 "parseAttempts",
                                 "prints"
@@ -3339,6 +4862,7 @@
                               "type": "string",
                               "enum": [
                                 "profiles",
+                                "links",
                                 "parses",
                                 "parseAttempts",
                                 "prints"
@@ -3449,6 +4973,7 @@
                       "type": "string",
                       "enum": [
                         "profiles",
+                        "links",
                         "parses",
                         "parseAttempts",
                         "prints"
@@ -4169,388 +5694,6 @@
         "summary": "Forget a reading that is over, with its draft",
         "tags": [
           "Resume import"
-        ]
-      }
-    },
-    "/api/prints": {
-      "get": {
-        "operationId": "PrintsController_allowance",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "limit": {
-                      "type": "number",
-                      "description": "PDFs the user may get in a period"
-                    },
-                    "days": {
-                      "type": "number",
-                      "description": "Length of the period in days"
-                    },
-                    "remaining": {
-                      "type": "number",
-                      "description": "PDFs the user may still get now"
-                    },
-                    "renewsAt": {
-                      "type": "string",
-                      "format": "date-time",
-                      "description": "When the whole limit is available again, if any of it is used"
-                    },
-                    "availableAt": {
-                      "type": "string",
-                      "format": "date-time",
-                      "description": "When the next PDF may be printed, if none may be now"
-                    }
-                  },
-                  "required": [
-                    "limit",
-                    "days",
-                    "remaining"
-                  ]
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "How many PDFs the user may still get",
-        "tags": [
-          "Prints"
-        ]
-      },
-      "post": {
-        "description": "The same queue as `POST /api/prints/jobs`, but the answer is the PDF. A print that takes over 50 seconds is given up.",
-        "operationId": "PrintsController_print",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "additionalProperties": true
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "The PDF, as an attachment named after the person",
-            "content": {
-              "application/pdf": {
-                "schema": {
-                  "type": "string",
-                  "format": "binary"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "The limit of the account is reached",
-            "content": {
-              "application/pdf": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "statusCode": {
-                      "type": "number",
-                      "example": 403
-                    },
-                    "message": {
-                      "type": "string"
-                    },
-                    "code": {
-                      "type": "string",
-                      "enum": [
-                        "LIMIT_REACHED"
-                      ]
-                    },
-                    "metric": {
-                      "type": "string",
-                      "enum": [
-                        "profiles",
-                        "parses",
-                        "parseAttempts",
-                        "prints"
-                      ]
-                    },
-                    "limit": {
-                      "type": "number",
-                      "example": 10
-                    },
-                    "availableAt": {
-                      "type": "string",
-                      "format": "date-time",
-                      "description": "When a limit over time allows the next use"
-                    }
-                  },
-                  "required": [
-                    "statusCode",
-                    "message",
-                    "code",
-                    "metric",
-                    "limit"
-                  ]
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Refused by the renderer"
-          },
-          "503": {
-            "description": "The queue is full, or the print failed or took too long"
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Print a resume to an A4 PDF within one request",
-        "tags": [
-          "Prints"
-        ]
-      }
-    },
-    "/api/prints/jobs": {
-      "post": {
-        "description": "Takes the body of `POST /api/render/preview`; the renderer checks it when the print runs. A print that gives no PDF is not counted.",
-        "operationId": "PrintsController_add",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "additionalProperties": true
-              }
-            }
-          }
-        },
-        "responses": {
-          "202": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "id": {
-                      "type": "string"
-                    },
-                    "status": {
-                      "type": "string",
-                      "enum": [
-                        "QUEUED",
-                        "RUNNING",
-                        "DONE",
-                        "FAILED"
-                      ]
-                    },
-                    "position": {
-                      "type": "number",
-                      "description": "Place in the queue from 1, while the print waits"
-                    },
-                    "problem": {
-                      "type": "string",
-                      "enum": [
-                        "REFUSED",
-                        "FAILED"
-                      ],
-                      "description": "Why there is no PDF: REFUSED when the renderer does not take the request, so trying again does not help"
-                    }
-                  },
-                  "required": [
-                    "id",
-                    "status"
-                  ]
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "The limit of the account is reached",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "statusCode": {
-                      "type": "number",
-                      "example": 403
-                    },
-                    "message": {
-                      "type": "string"
-                    },
-                    "code": {
-                      "type": "string",
-                      "enum": [
-                        "LIMIT_REACHED"
-                      ]
-                    },
-                    "metric": {
-                      "type": "string",
-                      "enum": [
-                        "profiles",
-                        "parses",
-                        "parseAttempts",
-                        "prints"
-                      ]
-                    },
-                    "limit": {
-                      "type": "number",
-                      "example": 10
-                    },
-                    "availableAt": {
-                      "type": "string",
-                      "format": "date-time",
-                      "description": "When a limit over time allows the next use"
-                    }
-                  },
-                  "required": [
-                    "statusCode",
-                    "message",
-                    "code",
-                    "metric",
-                    "limit"
-                  ]
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "The queue is full"
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Put a print of a resume into the queue, counted by the limit",
-        "tags": [
-          "Prints"
-        ]
-      }
-    },
-    "/api/prints/jobs/{id}": {
-      "get": {
-        "description": "Answers when the print is over, or after 25 seconds with its state: ask again then.",
-        "operationId": "PrintsController_wait",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "id": {
-                      "type": "string"
-                    },
-                    "status": {
-                      "type": "string",
-                      "enum": [
-                        "QUEUED",
-                        "RUNNING",
-                        "DONE",
-                        "FAILED"
-                      ]
-                    },
-                    "position": {
-                      "type": "number",
-                      "description": "Place in the queue from 1, while the print waits"
-                    },
-                    "problem": {
-                      "type": "string",
-                      "enum": [
-                        "REFUSED",
-                        "FAILED"
-                      ],
-                      "description": "Why there is no PDF: REFUSED when the renderer does not take the request, so trying again does not help"
-                    }
-                  },
-                  "required": [
-                    "id",
-                    "status"
-                  ]
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "No such print, or it is too old"
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Wait for a print to end",
-        "tags": [
-          "Prints"
-        ]
-      }
-    },
-    "/api/prints/jobs/{id}/pdf": {
-      "get": {
-        "operationId": "PrintsController_pdf",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The PDF, as an attachment named after the person",
-            "content": {
-              "application/pdf": {
-                "schema": {
-                  "type": "string",
-                  "format": "binary"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "There is no PDF, or no longer"
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "The PDF of a print, kept for an hour",
-        "tags": [
-          "Prints"
         ]
       }
     },
