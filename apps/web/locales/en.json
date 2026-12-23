@@ -44,6 +44,12 @@
       "title": "The resume could not be opened",
       "text": "Try again in a minute."
     },
+    "pdf": {
+      "download": "Download PDF",
+      "busy": "We are very busy right now. Please wait, the PDF will download by itself.",
+      "limit": "The print limit of this resume is reached for today. Please come back tomorrow.",
+      "failed": "The PDF could not be created. Try again later."
+    },
     "retry": "Try again",
     "report": "Something wrong with this page? Send its address to {email}."
   },
@@ -458,7 +464,7 @@
       },
       {
         "question": "Can I share a resume by a link instead of a file?",
-        "answer": "Yes. Choose Share when you print a profile or in its menu, and send the link. It opens as a page and shows the profile as you last saved it, so a correction needs no new link. You decide whether anyone may open it or only signed-in users, and whether the email, phone, photo and references are shown; the phone and references are hidden at first. You can delete a link at any time and have up to 5 at once. We ask search engines not to list these pages."
+        "answer": "Yes. Choose Share when you print a profile or in its menu, and send the link. It opens as a page and shows the profile as you last saved it, so a correction needs no new link. Readers can download it as a PDF, which takes nothing from your own PDFs. You decide whether anyone may open it or only signed-in users, and whether the email, phone, photo and references are shown; the phone and references are hidden at first. You can delete a link at any time and have up to 5 at once. We ask search engines not to list these pages."
       },
       {
         "question": "Will an applicant tracking system read the PDF?",

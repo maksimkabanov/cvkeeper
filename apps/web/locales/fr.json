@@ -44,6 +44,12 @@
       "title": "Impossible d’ouvrir le CV",
       "text": "Réessayez dans une minute."
     },
+    "pdf": {
+      "download": "Télécharger le PDF",
+      "busy": "Nous sommes très sollicités en ce moment. Patientez, le PDF se téléchargera tout seul.",
+      "limit": "La limite d’impressions de ce CV est atteinte pour aujourd’hui. Revenez demain.",
+      "failed": "Impossible de créer le PDF. Réessayez plus tard."
+    },
     "retry": "Réessayer",
     "report": "Un problème avec cette page ? Envoyez son adresse à {email}."
   },
@@ -458,7 +464,7 @@
       },
       {
         "question": "Puis-je partager un CV par un lien plutôt que par un fichier ?",
-        "answer": "Oui. Choisissez Partager au moment d’imprimer un profil ou dans son menu, puis envoyez le lien. Il s’ouvre comme une page et montre le profil tel que vous l’avez enregistré pour la dernière fois : une correction ne demande donc pas de nouveau lien. Vous décidez s’il s’ouvre pour tous ou seulement pour les utilisateurs connectés, et si l’e-mail, le téléphone, la photo et les références sont visibles ; au départ, le téléphone et les références sont masqués. Vous pouvez supprimer un lien à tout moment et en avoir jusqu’à 5 à la fois. Nous demandons aux moteurs de recherche de ne pas référencer ces pages."
+        "answer": "Oui. Choisissez Partager au moment d’imprimer un profil ou dans son menu, puis envoyez le lien. Il s’ouvre comme une page et montre le profil tel que vous l’avez enregistré pour la dernière fois : une correction ne demande donc pas de nouveau lien. Les lecteurs peuvent le télécharger en PDF, sans que cela compte dans vos propres PDF. Vous décidez s’il s’ouvre pour tous ou seulement pour les utilisateurs connectés, et si l’e-mail, le téléphone, la photo et les références sont visibles ; au départ, le téléphone et les références sont masqués. Vous pouvez supprimer un lien à tout moment et en avoir jusqu’à 5 à la fois. Nous demandons aux moteurs de recherche de ne pas référencer ces pages."
       },
       {
         "question": "Un logiciel de recrutement pourra-t-il lire le PDF ?",

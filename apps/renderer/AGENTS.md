@@ -17,8 +17,8 @@ Repository-wide rules are in the root `AGENTS.md`.
   the person). Only the queue of `api` calls it, inside the network and with `RENDERER_KEY` (`PrintKeyGuard`); the gateway
   answers 404 to this path, as a direct request would get around the user's limit. For one release it also takes an access
   token.
-- `POST /api/render/shared` with the body of a print: the HTML document for readers of a resume shared by a link (item 31
-  of `docs/roadmap.md`), who may have no account. Only `api` calls it, with `RENDERER_KEY` (`RendererKeyGuard`, no access
+- `POST /api/render/shared` with the body of a print: the HTML document for readers of a resume shared by a link, who may
+  have no account. Only `api` calls it, with `RENDERER_KEY` (`RendererKeyGuard`, no access
   tokens), as it knows who may see the resume; the gateway answers 404. Left out of Swagger. See Shared pages.
 - `GET /api/render/sample`: the sample resume (`src/render/sample-resume.ts`) as JSON, which the workplace's templates
   page shows every template with. The templates, the preview and the sample need an access token (`CommonJwtAuthGuard`).

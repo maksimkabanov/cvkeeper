@@ -1,6 +1,6 @@
 import axios, { AxiosError, AxiosHeaders } from 'axios';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { openSharedResume } from './shared-resume';
+import { openSharedResume, sharedPdfAddress } from './shared-resume';
 
 const refusal = (status: number, data?: unknown, headers = {}) =>
   new AxiosError('refused', undefined, undefined, undefined, {
@@ -100,5 +100,29 @@ describe('openSharedResume', () => {
     vi.stubGlobal('sessionStorage', undefined);
     get.mockResolvedValueOnce(page);
     await expect(open()).resolves.toBe('<p>');
+  });
+});
+
+describe('sharedPdfAddress', () => {
+  it('waits until the PDF is made and tells the time', async () => {
+    vi.useFakeTimers();
+    const client = axios.create();
+    const later = (data: object) => () =>
+      new Promise<never>((resolve) => setTimeout(() => resolve({ data } as never), 5_000));
+    const post = vi
+      .spyOn(client, 'post')
+      .mockImplementationOnce(later({ ready: false, waitSeconds: 90 }))
+      .mockImplementationOnce(later({ ready: true }));
+    const onNotice = vi.fn();
+    const address = sharedPdfAddress('abc', {
+      client,
+      signal: new AbortController().signal,
+      onNotice,
+    });
+    await vi.runAllTimersAsync();
+    await expect(address).resolves.toBe('/api/shared-resumes/abc/pdf');
+    expect(post).toHaveBeenCalledTimes(2);
+    expect(onNotice.mock.calls).toEqual([[2]]);
+    vi.useRealTimers();
   });
 });

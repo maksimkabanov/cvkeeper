@@ -44,6 +44,12 @@
       "title": "Não foi possível abrir o currículo",
       "text": "Tente de novo em um minuto."
     },
+    "pdf": {
+      "download": "Baixar PDF",
+      "busy": "Estamos com muito movimento agora. Aguarde, o PDF será baixado sozinho.",
+      "limit": "O limite de impressões deste currículo foi atingido por hoje. Volte amanhã.",
+      "failed": "Não foi possível criar o PDF. Tente de novo mais tarde."
+    },
     "retry": "Tentar de novo",
     "report": "Algum problema com esta página? Envie o endereço dela para {email}."
   },
@@ -458,7 +464,7 @@
       },
       {
         "question": "Posso compartilhar o currículo por um link em vez de um arquivo?",
-        "answer": "Sim. Escolha Compartilhar ao imprimir um perfil ou no menu dele e envie o link. Ele abre como uma página e mostra o perfil como você o salvou pela última vez, então uma correção não exige um link novo. Você decide se qualquer pessoa pode abrir ou só usuários conectados, e se o e-mail, o telefone, a foto e as referências aparecem; no início, o telefone e as referências ficam ocultos. Você pode excluir um link a qualquer momento e ter até 5 ao mesmo tempo. Pedimos aos buscadores que não listem essas páginas."
+        "answer": "Sim. Escolha Compartilhar ao imprimir um perfil ou no menu dele e envie o link. Ele abre como uma página e mostra o perfil como você o salvou pela última vez, então uma correção não exige um link novo. Os leitores podem baixá-lo em PDF, e isso não conta nos seus próprios PDFs. Você decide se qualquer pessoa pode abrir ou só usuários conectados, e se o e-mail, o telefone, a foto e as referências aparecem; no início, o telefone e as referências ficam ocultos. Você pode excluir um link a qualquer momento e ter até 5 ao mesmo tempo. Pedimos aos buscadores que não listem essas páginas."
       },
       {
         "question": "Um sistema de recrutamento vai conseguir ler o PDF?",

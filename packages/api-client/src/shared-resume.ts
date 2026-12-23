@@ -16,6 +16,12 @@ const BUSY_RETRY_SECONDS = 60;
 /** What survives a reload: the place in the queue and what the reader was told. */
 type Place = { ticket: string; notice?: number };
 
+type Waiting = {
+  client: AxiosInstance;
+  signal: AbortSignal;
+  onNotice: (notice: WaitNotice) => void;
+};
+
 /**
  * Asks for the page of a shared resume until it is there, waiting for a turn
  * when the service is busy. Rejects when the api refuses, or does not answer
@@ -23,56 +29,90 @@ type Place = { ticket: string; notice?: number };
  */
 export async function openSharedResume(
   code: string,
-  {
-    client,
-    signal,
-    onNotice,
-  }: { client: AxiosInstance; signal: AbortSignal; onNotice: (notice: WaitNotice) => void },
+  { client, signal, onNotice }: Waiting,
 ): Promise<string> {
   const key = `cvkeeper:turn:${code}`;
   const place = storedPlace(key) ?? { ticket: crypto.randomUUID() };
-  const started = Date.now();
-  let lost = 0;
-
-  const tell = (left: number) => {
-    place.notice = nextNotice(place.notice, { waited: (Date.now() - started) / 1000, left });
-    store(key, place);
-    onNotice(place.notice);
-  };
   store(key, place);
   // After a reload it goes on with what was on the screen
   onNotice(place.notice);
-
   try {
-    for (;;) {
-      try {
+    const html = await inTurn<string>(
+      async () => {
         const { data } = await client.get<{ html?: string; waitSeconds?: number }>(
           `/api/shared-resumes/${code}`,
           { params: { ticket: place.ticket }, signal, timeout: ANSWER_TIMEOUT_MS },
         );
-        if (data.html !== undefined) {
-          store(key, undefined);
-          return data.html;
-        }
-        lost = 0;
-        tell(data.waitSeconds ?? 0);
-      } catch (error) {
-        if (signal.aborted || !axios.isAxiosError(error)) throw error;
-        if (error.response?.status === 429) {
-          const seconds = retryAfter(error);
-          tell(seconds);
-          await pause(seconds * 1000, signal);
-        } else if (isLost(error) && ++lost < LOST_MAX) {
-          await pause(LOST_RETRY_MS, signal);
-        } else {
-          throw error;
-        }
-      }
-    }
+        return data.html === undefined ? { left: data.waitSeconds ?? 0 } : { done: data.html };
+      },
+      {
+        signal,
+        shown: place.notice,
+        onNotice: (notice) => {
+          place.notice = notice;
+          store(key, place);
+          onNotice(notice);
+        },
+      },
+    );
+    store(key, undefined);
+    return html;
   } catch (error) {
     // Whoever reloads or leaves keeps the place; a refusal ends the wait
     if (!signal.aborted) store(key, undefined);
     throw error;
+  }
+}
+
+/** The address of the PDF of a shared resume, once the PDF is made. Waits and rejects as the page does. */
+export async function sharedPdfAddress(
+  code: string,
+  { client, signal, onNotice }: Waiting,
+): Promise<string> {
+  const address = `/api/shared-resumes/${code}/pdf`;
+  return inTurn<string>(
+    async () => {
+      const { data } = await client.post<{ ready: boolean; waitSeconds?: number }>(
+        address,
+        undefined,
+        { signal, timeout: ANSWER_TIMEOUT_MS },
+      );
+      return data.ready ? { done: address } : { left: data.waitSeconds ?? 0 };
+    },
+    { signal, onNotice },
+  );
+}
+
+/** Repeats `ask` until it is done, through full minutes and lost connections. */
+async function inTurn<T>(
+  ask: () => Promise<{ done: T } | { left: number }>,
+  { signal, shown, onNotice }: Omit<Waiting, 'client'> & { shown?: WaitNotice },
+): Promise<T> {
+  const started = Date.now();
+  let notice = shown;
+  let lost = 0;
+  const tell = (left: number) => {
+    notice = nextNotice(notice, { waited: (Date.now() - started) / 1000, left });
+    onNotice(notice);
+  };
+  for (;;) {
+    try {
+      const answer = await ask();
+      if ('done' in answer) return answer.done;
+      lost = 0;
+      tell(answer.left);
+    } catch (error) {
+      if (signal.aborted || !axios.isAxiosError(error)) throw error;
+      if (error.response?.status === 429) {
+        const seconds = retryAfter(error);
+        tell(seconds);
+        await pause(seconds * 1000, signal);
+      } else if (isLost(error) && ++lost < LOST_MAX) {
+        await pause(LOST_RETRY_MS, signal);
+      } else {
+        throw error;
+      }
+    }
   }
 }
 

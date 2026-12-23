@@ -28,8 +28,8 @@ export default async function SharedResumePage({ params }: Props) {
 
   return (
     <>
-      <header className="border-b border-border/70">
-        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
+      <SharedResume
+        logo={
           <Link
             href={`/${locale}`}
             className="flex items-center gap-2 text-lg font-semibold tracking-tight"
@@ -37,21 +37,19 @@ export default async function SharedResumePage({ params }: Props) {
             <Logo />
             {SITE_NAME}
           </Link>
+        }
+        create={
           <a
             href={signUpPath(locale)}
             className="text-sm font-medium text-primary underline-offset-4 hover:underline"
           >
             {nav.create}
           </a>
-        </div>
-      </header>
-      <main className="flex flex-1 flex-col">
-        <SharedResume
-          texts={{ ...shared, signInButton: nav.signIn, home: notFound.button }}
-          signIn={signInPath(locale)}
-          home={`/${locale}`}
-        />
-      </main>
+        }
+        texts={{ ...shared, signInButton: nav.signIn, home: notFound.button }}
+        signIn={signInPath(locale)}
+        home={`/${locale}`}
+      />
       <footer className="border-t border-border px-4 py-5 text-center text-sm text-muted-foreground">
         <p>
           <ContactText text={shared.report} />
