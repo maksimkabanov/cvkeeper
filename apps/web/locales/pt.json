@@ -29,6 +29,9 @@
     "title": "Currículo",
     "description": "Um currículo compartilhado com o cvkeeper.",
     "loading": "Abrindo o currículo…",
+    "busy": "Estamos com muito movimento agora. Aguarde, o currículo vai abrir sozinho.",
+    "underMinute": "Falta menos de um minuto",
+    "minutes": "Faltam cerca de {minutes} min",
     "missing": {
       "title": "Este currículo não está disponível",
       "text": "O link tem um erro, ou o dono o fechou."
@@ -551,7 +554,7 @@
         "title": "Cookies",
         "paragraphs": [
           "Usamos apenas os cookies de que o site precisa, por isso não há aviso de consentimento. Não há análise de audiência nem rastreamento.",
-          "O aplicativo também lembra o idioma na aba do navegador, não em um cookie, até você fechar a aba."
+          "O aplicativo também lembra o idioma na aba do navegador, não em um cookie, até você fechar a aba. Quando você abre um currículo compartilhado, a aba também guarda um número aleatório que mantém a sua vez; ele é apagado quando o currículo abre."
         ],
         "items": [
           "access_token e refresh_token mantêm você conectado: até fechar o navegador ou, com “Lembrar de mim”, por até 400 dias.",

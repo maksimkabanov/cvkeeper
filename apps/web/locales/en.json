@@ -29,6 +29,9 @@
     "title": "Resume",
     "description": "A resume shared with cvkeeper.",
     "loading": "Opening the resume…",
+    "busy": "We are very busy right now. Please wait, the resume will open by itself.",
+    "underMinute": "Less than a minute left",
+    "minutes": "About {minutes} min left",
     "missing": {
       "title": "This resume is not available",
       "text": "The link has a typo, or its owner has closed it."
@@ -551,7 +554,7 @@
         "title": "Cookies",
         "paragraphs": [
           "We use only cookies the site needs, so there is no consent banner. There is no analytics and no tracking.",
-          "The app also remembers its language in the browser tab, not in a cookie, until you close the tab."
+          "The app also remembers its language in the browser tab, not in a cookie, until you close the tab. When you open a shared resume, the tab also keeps a random number that holds your place in the queue; it is removed when the resume opens."
         ],
         "items": [
           "access_token and refresh_token keep you signed in: until you close the browser or, with “Remember me”, for up to 400 days.",

@@ -58,6 +58,9 @@ This version has breaking changes — APIs, conventions, and file structure may 
   built ahead, so that opening links costs the server nothing and unknown codes fill no cache.
 - The browser asks `api` for the resume (`components/shared-resume.tsx`), never the server of `web`: `api` limits readers
   by IP address and would take all of them for one.
+- While the service is busy the reader waits: `openSharedResume` of `@repo/api-client/shared-resume` asks again with the
+  ticket of the tab and says what to show (`wait-notice`). Any other wait for a turn shows the same (item 32 of
+  `docs/roadmap.md`).
 - The document is a stranger's: it stays in an iframe without `allow-same-origin`, and only its height is taken from it.
 - "Sign in" of a resume for signed-in users leads to `/workplace/login#/r/<code>`, and the workplace back to it. The address
   stays after `#`, which no server sees: whoever has it can open the resume.
