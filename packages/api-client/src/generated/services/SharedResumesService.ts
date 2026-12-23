@@ -8,7 +8,7 @@ import { request as __request } from '../core/request';
 export class SharedResumesService {
     /**
      * The page of a resume shared by a link
-     * With a `ticket` it answers within 15 seconds, with the page or with the time left. Without one it waits for the page up to 40 seconds.
+     * Answers within 15 seconds, with the page or with the time left.
      * @param code
      * @param ticket A random id the browser tab makes up and sends with every request for the page, also after a reload: it holds the place of the reader
      * @returns any
@@ -16,7 +16,7 @@ export class SharedResumesService {
      */
     public static sharedResumesControllerPage(
         code: string,
-        ticket?: string,
+        ticket: string,
     ): CancelablePromise<{
         /**
          * The HTML document. Show it only in a sandboxed iframe without `allow-same-origin`

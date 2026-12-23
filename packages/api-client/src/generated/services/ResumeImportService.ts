@@ -65,9 +65,9 @@ export class ResumeImportService {
              */
             fileName: string;
             /**
-             * Place in the queue from 1, while the file waits
+             * About how long until the file is read, until it is
              */
-            position?: number;
+            secondsLeft?: number;
             /**
              * Why the reading failed; FAILED when the file is not to blame
              */
@@ -146,9 +146,9 @@ export class ResumeImportService {
              */
             fileName: string;
             /**
-             * Place in the queue from 1, while the file waits
+             * About how long until the file is read, until it is
              */
-            position?: number;
+            secondsLeft?: number;
             /**
              * Why the reading failed; FAILED when the file is not to blame
              */
@@ -166,7 +166,7 @@ export class ResumeImportService {
                 409: `Another file of the user is being read, or its draft waits`,
                 413: `The file is too large`,
                 422: `The file is not a PDF`,
-                503: `Switched off, the queue is full, or the files of the day are read (\`SERVICE_LIMIT_REACHED\`)`,
+                503: `Switched off, or the files of the day are read (\`SERVICE_LIMIT_REACHED\`)`,
             },
         });
     }

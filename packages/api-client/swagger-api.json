@@ -913,7 +913,7 @@
     },
     "/api/shared-resumes/{code}": {
       "get": {
-        "description": "With a `ticket` it answers within 15 seconds, with the page or with the time left. Without one it waits for the page up to 40 seconds.",
+        "description": "Answers within 15 seconds, with the page or with the time left.",
         "operationId": "SharedResumesController_page",
         "parameters": [
           {
@@ -926,7 +926,7 @@
           },
           {
             "name": "ticket",
-            "required": false,
+            "required": true,
             "in": "query",
             "description": "A random id the browser tab makes up and sends with every request for the page, also after a reload: it holds the place of the reader",
             "schema": {
@@ -1354,7 +1354,7 @@
             }
           },
           "503": {
-            "description": "Switched off, the queue is full, or the files of the day are read (`SERVICE_LIMIT_REACHED`)",
+            "description": "Switched off, or the files of the day are read (`SERVICE_LIMIT_REACHED`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -3200,9 +3200,9 @@
             "type": "string",
             "description": "Name of the uploaded file"
           },
-          "position": {
+          "secondsLeft": {
             "type": "number",
-            "description": "Place in the queue from 1, while the file waits"
+            "description": "About how long until the file is read, until it is"
           },
           "problem": {
             "type": "string",
