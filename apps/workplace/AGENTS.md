@@ -44,6 +44,8 @@ holds only what is easy to break without noticing; how a feature works is in the
   one from the gateway, is reported as `print`.
 - A part of a page that may fail on its own (the preview, the JSON editor) sits in a `SectionErrorBoundary`, so the rest
   of the page and its unsaved edits stay.
+- A lazy page is `lazy(() => loadPage(() => import(...)))` (`features/lazy-pages`): a tab left open over a deploy asks for
+  a file that is gone, and `loadPage` reloads the app once. A lazy part of a page handles its own failure, without a reload.
 
 ## Limits and plans
 

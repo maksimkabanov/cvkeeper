@@ -67,12 +67,19 @@ describe("describeError", () => {
       "Cannot destructure property 'id' of 'e' as it is undefined.",
       "Minified React error #185",
       "Failed to fetch dynamically imported module: https://cvkeeper.maxkab.com/workplace/assets/admin-users-x1.js",
+      "error loading dynamically imported module: https://cvkeeper.maxkab.com/workplace/assets/admin-users-x1.js",
+      "Importing a module script failed.",
     ]) {
       expect(safeMessage(message)).toBe(message);
     }
     expect(
       safeMessage(
         "Minified React error #418; visit https://react.dev/errors/418?args[]=Alex",
+      ),
+    ).toBe(HIDDEN_MESSAGE);
+    expect(
+      safeMessage(
+        "error loading dynamically imported module: https://cvkeeper.maxkab.com/a.js?name=Alex",
       ),
     ).toBe(HIDDEN_MESSAGE);
     expect(
