@@ -131,20 +131,9 @@
         "periodValue": "abr 2021 – actualidad"
       }
     },
-    "demo": {
+    "look": {
       "title": "Elige el aspecto",
-      "text": "Cinco plantillas, tu color y títulos en cinco idiomas. Pruébalo aquí: el texto no cambia.",
-      "template": "Plantilla",
-      "color": "Color",
-      "language": "Idioma",
-      "languageNote": "La plantilla traduce los títulos y las fechas. El texto es tuyo: escríbelo en otra versión.",
-      "noColor": "La Sencilla no lleva color ni foto, a propósito.",
-      "colors": {
-        "teal": "Turquesa",
-        "indigo": "Índigo",
-        "rose": "Carmesí",
-        "slate": "Grafito"
-      },
+      "text": "Cinco plantillas, tu color y títulos en cinco idiomas. El texto no cambia.",
       "all": "Comparar las plantillas"
     },
     "data": {
@@ -174,6 +163,12 @@
     "title": "Cinco plantillas, los mismos datos",
     "intro": "Cámbiala cuando quieras: tu texto sigue en su sitio.",
     "choose": "Color",
+    "colors": {
+      "teal": "Turquesa",
+      "indigo": "Índigo",
+      "rose": "Carmesí",
+      "slate": "Grafito"
+    },
     "items": {
       "classic": {
         "name": "Clásica",

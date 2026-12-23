@@ -131,20 +131,9 @@
         "periodValue": "Apr 2021 – present"
       }
     },
-    "demo": {
+    "look": {
       "title": "Pick the look",
-      "text": "Five templates, your colour, headings in five languages. Try it here: the text stays the same.",
-      "template": "Template",
-      "color": "Colour",
-      "language": "Language",
-      "languageNote": "The template translates headings and dates. The text is yours: write it in a separate version.",
-      "noColor": "Simple has no colour and no photo, on purpose.",
-      "colors": {
-        "teal": "Teal",
-        "indigo": "Indigo",
-        "rose": "Crimson",
-        "slate": "Graphite"
-      },
+      "text": "Five templates, your colour, headings in five languages. The text stays the same.",
       "all": "Compare the templates"
     },
     "data": {
@@ -174,6 +163,12 @@
     "title": "Five templates, one set of data",
     "intro": "Change it whenever you like: your text stays where it is.",
     "choose": "Colour",
+    "colors": {
+      "teal": "Teal",
+      "indigo": "Indigo",
+      "rose": "Crimson",
+      "slate": "Graphite"
+    },
     "items": {
       "classic": {
         "name": "Classic",
