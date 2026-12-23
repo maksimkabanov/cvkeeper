@@ -1,4 +1,10 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import {
+  ForbiddenException,
+  HttpStatus,
+  Injectable,
+  UnauthorizedException,
+} from '@nestjs/common';
+import type { Account } from '@repo/common-auth';
 import type { Prisma } from '../generated/client';
 import { PrismaService } from '../prisma.service';
 
@@ -30,6 +36,50 @@ export class UsersService {
       update: {},
     });
     if (user.deletedAt) throw new UnauthorizedException('Account is deleted');
+  }
+
+  /** Refuses (403) an account an admin has stopped from sharing resumes. */
+  async assertMayShare(
+    tx: Prisma.TransactionClient,
+    account: Account,
+  ): Promise<void> {
+    if (await this.isSharingBlocked(account, tx)) {
+      throw new ForbiddenException({
+        statusCode: HttpStatus.FORBIDDEN,
+        message: 'This account may not share resumes',
+        code: 'SHARING_BLOCKED',
+      });
+    }
+  }
+
+  /**
+   * A block is kept under the `limitsId` too, so a new account of the email of
+   * a deleted one has it as well.
+   */
+  async isSharingBlocked(
+    { userId, limitsId }: Account,
+    db: Prisma.TransactionClient = this.prisma,
+  ): Promise<boolean> {
+    const blocked = await db.user.count({
+      where: {
+        id: { in: [userId, limitsId] },
+        sharingBlockedAt: { not: null },
+      },
+    });
+    return blocked > 0;
+  }
+
+  /**
+   * Stops a user from sharing resumes, or allows it again. The user may have
+   * stored nothing here yet. Safe to repeat.
+   */
+  async setSharingBlocked(userId: string, blocked: boolean): Promise<void> {
+    const sharingBlockedAt = blocked ? new Date() : null;
+    await this.prisma.user.upsert({
+      where: { id: userId },
+      create: { id: userId, sharingBlockedAt },
+      update: { sharingBlockedAt },
+    });
   }
 
   /**

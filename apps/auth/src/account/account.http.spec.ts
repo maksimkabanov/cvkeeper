@@ -158,6 +158,18 @@ describe('POST /api/auth/delete-account', () => {
       expect(rowOf('again@example.com').limitsId).toBe(firstId);
     });
 
+    it('keeps the block on sharing over a deletion', async () => {
+      const blockedAt = new Date();
+      await signedIn('blocked@example.com');
+      rowOf('blocked@example.com').sharingBlockedAt = blockedAt;
+      const old = await auth.device('blocked@example.com');
+      await old('delete-account', { password: PASSWORD }).expect(200);
+
+      await register('blocked@example.com');
+
+      expect(rowOf('blocked@example.com').sharingBlockedAt).toEqual(blockedAt);
+    });
+
     it('gives an email never deleted its own limits', async () => {
       await register('first-time@example.com');
       const signedUp = await verify('first-time@example.com');

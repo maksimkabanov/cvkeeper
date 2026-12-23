@@ -17,7 +17,12 @@ import {
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
-import { CommonJwtAuthGuard, CurrentUserId } from '@repo/common-auth';
+import {
+  type Account,
+  CurrentAccount,
+  CommonJwtAuthGuard,
+  CurrentUserId,
+} from '@repo/common-auth';
 import { LimitReachedDto } from '../entitlements/limit-reached';
 import { PageQueryDto } from '../pagination/pagination';
 import {
@@ -49,14 +54,16 @@ export class ResumeLinksController {
   })
   @ApiResponse({
     status: 403,
-    description: 'The user has as many links as they may have',
+    description:
+      'The user has as many links as they may have, or an admin has stopped ' +
+      'them from sharing (`code` is `SHARING_BLOCKED`)',
     type: LimitReachedDto,
   })
   create(
-    @CurrentUserId() userId: string,
+    @CurrentAccount() account: Account,
     @Body() dto: CreateResumeLinkDto,
   ): Promise<ResumeLinkDto> {
-    return this.links.create(userId, dto);
+    return this.links.create(account, dto);
   }
 
   @Get()
@@ -64,10 +71,10 @@ export class ResumeLinksController {
   @ApiResponse({ status: 200, type: ResumeLinkPageDto })
   @ApiResponse({ status: 400, description: 'Invalid limit or cursor' })
   findPage(
-    @CurrentUserId() userId: string,
+    @CurrentAccount() account: Account,
     @Query() query: PageQueryDto,
   ): Promise<ResumeLinkPageDto> {
-    return this.links.findPage(userId, query);
+    return this.links.findPage(account, query);
   }
 
   @Patch(':id')

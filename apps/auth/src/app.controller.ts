@@ -11,6 +11,8 @@ import {
   Param,
   Patch,
   Query,
+  Delete,
+  Put,
 } from '@nestjs/common';
 import type express from 'express';
 import { ApiTags, ApiOperation, ApiResponse, ApiBody } from '@nestjs/swagger';
@@ -541,6 +543,34 @@ export class AuthController {
   @ApiResponse({ status: 404, description: 'No such account' })
   adminResetLimits(@Param('id') id: string): Promise<void> {
     return this.admin.resetLimits(id);
+  }
+
+  @UseGuards(CommonJwtAuthGuard, AdminGuard)
+  @Put('admin/users/:id/sharing-block')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({
+    summary: 'Stop an account from sharing resumes',
+    description: 'Its links open for nobody and it cannot make new ones.',
+  })
+  @ApiResponse({ status: 204, description: 'Blocked' })
+  @ApiResponse({ status: 403, description: 'The account is not an admin' })
+  @ApiResponse({ status: 404, description: 'No such account' })
+  adminBlockSharing(@Param('id') id: string): Promise<void> {
+    return this.admin.setSharingBlocked(id, true);
+  }
+
+  @UseGuards(CommonJwtAuthGuard, AdminGuard)
+  @Delete('admin/users/:id/sharing-block')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({
+    summary: 'Allow an account to share resumes again',
+    description: 'The links it had open again.',
+  })
+  @ApiResponse({ status: 204, description: 'Allowed' })
+  @ApiResponse({ status: 403, description: 'The account is not an admin' })
+  @ApiResponse({ status: 404, description: 'No such account' })
+  adminAllowSharing(@Param('id') id: string): Promise<void> {
+    return this.admin.setSharingBlocked(id, false);
   }
 
   @UseGuards(CommonJwtAuthGuard, AdminGuard)

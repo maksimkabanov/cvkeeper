@@ -7,6 +7,10 @@ import {
   AccountDeletionStrategy,
 } from "./account-deletion.strategy";
 import { LimitsResetGuard, LimitsResetStrategy } from "./limits-reset.strategy";
+import {
+  SharingBlockGuard,
+  SharingBlockStrategy,
+} from "./sharing-block.strategy";
 
 /**
  * Verifies access tokens. Every service imports it; it needs only the
@@ -21,12 +25,15 @@ import { LimitsResetGuard, LimitsResetStrategy } from "./limits-reset.strategy";
     AccountDeletionGuard,
     LimitsResetStrategy,
     LimitsResetGuard,
+    SharingBlockStrategy,
+    SharingBlockGuard,
   ],
   exports: [
     PassportModule,
     CommonJwtAuthGuard,
     AccountDeletionGuard,
     LimitsResetGuard,
+    SharingBlockGuard,
   ],
 })
 export class CommonAuthModule {}

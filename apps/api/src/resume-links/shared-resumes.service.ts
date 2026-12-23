@@ -34,10 +34,17 @@ export class SharedResumesService {
     const link = CODE.test(code)
       ? await this.prisma.resumeLink.findUnique({
           where: { code },
-          select: { access: true, updatedAt: true },
+          select: {
+            access: true,
+            updatedAt: true,
+            createdBy: { select: { sharingBlockedAt: true } },
+          },
         })
       : null;
-    if (!link) throw new NotFoundException('There is no such resume');
+    // A blocked link looks like a closed one: its reader need not know more
+    if (!link || link.createdBy.sharingBlockedAt) {
+      throw new NotFoundException('There is no such resume');
+    }
     if (link.access !== LinkAccess.ANYONE && readerId === undefined) {
       throw new UnauthorizedException('Sign in to see this resume');
     }

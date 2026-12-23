@@ -112,6 +112,12 @@ export class ResumeLinkPageDto {
     description: 'Pass as `cursor` for the next page; null on the last page',
   })
   nextCursor: string | null;
+
+  @ApiProperty({
+    description:
+      'Whether an admin has stopped the user from sharing: the links open for nobody',
+  })
+  blocked: boolean;
 }
 
 export class SharedResumeDto {
