@@ -17,6 +17,9 @@ Repository-wide rules are in the root `AGENTS.md`.
   the person). Only the queue of `api` calls it, inside the network and with `RENDERER_KEY` (`PrintKeyGuard`); the gateway
   answers 404 to this path, as a direct request would get around the user's limit. For one release it also takes an access
   token.
+- `POST /api/render/shared` with the body of a print: the HTML document for readers of a resume shared by a link (item 31
+  of `docs/roadmap.md`), who may have no account. Only `api` calls it, with `RENDERER_KEY` (`RendererKeyGuard`, no access
+  tokens), as it knows who may see the resume; the gateway answers 404. Left out of Swagger. See Shared pages.
 - `GET /api/render/sample`: the sample resume (`src/render/sample-resume.ts`) as JSON, which the workplace's templates
   page shows every template with. The templates, the preview and the sample need an access token (`CommonJwtAuthGuard`).
 - `GET /api/render/fonts/:family/:file`: font files of `@fontsource` packages, public, with CORS `*` (the preview runs in a
@@ -36,6 +39,19 @@ Repository-wide rules are in the root `AGENTS.md`.
   inside `.pg-page.pg-measure > .pg-body`. The script then copies it onto pages and posts
   `{ type: "cvkeeper:paginated", pages, height }` to the parent window, for an `editable` page with `marks`: the path,
   the fields and the place of every marked element (`edit-marks.ts` of the paginator).
+
+## Shared pages
+
+`RenderService.renderShared` gives the document of the preview with these differences:
+
+- In a window narrower than 640 px it has no pages: `data-pg-narrow` makes the paginator show the source itself, one
+  column as wide as the window, with `data-pg-view="unpaged"` on `<html>`. A template that sets columns or fixed widths
+  adapts them under `[data-pg-view='unpaged']`; `shared-page.spec.ts` checks that every template fits 375 px.
+- Links open in a new tab without a referrer, so the frame that shows the page needs `allow-popups` and
+  `allow-popups-to-escape-sandbox` next to `allow-scripts`. Never `allow-same-origin`: the page would get the reader's session.
+- An https photo is left out, as in the PDF: its host would see who reads the resume.
+
+What the owner hides (a phone, the references) must be cut from `data` by `api`: the page holds all it is sent.
 
 ## Printing to PDF
 

@@ -109,7 +109,7 @@ This repository (`cvkeeper`) is a Turborepo monorepo managed with `pnpm`.
   three compose files (`${NAME:?NAME is required}` when the service does not work without it, `${NAME:-}` when it is
   optional); a required one also into `deploy/setup.sh`. `pnpm test:env` checks it. `pnpm dev` stops when an `.env` does
   not name a variable of its example, and the deployer when `deploy/.env` lacks a required one.
-- `RENDERER_KEY` is the secret with which `api` asks `renderer` for PDFs, read via `getRendererKey()`: only these two get
+- `RENDERER_KEY` is the secret with which `api` asks `renderer` for PDFs and shared pages, read via `getRendererKey()`: only these two get
   it. In production it is required; elsewhere both have the same default.
 - PEM keys are stored on one line with `\n` for line breaks; generate a full set with `pnpm keys:generate`. Locally they live in `apps/<app>/.env` (see `apps/<app>/.env.example`); docker-compose takes them from the root `.env` (see `.env.example`) and refuses to start without them. CI sets no keys: unit tests and Swagger generation create throwaway key pairs. Real values belong only in the deployment environment.
 

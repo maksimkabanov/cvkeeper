@@ -22,6 +22,9 @@ With `data-pg-flow` on `.pg-measure` (the `smartPageBreaks` setting turned off) 
 their limits: every paragraph and container is split between lines wherever the page ends, the attributes below are
 ignored, and only what cannot be split (an image, a flex row) moves whole. The text runs on as in a word processor.
 
+With `data-pg-narrow` a window narrower than 640 px gets no pages: the content itself is shown as one column, since an A4 page
+fitted to a phone is too small to read. The shared page of a resume uses it, the preview does not.
+
 Measured heights only guide these choices. Each placement is checked against the real page, so nothing overflows because of
 rounding or collapsed margins.
 
