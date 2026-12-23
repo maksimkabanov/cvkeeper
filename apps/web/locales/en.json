@@ -124,7 +124,7 @@
       "points": [
         {
           "title": "The recruiter asks for a change?",
-          "text": "Open that company’s version, fix it and download the PDF again. If you sent a link, saving is enough."
+          "text": "Open that company’s version, fix it and download the PDF again. If you sent a link instead of a file, saving is enough."
         },
         {
           "title": "React.js in one place, React in another?",
@@ -414,7 +414,7 @@
         },
         {
           "label": "Sharing",
-          "value": "By a link to a page, for anyone or for signed-in users"
+          "value": "By a link to a page with a PDF to download, for anyone or for signed-in users"
         }
       ],
       "more": "More answers"

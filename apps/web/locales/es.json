@@ -124,7 +124,7 @@
       "points": [
         {
           "title": "¿Te piden un cambio?",
-          "text": "Abre la versión de esa empresa, corrígela y vuelve a descargar el PDF. Si enviaste un enlace, basta con guardar."
+          "text": "Abre la versión de esa empresa, corrígela y vuelve a descargar el PDF. Si enviaste un enlace en lugar de un archivo, basta con guardar."
         },
         {
           "title": "¿React.js en un sitio y React en otro?",
@@ -414,7 +414,7 @@
         },
         {
           "label": "Compartir",
-          "value": "Con un enlace a una página, para cualquiera o para usuarios con sesión iniciada"
+          "value": "Con un enlace a una página con el PDF para descargar, para cualquiera o para usuarios con sesión iniciada"
         }
       ],
       "more": "Más respuestas"

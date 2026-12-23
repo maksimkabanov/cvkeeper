@@ -124,7 +124,7 @@
       "points": [
         {
           "title": "Pediram uma alteração?",
-          "text": "Abra a versão daquela empresa, corrija e baixe o PDF de novo. Se você enviou um link, basta salvar."
+          "text": "Abra a versão daquela empresa, corrija e baixe o PDF de novo. Se você enviou um link em vez de um arquivo, basta salvar."
         },
         {
           "title": "React.js em um lugar, React em outro?",
@@ -414,7 +414,7 @@
         },
         {
           "label": "Compartilhamento",
-          "value": "Por um link para uma página, para qualquer pessoa ou para usuários conectados"
+          "value": "Por um link para uma página com o PDF para baixar, para qualquer pessoa ou para usuários conectados"
         }
       ],
       "more": "Mais respostas"
