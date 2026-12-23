@@ -555,28 +555,29 @@ function ProfileEditor({ id }: { id: string }) {
             <Button variant="default" size="sm" leftSection={<Download size={15} />} onClick={onExport} visibleFrom="sm">
               {tr("profiles.export")}
             </Button>
-            <Menu position="bottom-end" shadow="md">
-              <Menu.Target>
-                <ActionIcon variant="default" size="lg" aria-label={tr("profiles.actions")}>
-                  <MoreHorizontal size={16} />
-                </ActionIcon>
-              </Menu.Target>
-              <Menu.Dropdown>
-                <PickFile onPick={onImport} accept="application/json,.json">
-                  {(props) => (
-                    <Menu.Item {...props} leftSection={<FileUp size={14} />} hiddenFrom="sm">
+            {/* Around the menu: a closed menu takes its items away, and the file chosen after that would be lost */}
+            <PickFile onPick={onImport} accept="application/json,.json">
+              {({ onClick: pickJson }) => (
+                <Menu position="bottom-end" shadow="md">
+                  <Menu.Target>
+                    <ActionIcon variant="default" size="lg" aria-label={tr("profiles.actions")}>
+                      <MoreHorizontal size={16} />
+                    </ActionIcon>
+                  </Menu.Target>
+                  <Menu.Dropdown>
+                    <Menu.Item leftSection={<FileUp size={14} />} onClick={pickJson} hiddenFrom="sm">
                       {tr("profiles.import")}
                     </Menu.Item>
-                  )}
-                </PickFile>
-                <Menu.Item leftSection={<Download size={14} />} onClick={onExport} hiddenFrom="sm">
-                  {tr("profiles.export")}
-                </Menu.Item>
-                <Menu.Item leftSection={<RotateCcw size={14} />} onClick={discard} disabled={!dirty}>
-                  {tr("profileEditor.discard")}
-                </Menu.Item>
-              </Menu.Dropdown>
-            </Menu>
+                    <Menu.Item leftSection={<Download size={14} />} onClick={onExport} hiddenFrom="sm">
+                      {tr("profiles.export")}
+                    </Menu.Item>
+                    <Menu.Item leftSection={<RotateCcw size={14} />} onClick={discard} disabled={!dirty}>
+                      {tr("profileEditor.discard")}
+                    </Menu.Item>
+                  </Menu.Dropdown>
+                </Menu>
+              )}
+            </PickFile>
             <Tooltip label={tr("profileEditor.json.finishFirst")} disabled={!jsonDirty}>
               <Button
                 variant="default"

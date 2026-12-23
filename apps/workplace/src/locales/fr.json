@@ -75,6 +75,7 @@
     "logout": "Se déconnecter"
   },
   "profiles": {
+    "listMenu": "Options de la liste",
     "titleLabel": "Titre du profil",
     "projectLabel": "Offre ou projet (facultatif)",
     "projectHint": "Une note pour vous : elle n’apparaît pas dans le CV.",

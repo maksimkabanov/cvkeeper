@@ -1,0 +1,74 @@
+import { ActionIcon, Menu } from "@mantine/core";
+import { Replace, SlidersHorizontal } from "lucide-react";
+import { useProfileT } from "../i18n";
+import { PROFILE_GROUPS, PROFILE_SORTS, type Arrangement } from "../model/arrange";
+
+const NO_GROUP = "none";
+
+/** What is done with the list as a whole: its order, its groups, and find and replace in all profiles. */
+export function ListMenu({
+  arrangement,
+  onArrange,
+  onReplace,
+}: {
+  /** Left out while there is nothing to arrange. */
+  arrangement: Arrangement | undefined;
+  onArrange: (value: Arrangement) => void;
+  onReplace: () => void;
+}) {
+  const { tr } = useProfileT();
+  return (
+    <Menu position="bottom-end" withinPortal shadow="md">
+      <Menu.Target>
+        <ActionIcon
+          variant="default"
+          size={36}
+          aria-label={tr("profiles.listMenu")}
+          title={tr("profiles.listMenu")}
+        >
+          <SlidersHorizontal size={16} />
+        </ActionIcon>
+      </Menu.Target>
+      <Menu.Dropdown mah="70dvh" className="overflow-y-auto">
+        {arrangement && (
+          <>
+            <Menu.Label>{tr("profiles.arrange.sortLabel")}</Menu.Label>
+            <Menu.RadioGroup
+              value={arrangement.sort}
+              onChange={(next) => {
+                const sort = PROFILE_SORTS.find((item) => item === next);
+                if (sort) onArrange({ ...arrangement, sort });
+              }}
+            >
+              {PROFILE_SORTS.map((sort) => (
+                <Menu.RadioItem key={sort} value={sort} closeMenuOnClick>
+                  {tr(`profiles.arrange.sort.${sort}`)}
+                </Menu.RadioItem>
+              ))}
+            </Menu.RadioGroup>
+            <Menu.Label>{tr("profiles.arrange.groupLabel")}</Menu.Label>
+            <Menu.RadioGroup
+              value={arrangement.group ?? NO_GROUP}
+              onChange={(next) =>
+                onArrange({
+                  sort: arrangement.sort,
+                  group: PROFILE_GROUPS.find((group) => group === next),
+                })
+              }
+            >
+              {[NO_GROUP, ...PROFILE_GROUPS].map((group) => (
+                <Menu.RadioItem key={group} value={group} closeMenuOnClick>
+                  {tr(`profiles.arrange.group.${group}`)}
+                </Menu.RadioItem>
+              ))}
+            </Menu.RadioGroup>
+            <Menu.Divider />
+          </>
+        )}
+        <Menu.Item leftSection={<Replace size={14} />} onClick={onReplace}>
+          {tr("profileReplace.title")}
+        </Menu.Item>
+      </Menu.Dropdown>
+    </Menu>
+  );
+}

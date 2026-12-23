@@ -41,6 +41,8 @@ export type PdfImportAction = {
   icon: ReactNode;
   /** The limits are being checked. */
   loading: boolean;
+  /** A file is being read, or how that ended waits to be seen. */
+  pending: boolean;
   /** A draft waits to be saved. */
   ready: boolean;
   open: () => void;
@@ -410,6 +412,7 @@ export function usePdfImport({
     action: {
       ...look,
       loading: checking,
+      pending: job !== undefined,
       ready: job?.status === "DONE",
       open: () => void open(),
     },

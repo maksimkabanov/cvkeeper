@@ -75,6 +75,7 @@
     "logout": "Sair"
   },
   "profiles": {
+    "listMenu": "Opções da lista",
     "titleLabel": "Título do perfil",
     "projectLabel": "Vaga ou projeto (opcional)",
     "projectHint": "Uma anotação para você: não aparece no currículo.",
