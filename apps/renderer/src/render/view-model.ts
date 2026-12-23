@@ -318,6 +318,22 @@ export function buildView(
     workItems.map(({ data: item }) => text(item.id)).filter(Boolean),
   );
 
+  // Each project is shown once, however many jobs of unchecked data have the
+  // same id: the page must not grow faster than the data
+  const projectsOf = new Map<string, Entry[]>();
+  for (const entry of allProjects) {
+    const id = text(entry.data.workId);
+    if (!workIds.has(id)) continue;
+    const linked = projectsOf.get(id);
+    if (linked) linked.push(entry);
+    else projectsOf.set(id, [entry]);
+  }
+  const takeProjects = (id: string): Entry[] => {
+    const linked = projectsOf.get(id) ?? [];
+    projectsOf.delete(id);
+    return linked;
+  };
+
   const work = workItems.map((entry): WorkView => {
     const { data: item, path } = entry;
     return {
@@ -331,12 +347,9 @@ export function buildView(
       summary: text(item.summary),
       highlights: textItems(entry, 'highlights'),
       keywords: textItems(entry, 'keywords'),
-      projects: allProjects
-        .filter(
-          ({ data: p }) =>
-            text(item.id) !== '' && text(p.workId) === text(item.id),
-        )
-        .map((p) => project(p, text(item.name))),
+      projects: takeProjects(text(item.id)).map((p) =>
+        project(p, text(item.name)),
+      ),
     };
   });
 

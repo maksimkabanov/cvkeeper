@@ -1483,6 +1483,31 @@ describe('profile-data and resumes HTTP API', () => {
       }).expect(200);
     });
 
+    it('checks many values that would get too long in a short time', async () => {
+      const { sectionItems, highlight, tags } = JSON_RESUME_LIMITS;
+      const entry = (highlights: string[]) => ({
+        highlights,
+        keywords: Array.from({ length: tags }, (_, i) => `tag ${i}`),
+      });
+      const long = `Go ${'x'.repeat(highlight - 100)}`;
+      await addProfile('user-a', {
+        work: Array.from({ length: sectionItems }, () =>
+          entry(Array.from({ length: 10 }, () => long)),
+        ),
+        projects: Array.from({ length: sectionItems }, () => entry(['Done'])),
+      });
+      const started = Date.now();
+      const { profiles } = await preview('user-a', {
+        find: 'Go',
+        replacement: 'y'.repeat(200),
+      });
+      const { changes } = profiles[0];
+      expect(changes).toHaveLength(sectionItems * 10);
+      expect(changes.every(({ invalid }) => invalid)).toBe(true);
+      // About 0.1 s; checking the whole document for each value takes many
+      expect(Date.now() - started).toBeLessThan(2_000);
+    });
+
     it('rejects a blank text and paths without a match', async () => {
       await addProfile('user-a', withSkill);
       await post('user-a', 'replace/preview', {
