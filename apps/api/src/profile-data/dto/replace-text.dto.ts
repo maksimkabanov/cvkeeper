@@ -12,7 +12,6 @@ import {
   IsString,
   Matches,
   MaxLength,
-  ValidateIf,
   ValidateNested,
 } from 'class-validator';
 
@@ -63,26 +62,6 @@ export class ReplaceQueryDto {
   @IsOptional()
   @IsBoolean()
   wholeWords?: boolean;
-}
-
-export class ReplacePreviewDto extends ReplaceQueryDto {
-  @ApiPropertyOptional({
-    type: String,
-    isArray: true,
-    minItems: 1,
-    maxItems: REPLACE_LIMITS.profiles,
-    description: 'Records to search; omit to search all of the user',
-  })
-  // Not IsOptional: it lets `null` through, which would search everything.
-  @ValidateIf((_object, value) => value !== undefined)
-  @IsArray()
-  @ArrayMinSize(1)
-  @ArrayMaxSize(REPLACE_LIMITS.profiles)
-  @ArrayUnique()
-  @IsString({ each: true })
-  @IsNotEmpty({ each: true })
-  @MaxLength(REPLACE_LIMITS.id, { each: true })
-  profileIds?: string[];
 }
 
 export class ReplaceProfileDto {

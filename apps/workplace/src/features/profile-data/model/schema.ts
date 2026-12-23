@@ -66,7 +66,7 @@ export const projectSchema = resolveSchema(
 
 /** Schema of the text to find and of its replacement: the same limit for both. */
 export const replaceTextSchema = resolveSchema(
-  resolveSchema(named("ReplacePreviewDto")).properties?.find ?? {},
+  resolveSchema(named("ReplaceQueryDto")).properties?.find ?? {},
 );
 
 /** Schema of the value at `path` inside a resume, if the API defines one. */

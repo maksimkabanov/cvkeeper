@@ -36,7 +36,7 @@ import {
   ProfileDataQueryDto,
 } from './dto/profile-data-summary.dto';
 import {
-  ReplacePreviewDto,
+  ReplaceQueryDto,
   ReplacePreviewResultDto,
   ReplaceResultDto,
   ReplaceTextDto,
@@ -155,7 +155,7 @@ export class ProfileDataController {
   @Post('replace/preview')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
-    summary: 'Find a text in all or chosen profile data of the user',
+    summary: 'Find a text in all profile data of the user',
     description:
       'Shows what POST .../replace would change; stores nothing. Only text is searched, not links, emails, phones, dates or ids.',
   })
@@ -166,15 +166,11 @@ export class ProfileDataController {
   })
   @ApiResponse({
     status: 400,
-    description: 'Invalid find, replacement or profileIds',
-  })
-  @ApiResponse({
-    status: 404,
-    description: "A record of profileIds is not the user's",
+    description: 'Invalid find or replacement',
   })
   async previewReplace(
     @CurrentUserId() userId: string,
-    @Body() dto: ReplacePreviewDto,
+    @Body() dto: ReplaceQueryDto,
   ): Promise<ReplacePreviewResultDto> {
     return this.replaceTextService.preview(userId, dto);
   }
