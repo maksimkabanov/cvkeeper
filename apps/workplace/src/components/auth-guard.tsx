@@ -45,7 +45,7 @@ import { format } from "../features/profile-data/i18n";
 import { homeAddress } from "../language";
 
 type AuthContextValue = {
-  /** Shows the admin menu; every admin route checks the access itself. */
+  /** Shows the admin link and pages; every admin route of the server checks the access itself. */
   isAdmin: boolean;
   /** Ends the session on the server and returns to the sign-in card. */
   logout: () => Promise<void>;
@@ -132,7 +132,7 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener("pagehide", flushPreferences);
   }, []);
 
-  /** Opens the workplace after a sign-in. Without an answer, only the admin menu is missing. */
+  /** Opens the workplace after a sign-in. Without an answer, only the admin pages are missing. */
   const enter = async () => {
     const [account] = await Promise.all([
       AuthService.authControllerMe().catch(() => undefined),

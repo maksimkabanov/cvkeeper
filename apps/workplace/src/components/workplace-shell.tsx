@@ -1,5 +1,4 @@
 import React, { lazy, Suspense } from "react";
-import { Link, useLocation } from "react-router-dom";
 import { cn } from "@repo/ui/lib/utils";
 import {
   FileText,
@@ -10,6 +9,7 @@ import {
 } from "lucide-react";
 import { AuthGuard, useAuth } from "./auth-guard";
 import { NavLink } from "./nav-link";
+import { SideLink } from "./side-link";
 import { useTranslation } from "@repo/i18n";
 import { APP_VERSION } from "../app-version";
 import { FeedbackButton } from "../features/feedback/feedback-button";
@@ -20,8 +20,8 @@ import { homeAddress } from "../language";
  * Downloaded and rendered only for an admin, so it never flashes for the others.
  * If it does not load, the page works without it.
  */
-const AdminNav = lazy(() =>
-  import("../features/admin/admin-nav").catch(() => ({ default: () => null })),
+const AdminLink = lazy(() =>
+  import("../features/admin/admin-link").catch(() => ({ default: () => null })),
 );
 
 type WorkplaceShellProps = {
@@ -73,35 +73,17 @@ function LogoutButton({
   );
 }
 
-function AccountLink({
-  className,
-  iconOnly = false,
-}: {
-  className?: string;
-  /** Only the icon, for the narrow top bar of phones. */
-  iconOnly?: boolean;
-}) {
+function AccountLink({ className, iconOnly }: { className?: string; iconOnly?: boolean }) {
   const { t } = useTranslation();
-  const isActive = useLocation().pathname.startsWith("/account");
-  const label = t("workplace.nav.account", "Account");
 
   return (
-    <Link
+    <SideLink
       to="/account"
-      aria-current={isActive ? "page" : undefined}
-      aria-label={iconOnly ? label : undefined}
-      title={iconOnly ? label : undefined}
-      className={cn(
-        "flex items-center gap-2 rounded-lg px-3 py-2 text-sm transition-colors",
-        isActive
-          ? "bg-primary text-primary-foreground"
-          : "text-muted-foreground hover:bg-muted hover:text-foreground",
-        className,
-      )}
-    >
-      <Settings className="size-4" />
-      {!iconOnly && label}
-    </Link>
+      label={t("workplace.nav.account", "Account")}
+      icon={Settings}
+      iconOnly={iconOnly}
+      className={className}
+    />
   );
 }
 
@@ -135,8 +117,13 @@ function WorkplaceLayout({ children }: WorkplaceShellProps) {
               {t("meta.siteName", "CVKeeper")}
             </span>
           </a>
-          {/* Phones: the account and sign-out share the logo's row */}
+          {/* Phones: these share the logo's row. The admin link comes first, so nothing moves when it appears */}
           <div className="ml-auto flex items-center gap-1 md:hidden">
+            {isAdmin && (
+              <Suspense fallback={null}>
+                <AdminLink iconOnly className="px-2" />
+              </Suspense>
+            )}
             <AccountLink iconOnly className="px-2" />
             <LogoutButton iconOnly className="px-2" />
           </div>
@@ -152,14 +139,13 @@ function WorkplaceLayout({ children }: WorkplaceShellProps) {
         <div className="hidden space-y-2 p-4 md:block">
           <AccountLink className="w-full" />
           <LogoutButton className="w-full" />
+          {/* Last, so nothing moves when it appears */}
+          {isAdmin && (
+            <Suspense fallback={null}>
+              <AdminLink className="w-full" />
+            </Suspense>
+          )}
         </div>
-
-        {/* Below the rest, so nothing moves when it appears */}
-        {isAdmin && (
-          <Suspense fallback={null}>
-            <AdminNav />
-          </Suspense>
-        )}
 
         <p className="mt-auto hidden px-7 pb-4 text-xs text-muted-foreground md:block">
           {APP_VERSION}

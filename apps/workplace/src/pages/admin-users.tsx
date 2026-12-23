@@ -15,8 +15,8 @@ import { useProfileT } from "../features/profile-data/i18n";
 type AdminUser = Awaited<ReturnType<typeof AuthService.authControllerAdminUsers>>["items"][number];
 
 /**
- * The accounts, for an admin only: reached by its address, as no menu leads
- * here. Anyone else is sent to the profiles, as from an unknown address.
+ * The accounts, for an admin only. One whose role was taken away meanwhile is
+ * sent to the profiles, as from an unknown address.
  */
 export default function AdminUsersPage() {
   const { tr, locale } = useProfileT();
