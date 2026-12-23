@@ -103,7 +103,6 @@ holds only what is easy to break without noticing; how a feature works is in the
   other tools give to a field go into `ALIASES` (`model/aliases.ts`).
 - `heic-to`, `components/json-editor.tsx` and `model/json-edit.ts` are large: import them only dynamically (types aside),
   or they land in the main bundle.
-- Find and replace for selected resumes must never turn into "all profiles" when those resumes cannot be read.
 
 ## Templates, resumes and printing
 
@@ -118,7 +117,6 @@ holds only what is easy to break without noticing; how a feature works is in the
   dialog that can lead to that window passes `closeOnEscape={!handing}`.
 - The preview iframe has `sandbox="allow-scripts"` only, and a new `key` for every document, or "back" breaks. The next
   document is laid out behind the shown one, transparent but as tall: browsers put off the work of a frame out of view.
-- Saved resumes are out of the menu on purpose (item 19 of `docs/roadmap.md`); their pages still work by address.
 
 ## Links to resumes
 

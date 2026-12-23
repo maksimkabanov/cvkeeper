@@ -1,33 +1,10 @@
-import type { RenderTemplatesService, ResumesService } from "@repo/api-client";
+import type { RenderTemplatesService, ResumeLinksService } from "@repo/api-client";
 import { moveItem } from "../../profile-data/model/document";
 
-/** A stored resume, as the api returns it. */
-export type Resume = Awaited<
-  ReturnType<typeof ResumesService.resumesControllerFindOne>
->;
-
-/** What the list of resumes shows of one (`GET .../resumes`). */
-export type ResumeSummary = Awaited<
-  ReturnType<typeof ResumesService.resumesControllerFindPage>
->["items"][number];
-
-/**
- * The list summary of a whole resume the api returned after a change
- * (duplicate), so the list updates without loading again.
- */
-export function resumeSummaryOf(resume: Resume, profileDataTitle: string): ResumeSummary {
-  return {
-    id: resume.id,
-    title: resume.title,
-    templateId: resume.templateId,
-    accentColor: resume.settings.accentColor ?? null,
-    updatedAt: resume.updatedAt,
-    profileDataId: resume.profileDataId,
-    profileDataTitle,
-  } as ResumeSummary;
-}
-
-export type ResumeSettings = Resume["settings"];
+/** How a resume looks, as the api keeps it for a link. */
+export type ResumeSettings = Awaited<
+  ReturnType<typeof ResumeLinksService.resumeLinksControllerCreate>
+>["settings"];
 
 /** A template of the renderer's catalog (`GET /api/render/templates`). */
 export type CatalogTemplate = Awaited<
@@ -176,29 +153,4 @@ export function settingsToSave(
   return Object.fromEntries(
     kept.map((key) => [key, own[key]]),
   ) as ResumeSettings;
-}
-
-/** Fields of a resume the editor changes. */
-export type ResumeDraft = Pick<
-  Resume,
-  "title" | "profileDataId" | "templateId" | "settings"
->;
-
-/** What would be saved: compared with the last save to tell unsaved changes. */
-export function draftSnapshot(
-  draft: ResumeDraft,
-  template: CatalogTemplate | undefined,
-): string {
-  const settings = template
-    ? settingsToSave(template, draft.settings)
-    : draft.settings;
-  const sorted = Object.fromEntries(
-    Object.entries(settings).sort(([a], [b]) => a.localeCompare(b)),
-  );
-  return JSON.stringify({
-    title: draft.title.trim(),
-    profileDataId: draft.profileDataId,
-    templateId: draft.templateId,
-    settings: sorted,
-  });
 }

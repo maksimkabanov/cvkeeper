@@ -71,12 +71,6 @@
       "empty": "Aún no tienes perfiles. Empieza de una de estas formas:",
       "new": "Nuevo perfil"
     },
-    "resumes": {
-      "title": "Currículums",
-      "description": "Datos de perfil mostrados con una plantilla y tus ajustes. Abre uno para ajustarlo y ver las páginas que se imprimirán.",
-      "empty": "Aún no hay currículums. Crea uno: elige datos de perfil y una plantilla y míralos juntos.",
-      "new": "Nuevo currículum"
-    },
     "logout": "Cerrar sesión"
   },
   "profiles": {
@@ -173,19 +167,8 @@
     }
   },
   "profileReplace": {
-    "select": "Seleccionar",
-    "openAll": "Buscar y reemplazar en todos",
-    "openChosen": "Buscar y reemplazar en los seleccionados ({count})",
     "title": "Buscar y reemplazar",
     "description": "Cambia una palabra o frase en todos tus perfiles a la vez. Verás cada coincidencia antes de reemplazarla. Los enlaces, correos, teléfonos y fechas no se tocan.",
-    "scope": {
-      "all": "Se busca en todos los perfiles.",
-      "chosen": "Currículums seleccionados: {titles}",
-      "shared": "Estos currículums muestran los mismos perfiles y también cambiarán: {titles}",
-      "nothing": "No hay coincidencias en los currículums seleccionados",
-      "gone": "Uno de los currículums seleccionados ya no existe. Vuelve y selecciona los currículums otra vez.",
-      "changed": "Los currículums seleccionados cambiaron mientras tanto. Revísalos y vuelve a buscar."
-    },
     "find": "Buscar",
     "replacement": "Reemplazar por",
     "wholeWords": "Solo palabras completas",
@@ -544,26 +527,7 @@
       "done": "Listo"
     }
   },
-  "resumes": {
-    "open": "Abrir",
-    "duplicate": "Duplicar",
-    "duplicated": "Se creó «{title}»",
-    "delete": "Eliminar",
-    "deleteTitle": "¿Eliminar el currículum?",
-    "deleteText": "«{title}» se eliminará. Sus datos de perfil se conservan.",
-    "cancel": "Cancelar",
-    "actions": "Acciones",
-    "updated": "Actualizado {date}",
-    "unknownTemplate": "La plantilla ya no está disponible",
-    "errorGeneric": "Algo salió mal. Inténtalo de nuevo.",
-    "loadFailed": "No se pudieron cargar los currículums",
-    "retry": "Reintentar"
-  },
   "resumeEditor": {
-    "newTitle": "Nuevo currículum",
-    "back": "Volver a currículums",
-    "create": "Crear currículum",
-    "save": "Guardar",
     "downloadPdf": "Descargar PDF",
     "pdfFailed": "No se pudo crear el PDF. Inténtalo de nuevo.",
     "pdfLeft": "PDF restantes: {remaining} de {limit}",
@@ -577,22 +541,13 @@
     "pdfUnderMinute": "Queda menos de un minuto",
     "pdfMinutes": "Quedan unos {minutes} min",
     "pdfRefused": "Este currículum no se puede imprimir por un error nuestro. Volver a intentarlo no servirá.",
-    "created": "Currículum creado",
-    "saved": "Cambios guardados",
-    "saveFailed": "No se pudo guardar. Inténtalo de nuevo.",
-    "unsaved": "Cambios sin guardar",
-    "notFound": "Currículum no encontrado",
-    "failed": "No se pudo cargar el currículum",
     "noProfiles": "Aún no hay perfiles",
     "noProfilesText": "Un currículum muestra uno de tus perfiles. Crea un perfil primero.",
     "toProfiles": "Ir a perfiles",
-    "titleLabel": "Título del currículum",
-    "titleRequired": "Ponle un título al currículum",
     "profileLabel": "Datos de perfil",
     "profileHint": "Lo que muestra el currículum",
     "templateLabel": "Plantilla",
     "otherTemplates": "Otras plantillas",
-    "unknownTemplate": "La plantilla guardada ya no está disponible. Elige otra.",
     "settingsTitle": "Ajustes",
     "font": "Fuente",
     "accentColor": "Color de acento",

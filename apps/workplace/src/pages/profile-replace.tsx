@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { useState, type FormEvent } from "react";
+import { Link } from "react-router-dom";
 import {
   Alert,
   Anchor,
@@ -8,7 +8,6 @@ import {
   Card,
   Checkbox,
   Group,
-  Loader,
   SimpleGrid,
   Stack,
   Text,
@@ -18,9 +17,8 @@ import {
 import { modals } from "@mantine/modals";
 import { notifications } from "@mantine/notifications";
 import { ArrowLeft, Search } from "lucide-react";
-import { ProfileDataService, ResumesService } from "@repo/api-client";
+import { ProfileDataService } from "@repo/api-client";
 import { usePageTitle } from "../features/page-title/use-page-title";
-import { allPages } from "../features/lists/infinite-list";
 import { statusOf } from "../features/profile-data/api";
 import { SECTION_IDS } from "../features/profile-data/components/sections";
 import { useProfileT } from "../features/profile-data/i18n";
@@ -28,17 +26,13 @@ import {
   bySection,
   changeKey,
   chosenChanges,
-  chosenResumeIds,
   placeKeys,
   possibleChanges,
-  profileIdsOf,
-  resolveChosen,
   shorten,
   withChosen,
   type ProfileChanges,
   type ReplacePreview,
   type ReplaceQuery,
-  type ReplaceResume,
   type Skipped,
   type TextChange,
 } from "../features/profile-data/model/replace";
@@ -46,10 +40,6 @@ import { replaceTextSchema } from "../features/profile-data/model/schema";
 import { preferenceOf } from "../features/preferences/preferences";
 import { openLinksOf } from "../features/resume-links/api";
 import { useResumeLinks } from "../features/resume-links/links-context";
-
-const RESUME_PAGE = 100;
-
-const titlesOf = (resumes: ReplaceResume[]) => resumes.map(({ title }) => title).join(", ");
 
 /** The text of one change: what goes is struck through, what comes follows it. */
 function ChangeText({ change, replacement }: { change: TextChange; replacement: string }) {
@@ -140,89 +130,7 @@ function ProfileMatches({
   );
 }
 
-/**
- * The resumes chosen on the resumes page, read anew: since then one may have
- * been deleted or switched to another profile. Idle when none were chosen.
- */
-function useChosenResumes() {
-  const { state } = useLocation();
-  const ids = useMemo(() => chosenResumeIds(state), [state]);
-  const [resumes, setResumes] = useState<ReplaceResume[]>();
-  const [failed, setFailed] = useState(false);
-  const [version, setVersion] = useState(0);
-
-  useEffect(() => {
-    if (!ids) return;
-    let current = true;
-    setResumes(undefined);
-    setFailed(false);
-    allPages((cursor) =>
-      ResumesService.resumesControllerFindPage(RESUME_PAGE, cursor),
-    ).then(
-      (items) => current && setResumes(items),
-      () => current && setFailed(true),
-    );
-    return () => {
-      current = false;
-    };
-  }, [ids, version]);
-
-  const reload = useCallback(() => setVersion((value) => value + 1), []);
-  const resolved = useMemo(
-    () => (ids && resumes ? resolveChosen(resumes, ids) : undefined),
-    [ids, resumes],
-  );
-  return { all: ids === undefined, resolved, failed, reload };
-}
-
-/** Says where the text is looked for, and what else changes with it. */
-function ReplaceScopeNote({ scope }: { scope: ReturnType<typeof useChosenResumes> }) {
-  const { tr } = useProfileT();
-  const { all, resolved, failed, reload } = scope;
-  if (all) {
-    return (
-      <Text size="sm" c="dimmed">
-        {tr("profileReplace.scope.all")}
-      </Text>
-    );
-  }
-  if (failed) {
-    return (
-      <Alert color="red" title={tr("resumes.loadFailed")}>
-        <Button size="xs" variant="light" color="red" onClick={reload}>
-          {tr("resumes.retry")}
-        </Button>
-      </Alert>
-    );
-  }
-  if (!resolved) return <Loader size="sm" />;
-  if (resolved.gone) {
-    return (
-      <Alert color="yellow">
-        <Stack gap="xs" align="flex-start">
-          {tr("profileReplace.scope.gone")}
-          <Button component={Link} to="/resumes" size="xs" variant="light" color="yellow">
-            {tr("resumeEditor.back")}
-          </Button>
-        </Stack>
-      </Alert>
-    );
-  }
-  return (
-    <Stack gap="sm">
-      <Text size="sm" className="[overflow-wrap:anywhere]">
-        {tr("profileReplace.scope.chosen", { titles: titlesOf(resolved.chosen) })}
-      </Text>
-      {resolved.shared.length > 0 && (
-        <Alert color="yellow" className="[overflow-wrap:anywhere]">
-          {tr("profileReplace.scope.shared", { titles: titlesOf(resolved.shared) })}
-        </Alert>
-      )}
-    </Stack>
-  );
-}
-
-/** Finds a text in all profiles or the ones chosen resumes show, shows every match and replaces the chosen ones. */
+/** Finds a text in all profiles, shows every match and replaces the chosen ones. */
 export function ProfileReplacePage() {
   const { tr } = useProfileT();
   usePageTitle(tr("profileReplace.title"));
@@ -232,7 +140,6 @@ export function ProfileReplacePage() {
     matchCase: false,
     wholeWords: true,
   });
-  const scope = useChosenResumes();
   const { latestLinks } = useResumeLinks();
   /** The matches with the query they were found with. */
   const [found, setFound] = useState<{ query: ReplaceQuery; preview: ReplacePreview }>();
@@ -245,33 +152,20 @@ export function ProfileReplacePage() {
     setFound(undefined);
   };
 
-  const ready =
-    query.find.trim() !== "" &&
-    (scope.all || (scope.resolved !== undefined && !scope.resolved.gone));
+  const ready = query.find.trim() !== "";
 
   const fail = () =>
     notifications.show({ color: "red", message: tr("profiles.errorGeneric") });
 
   /** Shows the matches, or says why it cannot. */
   const load = async (askedQuery: ReplaceQuery) => {
-    // Never all profiles because the chosen resumes are unknown.
-    if (!scope.all && !scope.resolved) return;
     try {
-      const preview = await ProfileDataService.profileDataControllerPreviewReplace({
-        ...askedQuery,
-        profileIds: scope.resolved && profileIdsOf(scope.resolved.chosen),
-      });
+      const preview = await ProfileDataService.profileDataControllerPreviewReplace(askedQuery);
       setSkipped(new Set());
       setFound({ query: askedQuery, preview });
-    } catch (error) {
+    } catch {
       setFound(undefined);
-      if (statusOf(error) === 404 && !scope.all) {
-        // A profile was deleted, so its resumes changed too: read them again.
-        scope.reload();
-        notifications.show({ color: "yellow", message: tr("profileReplace.scope.changed") });
-      } else {
-        fail();
-      }
+      fail();
     }
   };
 
@@ -336,10 +230,10 @@ export function ProfileReplacePage() {
   return (
     <Stack gap="lg" maw={900}>
       <div>
-        <Anchor component={Link} to={scope.all ? "/profiles" : "/resumes"} size="sm" c="dimmed">
+        <Anchor component={Link} to="/profiles" size="sm" c="dimmed">
           <span className="inline-flex items-center gap-1">
             <ArrowLeft className="size-4" />
-            {tr(scope.all ? "profileEditor.back" : "resumeEditor.back")}
+            {tr("profileEditor.back")}
           </span>
         </Anchor>
         <Title order={2} mt="xs">
@@ -349,8 +243,6 @@ export function ProfileReplacePage() {
           {tr("profileReplace.description")}
         </Text>
       </div>
-
-      <ReplaceScopeNote scope={scope} />
 
       <form onSubmit={(event) => void onFind(event)}>
         <fieldset disabled={busy !== undefined} className="m-0 min-w-0 border-0 p-0">
@@ -402,7 +294,7 @@ export function ProfileReplacePage() {
       </form>
 
       {found && found.preview.profiles.length === 0 && (
-        <Alert color="gray">{tr(scope.all ? "profileReplace.nothing" : "profileReplace.scope.nothing")}</Alert>
+        <Alert color="gray">{tr("profileReplace.nothing")}</Alert>
       )}
 
       {found && found.preview.profiles.length > 0 && (

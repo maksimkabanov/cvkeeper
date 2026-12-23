@@ -71,12 +71,6 @@
       "empty": "Vous n’avez pas encore de profil. Commencez par l’une de ces options :",
       "new": "Nouveau profil"
     },
-    "resumes": {
-      "title": "CV",
-      "description": "Les données d’un profil présentées avec un modèle et vos réglages. Ouvrez-en un pour l’ajuster et voir les pages à imprimer.",
-      "empty": "Pas encore de CV. Créez-en un : choisissez un profil et un modèle, et voyez-les ensemble.",
-      "new": "Nouveau CV"
-    },
     "logout": "Se déconnecter"
   },
   "profiles": {
@@ -173,19 +167,8 @@
     }
   },
   "profileReplace": {
-    "select": "Sélectionner",
-    "openAll": "Rechercher et remplacer partout",
-    "openChosen": "Rechercher et remplacer dans la sélection ({count})",
     "title": "Rechercher et remplacer",
     "description": "Change un mot ou une expression dans tous vos profils à la fois. Vous voyez chaque occurrence avant tout remplacement. Les liens, e-mails, téléphones et dates ne sont pas touchés.",
-    "scope": {
-      "all": "Recherche dans tous les profils.",
-      "chosen": "CV sélectionnés : {titles}",
-      "shared": "Ces CV utilisent les mêmes profils et changeront aussi : {titles}",
-      "nothing": "Aucune occurrence dans les CV sélectionnés",
-      "gone": "Un CV sélectionné n’existe plus. Revenez en arrière et refaites la sélection.",
-      "changed": "Les CV sélectionnés ont changé entre-temps. Vérifiez-les et relancez la recherche."
-    },
     "find": "Rechercher",
     "replacement": "Remplacer par",
     "wholeWords": "Mots entiers uniquement",
@@ -544,26 +527,7 @@
       "done": "Terminé"
     }
   },
-  "resumes": {
-    "open": "Ouvrir",
-    "duplicate": "Dupliquer",
-    "duplicated": "« {title} » créé",
-    "delete": "Supprimer",
-    "deleteTitle": "Supprimer le CV ?",
-    "deleteText": "« {title} » sera supprimé. Les données de son profil restent.",
-    "cancel": "Annuler",
-    "actions": "Actions",
-    "updated": "Modifié le {date}",
-    "unknownTemplate": "Modèle indisponible",
-    "errorGeneric": "Une erreur s’est produite. Veuillez réessayer.",
-    "loadFailed": "Impossible de charger les CV",
-    "retry": "Réessayer"
-  },
   "resumeEditor": {
-    "newTitle": "Nouveau CV",
-    "back": "Retour aux CV",
-    "create": "Créer le CV",
-    "save": "Enregistrer",
     "downloadPdf": "Télécharger le PDF",
     "pdfFailed": "Impossible de créer le PDF. Veuillez réessayer.",
     "pdfLeft": "PDF restants : {remaining} sur {limit}",
@@ -577,22 +541,13 @@
     "pdfUnderMinute": "Il reste moins d’une minute",
     "pdfMinutes": "Il reste environ {minutes} min",
     "pdfRefused": "Ce CV ne peut pas être imprimé à cause d’une erreur de notre côté. Réessayer n’y changera rien.",
-    "created": "CV créé",
-    "saved": "Modifications enregistrées",
-    "saveFailed": "Échec de l’enregistrement. Veuillez réessayer.",
-    "unsaved": "Modifications non enregistrées",
-    "notFound": "CV introuvable",
-    "failed": "Impossible de charger le CV",
     "noProfiles": "Pas encore de profil",
     "noProfilesText": "Un CV présente l’un de vos profils. Créez d’abord un profil.",
     "toProfiles": "Aller aux profils",
-    "titleLabel": "Titre du CV",
-    "titleRequired": "Donnez un titre au CV",
     "profileLabel": "Données du profil",
     "profileHint": "Ce que montre le CV",
     "templateLabel": "Modèle",
     "otherTemplates": "Autres modèles",
-    "unknownTemplate": "Le modèle enregistré n’est plus disponible. Choisissez-en un autre.",
     "settingsTitle": "Réglages",
     "font": "Police",
     "accentColor": "Couleur d’accent",
