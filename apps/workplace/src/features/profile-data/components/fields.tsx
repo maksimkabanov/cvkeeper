@@ -2,7 +2,6 @@ import { useMemo, useState, type ClipboardEvent } from "react";
 import {
   Avatar,
   Button,
-  FileButton,
   Group,
   Stack,
   Text,
@@ -16,6 +15,7 @@ import {
   photoToDataUrl,
   type PhotoProblem,
 } from "../model/image";
+import { PickFile } from "../../../components/pick-file";
 import { normalizeDateInput } from "../model/dates";
 import { splitListItems } from "../model/lines";
 import { schemaAt } from "../model/schema";
@@ -214,8 +214,7 @@ export function ImageField({ path, label }: FieldProps) {
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string>();
 
-  const upload = async (file: File | null) => {
-    if (!file) return;
+  const upload = async (file: File) => {
     setBusy(true);
     setProblem(undefined);
     try {
@@ -240,7 +239,7 @@ export function ImageField({ path, label }: FieldProps) {
         <Avatar src={value || null} size={88} radius="md" />
         <Stack gap={6}>
           <Group gap="xs">
-            <FileButton onChange={upload} accept={PHOTO_ACCEPT}>
+            <PickFile onPick={upload} accept={PHOTO_ACCEPT}>
               {(props) => (
                 <Button
                   {...props}
@@ -252,7 +251,7 @@ export function ImageField({ path, label }: FieldProps) {
                   {value ? tr("profileEditor.photo.replace") : tr("profileEditor.photo.upload")}
                 </Button>
               )}
-            </FileButton>
+            </PickFile>
             <Button
               size="xs"
               variant="subtle"
