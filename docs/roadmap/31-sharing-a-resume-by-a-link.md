@@ -16,8 +16,10 @@ download. The page has the cvkeeper logo, which leads to the home page.
 - **The resume is shown in a sandboxed iframe** without `allow-same-origin`: the session cookie belongs to the same site.
 - **No search engines:** `X-Robots-Tag: noindex, nofollow`. Not `robots.txt`: a crawler kept out would never see
   `noindex` and could still list the address. The link preview in messengers is neutral, without the name.
-- **No cache and no Redis.** A render takes a few milliseconds, and a closed link must stop working at once, so answers are
-  `private, no-store`. If the load grows: a small cache in the memory of `api`, by link and version.
+- **A small cache in the memory of `api`, no Redis.** Strangers open links, so a page is made once for every version of a
+  link and a few at once. The link itself is read on every request, as a closed one must stop working at once, and
+  answers are `private, no-store`: Cloudflare keeps none.
+- **The browser asks for the page, not the server of `web`**, or `api` would count all readers as one IP address.
 - **No button for a PDF.** Printing from the browser cannot be prevented, and we do not promise it.
 - Deleting the profile, after a warning, or the account closes its links.
 - Against abuse: "Report this page", blocking by an admin, a limit of active links (5), a limit
