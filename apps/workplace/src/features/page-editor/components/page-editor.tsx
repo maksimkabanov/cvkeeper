@@ -1,10 +1,11 @@
 import { useImperativeHandle, useRef, useState, type Ref } from "react";
-import { Alert, Button, Center, Drawer, Group, Loader, Stack, Text } from "@mantine/core";
+import { Alert, Button, Center, Group, Loader, Stack, Text } from "@mantine/core";
 import { LayoutTemplate } from "lucide-react";
 import { useResumeDocument } from "../../profile-data/components/resume-form";
 import type { SectionId } from "../../profile-data/components/sections";
 import { useProfileT } from "../../profile-data/i18n";
 import { ResumePreview, type LaidOutPage } from "../../resumes/components/resume-preview";
+import { LookDrawer } from "../../resumes/components/look-drawer";
 import { FoldedTemplatePicker } from "../../resumes/components/template-picker";
 import { TemplateSettings } from "../../resumes/components/template-settings";
 import { useTemplateChoice } from "../../resumes/components/use-template-choice";
@@ -105,6 +106,13 @@ export function PageEditor({
     );
   }
 
+  const openLook = () => {
+    // On phones the page starts so low that the settings would cover all of it
+    const below = (box.current?.getBoundingClientRect().top ?? 0) - toolbarHeight() - 8;
+    if (below > window.innerHeight * 0.3) window.scrollBy({ top: below });
+    setChoosing(true);
+  };
+
   return (
     <Stack gap="sm">
       <Group justify="space-between" gap="xs">
@@ -115,20 +123,12 @@ export function PageEditor({
           variant="default"
           size="xs"
           leftSection={<LayoutTemplate size={14} />}
-          onClick={() => setChoosing(true)}
+          onClick={openLook}
         >
           {tr("profileEditor.page.template")}
         </Button>
       </Group>
-      <Drawer
-        opened={choosing}
-        onClose={() => setChoosing(false)}
-        position="right"
-        size="sm"
-        title={tr("profileEditor.page.template")}
-        // The page stays in sight: it shows what each choice does
-        overlayProps={{ backgroundOpacity: 0.1 }}
-      >
+      <LookDrawer covered opened={choosing} onClose={() => setChoosing(false)}>
         <Stack gap="lg">
           <FoldedTemplatePicker
             templates={chosen.templates}
@@ -143,7 +143,7 @@ export function PageEditor({
             onChange={chooseSetting}
           />
         </Stack>
-      </Drawer>
+      </LookDrawer>
       <div ref={box}>
         <ResumePreview
           templateId={chosen.request.templateId}

@@ -53,6 +53,8 @@ export function ProfilePicker({
       <Select
         label={tr("resumeEditor.profileLabel")}
         description={tr("resumeEditor.profileHint")}
+        // On narrow screens the field stands over the resume and leaves the room to it
+        classNames={{ description: "max-lg:hidden" }}
         data={profiles.map((profile) => ({ value: profile.id, label: mainOf(profile) }))}
         value={value?.id ?? null}
         onChange={(id) => {
@@ -74,7 +76,7 @@ export function ProfilePicker({
         scrollAreaProps={{ onBottomReached: list.loadMore }}
       />
       {notes && notes.length > 0 && (
-        <Text size="xs" c="dimmed" mt={4} className="wrap-anywhere">
+        <Text size="xs" c="dimmed" mt={4} className="wrap-anywhere max-lg:hidden">
           {notes.join(" · ")}
         </Text>
       )}
