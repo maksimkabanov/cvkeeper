@@ -13,6 +13,9 @@ export class UserPreferences {
   @ApiPropertyOptional({ type: String })
   language?: string;
 
+  @ApiPropertyOptional({ type: Boolean })
+  warnAboutReaders?: boolean;
+
   @ApiProperty({ type: Date })
   updatedAt: Date;
 }
