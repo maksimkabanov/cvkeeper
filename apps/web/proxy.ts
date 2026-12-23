@@ -8,8 +8,9 @@ import {
 } from "@repo/i18n";
 
 /**
- * Sends an address without a language to the visitor's one. It never saves a language: Next.js loads the links of a page
- * ahead, the ones to other languages too, so a cookie set here would change the language without a click.
+ * Shows a page whose address names no language in the visitor's one; the address stays as it is. It never saves a
+ * language: Next.js loads the links of a page ahead, the ones to other languages too, so a cookie set here would change
+ * the language without a click.
  */
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -24,8 +25,10 @@ export function proxy(request: NextRequest) {
   );
   const url = request.nextUrl.clone();
   url.pathname = `/${locale}${pathname === "/" ? "" : pathname}`;
-  return NextResponse.redirect(url, {
-    headers: { "Cache-Control": "no-store" },
+  // The pages are built ahead and may be cached for a year, but this address answers differently to each visitor.
+  // `no-transform` as in `next.config.mjs`.
+  return NextResponse.rewrite(url, {
+    headers: { "Cache-Control": "private, no-cache, no-transform" },
   });
 }
 

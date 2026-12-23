@@ -6,6 +6,13 @@ export function isLocale(locale: string): locale is Locale {
   return locales.includes(locale as Locale);
 }
 
+/** The address of the same page in another language: `/en/faq` and `/faq` become `/ru/faq`. */
+export function withLocale(pathname: string, locale: Locale): string {
+  const segments = pathname.split("/").filter(Boolean);
+  const page = isLocale(segments[0] ?? "") ? segments.slice(1) : segments;
+  return `/${[locale, ...page].join("/")}`;
+}
+
 export function getNestedTranslation(obj: unknown, path: string): unknown {
   if (!obj || typeof obj !== "object") return undefined;
   const keys = path.split(".");

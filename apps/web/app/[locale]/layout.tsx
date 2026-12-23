@@ -20,7 +20,7 @@ export default async function RootLayout({
   params,
 }: RootLayoutProps) {
   const { locale } = await params;
-  // `proxy.ts` puts a locale before every page; what still lacks one is a file that does not exist.
+  // `proxy.ts` finds a locale for every page; what still lacks one is a file that does not exist.
   if (!isLocale(locale)) notFound();
 
   return (
