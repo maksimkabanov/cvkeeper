@@ -71,8 +71,9 @@ crashed worker is read again. The job, the file and the counter of the user's li
 given back, and a cap of 200 files a day for the whole service, as accounts are cheap) share one transaction. The file is deleted once it is read and never gets into the backups. The price is a
 worker that polls every 2 seconds, and a file that leaves the server for the model.
 
-**Printing goes through the same queue.** A burst of prints or a restart loses none of them: up to 200 wait in the table,
-two are printed at a time, and a user has one running print, so many prints of one person do not hold up the others.
+**Printing goes through the same queue.** A burst of prints or a restart loses none of them: they wait in the table,
+two are printed at a time, and a user has one running print and up to five in all, so many prints of one person do not
+hold up the others. A print nobody waits for any more, as the page was closed, leaves the queue and is given back.
 A failed print is tried once more, then given back. The price is that a copy of the resume and the PDF lie in the
 database for a while, the PDF for an hour.
 

@@ -119,18 +119,23 @@ export abstract class JobQueue {
     return this.finish(run, { ...outcome, status: JobStatus.DONE });
   }
 
-  /** Without `attempts` it ends the job whichever run has it. */
+  /**
+   * Without `attempts` it ends the job whichever run has it; `only` narrows
+   * down in which state.
+   */
   protected finishFailed(
     run: Pick<Run, 'id'> & Partial<Run>,
     problem: string,
+    only?: Prisma.JobWhereInput,
   ): Promise<boolean> {
-    return this.finish(run, { status: JobStatus.FAILED, problem });
+    return this.finish(run, { status: JobStatus.FAILED, problem }, only);
   }
 
   /** Ends a job once: false when the run had lost it or it was over. */
   private finish(
     { id, attempts }: Pick<Run, 'id'> & Partial<Run>,
     outcome: Prisma.JobUpdateManyMutationInput,
+    only?: Prisma.JobWhereInput,
   ): Promise<boolean> {
     return this.prisma.$transaction(async (tx) => {
       const { count } = await tx.job.updateMany({
@@ -138,6 +143,7 @@ export abstract class JobQueue {
           id,
           ...(attempts !== undefined && { attempts }),
           status: { in: ACTIVE },
+          ...only,
         },
         data: {
           ...outcome,

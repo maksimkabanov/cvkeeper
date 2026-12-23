@@ -56,7 +56,8 @@ export class PrintsService {
             errors: {
                 403: `The limit of the account is reached`,
                 422: `Refused by the renderer`,
-                503: `The queue is full, or the print failed or took too long`,
+                429: `Too many prints of the user wait or run`,
+                503: `The print failed or took too long`,
             },
         });
     }
@@ -73,9 +74,9 @@ export class PrintsService {
         id: string;
         status: 'QUEUED' | 'RUNNING' | 'DONE' | 'FAILED';
         /**
-         * Place in the queue from 1, while the print waits
+         * About how long until the PDF is there, until it is
          */
-        position?: number;
+        secondsLeft?: number;
         /**
          * Why there is no PDF: REFUSED when the renderer does not take the request, so trying again does not help
          */
@@ -88,13 +89,13 @@ export class PrintsService {
             mediaType: 'application/json',
             errors: {
                 403: `The limit of the account is reached`,
-                503: `The queue is full`,
+                429: `Too many prints of the user wait or run`,
             },
         });
     }
     /**
      * Wait for a print to end
-     * Answers when the print is over, or after 25 seconds with its state: ask again then.
+     * Answers when the print is over, or after 25 seconds with its state: ask again then. A waiting print nobody asks for is given up after 15 seconds and not counted.
      * @param id
      * @returns any
      * @throws ApiError
@@ -105,9 +106,9 @@ export class PrintsService {
         id: string;
         status: 'QUEUED' | 'RUNNING' | 'DONE' | 'FAILED';
         /**
-         * Place in the queue from 1, while the print waits
+         * About how long until the PDF is there, until it is
          */
-        position?: number;
+        secondsLeft?: number;
         /**
          * Why there is no PDF: REFUSED when the renderer does not take the request, so trying again does not help
          */
