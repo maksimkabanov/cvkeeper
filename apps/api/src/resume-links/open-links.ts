@@ -26,6 +26,9 @@ export type OpenLink = {
 /** The link or its profile was changed after its access was checked. */
 export class LinkChanged extends Error {}
 
+const pageOf = (linkId: string, { link, profile }: Version) =>
+  `${linkId} ${link.getTime()} ${profile.getTime()}`;
+
 /** The links as their readers may use them: every way to show one asks here. */
 @Injectable()
 export class OpenLinks {
@@ -59,8 +62,35 @@ export class OpenLinks {
       link: link.updatedAt,
       profile: link.profileData.updatedAt,
     };
-    const page = `${link.id} ${version.link.getTime()} ${version.profile.getTime()}`;
-    return { id: link.id, code, ownerId: link.createdById, version, page };
+    return {
+      id: link.id,
+      code,
+      ownerId: link.createdById,
+      version,
+      page: pageOf(link.id, version),
+    };
+  }
+
+  /**
+   * Refuses (`LinkChanged`) when the link is closed or has another version by
+   * now, and keeps it from being closed until the transaction ends.
+   */
+  async lockVersion(
+    tx: Prisma.TransactionClient,
+    { id, page }: OpenLink,
+  ): Promise<void> {
+    await tx.$queryRaw`SELECT 1 FROM "ResumeLink" WHERE "id" = ${id} FOR KEY SHARE`;
+    const link = await tx.resumeLink.findUnique({
+      where: { id },
+      select: {
+        updatedAt: true,
+        profileData: { select: { updatedAt: true } },
+      },
+    });
+    const now =
+      link &&
+      pageOf(id, { link: link.updatedAt, profile: link.profileData.updatedAt });
+    if (now !== page) throw new LinkChanged();
   }
 
   /**

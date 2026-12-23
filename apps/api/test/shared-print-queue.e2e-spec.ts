@@ -12,7 +12,7 @@ import { FREE_PLAN } from '../src/entitlements/plans';
 import { PrismaModule } from '../src/prisma.module';
 import { PrismaService } from '../src/prisma.service';
 import { RendererClient, RendererRefusal } from '../src/prints/renderer-client';
-import { OpenLinks } from '../src/resume-links/open-links';
+import { LinkChanged, OpenLinks } from '../src/resume-links/open-links';
 import { SharedPdfsService } from '../src/resume-links/shared-pdfs.service';
 import {
   FAILURE_KEPT_MS,
@@ -199,6 +199,46 @@ describe('the PDFs of shared resumes (e2e)', () => {
       data: { sharingBlockedAt: new Date() },
     });
     await expect(text(open.code)).rejects.toBeInstanceOf(NotFoundException);
+  });
+
+  it('adds nothing for a reader who has read an earlier version or a closed link', async () => {
+    const link = await share();
+    const outdated = await containers[0].get(OpenLinks).open(link.code, READER);
+    const add = () => containers[0].get(SharedPrintQueue).add(outdated, {});
+    await change(link.profileDataId, 'Jane Doe');
+    await glance(link.code);
+    await work();
+
+    await expect(add()).rejects.toBeInstanceOf(LinkChanged);
+    expect(await text(link.code)).toContain('Jane Doe');
+
+    await prisma.resumeLink.delete({ where: { id: link.id } });
+    await expect(add()).rejects.toBeInstanceOf(LinkChanged);
+    const { value } = await prisma.usageCounter.findFirstOrThrow({
+      where: { userId: owner },
+    });
+    expect(value).toBe(1);
+  });
+
+  it('lets the owner close a link while readers ask for its PDF', async () => {
+    for (let round = 0; round < 10; round += 1) {
+      const link = await share();
+      await glance(link.code);
+      await change(link.profileDataId, 'Jane Doe');
+      const readers = [0, 1, 0, 1].map((container) =>
+        service(container)
+          .prepare(link.code, READER, AbortSignal.abort())
+          .catch((error: unknown) => error),
+      );
+      await prisma.resumeLink.delete({ where: { id: link.id } });
+      for (const answer of await Promise.all(readers)) {
+        if (answer instanceof Error) {
+          expect(answer).toBeInstanceOf(NotFoundException);
+        }
+      }
+      // The next round has a limit of its own
+      await prisma.usageCounter.deleteMany({ where: { userId: owner } });
+    }
   });
 
   it('deletes the PDF with its link', async () => {

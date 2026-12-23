@@ -6,13 +6,16 @@ import type { ClaimedPrint } from '../prints/print-queue';
 import type { PrintedPdf } from '../prints/renderer-client';
 import { PrismaService } from '../prisma.service';
 import { UsersService } from '../users/users.service';
-import type { OpenLink } from './open-links';
+import { type OpenLink, OpenLinks } from './open-links';
 
 /** The privacy policy promises it. */
 export const SHARED_PDF_KEPT_MS = 7 * 24 * 60 * 60 * 1000;
 
-/** A print that failed is not tried again for every reader who asks. */
-export const FAILURE_KEPT_MS = 5 * 60 * 1000;
+/**
+ * A print that failed is not tried again for every reader who asks: long enough
+ * that an outage of the renderer does not use up the limit of the day.
+ */
+export const FAILURE_KEPT_MS = 15 * 60 * 1000;
 
 const ATTEMPTS_MAX = 2;
 
@@ -41,6 +44,7 @@ export class SharedPrintQueue extends JobQueue {
   constructor(
     prisma: PrismaService,
     private readonly users: UsersService,
+    private readonly links: OpenLinks,
     entitlements: Entitlements,
   ) {
     super(prisma, entitlements, {
@@ -65,16 +69,16 @@ export class SharedPrintQueue extends JobQueue {
 
   /**
    * Adds the print unless another reader just has. Refuses with
-   * `LimitReachedException` of the owner.
+   * `LimitReachedException` of the owner, or `LinkChanged`.
    */
-  async add(
-    { id: linkId, ownerId, page }: OpenLink,
-    request: unknown,
-  ): Promise<void> {
+  async add(link: OpenLink, request: unknown): Promise<void> {
+    const { id: linkId, ownerId, page } = link;
     await this.prisma.$transaction(
       async (tx) => {
         // Also makes readers who come together wait for each other
         await this.users.lockActive(tx, ownerId);
+        // Before its jobs, as closing the link locks them in this order too
+        await this.links.lockVersion(tx, link);
         const job = await tx.job.findUnique({
           where: { page },
           select: { status: true, finishedAt: true },
