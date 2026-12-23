@@ -52,7 +52,7 @@ export class ResumeImportService {
     };
   }
 
-  /** Puts a PDF into the queue and answers with its place there. */
+  /** Puts a PDF into the queue and answers with the time left. */
   async add(
     account: Account,
     file: { buffer: Buffer; originalname: string },

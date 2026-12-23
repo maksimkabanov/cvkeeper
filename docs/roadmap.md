@@ -20,7 +20,6 @@ the numbers of item 20 every day. Then, in this order:
 
 | Item | Why here |
 | ---- | -------- |
-| [32. Waiting for a turn](roadmap/32-waiting-for-a-turn.md) | In progress. Readers of a link that spreads must not meet an error |
 | [29. Staging and releases by command](roadmap/29-staging-and-releases-by-command.md) | People use production now, and today every merge goes live unseen |
 | [20. Product analytics](roadmap/20-product-analytics.md) | Without it nobody knows how many visitors leave before the sign-up |
 | [28. Editing on the page](roadmap/28-editing-on-the-page.md), the rest | Most people open a link from LinkedIn on a phone |

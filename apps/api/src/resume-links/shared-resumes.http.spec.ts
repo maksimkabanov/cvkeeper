@@ -176,10 +176,14 @@ describe('/api/shared-resumes/:code', () => {
     else process.env.JWT_PUBLIC_KEY = previousKey;
   });
 
-  /** Each test reads from an address of its own, as the gateway names it. */
+  /**
+   * Each test reads from an address of its own, as the gateway names it, and
+   * each request comes from a tab of its own.
+   */
   const read = (code: string, token?: string) => {
+    const query = /[/?]/.test(code) ? '' : `?ticket=${randomUUID()}`;
     const get = request(app.getHttpServer())
-      .get(`/api/shared-resumes/${code}`)
+      .get(`/api/shared-resumes/${code}${query}`)
       .set('X-Forwarded-For', `203.0.113.${address}`);
     return token ? get.set('Cookie', `access_token=${token}`) : get;
   };
@@ -394,9 +398,14 @@ describe('/api/shared-resumes/:code', () => {
       .expect(401);
   });
 
-  it('refuses a ticket that is not a random id', async () => {
-    await read(`${OPEN}?ticket=1`).expect(400);
-  });
+  it.each(['', '?ticket=1'])(
+    'refuses a request without a random ticket (%s)',
+    async (query) => {
+      await request(app.getHttpServer())
+        .get(`/api/shared-resumes/${OPEN}${query}`)
+        .expect(400);
+    },
+  );
 
   it('limits how many pages one address opens', async () => {
     for (let count = 0; count < PAGES_PER_MINUTE; count += 1) {

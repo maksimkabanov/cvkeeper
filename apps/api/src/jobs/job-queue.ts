@@ -96,24 +96,6 @@ export abstract class JobQueue {
     return failed;
   }
 
-  protected countActive(tx: Prisma.TransactionClient): Promise<number> {
-    return tx.job.count({
-      where: { type: this.rules.type, status: { in: ACTIVE } },
-    });
-  }
-
-  /** The place of a waiting job, from 1. */
-  protected async positionOf(createdAt: Date, id: string): Promise<number> {
-    const before = await this.prisma.job.count({
-      where: {
-        type: this.rules.type,
-        status: JobStatus.QUEUED,
-        OR: [{ createdAt: { lt: createdAt } }, { createdAt, id: { lt: id } }],
-      },
-    });
-    return before + 1;
-  }
-
   protected finishDone(
     run: Run,
     outcome: Pick<Prisma.JobUpdateManyMutationInput, 'result' | 'pdf'>,

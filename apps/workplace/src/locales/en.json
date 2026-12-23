@@ -152,7 +152,7 @@
       "done": "The resume has been recognized. Files left: {remaining} of {limit}.",
       "doneLast": "The resume has been recognized. It was the last file for now: the next one can be read from {date}.",
       "notStored": "The resume was read, but the profile could not be saved. Nothing is lost: try again here within 7 days.",
-      "queued": "Your file is in the queue. Its place: {position}.",
+      "waiting": "We are very busy right now. Please wait, your file will be read by itself.",
       "canLeave": "You can close this window or the page: the result will wait for you here.",
       "stateReading": "Reading the PDF…",
       "stateReady": "Resume is ready",
@@ -169,7 +169,7 @@
         "limit": "The limit is used up. The next file can be read from {date}.",
         "attempts": "Too many attempts today. Try again after {date}.",
         "failed": "The file could not be read now. Please try again later.",
-        "busy": "Too many files are waiting now. Please try again in a few minutes.",
+        "busy": "Files cannot be read right now. Please try again in a few minutes.",
         "serviceLimit": "We have read as many files as we can for today. Please try again after {date}."
       }
     }

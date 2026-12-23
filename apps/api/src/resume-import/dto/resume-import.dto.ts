@@ -29,9 +29,9 @@ export class ParseJobDto {
   fileName: string;
 
   @ApiPropertyOptional({
-    description: 'Place in the queue from 1, while the file waits',
+    description: 'About how long until the file is read, until it is',
   })
-  position?: number;
+  secondsLeft?: number;
 
   @ApiPropertyOptional({
     enum: [...PROBLEMS, 'FAILED'] satisfies ParseProblem[],

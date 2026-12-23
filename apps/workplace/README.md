@@ -8,7 +8,7 @@ The app behind sign-in: profiles, the editor, templates, printing and the accoun
 - **Three ways to edit.** A form, JSON, or a click on the page of the resume itself. All change the same document.
 - **Live preview.** It shows the pages of the PDF and runs in an iframe without access to the app.
 - **Forgiving import.** Dates, links and field names from other tools are repaired where possible, and every change is listed.
-- **PDF import.** The file waits in a queue and the page shows its place. The result is kept if the tab is closed.
+- **PDF import.** A file waits for its turn and the page shows about how long. The result is kept if the tab is closed.
 - **Conflicts.** If the profile was saved elsewhere, the user keeps editing, loads the stored version or overwrites it.
 - **Nothing lost by accident.** Links, "back", a reload and closing the tab ask about unsaved changes first.
 - **Quiet sessions.** An expired session is refreshed once and the request repeated. Tabs take turns.

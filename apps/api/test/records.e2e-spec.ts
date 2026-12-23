@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import {
   BadRequestException,
   ConflictException,
@@ -185,6 +186,7 @@ describe('records of a user (e2e)', () => {
       const readerSees = async () => {
         sharedPage.mockClear();
         await shared.page(code, undefined, {
+          ticket: randomUUID(),
           signal: new AbortController().signal,
         });
         return sharedPage.mock.calls[0]?.[0];

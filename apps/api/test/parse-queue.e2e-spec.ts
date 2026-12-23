@@ -12,12 +12,10 @@ import { PrismaService } from '../src/prisma.service';
 import {
   ATTEMPTS_MAX,
   ParseQueue,
+  CONCURRENT_READS,
   RESULT_KEPT_MS,
 } from '../src/resume-import/parse-queue';
-import {
-  CONCURRENT_READS,
-  ParseWorker,
-} from '../src/resume-import/parse-worker';
+import { ParseWorker } from '../src/resume-import/parse-worker';
 import {
   ResumeExtractor,
   ResumeFileError,
@@ -37,7 +35,7 @@ const keys = generateKeyPairSync('rsa', {
 
 type Status = {
   remaining: number;
-  job?: { id: string; status: string; position?: number; problem?: string };
+  job?: { id: string; status: string; secondsLeft?: number; problem?: string };
 };
 
 /**
@@ -135,10 +133,13 @@ describe('the queue of resume files (e2e)', () => {
 
     const answers = await Promise.all(people.map((person) => person.upload()));
     expect(answers.map(({ status }) => status)).toEqual(Array(20).fill(202));
-    const places = await Promise.all(people.map((person) => person.status()));
+    const waits = await Promise.all(people.map((person) => person.status()));
+    // Three at a time, 20 seconds each
     expect(
-      places.map(({ job }) => job?.position).sort((a, b) => a! - b!),
-    ).toEqual(Array.from({ length: 20 }, (_, i) => i + 1));
+      waits.map(({ job }) => job?.secondsLeft).sort((a, b) => a! - b!),
+    ).toEqual(
+      Array.from({ length: 20 }, (_, i) => 20 * (Math.floor(i / 3) + 1)),
+    );
 
     await createApp();
     apps.forEach((app) => app.get(ParseWorker).start());

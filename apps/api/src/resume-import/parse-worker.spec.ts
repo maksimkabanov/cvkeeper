@@ -1,6 +1,6 @@
 import { Logger } from '@nestjs/common';
-import { ATTEMPTS_MAX, ParseQueue } from './parse-queue';
-import { CONCURRENT_READS, ParseWorker } from './parse-worker';
+import { ATTEMPTS_MAX, CONCURRENT_READS, ParseQueue } from './parse-queue';
+import { ParseWorker } from './parse-worker';
 import { ResumeFileError } from './resume-extractor';
 
 const FILE = new Uint8Array(Buffer.from('%PDF-1.7 test'));
@@ -17,6 +17,7 @@ describe('ParseWorker', () => {
     fail: jest.fn(),
     retry: jest.fn(),
     cleanUp: jest.fn(),
+    tookMs: jest.fn(),
   };
   const extractor = { enabled: true, read: jest.fn() };
   let worker: ParseWorker;

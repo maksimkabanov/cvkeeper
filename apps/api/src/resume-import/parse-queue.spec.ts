@@ -1,12 +1,8 @@
-import {
-  ConflictException,
-  ForbiddenException,
-  ServiceUnavailableException,
-} from '@nestjs/common';
+import { ConflictException, ForbiddenException } from '@nestjs/common';
 import type { Entitlements } from '../entitlements/entitlements.service';
 import type { PrismaService } from '../prisma.service';
 import type { UsersService } from '../users/users.service';
-import { ParseQueue, QUEUE_MAX, SERVICE_READS } from './parse-queue';
+import { ParseQueue, SERVICE_READS } from './parse-queue';
 
 const USER = 'user-2';
 const ACCOUNT = { userId: USER, limitsId: 'user-1' };
@@ -94,15 +90,6 @@ describe('ParseQueue', () => {
 
       await expect(queue.add(ACCOUNT, 'cv.pdf', PDF)).rejects.toThrow(
         ConflictException,
-      );
-      expect(entitlements.spend).not.toHaveBeenCalled();
-    });
-
-    it('refuses a file when the queue is full without counting it', async () => {
-      counts(0, QUEUE_MAX);
-
-      await expect(queue.add(ACCOUNT, 'cv.pdf', PDF)).rejects.toThrow(
-        ServiceUnavailableException,
       );
       expect(entitlements.spend).not.toHaveBeenCalled();
     });

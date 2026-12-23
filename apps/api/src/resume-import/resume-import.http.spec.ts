@@ -16,7 +16,12 @@ import { RESUME_FILE_MAX_BYTES } from './resume-import.service';
 const URL = '/api/resume-import';
 const PDF = Buffer.from('%PDF-1.7 test');
 const DRAFT = { basics: { name: 'Jane Doe' } };
-const JOB = { id: 'job-1', status: 'QUEUED', fileName: 'cv.pdf', position: 2 };
+const JOB = {
+  id: 'job-1',
+  status: 'QUEUED',
+  fileName: 'cv.pdf',
+  secondsLeft: 40,
+};
 
 const keys = generateKeyPairSync('rsa', {
   modulusLength: 2048,
