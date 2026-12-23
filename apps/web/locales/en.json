@@ -25,6 +25,25 @@
     "description": "It may have moved, or the link has a typo.",
     "button": "Go to the home page"
   },
+  "shared": {
+    "title": "Resume",
+    "description": "A resume shared with cvkeeper.",
+    "loading": "Opening the resume…",
+    "missing": {
+      "title": "This resume is not available",
+      "text": "The link has a typo, or its owner has closed it."
+    },
+    "signIn": {
+      "title": "Sign in to see this resume",
+      "text": "Its owner shows it to signed-in users only."
+    },
+    "failed": {
+      "title": "The resume could not be opened",
+      "text": "Try again in a minute."
+    },
+    "retry": "Try again",
+    "report": "Something wrong with this page? Send its address to {email}."
+  },
   "nav": {
     "templates": "Templates",
     "about": "Why cvkeeper",
@@ -484,7 +503,7 @@
         "title": "Resumes you share by a link",
         "paragraphs": [
           "When you share a resume by a link, we store who may open it and what you chose to hide. Readers see the profile as you last saved it. Everyone who has the link can read the resume without an account, or only signed-in users if you choose so. Your phone number and references are hidden unless you decide to show them.",
-          "The link works until you close it or delete the profile or your account. It then stops working at once, but we cannot take back what a reader has already saved. The page made from the profile may stay in the memory of our server for up to five more minutes, where no reader can open it."
+          "The link works until you close it or delete the profile or your account. It then stops working at once, but we cannot take back what a reader has already saved. The page made from the profile may stay in the memory of our server for up to five more minutes, where no reader can open it. We ask search engines not to list shared resumes."
         ],
         "items": []
       },

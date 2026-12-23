@@ -25,6 +25,25 @@
     "description": "Puede que se haya movido o que el enlace tenga una errata.",
     "button": "Ir a la página de inicio"
   },
+  "shared": {
+    "title": "Currículum",
+    "description": "Un currículum compartido con cvkeeper.",
+    "loading": "Abriendo el currículum…",
+    "missing": {
+      "title": "Este currículum no está disponible",
+      "text": "El enlace tiene un error o su dueño lo ha cerrado."
+    },
+    "signIn": {
+      "title": "Inicia sesión para ver este currículum",
+      "text": "Su dueño solo lo muestra a usuarios que han iniciado sesión."
+    },
+    "failed": {
+      "title": "No se ha podido abrir el currículum",
+      "text": "Vuelve a intentarlo dentro de un minuto."
+    },
+    "retry": "Reintentar",
+    "report": "¿Hay algún problema con esta página? Envía su dirección a {email}."
+  },
   "nav": {
     "templates": "Plantillas",
     "about": "Por qué cvkeeper",
@@ -484,7 +503,7 @@
         "title": "Currículums que compartes mediante un enlace",
         "paragraphs": [
           "Cuando compartes un currículum mediante un enlace, guardamos quién puede abrirlo y qué has decidido ocultar. Los lectores ven el perfil tal como lo guardaste por última vez. Cualquiera que tenga el enlace puede leer el currículum sin cuenta, o solo los usuarios que hayan iniciado sesión, si así lo eliges. Tu teléfono y tus referencias están ocultos salvo que decidas mostrarlos.",
-          "El enlace funciona hasta que lo cierres o elimines el perfil o tu cuenta. Entonces deja de funcionar al momento, pero no podemos recuperar lo que un lector ya haya guardado. La página creada a partir del perfil puede permanecer en la memoria de nuestro servidor hasta cinco minutos más, sin que ningún lector pueda abrirla."
+          "El enlace funciona hasta que lo cierres o elimines el perfil o tu cuenta. Entonces deja de funcionar al momento, pero no podemos recuperar lo que un lector ya haya guardado. La página creada a partir del perfil puede permanecer en la memoria de nuestro servidor hasta cinco minutos más, sin que ningún lector pueda abrirla. Pedimos a los buscadores que no muestren los currículums compartidos."
         ],
         "items": []
       },
