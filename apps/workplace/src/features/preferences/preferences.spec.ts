@@ -22,7 +22,7 @@ const find = vi.mocked(PreferencesService.preferencesControllerFind);
 const update = vi.mocked(PreferencesService.preferencesControllerUpdate);
 type Stored = Awaited<ReturnType<typeof PreferencesService.preferencesControllerFind>>;
 
-const NOTHING = { profileList: null, print: null, language: null } as Stored;
+const NOTHING = { profileList: null, print: null, language: null, warnAboutReaders: null } as Stored;
 const DEFAULTS = { sort: "updated_desc" };
 
 describe("the preferences", () => {
@@ -52,6 +52,16 @@ describe("the preferences", () => {
   it("are the defaults before the first choice", () => {
     expect(preferenceOf("profileList")).toEqual(DEFAULTS);
     expect(preferenceOf("print")).toEqual({ settings: {} });
+  });
+
+  it.each([
+    [null, true],
+    [true, true],
+    [false, false],
+  ])("ask about readers unless told not to: %s", async (warnAboutReaders, asks) => {
+    find.mockResolvedValue({ ...NOTHING, warnAboutReaders } as Stored);
+    await loadPreferences();
+    expect(preferenceOf("warnAboutReaders")).toBe(asks);
   });
 
   it("are the defaults when the api fails", async () => {
@@ -112,6 +122,14 @@ describe("the preferences", () => {
     await vi.advanceTimersByTimeAsync(SAVE_DELAY_MS);
     expect(preferenceOf("print")).toEqual({ templateId: "simple", settings: {} });
     expect(update).not.toHaveBeenCalled();
+  });
+
+  it("keep the choice about readers after a failed load, as it wipes nothing", async () => {
+    find.mockRejectedValue(new Error("502"));
+    await loadPreferences();
+    setPreference("warnAboutReaders", false);
+    await vi.advanceTimersByTimeAsync(SAVE_DELAY_MS);
+    expect(update.mock.calls).toEqual([[{ warnAboutReaders: false }]]);
   });
 
   it("are saved although an earlier save never ends", async () => {

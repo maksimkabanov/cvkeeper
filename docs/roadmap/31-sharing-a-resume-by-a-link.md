@@ -29,17 +29,6 @@ download. The page has the cvkeeper logo, which leads to the home page.
   one is a click away), a limit of active links (5), a limit of requests.
 - The section is called "Resume links", not "Public resumes": a link may be for signed-in users only.
 
-## Left, one PR each
-
-1. `workplace` and `api`: the rest of the links in the interface, in two PRs: the warnings, then the return and the texts.
-   The window with the links and the icon are there (`features/resume-links`, `useResumeLinks`).
-   - The question before saving such a profile, and the warning of find and replace (see Decisions). "Do not ask again"
-     needs a field in `UserPreferences` and `UpdatePreferencesDto`, and a switch on the Account page.
-   - A warning before deleting a profile that has links.
-   - The return to the resume after signing in: "Sign in" of the page `/r/...` (`components/shared-resume.tsx` of `web`)
-     leads to the profiles today. Take only an address of the form `/r/<code>` from the query, never any other.
-   - Translations, and the texts of the site: the feature is not promised there before this.
-
 ## Later, when people ask
 
 An expiry date, a count of views without IP addresses, a note on whom a link is for, a password, letting search engines

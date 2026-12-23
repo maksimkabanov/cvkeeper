@@ -1,22 +1,50 @@
+import { useState } from "react";
 import { Stack, Text, UnstyledButton } from "@mantine/core";
 import { Check } from "lucide-react";
 import { cn } from "@repo/ui/lib/utils";
+import { useProfileT } from "../../profile-data/i18n";
 import { templateText, type CatalogTemplate } from "../model/settings";
+import { FoldButton } from "./fold-button";
 
-/** The renderer's templates as cards, named in the interface language. */
-export function TemplatePicker({
-  templates,
-  value,
-  locale,
-  onChange,
-}: {
+type TemplatePickerProps = {
   templates: CatalogTemplate[];
   value: string;
   locale: string;
   onChange: (templateId: string) => void;
-}) {
+};
+
+/**
+ * The chosen template, with the others behind a button until one is picked.
+ * A template that is gone from the catalog leaves nothing to fold to: all are shown.
+ */
+export function FoldedTemplatePicker({ templates, onChange, ...props }: TemplatePickerProps) {
+  const { tr } = useProfileT();
+  const [expanded, setExpanded] = useState(false);
+  const chosen = templates.filter((template) => template.id === props.value);
+  const foldable = chosen.length > 0 && templates.length > 1;
   return (
-    <Stack gap="xs" role="radiogroup">
+    <Stack gap={4} align="flex-start">
+      <TemplatePicker
+        {...props}
+        templates={foldable && !expanded ? chosen : templates}
+        onChange={(templateId) => {
+          setExpanded(false);
+          onChange(templateId);
+        }}
+      />
+      {foldable && (
+        <FoldButton expanded={expanded} onToggle={() => setExpanded(!expanded)}>
+          {tr("resumeEditor.otherTemplates")}
+        </FoldButton>
+      )}
+    </Stack>
+  );
+}
+
+/** The renderer's templates as cards, named in the interface language. */
+export function TemplatePicker({ templates, value, locale, onChange }: TemplatePickerProps) {
+  return (
+    <Stack gap="xs" w="100%" role="radiogroup">
       {templates.map((template) => {
         const { name, description } = templateText(template, locale);
         const selected = template.id === value;

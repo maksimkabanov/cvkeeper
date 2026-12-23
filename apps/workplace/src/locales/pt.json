@@ -591,6 +591,7 @@
     "profileLabel": "Dados do perfil",
     "profileHint": "O que o currículo mostra",
     "templateLabel": "Modelo",
+    "otherTemplates": "Outros modelos",
     "unknownTemplate": "O modelo salvo não está mais disponível. Escolha outro.",
     "settingsTitle": "Configurações",
     "font": "Fonte",
@@ -606,6 +607,7 @@
     "smartPageBreaks": "Quebras de página inteligentes",
     "smartPageBreaksHint": "Parágrafos, empregos e títulos não são divididos entre páginas. Desative para que o texto simplesmente continue na página seguinte",
     "sectionOrder": "Ordem das seções",
+    "sectionOrderChanged": "Alterada",
     "sectionOrderReset": "Redefinir",
     "language": "Idioma do currículo",
     "languageHint": "Títulos, datas e durações",
@@ -635,6 +637,11 @@
     "language": {
       "title": "Idioma da interface",
       "description": "O idioma do aplicativo. O idioma de um currículo é escolhido na hora de imprimir."
+    },
+    "sharing": {
+      "title": "Currículos compartilhados",
+      "warn": "Perguntar antes de alterar um perfil compartilhado",
+      "description": "Os leitores de um link veem na hora cada alteração salva."
     },
     "email": {
       "title": "Mudar e-mail",
@@ -715,6 +722,22 @@
     "changeFailed": "Não foi possível alterar o link. Tente de novo.",
     "delete": "Excluir o link",
     "deleteText": "O endereço vai parar de funcionar para sempre. Um link novo terá outro.",
+    "deleteProfile": "Este perfil está compartilhado por link. Os links dele vão parar de funcionar para sempre.",
+    "save": {
+      "title": "Os leitores verão esta alteração",
+      "text": "Este perfil está compartilhado por link. Quando você salvar, quem abrir o link verá a nova versão.",
+      "save": "Salvar",
+      "stop": "Excluir os links dele e salvar",
+      "hint": "Os endereços excluídos param de funcionar para sempre.",
+      "never": "Não perguntar de novo",
+      "neverHint": "Você pode reativar a pergunta na página da conta.",
+      "stopFailed": "Não foi possível excluir todos os links, então o perfil não foi salvo. Tente de novo.",
+      "onlyStopped": "Os links foram excluídos, mas o perfil ainda não foi salvo."
+    },
+    "replace": {
+      "title": "Os leitores verão esta alteração",
+      "text": "Compartilhados por link: {titles}. Quem abrir esses links verá o novo texto na hora."
+    },
     "access": {
       "label": "Quem pode abrir",
       "ANYONE": {

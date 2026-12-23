@@ -132,6 +132,7 @@ exports.Prisma.UserPreferencesScalarFieldEnum = {
   profileList: 'profileList',
   print: 'print',
   language: 'language',
+  warnAboutReaders: 'warnAboutReaders',
   updatedAt: 'updatedAt'
 };
 

@@ -115,7 +115,7 @@
       "points": [
         {
           "title": "Pediram uma alteração?",
-          "text": "Abra a versão daquela empresa, corrija e baixe o PDF de novo."
+          "text": "Abra a versão daquela empresa, corrija e baixe o PDF de novo. Se você enviou um link, basta salvar."
         },
         {
           "title": "React.js em um lugar, React em outro?",
@@ -319,6 +319,11 @@
           "cvkeeper": "Localizar e substituir em todos os perfis"
         },
         {
+          "label": "Enviar para alguém",
+          "document": "Anexar o arquivo de novo a cada mudança",
+          "cvkeeper": "Um PDF ou um link que mostra a versão salva"
+        },
+        {
           "label": "Quebras de página",
           "document": "Mudam de lugar a cada edição",
           "cvkeeper": "Definidas pelo modelo"
@@ -376,7 +381,7 @@
         },
         {
           "label": "Limites gratuitos",
-          "value": "10 perfis, 20 PDFs e 3 importações de PDF em 30 dias"
+          "value": "10 perfis, 5 links para currículos, 20 PDFs e 3 importações de PDF em 30 dias"
         },
         {
           "label": "Modelos",
@@ -397,6 +402,10 @@
         {
           "label": "Exportação",
           "value": "PDF (A4) e JSON Resume"
+        },
+        {
+          "label": "Compartilhamento",
+          "value": "Por um link para uma página, para qualquer pessoa ou para usuários conectados"
         }
       ],
       "more": "Mais respostas"
@@ -443,6 +452,10 @@
       {
         "question": "Posso editar o currículo direto na página dele?",
         "answer": "Sim. Mude o editor de perfil para Página: o currículo aparece como será impresso. Clique em um texto, uma data ou uma etiqueta para mudar; os botões ao lado de cada item servem para adicionar, mover e remover. O formulário com todos os campos continua lá, e os dois alteram o mesmo perfil."
+      },
+      {
+        "question": "Posso compartilhar o currículo por um link em vez de um arquivo?",
+        "answer": "Sim. Escolha Compartilhar ao imprimir um perfil ou no menu dele e envie o link. Ele abre como uma página e mostra o perfil como você o salvou pela última vez, então uma correção não exige um link novo. Você decide se qualquer pessoa pode abrir ou só usuários conectados, e se o e-mail, o telefone, a foto e as referências aparecem; no início, o telefone e as referências ficam ocultos. Você pode excluir um link a qualquer momento e ter até 5 ao mesmo tempo. Pedimos aos buscadores que não listem essas páginas."
       },
       {
         "question": "Um sistema de recrutamento vai conseguir ler o PDF?",

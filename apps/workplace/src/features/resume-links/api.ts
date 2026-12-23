@@ -4,10 +4,16 @@ import { ApiError, ResumeLinksService } from "@repo/api-client";
 export const resumeLinks = () => ResumeLinksService.resumeLinksControllerFindPage();
 
 export type ResumeLink = Awaited<ReturnType<typeof resumeLinks>>["items"][number];
+/** The user's links; `blocked` when an admin stopped the user from sharing. */
+export type Links = { items: ResumeLink[]; blocked: boolean };
 export type HideablePart = ResumeLink["hidden"][number];
 
 /** Who may open a link and what they do not get. */
 export type LinkOptions = Pick<ResumeLink, "access" | "hidden">;
+
+/** The links that show a profile to readers: none when the user is stopped from sharing. */
+export const openLinksOf = ({ items, blocked }: Links, profileId: string) =>
+  blocked ? [] : items.filter((link) => link.profileDataId === profileId);
 
 /** Why the api makes no link: an admin stopped the user from sharing, or they have as many as they may. */
 export function shareProblemOf(error: unknown): "blocked" | { limit: number } | undefined {

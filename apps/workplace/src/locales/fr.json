@@ -591,6 +591,7 @@
     "profileLabel": "Données du profil",
     "profileHint": "Ce que montre le CV",
     "templateLabel": "Modèle",
+    "otherTemplates": "Autres modèles",
     "unknownTemplate": "Le modèle enregistré n’est plus disponible. Choisissez-en un autre.",
     "settingsTitle": "Réglages",
     "font": "Police",
@@ -606,6 +607,7 @@
     "smartPageBreaks": "Sauts de page intelligents",
     "smartPageBreaksHint": "Les paragraphes, les postes et les titres ne sont pas coupés entre deux pages. Désactivez pour que le texte continue simplement sur la page suivante",
     "sectionOrder": "Ordre des sections",
+    "sectionOrderChanged": "Modifié",
     "sectionOrderReset": "Réinitialiser",
     "language": "Langue du CV",
     "languageHint": "Titres, dates et durées",
@@ -635,6 +637,11 @@
     "language": {
       "title": "Langue de l’interface",
       "description": "La langue de l’application. La langue d’un CV se choisit au moment de l’imprimer."
+    },
+    "sharing": {
+      "title": "CV partagés",
+      "warn": "Demander avant de modifier un profil partagé",
+      "description": "Les lecteurs d’un lien voient aussitôt chaque modification enregistrée."
     },
     "email": {
       "title": "Changer d’e-mail",
@@ -715,6 +722,22 @@
     "changeFailed": "Impossible de modifier le lien. Réessayez.",
     "delete": "Supprimer le lien",
     "deleteText": "L’adresse cessera définitivement de fonctionner. Un nouveau lien en aura une autre.",
+    "deleteProfile": "Ce profil est partagé par un lien. Ses liens cesseront définitivement de fonctionner.",
+    "save": {
+      "title": "Les lecteurs verront cette modification",
+      "text": "Ce profil est partagé par un lien. Une fois enregistré, toute personne qui ouvre le lien verra la nouvelle version.",
+      "save": "Enregistrer",
+      "stop": "Supprimer ses liens et enregistrer",
+      "hint": "Les adresses supprimées cessent définitivement de fonctionner.",
+      "never": "Ne plus demander",
+      "neverHint": "Vous pouvez réactiver la question sur la page du compte.",
+      "stopFailed": "Impossible de supprimer tous les liens : le profil n’a pas été enregistré. Réessayez.",
+      "onlyStopped": "Les liens sont supprimés, mais le profil n’est pas encore enregistré."
+    },
+    "replace": {
+      "title": "Les lecteurs verront cette modification",
+      "text": "Partagés par un lien : {titles}. Toute personne qui ouvre ces liens verra aussitôt le nouveau texte."
+    },
     "access": {
       "label": "Qui peut l’ouvrir",
       "ANYONE": {

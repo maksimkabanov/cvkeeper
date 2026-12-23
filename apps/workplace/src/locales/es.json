@@ -591,6 +591,7 @@
     "profileLabel": "Datos de perfil",
     "profileHint": "Lo que muestra el currículum",
     "templateLabel": "Plantilla",
+    "otherTemplates": "Otras plantillas",
     "unknownTemplate": "La plantilla guardada ya no está disponible. Elige otra.",
     "settingsTitle": "Ajustes",
     "font": "Fuente",
@@ -606,6 +607,7 @@
     "smartPageBreaks": "Saltos de página inteligentes",
     "smartPageBreaksHint": "Los párrafos, empleos y títulos no se dividen entre páginas. Desactívelo para que el texto simplemente continúe en la página siguiente",
     "sectionOrder": "Orden de las secciones",
+    "sectionOrderChanged": "Modificado",
     "sectionOrderReset": "Restablecer",
     "language": "Idioma del currículum",
     "languageHint": "Encabezados, fechas y duraciones",
@@ -635,6 +637,11 @@
     "language": {
       "title": "Idioma de la interfaz",
       "description": "El idioma de la aplicación. El del currículum se elige al imprimirlo."
+    },
+    "sharing": {
+      "title": "Currículums compartidos",
+      "warn": "Preguntar antes de cambiar un perfil compartido",
+      "description": "Los lectores de un enlace ven al instante cada cambio guardado."
     },
     "email": {
       "title": "Cambiar el email",
@@ -715,6 +722,22 @@
     "changeFailed": "No se ha podido cambiar el enlace. Inténtalo de nuevo.",
     "delete": "Eliminar el enlace",
     "deleteText": "La dirección dejará de funcionar para siempre. Un enlace nuevo tendrá otra.",
+    "deleteProfile": "Este perfil está compartido por enlace. Sus enlaces dejarán de funcionar para siempre.",
+    "save": {
+      "title": "Los lectores verán este cambio",
+      "text": "Este perfil está compartido por enlace. Cuando lo guardes, quien abra el enlace verá la nueva versión.",
+      "save": "Guardar",
+      "stop": "Eliminar sus enlaces y guardar",
+      "hint": "Las direcciones eliminadas dejan de funcionar para siempre.",
+      "never": "No volver a preguntar",
+      "neverHint": "Puedes volver a activar la pregunta en la página de la cuenta.",
+      "stopFailed": "No se han podido eliminar todos los enlaces, así que el perfil no se ha guardado. Inténtalo de nuevo.",
+      "onlyStopped": "Los enlaces se han eliminado, pero el perfil aún no se ha guardado."
+    },
+    "replace": {
+      "title": "Los lectores verán este cambio",
+      "text": "Compartidos por enlace: {titles}. Quien abra estos enlaces verá el texto nuevo al instante."
+    },
     "access": {
       "label": "Quién puede abrirlo",
       "ANYONE": {

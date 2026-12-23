@@ -59,6 +59,8 @@ This version has breaking changes — APIs, conventions, and file structure may 
 - The browser asks `api` for the resume (`components/shared-resume.tsx`), never the server of `web`: `api` limits readers
   by IP address and would take all of them for one.
 - The document is a stranger's: it stays in an iframe without `allow-same-origin`, and only its height is taken from it.
+- "Sign in" of a resume for signed-in users leads to `/workplace/login#/r/<code>`, and the workplace back to it. The address
+  stays after `#`, which no server sees: whoever has it can open the resume.
 - The page is `noindex` by a header, and says nowhere outside the iframe whose resume it is, nor in its link preview.
 
 ## Icon and link previews

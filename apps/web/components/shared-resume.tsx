@@ -101,7 +101,12 @@ export function SharedResume({
       <h1 className="text-3xl font-semibold tracking-tight">{title}</h1>
       <p className="mt-4 text-lg text-muted-foreground">{text}</p>
       {state === "signIn" && (
-        <a href={signIn} className={buttonClass("primary", "mt-8")}>
+        // The form comes back here (`sharedResumeOf` of the workplace). Not in the query: the code would get into logs
+        <a
+          href={`${signIn}#/r/${codeOfAddress()}`}
+          referrerPolicy="no-referrer"
+          className={buttonClass("primary", "mt-8")}
+        >
           {texts.signInButton}
         </a>
       )}

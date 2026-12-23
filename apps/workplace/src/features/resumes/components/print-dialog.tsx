@@ -10,7 +10,7 @@ import type { PrintRequest } from "../api";
 import { profilePdfName } from "../model/file-name";
 import { PdfAllowance, PreviewHint } from "./pdf-allowance";
 import { ResumePreview } from "./resume-preview";
-import { TemplatePicker } from "./template-picker";
+import { FoldedTemplatePicker } from "./template-picker";
 import { TemplateSettings } from "./template-settings";
 import { usePdfDownload } from "./use-pdf-download";
 import { useTemplateChoice } from "./use-template-choice";
@@ -151,7 +151,7 @@ function PrintForm({
                 <Text fw={600} size="sm" mb="xs">
                   {tr("resumeEditor.templateLabel")}
                 </Text>
-                <TemplatePicker
+                <FoldedTemplatePicker
                   templates={chosen.templates}
                   value={chosen.template.id}
                   locale={locale}

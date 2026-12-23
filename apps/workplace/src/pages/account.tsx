@@ -7,6 +7,7 @@ import {
   Paper,
   PasswordInput,
   Stack,
+  Switch,
   Text,
   Title,
 } from "@mantine/core";
@@ -18,6 +19,7 @@ import { AccountEmailField } from "../features/account/account-email-field";
 import { ChangeEmailForm } from "../features/account/change-email-form";
 import { usePlanOffer } from "../features/plans/offer-context";
 import { usePageTitle } from "../features/page-title/use-page-title";
+import { preferenceOf, setPreference } from "../features/preferences/preferences";
 import { statusOf } from "../features/profile-data/api";
 import { useProfileT } from "../features/profile-data/i18n";
 
@@ -45,6 +47,7 @@ export function AccountPage() {
   const { offerPlans } = usePlanOffer();
   const [me, setMe] = useState<Me>();
   const [confirming, setConfirming] = useState(false);
+  const [warns, setWarns] = useState(() => preferenceOf("warnAboutReaders"));
 
   useEffect(() => {
     // Without it the page still works; it only does not name the account
@@ -69,6 +72,21 @@ export function AccountPage() {
           <Title order={4}>{tr("account.language.title")}</Title>
           <Text size="sm">{tr("account.language.description")}</Text>
           <LanguageSelector label={tr("account.language.title")} />
+        </Stack>
+      </Paper>
+
+      <Paper withBorder radius="lg" p="md">
+        <Stack gap="sm" align="flex-start">
+          <Title order={4}>{tr("account.sharing.title")}</Title>
+          <Switch
+            checked={warns}
+            onChange={({ currentTarget: { checked } }) => {
+              setWarns(checked);
+              setPreference("warnAboutReaders", checked);
+            }}
+            label={tr("account.sharing.warn")}
+            description={tr("account.sharing.description")}
+          />
         </Stack>
       </Paper>
 
