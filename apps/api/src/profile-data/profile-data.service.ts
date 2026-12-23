@@ -7,6 +7,7 @@ import { Entitlements } from '../entitlements/entitlements.service';
 import { Prisma } from '../generated/client';
 import { Page, PAGE_LIMIT_DEFAULT } from '../pagination/pagination';
 import { PrismaService } from '../prisma.service';
+import { storableText } from '../storable-text';
 import { UsersService } from '../users/users.service';
 import {
   CreateProfileDataDto,
@@ -40,7 +41,7 @@ const COPY_SUFFIX = ' (copy)';
 /** Title of a duplicate: `<title> (copy)`, cut to fit the title limit. */
 export function copyTitle(title: string): string {
   const room = PROFILE_DATA_TITLE_MAX_LENGTH - COPY_SUFFIX.length;
-  return `${title.slice(0, room)}${COPY_SUFFIX}`;
+  return `${storableText(title.slice(0, room))}${COPY_SUFFIX}`;
 }
 
 /**

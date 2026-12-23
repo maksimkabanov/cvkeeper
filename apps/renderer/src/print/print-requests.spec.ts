@@ -48,6 +48,13 @@ describe('pdfFileName', () => {
     expect(pdfFileName('  ')).toBe('resume.pdf');
     expect(pdfFileName('x'.repeat(300))).toBe(`${'x'.repeat(100)}.pdf`);
   });
+
+  it('leaves no half of an emoji, which no header can hold', () => {
+    const cut = pdfFileName(`${'x'.repeat(99)}😀`);
+    expect(cut).toBe(`${'x'.repeat(99)}.pdf`);
+    expect(pdfFileName('Jane \ud83d')).toBe('Jane.pdf');
+    expect(() => attachmentDisposition(cut)).not.toThrow();
+  });
 });
 
 describe('attachmentDisposition', () => {

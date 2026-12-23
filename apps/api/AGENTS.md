@@ -20,6 +20,11 @@ Follow `src/profile-data`.
 Routes under `/internal` are for `auth` only: outside `/api`, so the gateway never reaches them, closed to access tokens
 and left out of Swagger.
 
+## Texts of clients
+
+`StorableTextPipe` (`src/storable-text.ts`) takes out of every body and query what Postgres refuses to store: NUL and halves
+of emoji. A text that comes another way (a model, the name of a file) goes through `storableText`.
+
 ## Limits
 
 - What a user may do is asked of `Entitlements` (`src/entitlements`) only, never of a plan or a constant: plans (item 2

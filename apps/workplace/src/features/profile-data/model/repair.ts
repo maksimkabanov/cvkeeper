@@ -51,7 +51,8 @@ function repairIssue(
 
   if (code === "tooLong" && text !== undefined && issue.limit !== undefined) {
     return {
-      value: text.slice(0, issue.limit).trimEnd(),
+      // Without half of an emoji the cut went through
+      value: text.slice(0, issue.limit).replace(/\p{Cs}/gu, "").trimEnd(),
       repair: { path, kind: "truncated", limit: issue.limit },
     };
   }
