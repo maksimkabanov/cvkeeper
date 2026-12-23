@@ -42,6 +42,10 @@ export class RenderTemplatesService {
              */
             showSkillLevel?: boolean;
             /**
+             * Default of showing durations
+             */
+            showDuration?: boolean;
+            /**
              * Default of smart page breaks
              */
             smartPageBreaks?: boolean;

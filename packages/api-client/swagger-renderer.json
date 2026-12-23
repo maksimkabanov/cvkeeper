@@ -213,6 +213,10 @@
             "type": "boolean",
             "description": "Default of showing skill levels"
           },
+          "showDuration": {
+            "type": "boolean",
+            "description": "Default of showing durations"
+          },
           "smartPageBreaks": {
             "type": "boolean",
             "description": "Default of smart page breaks"
@@ -270,6 +274,10 @@
           "showSkillLevel": {
             "type": "boolean",
             "description": "Show the level of each skill after its name"
+          },
+          "showDuration": {
+            "type": "boolean",
+            "description": "Show how long each job and separate project lasted after its dates"
           },
           "smartPageBreaks": {
             "type": "boolean",
