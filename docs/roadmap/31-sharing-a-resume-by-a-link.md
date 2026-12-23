@@ -35,8 +35,6 @@ download. The page has the cvkeeper logo, which leads to the home page.
 
 ## Left
 
-- `api`: drop the columns `content` and `publishedAt` of `ResumeLink` (Pending in `apps/api/AGENTS.md`), once the release
-  without them is deployed.
 - `api`, then `web`: the PDF for readers (see Decisions). It keeps to every rule of the page: a closed link, signed-in users
   only, hidden parts, the limit per IP address, and strangers do not take the renderer away from users.
 
