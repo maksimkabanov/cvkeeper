@@ -80,6 +80,8 @@ and left out of Swagger.
 - `EXTRACTION_PARTS` have only fields of `JsonResumeDto`, all required (the API limits optional ones). After changing
   them, read a file with the real API: it refuses a format that is too large, and no test shows it. The model's
   values are not validated here: the client repairs them as it does for an imported document, and saving validates.
+- The model reads the page, not the links under it, and loses a hyphen where a narrow column breaks an address (the PDF of a
+  LinkedIn profile). `withLinksOfFile` puts it back from the links the file keeps uncompressed.
 - `RESUME_FILE_MAX_BYTES` has its counterpart in both gateway configs. `READ_TIMEOUT_MS` must stay below `LEASE_SECONDS`
   and `stop_grace_period` of `deploy/docker-compose.yml`.
 

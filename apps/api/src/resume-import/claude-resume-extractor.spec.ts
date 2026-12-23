@@ -63,6 +63,42 @@ describe('ClaudeResumeExtractor', () => {
     });
   });
 
+  it('takes an address broken between two lines from the links of the file', async () => {
+    const pdf = Buffer.from(
+      '%PDF-1.4 /URI (https://www.linkedin.com/in/jane-doe?jobid=1&lipi=urn%3Ali)',
+    );
+    create
+      .mockResolvedValueOnce(
+        answer({
+          isResume: true,
+          resume: {
+            basics: {
+              profiles: [
+                {
+                  network: 'LinkedIn',
+                  username: 'janedoe',
+                  url: 'https://www.linkedin.com/in/janedoe',
+                },
+              ],
+            },
+          },
+        }),
+      )
+      .mockResolvedValueOnce(answer({ isResume: true, resume: {} }));
+
+    await expect(extractor.read(pdf)).resolves.toEqual({
+      basics: {
+        profiles: [
+          {
+            network: 'LinkedIn',
+            username: 'jane-doe',
+            url: 'https://www.linkedin.com/in/jane-doe',
+          },
+        ],
+      },
+    });
+  });
+
   it('refuses a long file before paying for it', async () => {
     countTokens.mockResolvedValue({ input_tokens: INPUT_TOKENS_MAX + 1 });
 

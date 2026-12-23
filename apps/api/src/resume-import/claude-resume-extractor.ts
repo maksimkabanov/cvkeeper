@@ -6,6 +6,7 @@ import {
   withoutBlanks,
   withValidLinks,
 } from './extraction-schema';
+import { withLinksOfFile } from './file-links';
 import { ResumeExtractor, ResumeFileError } from './resume-extractor';
 
 const MODEL = 'claude-haiku-5-5';
@@ -90,7 +91,7 @@ export class ClaudeResumeExtractor extends ResumeExtractor {
     if (!answers[0].isResume || !content) {
       throw new ResumeFileError('NOT_A_RESUME');
     }
-    return withValidLinks(content);
+    return withLinksOfFile(withValidLinks(content), pdf);
   }
 
   /** Refuses a file the API cannot open, or a long one, before paying. */
