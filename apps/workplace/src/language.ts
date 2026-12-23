@@ -1,5 +1,6 @@
 import axios from "axios";
 import { isLocale, languageCookie, LANGUAGE_COOKIE, preferredLocale, type Locale } from "@repo/i18n";
+import { preferenceOf, setPreference } from "./features/preferences/preferences";
 
 /** What `openInterface` needs of the browser; tests pass a stand-in. */
 export interface Browser {
@@ -43,8 +44,12 @@ export function applyLanguage(locale: Locale) {
   axios.defaults.headers.common["Accept-Language"] = locale;
 }
 
-/** A person chose a language: the site opens in it too. */
+/**
+ * The interface changes to a language: one a person chose, which their account keeps, or the one it kept. The cookie
+ * takes it to the site and the sign-in form, which do not know the account.
+ */
 export function chooseLanguage(locale: Locale) {
   document.cookie = languageCookie(locale);
   applyLanguage(locale);
+  if (preferenceOf("language") !== locale) setPreference("language", locale);
 }

@@ -27,17 +27,19 @@ export class PreferencesService {
       profileList: (stored?.profileList ??
         null) as PreferencesDto['profileList'],
       print: (stored?.print ?? null) as PreferencesDto['print'],
+      language: (stored?.language ?? null) as PreferencesDto['language'],
     };
   }
 
   /** Replaces the given parts as a whole; the others stay as they are. */
   async update(
     userId: string,
-    { profileList, print }: UpdatePreferencesDto,
+    { profileList, print, language }: UpdatePreferencesDto,
   ): Promise<void> {
     const parts = {
       ...(profileList && { profileList: toJson(profileList) }),
       ...(print && { print: toJson(print) }),
+      ...(language && { language }),
     };
     await this.prisma.$transaction(async (tx) => {
       await this.users.lockActive(tx, userId);

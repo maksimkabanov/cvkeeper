@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PreferencesService } from "@repo/api-client";
 import {
   flushPreferences,
+  forgetPreferences,
   LOAD_TIMEOUT_MS,
   loadPreferences,
   preferenceOf,
@@ -21,13 +22,14 @@ const find = vi.mocked(PreferencesService.preferencesControllerFind);
 const update = vi.mocked(PreferencesService.preferencesControllerUpdate);
 type Stored = Awaited<ReturnType<typeof PreferencesService.preferencesControllerFind>>;
 
-const NOTHING = { profileList: null, print: null } as Stored;
+const NOTHING = { profileList: null, print: null, language: null } as Stored;
 const DEFAULTS = { sort: "updated_desc" };
 
 describe("the preferences", () => {
   beforeEach(async () => {
     vi.useFakeTimers();
     vi.resetAllMocks();
+    forgetPreferences();
     find.mockResolvedValue(NOTHING);
     update.mockResolvedValue(undefined);
     await loadPreferences();
@@ -161,5 +163,66 @@ describe("the preferences", () => {
     await vi.advanceTimersByTimeAsync(SAVE_DELAY_MS);
     expect(preferenceOf("profileList")).toEqual(DEFAULTS);
     expect(update).not.toHaveBeenCalled();
+  });
+
+  describe("the language", () => {
+    const RUSSIAN = { ...NOTHING, language: "ru" } as Stored;
+
+    it.each([
+      ["ru", "ru"],
+      [null, undefined],
+      ["xx", undefined],
+    ])("%s of the api is read as %s", async (language, read) => {
+      find.mockResolvedValue({ ...NOTHING, language } as Stored);
+      await loadPreferences();
+      expect(preferenceOf("language")).toBe(read);
+      await vi.advanceTimersByTimeAsync(SAVE_DELAY_MS);
+      expect(update).not.toHaveBeenCalled();
+    });
+
+    it("picked on the sign-in form takes the place of the stored one", async () => {
+      forgetPreferences();
+      setPreference("language", "fr");
+      await vi.advanceTimersByTimeAsync(SAVE_DELAY_MS);
+      expect(update).not.toHaveBeenCalled();
+
+      find.mockResolvedValue(RUSSIAN);
+      await loadPreferences();
+      expect(preferenceOf("language")).toBe("fr");
+      await vi.advanceTimersByTimeAsync(SAVE_DELAY_MS);
+      expect(update.mock.calls).toEqual([[{ language: "fr" }]]);
+    });
+
+    it("picked while the load runs is kept too", async () => {
+      forgetPreferences();
+      find.mockResolvedValue(RUSSIAN);
+      const loading = loadPreferences();
+      setPreference("language", "fr");
+      await loading;
+      expect(preferenceOf("language")).toBe("fr");
+    });
+
+    it.each([
+      ["before", true],
+      ["after", false],
+    ])("picked %s a failed load is saved, as it wipes nothing", async (_when, before) => {
+      forgetPreferences();
+      find.mockRejectedValue(new Error("502"));
+      if (before) setPreference("language", "fr");
+      await loadPreferences();
+      if (!before) setPreference("language", "fr");
+      await vi.advanceTimersByTimeAsync(SAVE_DELAY_MS);
+      expect(update.mock.calls).toEqual([[{ language: "fr" }]]);
+    });
+
+    it("of one user never reaches the next one", async () => {
+      setPreference("language", "fr");
+      forgetPreferences();
+      find.mockResolvedValue(RUSSIAN);
+      await loadPreferences();
+      await vi.advanceTimersByTimeAsync(SAVE_DELAY_MS);
+      expect(preferenceOf("language")).toBe("ru");
+      expect(update).not.toHaveBeenCalled();
+    });
   });
 });
