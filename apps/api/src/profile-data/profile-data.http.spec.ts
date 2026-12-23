@@ -954,10 +954,6 @@ describe('profile-data and resumes HTTP API', () => {
         .post(`${PROFILES}/${created.id}/duplicate`)
         .set(asUser('user-b'))
         .expect(404);
-      await request(app.getHttpServer())
-        .post(`${PROFILES}/${created.id}/duplicate`)
-        .set(asUser('user-b'))
-        .expect(404);
     });
 
     it('updates only the provided fields', async () => {
@@ -1268,22 +1264,38 @@ describe('profile-data and resumes HTTP API', () => {
         .expect(200);
     });
 
-    it('does not reach a resume of another user', async () => {
-      const { body: profile } = await createAs('user-a');
-      const { body: created } = await createResume('user-a', profile.id).expect(
-        201,
-      );
+    it.each([
+      ['read', 'get', '', undefined],
+      ['change', 'patch', '', { title: 'Taken over' }],
+      ['duplicate', 'post', '/duplicate', undefined],
+      ['delete', 'delete', '', undefined],
+    ] as const)(
+      'does not let another user %s a resume',
+      async (_action, method, path, body) => {
+        const { body: profile } = await createAs('user-a');
+        const { body: created } = await createResume(
+          'user-a',
+          profile.id,
+        ).expect(201);
 
-      await request(app.getHttpServer())
-        .get(`${RESUMES}/${created.id}`)
-        .set(asUser('user-b'))
-        .expect(404);
-      const { body: list } = await request(app.getHttpServer())
-        .get(RESUMES)
-        .set(asUser('user-b'))
-        .expect(200);
-      expect(list.items).toEqual([]);
-    });
+        await request(app.getHttpServer())
+          [method](`${RESUMES}/${created.id}${path}`)
+          .set(asUser('user-b'))
+          .send(body)
+          .expect(404);
+
+        const { body: kept } = await request(app.getHttpServer())
+          .get(`${RESUMES}/${created.id}`)
+          .set(asUser('user-a'))
+          .expect(200);
+        expect(kept).toEqual(created);
+        const { body: list } = await request(app.getHttpServer())
+          .get(RESUMES)
+          .set(asUser('user-b'))
+          .expect(200);
+        expect(list.items).toEqual([]);
+      },
+    );
   });
 
   describe('find and replace', () => {

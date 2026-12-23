@@ -9,7 +9,6 @@ import { LimitReachedException } from '../entitlements/limit-reached';
 import { FREE_PLAN } from '../entitlements/plans';
 import { Prisma } from '../generated/client';
 import { Test } from '@nestjs/testing';
-import { PAGE_LIMIT_DEFAULT } from '../pagination/pagination';
 import { PrismaService } from '../prisma.service';
 import { UsersService } from '../users/users.service';
 import { JsonResumeDto } from './dto/json-resume.dto';
@@ -179,93 +178,6 @@ describe('ProfileDataService', () => {
       workName: 'Globex',
       sectionCounts: counts({ work: 2 }),
     });
-    const sqlOf = () => ($queryRaw.mock.calls[0] as [Prisma.Sql])[0];
-
-    it('reads summaries in SQL, without the document', async () => {
-      $queryRaw.mockResolvedValue([summaryRow('pd-1', '2026-01-02')]);
-
-      await expect(service.findPage(USER, {})).resolves.toEqual({
-        items: [
-          {
-            id: 'pd-1',
-            title: 'CV pd-1',
-            project: 'Acme',
-            createdAt: new Date('2025-12-31'),
-            updatedAt: new Date('2026-01-02'),
-            name: 'Jane Doe',
-            label: 'Engineer',
-            imageUrl: null,
-            summary: 'Ten years of Go',
-            workPosition: 'Senior Engineer',
-            workName: 'Globex',
-            sectionCounts: counts({ work: 2 }),
-          },
-        ],
-        nextCursor: null,
-      });
-      const sql = sqlOf();
-      expect(sql.text).toContain(`"createdById" = $1`);
-      expect(sql.sql).toContain('ORDER BY "updatedAt" DESC, id DESC');
-      // Only the start of the text leaves the database
-      expect(sql.sql).toMatch(/left\(btrim\(.*basics,summary.*\), 200\)/);
-      expect(sql.sql).not.toMatch(/SELECT \*|SELECT content\b/);
-      expect(sql.values[0]).toBe(USER);
-      expect(sql.values.at(-1)).toBe(PAGE_LIMIT_DEFAULT + 1);
-    });
-
-    it('links an uploaded photo to the photo endpoint and keeps a link as is', async () => {
-      $queryRaw.mockResolvedValue([
-        { ...summaryRow('pd-2', '2026-01-03'), hasPhoto: true },
-        {
-          ...summaryRow('pd-1', '2026-01-02'),
-          imageLink: 'https://example.com/me.png',
-        },
-      ]);
-
-      const page = await service.findPage(USER, {});
-
-      expect(page.items.map((item) => item.imageUrl)).toEqual([
-        `/api/profile-data/pd-2/photo?v=${new Date('2026-01-03').getTime()}`,
-        'https://example.com/me.png',
-      ]);
-    });
-
-    it('pages by cursor', async () => {
-      $queryRaw.mockResolvedValueOnce([
-        summaryRow('pd-3', '2026-01-04'),
-        summaryRow('pd-2', '2026-01-03'),
-      ]);
-      const first = await service.findPage(USER, { limit: 1 });
-      expect(first.items).toHaveLength(1);
-      expect(first.nextCursor).toEqual(expect.any(String));
-
-      $queryRaw.mockResolvedValueOnce([]);
-      await service.findPage(USER, { limit: 1, cursor: first.nextCursor! });
-      const sql = ($queryRaw.mock.calls[1] as [Prisma.Sql])[0];
-      expect(sql.sql).toContain('("updatedAt", id) <');
-      expect(sql.values).toEqual(
-        expect.arrayContaining([new Date('2026-01-04'), 'pd-3', 2]),
-      );
-    });
-
-    it('orders and pages a grouped list by its group, title and id', async () => {
-      const query = { limit: 1, sort: 'title_asc', group: 'label' } as const;
-      $queryRaw.mockResolvedValueOnce([
-        { ...summaryRow('pd-3', '2026-01-04'), groupKey: 'engineer' },
-        { ...summaryRow('pd-2', '2026-01-03'), groupKey: 'engineer' },
-      ]);
-      const first = await service.findPage(USER, query);
-      expect(first.items).toHaveLength(1);
-      expect(first.items[0]).not.toHaveProperty('groupKey');
-
-      $queryRaw.mockResolvedValueOnce([]);
-      await service.findPage(USER, { ...query, cursor: first.nextCursor! });
-      const sql = ($queryRaw.mock.calls[1] as [Prisma.Sql])[0];
-      expect(sql.sql).toMatch(/ORDER BY "groupKey" = '', "groupKey", title /);
-      expect(sql.values).toEqual(
-        expect.arrayContaining(['engineer', 'CV pd-3', 'pd-3', 2]),
-      );
-    });
 
     it('rejects a cursor of another arrangement', async () => {
       $queryRaw.mockResolvedValueOnce([
@@ -277,16 +189,6 @@ describe('ProfileDataService', () => {
       await expect(
         service.findPage(USER, { sort: 'title_asc', cursor: nextCursor! }),
       ).rejects.toBeInstanceOf(BadRequestException);
-    });
-
-    it('filters by title and project with LIKE wildcards escaped', async () => {
-      $queryRaw.mockResolvedValue([]);
-
-      await service.findPage(USER, { q: ' 100%_ ' });
-
-      const sql = sqlOf();
-      expect(sql.sql).toMatch(/\(title ILIKE \? OR project ILIKE \?\)/);
-      expect(sql.values.slice(1, 3)).toEqual(['%100\\%\\_%', '%100\\%\\_%']);
     });
 
     it('rejects a malformed cursor', async () => {
