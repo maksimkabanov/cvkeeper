@@ -15,6 +15,10 @@ The rules behind [`apps/api`](../apps/api/README.md), one by one.
 - **PDFs.** The user asks `api`, which counts the PDF (20 in 30 days) and puts it into a queue in the same transaction.
   Two are printed at a time by `renderer`, one of a user at a time. A print that fails is tried once more, then the use
   is given back; one whose container crashed is taken over by another. The PDF waits an hour for the user.
+- **Links to resumes.** A link shows a copy of the profile, taken when it was published, so an unfinished edit does not
+  reach readers; publishing again keeps the address. The address holds 128 random bits. Anyone with it may read, or only
+  signed-in users. The phone and the references are left out unless the owner shows them, and what is hidden is cut before
+  the page is made. A user has at most five links; deleting the profile closes them.
 - **Reading a resume file.** A PDF goes to a Claude model, which answers in a fixed JSON format; the result is a draft the
   user checks before saving. Three files in 30 days per user; a failed reading is
   given back, but at most three files a day reach the model. As an account costs only an email, the whole service also
