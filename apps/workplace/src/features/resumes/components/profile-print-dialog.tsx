@@ -6,6 +6,7 @@ import { ProfileDataService } from "@repo/api-client";
 import type { NamedProfile } from "../../profile-data/components/profile-heading";
 import { useProfileT } from "../../profile-data/i18n";
 import { summaryOf } from "../../profile-data/model/summary";
+import { useResumeLinks } from "../../resume-links/links-context";
 import { PrintDialog, type PrintSource } from "./print-dialog";
 import { ProfilePicker } from "./profile-picker";
 
@@ -17,6 +18,7 @@ import { ProfilePicker } from "./profile-picker";
  */
 export function useProfilePrint() {
   const { tr } = useProfileT();
+  const { share } = useResumeLinks();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const id = searchParams.get("print");
@@ -98,6 +100,7 @@ export function useProfilePrint() {
       opened={id !== null}
       source={id && loaded?.id === id ? loaded.source : undefined}
       onClose={close}
+      onShare={id ? () => share({ profileId: id }) : undefined}
       picker={
         <Paper withBorder radius="lg" p="md">
           <ProfilePicker

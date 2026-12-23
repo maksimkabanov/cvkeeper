@@ -1,10 +1,11 @@
 import type { ReactNode } from "react";
-import { Alert, Button, Center, Group, Loader, Modal, Paper, Stack, Text } from "@mantine/core";
-import { FileDown } from "lucide-react";
+import { ActionIcon, Alert, Button, Center, Group, Loader, Modal, Paper, Stack, Text } from "@mantine/core";
+import { FileDown, Share2 } from "lucide-react";
 import { useSaveFile } from "../../downloads/save-file-context";
 import { usePlanOffer } from "../../plans/offer-context";
 import { useProfileT } from "../../profile-data/i18n";
 import type { JsonResume } from "../../profile-data/model/types";
+import { useResumeLinks } from "../../resume-links/links-context";
 import type { PrintRequest } from "../api";
 import { profilePdfName } from "../model/file-name";
 import { PdfAllowance, PreviewHint } from "./pdf-allowance";
@@ -21,6 +22,7 @@ export type PrintSource = { title: string; content: JsonResume };
  * Prints profile data without creating a resume: a template, its settings and
  * the pages as the renderer lays them out, over the whole screen. Open while
  * `opened`; without a `source` yet it shows that the data is loading.
+ * `onShare` leads from the chosen look to a link to the resume.
  * `picker` chooses what to print, above the template; `nothingToPrint` takes
  * the place of the form when there is no data at all.
  */
@@ -28,22 +30,35 @@ export function PrintDialog({
   opened,
   source,
   onClose,
+  onShare,
   picker,
   nothingToPrint,
 }: {
   opened: boolean;
   source: PrintSource | undefined;
   onClose: () => void;
+  onShare?: () => void;
   picker?: ReactNode;
   nothingToPrint?: ReactNode;
 }) {
   const { offering } = usePlanOffer();
   const { handing } = useSaveFile();
+  const { sharing } = useResumeLinks();
   return (
-    <Modal.Root opened={opened} onClose={onClose} closeOnEscape={!offering && !handing} fullScreen>
+    <Modal.Root
+      opened={opened}
+      onClose={onClose}
+      closeOnEscape={!offering && !handing && !sharing}
+      fullScreen
+    >
       <Modal.Content>
         {/* Inside the content, so each opening starts from the stored choice */}
-        <PrintForm source={source} picker={picker} nothingToPrint={nothingToPrint} />
+        <PrintForm
+          source={source}
+          onShare={onShare}
+          picker={picker}
+          nothingToPrint={nothingToPrint}
+        />
       </Modal.Content>
     </Modal.Root>
   );
@@ -51,10 +66,12 @@ export function PrintDialog({
 
 function PrintForm({
   source,
+  onShare,
   picker,
   nothingToPrint,
 }: {
   source: PrintSource | undefined;
+  onShare: (() => void) | undefined;
   picker: ReactNode;
   nothingToPrint: ReactNode;
 }) {
@@ -78,6 +95,29 @@ function PrintForm({
         </Modal.Title>
         <Group gap="xs" wrap="nowrap" className="shrink-0">
           <PdfAllowance allowance={allowance} />
+          {onShare && (
+            <>
+              <Button
+                variant="default"
+                leftSection={<Share2 size={16} />}
+                onClick={onShare}
+                disabled={!request}
+                visibleFrom="sm"
+              >
+                {tr("share.action")}
+              </Button>
+              <ActionIcon
+                variant="default"
+                size={36}
+                onClick={onShare}
+                disabled={!request}
+                aria-label={tr("share.action")}
+                hiddenFrom="sm"
+              >
+                <Share2 size={16} />
+              </ActionIcon>
+            </>
+          )}
           <Button
             leftSection={<FileDown size={16} />}
             onClick={downloadPdf}

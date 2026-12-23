@@ -689,6 +689,51 @@
     "titleOf": "Imprimir: {title}",
     "close": "Cerrar"
   },
+  "share": {
+    "action": "Compartir",
+    "mark": "Compartido por enlace",
+    "title": "Compartir mediante un enlace",
+    "close": "Cerrar",
+    "loadFailed": "No se han podido cargar tus enlaces",
+    "intro": "Los lectores abren el currículum como una página, sin archivos. Ven el perfil tal como lo guardaste por última vez, así que cada vez que guardas cambia lo que ven.",
+    "unsaved": "Tienes cambios sin guardar. Los lectores los verán cuando guardes.",
+    "blocked": {
+      "title": "Tu cuenta no puede compartir",
+      "text": "Tus enlaces no se abren para nadie y no puedes crear otros."
+    },
+    "address": "Dirección",
+    "copy": "Copiar",
+    "copied": "Copiado",
+    "open": "Abrir",
+    "template": "Plantilla: {template}",
+    "useLook": "Usar el aspecto elegido para imprimir",
+    "look": "Plantilla: {template}, con los ajustes que elegiste para imprimir.",
+    "create": "Crear enlace",
+    "createFailed": "No se ha podido crear el enlace. Inténtalo de nuevo.",
+    "another": "Crear otro enlace",
+    "limit": "Ya tienes {limit} enlaces. Elimina uno para crear otro.",
+    "changeFailed": "No se ha podido cambiar el enlace. Inténtalo de nuevo.",
+    "delete": "Eliminar el enlace",
+    "deleteText": "La dirección dejará de funcionar para siempre. Un enlace nuevo tendrá otra.",
+    "access": {
+      "label": "Quién puede abrirlo",
+      "ANYONE": {
+        "label": "Cualquiera que tenga el enlace",
+        "hint": "No hace falta una cuenta"
+      },
+      "SIGNED_IN": {
+        "label": "Solo usuarios con sesión iniciada",
+        "hint": "Cualquiera puede registrarse, así que protege poco"
+      }
+    },
+    "parts": {
+      "label": "Qué ven los lectores",
+      "email": "Correo electrónico",
+      "phone": "Teléfono",
+      "photo": "Foto",
+      "references": "Referencias"
+    }
+  },
   "admin": {
     "menu": "Administración",
     "users": {

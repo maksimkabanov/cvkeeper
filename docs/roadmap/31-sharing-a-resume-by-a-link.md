@@ -31,11 +31,8 @@ download. The page has the cvkeeper logo, which leads to the home page.
 
 ## Left, one PR each
 
-1. `workplace` and `api`: the links in the interface.
-   - "Share" next to printing makes a link with the template and settings chosen there, the access and the hidden parts.
-     A user with a block on sharing gets a clear message.
-   - A small icon on a profile that has links, in the list and in the editor: copy the address (`/r/<code>`), change or
-     delete a link. `GET /api/resume-links` gives all links of the user at once, as there are at most five.
+1. `workplace` and `api`: the rest of the links in the interface, in two PRs: the warnings, then the return and the texts.
+   The window with the links and the icon are there (`features/resume-links`, `useResumeLinks`).
    - The question before saving such a profile, and the warning of find and replace (see Decisions). "Do not ask again"
      needs a field in `UserPreferences` and `UpdatePreferencesDto`, and a switch on the Account page.
    - A warning before deleting a profile that has links.
