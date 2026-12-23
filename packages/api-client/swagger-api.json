@@ -754,7 +754,7 @@
             "description": "Invalid body, an unknown template, or profile data of another user"
           },
           "403": {
-            "description": "The user has as many links as they may have, or an admin has stopped them from sharing (`code` is `SHARING_BLOCKED`)",
+            "description": "The user has as many links as they may have, or is stopped from sharing (`code` is `SHARING_BLOCKED`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -3015,7 +3015,7 @@
           },
           "blocked": {
             "type": "boolean",
-            "description": "Whether an admin has stopped the user from sharing: the links open for nobody"
+            "description": "Whether the user is stopped from sharing: the links open for nobody"
           }
         },
         "required": [

@@ -111,7 +111,7 @@ export class ResumeLinksService {
             mediaType: 'application/json',
             errors: {
                 400: `Invalid body, an unknown template, or profile data of another user`,
-                403: `The user has as many links as they may have, or an admin has stopped them from sharing (\`code\` is \`SHARING_BLOCKED\`)`,
+                403: `The user has as many links as they may have, or is stopped from sharing (\`code\` is \`SHARING_BLOCKED\`)`,
             },
         });
     }
@@ -177,7 +177,7 @@ export class ResumeLinksService {
          */
         nextCursor: string | null;
         /**
-         * Whether an admin has stopped the user from sharing: the links open for nobody
+         * Whether the user is stopped from sharing: the links open for nobody
          */
         blocked: boolean;
     }> {
