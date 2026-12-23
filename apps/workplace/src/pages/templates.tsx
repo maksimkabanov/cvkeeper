@@ -102,7 +102,7 @@ export function TemplatesPage() {
           </div>
           {/* In sight at any place of the example; the corner is for the feedback button */}
           <div className="sticky bottom-3 z-10 pr-14 lg:hidden">
-            <Button fullWidth h={42} px="sm" className="shadow-lg" onClick={printWithIt} leftSection={<Printer size={16} />}>
+            <Button fullWidth h={42} px="sm" className="shadow-lg max-[22rem]:[&_[data-position=left]]:hidden" onClick={printWithIt} leftSection={<Printer size={16} />}>
               {tr("templates.use")}
             </Button>
           </div>
