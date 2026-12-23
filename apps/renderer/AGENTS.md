@@ -60,11 +60,20 @@ Repository-wide rules are in the root `AGENTS.md`.
 
 ## Templates
 
-- One folder per template in `src/library/<id>/`: `meta.json` (id, offered settings with
-  defaults), `template.hbs`, `style.css` and `locales/<language>.json` with `{ name, description }` for every language
+- One folder per template in `src/library/<id>/`: `meta.json` (id, `order` in the catalog, offered
+  settings with defaults; the first template is what a new resume starts with), `template.hbs`, `style.css` and `locales/<language>.json` with `{ name, description }` for every language
   of `RESUME_LANGUAGES`. The folder name is the id. Adding a template means adding its folder: there is no other
-  registry. A missing or blank locale fails the service at startup. `nest-cli.json` copies the folder to
+  registry (the site shows every template too: `TEMPLATE_IDS` of `apps/web/lib/template-shots.ts` and the texts of `templates`,
+  then `capture:templates`). A missing or blank locale fails the service at startup. `nest-cli.json` copies the folder to
   `dist/library`.
+- `src/library/_shared/` holds what the templates have in common: `sections.hbs` is the whole body of a resume, `head.hbs`
+  the first lines of an entry, `work-head.hbs` those of a job, `base.css` the styles put before those of each template. A
+  template is its header, `{{> sections}}` and its `style.css`; to change a part for itself it defines an inline partial of
+  the same name (see `classic` and `simple`). Put a new field there, once, not in the templates.
+- Every template reads in one column from top to bottom, and dates or a photo beside the text come from CSS alone: a
+  sidebar would not break between pages and confuses some applicant tracking systems. No `position`, `opacity` or
+  `transform` in the styles (a test checks): Chromium paints such elements last, so in the PDF their text comes last too.
+- Text in the accent colour, and a ground under white text, use `--accent-ink`, which darkens a light accent.
 - The font is the `font` setting (`src/fonts/fonts.ts`), the same list in the api's `ResumeSettingsDto` and the
   workplace's `settings.ts`: change all three together. A template never names a font: its `style.css` uses `var(--font)`.
   - Arial (default) and Times New Roman are system fonts, so the HTML needs no font files and looks the same saved to a
@@ -95,7 +104,7 @@ Repository-wide rules are in the root `AGENTS.md`.
 - Every template shows every field of JSON Resume v1.0.0 and the cvkeeper additions (`work[].keywords`, projects
   nested by `workId`), including volunteer, awards, certificates, publications, interests and references (the
   `extras` sections). The exceptions on purpose: `basics.location.address` and `postalCode` (private, the view
-  model does not expose them) and `meta`. A field added to the view model goes into all templates at once.
+  model does not expose them) and `meta`. A field added to the view model goes into `_shared`, so all templates show it.
 - Every link is printed as text (`urlLabel`, the link without its scheme), not only put behind a name: on paper and to a
   parser a hidden link is lost. Entries show it on a line of its own (the `link` partial, `.cv-link`). Skill levels
   follow the name in brackets, `Frontend (Expert)`, as language fluency does, only with the `showSkillLevel` setting
