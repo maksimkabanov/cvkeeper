@@ -59,8 +59,8 @@ add in one release, and remove or rename only in a later one, when no running co
 
 ## When something is stuck
 
-- **The pull request is behind `main`.** With auto-merge it is updated by itself when its turn comes. Otherwise press
-  "Update branch". Before the next push take that commit: `git pull --rebase`.
+- **The pull request is behind `main`.** It can be merged as it is, unless both touch the same things: then press "Update
+  branch" and wait for CI. Before the next push take that commit: `git pull --rebase`.
   ([Merging pull requests](docs/development.md#merging-pull-requests))
 - **There is a conflict.** `git fetch && git merge origin/main`, fix the files, commit, push. Do not merge a generated file
   or `pnpm-lock.yaml` by hand: take either side, then run `pnpm api:generate`, `db:generate` or `pnpm install`.
