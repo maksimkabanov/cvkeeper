@@ -10,6 +10,8 @@
 .pg-page:first-child .cv,
 .pg-measure .cv { padding-top: 0; }
 
+/* The page has no margin above the banner. */
+.cv-brand { padding-top: 7mm; }
 .cv-header {
   display: flex;
   align-items: center;

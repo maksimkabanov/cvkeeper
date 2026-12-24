@@ -99,6 +99,7 @@ describe('shared page', () => {
           ],
           projects: [{ name: long }],
         },
+        brand: { name: long.slice(0, 100), website: long, email: long },
       });
       await open(html, PHONE, async (page) => {
         expect((await look(page)).width).toBeLessThanOrEqual(PHONE.width);

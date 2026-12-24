@@ -8,7 +8,7 @@ import type {
   RenderRequestDto,
 } from './dto/render-request.dto';
 import { type RenderSettings, resolveSettings } from './settings';
-import { buildView, type ResumeView } from './view-model';
+import { buildBrand, buildView, type ResumeView } from './view-model';
 
 /**
  * The script that lays the page out, from `@repo/resume-paginator`. Kept in
@@ -110,6 +110,7 @@ export class RenderService {
     const template = this.template(request.templateId);
     const settings = resolveSettings(template.meta.settings, request.settings);
     const view = buildView(request.data, settings, now, request.editable);
+    if (request.brand) view.brand = buildBrand(request.brand);
     const title = view.basics.name || template.locales[settings.language].name;
 
     const layout =

@@ -134,6 +134,8 @@ What the owner hides (a phone, the references) must be cut from `data` by `api`:
   nested by `workId`), including volunteer, awards, certificates, publications, interests and references (the
   `extras` sections). The exceptions on purpose: `basics.location.address` and `postalCode` (private, the view
   model does not expose them) and `meta`. A field added to the view model goes into `_shared`, so all templates show it.
+- `brand` of a request (a company: logo or name, contacts) stands above the header of every template (`{{> brand}}`), on the
+  first page only. It is no part of the resume: no mark, not on the card.
 - Every link is printed as text (`urlLabel`, the link without its scheme), not only put behind a name: on paper and to a
   parser a hidden link is lost. Entries show it on a line of its own (the `link` partial, `.cv-link`). Skill levels
   follow the name in brackets, `Frontend (Expert)`, as language fluency does, only with the `showSkillLevel` setting

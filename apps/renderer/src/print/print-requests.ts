@@ -46,7 +46,9 @@ const HALF_CHARACTERS = /\p{Cs}/gu;
 /** A file name for the PDF: the person's name, else `resume`. */
 export function pdfFileName(name: string): string {
   const base = name.replace(UNSAFE, ' ').replace(/\s+/g, ' ').trim();
-  return `${base.slice(0, 100).replace(HALF_CHARACTERS, '').trim() || 'resume'}.pdf`;
+  const short = base.slice(0, 100).replace(HALF_CHARACTERS, '');
+  // Initials end with a dot: `A. M..pdf`
+  return `${short.replace(/[\s.]+$/, '') || 'resume'}.pdf`;
 }
 
 /**

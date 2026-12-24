@@ -6,6 +6,7 @@ import {
 } from './dates';
 import { networkIcon } from './icons';
 import { LABELS, type Labels } from './labels';
+import type { BrandDto } from './dto/render-request.dto';
 import type { RenderSettings, ResumeSection } from './settings';
 
 /*
@@ -120,7 +121,20 @@ export interface SectionView {
   extra?: ExtraSection;
 }
 
+/** The company that sends the resume. */
+export interface BrandView {
+  name: string;
+  /** A `data:` URL. */
+  logo: string | null;
+  url: string | null;
+  urlLabel: string;
+  email: string;
+  phone: string;
+  phoneUrl: string | null;
+}
+
 export interface ResumeView {
+  brand: BrandView | null;
   /** Paths of the sections every template has a place for. */
   paths: Record<
     | 'basics'
@@ -263,6 +277,23 @@ export function countryName(value: unknown, language: string): string {
 
 const withNote = (name: string, note: string) =>
   note ? `${name} (${note})` : name;
+
+/** The website is typed by people, often without its scheme. */
+export function buildBrand(brand: BrandDto): BrandView {
+  const website = text(brand.website);
+  return {
+    name: text(brand.name),
+    logo: brand.logo ?? null,
+    ...link(
+      website && !/^[a-z][a-z\d+.-]*:/i.test(website)
+        ? `https://${website}`
+        : website,
+    ),
+    email: text(brand.email),
+    phone: text(brand.phone),
+    phoneUrl: phoneUrl(brand.phone),
+  };
+}
 
 /** `editable` fills the paths, for a page whose elements are to be edited. */
 export function buildView(
@@ -497,6 +528,7 @@ export function buildView(
   }));
 
   return {
+    brand: null,
     paths: {
       basics: root('basics'),
       location: root('basics.location'),

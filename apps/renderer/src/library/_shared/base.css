@@ -29,6 +29,14 @@
 }
 .cv-contacts li:not(:last-child)::after { content: '  |  '; white-space: pre; color: color-mix(in srgb, currentColor 55%, transparent); }
 
+/* The company that sends the resume, over the header of the template. */
+.cv-brand { display: flex; align-items: center; justify-content: space-between; gap: 2mm 8mm; padding-bottom: 5mm; }
+.cv-brand-logo { display: block; flex: none; max-width: 60mm; max-height: 14mm; }
+.cv-brand-name { font-size: 13pt; font-weight: 700; }
+.cv .cv-brand .cv-contacts { margin: 0; text-align: right; font-size: 9pt; color: #555c66; }
+[data-pg-view='unpaged'] .cv-brand { flex-wrap: wrap; }
+[data-pg-view='unpaged'] .cv .cv-brand .cv-contacts { text-align: left; }
+
 .cv-section[data-pg-continued] { margin-top: 0; }
 .cv-heading-note { font-weight: 400; letter-spacing: 0; text-transform: none; }
 .cv-row {

@@ -8,6 +8,7 @@
 {{#if description}}<div class="cv-muted" data-pg-keep{{mark path "description"}}>{{description}}</div>{{/if}}
 {{/inline}}
 <main class="cv cv-classic {{rootClass}}">
+  {{> brand}}
   <header class="cv-header" data-pg="block"{{mark paths.basics}}>
     {{> photo}}
     {{> identity}}
