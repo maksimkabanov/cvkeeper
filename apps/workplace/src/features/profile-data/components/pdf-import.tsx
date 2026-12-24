@@ -13,14 +13,13 @@ import {
 import { notifications } from "@mantine/notifications";
 import { FileCheck, FileText, FileX } from "lucide-react";
 import { ResumeImportService } from "@repo/api-client";
-import { nextNotice, type WaitNotice } from "@repo/api-client/wait-notice";
+import { isActive, useWaitNotice } from "../../waiting/use-wait-notice";
 import { Modal } from "../../windows/windows";
 import { sourceOfPdfProblem } from "../../plans/model/offer";
 import { usePlanOffer } from "../../plans/offer-context";
 import { profileLimitOf, statusOf } from "../api";
 import { useProfileT } from "../i18n";
 import {
-  isActive,
   jobProblemOf,
   limitProblemOf,
   pdfProblemOf,
@@ -47,25 +46,6 @@ export type PdfImportAction = {
   ready: boolean;
   open: () => void;
 };
-
-/**
- * What to tell about a file that waits for its turn (`nextNotice`). Being read
- * takes a while too, but that is no reason to call the service busy.
- */
-function useWaitNotice(job: PdfJob | undefined): WaitNotice {
-  const [wait, setWait] = useState<{ id: string; since: number; notice: WaitNotice }>();
-  useEffect(() => {
-    setWait((last) => {
-      if (!job || !isActive(job)) return undefined;
-      const { id, since, notice } =
-        last?.id === job.id ? last : { id: job.id, since: Date.now(), notice: undefined };
-      if (job.status !== "QUEUED" && notice === undefined) return { id, since, notice };
-      const waited = (Date.now() - since) / 1000;
-      return { id, since, notice: nextNotice(notice, { waited, left: job.secondsLeft ?? 0 }) };
-    });
-  }, [job]);
-  return wait?.notice;
-}
 
 /**
  * Makes a profile from a PDF: a dialog and the action that opens it, left out
