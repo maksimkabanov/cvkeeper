@@ -4,7 +4,7 @@ export default [
   ...config,
   {
     files: ["src/**/*.tsx"],
-    ignores: ["src/features/windows/windows.tsx"],
+    ignores: ["src/features/windows/windows.tsx", "src/**/*.spec.tsx"],
     rules: {
       "no-restricted-imports": [
         "error",
