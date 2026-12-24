@@ -525,7 +525,7 @@
         "title": "Currículos que você compartilha por um link",
         "paragraphs": [
           "Quando você compartilha um currículo por um link, guardamos quem pode abri-lo e o que você escolheu ocultar. Os leitores veem o perfil como você o salvou pela última vez. Qualquer pessoa que tenha o link pode ler o currículo sem conta, ou só usuários conectados, se você preferir. Seu telefone e suas referências ficam ocultos, a menos que você decida mostrá-los.",
-          "O link funciona até você fechá-lo ou excluir o perfil ou sua conta. Ele então para de funcionar na hora, mas não podemos recuperar o que um leitor já tiver salvado. A página criada a partir do perfil pode permanecer na memória do nosso servidor por até mais cinco minutos, sem que nenhum leitor possa abri-la. Pedimos aos buscadores que não listem os currículos compartilhados."
+          "O link funciona até você fechá-lo ou excluir o perfil ou sua conta. Ele então para de funcionar na hora, mas não podemos recuperar o que um leitor já tiver salvado. A página criada a partir do perfil pode permanecer na memória do nosso servidor por até mais cinco minutos, sem que nenhum leitor possa abri-la. Se qualquer pessoa puder abrir o link, o aplicativo de mensagens ou a rede social em que ele for enviado mostra uma prévia: o nome, o cargo, o começo do resumo, as habilidades, a localização e, se não estiver oculta, a foto. Esse serviço pode guardar a cópia dele depois que o link for fechado. Pedimos aos buscadores que não listem os currículos compartilhados."
         ],
         "items": []
       },
