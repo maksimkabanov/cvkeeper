@@ -1,9 +1,9 @@
 # 6. Employees and company accounts
 
 **Done:** the access policy, and in `api` a company an individual can make, with its owner, shared profiles and shared limits
-(`apps/api/AGENTS.md`, Companies); the account page makes and renames it. The employees of a company and whose resume a profile
-is, in `api` only. **Next:** a page of the workplace for employees and their profiles, invitations with accounts of the company in
-`auth`, a plan given to a company (an invitation to a plan of a person is of no use to one).
+(`apps/api/AGENTS.md`, Companies); the account page makes and renames it. A page of the workplace for its employees; whose
+resume a profile is, in `api` only. **Next:** the employee of a profile in the workplace, invitations with accounts of the
+company in `auth`, a plan given to a company (an invitation to a plan of a person is of no use to one).
 
 Before a company gets a second person:
 

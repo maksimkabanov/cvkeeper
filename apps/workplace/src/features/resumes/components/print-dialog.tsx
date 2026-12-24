@@ -17,7 +17,7 @@ import { FileDown, Share2 } from "lucide-react";
 import { AnonymousFields } from "../../company/anonymous-fields";
 import { CheckNames, ClientNames } from "../../company/client-names";
 import { useAnonymousResume, type Anonymous } from "../../company/use-anonymous-resume";
-import { managesCompany, useCompany } from "../../company/use-company";
+import { useCompany } from "../../company/use-company";
 import { ModalRoot } from "../../windows/windows";
 import { useProfileT } from "../../profile-data/i18n";
 import type { JsonResume } from "../../profile-data/model/types";
@@ -87,7 +87,7 @@ function PrintForm({
   const look = useTemplateChoice();
   const { chosen } = look;
   const { printing, allowance, download } = usePdfDownload();
-  const { status } = useCompany();
+  const { manages } = useCompany();
   const [anonymous, setAnonymous] = useState<Anonymous>();
   const {
     resume,
@@ -158,7 +158,7 @@ function PrintForm({
           content={source?.content}
           picker={picker}
           options={
-            managesCompany(status) && (
+            manages && (
               <Stack gap="md">
                 <AnonymousFields value={anonymous} onChange={setAnonymous} />
                 {anonymous && resume && <ClientNames names={resume.names} onSaved={again} />}

@@ -5,18 +5,20 @@ export function statusOf(error: unknown): number | undefined {
   return error instanceof ApiError ? error.status : undefined;
 }
 
-/** The number of profiles an account may have, when the call failed for it. */
-export function profileLimitOf(error: unknown): number | undefined {
+/** How much of `metric` an account or a company may have, when the call failed for it. */
+export function limitReachedOf(error: unknown, metric: "profiles" | "employees"): number | undefined {
   if (!(error instanceof ApiError) || error.status !== 403) return undefined;
   const body = error.body as
     | { code?: unknown; metric?: unknown; limit?: unknown }
     | undefined;
   return body?.code === "LIMIT_REACHED" &&
-    body.metric === "profiles" &&
+    body.metric === metric &&
     typeof body.limit === "number"
     ? body.limit
     : undefined;
 }
+
+export const profileLimitOf = (error: unknown) => limitReachedOf(error, "profiles");
 
 /** Validation messages of a 400 answer, e.g. `content.work.0.url must be ...`. */
 export function validationMessages(error: unknown): string[] {

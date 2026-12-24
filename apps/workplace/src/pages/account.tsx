@@ -39,6 +39,8 @@ export function AccountPage() {
   const [me, setMe] = useState<Me>();
   const [confirming, setConfirming] = useState(false);
   const { status, checking, setCompany, reload } = useCompany();
+  // Another tab may have made a company since the app opened
+  useEffect(reload, [reload]);
   const ownsCompany = status?.company?.role === "OWNER";
   const [warns, setWarns] = useState(() => preferenceOf("warnAboutReaders"));
 
