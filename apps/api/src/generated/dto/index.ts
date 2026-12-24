@@ -1,6 +1,7 @@
 import { UserRelations as _UserRelations } from './user_relations';
 import { UserPreferencesRelations as _UserPreferencesRelations } from './user_preferences_relations';
 import { UsageCounterRelations as _UsageCounterRelations } from './usage_counter_relations';
+import { AccountPlansRelations as _AccountPlansRelations } from './account_plans_relations';
 import { SiteCountRelations as _SiteCountRelations } from './site_count_relations';
 import { ProfileDataRelations as _ProfileDataRelations } from './profile_data_relations';
 import { ResumeLinkRelations as _ResumeLinkRelations } from './resume_link_relations';
@@ -9,6 +10,7 @@ import { JobRelations as _JobRelations } from './job_relations';
 import { User as _User } from './user';
 import { UserPreferences as _UserPreferences } from './user_preferences';
 import { UsageCounter as _UsageCounter } from './usage_counter';
+import { AccountPlans as _AccountPlans } from './account_plans';
 import { SiteCount as _SiteCount } from './site_count';
 import { ProfileData as _ProfileData } from './profile_data';
 import { ResumeLink as _ResumeLink } from './resume_link';
@@ -19,6 +21,7 @@ export namespace PrismaModel {
   export class UserRelations extends _UserRelations {}
   export class UserPreferencesRelations extends _UserPreferencesRelations {}
   export class UsageCounterRelations extends _UsageCounterRelations {}
+  export class AccountPlansRelations extends _AccountPlansRelations {}
   export class SiteCountRelations extends _SiteCountRelations {}
   export class ProfileDataRelations extends _ProfileDataRelations {}
   export class ResumeLinkRelations extends _ResumeLinkRelations {}
@@ -27,6 +30,7 @@ export namespace PrismaModel {
   export class User extends _User {}
   export class UserPreferences extends _UserPreferences {}
   export class UsageCounter extends _UsageCounter {}
+  export class AccountPlans extends _AccountPlans {}
   export class SiteCount extends _SiteCount {}
   export class ProfileData extends _ProfileData {}
   export class ResumeLink extends _ResumeLink {}
@@ -37,6 +41,7 @@ export namespace PrismaModel {
     UserRelations,
     UserPreferencesRelations,
     UsageCounterRelations,
+    AccountPlansRelations,
     SiteCountRelations,
     ProfileDataRelations,
     ResumeLinkRelations,
@@ -45,6 +50,7 @@ export namespace PrismaModel {
     User,
     UserPreferences,
     UsageCounter,
+    AccountPlans,
     SiteCount,
     ProfileData,
     ResumeLink,

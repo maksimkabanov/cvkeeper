@@ -6,6 +6,10 @@ import {
   AccountDeletionGuard,
   AccountDeletionStrategy,
 } from "./account-deletion.strategy";
+import {
+  AccountPlansGuard,
+  AccountPlansStrategy,
+} from "./account-plans.strategy";
 import { LimitsResetGuard, LimitsResetStrategy } from "./limits-reset.strategy";
 import {
   SharingBlockGuard,
@@ -27,6 +31,8 @@ import {
     LimitsResetGuard,
     SharingBlockStrategy,
     SharingBlockGuard,
+    AccountPlansStrategy,
+    AccountPlansGuard,
   ],
   exports: [
     PassportModule,
@@ -34,6 +40,7 @@ import {
     AccountDeletionGuard,
     LimitsResetGuard,
     SharingBlockGuard,
+    AccountPlansGuard,
   ],
 })
 export class CommonAuthModule {}

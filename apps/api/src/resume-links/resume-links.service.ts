@@ -72,7 +72,7 @@ export class ResumeLinksService {
     const making = this.prisma.$transaction(async (tx) => {
       await this.users.lockActive(tx, userId);
       await this.users.assertMayShare(tx, account);
-      await this.entitlements.assertLinkRoom(tx, userId);
+      await this.entitlements.assertLinkRoom(tx, account);
       const profile = await tx.profileData.findFirst({
         where: { id: dto.profileDataId, createdById: userId },
         select: { id: true },

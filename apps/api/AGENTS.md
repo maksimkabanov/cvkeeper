@@ -27,8 +27,12 @@ of emoji. A text that comes another way (a model, the name of a file) goes throu
 
 ## Limits
 
-- What a user may do is asked of `Entitlements` (`src/entitlements`) only, never of a plan or a constant: plans (item 2
-  of `docs/roadmap.md`) will change `limitsOf` and nothing else. A refusal is a `LimitReachedException`.
+- What a user may do is asked of `Entitlements` (`src/entitlements`) only, never of a plan or a constant. A refusal is a
+  `LimitReachedException`.
+- What each plan allows is in `plans.ts`. A later plan of `INDIVIDUAL_PLANS` must allow nothing less than the one before:
+  of several plans an account has the last one counts. `auth` decides who has which plan and tells it here
+  (`AccountPlans`, kept by `limitsId`); no job ends a plan, `heldPlans` looks at the clock. At the end nothing is deleted.
+- `COMPANY_PLANS` are for item 6 of `docs/roadmap.md`: `heldPlans` ignores them, so no account of a person can have one.
 - Check a limit in the transaction that uses it, after `UsersService.lockActive`.
 - `spend` counts a use of a limit over time; call `giveBack` when what it paid for fails.
 - An account costs one email, so a paid call to an outside service also needs a cap of the whole service:

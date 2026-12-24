@@ -29,7 +29,7 @@ export type FlowMetric = {
 /** Metrics counted from the records a user has now. */
 export type StockMetric = Exclude<keyof PlanLimits, FlowMetric>;
 
-/** The one plan there is until item 2 of docs/roadmap.md adds the others. */
+/** What every account has when it has nothing better. */
 export const FREE_PLAN: PlanLimits = {
   profiles: 10,
   links: 5,
@@ -40,3 +40,79 @@ export const FREE_PLAN: PlanLimits = {
   prints: { limit: 20, days: 30 },
   sharedPrints: { limit: 20, days: 1 },
 };
+
+const PLUS_PLAN: PlanLimits = {
+  ...FREE_PLAN,
+  profiles: 50,
+  parses: { limit: 30, days: 30 },
+  parseAttempts: { limit: 10, days: 1 },
+  prints: { limit: 20, days: 1 },
+};
+
+const AI_PLAN: PlanLimits = {
+  ...PLUS_PLAN,
+  aiActions: { limit: 100, days: 30 },
+  aiAttempts: { limit: 20, days: 1 },
+};
+
+/**
+ * The plans of a person, from the least to the best: a later one allows
+ * nothing less, so of several the last one counts. `auth` has their prices.
+ */
+export const INDIVIDUAL_PLANS = {
+  FREE: FREE_PLAN,
+  PLUS: PLUS_PLAN,
+  AI: AI_PLAN,
+} as const satisfies Record<string, PlanLimits>;
+
+export type PlanCode = keyof typeof INDIVIDUAL_PLANS;
+export const PLAN_CODES = Object.keys(INDIVIDUAL_PLANS) as PlanCode[];
+
+/** What a company may do, all its people together. */
+export type CompanyLimits = PlanLimits & {
+  employees: number;
+  managers: number;
+};
+
+/**
+ * Plans of companies (item 6 of docs/roadmap.md), by the number of employees.
+ * There are no company accounts yet: nobody can get one, and nothing shows them.
+ */
+export const COMPANY_PLANS = {
+  COMPANY_25: {
+    employees: 25,
+    managers: 3,
+    profiles: 150,
+    links: 25,
+    parses: { limit: 100, days: 30 },
+    parseAttempts: { limit: 50, days: 1 },
+    aiActions: { limit: 200, days: 30 },
+    aiAttempts: { limit: 50, days: 1 },
+    prints: { limit: 1000, days: 30 },
+    sharedPrints: { limit: 100, days: 1 },
+  },
+  COMPANY_100: {
+    employees: 100,
+    managers: 10,
+    profiles: 600,
+    links: 100,
+    parses: { limit: 300, days: 30 },
+    parseAttempts: { limit: 150, days: 1 },
+    aiActions: { limit: 600, days: 30 },
+    aiAttempts: { limit: 100, days: 1 },
+    prints: { limit: 4000, days: 30 },
+    sharedPrints: { limit: 400, days: 1 },
+  },
+  COMPANY_300: {
+    employees: 300,
+    managers: 25,
+    profiles: 1800,
+    links: 300,
+    parses: { limit: 900, days: 30 },
+    parseAttempts: { limit: 300, days: 1 },
+    aiActions: { limit: 1500, days: 30 },
+    aiAttempts: { limit: 200, days: 1 },
+    prints: { limit: 12000, days: 30 },
+    sharedPrints: { limit: 1000, days: 1 },
+  },
+} as const satisfies Record<string, CompanyLimits>;
