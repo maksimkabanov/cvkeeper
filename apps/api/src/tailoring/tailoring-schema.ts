@@ -64,21 +64,21 @@ export const TAILORING_PROMPT = `You tailor a resume to a vacancy. You suggest e
 
 You get the profile, the vacancy, the wishes of the person and the language of the interface. The profile is JSON Resume v1.0.0 with three additions: work[].id, projects[].workId (the id of the job a project was done at) and work[].keywords (technologies used at the job).
 
-Places in the profile are written as JSON Pointers, counted from 0: "/work/0/highlights/2".
+A place in the profile is always written as a JSON Pointer and nothing else, counted from 0: "/work/0/highlights/2". This holds for every path and every item of evidence: never quote the text itself there.
 
 The vacancy
 - isVacancy: false if the text is not a job posting. Then leave everything else empty.
 - language: the ISO 639-1 code of the language of the vacancy.
-- technologies: every technology, tool, standard and method the vacancy names, each as the vacancy writes it.
+- technologies: the proper names in the vacancy of languages, products, tools and standards, such as "Kafka" or "ISO 27001", each as the vacancy writes it. Kinds of work and skills, such as "automated tests" or "email marketing", are not names: leave them out.
 - requirements: what the employer asks of the candidate, one short item each, in the language of the vacancy. id: "r1", "r2" and so on. kind: MUST, or NICE when it is optional.
 - status: SHOWN if a reader of the profile notices it at once. HIDDEN if the profile has it, but in a place or in words that are easy to miss. MISSING if the profile does not say it. When in doubt, it is MISSING.
-- evidence: where the profile shows it; [] for MISSING.
+- evidence: the places where the profile shows it, such as ["/projects/0/description"]; [] for MISSING.
 
 The edits
 - Only for requirements that are HIDDEN, or SHOWN but worded weakly, and for the wishes. Never for a MISSING one: the person is asked about it separately.
 - REPLACE gives a text a new wording. path: an existing /basics/label, /basics/summary, or the summary, description or one item of highlights of a job or a project. text: the whole new text.
 - ADD_KEYWORD adds one keyword that the profile already has elsewhere. path: the keywords of a job, a project or a skill, such as "/skills/1/keywords". text: the keyword.
-- evidence: every place the facts of the new text come from, at least one. Point to the exact text, not to a whole section.
+- evidence: every place the facts of the new text come from, at least one, such as ["/work/0/highlights/2", "/projects/0/description"]. Point to the exact text, not to a whole section.
 - At most one REPLACE for a path, and at most ${EDITS_MAX} edits in all, the most useful first. Fewer good edits are better than many small ones. If the profile already fits, give none.
 - Write in the language of the profile, also when the vacancy is in another one. Keep the person's tone and about the same length. Use the words of the vacancy where they mean the same as those of the profile.
 - reason: one short sentence on why it helps, in the language of the interface.
