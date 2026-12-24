@@ -112,6 +112,14 @@ export namespace $Enums {
 export type ManagerRole = (typeof ManagerRole)[keyof typeof ManagerRole]
 
 
+export const ProfileVisibility: {
+  INTERNAL: 'INTERNAL',
+  SHARED_WITH_EMPLOYEE: 'SHARED_WITH_EMPLOYEE'
+};
+
+export type ProfileVisibility = (typeof ProfileVisibility)[keyof typeof ProfileVisibility]
+
+
 export const LinkAccess: {
   ANYONE: 'ANYONE',
   SIGNED_IN: 'SIGNED_IN'
@@ -144,6 +152,10 @@ export type JobStatus = (typeof JobStatus)[keyof typeof JobStatus]
 export type ManagerRole = $Enums.ManagerRole
 
 export const ManagerRole: typeof $Enums.ManagerRole
+
+export type ProfileVisibility = $Enums.ProfileVisibility
+
+export const ProfileVisibility: typeof $Enums.ProfileVisibility
 
 export type LinkAccess = $Enums.LinkAccess
 
@@ -13334,6 +13346,7 @@ export namespace Prisma {
     createdById: string | null
     organizationId: string | null
     employeeId: string | null
+    visibility: $Enums.ProfileVisibility | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -13345,6 +13358,7 @@ export namespace Prisma {
     createdById: string | null
     organizationId: string | null
     employeeId: string | null
+    visibility: $Enums.ProfileVisibility | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -13357,6 +13371,7 @@ export namespace Prisma {
     createdById: number
     organizationId: number
     employeeId: number
+    visibility: number
     createdAt: number
     updatedAt: number
     _all: number
@@ -13370,6 +13385,7 @@ export namespace Prisma {
     createdById?: true
     organizationId?: true
     employeeId?: true
+    visibility?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -13381,6 +13397,7 @@ export namespace Prisma {
     createdById?: true
     organizationId?: true
     employeeId?: true
+    visibility?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -13393,6 +13410,7 @@ export namespace Prisma {
     createdById?: true
     organizationId?: true
     employeeId?: true
+    visibility?: true
     createdAt?: true
     updatedAt?: true
     _all?: true
@@ -13478,6 +13496,7 @@ export namespace Prisma {
     createdById: string
     organizationId: string | null
     employeeId: string | null
+    visibility: $Enums.ProfileVisibility
     createdAt: Date
     updatedAt: Date
     _count: ProfileDataCountAggregateOutputType | null
@@ -13507,6 +13526,7 @@ export namespace Prisma {
     createdById?: boolean
     organizationId?: boolean
     employeeId?: boolean
+    visibility?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     createdBy?: boolean | UserDefaultArgs<ExtArgs>
@@ -13525,6 +13545,7 @@ export namespace Prisma {
     createdById?: boolean
     organizationId?: boolean
     employeeId?: boolean
+    visibility?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     createdBy?: boolean | UserDefaultArgs<ExtArgs>
@@ -13540,6 +13561,7 @@ export namespace Prisma {
     createdById?: boolean
     organizationId?: boolean
     employeeId?: boolean
+    visibility?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     createdBy?: boolean | UserDefaultArgs<ExtArgs>
@@ -13555,11 +13577,12 @@ export namespace Prisma {
     createdById?: boolean
     organizationId?: boolean
     employeeId?: boolean
+    visibility?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type ProfileDataOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "title" | "project" | "content" | "createdById" | "organizationId" | "employeeId" | "createdAt" | "updatedAt", ExtArgs["result"]["profileData"]>
+  export type ProfileDataOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "title" | "project" | "content" | "createdById" | "organizationId" | "employeeId" | "visibility" | "createdAt" | "updatedAt", ExtArgs["result"]["profileData"]>
   export type ProfileDataInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     createdBy?: boolean | UserDefaultArgs<ExtArgs>
     organization?: boolean | ProfileData$organizationArgs<ExtArgs>
@@ -13608,6 +13631,10 @@ export namespace Prisma {
        * Whose resume it is, in a company; empty while nobody is chosen.
        */
       employeeId: string | null
+      /**
+       * Whether that employee sees it in their account.
+       */
+      visibility: $Enums.ProfileVisibility
       createdAt: Date
       updatedAt: Date
     }, ExtArgs["result"]["profileData"]>
@@ -14045,6 +14072,7 @@ export namespace Prisma {
     readonly createdById: FieldRef<"ProfileData", 'String'>
     readonly organizationId: FieldRef<"ProfileData", 'String'>
     readonly employeeId: FieldRef<"ProfileData", 'String'>
+    readonly visibility: FieldRef<"ProfileData", 'ProfileVisibility'>
     readonly createdAt: FieldRef<"ProfileData", 'DateTime'>
     readonly updatedAt: FieldRef<"ProfileData", 'DateTime'>
   }
@@ -18418,6 +18446,7 @@ export namespace Prisma {
     createdById: 'createdById',
     organizationId: 'organizationId',
     employeeId: 'employeeId',
+    visibility: 'visibility',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
   };
@@ -18610,6 +18639,20 @@ export namespace Prisma {
    * Reference to a field of type 'Int[]'
    */
   export type ListIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int[]'>
+    
+
+
+  /**
+   * Reference to a field of type 'ProfileVisibility'
+   */
+  export type EnumProfileVisibilityFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ProfileVisibility'>
+    
+
+
+  /**
+   * Reference to a field of type 'ProfileVisibility[]'
+   */
+  export type ListEnumProfileVisibilityFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ProfileVisibility[]'>
     
 
 
@@ -19269,6 +19312,7 @@ export namespace Prisma {
     createdById?: StringFilter<"ProfileData"> | string
     organizationId?: StringNullableFilter<"ProfileData"> | string | null
     employeeId?: StringNullableFilter<"ProfileData"> | string | null
+    visibility?: EnumProfileVisibilityFilter<"ProfileData"> | $Enums.ProfileVisibility
     createdAt?: DateTimeFilter<"ProfileData"> | Date | string
     updatedAt?: DateTimeFilter<"ProfileData"> | Date | string
     createdBy?: XOR<UserScalarRelationFilter, UserWhereInput>
@@ -19286,6 +19330,7 @@ export namespace Prisma {
     createdById?: SortOrder
     organizationId?: SortOrderInput | SortOrder
     employeeId?: SortOrderInput | SortOrder
+    visibility?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     createdBy?: UserOrderByWithRelationInput
@@ -19306,6 +19351,7 @@ export namespace Prisma {
     createdById?: StringFilter<"ProfileData"> | string
     organizationId?: StringNullableFilter<"ProfileData"> | string | null
     employeeId?: StringNullableFilter<"ProfileData"> | string | null
+    visibility?: EnumProfileVisibilityFilter<"ProfileData"> | $Enums.ProfileVisibility
     createdAt?: DateTimeFilter<"ProfileData"> | Date | string
     updatedAt?: DateTimeFilter<"ProfileData"> | Date | string
     createdBy?: XOR<UserScalarRelationFilter, UserWhereInput>
@@ -19323,6 +19369,7 @@ export namespace Prisma {
     createdById?: SortOrder
     organizationId?: SortOrderInput | SortOrder
     employeeId?: SortOrderInput | SortOrder
+    visibility?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     _count?: ProfileDataCountOrderByAggregateInput
@@ -19341,6 +19388,7 @@ export namespace Prisma {
     createdById?: StringWithAggregatesFilter<"ProfileData"> | string
     organizationId?: StringNullableWithAggregatesFilter<"ProfileData"> | string | null
     employeeId?: StringNullableWithAggregatesFilter<"ProfileData"> | string | null
+    visibility?: EnumProfileVisibilityWithAggregatesFilter<"ProfileData"> | $Enums.ProfileVisibility
     createdAt?: DateTimeWithAggregatesFilter<"ProfileData"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"ProfileData"> | Date | string
   }
@@ -20233,6 +20281,7 @@ export namespace Prisma {
     title: string
     project?: string
     content: JsonNullValueInput | InputJsonValue
+    visibility?: $Enums.ProfileVisibility
     createdAt?: Date | string
     updatedAt?: Date | string
     createdBy: UserCreateNestedOneWithoutProfileDataInput
@@ -20250,6 +20299,7 @@ export namespace Prisma {
     createdById: string
     organizationId?: string | null
     employeeId?: string | null
+    visibility?: $Enums.ProfileVisibility
     createdAt?: Date | string
     updatedAt?: Date | string
     links?: ResumeLinkUncheckedCreateNestedManyWithoutProfileDataInput
@@ -20261,6 +20311,7 @@ export namespace Prisma {
     title?: StringFieldUpdateOperationsInput | string
     project?: StringFieldUpdateOperationsInput | string
     content?: JsonNullValueInput | InputJsonValue
+    visibility?: EnumProfileVisibilityFieldUpdateOperationsInput | $Enums.ProfileVisibility
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     createdBy?: UserUpdateOneRequiredWithoutProfileDataNestedInput
@@ -20278,6 +20329,7 @@ export namespace Prisma {
     createdById?: StringFieldUpdateOperationsInput | string
     organizationId?: NullableStringFieldUpdateOperationsInput | string | null
     employeeId?: NullableStringFieldUpdateOperationsInput | string | null
+    visibility?: EnumProfileVisibilityFieldUpdateOperationsInput | $Enums.ProfileVisibility
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     links?: ResumeLinkUncheckedUpdateManyWithoutProfileDataNestedInput
@@ -20292,6 +20344,7 @@ export namespace Prisma {
     createdById: string
     organizationId?: string | null
     employeeId?: string | null
+    visibility?: $Enums.ProfileVisibility
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -20301,6 +20354,7 @@ export namespace Prisma {
     title?: StringFieldUpdateOperationsInput | string
     project?: StringFieldUpdateOperationsInput | string
     content?: JsonNullValueInput | InputJsonValue
+    visibility?: EnumProfileVisibilityFieldUpdateOperationsInput | $Enums.ProfileVisibility
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -20313,6 +20367,7 @@ export namespace Prisma {
     createdById?: StringFieldUpdateOperationsInput | string
     organizationId?: NullableStringFieldUpdateOperationsInput | string | null
     employeeId?: NullableStringFieldUpdateOperationsInput | string | null
+    visibility?: EnumProfileVisibilityFieldUpdateOperationsInput | $Enums.ProfileVisibility
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -21339,6 +21394,13 @@ export namespace Prisma {
     count?: SortOrder
   }
 
+  export type EnumProfileVisibilityFilter<$PrismaModel = never> = {
+    equals?: $Enums.ProfileVisibility | EnumProfileVisibilityFieldRefInput<$PrismaModel>
+    in?: $Enums.ProfileVisibility[] | ListEnumProfileVisibilityFieldRefInput<$PrismaModel>
+    notIn?: $Enums.ProfileVisibility[] | ListEnumProfileVisibilityFieldRefInput<$PrismaModel>
+    not?: NestedEnumProfileVisibilityFilter<$PrismaModel> | $Enums.ProfileVisibility
+  }
+
   export type ProfileDataCountOrderByAggregateInput = {
     id?: SortOrder
     title?: SortOrder
@@ -21347,6 +21409,7 @@ export namespace Prisma {
     createdById?: SortOrder
     organizationId?: SortOrder
     employeeId?: SortOrder
+    visibility?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -21358,6 +21421,7 @@ export namespace Prisma {
     createdById?: SortOrder
     organizationId?: SortOrder
     employeeId?: SortOrder
+    visibility?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -21369,8 +21433,19 @@ export namespace Prisma {
     createdById?: SortOrder
     organizationId?: SortOrder
     employeeId?: SortOrder
+    visibility?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+  }
+
+  export type EnumProfileVisibilityWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.ProfileVisibility | EnumProfileVisibilityFieldRefInput<$PrismaModel>
+    in?: $Enums.ProfileVisibility[] | ListEnumProfileVisibilityFieldRefInput<$PrismaModel>
+    notIn?: $Enums.ProfileVisibility[] | ListEnumProfileVisibilityFieldRefInput<$PrismaModel>
+    not?: NestedEnumProfileVisibilityWithAggregatesFilter<$PrismaModel> | $Enums.ProfileVisibility
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumProfileVisibilityFilter<$PrismaModel>
+    _max?: NestedEnumProfileVisibilityFilter<$PrismaModel>
   }
 
   export type StringNullableListFilter<$PrismaModel = never> = {
@@ -22347,6 +22422,10 @@ export namespace Prisma {
     connect?: JobWhereUniqueInput | JobWhereUniqueInput[]
   }
 
+  export type EnumProfileVisibilityFieldUpdateOperationsInput = {
+    set?: $Enums.ProfileVisibility
+  }
+
   export type UserUpdateOneRequiredWithoutProfileDataNestedInput = {
     create?: XOR<UserCreateWithoutProfileDataInput, UserUncheckedCreateWithoutProfileDataInput>
     connectOrCreate?: UserCreateOrConnectWithoutProfileDataInput
@@ -22896,6 +22975,23 @@ export namespace Prisma {
     not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
   }
 
+  export type NestedEnumProfileVisibilityFilter<$PrismaModel = never> = {
+    equals?: $Enums.ProfileVisibility | EnumProfileVisibilityFieldRefInput<$PrismaModel>
+    in?: $Enums.ProfileVisibility[] | ListEnumProfileVisibilityFieldRefInput<$PrismaModel>
+    notIn?: $Enums.ProfileVisibility[] | ListEnumProfileVisibilityFieldRefInput<$PrismaModel>
+    not?: NestedEnumProfileVisibilityFilter<$PrismaModel> | $Enums.ProfileVisibility
+  }
+
+  export type NestedEnumProfileVisibilityWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.ProfileVisibility | EnumProfileVisibilityFieldRefInput<$PrismaModel>
+    in?: $Enums.ProfileVisibility[] | ListEnumProfileVisibilityFieldRefInput<$PrismaModel>
+    notIn?: $Enums.ProfileVisibility[] | ListEnumProfileVisibilityFieldRefInput<$PrismaModel>
+    not?: NestedEnumProfileVisibilityWithAggregatesFilter<$PrismaModel> | $Enums.ProfileVisibility
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumProfileVisibilityFilter<$PrismaModel>
+    _max?: NestedEnumProfileVisibilityFilter<$PrismaModel>
+  }
+
   export type NestedBoolFilter<$PrismaModel = never> = {
     equals?: boolean | BooleanFieldRefInput<$PrismaModel>
     not?: NestedBoolFilter<$PrismaModel> | boolean
@@ -23049,6 +23145,7 @@ export namespace Prisma {
     title: string
     project?: string
     content: JsonNullValueInput | InputJsonValue
+    visibility?: $Enums.ProfileVisibility
     createdAt?: Date | string
     updatedAt?: Date | string
     organization?: OrganizationCreateNestedOneWithoutProfileDataInput
@@ -23064,6 +23161,7 @@ export namespace Prisma {
     content: JsonNullValueInput | InputJsonValue
     organizationId?: string | null
     employeeId?: string | null
+    visibility?: $Enums.ProfileVisibility
     createdAt?: Date | string
     updatedAt?: Date | string
     links?: ResumeLinkUncheckedCreateNestedManyWithoutProfileDataInput
@@ -23311,6 +23409,7 @@ export namespace Prisma {
     createdById?: StringFilter<"ProfileData"> | string
     organizationId?: StringNullableFilter<"ProfileData"> | string | null
     employeeId?: StringNullableFilter<"ProfileData"> | string | null
+    visibility?: EnumProfileVisibilityFilter<"ProfileData"> | $Enums.ProfileVisibility
     createdAt?: DateTimeFilter<"ProfileData"> | Date | string
     updatedAt?: DateTimeFilter<"ProfileData"> | Date | string
   }
@@ -23510,6 +23609,7 @@ export namespace Prisma {
     title: string
     project?: string
     content: JsonNullValueInput | InputJsonValue
+    visibility?: $Enums.ProfileVisibility
     createdAt?: Date | string
     updatedAt?: Date | string
     createdBy: UserCreateNestedOneWithoutProfileDataInput
@@ -23525,6 +23625,7 @@ export namespace Prisma {
     content: JsonNullValueInput | InputJsonValue
     createdById: string
     employeeId?: string | null
+    visibility?: $Enums.ProfileVisibility
     createdAt?: Date | string
     updatedAt?: Date | string
     links?: ResumeLinkUncheckedCreateNestedManyWithoutProfileDataInput
@@ -23925,6 +24026,7 @@ export namespace Prisma {
     title: string
     project?: string
     content: JsonNullValueInput | InputJsonValue
+    visibility?: $Enums.ProfileVisibility
     createdAt?: Date | string
     updatedAt?: Date | string
     createdBy: UserCreateNestedOneWithoutProfileDataInput
@@ -23940,6 +24042,7 @@ export namespace Prisma {
     content: JsonNullValueInput | InputJsonValue
     createdById: string
     organizationId?: string | null
+    visibility?: $Enums.ProfileVisibility
     createdAt?: Date | string
     updatedAt?: Date | string
     links?: ResumeLinkUncheckedCreateNestedManyWithoutProfileDataInput
@@ -24610,6 +24713,7 @@ export namespace Prisma {
     title: string
     project?: string
     content: JsonNullValueInput | InputJsonValue
+    visibility?: $Enums.ProfileVisibility
     createdAt?: Date | string
     updatedAt?: Date | string
     createdBy: UserCreateNestedOneWithoutProfileDataInput
@@ -24626,6 +24730,7 @@ export namespace Prisma {
     createdById: string
     organizationId?: string | null
     employeeId?: string | null
+    visibility?: $Enums.ProfileVisibility
     createdAt?: Date | string
     updatedAt?: Date | string
     jobs?: JobUncheckedCreateNestedManyWithoutProfileInput
@@ -24775,6 +24880,7 @@ export namespace Prisma {
     title?: StringFieldUpdateOperationsInput | string
     project?: StringFieldUpdateOperationsInput | string
     content?: JsonNullValueInput | InputJsonValue
+    visibility?: EnumProfileVisibilityFieldUpdateOperationsInput | $Enums.ProfileVisibility
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     createdBy?: UserUpdateOneRequiredWithoutProfileDataNestedInput
@@ -24791,6 +24897,7 @@ export namespace Prisma {
     createdById?: StringFieldUpdateOperationsInput | string
     organizationId?: NullableStringFieldUpdateOperationsInput | string | null
     employeeId?: NullableStringFieldUpdateOperationsInput | string | null
+    visibility?: EnumProfileVisibilityFieldUpdateOperationsInput | $Enums.ProfileVisibility
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     jobs?: JobUncheckedUpdateManyWithoutProfileNestedInput
@@ -24996,6 +25103,7 @@ export namespace Prisma {
     title: string
     project?: string
     content: JsonNullValueInput | InputJsonValue
+    visibility?: $Enums.ProfileVisibility
     createdAt?: Date | string
     updatedAt?: Date | string
     createdBy: UserCreateNestedOneWithoutProfileDataInput
@@ -25012,6 +25120,7 @@ export namespace Prisma {
     createdById: string
     organizationId?: string | null
     employeeId?: string | null
+    visibility?: $Enums.ProfileVisibility
     createdAt?: Date | string
     updatedAt?: Date | string
     links?: ResumeLinkUncheckedCreateNestedManyWithoutProfileDataInput
@@ -25120,6 +25229,7 @@ export namespace Prisma {
     title?: StringFieldUpdateOperationsInput | string
     project?: StringFieldUpdateOperationsInput | string
     content?: JsonNullValueInput | InputJsonValue
+    visibility?: EnumProfileVisibilityFieldUpdateOperationsInput | $Enums.ProfileVisibility
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     createdBy?: UserUpdateOneRequiredWithoutProfileDataNestedInput
@@ -25136,6 +25246,7 @@ export namespace Prisma {
     createdById?: StringFieldUpdateOperationsInput | string
     organizationId?: NullableStringFieldUpdateOperationsInput | string | null
     employeeId?: NullableStringFieldUpdateOperationsInput | string | null
+    visibility?: EnumProfileVisibilityFieldUpdateOperationsInput | $Enums.ProfileVisibility
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     links?: ResumeLinkUncheckedUpdateManyWithoutProfileDataNestedInput
@@ -25148,6 +25259,7 @@ export namespace Prisma {
     content: JsonNullValueInput | InputJsonValue
     organizationId?: string | null
     employeeId?: string | null
+    visibility?: $Enums.ProfileVisibility
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -25194,6 +25306,7 @@ export namespace Prisma {
     title?: StringFieldUpdateOperationsInput | string
     project?: StringFieldUpdateOperationsInput | string
     content?: JsonNullValueInput | InputJsonValue
+    visibility?: EnumProfileVisibilityFieldUpdateOperationsInput | $Enums.ProfileVisibility
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     organization?: OrganizationUpdateOneWithoutProfileDataNestedInput
@@ -25209,6 +25322,7 @@ export namespace Prisma {
     content?: JsonNullValueInput | InputJsonValue
     organizationId?: NullableStringFieldUpdateOperationsInput | string | null
     employeeId?: NullableStringFieldUpdateOperationsInput | string | null
+    visibility?: EnumProfileVisibilityFieldUpdateOperationsInput | $Enums.ProfileVisibility
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     links?: ResumeLinkUncheckedUpdateManyWithoutProfileDataNestedInput
@@ -25222,6 +25336,7 @@ export namespace Prisma {
     content?: JsonNullValueInput | InputJsonValue
     organizationId?: NullableStringFieldUpdateOperationsInput | string | null
     employeeId?: NullableStringFieldUpdateOperationsInput | string | null
+    visibility?: EnumProfileVisibilityFieldUpdateOperationsInput | $Enums.ProfileVisibility
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -25369,6 +25484,7 @@ export namespace Prisma {
     content: JsonNullValueInput | InputJsonValue
     createdById: string
     employeeId?: string | null
+    visibility?: $Enums.ProfileVisibility
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -25461,6 +25577,7 @@ export namespace Prisma {
     title?: StringFieldUpdateOperationsInput | string
     project?: StringFieldUpdateOperationsInput | string
     content?: JsonNullValueInput | InputJsonValue
+    visibility?: EnumProfileVisibilityFieldUpdateOperationsInput | $Enums.ProfileVisibility
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     createdBy?: UserUpdateOneRequiredWithoutProfileDataNestedInput
@@ -25476,6 +25593,7 @@ export namespace Prisma {
     content?: JsonNullValueInput | InputJsonValue
     createdById?: StringFieldUpdateOperationsInput | string
     employeeId?: NullableStringFieldUpdateOperationsInput | string | null
+    visibility?: EnumProfileVisibilityFieldUpdateOperationsInput | $Enums.ProfileVisibility
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     links?: ResumeLinkUncheckedUpdateManyWithoutProfileDataNestedInput
@@ -25489,6 +25607,7 @@ export namespace Prisma {
     content?: JsonNullValueInput | InputJsonValue
     createdById?: StringFieldUpdateOperationsInput | string
     employeeId?: NullableStringFieldUpdateOperationsInput | string | null
+    visibility?: EnumProfileVisibilityFieldUpdateOperationsInput | $Enums.ProfileVisibility
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -25518,6 +25637,7 @@ export namespace Prisma {
     content: JsonNullValueInput | InputJsonValue
     createdById: string
     organizationId?: string | null
+    visibility?: $Enums.ProfileVisibility
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -25527,6 +25647,7 @@ export namespace Prisma {
     title?: StringFieldUpdateOperationsInput | string
     project?: StringFieldUpdateOperationsInput | string
     content?: JsonNullValueInput | InputJsonValue
+    visibility?: EnumProfileVisibilityFieldUpdateOperationsInput | $Enums.ProfileVisibility
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     createdBy?: UserUpdateOneRequiredWithoutProfileDataNestedInput
@@ -25542,6 +25663,7 @@ export namespace Prisma {
     content?: JsonNullValueInput | InputJsonValue
     createdById?: StringFieldUpdateOperationsInput | string
     organizationId?: NullableStringFieldUpdateOperationsInput | string | null
+    visibility?: EnumProfileVisibilityFieldUpdateOperationsInput | $Enums.ProfileVisibility
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     links?: ResumeLinkUncheckedUpdateManyWithoutProfileDataNestedInput
@@ -25555,6 +25677,7 @@ export namespace Prisma {
     content?: JsonNullValueInput | InputJsonValue
     createdById?: StringFieldUpdateOperationsInput | string
     organizationId?: NullableStringFieldUpdateOperationsInput | string | null
+    visibility?: EnumProfileVisibilityFieldUpdateOperationsInput | $Enums.ProfileVisibility
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }

@@ -96,6 +96,7 @@ describe('summaries of profiles (e2e)', () => {
       createdAt,
       updatedAt,
       employee: null,
+      visibility: 'INTERNAL',
       name: 'Jane Doe',
       label: 'Engineer',
       imageUrl: 'https://example.com/me.png',

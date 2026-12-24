@@ -44,6 +44,7 @@ export function summaryOf(
     createdAt: record.createdAt,
     updatedAt: record.updatedAt,
     employee: employee ? { id: employee.id, fullName: employee.fullName } : null,
+    visibility: record.visibility,
     name: content.basics?.name ?? null,
     label: content.basics?.label ?? null,
     imageUrl: content.basics?.image ?? null,

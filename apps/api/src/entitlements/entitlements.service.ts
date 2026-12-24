@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { ForbiddenException, Injectable } from '@nestjs/common';
 import type { Account, AccountPlansOrder } from '@repo/common-auth';
 import { lockCompany, membershipOf } from '../access/membership';
 import type { Prisma } from '../generated/client';
@@ -136,17 +136,30 @@ export class Entitlements {
   }
 
   /**
-   * Refuses (403) one more profile. Call under `UsersService.lockActive`, or
-   * parallel requests pass the limit together; people of one company wait for
-   * each other here.
+   * Refuses (403) one more profile, and any profile of an account that may not
+   * manage its company. Call under `UsersService.lockActive`, or parallel
+   * requests pass the limit together; people of one company wait for each other
+   * here.
    */
   async assertProfileRoom(
     tx: Prisma.TransactionClient,
     account: Account,
   ): Promise<void> {
     await this.lockCompanyOf(tx, account);
+    if (!(await this.mayAddProfiles(account, tx))) {
+      throw new ForbiddenException('Only managers add profiles of a company');
+    }
     const refusal = await this.stockRefusal(tx, account, 'profiles');
     if (refusal) throw refusal;
+  }
+
+  /** Of the people of a company only its managers add profiles. */
+  async mayAddProfiles(
+    { userId }: Pick<Account, 'userId'>,
+    db: Pick<Prisma.TransactionClient, 'user'> = this.prisma,
+  ): Promise<boolean> {
+    const membership = await membershipOf(db, userId);
+    return !membership || membership.role !== undefined;
   }
 
   /** The same for one more link to a resume. */

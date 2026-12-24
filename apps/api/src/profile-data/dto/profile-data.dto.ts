@@ -1,6 +1,7 @@
 import { ApiProperty, ApiPropertyOptional, PickType } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import {
+  IsEnum,
   IsISO8601,
   IsNotEmpty,
   IsObject,
@@ -11,6 +12,7 @@ import {
   ValidateIf,
   ValidateNested,
 } from 'class-validator';
+import { ProfileVisibility } from '../../generated/client';
 import { JsonResumeDto } from './json-resume.dto';
 
 export const PROFILE_DATA_TITLE_MAX_LENGTH = 200;
@@ -61,6 +63,16 @@ export class CreateProfileDataDto {
   @IsNotEmpty()
   @MaxLength(ID_MAX_LENGTH)
   employeeId?: string | null;
+
+  @ApiPropertyOptional({
+    enum: ProfileVisibility,
+    enumName: 'ProfileVisibility',
+    description:
+      'Whether the employee whose resume it is reads it in their account; INTERNAL when not given',
+  })
+  @ValidateIf((_object: object, value: unknown) => value !== undefined)
+  @IsEnum(ProfileVisibility)
+  visibility?: ProfileVisibility;
 }
 
 export class UpdateProfileDataDto {
@@ -109,6 +121,16 @@ export class UpdateProfileDataDto {
   @IsNotEmpty()
   @MaxLength(ID_MAX_LENGTH)
   employeeId?: string | null;
+
+  @ApiPropertyOptional({
+    enum: ProfileVisibility,
+    enumName: 'ProfileVisibility',
+    description:
+      'Whether the employee whose resume it is reads it in their account. Needs employeeId in the same request; another employee starts with INTERNAL',
+  })
+  @ValidateIf((_object: object, value: unknown) => value !== undefined)
+  @IsEnum(ProfileVisibility)
+  visibility?: ProfileVisibility;
 
   @ApiPropertyOptional({
     type: 'string',

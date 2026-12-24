@@ -1,5 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsIn, IsOptional, IsString, MaxLength } from 'class-validator';
+import { ProfileVisibility } from '../../generated/client';
 import { PageQueryDto } from '../../pagination/pagination';
 import {
   PROFILE_GROUPS,
@@ -119,6 +120,13 @@ export class ProfileDataSummaryDto {
     description: 'Whose resume it is, in a company; null when nobody is chosen',
   })
   employee: ProfileEmployeeDto | null;
+
+  @ApiProperty({
+    enum: ProfileVisibility,
+    enumName: 'ProfileVisibility',
+    description: 'Whether that employee sees it',
+  })
+  visibility: ProfileVisibility;
 
   @ApiProperty({ type: String, nullable: true, description: 'basics.name' })
   name: string | null;

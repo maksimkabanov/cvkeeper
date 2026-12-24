@@ -36,7 +36,8 @@ export class CompanyDto {
   @ApiPropertyOptional({
     enum: ManagerRole,
     enumName: 'ManagerRole',
-    description: 'Absent when the user may not manage the company',
+    description:
+      'Absent when the user may not manage the company, and reads only what it shares with them',
   })
   role?: ManagerRole;
 }

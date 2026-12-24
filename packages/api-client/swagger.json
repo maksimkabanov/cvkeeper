@@ -583,6 +583,19 @@
                     "type": "string",
                     "nullable": true,
                     "description": "The employee of the company whose resume it is; null for nobody. Only for records of a company"
+                  },
+                  "visibility": {
+                    "description": "Whether the employee whose resume it is reads it in their account; INTERNAL when not given",
+                    "allOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "INTERNAL",
+                          "SHARED_WITH_EMPLOYEE"
+                        ],
+                        "description": "Whether the employee whose resume it is reads it in their account; INTERNAL when not given"
+                      }
+                    ]
                   }
                 },
                 "required": [
@@ -622,6 +635,18 @@
                     "employeeId": {
                       "type": "string"
                     },
+                    "visibility": {
+                      "allOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "INTERNAL",
+                            "SHARED_WITH_EMPLOYEE"
+                          ],
+                          "description": "Whether the employee whose resume it is reads it in their account; INTERNAL when not given"
+                        }
+                      ]
+                    },
                     "createdAt": {
                       "format": "date-time",
                       "type": "string"
@@ -637,6 +662,7 @@
                     "project",
                     "content",
                     "createdById",
+                    "visibility",
                     "createdAt",
                     "updatedAt"
                   ]
@@ -840,6 +866,19 @@
                               }
                             ]
                           },
+                          "visibility": {
+                            "description": "Whether that employee sees it",
+                            "allOf": [
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "INTERNAL",
+                                  "SHARED_WITH_EMPLOYEE"
+                                ],
+                                "description": "Whether the employee whose resume it is reads it in their account; INTERNAL when not given"
+                              }
+                            ]
+                          },
                           "name": {
                             "type": "string",
                             "nullable": true,
@@ -935,6 +974,7 @@
                           "createdAt",
                           "updatedAt",
                           "employee",
+                          "visibility",
                           "name",
                           "label",
                           "imageUrl",
@@ -1071,6 +1111,18 @@
                     "employeeId": {
                       "type": "string"
                     },
+                    "visibility": {
+                      "allOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "INTERNAL",
+                            "SHARED_WITH_EMPLOYEE"
+                          ],
+                          "description": "Whether the employee whose resume it is reads it in their account; INTERNAL when not given"
+                        }
+                      ]
+                    },
                     "createdAt": {
                       "format": "date-time",
                       "type": "string"
@@ -1086,6 +1138,7 @@
                     "project",
                     "content",
                     "createdById",
+                    "visibility",
                     "createdAt",
                     "updatedAt"
                   ]
@@ -1679,6 +1732,19 @@
                     "nullable": true,
                     "description": "The employee of the company whose resume it is; null for nobody. Only for records of a company"
                   },
+                  "visibility": {
+                    "description": "Whether the employee whose resume it is reads it in their account. Needs employeeId in the same request; another employee starts with INTERNAL",
+                    "allOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "INTERNAL",
+                          "SHARED_WITH_EMPLOYEE"
+                        ],
+                        "description": "Whether the employee whose resume it is reads it in their account; INTERNAL when not given"
+                      }
+                    ]
+                  },
                   "updatedAt": {
                     "type": "string",
                     "format": "date-time",
@@ -1718,6 +1784,18 @@
                     "employeeId": {
                       "type": "string"
                     },
+                    "visibility": {
+                      "allOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "INTERNAL",
+                            "SHARED_WITH_EMPLOYEE"
+                          ],
+                          "description": "Whether the employee whose resume it is reads it in their account; INTERNAL when not given"
+                        }
+                      ]
+                    },
                     "createdAt": {
                       "format": "date-time",
                       "type": "string"
@@ -1733,6 +1811,7 @@
                     "project",
                     "content",
                     "createdById",
+                    "visibility",
                     "createdAt",
                     "updatedAt"
                   ]
@@ -2134,6 +2213,18 @@
                     "employeeId": {
                       "type": "string"
                     },
+                    "visibility": {
+                      "allOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "INTERNAL",
+                            "SHARED_WITH_EMPLOYEE"
+                          ],
+                          "description": "Whether the employee whose resume it is reads it in their account; INTERNAL when not given"
+                        }
+                      ]
+                    },
                     "createdAt": {
                       "format": "date-time",
                       "type": "string"
@@ -2149,6 +2240,7 @@
                     "project",
                     "content",
                     "createdById",
+                    "visibility",
                     "createdAt",
                     "updatedAt"
                   ]
@@ -2459,7 +2551,7 @@
                               "type": "string"
                             },
                             "role": {
-                              "description": "Absent when the user may not manage the company",
+                              "description": "Absent when the user may not manage the company, and reads only what it shares with them",
                               "allOf": [
                                 {
                                   "type": "string",
@@ -2467,7 +2559,7 @@
                                     "OWNER",
                                     "MANAGER"
                                   ],
-                                  "description": "Absent when the user may not manage the company"
+                                  "description": "Absent when the user may not manage the company, and reads only what it shares with them"
                                 }
                               ]
                             }
@@ -2545,7 +2637,7 @@
                       "type": "string"
                     },
                     "role": {
-                      "description": "Absent when the user may not manage the company",
+                      "description": "Absent when the user may not manage the company, and reads only what it shares with them",
                       "allOf": [
                         {
                           "type": "string",
@@ -2553,7 +2645,7 @@
                             "OWNER",
                             "MANAGER"
                           ],
-                          "description": "Absent when the user may not manage the company"
+                          "description": "Absent when the user may not manage the company, and reads only what it shares with them"
                         }
                       ]
                     }
@@ -2663,6 +2755,14 @@
                           "profiles": {
                             "type": "number",
                             "description": "How many profiles the company has of them"
+                          },
+                          "hasAccount": {
+                            "type": "boolean",
+                            "description": "Whether the company made an account for them"
+                          },
+                          "manages": {
+                            "type": "boolean",
+                            "description": "Whether they work on the profiles of the company"
                           }
                         },
                         "required": [
@@ -2670,7 +2770,9 @@
                           "fullName",
                           "email",
                           "createdAt",
-                          "profiles"
+                          "profiles",
+                          "hasAccount",
+                          "manages"
                         ]
                       }
                     },
@@ -2755,6 +2857,14 @@
                     "profiles": {
                       "type": "number",
                       "description": "How many profiles the company has of them"
+                    },
+                    "hasAccount": {
+                      "type": "boolean",
+                      "description": "Whether the company made an account for them"
+                    },
+                    "manages": {
+                      "type": "boolean",
+                      "description": "Whether they work on the profiles of the company"
                     }
                   },
                   "required": [
@@ -2762,7 +2872,9 @@
                     "fullName",
                     "email",
                     "createdAt",
-                    "profiles"
+                    "profiles",
+                    "hasAccount",
+                    "manages"
                   ]
                 }
               }
@@ -2896,6 +3008,14 @@
                     "profiles": {
                       "type": "number",
                       "description": "How many profiles the company has of them"
+                    },
+                    "hasAccount": {
+                      "type": "boolean",
+                      "description": "Whether the company made an account for them"
+                    },
+                    "manages": {
+                      "type": "boolean",
+                      "description": "Whether they work on the profiles of the company"
                     }
                   },
                   "required": [
@@ -2903,7 +3023,9 @@
                     "fullName",
                     "email",
                     "createdAt",
-                    "profiles"
+                    "profiles",
+                    "hasAccount",
+                    "manages"
                   ]
                 }
               }
@@ -2953,6 +3075,79 @@
           }
         ],
         "summary": "Delete an employee with all their profiles",
+        "tags": [
+          "employees"
+        ]
+      }
+    },
+    "/api/company/employees/{id}/manager": {
+      "put": {
+        "description": "Only the owner decides it. Safe to repeat.",
+        "operationId": "EmployeesController_addManager",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The employee is a manager"
+          },
+          "403": {
+            "description": "The user is not the owner"
+          },
+          "404": {
+            "description": "No such employee"
+          },
+          "409": {
+            "description": "The employee has no account, or it is stopped"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Let an employee work on the profiles of the company",
+        "tags": [
+          "employees"
+        ]
+      },
+      "delete": {
+        "description": "The account stays, and so do the profiles and links they made.",
+        "operationId": "EmployeesController_removeManager",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The employee is no manager"
+          },
+          "403": {
+            "description": "The user is not the owner"
+          },
+          "404": {
+            "description": "No such employee"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Take that permission back",
         "tags": [
           "employees"
         ]

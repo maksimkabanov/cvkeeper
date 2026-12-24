@@ -211,6 +211,10 @@ export class ProfileDataService {
              * The employee of the company whose resume it is; null for nobody. Only for records of a company
              */
             employeeId?: string | null;
+            /**
+             * Whether the employee whose resume it is reads it in their account; INTERNAL when not given
+             */
+            visibility?: 'INTERNAL' | 'SHARED_WITH_EMPLOYEE';
         },
     ): CancelablePromise<{
         id: string;
@@ -220,6 +224,7 @@ export class ProfileDataService {
         createdById: string;
         organizationId?: string;
         employeeId?: string;
+        visibility: 'INTERNAL' | 'SHARED_WITH_EMPLOYEE';
         createdAt: string;
         updatedAt: string;
     }> {
@@ -269,6 +274,10 @@ export class ProfileDataService {
                 id: string;
                 fullName: string;
             } | null;
+            /**
+             * Whether that employee sees it
+             */
+            visibility: 'INTERNAL' | 'SHARED_WITH_EMPLOYEE';
             /**
              * basics.name
              */
@@ -376,6 +385,7 @@ export class ProfileDataService {
         createdById: string;
         organizationId?: string;
         employeeId?: string;
+        visibility: 'INTERNAL' | 'SHARED_WITH_EMPLOYEE';
         createdAt: string;
         updatedAt: string;
     }> {
@@ -598,6 +608,10 @@ export class ProfileDataService {
              */
             employeeId?: string | null;
             /**
+             * Whether the employee whose resume it is reads it in their account. Needs employeeId in the same request; another employee starts with INTERNAL
+             */
+            visibility?: 'INTERNAL' | 'SHARED_WITH_EMPLOYEE';
+            /**
              * `updatedAt` of the record the change started from: a record changed since then gets 409 and stays as it is. Without it the change is stored over whatever is there.
              */
             updatedAt?: string;
@@ -610,6 +624,7 @@ export class ProfileDataService {
         createdById: string;
         organizationId?: string;
         employeeId?: string;
+        visibility: 'INTERNAL' | 'SHARED_WITH_EMPLOYEE';
         createdAt: string;
         updatedAt: string;
     }> {
@@ -808,6 +823,7 @@ export class ProfileDataService {
         createdById: string;
         organizationId?: string;
         employeeId?: string;
+        visibility: 'INTERNAL' | 'SHARED_WITH_EMPLOYEE';
         createdAt: string;
         updatedAt: string;
     }> {

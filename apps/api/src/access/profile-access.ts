@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { Prisma } from '../generated/client';
+import { Prisma, ProfileVisibility } from '../generated/client';
 import { PrismaService } from '../prisma.service';
 import { membershipOf } from './membership';
 
@@ -9,14 +9,23 @@ import { membershipOf } from './membership';
  * which would replace the same key here: a choice between owners goes into
  * `AND`, as `{ AND: [{ OR: [...] }] }`, never into a top-level `OR`.
  */
-export type ProfileScope = { createdById: string } | { organizationId: string };
+export type EditableScope =
+  { createdById: string } | { organizationId: string };
+
+/** What a company has shared with one of its employees. */
+type SharedScope = {
+  visibility: typeof ProfileVisibility.SHARED_WITH_EMPLOYEE;
+  employee: { userId: string };
+};
+
+export type ProfileScope = EditableScope | SharedScope;
 
 /** The same for links to profiles. */
 export type LinkScope =
   { createdById: string } | { profileData: { organizationId: string } };
 
 /** Leaves nothing: no user has this id. */
-const NOTHING: ProfileScope = { createdById: '' };
+const NOTHING: EditableScope = { createdById: '' };
 
 /**
  * The one place that knows whose profiles a user may see and change. Every
@@ -25,7 +34,7 @@ const NOTHING: ProfileScope = { createdById: '' };
  * it as `db`: a second connection for each would use up the pool.
  *
  * An individual has their own profiles, a manager those of the company. The
- * other accounts of a company see nothing yet (item 6 of docs/roadmap.md).
+ * other accounts of a company read what it shares with them of their own.
  */
 @Injectable()
 export class ProfileAccess {
@@ -38,16 +47,24 @@ export class ProfileAccess {
   ): Promise<ProfileScope> {
     const membership = await membershipOf(db, userId);
     if (!membership) return { createdById: userId };
-    const { organizationId, role } = membership;
-    return role ? { organizationId } : NOTHING;
+    const { organizationId, role, stopped } = membership;
+    if (role) return { organizationId };
+    if (stopped) return NOTHING;
+    return {
+      visibility: ProfileVisibility.SHARED_WITH_EMPLOYEE,
+      employee: { userId },
+    };
   }
 
   /** What the user may change, delete, tailor and share by a link. */
-  editable(
+  async editable(
     userId: string,
-    db?: Pick<Prisma.TransactionClient, 'user'>,
-  ): Promise<ProfileScope> {
-    return this.readable(userId, db);
+    db: Pick<Prisma.TransactionClient, 'user'> = this.prisma,
+  ): Promise<EditableScope> {
+    const membership = await membershipOf(db, userId);
+    if (!membership) return { createdById: userId };
+    const { organizationId, role } = membership;
+    return role ? { organizationId } : NOTHING;
   }
 
   /**
@@ -68,6 +85,10 @@ export class ProfileAccess {
   /** `readable` for a query written in SQL over "ProfileData". */
   async readableSql(userId: string): Promise<Prisma.Sql> {
     const scope = await this.readable(userId);
+    if ('employee' in scope) {
+      return Prisma.sql`visibility = 'SHARED_WITH_EMPLOYEE' AND "employeeId" = (
+        SELECT id FROM "Employee" WHERE "userId" = ${scope.employee.userId})`;
+    }
     return 'organizationId' in scope
       ? Prisma.sql`"organizationId" = ${scope.organizationId}`
       : Prisma.sql`"createdById" = ${scope.createdById}`;

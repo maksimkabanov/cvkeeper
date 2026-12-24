@@ -6,6 +6,8 @@ export type Membership = {
   /** Under which `UsageCounter.userId` the uses of the company count. */
   limitsId: string;
   role?: ManagerRole;
+  /** The company has stopped the account, which is no manager then. */
+  stopped: boolean;
 };
 
 /** Undefined for an individual. In a transaction pass it as `db`. */
@@ -16,15 +18,17 @@ export async function membershipOf(
   const user = await db.user.findUnique({
     where: { id: userId },
     select: {
+      deactivatedAt: true,
       organization: { select: { id: true, limitsId: true } },
       manager: { select: { role: true } },
     },
   });
   if (!user?.organization) return undefined;
-  const { organization, manager } = user;
+  const { organization, manager, deactivatedAt } = user;
   return {
     organizationId: organization.id,
     limitsId: organization.limitsId,
+    stopped: deactivatedAt !== null,
     ...(manager && { role: manager.role }),
   };
 }

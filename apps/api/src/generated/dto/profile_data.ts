@@ -1,3 +1,4 @@
+import { ProfileVisibility } from '../client';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class ProfileData {
@@ -21,6 +22,9 @@ export class ProfileData {
 
   @ApiPropertyOptional({ type: String })
   employeeId?: string;
+
+  @ApiProperty({ enum: ProfileVisibility, enumName: 'ProfileVisibility' })
+  visibility: ProfileVisibility = ProfileVisibility.INTERNAL;
 
   @ApiProperty({ type: Date })
   createdAt: Date;
