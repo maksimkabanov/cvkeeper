@@ -3426,6 +3426,14 @@
                     "id": {
                       "type": "string"
                     },
+                    "mine": {
+                      "type": "boolean",
+                      "description": "false for a link another manager of the company made"
+                    },
+                    "opens": {
+                      "type": "boolean",
+                      "description": "false when whoever made it is stopped from sharing: it opens for nobody"
+                    },
                     "code": {
                       "type": "string",
                       "description": "The secret part of the address of the page"
@@ -3553,6 +3561,8 @@
                   },
                   "required": [
                     "id",
+                    "mine",
+                    "opens",
                     "code",
                     "access",
                     "hidden",
@@ -3639,20 +3649,9 @@
         ]
       },
       "get": {
+        "description": "A manager of a company gets, changes and closes those of all its profiles.",
         "operationId": "ResumeLinksController_findPage",
         "parameters": [
-          {
-            "name": "limit",
-            "required": false,
-            "in": "query",
-            "description": "Most items to return",
-            "schema": {
-              "minimum": 1,
-              "maximum": 100,
-              "default": 50,
-              "type": "number"
-            }
-          },
           {
             "name": "cursor",
             "required": false,
@@ -3661,6 +3660,18 @@
             "schema": {
               "maxLength": 4000,
               "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Most items to return",
+            "schema": {
+              "minimum": 1,
+              "maximum": 500,
+              "default": 50,
+              "type": "number"
             }
           }
         ],
@@ -3679,6 +3690,14 @@
                         "properties": {
                           "id": {
                             "type": "string"
+                          },
+                          "mine": {
+                            "type": "boolean",
+                            "description": "false for a link another manager of the company made"
+                          },
+                          "opens": {
+                            "type": "boolean",
+                            "description": "false when whoever made it is stopped from sharing: it opens for nobody"
                           },
                           "code": {
                             "type": "string",
@@ -3807,6 +3826,8 @@
                         },
                         "required": [
                           "id",
+                          "mine",
+                          "opens",
                           "code",
                           "access",
                           "hidden",
@@ -3828,7 +3849,7 @@
                     },
                     "blocked": {
                       "type": "boolean",
-                      "description": "Whether the user is stopped from sharing: the links open for nobody"
+                      "description": "Whether the user is stopped from sharing: the links they made open for nobody"
                     }
                   },
                   "required": [
@@ -3980,6 +4001,32 @@
                       ]
                     }
                   },
+                  "hide": {
+                    "type": "array",
+                    "description": "Adds these to the hidden parts, whatever they are now",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "phone",
+                        "email",
+                        "photo",
+                        "references"
+                      ]
+                    }
+                  },
+                  "show": {
+                    "type": "array",
+                    "description": "Takes these out of the hidden parts, whatever they are now",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "phone",
+                        "email",
+                        "photo",
+                        "references"
+                      ]
+                    }
+                  },
                   "anonymous": {
                     "type": "boolean",
                     "description": "Readers get nothing that names the person. Only for a profile of a company"
@@ -4004,6 +4051,14 @@
                   "properties": {
                     "id": {
                       "type": "string"
+                    },
+                    "mine": {
+                      "type": "boolean",
+                      "description": "false for a link another manager of the company made"
+                    },
+                    "opens": {
+                      "type": "boolean",
+                      "description": "false when whoever made it is stopped from sharing: it opens for nobody"
                     },
                     "code": {
                       "type": "string",
@@ -4132,6 +4187,8 @@
                   },
                   "required": [
                     "id",
+                    "mine",
+                    "opens",
                     "code",
                     "access",
                     "hidden",
@@ -4150,6 +4207,9 @@
           },
           "400": {
             "description": "Invalid body or template"
+          },
+          "403": {
+            "description": "The user is stopped from sharing (`SHARING_BLOCKED`), and a colleague made the link"
           },
           "404": {
             "description": "Link not found"

@@ -833,6 +833,8 @@
     "loadFailed": "Não foi possível carregar seus links",
     "intro": "Os leitores abrem o currículo como uma página, sem arquivo. Eles veem o perfil como você o salvou pela última vez, então cada vez que você salva muda o que eles veem.",
     "unsaved": "Você tem alterações não salvas. Os leitores as verão quando você salvar.",
+    "ofColleague": "Este link foi criado por um colega.",
+    "ofColleagueClosed": "Este link foi criado por um colega. Ele não abre para ninguém, porque o compartilhamento está desativado na conta dele.",
     "blocked": {
       "title": "O compartilhamento está desativado na sua conta",
       "text": "Seus links não abrem para ninguém, e você não pode criar outros."

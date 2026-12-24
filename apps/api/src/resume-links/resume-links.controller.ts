@@ -24,11 +24,11 @@ import {
   CurrentUserId,
 } from '@repo/common-auth';
 import { LimitReachedDto } from '../entitlements/limit-reached';
-import { PageQueryDto } from '../pagination/pagination';
 import {
   CreateResumeLinkDto,
   ResumeLinkDto,
   ResumeLinkPageDto,
+  ResumeLinksQueryDto,
   UpdateResumeLinkDto,
 } from './dto/resume-link.dto';
 import { ResumeLinksService } from './resume-links.service';
@@ -67,12 +67,16 @@ export class ResumeLinksController {
   }
 
   @Get()
-  @ApiOperation({ summary: 'List links of the user, the latest change first' })
+  @ApiOperation({
+    summary: 'List links of the user, the latest change first',
+    description:
+      'A manager of a company gets, changes and closes those of all its profiles.',
+  })
   @ApiResponse({ status: 200, type: ResumeLinkPageDto })
   @ApiResponse({ status: 400, description: 'Invalid limit or cursor' })
   findPage(
     @CurrentAccount() account: Account,
-    @Query() query: PageQueryDto,
+    @Query() query: ResumeLinksQueryDto,
   ): Promise<ResumeLinkPageDto> {
     return this.links.findPage(account, query);
   }
@@ -81,13 +85,18 @@ export class ResumeLinksController {
   @ApiOperation({ summary: 'Change who may read a resume and how it looks' })
   @ApiResponse({ status: 200, type: ResumeLinkDto })
   @ApiResponse({ status: 400, description: 'Invalid body or template' })
+  @ApiResponse({
+    status: 403,
+    description:
+      'The user is stopped from sharing (`SHARING_BLOCKED`), and a colleague made the link',
+  })
   @ApiResponse({ status: 404, description: 'Link not found' })
   update(
-    @CurrentUserId() userId: string,
+    @CurrentAccount() account: Account,
     @Param('id') id: string,
     @Body() dto: UpdateResumeLinkDto,
   ): Promise<ResumeLinkDto> {
-    return this.links.update(id, userId, dto);
+    return this.links.update(id, account, dto);
   }
 
   @Delete(':id')

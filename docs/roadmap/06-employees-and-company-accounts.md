@@ -6,10 +6,7 @@ and shows whose resume a profile is: the name leads in the lists, which are filt
 new profile and in the editor. `auth` knows accounts of a company: the owner stops and deletes them, and they go with the
 account of the owner. **Next:** invitations that make such accounts, managers, a plan given to a company (an invitation to a plan of a person is of no use to one).
 
-Before a company gets a second person:
-
-- managers must see and close each other's links to a profile, and be warned of their readers before a change: today a user
-  gets only the links they made.
+Managers see, change and close the links to all profiles of the company, and are warned of the readers of each other's.
 
 An **employee** is a person the company keeps profiles of; they may have no account. A **manager**
 (`OrganizationManager`) is an employee whom the company has allowed to work in its workspace: to edit and print the

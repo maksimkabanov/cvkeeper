@@ -11,6 +11,10 @@ import { membershipOf } from './membership';
  */
 export type ProfileScope = { createdById: string } | { organizationId: string };
 
+/** The same for links to profiles. */
+export type LinkScope =
+  { createdById: string } | { profileData: { organizationId: string } };
+
 /** Leaves nothing: no user has this id. */
 const NOTHING: ProfileScope = { createdById: '' };
 
@@ -44,6 +48,21 @@ export class ProfileAccess {
     db?: Pick<Prisma.TransactionClient, 'user'>,
   ): Promise<ProfileScope> {
     return this.readable(userId, db);
+  }
+
+  /**
+   * The links the user may see, change and close. Managers of a company answer
+   * together for what is shared of its profiles, so they have the links of each
+   * other too, also those of someone who has left.
+   */
+  async links(
+    userId: string,
+    db?: Pick<Prisma.TransactionClient, 'user'>,
+  ): Promise<LinkScope> {
+    const scope = await this.editable(userId, db);
+    return 'organizationId' in scope
+      ? { profileData: { organizationId: scope.organizationId } }
+      : scope;
   }
 
   /** `readable` for a query written in SQL over "ProfileData". */

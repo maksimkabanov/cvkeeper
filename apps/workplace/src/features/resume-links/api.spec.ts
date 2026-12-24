@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { ApiError } from "@repo/api-client";
-import { openLinksOf, shareProblemOf, withoutHidden, type HideablePart, type ResumeLink } from "./api";
+import {
+  hiddenChange,
+  openLinksOf,
+  shareProblemOf,
+  withoutHidden,
+  type HideablePart,
+  type ResumeLink,
+} from "./api";
 
 const failure = (status: number, body: unknown) =>
   new ApiError(
@@ -26,15 +33,20 @@ describe("shareProblemOf", () => {
 
 describe("openLinksOf", () => {
   const items = [
-    { id: "a", profileDataId: "one" },
-    { id: "b", profileDataId: "two" },
+    { id: "a", profileDataId: "one", mine: true, opens: true },
+    { id: "b", profileDataId: "two", mine: true, opens: true },
+    { id: "c", profileDataId: "one", mine: false, opens: true },
+    { id: "d", profileDataId: "one", mine: true, opens: false },
   ] as ResumeLink[];
 
-  it.each([
-    ["the links of the profile only", false, ["a"]],
-    ["none when the user may not share", true, []],
-  ])("are %s", (_what, blocked, ids) => {
-    expect(openLinksOf({ items, blocked }, "one").map(({ id }) => id)).toEqual(ids);
+  it("are those of the profile that readers can open, also of a colleague", () => {
+    expect(openLinksOf({ items }, "one").map(({ id }) => id)).toEqual(["a", "c"]);
+  });
+});
+
+describe("hiddenChange", () => {
+  it("names only what the user changed", () => {
+    expect(hiddenChange(["phone", "photo"], ["photo", "email"])).toEqual({ hide: ["email"], show: ["phone"] });
   });
 });
 

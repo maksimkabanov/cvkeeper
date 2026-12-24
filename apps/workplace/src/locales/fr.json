@@ -833,6 +833,8 @@
     "loadFailed": "Impossible de charger vos liens",
     "intro": "Les lecteurs ouvrent le CV comme une page, sans fichier. Ils voient le profil tel que vous l’avez enregistré pour la dernière fois : chaque enregistrement change donc ce qu’ils voient.",
     "unsaved": "Vous avez des modifications non enregistrées. Les lecteurs les verront une fois enregistrées.",
+    "ofColleague": "Ce lien a été créé par un collègue.",
+    "ofColleagueClosed": "Ce lien a été créé par un collègue. Il ne s’ouvre pour personne, car le partage est désactivé pour son compte.",
     "blocked": {
       "title": "Le partage est désactivé pour votre compte",
       "text": "Vos liens ne s’ouvrent pour personne et vous ne pouvez pas en créer d’autres."

@@ -201,7 +201,7 @@ describe('records of a user (e2e)', () => {
         data: { basics: { name: 'Jane' } },
       });
 
-      await links.update(id, userId, { hidden: [] });
+      await links.update(id, accountOf(userId), { hidden: [] });
       await expect(readerSees()).resolves.toMatchObject({ data: content });
     });
 
@@ -213,7 +213,10 @@ describe('records of a user (e2e)', () => {
       });
 
       await expect(
-        links.update(link.id, userId, { access: 'SIGNED_IN', hidden: [] }),
+        links.update(link.id, accountOf(userId), {
+          access: 'SIGNED_IN',
+          hidden: [],
+        }),
       ).resolves.toMatchObject({
         access: 'SIGNED_IN',
         hidden: [],
@@ -273,9 +276,9 @@ describe('records of a user (e2e)', () => {
         await expect(
           links.create(accountOf(userId), { profileDataId, templateId }),
         ).rejects.toThrow(BadRequestException);
-        await expect(links.update(id, userId, { templateId })).rejects.toThrow(
-          BadRequestException,
-        );
+        await expect(
+          links.update(id, accountOf(userId), { templateId }),
+        ).rejects.toThrow(BadRequestException);
       } finally {
         sharedPage.mockResolvedValue('<html>');
       }
@@ -333,7 +336,7 @@ describe('records of a user (e2e)', () => {
       const stranger = `${userId}-stranger`;
 
       for (const attempt of [
-        links.update(id, stranger, { hidden: [] }),
+        links.update(id, accountOf(stranger), { hidden: [] }),
         links.remove(id, stranger),
       ]) {
         await expect(attempt).rejects.toThrow(NotFoundException);

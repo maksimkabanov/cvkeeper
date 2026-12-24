@@ -1,16 +1,20 @@
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional, PickType } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import {
   ArrayUnique,
   IsArray,
   IsBoolean,
   IsIn,
+  IsInt,
   IsNotEmpty,
   IsObject,
+  IsOptional,
   IsString,
   IsUUID,
   Matches,
+  Max,
   MaxLength,
+  Min,
   ValidateIf,
   ValidateNested,
 } from 'class-validator';
@@ -19,6 +23,7 @@ import {
   Trimmed,
 } from '../../anonymous-resumes/anonymous-resumes.dto';
 import { LinkAccess } from '../../generated/client';
+import { PAGE_LIMIT_DEFAULT, PageQueryDto } from '../../pagination/pagination';
 import {
   ResumeSettingsDto,
   TEMPLATE_ID,
@@ -127,6 +132,28 @@ export class UpdateResumeLinkDto {
   hidden?: HideablePart[];
 
   @ApiPropertyOptional({
+    enum: HIDEABLE_PARTS,
+    isArray: true,
+    description: 'Adds these to the hidden parts, whatever they are now',
+  })
+  @ValidateIf(isGiven)
+  @IsArray()
+  @ArrayUnique()
+  @IsIn(HIDEABLE_PARTS, { each: true })
+  hide?: HideablePart[];
+
+  @ApiPropertyOptional({
+    enum: HIDEABLE_PARTS,
+    isArray: true,
+    description: 'Takes these out of the hidden parts, whatever they are now',
+  })
+  @ValidateIf(isGiven)
+  @IsArray()
+  @ArrayUnique()
+  @IsIn(HIDEABLE_PARTS, { each: true })
+  show?: HideablePart[];
+
+  @ApiPropertyOptional({
     description:
       'Readers get nothing that names the person. Only for a profile of a company',
   })
@@ -146,10 +173,39 @@ export class UpdateResumeLinkDto {
   alias?: string;
 }
 
-/** A link as its owner sees it. */
+/** At least the links of the largest plan: one answer cannot miss a link that moves meanwhile. */
+export const LINKS_LIMIT_MAX = 500;
+
+export class ResumeLinksQueryDto extends PickType(PageQueryDto, ['cursor']) {
+  @ApiPropertyOptional({
+    minimum: 1,
+    maximum: LINKS_LIMIT_MAX,
+    default: PAGE_LIMIT_DEFAULT,
+    description: 'Most items to return',
+  })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(LINKS_LIMIT_MAX)
+  limit?: number;
+}
+
+/** A link as whoever answers for it sees it. */
 export class ResumeLinkDto {
   @ApiProperty()
   id: string;
+
+  @ApiProperty({
+    description: 'false for a link another manager of the company made',
+  })
+  mine: boolean;
+
+  @ApiProperty({
+    description:
+      'false when whoever made it is stopped from sharing: it opens for nobody',
+  })
+  opens: boolean;
 
   @ApiProperty({ description: 'The secret part of the address of the page' })
   code: string;
@@ -198,7 +254,7 @@ export class ResumeLinkPageDto {
 
   @ApiProperty({
     description:
-      'Whether the user is stopped from sharing: the links open for nobody',
+      'Whether the user is stopped from sharing: the links they made open for nobody',
   })
   blocked: boolean;
 }

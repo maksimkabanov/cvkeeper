@@ -105,7 +105,8 @@ of emoji. A text that comes another way (a model, the name of a file) goes throu
 
 ## Links to resumes
 
-- `src/resume-links`: `ResumeLinksService` is for the owner, `SharedResumesService` for readers. The routes under
+- `src/resume-links`: `ResumeLinksService` is for the owner, `SharedResumesService` for readers. Managers of a company answer for the
+  links to all its profiles together: take the filter from `ProfileAccess.links`. The routes under
   `/api/shared-resumes/:code` work without an account, as only the counts of the site do besides them, so they are limited by IP address.
 - Readers get the profile as it was last saved, so every way to change `ProfileData.content` changes what they see: the
   workplace must warn the owner before it. What the owner hides is cut from it by `withoutHidden` before the renderer sees

@@ -7,7 +7,7 @@ import { ResumeLinksService } from "@repo/api-client";
 import { statusOf } from "../../profile-data/api";
 import { CheckNames } from "../../company/client-names";
 import { useProfileT } from "../../profile-data/i18n";
-import { linkAddress, type ResumeLink } from "../api";
+import { hiddenChange, linkAddress, type LinkOptions, type Look, type ResumeLink } from "../api";
 import { ChangeLookButton } from "./change-look-button";
 import { LinkOptionsFields } from "./link-options";
 
@@ -45,8 +45,15 @@ export function LinkCard({
       setBusy(false);
     }
   };
-  const change = (values: Parameters<typeof ResumeLinksService.resumeLinksControllerUpdate>[1]) =>
-    void run(async () => onChange(await ResumeLinksService.resumeLinksControllerUpdate(link.id, values)));
+  const change = ({ hidden, ...values }: Partial<LinkOptions & Look>) =>
+    void run(async () =>
+      onChange(
+        await ResumeLinksService.resumeLinksControllerUpdate(link.id, {
+          ...values,
+          ...(hidden && hiddenChange(link.hidden, hidden)),
+        }),
+      ),
+    );
   const remove = () =>
     void run(async () => {
       await ResumeLinksService.resumeLinksControllerRemove(link.id);
@@ -56,6 +63,9 @@ export function LinkCard({
   return (
     <Paper withBorder radius="lg" p="md">
       <Stack gap="md">
+        {link.mine === false && (
+          <Text size="sm">{tr(link.opens ? "share.ofColleague" : "share.ofColleagueClosed")}</Text>
+        )}
         <Group gap="xs" align="flex-end">
           <TextInput
             label={tr("share.address")}

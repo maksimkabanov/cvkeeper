@@ -833,6 +833,8 @@
     "loadFailed": "Could not load your links",
     "intro": "Readers open the resume as a page, without a file. They see the profile as you last saved it, so every save changes what they see.",
     "unsaved": "You have unsaved changes. Readers will see them once you save.",
+    "ofColleague": "A colleague made this link.",
+    "ofColleagueClosed": "A colleague made this link. It opens for nobody, as sharing is turned off for their account.",
     "blocked": {
       "title": "Sharing is turned off for your account",
       "text": "Your links open for nobody, and you cannot make new ones."
