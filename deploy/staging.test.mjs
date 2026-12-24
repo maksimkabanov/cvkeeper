@@ -37,6 +37,11 @@ test("staging publishes ports to the server itself only, and pins its images", (
   for (const [, image] of staging.matchAll(/^ {4}image: (\S+)$/gm)) assert.match(image, /@sha256:[0-9a-f]{64}$/);
 });
 
+test("tailoring is on in staging, and off in production unless its .env turns it on", () => {
+  assert.match(services(staging).api, /^ {6}TAILORING_ENABLED: "true"$/m);
+  assert.match(services(production).api, /^ {6}- TAILORING_ENABLED=\$\{TAILORING_ENABLED:-\}$/m);
+});
+
 let root;
 const env = () => path.join(root, "deploy/.env");
 
