@@ -5,6 +5,7 @@ import {
 } from '@nestjs/common';
 import { plainToInstance } from 'class-transformer';
 import { validate, ValidationError } from 'class-validator';
+import { ProfileAccess } from '../access/profile-access';
 import { Prisma } from '../generated/client';
 import { afterCursor, Cursor, LIST_ORDER } from '../pagination/pagination';
 import { PrismaService } from '../prisma.service';
@@ -84,7 +85,10 @@ async function faultsOf(content: unknown): Promise<string[]> {
 /** Replaces a text in many profile data records of a user at once. */
 @Injectable()
 export class ReplaceTextService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly access: ProfileAccess,
+  ) {}
 
   /**
    * Every match in the records of the user, up to the limits of one
@@ -95,13 +99,14 @@ export class ReplaceTextService {
     dto: ReplaceQueryDto,
   ): Promise<ReplacePreviewResultDto> {
     const options = optionsOf(dto);
+    const scope = await this.access.editable(userId);
     const profiles: ReplacePreviewResultDto['profiles'] = [];
     let room: number = REPLACE_LIMITS.changes;
     let after: Cursor | undefined;
 
     for (;;) {
       const rows = await this.prisma.profileData.findMany({
-        where: { createdById: userId, ...afterCursor(after) },
+        where: { ...scope, ...afterCursor(after) },
         orderBy: LIST_ORDER,
         take: READ_BATCH,
         select: { id: true, title: true, updatedAt: true, content: true },
@@ -137,9 +142,10 @@ export class ReplaceTextService {
     dto: ReplaceTextDto,
   ): Promise<ReplaceResultDto> {
     const options = optionsOf(dto);
+    const scope = await this.access.editable(userId);
     const rows = await this.prisma.profileData.findMany({
       where: {
-        createdById: userId,
+        ...scope,
         id: { in: dto.profiles.map(({ id }) => id) },
       },
       select: { id: true, updatedAt: true, content: true },
@@ -189,7 +195,7 @@ export class ReplaceTextService {
         for (const { id, updatedAt, content } of updates) {
           // `updatedAt` again: the record may have changed since it was read.
           const { count } = await tx.profileData.updateMany({
-            where: { id, createdById: userId, updatedAt },
+            where: { ...scope, id, updatedAt },
             data: { content },
           });
           if (count === 0) throw stale();

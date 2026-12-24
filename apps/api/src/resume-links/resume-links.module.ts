@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ThrottlerModule } from '@nestjs/throttler';
+import { AccessModule } from '../access/access.module';
 import { EntitlementsModule } from '../entitlements/entitlements.module';
 import { PrintsModule } from '../prints/prints.module';
 import { UsersModule } from '../users/users.module';
@@ -26,6 +27,7 @@ export const PAGES_PER_MINUTE = 300;
 
 @Module({
   imports: [
+    AccessModule,
     EntitlementsModule,
     UsersModule,
     PrintsModule,

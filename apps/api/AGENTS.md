@@ -44,6 +44,9 @@ of emoji. A text that comes another way (a model, the name of a file) goes throu
 
 - `ProfileData.content` is JSON Resume v1.0.0; unknown fields get 400. The only additions are `work[].id`,
   `projects[].workId` and `work[].keywords`: do not add others.
+- Whose profiles a user may read and change is asked of `ProfileAccess` (`src/access`) only: every query of `ProfileData` for a
+  user takes its filter from there, in Prisma or in SQL. A new way to a profile gets a line in
+  `test/profile-access.e2e-spec.ts`, which tries each as its owner and as a stranger.
 - Every way to add a profile goes through `insert` of `ProfileDataService`, which checks the limit.
 - `PATCH` checks `updatedAt`, writes and returns in one statement: never read the record back separately. Keep the column
   at `TIMESTAMP(3)`, as it is compared exactly. A client that sends `content` must send `updatedAt`.

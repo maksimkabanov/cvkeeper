@@ -1,5 +1,6 @@
 import { ConflictException, HttpStatus, Injectable } from '@nestjs/common';
 import type { Account } from '@repo/common-auth';
+import { ProfileAccess } from '../access/profile-access';
 import { Entitlements } from '../entitlements/entitlements.service';
 import { ServiceLimitReachedException } from '../entitlements/limit-reached';
 import type { FlowLimit } from '../entitlements/plans';
@@ -72,6 +73,7 @@ export class TailorQueue extends JobQueue {
     prisma: PrismaService,
     private readonly users: UsersService,
     entitlements: Entitlements,
+    private readonly access: ProfileAccess,
   ) {
     super(prisma, entitlements, {
       type: TYPE,
@@ -111,7 +113,7 @@ export class TailorQueue extends JobQueue {
       async (tx) => {
         await this.users.lockActive(tx, userId);
         const profile = await tx.profileData.findFirst({
-          where: { id: profileId, createdById: userId },
+          where: { ...(await this.access.editable(userId)), id: profileId },
           select: { content: true, updatedAt: true },
         });
         if (!profile) return false;

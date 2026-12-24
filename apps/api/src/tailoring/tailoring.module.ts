@@ -1,5 +1,6 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { Module } from '@nestjs/common';
+import { AccessModule } from '../access/access.module';
 import { EntitlementsModule } from '../entitlements/entitlements.module';
 import { UsersModule } from '../users/users.module';
 import { ClaudeResumeTailor } from './claude-resume-tailor';
@@ -23,7 +24,7 @@ export function createResumeTailor(env: NodeJS.ProcessEnv): ResumeTailor {
 }
 
 @Module({
-  imports: [EntitlementsModule, UsersModule],
+  imports: [AccessModule, EntitlementsModule, UsersModule],
   controllers: [TailoringController],
   providers: [
     TailoringService,
