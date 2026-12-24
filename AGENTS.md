@@ -93,6 +93,12 @@ This repository (`cvkeeper`) is a Turborepo monorepo managed with `pnpm`.
   months in `dates.ts` of the profile editor, and the emails of `auth` (`MAIL_LANGUAGES`, `email-texts.ts`); then `pnpm api:generate`. `apps/web/AGENTS.md` and
   `apps/workplace/AGENTS.md` name the rest.
 
+### Accessibility
+
+- The interface is used from the keyboard and with a screen reader: `jsx-a11y` rules of ESLint and `accessibility.spec.ts`
+  of `apps/e2e` (axe, WCAG 2.2 AA) check a part of it. It must cost ordinary users nothing: do not change the look or a
+  habit of the product for a rule without asking the owner. The look of resumes is up to their templates.
+
 ### NestJS services and Prisma
 
 - `apps/api` and `apps/auth` are NestJS apps; module resolution MUST use `Node16` / `nodenext` with matching `module` settings in `tsconfig.json`.

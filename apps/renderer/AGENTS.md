@@ -62,6 +62,8 @@ What the owner hides (a phone, the references) must be cut from `data` by `api`:
 - The printed page has no network: it is opened at `http://print.invalid/` and every request is answered in-process
   (`print-requests.ts`): the document, font files from disk, nothing else. So resume data cannot make the server fetch
   a URL, and an https photo is left out of the PDF (the workplace stores photos as `data:` URLs). Keep it that way.
+- The PDF is tagged (`tagged: true`): headings, lists and links for screen readers. It adds about 55 KB and changes neither
+  the look nor the text a parser reads.
 - Chromium starts with `--font-render-hinting=none`: hinting on Linux changes the widths of characters, which moved
   paragraphs to another page than in the preview.
 - `Dockerfile` (built from the repository root) installs production dependencies and Playwright's Chromium with its
