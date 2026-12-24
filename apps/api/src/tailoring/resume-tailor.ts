@@ -1,0 +1,69 @@
+import type { ResumeLanguage } from '../resume-settings/resume-settings.dto';
+
+/** Why the texts of the user cannot be worked with. */
+export type TailoringProblem = 'NOT_A_VACANCY' | 'TOO_LONG' | 'REFUSED';
+
+export class TailoringError extends Error {
+  constructor(readonly problem: TailoringProblem) {
+    super(`Tailoring refused: ${problem}`);
+  }
+}
+
+export type TailoringInput = {
+  /** The JSON Resume document as it is stored. */
+  profile: unknown;
+  vacancy: string;
+  /** What the user asks for: emphasis, tone, length. May be "". */
+  wishes: string;
+  /** The language of the interface, for `reason` and `notes`. */
+  language: ResumeLanguage;
+};
+
+export type Requirement = {
+  id: string;
+  text: string;
+  kind: 'MUST' | 'NICE';
+  /** `HIDDEN`: the profile has it where a reader would not notice. */
+  status: 'SHOWN' | 'HIDDEN' | 'MISSING';
+  /** JSON Pointers into the profile; none when `MISSING`. */
+  evidence: string[];
+};
+
+/** An edit as the model writes it. */
+export type ProposedEdit = {
+  kind: 'REPLACE' | 'ADD_KEYWORD';
+  /** A JSON Pointer: the text to replace, or the list that gets the keyword. */
+  path: string;
+  /** The new text, or the keyword. */
+  text: string;
+  requirementIds: string[];
+  evidence: string[];
+  reason: string;
+};
+
+/** An edit that passed the checks. */
+export type Edit = ProposedEdit & {
+  /** The text it replaces; `null` for a keyword. */
+  before: string | null;
+};
+
+export type Vacancy = {
+  title: string;
+  company: string;
+  language: string;
+  requirements: Requirement[];
+};
+
+export type Tailoring = { vacancy: Vacancy; edits: Edit[]; notes: string[] };
+
+/**
+ * Suggests edits that bring out in a profile what a vacancy asks for.
+ * Abstract, so the provider of the model can be replaced.
+ */
+export abstract class ResumeTailor {
+  /** False when no model is set up: the feature is off. */
+  abstract readonly enabled: boolean;
+
+  /** Throws `TailoringError` when the texts of the user are to blame. */
+  abstract tailor(input: TailoringInput): Promise<Tailoring>;
+}
