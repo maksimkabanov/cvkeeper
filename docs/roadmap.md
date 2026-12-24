@@ -41,19 +41,25 @@ The numbers may change the order:
 - [3. Template presets](roadmap/03-template-presets.md)
 - [12. Payments](roadmap/12-payments.md). A lawyer reviews the privacy policy and the terms before anything is sold.
 
-### Later: companies
+### Companies: the first version
 
-Starts once individuals use the product and 2–3 outsourcing companies have confirmed what they need. The work goes into `main` in small PRs and stays switched off in production until it is ready
+Decided on 2026-12-24: companies start right after plans, which are done. The work goes into `main` in small PRs and
+stays switched off in production until it is ready
 (see [Companies are built in `main`, behind a flag](#companies-are-built-in-main-behind-a-flag)).
 
-| Item | Depends on |
-| ---- | ---------- |
-| [6. Employees and company accounts](roadmap/06-employees-and-company-accounts.md) | 29 |
-| [4. Job queue, file storage and Tasks screen](roadmap/04-job-queue-file-storage-and-tasks-screen.md) | 6 |
-| [5. Printing through the queue](roadmap/05-printing-through-the-queue.md) | 4, 6 |
-| [21. Anonymized company resumes](roadmap/21-anonymized-company-resumes.md) | 6 |
-| [11. Batch upload](roadmap/11-batch-upload.md), with the rest of [10. Reading a resume file](roadmap/10-reading-a-resume-file.md) | 4, 6 |
-| [7. Employee revisions](roadmap/07-employee-revisions.md) | 6 |
+| Order | Item | What of it |
+| ----- | ---- | ---------- |
+| 1 | [6. Employees and company accounts](roadmap/06-employees-and-company-accounts.md) | The access policy first, changing nothing for individuals; then the company, employees, invitations and managers |
+| 2 | [21. Anonymized company resumes](roadmap/21-anonymized-company-resumes.md) | All: one style, logo, nothing that names the person |
+| 3 | [7. Employee revisions](roadmap/07-employee-revisions.md) | All: a client never gets a change nobody approved |
+| 4 | [4. File storage](roadmap/04-job-queue-file-storage-and-tasks-screen.md) | Only the limit of space |
+| 5 | [33. Offers to clients](roadmap/33-offers-to-clients.md) | A page with several resumes, opened or downloaded together |
+| 6 | [34. Search by skills](roadmap/34-search-by-skills.md) | People for a project |
+| 7 | [11. Batch upload](roadmap/11-batch-upload.md) | The first resumes of a company; PDF and JSON |
+
+[Tailoring to a vacancy](roadmap/27-tailoring-to-a-vacancy.md) works for profiles of companies from item 6 on. After the first
+version: the Tasks screen (item 4), [5. Printing through the queue](roadmap/05-printing-through-the-queue.md) in batches, and
+DOCX files ([item 10](roadmap/10-reading-a-resume-file.md)).
 
 ### On request
 
@@ -116,7 +122,7 @@ Not planned yet; each needs its own decision before it gets a number.
   export to DOCX, sign-in with Google.
 - **Links to resumes**, when people ask: an expiry date, a count of views without IP addresses, a note on whom a link is
   for, a password, letting search engines in, an address of one's own.
-- **Companies:** search for people by skills and years of experience, reminders to update an old profile.
+- **Companies:** reminders to update an old profile.
 - **Verified company domain:** a company proves it owns a domain (for example with a DNS record) and may then claim
   emails of that domain already used by other accounts. To decide: what happens to the personal data in such an account,
   and how its holder is warned.
