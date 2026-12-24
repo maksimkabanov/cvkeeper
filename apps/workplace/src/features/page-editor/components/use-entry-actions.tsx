@@ -1,4 +1,5 @@
-import { useEffect } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
+import { flushSync } from "react-dom";
 import { Button, Group, Text } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { useResumeDocument } from "../../profile-data/components/resume-form";
@@ -6,35 +7,50 @@ import { useRemoveWork } from "../../profile-data/components/sections/use-remove
 import { useProfileT } from "../../profile-data/i18n";
 import { getAt } from "../../profile-data/model/document";
 import { projectsOf } from "../../profile-data/model/employer-projects";
-import { parsePath, pathKey, type Path } from "../../profile-data/model/types";
 import {
-  addEntry,
   isBlankEntry,
   moveEntry,
-  movedIndex,
-  pathWithout,
-  placeOf,
   removeEntry,
   restoreEntry,
   type EntryList,
 } from "../../profile-data/model/entries";
+import type { JsonResume } from "../../profile-data/model/types";
+import {
+  addFrom,
+  addOnPage,
+  closeAll,
+  editFrom,
+  editMark,
+  followed,
+  goBack,
+  type Editing,
+  type EditState,
+} from "../model/editing";
 import type { Box, Mark } from "../model/marks";
-
-/** The mark being edited, as it was when clicked. */
-export type Editing = Mark & {
-  /** A new entry: it goes away again when nothing is filled in. */
-  added?: boolean;
-};
 
 const REMOVED_NOTICE = "page-entry-removed";
 
-export type EntryActions = ReturnType<typeof useEntryActions>;
+/** What can be done with entries: from the page, or from the form open over it. */
+export type EntryActions = {
+  edit: (mark: Mark) => void;
+  add: (list: EntryList, box: Box, after?: number) => void;
+  move: (list: EntryList, index: number, by: number) => void;
+  remove: (list: EntryList, index: number) => void;
+};
+
+export type PageActions = EntryActions & {
+  /** The same from the open form: what they open leads back to it. */
+  inForm: EntryActions;
+  showAll: () => void;
+  back: (steps?: number) => void;
+  close: () => void;
+};
 
 /** Opens and closes what is edited on the page, and adds, moves and removes entries. */
 export function useEntryActions(
   editing: Editing | undefined,
   setEditing: (editing: Editing | undefined) => void,
-) {
+): PageActions {
   const { tr } = useProfileT();
   const { content, update } = useResumeDocument();
   const removeWork = useRemoveWork();
@@ -42,53 +58,46 @@ export function useEntryActions(
   // "Undo" is about this document: it goes when another one or the form takes its place
   useEffect(() => () => void notifications.hide(REMOVED_NOTICE), []);
 
-  /** The new entry that was left blank, if any. */
-  const added = editing?.added ? parsePath(editing.path) : undefined;
-  const addedPlace = added && placeOf(content, added);
-  const isLeftBlank =
-    addedPlace !== undefined && isBlankEntry(content, addedPlace.list, addedPlace.index);
-  const pathAfterLeaving = (path: Path) => (added && isLeftBlank ? pathWithout(path, added) : path);
+  const latest = useRef<EditState>({ content, editing });
+  useLayoutEffect(() => {
+    latest.current = { content, editing };
+  });
 
-  /** Edits another mark, or nothing. A new entry left blank is removed. */
-  const edit = (next: Editing | undefined) => {
-    if (addedPlace && isLeftBlank && next?.path !== editing?.path) {
-      const { list, index } = addedPlace;
-      // Asked again: a field may have put its last text into the document just now
-      update((doc) => (isBlankEntry(doc, list, index) ? removeEntry(doc, list, index) : doc));
-      if (next) return setEditing({ ...next, path: pathKey(pathAfterLeaving(parsePath(next.path))) });
+  /** What is open now. Fields finish what was typed when they lose the focus: a tag, a date. */
+  const current = (): EditState => {
+    const field = document.activeElement;
+    if (field instanceof HTMLElement && field.matches("input, textarea")) {
+      flushSync(() => field.blur());
     }
-    setEditing(next);
+    return latest.current;
   };
+  const run = (change: (state: EditState) => EditState) => {
+    const before = current();
+    const next = change(before);
+    if (next.content !== before.content) update(() => next.content);
+    setEditing(next.editing);
+  };
+  /** Changes the document; the open forms stay with their entries. */
+  const changeEntries = (change: (doc: JsonResume) => JsonResume) =>
+    run((state) => {
+      const next = change(state.content);
+      return { content: next, editing: followed(state.content, next, state.editing) };
+    });
 
-  /** Adds an entry after the one at `after`, else to the end, and edits it at `box` until the page shows it. */
-  const add = (list: EntryList, box: Box, after?: number) => {
-    const base =
-      addedPlace && isLeftBlank ? removeEntry(content, addedPlace.list, addedPlace.index) : content;
-    const place = after === undefined ? undefined : pathAfterLeaving([...list.path, after])[list.path.length];
-    const next = addEntry(base, list, typeof place === "number" ? place : undefined);
-    update(() => next.content);
-    setEditing({ ...box, path: pathKey([...list.path, next.index]), fields: [], added: true });
-  };
-
-  const move = (list: EntryList, index: number, by: number) => {
-    const to = movedIndex(content, list, index, by);
-    if (to === undefined) return;
-    update((doc) => moveEntry(doc, list, index, by));
-    // The form stays with its entry; that of a neighbour would show other data now
-    const path = pathKey([...list.path, index]);
-    setEditing(
-      editing?.path === path ? { ...editing, path: pathKey([...list.path, to]) } : undefined,
-    );
-  };
+  const move = (list: EntryList, index: number, by: number) =>
+    changeEntries((doc) => moveEntry(doc, list, index, by));
 
   const remove = (list: EntryList, index: number) => {
-    if (list.path[0] === "work" && projectsOf(content, content.work?.[index]?.id).length > 0) {
-      return removeWork(index, () => setEditing(undefined));
+    const { content: doc } = current();
+    if (list.path[0] === "work" && projectsOf(doc, doc.work?.[index]?.id).length > 0) {
+      return removeWork(index, (next) => {
+        const state = latest.current;
+        setEditing(followed(state.content, next, state.editing));
+      });
     }
-    const entry = getAt(content, [...list.path, index]);
-    const blank = isBlankEntry(content, list, index);
-    update((doc) => removeEntry(doc, list, index));
-    setEditing(undefined);
+    const entry = getAt(doc, [...list.path, index]);
+    const blank = isBlankEntry(doc, list, index);
+    changeEntries((now) => removeEntry(now, list, index));
     if (blank) return;
     notifications.hide(REMOVED_NOTICE);
     notifications.show({
@@ -102,7 +111,7 @@ export function useEntryActions(
             size="xs"
             onClick={() => {
               notifications.hide(REMOVED_NOTICE);
-              update((doc) => restoreEntry(doc, list, index, entry));
+              changeEntries((now) => restoreEntry(now, list, index, entry));
             }}
           >
             {tr("profileEditor.page.undo")}
@@ -112,5 +121,19 @@ export function useEntryActions(
     });
   };
 
-  return { edit, add, move, remove };
+  return {
+    edit: (mark) => run((state) => editMark(state, mark)),
+    add: (list, box, after) => run((state) => addOnPage(state, list, box, after)),
+    move,
+    remove,
+    inForm: {
+      edit: (mark) => run((state) => editFrom(state, mark)),
+      add: (list, box, after) => run((state) => addFrom(state, list, box, after)),
+      move,
+      remove,
+    },
+    showAll: () => run(({ content: doc, editing: open }) => ({ content: doc, editing: open && { ...open, all: true } })),
+    back: (steps) => run((state) => goBack(state, steps)),
+    close: () => run(closeAll),
+  };
 }

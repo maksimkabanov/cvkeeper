@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { Button, Group, Stack, Text } from "@mantine/core";
 import { TEXT_INPUTS } from "../../profile-data/components/first-input";
 import { useResumeDocument } from "../../profile-data/components/resume-form";
@@ -10,20 +10,29 @@ import type { EditTarget } from "../model/target";
 /** The fields of what was clicked on the page, made of the fields of the form. */
 export function TargetForm({
   target,
+  title,
+  back,
   buttons,
+  all,
+  onShowAll,
   addAnother,
   onDone,
 }: {
   target: EditTarget;
+  title: string;
+  /** Leads to the form this one was opened from. */
+  back?: ReactNode;
   /** What can be done with the entry as a whole. */
   buttons: ReactNode;
+  /** Every field is shown, not only what was clicked. */
+  all: boolean;
+  onShowAll: () => void;
   /** A button that goes on with the next entry. */
   addAnother?: ReactNode;
   onDone: () => void;
 }) {
   const { tr } = useProfileT();
   const { update } = useResumeDocument();
-  const [all, setAll] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const { item } = target;
 
@@ -45,9 +54,10 @@ export function TargetForm({
 
   return (
     <Stack gap="sm" ref={root}>
+      {back}
       <Group justify="space-between" gap="xs" wrap="nowrap">
-        <Text fw={600} size="sm">
-          {tr(`profileEditor.sections.${target.section}.title`)}
+        <Text fw={600} size="sm" className="min-w-0 wrap-anywhere">
+          {title}
         </Text>
         {buttons}
       </Group>
@@ -59,7 +69,7 @@ export function TargetForm({
       />
       <Group justify="space-between" gap="xs">
         {!all && target.fields.length < target.allFields.length ? (
-          <Button variant="subtle" color="gray" size="xs" onClick={() => setAll(true)}>
+          <Button variant="subtle" color="gray" size="xs" onClick={() => onShowAll()}>
             {tr("profileEditor.page.allFields")}
           </Button>
         ) : (

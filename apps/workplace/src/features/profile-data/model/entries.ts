@@ -32,17 +32,6 @@ export function entryPathOf(path: Path): Path {
   return path[1] === "profiles" && path.length > 2 ? path.slice(0, 3) : ["basics"];
 }
 
-/** Where a path leads after the entry at `removed` is gone from its list. */
-export function pathWithout(path: Path, removed: Path): Path {
-  const at = removed.length - 1;
-  const [index, gone] = [path[at], removed[at]];
-  const sameList = removed.slice(0, at).every((part, place) => part === path[place]);
-  if (!sameList || typeof index !== "number" || typeof gone !== "number" || index <= gone) {
-    return path;
-  }
-  return [...path.slice(0, at), index - 1, ...path.slice(at + 1)];
-}
-
 /** Splits the path of an entry, `work[2]`, into its list and its index. */
 export function placeOf(
   content: JsonResume,

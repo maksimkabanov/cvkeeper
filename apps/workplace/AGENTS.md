@@ -161,7 +161,10 @@ The mode "Page" of the profile editor (`features/page-editor`, `?view=page`), it
 - Nothing may need a hover to be added: "+" on the edge of an entry and the button under a section are for the mouse; on
   phones the form has "add another", and "Add a section" stands below the resume (`missingParts`) on every screen.
 - The toolbar has two rows on phones: scroll clear of it with `toolbarHeight()`, not a number.
-- A new entry that is left blank goes away when its form closes, and the paths after it move up (`pathWithout`). Most
-  templates do not show a blank entry, so its form stands at a place given by us until the page has it.
+- A form opened from another one leads back to it: `Editing.from` (`model/editing.ts`). What a form opens goes through
+  `actions.inForm`, what the page opens through `actions`. On phones "back" of the browser does the same (`useBackSteps`).
+- A new entry that is left blank goes away when its form closes. After any change of a list the open forms find their
+  entries again with `followed`, which knows an entry by being the same object: change a list without copying its entries.
+- Most templates do not show a blank entry, so its form stands at a place given by us until the page has it.
 - The small forms are made of the fields of the form (`ItemFields`). A new field of a section goes into its definition, and
   both modes have it.
