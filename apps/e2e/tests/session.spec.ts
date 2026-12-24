@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
+import { test } from "./test";
 import { createProfile, newAccount, signIn, signUp, type Account } from "./account";
 
 /** Signs up, starts a profile and loses the session with a name typed but not saved. */

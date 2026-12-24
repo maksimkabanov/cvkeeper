@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
+import { test } from "./test";
 import { createProfile, newAccount, signUp } from "./account";
 
 test("a profile is made, saved and downloaded as a PDF", async ({ page }) => {
