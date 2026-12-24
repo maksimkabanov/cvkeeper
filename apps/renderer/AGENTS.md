@@ -156,7 +156,7 @@ What the owner hides (a phone, the references) must be cut from `data` by `api`:
 
 ## Marks for editing
 
-The page of the profile editor (item 28 of `docs/roadmap.md`) lets the user click what they see, so with `editable` every
+The page of the profile editor (`apps/workplace/AGENTS.md`, Editing on the page) lets the user click what they see, so with `editable` every
 element says which data it shows:
 
 - `data-edit="work[0]"` is the path of a section, an entry or an item of a list; `data-edit-fields="startDate endDate"`

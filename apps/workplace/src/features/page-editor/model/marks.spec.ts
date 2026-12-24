@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { markAt, parseMarks, sameMark, type Mark } from "./marks";
+import { markAt, markNear, parseMarks, sameMark, type Mark } from "./marks";
 
 const mark = (path: string, top: number, height: number, fields: string[] = []): Mark => ({
   path,
@@ -59,5 +59,33 @@ describe("sameMark", () => {
     expect(sameMark(marks, mark("work[0]", 1150, 60))).toBe(parts[1]);
     expect(sameMark(marks, mark("work[0]", 0, 60, ["name"]))).toBe(marks[2]);
     expect(sameMark(marks, mark("work[1]", 0, 60))).toBeUndefined();
+  });
+});
+
+describe("markNear", () => {
+  const marks = [
+    mark("work[0]", 0, 200),
+    mark("work[0]", 10, 9, ["position"]),
+    mark("work[0]", 20, 8, ["startDate", "endDate"]),
+    mark("work[0]", 32, 60, ["summary"]),
+    mark("work[0].keywords[0]", 110, 8),
+    { ...mark("work[0].keywords[1]", 110, 8), left: 112 },
+  ];
+
+  it.each([
+    ["on a date", 50, 24, marks[2]],
+    ["between a position and a date, by the nearer one", 50, 19.8, marks[2]],
+    ["on the edge of the paragraph under a date", 50, 34, marks[2]],
+    ["inside of the paragraph", 50, 70, marks[3]],
+    ["under a tag", 50, 128, marks[4]],
+    ["beside a tag, by the nearer one", 111.5, 120, marks[5]],
+    ["on an empty place of the entry", 50, 170, marks[0]],
+    ["outside of everything", 400, 400, undefined],
+  ])("finds what a finger means %s", (_where, x, y, expected) => {
+    expect(markNear(marks, x, y)).toBe(expected);
+  });
+
+  it("leaves out what cannot be edited", () => {
+    expect(markNear(marks, 50, 24, ({ fields }) => !fields.includes("startDate"))).toBe(marks[1]);
   });
 });

@@ -60,6 +60,41 @@ export function markAt(
   return undefined;
 }
 
+/** What a finger hits for sure: a line of a page scaled down to a phone is about 8px high. */
+const FINGER = 36;
+
+/** How far outside of a box a point is; 0 inside. */
+const distanceTo = ({ left, top, width, height }: Box, x: number, y: number) =>
+  Math.hypot(Math.max(left - x, 0, x - left - width), Math.max(top - y, 0, y - top - height));
+
+/**
+ * The mark a finger means. One that is low, like a date or a tag, takes the taps just beside it too, also from a
+ * paragraph or an entry around it: these are large enough to be hit elsewhere.
+ */
+export function markNear(
+  marks: readonly Mark[],
+  x: number,
+  y: number,
+  accepts: (mark: Mark) => boolean = () => true,
+): Mark | undefined {
+  const exact = markAt(marks, x, y, accepts);
+  // A text or an item of a list, and not all of an entry
+  const isSmall = (mark: Mark) =>
+    mark.height < FINGER && (mark.fields.length > 0 || /\.\w+\[\d+\]$/.test(mark.path));
+  if (exact && isSmall(exact)) return exact;
+
+  let nearest: Mark | undefined;
+  let least = Infinity;
+  for (const mark of marks) {
+    if (!isSmall(mark)) continue;
+    const distance = distanceTo(mark, x, y);
+    if (distance <= (FINGER - mark.height) / 2 && distance < least && accepts(mark)) {
+      [nearest, least] = [mark, distance];
+    }
+  }
+  return nearest ?? exact;
+}
+
 /**
  * The same element after the page was laid out again: of the parts of one split
  * between pages, the one nearest to where it was.

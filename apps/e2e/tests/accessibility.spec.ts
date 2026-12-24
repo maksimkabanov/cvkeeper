@@ -45,6 +45,19 @@ test("the workplace has no barriers and is used from the keyboard", async ({ pag
   await page.getByLabel("Full name").fill("Ada Lovelace");
   expect.soft(await barriersOf(page), "the profile editor").toEqual([]);
 
+  // On the page itself: an entry is reached, changed and left without a mouse
+  await page.getByText("Page", { exact: true }).click();
+  const basics = page.getByRole("button", { name: "Edit: Basics" });
+  await basics.press("Enter");
+  const form = page.getByRole("dialog", { name: "Basics" });
+  await expect(form.getByLabel("Full name")).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press("Shift+Tab");
+  await expect(form.locator(":focus")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(basics).toBeFocused();
+  expect.soft(await barriersOf(page), "the page of the profile editor").toEqual([]);
+
   await page.getByRole("button", { name: "Print", exact: true }).click();
   const print = page.getByRole("dialog");
   await expect(print.locator("iframe").contentFrame().getByText("Ada Lovelace").first()).toBeVisible();
