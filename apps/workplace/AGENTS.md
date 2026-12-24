@@ -195,7 +195,7 @@ holds only what is easy to break without noticing; how a feature works is in the
 
 ## Links to resumes
 
-- `useResumeLinks` (`features/resume-links`) holds the links of the user, loaded once for the whole app. Call its `reload`
+- `useResumeLinks` (`features/resume-links`) holds the links of the user, in a company those of all managers, loaded once for the whole app. Call its `reload`
   after anything that closes links on the server, such as deleting a profile.
 - Neither a user stopped from sharing (403 with `SHARING_BLOCKED`) nor one at the limit of links is led to the offer of
   plans: no plan in it raises that limit.

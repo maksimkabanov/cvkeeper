@@ -16,6 +16,7 @@ import { COMPANY_PLANS, FREE_PLAN } from '../src/entitlements/plans';
 import type { Prisma } from '../src/generated/client';
 import { PrismaService } from '../src/prisma.service';
 import { RendererClient } from '../src/prints/renderer-client';
+import { LINKS_LIMIT_MAX } from '../src/resume-links/dto/resume-link.dto';
 import { UsersService } from '../src/users/users.service';
 
 const COMPANY = '/api/company';
@@ -554,6 +555,95 @@ describe('companies (e2e)', () => {
           .send('post', PROFILES, { ...data, employeeId })
           .expect(400);
       }
+    });
+  });
+
+  describe('links to its profiles', () => {
+    const LINKS = '/api/resume-links';
+    type Link = { id: string; mine: boolean; opens: boolean };
+    const newLink = async () => {
+      const owner = await newOwner();
+      const manager = await newColleague(owner.organizationId, true);
+      const profile = await owner.addProfile().expect(201);
+      const profileDataId = (profile.body as { id: string }).id;
+      const { body } = await manager
+        .send('post', LINKS, { profileDataId, templateId: 'classic' })
+        .expect(201);
+      return { owner, manager, id: (body as Link).id };
+    };
+    type Person = Awaited<ReturnType<typeof newPerson>>;
+    const linksOf = async (person: Person) =>
+      ((await person.send('get', LINKS).expect(200)).body as { items: Link[] })
+        .items;
+
+    it('are seen, changed and closed by every manager', async () => {
+      const { owner, manager, id } = await newLink();
+      expect(await linksOf(manager)).toMatchObject([
+        { id, mine: true, opens: true },
+      ]);
+      expect(await linksOf(owner)).toMatchObject([
+        { id, mine: false, opens: true },
+      ]);
+
+      const path = `${LINKS}/${id}`;
+      const anonymous = { anonymous: true };
+      await owner.send('patch', path, anonymous).expect(200);
+      await users.setSharingBlocked(manager.userId, true);
+      expect(await linksOf(owner)).toMatchObject([
+        { ...anonymous, opens: false },
+      ]);
+      // Else they would go on sharing by a link of somebody else
+      await users.setSharingBlocked(owner.userId, true);
+      const { body } = await owner
+        .send('patch', path, { hidden: [] })
+        .expect(403);
+      expect(body).toMatchObject({ code: 'SHARING_BLOCKED' });
+      await owner.send('delete', path).expect(204);
+      expect(await linksOf(manager)).toEqual([]);
+    });
+
+    it('hide what each of two managers hides at once', async () => {
+      const { owner, manager, id } = await newLink();
+      const path = `${LINKS}/${id}`;
+      await owner.send('patch', path, { hidden: ['phone'] }).expect(200);
+
+      await Promise.all([
+        owner.send('patch', path, { hide: ['email'] }).expect(200),
+        manager.send('patch', path, { hide: ['photo'] }).expect(200),
+        manager.send('patch', path, { show: ['phone'] }).expect(200),
+      ]);
+
+      const [{ hidden }] = (await linksOf(owner)) as unknown as {
+        hidden: string[];
+      }[];
+      expect(hidden.sort()).toEqual(['email', 'photo']);
+    });
+
+    it('come in one answer, however many a plan allows', async () => {
+      const most = Math.max(
+        ...Object.values(COMPANY_PLANS).map(({ links }) => links),
+      );
+      expect(LINKS_LIMIT_MAX).toBeGreaterThanOrEqual(most);
+      const { owner } = await newLink();
+      const all = `${LINKS}?limit=${LINKS_LIMIT_MAX}`;
+      await owner.send('get', all).expect(200);
+    });
+
+    it('are out of reach for everybody else, also who made them', async () => {
+      const { owner, manager, id } = await newLink();
+      const { userId } = manager;
+      await prisma.organizationManager.delete({ where: { userId } });
+      const colleague = await newColleague(owner.organizationId, false);
+
+      const strangers = [manager, colleague, await newOwner()];
+      for (const person of [...strangers, await newPerson()]) {
+        expect(await linksOf(person)).toEqual([]);
+        const path = `${LINKS}/${id}`;
+        await person.send('patch', path, { hidden: [] }).expect(404);
+        await person.send('patch', path, { anonymous: true }).expect(404);
+        await person.send('delete', path).expect(404);
+      }
+      expect(await linksOf(owner)).toHaveLength(1);
     });
   });
 

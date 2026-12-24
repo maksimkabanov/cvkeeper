@@ -12,7 +12,6 @@ import { LinkAccess, Prisma } from '../generated/client';
 import {
   afterCursor,
   LIST_ORDER,
-  PageQueryDto,
   pageArgs,
   toPage,
 } from '../pagination/pagination';
@@ -24,6 +23,7 @@ import {
   CreateResumeLinkDto,
   ResumeLinkDto,
   ResumeLinkPageDto,
+  ResumeLinksQueryDto,
   UpdateResumeLinkDto,
 } from './dto/resume-link.dto';
 import { HIDDEN_BY_DEFAULT, type HideablePart } from './hidden-parts';
@@ -47,12 +47,14 @@ const SHOWN = {
   profileDataId: true,
   createdAt: true,
   updatedAt: true,
+  createdById: true,
+  createdBy: { select: { sharingBlockedAt: true } },
   profileData: { select: { title: true } },
 } satisfies Prisma.ResumeLinkSelect;
 
 type ShownLink = Prisma.ResumeLinkGetPayload<{ select: typeof SHOWN }>;
 
-/** The links of a user to their resumes. Readers go through `SharedResumesService`. */
+/** The links of a user, or a whole company, to resumes. Readers go through `SharedResumesService`. */
 @Injectable()
 export class ResumeLinksService {
   constructor(
@@ -102,7 +104,7 @@ export class ResumeLinksService {
       });
     });
     try {
-      return toDto(await making);
+      return toDto(await making, userId);
     } catch (error) {
       // The profile was deleted between the check and the insert
       if (
@@ -115,16 +117,16 @@ export class ResumeLinksService {
     }
   }
 
-  /** A page of the user's links, the latest change first. */
+  /** A page of the links the user answers for, the latest change first. */
   async findPage(
     account: Account,
-    query: PageQueryDto,
+    query: ResumeLinksQueryDto,
   ): Promise<ResumeLinkPageDto> {
     const { userId } = account;
     const { limit, take, after } = pageArgs(query);
     const { items, nextCursor } = toPage(
       await this.prisma.resumeLink.findMany({
-        where: { createdById: userId, ...afterCursor(after) },
+        where: { ...(await this.access.links(userId)), ...afterCursor(after) },
         orderBy: LIST_ORDER,
         take,
         select: SHOWN,
@@ -132,47 +134,60 @@ export class ResumeLinksService {
       limit,
     );
     return {
-      items: items.map(toDto),
+      items: items.map((link) => toDto(link, userId)),
       nextCursor,
       blocked: await this.users.isSharingBlocked(account),
     };
   }
 
-  /** Changes who reads the resume and how it looks. */
+  /**
+   * Changes who reads the resume and how it looks. Who is stopped from sharing
+   * changes only links of their own, which open for nobody.
+   */
   async update(
     id: string,
-    userId: string,
+    account: Account,
     dto: UpdateResumeLinkDto,
   ): Promise<ResumeLinkDto> {
-    const { access, hidden, anonymous, alias, templateId, settings } = dto;
+    const { userId } = account;
+    const { access, anonymous, alias, templateId, settings } = dto;
     if (templateId !== undefined) await this.assertTemplate(templateId);
-    const [link] = await this.prisma.resumeLink.updateManyAndReturn({
-      where: {
-        id,
-        createdById: userId,
-        ...(anonymous && { profileData: { organizationId: { not: null } } }),
-      },
-      data: {
-        access,
-        hidden,
-        anonymous,
-        alias,
-        templateId,
-        ...(settings !== undefined && { settings: settingsToJson(settings) }),
-      },
-      select: SHOWN,
+    return this.prisma.$transaction(async (tx) => {
+      // Another manager may change it now: what each hides must add up
+      await tx.$queryRaw`SELECT 1 FROM "ResumeLink" WHERE "id" = ${id} FOR NO KEY UPDATE`;
+      const link = await tx.resumeLink.findFirst({
+        where: { ...(await this.access.links(userId, tx)), id },
+        select: {
+          hidden: true,
+          createdById: true,
+          profileData: { select: { organizationId: true } },
+        },
+      });
+      if (!link) throw notFound(id);
+      if (link.createdById !== userId) {
+        await this.users.assertMayShare(tx, account);
+      }
+      if (anonymous && !link.profileData.organizationId) throw notOfCompany();
+      const changed = await tx.resumeLink.update({
+        where: { id },
+        data: {
+          access,
+          hidden: hiddenAfter(link.hidden, dto),
+          anonymous,
+          alias,
+          templateId,
+          ...(settings !== undefined && { settings: settingsToJson(settings) }),
+        },
+        select: SHOWN,
+      });
+      return toDto(changed, userId);
     });
-    if (link) return toDto(link);
-    const mine = anonymous && { id, createdById: userId };
-    throw mine && (await this.prisma.resumeLink.count({ where: mine }))
-      ? notOfCompany()
-      : notFound(id);
   }
 
   /** Closes a link. Its address never works again. */
   async remove(id: string, userId: string): Promise<void> {
     const { count } = await this.prisma.resumeLink.deleteMany({
-      where: { id, createdById: userId },
+      where: { ...(await this.access.links(userId)), id },
     });
     if (count === 0) throw notFound(id);
   }
@@ -197,20 +212,31 @@ export class ResumeLinksService {
   }
 }
 
+/** The hidden parts after a change; undefined when it is not about them. */
+function hiddenAfter(
+  now: string[],
+  { hidden, hide = [], show = [] }: UpdateResumeLinkDto,
+): string[] | undefined {
+  if (!hidden && hide.length === 0 && show.length === 0) return undefined;
+  const after = new Set<string>([...(hidden ?? now), ...hide]);
+  for (const part of show) after.delete(part);
+  return [...after];
+}
+
 const notOfCompany = () =>
   new BadRequestException('Only a company sends anonymous resumes');
 
 const notFound = (id: string) =>
   new NotFoundException(`Resume link with ID ${id} not found`);
 
-function toDto({
-  profileData,
-  settings,
-  hidden,
-  ...link
-}: ShownLink): ResumeLinkDto {
+function toDto(
+  { profileData, settings, hidden, createdById, createdBy, ...link }: ShownLink,
+  userId: string,
+): ResumeLinkDto {
   return {
     ...link,
+    mine: createdById === userId,
+    opens: createdBy.sharingBlockedAt === null,
     hidden: hidden as HideablePart[],
     settings: settings as ResumeSettingsDto,
     profileDataTitle: profileData.title,

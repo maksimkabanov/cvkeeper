@@ -1,11 +1,26 @@
 import { ApiError, ResumeLinksService } from "@repo/api-client";
 import type { JsonResume } from "../profile-data/model/types";
 
-/** The user's links, all on one page: there are at most a few. */
-export const resumeLinks = () => ResumeLinksService.resumeLinksControllerFindPage();
+/** More than any plan allows, so all come in one answer: pages could miss a link that a colleague changes meanwhile. */
+const ALL = 500;
 
-export type ResumeLink = Awaited<ReturnType<typeof resumeLinks>>["items"][number];
-/** The user's links; `blocked` when an admin stopped the user from sharing. */
+export type ResumeLink = Awaited<
+  ReturnType<typeof ResumeLinksService.resumeLinksControllerFindPage>
+>["items"][number];
+
+/** All links the user answers for: a few of a person, up to hundreds of a company. */
+export async function resumeLinks(): Promise<Links> {
+  const { items, blocked } = await ResumeLinksService.resumeLinksControllerFindPage(undefined, ALL);
+  return { items, blocked };
+}
+
+/** A change of the hidden parts that leaves alone what a colleague has just hidden or shown. */
+export const hiddenChange = (before: HideablePart[], after: HideablePart[]) => ({
+  hide: after.filter((part) => !before.includes(part)),
+  show: before.filter((part) => !after.includes(part)),
+});
+
+/** The links the user answers for; `blocked` when an admin stopped the user from sharing. */
 export type Links = { items: ResumeLink[]; blocked: boolean };
 export type HideablePart = ResumeLink["hidden"][number];
 
@@ -32,9 +47,10 @@ export function withoutHidden({ basics, references, ...rest }: JsonResume, hidde
   };
 }
 
-/** The links that show a profile to readers: none when the user is stopped from sharing. */
-export const openLinksOf = ({ items, blocked }: Links, profileId: string) =>
-  blocked ? [] : items.filter((link) => link.profileDataId === profileId);
+/** The links that show a profile to readers, also those of colleagues: not those of somebody stopped from sharing. */
+export const openLinksOf = ({ items }: Pick<Links, "items">, profileId: string) =>
+  // An api of the previous release does not say: then ask rather once too often
+  items.filter((link) => link.opens !== false && link.profileDataId === profileId);
 
 /** Why the api makes no link: an admin stopped the user from sharing, or they have as many as they may. */
 export function shareProblemOf(error: unknown): "blocked" | { limit: number } | undefined {
