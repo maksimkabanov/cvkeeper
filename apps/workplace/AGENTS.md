@@ -126,8 +126,8 @@ holds only what is easy to break without noticing; how a feature works is in the
   the API rejects repeated ids and links to nothing.
 - Import never rejects a file for its values: `model/repair.ts` fixes or leaves them out and reports every change. Names
   other tools give to a field go into `ALIASES` (`model/aliases.ts`).
-- `heic-to`, `components/json-editor.tsx` and `model/json-edit.ts` are large: import them only dynamically (types aside),
-  or they land in the main bundle.
+- `heic-to/csp` (never plain `heic-to`, which needs `unsafe-eval`), `components/json-editor.tsx` and `model/json-edit.ts`
+  are large: import them only dynamically (types aside), or they land in the main bundle.
 
 ## Templates, resumes and printing
 
@@ -142,6 +142,8 @@ holds only what is easy to break without noticing; how a feature works is in the
 - On narrow screens the print dialog starts with the pages. The template and settings are behind `LookButton`, always in
   sight at the bottom, and open in `LookDrawer` over the lower half: put nothing more above the pages. The page editor
   uses the same drawer.
+- The preview iframe loads `public/preview-frame.html` and is sent the document once: with `srcDoc` it would inherit the
+  Content-Security-Policy of the app, and a second time might give the resume to a site whose link was followed.
 - The preview iframe has `sandbox="allow-scripts"` only, and a new `key` for every document, or "back" breaks. The next
   document is laid out behind the shown one, transparent but as tall: browsers put off the work of a frame out of view.
 
