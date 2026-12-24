@@ -195,6 +195,11 @@ services:
     restart: unless-stopped
     # Reaps the processes Chromium leaves behind.
     init: true
+    # Lets the old container finish its prints: api waits 45 s for one (PRINT_TIMEOUT_MS of its renderer client)
+    stop_grace_period: 50s
+    # Three of the largest resumes at once fit in 1 GB. Without a limit a runaway page takes the memory of the whole
+    # server, and the kernel may then stop Postgres instead of Chromium.
+    mem_limit: 1536m
     environment:
       - JWT_PUBLIC_KEY=${JWT_PUBLIC_KEY:?JWT_PUBLIC_KEY is required}
       # The secret with which api asks renderer for PDFs

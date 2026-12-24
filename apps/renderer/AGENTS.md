@@ -70,6 +70,11 @@ What the owner hides (a phone, the references) must be cut from `data` by `api`:
   system libraries (Debian, not Alpine) and runs as `node` on port 3004; run it with `init: true` / `--init` so
   Chromium's child processes are reaped. It builds with `pnpm --filter "renderer..."`, not turbo: the root `turbo.json`
   names `@repo/api-client`, which the pruned repository lacks.
+- Whatever waits for Chromium stays under the timeout of `PrintService.printHtml`: a hung one does not even open a page. When
+  it does not close a page in 5 s either, `PrintBrowser.discard` gives it up and the next print starts another.
+- On a deploy the renderer finishes its prints and only then closes Chromium (`onApplicationShutdown`; Playwright's own
+  signal handlers are off, as they close it at once). `stop_grace_period` in `deploy/docker-compose.yml` must stay above
+  `PRINT_TIMEOUT_MS` of the renderer client of `api`.
 - At most 2 prints run at once and 16 wait (`Limiter`); more get a 503, as does a print that takes over 20 s. This only
   protects the memory: turns among users and limits of a user are up to the queue of `api`.
 - The generated API client reads binary answers as text, so the workplace asks for the PDF with axios
