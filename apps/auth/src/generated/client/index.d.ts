@@ -22,6 +22,13 @@ export type PrismaPromise<T> = $Public.PrismaPromise<T>
  */
 export type User = $Result.DefaultSelection<Prisma.$UserPayload>
 /**
+ * Model UnconfirmedAccounts
+ * Accounts deleted because nobody confirmed their email, by the day they were
+ * made: the admin sees how many sign-ups stop there (see src/admin/steps).
+ * Only totals.
+ */
+export type UnconfirmedAccounts = $Result.DefaultSelection<Prisma.$UnconfirmedAccountsPayload>
+/**
  * Model RefreshToken
  * 
  */
@@ -248,6 +255,16 @@ export class PrismaClient<
     * ```
     */
   get user(): Prisma.UserDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.unconfirmedAccounts`: Exposes CRUD operations for the **UnconfirmedAccounts** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more UnconfirmedAccounts
+    * const unconfirmedAccounts = await prisma.unconfirmedAccounts.findMany()
+    * ```
+    */
+  get unconfirmedAccounts(): Prisma.UnconfirmedAccountsDelegate<ExtArgs, ClientOptions>;
 
   /**
    * `prisma.refreshToken`: Exposes CRUD operations for the **RefreshToken** model.
@@ -766,6 +783,7 @@ export namespace Prisma {
 
   export const ModelName: {
     User: 'User',
+    UnconfirmedAccounts: 'UnconfirmedAccounts',
     RefreshToken: 'RefreshToken',
     EmailCode: 'EmailCode',
     AccountDeletion: 'AccountDeletion',
@@ -788,7 +806,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "refreshToken" | "emailCode" | "accountDeletion" | "accountPlan" | "accountPlansOrder" | "planRequest" | "feedback"
+      modelProps: "user" | "unconfirmedAccounts" | "refreshToken" | "emailCode" | "accountDeletion" | "accountPlan" | "accountPlansOrder" | "planRequest" | "feedback"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -863,6 +881,80 @@ export namespace Prisma {
           count: {
             args: Prisma.UserCountArgs<ExtArgs>
             result: $Utils.Optional<UserCountAggregateOutputType> | number
+          }
+        }
+      }
+      UnconfirmedAccounts: {
+        payload: Prisma.$UnconfirmedAccountsPayload<ExtArgs>
+        fields: Prisma.UnconfirmedAccountsFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.UnconfirmedAccountsFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UnconfirmedAccountsPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.UnconfirmedAccountsFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UnconfirmedAccountsPayload>
+          }
+          findFirst: {
+            args: Prisma.UnconfirmedAccountsFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UnconfirmedAccountsPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.UnconfirmedAccountsFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UnconfirmedAccountsPayload>
+          }
+          findMany: {
+            args: Prisma.UnconfirmedAccountsFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UnconfirmedAccountsPayload>[]
+          }
+          create: {
+            args: Prisma.UnconfirmedAccountsCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UnconfirmedAccountsPayload>
+          }
+          createMany: {
+            args: Prisma.UnconfirmedAccountsCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.UnconfirmedAccountsCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UnconfirmedAccountsPayload>[]
+          }
+          delete: {
+            args: Prisma.UnconfirmedAccountsDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UnconfirmedAccountsPayload>
+          }
+          update: {
+            args: Prisma.UnconfirmedAccountsUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UnconfirmedAccountsPayload>
+          }
+          deleteMany: {
+            args: Prisma.UnconfirmedAccountsDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.UnconfirmedAccountsUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.UnconfirmedAccountsUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UnconfirmedAccountsPayload>[]
+          }
+          upsert: {
+            args: Prisma.UnconfirmedAccountsUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UnconfirmedAccountsPayload>
+          }
+          aggregate: {
+            args: Prisma.UnconfirmedAccountsAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateUnconfirmedAccounts>
+          }
+          groupBy: {
+            args: Prisma.UnconfirmedAccountsGroupByArgs<ExtArgs>
+            result: $Utils.Optional<UnconfirmedAccountsGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.UnconfirmedAccountsCountArgs<ExtArgs>
+            result: $Utils.Optional<UnconfirmedAccountsCountAggregateOutputType> | number
           }
         }
       }
@@ -1508,6 +1600,7 @@ export namespace Prisma {
   }
   export type GlobalOmitConfig = {
     user?: UserOmit
+    unconfirmedAccounts?: UnconfirmedAccountsOmit
     refreshToken?: RefreshTokenOmit
     emailCode?: EmailCodeOmit
     accountDeletion?: AccountDeletionOmit
@@ -2725,6 +2818,1004 @@ export namespace Prisma {
      * Omit specific fields from the User
      */
     omit?: UserOmit<ExtArgs> | null
+  }
+
+
+  /**
+   * Model UnconfirmedAccounts
+   */
+
+  export type AggregateUnconfirmedAccounts = {
+    _count: UnconfirmedAccountsCountAggregateOutputType | null
+    _avg: UnconfirmedAccountsAvgAggregateOutputType | null
+    _sum: UnconfirmedAccountsSumAggregateOutputType | null
+    _min: UnconfirmedAccountsMinAggregateOutputType | null
+    _max: UnconfirmedAccountsMaxAggregateOutputType | null
+  }
+
+  export type UnconfirmedAccountsAvgAggregateOutputType = {
+    count: number | null
+  }
+
+  export type UnconfirmedAccountsSumAggregateOutputType = {
+    count: number | null
+  }
+
+  export type UnconfirmedAccountsMinAggregateOutputType = {
+    day: Date | null
+    count: number | null
+  }
+
+  export type UnconfirmedAccountsMaxAggregateOutputType = {
+    day: Date | null
+    count: number | null
+  }
+
+  export type UnconfirmedAccountsCountAggregateOutputType = {
+    day: number
+    count: number
+    _all: number
+  }
+
+
+  export type UnconfirmedAccountsAvgAggregateInputType = {
+    count?: true
+  }
+
+  export type UnconfirmedAccountsSumAggregateInputType = {
+    count?: true
+  }
+
+  export type UnconfirmedAccountsMinAggregateInputType = {
+    day?: true
+    count?: true
+  }
+
+  export type UnconfirmedAccountsMaxAggregateInputType = {
+    day?: true
+    count?: true
+  }
+
+  export type UnconfirmedAccountsCountAggregateInputType = {
+    day?: true
+    count?: true
+    _all?: true
+  }
+
+  export type UnconfirmedAccountsAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which UnconfirmedAccounts to aggregate.
+     */
+    where?: UnconfirmedAccountsWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of UnconfirmedAccounts to fetch.
+     */
+    orderBy?: UnconfirmedAccountsOrderByWithRelationInput | UnconfirmedAccountsOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: UnconfirmedAccountsWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` UnconfirmedAccounts from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` UnconfirmedAccounts.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned UnconfirmedAccounts
+    **/
+    _count?: true | UnconfirmedAccountsCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: UnconfirmedAccountsAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: UnconfirmedAccountsSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: UnconfirmedAccountsMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: UnconfirmedAccountsMaxAggregateInputType
+  }
+
+  export type GetUnconfirmedAccountsAggregateType<T extends UnconfirmedAccountsAggregateArgs> = {
+        [P in keyof T & keyof AggregateUnconfirmedAccounts]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateUnconfirmedAccounts[P]>
+      : GetScalarType<T[P], AggregateUnconfirmedAccounts[P]>
+  }
+
+
+
+
+  export type UnconfirmedAccountsGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: UnconfirmedAccountsWhereInput
+    orderBy?: UnconfirmedAccountsOrderByWithAggregationInput | UnconfirmedAccountsOrderByWithAggregationInput[]
+    by: UnconfirmedAccountsScalarFieldEnum[] | UnconfirmedAccountsScalarFieldEnum
+    having?: UnconfirmedAccountsScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: UnconfirmedAccountsCountAggregateInputType | true
+    _avg?: UnconfirmedAccountsAvgAggregateInputType
+    _sum?: UnconfirmedAccountsSumAggregateInputType
+    _min?: UnconfirmedAccountsMinAggregateInputType
+    _max?: UnconfirmedAccountsMaxAggregateInputType
+  }
+
+  export type UnconfirmedAccountsGroupByOutputType = {
+    day: Date
+    count: number
+    _count: UnconfirmedAccountsCountAggregateOutputType | null
+    _avg: UnconfirmedAccountsAvgAggregateOutputType | null
+    _sum: UnconfirmedAccountsSumAggregateOutputType | null
+    _min: UnconfirmedAccountsMinAggregateOutputType | null
+    _max: UnconfirmedAccountsMaxAggregateOutputType | null
+  }
+
+  type GetUnconfirmedAccountsGroupByPayload<T extends UnconfirmedAccountsGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<UnconfirmedAccountsGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof UnconfirmedAccountsGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], UnconfirmedAccountsGroupByOutputType[P]>
+            : GetScalarType<T[P], UnconfirmedAccountsGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type UnconfirmedAccountsSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    day?: boolean
+    count?: boolean
+  }, ExtArgs["result"]["unconfirmedAccounts"]>
+
+  export type UnconfirmedAccountsSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    day?: boolean
+    count?: boolean
+  }, ExtArgs["result"]["unconfirmedAccounts"]>
+
+  export type UnconfirmedAccountsSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    day?: boolean
+    count?: boolean
+  }, ExtArgs["result"]["unconfirmedAccounts"]>
+
+  export type UnconfirmedAccountsSelectScalar = {
+    day?: boolean
+    count?: boolean
+  }
+
+  export type UnconfirmedAccountsOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"day" | "count", ExtArgs["result"]["unconfirmedAccounts"]>
+
+  export type $UnconfirmedAccountsPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "UnconfirmedAccounts"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      /**
+       * In UTC.
+       */
+      day: Date
+      count: number
+    }, ExtArgs["result"]["unconfirmedAccounts"]>
+    composites: {}
+  }
+
+  type UnconfirmedAccountsGetPayload<S extends boolean | null | undefined | UnconfirmedAccountsDefaultArgs> = $Result.GetResult<Prisma.$UnconfirmedAccountsPayload, S>
+
+  type UnconfirmedAccountsCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<UnconfirmedAccountsFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: UnconfirmedAccountsCountAggregateInputType | true
+    }
+
+  export interface UnconfirmedAccountsDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['UnconfirmedAccounts'], meta: { name: 'UnconfirmedAccounts' } }
+    /**
+     * Find zero or one UnconfirmedAccounts that matches the filter.
+     * @param {UnconfirmedAccountsFindUniqueArgs} args - Arguments to find a UnconfirmedAccounts
+     * @example
+     * // Get one UnconfirmedAccounts
+     * const unconfirmedAccounts = await prisma.unconfirmedAccounts.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends UnconfirmedAccountsFindUniqueArgs>(args: SelectSubset<T, UnconfirmedAccountsFindUniqueArgs<ExtArgs>>): Prisma__UnconfirmedAccountsClient<$Result.GetResult<Prisma.$UnconfirmedAccountsPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one UnconfirmedAccounts that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {UnconfirmedAccountsFindUniqueOrThrowArgs} args - Arguments to find a UnconfirmedAccounts
+     * @example
+     * // Get one UnconfirmedAccounts
+     * const unconfirmedAccounts = await prisma.unconfirmedAccounts.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends UnconfirmedAccountsFindUniqueOrThrowArgs>(args: SelectSubset<T, UnconfirmedAccountsFindUniqueOrThrowArgs<ExtArgs>>): Prisma__UnconfirmedAccountsClient<$Result.GetResult<Prisma.$UnconfirmedAccountsPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first UnconfirmedAccounts that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {UnconfirmedAccountsFindFirstArgs} args - Arguments to find a UnconfirmedAccounts
+     * @example
+     * // Get one UnconfirmedAccounts
+     * const unconfirmedAccounts = await prisma.unconfirmedAccounts.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends UnconfirmedAccountsFindFirstArgs>(args?: SelectSubset<T, UnconfirmedAccountsFindFirstArgs<ExtArgs>>): Prisma__UnconfirmedAccountsClient<$Result.GetResult<Prisma.$UnconfirmedAccountsPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first UnconfirmedAccounts that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {UnconfirmedAccountsFindFirstOrThrowArgs} args - Arguments to find a UnconfirmedAccounts
+     * @example
+     * // Get one UnconfirmedAccounts
+     * const unconfirmedAccounts = await prisma.unconfirmedAccounts.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends UnconfirmedAccountsFindFirstOrThrowArgs>(args?: SelectSubset<T, UnconfirmedAccountsFindFirstOrThrowArgs<ExtArgs>>): Prisma__UnconfirmedAccountsClient<$Result.GetResult<Prisma.$UnconfirmedAccountsPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more UnconfirmedAccounts that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {UnconfirmedAccountsFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all UnconfirmedAccounts
+     * const unconfirmedAccounts = await prisma.unconfirmedAccounts.findMany()
+     * 
+     * // Get first 10 UnconfirmedAccounts
+     * const unconfirmedAccounts = await prisma.unconfirmedAccounts.findMany({ take: 10 })
+     * 
+     * // Only select the `day`
+     * const unconfirmedAccountsWithDayOnly = await prisma.unconfirmedAccounts.findMany({ select: { day: true } })
+     * 
+     */
+    findMany<T extends UnconfirmedAccountsFindManyArgs>(args?: SelectSubset<T, UnconfirmedAccountsFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$UnconfirmedAccountsPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a UnconfirmedAccounts.
+     * @param {UnconfirmedAccountsCreateArgs} args - Arguments to create a UnconfirmedAccounts.
+     * @example
+     * // Create one UnconfirmedAccounts
+     * const UnconfirmedAccounts = await prisma.unconfirmedAccounts.create({
+     *   data: {
+     *     // ... data to create a UnconfirmedAccounts
+     *   }
+     * })
+     * 
+     */
+    create<T extends UnconfirmedAccountsCreateArgs>(args: SelectSubset<T, UnconfirmedAccountsCreateArgs<ExtArgs>>): Prisma__UnconfirmedAccountsClient<$Result.GetResult<Prisma.$UnconfirmedAccountsPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many UnconfirmedAccounts.
+     * @param {UnconfirmedAccountsCreateManyArgs} args - Arguments to create many UnconfirmedAccounts.
+     * @example
+     * // Create many UnconfirmedAccounts
+     * const unconfirmedAccounts = await prisma.unconfirmedAccounts.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends UnconfirmedAccountsCreateManyArgs>(args?: SelectSubset<T, UnconfirmedAccountsCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many UnconfirmedAccounts and returns the data saved in the database.
+     * @param {UnconfirmedAccountsCreateManyAndReturnArgs} args - Arguments to create many UnconfirmedAccounts.
+     * @example
+     * // Create many UnconfirmedAccounts
+     * const unconfirmedAccounts = await prisma.unconfirmedAccounts.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many UnconfirmedAccounts and only return the `day`
+     * const unconfirmedAccountsWithDayOnly = await prisma.unconfirmedAccounts.createManyAndReturn({
+     *   select: { day: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends UnconfirmedAccountsCreateManyAndReturnArgs>(args?: SelectSubset<T, UnconfirmedAccountsCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$UnconfirmedAccountsPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a UnconfirmedAccounts.
+     * @param {UnconfirmedAccountsDeleteArgs} args - Arguments to delete one UnconfirmedAccounts.
+     * @example
+     * // Delete one UnconfirmedAccounts
+     * const UnconfirmedAccounts = await prisma.unconfirmedAccounts.delete({
+     *   where: {
+     *     // ... filter to delete one UnconfirmedAccounts
+     *   }
+     * })
+     * 
+     */
+    delete<T extends UnconfirmedAccountsDeleteArgs>(args: SelectSubset<T, UnconfirmedAccountsDeleteArgs<ExtArgs>>): Prisma__UnconfirmedAccountsClient<$Result.GetResult<Prisma.$UnconfirmedAccountsPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one UnconfirmedAccounts.
+     * @param {UnconfirmedAccountsUpdateArgs} args - Arguments to update one UnconfirmedAccounts.
+     * @example
+     * // Update one UnconfirmedAccounts
+     * const unconfirmedAccounts = await prisma.unconfirmedAccounts.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends UnconfirmedAccountsUpdateArgs>(args: SelectSubset<T, UnconfirmedAccountsUpdateArgs<ExtArgs>>): Prisma__UnconfirmedAccountsClient<$Result.GetResult<Prisma.$UnconfirmedAccountsPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more UnconfirmedAccounts.
+     * @param {UnconfirmedAccountsDeleteManyArgs} args - Arguments to filter UnconfirmedAccounts to delete.
+     * @example
+     * // Delete a few UnconfirmedAccounts
+     * const { count } = await prisma.unconfirmedAccounts.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends UnconfirmedAccountsDeleteManyArgs>(args?: SelectSubset<T, UnconfirmedAccountsDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more UnconfirmedAccounts.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {UnconfirmedAccountsUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many UnconfirmedAccounts
+     * const unconfirmedAccounts = await prisma.unconfirmedAccounts.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends UnconfirmedAccountsUpdateManyArgs>(args: SelectSubset<T, UnconfirmedAccountsUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more UnconfirmedAccounts and returns the data updated in the database.
+     * @param {UnconfirmedAccountsUpdateManyAndReturnArgs} args - Arguments to update many UnconfirmedAccounts.
+     * @example
+     * // Update many UnconfirmedAccounts
+     * const unconfirmedAccounts = await prisma.unconfirmedAccounts.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more UnconfirmedAccounts and only return the `day`
+     * const unconfirmedAccountsWithDayOnly = await prisma.unconfirmedAccounts.updateManyAndReturn({
+     *   select: { day: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends UnconfirmedAccountsUpdateManyAndReturnArgs>(args: SelectSubset<T, UnconfirmedAccountsUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$UnconfirmedAccountsPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one UnconfirmedAccounts.
+     * @param {UnconfirmedAccountsUpsertArgs} args - Arguments to update or create a UnconfirmedAccounts.
+     * @example
+     * // Update or create a UnconfirmedAccounts
+     * const unconfirmedAccounts = await prisma.unconfirmedAccounts.upsert({
+     *   create: {
+     *     // ... data to create a UnconfirmedAccounts
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the UnconfirmedAccounts we want to update
+     *   }
+     * })
+     */
+    upsert<T extends UnconfirmedAccountsUpsertArgs>(args: SelectSubset<T, UnconfirmedAccountsUpsertArgs<ExtArgs>>): Prisma__UnconfirmedAccountsClient<$Result.GetResult<Prisma.$UnconfirmedAccountsPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of UnconfirmedAccounts.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {UnconfirmedAccountsCountArgs} args - Arguments to filter UnconfirmedAccounts to count.
+     * @example
+     * // Count the number of UnconfirmedAccounts
+     * const count = await prisma.unconfirmedAccounts.count({
+     *   where: {
+     *     // ... the filter for the UnconfirmedAccounts we want to count
+     *   }
+     * })
+    **/
+    count<T extends UnconfirmedAccountsCountArgs>(
+      args?: Subset<T, UnconfirmedAccountsCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], UnconfirmedAccountsCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a UnconfirmedAccounts.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {UnconfirmedAccountsAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends UnconfirmedAccountsAggregateArgs>(args: Subset<T, UnconfirmedAccountsAggregateArgs>): Prisma.PrismaPromise<GetUnconfirmedAccountsAggregateType<T>>
+
+    /**
+     * Group by UnconfirmedAccounts.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {UnconfirmedAccountsGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends UnconfirmedAccountsGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: UnconfirmedAccountsGroupByArgs['orderBy'] }
+        : { orderBy?: UnconfirmedAccountsGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, UnconfirmedAccountsGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetUnconfirmedAccountsGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the UnconfirmedAccounts model
+   */
+  readonly fields: UnconfirmedAccountsFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for UnconfirmedAccounts.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__UnconfirmedAccountsClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the UnconfirmedAccounts model
+   */
+  interface UnconfirmedAccountsFieldRefs {
+    readonly day: FieldRef<"UnconfirmedAccounts", 'DateTime'>
+    readonly count: FieldRef<"UnconfirmedAccounts", 'Int'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * UnconfirmedAccounts findUnique
+   */
+  export type UnconfirmedAccountsFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UnconfirmedAccounts
+     */
+    select?: UnconfirmedAccountsSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UnconfirmedAccounts
+     */
+    omit?: UnconfirmedAccountsOmit<ExtArgs> | null
+    /**
+     * Filter, which UnconfirmedAccounts to fetch.
+     */
+    where: UnconfirmedAccountsWhereUniqueInput
+  }
+
+  /**
+   * UnconfirmedAccounts findUniqueOrThrow
+   */
+  export type UnconfirmedAccountsFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UnconfirmedAccounts
+     */
+    select?: UnconfirmedAccountsSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UnconfirmedAccounts
+     */
+    omit?: UnconfirmedAccountsOmit<ExtArgs> | null
+    /**
+     * Filter, which UnconfirmedAccounts to fetch.
+     */
+    where: UnconfirmedAccountsWhereUniqueInput
+  }
+
+  /**
+   * UnconfirmedAccounts findFirst
+   */
+  export type UnconfirmedAccountsFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UnconfirmedAccounts
+     */
+    select?: UnconfirmedAccountsSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UnconfirmedAccounts
+     */
+    omit?: UnconfirmedAccountsOmit<ExtArgs> | null
+    /**
+     * Filter, which UnconfirmedAccounts to fetch.
+     */
+    where?: UnconfirmedAccountsWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of UnconfirmedAccounts to fetch.
+     */
+    orderBy?: UnconfirmedAccountsOrderByWithRelationInput | UnconfirmedAccountsOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for UnconfirmedAccounts.
+     */
+    cursor?: UnconfirmedAccountsWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` UnconfirmedAccounts from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` UnconfirmedAccounts.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of UnconfirmedAccounts.
+     */
+    distinct?: UnconfirmedAccountsScalarFieldEnum | UnconfirmedAccountsScalarFieldEnum[]
+  }
+
+  /**
+   * UnconfirmedAccounts findFirstOrThrow
+   */
+  export type UnconfirmedAccountsFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UnconfirmedAccounts
+     */
+    select?: UnconfirmedAccountsSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UnconfirmedAccounts
+     */
+    omit?: UnconfirmedAccountsOmit<ExtArgs> | null
+    /**
+     * Filter, which UnconfirmedAccounts to fetch.
+     */
+    where?: UnconfirmedAccountsWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of UnconfirmedAccounts to fetch.
+     */
+    orderBy?: UnconfirmedAccountsOrderByWithRelationInput | UnconfirmedAccountsOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for UnconfirmedAccounts.
+     */
+    cursor?: UnconfirmedAccountsWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` UnconfirmedAccounts from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` UnconfirmedAccounts.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of UnconfirmedAccounts.
+     */
+    distinct?: UnconfirmedAccountsScalarFieldEnum | UnconfirmedAccountsScalarFieldEnum[]
+  }
+
+  /**
+   * UnconfirmedAccounts findMany
+   */
+  export type UnconfirmedAccountsFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UnconfirmedAccounts
+     */
+    select?: UnconfirmedAccountsSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UnconfirmedAccounts
+     */
+    omit?: UnconfirmedAccountsOmit<ExtArgs> | null
+    /**
+     * Filter, which UnconfirmedAccounts to fetch.
+     */
+    where?: UnconfirmedAccountsWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of UnconfirmedAccounts to fetch.
+     */
+    orderBy?: UnconfirmedAccountsOrderByWithRelationInput | UnconfirmedAccountsOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing UnconfirmedAccounts.
+     */
+    cursor?: UnconfirmedAccountsWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` UnconfirmedAccounts from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` UnconfirmedAccounts.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of UnconfirmedAccounts.
+     */
+    distinct?: UnconfirmedAccountsScalarFieldEnum | UnconfirmedAccountsScalarFieldEnum[]
+  }
+
+  /**
+   * UnconfirmedAccounts create
+   */
+  export type UnconfirmedAccountsCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UnconfirmedAccounts
+     */
+    select?: UnconfirmedAccountsSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UnconfirmedAccounts
+     */
+    omit?: UnconfirmedAccountsOmit<ExtArgs> | null
+    /**
+     * The data needed to create a UnconfirmedAccounts.
+     */
+    data: XOR<UnconfirmedAccountsCreateInput, UnconfirmedAccountsUncheckedCreateInput>
+  }
+
+  /**
+   * UnconfirmedAccounts createMany
+   */
+  export type UnconfirmedAccountsCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many UnconfirmedAccounts.
+     */
+    data: UnconfirmedAccountsCreateManyInput | UnconfirmedAccountsCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * UnconfirmedAccounts createManyAndReturn
+   */
+  export type UnconfirmedAccountsCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UnconfirmedAccounts
+     */
+    select?: UnconfirmedAccountsSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the UnconfirmedAccounts
+     */
+    omit?: UnconfirmedAccountsOmit<ExtArgs> | null
+    /**
+     * The data used to create many UnconfirmedAccounts.
+     */
+    data: UnconfirmedAccountsCreateManyInput | UnconfirmedAccountsCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * UnconfirmedAccounts update
+   */
+  export type UnconfirmedAccountsUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UnconfirmedAccounts
+     */
+    select?: UnconfirmedAccountsSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UnconfirmedAccounts
+     */
+    omit?: UnconfirmedAccountsOmit<ExtArgs> | null
+    /**
+     * The data needed to update a UnconfirmedAccounts.
+     */
+    data: XOR<UnconfirmedAccountsUpdateInput, UnconfirmedAccountsUncheckedUpdateInput>
+    /**
+     * Choose, which UnconfirmedAccounts to update.
+     */
+    where: UnconfirmedAccountsWhereUniqueInput
+  }
+
+  /**
+   * UnconfirmedAccounts updateMany
+   */
+  export type UnconfirmedAccountsUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update UnconfirmedAccounts.
+     */
+    data: XOR<UnconfirmedAccountsUpdateManyMutationInput, UnconfirmedAccountsUncheckedUpdateManyInput>
+    /**
+     * Filter which UnconfirmedAccounts to update
+     */
+    where?: UnconfirmedAccountsWhereInput
+    /**
+     * Limit how many UnconfirmedAccounts to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * UnconfirmedAccounts updateManyAndReturn
+   */
+  export type UnconfirmedAccountsUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UnconfirmedAccounts
+     */
+    select?: UnconfirmedAccountsSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the UnconfirmedAccounts
+     */
+    omit?: UnconfirmedAccountsOmit<ExtArgs> | null
+    /**
+     * The data used to update UnconfirmedAccounts.
+     */
+    data: XOR<UnconfirmedAccountsUpdateManyMutationInput, UnconfirmedAccountsUncheckedUpdateManyInput>
+    /**
+     * Filter which UnconfirmedAccounts to update
+     */
+    where?: UnconfirmedAccountsWhereInput
+    /**
+     * Limit how many UnconfirmedAccounts to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * UnconfirmedAccounts upsert
+   */
+  export type UnconfirmedAccountsUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UnconfirmedAccounts
+     */
+    select?: UnconfirmedAccountsSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UnconfirmedAccounts
+     */
+    omit?: UnconfirmedAccountsOmit<ExtArgs> | null
+    /**
+     * The filter to search for the UnconfirmedAccounts to update in case it exists.
+     */
+    where: UnconfirmedAccountsWhereUniqueInput
+    /**
+     * In case the UnconfirmedAccounts found by the `where` argument doesn't exist, create a new UnconfirmedAccounts with this data.
+     */
+    create: XOR<UnconfirmedAccountsCreateInput, UnconfirmedAccountsUncheckedCreateInput>
+    /**
+     * In case the UnconfirmedAccounts was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<UnconfirmedAccountsUpdateInput, UnconfirmedAccountsUncheckedUpdateInput>
+  }
+
+  /**
+   * UnconfirmedAccounts delete
+   */
+  export type UnconfirmedAccountsDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UnconfirmedAccounts
+     */
+    select?: UnconfirmedAccountsSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UnconfirmedAccounts
+     */
+    omit?: UnconfirmedAccountsOmit<ExtArgs> | null
+    /**
+     * Filter which UnconfirmedAccounts to delete.
+     */
+    where: UnconfirmedAccountsWhereUniqueInput
+  }
+
+  /**
+   * UnconfirmedAccounts deleteMany
+   */
+  export type UnconfirmedAccountsDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which UnconfirmedAccounts to delete
+     */
+    where?: UnconfirmedAccountsWhereInput
+    /**
+     * Limit how many UnconfirmedAccounts to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * UnconfirmedAccounts without action
+   */
+  export type UnconfirmedAccountsDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UnconfirmedAccounts
+     */
+    select?: UnconfirmedAccountsSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UnconfirmedAccounts
+     */
+    omit?: UnconfirmedAccountsOmit<ExtArgs> | null
   }
 
 
@@ -10010,6 +11101,14 @@ export namespace Prisma {
   export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
 
 
+  export const UnconfirmedAccountsScalarFieldEnum: {
+    day: 'day',
+    count: 'count'
+  };
+
+  export type UnconfirmedAccountsScalarFieldEnum = (typeof UnconfirmedAccountsScalarFieldEnum)[keyof typeof UnconfirmedAccountsScalarFieldEnum]
+
+
   export const RefreshTokenScalarFieldEnum: {
     id: 'id',
     tokenHash: 'tokenHash',
@@ -10166,13 +11265,6 @@ export namespace Prisma {
 
 
   /**
-   * Reference to a field of type 'Boolean'
-   */
-  export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
-    
-
-
-  /**
    * Reference to a field of type 'Int'
    */
   export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int'>
@@ -10183,6 +11275,13 @@ export namespace Prisma {
    * Reference to a field of type 'Int[]'
    */
   export type ListIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int[]'>
+    
+
+
+  /**
+   * Reference to a field of type 'Boolean'
+   */
+  export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
     
 
 
@@ -10335,6 +11434,45 @@ export namespace Prisma {
     sharingBlockedAt?: DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
     createdAt?: DateTimeWithAggregatesFilter<"User"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"User"> | Date | string
+  }
+
+  export type UnconfirmedAccountsWhereInput = {
+    AND?: UnconfirmedAccountsWhereInput | UnconfirmedAccountsWhereInput[]
+    OR?: UnconfirmedAccountsWhereInput[]
+    NOT?: UnconfirmedAccountsWhereInput | UnconfirmedAccountsWhereInput[]
+    day?: DateTimeFilter<"UnconfirmedAccounts"> | Date | string
+    count?: IntFilter<"UnconfirmedAccounts"> | number
+  }
+
+  export type UnconfirmedAccountsOrderByWithRelationInput = {
+    day?: SortOrder
+    count?: SortOrder
+  }
+
+  export type UnconfirmedAccountsWhereUniqueInput = Prisma.AtLeast<{
+    day?: Date | string
+    AND?: UnconfirmedAccountsWhereInput | UnconfirmedAccountsWhereInput[]
+    OR?: UnconfirmedAccountsWhereInput[]
+    NOT?: UnconfirmedAccountsWhereInput | UnconfirmedAccountsWhereInput[]
+    count?: IntFilter<"UnconfirmedAccounts"> | number
+  }, "day">
+
+  export type UnconfirmedAccountsOrderByWithAggregationInput = {
+    day?: SortOrder
+    count?: SortOrder
+    _count?: UnconfirmedAccountsCountOrderByAggregateInput
+    _avg?: UnconfirmedAccountsAvgOrderByAggregateInput
+    _max?: UnconfirmedAccountsMaxOrderByAggregateInput
+    _min?: UnconfirmedAccountsMinOrderByAggregateInput
+    _sum?: UnconfirmedAccountsSumOrderByAggregateInput
+  }
+
+  export type UnconfirmedAccountsScalarWhereWithAggregatesInput = {
+    AND?: UnconfirmedAccountsScalarWhereWithAggregatesInput | UnconfirmedAccountsScalarWhereWithAggregatesInput[]
+    OR?: UnconfirmedAccountsScalarWhereWithAggregatesInput[]
+    NOT?: UnconfirmedAccountsScalarWhereWithAggregatesInput | UnconfirmedAccountsScalarWhereWithAggregatesInput[]
+    day?: DateTimeWithAggregatesFilter<"UnconfirmedAccounts"> | Date | string
+    count?: IntWithAggregatesFilter<"UnconfirmedAccounts"> | number
   }
 
   export type RefreshTokenWhereInput = {
@@ -10854,6 +11992,41 @@ export namespace Prisma {
     sharingBlockedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type UnconfirmedAccountsCreateInput = {
+    day: Date | string
+    count?: number
+  }
+
+  export type UnconfirmedAccountsUncheckedCreateInput = {
+    day: Date | string
+    count?: number
+  }
+
+  export type UnconfirmedAccountsUpdateInput = {
+    day?: DateTimeFieldUpdateOperationsInput | Date | string
+    count?: IntFieldUpdateOperationsInput | number
+  }
+
+  export type UnconfirmedAccountsUncheckedUpdateInput = {
+    day?: DateTimeFieldUpdateOperationsInput | Date | string
+    count?: IntFieldUpdateOperationsInput | number
+  }
+
+  export type UnconfirmedAccountsCreateManyInput = {
+    day: Date | string
+    count?: number
+  }
+
+  export type UnconfirmedAccountsUpdateManyMutationInput = {
+    day?: DateTimeFieldUpdateOperationsInput | Date | string
+    count?: IntFieldUpdateOperationsInput | number
+  }
+
+  export type UnconfirmedAccountsUncheckedUpdateManyInput = {
+    day?: DateTimeFieldUpdateOperationsInput | Date | string
+    count?: IntFieldUpdateOperationsInput | number
   }
 
   export type RefreshTokenCreateInput = {
@@ -11483,6 +12656,56 @@ export namespace Prisma {
     _max?: NestedDateTimeFilter<$PrismaModel>
   }
 
+  export type IntFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel>
+    in?: number[] | ListIntFieldRefInput<$PrismaModel>
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel>
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntFilter<$PrismaModel> | number
+  }
+
+  export type UnconfirmedAccountsCountOrderByAggregateInput = {
+    day?: SortOrder
+    count?: SortOrder
+  }
+
+  export type UnconfirmedAccountsAvgOrderByAggregateInput = {
+    count?: SortOrder
+  }
+
+  export type UnconfirmedAccountsMaxOrderByAggregateInput = {
+    day?: SortOrder
+    count?: SortOrder
+  }
+
+  export type UnconfirmedAccountsMinOrderByAggregateInput = {
+    day?: SortOrder
+    count?: SortOrder
+  }
+
+  export type UnconfirmedAccountsSumOrderByAggregateInput = {
+    count?: SortOrder
+  }
+
+  export type IntWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel>
+    in?: number[] | ListIntFieldRefInput<$PrismaModel>
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel>
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntWithAggregatesFilter<$PrismaModel> | number
+    _count?: NestedIntFilter<$PrismaModel>
+    _avg?: NestedFloatFilter<$PrismaModel>
+    _sum?: NestedIntFilter<$PrismaModel>
+    _min?: NestedIntFilter<$PrismaModel>
+    _max?: NestedIntFilter<$PrismaModel>
+  }
+
   export type BoolFilter<$PrismaModel = never> = {
     equals?: boolean | BooleanFieldRefInput<$PrismaModel>
     not?: NestedBoolFilter<$PrismaModel> | boolean
@@ -11524,17 +12747,6 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedBoolFilter<$PrismaModel>
     _max?: NestedBoolFilter<$PrismaModel>
-  }
-
-  export type IntFilter<$PrismaModel = never> = {
-    equals?: number | IntFieldRefInput<$PrismaModel>
-    in?: number[] | ListIntFieldRefInput<$PrismaModel>
-    notIn?: number[] | ListIntFieldRefInput<$PrismaModel>
-    lt?: number | IntFieldRefInput<$PrismaModel>
-    lte?: number | IntFieldRefInput<$PrismaModel>
-    gt?: number | IntFieldRefInput<$PrismaModel>
-    gte?: number | IntFieldRefInput<$PrismaModel>
-    not?: NestedIntFilter<$PrismaModel> | number
   }
 
   export type EmailCodeCountOrderByAggregateInput = {
@@ -11582,22 +12794,6 @@ export namespace Prisma {
 
   export type EmailCodeSumOrderByAggregateInput = {
     attempts?: SortOrder
-  }
-
-  export type IntWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: number | IntFieldRefInput<$PrismaModel>
-    in?: number[] | ListIntFieldRefInput<$PrismaModel>
-    notIn?: number[] | ListIntFieldRefInput<$PrismaModel>
-    lt?: number | IntFieldRefInput<$PrismaModel>
-    lte?: number | IntFieldRefInput<$PrismaModel>
-    gt?: number | IntFieldRefInput<$PrismaModel>
-    gte?: number | IntFieldRefInput<$PrismaModel>
-    not?: NestedIntWithAggregatesFilter<$PrismaModel> | number
-    _count?: NestedIntFilter<$PrismaModel>
-    _avg?: NestedFloatFilter<$PrismaModel>
-    _sum?: NestedIntFilter<$PrismaModel>
-    _min?: NestedIntFilter<$PrismaModel>
-    _max?: NestedIntFilter<$PrismaModel>
   }
 
   export type AccountDeletionCountOrderByAggregateInput = {
@@ -11817,16 +13013,16 @@ export namespace Prisma {
     set?: Date | string
   }
 
-  export type BoolFieldUpdateOperationsInput = {
-    set?: boolean
-  }
-
   export type IntFieldUpdateOperationsInput = {
     set?: number
     increment?: number
     decrement?: number
     multiply?: number
     divide?: number
+  }
+
+  export type BoolFieldUpdateOperationsInput = {
+    set?: boolean
   }
 
   export type EnumPlanCodeFieldUpdateOperationsInput = {
@@ -11992,19 +13188,6 @@ export namespace Prisma {
     _max?: NestedDateTimeFilter<$PrismaModel>
   }
 
-  export type NestedBoolFilter<$PrismaModel = never> = {
-    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
-    not?: NestedBoolFilter<$PrismaModel> | boolean
-  }
-
-  export type NestedBoolWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
-    not?: NestedBoolWithAggregatesFilter<$PrismaModel> | boolean
-    _count?: NestedIntFilter<$PrismaModel>
-    _min?: NestedBoolFilter<$PrismaModel>
-    _max?: NestedBoolFilter<$PrismaModel>
-  }
-
   export type NestedIntWithAggregatesFilter<$PrismaModel = never> = {
     equals?: number | IntFieldRefInput<$PrismaModel>
     in?: number[] | ListIntFieldRefInput<$PrismaModel>
@@ -12030,6 +13213,19 @@ export namespace Prisma {
     gt?: number | FloatFieldRefInput<$PrismaModel>
     gte?: number | FloatFieldRefInput<$PrismaModel>
     not?: NestedFloatFilter<$PrismaModel> | number
+  }
+
+  export type NestedBoolFilter<$PrismaModel = never> = {
+    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
+    not?: NestedBoolFilter<$PrismaModel> | boolean
+  }
+
+  export type NestedBoolWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
+    not?: NestedBoolWithAggregatesFilter<$PrismaModel> | boolean
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedBoolFilter<$PrismaModel>
+    _max?: NestedBoolFilter<$PrismaModel>
   }
 
   export type NestedEnumPlanCodeFilter<$PrismaModel = never> = {

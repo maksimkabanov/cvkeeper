@@ -658,6 +658,45 @@
         ]
       }
     },
+    "/api/auth/admin/steps": {
+      "get": {
+        "description": "Visits of the site, then the accounts made in a period and how many of them took each step since. Only totals.",
+        "operationId": "AdminController_stepsPage",
+        "parameters": [
+          {
+            "name": "by",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "day",
+                "week"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StepsDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The account is not an admin"
+          }
+        },
+        "summary": "How far people get, by day or week",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
     "/api/auth/admin/users": {
       "get": {
         "operationId": "AdminController_users",
@@ -1593,6 +1632,99 @@
           "metric",
           "limit",
           "availableAt"
+        ]
+      },
+      "StepsRowDto": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "description": "First day of the period, in UTC"
+          },
+          "visits": {
+            "type": "number",
+            "nullable": true,
+            "description": "Visits of the site, not people; null: not counted yet then"
+          },
+          "signUpForms": {
+            "type": "number",
+            "nullable": true,
+            "description": "Openings of the sign-up form; null: not counted yet then"
+          },
+          "accounts": {
+            "type": "number",
+            "description": "Accounts made, deleted ones too"
+          },
+          "confirmed": {
+            "type": "number",
+            "description": "Of them: the email is confirmed"
+          },
+          "profiles": {
+            "type": "number",
+            "description": "Of them: has a profile now"
+          },
+          "imports": {
+            "type": "number",
+            "description": "Of them: imported a file"
+          },
+          "prints": {
+            "type": "number",
+            "description": "Of them: made a PDF"
+          },
+          "returned": {
+            "type": "number",
+            "nullable": true,
+            "description": "Of them: known to have come back a week after the sign-up or later; null: a week has not passed for all"
+          }
+        },
+        "required": [
+          "from",
+          "visits",
+          "signUpForms",
+          "accounts",
+          "confirmed",
+          "profiles",
+          "imports",
+          "prints",
+          "returned"
+        ]
+      },
+      "StepsSourceDto": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string"
+          },
+          "visits": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "source",
+          "visits"
+        ]
+      },
+      "StepsDto": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "description": "Newest first",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StepsRowDto"
+            }
+          },
+          "sources": {
+            "description": "Where the visits of all rows came from, most first",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StepsSourceDto"
+            }
+          }
+        },
+        "required": [
+          "rows",
+          "sources"
         ]
       },
       "AccountPlanDto": {

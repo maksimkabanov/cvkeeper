@@ -7,6 +7,76 @@ import { OpenAPI } from '../core/OpenAPI';
 import { request as __request } from '../core/request';
 export class AdminService {
     /**
+     * How far people get, by day or week
+     * Visits of the site, then the accounts made in a period and how many of them took each step since. Only totals.
+     * @param by
+     * @returns any
+     * @throws ApiError
+     */
+    public static adminControllerStepsPage(
+        by: 'day' | 'week',
+    ): CancelablePromise<{
+        /**
+         * Newest first
+         */
+        rows: Array<{
+            /**
+             * First day of the period, in UTC
+             */
+            from: string;
+            /**
+             * Visits of the site, not people; null: not counted yet then
+             */
+            visits: number | null;
+            /**
+             * Openings of the sign-up form; null: not counted yet then
+             */
+            signUpForms: number | null;
+            /**
+             * Accounts made, deleted ones too
+             */
+            accounts: number;
+            /**
+             * Of them: the email is confirmed
+             */
+            confirmed: number;
+            /**
+             * Of them: has a profile now
+             */
+            profiles: number;
+            /**
+             * Of them: imported a file
+             */
+            imports: number;
+            /**
+             * Of them: made a PDF
+             */
+            prints: number;
+            /**
+             * Of them: known to have come back a week after the sign-up or later; null: a week has not passed for all
+             */
+            returned: number | null;
+        }>;
+        /**
+         * Where the visits of all rows came from, most first
+         */
+        sources: Array<{
+            source: string;
+            visits: number;
+        }>;
+    }> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/auth/admin/steps',
+            query: {
+                'by': by,
+            },
+            errors: {
+                403: `The account is not an admin`,
+            },
+        });
+    }
+    /**
      * Accounts for the admin, newest first, with search
      * @param limit Most items to return
      * @param cursor `nextCursor` of the previous page; omit for the first page
