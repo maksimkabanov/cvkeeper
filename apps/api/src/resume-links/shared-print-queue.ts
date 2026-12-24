@@ -80,7 +80,7 @@ export class SharedPrintQueue extends JobQueue {
     await this.prisma.$transaction(
       async (tx) => {
         // Also makes readers who come together wait for each other
-        await this.users.lockActive(tx, ownerId);
+        await this.users.lockActive(tx, ownerId, { evenStopped: true });
         // Before its jobs, as closing the link locks them in this order too
         await this.links.lockVersion(tx, link);
         const job = await tx.job.findUnique({

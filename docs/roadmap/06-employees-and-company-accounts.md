@@ -3,11 +3,11 @@
 **Done:** the access policy, and in `api` a company an individual can make, with its owner, shared profiles and shared limits
 (`apps/api/AGENTS.md`, Companies); the account page makes and renames it. The workplace has a page for the employees
 and shows whose resume a profile is: the name leads in the lists, which are filtered and grouped by it, and it is chosen for a
-new profile and in the editor. **Next:** invitations with accounts of the company in `auth`, a plan given to a company (an invitation to a plan of a person is of no use to one).
+new profile and in the editor. `auth` knows accounts of a company: the owner stops and deletes them, and they go with the
+account of the owner. **Next:** invitations that make such accounts, managers, a plan given to a company (an invitation to a plan of a person is of no use to one).
 
 Before a company gets a second person:
 
-- deleting an owner must also delete the other accounts of the company;
 - managers must see and close each other's links to a profile, and be warned of their readers before a change: today a user
   gets only the links they made.
 

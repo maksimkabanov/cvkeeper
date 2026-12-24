@@ -28,9 +28,9 @@ export class InternalApiService {
 
   constructor(private readonly jwtService: JwtService) {}
 
-  /** Has the api delete what the route holds of `subject`, see `request`. */
-  delete(path: string, about: Order): Promise<void> {
-    return this.order('DELETE', path, about);
+  /** Has the api delete what the route holds of `subject`, see `put`. */
+  delete(path: string, about: Order, claims?: object): Promise<void> {
+    return this.order('DELETE', path, about, claims);
   }
 
   /**

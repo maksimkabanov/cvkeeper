@@ -10,6 +10,7 @@ import {
 import * as bcrypt from 'bcrypt';
 
 import {
+  AccountDeactivatedDto,
   CodeSentDto,
   EmailNotVerifiedDto,
   LoginDto,
@@ -17,6 +18,7 @@ import {
   RegisterResult,
   VerifyEmailDto,
 } from '../dto/auth.dto';
+import { assertNotDeactivated } from '../company/company-account';
 import {
   EmailCodePurpose,
   EmailCodeService,
@@ -166,7 +168,15 @@ export class SignInService {
       throw new UnauthorizedException('Invalid email or password');
     }
 
-    // Checked only after the password, so it reveals nothing to strangers.
+    // Both checked only after the password, so they reveal nothing to strangers
+    if (user.deactivatedAt) {
+      const body: AccountDeactivatedDto = {
+        statusCode: HttpStatus.FORBIDDEN,
+        message: 'The company has deactivated the account',
+        code: 'ACCOUNT_DEACTIVATED',
+      };
+      throw new ForbiddenException(body);
+    }
     // A fresh code goes out, so the client can show the code form at once.
     if (!user.emailVerified) {
       await this.codeMail.assertCodesLeftToday();
@@ -192,11 +202,13 @@ export class SignInService {
   async me(userId: string): Promise<CurrentAccount> {
     const user = await findActiveUser(this.prisma, userId);
     if (!user) throw new NotFoundException('User not found');
+    assertNotDeactivated(user);
 
     return {
       ...cleanUser(user),
       // Nothing at all for the others, so their answer does not hint at it
       ...(user.role === Role.ADMIN && { admin: true as const }),
+      ...(user.companyId && { ofCompany: true as const }),
     };
   }
 }

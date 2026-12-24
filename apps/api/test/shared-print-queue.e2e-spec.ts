@@ -129,6 +129,19 @@ describe('the PDFs of shared resumes (e2e)', () => {
     });
   });
 
+  it('prints for the readers of an owner whom the company stopped', async () => {
+    const { code } = await share();
+    await prisma.user.update({
+      where: { id: owner },
+      data: { deactivatedAt: new Date() },
+    });
+
+    await glance(code);
+    await work();
+
+    expect(await text(code)).toContain('Jane');
+  });
+
   it('prints one at a time in both containers', async () => {
     const links = [await share(), await share()];
     for (const { code } of links) await glance(code);

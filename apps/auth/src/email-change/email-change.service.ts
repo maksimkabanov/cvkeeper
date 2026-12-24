@@ -8,6 +8,7 @@ import {
 } from '@nestjs/common';
 
 import { AccountService } from '../account/account.service';
+import { assertOwnAccount } from '../company/company-account';
 import { normalizeEmail } from '../email';
 import {
   EMAIL_CODES_PER_USER_A_DAY,
@@ -52,6 +53,7 @@ export class EmailChangeService {
   ): Promise<void> {
     // First, so a stolen session cannot be used to probe emails
     const user = await this.account.confirmPassword(userId, password);
+    assertOwnAccount(user);
 
     const email = normalizeEmail(newEmail);
     if (email === user.email) {
@@ -97,6 +99,7 @@ export class EmailChangeService {
   ): Promise<AuthSession> {
     const user = await findActiveUser(this.prisma, userId);
     if (!user) throw new UnauthorizedException('User not found');
+    assertOwnAccount(user);
     // A code is asked for only within the limit, and a new code ends the
     // previous one: this check is for a code asked for before a change
     this.assertChangeAllowed(user);

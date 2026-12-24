@@ -1,6 +1,6 @@
 import { ConflictException, UnauthorizedException } from '@nestjs/common';
 
-import { Prisma, User } from './generated/client';
+import { Company, Prisma, User } from './generated/client';
 import { normalizeEmail } from './email';
 import { PrismaService } from './prisma.service';
 
@@ -56,6 +56,19 @@ export async function lockActiveUser(
 ): Promise<ActiveUser | null> {
   await tx.$queryRaw`SELECT "id" FROM "User" WHERE "id" = ${id} FOR UPDATE`;
   return activeOrNull(await tx.user.findUnique({ where: { id } }));
+}
+
+/**
+ * Locks the row of the company the user owns, if it has one here, until the
+ * transaction ends. Whoever adds an account to a company takes it, so that none is left
+ * behind when the owner deletes theirs. Take it after the row of the owner.
+ */
+export async function lockCompanyOf(
+  tx: Prisma.TransactionClient,
+  ownerId: string,
+): Promise<Company | null> {
+  await tx.$queryRaw`SELECT "id" FROM "Company" WHERE "ownerId" = ${ownerId} FOR UPDATE`;
+  return tx.company.findUnique({ where: { ownerId } });
 }
 
 /**

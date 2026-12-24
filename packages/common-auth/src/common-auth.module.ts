@@ -10,6 +10,10 @@ import {
   AccountPlansGuard,
   AccountPlansStrategy,
 } from "./account-plans.strategy";
+import {
+  CompanyAccountGuard,
+  CompanyAccountStrategy,
+} from "./company-account.strategy";
 import { LimitsResetGuard, LimitsResetStrategy } from "./limits-reset.strategy";
 import {
   ProductStepsGuard,
@@ -39,6 +43,8 @@ import {
     SharingBlockGuard,
     AccountPlansStrategy,
     AccountPlansGuard,
+    CompanyAccountStrategy,
+    CompanyAccountGuard,
   ],
   exports: [
     PassportModule,
@@ -48,6 +54,7 @@ import {
     ProductStepsGuard,
     SharingBlockGuard,
     AccountPlansGuard,
+    CompanyAccountGuard,
   ],
 })
 export class CommonAuthModule {}

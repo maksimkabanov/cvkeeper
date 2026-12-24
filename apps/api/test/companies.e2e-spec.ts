@@ -505,7 +505,8 @@ describe('companies (e2e)', () => {
           () => users.deleteUserData(owner.userId),
           () => manager.send('post', EMPLOYEES, { fullName: 'Zoe' }),
         );
-        expect(status).toBe(403);
+        // The account of the manager goes with the company
+        expect(status).toBe(401);
       });
 
       it('are not chosen for a profile any more', async () => {
@@ -553,6 +554,153 @@ describe('companies (e2e)', () => {
           .send('post', PROFILES, { ...data, employeeId })
           .expect(400);
       }
+    });
+  });
+
+  describe('accounts of employees', () => {
+    const ACCOUNT = '/internal/company-account';
+    type Order = {
+      userId: string;
+      organizationId: string;
+      employeeId: string;
+    };
+    /** What `auth` sends; `audience` of its own unless a test says otherwise. */
+    const order = (
+      method: 'put' | 'delete',
+      { userId, ...claims }: Order,
+      audience: string | undefined = 'company-account',
+    ) =>
+      request(app.getHttpServer())
+        [method](ACCOUNT)
+        .set(
+          'Authorization',
+          `Bearer ${sign(claims, keys.privateKey, {
+            algorithm: 'RS256',
+            subject: userId,
+            expiresIn: '1m',
+            ...(audience && { audience }),
+          })}`,
+        );
+    /** A person with a token, whom the api has not heard of yet. */
+    const newAccount = async () => {
+      const person = await newPerson();
+      await prisma.user.delete({ where: { id: person.userId } });
+      return person;
+    };
+    const newEmployee = async (organizationId: string) =>
+      (
+        await prisma.employee.create({
+          data: { organizationId, fullName: 'A' },
+        })
+      ).id;
+    const newTeam = async () => {
+      const owner = await newOwner();
+      const { organizationId } = owner;
+      const employeeId = await newEmployee(organizationId);
+      const ada = await newAccount();
+      const claims = { userId: ada.userId, organizationId, employeeId };
+      await order('put', claims).expect(204);
+      return { owner, organizationId, employeeId, ada, claims };
+    };
+
+    it('belong to the company from the start', async () => {
+      const { ada, organizationId, claims } = await newTeam();
+      await order('put', claims).expect(204); // auth may ask again
+
+      expect((await ada.company()).company).toEqual({
+        id: organizationId,
+        name: 'Acme',
+      });
+      await ada.addProfile().expect(403);
+      await ada.send('post', COMPANY, NEW_COMPANY).expect(409);
+    });
+
+    it('are for one employee of the company who has none', async () => {
+      const { organizationId, employeeId } = await newTeam();
+      const { userId } = await newAccount();
+      const mine = { userId, organizationId, employeeId };
+
+      await order('put', mine).expect(404);
+      const elsewhere = await newEmployee((await newOwner()).organizationId);
+      await order('put', { ...mine, employeeId: elsewhere }).expect(404);
+      process.env.COMPANIES_ENABLED = 'false';
+      const free = await newEmployee(organizationId);
+      await order('put', { ...mine, employeeId: free }).expect(404);
+      expect(await prisma.user.count({ where: { id: userId } })).toBe(0);
+    });
+
+    it.each([undefined, 'account-deletion'])(
+      'are not opened with a token for %p',
+      async (audience) => {
+        const { claims } = await newTeam();
+        const path = request(app.getHttpServer()).put(ACCOUNT);
+        const { userId, ...rest } = claims;
+        const token = sign(rest, keys.privateKey, {
+          algorithm: 'RS256',
+          subject: userId,
+          expiresIn: '1m',
+          ...(audience && { audience }),
+        });
+        await path.set('Authorization', `Bearer ${token}`).expect(401);
+      },
+    );
+
+    it('see and change nothing once stopped, until opened again', async () => {
+      const { ada, organizationId, claims } = await newTeam();
+      const { userId } = ada;
+      await prisma.organizationManager.create({
+        data: { userId, organizationId, role: 'MANAGER' },
+      });
+      await ada.addProfile('Kept').expect(201);
+
+      await order('delete', claims).expect(204);
+      await order('delete', claims).expect(204);
+      expect(await ada.titles()).toEqual([]);
+      await ada.addProfile().expect(401);
+
+      await order('put', claims).expect(204);
+      // The permission does not come back by itself
+      expect(await ada.titles()).toEqual([]);
+      await ada.addProfile().expect(403);
+    });
+
+    it('go with their employee, whom nobody deletes alone', async () => {
+      const { owner, ada, employeeId } = await newTeam();
+      await owner
+        .send('post', PROFILES, { title: 'Hers', content: {}, employeeId })
+        .expect(201);
+      await owner.addProfile('Other').expect(201);
+
+      const { body } = await owner
+        .send('delete', `${EMPLOYEES}/${employeeId}`)
+        .expect(409);
+      expect(body).toMatchObject({ code: 'EMPLOYEE_HAS_ACCOUNT' });
+
+      await users.deleteUserData(ada.userId);
+      expect(await owner.titles()).toEqual(['Other']);
+      expect(await prisma.employee.count({ where: { id: employeeId } })).toBe(
+        0,
+      );
+    });
+
+    it('do not become those of individuals when the owner goes', async () => {
+      const { owner, ada, organizationId } = await newTeam();
+      const { userId } = ada;
+      await prisma.organizationManager.create({
+        data: { userId, organizationId, role: 'MANAGER' },
+      });
+
+      // Each locks a user and the company: no order may stop the other
+      const adding = Promise.all(
+        Array.from({ length: 6 }, () => ada.addProfile()),
+      );
+      await users.deleteUserData(owner.userId);
+      for (const { status } of await adding) {
+        expect([201, 401]).toContain(status);
+      }
+
+      await ada.addProfile().expect(401);
+      expect(await ada.titles()).toEqual([]);
     });
   });
 

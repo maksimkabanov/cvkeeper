@@ -213,6 +213,9 @@ export function createFakePrisma() {
         limitsId: null,
         emailChangedAt: null,
         sharingBlockedAt: null,
+        companyId: null,
+        employeeId: null,
+        deactivatedAt: null,
         role: 'USER',
         createdAt: now(),
         updatedAt: now(),
@@ -220,6 +223,7 @@ export function createFakePrisma() {
       }),
       ['email'],
     ),
+    company: table((data) => ({ id: id('company'), ...data }), ['ownerId']),
     emailCode: table((data) => ({
       id: id('code'),
       attempts: 0,

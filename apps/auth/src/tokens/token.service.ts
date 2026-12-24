@@ -3,6 +3,7 @@ import { JwtService } from '@nestjs/jwt';
 import { getJwtPrivateKey, JWT_ALGORITHM } from '@repo/common-auth';
 import * as crypto from 'crypto';
 
+import { assertNotDeactivated } from '../company/company-account';
 import { Prisma } from '../generated/client';
 import { PrismaService } from '../prisma.service';
 import { getJwtRefreshSecret, JWT_REFRESH_ALGORITHM } from '../refresh-secret';
@@ -26,7 +27,8 @@ export class TokenService {
   /**
    * Starts a session: a new token pair for the user. Refuses with 401 when the
    * email or the password changed since `user` was read: what they proved then
-   * is no longer true, and the change has ended every session.
+   * is no longer true, and the change has ended every session. So does an account
+   * its company has stopped.
    */
   async createSession(
     user: ActiveUser,
@@ -37,6 +39,7 @@ export class TokenService {
       if (!current) {
         throw new UnauthorizedException('The account has changed');
       }
+      assertNotDeactivated(current);
       const tokens = await this.generateAndSaveTokens(tx, current, persistent);
       return { user: cleanUser(current), tokens, persistent };
     });
@@ -67,6 +70,7 @@ export class TokenService {
       if (!user) {
         throw new UnauthorizedException('User not found');
       }
+      assertNotDeactivated(user);
 
       // Revoke the old token only if it is still active, in the same query:
       // of two parallel requests with one token, only one gets a new pair.

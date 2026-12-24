@@ -45,11 +45,30 @@ model User {
   /// When an admin stopped the account from sharing resumes. `api` enforces it
   /// and has its own copy; this one is what the admin sees.
   sharingBlockedAt DateTime?
+  /// Of an account a company made for an employee: the company, which chose its
+  /// email and alone may delete it. Empty for an individual and for the owner of
+  /// a company, who is in `Company`.
+  companyId  String?
+  /// The employee the account is for (`Employee` of `api`).
+  employeeId String?   @unique
+  /// When the company stopped the account: nobody can sign in to it.
+  deactivatedAt DateTime?
 
   createdAt DateTime   @default(now())
   updatedAt DateTime   @updatedAt
 
   @@index([emailHash])
+  @@index([companyId])
+}
+
+/// A company that has, or had, accounts of employees. `api` keeps everything
+/// else about companies; this tells whose accounts go when the owner deletes
+/// theirs.
+model Company {
+  /// `Organization.id` of `api`.
+  id      String @id
+  /// The account that made the company. It never changes.
+  ownerId String @unique
 }
 
 enum Role {
