@@ -1,4 +1,5 @@
 import { Organization } from './organization';
+import { Employee } from './employee';
 import { OrganizationManager } from './organization_manager';
 import { ProfileData } from './profile_data';
 import { Job } from './job';
@@ -9,6 +10,9 @@ import { ApiPropertyOptional, ApiProperty } from '@nestjs/swagger';
 export class UserRelations {
   @ApiPropertyOptional({ type: () => Organization })
   organization?: Organization;
+
+  @ApiPropertyOptional({ type: () => Employee })
+  employee?: Employee;
 
   @ApiPropertyOptional({ type: () => OrganizationManager })
   manager?: OrganizationManager;

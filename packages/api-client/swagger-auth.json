@@ -33,11 +33,18 @@
             "description": "Invalid credentials"
           },
           "403": {
-            "description": "Email is not verified; a new verification code is sent (at most once a minute and ten times a day)",
+            "description": "Email is not verified; a new verification code is sent (at most once a minute and ten times a day). Or the company of the account has deactivated it (`ACCOUNT_DEACTIVATED`)",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/EmailNotVerifiedDto"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/EmailNotVerifiedDto"
+                    },
+                    {
+                      "$ref": "#/components/schemas/AccountDeactivatedDto"
+                    }
+                  ]
                 }
               }
             }
@@ -398,7 +405,7 @@
             "description": "Not signed in"
           },
           "403": {
-            "description": "Wrong current password"
+            "description": "Wrong current password, or a company chose the email (`COMPANY_ACCOUNT`)"
           },
           "409": {
             "description": "Email already registered"
@@ -455,6 +462,9 @@
           "401": {
             "description": "Not signed in"
           },
+          "403": {
+            "description": "A company chose the email (`COMPANY_ACCOUNT`)"
+          },
           "409": {
             "description": "Email already registered"
           },
@@ -498,7 +508,7 @@
             "description": "Not signed in"
           },
           "403": {
-            "description": "Wrong password"
+            "description": "Wrong password, or the account belongs to a company (`COMPANY_ACCOUNT`), which alone may delete it"
           },
           "429": {
             "description": "Too many requests from this IP; try again in a minute"
@@ -1278,6 +1288,87 @@
           "auth"
         ]
       }
+    },
+    "/api/auth/company/accounts": {
+      "get": {
+        "operationId": "CompanyAccountsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompanyAccountsDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "The accounts of the employees of the company the user owns",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/auth/company/accounts/{employeeId}/deactivate": {
+      "post": {
+        "description": "Signs the person out everywhere and lets nobody sign in. Their profiles stay. Safe to repeat.",
+        "operationId": "CompanyAccountsController_deactivate",
+        "parameters": [
+          {
+            "name": "employeeId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Stopped"
+          },
+          "404": {
+            "description": "No such account"
+          },
+          "503": {
+            "description": "Not stopped; try again"
+          }
+        },
+        "summary": "Stop the account of an employee",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/auth/company/accounts/{employeeId}": {
+      "delete": {
+        "description": "It cannot be undone. The email is free again.",
+        "operationId": "CompanyAccountsController_delete",
+        "parameters": [
+          {
+            "name": "employeeId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "404": {
+            "description": "No such account"
+          }
+        },
+        "summary": "Delete the account of an employee, the employee and all profiles",
+        "tags": [
+          "auth"
+        ]
+      }
     }
   },
   "info": {
@@ -1290,6 +1381,51 @@
   "servers": [],
   "components": {
     "schemas": {
+      "EmailNotVerifiedDto": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "number",
+            "example": 403
+          },
+          "message": {
+            "type": "string",
+            "example": "Email is not verified"
+          },
+          "checkSpam": {
+            "type": "boolean",
+            "description": "The code went, or may still go, through our own mail server: tell the user to look in the spam folder"
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "checkSpam"
+        ]
+      },
+      "AccountDeactivatedDto": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "number",
+            "example": 403
+          },
+          "message": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string",
+            "enum": [
+              "ACCOUNT_DEACTIVATED"
+            ]
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "code"
+        ]
+      },
       "LoginDto": {
         "type": "object",
         "properties": {
@@ -1356,28 +1492,6 @@
         },
         "required": [
           "user"
-        ]
-      },
-      "EmailNotVerifiedDto": {
-        "type": "object",
-        "properties": {
-          "statusCode": {
-            "type": "number",
-            "example": 403
-          },
-          "message": {
-            "type": "string",
-            "example": "Email is not verified"
-          },
-          "checkSpam": {
-            "type": "boolean",
-            "description": "The code went, or may still go, through our own mail server: tell the user to look in the spam folder"
-          }
-        },
-        "required": [
-          "statusCode",
-          "message",
-          "checkSpam"
         ]
       },
       "ServiceLimitReachedDto": {
@@ -1656,6 +1770,13 @@
               true
             ],
             "description": "Only in the answer to an admin: shows the menu of the admin pages. Access is checked by each admin route."
+          },
+          "ofCompany": {
+            "type": "boolean",
+            "enum": [
+              true
+            ],
+            "description": "Only for an account a company made for an employee: its email cannot be changed, and only the company deletes it."
           }
         },
         "required": [
@@ -2426,6 +2547,41 @@
           "statusCode",
           "message",
           "code"
+        ]
+      },
+      "CompanyAccountDto": {
+        "type": "object",
+        "properties": {
+          "employeeId": {
+            "type": "string",
+            "description": "The employee it is for, as in `api`"
+          },
+          "email": {
+            "type": "string"
+          },
+          "active": {
+            "type": "boolean",
+            "description": "Whether the person can sign in"
+          }
+        },
+        "required": [
+          "employeeId",
+          "email",
+          "active"
+        ]
+      },
+      "CompanyAccountsDto": {
+        "type": "object",
+        "properties": {
+          "accounts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CompanyAccountDto"
+            }
+          }
+        },
+        "required": [
+          "accounts"
         ]
       }
     }

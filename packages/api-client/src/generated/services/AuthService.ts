@@ -45,7 +45,7 @@ export class AuthService {
             errors: {
                 400: `Bad Request`,
                 401: `Invalid credentials`,
-                403: `Email is not verified; a new verification code is sent (at most once a minute and ten times a day)`,
+                403: `Email is not verified; a new verification code is sent (at most once a minute and ten times a day). Or the company of the account has deactivated it (\`ACCOUNT_DEACTIVATED\`)`,
                 429: `Too many requests from this IP; try again in a minute`,
                 500: `Internal Server Error`,
                 503: `Email is not verified and all email codes of the day are sent (\`SERVICE_LIMIT_REACHED\`)`,
@@ -322,7 +322,7 @@ export class AuthService {
             errors: {
                 400: `Not an email, or already the email of the account`,
                 401: `Not signed in`,
-                403: `Wrong current password`,
+                403: `Wrong current password, or a company chose the email (\`COMPANY_ACCOUNT\`)`,
                 409: `Email already registered`,
                 429: `Within a minute of the last code (no body code), or over a limit of the account (\`LIMIT_REACHED\`: \`emailCodes\` a day, \`emailChanges\` in 30 days)
                 Too many requests from this IP; try again in a minute`,
@@ -362,6 +362,7 @@ export class AuthService {
             errors: {
                 400: `Invalid or expired code`,
                 401: `Not signed in`,
+                403: `A company chose the email (\`COMPANY_ACCOUNT\`)`,
                 409: `Email already registered`,
                 429: `The email changed less than 30 days ago (\`LIMIT_REACHED\`)
                 Too many requests from this IP; try again in a minute`,
@@ -392,7 +393,7 @@ export class AuthService {
             mediaType: 'application/json',
             errors: {
                 401: `Not signed in`,
-                403: `Wrong password`,
+                403: `Wrong password, or the account belongs to a company (\`COMPANY_ACCOUNT\`), which alone may delete it`,
                 429: `Too many requests from this IP; try again in a minute`,
             },
         });
@@ -436,6 +437,10 @@ export class AuthService {
          * Only in the answer to an admin: shows the menu of the admin pages. Access is checked by each admin route.
          */
         admin?: boolean;
+        /**
+         * Only for an account a company made for an employee: its email cannot be changed, and only the company deletes it.
+         */
+        ofCompany?: boolean;
     }> {
         return __request(OpenAPI, {
             method: 'GET',
@@ -601,6 +606,72 @@ export class AuthService {
                 401: `Not signed in`,
                 404: `No such invitation`,
                 410: `The invitation is closed`,
+            },
+        });
+    }
+    /**
+     * The accounts of the employees of the company the user owns
+     * @returns any
+     * @throws ApiError
+     */
+    public static companyAccountsControllerList(): CancelablePromise<{
+        accounts: Array<{
+            /**
+             * The employee it is for, as in `api`
+             */
+            employeeId: string;
+            email: string;
+            /**
+             * Whether the person can sign in
+             */
+            active: boolean;
+        }>;
+    }> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/auth/company/accounts',
+        });
+    }
+    /**
+     * Stop the account of an employee
+     * Signs the person out everywhere and lets nobody sign in. Their profiles stay. Safe to repeat.
+     * @param employeeId
+     * @returns void
+     * @throws ApiError
+     */
+    public static companyAccountsControllerDeactivate(
+        employeeId: string,
+    ): CancelablePromise<void> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/auth/company/accounts/{employeeId}/deactivate',
+            path: {
+                'employeeId': employeeId,
+            },
+            errors: {
+                404: `No such account`,
+                503: `Not stopped; try again`,
+            },
+        });
+    }
+    /**
+     * Delete the account of an employee, the employee and all profiles
+     * It cannot be undone. The email is free again.
+     * @param employeeId
+     * @returns void
+     * @throws ApiError
+     */
+    public static companyAccountsControllerDelete(
+        employeeId: string,
+    ): CancelablePromise<void> {
+        return __request(OpenAPI, {
+            method: 'DELETE',
+            url: '/api/auth/company/accounts/{employeeId}',
+            path: {
+                'employeeId': employeeId,
+            },
+            errors: {
+                404: `No such account`,
             },
         });
     }

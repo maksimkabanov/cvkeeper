@@ -13,6 +13,9 @@ export class Employee {
   @ApiPropertyOptional({ type: String })
   email?: string;
 
+  @ApiPropertyOptional({ type: String })
+  userId?: string;
+
   @ApiProperty({ type: Date })
   createdAt: Date;
 }

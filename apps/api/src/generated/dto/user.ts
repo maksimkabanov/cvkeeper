@@ -15,4 +15,7 @@ export class User {
 
   @ApiPropertyOptional({ type: String })
   organizationId?: string;
+
+  @ApiPropertyOptional({ type: Date })
+  deactivatedAt?: Date;
 }

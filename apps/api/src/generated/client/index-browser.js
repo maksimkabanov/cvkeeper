@@ -125,7 +125,8 @@ exports.Prisma.UserScalarFieldEnum = {
   createdAt: 'createdAt',
   deletedAt: 'deletedAt',
   sharingBlockedAt: 'sharingBlockedAt',
-  organizationId: 'organizationId'
+  organizationId: 'organizationId',
+  deactivatedAt: 'deactivatedAt'
 };
 
 exports.Prisma.OrganizationScalarFieldEnum = {
@@ -155,6 +156,7 @@ exports.Prisma.EmployeeScalarFieldEnum = {
   organizationId: 'organizationId',
   fullName: 'fullName',
   email: 'email',
+  userId: 'userId',
   createdAt: 'createdAt'
 };
 

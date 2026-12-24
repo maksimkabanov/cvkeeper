@@ -756,6 +756,9 @@
           },
           "404": {
             "description": "No such employee"
+          },
+          "409": {
+            "description": "The employee has an account (`EMPLOYEE_HAS_ACCOUNT`): the owner deletes both together"
           }
         },
         "security": [
