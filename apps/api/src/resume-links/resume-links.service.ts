@@ -40,6 +40,8 @@ const SHOWN = {
   code: true,
   access: true,
   hidden: true,
+  anonymous: true,
+  alias: true,
   templateId: true,
   settings: true,
   profileDataId: true,
@@ -80,9 +82,10 @@ export class ResumeLinksService {
           ...(await this.access.editable(userId, tx)),
           id: dto.profileDataId,
         },
-        select: { id: true },
+        select: { organizationId: true },
       });
       if (!profile) throw noProfile();
+      if (dto.anonymous && !profile.organizationId) throw notOfCompany();
       return tx.resumeLink.create({
         data: {
           code: newCode(),
@@ -91,6 +94,8 @@ export class ResumeLinksService {
           settings: settingsToJson(dto.settings),
           access: dto.access ?? LinkAccess.ANYONE,
           hidden: dto.hidden ?? HIDDEN_BY_DEFAULT,
+          anonymous: dto.anonymous,
+          alias: dto.alias,
           createdById: userId,
         },
         select: SHOWN,
@@ -139,20 +144,29 @@ export class ResumeLinksService {
     userId: string,
     dto: UpdateResumeLinkDto,
   ): Promise<ResumeLinkDto> {
-    const { access, hidden, templateId, settings } = dto;
+    const { access, hidden, anonymous, alias, templateId, settings } = dto;
     if (templateId !== undefined) await this.assertTemplate(templateId);
     const [link] = await this.prisma.resumeLink.updateManyAndReturn({
-      where: { id, createdById: userId },
+      where: {
+        id,
+        createdById: userId,
+        ...(anonymous && { profileData: { organizationId: { not: null } } }),
+      },
       data: {
         access,
         hidden,
+        anonymous,
+        alias,
         templateId,
         ...(settings !== undefined && { settings: settingsToJson(settings) }),
       },
       select: SHOWN,
     });
-    if (!link) throw notFound(id);
-    return toDto(link);
+    if (link) return toDto(link);
+    const mine = anonymous && { id, createdById: userId };
+    throw mine && (await this.prisma.resumeLink.count({ where: mine }))
+      ? notOfCompany()
+      : notFound(id);
   }
 
   /** Closes a link. Its address never works again. */
@@ -182,6 +196,9 @@ export class ResumeLinksService {
     }
   }
 }
+
+const notOfCompany = () =>
+  new BadRequestException('Only a company sends anonymous resumes');
 
 const notFound = (id: string) =>
   new NotFoundException(`Resume link with ID ${id} not found`);

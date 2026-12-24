@@ -101,6 +101,8 @@ describe('/api/shared-resumes/:code', () => {
   const pdf = jest.fn();
   let content: object = CONTENT;
   let hidden: string[] = [];
+  /** Of an anonymous link of a company; undefined of others. */
+  let alias: string | undefined;
   let sharingBlockedAt: Date | null = null;
   let address = 0;
   let version = 0;
@@ -128,8 +130,23 @@ describe('/api/shared-resumes/:code', () => {
             id: where.code,
             access,
             hidden,
+            anonymous: alias !== undefined,
+            alias: alias ?? '',
             updatedAt: new Date(version),
-            profileData: { content, updatedAt: new Date(saved) },
+            profileData: {
+              content,
+              updatedAt: new Date(saved),
+              organization: {
+                name: 'Studio',
+                brand: {
+                  logo: 'data:image/png;base64,LOGO',
+                  website: 'studio.example',
+                  email: '',
+                  phone: '',
+                },
+                clientNames: [{ name: 'Acme', shownAs: 'a large bank' }],
+              },
+            },
             templateId: 'classic',
             settings: { language: 'es' },
             createdBy: { sharingBlockedAt },
@@ -158,6 +175,7 @@ describe('/api/shared-resumes/:code', () => {
 
   beforeEach(() => {
     hidden = [];
+    alias = undefined;
     closed = false;
     restricted = false;
     sharingBlockedAt = null;
@@ -232,6 +250,35 @@ describe('/api/shared-resumes/:code', () => {
       JSON.parse(JSON.stringify({ ...CONTENT, ...without })),
     );
   });
+
+  it.each([
+    ['page', OPEN, 200],
+    ['preview', `${OPEN}/preview`, 200],
+    ['picture', `${OPEN}/card.jpg`, 200],
+  ])(
+    'gives the readers of an anonymous link nothing that names anybody: %s',
+    async (kind, path, status) => {
+      alias = 'DEV-14';
+      renderer.mockImplementation((_url, init) =>
+        // What the renderer is not sent it cannot show
+        Promise.resolve(new Response(init?.body as string)),
+      );
+      const { body, text } = await read(path).expect(status);
+      const answer =
+        kind === 'picture' ? (body as Buffer).toString() : (text ?? '');
+      expect(answer).toContain('DEV-14');
+      expect(answer).not.toMatch(/Jane|jane@|600 000|AAAA|Acme|John/);
+      if (kind === 'preview') return;
+      expect(sentToRenderer()).toMatchObject({
+        data: { work: [{ name: 'a large bank' }] },
+        brand: {
+          name: 'Studio',
+          logo: 'data:image/png;base64,LOGO',
+          website: 'studio.example',
+        },
+      });
+    },
+  );
 
   it('answers 404 for a link that is not there', async () => {
     await read('closed-link-1234567890').expect(404);

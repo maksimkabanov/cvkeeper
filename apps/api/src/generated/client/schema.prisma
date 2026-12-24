@@ -53,6 +53,35 @@ model Organization {
   managers    OrganizationManager[]
   employees   Employee[]
   profileData ProfileData[]
+  brand       OrganizationBrand?
+  clientNames ClientName[]
+}
+
+/// What a company puts above its anonymous resumes, see src/anonymous-resumes.
+/// Apart from `Organization`, as the logo is large.
+model OrganizationBrand {
+  organizationId String  @id
+  /// A PNG or JPEG as a `data:` URL.
+  logo           String?
+  website        String  @default("")
+  email          String  @default("")
+  phone          String  @default("")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+}
+
+/// What the anonymous resumes of a company say instead of a name, for example
+/// "a large bank". One list for all its resumes.
+model ClientName {
+  organizationId String
+  /// The name in lower case.
+  key            String
+  name           String
+  shownAs        String
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@id([organizationId, key])
 }
 
 /// A person a company keeps profiles of. They need no account here.
@@ -195,6 +224,11 @@ model ResumeLink {
   profileDataId String
   /// What readers do not get, of HIDEABLE_PARTS.
   hidden        String[]
+  /// Readers get nothing that names the person, see src/anonymous-resumes. Only
+  /// of a profile of a company.
+  anonymous     Boolean    @default(false)
+  /// Of an anonymous one: stands instead of the name; empty for the initials.
+  alias         String     @default("")
   access        LinkAccess
   templateId    String
   /// Render settings, see ResumeSettingsDto.

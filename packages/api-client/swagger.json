@@ -2954,6 +2954,322 @@
         ]
       }
     },
+    "/api/company/brand": {
+      "get": {
+        "operationId": "AnonymousResumesController_brand",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "logo": {
+                      "type": "string",
+                      "maxLength": 150000,
+                      "pattern": "^data:image\\/(png|jpeg);base64,[A-Za-z0-9+/]+={0,2}$",
+                      "description": "PNG or JPEG as a `data:` URL; without it the name is shown"
+                    },
+                    "website": {
+                      "type": "string",
+                      "maxLength": 200,
+                      "description": "May be empty"
+                    },
+                    "email": {
+                      "type": "string",
+                      "maxLength": 254,
+                      "description": "May be empty"
+                    },
+                    "phone": {
+                      "type": "string",
+                      "maxLength": 50,
+                      "description": "May be empty"
+                    }
+                  },
+                  "required": [
+                    "website",
+                    "email",
+                    "phone"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The user manages no company"
+          },
+          "404": {
+            "description": "Companies are off"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The logo and the contacts of the company",
+        "tags": [
+          "company-resumes"
+        ]
+      },
+      "put": {
+        "operationId": "AnonymousResumesController_setBrand",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "logo": {
+                    "type": "string",
+                    "maxLength": 150000,
+                    "pattern": "^data:image\\/(png|jpeg);base64,[A-Za-z0-9+/]+={0,2}$",
+                    "description": "PNG or JPEG as a `data:` URL; without it the name is shown"
+                  },
+                  "website": {
+                    "type": "string",
+                    "maxLength": 200,
+                    "description": "May be empty"
+                  },
+                  "email": {
+                    "type": "string",
+                    "maxLength": 254,
+                    "description": "May be empty"
+                  },
+                  "phone": {
+                    "type": "string",
+                    "maxLength": 50,
+                    "description": "May be empty"
+                  }
+                },
+                "required": [
+                  "website",
+                  "email",
+                  "phone"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Stored"
+          },
+          "403": {
+            "description": "The user manages no company"
+          },
+          "404": {
+            "description": "Companies are off"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Replace the logo and the contacts as a whole",
+        "tags": [
+          "company-resumes"
+        ]
+      }
+    },
+    "/api/company/client-names": {
+      "put": {
+        "description": "For all resumes of the company, those behind links too.",
+        "operationId": "AnonymousResumesController_setClientNames",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "names": {
+                    "description": "Names to add or change; the others stay as they are",
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "example": "First National Bank",
+                          "maxLength": 200
+                        },
+                        "shownAs": {
+                          "type": "string",
+                          "example": "a large bank",
+                          "maxLength": 100,
+                          "description": "What readers see instead; empty while nobody has decided, and then the name is left out"
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "shownAs"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "names"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Stored"
+          },
+          "403": {
+            "description": "The user manages no company"
+          },
+          "404": {
+            "description": "Companies are off"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Decide what anonymous resumes say instead of names of clients",
+        "tags": [
+          "company-resumes"
+        ]
+      }
+    },
+    "/api/company/anonymous-resume": {
+      "post": {
+        "description": "Names inside texts are found only when written as in their own fields: the user must look at the result.",
+        "operationId": "AnonymousResumesController_anonymize",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "data": {
+                    "type": "object",
+                    "additionalProperties": true,
+                    "description": "JSON Resume document, saved or not"
+                  },
+                  "alias": {
+                    "type": "string",
+                    "maxLength": 60,
+                    "description": "Stands instead of the name; the initials when empty"
+                  },
+                  "language": {
+                    "type": "string",
+                    "enum": [
+                      "en",
+                      "es",
+                      "fr",
+                      "pt",
+                      "ru"
+                    ]
+                  }
+                },
+                "required": [
+                  "data"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "additionalProperties": true
+                    },
+                    "brand": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "logo": {
+                          "type": "string"
+                        },
+                        "website": {
+                          "type": "string"
+                        },
+                        "email": {
+                          "type": "string"
+                        },
+                        "phone": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "name"
+                      ]
+                    },
+                    "names": {
+                      "description": "Names of clients and employers found in the resume",
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string",
+                            "example": "First National Bank",
+                            "maxLength": 200
+                          },
+                          "shownAs": {
+                            "type": "string",
+                            "example": "a large bank",
+                            "maxLength": 100,
+                            "description": "What readers see instead; empty while nobody has decided, and then the name is left out"
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "shownAs"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "brand",
+                    "names"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The user manages no company"
+          },
+          "404": {
+            "description": "Companies are off"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "A resume without what names the person, to preview and print",
+        "tags": [
+          "company-resumes"
+        ]
+      }
+    },
     "/api/resume-links": {
       "post": {
         "description": "Readers see the profile as it was last saved, without the hidden parts.",
@@ -3075,6 +3391,16 @@
                         "references"
                       ]
                     }
+                  },
+                  "anonymous": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Readers get nothing that names the person. Only for a profile of a company"
+                  },
+                  "alias": {
+                    "type": "string",
+                    "maxLength": 60,
+                    "description": "Stands instead of the name in an anonymous resume; the initials when empty"
                   }
                 },
                 "required": [
@@ -3118,6 +3444,13 @@
                           "references"
                         ]
                       }
+                    },
+                    "anonymous": {
+                      "type": "boolean"
+                    },
+                    "alias": {
+                      "type": "string",
+                      "description": "Empty when the initials are shown"
                     },
                     "templateId": {
                       "type": "string",
@@ -3219,6 +3552,8 @@
                     "code",
                     "access",
                     "hidden",
+                    "anonymous",
+                    "alias",
                     "templateId",
                     "settings",
                     "profileDataId",
@@ -3364,6 +3699,13 @@
                               ]
                             }
                           },
+                          "anonymous": {
+                            "type": "boolean"
+                          },
+                          "alias": {
+                            "type": "string",
+                            "description": "Empty when the initials are shown"
+                          },
                           "templateId": {
                             "type": "string",
                             "example": "classic"
@@ -3464,6 +3806,8 @@
                           "code",
                           "access",
                           "hidden",
+                          "anonymous",
+                          "alias",
                           "templateId",
                           "settings",
                           "profileDataId",
@@ -3631,6 +3975,15 @@
                         "references"
                       ]
                     }
+                  },
+                  "anonymous": {
+                    "type": "boolean",
+                    "description": "Readers get nothing that names the person. Only for a profile of a company"
+                  },
+                  "alias": {
+                    "type": "string",
+                    "maxLength": 60,
+                    "description": "Stands instead of the name in an anonymous resume; the initials when empty"
                   }
                 }
               }
@@ -3670,6 +4023,13 @@
                           "references"
                         ]
                       }
+                    },
+                    "anonymous": {
+                      "type": "boolean"
+                    },
+                    "alias": {
+                      "type": "string",
+                      "description": "Empty when the initials are shown"
                     },
                     "templateId": {
                       "type": "string",
@@ -3771,6 +4131,8 @@
                     "code",
                     "access",
                     "hidden",
+                    "anonymous",
+                    "alias",
                     "templateId",
                     "settings",
                     "profileDataId",

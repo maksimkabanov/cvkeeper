@@ -4,7 +4,13 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { LinkAccess, Prisma } from '../generated/client';
+import {
+  anonymousResume,
+  COMPANY_OF_RESUME,
+} from '../anonymous-resumes/company-resumes';
 import { PrismaService } from '../prisma.service';
+import type { ResumeSettingsDto } from '../resume-settings/resume-settings.dto';
+import type { RenderRequest } from '../prints/renderer-client';
 import { withoutHidden } from './hidden-parts';
 
 /** What `newCode` of the links makes: 16 bytes as base64url. */
@@ -97,7 +103,7 @@ export class OpenLinks {
    * What the renderer needs for the version whose access was checked, never for
    * a later one (`LinkChanged`), without what the owner hides.
    */
-  async request({ code, version }: OpenLink) {
+  async request({ code, version }: OpenLink): Promise<RenderRequest> {
     const link = await this.readAtOnce(
       this.prisma.resumeLink.findUnique({
         where: {
@@ -107,17 +113,40 @@ export class OpenLinks {
         },
         select: {
           hidden: true,
+          anonymous: true,
+          alias: true,
           templateId: true,
           settings: true,
-          profileData: { select: { content: true } },
+          profileData: {
+            select: {
+              content: true,
+              organization: { select: COMPANY_OF_RESUME },
+            },
+          },
         },
       }),
     );
     if (!link) throw new LinkChanged();
+    const { templateId, settings, profileData } = link;
+    if (!link.anonymous) {
+      const data = withoutHidden(profileData.content, link.hidden);
+      return { templateId, settings, data };
+    }
+    // Hides more by itself, and looks for the hidden contacts in the texts
+    const { language } = settings as ResumeSettingsDto;
+    const resume = anonymousResume(
+      profileData.content,
+      profileData.organization,
+      {
+        alias: link.alias,
+        language,
+      },
+    );
     return {
-      templateId: link.templateId,
-      settings: link.settings,
-      data: withoutHidden(link.profileData.content, link.hidden),
+      templateId,
+      settings,
+      data: resume.data,
+      ...(resume.brand && { brand: resume.brand }),
     };
   }
 

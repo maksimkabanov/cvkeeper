@@ -57,6 +57,14 @@ export class ResumeLinksService {
              * What readers do not get
              */
             hidden?: Array<'phone' | 'email' | 'photo' | 'references'>;
+            /**
+             * Readers get nothing that names the person. Only for a profile of a company
+             */
+            anonymous?: boolean;
+            /**
+             * Stands instead of the name in an anonymous resume; the initials when empty
+             */
+            alias?: string;
         },
     ): CancelablePromise<{
         id: string;
@@ -66,6 +74,11 @@ export class ResumeLinksService {
         code: string;
         access: 'ANYONE' | 'SIGNED_IN';
         hidden: Array<'phone' | 'email' | 'photo' | 'references'>;
+        anonymous: boolean;
+        /**
+         * Empty when the initials are shown
+         */
+        alias: string;
         templateId: string;
         settings: {
             tagStyle?: 'plain' | 'pill';
@@ -134,6 +147,11 @@ export class ResumeLinksService {
             code: string;
             access: 'ANYONE' | 'SIGNED_IN';
             hidden: Array<'phone' | 'email' | 'photo' | 'references'>;
+            anonymous: boolean;
+            /**
+             * Empty when the initials are shown
+             */
+            alias: string;
             templateId: string;
             settings: {
                 tagStyle?: 'plain' | 'pill';
@@ -241,6 +259,14 @@ export class ResumeLinksService {
              * Replaces the stored list as a whole
              */
             hidden?: Array<'phone' | 'email' | 'photo' | 'references'>;
+            /**
+             * Readers get nothing that names the person. Only for a profile of a company
+             */
+            anonymous?: boolean;
+            /**
+             * Stands instead of the name in an anonymous resume; the initials when empty
+             */
+            alias?: string;
         },
     ): CancelablePromise<{
         id: string;
@@ -250,6 +276,11 @@ export class ResumeLinksService {
         code: string;
         access: 'ANYONE' | 'SIGNED_IN';
         hidden: Array<'phone' | 'email' | 'photo' | 'references'>;
+        anonymous: boolean;
+        /**
+         * Empty when the initials are shown
+         */
+        alias: string;
         templateId: string;
         settings: {
             tagStyle?: 'plain' | 'pill';
