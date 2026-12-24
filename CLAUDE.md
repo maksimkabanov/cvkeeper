@@ -13,10 +13,10 @@ The only exception is translation files (locale dictionaries under `packages/i18
 - One task = one branch, created from up-to-date `main`: `git switch main && git pull && git switch -c <type>/<short-name>`.
   Types: `feat/`, `fix/`, `chore/`, `test/`, `docs/`.
 - Never commit or push to `main`. Changes reach `main` only through a pull request with green CI.
-- Split a PR into commits by kind, so each can be reviewed alone: code with its tests, generated code, translations,
-  infrastructure (compose, nginx, `deploy/`, CI, `.env.example`), docs (`AGENTS.md`, `README.md`, `docs/`). Skip empty
-  kinds; a PR of a few files stays one commit. Split by whole files, never by hunks, and run the checks once, before
-  the first commit. Fixes after a review go in one commit. Messages are imperative (`add template CRUD`, not `fixes`).
+- A PR is one commit. Only a PR with generated code or translations is split, so that these do not hide the rest in a
+  review: one commit for the generated code, one for the translations, one for everything else. Split by whole files,
+  never by hunks, make all the commits in one shell command, and run the checks once, before the first commit. Fixes
+  after a review go in one commit. Messages are imperative (`add template CRUD`, not `fixes`).
 - Keep a PR under about 500 changed lines, not counting generated code, translations and lock files. Split a larger task
   into PRs that each work on their own, already in the plan; when it cannot be split, say why in the PR.
 - Before opening a PR, rebase on `origin/main` if it moved.
