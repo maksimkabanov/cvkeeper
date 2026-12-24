@@ -116,9 +116,12 @@ export class PrintQueue extends JobQueue {
   async find(userId: string, id: string): Promise<PrintJobDto | undefined> {
     const job = await this.prisma.job.findFirst({
       where: { id, createdById: userId, type: TYPE },
-      select: { status: true, problem: true },
+      select: { status: true, problem: true, usedAt: true, finishedAt: true },
     });
     if (!job) return undefined;
+    // Its PDF is fetched next
+    if (job.status === JobStatus.DONE && !(await this.keepUsed({ id, ...job })))
+      return undefined;
     const { status, problem } = job;
     return {
       id,

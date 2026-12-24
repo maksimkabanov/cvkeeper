@@ -89,10 +89,14 @@ A new such service needs all of this, and a line in "How the services talk" of `
 
 ## Plans
 
-- `AccountPlansService` is the only place that changes who has which plan, always inside `change`: it writes the order for
-  the api in the same transaction, and `PlansDeliveryService` repeats it until the api confirms. The api enforces the limits.
+- `AccountPlansService` is the only place that changes who has which plan, always after `startChange`: it writes the order
+  for the api in the same transaction, and `PlansDeliveryService` repeats it until the api confirms. The api enforces the
+  limits.
 - An account has at most one row of each plan, by `limitsId`. The best one that has not ended counts, and the next takes
   over at its end, so ending a plan needs no job. What the admin sets replaces all of them.
+- An invitation (`PlanInvitationsService`) only adds: `extend` starts its time after this plan and every better one, and
+  moves what was left of a lower one behind it, so nothing gets shorter or lower. The row of the invitation is written last,
+  as everyone who accepts waits for it. A person is known by `limitsId`, so `PlanInvitationUse` outlives the account.
 - Prices are in `src/plans/plans.ts` only; the workplace reads them from `GET /api/auth/plan-requests`. The site's FAQ
   repeats them with what the plans promise (`plans` of the workplace's texts): change all of them together, in every
   language.

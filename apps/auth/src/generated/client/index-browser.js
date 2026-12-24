@@ -181,6 +181,25 @@ exports.Prisma.AccountPlansOrderScalarFieldEnum = {
   confirmed: 'confirmed'
 };
 
+exports.Prisma.PlanInvitationScalarFieldEnum = {
+  id: 'id',
+  code: 'code',
+  plan: 'plan',
+  durationCount: 'durationCount',
+  durationUnit: 'durationUnit',
+  maxUses: 'maxUses',
+  uses: 'uses',
+  expiresAt: 'expiresAt',
+  revokedAt: 'revokedAt',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.PlanInvitationUseScalarFieldEnum = {
+  invitationId: 'invitationId',
+  limitsId: 'limitsId',
+  usedAt: 'usedAt'
+};
+
 exports.Prisma.PlanRequestScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
@@ -228,6 +247,11 @@ exports.PlanCode = exports.$Enums.PlanCode = {
   AI: 'AI'
 };
 
+exports.DurationUnit = exports.$Enums.DurationUnit = {
+  DAY: 'DAY',
+  MONTH: 'MONTH'
+};
+
 exports.PlanRequestSource = exports.$Enums.PlanRequestSource = {
   PROFILES: 'PROFILES',
   PARSES: 'PARSES',
@@ -249,6 +273,8 @@ exports.Prisma.ModelName = {
   AccountDeletion: 'AccountDeletion',
   AccountPlan: 'AccountPlan',
   AccountPlansOrder: 'AccountPlansOrder',
+  PlanInvitation: 'PlanInvitation',
+  PlanInvitationUse: 'PlanInvitationUse',
   PlanRequest: 'PlanRequest',
   Feedback: 'Feedback'
 };

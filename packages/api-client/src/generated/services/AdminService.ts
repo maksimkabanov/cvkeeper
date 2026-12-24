@@ -303,6 +303,119 @@ export class AdminService {
         });
     }
     /**
+     * Make a link that gives a plan for a time
+     * @param requestBody
+     * @returns any
+     * @throws ApiError
+     */
+    public static adminControllerAddPlanInvitation(
+        requestBody: {
+            plan: 'PLUS' | 'AI';
+            /**
+             * How long each person gets the plan for
+             */
+            duration: {
+                count: number;
+                unit: 'DAY' | 'MONTH';
+            };
+            maxUses: number;
+            /**
+             * How long the link can be accepted, from now on
+             */
+            openFor: {
+                count: number;
+                unit: 'DAY' | 'MONTH';
+            };
+        },
+    ): CancelablePromise<{
+        id: string;
+        code: string;
+        plan: 'PLUS' | 'AI';
+        maxUses: number;
+        uses: number;
+        expiresAt: string;
+        createdAt: string;
+        duration: {
+            count: number;
+            unit: 'DAY' | 'MONTH';
+        };
+        revokedAt: string | null;
+    }> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/auth/admin/plan-invitations',
+            body: requestBody,
+            mediaType: 'application/json',
+            errors: {
+                403: `The account is not an admin`,
+            },
+        });
+    }
+    /**
+     * Links that give a plan, newest first
+     * @param limit Most items to return
+     * @param cursor `nextCursor` of the previous page; omit for the first page
+     * @returns any
+     * @throws ApiError
+     */
+    public static adminControllerPlanInvitationsPage(
+        limit: number = 50,
+        cursor?: string,
+    ): CancelablePromise<{
+        items: Array<{
+            id: string;
+            code: string;
+            plan: 'PLUS' | 'AI';
+            maxUses: number;
+            uses: number;
+            expiresAt: string;
+            createdAt: string;
+            duration: {
+                count: number;
+                unit: 'DAY' | 'MONTH';
+            };
+            revokedAt: string | null;
+        }>;
+        /**
+         * Pass as `cursor` for the next page; null on the last one
+         */
+        nextCursor: string | null;
+    }> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/auth/admin/plan-invitations',
+            query: {
+                'limit': limit,
+                'cursor': cursor,
+            },
+            errors: {
+                403: `The account is not an admin`,
+            },
+        });
+    }
+    /**
+     * Stop a link that gives a plan
+     * Who accepted it before keeps the plan.
+     * @param id
+     * @returns void
+     * @throws ApiError
+     */
+    public static adminControllerRevokePlanInvitation(
+        id: string,
+    ): CancelablePromise<void> {
+        return __request(OpenAPI, {
+            method: 'DELETE',
+            url: '/api/auth/admin/plan-invitations/{id}',
+            path: {
+                'id': id,
+            },
+            errors: {
+                403: `The account is not an admin`,
+                404: `No such invitation`,
+            },
+        });
+    }
+    /**
      * What users wrote to us, newest first
      * @param limit Most items to return
      * @param cursor `nextCursor` of the previous page; omit for the first page

@@ -974,6 +974,118 @@
         ]
       }
     },
+    "/api/auth/admin/plan-invitations": {
+      "post": {
+        "operationId": "AdminController_addPlanInvitation",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddPlanInvitationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminPlanInvitationDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The account is not an admin"
+          }
+        },
+        "summary": "Make a link that gives a plan for a time",
+        "tags": [
+          "admin"
+        ]
+      },
+      "get": {
+        "operationId": "AdminController_planInvitationsPage",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Most items to return",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50,
+              "type": "number"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "`nextCursor` of the previous page; omit for the first page",
+            "schema": {
+              "maxLength": 200,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanInvitationsPageDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The account is not an admin"
+          }
+        },
+        "summary": "Links that give a plan, newest first",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/auth/admin/plan-invitations/{id}": {
+      "delete": {
+        "description": "Who accepted it before keeps the plan.",
+        "operationId": "AdminController_revokePlanInvitation",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Stopped"
+          },
+          "403": {
+            "description": "The account is not an admin"
+          },
+          "404": {
+            "description": "No such invitation"
+          }
+        },
+        "summary": "Stop a link that gives a plan",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
     "/api/auth/admin/feedback": {
       "get": {
         "operationId": "AdminController_feedbackPage",
@@ -1072,6 +1184,98 @@
         "summary": "Mark feedback as fixed, or open it again",
         "tags": [
           "admin"
+        ]
+      }
+    },
+    "/api/auth/plan-invitations/{code}": {
+      "get": {
+        "description": "For anyone with its link, signed in or not.",
+        "operationId": "PlanInvitationsController_planInvitation",
+        "parameters": [
+          {
+            "name": "code",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanInvitationDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such invitation"
+          },
+          "429": {
+            "description": "Too many requests from this IP; try again in a minute"
+          }
+        },
+        "summary": "What an invitation to a plan offers",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/auth/plan-invitations/{code}/accept": {
+      "post": {
+        "description": "Once per person. Its time is added to what the account has: no plan gets shorter or lower.",
+        "operationId": "PlanInvitationsController_acceptPlanInvitation",
+        "parameters": [
+          {
+            "name": "code",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The plans the account has now",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AccountPlanDto"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "404": {
+            "description": "No such invitation"
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvitationRefusedDto"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "The invitation is closed"
+          }
+        },
+        "summary": "Accept an invitation to a plan",
+        "tags": [
+          "auth"
         ]
       }
     }
@@ -1955,6 +2159,116 @@
           "totals"
         ]
       },
+      "AddPlanInvitationDto": {
+        "type": "object",
+        "properties": {
+          "plan": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PlanCode"
+              }
+            ]
+          },
+          "duration": {
+            "description": "How long each person gets the plan for",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DurationDto"
+              }
+            ]
+          },
+          "maxUses": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 10000
+          },
+          "openFor": {
+            "description": "How long the link can be accepted, from now on",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DurationDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "plan",
+          "duration",
+          "maxUses",
+          "openFor"
+        ]
+      },
+      "AdminPlanInvitationDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "plan": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PlanCode"
+              }
+            ]
+          },
+          "maxUses": {
+            "type": "number"
+          },
+          "uses": {
+            "type": "number"
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "duration": {
+            "$ref": "#/components/schemas/DurationDto"
+          },
+          "revokedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "plan",
+          "maxUses",
+          "uses",
+          "expiresAt",
+          "createdAt",
+          "duration",
+          "revokedAt"
+        ]
+      },
+      "PlanInvitationsPageDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminPlanInvitationDto"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true,
+            "description": "Pass as `cursor` for the next page; null on the last one"
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ]
+      },
       "AdminFeedbackDto": {
         "type": "object",
         "properties": {
@@ -2057,6 +2371,61 @@
         },
         "required": [
           "fixed"
+        ]
+      },
+      "PlanInvitationDto": {
+        "type": "object",
+        "properties": {
+          "plan": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PlanCode"
+              }
+            ]
+          },
+          "duration": {
+            "$ref": "#/components/schemas/DurationDto"
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string",
+            "description": "Accept it before"
+          },
+          "open": {
+            "type": "boolean",
+            "description": "false when it ended, was stopped or everyone it was for came"
+          }
+        },
+        "required": [
+          "plan",
+          "duration",
+          "expiresAt",
+          "open"
+        ]
+      },
+      "InvitationRefusedDto": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "number",
+            "example": 409
+          },
+          "message": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string",
+            "enum": [
+              "INVITATION_USED",
+              "NOTHING_TO_ADD"
+            ],
+            "description": "INVITATION_USED: this person accepted it before; NOTHING_TO_ADD: they have this plan or a better one without an end"
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "code"
         ]
       }
     }

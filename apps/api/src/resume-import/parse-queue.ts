@@ -4,6 +4,7 @@ import { Entitlements } from '../entitlements/entitlements.service';
 import { ServiceLimitReachedException } from '../entitlements/limit-reached';
 import type { FlowLimit } from '../entitlements/plans';
 import { JobStatus, JobType, type Prisma } from '../generated/client';
+import { makeRoom } from '../jobs/job-files';
 import { ACTIVE, JobQueue, type Run } from '../jobs/job-queue';
 import { PrismaService } from '../prisma.service';
 import { UsersService } from '../users/users.service';
@@ -72,6 +73,7 @@ export class ParseQueue extends JobQueue {
    */
   async add(account: Account, fileName: string, file: Buffer): Promise<void> {
     const { userId } = account;
+    await makeRoom(this.prisma, userId, file.length);
     await this.prisma.$transaction(
       async (tx) => {
         await this.users.lockActive(tx, userId);

@@ -12,6 +12,7 @@ const RUN = { id: 'job-1', attempts: 1 };
 describe('PrintQueue', () => {
   const job = {
     count: jest.fn(),
+    findFirst: jest.fn(),
     findMany: jest.fn(),
     create: jest.fn(),
     updateMany: jest.fn(),
@@ -19,6 +20,7 @@ describe('PrintQueue', () => {
   };
   const prisma = {
     job,
+    $executeRaw: () => Promise.resolve(0),
     $transaction: (run: (tx: unknown) => Promise<unknown>) => run(prisma),
   };
   const users = { lockActive: jest.fn() };
@@ -32,6 +34,7 @@ describe('PrintQueue', () => {
   beforeEach(() => {
     jest.resetAllMocks();
     job.count.mockResolvedValue(0);
+    job.findFirst.mockResolvedValue({ createdById: ACCOUNT.userId });
     job.findMany.mockResolvedValue([]);
     job.create.mockResolvedValue({ id: 'job-1' });
     job.updateMany.mockResolvedValue({ count: 1 });

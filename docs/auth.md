@@ -33,6 +33,10 @@ The rules behind [`apps/auth`](../apps/auth/README.md), one by one.
 - **Plans given by an admin.** An admin can give an account Plus or Plus with AI for free, until a date or without an end.
   `auth` keeps who has what and tells `api`, which applies the limits. A plan belongs to the `limitsId`, so a new account
   of the same email still has it.
+- **Invitations to a plan.** An admin makes a link that gives a plan for some days or months to a set number of people, until
+  a date, and can stop it. Whoever opens it sees the offer and accepts it signed in, once per person: also a new account of
+  the same email counts as the same person for 30 days. The time is added after what the account already has, so accepting
+  never makes a plan shorter or lower, and people who accept at once wait for each other, so the number holds.
 - **Requests for paid plans.** No plan is on sale yet; a user may ask for one, from the window that opens at a limit or from
   the account page. The request keeps the price that was shown and what led to it, so demand is known before payments are
   built. It lives here and not in `api`, because only `auth` knows whom to write to. It changes no limit.

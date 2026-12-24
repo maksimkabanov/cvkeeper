@@ -52,10 +52,9 @@ switched off in production until it is ready
 | 1 | [6. Employees and company accounts](roadmap/06-employees-and-company-accounts.md) | The access policy first, changing nothing for individuals; then the company, employees, invitations and managers |
 | 2 | [21. Anonymized company resumes](roadmap/21-anonymized-company-resumes.md) | All: one style, logo, nothing that names the person |
 | 3 | [7. Employee revisions](roadmap/07-employee-revisions.md) | All: a client never gets a change nobody approved |
-| 4 | [4. File storage](roadmap/04-job-queue-file-storage-and-tasks-screen.md) | Only the limit of space |
-| 5 | [33. Offers to clients](roadmap/33-offers-to-clients.md) | A page with several resumes, opened or downloaded together |
-| 6 | [34. Search by skills](roadmap/34-search-by-skills.md) | People for a project |
-| 7 | [11. Batch upload](roadmap/11-batch-upload.md) | The first resumes of a company; PDF and JSON |
+| 4 | [33. Offers to clients](roadmap/33-offers-to-clients.md) | A page with several resumes, opened or downloaded together |
+| 5 | [34. Search by skills](roadmap/34-search-by-skills.md) | People for a project |
+| 6 | [11. Batch upload](roadmap/11-batch-upload.md) | The first resumes of a company; PDF and JSON |
 
 [Tailoring to a vacancy](roadmap/27-tailoring-to-a-vacancy.md) works for profiles of companies from item 6 on. After the first
 version: the Tasks screen (item 4), [5. Printing through the queue](roadmap/05-printing-through-the-queue.md) in batches, and

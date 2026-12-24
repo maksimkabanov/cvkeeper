@@ -84,7 +84,12 @@ worker that polls every 2 seconds, and a file that leaves the server for the mod
 two are printed at a time, and a user has one running print and up to five in all, so many prints of one person do not
 hold up the others. A print nobody waits for any more, as the page was closed, leaves the queue and is given back.
 A failed print is tried once more, then given back. The price is that a copy of the resume and the PDF lie in the
-database for a while, the PDF for an hour.
+database for a while, the PDF for an hour at most.
+
+**Files of jobs have a limit of space, not only of age.** They lie in Postgres, which must never stop because a cache has
+filled its disk. Before a file is stored, finished PDFs make room for it, those not used for the longest time first, until
+all files take at most 5 GB and those of one owner 100 MB. A PDF can be printed again; an upload or work that is not over
+is never deleted, and nobody is refused. The price is that a PDF may be gone earlier than its time.
 
 **The browser decides page breaks, and the PDF reuses them.** CSS printing breaks pages in places the preview cannot
 show. Here one script lays the resume out on A4 pages; the preview runs it in an iframe and the PDF is the same document
