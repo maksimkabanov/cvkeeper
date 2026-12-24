@@ -50,6 +50,9 @@ const SAFE_MESSAGES = [
   // A file of the workplace that did not load, as Chromium, Firefox and Safari word it
   /^(Failed to fetch|error loading) dynamically imported module: https?:\/\/[\w.:-]{1,100}\/[\w/.-]{1,200}$/,
   /^Importing a module script failed\.$/,
+  // What a Content-Security-Policy blocked. The site of a script only: others may come from a resume
+  /^[a-z-]{1,30} blocked (inline|eval|wasm-eval|data|blob|an address)$/,
+  /^script-src(-elem|-attr)? blocked [\w.-]{1,100}$/,
 ];
 
 /** The message itself if it cannot quote a user, otherwise `HIDDEN_MESSAGE`. */
