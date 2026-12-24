@@ -1,4 +1,5 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
+import { test } from "./test";
 import { clearMail, codeFor, newAccount, signIn, signOut, signUp } from "./account";
 
 test("a new user signs up, signs out and signs in again", async ({ page }) => {

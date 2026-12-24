@@ -1,0 +1,17 @@
+<!doctype html>
+<!--
+  The frame of the resume preview. A document put in with `srcdoc` would take over the Content-Security-Policy of the
+  app, which lets no inline script run, and the resume lays itself out with one. This page has a policy of its own
+  (nginx.conf) and becomes the document it is sent.
+-->
+<meta charset="utf-8" />
+<title>Preview</title>
+<script>
+  window.addEventListener("message", (event) => {
+    if (event.source !== window.parent || typeof event.data?.html !== "string") return;
+    // Also removes this listener: a frame shows one document
+    document.open();
+    document.write(event.data.html);
+    document.close();
+  });
+</script>

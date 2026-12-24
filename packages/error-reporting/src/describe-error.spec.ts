@@ -69,6 +69,8 @@ describe("describeError", () => {
       "Failed to fetch dynamically imported module: https://cvkeeper.maxkab.com/workplace/assets/admin-users-x1.js",
       "error loading dynamically imported module: https://cvkeeper.maxkab.com/workplace/assets/admin-users-x1.js",
       "Importing a module script failed.",
+      "img-src blocked an address",
+      "script-src-elem blocked evil.example",
     ]) {
       expect(safeMessage(message)).toBe(message);
     }
@@ -82,6 +84,7 @@ describe("describeError", () => {
         "error loading dynamically imported module: https://cvkeeper.maxkab.com/a.js?name=Alex",
       ),
     ).toBe(HIDDEN_MESSAGE);
+    expect(safeMessage("img-src blocked alex.example")).toBe(HIDDEN_MESSAGE);
     expect(
       safeMessage("Unexpected token 'A', \"Alex\" is not valid JSON"),
     ).toBe(HIDDEN_MESSAGE);

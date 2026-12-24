@@ -3127,7 +3127,8 @@
               "render",
               "error",
               "unhandled-rejection",
-              "print"
+              "print",
+              "csp"
             ]
           },
           "route": {
