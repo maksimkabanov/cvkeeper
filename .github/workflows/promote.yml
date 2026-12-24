@@ -1,14 +1,14 @@
 name: Promote
 
 # Releases a commit of main to production by moving the branch `production` (deploy/README.md, Releases). Run it on the
-# Actions page or with `gh workflow run promote.yml`.
+# Actions page or with `gh workflow run promote.yml -f commit=<id>`.
 
 on:
   workflow_dispatch:
     inputs:
       commit:
-        description: Commit of main to release (empty for the latest)
-        required: false
+        description: Commit of main to release, the one you looked at on staging
+        required: true
         type: string
 
 concurrency:
@@ -30,4 +30,4 @@ jobs:
       - name: Move the branch production
         env:
           COMMIT: ${{ inputs.commit }}
-        run: deploy/promote.sh ${COMMIT:+"$COMMIT"}
+        run: deploy/promote.sh "$COMMIT"

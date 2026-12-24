@@ -28,7 +28,7 @@ test("gives our images no default tag that exists, so `docker compose up` by han
 const script = fileURLToPath(new URL("./deployer.sh", import.meta.url));
 
 // One service, `web`; its containers are files that hold "<config hash> <image id>". Line N of $ROOT/rounds is what
-// round N sees: the commit of origin/main, the health of a new container and, optionally, a value that SETTING in .env
+// round N sees: the commit of the branch, the health of a new container and, optionally, a value that SETTING in .env
 // (part of the configuration of `web`) gets before that round.
 const STAND_INS = {
   apk: "exit 0",
@@ -142,22 +142,22 @@ test("reports a deploy from start to success", () => {
   assert.match(fs.readFileSync(at("headers"), "utf8"), /^Authorization: Bearer secret$/m);
 });
 
-test("follows main and reports to production without settings of its own", () => {
+test("follows and reports to production without settings of its own, so a lost line never releases main", () => {
   deploy("new healthy");
 
-  assert.deepEqual(branches(), ["main"]);
+  assert.deepEqual(branches(), ["production"]);
   assert.match(calls(), /"environment":"production"/);
   assert.match(calls(), /"environment_url":"https:\/\/cvkeeper\.maxkab\.com"/);
 });
 
 test("follows the branch and reports to the environment that .env names", () => {
   envFile(
-    "GITHUB_DEPLOY_TOKEN=secret\nDEPLOY_BRANCH=production\nDEPLOY_ENVIRONMENT=staging\nDEPLOY_SITE_URL=https://staging.example.com",
+    "GITHUB_DEPLOY_TOKEN=secret\nDEPLOY_BRANCH=main\nDEPLOY_ENVIRONMENT=staging\nDEPLOY_SITE_URL=https://staging.example.com",
   );
   deploy("new healthy");
 
   assert.deepEqual(containers(), ["sha-new"]);
-  assert.deepEqual(branches(), ["production"]);
+  assert.deepEqual(branches(), ["main"]);
   assert.match(calls(), /"environment":"staging"/);
   assert.match(calls(), /"environment_url":"https:\/\/staging\.example\.com"/);
   assert.doesNotMatch(calls(), /maxkab/);

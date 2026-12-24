@@ -1,4 +1,4 @@
-// The files of staging and the setup of both stacks, with stand-ins for docker and openssl.
+// The files of staging and the setup of both stacks, with stand-ins for docker, git and openssl.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
@@ -46,7 +46,12 @@ beforeEach(() => {
   fs.writeFileSync(path.join(root, "deploy/setup.sh"), read("./setup.sh"), { mode: 0o755 });
   const standIns = {
     openssl: "echo random",
-    docker: `echo "$*" >> "${root}/calls"
+    git: `for last; do :; done
+case "$*" in
+  "reset "*) echo "$last" > "${root}/head" ;;
+  "rev-parse HEAD") sed 's|origin/|tip-of-|' "${root}/head" ;;
+esac`,
+    docker: `echo "$* $IMAGE_TAG" >> "${root}/calls"
 case "$1" in
   ps) cat "${root}/running" 2>/dev/null ;;
   run) for name in JWT_PUBLIC_KEY JWT_PRIVATE_KEY JWT_REFRESH_SECRET RENDERER_KEY; do echo "$name=key"; done ;;
@@ -66,7 +71,8 @@ function setup(...args) {
   });
   return { status, stdout };
 }
-const started = () => fs.readFileSync(path.join(root, "calls"), "utf8").includes("compose up");
+const calls = () => fs.readFileSync(path.join(root, "calls"), "utf8");
+const started = () => calls().includes("compose up");
 
 test("sets staging up with everything but the tunnel's token, then starts it", () => {
   assert.match(setup("staging").stdout, /Put the Cloudflare Tunnel token/);
@@ -81,13 +87,25 @@ test("sets staging up with everything but the tunnel's token, then starts it", (
 
   fs.appendFileSync(env(), "TUNNEL_TOKEN=token\n");
   assert.equal(setup("staging").status, 0);
-  assert.equal(started(), true);
+  assert.match(calls(), /^compose up -d sha-tip-of-main$/m);
 });
 
-test("production asks for its mail key and gets nothing of staging", () => {
+test("production starts with the released commit, not with the latest of main, or with the pinned one", () => {
+  setup();
+  fs.appendFileSync(env(), "TUNNEL_TOKEN=token\nSMTP_PASS=key\n");
+  assert.equal(setup().status, 0);
+  assert.match(calls(), /^compose up -d sha-tip-of-production$/m);
+
+  fs.appendFileSync(env(), "IMAGE_TAG=sha-pinned\n");
+  assert.equal(setup().status, 0);
+  assert.match(calls(), /^compose up -d sha-pinned$/m);
+});
+
+test("production follows its own branch, asks for its mail key and gets nothing of staging", () => {
   setup();
   const written = fs.readFileSync(env(), "utf8");
-  assert.doesNotMatch(written, /staging|COMPOSE_FILE|DEPLOY_BRANCH/);
+  assert.doesNotMatch(written, /staging|COMPOSE_FILE/);
+  assert.match(written, /^DEPLOY_BRANCH=production$/m);
   assert.match(written, /^SMTP_HOST=smtp\.resend\.com$/m);
 
   fs.appendFileSync(env(), "TUNNEL_TOKEN=token\n");

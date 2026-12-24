@@ -1,6 +1,6 @@
 #!/bin/sh
 # Entry point of the deployer service (deploy/docker-compose.yml). Every DEPLOY_INTERVAL seconds it
-# moves this checkout to the latest commit of the branch it follows (DEPLOY_BRANCH in .env, `main` without it), pulls the
+# moves this checkout to the latest commit of the branch it follows (DEPLOY_BRANCH in .env, `production` without it), pulls the
 # images and updates every service whose image or configuration changed, by a commit or by an edit of .env. It leaves
 # itself out: after a change to the deployer service run `docker compose up -d --no-deps deployer` by hand. A change to
 # this script takes effect on its own: the deployer restarts it once the checkout has the new version.
@@ -48,7 +48,7 @@ from_env_file() {
 # What tells one stack from another (staging, production). Read from .env every round, so a change needs no restart.
 read_settings() {
   branch=$(from_env_file DEPLOY_BRANCH)
-  branch=${branch:-main}
+  branch=${branch:-production}
   environment=$(from_env_file DEPLOY_ENVIRONMENT)
   environment=${environment:-production}
   site_url=$(from_env_file DEPLOY_SITE_URL)

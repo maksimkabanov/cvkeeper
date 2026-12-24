@@ -58,6 +58,9 @@ if [ ! -f .env ]; then
       echo "MAIL_FROM=CVKeeper Staging <staging@example.com>"
       echo
     else
+      echo "# Production runs the branch production; a release moves it (deploy/README.md, Releases)"
+      echo "DEPLOY_BRANCH=production"
+      echo
       echo "# Resend SMTP for verification codes (deploy/README.md, Mail): the API key goes into SMTP_PASS"
       echo "SMTP_HOST=smtp.resend.com"
       echo "SMTP_PORT=465"
@@ -102,11 +105,23 @@ if ! grep -Eq '^SMTP_PASS=.+' .env; then
   exit 1
 fi
 
-# The compose file has no usable default, so that nobody starts the stack by hand later; the deployer takes over from here
-IMAGE_TAG=$(sed -n 's/^IMAGE_TAG=//p' .env | tail -n 1)
-export IMAGE_TAG="${IMAGE_TAG:-main}"
+# In braces, so that sh has read all of it before the checkout, and this script with it, moves to another commit
+{
+  # Without a pinned IMAGE_TAG, start with the commit the deployer will follow: the clone is on main, which may hold
+  # code and migrations that production has not got yet
+  IMAGE_TAG=$(sed -n 's/^IMAGE_TAG=//p' .env | tail -n 1)
+  if [ -z "$IMAGE_TAG" ]; then
+    branch=$(sed -n 's/^DEPLOY_BRANCH=//p' .env | tail -n 1)
+    git fetch --quiet origin "${branch:-production}"
+    git reset --quiet --keep "origin/${branch:-production}"
+    IMAGE_TAG="sha-$(git rev-parse HEAD)"
+  fi
+  # The compose file has no usable default, so that nobody starts the stack by hand later; the deployer takes over from here
+  export IMAGE_TAG
 
-mkdir -p backups
-docker compose pull
-docker compose up -d
-docker compose ps
+  mkdir -p backups
+  docker compose pull || { echo "No images of $IMAGE_TAG: if CI still builds them, run this script again later."; exit 1; }
+  docker compose up -d
+  docker compose ps
+  exit
+}
