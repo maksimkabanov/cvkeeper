@@ -4,6 +4,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import type { Account } from '@repo/common-auth';
+import { ProfileAccess } from '../access/profile-access';
 import { Entitlements } from '../entitlements/entitlements.service';
 import { Prisma } from '../generated/client';
 import { Page, PAGE_LIMIT_DEFAULT } from '../pagination/pagination';
@@ -128,12 +129,12 @@ const BLANKS = Prisma.raw(String.raw`E' \t\r\n'`);
 const SUMMARY_LENGTH = Prisma.raw(String(SUMMARY_TEXT_LENGTH));
 
 /**
- * Summaries of a user's records in the order of `arrangement`, read field by
+ * Summaries of the records in `scope` in the order of `arrangement`, read field by
  * field from the document in the database: neither the document nor an
  * uploaded photo leaves it.
  */
 export function summaryQuery(
-  userId: string,
+  scope: Prisma.Sql,
   take: number,
   after: Position | undefined,
   q: string | undefined,
@@ -157,7 +158,7 @@ export function summaryQuery(
       content #>> '{work,0,name}' AS "workName",
       ${SECTION_COUNTS} AS "sectionCounts"
     FROM "ProfileData" ${groups}
-    WHERE "createdById" = ${userId}
+    WHERE ${scope}
       ${q ? Prisma.sql`AND (title ILIKE ${likePattern(q)} OR project ILIKE ${likePattern(q)})` : Prisma.empty}
       ${after ? Prisma.sql`AND ${afterSql(arrangement, after)}` : Prisma.empty}
     ORDER BY ${orderSql(arrangement)}
@@ -193,6 +194,7 @@ export class ProfileDataService {
     private readonly prisma: PrismaService,
     private readonly users: UsersService,
     private readonly entitlements: Entitlements,
+    private readonly access: ProfileAccess,
   ) {}
 
   async create(account: Account, dto: CreateProfileDataDto) {
@@ -231,9 +233,10 @@ export class ProfileDataService {
     const after =
       cursor === undefined ? undefined : decodePosition(arrangement, cursor);
     const q = query.q?.trim();
+    const scope = await this.access.readableSql(userId);
     const rows = await this.prisma.$queryRaw<SummaryRow[]>(
       // One row more tells whether there is a next page
-      summaryQuery(userId, limit + 1, after, q || undefined, arrangement),
+      summaryQuery(scope, limit + 1, after, q || undefined, arrangement),
     );
     const shown = rows.slice(0, limit);
     const last = shown.at(-1);
@@ -253,7 +256,7 @@ export class ProfileDataService {
   /** The uploaded photo of a record; 404 when it has none. */
   async findPhoto(id: string, userId: string) {
     const record = await this.prisma.profileData.findFirst({
-      where: { id, createdById: userId },
+      where: { ...(await this.access.readable(userId)), id },
       select: { content: true },
     });
     const content = record?.content as { basics?: { image?: unknown } } | null;
@@ -266,7 +269,7 @@ export class ProfileDataService {
 
   async findOne(id: string, userId: string) {
     const profileData = await this.prisma.profileData.findFirst({
-      where: { id, createdById: userId },
+      where: { ...(await this.access.readable(userId)), id },
     });
 
     if (!profileData) throw notFound(id);
@@ -283,8 +286,8 @@ export class ProfileDataService {
   async update(id: string, userId: string, dto: UpdateProfileDataDto) {
     const [updated] = await this.prisma.profileData.updateManyAndReturn({
       where: {
+        ...(await this.access.editable(userId)),
         id,
-        createdById: userId,
         ...(dto.updatedAt !== undefined && {
           updatedAt: new Date(dto.updatedAt),
         }),
@@ -312,7 +315,7 @@ export class ProfileDataService {
     account: Account,
     names: DuplicateProfileDataDto = {},
   ) {
-    const source = await this.findOne(id, account.userId); // Ensures existence and ownership
+    const source = await this.findOne(id, account.userId); // Ensures existence and access
 
     return this.insert(account, {
       title: names.title ?? copyTitle(source.title),
@@ -325,7 +328,7 @@ export class ProfileDataService {
   async remove(id: string, userId: string) {
     const record = await this.findOne(id, userId);
     const { count } = await this.prisma.profileData.deleteMany({
-      where: { id, createdById: userId },
+      where: { ...(await this.access.editable(userId)), id },
     });
     // Another request deleted it in the meantime
     if (count === 0) throw notFound(id);

@@ -1,4 +1,6 @@
 import { Test } from '@nestjs/testing';
+import { AccessModule } from '../src/access/access.module';
+import { ProfileAccess } from '../src/access/profile-access';
 import { EntitlementsModule } from '../src/entitlements/entitlements.module';
 import { PAGE_LIMIT_DEFAULT } from '../src/pagination/pagination';
 import { PrismaModule } from '../src/prisma.module';
@@ -47,7 +49,7 @@ describe('summaries of profiles (e2e)', () => {
 
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({
-      imports: [PrismaModule, EntitlementsModule, UsersModule],
+      imports: [PrismaModule, AccessModule, EntitlementsModule, UsersModule],
       providers: [ProfileDataService],
     }).compile();
     await moduleRef.init();
@@ -149,7 +151,13 @@ describe('summaries of profiles (e2e)', () => {
 
     // The list would look the same if the query read the photo, only slower
     const rows = await prisma.$queryRaw<SummaryRow[]>(
-      summaryQuery(userId, 1, undefined, undefined, { sort: 'updated_desc' }),
+      summaryQuery(
+        await new ProfileAccess().readableSql(userId),
+        1,
+        undefined,
+        undefined,
+        { sort: 'updated_desc' },
+      ),
     );
     expect(rows).toHaveLength(1);
     expect(JSON.stringify(rows)).not.toContain('data:');

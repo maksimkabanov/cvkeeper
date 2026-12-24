@@ -7,6 +7,7 @@ import {
 } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import type { AccountPlansOrder } from '@repo/common-auth';
+import { AccessModule } from '../src/access/access.module';
 import { EntitlementsModule } from '../src/entitlements/entitlements.module';
 import { Entitlements } from '../src/entitlements/entitlements.service';
 import { FREE_PLAN } from '../src/entitlements/plans';
@@ -56,7 +57,7 @@ describe('records of a user (e2e)', () => {
 
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({
-      imports: [PrismaModule, EntitlementsModule, UsersModule],
+      imports: [PrismaModule, AccessModule, EntitlementsModule, UsersModule],
       providers: [
         ProfileDataService,
         ResumeLinksService,

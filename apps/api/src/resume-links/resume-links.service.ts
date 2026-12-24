@@ -6,6 +6,7 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 import type { Account } from '@repo/common-auth';
+import { ProfileAccess } from '../access/profile-access';
 import { Entitlements } from '../entitlements/entitlements.service';
 import { LinkAccess, Prisma } from '../generated/client';
 import {
@@ -57,6 +58,7 @@ export class ResumeLinksService {
     private readonly users: UsersService,
     private readonly entitlements: Entitlements,
     private readonly renderer: RendererClient,
+    private readonly access: ProfileAccess,
   ) {}
 
   async create(
@@ -74,7 +76,10 @@ export class ResumeLinksService {
       await this.users.assertMayShare(tx, account);
       await this.entitlements.assertLinkRoom(tx, account);
       const profile = await tx.profileData.findFirst({
-        where: { id: dto.profileDataId, createdById: userId },
+        where: {
+          ...(await this.access.editable(userId)),
+          id: dto.profileDataId,
+        },
         select: { id: true },
       });
       if (!profile) throw noProfile();
