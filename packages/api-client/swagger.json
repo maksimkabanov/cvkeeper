@@ -765,13 +765,14 @@
             "name": "group",
             "required": false,
             "in": "query",
-            "description": "Keeps records with the same project, basics.label or basics.name together, case and extra spaces ignored: groups by name, records without a value last",
+            "description": "Keeps records with the same project, basics.label, basics.name or name of the employee together, case and extra spaces ignored: groups by name, records without a value last",
             "schema": {
               "type": "string",
               "enum": [
                 "project",
                 "label",
-                "name"
+                "name",
+                "employee"
               ]
             }
           },
@@ -6707,7 +6708,8 @@
                               "enum": [
                                 "project",
                                 "label",
-                                "name"
+                                "name",
+                                "employee"
                               ],
                               "description": "Left out: the list has no groups"
                             }
@@ -6880,7 +6882,8 @@
                         "enum": [
                           "project",
                           "label",
-                          "name"
+                          "name",
+                          "employee"
                         ],
                         "description": "Left out: the list has no groups"
                       }

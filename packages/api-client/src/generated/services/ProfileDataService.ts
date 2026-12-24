@@ -240,7 +240,7 @@ export class ProfileDataService {
      * @param cursor `nextCursor` of the previous page; omit for the first page
      * @param q Only records whose title, project or name of the employee contains this text, case ignored
      * @param sort The order of the list, or within each group; updated_desc when not given. A cursor belongs to the sort and the group it was made with
-     * @param group Keeps records with the same project, basics.label or basics.name together, case and extra spaces ignored: groups by name, records without a value last
+     * @param group Keeps records with the same project, basics.label, basics.name or name of the employee together, case and extra spaces ignored: groups by name, records without a value last
      * @param employeeId Only records of this employee of the company
      * @returns any A page of summaries
      * @throws ApiError
@@ -250,7 +250,7 @@ export class ProfileDataService {
         cursor?: string,
         q?: string,
         sort?: 'updated_desc' | 'created_desc' | 'title_asc' | 'title_desc',
-        group?: 'project' | 'label' | 'name',
+        group?: 'project' | 'label' | 'name' | 'employee',
         employeeId?: string,
     ): CancelablePromise<{
         items: Array<{
