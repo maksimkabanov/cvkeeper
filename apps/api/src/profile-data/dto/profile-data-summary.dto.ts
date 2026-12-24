@@ -7,7 +7,10 @@ import {
   type ProfileGroup,
   type ProfileSort,
 } from '../profile-order';
-import { PROFILE_DATA_TITLE_MAX_LENGTH } from './profile-data.dto';
+import {
+  ID_MAX_LENGTH,
+  PROFILE_DATA_TITLE_MAX_LENGTH,
+} from './profile-data.dto';
 
 /** List sections of a JSON Resume document whose items a summary counts. */
 export const SUMMARY_SECTIONS = [
@@ -31,7 +34,7 @@ export class ProfileDataQueryDto extends PageQueryDto {
   @ApiPropertyOptional({
     maxLength: PROFILE_DATA_TITLE_MAX_LENGTH,
     description:
-      'Only records whose title or project contains this text, case ignored',
+      'Only records whose title, project or name of the employee contains this text, case ignored',
   })
   @IsOptional()
   @IsString()
@@ -56,6 +59,24 @@ export class ProfileDataQueryDto extends PageQueryDto {
   @IsOptional()
   @IsIn(PROFILE_GROUPS)
   group?: ProfileGroup;
+
+  @ApiPropertyOptional({
+    maxLength: ID_MAX_LENGTH,
+    description: 'Only records of this employee of the company',
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(ID_MAX_LENGTH)
+  employeeId?: string;
+}
+
+/** Whose resume a record of a company is. */
+export class ProfileEmployeeDto {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  fullName: string;
 }
 
 export class SectionCountsDto {
@@ -91,6 +112,13 @@ export class ProfileDataSummaryDto {
 
   @ApiProperty({ type: 'string', format: 'date-time' })
   updatedAt: Date;
+
+  @ApiProperty({
+    type: () => ProfileEmployeeDto,
+    nullable: true,
+    description: 'Whose resume it is, in a company; null when nobody is chosen',
+  })
+  employee: ProfileEmployeeDto | null;
 
   @ApiProperty({ type: String, nullable: true, description: 'basics.name' })
   name: string | null;

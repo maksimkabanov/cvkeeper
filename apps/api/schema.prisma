@@ -51,7 +51,23 @@ model Organization {
 
   users       User[]
   managers    OrganizationManager[]
+  employees   Employee[]
   profileData ProfileData[]
+}
+
+/// A person a company keeps profiles of. They need no account here.
+model Employee {
+  id             String   @id @default(cuid())
+  organizationId String
+  fullName       String
+  /// The work email; empty when not given.
+  email          String?
+  createdAt      DateTime @default(now())
+
+  organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  profileData  ProfileData[]
+
+  @@index([organizationId])
 }
 
 enum ManagerRole {
@@ -146,17 +162,21 @@ model ProfileData {
   createdById    String
   /// The company the record belongs to; empty in one of an individual.
   organizationId String?
+  /// Whose resume it is, in a company; empty while nobody is chosen.
+  employeeId     String?
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 
   createdBy    User          @relation(fields: [createdById], references: [id], onDelete: Restrict)
   organization Organization? @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  employee     Employee?     @relation(fields: [employeeId], references: [id], onDelete: Cascade)
   links        ResumeLink[]
   jobs         Job[]
 
   /// Lists are paged newest first: `updatedAt desc, id desc` of one user.
   @@index([createdById, updatedAt(sort: Desc), id(sort: Desc)])
   @@index([organizationId, updatedAt(sort: Desc), id(sort: Desc)])
+  @@index([employeeId])
 }
 
 enum LinkAccess {
