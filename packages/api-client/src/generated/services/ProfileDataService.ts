@@ -207,6 +207,10 @@ export class ProfileDataService {
                     lastModified?: string;
                 };
             };
+            /**
+             * The employee of the company whose resume it is; null for nobody. Only for records of a company
+             */
+            employeeId?: string | null;
         },
     ): CancelablePromise<{
         id: string;
@@ -215,6 +219,7 @@ export class ProfileDataService {
         content: Record<string, any>;
         createdById: string;
         organizationId?: string;
+        employeeId?: string;
         createdAt: string;
         updatedAt: string;
     }> {
@@ -233,9 +238,10 @@ export class ProfileDataService {
      * Paged by cursor. Items are summaries without the document: GET /:id for the whole record.
      * @param limit Most items to return
      * @param cursor `nextCursor` of the previous page; omit for the first page
-     * @param q Only records whose title or project contains this text, case ignored
+     * @param q Only records whose title, project or name of the employee contains this text, case ignored
      * @param sort The order of the list, or within each group; updated_desc when not given. A cursor belongs to the sort and the group it was made with
      * @param group Keeps records with the same project, basics.label or basics.name together, case and extra spaces ignored: groups by name, records without a value last
+     * @param employeeId Only records of this employee of the company
      * @returns any A page of summaries
      * @throws ApiError
      */
@@ -245,6 +251,7 @@ export class ProfileDataService {
         q?: string,
         sort?: 'updated_desc' | 'created_desc' | 'title_asc' | 'title_desc',
         group?: 'project' | 'label' | 'name',
+        employeeId?: string,
     ): CancelablePromise<{
         items: Array<{
             id: string;
@@ -255,6 +262,13 @@ export class ProfileDataService {
             project: string;
             createdAt: string;
             updatedAt: string;
+            /**
+             * Whose resume it is, in a company; null when nobody is chosen
+             */
+            employee: {
+                id: string;
+                fullName: string;
+            } | null;
             /**
              * basics.name
              */
@@ -313,6 +327,7 @@ export class ProfileDataService {
                 'q': q,
                 'sort': sort,
                 'group': group,
+                'employeeId': employeeId,
             },
             errors: {
                 400: `Invalid limit, cursor, q, sort or group`,
@@ -360,6 +375,7 @@ export class ProfileDataService {
         content: Record<string, any>;
         createdById: string;
         organizationId?: string;
+        employeeId?: string;
         createdAt: string;
         updatedAt: string;
     }> {
@@ -578,6 +594,10 @@ export class ProfileDataService {
                 };
             };
             /**
+             * The employee of the company whose resume it is; null for nobody. Only for records of a company
+             */
+            employeeId?: string | null;
+            /**
              * `updatedAt` of the record the change started from: a record changed since then gets 409 and stays as it is. Without it the change is stored over whatever is there.
              */
             updatedAt?: string;
@@ -589,6 +609,7 @@ export class ProfileDataService {
         content: Record<string, any>;
         createdById: string;
         organizationId?: string;
+        employeeId?: string;
         createdAt: string;
         updatedAt: string;
     }> {
@@ -786,6 +807,7 @@ export class ProfileDataService {
         content: Record<string, any>;
         createdById: string;
         organizationId?: string;
+        employeeId?: string;
         createdAt: string;
         updatedAt: string;
     }> {

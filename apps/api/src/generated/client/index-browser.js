@@ -135,6 +135,14 @@ exports.Prisma.OrganizationScalarFieldEnum = {
   createdAt: 'createdAt'
 };
 
+exports.Prisma.EmployeeScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  fullName: 'fullName',
+  email: 'email',
+  createdAt: 'createdAt'
+};
+
 exports.Prisma.OrganizationManagerScalarFieldEnum = {
   userId: 'userId',
   organizationId: 'organizationId',
@@ -178,6 +186,7 @@ exports.Prisma.ProfileDataScalarFieldEnum = {
   content: 'content',
   createdById: 'createdById',
   organizationId: 'organizationId',
+  employeeId: 'employeeId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };
@@ -285,6 +294,7 @@ exports.JobStatus = exports.$Enums.JobStatus = {
 exports.Prisma.ModelName = {
   User: 'User',
   Organization: 'Organization',
+  Employee: 'Employee',
   OrganizationManager: 'OrganizationManager',
   UserPreferences: 'UserPreferences',
   UsageCounter: 'UsageCounter',
