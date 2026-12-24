@@ -3,7 +3,6 @@ import {
   Alert,
   Button,
   Group,
-  Modal,
   Paper,
   PasswordInput,
   Stack,
@@ -15,6 +14,7 @@ import { notifications } from "@mantine/notifications";
 import { LogOut } from "lucide-react";
 import { AuthService } from "@repo/api-client";
 import { LanguageSelector } from "@repo/ui/components/language-selector";
+import { Modal } from "../features/windows/windows";
 import { useAuth } from "../components/auth-guard";
 import { useSignOut } from "../components/use-sign-out";
 import { AccountEmailField } from "../features/account/account-email-field";

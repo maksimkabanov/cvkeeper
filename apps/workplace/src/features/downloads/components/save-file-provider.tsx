@@ -1,7 +1,8 @@
 import { useCallback, useMemo, useState, type ReactNode } from "react";
-import { Button, Modal, Stack, Text } from "@mantine/core";
+import { Button, Stack, Text } from "@mantine/core";
 import { useClipboard } from "@mantine/hooks";
 import { Check, Copy, ExternalLink, Share } from "lucide-react";
+import { Modal } from "../../windows/windows";
 import { useProfileT } from "../../profile-data/i18n";
 import { downloadBlob } from "../download-blob";
 import { handoverOf, isFileGone, isShareCancelled, shareOf, type ReadyFile } from "../model/handover";
@@ -20,7 +21,6 @@ const Z_INDEX = 300;
 export function SaveFileProvider({ children }: { children: ReactNode }) {
   const { tr } = useProfileT();
   const [opened, setOpened] = useState(false);
-  const [handing, setHanding] = useState(false);
   /** Stays while the window closes, so its content does not change on the way. */
   const [ready, setReady] = useState<{ file: ReadyFile; key: number }>();
 
@@ -31,14 +31,9 @@ export function SaveFileProvider({ children }: { children: ReactNode }) {
     }
     setReady((last) => ({ file, key: (last?.key ?? 0) + 1 }));
     setOpened(true);
-    setHanding(true);
   }, []);
-  const close = () => {
-    setOpened(false);
-    // Later than the key press that closes it: a dialog under it hears the same Escape
-    setTimeout(() => setHanding(false));
-  };
-  const context = useMemo(() => ({ saveFile, handing }), [saveFile, handing]);
+  const close = () => setOpened(false);
+  const context = useMemo(() => ({ saveFile }), [saveFile]);
 
   return (
     <FileContext.Provider value={context}>

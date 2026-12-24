@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { Button, Drawer, Menu, NavLink } from "@mantine/core";
+import { Button, Menu, NavLink } from "@mantine/core";
 import { useMediaQuery } from "@mantine/hooks";
 import { AlignLeft, Image, Link, MapPin, Plus, type LucideIcon } from "lucide-react";
+import { Drawer } from "../../windows/windows";
 import { useResumeDocument } from "../../profile-data/components/resume-form";
 import {
   SECTION_ICONS,

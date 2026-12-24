@@ -3,7 +3,6 @@ import {
   ActionIcon,
   Badge,
   Button,
-  Drawer,
   Group,
   Indicator,
   NavLink,
@@ -12,6 +11,7 @@ import {
   Tooltip,
 } from "@mantine/core";
 import { ChevronDown, ChevronLeft, ChevronRight, Plus } from "lucide-react";
+import { Drawer } from "../../windows/windows";
 import { useProfileT } from "../i18n";
 import { canAdd, hasSection } from "../model/entries";
 import { sectionItemCount } from "../model/employer-projects";

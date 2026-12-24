@@ -1,11 +1,24 @@
 import { useRef, useState, type ReactNode } from "react";
-import { ActionIcon, Alert, Button, Center, Group, Loader, Modal, Paper, Stack, Text } from "@mantine/core";
+import {
+  ActionIcon,
+  Alert,
+  Button,
+  Center,
+  Group,
+  Loader,
+  ModalBody,
+  ModalCloseButton,
+  ModalContent,
+  ModalHeader,
+  ModalTitle,
+  Paper,
+  Stack,
+  Text,
+} from "@mantine/core";
 import { FileDown, Share2 } from "lucide-react";
-import { useSaveFile } from "../../downloads/save-file-context";
-import { usePlanOffer } from "../../plans/offer-context";
+import { ModalRoot } from "../../windows/windows";
 import { useProfileT } from "../../profile-data/i18n";
 import type { JsonResume } from "../../profile-data/model/types";
-import { useResumeLinks } from "../../resume-links/links-context";
 import type { PrintRequest } from "../api";
 import { profilePdfName } from "../model/file-name";
 import { LookButton, LookDrawer } from "./look-drawer";
@@ -43,33 +56,18 @@ export function PrintDialog({
   picker?: ReactNode;
   nothingToPrint?: ReactNode;
 }) {
-  const { offering } = usePlanOffer();
-  const { handing } = useSaveFile();
-  const { sharing } = useResumeLinks();
-  const [choosing, setChoosing] = useState(false);
-  const close = () => {
-    setChoosing(false);
-    onClose();
-  };
   return (
-    <Modal.Root
-      opened={opened}
-      onClose={close}
-      closeOnEscape={!offering && !handing && !sharing && !choosing}
-      fullScreen
-    >
-      <Modal.Content>
+    <ModalRoot opened={opened} onClose={onClose} fullScreen>
+      <ModalContent>
         {/* Inside the content, so each opening starts from the stored choice */}
         <PrintForm
           source={source}
           onShare={onShare}
           picker={picker}
           nothingToPrint={nothingToPrint}
-          choosing={choosing}
-          onChoosing={setChoosing}
         />
-      </Modal.Content>
-    </Modal.Root>
+      </ModalContent>
+    </ModalRoot>
   );
 }
 
@@ -78,20 +76,17 @@ function PrintForm({
   onShare,
   picker,
   nothingToPrint,
-  choosing,
-  onChoosing,
 }: {
   source: PrintSource | undefined;
   onShare: (() => void) | undefined;
   picker: ReactNode;
   nothingToPrint: ReactNode;
-  /** The look is open over the pages, on a narrow screen. */
-  choosing: boolean;
-  onChoosing: (choosing: boolean) => void;
 }) {
   const { tr, locale } = useProfileT();
   const { failed, retry, chosen, chooseTemplate, chooseSetting } = useTemplateChoice();
   const pages = useRef<HTMLDivElement>(null);
+  /** The look is open over the pages, on a narrow screen. */
+  const [choosing, setChoosing] = useState(false);
   const { printing, allowance, download } = usePdfDownload();
   const request: PrintRequest | undefined =
     chosen && source ? { ...chosen.request, data: source.content } : undefined;
@@ -121,10 +116,10 @@ function PrintForm({
     // On wide screens the settings and the preview scroll on their own, as in
     // the resume editor; on narrow ones the whole dialog scrolls.
     <div className="flex min-h-full flex-col lg:h-dvh">
-      <Modal.Header className="shrink-0 gap-3 border-b border-border/60">
-        <Modal.Title className="min-w-0 flex-1 truncate" fw={600}>
+      <ModalHeader className="shrink-0 gap-3 border-b border-border/60">
+        <ModalTitle className="min-w-0 flex-1 truncate" fw={600}>
           {source ? tr("print.titleOf", { title: source.title }) : tr("print.title")}
-        </Modal.Title>
+        </ModalTitle>
         <Group gap="xs" wrap="nowrap" className="shrink-0">
           <PdfAllowance allowance={allowance} />
           {onShare && (
@@ -158,11 +153,11 @@ function PrintForm({
           >
             {tr("resumeEditor.downloadPdf")}
           </Button>
-          <Modal.CloseButton aria-label={tr("print.close")} />
+          <ModalCloseButton aria-label={tr("print.close")} />
         </Group>
-      </Modal.Header>
+      </ModalHeader>
 
-      <Modal.Body className="flex-1 pt-4 lg:min-h-0">
+      <ModalBody className="flex-1 pt-4 lg:min-h-0">
         {nothingToPrint ? (
           nothingToPrint
         ) : failed ? (
@@ -216,7 +211,7 @@ function PrintForm({
             </div>
           </div>
         )}
-      </Modal.Body>
+      </ModalBody>
       {chosen && !nothingToPrint && (
         <>
           {/* With the look open, the end of the pages can still be scrolled out from under it */}
@@ -227,13 +222,13 @@ function PrintForm({
               shown={chosen.shown}
               locale={locale}
               onClick={() => {
-                onChoosing(true);
+                setChoosing(true);
                 // Into the half the settings leave free; whoever has scrolled further keeps the place
                 if ((pages.current?.getBoundingClientRect().top ?? 0) > 0) pages.current?.scrollIntoView();
               }}
             />
           </div>
-          <LookDrawer opened={choosing} onClose={() => onChoosing(false)}>
+          <LookDrawer opened={choosing} onClose={() => setChoosing(false)}>
             <Stack gap="lg">
               {templatePicker}
               {templateSettings}

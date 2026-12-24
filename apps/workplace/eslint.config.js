@@ -4,7 +4,16 @@ export default [
   ...config,
   {
     files: ["src/**/*.tsx"],
+    ignores: ["src/features/windows/windows.tsx"],
     rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          name: "@mantine/core",
+          importNames: ["Modal", "ModalRoot", "Drawer", "DrawerRoot"],
+          message: "Take windows from features/windows, or one Escape closes all that are open.",
+        },
+      ],
       "no-restricted-syntax": [
         "error",
         {

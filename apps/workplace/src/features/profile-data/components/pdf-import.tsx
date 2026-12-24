@@ -6,7 +6,6 @@ import {
   FileInput,
   Group,
   Loader,
-  Modal,
   Stack,
   Text,
   TextInput,
@@ -15,6 +14,7 @@ import { notifications } from "@mantine/notifications";
 import { FileCheck, FileText, FileX } from "lucide-react";
 import { ResumeImportService } from "@repo/api-client";
 import { nextNotice, type WaitNotice } from "@repo/api-client/wait-notice";
+import { Modal } from "../../windows/windows";
 import { sourceOfPdfProblem } from "../../plans/model/offer";
 import { usePlanOffer } from "../../plans/offer-context";
 import { profileLimitOf, statusOf } from "../api";
@@ -82,7 +82,7 @@ export function usePdfImport({
 }): { dialog: ReactNode; action?: PdfImportAction } {
   const { tr, locale } = useProfileT();
   const showReport = useImportReport();
-  const { offerPlans, offering } = usePlanOffer();
+  const { offerPlans } = usePlanOffer();
   const [status, setStatus] = useState<PdfImportStatus>();
   const [opened, setOpened] = useState(false);
   const [checking, setChecking] = useState(false);
@@ -304,7 +304,6 @@ export function usePdfImport({
     <Modal
       opened={opened}
       onClose={() => !busy && close()}
-      closeOnEscape={!offering}
       withCloseButton={!busy}
       title={tr("profiles.pdf.title")}
     >

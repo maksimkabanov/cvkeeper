@@ -21,7 +21,7 @@ export type ResumeLinksContext = {
   reload: () => void;
   /** Opens the window with the links of a profile, where one is made too. */
   share: (request: ShareRequest) => void;
-  /** Shown now: a dialog under it must not close on Escape as well. */
+  /** The window with the links is shown. */
   sharing: boolean;
 };
 
