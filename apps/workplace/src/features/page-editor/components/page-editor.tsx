@@ -30,10 +30,13 @@ export type PageEditorHandle = {
  */
 export function PageEditor({
   active,
+  startAt,
   onAddSection,
   ref,
 }: {
   active: boolean;
+  /** The section to scroll to once the page is laid out. */
+  startAt: SectionId;
   /** Adds the first entry of a section, as the menu of sections does. */
   onAddSection: (id: SectionId) => void;
   ref?: Ref<PageEditorHandle>;
@@ -47,14 +50,16 @@ export function PageEditor({
   const box = useRef<HTMLDivElement>(null);
   const page = useRef<LaidOutPage>(undefined);
 
+  const showSection = (id: SectionId, behavior: ScrollBehavior) => {
+    const mark = page.current?.marks.find((candidate) => candidate.path === id);
+    if (!mark || !box.current) return false;
+    const { top } = box.current.getBoundingClientRect();
+    window.scrollBy({ top: top + mark.top - toolbarHeight(), behavior });
+    return true;
+  };
+
   useImperativeHandle(ref, () => ({
-    showSection: (id) => {
-      const mark = page.current?.marks.find((candidate) => candidate.path === id);
-      if (!mark || !box.current) return false;
-      const { top } = box.current.getBoundingClientRect();
-      window.scrollBy({ top: top + mark.top - toolbarHeight(), behavior: "smooth" });
-      return true;
-    },
+    showSection: (id) => showSection(id, "smooth"),
     addTo: (id) => {
       if (!page.current || !box.current) return false;
       const { top, width } = box.current.getBoundingClientRect();
@@ -155,7 +160,17 @@ export function PageEditor({
           failedText={tr("resumeEditor.previewFailed")}
           overlay={(laidOut) => {
             page.current = laidOut;
-            return <EditOverlay page={laidOut} editing={editing} actions={actions} />;
+            return (
+              <EditOverlay
+                page={laidOut}
+                editing={editing}
+                actions={actions}
+                // The basics are the top of the page, where it opens anyway
+                onFirstShown={() => {
+                  if (startAt !== "basics") showSection(startAt, "instant");
+                }}
+              />
+            );
           }}
         />
       </div>
