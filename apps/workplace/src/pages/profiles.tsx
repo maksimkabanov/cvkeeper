@@ -27,6 +27,7 @@ import {
   Plus,
   Printer,
   Share2,
+  Sparkles,
   Trash2,
 } from "lucide-react";
 import { ProfileDataService } from "@repo/api-client";
@@ -53,6 +54,7 @@ import { resumeFile, titleForImport } from "../features/profile-data/model/trans
 import type { JsonResume, ProfileDataSummary } from "../features/profile-data/model/types";
 import { SharedMark } from "../features/resume-links/components/shared-mark";
 import { useResumeLinks } from "../features/resume-links/links-context";
+import { useTailoringEnabled } from "../features/tailoring/use-tailoring-enabled";
 import { useProfilePrint } from "../features/resumes/components/profile-print-dialog";
 
 function ProfileCard({
@@ -60,6 +62,7 @@ function ProfileCard({
   onOpen,
   onPrint,
   onShare,
+  onTailor,
   onRename,
   onDuplicate,
   onExport,
@@ -69,6 +72,8 @@ function ProfileCard({
   onOpen: () => void;
   onPrint: () => void;
   onShare: () => void;
+  /** Left out while tailoring is switched off. */
+  onTailor?: () => void;
   onRename: () => void;
   onDuplicate: () => void;
   onExport: () => void;
@@ -123,6 +128,11 @@ function ProfileCard({
             <Menu.Item leftSection={<Share2 size={14} />} onClick={onShare}>
               {tr("share.action")}
             </Menu.Item>
+            {onTailor && (
+              <Menu.Item leftSection={<Sparkles size={14} />} onClick={onTailor}>
+                {tr("tailor.title")}
+              </Menu.Item>
+            )}
             <Menu.Divider />
             <Menu.Item color="red" leftSection={<Trash2 size={14} />} onClick={onDelete}>
               {tr("profiles.delete")}
@@ -193,6 +203,7 @@ export function ProfilesPage() {
   const print = useProfilePrint();
   const { share, latestLinks, reload: reloadLinks } = useResumeLinks();
   const profiles = list.items;
+  const tailoring = useTailoringEnabled(profiles?.[0]?.id);
   // Only a failed first page replaces the list; a later one fails at its end.
   const failed = list.failed && profiles === undefined;
 
@@ -348,6 +359,7 @@ export function ProfilesPage() {
       onOpen={() => navigate(`/profiles/${profile.id}`)}
       onPrint={() => print.open(profile.id)}
       onShare={() => share({ profileId: profile.id })}
+      onTailor={tailoring ? () => navigate(`/profiles/${profile.id}/tailor`) : undefined}
       onRename={() => void onRename(profile)}
       onDuplicate={() => void onDuplicate(profile)}
       onExport={() => void onExport(profile)}

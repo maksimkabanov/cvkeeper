@@ -30,10 +30,6 @@ const FILE_PROBLEMS = ["NOT_A_PDF", "UNREADABLE", "TOO_LONG", "NOT_A_RESUME"] as
 
 const LIMITS = { parses: "limit", parseAttempts: "attempts", profiles: "profiles" } as const;
 
-/** The file still waits or is being read: ask for the status again. */
-export const isActive = (job: PdfJob | undefined) =>
-  job?.status === "QUEUED" || job?.status === "RUNNING";
-
 /** Why a queued file was not read. */
 export const jobProblemOf = (job: PdfJob): PdfProblem => ({
   key: FILE_PROBLEMS.find((problem) => problem === job.problem) ?? "failed",

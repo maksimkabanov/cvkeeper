@@ -82,3 +82,6 @@ export function schemaAt(path: Path): SchemaObject | undefined {
   }
   return schema;
 }
+
+/** Schema of the body of a request, by the name of its DTO. */
+export const requestSchema = (name: string): SchemaObject => resolveSchema(named(name));

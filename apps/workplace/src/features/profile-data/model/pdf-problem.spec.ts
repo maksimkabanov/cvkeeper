@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ApiError } from "@repo/api-client";
-import { isActive, jobProblemOf, limitProblemOf, pdfProblemOf, type PdfJob } from "./pdf-problem";
+import { isActive } from "../../waiting/use-wait-notice";
+import { jobProblemOf, limitProblemOf, pdfProblemOf, type PdfJob } from "./pdf-problem";
 
 const failure = (status: number, body?: unknown) =>
   new ApiError(

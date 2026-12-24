@@ -32,6 +32,7 @@ import {
   Printer,
   RotateCcw,
   Save,
+  Sparkles,
 } from "lucide-react";
 import { ProfileDataService } from "@repo/api-client";
 import { PickFile } from "../components/pick-file";
@@ -84,6 +85,7 @@ import { SharedMark } from "../features/resume-links/components/shared-mark";
 import { openLinksOf } from "../features/resume-links/api";
 import { useResumeLinks } from "../features/resume-links/links-context";
 import { PrintDialog } from "../features/resumes/components/print-dialog";
+import { useTailoringEnabled } from "../features/tailoring/use-tailoring-enabled";
 import { useUnsavedChanges } from "../features/unsaved/use-unsaved-changes";
 
 /** What would be saved: compared with the last save to tell unsaved changes. */
@@ -110,6 +112,7 @@ function ProfileEditor({ id }: { id: string }) {
   const { offerPlans } = usePlanOffer();
   const { share, sharing, latestLinks, deleteLinksOf } = useResumeLinks();
   const { ask: askNames, dialog: nameDialog } = useNameDialog();
+  const tailoring = useTailoringEnabled(id);
   const [searchParams, setSearchParams] = useSearchParams();
   const section: SectionId = isSection(searchParams.get("section"))
     ? (searchParams.get("section") as SectionId)
@@ -637,6 +640,14 @@ function ProfileEditor({ id }: { id: string }) {
                     </ActionIcon>
                   </Menu.Target>
                   <Menu.Dropdown>
+                    {tailoring && (
+                      <Menu.Item
+                        leftSection={<Sparkles size={14} />}
+                        onClick={() => navigate(`/profiles/${profile.id}/tailor`)}
+                      >
+                        {tr("tailor.title")}
+                      </Menu.Item>
+                    )}
                     <Menu.Item leftSection={<FileUp size={14} />} onClick={pickJson}>
                       {tr("profiles.import")}
                     </Menu.Item>

@@ -1,0 +1,175 @@
+import { useState } from "react";
+import { Badge, Button, Card, Group, Stack, Text, Textarea } from "@mantine/core";
+import { Check, Pencil, X } from "lucide-react";
+import { useProfileT } from "../../profile-data/i18n";
+import { placeKeys } from "../../profile-data/model/replace";
+import { schemaAt } from "../../profile-data/model/schema";
+import type { JsonResume } from "../../profile-data/model/types";
+import { entryNameOf, evidenceOf, pathOf, type Decision, type Edit } from "../model/edits";
+import { diffWords, type DiffPart } from "../model/word-diff";
+
+const LOOK = {
+  del: "rounded-sm bg-red-100 text-red-800",
+  ins: "rounded-sm bg-green-100 text-green-800 no-underline",
+};
+
+/** Tapped many times in a row on a phone. */
+const TOUCH = "pointer-coarse:h-10";
+
+function Diff({ parts, tag: Tag }: { parts: DiffPart[]; tag: "del" | "ins" }) {
+  return (
+    <Text size="sm" className="whitespace-pre-line [overflow-wrap:anywhere]">
+      {parts.map(({ text, changed }, index) =>
+        changed ? (
+          <Tag key={index} className={LOOK[Tag]}>
+            {text}
+          </Tag>
+        ) : (
+          <span key={index}>{text}</span>
+        ),
+      )}
+    </Text>
+  );
+}
+
+type Props = {
+  edit: Edit;
+  content: JsonResume;
+  /** What the vacancy asks for that this edit is about. */
+  requirements: string[];
+  outdated: boolean;
+  decision?: Decision;
+  disabled: boolean;
+  /** Without a decision the edit is open again. */
+  onDecide: (decision?: Decision) => void;
+};
+
+/** One suggestion: what changes, why, and what in the profile it rests on. */
+export function EditCard({ edit, content, requirements, outdated, decision, disabled, onDecide }: Props) {
+  const { tr } = useProfileT();
+  const [typed, setTyped] = useState<string>();
+  const path = pathOf(edit.path);
+  const place = placeKeys(path.join("."));
+  const where = [entryNameOf(content, path), tr(place.field)].filter(Boolean).join(" · ");
+  const text = decision?.accepted ? decision.text : edit.text;
+  const diff = diffWords(edit.before ?? "", text);
+  const evidence = evidenceOf(content, edit);
+  // A keyword is an item of the list its path names
+  const maxLength = schemaAt(edit.kind === "ADD_KEYWORD" ? [...path, 0] : path)?.maxLength;
+
+  return (
+    <Card component="article" withBorder radius="lg" padding="md" aria-label={where}>
+      <Stack gap="sm">
+        <Group justify="space-between" gap="xs">
+          <Text size="xs" c="dimmed" className="[overflow-wrap:anywhere]">
+            {where}
+          </Text>
+          {outdated ? (
+            <Badge color="gray" variant="light" tt="none">
+              {tr("tailor.outdated")}
+            </Badge>
+          ) : (
+            decision && (
+              <Badge color={decision.accepted ? "green" : "gray"} variant="light" tt="none">
+                {tr(decision.accepted ? "tailor.accepted" : "tailor.rejected")}
+              </Badge>
+            )
+          )}
+        </Group>
+        {typed !== undefined ? (
+          <Textarea
+            autosize
+            autoFocus
+            maxLength={maxLength}
+            value={typed}
+            onChange={(event) => setTyped(event.currentTarget.value)}
+            aria-label={tr("tailor.newText")}
+          />
+        ) : (
+          <div>
+            {edit.kind === "REPLACE" && <Diff parts={diff.before} tag="del" />}
+            {edit.kind === "ADD_KEYWORD" && (
+              <Text size="xs" c="dimmed">
+                {tr("tailor.addKeyword")}
+              </Text>
+            )}
+            <div className={edit.kind === "REPLACE" ? "mt-2" : undefined}>
+              <Diff parts={diff.after} tag="ins" />
+            </div>
+          </div>
+        )}
+        <div>
+          {edit.reason && <Text size="sm">{edit.reason}</Text>}
+          {requirements.length > 0 && (
+            <Text size="xs" c="dimmed" className="[overflow-wrap:anywhere]">
+              {tr("tailor.asksFor", { requirements: requirements.join("; ") })}
+            </Text>
+          )}
+          {evidence.length > 0 && (
+            <Text size="xs" c="dimmed" lineClamp={3} className="[overflow-wrap:anywhere]">
+              {tr("tailor.evidence", { evidence: evidence.join("; ") })}
+            </Text>
+          )}
+        </div>
+        {!outdated && (
+          <Group gap="xs">
+            {typed !== undefined ? (
+              <>
+                <Button
+                  size="sm"
+                  className={TOUCH}
+                  disabled={disabled || !typed.trim()}
+                  onClick={() => {
+                    onDecide({ accepted: true, text: typed });
+                    setTyped(undefined);
+                  }}
+                >
+                  {tr("tailor.acceptTyped")}
+                </Button>
+                <Button size="sm" className={TOUCH} variant="default" onClick={() => setTyped(undefined)}>
+                  {tr("profiles.cancel")}
+                </Button>
+              </>
+            ) : (
+              <>
+                <Button
+                  size="sm"
+                  className={TOUCH}
+                  variant={decision?.accepted ? "filled" : "default"}
+                  leftSection={<Check size={15} />}
+                  aria-pressed={decision?.accepted === true}
+                  disabled={disabled}
+                  onClick={() => onDecide(decision?.accepted ? undefined : { accepted: true, text })}
+                >
+                  {tr("tailor.accept")}
+                </Button>
+                <Button
+                  size="sm"
+                  className={TOUCH}
+                  variant="default"
+                  leftSection={<Pencil size={15} />}
+                  disabled={disabled}
+                  onClick={() => setTyped(text)}
+                >
+                  {tr("tailor.edit")}
+                </Button>
+                <Button
+                  size="sm"
+                  className={TOUCH}
+                  variant={decision?.accepted === false ? "light" : "default"}
+                  color="gray"
+                  leftSection={<X size={15} />}
+                  aria-pressed={decision?.accepted === false}
+                  disabled={disabled}
+                  onClick={() => onDecide(decision?.accepted === false ? undefined : { accepted: false })}
+                >
+                  {tr("tailor.reject")}
+                </Button>
+              </>
+            )}
+          </Group>
+        )}
+      </Stack>
+    </Card>
+  );
+}

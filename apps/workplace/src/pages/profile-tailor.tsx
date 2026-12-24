@@ -1,0 +1,375 @@
+import { useCallback, useEffect, useState } from "react";
+import { flushSync } from "react-dom";
+import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
+import { Alert, Anchor, Button, Center, Group, Loader, Paper, Stack, Text, Title } from "@mantine/core";
+import { modals } from "@mantine/modals";
+import { notifications } from "@mantine/notifications";
+import { ArrowLeft } from "lucide-react";
+import { ProfileDataService, TailoringService } from "@repo/api-client";
+import { usePageTitle } from "../features/page-title/use-page-title";
+import { usePlanOffer } from "../features/plans/offer-context";
+import { preferenceOf } from "../features/preferences/preferences";
+import { profileLimitOf, statusOf, validationMessages } from "../features/profile-data/api";
+import { useNameDialog } from "../features/profile-data/components/name-dialog";
+import { useProfileT } from "../features/profile-data/i18n";
+import { cleanResume } from "../features/profile-data/model/document";
+import { freeTitle } from "../features/profile-data/model/names";
+import { projectSchema } from "../features/profile-data/model/schema";
+import type { JsonResume, ProfileData } from "../features/profile-data/model/types";
+import { openLinksOf } from "../features/resume-links/api";
+import { useResumeLinks } from "../features/resume-links/links-context";
+import { Suggestions } from "../features/tailoring/components/suggestions";
+import { VacancyForm, type Asked } from "../features/tailoring/components/vacancy-form";
+import { applyEdits, projectOf, type Decision, type Decisions, type Tailoring } from "../features/tailoring/model/edits";
+import {
+  jobProblemOf,
+  limitProblemOf,
+  tailoringProblemOf,
+  type TailoringProblem,
+  type TailoringStatus,
+} from "../features/tailoring/model/tailoring-problem";
+import { useUnsavedChanges } from "../features/unsaved/use-unsaved-changes";
+import { isActive, useWaitNotice } from "../features/waiting/use-wait-notice";
+
+const POLL_MS = 2_000;
+const NOTHING_ASKED: Asked = { vacancy: "", wishes: "" };
+
+/** Another profile is another page. */
+export function ProfileTailorPage() {
+  const { id = "" } = useParams();
+  return <ProfileTailor key={id} id={id} />;
+}
+
+/** Suggests edits of a profile for a vacancy; nothing changes until the user has accepted and saved them. */
+function ProfileTailor({ id }: { id: string }) {
+  const { tr, locale } = useProfileT();
+  usePageTitle(tr("tailor.title"));
+  const navigate = useNavigate();
+  const { offerPlans } = usePlanOffer();
+  const { latestLinks } = useResumeLinks();
+  const { ask: askNames, dialog: nameDialog } = useNameDialog();
+  const [profile, setProfile] = useState<ProfileData>();
+  const [status, setStatus] = useState<TailoringStatus>();
+  const [loadError, setLoadError] = useState<"notFound" | "failed">();
+  /** The edits with the job they are of. */
+  const [ready, setReady] = useState<{ jobId: string; tailoring: Tailoring }>();
+  const [decisions, setDecisions] = useState<Decisions>({});
+  const [asked, setAsked] = useState(NOTHING_ASKED);
+  /** The form is open over edits that are there. */
+  const [askingAgain, setAskingAgain] = useState(false);
+  const [problem, setProblem] = useState<TailoringProblem>();
+  const [busy, setBusy] = useState<"send" | "save">();
+
+  const job = status?.job;
+  const active = isActive(job);
+  const notice = useWaitNotice(job);
+  const doneId = job?.status === "DONE" ? job.id : undefined;
+
+  const loadStatus = useCallback(async () => {
+    const loaded = await TailoringService.tailoringControllerStatus(id);
+    setStatus(loaded);
+  }, [id]);
+
+  const loadProfile = useCallback(async () => {
+    const loaded = await ProfileDataService.profileDataControllerFindOne(id);
+    setProfile(loaded);
+    return loaded;
+  }, [id]);
+
+  const load = useCallback(async () => {
+    try {
+      await Promise.all([loadProfile(), loadStatus()]);
+    } catch (error) {
+      setLoadError(statusOf(error) === 404 ? "notFound" : "failed");
+    }
+  }, [loadProfile, loadStatus]);
+
+  useEffect(() => void load(), [load]);
+
+  useEffect(() => {
+    if (!active) return;
+    // Without an answer the next one tells
+    const timer = setInterval(() => void loadStatus().catch(() => {}), POLL_MS);
+    return () => clearInterval(timer);
+  }, [active, loadStatus]);
+
+  useEffect(() => {
+    if (!doneId) return;
+    let cancelled = false;
+    void (async () => {
+      try {
+        // The profile too: it may have been saved in another tab while the user waited
+        const [tailoring] = await Promise.all([
+          TailoringService.tailoringControllerResult(doneId),
+          loadProfile(),
+        ]);
+        if (cancelled) return;
+        setReady({ jobId: doneId, tailoring });
+        setAsked(NOTHING_ASKED);
+      } catch {
+        if (!cancelled) setLoadError("failed");
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [doneId, loadProfile]);
+
+  const tailoring = ready && ready.jobId === doneId ? ready.tailoring : undefined;
+  const changed = profile !== undefined && tailoring !== undefined && profile.updatedAt !== tailoring.profileUpdatedAt;
+  const applied =
+    profile && tailoring
+      ? applyEdits(profile.content as JsonResume, tailoring.edits, decisions, changed)
+      : undefined;
+  const count = applied?.count ?? 0;
+
+  useUnsavedChanges(!active && (Object.keys(decisions).length > 0 || asked.vacancy.trim() !== ""));
+
+  const problemText = ({ key, availableAt }: TailoringProblem) =>
+    tr(`tailor.problems.${key}`, {
+      date: availableAt
+        ? new Intl.DateTimeFormat(locale, { dateStyle: "long", timeStyle: "short" }).format(availableAt)
+        : "",
+    });
+
+  const send = async () => {
+    setBusy("send");
+    setProblem(undefined);
+    try {
+      // The latest version: it may have been saved in another tab since this page opened
+      const { updatedAt } = await loadProfile();
+      setStatus(
+        await TailoringService.tailoringControllerAdd({
+          profileId: id,
+          updatedAt,
+          vacancy: asked.vacancy.trim(),
+          wishes: asked.wishes.trim(),
+          language: locale,
+        }),
+      );
+      setDecisions({});
+      setAskingAgain(false);
+    } catch (error) {
+      setProblem(tailoringProblemOf(error));
+      await loadStatus().catch(() => {});
+    } finally {
+      setBusy(undefined);
+    }
+  };
+
+  /** Nothing is lost by leaving: the edits are in the stored profile. */
+  const openEditor = (profileId: string) => {
+    flushSync(() => {
+      setDecisions({});
+      setAsked(NOTHING_ASKED);
+    });
+    navigate(`/profiles/${profileId}`);
+  };
+
+  const saveCopy = async () => {
+    if (!profile || !tailoring || !applied) return;
+    let createdId: string | undefined;
+    await askNames({
+      heading: tr("tailor.saveCopy"),
+      confirm: tr("profiles.create"),
+      title: freeTitle(profile.title, [profile.title]),
+      project: projectOf(tailoring.vacancy, projectSchema.maxLength),
+      submit: async (names) => {
+        try {
+          const created = await ProfileDataService.profileDataControllerCreate({
+            ...names,
+            content: cleanResume(applied.content),
+          });
+          createdId = created.id;
+          return undefined;
+        } catch (error) {
+          const limit = profileLimitOf(error);
+          if (limit === undefined) return validationMessages(error).join("\n") || tr("profileEditor.saveFailed");
+          const reason = tr("tailor.copyLimit", { limit });
+          offerPlans("PROFILES", reason);
+          return reason;
+        }
+      },
+    });
+    if (createdId === undefined) return;
+    notifications.show({ color: "green", message: tr("tailor.saved") });
+    openEditor(createdId);
+  };
+
+  const saveOver = async () => {
+    if (!profile || !applied) return;
+    setBusy("save");
+    try {
+      await ProfileDataService.profileDataControllerUpdate(profile.id, {
+        content: cleanResume(applied.content),
+        updatedAt: profile.updatedAt,
+      });
+    } catch (error) {
+      setBusy(undefined);
+      if (statusOf(error) === 409) {
+        // The cards show which edits still fit the version that is stored now
+        await loadProfile().catch(() => {});
+        notifications.show({ color: "yellow", message: tr("tailor.changed") });
+      } else {
+        const message = validationMessages(error).join("\n") || tr("profileEditor.saveFailed");
+        notifications.show({ color: "red", message });
+      }
+      return;
+    }
+    // Made for the version that is gone; they expire by themselves too
+    if (doneId) await TailoringService.tailoringControllerDismiss(doneId).catch(() => {});
+    notifications.show({ color: "green", message: tr("tailor.saved") });
+    openEditor(profile.id);
+  };
+
+  /** Asks first when readers of the shared profile would see the change at once. */
+  const onSaveOver = async () => {
+    if (!profile || busy) return;
+    if (preferenceOf("warnAboutReaders")) {
+      setBusy("save");
+      const links = await latestLinks();
+      setBusy(undefined);
+      if (openLinksOf(links, profile.id).length > 0) {
+        modals.openConfirmModal({
+          title: tr("share.replace.title"),
+          children: (
+            <Text size="sm" className="[overflow-wrap:anywhere]">
+              {tr("share.replace.text", { titles: profile.title })}
+            </Text>
+          ),
+          labels: { confirm: tr("tailor.saveOver"), cancel: tr("profiles.cancel") },
+          onConfirm: () => void saveOver(),
+        });
+        return;
+      }
+    }
+    await saveOver();
+  };
+
+  const decide = (index: number, decision?: Decision) =>
+    setDecisions((current) => {
+      const next = { ...current };
+      if (decision) next[index] = decision;
+      else delete next[index];
+      return next;
+    });
+
+  const step = () => {
+    if (loadError) {
+      return (
+        <Alert color={loadError === "notFound" ? "yellow" : "red"} title={tr(`profileEditor.${loadError}`)}>
+          {loadError === "failed" && (
+            <Button size="xs" variant="light" color="red" onClick={() => window.location.reload()}>
+              {tr("profiles.retry")}
+            </Button>
+          )}
+        </Alert>
+      );
+    }
+    if (!profile || !status || (doneId && !tailoring)) {
+      return (
+        <Center py="xl">
+          <Loader />
+        </Center>
+      );
+    }
+    if (active) {
+      return (
+        <Paper withBorder radius="lg" p="lg">
+          <Stack align="center" gap="sm" role="status">
+            <Loader />
+            <Text ta="center">{tr(notice === undefined ? "tailor.reading" : "tailor.waiting")}</Text>
+            {notice !== undefined && (
+              <Text size="sm" ta="center">
+                {notice === 0
+                  ? tr("resumeEditor.pdfUnderMinute")
+                  : tr("resumeEditor.pdfMinutes", { minutes: notice })}
+              </Text>
+            )}
+            <Text size="sm" c="dimmed" ta="center">
+              {tr("tailor.canLeave")}
+            </Text>
+          </Stack>
+        </Paper>
+      );
+    }
+    if (tailoring && !askingAgain) {
+      return (
+        <>
+          <Suggestions
+            profileId={id}
+            content={profile.content as JsonResume}
+            tailoring={tailoring}
+            changed={changed}
+            decisions={decisions}
+            onDecide={decide}
+            disabled={busy !== undefined}
+            action={
+              <Button size="sm" variant="default" onClick={() => setAskingAgain(true)}>
+                {tr("tailor.another")}
+              </Button>
+            }
+          />
+          {tailoring.edits.length > 0 && (
+            <div className="sticky bottom-0 border-t border-border/60 bg-background py-3 pr-14">
+              <Group justify="space-between" gap="sm">
+                <Text size="sm" c="dimmed" role="status">
+                  {tr("tailor.chosen", { count, total: tailoring.edits.length })}
+                </Text>
+                <Group gap="sm">
+                  <Button onClick={() => void saveCopy()} disabled={count === 0 || busy !== undefined}>
+                    {tr("tailor.saveCopy")}
+                  </Button>
+                  <Button
+                    variant="default"
+                    onClick={() => void onSaveOver()}
+                    loading={busy === "save"}
+                    disabled={count === 0}
+                  >
+                    {tr("tailor.saveOver")}
+                  </Button>
+                </Group>
+              </Group>
+            </div>
+          )}
+        </>
+      );
+    }
+    const shown = problem ?? (job?.status === "FAILED" ? jobProblemOf(job) : undefined);
+    return (
+      <VacancyForm
+        value={asked}
+        onChange={setAsked}
+        status={status}
+        problem={shown && problemText(shown)}
+        refusal={status.refusal && problemText(limitProblemOf(status.refusal))}
+        sending={busy === "send"}
+        onSend={() => void send()}
+        onCancel={tailoring && (() => setAskingAgain(false))}
+      />
+    );
+  };
+
+  if (status && !status.enabled && !job) return <Navigate to={`/profiles/${id}`} replace />;
+
+  return (
+    <Stack gap="lg" maw={900}>
+      {nameDialog}
+      <div>
+        <Anchor component={Link} to={`/profiles/${id}`} size="sm" c="dimmed">
+          <span className="inline-flex items-center gap-1">
+            <ArrowLeft className="size-4" />
+            {profile?.title ?? tr("profileEditor.back")}
+          </span>
+        </Anchor>
+        <Title order={1} size="h2" mt="xs">
+          {tr("tailor.title")}
+        </Title>
+        <Text c="dimmed" mt={4}>
+          {tr("tailor.description")}
+        </Text>
+      </div>
+      {step()}
+    </Stack>
+  );
+}
