@@ -11,6 +11,8 @@ type Props = {
   onChange: (value: Asked) => void;
   status: TailoringStatus;
   /** Why the last vacancy gave no edits. */
+  failure?: string;
+  /** Why this one could not be sent. */
   problem?: string;
   /** The limit that would refuse this one. */
   refusal?: string;
@@ -21,7 +23,8 @@ type Props = {
 };
 
 /** The first step: the text of the vacancy and what the user wants besides. */
-export function VacancyForm({ value, onChange, status, problem, refusal, sending, onSend, onCancel }: Props) {
+export function VacancyForm(props: Props) {
+  const { value, onChange, status, failure, problem, refusal, sending, onSend, onCancel } = props;
   const { tr, locale } = useProfileT();
   const ready = value.vacancy.trim() !== "" && !refusal && status.enabled;
   const dateText = (date: string) =>
@@ -35,6 +38,8 @@ export function VacancyForm({ value, onChange, status, problem, refusal, sending
       }}
     >
       <Stack gap="md">
+        {/* The page is at its top after the wait, and the button is below the screen of a phone */}
+        {failure && <Alert color="yellow">{failure}</Alert>}
         <Textarea
           label={tr("tailor.vacancy")}
           description={tr("tailor.vacancyHint")}

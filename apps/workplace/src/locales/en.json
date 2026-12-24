@@ -208,7 +208,7 @@
     "wishes": "Your wishes (optional)",
     "wishesHint": "What to stress, the tone, the length. New facts are not added from here: put them into the profile first.",
     "wishesExample": "Stress team leadership, keep it short",
-    "privacy": "The vacancy, your wishes and the profile are sent to Anthropic, whose AI suggests the edits. Your name, contacts, photo, links and references are not sent. We delete the text of the vacancy once it is read, and keep the edits for up to 7 days.",
+    "privacy": "The vacancy, your wishes and the profile are sent to Anthropic, whose AI suggests the edits. The fields with your name, contacts, photo and links and the references are not sent, but what you wrote in other texts is. We delete the text of the vacancy once it is read, and keep the edits for up to 7 days.",
     "remaining": "Uses left: {remaining} of {limit}.",
     "renewsAt": "The limit renews on {date}.",
     "renews": "The limit renews {days} days after the first use.",
@@ -223,6 +223,8 @@
     "changed": "The profile has changed since these edits were made. Those that no longer fit are marked.",
     "notes": "About your wishes",
     "nothing": "There is nothing to suggest: the profile already shows what this vacancy asks for and it has.",
+    "nothingFound": "There is nothing to suggest: the profile does not show anything this vacancy asks for yet.",
+    "finishFirst": "Accept or cancel the text you are changing first",
     "addKeyword": "New keyword",
     "newText": "New text",
     "asksFor": "The vacancy asks for: {requirements}",
@@ -586,6 +588,7 @@
     "page": {
       "hint": "Click a text, a date or a tag to change it. The PDF will look the same. Buttons beside an entry add, move and remove.",
       "template": "Template and settings",
+      "edit": "Edit: {name}",
       "back": "Back to {name}",
       "allFields": "All fields",
       "start": "Fill in the basics",
@@ -660,7 +663,8 @@
     "tooManyAttempts": "Too many attempts. Please try again later.",
     "language": {
       "title": "Interface language",
-      "description": "The language of the app. The language of a resume is chosen when you print it."
+      "description": "The language of the app. The language of a resume is chosen when you print it.",
+      "loadFailed": "The language did not load. Check your connection and try again, or reload the page."
     },
     "sharing": {
       "title": "Shared resumes",

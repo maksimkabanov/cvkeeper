@@ -35,7 +35,7 @@ The rules behind [`apps/api`](../apps/api/README.md), one by one.
 - **Tailoring to a vacancy.** The text of a vacancy and a profile without its contacts go to a Claude model through the same
   kind of queue, and the answer is a list of edits. `api` drops an edit that points to a field that may not change or
   states a number or a technology the profile lacks; the user decides on the rest. Three in 30 days per user, a
-  failed one is given back. Not released yet: there is no page for it.
+  failed one is given back. It is off unless `TAILORING_ENABLED=true`.
 - **Lists.** Paged by a cursor on `(updatedAt, id)` with a matching index. Summary fields are read out of the JSONB
   document in SQL; the document and the photo stay in the database.
 - **Preferences.** How the user arranges the list of profiles and printed last, the language and whether to ask before
@@ -44,6 +44,9 @@ The rules behind [`apps/api`](../apps/api/README.md), one by one.
 - **PDFs of shared resumes.** A reader has no counter: an unchanged resume is printed once and its PDF is kept for the
   next readers. New PDFs are limited to 20 a day for all links of an owner, so changing a profile again and again does
   not keep the printer busy. They are printed one at a time, apart from the prints of users.
+- **Counts of the site.** The browser sends one word for the source of a visit (Google, LinkedIn, "other", ...), without cookies, and
+  `api` adds one to a total of the day; opening the sign-up form is counted the same way. Nothing recognizes a visitor, so
+  these are visits, not people. The list of sources is fixed, crawlers are left out, and an IP address may add 20 a minute.
 - **Find and replace.** A preview lists every match, then the chosen ones change in one transaction. If a profile was
   edited in between, nothing is changed.
 - **Deleted accounts.** `auth` orders the deletion through a route the gateway does not expose, with a token made for

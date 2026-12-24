@@ -7,6 +7,8 @@ Repository-wide rules are in the root `AGENTS.md`.
 - An error that is caught and only logged (mail, background jobs) is not seen there: add
   `reportError(error, { operation: '<what-failed>' })` next to the log line. `operation` is a fixed text of ours, never
   built from data.
+- On a deploy the process ends right after the shutdown hooks of Nest, so `api` and `auth` wait for their reports
+  in `onApplicationShutdown` (`flushErrorReports`): the hooks before it run while requests are still open.
 - Every failed print is reported once, by the one who knows the cause: `renderer` its 5xx (a full queue and a timeout
   too), `api` a `renderer` that refuses or does not answer, the workplace a lost connection or an answer of the gateway.
   Limits (403, 429) are not failures.

@@ -507,17 +507,18 @@
         "paragraphs": [],
         "items": [
           "Cuenta: tu nombre, tu correo electrónico, si está confirmado, el idioma de la aplicación y si le hemos impedido compartir currículums. De tu contraseña, solo un hash.",
-          "Perfiles y currículums: todo lo que introduces o importas, como contactos, foto, experiencia laboral y formación, los ajustes de tus currículums, y cómo ordenaste la lista de perfiles e imprimiste por última vez. Un PDF que importes se guarda solo hasta que se lee, y su nombre y el texto leído, hasta que los guardes como perfil o los elimines. Cuando imprimes un currículum, se guarda una copia hasta que se imprime, y el PDF terminado, alrededor de una hora.",
+          "Perfiles y currículums: todo lo que introduces o importas, como contactos, foto, experiencia laboral y formación, los ajustes de tus currículums, y cómo ordenaste la lista de perfiles e imprimiste por última vez. Un PDF que importes se guarda solo hasta que se lee, y su nombre y el texto leído, hasta que los guardes como perfil o los elimines. Cuando pides adaptar un perfil a una vacante, el texto de la vacante, tus preferencias y una copia del perfil sin tu nombre, contactos, foto, enlaces ni referencias se guardan solo hasta que la IA responde; los cambios propuestos, lo que pide la vacante y las notas de la IA sobre las preferencias que no pudo seguir, hasta 7 días. Cuando imprimes un currículum, se guarda una copia hasta que se imprime, y el PDF terminado, alrededor de una hora.",
           "Sesiones y códigos de un solo uso enviados por correo, en forma de hash y con sus fechas. Mientras cambias tu email, la nueva dirección se guarda junto a su código.",
           "Solicitudes de un plan de pago, si dejas alguna: el plan, el precio mostrado, la fecha y si llegaste por un límite o desde la página Cuenta.",
           "Mensajes que envías con el botón de comentarios: el texto, su tipo, la fecha, la página en la que estabas, la versión de la aplicación, el idioma, el tamaño de la ventana y el tipo de navegador.",
-          "Registros técnicos: la hora, la dirección solicitada, el resultado y el tipo de navegador de las peticiones, y los errores. Las direcciones IP sirven para limitar los intentos de acceso y la frecuencia con la que se abren los currículums compartidos; nuestros servicios las mantienen en memoria alrededor de un minuto."
+          "Registros técnicos: la hora, la dirección solicitada, el resultado y el tipo de navegador de las peticiones, y los errores. Las direcciones IP sirven para limitar los intentos de acceso, la frecuencia con la que se abren los currículums compartidos y cuántas visitas puede sumar una misma dirección IP a los recuentos de abajo; nuestros servicios las mantienen en memoria alrededor de un minuto.",
+          "Recuentos de visitas: para cada día, cuántas veces se visitó el sitio, desde qué tipo de fuente (por ejemplo, Google, LinkedIn u «otra») y cuántas veces se abrió el formulario de registro. Son solo totales. Con ellos no guardamos nada sobre el visitante: ni identificador, ni dirección IP, ni tipo de navegador. Las aperturas de un currículum compartido no se cuentan."
         ]
       },
       {
         "title": "Qué es mejor no incluir",
         "paragraphs": [
-          "Un currículum no necesita datos sobre tu salud, religión, opiniones políticas, afiliación sindical, origen étnico u orientación sexual. Por favor, no los añadas. Si incluyes a otras personas, por ejemplo como referencias, asegúrate de que están de acuerdo. Lo mismo vale para un PDF que importes."
+          "Un currículum no necesita datos sobre tu salud, religión, opiniones políticas, afiliación sindical, origen étnico u orientación sexual. Por favor, no los añadas. Si incluyes a otras personas, por ejemplo como referencias, asegúrate de que están de acuerdo. Lo mismo vale para un PDF que importes y para tus preferencias cuando adaptas un perfil a una vacante."
         ],
         "items": []
       },
@@ -535,10 +536,11 @@
           "No vendemos tus datos, no mostramos publicidad ni usamos tus currículums para entrenar modelos de IA. No tomamos decisiones automatizadas sobre ti."
         ],
         "items": [
-          "Para prestar el servicio en el que te has registrado: tu cuenta, guardar tus perfiles y generar vistas previas y PDF, y leer el archivo de currículum que importes (ejecución de un contrato, artículo 6.1.b del RGPD).",
+          "Para prestar el servicio en el que te has registrado: tu cuenta, guardar tus perfiles, generar vistas previas y PDF, leer el archivo de currículum que importes y proponer cambios para una vacante cuando los pides (ejecución de un contrato, artículo 6.1.b del RGPD).",
           "Para escribirte sobre un plan de pago que hayas solicitado y decidir qué planes ofrecer (medidas previas a un contrato a petición tuya, artículo 6.1.b del RGPD, y nuestro interés legítimo, artículo 6.1.f del RGPD).",
           "Para leer tus comentarios, corregir problemas y responderte (nuestro interés legítimo, artículo 6.1.f del RGPD).",
-          "Para que el servicio funcione y sea seguro: registros, límites de intentos y de uso, comprobación contra bots al registrarse y copias de seguridad (nuestro interés legítimo, artículo 6.1.f del RGPD)."
+          "Para que el servicio funcione y sea seguro: registros, límites de intentos y de uso, comprobación contra bots al registrarse y copias de seguridad (nuestro interés legítimo, artículo 6.1.f del RGPD).",
+          "Para ver cuántas personas encuentran el servicio y en qué paso se detienen, y así mejorarlo: los recuentos de visitas y los totales de las cuentas, por ejemplo cuántas confirmaron su correo o crearon un perfil (nuestro interés legítimo, artículo 6.1.f del RGPD)."
         ]
       },
       {
@@ -553,13 +555,13 @@
           "Cloudflare Turnstile: cuando abres el formulario de registro, comprueba que no eres un bot. Para ello Cloudflare recibe tu dirección IP y datos técnicos de tu navegador. Nosotros solo recibimos el resultado.",
           "Resend: entrega los códigos de registro, por lo que recibe tu dirección y el texto de ese mensaje. Los demás correos salen de nuestro propio servidor de correo directamente al tuyo.",
           "Sentry: recibe informes técnicos de los errores de nuestros servicios y de la aplicación en tu navegador, guardados en la Unión Europea: el tipo de error, el lugar en nuestro código, el tipo de petición o de página y la versión de la aplicación. No incluimos tu nombre, tu correo, tu dirección IP ni el contenido de tus currículums.",
-          "Anthropic: solo cuando importas un PDF, su modelo de IA Claude lee el archivo y devuelve el texto para tu perfil. Anthropic recibe el archivo completo, pero no los datos de tu cuenta. No entrena sus modelos con él y lo elimina en un plazo de 30 días, o lo conserva más tiempo si lo exige la ley o el cumplimiento de su política de uso."
+          "Anthropic: su modelo de IA Claude trabaja para ti solo en dos casos y solo cuando lo pides. Cuando importas un PDF, lee el archivo y devuelve el texto para tu perfil; Anthropic recibe el archivo completo. Cuando adaptas un perfil a una vacante, propone cambios; Anthropic recibe el texto de la vacante, tus preferencias y el texto del perfil sin los campos de nombre, contactos, foto y enlaces y sin las referencias. Lo que hayas escrito en otros textos del perfil, por ejemplo un nombre en la descripción de un empleo, se envía tal cual. En ninguno de los dos casos recibe Anthropic los datos de tu cuenta. No entrena sus modelos con estos datos y los elimina en un plazo de 30 días, o los conserva más tiempo si lo exige la ley o el cumplimiento de su política de uso."
         ]
       },
       {
         "title": "Cookies",
         "paragraphs": [
-          "Solo usamos las cookies que el sitio necesita, por eso no hay aviso de consentimiento. No hay analítica ni seguimiento.",
+          "Solo usamos las cookies que el sitio necesita, por eso no hay aviso de consentimiento. No te rastreamos: para contar las visitas, tu navegador nos envía una sola palabra sobre la fuente y nada que te identifique, y no participa ninguna otra empresa de analítica. Para ello no usamos cookies ni guardamos nada en tu navegador.",
           "La aplicación también recuerda su idioma en la pestaña del navegador, no en una cookie, hasta que cierras la pestaña. Cuando abres un currículum compartido, la pestaña también guarda un número aleatorio que conserva tu turno; se borra al abrirse el currículum. Mientras se crea un PDF, guarda el número y el nombre de archivo de esa impresión. Mientras editas un perfil, la pestaña guarda tus cambios sin guardar para que no se pierdan al recargar. Se borran cuando los guardas, los descartas o cierras sesión, y desaparecen al cerrar la pestaña."
         ],
         "items": [
@@ -577,7 +579,7 @@
       {
         "title": "Cuánto tiempo los conservamos",
         "paragraphs": [
-          "Conservamos tus datos hasta que los elimines o elimines tu cuenta. Puedes eliminarla en la página Cuenta del espacio de trabajo: la cuenta, los perfiles, los currículums, las solicitudes de planes de pago y los comentarios se borran al momento, o en unos minutos si una parte del servicio no está disponible. Para retirar solo la solicitud de un plan o un comentario, escribe a {email}. Las sesiones y los códigos de correo se eliminan en unos dos días desde que dejan de funcionar. Un PDF importado se elimina en cuanto se lee, normalmente en unos minutos y como máximo en un día aproximadamente; el texto leído, si no lo guardas, a los 7 días. La copia del currículum que imprimes se elimina en cuanto se imprime, y el PDF terminado, al cabo de una hora aproximadamente. El PDF creado para los lectores de tu enlace se guarda hasta 7 días para los siguientes lectores; se elimina junto con el enlace y pocos minutos después de que cambies el currículum. Nada de esto llega a nuestras copias de seguridad, solo a las copias del servidor que Contabo guarda durante 10 días.",
+          "Conservamos tus datos hasta que los elimines o elimines tu cuenta. Puedes eliminarla en la página Cuenta del espacio de trabajo: la cuenta, los perfiles, los currículums, las solicitudes de planes de pago y los comentarios se borran al momento, o en unos minutos si una parte del servicio no está disponible. Para retirar solo la solicitud de un plan o un comentario, escribe a {email}. Las sesiones y los códigos de correo se eliminan en unos dos días desde que dejan de funcionar. Un PDF importado se elimina en cuanto se lee, normalmente en unos minutos y como máximo en un día aproximadamente; el texto leído, si no lo guardas, a los 7 días. El texto de una vacante, tus preferencias y la copia del perfil enviada con ellos se eliminan en cuanto la IA responde, normalmente en un minuto y como máximo en un día aproximadamente; los cambios propuestos, con las notas sobre tus preferencias, a los 7 días, o antes si los guardas en el mismo perfil, pides otros para él o lo eliminas. La copia del currículum que imprimes se elimina en cuanto se imprime, y el PDF terminado, al cabo de una hora aproximadamente. El PDF creado para los lectores de tu enlace se guarda hasta 7 días para los siguientes lectores; se elimina junto con el enlace y pocos minutos después de que cambies el currículum. Nada de esto llega a nuestras copias de seguridad, solo a las copias del servidor que Contabo guarda durante 10 días.",
           "Después queda:",
           "Si no confirmas tu correo después de registrarte, eliminamos la cuenta en un plazo aproximado de ocho días."
         ],

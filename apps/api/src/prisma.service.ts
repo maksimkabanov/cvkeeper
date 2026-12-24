@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import { PrismaClient } from './generated/client';
 import { PrismaPg } from '@prisma/adapter-pg';
+import { flushErrorReports } from '@repo/error-reporting';
 import { Pool } from 'pg';
 
 @Injectable()
@@ -48,5 +49,7 @@ export class PrismaService
     if (process.env.DATABASE_URL) {
       await this.$disconnect();
     }
+    // The process ends right after the hooks
+    await flushErrorReports();
   }
 }

@@ -10,6 +10,7 @@ import {
   projectOf,
   type Decision,
   type Decisions,
+  type Drafts,
   type Tailoring,
 } from "../model/edits";
 import { EditCard } from "./edit-card";
@@ -22,6 +23,8 @@ type Props = {
   changed: boolean;
   decisions: Decisions;
   onDecide: (index: number, decision?: Decision) => void;
+  drafts: Drafts;
+  onDraft: (index: number, draft?: string) => void;
   disabled: boolean;
   /** Asks for edits for another vacancy. */
   action: ReactNode;
@@ -29,11 +32,12 @@ type Props = {
 
 /** The last step: what the vacancy asks for and the edits to decide on. */
 export function Suggestions(props: Props) {
-  const { profileId, content, tailoring, changed, decisions, onDecide, disabled, action } = props;
+  const { profileId, content, tailoring, changed, decisions, onDecide, drafts, onDraft, disabled, action } = props;
   const { tr } = useProfileT();
   const { vacancy, edits, notes } = tailoring;
   const withStatus = (status: string) => vacancy.requirements.filter((item) => item.status === status);
   const missing = withStatus("MISSING");
+  const nothingFits = missing.length > 0 && missing.length === vacancy.requirements.length;
   const textOf = new Map(vacancy.requirements.map(({ id, text }) => [id, text]));
 
   return (
@@ -61,7 +65,7 @@ export function Suggestions(props: Props) {
           </List>
         </Alert>
       )}
-      {edits.length === 0 && <Alert color="gray">{tr("tailor.nothing")}</Alert>}
+      {edits.length === 0 && <Alert color="gray">{tr(nothingFits ? "tailor.nothingFound" : "tailor.nothing")}</Alert>}
       {editsBySection(edits, SECTION_IDS).map(({ section, items }) => (
         <section key={section}>
           <Title order={3} size="h5" mb="xs">
@@ -78,6 +82,8 @@ export function Suggestions(props: Props) {
                 decision={decisions[index]}
                 disabled={disabled}
                 onDecide={(decision) => onDecide(index, decision)}
+                draft={drafts[index]}
+                onDraft={(draft) => onDraft(index, draft)}
               />
             ))}
           </Stack>

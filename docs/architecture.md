@@ -109,6 +109,10 @@ skill across many profiles will need indexes of its own.
 statement; a stale version gets a 409 and the editor lets the user choose. This is simpler than merging documents, which
 nobody has needed so far.
 
+**Visits are counted by ourselves, as totals of a day.** A tool of another company would see every visitor and need a place in the
+privacy policy. A counter needs neither a cookie nor a consent banner: the browser says where the visit came from in one
+word of a fixed list. The price is that nobody knows how many people the visits are, nor which visit became an account.
+
 **Next.js for the site, Vite for the app.** The public pages need static HTML, metadata and languages in the address.
 The editor is a client-side app behind a login, where server rendering would only add a server to run. They deploy
 separately and share components and translations through packages.

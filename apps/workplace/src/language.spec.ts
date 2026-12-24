@@ -2,7 +2,7 @@ import axios, { type InternalAxiosRequestConfig } from "axios";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PreferencesService } from "@repo/api-client";
 import { forgetPreferences, loadPreferences, preferenceOf, SAVE_DELAY_MS } from "./features/preferences/preferences";
-import { applyLanguage, chooseLanguage, homeAddress, openInterface } from "./language";
+import { applyLanguage, chooseLanguage, homeAddress, languageShown, openInterface } from "./language";
 
 vi.mock("@repo/api-client", () => ({
   PreferencesService: {
@@ -157,7 +157,7 @@ describe("the language of the interface", () => {
     vi.stubGlobal("window", { sessionStorage });
     vi.stubGlobal("document", { documentElement: { lang: "en" } });
 
-    chooseLanguage("fr");
+    languageShown("fr");
 
     expect(await sentLanguage()).toBe("fr");
     expect(open("/workplace/login", { sessionStorage }).locale).toBe("fr");
