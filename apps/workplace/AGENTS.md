@@ -104,6 +104,8 @@ holds only what is easy to break without noticing; how a feature works is in the
 
 ## Profiles
 
+- Rows of a list have lasting keys (`followKeys`): an item is known by being the same object or text. Do not remount the form
+  (`restartForm`) for a change of one entry, only when the whole document is replaced.
 - Remove an entry of a list only with `useRemoveEntry`: it offers "Undo" in both modes of the editor. Whatever replaces the whole
   document changes `replaced` of `ResumeFormProvider`, or an old "Undo" would put an entry into the new one.
 - Limits and formats of a document come from the API's OpenAPI document (`pnpm api:generate`): do not copy them here. Only
