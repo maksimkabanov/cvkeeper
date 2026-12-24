@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import {
@@ -45,6 +45,7 @@ import {
   statusOf,
   validationMessages,
 } from "../features/profile-data/api";
+import { finishTyping } from "../features/profile-data/components/finish-typing";
 import { useNameDialog } from "../features/profile-data/components/name-dialog";
 import { SaveConflictDialog } from "../features/profile-data/components/save-conflict-dialog";
 import { usePlanOffer } from "../features/plans/offer-context";
@@ -67,7 +68,12 @@ import { freeTitle } from "../features/profile-data/model/names";
 import { projectSchema, titleSchema } from "../features/profile-data/model/schema";
 import { withCompactPhoto } from "../features/profile-data/model/image";
 import { resumeFile } from "../features/profile-data/model/transfer";
-import type { JsonResume, Path, ProfileData } from "../features/profile-data/model/types";
+import {
+  parsePath,
+  type JsonResume,
+  type Path,
+  type ProfileData,
+} from "../features/profile-data/model/types";
 import { validateResume } from "../features/profile-data/model/validate";
 import { preferenceOf } from "../features/preferences/preferences";
 import { SaveSharedDialog } from "../features/resume-links/components/save-shared-dialog";
@@ -80,6 +86,8 @@ import { useUnsavedChanges } from "../features/unsaved/use-unsaved-changes";
 /** What would be saved: compared with the last save to tell unsaved changes. */
 const snapshot = (title: string, project: string, content: JsonResume) =>
   JSON.stringify({ title: title.trim(), project: project.trim(), content: cleanResume(content) });
+
+const REFUSED_NOTICE = "profile-save-refused";
 
 const isSection = (value: string | null): value is SectionId =>
   value !== null && (SECTION_IDS as string[]).includes(value);
@@ -124,8 +132,9 @@ function ProfileEditor({ id }: { id: string }) {
   const [jsonDrafts, setJsonDrafts] = useState(0);
   /** Changes when `content` is replaced as a whole, to start the form over. */
   const [formVersion, setFormVersion] = useState(0);
-  /** The entry just added from the menu of sections: its card opens, ready to type in. */
-  const [added, setAdded] = useState<Path>();
+  /** Where the form puts the cursor: in an entry just added from the menu of sections, or in a field to fix. */
+  const [target, setTarget] = useState<Path>();
+  const titleInput = useRef<HTMLInputElement>(null);
   const [serverErrors, setServerErrors] = useState<string[]>([]);
 
   const accept = useCallback((record: ProfileData) => {
@@ -164,10 +173,10 @@ function ProfileEditor({ id }: { id: string }) {
 
   const restartForm = () => {
     setFormVersion((version) => version + 1);
-    setAdded(undefined);
+    setTarget(undefined);
   };
 
-  const introduced = useCallback(() => setAdded(undefined), []);
+  const reached = useCallback(() => setTarget(undefined), []);
 
   const trackJsonDraft = useCallback(() => {
     setJsonDrafts((count) => count + 1);
@@ -261,9 +270,43 @@ function ProfileEditor({ id }: { id: string }) {
     await store(base.updatedAt);
   };
 
+  /** Says why the form cannot be saved, and leads to what is to be fixed. */
+  const explainRefusal = () => {
+    const [issue] = issues;
+    if (jsonDirty) {
+      notifications.show({ id: REFUSED_NOTICE, color: "yellow", message: tr("profileEditor.json.finishFirst") });
+    } else if (titleMissing || titleTooLong) {
+      titleInput.current?.focus();
+    } else if (issue) {
+      notifications.show({
+        id: REFUSED_NOTICE,
+        color: "yellow",
+        message: tr("profileEditor.fixIssues", { count: issues.length }),
+      });
+      const place = sectionOfIssue(content, issue.path);
+      show("form", isSection(place) ? place : "basics");
+      setTarget(parsePath(issue.path));
+    }
+  };
+
+  const busy = saving || savingAsNew || conflict !== undefined;
   const save = async () => {
     // Not under a window: its question would open behind the one with the links
-    if (canSave && profile && !shared && !sharing) await saveOver(profile);
+    if (!profile || !dirty || busy || shared || sharing) return;
+    if (!canSave) return printOpened ? undefined : explainRefusal();
+    notifications.hide(REFUSED_NOTICE);
+    await saveOver(profile);
+  };
+
+  const latestSave = useRef(save);
+  useLayoutEffect(() => {
+    latestSave.current = save;
+  });
+  const saveTyped = () => {
+    const field = finishTyping();
+    // First, so that a field to fix can take it
+    field?.focus({ preventScroll: true });
+    void latestSave.current();
   };
 
   /** Deletes the links before saving, or readers would see the change. */
@@ -337,7 +380,7 @@ function ProfileEditor({ id }: { id: string }) {
     void saveOver(conflict);
   };
 
-  useHotkeys([["mod+S", () => void save()]], []);
+  useHotkeys([["mod+S", saveTyped]], []);
 
   const discard = () =>
     modals.openConfirmModal({
@@ -373,7 +416,7 @@ function ProfileEditor({ id }: { id: string }) {
   };
 
   const show = (view: "form" | "page", next: SectionId) => {
-    setAdded(undefined);
+    setTarget(undefined);
     setSearchParams(
       { ...(view === "page" && { view }), ...(next !== "basics" && { section: next }) },
       { replace: true },
@@ -418,7 +461,7 @@ function ProfileEditor({ id }: { id: string }) {
       setContent(next.content);
       show("form", id);
       window.scrollTo({ top: 0 });
-      if (next.index !== undefined) setAdded([id, next.index]);
+      if (next.index !== undefined) setTarget([id, next.index]);
     });
   };
 
@@ -502,6 +545,7 @@ function ProfileEditor({ id }: { id: string }) {
             {/* Side by side from `lg`: the section column sticks right under this toolbar */}
             <div className="flex min-w-0 flex-1 flex-col lg:flex-row lg:items-center lg:gap-3">
               <TextInput
+                ref={titleInput}
                 value={title}
                 onChange={(event) => setTitle(event.currentTarget.value)}
                 maxLength={titleSchema.maxLength}
@@ -597,7 +641,7 @@ function ProfileEditor({ id }: { id: string }) {
                   size="sm"
                   leftSection={<Save size={15} />}
                   onClick={() => void save()}
-                  disabled={!canSave}
+                  disabled={!dirty || busy}
                   loading={saving}
                   // No icon on phones: the row has to fit in the toolbar (Mantine's `sm` is Tailwind's `md`)
                   className="rounded-r-none max-md:[&_[data-position=left]]:hidden"
@@ -673,8 +717,8 @@ function ProfileEditor({ id }: { id: string }) {
           update={update}
           issues={issues}
           trackJsonDraft={trackJsonDraft}
-          added={added}
-          onIntroduced={introduced}
+          target={target}
+          onReached={reached}
           replaced={formVersion}
         >
           {onPage ? (

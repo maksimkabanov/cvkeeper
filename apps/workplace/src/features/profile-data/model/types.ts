@@ -26,6 +26,12 @@ export function pathKey(path: Path): string {
   }, "");
 }
 
+/** Whether a key made by `pathKey` is of `path` itself or of something inside of it. */
+export function isWithin(key: string, path: Path): boolean {
+  const outer = pathKey(path);
+  return key === outer || key.startsWith(`${outer}.`) || key.startsWith(`${outer}[`);
+}
+
 /** The path of a key made by `pathKey`: `work[2].name` → `["work", 2, "name"]`. */
 export function parsePath(key: string): Path {
   const path: (string | number)[] = [];

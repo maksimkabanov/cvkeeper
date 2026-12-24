@@ -10,7 +10,7 @@ import {
   type RefObject,
 } from "react";
 import { getAt } from "../model/document";
-import { pathKey, type JsonResume, type Path } from "../model/types";
+import { isWithin, pathKey, type JsonResume, type Path } from "../model/types";
 import type { ResumeIssue } from "../model/validate";
 import { useUndoRemoval, type Removal, type Update } from "./use-undo-removal";
 
@@ -29,10 +29,10 @@ type ResumeFormValue = {
   issues: ReadonlyMap<string, ResumeIssue>;
   /** Counts a JSON editor with text not put into the document yet; returns how to take it back. */
   trackJsonDraft: () => () => void;
-  /** An entry added from outside of its list. */
-  added?: Path;
-  /** Called when its card is open and in sight. */
-  onIntroduced: () => void;
+  /** Where to put the cursor: an entry added from outside of its list, or a field with an issue. */
+  target?: Path;
+  /** Called when the cursor is there. */
+  onReached: () => void;
 };
 
 const ResumeFormContext = createContext<ResumeFormValue | null>(null);
@@ -43,8 +43,8 @@ export function ResumeFormProvider({
   update,
   issues,
   trackJsonDraft,
-  added,
-  onIntroduced,
+  target,
+  onReached,
   replaced,
   children,
 }: {
@@ -53,8 +53,8 @@ export function ResumeFormProvider({
   update: (edit: (content: JsonResume) => JsonResume) => void;
   issues: readonly ResumeIssue[];
   trackJsonDraft: () => () => void;
-  added?: Path;
-  onIntroduced: () => void;
+  target?: Path;
+  onReached: () => void;
   /** Changes when the document is replaced as a whole. */
   replaced: unknown;
   children: ReactNode;
@@ -77,10 +77,10 @@ export function ResumeFormProvider({
       restore,
       issues: new Map(issues.map((issue) => [issue.path, issue])),
       trackJsonDraft,
-      added,
-      onIntroduced,
+      target,
+      onReached,
     }),
-    [content, change, update, latest, offerUndo, issues, trackJsonDraft, added, onIntroduced],
+    [content, change, update, latest, offerUndo, issues, trackJsonDraft, target, onReached],
   );
   return (
     <ResumeFormContext.Provider value={value}>
@@ -124,14 +124,10 @@ export function useRestoreThrough(change: Update) {
   });
 }
 
-/** The entry just added from outside of its list, until its card is shown. */
-export function useAdded() {
-  const { added, onIntroduced } = useResumeForm();
-  return {
-    added,
-    isAdded: (path: Path) => added !== undefined && pathKey(added) === pathKey(path),
-    introduce: onIntroduced,
-  };
+/** The entry or the field to put the cursor in, until it is there. */
+export function useTarget() {
+  const { target, onReached } = useResumeForm();
+  return { target, onReached };
 }
 
 /** Marks the document as having unfinished JSON edits while `dirty`. */
@@ -143,17 +139,5 @@ export function useJsonDraft(dirty: boolean) {
 /** Whether anything at or below any of `paths` has an issue. */
 export function useHasIssuesBelow(...paths: Path[]): boolean {
   const { issues } = useResumeForm();
-  const keys = paths.map(pathKey);
-  for (const issuePath of issues.keys()) {
-    for (const key of keys) {
-      if (
-        issuePath === key ||
-        issuePath.startsWith(`${key}.`) ||
-        issuePath.startsWith(`${key}[`)
-      ) {
-        return true;
-      }
-    }
-  }
-  return false;
+  return [...issues.keys()].some((issue) => paths.some((path) => isWithin(issue, path)));
 }

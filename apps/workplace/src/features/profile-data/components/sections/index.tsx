@@ -1,5 +1,8 @@
+import { useEffect, useRef } from "react";
 import { Stack } from "@mantine/core";
+import { focusField } from "../focus-field";
 import { JsonModeButton, useJsonMode } from "../json-mode";
+import { useTarget } from "../resume-form";
 import { BasicsForm } from "./basics-section";
 import { LIST_SECTIONS, type SectionId } from "./definitions";
 import { SectionHeader } from "./item-fields";
@@ -18,8 +21,14 @@ export {
 /** One resume section: its header, then its form or its JSON. */
 export function SectionForm({ id }: { id: SectionId }) {
   const json = useJsonMode([id]);
+  const root = useRef<HTMLDivElement>(null);
+  const { target, onReached } = useTarget();
+  // Fields inside of a folded card are reached by the card
+  useEffect(() => {
+    if (target && focusField(root.current, target)) onReached();
+  }, [target, onReached, json.busy]);
   return (
-    <Stack gap="md">
+    <Stack ref={root} gap="md">
       <SectionHeader id={id} action={<JsonModeButton mode={json} size="md" />} />
       {json.render(<Fields id={id} />)}
     </Stack>

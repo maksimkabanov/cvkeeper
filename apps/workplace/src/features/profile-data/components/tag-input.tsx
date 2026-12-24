@@ -1,4 +1,4 @@
-import { useState, type ClipboardEvent, type KeyboardEvent } from "react";
+import { useRef, useState, type ClipboardEvent, type KeyboardEvent } from "react";
 import {
   closestCenter,
   DndContext,
@@ -16,21 +16,16 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { Group, Pill, PillsInput, Text } from "@mantine/core";
+import { flushSync } from "react-dom";
 import { moveItem } from "../model/document";
 import { schemaAt } from "../model/schema";
+import { insertTags, splitTags } from "../model/tags";
 import type { Path } from "../model/types";
 import { useDragAccessibility } from "../../sortable/use-drag-accessibility";
 import { useProfileT } from "../i18n";
 import { HINT_BELOW } from "./fields";
+import { tagsMark } from "./focus-field";
 import { useResumeField } from "./resume-form";
-
-/** Splits pasted text into tags: commas, semicolons and new lines. */
-export function splitTags(text: string): string[] {
-  return text
-    .split(/[,;\n\r\t]+/)
-    .map((tag) => tag.trim())
-    .filter(Boolean);
-}
 
 type TagInputProps = {
   path: Path;
@@ -52,6 +47,9 @@ export function TagInput({ path, label, description, placeholder }: TagInputProp
   const maxTags = schemaAt(path)?.maxItems;
   const maxLength = schemaAt([...path, 0])?.maxLength;
   const [draft, setDraft] = useState("");
+  /** Where the tag taken back into the field was. */
+  const [place, setPlace] = useState<number>();
+  const input = useRef<HTMLInputElement>(null);
   const [warning, setWarning] = useState<string>();
 
   const sensors = useSensors(
@@ -70,34 +68,20 @@ export function TagInput({ path, label, description, placeholder }: TagInputProp
 
   const save = (next: string[]) => field.set(next.length > 0 ? next : undefined);
 
-  /** Adds what it can; returns whether everything was added. */
-  const addTags = (candidates: string[]): boolean => {
-    const next = [...tags];
-    let problem: string | undefined;
-    for (const tag of candidates) {
-      if (maxTags !== undefined && next.length >= maxTags) {
-        problem = tr("profileEditor.tags.tooMany", { limit: maxTags });
-        break;
-      }
-      if (maxLength !== undefined && tag.length > maxLength) {
-        problem = tr("profileEditor.tags.tooLong", { limit: maxLength });
-        continue;
-      }
-      if (next.some((existing) => existing.toLowerCase() === tag.toLowerCase())) {
-        problem = tr("profileEditor.tags.duplicate", { tag });
-        continue;
-      }
-      next.push(tag);
-    }
-    if (next.length !== tags.length) save(next);
-    setWarning(problem);
-    return problem === undefined;
+  /** Adds what it can; the rest stays in the field, with the reason. */
+  const addTags = (candidates: string[]) => {
+    const result = insertTags(tags, candidates, place ?? tags.length, { maxTags, maxLength });
+    if (result.tags.length !== tags.length) save(result.tags);
+    const { problem } = result;
+    setWarning(problem && tr(`profileEditor.tags.${problem.kind}`, problem));
+    setDraft(result.refused.join(", "));
+    if (!problem) setPlace(undefined);
   };
 
   const commitDraft = () => {
     const candidates = splitTags(draft);
-    if (candidates.length === 0) return;
-    if (addTags(candidates)) setDraft("");
+    if (candidates.length > 0) addTags(candidates);
+    else setPlace(undefined);
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
@@ -114,12 +98,18 @@ export function TagInput({ path, label, description, placeholder }: TagInputProp
     const text = event.clipboardData.getData("text");
     if (!/[,;\n\r\t]/.test(text)) return;
     event.preventDefault();
-    addTags(splitTags(text));
+    addTags(splitTags(`${draft},${text}`));
   };
 
   const edit = (index: number) => {
-    setDraft(tags[index]);
-    save(tags.filter((_, i) => i !== index));
+    // With the focus in the field, leaving it puts the tag back
+    flushSync(() => {
+      setDraft(tags[index]);
+      setPlace(index);
+      setWarning(undefined);
+      save(tags.filter((_, i) => i !== index));
+    });
+    input.current?.focus();
   };
 
   const onDragEnd = ({ active, over }: DragEndEvent) => {
@@ -131,6 +121,7 @@ export function TagInput({ path, label, description, placeholder }: TagInputProp
 
   return (
     <PillsInput
+      {...tagsMark(path)}
       label={label}
       description={description}
       error={warning}
@@ -158,6 +149,7 @@ export function TagInput({ path, label, description, placeholder }: TagInputProp
           </SortableContext>
         </DndContext>
         <PillsInput.Field
+          ref={input}
           value={draft}
           onChange={(event) => {
             setDraft(event.currentTarget.value);
@@ -168,7 +160,7 @@ export function TagInput({ path, label, description, placeholder }: TagInputProp
           placeholder={
             full ? undefined : tags.length === 0 ? placeholder : tr("profileEditor.tags.addMore")
           }
-          disabled={full}
+          disabled={full && draft === ""}
           maxLength={maxLength}
           style={{ minWidth: 120 }}
         />
