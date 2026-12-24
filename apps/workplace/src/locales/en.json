@@ -718,6 +718,35 @@
       "done": "Your account has been deleted."
     }
   },
+  "company": {
+    "title": "Company",
+    "offer": "Does your team keep resumes of its employees? Turn this account into one of your company.",
+    "open": "Create a company…",
+    "createTitle": "Create a company",
+    "name": "Company name",
+    "warning": {
+      "title": "This cannot be undone",
+      "profiles": "All profiles of this account will belong to the company. Links to resumes keep working.",
+      "account": "The account stays with the company for good. For resumes of your own, sign up with another email.",
+      "delete": "Deleting this account later deletes the company with all its profiles."
+    },
+    "accept": "I understand that this account and its profiles will belong to the company",
+    "cancel": "Cancel",
+    "create": "Create the company",
+    "created": "{name} is created. Your profiles belong to it now.",
+    "createFailed": "Could not create the company. Please try again.",
+    "owner": "You own this company. All profiles of this account belong to it.",
+    "manager": "You work on the profiles of this company.",
+    "member": "This account belongs to the company.",
+    "rename": "Rename",
+    "renamed": "Company renamed.",
+    "renameFailed": "Could not rename the company. Please try again.",
+    "limits": "Limits of the company",
+    "sharedLimits": "Everyone who works on the company's profiles shares these limits.",
+    "noPlans": "These are the limits of your company, and individual plans do not raise them. If you need more, write to us with the feedback button.",
+    "deleteDescription": "Deletes your account and the whole company with all its profiles and resumes. Download what you want to keep first: this cannot be undone.",
+    "deleteWarning": "Your account, the company and all its profiles and resumes will be deleted for good. They cannot be restored."
+  },
   "print": {
     "changeLook": "Change the look",
     "open": "Print",
