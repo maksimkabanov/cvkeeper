@@ -714,6 +714,7 @@
       "password": "Tu contraseña",
       "cancel": "Cancelar",
       "confirm": "Eliminar para siempre",
+      "checkFailed": "No se pudo comprobar qué se eliminará",
       "failed": "No se pudo eliminar la cuenta. Inténtalo de nuevo.",
       "done": "Tu cuenta ha sido eliminada."
     }
@@ -735,6 +736,7 @@
     "create": "Crear la empresa",
     "created": "{name} se ha creado. Tus perfiles ahora son de la empresa.",
     "createFailed": "No se pudo crear la empresa. Inténtalo de nuevo.",
+    "exists": "Esta cuenta ya pertenece a una empresa.",
     "owner": "Eres propietario de esta empresa. Todos los perfiles de esta cuenta son suyos.",
     "manager": "Trabajas con los perfiles de esta empresa.",
     "member": "Esta cuenta pertenece a la empresa.",

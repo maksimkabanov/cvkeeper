@@ -578,6 +578,11 @@
                         }
                       }
                     ]
+                  },
+                  "employeeId": {
+                    "type": "string",
+                    "nullable": true,
+                    "description": "The employee of the company whose resume it is; null for nobody. Only for records of a company"
                   }
                 },
                 "required": [
@@ -612,6 +617,9 @@
                       "type": "string"
                     },
                     "organizationId": {
+                      "type": "string"
+                    },
+                    "employeeId": {
                       "type": "string"
                     },
                     "createdAt": {
@@ -666,7 +674,8 @@
                         "aiActions",
                         "aiAttempts",
                         "prints",
-                        "sharedPrints"
+                        "sharedPrints",
+                        "employees"
                       ]
                     },
                     "limit": {
@@ -731,7 +740,7 @@
             "name": "q",
             "required": false,
             "in": "query",
-            "description": "Only records whose title or project contains this text, case ignored",
+            "description": "Only records whose title, project or name of the employee contains this text, case ignored",
             "schema": {
               "maxLength": 200,
               "type": "string"
@@ -765,6 +774,16 @@
                 "name"
               ]
             }
+          },
+          {
+            "name": "employeeId",
+            "required": false,
+            "in": "query",
+            "description": "Only records of this employee of the company",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -797,6 +816,28 @@
                           "updatedAt": {
                             "type": "string",
                             "format": "date-time"
+                          },
+                          "employee": {
+                            "nullable": true,
+                            "description": "Whose resume it is, in a company; null when nobody is chosen",
+                            "type": "object",
+                            "allOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string"
+                                  },
+                                  "fullName": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "fullName"
+                                ]
+                              }
+                            ]
                           },
                           "name": {
                             "type": "string",
@@ -892,6 +933,7 @@
                           "project",
                           "createdAt",
                           "updatedAt",
+                          "employee",
                           "name",
                           "label",
                           "imageUrl",
@@ -1023,6 +1065,9 @@
                       "type": "string"
                     },
                     "organizationId": {
+                      "type": "string"
+                    },
+                    "employeeId": {
                       "type": "string"
                     },
                     "createdAt": {
@@ -1628,6 +1673,11 @@
                       }
                     ]
                   },
+                  "employeeId": {
+                    "type": "string",
+                    "nullable": true,
+                    "description": "The employee of the company whose resume it is; null for nobody. Only for records of a company"
+                  },
                   "updatedAt": {
                     "type": "string",
                     "format": "date-time",
@@ -1662,6 +1712,9 @@
                       "type": "string"
                     },
                     "organizationId": {
+                      "type": "string"
+                    },
+                    "employeeId": {
                       "type": "string"
                     },
                     "createdAt": {
@@ -2077,6 +2130,9 @@
                     "organizationId": {
                       "type": "string"
                     },
+                    "employeeId": {
+                      "type": "string"
+                    },
                     "createdAt": {
                       "format": "date-time",
                       "type": "string"
@@ -2129,7 +2185,8 @@
                         "aiActions",
                         "aiAttempts",
                         "prints",
-                        "sharedPrints"
+                        "sharedPrints",
+                        "employees"
                       ]
                     },
                     "limit": {
@@ -2567,6 +2624,333 @@
         "summary": "Rename the company",
         "tags": [
           "company"
+        ]
+      }
+    },
+    "/api/company/employees": {
+      "get": {
+        "operationId": "EmployeesController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "description": "All employees by name: a plan keeps their number small",
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "fullName": {
+                            "type": "string"
+                          },
+                          "email": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "profiles": {
+                            "type": "number",
+                            "description": "How many profiles the company has of them"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "fullName",
+                          "email",
+                          "createdAt",
+                          "profiles"
+                        ]
+                      }
+                    },
+                    "limit": {
+                      "type": "number",
+                      "description": "How many employees the company may have"
+                    }
+                  },
+                  "required": [
+                    "items",
+                    "limit"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The user manages no company"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The employees of the company, by name",
+        "tags": [
+          "employees"
+        ]
+      },
+      "post": {
+        "operationId": "EmployeesController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "fullName": {
+                    "type": "string",
+                    "example": "Ada Lovelace",
+                    "maxLength": 200
+                  },
+                  "email": {
+                    "type": "string",
+                    "nullable": true,
+                    "maxLength": 254,
+                    "description": "The work email; null for none"
+                  }
+                },
+                "required": [
+                  "fullName"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "fullName": {
+                      "type": "string"
+                    },
+                    "email": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "profiles": {
+                      "type": "number",
+                      "description": "How many profiles the company has of them"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "fullName",
+                    "email",
+                    "createdAt",
+                    "profiles"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The user manages no company, or it has as many employees as it may have",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "number",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "LIMIT_REACHED"
+                      ]
+                    },
+                    "metric": {
+                      "type": "string",
+                      "enum": [
+                        "profiles",
+                        "links",
+                        "parses",
+                        "parseAttempts",
+                        "aiActions",
+                        "aiAttempts",
+                        "prints",
+                        "sharedPrints",
+                        "employees"
+                      ]
+                    },
+                    "limit": {
+                      "type": "number",
+                      "example": 10
+                    },
+                    "availableAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "When a limit over time allows the next use"
+                    }
+                  },
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "code",
+                    "metric",
+                    "limit"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Add an employee",
+        "tags": [
+          "employees"
+        ]
+      }
+    },
+    "/api/company/employees/{id}": {
+      "patch": {
+        "operationId": "EmployeesController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "fullName": {
+                    "type": "string",
+                    "example": "Ada Lovelace",
+                    "maxLength": 200
+                  },
+                  "email": {
+                    "type": "string",
+                    "nullable": true,
+                    "maxLength": 254,
+                    "description": "The work email; null for none"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "fullName": {
+                      "type": "string"
+                    },
+                    "email": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "profiles": {
+                      "type": "number",
+                      "description": "How many profiles the company has of them"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "fullName",
+                    "email",
+                    "createdAt",
+                    "profiles"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such employee"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Change the name or the email of an employee",
+        "tags": [
+          "employees"
+        ]
+      },
+      "delete": {
+        "description": "It cannot be undone. Links to the profiles close.",
+        "operationId": "EmployeesController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "404": {
+            "description": "No such employee"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete an employee with all their profiles",
+        "tags": [
+          "employees"
         ]
       }
     },
@@ -3214,7 +3598,8 @@
                         "aiActions",
                         "aiAttempts",
                         "prints",
-                        "sharedPrints"
+                        "sharedPrints",
+                        "employees"
                       ]
                     },
                     "limit": {
@@ -4217,7 +4602,8 @@
                         "aiActions",
                         "aiAttempts",
                         "prints",
-                        "sharedPrints"
+                        "sharedPrints",
+                        "employees"
                       ]
                     },
                     "limit": {
@@ -4349,7 +4735,8 @@
                         "aiActions",
                         "aiAttempts",
                         "prints",
-                        "sharedPrints"
+                        "sharedPrints",
+                        "employees"
                       ]
                     },
                     "limit": {
@@ -4569,7 +4956,8 @@
                                 "aiActions",
                                 "aiAttempts",
                                 "prints",
-                                "sharedPrints"
+                                "sharedPrints",
+                                "employees"
                               ]
                             },
                             "limit": {
@@ -4751,7 +5139,8 @@
                                 "aiActions",
                                 "aiAttempts",
                                 "prints",
-                                "sharedPrints"
+                                "sharedPrints",
+                                "employees"
                               ]
                             },
                             "limit": {
@@ -4865,7 +5254,8 @@
                         "aiActions",
                         "aiAttempts",
                         "prints",
-                        "sharedPrints"
+                        "sharedPrints",
+                        "employees"
                       ]
                     },
                     "limit": {
@@ -5662,7 +6052,8 @@
                                 "aiActions",
                                 "aiAttempts",
                                 "prints",
-                                "sharedPrints"
+                                "sharedPrints",
+                                "employees"
                               ]
                             },
                             "limit": {
@@ -5861,7 +6252,8 @@
                                 "aiActions",
                                 "aiAttempts",
                                 "prints",
-                                "sharedPrints"
+                                "sharedPrints",
+                                "employees"
                               ]
                             },
                             "limit": {
@@ -5965,7 +6357,8 @@
                         "aiActions",
                         "aiAttempts",
                         "prints",
-                        "sharedPrints"
+                        "sharedPrints",
+                        "employees"
                       ]
                     },
                     "limit": {

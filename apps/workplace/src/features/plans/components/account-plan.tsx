@@ -63,7 +63,7 @@ export function AccountPlan() {
           </Table>
         </>
       )}
-      {!held?.company && held?.plan !== "AI" && (
+      {held && !held.company && held.plan !== "AI" && (
         <>
           <Text size="sm">{tr("plans.account")}</Text>
           <Group>

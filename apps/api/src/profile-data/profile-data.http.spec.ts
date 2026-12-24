@@ -577,6 +577,7 @@ describe('profile-data HTTP API', () => {
             title: 'Backend CV',
             project: '',
             updatedAt: created.updatedAt,
+            employee: null,
             name: 'Jane Doe',
             label: null,
             imageUrl: null,

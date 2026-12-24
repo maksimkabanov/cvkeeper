@@ -714,6 +714,7 @@
       "password": "Sua senha",
       "cancel": "Cancelar",
       "confirm": "Excluir de vez",
+      "checkFailed": "Não foi possível verificar o que será excluído",
       "failed": "Não foi possível excluir a conta. Tente novamente.",
       "done": "Sua conta foi excluída."
     }
@@ -735,6 +736,7 @@
     "create": "Criar a empresa",
     "created": "{name} foi criada. Seus perfis agora são da empresa.",
     "createFailed": "Não foi possível criar a empresa. Tente novamente.",
+    "exists": "Esta conta já pertence a uma empresa.",
     "owner": "Você é proprietário desta empresa. Todos os perfis desta conta são dela.",
     "manager": "Você trabalha com os perfis desta empresa.",
     "member": "Esta conta pertence à empresa.",

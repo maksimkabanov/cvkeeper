@@ -76,7 +76,7 @@ export type CompanyLimits = PlanLimits & {
 
 /**
  * Plans of companies (item 6 of docs/roadmap.md), by the number of employees.
- * There are no company accounts yet: nobody can get one, and nothing shows them.
+ * Every company has the first one: the others cannot be given to one yet.
  */
 export const COMPANY_PLANS = {
   COMPANY_25: {

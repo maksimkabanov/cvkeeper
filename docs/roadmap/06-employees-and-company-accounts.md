@@ -1,9 +1,9 @@
 # 6. Employees and company accounts
 
 **Done:** the access policy, and in `api` a company an individual can make, with its owner, shared profiles and shared limits
-(`apps/api/AGENTS.md`, Companies); the account page makes and renames it. **Next:** employees and their profiles with a page of the
-workplace, invitations with accounts of the company in `auth`, a plan given to a company (an invitation to a plan of a person is
-of no use to one).
+(`apps/api/AGENTS.md`, Companies); the account page makes and renames it. The employees of a company and whose resume a profile
+is, in `api` only. **Next:** a page of the workplace for employees and their profiles, invitations with accounts of the company in
+`auth`, a plan given to a company (an invitation to a plan of a person is of no use to one).
 
 Before a company gets a second person:
 
@@ -20,9 +20,8 @@ an account of their own for that company. A personal account is never invited or
 becomes a company account only when its user creates a company.
 
 ```
-Employee:    id, organizationId, fullName, email?, userId?, createdById, createdAt
-ProfileData: + employeeId?
-             + visibility (INTERNAL | SHARED_WITH_EMPLOYEE)     -- INTERNAL by default
+Employee:    + userId?                                     -- comes with the invitations
+ProfileData: + visibility (INTERNAL | SHARED_WITH_EMPLOYEE)     -- INTERNAL by default
              + employeeAccess (READ | EDIT)                     -- for a shared profile
 Notification: id, userId, organizationId?, type, payload Json, readAt?
 auth User:   + deactivatedAt?

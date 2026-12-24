@@ -70,6 +70,11 @@ of emoji. A text that comes another way (a model, the name of a file) goes throu
   (`Organization.limitsId`), so a new company does not start them anew. Every company has the limits of `COMPANY_25` until plans
   can be given to one.
 - Inside a transaction pass it to `membershipOf` and `ProfileAccess`: a second connection for each request would use up the pool.
+- An `Employee` is a person the company keeps profiles of, without an account. `ProfileData.employeeId` is empty while nobody is
+  chosen, and deleting an employee deletes their profiles with the links to these. Before writing an `employeeId` check, in the
+  same transaction, that the employee is of the company of the user (`assertEmployee`).
+- Whoever deletes or connects rows of a company takes `lockCompany` before touching any of them and reads the membership again
+  after it: otherwise it deadlocks with the deletion of the owner.
 - Deleting the owner deletes the company with its profiles; what another manager made stays with the company.
 
 ## Anonymous resumes
