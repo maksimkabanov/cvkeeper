@@ -500,6 +500,109 @@
         ]
       }
     },
+    "/api/company": {
+      "get": {
+        "operationId": "CompaniesController_status",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompanyStatusDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The company of the user, if any",
+        "tags": [
+          "company"
+        ]
+      },
+      "post": {
+        "description": "The user becomes its owner, and all their profiles belong to it. It cannot be undone.",
+        "operationId": "CompaniesController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCompanyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompanyDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Companies are off"
+          },
+          "409": {
+            "description": "The account has a company"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Turn the account into one of a new company",
+        "tags": [
+          "company"
+        ]
+      },
+      "patch": {
+        "operationId": "CompaniesController_rename",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompanyNameDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Renamed"
+          },
+          "403": {
+            "description": "The user is not its owner"
+          },
+          "404": {
+            "description": "Companies are off"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Rename the company",
+        "tags": [
+          "company"
+        ]
+      }
+    },
     "/api/resume-links": {
       "post": {
         "description": "Readers see the profile as it was last saved, without the hidden parts.",
@@ -2251,6 +2354,9 @@
           "createdById": {
             "type": "string"
           },
+          "organizationId": {
+            "type": "string"
+          },
           "createdAt": {
             "format": "date-time",
             "type": "string"
@@ -2845,6 +2951,10 @@
             "format": "date-time",
             "description": "When it ends; absent when it has no end"
           },
+          "company": {
+            "type": "boolean",
+            "description": "Whether the limits are those of the company, which all its people share; `plan` is FREE then"
+          },
           "next": {
             "description": "The plan after `endsAt`; absent when that is FREE",
             "allOf": [
@@ -2859,7 +2969,93 @@
         },
         "required": [
           "plan",
+          "company",
           "limits"
+        ]
+      },
+      "ManagerRole": {
+        "type": "string",
+        "enum": [
+          "OWNER",
+          "MANAGER"
+        ],
+        "description": "Absent when the user may not manage the company"
+      },
+      "CompanyDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "role": {
+            "description": "Absent when the user may not manage the company",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ManagerRole"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "CompanyStatusDto": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "description": "Whether companies are offered at all"
+          },
+          "company": {
+            "description": "The company of the user; absent for an individual",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CompanyDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "enabled"
+        ]
+      },
+      "CreateCompanyDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Acme",
+            "maxLength": 100
+          },
+          "accepted": {
+            "type": "boolean",
+            "enum": [
+              true
+            ],
+            "description": "The user was told that the account and all its profiles will belong to the company, for good"
+          }
+        },
+        "required": [
+          "name",
+          "accepted"
+        ]
+      },
+      "CompanyNameDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Acme",
+            "maxLength": 100
+          }
+        },
+        "required": [
+          "name"
         ]
       },
       "ResumeSettingsDto": {

@@ -214,6 +214,7 @@ export class ProfileDataService {
         project: string;
         content: Record<string, any>;
         createdById: string;
+        organizationId?: string;
         createdAt: string;
         updatedAt: string;
     }> {
@@ -358,6 +359,7 @@ export class ProfileDataService {
         project: string;
         content: Record<string, any>;
         createdById: string;
+        organizationId?: string;
         createdAt: string;
         updatedAt: string;
     }> {
@@ -586,6 +588,7 @@ export class ProfileDataService {
         project: string;
         content: Record<string, any>;
         createdById: string;
+        organizationId?: string;
         createdAt: string;
         updatedAt: string;
     }> {
@@ -782,6 +785,7 @@ export class ProfileDataService {
         project: string;
         content: Record<string, any>;
         createdById: string;
+        organizationId?: string;
         createdAt: string;
         updatedAt: string;
     }> {

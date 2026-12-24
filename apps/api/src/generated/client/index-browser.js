@@ -124,7 +124,21 @@ exports.Prisma.UserScalarFieldEnum = {
   id: 'id',
   createdAt: 'createdAt',
   deletedAt: 'deletedAt',
-  sharingBlockedAt: 'sharingBlockedAt'
+  sharingBlockedAt: 'sharingBlockedAt',
+  organizationId: 'organizationId'
+};
+
+exports.Prisma.OrganizationScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  limitsId: 'limitsId',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.OrganizationManagerScalarFieldEnum = {
+  userId: 'userId',
+  organizationId: 'organizationId',
+  role: 'role'
 };
 
 exports.Prisma.UserPreferencesScalarFieldEnum = {
@@ -163,6 +177,7 @@ exports.Prisma.ProfileDataScalarFieldEnum = {
   project: 'project',
   content: 'content',
   createdById: 'createdById',
+  organizationId: 'organizationId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };
@@ -243,6 +258,11 @@ exports.Prisma.JsonNullValueFilter = {
   JsonNull: Prisma.JsonNull,
   AnyNull: Prisma.AnyNull
 };
+exports.ManagerRole = exports.$Enums.ManagerRole = {
+  OWNER: 'OWNER',
+  MANAGER: 'MANAGER'
+};
+
 exports.LinkAccess = exports.$Enums.LinkAccess = {
   ANYONE: 'ANYONE',
   SIGNED_IN: 'SIGNED_IN'
@@ -264,6 +284,8 @@ exports.JobStatus = exports.$Enums.JobStatus = {
 
 exports.Prisma.ModelName = {
   User: 'User',
+  Organization: 'Organization',
+  OrganizationManager: 'OrganizationManager',
   UserPreferences: 'UserPreferences',
   UsageCounter: 'UsageCounter',
   AccountPlans: 'AccountPlans',
