@@ -2,7 +2,7 @@ import { ApiError } from "@repo/api-client";
 import axios from "axios";
 
 /** Where the error was caught; the API knows the same words. */
-export type ErrorOperation = "render" | "error" | "unhandled-rejection" | "print";
+export type ErrorOperation = "render" | "error" | "unhandled-rejection" | "print" | "csp";
 
 export type StackFrame = {
   /** A path of this app's bundle, without the site and the query. */
@@ -66,6 +66,44 @@ export function describeError(
 function messageOf(message: string): string {
   const react = /^Minified React error #\d+/.exec(message);
   return (react ? react[0] : message).slice(0, MAX_MESSAGE);
+}
+
+/** Browsers tell these of a violation instead of an address. */
+const BLOCKED_KINDS = ["inline", "eval", "wasm-eval", "data", "blob"];
+
+/**
+ * Describes what the Content-Security-Policy of the app blocked, or would
+ * block, or says `undefined` for the work of a browser extension. The site is
+ * named for scripts only: that of a picture or a link may come from a resume.
+ */
+export function describeViolation(
+  violation: Pick<
+    SecurityPolicyViolationEvent,
+    "effectiveDirective" | "blockedURI" | "sourceFile" | "lineNumber" | "columnNumber"
+  >,
+  origin: string,
+): ErrorReport | undefined {
+  const { effectiveDirective, blockedURI, sourceFile } = violation;
+  if ([blockedURI, sourceFile].some((from) => /^[\w-]*extension\b/.test(from ?? ""))) return undefined;
+
+  const site = URL.canParse(blockedURI) ? new URL(blockedURI).hostname : "";
+  const blocked = BLOCKED_KINDS.includes(blockedURI)
+    ? blockedURI
+    : (effectiveDirective.startsWith("script-src") && site) || "an address";
+  const frame = ownFrame(
+    {
+      name: "",
+      url: sourceFile ?? "",
+      lineno: violation.lineNumber,
+      colno: violation.columnNumber,
+    },
+    origin,
+  );
+  return {
+    type: "SecurityPolicyViolation",
+    message: `${effectiveDirective} blocked ${blocked}`,
+    frames: frame ? [frame] : [],
+  };
 }
 
 type Call = { name: string; url: string; lineno: number; colno: number };

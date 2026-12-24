@@ -1,6 +1,6 @@
 import type { ErrorInfo } from "react";
 import type { RootOptions } from "react-dom/client";
-import { reportError } from "./report-error";
+import { reportError, reportViolation } from "./report-error";
 
 /**
  * Reports what no code of ours caught: errors of event handlers and timers,
@@ -16,6 +16,7 @@ export function installErrorReports(): void {
   window.addEventListener("unhandledrejection", (event) => {
     reportError(event.reason, "unhandled-rejection");
   });
+  document.addEventListener("securitypolicyviolation", reportViolation);
 }
 
 /**

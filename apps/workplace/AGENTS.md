@@ -58,6 +58,8 @@ holds only what is easy to break without noticing; how a feature works is in the
 - Every page is lazy (`routes.tsx`), so that the sign-in form does not wait for them: do not import a page elsewhere. It is
   `lazy(() => loadPage(() => import(...)))` (`features/lazy-pages`): a tab left open over a deploy asks for
   a file that is gone, and `loadPage` reloads the app once. A lazy part of a page handles its own failure, without a reload.
+- The Content-Security-Policy of the app is in `nginx.conf`, so `pnpm dev` has none. What the app loads from a new place
+  (a site, a worker, an inline script) goes into it; the browser tests fail on any violation.
 
 ## Limits and plans
 
