@@ -1,6 +1,6 @@
 import type { Entitlements } from '../entitlements/entitlements.service';
 import type { FlowMetric } from '../entitlements/plans';
-import { JobStatus, type JobType, type Prisma } from '../generated/client';
+import { JobStatus, type JobType, Prisma } from '../generated/client';
 import type { PrismaService } from '../prisma.service';
 
 export const ACTIVE = [JobStatus.QUEUED, JobStatus.RUNNING];
@@ -132,6 +132,7 @@ export abstract class JobQueue {
         data: {
           ...outcome,
           file: null,
+          input: Prisma.DbNull,
           lockedUntil: null,
           finishedAt: new Date(),
         },

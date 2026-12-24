@@ -195,6 +195,11 @@ services:
     restart: unless-stopped
     # Reaps the processes Chromium leaves behind.
     init: true
+    # Lets the old container finish its prints: api waits 45 s for one (PRINT_TIMEOUT_MS of its renderer client)
+    stop_grace_period: 50s
+    # Three of the largest resumes at once fit in 1 GB. Without a limit a runaway page takes the memory of the whole
+    # server, and the kernel may then stop Postgres instead of Chromium.
+    mem_limit: 1536m
     environment:
       - JWT_PUBLIC_KEY=${JWT_PUBLIC_KEY:?JWT_PUBLIC_KEY is required}
       # The secret with which api asks renderer for PDFs
@@ -211,6 +216,9 @@ services:
   web:
     image: ghcr.io/maksimkabanov/cvkeeper-web:${IMAGE_TAG:-only-the-deployer-starts-this}
     restart: unless-stopped
+    environment:
+      # Tells the previews of shared links who a resume is about
+      - API_INTERNAL_URL=http://api:3002
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
       <<: *health

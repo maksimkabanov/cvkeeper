@@ -1,4 +1,4 @@
-import { HttpStatus, ServiceUnavailableException } from '@nestjs/common';
+import { HttpStatus } from '@nestjs/common';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { LimitReachedDto } from '../../entitlements/limit-reached';
 import { JobStatus } from '../../generated/client';
@@ -63,36 +63,6 @@ export class ResumeFileProblemDto {
 
   @ApiProperty({ enum: PROBLEMS })
   code: ResumeFileProblem;
-}
-
-/** Body of the 503 when the files of the whole service for a day are read. */
-export class ServiceLimitReachedDto {
-  @ApiProperty({ example: HttpStatus.SERVICE_UNAVAILABLE })
-  statusCode: number;
-
-  @ApiProperty()
-  message: string;
-
-  @ApiProperty({ enum: ['SERVICE_LIMIT_REACHED'] })
-  code: 'SERVICE_LIMIT_REACHED';
-
-  @ApiProperty({
-    format: 'date-time',
-    description: 'When files are read again',
-  })
-  availableAt: string;
-}
-
-export class ServiceLimitReachedException extends ServiceUnavailableException {
-  constructor(availableAt: Date) {
-    const body: ServiceLimitReachedDto = {
-      statusCode: HttpStatus.SERVICE_UNAVAILABLE,
-      message: 'The service has read all the files it may today',
-      code: 'SERVICE_LIMIT_REACHED',
-      availableAt: availableAt.toISOString(),
-    };
-    super(body);
-  }
 }
 
 export class ResumeImportStatusDto {

@@ -62,7 +62,7 @@ describe("the variables of the repository", () => {
   // The mail server of the stack takes mail without a login and from MAIL_FROM
   const NOT_IN_PRODUCTION = ["OWN_SMTP_USER", "OWN_SMTP_PASS", "OWN_MAIL_FROM"];
 
-  for (const app of ["api", "auth", "renderer"]) {
+  for (const app of ["api", "auth", "renderer", "web"]) {
     test(`production gives ${app} what its .env.example names`, () => {
       const given = serviceVariables("deploy/docker-compose.yml", app).filter((name) => !PRODUCTION_ONLY.includes(name));
       const named = namesOf(read(`apps/${app}/.env.example`)).filter((name) => !NOT_IN_PRODUCTION.includes(name));

@@ -1,6 +1,6 @@
 import { Injectable, ServiceUnavailableException } from '@nestjs/common';
 import { reportError } from '@repo/error-reporting';
-import type { Route } from 'playwright-core';
+import type { BrowserContext, Route } from 'playwright-core';
 import type { RenderRequestDto } from '../render/dto/render-request.dto';
 import { RenderService } from '../render/render.service';
 import { Limiter } from './limiter';
@@ -55,55 +55,47 @@ export class PrintService {
     html: string,
     timeoutMs = PRINT_TIMEOUT_MS,
   ): Promise<{ pdf: Buffer; pages: number }> {
-    const browser = await this.browser.get();
-    const context = await browser.newContext({
-      viewport: { width: 1024, height: 1400 },
-    });
-    let timer: NodeJS.Timeout | undefined;
-    try {
-      const page = await context.newPage();
-      await page.route('**/*', (route) => answer(route, html));
-      await page.addInitScript(LISTEN_FOR_PAGES);
-
-      const work = (async () => {
-        await page.goto(`${PRINT_ORIGIN}/`, { timeout: timeoutMs });
-        const pages = await page.waitForFunction(
-          'window.__cvkeeperPages',
-          undefined,
-          { timeout: timeoutMs },
-        );
-        const count = Number(await pages.jsonValue());
-        const pdf = await page.pdf({
-          preferCSSPageSize: true,
-          printBackground: true,
-          // Headings and lists for screen readers; nothing of it shows on the page
-          tagged: true,
-        });
-        return { pdf, pages: count };
-      })();
-      // Closing the context below ends the work; its error is not news.
-      work.catch(() => undefined);
-
-      const timeout = new Promise<never>((_, reject) => {
-        timer = setTimeout(() => {
-          const error = new ServiceUnavailableException(
-            'Printing took too long, try again',
-          );
-          // A 503 is not reported by itself, but a print should not time out
-          reportError(error, { operation: 'print' });
-          reject(error);
-        }, timeoutMs);
-      });
-      return await Promise.race([work, timeout]);
-    } finally {
-      clearTimeout(timer);
-      await context.close().catch(() => undefined);
-    }
+    const printed = await this.browser.use(
+      { viewport: { width: 1024, height: 1400 } },
+      timeoutMs,
+      (context) => printIn(context, html, timeoutMs),
+    );
+    if (printed) return printed;
+    const error = new ServiceUnavailableException(
+      'Printing took too long, try again',
+    );
+    // A 503 is not reported by itself, but a print should not time out
+    reportError(error, { operation: 'print' });
+    throw error;
   }
 }
 
-/** Answers a request of the printed page without touching the network. */
-async function answer(route: Route, html: string): Promise<void> {
+async function printIn(
+  context: BrowserContext,
+  html: string,
+  timeout: number,
+): Promise<{ pdf: Buffer; pages: number }> {
+  const page = await context.newPage();
+  await page.route('**/*', (route) => answer(route, html));
+  await page.addInitScript(LISTEN_FOR_PAGES);
+  await page.goto(`${PRINT_ORIGIN}/`, { timeout });
+  const pages = await page.waitForFunction(
+    'window.__cvkeeperPages',
+    undefined,
+    { timeout },
+  );
+  const count = Number(await pages.jsonValue());
+  const pdf = await page.pdf({
+    preferCSSPageSize: true,
+    printBackground: true,
+    // Headings and lists for screen readers; nothing of it shows on the page
+    tagged: true,
+  });
+  return { pdf, pages: count };
+}
+
+/** Answers a request of a page Chromium opens without touching the network. */
+export async function answer(route: Route, html: string): Promise<void> {
   const target = printRequest(route.request().url());
   switch (target.kind) {
     case 'document':

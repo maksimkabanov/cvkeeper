@@ -8,7 +8,7 @@ export const storableText = (text: string): string =>
   text.replace(UNSTORABLE, '');
 
 /** The same for every text of a JSON value, at any depth. */
-function storable(value: unknown): unknown {
+export function storable(value: unknown): unknown {
   if (typeof value === 'string') return storableText(value);
   if (Array.isArray(value)) return value.map(storable);
   if (typeof value === 'object' && value !== null) {

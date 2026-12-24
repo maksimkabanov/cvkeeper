@@ -25,12 +25,14 @@ import {
   CurrentAccount,
   CurrentUserId,
 } from '@repo/common-auth';
-import { LimitReachedDto } from '../entitlements/limit-reached';
+import {
+  LimitReachedDto,
+  ServiceLimitReachedDto,
+} from '../entitlements/limit-reached';
 import {
   ImportedResumeDto,
   ResumeFileDto,
   ResumeFileProblemDto,
-  ServiceLimitReachedDto,
   ResumeImportStatusDto,
 } from './dto/resume-import.dto';
 import {

@@ -48,8 +48,12 @@ model is easier to keep from inventing experience.
 POST /api/tailorings
 { profileId, updatedAt,           -- 409 if the saved profile is newer
   vacancy,                        -- up to 20,000 characters
-  wishes }                        -- up to 1,000 characters, may be ""
+  wishes,                         -- up to 1,000 characters, may be ""
+  language }                      -- of the interface, for `reason` and `notes`
 ```
+
+It answers with the status, as `GET /api/tailorings?profileId=` does: the limit, what is left of it and the last job of
+the profile. `GET /api/tailorings/:id` gives the edits, `DELETE` forgets them.
 
 `api` reads the profile itself and sends the model three marked blocks: the profile (compact JSON Resume without name,
 contacts, photo, links and references), the vacancy and the wishes.
@@ -97,8 +101,8 @@ claims ("led", "designed") cannot be found by code: the card shows the evidence 
 
 ## How it is built
 
-- A `TAILOR` job in the queue of item 4. `Job` is made for files today (`fileName`, `file`), so it gets an `input`
-  column, deleted when the job ends, as the file is. The edits are kept for 7 days. One running job per user, as for parsing.
+- A `TAILOR` job in the queue of item 4. Its texts (`Job.input`) are deleted when the job ends. The edits are kept for
+  7 days, or until the next ones for the same profile. One running job per user, as for parsing.
 - The edits are applied in the workplace to the version they were made for (`updatedAt`). If the profile changed
   meanwhile, edits whose old text is still there remain and the others are marked as outdated.
 - The vacancy itself is not stored as a record; that comes with tracking which resume went where (later ideas).
@@ -111,9 +115,9 @@ claims ("led", "designed") cannot be found by code: the card shows the evidence 
 
 ## Steps
 
-The format, the request and the checks are in `apps/api/src/tailoring`; nothing calls them yet.
+`api` is done (`apps/api/src/tailoring`), but switched off in production by `isReleased` of `tailoring.module.ts`.
 
-1. `api`: the job, the limit and the endpoints.
-2. Staging (item 29) runs before the page is released.
-3. `workplace`: the page, applying the edits, saving a copy; the privacy policy in the same release.
-4. Later, by what people do: reordering bullets and sections, a cover letter, a vacancy kept as a record.
+1. Staging (item 29) runs before the page is released.
+2. `workplace`: the page, applying the edits, saving a copy; the privacy policy in the same release, which removes
+   `isReleased`.
+3. Later, by what people do: reordering bullets and sections, a cover letter, a vacancy kept as a record.

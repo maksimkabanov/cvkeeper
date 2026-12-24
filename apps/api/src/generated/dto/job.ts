@@ -18,6 +18,9 @@ export class Job {
   file?: Buffer;
 
   @ApiPropertyOptional({ type: Object })
+  input?: object;
+
+  @ApiPropertyOptional({ type: Object })
   result?: object;
 
   @ApiPropertyOptional({ type: Buffer })
@@ -46,6 +49,9 @@ export class Job {
 
   @ApiPropertyOptional({ type: String })
   page?: string;
+
+  @ApiPropertyOptional({ type: String })
+  profileDataId?: string;
 
   @ApiProperty({ type: String })
   createdById: string;

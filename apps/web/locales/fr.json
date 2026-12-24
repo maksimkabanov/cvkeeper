@@ -525,7 +525,7 @@
         "title": "CV que vous partagez par un lien",
         "paragraphs": [
           "Quand vous partagez un CV par un lien, nous conservons qui peut l’ouvrir et ce que vous avez choisi de masquer. Les lecteurs voient le profil tel que vous l’avez enregistré pour la dernière fois. Toute personne qui a le lien peut lire le CV sans compte, ou seulement les utilisateurs connectés si vous le choisissez. Votre numéro de téléphone et vos références sont masqués, sauf si vous décidez de les afficher.",
-          "Le lien fonctionne jusqu’à ce que vous le fermiez ou supprimiez le profil ou votre compte. Il cesse alors aussitôt de fonctionner, mais nous ne pouvons pas reprendre ce qu’un lecteur a déjà enregistré. La page créée à partir du profil peut rester dans la mémoire de notre serveur jusqu’à cinq minutes de plus, sans qu’aucun lecteur puisse l’ouvrir. Nous demandons aux moteurs de recherche de ne pas répertorier les CV partagés."
+          "Le lien fonctionne jusqu’à ce que vous le fermiez ou supprimiez le profil ou votre compte. Il cesse alors aussitôt de fonctionner, mais nous ne pouvons pas reprendre ce qu’un lecteur a déjà enregistré. La page créée à partir du profil peut rester dans la mémoire de notre serveur jusqu’à cinq minutes de plus, sans qu’aucun lecteur puisse l’ouvrir. Si le lien est ouvert à tous, la messagerie ou le réseau social où il est envoyé affiche un aperçu : le nom, le poste, le début du résumé, les compétences, le lieu et, si elle n’est pas masquée, la photo. Ce service peut garder sa copie après la fermeture du lien. Nous demandons aux moteurs de recherche de ne pas répertorier les CV partagés."
         ],
         "items": []
       },

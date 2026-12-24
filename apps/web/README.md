@@ -12,7 +12,8 @@ Portuguese and Russian. Next.js.
 - **Real pictures.** The resumes on the site are printed by the product's own templates, not drawn by a designer.
   `pnpm --filter web capture:templates` makes them again after a template changes.
 - **Shared resumes.** `/r/<code>` shows a resume to its readers, in a sandboxed iframe, and lets them download the PDF. Its
-  data comes from [`api`](../api/README.md) in the browser, so the server of the site never sees it.
+  data comes from [`api`](../api/README.md) in the browser; the server of the site asks only for the short texts of the
+  link preview, where messengers show who the resume is about.
 - **No accounts here.** "Create a resume" leads to the sign-up form of [`workplace`](../workplace/README.md).
 
 ## Run

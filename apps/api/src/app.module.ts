@@ -9,6 +9,7 @@ import { PrintsModule } from './prints/prints.module';
 import { ProfileDataModule } from './profile-data/profile-data.module';
 import { ResumeImportModule } from './resume-import/resume-import.module';
 import { ResumeLinksModule } from './resume-links/resume-links.module';
+import { TailoringModule } from './tailoring/tailoring.module';
 import { UsersModule } from './users/users.module';
 
 @Module({
@@ -20,6 +21,7 @@ import { UsersModule } from './users/users.module';
     ResumeLinksModule,
     ResumeImportModule,
     PrintsModule,
+    TailoringModule,
     PreferencesModule,
     ClientErrorsModule,
   ],
