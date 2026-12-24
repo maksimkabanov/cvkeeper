@@ -5,6 +5,7 @@ import {
 } from '@repo/common-auth';
 
 import { InternalApiService } from '../internal-api.service';
+import { AccountPlansService } from '../plans/account-plans.service';
 import { PrismaService } from '../prisma.service';
 import { findActiveUser, limitsIdOf } from '../users';
 import { AdminUserDto, UsersPageDto, UsersQueryDto } from './admin.dto';
@@ -16,6 +17,7 @@ export class AdminService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly api: InternalApiService,
+    private readonly plans: AccountPlansService,
   ) {}
 
   /**
@@ -48,12 +50,19 @@ export class AdminService {
           emailVerified: true,
           createdAt: true,
           sharingBlockedAt: true,
+          limitsId: true,
         },
       }),
       this.prisma.user.count({ where: matching }),
     ]);
+    const { items, nextCursor } = toPage(rows, limit);
+    const plans = await this.plans.plansOf(items.map(limitsIdOf));
     return {
-      ...toPage(rows as AdminUserDto[], limit),
+      items: items.map(({ limitsId, ...user }) => ({
+        ...user,
+        plans: plans.get(limitsIdOf({ id: user.id, limitsId })) ?? [],
+      })) as AdminUserDto[],
+      nextCursor,
       total,
     };
   }

@@ -10,6 +10,7 @@ import {
 } from 'class-validator';
 
 import { User } from '../generated/dto/user';
+import { AccountPlanDto } from '../plans/account-plans.dto';
 
 /** Items in a page when the client names no `limit`. */
 export const ADMIN_PAGE_DEFAULT = 50;
@@ -64,7 +65,14 @@ export class AdminUserDto extends PickType(User, [
   'emailVerified',
   'createdAt',
   'sharingBlockedAt',
-] as const) {}
+] as const) {
+  @ApiProperty({
+    type: () => [AccountPlanDto],
+    description:
+      'The plans it has now, the best first: that one counts, the next takes over when it ends. Empty: Free.',
+  })
+  plans!: AccountPlanDto[];
+}
 
 export class UsersPageDto {
   @ApiProperty({ type: () => [AdminUserDto] })

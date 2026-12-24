@@ -102,10 +102,35 @@ model AccountDeletion {
   requestedAt DateTime @default(now())
 }
 
-/// Paid plans people can ask for. None is on sale yet.
+/// Plans above Free, from the least to the best. An account gets one from an
+/// admin (see src/plans); none is on sale yet, people can only ask for one.
 enum PlanCode {
   PLUS
   AI
+}
+
+/// A plan an account has besides Free. Of several the best counts, so one that
+/// ends sooner leaves the other in place (see src/plans/account-plans.service.ts).
+model AccountPlan {
+  /// Whose it is: `limitsIdOf` the user, so a new account of the email of a
+  /// deleted one has it too.
+  limitsId String
+  plan     PlanCode
+  /// Empty: without an end. The row stays after it.
+  endsAt   DateTime?
+
+  @@id([limitsId, plan])
+}
+
+/// What the api has to be told of the plans of an account. Written with every
+/// change of them, repeated until the api confirms.
+model AccountPlansOrder {
+  limitsId  String  @id
+  /// Grows with every change, so the api knows an order that comes late.
+  version   Int     @default(0)
+  confirmed Boolean @default(false)
+
+  @@index([confirmed])
 }
 
 /// Where the plans were shown when the person asked for one.

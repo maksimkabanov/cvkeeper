@@ -29,7 +29,7 @@ per concern, in a folder of its own. Limits and lifetimes are constants next to 
   a check before the transaction misses a parallel change. After a change pass `createSession` the row it returned.
   Tested in `test/session-end.e2e-spec.ts`.
 - A token for one purpose between services carries an `aud` claim (`ACCOUNT_DELETION_AUDIENCE`, `LIMITS_RESET_AUDIENCE`,
-  `SHARING_BLOCK_AUDIENCE` in `@repo/common-auth`); access tokens have none, and `CommonJwtStrategy` rejects a token that
+  `SHARING_BLOCK_AUDIENCE`, `ACCOUNT_PLANS_AUDIENCE` in `@repo/common-auth`); access tokens have none, and `CommonJwtStrategy` rejects a token that
   has one.
 - "Remember me" is stored with the refresh token and carried over whenever a session is renewed.
 
@@ -85,6 +85,10 @@ A new such service needs all of this, and a line in "How the services talk" of `
 
 ## Plans
 
+- `AccountPlansService` is the only place that changes who has which plan, always inside `change`: it writes the order for
+  the api in the same transaction, and `PlansDeliveryService` repeats it until the api confirms. The api enforces the limits.
+- An account has at most one row of each plan, by `limitsId`. The best one that has not ended counts, and the next takes
+  over at its end, so ending a plan needs no job. What the admin sets replaces all of them.
 - Prices are in `src/plans/plans.ts` only; the workplace reads them from `GET /api/auth/plan-requests`. The site's FAQ
   repeats them with what the plans promise (`plans` of the workplace's texts): change all of them together, in every
   language.

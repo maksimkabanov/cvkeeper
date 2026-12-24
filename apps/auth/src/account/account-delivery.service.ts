@@ -1,48 +1,26 @@
-import {
-  Injectable,
-  Logger,
-  OnApplicationBootstrap,
-  OnModuleDestroy,
-} from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { ACCOUNT_DELETION_AUDIENCE } from '@repo/common-auth';
 import { reportError } from '@repo/error-reporting';
 
 import { InternalApiService } from '../internal-api.service';
 import { PrismaService } from '../prisma.service';
-
-const RETRY_INTERVAL_MS = 60 * 1000;
+import { RepeatedOrders } from '../repeated-orders';
 
 /**
  * Has the api delete the data of deleted accounts. Every `AccountDeletion`
- * row is an order not confirmed yet; they are retried once a minute and on
- * start. Deleting twice does no harm, so two auth containers may both do it.
+ * row is an order not confirmed yet. Deleting twice does no harm.
  */
 @Injectable()
-export class AccountDeliveryService
-  implements OnApplicationBootstrap, OnModuleDestroy
-{
+export class AccountDeliveryService extends RepeatedOrders {
   private readonly logger = new Logger(AccountDeliveryService.name);
-  private timer?: NodeJS.Timeout;
 
   constructor(
     private readonly prisma: PrismaService,
     private readonly api: InternalApiService,
-  ) {}
-
-  onApplicationBootstrap() {
-    void this.deliverPending();
-    this.timer = setInterval(
-      () => void this.deliverPending(),
-      RETRY_INTERVAL_MS,
-    );
-    this.timer.unref();
+  ) {
+    super();
   }
 
-  onModuleDestroy() {
-    clearInterval(this.timer);
-  }
-
-  /** Never rejects: what fails stays in the table for the next run. */
   async deliverPending(): Promise<void> {
     try {
       const pending = await this.prisma.accountDeletion.findMany({

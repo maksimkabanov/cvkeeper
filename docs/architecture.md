@@ -15,7 +15,7 @@ flowchart LR
     api --> apidb[(Postgres cvkeeper_api, with the job queue)]
     api -->|resume PDF from the queue| claude[Claude API]
     api -->|PDFs and shared pages| renderer
-    auth -.->|delete user data, retried until confirmed; reset limits| api
+    auth -.->|delete user data, retried until confirmed; tell plans; reset limits| api
 ```
 
 ## How the services talk
@@ -49,6 +49,10 @@ starts at the same moment as the deletion waits for it, so it is either deleted 
 read files. So `auth` checks the role and sends `api` an order the same way as a deletion, with a token for this purpose. It is
 not repeated: if `api` does not confirm, the admin sees an error and tries again.
 Blocking a user from sharing resumes goes the same way; `api` enforces it, and `auth` keeps a copy only to show it.
+
+**The plan of an account goes from `auth` to `api` as a deletion does:** written as an order in the transaction that changes
+it and repeated until `api` confirms. The order names everything the account has with the dates and a version, so a late
+one changes nothing, and `api` needs neither `auth` nor a job to end a plan in time.
 
 ## Decisions and their price
 

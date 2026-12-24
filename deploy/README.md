@@ -523,6 +523,13 @@ Run these in `~/cvkeeper-deploy/deploy`:
   SQL
   } | docker compose exec -T postgres psql -U cvkeeper -d cvkeeper_auth -1 -v ON_ERROR_STOP=1
   ```
+
+  After restoring either database, have `auth` tell the api the plans of all accounts anew, or the two may disagree about
+  who has which. Within a minute they agree:
+
+  ```bash
+  docker compose exec -T postgres psql -U cvkeeper -d cvkeeper_auth -c 'UPDATE "AccountPlansOrder" SET version = version + 100000, confirmed = false'
+  ```
 - Make an account an admin, who can open the list of accounts at `/workplace/admin/users`, the requests for paid
   plans at `/workplace/admin/plan-requests` and what users wrote with the feedback button at `/workplace/admin/feedback`
   (all in the menu, which only an admin gets). The role is read on every request, so `'USER'` takes it away at once.
