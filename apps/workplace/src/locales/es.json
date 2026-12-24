@@ -833,6 +833,8 @@
     "loadFailed": "No se han podido cargar tus enlaces",
     "intro": "Los lectores abren el currículum como una página, sin archivos. Ven el perfil tal como lo guardaste por última vez, así que cada vez que guardas cambia lo que ven.",
     "unsaved": "Tienes cambios sin guardar. Los lectores los verán cuando guardes.",
+    "ofColleague": "Este enlace lo ha creado un compañero.",
+    "ofColleagueClosed": "Este enlace lo ha creado un compañero. No se abre para nadie, porque su cuenta no puede compartir.",
     "blocked": {
       "title": "Tu cuenta no puede compartir",
       "text": "Tus enlaces no se abren para nadie y no puedes crear otros."
