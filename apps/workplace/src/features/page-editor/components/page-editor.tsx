@@ -166,7 +166,9 @@ export function PageEditor({
                 editing={editing}
                 actions={actions}
                 // The basics are the top of the page, where it opens anyway
-                onFirstShown={() => startAt !== "basics" && showSection(startAt, "instant")}
+                onFirstShown={() => {
+                  if (startAt !== "basics") showSection(startAt, "instant");
+                }}
               />
             );
           }}

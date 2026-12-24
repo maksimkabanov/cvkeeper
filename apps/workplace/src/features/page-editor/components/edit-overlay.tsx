@@ -74,7 +74,9 @@ export function EditOverlay({
   const layer = useRef<HTMLDivElement>(null);
 
   const firstShown = useRef(onFirstShown);
-  useEffect(() => firstShown.current(), []);
+  useEffect(() => {
+    firstShown.current();
+  }, []);
 
   const isCurrent = (mark: Mark) => samePlace(page.data, content, parsePath(mark.path));
   const canEdit = (mark: Mark) => isCurrent(mark) && targetOf(mark, content) !== undefined;

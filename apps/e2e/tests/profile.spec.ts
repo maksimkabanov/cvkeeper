@@ -19,6 +19,19 @@ test("a profile is made, saved and downloaded as a PDF", async ({ page }) => {
   await page.reload();
   await expect(name).toHaveValue("Ada Lovelace");
 
+  // On the page itself, with a form over it, and back
+  await page.getByText("Page", { exact: true }).click();
+  const shown = page.locator("main iframe").contentFrame().getByText("Ada Lovelace").first();
+  const form = page.getByRole("dialog").getByLabel("Full name");
+  await expect(async () => {
+    // What takes the click lies over the frame, and only once the page is laid out
+    await shown.click({ force: true });
+    await expect(form).toHaveValue("Ada Lovelace", { timeout: 1000 });
+  }).toPass();
+  await page.keyboard.press("Escape");
+  await page.getByText("Form", { exact: true }).click();
+  await expect(name).toHaveValue("Ada Lovelace");
+
   await page.getByRole("button", { name: "Print", exact: true }).click();
   const print = page.getByRole("dialog");
   await expect(print.locator("iframe").contentFrame().getByText("Ada Lovelace").first()).toBeVisible();
