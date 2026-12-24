@@ -39,6 +39,11 @@ export type OrganizationBrand = $Result.DefaultSelection<Prisma.$OrganizationBra
  */
 export type ClientName = $Result.DefaultSelection<Prisma.$ClientNamePayload>
 /**
+ * Model Employee
+ * A person a company keeps profiles of. They need no account here.
+ */
+export type Employee = $Result.DefaultSelection<Prisma.$EmployeePayload>
+/**
  * Model OrganizationManager
  * An account that may work on the resumes of other people of its company
  * (`User.organizationId`). The other accounts of the company have no row.
@@ -312,6 +317,16 @@ export class PrismaClient<
     * ```
     */
   get clientName(): Prisma.ClientNameDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.employee`: Exposes CRUD operations for the **Employee** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more Employees
+    * const employees = await prisma.employee.findMany()
+    * ```
+    */
+  get employee(): Prisma.EmployeeDelegate<ExtArgs, ClientOptions>;
 
   /**
    * `prisma.organizationManager`: Exposes CRUD operations for the **OrganizationManager** model.
@@ -853,6 +868,7 @@ export namespace Prisma {
     Organization: 'Organization',
     OrganizationBrand: 'OrganizationBrand',
     ClientName: 'ClientName',
+    Employee: 'Employee',
     OrganizationManager: 'OrganizationManager',
     UserPreferences: 'UserPreferences',
     UsageCounter: 'UsageCounter',
@@ -877,7 +893,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "organization" | "organizationBrand" | "clientName" | "organizationManager" | "userPreferences" | "usageCounter" | "accountPlans" | "siteCount" | "profileData" | "resumeLink" | "pageTicket" | "job"
+      modelProps: "user" | "organization" | "organizationBrand" | "clientName" | "employee" | "organizationManager" | "userPreferences" | "usageCounter" | "accountPlans" | "siteCount" | "profileData" | "resumeLink" | "pageTicket" | "job"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -1174,6 +1190,80 @@ export namespace Prisma {
           count: {
             args: Prisma.ClientNameCountArgs<ExtArgs>
             result: $Utils.Optional<ClientNameCountAggregateOutputType> | number
+          }
+        }
+      }
+      Employee: {
+        payload: Prisma.$EmployeePayload<ExtArgs>
+        fields: Prisma.EmployeeFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.EmployeeFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EmployeePayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.EmployeeFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EmployeePayload>
+          }
+          findFirst: {
+            args: Prisma.EmployeeFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EmployeePayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.EmployeeFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EmployeePayload>
+          }
+          findMany: {
+            args: Prisma.EmployeeFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EmployeePayload>[]
+          }
+          create: {
+            args: Prisma.EmployeeCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EmployeePayload>
+          }
+          createMany: {
+            args: Prisma.EmployeeCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.EmployeeCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EmployeePayload>[]
+          }
+          delete: {
+            args: Prisma.EmployeeDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EmployeePayload>
+          }
+          update: {
+            args: Prisma.EmployeeUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EmployeePayload>
+          }
+          deleteMany: {
+            args: Prisma.EmployeeDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.EmployeeUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.EmployeeUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EmployeePayload>[]
+          }
+          upsert: {
+            args: Prisma.EmployeeUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EmployeePayload>
+          }
+          aggregate: {
+            args: Prisma.EmployeeAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateEmployee>
+          }
+          groupBy: {
+            args: Prisma.EmployeeGroupByArgs<ExtArgs>
+            result: $Utils.Optional<EmployeeGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.EmployeeCountArgs<ExtArgs>
+            result: $Utils.Optional<EmployeeCountAggregateOutputType> | number
           }
         }
       }
@@ -1970,6 +2060,7 @@ export namespace Prisma {
     organization?: OrganizationOmit
     organizationBrand?: OrganizationBrandOmit
     clientName?: ClientNameOmit
+    employee?: EmployeeOmit
     organizationManager?: OrganizationManagerOmit
     userPreferences?: UserPreferencesOmit
     usageCounter?: UsageCounterOmit
@@ -2110,6 +2201,7 @@ export namespace Prisma {
   export type OrganizationCountOutputType = {
     users: number
     managers: number
+    employees: number
     profileData: number
     clientNames: number
   }
@@ -2117,6 +2209,7 @@ export namespace Prisma {
   export type OrganizationCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     users?: boolean | OrganizationCountOutputTypeCountUsersArgs
     managers?: boolean | OrganizationCountOutputTypeCountManagersArgs
+    employees?: boolean | OrganizationCountOutputTypeCountEmployeesArgs
     profileData?: boolean | OrganizationCountOutputTypeCountProfileDataArgs
     clientNames?: boolean | OrganizationCountOutputTypeCountClientNamesArgs
   }
@@ -2149,6 +2242,13 @@ export namespace Prisma {
   /**
    * OrganizationCountOutputType without action
    */
+  export type OrganizationCountOutputTypeCountEmployeesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: EmployeeWhereInput
+  }
+
+  /**
+   * OrganizationCountOutputType without action
+   */
   export type OrganizationCountOutputTypeCountProfileDataArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: ProfileDataWhereInput
   }
@@ -2158,6 +2258,37 @@ export namespace Prisma {
    */
   export type OrganizationCountOutputTypeCountClientNamesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: ClientNameWhereInput
+  }
+
+
+  /**
+   * Count Type EmployeeCountOutputType
+   */
+
+  export type EmployeeCountOutputType = {
+    profileData: number
+  }
+
+  export type EmployeeCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    profileData?: boolean | EmployeeCountOutputTypeCountProfileDataArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * EmployeeCountOutputType without action
+   */
+  export type EmployeeCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EmployeeCountOutputType
+     */
+    select?: EmployeeCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * EmployeeCountOutputType without action
+   */
+  export type EmployeeCountOutputTypeCountProfileDataArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: ProfileDataWhereInput
   }
 
 
@@ -3627,6 +3758,7 @@ export namespace Prisma {
     createdAt?: boolean
     users?: boolean | Organization$usersArgs<ExtArgs>
     managers?: boolean | Organization$managersArgs<ExtArgs>
+    employees?: boolean | Organization$employeesArgs<ExtArgs>
     profileData?: boolean | Organization$profileDataArgs<ExtArgs>
     brand?: boolean | Organization$brandArgs<ExtArgs>
     clientNames?: boolean | Organization$clientNamesArgs<ExtArgs>
@@ -3658,6 +3790,7 @@ export namespace Prisma {
   export type OrganizationInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     users?: boolean | Organization$usersArgs<ExtArgs>
     managers?: boolean | Organization$managersArgs<ExtArgs>
+    employees?: boolean | Organization$employeesArgs<ExtArgs>
     profileData?: boolean | Organization$profileDataArgs<ExtArgs>
     brand?: boolean | Organization$brandArgs<ExtArgs>
     clientNames?: boolean | Organization$clientNamesArgs<ExtArgs>
@@ -3671,6 +3804,7 @@ export namespace Prisma {
     objects: {
       users: Prisma.$UserPayload<ExtArgs>[]
       managers: Prisma.$OrganizationManagerPayload<ExtArgs>[]
+      employees: Prisma.$EmployeePayload<ExtArgs>[]
       profileData: Prisma.$ProfileDataPayload<ExtArgs>[]
       brand: Prisma.$OrganizationBrandPayload<ExtArgs> | null
       clientNames: Prisma.$ClientNamePayload<ExtArgs>[]
@@ -4080,6 +4214,7 @@ export namespace Prisma {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     users<T extends Organization$usersArgs<ExtArgs> = {}>(args?: Subset<T, Organization$usersArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     managers<T extends Organization$managersArgs<ExtArgs> = {}>(args?: Subset<T, Organization$managersArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$OrganizationManagerPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    employees<T extends Organization$employeesArgs<ExtArgs> = {}>(args?: Subset<T, Organization$employeesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EmployeePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     profileData<T extends Organization$profileDataArgs<ExtArgs> = {}>(args?: Subset<T, Organization$profileDataArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ProfileDataPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     brand<T extends Organization$brandArgs<ExtArgs> = {}>(args?: Subset<T, Organization$brandArgs<ExtArgs>>): Prisma__OrganizationBrandClient<$Result.GetResult<Prisma.$OrganizationBrandPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     clientNames<T extends Organization$clientNamesArgs<ExtArgs> = {}>(args?: Subset<T, Organization$clientNamesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ClientNamePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -4554,6 +4689,30 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: OrganizationManagerScalarFieldEnum | OrganizationManagerScalarFieldEnum[]
+  }
+
+  /**
+   * Organization.employees
+   */
+  export type Organization$employeesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Employee
+     */
+    select?: EmployeeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Employee
+     */
+    omit?: EmployeeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeInclude<ExtArgs> | null
+    where?: EmployeeWhereInput
+    orderBy?: EmployeeOrderByWithRelationInput | EmployeeOrderByWithRelationInput[]
+    cursor?: EmployeeWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: EmployeeScalarFieldEnum | EmployeeScalarFieldEnum[]
   }
 
   /**
@@ -6758,6 +6917,1102 @@ export namespace Prisma {
      * Choose, which related nodes to fetch as well
      */
     include?: ClientNameInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model Employee
+   */
+
+  export type AggregateEmployee = {
+    _count: EmployeeCountAggregateOutputType | null
+    _min: EmployeeMinAggregateOutputType | null
+    _max: EmployeeMaxAggregateOutputType | null
+  }
+
+  export type EmployeeMinAggregateOutputType = {
+    id: string | null
+    organizationId: string | null
+    fullName: string | null
+    email: string | null
+    createdAt: Date | null
+  }
+
+  export type EmployeeMaxAggregateOutputType = {
+    id: string | null
+    organizationId: string | null
+    fullName: string | null
+    email: string | null
+    createdAt: Date | null
+  }
+
+  export type EmployeeCountAggregateOutputType = {
+    id: number
+    organizationId: number
+    fullName: number
+    email: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type EmployeeMinAggregateInputType = {
+    id?: true
+    organizationId?: true
+    fullName?: true
+    email?: true
+    createdAt?: true
+  }
+
+  export type EmployeeMaxAggregateInputType = {
+    id?: true
+    organizationId?: true
+    fullName?: true
+    email?: true
+    createdAt?: true
+  }
+
+  export type EmployeeCountAggregateInputType = {
+    id?: true
+    organizationId?: true
+    fullName?: true
+    email?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type EmployeeAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which Employee to aggregate.
+     */
+    where?: EmployeeWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Employees to fetch.
+     */
+    orderBy?: EmployeeOrderByWithRelationInput | EmployeeOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: EmployeeWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Employees from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Employees.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned Employees
+    **/
+    _count?: true | EmployeeCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: EmployeeMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: EmployeeMaxAggregateInputType
+  }
+
+  export type GetEmployeeAggregateType<T extends EmployeeAggregateArgs> = {
+        [P in keyof T & keyof AggregateEmployee]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateEmployee[P]>
+      : GetScalarType<T[P], AggregateEmployee[P]>
+  }
+
+
+
+
+  export type EmployeeGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: EmployeeWhereInput
+    orderBy?: EmployeeOrderByWithAggregationInput | EmployeeOrderByWithAggregationInput[]
+    by: EmployeeScalarFieldEnum[] | EmployeeScalarFieldEnum
+    having?: EmployeeScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: EmployeeCountAggregateInputType | true
+    _min?: EmployeeMinAggregateInputType
+    _max?: EmployeeMaxAggregateInputType
+  }
+
+  export type EmployeeGroupByOutputType = {
+    id: string
+    organizationId: string
+    fullName: string
+    email: string | null
+    createdAt: Date
+    _count: EmployeeCountAggregateOutputType | null
+    _min: EmployeeMinAggregateOutputType | null
+    _max: EmployeeMaxAggregateOutputType | null
+  }
+
+  type GetEmployeeGroupByPayload<T extends EmployeeGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<EmployeeGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof EmployeeGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], EmployeeGroupByOutputType[P]>
+            : GetScalarType<T[P], EmployeeGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type EmployeeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    organizationId?: boolean
+    fullName?: boolean
+    email?: boolean
+    createdAt?: boolean
+    organization?: boolean | OrganizationDefaultArgs<ExtArgs>
+    profileData?: boolean | Employee$profileDataArgs<ExtArgs>
+    _count?: boolean | EmployeeCountOutputTypeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["employee"]>
+
+  export type EmployeeSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    organizationId?: boolean
+    fullName?: boolean
+    email?: boolean
+    createdAt?: boolean
+    organization?: boolean | OrganizationDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["employee"]>
+
+  export type EmployeeSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    organizationId?: boolean
+    fullName?: boolean
+    email?: boolean
+    createdAt?: boolean
+    organization?: boolean | OrganizationDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["employee"]>
+
+  export type EmployeeSelectScalar = {
+    id?: boolean
+    organizationId?: boolean
+    fullName?: boolean
+    email?: boolean
+    createdAt?: boolean
+  }
+
+  export type EmployeeOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "organizationId" | "fullName" | "email" | "createdAt", ExtArgs["result"]["employee"]>
+  export type EmployeeInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    organization?: boolean | OrganizationDefaultArgs<ExtArgs>
+    profileData?: boolean | Employee$profileDataArgs<ExtArgs>
+    _count?: boolean | EmployeeCountOutputTypeDefaultArgs<ExtArgs>
+  }
+  export type EmployeeIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    organization?: boolean | OrganizationDefaultArgs<ExtArgs>
+  }
+  export type EmployeeIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    organization?: boolean | OrganizationDefaultArgs<ExtArgs>
+  }
+
+  export type $EmployeePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "Employee"
+    objects: {
+      organization: Prisma.$OrganizationPayload<ExtArgs>
+      profileData: Prisma.$ProfileDataPayload<ExtArgs>[]
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      organizationId: string
+      fullName: string
+      /**
+       * The work email; empty when not given.
+       */
+      email: string | null
+      createdAt: Date
+    }, ExtArgs["result"]["employee"]>
+    composites: {}
+  }
+
+  type EmployeeGetPayload<S extends boolean | null | undefined | EmployeeDefaultArgs> = $Result.GetResult<Prisma.$EmployeePayload, S>
+
+  type EmployeeCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<EmployeeFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: EmployeeCountAggregateInputType | true
+    }
+
+  export interface EmployeeDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['Employee'], meta: { name: 'Employee' } }
+    /**
+     * Find zero or one Employee that matches the filter.
+     * @param {EmployeeFindUniqueArgs} args - Arguments to find a Employee
+     * @example
+     * // Get one Employee
+     * const employee = await prisma.employee.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends EmployeeFindUniqueArgs>(args: SelectSubset<T, EmployeeFindUniqueArgs<ExtArgs>>): Prisma__EmployeeClient<$Result.GetResult<Prisma.$EmployeePayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one Employee that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {EmployeeFindUniqueOrThrowArgs} args - Arguments to find a Employee
+     * @example
+     * // Get one Employee
+     * const employee = await prisma.employee.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends EmployeeFindUniqueOrThrowArgs>(args: SelectSubset<T, EmployeeFindUniqueOrThrowArgs<ExtArgs>>): Prisma__EmployeeClient<$Result.GetResult<Prisma.$EmployeePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first Employee that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EmployeeFindFirstArgs} args - Arguments to find a Employee
+     * @example
+     * // Get one Employee
+     * const employee = await prisma.employee.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends EmployeeFindFirstArgs>(args?: SelectSubset<T, EmployeeFindFirstArgs<ExtArgs>>): Prisma__EmployeeClient<$Result.GetResult<Prisma.$EmployeePayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first Employee that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EmployeeFindFirstOrThrowArgs} args - Arguments to find a Employee
+     * @example
+     * // Get one Employee
+     * const employee = await prisma.employee.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends EmployeeFindFirstOrThrowArgs>(args?: SelectSubset<T, EmployeeFindFirstOrThrowArgs<ExtArgs>>): Prisma__EmployeeClient<$Result.GetResult<Prisma.$EmployeePayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more Employees that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EmployeeFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all Employees
+     * const employees = await prisma.employee.findMany()
+     * 
+     * // Get first 10 Employees
+     * const employees = await prisma.employee.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const employeeWithIdOnly = await prisma.employee.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends EmployeeFindManyArgs>(args?: SelectSubset<T, EmployeeFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EmployeePayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a Employee.
+     * @param {EmployeeCreateArgs} args - Arguments to create a Employee.
+     * @example
+     * // Create one Employee
+     * const Employee = await prisma.employee.create({
+     *   data: {
+     *     // ... data to create a Employee
+     *   }
+     * })
+     * 
+     */
+    create<T extends EmployeeCreateArgs>(args: SelectSubset<T, EmployeeCreateArgs<ExtArgs>>): Prisma__EmployeeClient<$Result.GetResult<Prisma.$EmployeePayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many Employees.
+     * @param {EmployeeCreateManyArgs} args - Arguments to create many Employees.
+     * @example
+     * // Create many Employees
+     * const employee = await prisma.employee.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends EmployeeCreateManyArgs>(args?: SelectSubset<T, EmployeeCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many Employees and returns the data saved in the database.
+     * @param {EmployeeCreateManyAndReturnArgs} args - Arguments to create many Employees.
+     * @example
+     * // Create many Employees
+     * const employee = await prisma.employee.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many Employees and only return the `id`
+     * const employeeWithIdOnly = await prisma.employee.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends EmployeeCreateManyAndReturnArgs>(args?: SelectSubset<T, EmployeeCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EmployeePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a Employee.
+     * @param {EmployeeDeleteArgs} args - Arguments to delete one Employee.
+     * @example
+     * // Delete one Employee
+     * const Employee = await prisma.employee.delete({
+     *   where: {
+     *     // ... filter to delete one Employee
+     *   }
+     * })
+     * 
+     */
+    delete<T extends EmployeeDeleteArgs>(args: SelectSubset<T, EmployeeDeleteArgs<ExtArgs>>): Prisma__EmployeeClient<$Result.GetResult<Prisma.$EmployeePayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one Employee.
+     * @param {EmployeeUpdateArgs} args - Arguments to update one Employee.
+     * @example
+     * // Update one Employee
+     * const employee = await prisma.employee.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends EmployeeUpdateArgs>(args: SelectSubset<T, EmployeeUpdateArgs<ExtArgs>>): Prisma__EmployeeClient<$Result.GetResult<Prisma.$EmployeePayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more Employees.
+     * @param {EmployeeDeleteManyArgs} args - Arguments to filter Employees to delete.
+     * @example
+     * // Delete a few Employees
+     * const { count } = await prisma.employee.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends EmployeeDeleteManyArgs>(args?: SelectSubset<T, EmployeeDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more Employees.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EmployeeUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many Employees
+     * const employee = await prisma.employee.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends EmployeeUpdateManyArgs>(args: SelectSubset<T, EmployeeUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more Employees and returns the data updated in the database.
+     * @param {EmployeeUpdateManyAndReturnArgs} args - Arguments to update many Employees.
+     * @example
+     * // Update many Employees
+     * const employee = await prisma.employee.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more Employees and only return the `id`
+     * const employeeWithIdOnly = await prisma.employee.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends EmployeeUpdateManyAndReturnArgs>(args: SelectSubset<T, EmployeeUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EmployeePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one Employee.
+     * @param {EmployeeUpsertArgs} args - Arguments to update or create a Employee.
+     * @example
+     * // Update or create a Employee
+     * const employee = await prisma.employee.upsert({
+     *   create: {
+     *     // ... data to create a Employee
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the Employee we want to update
+     *   }
+     * })
+     */
+    upsert<T extends EmployeeUpsertArgs>(args: SelectSubset<T, EmployeeUpsertArgs<ExtArgs>>): Prisma__EmployeeClient<$Result.GetResult<Prisma.$EmployeePayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of Employees.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EmployeeCountArgs} args - Arguments to filter Employees to count.
+     * @example
+     * // Count the number of Employees
+     * const count = await prisma.employee.count({
+     *   where: {
+     *     // ... the filter for the Employees we want to count
+     *   }
+     * })
+    **/
+    count<T extends EmployeeCountArgs>(
+      args?: Subset<T, EmployeeCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], EmployeeCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a Employee.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EmployeeAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends EmployeeAggregateArgs>(args: Subset<T, EmployeeAggregateArgs>): Prisma.PrismaPromise<GetEmployeeAggregateType<T>>
+
+    /**
+     * Group by Employee.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EmployeeGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends EmployeeGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: EmployeeGroupByArgs['orderBy'] }
+        : { orderBy?: EmployeeGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, EmployeeGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetEmployeeGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the Employee model
+   */
+  readonly fields: EmployeeFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for Employee.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__EmployeeClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    organization<T extends OrganizationDefaultArgs<ExtArgs> = {}>(args?: Subset<T, OrganizationDefaultArgs<ExtArgs>>): Prisma__OrganizationClient<$Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    profileData<T extends Employee$profileDataArgs<ExtArgs> = {}>(args?: Subset<T, Employee$profileDataArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ProfileDataPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the Employee model
+   */
+  interface EmployeeFieldRefs {
+    readonly id: FieldRef<"Employee", 'String'>
+    readonly organizationId: FieldRef<"Employee", 'String'>
+    readonly fullName: FieldRef<"Employee", 'String'>
+    readonly email: FieldRef<"Employee", 'String'>
+    readonly createdAt: FieldRef<"Employee", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * Employee findUnique
+   */
+  export type EmployeeFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Employee
+     */
+    select?: EmployeeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Employee
+     */
+    omit?: EmployeeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeInclude<ExtArgs> | null
+    /**
+     * Filter, which Employee to fetch.
+     */
+    where: EmployeeWhereUniqueInput
+  }
+
+  /**
+   * Employee findUniqueOrThrow
+   */
+  export type EmployeeFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Employee
+     */
+    select?: EmployeeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Employee
+     */
+    omit?: EmployeeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeInclude<ExtArgs> | null
+    /**
+     * Filter, which Employee to fetch.
+     */
+    where: EmployeeWhereUniqueInput
+  }
+
+  /**
+   * Employee findFirst
+   */
+  export type EmployeeFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Employee
+     */
+    select?: EmployeeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Employee
+     */
+    omit?: EmployeeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeInclude<ExtArgs> | null
+    /**
+     * Filter, which Employee to fetch.
+     */
+    where?: EmployeeWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Employees to fetch.
+     */
+    orderBy?: EmployeeOrderByWithRelationInput | EmployeeOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for Employees.
+     */
+    cursor?: EmployeeWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Employees from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Employees.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of Employees.
+     */
+    distinct?: EmployeeScalarFieldEnum | EmployeeScalarFieldEnum[]
+  }
+
+  /**
+   * Employee findFirstOrThrow
+   */
+  export type EmployeeFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Employee
+     */
+    select?: EmployeeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Employee
+     */
+    omit?: EmployeeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeInclude<ExtArgs> | null
+    /**
+     * Filter, which Employee to fetch.
+     */
+    where?: EmployeeWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Employees to fetch.
+     */
+    orderBy?: EmployeeOrderByWithRelationInput | EmployeeOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for Employees.
+     */
+    cursor?: EmployeeWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Employees from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Employees.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of Employees.
+     */
+    distinct?: EmployeeScalarFieldEnum | EmployeeScalarFieldEnum[]
+  }
+
+  /**
+   * Employee findMany
+   */
+  export type EmployeeFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Employee
+     */
+    select?: EmployeeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Employee
+     */
+    omit?: EmployeeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeInclude<ExtArgs> | null
+    /**
+     * Filter, which Employees to fetch.
+     */
+    where?: EmployeeWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Employees to fetch.
+     */
+    orderBy?: EmployeeOrderByWithRelationInput | EmployeeOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing Employees.
+     */
+    cursor?: EmployeeWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Employees from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Employees.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of Employees.
+     */
+    distinct?: EmployeeScalarFieldEnum | EmployeeScalarFieldEnum[]
+  }
+
+  /**
+   * Employee create
+   */
+  export type EmployeeCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Employee
+     */
+    select?: EmployeeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Employee
+     */
+    omit?: EmployeeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeInclude<ExtArgs> | null
+    /**
+     * The data needed to create a Employee.
+     */
+    data: XOR<EmployeeCreateInput, EmployeeUncheckedCreateInput>
+  }
+
+  /**
+   * Employee createMany
+   */
+  export type EmployeeCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many Employees.
+     */
+    data: EmployeeCreateManyInput | EmployeeCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * Employee createManyAndReturn
+   */
+  export type EmployeeCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Employee
+     */
+    select?: EmployeeSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the Employee
+     */
+    omit?: EmployeeOmit<ExtArgs> | null
+    /**
+     * The data used to create many Employees.
+     */
+    data: EmployeeCreateManyInput | EmployeeCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * Employee update
+   */
+  export type EmployeeUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Employee
+     */
+    select?: EmployeeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Employee
+     */
+    omit?: EmployeeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeInclude<ExtArgs> | null
+    /**
+     * The data needed to update a Employee.
+     */
+    data: XOR<EmployeeUpdateInput, EmployeeUncheckedUpdateInput>
+    /**
+     * Choose, which Employee to update.
+     */
+    where: EmployeeWhereUniqueInput
+  }
+
+  /**
+   * Employee updateMany
+   */
+  export type EmployeeUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update Employees.
+     */
+    data: XOR<EmployeeUpdateManyMutationInput, EmployeeUncheckedUpdateManyInput>
+    /**
+     * Filter which Employees to update
+     */
+    where?: EmployeeWhereInput
+    /**
+     * Limit how many Employees to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * Employee updateManyAndReturn
+   */
+  export type EmployeeUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Employee
+     */
+    select?: EmployeeSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the Employee
+     */
+    omit?: EmployeeOmit<ExtArgs> | null
+    /**
+     * The data used to update Employees.
+     */
+    data: XOR<EmployeeUpdateManyMutationInput, EmployeeUncheckedUpdateManyInput>
+    /**
+     * Filter which Employees to update
+     */
+    where?: EmployeeWhereInput
+    /**
+     * Limit how many Employees to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * Employee upsert
+   */
+  export type EmployeeUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Employee
+     */
+    select?: EmployeeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Employee
+     */
+    omit?: EmployeeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeInclude<ExtArgs> | null
+    /**
+     * The filter to search for the Employee to update in case it exists.
+     */
+    where: EmployeeWhereUniqueInput
+    /**
+     * In case the Employee found by the `where` argument doesn't exist, create a new Employee with this data.
+     */
+    create: XOR<EmployeeCreateInput, EmployeeUncheckedCreateInput>
+    /**
+     * In case the Employee was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<EmployeeUpdateInput, EmployeeUncheckedUpdateInput>
+  }
+
+  /**
+   * Employee delete
+   */
+  export type EmployeeDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Employee
+     */
+    select?: EmployeeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Employee
+     */
+    omit?: EmployeeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeInclude<ExtArgs> | null
+    /**
+     * Filter which Employee to delete.
+     */
+    where: EmployeeWhereUniqueInput
+  }
+
+  /**
+   * Employee deleteMany
+   */
+  export type EmployeeDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which Employees to delete
+     */
+    where?: EmployeeWhereInput
+    /**
+     * Limit how many Employees to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * Employee.profileData
+   */
+  export type Employee$profileDataArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ProfileData
+     */
+    select?: ProfileDataSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ProfileData
+     */
+    omit?: ProfileDataOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ProfileDataInclude<ExtArgs> | null
+    where?: ProfileDataWhereInput
+    orderBy?: ProfileDataOrderByWithRelationInput | ProfileDataOrderByWithRelationInput[]
+    cursor?: ProfileDataWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: ProfileDataScalarFieldEnum | ProfileDataScalarFieldEnum[]
+  }
+
+  /**
+   * Employee without action
+   */
+  export type EmployeeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Employee
+     */
+    select?: EmployeeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Employee
+     */
+    omit?: EmployeeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeInclude<ExtArgs> | null
   }
 
 
@@ -11995,6 +13250,7 @@ export namespace Prisma {
     project: string | null
     createdById: string | null
     organizationId: string | null
+    employeeId: string | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -12005,6 +13261,7 @@ export namespace Prisma {
     project: string | null
     createdById: string | null
     organizationId: string | null
+    employeeId: string | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -12016,6 +13273,7 @@ export namespace Prisma {
     content: number
     createdById: number
     organizationId: number
+    employeeId: number
     createdAt: number
     updatedAt: number
     _all: number
@@ -12028,6 +13286,7 @@ export namespace Prisma {
     project?: true
     createdById?: true
     organizationId?: true
+    employeeId?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -12038,6 +13297,7 @@ export namespace Prisma {
     project?: true
     createdById?: true
     organizationId?: true
+    employeeId?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -12049,6 +13309,7 @@ export namespace Prisma {
     content?: true
     createdById?: true
     organizationId?: true
+    employeeId?: true
     createdAt?: true
     updatedAt?: true
     _all?: true
@@ -12133,6 +13394,7 @@ export namespace Prisma {
     content: JsonValue
     createdById: string
     organizationId: string | null
+    employeeId: string | null
     createdAt: Date
     updatedAt: Date
     _count: ProfileDataCountAggregateOutputType | null
@@ -12161,10 +13423,12 @@ export namespace Prisma {
     content?: boolean
     createdById?: boolean
     organizationId?: boolean
+    employeeId?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     createdBy?: boolean | UserDefaultArgs<ExtArgs>
     organization?: boolean | ProfileData$organizationArgs<ExtArgs>
+    employee?: boolean | ProfileData$employeeArgs<ExtArgs>
     links?: boolean | ProfileData$linksArgs<ExtArgs>
     jobs?: boolean | ProfileData$jobsArgs<ExtArgs>
     _count?: boolean | ProfileDataCountOutputTypeDefaultArgs<ExtArgs>
@@ -12177,10 +13441,12 @@ export namespace Prisma {
     content?: boolean
     createdById?: boolean
     organizationId?: boolean
+    employeeId?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     createdBy?: boolean | UserDefaultArgs<ExtArgs>
     organization?: boolean | ProfileData$organizationArgs<ExtArgs>
+    employee?: boolean | ProfileData$employeeArgs<ExtArgs>
   }, ExtArgs["result"]["profileData"]>
 
   export type ProfileDataSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -12190,10 +13456,12 @@ export namespace Prisma {
     content?: boolean
     createdById?: boolean
     organizationId?: boolean
+    employeeId?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     createdBy?: boolean | UserDefaultArgs<ExtArgs>
     organization?: boolean | ProfileData$organizationArgs<ExtArgs>
+    employee?: boolean | ProfileData$employeeArgs<ExtArgs>
   }, ExtArgs["result"]["profileData"]>
 
   export type ProfileDataSelectScalar = {
@@ -12203,14 +13471,16 @@ export namespace Prisma {
     content?: boolean
     createdById?: boolean
     organizationId?: boolean
+    employeeId?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type ProfileDataOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "title" | "project" | "content" | "createdById" | "organizationId" | "createdAt" | "updatedAt", ExtArgs["result"]["profileData"]>
+  export type ProfileDataOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "title" | "project" | "content" | "createdById" | "organizationId" | "employeeId" | "createdAt" | "updatedAt", ExtArgs["result"]["profileData"]>
   export type ProfileDataInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     createdBy?: boolean | UserDefaultArgs<ExtArgs>
     organization?: boolean | ProfileData$organizationArgs<ExtArgs>
+    employee?: boolean | ProfileData$employeeArgs<ExtArgs>
     links?: boolean | ProfileData$linksArgs<ExtArgs>
     jobs?: boolean | ProfileData$jobsArgs<ExtArgs>
     _count?: boolean | ProfileDataCountOutputTypeDefaultArgs<ExtArgs>
@@ -12218,10 +13488,12 @@ export namespace Prisma {
   export type ProfileDataIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     createdBy?: boolean | UserDefaultArgs<ExtArgs>
     organization?: boolean | ProfileData$organizationArgs<ExtArgs>
+    employee?: boolean | ProfileData$employeeArgs<ExtArgs>
   }
   export type ProfileDataIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     createdBy?: boolean | UserDefaultArgs<ExtArgs>
     organization?: boolean | ProfileData$organizationArgs<ExtArgs>
+    employee?: boolean | ProfileData$employeeArgs<ExtArgs>
   }
 
   export type $ProfileDataPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -12229,6 +13501,7 @@ export namespace Prisma {
     objects: {
       createdBy: Prisma.$UserPayload<ExtArgs>
       organization: Prisma.$OrganizationPayload<ExtArgs> | null
+      employee: Prisma.$EmployeePayload<ExtArgs> | null
       links: Prisma.$ResumeLinkPayload<ExtArgs>[]
       jobs: Prisma.$JobPayload<ExtArgs>[]
     }
@@ -12248,6 +13521,10 @@ export namespace Prisma {
        * The company the record belongs to; empty in one of an individual.
        */
       organizationId: string | null
+      /**
+       * Whose resume it is, in a company; empty while nobody is chosen.
+       */
+      employeeId: string | null
       createdAt: Date
       updatedAt: Date
     }, ExtArgs["result"]["profileData"]>
@@ -12646,6 +13923,7 @@ export namespace Prisma {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     createdBy<T extends UserDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserDefaultArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     organization<T extends ProfileData$organizationArgs<ExtArgs> = {}>(args?: Subset<T, ProfileData$organizationArgs<ExtArgs>>): Prisma__OrganizationClient<$Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    employee<T extends ProfileData$employeeArgs<ExtArgs> = {}>(args?: Subset<T, ProfileData$employeeArgs<ExtArgs>>): Prisma__EmployeeClient<$Result.GetResult<Prisma.$EmployeePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     links<T extends ProfileData$linksArgs<ExtArgs> = {}>(args?: Subset<T, ProfileData$linksArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ResumeLinkPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     jobs<T extends ProfileData$jobsArgs<ExtArgs> = {}>(args?: Subset<T, ProfileData$jobsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$JobPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
@@ -12683,6 +13961,7 @@ export namespace Prisma {
     readonly content: FieldRef<"ProfileData", 'Json'>
     readonly createdById: FieldRef<"ProfileData", 'String'>
     readonly organizationId: FieldRef<"ProfileData", 'String'>
+    readonly employeeId: FieldRef<"ProfileData", 'String'>
     readonly createdAt: FieldRef<"ProfileData", 'DateTime'>
     readonly updatedAt: FieldRef<"ProfileData", 'DateTime'>
   }
@@ -13102,6 +14381,25 @@ export namespace Prisma {
      */
     include?: OrganizationInclude<ExtArgs> | null
     where?: OrganizationWhereInput
+  }
+
+  /**
+   * ProfileData.employee
+   */
+  export type ProfileData$employeeArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Employee
+     */
+    select?: EmployeeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Employee
+     */
+    omit?: EmployeeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeInclude<ExtArgs> | null
+    where?: EmployeeWhereInput
   }
 
   /**
@@ -16965,6 +18263,17 @@ export namespace Prisma {
   export type ClientNameScalarFieldEnum = (typeof ClientNameScalarFieldEnum)[keyof typeof ClientNameScalarFieldEnum]
 
 
+  export const EmployeeScalarFieldEnum: {
+    id: 'id',
+    organizationId: 'organizationId',
+    fullName: 'fullName',
+    email: 'email',
+    createdAt: 'createdAt'
+  };
+
+  export type EmployeeScalarFieldEnum = (typeof EmployeeScalarFieldEnum)[keyof typeof EmployeeScalarFieldEnum]
+
+
   export const OrganizationManagerScalarFieldEnum: {
     userId: 'userId',
     organizationId: 'organizationId',
@@ -17023,6 +18332,7 @@ export namespace Prisma {
     content: 'content',
     createdById: 'createdById',
     organizationId: 'organizationId',
+    employeeId: 'employeeId',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
   };
@@ -17371,6 +18681,7 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"Organization"> | Date | string
     users?: UserListRelationFilter
     managers?: OrganizationManagerListRelationFilter
+    employees?: EmployeeListRelationFilter
     profileData?: ProfileDataListRelationFilter
     brand?: XOR<OrganizationBrandNullableScalarRelationFilter, OrganizationBrandWhereInput> | null
     clientNames?: ClientNameListRelationFilter
@@ -17383,6 +18694,7 @@ export namespace Prisma {
     createdAt?: SortOrder
     users?: UserOrderByRelationAggregateInput
     managers?: OrganizationManagerOrderByRelationAggregateInput
+    employees?: EmployeeOrderByRelationAggregateInput
     profileData?: ProfileDataOrderByRelationAggregateInput
     brand?: OrganizationBrandOrderByWithRelationInput
     clientNames?: ClientNameOrderByRelationAggregateInput
@@ -17398,6 +18710,7 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"Organization"> | Date | string
     users?: UserListRelationFilter
     managers?: OrganizationManagerListRelationFilter
+    employees?: EmployeeListRelationFilter
     profileData?: ProfileDataListRelationFilter
     brand?: XOR<OrganizationBrandNullableScalarRelationFilter, OrganizationBrandWhereInput> | null
     clientNames?: ClientNameListRelationFilter
@@ -17527,6 +18840,64 @@ export namespace Prisma {
     key?: StringWithAggregatesFilter<"ClientName"> | string
     name?: StringWithAggregatesFilter<"ClientName"> | string
     shownAs?: StringWithAggregatesFilter<"ClientName"> | string
+  }
+
+  export type EmployeeWhereInput = {
+    AND?: EmployeeWhereInput | EmployeeWhereInput[]
+    OR?: EmployeeWhereInput[]
+    NOT?: EmployeeWhereInput | EmployeeWhereInput[]
+    id?: StringFilter<"Employee"> | string
+    organizationId?: StringFilter<"Employee"> | string
+    fullName?: StringFilter<"Employee"> | string
+    email?: StringNullableFilter<"Employee"> | string | null
+    createdAt?: DateTimeFilter<"Employee"> | Date | string
+    organization?: XOR<OrganizationScalarRelationFilter, OrganizationWhereInput>
+    profileData?: ProfileDataListRelationFilter
+  }
+
+  export type EmployeeOrderByWithRelationInput = {
+    id?: SortOrder
+    organizationId?: SortOrder
+    fullName?: SortOrder
+    email?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    organization?: OrganizationOrderByWithRelationInput
+    profileData?: ProfileDataOrderByRelationAggregateInput
+  }
+
+  export type EmployeeWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: EmployeeWhereInput | EmployeeWhereInput[]
+    OR?: EmployeeWhereInput[]
+    NOT?: EmployeeWhereInput | EmployeeWhereInput[]
+    organizationId?: StringFilter<"Employee"> | string
+    fullName?: StringFilter<"Employee"> | string
+    email?: StringNullableFilter<"Employee"> | string | null
+    createdAt?: DateTimeFilter<"Employee"> | Date | string
+    organization?: XOR<OrganizationScalarRelationFilter, OrganizationWhereInput>
+    profileData?: ProfileDataListRelationFilter
+  }, "id">
+
+  export type EmployeeOrderByWithAggregationInput = {
+    id?: SortOrder
+    organizationId?: SortOrder
+    fullName?: SortOrder
+    email?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    _count?: EmployeeCountOrderByAggregateInput
+    _max?: EmployeeMaxOrderByAggregateInput
+    _min?: EmployeeMinOrderByAggregateInput
+  }
+
+  export type EmployeeScalarWhereWithAggregatesInput = {
+    AND?: EmployeeScalarWhereWithAggregatesInput | EmployeeScalarWhereWithAggregatesInput[]
+    OR?: EmployeeScalarWhereWithAggregatesInput[]
+    NOT?: EmployeeScalarWhereWithAggregatesInput | EmployeeScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"Employee"> | string
+    organizationId?: StringWithAggregatesFilter<"Employee"> | string
+    fullName?: StringWithAggregatesFilter<"Employee"> | string
+    email?: StringNullableWithAggregatesFilter<"Employee"> | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"Employee"> | Date | string
   }
 
   export type OrganizationManagerWhereInput = {
@@ -17796,10 +19167,12 @@ export namespace Prisma {
     content?: JsonFilter<"ProfileData">
     createdById?: StringFilter<"ProfileData"> | string
     organizationId?: StringNullableFilter<"ProfileData"> | string | null
+    employeeId?: StringNullableFilter<"ProfileData"> | string | null
     createdAt?: DateTimeFilter<"ProfileData"> | Date | string
     updatedAt?: DateTimeFilter<"ProfileData"> | Date | string
     createdBy?: XOR<UserScalarRelationFilter, UserWhereInput>
     organization?: XOR<OrganizationNullableScalarRelationFilter, OrganizationWhereInput> | null
+    employee?: XOR<EmployeeNullableScalarRelationFilter, EmployeeWhereInput> | null
     links?: ResumeLinkListRelationFilter
     jobs?: JobListRelationFilter
   }
@@ -17811,10 +19184,12 @@ export namespace Prisma {
     content?: SortOrder
     createdById?: SortOrder
     organizationId?: SortOrderInput | SortOrder
+    employeeId?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     createdBy?: UserOrderByWithRelationInput
     organization?: OrganizationOrderByWithRelationInput
+    employee?: EmployeeOrderByWithRelationInput
     links?: ResumeLinkOrderByRelationAggregateInput
     jobs?: JobOrderByRelationAggregateInput
   }
@@ -17829,10 +19204,12 @@ export namespace Prisma {
     content?: JsonFilter<"ProfileData">
     createdById?: StringFilter<"ProfileData"> | string
     organizationId?: StringNullableFilter<"ProfileData"> | string | null
+    employeeId?: StringNullableFilter<"ProfileData"> | string | null
     createdAt?: DateTimeFilter<"ProfileData"> | Date | string
     updatedAt?: DateTimeFilter<"ProfileData"> | Date | string
     createdBy?: XOR<UserScalarRelationFilter, UserWhereInput>
     organization?: XOR<OrganizationNullableScalarRelationFilter, OrganizationWhereInput> | null
+    employee?: XOR<EmployeeNullableScalarRelationFilter, EmployeeWhereInput> | null
     links?: ResumeLinkListRelationFilter
     jobs?: JobListRelationFilter
   }, "id">
@@ -17844,6 +19221,7 @@ export namespace Prisma {
     content?: SortOrder
     createdById?: SortOrder
     organizationId?: SortOrderInput | SortOrder
+    employeeId?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     _count?: ProfileDataCountOrderByAggregateInput
@@ -17861,6 +19239,7 @@ export namespace Prisma {
     content?: JsonWithAggregatesFilter<"ProfileData">
     createdById?: StringWithAggregatesFilter<"ProfileData"> | string
     organizationId?: StringNullableWithAggregatesFilter<"ProfileData"> | string | null
+    employeeId?: StringNullableWithAggregatesFilter<"ProfileData"> | string | null
     createdAt?: DateTimeWithAggregatesFilter<"ProfileData"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"ProfileData"> | Date | string
   }
@@ -18254,6 +19633,7 @@ export namespace Prisma {
     createdAt?: Date | string
     users?: UserCreateNestedManyWithoutOrganizationInput
     managers?: OrganizationManagerCreateNestedManyWithoutOrganizationInput
+    employees?: EmployeeCreateNestedManyWithoutOrganizationInput
     profileData?: ProfileDataCreateNestedManyWithoutOrganizationInput
     brand?: OrganizationBrandCreateNestedOneWithoutOrganizationInput
     clientNames?: ClientNameCreateNestedManyWithoutOrganizationInput
@@ -18266,6 +19646,7 @@ export namespace Prisma {
     createdAt?: Date | string
     users?: UserUncheckedCreateNestedManyWithoutOrganizationInput
     managers?: OrganizationManagerUncheckedCreateNestedManyWithoutOrganizationInput
+    employees?: EmployeeUncheckedCreateNestedManyWithoutOrganizationInput
     profileData?: ProfileDataUncheckedCreateNestedManyWithoutOrganizationInput
     brand?: OrganizationBrandUncheckedCreateNestedOneWithoutOrganizationInput
     clientNames?: ClientNameUncheckedCreateNestedManyWithoutOrganizationInput
@@ -18278,6 +19659,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     users?: UserUpdateManyWithoutOrganizationNestedInput
     managers?: OrganizationManagerUpdateManyWithoutOrganizationNestedInput
+    employees?: EmployeeUpdateManyWithoutOrganizationNestedInput
     profileData?: ProfileDataUpdateManyWithoutOrganizationNestedInput
     brand?: OrganizationBrandUpdateOneWithoutOrganizationNestedInput
     clientNames?: ClientNameUpdateManyWithoutOrganizationNestedInput
@@ -18290,6 +19672,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     users?: UserUncheckedUpdateManyWithoutOrganizationNestedInput
     managers?: OrganizationManagerUncheckedUpdateManyWithoutOrganizationNestedInput
+    employees?: EmployeeUncheckedUpdateManyWithoutOrganizationNestedInput
     profileData?: ProfileDataUncheckedUpdateManyWithoutOrganizationNestedInput
     brand?: OrganizationBrandUncheckedUpdateOneWithoutOrganizationNestedInput
     clientNames?: ClientNameUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -18417,6 +19800,65 @@ export namespace Prisma {
     key?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     shownAs?: StringFieldUpdateOperationsInput | string
+  }
+
+  export type EmployeeCreateInput = {
+    id?: string
+    fullName: string
+    email?: string | null
+    createdAt?: Date | string
+    organization: OrganizationCreateNestedOneWithoutEmployeesInput
+    profileData?: ProfileDataCreateNestedManyWithoutEmployeeInput
+  }
+
+  export type EmployeeUncheckedCreateInput = {
+    id?: string
+    organizationId: string
+    fullName: string
+    email?: string | null
+    createdAt?: Date | string
+    profileData?: ProfileDataUncheckedCreateNestedManyWithoutEmployeeInput
+  }
+
+  export type EmployeeUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    fullName?: StringFieldUpdateOperationsInput | string
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    organization?: OrganizationUpdateOneRequiredWithoutEmployeesNestedInput
+    profileData?: ProfileDataUpdateManyWithoutEmployeeNestedInput
+  }
+
+  export type EmployeeUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    organizationId?: StringFieldUpdateOperationsInput | string
+    fullName?: StringFieldUpdateOperationsInput | string
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    profileData?: ProfileDataUncheckedUpdateManyWithoutEmployeeNestedInput
+  }
+
+  export type EmployeeCreateManyInput = {
+    id?: string
+    organizationId: string
+    fullName: string
+    email?: string | null
+    createdAt?: Date | string
+  }
+
+  export type EmployeeUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    fullName?: StringFieldUpdateOperationsInput | string
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type EmployeeUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    organizationId?: StringFieldUpdateOperationsInput | string
+    fullName?: StringFieldUpdateOperationsInput | string
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type OrganizationManagerCreateInput = {
@@ -18677,6 +20119,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     createdBy: UserCreateNestedOneWithoutProfileDataInput
     organization?: OrganizationCreateNestedOneWithoutProfileDataInput
+    employee?: EmployeeCreateNestedOneWithoutProfileDataInput
     links?: ResumeLinkCreateNestedManyWithoutProfileDataInput
     jobs?: JobCreateNestedManyWithoutProfileInput
   }
@@ -18688,6 +20131,7 @@ export namespace Prisma {
     content: JsonNullValueInput | InputJsonValue
     createdById: string
     organizationId?: string | null
+    employeeId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     links?: ResumeLinkUncheckedCreateNestedManyWithoutProfileDataInput
@@ -18703,6 +20147,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     createdBy?: UserUpdateOneRequiredWithoutProfileDataNestedInput
     organization?: OrganizationUpdateOneWithoutProfileDataNestedInput
+    employee?: EmployeeUpdateOneWithoutProfileDataNestedInput
     links?: ResumeLinkUpdateManyWithoutProfileDataNestedInput
     jobs?: JobUpdateManyWithoutProfileNestedInput
   }
@@ -18714,6 +20159,7 @@ export namespace Prisma {
     content?: JsonNullValueInput | InputJsonValue
     createdById?: StringFieldUpdateOperationsInput | string
     organizationId?: NullableStringFieldUpdateOperationsInput | string | null
+    employeeId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     links?: ResumeLinkUncheckedUpdateManyWithoutProfileDataNestedInput
@@ -18727,6 +20173,7 @@ export namespace Prisma {
     content: JsonNullValueInput | InputJsonValue
     createdById: string
     organizationId?: string | null
+    employeeId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -18747,6 +20194,7 @@ export namespace Prisma {
     content?: JsonNullValueInput | InputJsonValue
     createdById?: StringFieldUpdateOperationsInput | string
     organizationId?: NullableStringFieldUpdateOperationsInput | string | null
+    employeeId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -19298,6 +20746,12 @@ export namespace Prisma {
     none?: OrganizationManagerWhereInput
   }
 
+  export type EmployeeListRelationFilter = {
+    every?: EmployeeWhereInput
+    some?: EmployeeWhereInput
+    none?: EmployeeWhereInput
+  }
+
   export type OrganizationBrandNullableScalarRelationFilter = {
     is?: OrganizationBrandWhereInput | null
     isNot?: OrganizationBrandWhereInput | null
@@ -19314,6 +20768,10 @@ export namespace Prisma {
   }
 
   export type OrganizationManagerOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type EmployeeOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -19395,6 +20853,30 @@ export namespace Prisma {
     key?: SortOrder
     name?: SortOrder
     shownAs?: SortOrder
+  }
+
+  export type EmployeeCountOrderByAggregateInput = {
+    id?: SortOrder
+    organizationId?: SortOrder
+    fullName?: SortOrder
+    email?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type EmployeeMaxOrderByAggregateInput = {
+    id?: SortOrder
+    organizationId?: SortOrder
+    fullName?: SortOrder
+    email?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type EmployeeMinOrderByAggregateInput = {
+    id?: SortOrder
+    organizationId?: SortOrder
+    fullName?: SortOrder
+    email?: SortOrder
+    createdAt?: SortOrder
   }
 
   export type EnumManagerRoleFilter<$PrismaModel = never> = {
@@ -19723,6 +21205,11 @@ export namespace Prisma {
     count?: SortOrder
   }
 
+  export type EmployeeNullableScalarRelationFilter = {
+    is?: EmployeeWhereInput | null
+    isNot?: EmployeeWhereInput | null
+  }
+
   export type ProfileDataCountOrderByAggregateInput = {
     id?: SortOrder
     title?: SortOrder
@@ -19730,6 +21217,7 @@ export namespace Prisma {
     content?: SortOrder
     createdById?: SortOrder
     organizationId?: SortOrder
+    employeeId?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -19740,6 +21228,7 @@ export namespace Prisma {
     project?: SortOrder
     createdById?: SortOrder
     organizationId?: SortOrder
+    employeeId?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -19750,6 +21239,7 @@ export namespace Prisma {
     project?: SortOrder
     createdById?: SortOrder
     organizationId?: SortOrder
+    employeeId?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -20256,6 +21746,13 @@ export namespace Prisma {
     connect?: OrganizationManagerWhereUniqueInput | OrganizationManagerWhereUniqueInput[]
   }
 
+  export type EmployeeCreateNestedManyWithoutOrganizationInput = {
+    create?: XOR<EmployeeCreateWithoutOrganizationInput, EmployeeUncheckedCreateWithoutOrganizationInput> | EmployeeCreateWithoutOrganizationInput[] | EmployeeUncheckedCreateWithoutOrganizationInput[]
+    connectOrCreate?: EmployeeCreateOrConnectWithoutOrganizationInput | EmployeeCreateOrConnectWithoutOrganizationInput[]
+    createMany?: EmployeeCreateManyOrganizationInputEnvelope
+    connect?: EmployeeWhereUniqueInput | EmployeeWhereUniqueInput[]
+  }
+
   export type ProfileDataCreateNestedManyWithoutOrganizationInput = {
     create?: XOR<ProfileDataCreateWithoutOrganizationInput, ProfileDataUncheckedCreateWithoutOrganizationInput> | ProfileDataCreateWithoutOrganizationInput[] | ProfileDataUncheckedCreateWithoutOrganizationInput[]
     connectOrCreate?: ProfileDataCreateOrConnectWithoutOrganizationInput | ProfileDataCreateOrConnectWithoutOrganizationInput[]
@@ -20288,6 +21785,13 @@ export namespace Prisma {
     connectOrCreate?: OrganizationManagerCreateOrConnectWithoutOrganizationInput | OrganizationManagerCreateOrConnectWithoutOrganizationInput[]
     createMany?: OrganizationManagerCreateManyOrganizationInputEnvelope
     connect?: OrganizationManagerWhereUniqueInput | OrganizationManagerWhereUniqueInput[]
+  }
+
+  export type EmployeeUncheckedCreateNestedManyWithoutOrganizationInput = {
+    create?: XOR<EmployeeCreateWithoutOrganizationInput, EmployeeUncheckedCreateWithoutOrganizationInput> | EmployeeCreateWithoutOrganizationInput[] | EmployeeUncheckedCreateWithoutOrganizationInput[]
+    connectOrCreate?: EmployeeCreateOrConnectWithoutOrganizationInput | EmployeeCreateOrConnectWithoutOrganizationInput[]
+    createMany?: EmployeeCreateManyOrganizationInputEnvelope
+    connect?: EmployeeWhereUniqueInput | EmployeeWhereUniqueInput[]
   }
 
   export type ProfileDataUncheckedCreateNestedManyWithoutOrganizationInput = {
@@ -20336,6 +21840,20 @@ export namespace Prisma {
     update?: OrganizationManagerUpdateWithWhereUniqueWithoutOrganizationInput | OrganizationManagerUpdateWithWhereUniqueWithoutOrganizationInput[]
     updateMany?: OrganizationManagerUpdateManyWithWhereWithoutOrganizationInput | OrganizationManagerUpdateManyWithWhereWithoutOrganizationInput[]
     deleteMany?: OrganizationManagerScalarWhereInput | OrganizationManagerScalarWhereInput[]
+  }
+
+  export type EmployeeUpdateManyWithoutOrganizationNestedInput = {
+    create?: XOR<EmployeeCreateWithoutOrganizationInput, EmployeeUncheckedCreateWithoutOrganizationInput> | EmployeeCreateWithoutOrganizationInput[] | EmployeeUncheckedCreateWithoutOrganizationInput[]
+    connectOrCreate?: EmployeeCreateOrConnectWithoutOrganizationInput | EmployeeCreateOrConnectWithoutOrganizationInput[]
+    upsert?: EmployeeUpsertWithWhereUniqueWithoutOrganizationInput | EmployeeUpsertWithWhereUniqueWithoutOrganizationInput[]
+    createMany?: EmployeeCreateManyOrganizationInputEnvelope
+    set?: EmployeeWhereUniqueInput | EmployeeWhereUniqueInput[]
+    disconnect?: EmployeeWhereUniqueInput | EmployeeWhereUniqueInput[]
+    delete?: EmployeeWhereUniqueInput | EmployeeWhereUniqueInput[]
+    connect?: EmployeeWhereUniqueInput | EmployeeWhereUniqueInput[]
+    update?: EmployeeUpdateWithWhereUniqueWithoutOrganizationInput | EmployeeUpdateWithWhereUniqueWithoutOrganizationInput[]
+    updateMany?: EmployeeUpdateManyWithWhereWithoutOrganizationInput | EmployeeUpdateManyWithWhereWithoutOrganizationInput[]
+    deleteMany?: EmployeeScalarWhereInput | EmployeeScalarWhereInput[]
   }
 
   export type ProfileDataUpdateManyWithoutOrganizationNestedInput = {
@@ -20404,6 +21922,20 @@ export namespace Prisma {
     deleteMany?: OrganizationManagerScalarWhereInput | OrganizationManagerScalarWhereInput[]
   }
 
+  export type EmployeeUncheckedUpdateManyWithoutOrganizationNestedInput = {
+    create?: XOR<EmployeeCreateWithoutOrganizationInput, EmployeeUncheckedCreateWithoutOrganizationInput> | EmployeeCreateWithoutOrganizationInput[] | EmployeeUncheckedCreateWithoutOrganizationInput[]
+    connectOrCreate?: EmployeeCreateOrConnectWithoutOrganizationInput | EmployeeCreateOrConnectWithoutOrganizationInput[]
+    upsert?: EmployeeUpsertWithWhereUniqueWithoutOrganizationInput | EmployeeUpsertWithWhereUniqueWithoutOrganizationInput[]
+    createMany?: EmployeeCreateManyOrganizationInputEnvelope
+    set?: EmployeeWhereUniqueInput | EmployeeWhereUniqueInput[]
+    disconnect?: EmployeeWhereUniqueInput | EmployeeWhereUniqueInput[]
+    delete?: EmployeeWhereUniqueInput | EmployeeWhereUniqueInput[]
+    connect?: EmployeeWhereUniqueInput | EmployeeWhereUniqueInput[]
+    update?: EmployeeUpdateWithWhereUniqueWithoutOrganizationInput | EmployeeUpdateWithWhereUniqueWithoutOrganizationInput[]
+    updateMany?: EmployeeUpdateManyWithWhereWithoutOrganizationInput | EmployeeUpdateManyWithWhereWithoutOrganizationInput[]
+    deleteMany?: EmployeeScalarWhereInput | EmployeeScalarWhereInput[]
+  }
+
   export type ProfileDataUncheckedUpdateManyWithoutOrganizationNestedInput = {
     create?: XOR<ProfileDataCreateWithoutOrganizationInput, ProfileDataUncheckedCreateWithoutOrganizationInput> | ProfileDataCreateWithoutOrganizationInput[] | ProfileDataUncheckedCreateWithoutOrganizationInput[]
     connectOrCreate?: ProfileDataCreateOrConnectWithoutOrganizationInput | ProfileDataCreateOrConnectWithoutOrganizationInput[]
@@ -20468,6 +22000,62 @@ export namespace Prisma {
     upsert?: OrganizationUpsertWithoutClientNamesInput
     connect?: OrganizationWhereUniqueInput
     update?: XOR<XOR<OrganizationUpdateToOneWithWhereWithoutClientNamesInput, OrganizationUpdateWithoutClientNamesInput>, OrganizationUncheckedUpdateWithoutClientNamesInput>
+  }
+
+  export type OrganizationCreateNestedOneWithoutEmployeesInput = {
+    create?: XOR<OrganizationCreateWithoutEmployeesInput, OrganizationUncheckedCreateWithoutEmployeesInput>
+    connectOrCreate?: OrganizationCreateOrConnectWithoutEmployeesInput
+    connect?: OrganizationWhereUniqueInput
+  }
+
+  export type ProfileDataCreateNestedManyWithoutEmployeeInput = {
+    create?: XOR<ProfileDataCreateWithoutEmployeeInput, ProfileDataUncheckedCreateWithoutEmployeeInput> | ProfileDataCreateWithoutEmployeeInput[] | ProfileDataUncheckedCreateWithoutEmployeeInput[]
+    connectOrCreate?: ProfileDataCreateOrConnectWithoutEmployeeInput | ProfileDataCreateOrConnectWithoutEmployeeInput[]
+    createMany?: ProfileDataCreateManyEmployeeInputEnvelope
+    connect?: ProfileDataWhereUniqueInput | ProfileDataWhereUniqueInput[]
+  }
+
+  export type ProfileDataUncheckedCreateNestedManyWithoutEmployeeInput = {
+    create?: XOR<ProfileDataCreateWithoutEmployeeInput, ProfileDataUncheckedCreateWithoutEmployeeInput> | ProfileDataCreateWithoutEmployeeInput[] | ProfileDataUncheckedCreateWithoutEmployeeInput[]
+    connectOrCreate?: ProfileDataCreateOrConnectWithoutEmployeeInput | ProfileDataCreateOrConnectWithoutEmployeeInput[]
+    createMany?: ProfileDataCreateManyEmployeeInputEnvelope
+    connect?: ProfileDataWhereUniqueInput | ProfileDataWhereUniqueInput[]
+  }
+
+  export type OrganizationUpdateOneRequiredWithoutEmployeesNestedInput = {
+    create?: XOR<OrganizationCreateWithoutEmployeesInput, OrganizationUncheckedCreateWithoutEmployeesInput>
+    connectOrCreate?: OrganizationCreateOrConnectWithoutEmployeesInput
+    upsert?: OrganizationUpsertWithoutEmployeesInput
+    connect?: OrganizationWhereUniqueInput
+    update?: XOR<XOR<OrganizationUpdateToOneWithWhereWithoutEmployeesInput, OrganizationUpdateWithoutEmployeesInput>, OrganizationUncheckedUpdateWithoutEmployeesInput>
+  }
+
+  export type ProfileDataUpdateManyWithoutEmployeeNestedInput = {
+    create?: XOR<ProfileDataCreateWithoutEmployeeInput, ProfileDataUncheckedCreateWithoutEmployeeInput> | ProfileDataCreateWithoutEmployeeInput[] | ProfileDataUncheckedCreateWithoutEmployeeInput[]
+    connectOrCreate?: ProfileDataCreateOrConnectWithoutEmployeeInput | ProfileDataCreateOrConnectWithoutEmployeeInput[]
+    upsert?: ProfileDataUpsertWithWhereUniqueWithoutEmployeeInput | ProfileDataUpsertWithWhereUniqueWithoutEmployeeInput[]
+    createMany?: ProfileDataCreateManyEmployeeInputEnvelope
+    set?: ProfileDataWhereUniqueInput | ProfileDataWhereUniqueInput[]
+    disconnect?: ProfileDataWhereUniqueInput | ProfileDataWhereUniqueInput[]
+    delete?: ProfileDataWhereUniqueInput | ProfileDataWhereUniqueInput[]
+    connect?: ProfileDataWhereUniqueInput | ProfileDataWhereUniqueInput[]
+    update?: ProfileDataUpdateWithWhereUniqueWithoutEmployeeInput | ProfileDataUpdateWithWhereUniqueWithoutEmployeeInput[]
+    updateMany?: ProfileDataUpdateManyWithWhereWithoutEmployeeInput | ProfileDataUpdateManyWithWhereWithoutEmployeeInput[]
+    deleteMany?: ProfileDataScalarWhereInput | ProfileDataScalarWhereInput[]
+  }
+
+  export type ProfileDataUncheckedUpdateManyWithoutEmployeeNestedInput = {
+    create?: XOR<ProfileDataCreateWithoutEmployeeInput, ProfileDataUncheckedCreateWithoutEmployeeInput> | ProfileDataCreateWithoutEmployeeInput[] | ProfileDataUncheckedCreateWithoutEmployeeInput[]
+    connectOrCreate?: ProfileDataCreateOrConnectWithoutEmployeeInput | ProfileDataCreateOrConnectWithoutEmployeeInput[]
+    upsert?: ProfileDataUpsertWithWhereUniqueWithoutEmployeeInput | ProfileDataUpsertWithWhereUniqueWithoutEmployeeInput[]
+    createMany?: ProfileDataCreateManyEmployeeInputEnvelope
+    set?: ProfileDataWhereUniqueInput | ProfileDataWhereUniqueInput[]
+    disconnect?: ProfileDataWhereUniqueInput | ProfileDataWhereUniqueInput[]
+    delete?: ProfileDataWhereUniqueInput | ProfileDataWhereUniqueInput[]
+    connect?: ProfileDataWhereUniqueInput | ProfileDataWhereUniqueInput[]
+    update?: ProfileDataUpdateWithWhereUniqueWithoutEmployeeInput | ProfileDataUpdateWithWhereUniqueWithoutEmployeeInput[]
+    updateMany?: ProfileDataUpdateManyWithWhereWithoutEmployeeInput | ProfileDataUpdateManyWithWhereWithoutEmployeeInput[]
+    deleteMany?: ProfileDataScalarWhereInput | ProfileDataScalarWhereInput[]
   }
 
   export type UserCreateNestedOneWithoutManagerInput = {
@@ -20548,6 +22136,12 @@ export namespace Prisma {
     connect?: OrganizationWhereUniqueInput
   }
 
+  export type EmployeeCreateNestedOneWithoutProfileDataInput = {
+    create?: XOR<EmployeeCreateWithoutProfileDataInput, EmployeeUncheckedCreateWithoutProfileDataInput>
+    connectOrCreate?: EmployeeCreateOrConnectWithoutProfileDataInput
+    connect?: EmployeeWhereUniqueInput
+  }
+
   export type ResumeLinkCreateNestedManyWithoutProfileDataInput = {
     create?: XOR<ResumeLinkCreateWithoutProfileDataInput, ResumeLinkUncheckedCreateWithoutProfileDataInput> | ResumeLinkCreateWithoutProfileDataInput[] | ResumeLinkUncheckedCreateWithoutProfileDataInput[]
     connectOrCreate?: ResumeLinkCreateOrConnectWithoutProfileDataInput | ResumeLinkCreateOrConnectWithoutProfileDataInput[]
@@ -20592,6 +22186,16 @@ export namespace Prisma {
     delete?: OrganizationWhereInput | boolean
     connect?: OrganizationWhereUniqueInput
     update?: XOR<XOR<OrganizationUpdateToOneWithWhereWithoutProfileDataInput, OrganizationUpdateWithoutProfileDataInput>, OrganizationUncheckedUpdateWithoutProfileDataInput>
+  }
+
+  export type EmployeeUpdateOneWithoutProfileDataNestedInput = {
+    create?: XOR<EmployeeCreateWithoutProfileDataInput, EmployeeUncheckedCreateWithoutProfileDataInput>
+    connectOrCreate?: EmployeeCreateOrConnectWithoutProfileDataInput
+    upsert?: EmployeeUpsertWithoutProfileDataInput
+    disconnect?: EmployeeWhereInput | boolean
+    delete?: EmployeeWhereInput | boolean
+    connect?: EmployeeWhereUniqueInput
+    update?: XOR<XOR<EmployeeUpdateToOneWithWhereWithoutProfileDataInput, EmployeeUpdateWithoutProfileDataInput>, EmployeeUncheckedUpdateWithoutProfileDataInput>
   }
 
   export type ResumeLinkUpdateManyWithoutProfileDataNestedInput = {
@@ -21202,6 +22806,7 @@ export namespace Prisma {
     limitsId: string
     createdAt?: Date | string
     managers?: OrganizationManagerCreateNestedManyWithoutOrganizationInput
+    employees?: EmployeeCreateNestedManyWithoutOrganizationInput
     profileData?: ProfileDataCreateNestedManyWithoutOrganizationInput
     brand?: OrganizationBrandCreateNestedOneWithoutOrganizationInput
     clientNames?: ClientNameCreateNestedManyWithoutOrganizationInput
@@ -21213,6 +22818,7 @@ export namespace Prisma {
     limitsId: string
     createdAt?: Date | string
     managers?: OrganizationManagerUncheckedCreateNestedManyWithoutOrganizationInput
+    employees?: EmployeeUncheckedCreateNestedManyWithoutOrganizationInput
     profileData?: ProfileDataUncheckedCreateNestedManyWithoutOrganizationInput
     brand?: OrganizationBrandUncheckedCreateNestedOneWithoutOrganizationInput
     clientNames?: ClientNameUncheckedCreateNestedManyWithoutOrganizationInput
@@ -21246,6 +22852,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     organization?: OrganizationCreateNestedOneWithoutProfileDataInput
+    employee?: EmployeeCreateNestedOneWithoutProfileDataInput
     links?: ResumeLinkCreateNestedManyWithoutProfileDataInput
     jobs?: JobCreateNestedManyWithoutProfileInput
   }
@@ -21256,6 +22863,7 @@ export namespace Prisma {
     project?: string
     content: JsonNullValueInput | InputJsonValue
     organizationId?: string | null
+    employeeId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     links?: ResumeLinkUncheckedCreateNestedManyWithoutProfileDataInput
@@ -21408,6 +23016,7 @@ export namespace Prisma {
     limitsId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     managers?: OrganizationManagerUpdateManyWithoutOrganizationNestedInput
+    employees?: EmployeeUpdateManyWithoutOrganizationNestedInput
     profileData?: ProfileDataUpdateManyWithoutOrganizationNestedInput
     brand?: OrganizationBrandUpdateOneWithoutOrganizationNestedInput
     clientNames?: ClientNameUpdateManyWithoutOrganizationNestedInput
@@ -21419,6 +23028,7 @@ export namespace Prisma {
     limitsId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     managers?: OrganizationManagerUncheckedUpdateManyWithoutOrganizationNestedInput
+    employees?: EmployeeUncheckedUpdateManyWithoutOrganizationNestedInput
     profileData?: ProfileDataUncheckedUpdateManyWithoutOrganizationNestedInput
     brand?: OrganizationBrandUncheckedUpdateOneWithoutOrganizationNestedInput
     clientNames?: ClientNameUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -21471,6 +23081,7 @@ export namespace Prisma {
     content?: JsonFilter<"ProfileData">
     createdById?: StringFilter<"ProfileData"> | string
     organizationId?: StringNullableFilter<"ProfileData"> | string | null
+    employeeId?: StringNullableFilter<"ProfileData"> | string | null
     createdAt?: DateTimeFilter<"ProfileData"> | Date | string
     updatedAt?: DateTimeFilter<"ProfileData"> | Date | string
   }
@@ -21633,6 +23244,32 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type EmployeeCreateWithoutOrganizationInput = {
+    id?: string
+    fullName: string
+    email?: string | null
+    createdAt?: Date | string
+    profileData?: ProfileDataCreateNestedManyWithoutEmployeeInput
+  }
+
+  export type EmployeeUncheckedCreateWithoutOrganizationInput = {
+    id?: string
+    fullName: string
+    email?: string | null
+    createdAt?: Date | string
+    profileData?: ProfileDataUncheckedCreateNestedManyWithoutEmployeeInput
+  }
+
+  export type EmployeeCreateOrConnectWithoutOrganizationInput = {
+    where: EmployeeWhereUniqueInput
+    create: XOR<EmployeeCreateWithoutOrganizationInput, EmployeeUncheckedCreateWithoutOrganizationInput>
+  }
+
+  export type EmployeeCreateManyOrganizationInputEnvelope = {
+    data: EmployeeCreateManyOrganizationInput | EmployeeCreateManyOrganizationInput[]
+    skipDuplicates?: boolean
+  }
+
   export type ProfileDataCreateWithoutOrganizationInput = {
     id?: string
     title: string
@@ -21641,6 +23278,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     createdBy: UserCreateNestedOneWithoutProfileDataInput
+    employee?: EmployeeCreateNestedOneWithoutProfileDataInput
     links?: ResumeLinkCreateNestedManyWithoutProfileDataInput
     jobs?: JobCreateNestedManyWithoutProfileInput
   }
@@ -21651,6 +23289,7 @@ export namespace Prisma {
     project?: string
     content: JsonNullValueInput | InputJsonValue
     createdById: string
+    employeeId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     links?: ResumeLinkUncheckedCreateNestedManyWithoutProfileDataInput
@@ -21760,6 +23399,33 @@ export namespace Prisma {
     role?: EnumManagerRoleFilter<"OrganizationManager"> | $Enums.ManagerRole
   }
 
+  export type EmployeeUpsertWithWhereUniqueWithoutOrganizationInput = {
+    where: EmployeeWhereUniqueInput
+    update: XOR<EmployeeUpdateWithoutOrganizationInput, EmployeeUncheckedUpdateWithoutOrganizationInput>
+    create: XOR<EmployeeCreateWithoutOrganizationInput, EmployeeUncheckedCreateWithoutOrganizationInput>
+  }
+
+  export type EmployeeUpdateWithWhereUniqueWithoutOrganizationInput = {
+    where: EmployeeWhereUniqueInput
+    data: XOR<EmployeeUpdateWithoutOrganizationInput, EmployeeUncheckedUpdateWithoutOrganizationInput>
+  }
+
+  export type EmployeeUpdateManyWithWhereWithoutOrganizationInput = {
+    where: EmployeeScalarWhereInput
+    data: XOR<EmployeeUpdateManyMutationInput, EmployeeUncheckedUpdateManyWithoutOrganizationInput>
+  }
+
+  export type EmployeeScalarWhereInput = {
+    AND?: EmployeeScalarWhereInput | EmployeeScalarWhereInput[]
+    OR?: EmployeeScalarWhereInput[]
+    NOT?: EmployeeScalarWhereInput | EmployeeScalarWhereInput[]
+    id?: StringFilter<"Employee"> | string
+    organizationId?: StringFilter<"Employee"> | string
+    fullName?: StringFilter<"Employee"> | string
+    email?: StringNullableFilter<"Employee"> | string | null
+    createdAt?: DateTimeFilter<"Employee"> | Date | string
+  }
+
   export type ProfileDataUpsertWithWhereUniqueWithoutOrganizationInput = {
     where: ProfileDataWhereUniqueInput
     update: XOR<ProfileDataUpdateWithoutOrganizationInput, ProfileDataUncheckedUpdateWithoutOrganizationInput>
@@ -21834,6 +23500,7 @@ export namespace Prisma {
     createdAt?: Date | string
     users?: UserCreateNestedManyWithoutOrganizationInput
     managers?: OrganizationManagerCreateNestedManyWithoutOrganizationInput
+    employees?: EmployeeCreateNestedManyWithoutOrganizationInput
     profileData?: ProfileDataCreateNestedManyWithoutOrganizationInput
     clientNames?: ClientNameCreateNestedManyWithoutOrganizationInput
   }
@@ -21845,6 +23512,7 @@ export namespace Prisma {
     createdAt?: Date | string
     users?: UserUncheckedCreateNestedManyWithoutOrganizationInput
     managers?: OrganizationManagerUncheckedCreateNestedManyWithoutOrganizationInput
+    employees?: EmployeeUncheckedCreateNestedManyWithoutOrganizationInput
     profileData?: ProfileDataUncheckedCreateNestedManyWithoutOrganizationInput
     clientNames?: ClientNameUncheckedCreateNestedManyWithoutOrganizationInput
   }
@@ -21872,6 +23540,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     users?: UserUpdateManyWithoutOrganizationNestedInput
     managers?: OrganizationManagerUpdateManyWithoutOrganizationNestedInput
+    employees?: EmployeeUpdateManyWithoutOrganizationNestedInput
     profileData?: ProfileDataUpdateManyWithoutOrganizationNestedInput
     clientNames?: ClientNameUpdateManyWithoutOrganizationNestedInput
   }
@@ -21883,6 +23552,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     users?: UserUncheckedUpdateManyWithoutOrganizationNestedInput
     managers?: OrganizationManagerUncheckedUpdateManyWithoutOrganizationNestedInput
+    employees?: EmployeeUncheckedUpdateManyWithoutOrganizationNestedInput
     profileData?: ProfileDataUncheckedUpdateManyWithoutOrganizationNestedInput
     clientNames?: ClientNameUncheckedUpdateManyWithoutOrganizationNestedInput
   }
@@ -21894,6 +23564,7 @@ export namespace Prisma {
     createdAt?: Date | string
     users?: UserCreateNestedManyWithoutOrganizationInput
     managers?: OrganizationManagerCreateNestedManyWithoutOrganizationInput
+    employees?: EmployeeCreateNestedManyWithoutOrganizationInput
     profileData?: ProfileDataCreateNestedManyWithoutOrganizationInput
     brand?: OrganizationBrandCreateNestedOneWithoutOrganizationInput
   }
@@ -21905,6 +23576,7 @@ export namespace Prisma {
     createdAt?: Date | string
     users?: UserUncheckedCreateNestedManyWithoutOrganizationInput
     managers?: OrganizationManagerUncheckedCreateNestedManyWithoutOrganizationInput
+    employees?: EmployeeUncheckedCreateNestedManyWithoutOrganizationInput
     profileData?: ProfileDataUncheckedCreateNestedManyWithoutOrganizationInput
     brand?: OrganizationBrandUncheckedCreateNestedOneWithoutOrganizationInput
   }
@@ -21932,6 +23604,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     users?: UserUpdateManyWithoutOrganizationNestedInput
     managers?: OrganizationManagerUpdateManyWithoutOrganizationNestedInput
+    employees?: EmployeeUpdateManyWithoutOrganizationNestedInput
     profileData?: ProfileDataUpdateManyWithoutOrganizationNestedInput
     brand?: OrganizationBrandUpdateOneWithoutOrganizationNestedInput
   }
@@ -21943,8 +23616,125 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     users?: UserUncheckedUpdateManyWithoutOrganizationNestedInput
     managers?: OrganizationManagerUncheckedUpdateManyWithoutOrganizationNestedInput
+    employees?: EmployeeUncheckedUpdateManyWithoutOrganizationNestedInput
     profileData?: ProfileDataUncheckedUpdateManyWithoutOrganizationNestedInput
     brand?: OrganizationBrandUncheckedUpdateOneWithoutOrganizationNestedInput
+  }
+
+  export type OrganizationCreateWithoutEmployeesInput = {
+    id?: string
+    name: string
+    limitsId: string
+    createdAt?: Date | string
+    users?: UserCreateNestedManyWithoutOrganizationInput
+    managers?: OrganizationManagerCreateNestedManyWithoutOrganizationInput
+    profileData?: ProfileDataCreateNestedManyWithoutOrganizationInput
+    brand?: OrganizationBrandCreateNestedOneWithoutOrganizationInput
+    clientNames?: ClientNameCreateNestedManyWithoutOrganizationInput
+  }
+
+  export type OrganizationUncheckedCreateWithoutEmployeesInput = {
+    id?: string
+    name: string
+    limitsId: string
+    createdAt?: Date | string
+    users?: UserUncheckedCreateNestedManyWithoutOrganizationInput
+    managers?: OrganizationManagerUncheckedCreateNestedManyWithoutOrganizationInput
+    profileData?: ProfileDataUncheckedCreateNestedManyWithoutOrganizationInput
+    brand?: OrganizationBrandUncheckedCreateNestedOneWithoutOrganizationInput
+    clientNames?: ClientNameUncheckedCreateNestedManyWithoutOrganizationInput
+  }
+
+  export type OrganizationCreateOrConnectWithoutEmployeesInput = {
+    where: OrganizationWhereUniqueInput
+    create: XOR<OrganizationCreateWithoutEmployeesInput, OrganizationUncheckedCreateWithoutEmployeesInput>
+  }
+
+  export type ProfileDataCreateWithoutEmployeeInput = {
+    id?: string
+    title: string
+    project?: string
+    content: JsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    createdBy: UserCreateNestedOneWithoutProfileDataInput
+    organization?: OrganizationCreateNestedOneWithoutProfileDataInput
+    links?: ResumeLinkCreateNestedManyWithoutProfileDataInput
+    jobs?: JobCreateNestedManyWithoutProfileInput
+  }
+
+  export type ProfileDataUncheckedCreateWithoutEmployeeInput = {
+    id?: string
+    title: string
+    project?: string
+    content: JsonNullValueInput | InputJsonValue
+    createdById: string
+    organizationId?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    links?: ResumeLinkUncheckedCreateNestedManyWithoutProfileDataInput
+    jobs?: JobUncheckedCreateNestedManyWithoutProfileInput
+  }
+
+  export type ProfileDataCreateOrConnectWithoutEmployeeInput = {
+    where: ProfileDataWhereUniqueInput
+    create: XOR<ProfileDataCreateWithoutEmployeeInput, ProfileDataUncheckedCreateWithoutEmployeeInput>
+  }
+
+  export type ProfileDataCreateManyEmployeeInputEnvelope = {
+    data: ProfileDataCreateManyEmployeeInput | ProfileDataCreateManyEmployeeInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type OrganizationUpsertWithoutEmployeesInput = {
+    update: XOR<OrganizationUpdateWithoutEmployeesInput, OrganizationUncheckedUpdateWithoutEmployeesInput>
+    create: XOR<OrganizationCreateWithoutEmployeesInput, OrganizationUncheckedCreateWithoutEmployeesInput>
+    where?: OrganizationWhereInput
+  }
+
+  export type OrganizationUpdateToOneWithWhereWithoutEmployeesInput = {
+    where?: OrganizationWhereInput
+    data: XOR<OrganizationUpdateWithoutEmployeesInput, OrganizationUncheckedUpdateWithoutEmployeesInput>
+  }
+
+  export type OrganizationUpdateWithoutEmployeesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    limitsId?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    users?: UserUpdateManyWithoutOrganizationNestedInput
+    managers?: OrganizationManagerUpdateManyWithoutOrganizationNestedInput
+    profileData?: ProfileDataUpdateManyWithoutOrganizationNestedInput
+    brand?: OrganizationBrandUpdateOneWithoutOrganizationNestedInput
+    clientNames?: ClientNameUpdateManyWithoutOrganizationNestedInput
+  }
+
+  export type OrganizationUncheckedUpdateWithoutEmployeesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    limitsId?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    users?: UserUncheckedUpdateManyWithoutOrganizationNestedInput
+    managers?: OrganizationManagerUncheckedUpdateManyWithoutOrganizationNestedInput
+    profileData?: ProfileDataUncheckedUpdateManyWithoutOrganizationNestedInput
+    brand?: OrganizationBrandUncheckedUpdateOneWithoutOrganizationNestedInput
+    clientNames?: ClientNameUncheckedUpdateManyWithoutOrganizationNestedInput
+  }
+
+  export type ProfileDataUpsertWithWhereUniqueWithoutEmployeeInput = {
+    where: ProfileDataWhereUniqueInput
+    update: XOR<ProfileDataUpdateWithoutEmployeeInput, ProfileDataUncheckedUpdateWithoutEmployeeInput>
+    create: XOR<ProfileDataCreateWithoutEmployeeInput, ProfileDataUncheckedCreateWithoutEmployeeInput>
+  }
+
+  export type ProfileDataUpdateWithWhereUniqueWithoutEmployeeInput = {
+    where: ProfileDataWhereUniqueInput
+    data: XOR<ProfileDataUpdateWithoutEmployeeInput, ProfileDataUncheckedUpdateWithoutEmployeeInput>
+  }
+
+  export type ProfileDataUpdateManyWithWhereWithoutEmployeeInput = {
+    where: ProfileDataScalarWhereInput
+    data: XOR<ProfileDataUpdateManyMutationInput, ProfileDataUncheckedUpdateManyWithoutEmployeeInput>
   }
 
   export type UserCreateWithoutManagerInput = {
@@ -21982,6 +23772,7 @@ export namespace Prisma {
     limitsId: string
     createdAt?: Date | string
     users?: UserCreateNestedManyWithoutOrganizationInput
+    employees?: EmployeeCreateNestedManyWithoutOrganizationInput
     profileData?: ProfileDataCreateNestedManyWithoutOrganizationInput
     brand?: OrganizationBrandCreateNestedOneWithoutOrganizationInput
     clientNames?: ClientNameCreateNestedManyWithoutOrganizationInput
@@ -21993,6 +23784,7 @@ export namespace Prisma {
     limitsId: string
     createdAt?: Date | string
     users?: UserUncheckedCreateNestedManyWithoutOrganizationInput
+    employees?: EmployeeUncheckedCreateNestedManyWithoutOrganizationInput
     profileData?: ProfileDataUncheckedCreateNestedManyWithoutOrganizationInput
     brand?: OrganizationBrandUncheckedCreateNestedOneWithoutOrganizationInput
     clientNames?: ClientNameUncheckedCreateNestedManyWithoutOrganizationInput
@@ -22055,6 +23847,7 @@ export namespace Prisma {
     limitsId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     users?: UserUpdateManyWithoutOrganizationNestedInput
+    employees?: EmployeeUpdateManyWithoutOrganizationNestedInput
     profileData?: ProfileDataUpdateManyWithoutOrganizationNestedInput
     brand?: OrganizationBrandUpdateOneWithoutOrganizationNestedInput
     clientNames?: ClientNameUpdateManyWithoutOrganizationNestedInput
@@ -22066,6 +23859,7 @@ export namespace Prisma {
     limitsId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     users?: UserUncheckedUpdateManyWithoutOrganizationNestedInput
+    employees?: EmployeeUncheckedUpdateManyWithoutOrganizationNestedInput
     profileData?: ProfileDataUncheckedUpdateManyWithoutOrganizationNestedInput
     brand?: OrganizationBrandUncheckedUpdateOneWithoutOrganizationNestedInput
     clientNames?: ClientNameUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -22171,6 +23965,7 @@ export namespace Prisma {
     createdAt?: Date | string
     users?: UserCreateNestedManyWithoutOrganizationInput
     managers?: OrganizationManagerCreateNestedManyWithoutOrganizationInput
+    employees?: EmployeeCreateNestedManyWithoutOrganizationInput
     brand?: OrganizationBrandCreateNestedOneWithoutOrganizationInput
     clientNames?: ClientNameCreateNestedManyWithoutOrganizationInput
   }
@@ -22182,6 +23977,7 @@ export namespace Prisma {
     createdAt?: Date | string
     users?: UserUncheckedCreateNestedManyWithoutOrganizationInput
     managers?: OrganizationManagerUncheckedCreateNestedManyWithoutOrganizationInput
+    employees?: EmployeeUncheckedCreateNestedManyWithoutOrganizationInput
     brand?: OrganizationBrandUncheckedCreateNestedOneWithoutOrganizationInput
     clientNames?: ClientNameUncheckedCreateNestedManyWithoutOrganizationInput
   }
@@ -22189,6 +23985,27 @@ export namespace Prisma {
   export type OrganizationCreateOrConnectWithoutProfileDataInput = {
     where: OrganizationWhereUniqueInput
     create: XOR<OrganizationCreateWithoutProfileDataInput, OrganizationUncheckedCreateWithoutProfileDataInput>
+  }
+
+  export type EmployeeCreateWithoutProfileDataInput = {
+    id?: string
+    fullName: string
+    email?: string | null
+    createdAt?: Date | string
+    organization: OrganizationCreateNestedOneWithoutEmployeesInput
+  }
+
+  export type EmployeeUncheckedCreateWithoutProfileDataInput = {
+    id?: string
+    organizationId: string
+    fullName: string
+    email?: string | null
+    createdAt?: Date | string
+  }
+
+  export type EmployeeCreateOrConnectWithoutProfileDataInput = {
+    where: EmployeeWhereUniqueInput
+    create: XOR<EmployeeCreateWithoutProfileDataInput, EmployeeUncheckedCreateWithoutProfileDataInput>
   }
 
   export type ResumeLinkCreateWithoutProfileDataInput = {
@@ -22342,6 +24159,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     users?: UserUpdateManyWithoutOrganizationNestedInput
     managers?: OrganizationManagerUpdateManyWithoutOrganizationNestedInput
+    employees?: EmployeeUpdateManyWithoutOrganizationNestedInput
     brand?: OrganizationBrandUpdateOneWithoutOrganizationNestedInput
     clientNames?: ClientNameUpdateManyWithoutOrganizationNestedInput
   }
@@ -22353,8 +24171,36 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     users?: UserUncheckedUpdateManyWithoutOrganizationNestedInput
     managers?: OrganizationManagerUncheckedUpdateManyWithoutOrganizationNestedInput
+    employees?: EmployeeUncheckedUpdateManyWithoutOrganizationNestedInput
     brand?: OrganizationBrandUncheckedUpdateOneWithoutOrganizationNestedInput
     clientNames?: ClientNameUncheckedUpdateManyWithoutOrganizationNestedInput
+  }
+
+  export type EmployeeUpsertWithoutProfileDataInput = {
+    update: XOR<EmployeeUpdateWithoutProfileDataInput, EmployeeUncheckedUpdateWithoutProfileDataInput>
+    create: XOR<EmployeeCreateWithoutProfileDataInput, EmployeeUncheckedCreateWithoutProfileDataInput>
+    where?: EmployeeWhereInput
+  }
+
+  export type EmployeeUpdateToOneWithWhereWithoutProfileDataInput = {
+    where?: EmployeeWhereInput
+    data: XOR<EmployeeUpdateWithoutProfileDataInput, EmployeeUncheckedUpdateWithoutProfileDataInput>
+  }
+
+  export type EmployeeUpdateWithoutProfileDataInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    fullName?: StringFieldUpdateOperationsInput | string
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    organization?: OrganizationUpdateOneRequiredWithoutEmployeesNestedInput
+  }
+
+  export type EmployeeUncheckedUpdateWithoutProfileDataInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    organizationId?: StringFieldUpdateOperationsInput | string
+    fullName?: StringFieldUpdateOperationsInput | string
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type ResumeLinkUpsertWithWhereUniqueWithoutProfileDataInput = {
@@ -22427,6 +24273,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     createdBy: UserCreateNestedOneWithoutProfileDataInput
     organization?: OrganizationCreateNestedOneWithoutProfileDataInput
+    employee?: EmployeeCreateNestedOneWithoutProfileDataInput
     jobs?: JobCreateNestedManyWithoutProfileInput
   }
 
@@ -22437,6 +24284,7 @@ export namespace Prisma {
     content: JsonNullValueInput | InputJsonValue
     createdById: string
     organizationId?: string | null
+    employeeId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     jobs?: JobUncheckedCreateNestedManyWithoutProfileInput
@@ -22586,6 +24434,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     createdBy?: UserUpdateOneRequiredWithoutProfileDataNestedInput
     organization?: OrganizationUpdateOneWithoutProfileDataNestedInput
+    employee?: EmployeeUpdateOneWithoutProfileDataNestedInput
     jobs?: JobUpdateManyWithoutProfileNestedInput
   }
 
@@ -22596,6 +24445,7 @@ export namespace Prisma {
     content?: JsonNullValueInput | InputJsonValue
     createdById?: StringFieldUpdateOperationsInput | string
     organizationId?: NullableStringFieldUpdateOperationsInput | string | null
+    employeeId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     jobs?: JobUncheckedUpdateManyWithoutProfileNestedInput
@@ -22801,6 +24651,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     createdBy: UserCreateNestedOneWithoutProfileDataInput
     organization?: OrganizationCreateNestedOneWithoutProfileDataInput
+    employee?: EmployeeCreateNestedOneWithoutProfileDataInput
     links?: ResumeLinkCreateNestedManyWithoutProfileDataInput
   }
 
@@ -22811,6 +24662,7 @@ export namespace Prisma {
     content: JsonNullValueInput | InputJsonValue
     createdById: string
     organizationId?: string | null
+    employeeId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     links?: ResumeLinkUncheckedCreateNestedManyWithoutProfileDataInput
@@ -22919,6 +24771,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     createdBy?: UserUpdateOneRequiredWithoutProfileDataNestedInput
     organization?: OrganizationUpdateOneWithoutProfileDataNestedInput
+    employee?: EmployeeUpdateOneWithoutProfileDataNestedInput
     links?: ResumeLinkUpdateManyWithoutProfileDataNestedInput
   }
 
@@ -22929,6 +24782,7 @@ export namespace Prisma {
     content?: JsonNullValueInput | InputJsonValue
     createdById?: StringFieldUpdateOperationsInput | string
     organizationId?: NullableStringFieldUpdateOperationsInput | string | null
+    employeeId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     links?: ResumeLinkUncheckedUpdateManyWithoutProfileDataNestedInput
@@ -22940,6 +24794,7 @@ export namespace Prisma {
     project?: string
     content: JsonNullValueInput | InputJsonValue
     organizationId?: string | null
+    employeeId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -22989,6 +24844,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     organization?: OrganizationUpdateOneWithoutProfileDataNestedInput
+    employee?: EmployeeUpdateOneWithoutProfileDataNestedInput
     links?: ResumeLinkUpdateManyWithoutProfileDataNestedInput
     jobs?: JobUpdateManyWithoutProfileNestedInput
   }
@@ -22999,6 +24855,7 @@ export namespace Prisma {
     project?: StringFieldUpdateOperationsInput | string
     content?: JsonNullValueInput | InputJsonValue
     organizationId?: NullableStringFieldUpdateOperationsInput | string | null
+    employeeId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     links?: ResumeLinkUncheckedUpdateManyWithoutProfileDataNestedInput
@@ -23011,6 +24868,7 @@ export namespace Prisma {
     project?: StringFieldUpdateOperationsInput | string
     content?: JsonNullValueInput | InputJsonValue
     organizationId?: NullableStringFieldUpdateOperationsInput | string | null
+    employeeId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -23142,12 +25000,20 @@ export namespace Prisma {
     role: $Enums.ManagerRole
   }
 
+  export type EmployeeCreateManyOrganizationInput = {
+    id?: string
+    fullName: string
+    email?: string | null
+    createdAt?: Date | string
+  }
+
   export type ProfileDataCreateManyOrganizationInput = {
     id?: string
     title: string
     project?: string
     content: JsonNullValueInput | InputJsonValue
     createdById: string
+    employeeId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -23204,6 +25070,29 @@ export namespace Prisma {
     role?: EnumManagerRoleFieldUpdateOperationsInput | $Enums.ManagerRole
   }
 
+  export type EmployeeUpdateWithoutOrganizationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    fullName?: StringFieldUpdateOperationsInput | string
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    profileData?: ProfileDataUpdateManyWithoutEmployeeNestedInput
+  }
+
+  export type EmployeeUncheckedUpdateWithoutOrganizationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    fullName?: StringFieldUpdateOperationsInput | string
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    profileData?: ProfileDataUncheckedUpdateManyWithoutEmployeeNestedInput
+  }
+
+  export type EmployeeUncheckedUpdateManyWithoutOrganizationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    fullName?: StringFieldUpdateOperationsInput | string
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type ProfileDataUpdateWithoutOrganizationInput = {
     id?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
@@ -23212,6 +25101,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     createdBy?: UserUpdateOneRequiredWithoutProfileDataNestedInput
+    employee?: EmployeeUpdateOneWithoutProfileDataNestedInput
     links?: ResumeLinkUpdateManyWithoutProfileDataNestedInput
     jobs?: JobUpdateManyWithoutProfileNestedInput
   }
@@ -23222,6 +25112,7 @@ export namespace Prisma {
     project?: StringFieldUpdateOperationsInput | string
     content?: JsonNullValueInput | InputJsonValue
     createdById?: StringFieldUpdateOperationsInput | string
+    employeeId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     links?: ResumeLinkUncheckedUpdateManyWithoutProfileDataNestedInput
@@ -23234,6 +25125,7 @@ export namespace Prisma {
     project?: StringFieldUpdateOperationsInput | string
     content?: JsonNullValueInput | InputJsonValue
     createdById?: StringFieldUpdateOperationsInput | string
+    employeeId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -23254,6 +25146,54 @@ export namespace Prisma {
     key?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     shownAs?: StringFieldUpdateOperationsInput | string
+  }
+
+  export type ProfileDataCreateManyEmployeeInput = {
+    id?: string
+    title: string
+    project?: string
+    content: JsonNullValueInput | InputJsonValue
+    createdById: string
+    organizationId?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type ProfileDataUpdateWithoutEmployeeInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    project?: StringFieldUpdateOperationsInput | string
+    content?: JsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdBy?: UserUpdateOneRequiredWithoutProfileDataNestedInput
+    organization?: OrganizationUpdateOneWithoutProfileDataNestedInput
+    links?: ResumeLinkUpdateManyWithoutProfileDataNestedInput
+    jobs?: JobUpdateManyWithoutProfileNestedInput
+  }
+
+  export type ProfileDataUncheckedUpdateWithoutEmployeeInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    project?: StringFieldUpdateOperationsInput | string
+    content?: JsonNullValueInput | InputJsonValue
+    createdById?: StringFieldUpdateOperationsInput | string
+    organizationId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    links?: ResumeLinkUncheckedUpdateManyWithoutProfileDataNestedInput
+    jobs?: JobUncheckedUpdateManyWithoutProfileNestedInput
+  }
+
+  export type ProfileDataUncheckedUpdateManyWithoutEmployeeInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    project?: StringFieldUpdateOperationsInput | string
+    content?: JsonNullValueInput | InputJsonValue
+    createdById?: StringFieldUpdateOperationsInput | string
+    organizationId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type ResumeLinkCreateManyProfileDataInput = {

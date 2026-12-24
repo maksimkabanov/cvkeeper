@@ -714,6 +714,7 @@
       "password": "Votre mot de passe",
       "cancel": "Annuler",
       "confirm": "Supprimer définitivement",
+      "checkFailed": "Impossible de vérifier ce qui sera supprimé",
       "failed": "Impossible de supprimer le compte. Veuillez réessayer.",
       "done": "Votre compte a été supprimé."
     }
@@ -735,6 +736,7 @@
     "create": "Créer l’entreprise",
     "created": "{name} a été créée. Vos profils lui appartiennent désormais.",
     "createFailed": "Impossible de créer l’entreprise. Veuillez réessayer.",
+    "exists": "Ce compte appartient déjà à une entreprise.",
     "owner": "Vous êtes propriétaire de cette entreprise. Tous les profils de ce compte lui appartiennent.",
     "manager": "Vous travaillez sur les profils de cette entreprise.",
     "member": "Ce compte appartient à l’entreprise.",

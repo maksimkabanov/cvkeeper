@@ -714,6 +714,7 @@
       "password": "Your password",
       "cancel": "Cancel",
       "confirm": "Delete for good",
+      "checkFailed": "Could not check what will be deleted",
       "failed": "Could not delete the account. Please try again.",
       "done": "Your account has been deleted."
     }
@@ -735,6 +736,7 @@
     "create": "Create the company",
     "created": "{name} is created. Your profiles belong to it now.",
     "createFailed": "Could not create the company. Please try again.",
+    "exists": "This account belongs to a company already.",
     "owner": "You own this company. All profiles of this account belong to it.",
     "manager": "You work on the profiles of this company.",
     "member": "This account belongs to the company.",

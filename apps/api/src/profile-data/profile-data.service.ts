@@ -1,11 +1,12 @@
 import {
+  BadRequestException,
   ConflictException,
   ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 import type { Account } from '@repo/common-auth';
-import { membershipOf } from '../access/membership';
+import { lockCompany, membershipOf } from '../access/membership';
 import { ProfileAccess } from '../access/profile-access';
 import { Entitlements } from '../entitlements/entitlements.service';
 import { Prisma } from '../generated/client';
@@ -95,6 +96,8 @@ export type SummaryRow = {
   /** basics.image when it is a link; null for an uploaded photo or none. */
   imageLink: string | null;
   hasPhoto: boolean;
+  employeeId: string | null;
+  employeeName: string | null;
   /** The start of basics.summary; null when it is blank. */
   summary: string | null;
   /** Of the first work entry. */
@@ -126,6 +129,10 @@ const SECTION_COUNTS = Prisma.sql`jsonb_build_object(${Prisma.join(
   ),
 )})`;
 
+/** Of the employee whose resume it is; an individual's records have none. */
+const EMPLOYEE_NAME = Prisma.sql`(SELECT "fullName" FROM "Employee"
+  WHERE "Employee".id = "ProfileData"."employeeId")`;
+
 /** Constants of the query as SQL literals: no parameters for them. */
 const BLANKS = Prisma.raw(String.raw`E' \t\r\n'`);
 const SUMMARY_LENGTH = Prisma.raw(String(SUMMARY_TEXT_LENGTH));
@@ -141,6 +148,7 @@ export function summaryQuery(
   after: Position | undefined,
   q: string | undefined,
   arrangement: Arrangement,
+  employeeId?: string,
 ): Prisma.Sql {
   // Worked out once per row (OFFSET 0), though the order and the cursor use it
   const groups = arrangement.group
@@ -150,6 +158,7 @@ export function summaryQuery(
   const image = Prisma.sql`content #>> '{basics,image}'`;
   return Prisma.sql`
     SELECT id, title, project, "createdAt", "updatedAt",
+      "employeeId", ${EMPLOYEE_NAME} AS "employeeName",
       ${arrangement.group ? Prisma.sql`"groupKey",` : Prisma.empty}
       content #>> '{basics,name}' AS name,
       content #>> '{basics,label}' AS label,
@@ -161,7 +170,13 @@ export function summaryQuery(
       ${SECTION_COUNTS} AS "sectionCounts"
     FROM "ProfileData" ${groups}
     WHERE ${scope}
-      ${q ? Prisma.sql`AND (title ILIKE ${likePattern(q)} OR project ILIKE ${likePattern(q)})` : Prisma.empty}
+      ${
+        q
+          ? Prisma.sql`AND (title ILIKE ${likePattern(q)} OR project ILIKE ${likePattern(q)}
+        OR ${EMPLOYEE_NAME} ILIKE ${likePattern(q)})`
+          : Prisma.empty
+      }
+      ${employeeId ? Prisma.sql`AND "employeeId" = ${employeeId}` : Prisma.empty}
       ${after ? Prisma.sql`AND ${afterSql(arrangement, after)}` : Prisma.empty}
     ORDER BY ${orderSql(arrangement)}
     LIMIT ${take}`;
@@ -180,6 +195,10 @@ export function toSummary(row: SummaryRow): ProfileDataSummaryDto {
     project: row.project,
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
+    employee:
+      row.employeeId && row.employeeName
+        ? { id: row.employeeId, fullName: row.employeeName }
+        : null,
     name: row.name,
     label: row.label,
     imageUrl: row.hasPhoto ? photoPath(row.id, row.updatedAt) : row.imageLink,
@@ -203,6 +222,7 @@ export class ProfileDataService {
     return this.insert(account, {
       title: dto.title,
       project: dto.project,
+      employeeId: dto.employeeId,
       content: toJson(dto.content),
     });
   }
@@ -227,6 +247,9 @@ export class ProfileDataService {
       if (membership && !membership.role) {
         throw new ForbiddenException('Only managers add profiles of a company');
       }
+      if (data.employeeId) {
+        await this.assertEmployee(tx, createdById, data.employeeId);
+      }
       return tx.profileData.create({
         data: {
           ...data,
@@ -235,6 +258,28 @@ export class ProfileDataService {
         },
       });
     });
+  }
+
+  /**
+   * Refuses (400) an employee who is not of the user's company. Call under
+   * `lockCompany`: until the transaction ends the employee cannot be deleted.
+   */
+  private async assertEmployee(
+    tx: Prisma.TransactionClient,
+    userId: string,
+    employeeId: string,
+  ): Promise<void> {
+    const membership = await membershipOf(tx, userId);
+    const found = membership?.role
+      ? await tx.employee.count({
+          where: { id: employeeId, organizationId: membership.organizationId },
+        })
+      : 0;
+    if (found === 0) {
+      throw new BadRequestException(
+        `employeeId ${employeeId} is not an employee of the company`,
+      );
+    }
   }
 
   /** A page of summaries of the user's records, newest first by default. */
@@ -251,7 +296,14 @@ export class ProfileDataService {
     const scope = await this.access.readableSql(userId);
     const rows = await this.prisma.$queryRaw<SummaryRow[]>(
       // One row more tells whether there is a next page
-      summaryQuery(scope, limit + 1, after, q || undefined, arrangement),
+      summaryQuery(
+        scope,
+        limit + 1,
+        after,
+        q || undefined,
+        arrangement,
+        query.employeeId,
+      ),
     );
     const shown = rows.slice(0, limit);
     const last = shown.at(-1);
@@ -299,9 +351,32 @@ export class ProfileDataService {
    * gets the version it wrote, never a later one.
    */
   async update(id: string, userId: string, dto: UpdateProfileDataDto) {
-    const [updated] = await this.prisma.profileData.updateManyAndReturn({
+    const { employeeId } = dto;
+    const [updated] = employeeId
+      ? await this.prisma.$transaction(async (tx) => {
+          const membership = await membershipOf(tx, userId);
+          if (membership) await lockCompany(tx, membership.organizationId);
+          await this.assertEmployee(tx, userId, employeeId);
+          return this.write(tx, id, userId, dto);
+        })
+      : await this.write(this.prisma, id, userId, dto);
+    if (updated) return updated;
+
+    await this.findOne(id, userId); // 404 when there is no such record
+    throw new ConflictException(
+      'This profile data was changed since it was loaded',
+    );
+  }
+
+  private async write(
+    db: Pick<Prisma.TransactionClient, 'profileData' | 'user'>,
+    id: string,
+    userId: string,
+    dto: UpdateProfileDataDto,
+  ) {
+    return db.profileData.updateManyAndReturn({
       where: {
-        ...(await this.access.editable(userId)),
+        ...(await this.access.editable(userId, db)),
         id,
         ...(dto.updatedAt !== undefined && {
           updatedAt: new Date(dto.updatedAt),
@@ -311,14 +386,9 @@ export class ProfileDataService {
         ...(dto.title !== undefined && { title: dto.title }),
         ...(dto.project !== undefined && { project: dto.project }),
         ...(dto.content !== undefined && { content: toJson(dto.content) }),
+        ...(dto.employeeId !== undefined && { employeeId: dto.employeeId }),
       },
     });
-    if (updated) return updated;
-
-    await this.findOne(id, userId); // 404 when there is no such record
-    throw new ConflictException(
-      'This profile data was changed since it was loaded',
-    );
   }
 
   /**
@@ -335,6 +405,7 @@ export class ProfileDataService {
     return this.insert(account, {
       title: names.title ?? copyTitle(source.title),
       project: names.project,
+      employeeId: source.employeeId,
       content: source.content ?? Prisma.JsonNull,
     });
   }

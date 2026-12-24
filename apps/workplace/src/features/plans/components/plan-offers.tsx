@@ -3,32 +3,36 @@ import { Alert, Anchor, Button, Card, Center, List, Loader, SimpleGrid, Stack, T
 import { Check } from "lucide-react";
 import { AuthService, PlanService } from "@repo/api-client";
 import { useProfileT } from "../../profile-data/i18n";
-import { hasPlan, type HeldPlan } from "../model/held-plan";
+import { hasPlan, offerView, type HeldPlan } from "../model/held-plan";
 import { PLAN_FEATURES, priceText, type PlanCode, type PlanOffer, type PlanSource } from "../model/offer";
+
+/** How long to wait for an answer before offering another try; a late answer is still shown. */
+const PATIENCE_MS = 10_000;
 
 /** The paid plans, none on sale yet: a person may only ask to be told when one is. */
 export function PlanOffers({ source, reason }: { source: PlanSource; reason?: string }) {
   const { tr, locale } = useProfileT();
   const [plans, setPlans] = useState<PlanOffer[]>();
   const [held, setHeld] = useState<Pick<HeldPlan, "plan" | "company">>();
-  const [loadFailed, setLoadFailed] = useState(false);
+  const [failed, setFailed] = useState(false);
   const [sending, setSending] = useState<PlanCode>();
   const [sendFailed, setSendFailed] = useState(false);
 
   const load = useCallback(() => {
-    setLoadFailed(false);
-    AuthService.authControllerPlanOffers().then(
-      (offers) => setPlans(offers.plans),
-      () => setLoadFailed(true),
-    );
-    // Without it the window still works; it only offers a plan the user has
-    PlanService.planControllerPlan().then(
-      setHeld,
-      () => setHeld({ plan: "FREE", company: false }),
-    );
+    const fail = () => setFailed(true);
+    setFailed(false);
+    // The first answer stays: that of a slow earlier try must not undo a request for a plan
+    AuthService.authControllerPlanOffers().then((offers) => setPlans((known) => known ?? offers.plans), fail);
+    PlanService.planControllerPlan().then((plan) => setHeld((known) => known ?? plan), fail);
   }, []);
-
   useEffect(load, [load]);
+
+  const view = offerView({ held, plans, failed });
+  useEffect(() => {
+    if (view !== "loading") return;
+    const timer = setTimeout(() => setFailed(true), PATIENCE_MS);
+    return () => clearTimeout(timer);
+  }, [view]);
 
   const ask = async (plan: PlanCode) => {
     setSending(plan);
@@ -42,8 +46,7 @@ export function PlanOffers({ source, reason }: { source: PlanSource; reason?: st
     }
   };
 
-  // The plans of a person do not raise the limits of a company
-  if (held?.company) {
+  if (view === "company") {
     return (
       <Stack gap="md">
         {reason && <Alert color="yellow">{reason}</Alert>}
@@ -55,8 +58,8 @@ export function PlanOffers({ source, reason }: { source: PlanSource; reason?: st
   return (
     <Stack gap="md">
       {reason && <Alert color="yellow">{reason}</Alert>}
-      <Text size="sm">{tr("plans.intro")}</Text>
-      {loadFailed ? (
+      {view === "plans" && <Text size="sm">{tr("plans.intro")}</Text>}
+      {view === "failed" ? (
         <Alert color="red" title={tr("plans.loadFailed")}>
           <Button size="xs" variant="light" color="red" onClick={load}>
             {tr("lists.retry")}
@@ -109,12 +112,14 @@ export function PlanOffers({ source, reason }: { source: PlanSource; reason?: st
         </SimpleGrid>
       )}
       {sendFailed && <Alert color="red">{tr("plans.requestFailed")}</Alert>}
-      <Text size="xs" c="dimmed">
-        {tr("plans.note")}{" "}
-        <Anchor href={`/${locale}/privacy`} target="_blank" size="xs" underline="always">
-          {tr("profiles.pdf.privacyLink")}
-        </Anchor>
-      </Text>
+      {view === "plans" && (
+        <Text size="xs" c="dimmed">
+          {tr("plans.note")}{" "}
+          <Anchor href={`/${locale}/privacy`} target="_blank" size="xs" underline="always">
+            {tr("profiles.pdf.privacyLink")}
+          </Anchor>
+        </Text>
+      )}
     </Stack>
   );
 }

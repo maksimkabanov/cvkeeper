@@ -1,0 +1,87 @@
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  Patch,
+  Post,
+  UseGuards,
+} from '@nestjs/common';
+import {
+  ApiBearerAuth,
+  ApiOperation,
+  ApiResponse,
+  ApiTags,
+} from '@nestjs/swagger';
+import { CommonJwtAuthGuard, CurrentUserId } from '@repo/common-auth';
+import { LimitReachedDto } from '../entitlements/limit-reached';
+import { CompaniesGuard } from './companies.guard';
+import {
+  CreateEmployeeDto,
+  EmployeeDto,
+  EmployeeListDto,
+  UpdateEmployeeDto,
+} from './employees.dto';
+import { EmployeesService } from './employees.service';
+
+@ApiTags('employees')
+@ApiBearerAuth()
+@UseGuards(CommonJwtAuthGuard, CompaniesGuard)
+@Controller('api/company/employees')
+export class EmployeesController {
+  constructor(private readonly employees: EmployeesService) {}
+
+  @Get()
+  @ApiOperation({ summary: 'The employees of the company, by name' })
+  @ApiResponse({ status: 200, type: EmployeeListDto })
+  @ApiResponse({ status: 403, description: 'The user manages no company' })
+  list(@CurrentUserId() userId: string): Promise<EmployeeListDto> {
+    return this.employees.list(userId);
+  }
+
+  @Post()
+  @ApiOperation({ summary: 'Add an employee' })
+  @ApiResponse({ status: 201, type: EmployeeDto })
+  @ApiResponse({
+    status: 403,
+    description:
+      'The user manages no company, or it has as many employees as it may have',
+    type: LimitReachedDto,
+  })
+  create(
+    @CurrentUserId() userId: string,
+    @Body() dto: CreateEmployeeDto,
+  ): Promise<EmployeeDto> {
+    return this.employees.create(userId, dto);
+  }
+
+  @Patch(':id')
+  @ApiOperation({ summary: 'Change the name or the email of an employee' })
+  @ApiResponse({ status: 200, type: EmployeeDto })
+  @ApiResponse({ status: 404, description: 'No such employee' })
+  update(
+    @CurrentUserId() userId: string,
+    @Param('id') id: string,
+    @Body() dto: UpdateEmployeeDto,
+  ): Promise<EmployeeDto> {
+    return this.employees.update(id, userId, dto);
+  }
+
+  @Delete(':id')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({
+    summary: 'Delete an employee with all their profiles',
+    description: 'It cannot be undone. Links to the profiles close.',
+  })
+  @ApiResponse({ status: 204, description: 'Deleted' })
+  @ApiResponse({ status: 404, description: 'No such employee' })
+  remove(
+    @CurrentUserId() userId: string,
+    @Param('id') id: string,
+  ): Promise<void> {
+    return this.employees.remove(id, userId);
+  }
+}

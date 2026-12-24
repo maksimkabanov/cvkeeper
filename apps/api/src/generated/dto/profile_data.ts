@@ -19,6 +19,9 @@ export class ProfileData {
   @ApiPropertyOptional({ type: String })
   organizationId?: string;
 
+  @ApiPropertyOptional({ type: String })
+  employeeId?: string;
+
   @ApiProperty({ type: Date })
   createdAt: Date;
 

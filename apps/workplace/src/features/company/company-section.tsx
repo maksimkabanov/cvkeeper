@@ -18,6 +18,7 @@ type Props = {
 export function CompanySection({ status, onChanged, onOutdated }: Props) {
   const { tr } = useProfileT();
   const [creating, setCreating] = useState(false);
+  const [busy, setBusy] = useState(false);
   if (!status?.enabled) return null;
   const { company } = status;
 
@@ -41,8 +42,16 @@ export function CompanySection({ status, onChanged, onOutdated }: Props) {
           </>
         )}
       </Stack>
-      <Modal opened={creating} onClose={() => setCreating(false)} title={tr("company.createTitle")}>
+      <Modal
+        opened={creating}
+        // It cannot be undone, so nobody leaves without learning how it ended
+        onClose={() => !busy && setCreating(false)}
+        withCloseButton={!busy}
+        title={tr("company.createTitle")}
+      >
         <CreateForm
+          busy={busy}
+          onBusy={setBusy}
           onCancel={() => setCreating(false)}
           onCreated={(created) => {
             setCreating(false);
@@ -52,6 +61,7 @@ export function CompanySection({ status, onChanged, onOutdated }: Props) {
           onOutdated={() => {
             setCreating(false);
             onOutdated();
+            notifications.show({ color: "yellow", message: tr("company.exists") });
           }}
         />
       </Modal>
@@ -63,10 +73,14 @@ export function CompanySection({ status, onChanged, onOutdated }: Props) {
 const NAME_MAX_LENGTH = 100;
 
 function CreateForm({
+  busy,
+  onBusy,
   onCancel,
   onCreated,
   onOutdated,
 }: {
+  busy: boolean;
+  onBusy: (busy: boolean) => void;
   onCancel: () => void;
   onCreated: (company: Company) => void;
   onOutdated: () => void;
@@ -74,19 +88,19 @@ function CreateForm({
   const { tr } = useProfileT();
   const [name, setName] = useState("");
   const [accepted, setAccepted] = useState(false);
-  const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
-    setBusy(true);
+    onBusy(true);
     setFailed(false);
     try {
       onCreated(await CompanyService.companiesControllerCreate({ name: name.trim(), accepted: true }));
     } catch (error) {
       if (statusOf(error) === 409) return onOutdated();
       setFailed(true);
-      setBusy(false);
+    } finally {
+      onBusy(false);
     }
   };
 
