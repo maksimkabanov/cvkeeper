@@ -47,11 +47,12 @@ The numbers may change the order:
 
 ### Later: companies
 
-Starts once individuals use the product and 2–3 outsourcing companies have confirmed what they need.
+Starts once individuals use the product and 2–3 outsourcing companies have confirmed what they need. The work goes into `main` in small PRs and stays switched off in production until it is ready
+(see [Companies are built in `main`, behind a flag](#companies-are-built-in-main-behind-a-flag)).
 
 | Item | Depends on |
 | ---- | ---------- |
-| [6. Employees and company accounts](roadmap/06-employees-and-company-accounts.md) | 2, 18 |
+| [6. Employees and company accounts](roadmap/06-employees-and-company-accounts.md) | 2, 18, 29 |
 | [4. Job queue, file storage and Tasks screen](roadmap/04-job-queue-file-storage-and-tasks-screen.md) | 2, 6 |
 | [5. Printing through the queue](roadmap/05-printing-through-the-queue.md) | 4, 6 |
 | [21. Anonymized company resumes](roadmap/21-anonymized-company-resumes.md) | 6 |
@@ -95,6 +96,20 @@ services. Item 18 prepares the frontend for it.
 - A new audience gets NestJS modules in `api`, not a service of its own.
 - A separate app makes sense when a part gets a public portal, a team with its own releases or a very different
   interface. Recruiting (candidates, pipeline, consent to data processing) is the likeliest; nothing is planned for it.
+
+### Companies are built in `main`, behind a flag
+
+No long-lived branch and no stand of their own. Companies change what individuals use too (who owns a profile, access,
+limits, printing), so a second `main` would mean constant conflicts, two histories of migrations and one huge release.
+
+- **One environment variable of `api`** (for example `COMPANIES_ENABLED`) is on in staging (item 29) and off in
+  production, and off when it is not set. While it is off, no account gets the capabilities of companies, `api` refuses
+  their routes, and the workplace shows nothing of them.
+- **Migrations reach production before the feature does,** so they only add tables and columns.
+- **A flag does not hide a change of shared code,** such as who owns a profile. It goes in a PR of its own, with tests that
+  nothing changed for individuals.
+- **To decide:** how to open it to the first 2–3 companies before everyone else.
+- The flag is removed once companies are open to everyone.
 
 ## Later ideas
 
