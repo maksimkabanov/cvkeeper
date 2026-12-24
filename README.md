@@ -19,8 +19,8 @@ version. An existing resume can be imported from PDF. The interface and the resu
   the result.
 - **[Isolated PDF rendering](apps/renderer/README.md).** Chromium runs in a service of its own, without a database and
   without network access while it prints.
-- **[Deploys without downtime](deploy/README.md#how-a-change-reaches-production).** A green `main` goes live by itself, one
-  container at a time.
+- **[Deploys without downtime](deploy/README.md#how-a-change-reaches-production).** A green `main` goes to staging by itself and
+  to people by a command, one container at a time.
 
 ## Stack
 
