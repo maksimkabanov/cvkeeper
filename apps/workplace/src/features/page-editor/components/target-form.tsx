@@ -16,6 +16,7 @@ export function TargetForm({
   all,
   onShowAll,
   addAnother,
+  large,
   onDone,
 }: {
   target: EditTarget;
@@ -29,6 +30,8 @@ export function TargetForm({
   onShowAll: () => void;
   /** A button that goes on with the next entry. */
   addAnother?: ReactNode;
+  /** Buttons for fingers. */
+  large: boolean;
   onDone: () => void;
 }) {
   const { tr } = useProfileT();
@@ -69,13 +72,13 @@ export function TargetForm({
       />
       <Group justify="space-between" gap="xs">
         {!all && target.fields.length < target.allFields.length ? (
-          <Button variant="subtle" color="gray" size="xs" onClick={() => onShowAll()}>
+          <Button variant="subtle" color="gray" size={large ? "md" : "xs"} px={large ? "xs" : undefined} onClick={() => onShowAll()}>
             {tr("profileEditor.page.allFields")}
           </Button>
         ) : (
           <span />
         )}
-        <Button size="xs" onClick={onDone}>
+        <Button size={large ? "md" : "xs"} onClick={onDone}>
           {tr("profileEditor.page.done")}
         </Button>
       </Group>

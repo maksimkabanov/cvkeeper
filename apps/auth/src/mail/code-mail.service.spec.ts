@@ -12,7 +12,10 @@ import {
 } from './code-mail.service';
 import { MailService } from './mail.service';
 
-jest.mock('@repo/error-reporting', () => ({ reportError: jest.fn() }));
+jest.mock('@repo/error-reporting', () => ({
+  flushErrorReports: jest.fn(),
+  reportError: jest.fn(),
+}));
 
 const user = {
   id: 'user-1',

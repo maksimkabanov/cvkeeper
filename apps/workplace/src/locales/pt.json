@@ -208,7 +208,7 @@
     "wishes": "Suas preferências (opcional)",
     "wishesHint": "O que destacar, o tom, o tamanho. Fatos novos não são adicionados por aqui: coloque-os antes no perfil.",
     "wishesExample": "Destacar a liderança de equipe, ser breve",
-    "privacy": "A vaga, suas preferências e o perfil são enviados à Anthropic, cuja IA sugere as alterações. Seu nome, contatos, foto, links e referências não são enviados. Excluímos o texto da vaga assim que ele é lido e guardamos as alterações por até 7 dias.",
+    "privacy": "A vaga, suas preferências e o perfil são enviados à Anthropic, cuja IA sugere as alterações. Os campos com seu nome, contatos, foto e links e as referências não são enviados, mas o que você escreveu em outros textos é. Excluímos o texto da vaga assim que ele é lido e guardamos as alterações por até 7 dias.",
     "remaining": "Usos restantes: {remaining} de {limit}.",
     "renewsAt": "O limite é renovado em {date}.",
     "renews": "O limite é renovado {days} dias após o primeiro uso.",
@@ -223,6 +223,8 @@
     "changed": "O perfil mudou desde que estas alterações foram feitas. As que não servem mais estão marcadas.",
     "notes": "Sobre suas preferências",
     "nothing": "Não há nada a sugerir: o perfil já mostra tudo o que tem para esta vaga.",
+    "nothingFound": "Não há nada a sugerir: o perfil ainda não mostra nada do que esta vaga pede.",
+    "finishFirst": "Aceite ou cancele antes o texto que você está alterando",
     "addKeyword": "Nova palavra-chave",
     "newText": "Novo texto",
     "asksFor": "A vaga pede: {requirements}",
@@ -586,6 +588,7 @@
     "page": {
       "hint": "Clique em um texto, uma data ou uma etiqueta para mudar. O PDF terá a mesma aparência. Os botões ao lado de um item servem para adicionar, mover e remover.",
       "template": "Modelo e configurações",
+      "edit": "Editar: {name}",
       "back": "Voltar para {name}",
       "allFields": "Todos os campos",
       "start": "Preencher os dados básicos",
@@ -660,7 +663,8 @@
     "tooManyAttempts": "Muitas tentativas. Tente novamente mais tarde.",
     "language": {
       "title": "Idioma da interface",
-      "description": "O idioma do aplicativo. O idioma de um currículo é escolhido na hora de imprimir."
+      "description": "O idioma do aplicativo. O idioma de um currículo é escolhido na hora de imprimir.",
+      "loadFailed": "O idioma não carregou. Verifique sua conexão e tente novamente ou recarregue a página."
     },
     "sharing": {
       "title": "Currículos compartilhados",

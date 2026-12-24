@@ -69,9 +69,13 @@ export function applyLanguage(locale: Locale) {
   axios.defaults.headers.common["Accept-Language"] = locale;
 }
 
-/** The interface changes to a language: one a person chose, which their account keeps, or the one it kept. */
-export function chooseLanguage(locale: Locale) {
+/** The interface has changed to a language, whose texts are there: a reload opens in it. */
+export function languageShown(locale: Locale) {
   rememberInTab(window, locale);
   applyLanguage(locale);
+}
+
+/** A person chose a language: their account keeps it, now or with the sign-in that follows. */
+export function chooseLanguage(locale: Locale) {
   if (preferenceOf("language") !== locale) setPreference("language", locale);
 }

@@ -110,18 +110,20 @@ claims ("led", "designed") cannot be found by code: the card shows the evidence 
 - **Model:** Claude Sonnet 5.6. On 20 made-up pairs of profile and vacancy (`pnpm --filter api compare:tailoring`) neither it nor
   Claude Haiku 5.5 claimed a fact the profile lacks. Sonnet brought out 20 of 21 facts that were easy to miss, Haiku 16, and
   Haiku overstated more ("helped" became "mentored") and made mistakes in Russian and Spanish. Both take about 9 seconds, 15 at most.
-- **The privacy policy must change first.** It says that Anthropic is used only for importing a PDF. The page also says
-  before sending what goes to the model.
+- **The privacy policy** names this use of the model, what is sent and how long it is kept. The page also says before
+  sending what goes to the model.
 
 ## Steps
 
-`api` (`apps/api/src/tailoring`) and the page (`apps/workplace/src/features/tailoring`) are done. Both are
-off unless `api` has `TAILORING_ENABLED=true` and a key of the model: the page asks `api`. It is not set in production, so
-nobody is led to the page there.
+`api` (`apps/api/src/tailoring`), the page (`apps/workplace/src/features/tailoring`) and the privacy policy are done. The
+feature is off unless `api` has `TAILORING_ENABLED=true` and a key of the model: the page asks `api`. It is not set in
+production, so nobody is led to the page there.
 
-1. The page is tried on staging with the real model: `deploy/docker-compose.staging.yml` turns it on, and the `.env` there
-   needs an `ANTHROPIC_API_KEY` of its own (`deploy/README.md`, Staging).
-2. The release: the privacy policy names this use of the model, in all languages, and once it is published,
-   `TAILORING_ENABLED=true` goes into the `.env` of production. The variable is removed later.
+1. The owner tries the page on staging, where it is on with a key of its own. So far it was walked only with a stand-in
+   for the model. To try: a long real vacancy, one in another language than the profile, wishes that ask for facts the
+   profile lacks, a text that is no vacancy, and whether the edits claim more than the profile says.
+2. The release: production gets a build with the new privacy policy, then `TAILORING_ENABLED=true` goes into its `.env`
+   (`deploy/README.md`, Reading resume files). The texts of the site (`home`, `faq`, `about`, the plans) name tailoring as
+   something one can use only after that. The variable is removed later.
 3. The limit of AI actions opens the plans, as the limit of files does: `auth` needs a source of its own for it.
 4. Later, by what people do: reordering bullets and sections, a cover letter, a vacancy kept as a record.

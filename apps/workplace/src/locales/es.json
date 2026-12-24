@@ -208,7 +208,7 @@
     "wishes": "Tus preferencias (opcional)",
     "wishesHint": "Qué destacar, el tono, la extensión. Desde aquí no se añaden datos nuevos: ponlos antes en el perfil.",
     "wishesExample": "Destacar el liderazgo de equipos, ser breve",
-    "privacy": "La vacante, tus preferencias y el perfil se envían a Anthropic, cuya IA propone los cambios. No se envían tu nombre, contactos, foto, enlaces ni referencias. Borramos el texto de la vacante en cuanto se lee y guardamos los cambios hasta 7 días.",
+    "privacy": "La vacante, tus preferencias y el perfil se envían a Anthropic, cuya IA propone los cambios. No se envían los campos con tu nombre, contactos, foto y enlaces ni las referencias, pero sí lo que hayas escrito en otros textos. Borramos el texto de la vacante en cuanto se lee y guardamos los cambios hasta 7 días.",
     "remaining": "Usos restantes: {remaining} de {limit}.",
     "renewsAt": "El límite se renueva el {date}.",
     "renews": "El límite se renueva {days} días después del primer uso.",
@@ -223,6 +223,8 @@
     "changed": "El perfil ha cambiado desde que se hicieron estas propuestas. Las que ya no encajan están marcadas.",
     "notes": "Sobre tus preferencias",
     "nothing": "No hay nada que proponer: el perfil ya muestra todo lo que tiene para esta vacante.",
+    "nothingFound": "No hay nada que proponer: el perfil todavía no muestra nada de lo que pide esta vacante.",
+    "finishFirst": "Primero acepta o cancela el texto que estás cambiando",
     "addKeyword": "Nueva palabra clave",
     "newText": "Texto nuevo",
     "asksFor": "La vacante pide: {requirements}",
@@ -586,6 +588,7 @@
     "page": {
       "hint": "Haz clic en un texto, una fecha o una etiqueta para cambiarlo. El PDF se verá igual. Los botones junto a una entrada añaden, mueven y quitan.",
       "template": "Plantilla y ajustes",
+      "edit": "Editar: {name}",
       "back": "Volver a {name}",
       "allFields": "Todos los campos",
       "start": "Rellenar los datos básicos",
@@ -660,7 +663,8 @@
     "tooManyAttempts": "Demasiados intentos. Inténtalo de nuevo más tarde.",
     "language": {
       "title": "Idioma de la interfaz",
-      "description": "El idioma de la aplicación. El del currículum se elige al imprimirlo."
+      "description": "El idioma de la aplicación. El del currículum se elige al imprimirlo.",
+      "loadFailed": "El idioma no se ha cargado. Comprueba tu conexión e inténtalo de nuevo o recarga la página."
     },
     "sharing": {
       "title": "Currículums compartidos",

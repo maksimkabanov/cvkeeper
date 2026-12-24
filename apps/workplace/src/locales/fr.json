@@ -208,7 +208,7 @@
     "wishes": "Vos souhaits (facultatif)",
     "wishesHint": "Ce qu’il faut souligner, le ton, la longueur. Aucun fait nouveau n’est ajouté d’ici : mettez-le d’abord dans le profil.",
     "wishesExample": "Souligner l’encadrement d’équipe, faire court",
-    "privacy": "L’offre, vos souhaits et le profil sont envoyés à Anthropic, dont l’IA propose les modifications. Votre nom, vos coordonnées, votre photo, vos liens et vos références ne sont pas envoyés. Nous supprimons le texte de l’offre dès qu’il est lu et gardons les modifications 7 jours au plus.",
+    "privacy": "L’offre, vos souhaits et le profil sont envoyés à Anthropic, dont l’IA propose les modifications. Les champs du nom, des coordonnées, de la photo et des liens ainsi que les références ne sont pas envoyés, mais ce que vous avez écrit dans d’autres textes l’est. Nous supprimons le texte de l’offre dès qu’il est lu et gardons les modifications 7 jours au plus.",
     "remaining": "Utilisations restantes : {remaining} sur {limit}.",
     "renewsAt": "La limite se renouvelle le {date}.",
     "renews": "La limite se renouvelle {days} jours après la première utilisation.",
@@ -223,6 +223,8 @@
     "changed": "Le profil a changé depuis que ces modifications ont été proposées. Celles qui ne conviennent plus sont signalées.",
     "notes": "À propos de vos souhaits",
     "nothing": "Il n’y a rien à proposer : le profil montre déjà tout ce qu’il contient pour cette offre.",
+    "nothingFound": "Il n’y a rien à proposer : le profil ne montre encore rien de ce que demande cette offre.",
+    "finishFirst": "Acceptez ou annulez d’abord le texte que vous modifiez",
     "addKeyword": "Nouveau mot-clé",
     "newText": "Nouveau texte",
     "asksFor": "L’offre demande : {requirements}",
@@ -586,6 +588,7 @@
     "page": {
       "hint": "Cliquez sur un texte, une date ou un mot-clé pour le modifier. Le PDF aura le même aspect. Les boutons à côté d’un élément permettent d’ajouter, de déplacer et de supprimer.",
       "template": "Modèle et réglages",
+      "edit": "Modifier : {name}",
       "back": "Retour à {name}",
       "allFields": "Tous les champs",
       "start": "Remplir les informations de base",
@@ -660,7 +663,8 @@
     "tooManyAttempts": "Trop de tentatives. Réessayez plus tard.",
     "language": {
       "title": "Langue de l’interface",
-      "description": "La langue de l’application. La langue d’un CV se choisit au moment de l’imprimer."
+      "description": "La langue de l’application. La langue d’un CV se choisit au moment de l’imprimer.",
+      "loadFailed": "La langue ne s’est pas chargée. Vérifiez votre connexion et réessayez, ou rechargez la page."
     },
     "sharing": {
       "title": "CV partagés",

@@ -64,7 +64,7 @@ of emoji. A text that comes another way (a model, the name of a file) goes throu
 ## Links to resumes
 
 - `src/resume-links`: `ResumeLinksService` is for the owner, `SharedResumesService` for readers. The routes under
-  `/api/shared-resumes/:code` are the only ones of `/api` that work without an account, so they are limited by IP address.
+  `/api/shared-resumes/:code` work without an account, as only the counts of the site do besides them, so they are limited by IP address.
 - Readers get the profile as it was last saved, so every way to change `ProfileData.content` changes what they see: the
   workplace must warn the owner before it. What the owner hides is cut from it by `withoutHidden` before the renderer sees
   it: a new part goes into `HIDEABLE_PARTS` and there.
@@ -88,6 +88,15 @@ of emoji. A text that comes another way (a model, the name of a file) goes throu
 - An admin blocks a user (`User.sharingBlockedAt`), not a link. Every way to show a shared resume must ask `OpenLinks` on
   each request, and a reader gets the same 404 as for a closed link. The block is also kept under the `limitsId`: ask
   `UsersService.isSharingBlocked`, not the user's row, whether the owner may share.
+
+## Counts of the site
+
+- `src/site-counts` holds totals by day (UTC): visits by source and openings of the sign-up form. The privacy policy says
+  exactly this: no row, column or log may tell about a visitor, a resume or a page. A new event or source goes into the
+  lists of `site-events.ts`, which also bound the rows of a day, and into the policy when it tells something new.
+- The browser decides what a visit is and names its source (`@repo/api-client/site-counts`), so that no address of
+  a page or of a referrer is sent. Pages are kept by caches: a count on the server would miss them.
+- Visits are not people: nothing recognizes who comes again. Say so wherever the numbers are shown.
 
 ## Printing
 
@@ -150,8 +159,8 @@ The rules and their reasons are in `docs/roadmap/requests-to-a-language-model.md
 - Every paid use of a model spends `aiActions`, `aiAttempts` and a cap of the whole service (`SERVICE_TAILORINGS`), in the
   transaction that adds the job. `TAILOR_TIMEOUT_MS` must stay below `LEASE_SECONDS` of `TailorQueue` and
   `stop_grace_period` of `deploy/docker-compose.yml`.
-- Tailoring needs `TAILORING_ENABLED=true` besides the key. It stays unset in production until the privacy policy names it;
-  staging has it on. The workplace follows `enabled` of the status, never a value of its build.
+- Tailoring needs `TAILORING_ENABLED=true` besides the key. Staging has it on; production gets it at the release (item 27
+  of `docs/roadmap.md`). The workplace follows `enabled` of the status, never a value of its build.
 
 ## DTOs and Swagger
 

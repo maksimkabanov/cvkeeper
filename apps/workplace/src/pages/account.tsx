@@ -13,7 +13,7 @@ import {
 import { notifications } from "@mantine/notifications";
 import { LogOut } from "lucide-react";
 import { AuthService } from "@repo/api-client";
-import { LanguageSelector } from "@repo/ui/components/language-selector";
+import { LanguagePicker } from "../components/language-picker";
 import { Modal } from "../features/windows/windows";
 import { useAuth } from "../components/auth-guard";
 import { useSignOut } from "../components/use-sign-out";
@@ -85,7 +85,7 @@ export function AccountPage() {
         <Stack gap="sm" align="flex-start">
           <Title order={2} size="h4">{tr("account.language.title")}</Title>
           <Text size="sm">{tr("account.language.description")}</Text>
-          <LanguageSelector label={tr("account.language.title")} />
+          <LanguagePicker />
         </Stack>
       </Paper>
 

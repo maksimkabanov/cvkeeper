@@ -150,6 +150,13 @@ exports.Prisma.AccountPlansScalarFieldEnum = {
   version: 'version'
 };
 
+exports.Prisma.SiteCountScalarFieldEnum = {
+  day: 'day',
+  event: 'event',
+  source: 'source',
+  count: 'count'
+};
+
 exports.Prisma.ProfileDataScalarFieldEnum = {
   id: 'id',
   title: 'title',
@@ -259,6 +266,7 @@ exports.Prisma.ModelName = {
   UserPreferences: 'UserPreferences',
   UsageCounter: 'UsageCounter',
   AccountPlans: 'AccountPlans',
+  SiteCount: 'SiteCount',
   ProfileData: 'ProfileData',
   ResumeLink: 'ResumeLink',
   PageTicket: 'PageTicket',

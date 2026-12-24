@@ -47,6 +47,11 @@ holds only what is easy to break without noticing; how a feature works is in the
 - A new preference is a part of `Preferences` and of the api's `UpdatePreferencesDto`. Check what is read back value by
   value (`parsePrintChoice`): the renderer and the api reject unknown ones.
 
+## Audiences
+
+- Code only for companies lives in `features/company`, later perhaps recruiters in `features/recruiting`; what they share
+  stays outside of both. They do not import each other: ESLint checks it (`AUDIENCES` of `eslint.config.js`).
+
 ## Errors
 
 - Errors of rendering reach `onCaughtError` / `onUncaughtError` of the root (`main.tsx`), the rest the `window`
@@ -72,6 +77,11 @@ holds only what is easy to break without noticing; how a feature works is in the
 ## Languages, icons and link previews
 
 - `linkPreview` of `src/locales/*.json` equals `meta.home` of `apps/web/locales/*.json`: change both together.
+- One dictionary is downloaded at a time (`src/locales/load-dictionary.ts`): import `src/locales/*.json` statically only in
+  specs and the Vite config, or everyone gets it with the main file. `setLocale` loads the texts, then changes the
+  language, so it is a promise that may fail or take long: `chooseLanguage` keeps a choice before that, `LanguagePicker`
+  offers another try without a reload (it would lose what is typed into the form), and `StartFailedPage`, with texts of its
+  own (`start-failed.json`), does when the app opens.
 - A new language also needs an entry in `PAGES` of `localized-pages.ts` and in the `map` of `nginx.conf`.
 - Addresses of the app name no language, so a shared link opens in the language of its reader: that of the account, and
   before the sign-in that of the site's link, then of the browser (`src/language.ts`). The site links to
@@ -177,10 +187,17 @@ holds only what is easy to break without noticing; how a feature works is in the
 
 ## Editing on the page
 
-The mode "Page" of the profile editor (`features/page-editor`, `?view=page`), item 28 of `docs/roadmap.md`.
+The mode "Page" of the profile editor (`features/page-editor`, `?view=page`).
 
+- No typing into the page itself (`contenteditable`): much of what it shows is computed (dates, durations, a language
+  with its level), and a paragraph may be split between two pages.
+- Sections are moved in the settings of the template (`sectionOrder`), not by dragging them on the page.
 - The page says once, when laid out, where its elements are and what they show (`marks`); pointing and clicking are worked
   out in `EditOverlay`, over the iframe. Put no controls into the page: they would move its page breaks.
+- A line of the page is about 8px high on a phone, so a finger gets what is nearest to it (`markNear`), a mouse only what
+  it is on (`markAt`).
+- The keyboard and screen readers have a button over every entry (`EntryStops`), which the mouse goes through. The form it
+  opens keeps Tab inside and gives the focus back to its entry. What a new action on the page does must be in that form too.
 - The page is not trusted: `targetOf` turns a mark into fields the editor knows, or into nothing.
 - Send the document **as it is**, never through `cleanResume`: the paths count blank items of a list too.
 - The page may be a moment older than the document: `samePlace` refuses a click whose lists have changed or

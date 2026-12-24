@@ -17,7 +17,9 @@ These rules cover the Dockerfiles, the compose files in the root and `deploy/`.
 - Production deploys are rolling (`deploy/deployer.sh`, see `deploy/README.md`): the new container starts next to the
   old one and the old one stops once the new one is healthy. So every app service has a healthcheck in
   `deploy/docker-compose.yml` (a new service needs one too), and a migration must work with the previous release's
-  code: add in one release, drop in a later one. A release is a promotion of `main` to the branch `production`, not a
+  code: add in one release, drop in a later one. A NestJS service has `init: true`: Nest ends the process with a signal
+  to itself, which does nothing to PID 1. If it finishes work on SIGTERM for longer than Docker's 10 seconds, it also
+  has a `stop_grace_period`. A release is a promotion of `main` to the branch `production`, not a
   merge: before a PR drops a column, check that `origin/production` has the code that does not use it.
 - Never run, or tell the user to run, `docker compose up` on the production server: it recreates the database and may
   start an old image (`deploy/README.md`, Day to day). An edit of `deploy/.env` is applied by the deployer. The default

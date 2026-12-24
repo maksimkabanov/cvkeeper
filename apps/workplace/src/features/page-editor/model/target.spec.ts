@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { JsonResume } from "../../profile-data/model/types";
-import { samePlace, targetOf } from "./target";
+import { entriesOf, samePlace, targetOf } from "./target";
 
 const content = {
   basics: { name: "Jane", profiles: [{ network: "GitHub" }] },
@@ -92,5 +92,39 @@ describe("samePlace after a move", () => {
 
   it("takes one that was only changed", () => {
     expect(samePlace({ work: [a, b] }, { work: [{ name: "A2" }, b] }, ["work", 0])).toBe(true);
+  });
+});
+
+describe("entriesOf", () => {
+  const mark = (path: string, top: number, ...fields: string[]) => ({ path, fields, left: 0, top, width: 100, height: 10 });
+
+  it("gives every entry once, in the order of the page, without sections and unknown paths", () => {
+    const marks = [
+      mark("basics", 0),
+      mark("basics", 1, "name"),
+      mark("basics.location", 2, "city"),
+      mark("basics.profiles[0]", 3),
+      mark("skills", 10),
+      mark("skills[0]", 11),
+      mark("skills[0].keywords[0]", 12),
+      mark("work", 20),
+      mark("work[0]", 21),
+      mark("projects[1]", 25),
+      // Goes on on the next page
+      mark("work[0]", 30),
+      mark("work[7]", 40),
+      mark("nonsense[0]", 50),
+    ];
+    expect(entriesOf(marks, content).map(({ path, top, fields }) => [path, top, fields])).toEqual([
+      ["basics", 0, []],
+      ["basics.profiles[0]", 3, []],
+      ["skills[0]", 11, []],
+      ["work[0]", 21, []],
+      ["projects[1]", 25, []],
+    ]);
+  });
+
+  it("knows an entry of which only a field is marked", () => {
+    expect(entriesOf([mark("skills[0]", 5, "name")], content)).toEqual([mark("skills[0]", 5)]);
   });
 });

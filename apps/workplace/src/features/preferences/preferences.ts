@@ -45,7 +45,7 @@ let saving: Promise<void> = Promise.resolve();
 let session = 0;
 
 /** The promise, or `undefined` when it fails or takes longer than `ms`. */
-async function within<T>(promise: Promise<T>, ms: number): Promise<T | undefined> {
+export async function within<T>(promise: Promise<T>, ms: number): Promise<T | undefined> {
   let limit: ReturnType<typeof setTimeout> | undefined;
   const late = new Promise<undefined>((resolve) => {
     limit = setTimeout(() => resolve(undefined), ms);

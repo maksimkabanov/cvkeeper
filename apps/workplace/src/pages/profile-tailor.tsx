@@ -20,7 +20,15 @@ import { openLinksOf } from "../features/resume-links/api";
 import { useResumeLinks } from "../features/resume-links/links-context";
 import { Suggestions } from "../features/tailoring/components/suggestions";
 import { VacancyForm, type Asked } from "../features/tailoring/components/vacancy-form";
-import { applyEdits, projectOf, type Decision, type Decisions, type Tailoring } from "../features/tailoring/model/edits";
+import {
+  applyEdits,
+  hasOpenDraft,
+  projectOf,
+  type Decision,
+  type Decisions,
+  type Drafts,
+  type Tailoring,
+} from "../features/tailoring/model/edits";
 import {
   jobProblemOf,
   limitProblemOf,
@@ -54,6 +62,7 @@ function ProfileTailor({ id }: { id: string }) {
   /** The edits with the job they are of. */
   const [ready, setReady] = useState<{ jobId: string; tailoring: Tailoring }>();
   const [decisions, setDecisions] = useState<Decisions>({});
+  const [drafts, setDrafts] = useState<Drafts>({});
   const [asked, setAsked] = useState(NOTHING_ASKED);
   /** The form is open over edits that are there. */
   const [askingAgain, setAskingAgain] = useState(false);
@@ -122,8 +131,10 @@ function ProfileTailor({ id }: { id: string }) {
       ? applyEdits(profile.content as JsonResume, tailoring.edits, decisions, changed)
       : undefined;
   const count = applied?.count ?? 0;
+  const typing =
+    profile && tailoring ? hasOpenDraft(profile.content as JsonResume, tailoring.edits, drafts, changed) : false;
 
-  useUnsavedChanges(!active && (Object.keys(decisions).length > 0 || asked.vacancy.trim() !== ""));
+  useUnsavedChanges(!active && (Object.keys(decisions).length > 0 || typing || asked.vacancy.trim() !== ""));
 
   const problemText = ({ key, availableAt }: TailoringProblem) =>
     tr(`tailor.problems.${key}`, {
@@ -148,6 +159,7 @@ function ProfileTailor({ id }: { id: string }) {
         }),
       );
       setDecisions({});
+      setDrafts({});
       setAskingAgain(false);
     } catch (error) {
       setProblem(tailoringProblemOf(error));
@@ -161,6 +173,7 @@ function ProfileTailor({ id }: { id: string }) {
   const openEditor = (profileId: string) => {
     flushSync(() => {
       setDecisions({});
+      setDrafts({});
       setAsked(NOTHING_ASKED);
     });
     navigate(`/profiles/${profileId}`);
@@ -254,6 +267,14 @@ function ProfileTailor({ id }: { id: string }) {
       return next;
     });
 
+  const type = (index: number, draft?: string) =>
+    setDrafts((current) => {
+      const next = { ...current };
+      if (draft === undefined) delete next[index];
+      else next[index] = draft;
+      return next;
+    });
+
   const step = () => {
     if (loadError) {
       return (
@@ -303,6 +324,8 @@ function ProfileTailor({ id }: { id: string }) {
             changed={changed}
             decisions={decisions}
             onDecide={decide}
+            drafts={drafts}
+            onDraft={type}
             disabled={busy !== undefined}
             action={
               <Button size="sm" variant="default" onClick={() => setAskingAgain(true)}>
@@ -311,20 +334,22 @@ function ProfileTailor({ id }: { id: string }) {
             }
           />
           {tailoring.edits.length > 0 && (
-            <div className="sticky bottom-0 border-t border-border/60 bg-background py-3 pr-14">
+            <div className="sticky bottom-0 border-t border-border/60 bg-background py-3 pr-12">
               <Group justify="space-between" gap="sm">
                 <Text size="sm" c="dimmed" role="status">
-                  {tr("tailor.chosen", { count, total: tailoring.edits.length })}
+                  {typing ? tr("tailor.finishFirst") : tr("tailor.chosen", { count, total: tailoring.edits.length })}
                 </Text>
-                <Group gap="sm">
-                  <Button onClick={() => void saveCopy()} disabled={count === 0 || busy !== undefined}>
+                {/* Narrow enough for one line on a phone */}
+                <Group gap="xs">
+                  <Button px="sm" onClick={() => void saveCopy()} disabled={count === 0 || typing || busy !== undefined}>
                     {tr("tailor.saveCopy")}
                   </Button>
                   <Button
+                    px="sm"
                     variant="default"
                     onClick={() => void onSaveOver()}
                     loading={busy === "save"}
-                    disabled={count === 0}
+                    disabled={count === 0 || typing}
                   >
                     {tr("tailor.saveOver")}
                   </Button>
@@ -335,13 +360,14 @@ function ProfileTailor({ id }: { id: string }) {
         </>
       );
     }
-    const shown = problem ?? (job?.status === "FAILED" ? jobProblemOf(job) : undefined);
+    const failure = !problem && job?.status === "FAILED" ? jobProblemOf(job) : undefined;
     return (
       <VacancyForm
         value={asked}
         onChange={setAsked}
         status={status}
-        problem={shown && problemText(shown)}
+        failure={failure && problemText(failure)}
+        problem={problem && problemText(problem)}
         refusal={status.refusal && problemText(limitProblemOf(status.refusal))}
         sending={busy === "send"}
         onSend={() => void send()}

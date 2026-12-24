@@ -10,9 +10,8 @@ import { TailoringController } from './tailoring.controller';
 import { TailoringService } from './tailoring.service';
 
 /**
- * Needs `TAILORING_ENABLED` besides the key, which reading files uses too: off in
- * production until the privacy policy names this use of the model (item 27 of
- * docs/roadmap.md).
+ * Needs `TAILORING_ENABLED` besides the key, which reading files uses too, so it
+ * is released apart from them (item 27 of docs/roadmap.md).
  */
 export function createResumeTailor(env: NodeJS.ProcessEnv): ResumeTailor {
   const apiKey = env.ANTHROPIC_API_KEY;

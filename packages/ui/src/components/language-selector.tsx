@@ -18,10 +18,11 @@ const localeLabels: Record<Locale, string> = {
 
 type LanguageSelectorProps = {
   label?: string;
+  onSelect: (locale: Locale) => void;
 };
 
-export function LanguageSelector({ label }: LanguageSelectorProps) {
-  const { locale: activeLocale, setLocale } = useTranslation();
+export function LanguageSelector({ label, onSelect }: LanguageSelectorProps) {
+  const { locale: activeLocale } = useTranslation();
 
   return (
     <DropdownMenu>
@@ -42,7 +43,7 @@ export function LanguageSelector({ label }: LanguageSelectorProps) {
               key={loc}
               // Not disabled: a language that was only guessed becomes a choice with a click
               aria-current={isCurrent ? "true" : undefined}
-              onClick={() => setLocale(loc)}
+              onClick={() => onSelect(loc)}
               className={`flex w-full px-2 py-1.5 cursor-pointer text-sm ${
                 isCurrent ? "font-bold text-primary" : ""
               }`}

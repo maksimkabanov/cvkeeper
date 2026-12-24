@@ -12,7 +12,7 @@ import { WorkplaceRoutes } from "./routes";
 const render = (address: string, routes: ReactElement) =>
   renderToString(
     <MantineProvider>
-      <I18nProvider resources={{ en, es: en, fr: en, pt: en, ru: en }} initialLocale="en">
+      <I18nProvider initialDictionary={en} loadDictionary={async () => en} initialLocale="en">
         <MemoryRouter initialEntries={[address]}>{routes}</MemoryRouter>
       </I18nProvider>
     </MantineProvider>,

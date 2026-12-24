@@ -10,7 +10,7 @@ import { FoldedTemplatePicker } from "./template-picker";
 
 const render = (element: ReactElement) =>
   renderToString(
-    <I18nProvider initialLocale="en" resources={{ en, es: en, fr: en, pt: en, ru: en }}>
+    <I18nProvider initialLocale="en" initialDictionary={en} loadDictionary={async () => en}>
       <MantineProvider>{element}</MantineProvider>
     </I18nProvider>,
   );

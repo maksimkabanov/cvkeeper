@@ -1,6 +1,7 @@
 import { LanguageBar } from "../../../components/language-bar";
 import { SiteFooter } from "../../../components/site-footer";
 import { SiteHeader } from "../../../components/site-header";
+import { VisitCount } from "../../../components/visit-count";
 import { getTranslations } from "../../../lib/i18n";
 import { localeOf, type LocaleParams } from "../../../lib/site";
 
@@ -27,6 +28,7 @@ export default async function SiteLayout({ children, params }: Props) {
         {children}
       </main>
       <SiteFooter locale={locale} />
+      <VisitCount />
     </>
   );
 }

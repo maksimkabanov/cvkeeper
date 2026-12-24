@@ -11,6 +11,7 @@ import { flushSync } from "react-dom";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { AuthService } from "@repo/api-client";
 import { onSessionLost } from "@repo/api-client/refresh-on-unauthorized";
+import { countSignUpForm } from "@repo/api-client/site-counts";
 import {
   AuthCard,
   type AuthPage,
@@ -18,7 +19,6 @@ import {
   type AuthSubmitResult,
   type ResetPasswordData,
 } from "@repo/ui/components/auth-card";
-import { LanguageSelector } from "@repo/ui/components/language-selector";
 import { useTranslation, type Locale } from "@repo/i18n";
 import {
   SignupCaptcha,
@@ -40,13 +40,16 @@ import {
   flushPreferences,
   forgetPreferences,
   loadPreferences,
+  LOAD_TIMEOUT_MS,
   preferenceOf,
+  within,
 } from "../features/preferences/preferences";
 import { loadAccount, type Account } from "../features/account/load-account";
 import { hasUnsaved } from "../features/unsaved/ask-to-leave";
 import { usePageTitle } from "../features/page-title/use-page-title";
 import { format } from "../features/profile-data/i18n";
 import { homeAddress } from "../language";
+import { LanguagePicker } from "./language-picker";
 import { SessionLostDialog, type AuthHandlers } from "./session-lost-dialog";
 
 type AuthContextValue = {
@@ -126,7 +129,9 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
   const applyPreferences = useCallback(async (formLanguage?: Locale) => {
     await loadPreferences(formLanguage);
     const language = preferenceOf("language");
-    if (language) setLocale(language);
+    // Its texts first, or the pages would open in another language. When they are late or do not load, the pages open
+    // without them, and change to it once they come
+    if (language) await within(setLocale(language), LOAD_TIMEOUT_MS);
   }, [setLocale]);
 
   // Check the current session on load. The preferences are asked for at the same
@@ -383,6 +388,11 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
     if (toResume) window.location.replace(sharedResume);
   }, [toResume, sharedResume]);
 
+  const showsSignUp = session === "signedOut" && authPage === "register";
+  useEffect(() => {
+    if (showsSignUp) countSignUpForm();
+  }, [showsSignUp]);
+
   // Spinner while the session is being checked, or the resume opens
   if (session === "checking" || toResume) {
     return (
@@ -407,7 +417,7 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
       <div className="flex min-h-screen flex-col items-center gap-4 bg-muted/30 p-4">
         <AuthPageTitle page={page} />
         <div className="self-end">
-          <LanguageSelector label={t("account.language.title")} />
+          <LanguagePicker />
         </div>
         <main className="my-auto flex w-full justify-center">
           <AuthCard
