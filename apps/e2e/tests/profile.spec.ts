@@ -40,3 +40,35 @@ test("a profile is made, saved and downloaded as a PDF", async ({ page }) => {
   expect(pdf.subarray(0, 5).toString()).toBe("%PDF-");
   expect(pdf.length).toBeGreaterThan(1000);
 });
+
+test("a refused save leads to the field to fix on a phone, through two folded cards", async ({ page }) => {
+  await signUp(page, newAccount());
+  // Lists of four start folded: the jobs, and the projects in one of them
+  const work = Array.from({ length: 4 }, (_, index) => ({ id: `w${index}`, name: `Company ${index}` }));
+  const projects = work.map((_, index) => ({ name: `Project ${index}`, workId: "w3" }));
+  const made = await page.request.post("/api/profile-data", {
+    data: { title: "Analyst", content: { work, projects } },
+  });
+  expect(made.status()).toBe(201);
+  const { id } = (await made.json()) as { id: string };
+
+  await page.setViewportSize({ width: 375, height: 667 });
+  await page.goto(`/workplace/profiles/${id}?section=work`);
+  const job = page.getByRole("button", { name: "Company 3" });
+  const project = page.getByRole("button", { name: "Project 3" });
+  // The one of the project: it comes after that of the job
+  const address = page.getByLabel("Website").last();
+  await job.click();
+  await project.click();
+  await address.fill("not a link");
+  await project.click();
+  await expect(project).toHaveAttribute("aria-expanded", "false");
+  await job.click();
+  await expect(project).toBeHidden();
+
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(address).toBeFocused();
+  await expect(address).toHaveValue("not a link");
+  await expect(address).toBeInViewport();
+  await expect(page.getByText("Enter a full link starting with")).toBeInViewport();
+});
