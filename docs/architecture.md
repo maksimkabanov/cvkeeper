@@ -91,6 +91,11 @@ minutes, and its PDF in the database for up to a week. Readers beyond that wait 
 price is that an edit reaches everyone who has the link, hence a question before saving, and that an owner who keeps
 changing a resume runs into 20 new PDFs a day for its readers.
 
+**The preview of a link shows whose resume it is.** A link in a chat is opened more often when it says who it is about, so
+messengers get a title, a text and a picture drawn by `renderer`. They keep what they got and pass it on, so only a link
+open to anyone has such a preview, and contacts are never in it. The price is that the page of a link is no longer built
+ahead: the server of `web` asks `api` for the texts on every request.
+
 **Resumes are one JSONB document.** A profile is always read and saved whole, and JSON Resume is an existing standard,
 so a table per section would add joins and no benefit. The API validates every field against the schema, and lists read
 only their summary fields in SQL, so large documents and photos stay in the database. The price is that a search by
@@ -117,7 +122,7 @@ own that a user may belong to, added when the first company needs it (see the [r
 - Sign-in, codes and mail are rate-limited, and the time of a sign-in or password reset answer does not tell whether the
   account exists.
 - Every route of `renderer` but its font files needs an access token, like those of `api`, or the key of `api`: it is not
-  a free rendering service for anyone. The routes for the PDF and the page of a shared resume take only the key, and the
+  a free rendering service for anyone. The routes for the PDF, the page and the picture of a shared resume take only the key, and the
   gateway closes them: `api` first counts the PDF against the user's limit and checks who may see the resume.
 - The preview runs in a sandboxed iframe with an opaque origin. The printed page cannot reach the network, so resume
   data cannot make the server request a URL.

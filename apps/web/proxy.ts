@@ -1,12 +1,13 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { acceptedLanguages, isLocale, preferredLocale } from "@repo/i18n";
+import { SHARED_CODE_HEADER } from "./lib/shared-preview";
 
 /** Held the chosen language until December 2026, for a year. Nothing reads it: remove this once it has expired everywhere. */
 const OLD_LANGUAGE_COOKIE = "LANGUAGE";
 
 /** The address of a shared resume, `/r/<code>`. */
-const SHARED_RESUME = /^\/r\/[^/]+\/?$/;
+const SHARED_RESUME = /^\/r\/([^/]+)\/?$/;
 
 /**
  * Shows a page whose address names no language in the one of the visitor's browser; the address stays as it is. Nothing
@@ -31,10 +32,14 @@ function answer(request: NextRequest): NextResponse {
     acceptedLanguages(request.headers.get("accept-language")),
   );
   const url = request.nextUrl.clone();
-  if (SHARED_RESUME.test(pathname)) {
-    // One page for all links; it reads the code from the address, which stays
+  const code = SHARED_RESUME.exec(pathname)?.[1];
+  if (code) {
+    // One page for all links: the browser reads the code from the address, which stays, the link preview from the header
+    const forwarded = new Headers(request.headers);
+    forwarded.set(SHARED_CODE_HEADER, code);
     url.pathname = `/${locale}/r`;
     return NextResponse.rewrite(url, {
+      request: { headers: forwarded },
       headers: {
         "Cache-Control": "private, no-cache, no-transform",
         // Not in `robots.txt`: a crawler kept out would never see this and could still list the address
