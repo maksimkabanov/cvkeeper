@@ -1,7 +1,7 @@
 import {
   Injectable,
+  OnApplicationShutdown,
   OnModuleInit,
-  OnModuleDestroy,
   Logger,
 } from '@nestjs/common';
 import { PrismaClient } from './generated/client';
@@ -11,7 +11,7 @@ import { Pool } from 'pg';
 @Injectable()
 export class PrismaService
   extends PrismaClient
-  implements OnModuleInit, OnModuleDestroy
+  implements OnModuleInit, OnApplicationShutdown
 {
   private readonly logger = new Logger(PrismaService.name);
 
@@ -20,7 +20,12 @@ export class PrismaService
     // placeholder URL that is never connected to (see onModuleInit).
     const connectionString =
       process.env.DATABASE_URL || 'postgresql://noop:noop@localhost:5432/noop';
-    super({ adapter: new PrismaPg(new Pool({ connectionString })) });
+    super({
+      adapter: new PrismaPg(new Pool({ connectionString }), {
+        // Or disconnecting leaves the connections of the pool open
+        disposeExternalPool: true,
+      }),
+    });
   }
 
   async onModuleInit() {
@@ -38,7 +43,8 @@ export class PrismaService
     }
   }
 
-  async onModuleDestroy() {
+  /** Last: `onModuleDestroy` runs while requests are still open. */
+  async onApplicationShutdown() {
     if (process.env.DATABASE_URL) {
       await this.$disconnect();
     }
