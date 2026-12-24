@@ -69,6 +69,14 @@ export class ResumeLinksService {
     ): CancelablePromise<{
         id: string;
         /**
+         * false for a link another manager of the company made
+         */
+        mine: boolean;
+        /**
+         * false when whoever made it is stopped from sharing: it opens for nobody
+         */
+        opens: boolean;
+        /**
          * The secret part of the address of the page
          */
         code: string;
@@ -130,17 +138,26 @@ export class ResumeLinksService {
     }
     /**
      * List links of the user, the latest change first
-     * @param limit Most items to return
+     * A manager of a company gets, changes and closes those of all its profiles.
      * @param cursor `nextCursor` of the previous page; omit for the first page
+     * @param limit Most items to return
      * @returns any
      * @throws ApiError
      */
     public static resumeLinksControllerFindPage(
-        limit: number = 50,
         cursor?: string,
+        limit: number = 50,
     ): CancelablePromise<{
         items: Array<{
             id: string;
+            /**
+             * false for a link another manager of the company made
+             */
+            mine: boolean;
+            /**
+             * false when whoever made it is stopped from sharing: it opens for nobody
+             */
+            opens: boolean;
             /**
              * The secret part of the address of the page
              */
@@ -195,7 +212,7 @@ export class ResumeLinksService {
          */
         nextCursor: string | null;
         /**
-         * Whether the user is stopped from sharing: the links open for nobody
+         * Whether the user is stopped from sharing: the links they made open for nobody
          */
         blocked: boolean;
     }> {
@@ -203,8 +220,8 @@ export class ResumeLinksService {
             method: 'GET',
             url: '/api/resume-links',
             query: {
-                'limit': limit,
                 'cursor': cursor,
+                'limit': limit,
             },
             errors: {
                 400: `Invalid limit or cursor`,
@@ -260,6 +277,14 @@ export class ResumeLinksService {
              */
             hidden?: Array<'phone' | 'email' | 'photo' | 'references'>;
             /**
+             * Adds these to the hidden parts, whatever they are now
+             */
+            hide?: Array<'phone' | 'email' | 'photo' | 'references'>;
+            /**
+             * Takes these out of the hidden parts, whatever they are now
+             */
+            show?: Array<'phone' | 'email' | 'photo' | 'references'>;
+            /**
              * Readers get nothing that names the person. Only for a profile of a company
              */
             anonymous?: boolean;
@@ -270,6 +295,14 @@ export class ResumeLinksService {
         },
     ): CancelablePromise<{
         id: string;
+        /**
+         * false for a link another manager of the company made
+         */
+        mine: boolean;
+        /**
+         * false when whoever made it is stopped from sharing: it opens for nobody
+         */
+        opens: boolean;
         /**
          * The secret part of the address of the page
          */
@@ -329,6 +362,7 @@ export class ResumeLinksService {
             mediaType: 'application/json',
             errors: {
                 400: `Invalid body or template`,
+                403: `The user is stopped from sharing (\`SHARING_BLOCKED\`), and a colleague made the link`,
                 404: `Link not found`,
             },
         });
