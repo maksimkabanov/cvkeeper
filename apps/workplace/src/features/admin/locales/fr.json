@@ -1,6 +1,35 @@
 {
   "admin": {
     "menu": "Administration",
+    "steps": {
+      "title": "Étapes des nouveaux utilisateurs",
+      "visitsNote": "Les visites ne sont pas des personnes : qui vient deux fois compte deux fois. Les jours sont en UTC, et « — » signifie non compté ou trop tôt pour le savoir.",
+      "accountsNote": "À partir des comptes, une ligne suit ceux créés pendant cette période, avec leur part. Seul compte ce qui est encore conservé : un profil supprimé ne compte pas, et les retours des anciennes lignes peuvent baisser, car les sessions terminées sont supprimées.",
+      "byWeek": "Par semaine",
+      "byDay": "Par jour",
+      "period": "Période",
+      "day": "Jour",
+      "weekFrom": "Semaine du",
+      "loadFailed": "Impossible de charger les chiffres",
+      "columns": {
+        "visits": "Visites",
+        "signUpForms": "Formulaire d’inscription ouvert",
+        "accounts": "Comptes",
+        "confirmed": "E-mail confirmé",
+        "profiles": "A un profil",
+        "imports": "A importé un PDF",
+        "prints": "A créé un PDF",
+        "returned": "Revenu après une semaine"
+      },
+      "sourcesTitle": "D’où viennent les visites",
+      "noVisits": "Aucune visite comptée pour l’instant.",
+      "sources": {
+        "direct": "Inconnu (direct)",
+        "otherSearch": "Autres moteurs de recherche",
+        "ai": "Assistants IA",
+        "other": "Autres sites"
+      }
+    },
     "users": {
       "title": "Comptes",
       "total": "Comptes au total : {count}",

@@ -19,7 +19,7 @@ const render = (address: string, routes: ReactElement) =>
   );
 
 describe("WorkplaceRoutes", () => {
-  it.each(["/admin", "/admin/users", "/admin/plan-requests", "/admin/feedback"])(
+  it.each(["/admin", "/admin/users", "/admin/plan-requests", "/admin/feedback", "/admin/steps"])(
     "treats %s as an unknown address unless the user is an admin",
     (address) => {
       const unknown = render("/no-such-page", <WorkplaceRoutes isAdmin={false} />);
@@ -50,6 +50,7 @@ describe("AdminRoutes", () => {
   });
 
   it.each([
+    ["steps", adminTexts.admin.steps.title],
     ["users", adminTexts.admin.users.title],
     ["plan-requests", adminTexts.admin.planRequests.title],
     ["feedback", adminTexts.admin.feedback.title],
