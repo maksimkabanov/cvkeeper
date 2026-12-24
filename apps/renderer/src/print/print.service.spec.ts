@@ -24,7 +24,7 @@ describe('PrintService', () => {
     browser,
   );
 
-  afterAll(() => browser.onModuleDestroy());
+  afterAll(() => browser.onApplicationShutdown());
 
   it.each(TEMPLATE_IDS)(
     'prints the sample resume with "%s" on the pages of the preview',
@@ -104,5 +104,54 @@ describe('PrintService', () => {
     });
     expect(printed.fileName).toBe('Анна.pdf');
     expect(printed.pages).toBe(1);
+  });
+
+  it('lets the other print end in a Chromium that was given up', async () => {
+    const own = new PrintBrowser();
+    const printer = new PrintService(
+      new RenderService(new TemplateLibrary()),
+      own,
+    );
+    const slow = await own.get();
+    const other = printer.print({ templateId: 'simple', data: SAMPLE_RESUME });
+    while (slow.contexts().length === 0) {
+      await new Promise((resolve) => setTimeout(resolve, 1));
+    }
+    own.discard(own.get());
+
+    expect((await other).pages).toBeGreaterThan(1);
+    expect(await own.get()).not.toBe(slow);
+    await own.onApplicationShutdown();
+    expect(slow.isConnected()).toBe(false);
+  });
+
+  it('prints in a new Chromium when the running one hangs', async () => {
+    const hung = await browser.get();
+    const session = await hung.newBrowserCDPSession();
+    const { processInfo } = await session.send('SystemInfo.getProcessInfo');
+    const pid = processInfo.find(({ type }) => type === 'browser')!.id;
+    process.kill(pid, 'SIGSTOP');
+    try {
+      // Both places are taken, so a print after them needs one to be free again
+      const stuck = [1, 2].map(() => service.printHtml('<p>stuck</p>', 500));
+      for (const result of await Promise.allSettled(stuck)) {
+        expect(result).toMatchObject({
+          status: 'rejected',
+          reason: expect.any(ServiceUnavailableException) as unknown,
+        });
+      }
+      const printed = await service.print({
+        templateId: 'simple',
+        data: { basics: { name: 'Anna' } },
+      });
+      expect(printed.pages).toBe(1);
+      expect(await browser.get()).not.toBe(hung);
+    } finally {
+      process.kill(pid, 'SIGKILL');
+    }
+    // The end of the old one must not take the new one away
+    const current = await browser.get();
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    expect(await browser.get()).toBe(current);
   });
 });
