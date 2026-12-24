@@ -33,7 +33,7 @@ describe('shared page', () => {
   const browser = new PrintBrowser();
   const service = new RenderService(library);
 
-  afterAll(() => browser.onModuleDestroy());
+  afterAll(() => browser.onApplicationShutdown());
 
   async function open(
     html: string,
