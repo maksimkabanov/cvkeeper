@@ -1,4 +1,8 @@
-import { ForbiddenException, HttpStatus } from '@nestjs/common';
+import {
+  ForbiddenException,
+  HttpStatus,
+  ServiceUnavailableException,
+} from '@nestjs/common';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import type { PlanLimits } from './plans';
 
@@ -7,6 +11,8 @@ const METRICS = [
   'links',
   'parses',
   'parseAttempts',
+  'aiActions',
+  'aiAttempts',
   'prints',
   'sharedPrints',
 ] as const satisfies (keyof PlanLimits)[];
@@ -48,6 +54,36 @@ export class LimitReachedException extends ForbiddenException {
       metric,
       limit,
       ...(availableAt && { availableAt: availableAt.toISOString() }),
+    };
+    super(body);
+  }
+}
+
+/** Body of the 503 when the whole service has asked the model often enough for a day. */
+export class ServiceLimitReachedDto {
+  @ApiProperty({ example: HttpStatus.SERVICE_UNAVAILABLE })
+  statusCode: number;
+
+  @ApiProperty()
+  message: string;
+
+  @ApiProperty({ enum: ['SERVICE_LIMIT_REACHED'] })
+  code: 'SERVICE_LIMIT_REACHED';
+
+  @ApiProperty({
+    format: 'date-time',
+    description: 'When the next request is taken',
+  })
+  availableAt: string;
+}
+
+export class ServiceLimitReachedException extends ServiceUnavailableException {
+  constructor(availableAt: Date) {
+    const body: ServiceLimitReachedDto = {
+      statusCode: HttpStatus.SERVICE_UNAVAILABLE,
+      message: 'The service has done all it may today',
+      code: 'SERVICE_LIMIT_REACHED',
+      availableAt: availableAt.toISOString(),
     };
     super(body);
   }

@@ -1,5 +1,6 @@
 import { User } from './user';
 import { ResumeLink } from './resume_link';
+import { ProfileData } from './profile_data';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class JobRelations {
@@ -8,4 +9,7 @@ export class JobRelations {
 
   @ApiPropertyOptional({ type: () => ResumeLink })
   link?: ResumeLink;
+
+  @ApiPropertyOptional({ type: () => ProfileData })
+  profile?: ProfileData;
 }

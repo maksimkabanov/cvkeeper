@@ -35,7 +35,8 @@ describe('ParseWorker', () => {
   });
 
   afterEach(async () => {
-    await worker.onModuleDestroy();
+    worker.onModuleDestroy();
+    await worker.beforeApplicationShutdown();
     log.mockRestore();
   });
 
@@ -101,7 +102,8 @@ describe('ParseWorker', () => {
     expect(extractor.read).toHaveBeenCalledTimes(CONCURRENT_READS);
 
     let stopped = false;
-    const stop = worker.onModuleDestroy().then(() => {
+    worker.onModuleDestroy();
+    const stop = worker.beforeApplicationShutdown().then(() => {
       stopped = true;
     });
     await settle();

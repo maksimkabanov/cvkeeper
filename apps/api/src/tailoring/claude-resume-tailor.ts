@@ -91,6 +91,11 @@ export class ClaudeResumeTailor extends ResumeTailor {
     if (stop_reason !== 'end_turn')
       throw new Error(`The model stopped early: ${stop_reason}`);
     const text = content.find((block) => block.type === 'text')?.text ?? '';
-    return JSON.parse(text) as TailoringAnswer;
+    try {
+      return JSON.parse(text) as TailoringAnswer;
+    } catch {
+      // The error of the parser quotes the text, and errors are logged
+      throw new Error('The answer of the model is no JSON');
+    }
   }
 }
