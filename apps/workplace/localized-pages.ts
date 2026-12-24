@@ -60,9 +60,9 @@ function headOf(locale: PageLocale): string[] {
   ];
 }
 
-/** The built page in a language: its `lang` and its head. */
-export function localizePage(html: string, locale: PageLocale): string {
-  const head = headOf(locale)
+/** The built page in a language: its `lang` and its head. `dictionary` is the address of its texts, to load them at once. */
+export function localizePage(html: string, locale: PageLocale, dictionary?: string): string {
+  const head = [...headOf(locale), ...(dictionary ? [`<link rel="modulepreload" crossorigin href="${dictionary}" />`] : [])]
     .map((tag) => `    ${tag}\n`)
     .join("");
   return html
@@ -75,8 +75,12 @@ export function localizePage(html: string, locale: PageLocale): string {
  * `nginx.conf` picks the file by the address. The dev server knows only the English one.
  */
 export function localizedPages(): Plugin {
+  let base = "/";
   return {
     name: "localized-pages",
+    configResolved(config) {
+      base = config.base;
+    },
     enforce: "post",
     transformIndexHtml: {
       order: "post",
@@ -87,8 +91,16 @@ export function localizedPages(): Plugin {
       const page = bundle["index.html"];
       if (page?.type !== "asset") throw new Error("index.html was not built");
       const html = String(page.source);
+      const dictionaryOf = (locale: PageLocale) => {
+        const chunk = Object.values(bundle).find(
+          (file) => file.type === "chunk" && file.facadeModuleId?.endsWith(`/src/locales/${locale}.json`),
+        );
+        if (!chunk) throw new Error(`The texts of ${locale} are not a file of their own: import them only in load-dictionary.ts`);
+        return base + chunk.fileName;
+      };
       for (const locale of PAGE_LOCALES) {
-        const source = localizePage(html, locale);
+        // The English page is also that of every address without a language, so it cannot know the texts
+        const source = localizePage(html, locale, locale === "en" ? undefined : dictionaryOf(locale));
         if (locale === "en") page.source = source;
         else
           this.emitFile({ type: "asset", fileName: pageFile(locale), source });

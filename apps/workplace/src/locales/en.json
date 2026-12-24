@@ -663,7 +663,8 @@
     "tooManyAttempts": "Too many attempts. Please try again later.",
     "language": {
       "title": "Interface language",
-      "description": "The language of the app. The language of a resume is chosen when you print it."
+      "description": "The language of the app. The language of a resume is chosen when you print it.",
+      "loadFailed": "The language did not load. Check your connection and try again, or reload the page."
     },
     "sharing": {
       "title": "Shared resumes",

@@ -22,7 +22,6 @@ the numbers of item 20 every day. Then, in this order:
 | ---- | -------- |
 | [20. Product analytics](roadmap/20-product-analytics.md) | Without it nobody knows how many visitors leave before the sign-up |
 | [30. Trying it without an account](roadmap/30-trying-it-without-an-account.md) | If many visit and few sign up |
-| [18. Frontend modules and lazy loading](roadmap/18-frontend-modules-and-lazy-loading.md) | The app still loads about 310 KB (gzipped) before the sign-up form shows; the languages are next |
 | [15. Monitoring](roadmap/15-monitoring.md) | Readable errors of the workplace, errors of `web` |
 | [27. Tailoring to a vacancy](roadmap/27-tailoring-to-a-vacancy.md) | The next large feature, and what the paid plan promises |
 
@@ -50,7 +49,7 @@ Starts once individuals use the product and 2–3 outsourcing companies have con
 
 | Item | Depends on |
 | ---- | ---------- |
-| [6. Employees and company accounts](roadmap/06-employees-and-company-accounts.md) | 2, 18, 29 |
+| [6. Employees and company accounts](roadmap/06-employees-and-company-accounts.md) | 2, 29 |
 | [4. Job queue, file storage and Tasks screen](roadmap/04-job-queue-file-storage-and-tasks-screen.md) | 2, 6 |
 | [5. Printing through the queue](roadmap/05-printing-through-the-queue.md) | 4, 6 |
 | [21. Anonymized company resumes](roadmap/21-anonymized-company-resumes.md) | 6 |
@@ -83,7 +82,7 @@ Ideas without a number are under [Later ideas](#later-ideas).
 
 Individuals, companies and, perhaps later, recruiters share one `workplace` and one `api`, split into modules inside:
 the editor, templates, printing and sign-in are the same for all of them, and the server has no memory for more
-services. Item 18 prepares the frontend for it.
+services. The frontend is ready for it (`apps/workplace/AGENTS.md`, Audiences).
 
 - **An individual has no organization.** Their data belongs to the user. A company is an `Organization`, and a user is
   either an individual or belongs to exactly one (item 6), never both.

@@ -1,13 +1,16 @@
 "use client";
 
-import React, { createContext, useCallback, useContext, useState } from "react";
+import React, { createContext, useCallback, useContext, useMemo, useState } from "react";
 import { defaultLocale, getNestedTranslation, type Locale } from "./core";
+import { latestOnly } from "./latest-only";
 
-type TranslationDictionary = Record<string, any>;
+/** The texts of one language. */
+export type Dictionary = Record<string, unknown>;
 
 type I18nContextType = {
   locale: Locale;
-  setLocale: (locale: Locale) => void;
+  /** Loads the texts of a language, then changes to it. Rejects, still in the old one, when they do not load. */
+  setLocale: (locale: Locale) => Promise<void>;
   t: (key: string, fallback?: string) => string;
 };
 
@@ -16,39 +19,41 @@ const I18nContext = createContext<I18nContextType | null>(null);
 export function I18nProvider({
   children,
   initialLocale,
-  resources,
+  initialDictionary,
+  loadDictionary,
   onLocaleChange,
 }: {
   children: React.ReactNode;
   initialLocale: Locale;
-  resources: Record<Locale, TranslationDictionary>;
-  /** A person chose another language: the host remembers it. */
+  initialDictionary: Dictionary;
+  /** Loads one language, so that nobody downloads the others. The same function in every render. */
+  loadDictionary: (locale: Locale) => Promise<Dictionary>;
+  /** The language changes, with its texts loaded. */
   onLocaleChange?: (locale: Locale) => void;
 }) {
-  const [locale, setLocaleState] = useState(initialLocale);
+  const [{ locale, dictionary }, setShown] = useState({
+    locale: initialLocale,
+    dictionary: initialDictionary,
+  });
+  const loadLatest = useMemo(() => latestOnly(loadDictionary), [loadDictionary]);
 
   const setLocale = useCallback(
-    (newLocale: Locale) => {
+    async (newLocale: Locale) => {
+      const loaded = await loadLatest(newLocale);
+      if (!loaded) return;
       // First the host: what loads again for the new language must already be asked for in it
       onLocaleChange?.(newLocale);
-      setLocaleState(newLocale);
+      setShown({ locale: newLocale, dictionary: loaded });
     },
-    [onLocaleChange],
+    [loadLatest, onLocaleChange],
   );
 
   const t = useCallback(
     (key: string, fallback?: string): string => {
-      const activeDict = resources[locale] || {};
-      const value = getNestedTranslation(activeDict, key);
-      if (typeof value === "string") return value;
-
-      const fallbackDict = resources[defaultLocale] || {};
-      const fallbackValue = getNestedTranslation(fallbackDict, key);
-      if (typeof fallbackValue === "string") return fallbackValue;
-
-      return fallback || key;
+      const value = getNestedTranslation(dictionary, key);
+      return typeof value === "string" ? value : fallback || key;
     },
-    [locale, resources],
+    [dictionary],
   );
 
   return (
@@ -63,7 +68,7 @@ export function useTranslation() {
   if (!context) {
     return {
       locale: defaultLocale,
-      setLocale: () => {},
+      setLocale: () => Promise.resolve(),
       t: (key: string, fallback?: string) => fallback || key,
     };
   }
