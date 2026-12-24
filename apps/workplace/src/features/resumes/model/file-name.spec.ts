@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { pdfFileName, profilePdfName } from "./file-name";
+import { anonymousPdfName, pdfFileName, profilePdfName } from "./file-name";
 
 describe("pdfFileName", () => {
   it("names the file after the resume", () => {
@@ -29,6 +29,14 @@ describe("profilePdfName", () => {
       "Jane Doe - Engineer.pdf",
     );
     expect(nameOf({ basics: { name: "Jane Doe" } })).toBe("Jane Doe.pdf");
+  });
+
+  it("does not name the person of an anonymous resume by the title", () => {
+    expect(anonymousPdfName({ basics: { name: "J. D.", label: "Engineer" } })).toBe(
+      "J. D. - Engineer.pdf",
+    );
+    expect(anonymousPdfName({ basics: { name: "J. D." } })).toBe("J. D.pdf");
+    expect(anonymousPdfName({ basics: { name: "" } })).toBe("resume.pdf");
   });
 
   it("falls back to the title", () => {

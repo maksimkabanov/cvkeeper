@@ -55,6 +55,11 @@ holds only what is easy to break without noticing; how a feature works is in the
   interface may mention them. What only an owner is told (such as that deleting the account deletes the company) depends
   on its `role`.
 
+- Anonymous resumes (`use-anonymous-resume.ts`) are cut by the api only, the same for the pages, the PDF and readers of a link:
+  never cut one in the browser. Until the answer is there show nothing instead, and print only what is `latest`. Wherever
+  one is shown or shared, `CheckNames` tells the user to look for names left in the texts. Its file is named by
+  `anonymousPdfName`: the title of a profile may name the person.
+
 ## Errors
 
 - Errors of rendering reach `onCaughtError` / `onUncaughtError` of the root (`main.tsx`), the rest the `window`

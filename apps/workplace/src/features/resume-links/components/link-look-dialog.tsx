@@ -11,6 +11,8 @@ import {
   ModalTitle,
 } from "@mantine/core";
 import { ProfileDataService } from "@repo/api-client";
+import { CheckNames, ClientNames } from "../../company/client-names";
+import { useAnonymousResume } from "../../company/use-anonymous-resume";
 import { useProfileT } from "../../profile-data/i18n";
 import type { JsonResume } from "../../profile-data/model/types";
 import { LookPanes } from "../../resumes/components/look-panes";
@@ -18,7 +20,7 @@ import { ResumePreview } from "../../resumes/components/resume-preview";
 import { useLook } from "../../resumes/components/use-template-choice";
 import type { PrintChoice } from "../../resumes/model/print-choice";
 import { ModalRoot } from "../../windows/windows";
-import { withoutHidden, type HideablePart, type Look } from "../api";
+import { withoutHidden, type LinkOptions, type Look } from "../api";
 
 /** Above the window with the links, below the lists that open from fields (300). */
 const Z_INDEX = 270;
@@ -26,7 +28,7 @@ const DRAWER_Z_INDEX = 280;
 
 type Props = {
   profileId: string;
-  hidden: HideablePart[];
+  options: LinkOptions;
   /** What the choice starts from. */
   look: Look;
   onApply: (look: Look) => void;
@@ -48,13 +50,22 @@ export function LinkLookDialog({ opened, ...props }: Props & { opened: boolean }
   );
 }
 
-function LookForm({ profileId, hidden, look: initial, onApply, onClose }: Props) {
+function LookForm({ profileId, options, look: initial, onApply, onClose }: Props) {
   const { tr } = useProfileT();
   const [choice, setChoice] = useState<PrintChoice>(initial);
   const look = useLook(choice, setChoice);
   const { chosen } = look;
   const { content, failed, retry } = useSavedProfile(profileId);
-  const shown = content && withoutHidden(content, hidden);
+  const anonymizing = useAnonymousResume(
+    content,
+    options.anonymous ? { alias: options.alias } : undefined,
+    chosen?.shown.language,
+  );
+  const { resume } = anonymizing;
+  // The same request as for printing: the api cuts it as it does for readers
+  const shown = options.anonymous
+    ? resume
+    : content && { data: withoutHidden(content, options.hidden), brand: undefined };
 
   return (
     // See `LookPanes` for what scrolls
@@ -77,14 +88,31 @@ function LookForm({ profileId, hidden, look: initial, onApply, onClose }: Props)
           <ModalCloseButton aria-label={tr("share.close")} />
         </Group>
       </ModalHeader>
-      <LookPanes look={look} content={shown} drawerZIndex={DRAWER_Z_INDEX}>
+      <LookPanes
+        look={look}
+        content={shown && content}
+        drawerZIndex={DRAWER_Z_INDEX}
+        options={resume && <ClientNames names={resume.names} onSaved={anonymizing.again} />}
+      >
+        {options.anonymous && (
+          <div className="mb-4">
+            <CheckNames />
+          </div>
+        )}
         {chosen && shown ? (
           <ResumePreview
             {...chosen.request}
-            data={shown}
+            data={shown.data}
+            brand={shown.brand}
             title={tr("resumeEditor.previewTitle")}
             failedText={tr("resumeEditor.previewFailed")}
           />
+        ) : anonymizing.failed ? (
+          <Alert color="red" title={tr("company.anonymous.failed")}>
+            <Button size="xs" variant="light" color="red" onClick={anonymizing.again}>
+              {tr("lists.retry")}
+            </Button>
+          </Alert>
         ) : failed ? (
           <Alert color="red" title={tr("resumeEditor.profileFailed")}>
             <Button size="xs" variant="light" color="red" onClick={retry}>

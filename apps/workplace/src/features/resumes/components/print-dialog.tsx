@@ -1,6 +1,7 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import {
   ActionIcon,
+  Alert,
   Button,
   Center,
   Group,
@@ -10,13 +11,18 @@ import {
   ModalContent,
   ModalHeader,
   ModalTitle,
+  Stack,
 } from "@mantine/core";
 import { FileDown, Share2 } from "lucide-react";
+import { AnonymousFields } from "../../company/anonymous-fields";
+import { CheckNames, ClientNames } from "../../company/client-names";
+import { useAnonymousResume, type Anonymous } from "../../company/use-anonymous-resume";
+import { managesCompany, useCompany } from "../../company/use-company";
 import { ModalRoot } from "../../windows/windows";
 import { useProfileT } from "../../profile-data/i18n";
 import type { JsonResume } from "../../profile-data/model/types";
 import type { PrintRequest } from "../api";
-import { profilePdfName } from "../model/file-name";
+import { anonymousPdfName, profilePdfName } from "../model/file-name";
 import { LookPanes } from "./look-panes";
 import { PdfAllowance, PreviewHint } from "./pdf-allowance";
 import { ResumePreview } from "./resume-preview";
@@ -31,7 +37,8 @@ export type PrintSource = { title: string; content: JsonResume };
  * the pages as the renderer lays them out, over the whole screen. On narrow
  * screens the pages come first and the look is behind a button. Open while
  * `opened`; without a `source` yet it shows that the data is loading.
- * `onShare` leads from the chosen look to a link to the resume.
+ * `onShare` leads from the chosen look to a link to the resume, anonymous when the pages are.
+ * A manager of a company may print it without what names the person.
  * `picker` chooses what to print, above the template; `nothingToPrint` takes
  * the place of the form when there is no data at all.
  */
@@ -46,7 +53,7 @@ export function PrintDialog({
   opened: boolean;
   source: PrintSource | undefined;
   onClose: () => void;
-  onShare?: () => void;
+  onShare?: (anonymous?: Anonymous) => void;
   picker?: ReactNode;
   nothingToPrint?: ReactNode;
 }) {
@@ -72,7 +79,7 @@ function PrintForm({
   nothingToPrint,
 }: {
   source: PrintSource | undefined;
-  onShare: (() => void) | undefined;
+  onShare: ((anonymous?: Anonymous) => void) | undefined;
   picker: ReactNode;
   nothingToPrint: ReactNode;
 }) {
@@ -80,11 +87,23 @@ function PrintForm({
   const look = useTemplateChoice();
   const { chosen } = look;
   const { printing, allowance, download } = usePdfDownload();
+  const { status } = useCompany();
+  const [anonymous, setAnonymous] = useState<Anonymous>();
+  const {
+    resume,
+    latest,
+    failed: anonymizingFailed,
+    again,
+  } = useAnonymousResume(source?.content, anonymous, chosen?.shown.language);
+  // While it is made anonymous there is nothing to show, rather than the resume with the names
+  const shown = anonymous ? resume : source && { data: source.content, brand: undefined };
   const request: PrintRequest | undefined =
-    chosen && source ? { ...chosen.request, data: source.content } : undefined;
+    chosen && shown ? { ...chosen.request, data: shown.data, brand: shown.brand } : undefined;
+  const ready = request !== undefined && (!anonymous || latest);
 
   const downloadPdf = () => {
-    if (request && source) void download(profilePdfName(source), request);
+    if (!ready || !source) return;
+    void download(anonymous ? anonymousPdfName(request.data) : profilePdfName(source), request);
   };
 
   return (
@@ -101,8 +120,8 @@ function PrintForm({
               <Button
                 variant="default"
                 leftSection={<Share2 size={16} />}
-                onClick={onShare}
-                disabled={!request}
+                onClick={() => onShare(anonymous)}
+                disabled={!ready}
                 visibleFrom="sm"
               >
                 {tr("share.action")}
@@ -110,8 +129,8 @@ function PrintForm({
               <ActionIcon
                 variant="default"
                 size={36}
-                onClick={onShare}
-                disabled={!request}
+                onClick={() => onShare(anonymous)}
+                disabled={!ready}
                 aria-label={tr("share.action")}
                 hiddenFrom="sm"
               >
@@ -122,7 +141,7 @@ function PrintForm({
           <Button
             leftSection={<FileDown size={16} />}
             onClick={downloadPdf}
-            disabled={!request}
+            disabled={!ready}
             loading={printing}
           >
             {tr("resumeEditor.downloadPdf")}
@@ -134,22 +153,49 @@ function PrintForm({
       {nothingToPrint ? (
         <ModalBody className="flex-1 pt-4 lg:min-h-0">{nothingToPrint}</ModalBody>
       ) : (
-        <LookPanes look={look} content={source?.content} picker={picker}>
+        <LookPanes
+          look={look}
+          content={source?.content}
+          picker={picker}
+          options={
+            managesCompany(status) && (
+              <Stack gap="md">
+                <AnonymousFields value={anonymous} onChange={setAnonymous} />
+                {anonymous && resume && <ClientNames names={resume.names} onSaved={again} />}
+              </Stack>
+            )
+          }
+        >
+          {anonymous && anonymizingFailed && (
+            <Alert color="red" title={tr("company.anonymous.failed")} mb="md">
+              <Button size="xs" variant="light" color="red" onClick={again}>
+                {tr("lists.retry")}
+              </Button>
+            </Alert>
+          )}
           {request ? (
             <>
               <PreviewHint allowance={allowance} />
+              {anonymous && (
+                <div className="mb-4">
+                  <CheckNames />
+                </div>
+              )}
               <ResumePreview
                 templateId={request.templateId}
                 settings={request.settings ?? {}}
                 data={request.data}
+                brand={request.brand}
                 title={tr("resumeEditor.previewTitle")}
                 failedText={tr("resumeEditor.previewFailed")}
               />
             </>
           ) : (
-            <Center py="xl">
-              <Loader />
-            </Center>
+            !anonymizingFailed && (
+              <Center py="xl">
+                <Loader />
+              </Center>
+            )
           )}
         </LookPanes>
       )}

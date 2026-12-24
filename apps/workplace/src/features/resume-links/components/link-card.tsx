@@ -5,6 +5,7 @@ import { notifications } from "@mantine/notifications";
 import { Check, Copy, ExternalLink, Trash2 } from "lucide-react";
 import { ResumeLinksService } from "@repo/api-client";
 import { statusOf } from "../../profile-data/api";
+import { CheckNames } from "../../company/client-names";
 import { useProfileT } from "../../profile-data/i18n";
 import { linkAddress, type ResumeLink } from "../api";
 import { ChangeLookButton } from "./change-look-button";
@@ -13,12 +14,14 @@ import { LinkOptionsFields } from "./link-options";
 /** One link: its address, and its options, which are saved as they are changed. */
 export function LinkCard({
   link,
+  mayAnonymize,
   templateName,
   onChange,
   onDeleted,
   onStale,
 }: {
   link: ResumeLink;
+  mayAnonymize: boolean;
   templateName: string;
   onChange: (link: ResumeLink) => void;
   onDeleted: () => void;
@@ -78,7 +81,14 @@ export function LinkCard({
             {tr("share.open")}
           </Button>
         </Group>
-        <LinkOptionsFields value={link} disabled={busy} onChange={change} />
+        <LinkOptionsFields
+          value={link}
+          disabled={busy}
+          mayAnonymize={mayAnonymize}
+          whenLeft
+          onChange={change}
+        />
+        {link.anonymous && <CheckNames />}
         <Group justify="space-between" gap="sm">
           <Group gap="xs">
             <Text size="sm" c="dimmed">
@@ -86,7 +96,7 @@ export function LinkCard({
             </Text>
             <ChangeLookButton
               profileId={link.profileDataId}
-              hidden={link.hidden}
+              options={link}
               look={link}
               disabled={busy}
               onApply={change}

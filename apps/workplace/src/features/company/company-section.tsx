@@ -5,6 +5,7 @@ import { CompanyService } from "@repo/api-client";
 import { statusOf } from "../profile-data/api";
 import { useProfileT } from "../profile-data/i18n";
 import { Modal } from "../windows/windows";
+import { BrandForm } from "./brand-form";
 import type { Company, CompanyStatus } from "./use-company";
 
 type Props = {
@@ -40,6 +41,7 @@ export function CompanySection({ status, onChanged, onOutdated }: Props) {
             <Text size="sm">{tr(company.role ? "company.manager" : "company.member")}</Text>
           </>
         )}
+        {company?.role && <BrandForm companyName={company.name} />}
       </Stack>
       <Modal opened={creating} onClose={() => setCreating(false)} title={tr("company.createTitle")}>
         <CreateForm

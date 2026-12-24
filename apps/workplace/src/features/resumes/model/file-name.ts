@@ -11,8 +11,13 @@ export function profilePdfName({ title, content }: { title: string; content: obj
   return pdfFileName([basics?.name, basics?.label].filter(Boolean).join(" - ") || title);
 }
 
+/** The same for an anonymous resume: never the title, which may name the person. */
+export const anonymousPdfName = (content: object) => profilePdfName({ title: "", content });
+
 /** A file name for a downloaded resume: its title, else `resume`. */
 export function pdfFileName(title: string): string {
   const base = title.replace(UNSAFE, " ").replace(/\s+/g, " ").trim();
-  return `${base.slice(0, 100).replace(/\p{Cs}/gu, "").trim() || "resume"}.pdf`;
+  const short = base.slice(0, 100).replace(/\p{Cs}/gu, "");
+  // Initials end with a dot
+  return `${short.replace(/[\s.]+$/, "") || "resume"}.pdf`;
 }

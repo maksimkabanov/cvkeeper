@@ -10,7 +10,7 @@ export type Links = { items: ResumeLink[]; blocked: boolean };
 export type HideablePart = ResumeLink["hidden"][number];
 
 /** Who may open a link and what they do not get. */
-export type LinkOptions = Pick<ResumeLink, "access" | "hidden">;
+export type LinkOptions = Pick<ResumeLink, "access" | "hidden" | "anonymous" | "alias">;
 
 /** The template of a link and its settings. */
 export type Look = Pick<ResumeLink, "templateId" | "settings">;
