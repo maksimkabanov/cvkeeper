@@ -7,8 +7,8 @@ import type {
   PreviewRequestDto,
   RenderRequestDto,
 } from './dto/render-request.dto';
-import { resolveSettings } from './settings';
-import { buildView } from './view-model';
+import { type RenderSettings, resolveSettings } from './settings';
+import { buildView, type ResumeView } from './view-model';
 
 /**
  * The script that lays the page out, from `@repo/resume-paginator`. Kept in
@@ -50,10 +50,10 @@ const SHARED_HEAD = `<meta name="referrer" content="no-referrer">
 `;
 
 /** Keeps text from closing the element it is inlined into. */
-const inline = (content: string, tag: 'style' | 'script') =>
+export const inline = (content: string, tag: 'style' | 'script') =>
   content.replace(new RegExp(`</${tag}`, 'gi'), `<\\/${tag}`);
 
-const escapeHtml = (value: string) =>
+export const escapeHtml = (value: string) =>
   value
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
@@ -80,18 +80,34 @@ export class RenderService {
     return this.document(request, now, true).html;
   }
 
+  /**
+   * What the resume shows, for its card: as on its page, so a photo the look
+   * leaves out is not there. `changes` are settings of the card's own.
+   */
+  view(
+    request: RenderRequestDto,
+    changes: Partial<RenderSettings> = {},
+  ): ResumeView {
+    const { meta } = this.template(request.templateId);
+    const settings = resolveSettings(meta.settings, request.settings);
+    return buildView(request.data, { ...settings, ...changes });
+  }
+
+  private template(id: string) {
+    const template = this.library.get(id);
+    if (!template) {
+      throw new NotFoundException(`Template "${id}" does not exist`);
+    }
+    return template;
+  }
+
   /** The HTML document with the name of the person whose resume it is. */
   document(
     request: PreviewRequestDto,
     now: Date = new Date(),
     shared = false,
   ): { html: string; name: string } {
-    const template = this.library.get(request.templateId);
-    if (!template) {
-      throw new NotFoundException(
-        `Template "${request.templateId}" does not exist`,
-      );
-    }
+    const template = this.template(request.templateId);
     const settings = resolveSettings(template.meta.settings, request.settings);
     const view = buildView(request.data, settings, now, request.editable);
     const title = view.basics.name || template.locales[settings.language].name;

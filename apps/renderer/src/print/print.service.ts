@@ -13,8 +13,6 @@ const ACTIVE_PRINTS = 2;
 const WAITING_PRINTS = 16;
 /** Longest a print may take, from opening the page to the PDF. */
 export const PRINT_TIMEOUT_MS = 20_000;
-/** Closing a page takes milliseconds: a Chromium that needs longer hangs. */
-const CLOSE_TIMEOUT_MS = 5_000;
 
 /**
  * Catches the paginator's `cvkeeper:paginated` message, which it posts to
@@ -57,49 +55,18 @@ export class PrintService {
     html: string,
     timeoutMs = PRINT_TIMEOUT_MS,
   ): Promise<{ pdf: Buffer; pages: number }> {
-    // Everything that waits for Chromium is under the timeout: when it hangs,
-    // it does not even open a page.
-    const browser = this.browser.get();
-    const context = browser.then((running) =>
-      running.newContext({ viewport: { width: 1024, height: 1400 } }),
+    const printed = await this.browser.use(
+      { viewport: { width: 1024, height: 1400 } },
+      timeoutMs,
+      (context) => printIn(context, html, timeoutMs),
     );
-    const work = context.then((opened) => printIn(opened, html, timeoutMs));
-    // Closing the context below ends the work; its error is not news.
-    work.catch(() => undefined);
-    try {
-      const printed = await within(timeoutMs, work);
-      if (printed) return printed;
-      const error = new ServiceUnavailableException(
-        'Printing took too long, try again',
-      );
-      // A 503 is not reported by itself, but a print should not time out
-      reportError(error, { operation: 'print' });
-      throw error;
-    } finally {
-      const closed = context
-        .then((opened) => opened.close())
-        .then(
-          () => true,
-          () => true,
-        );
-      // Or it would keep this place, and soon the other one, for good
-      if (!(await within(CLOSE_TIMEOUT_MS, closed))) {
-        this.browser.discard(browser);
-      }
-    }
-  }
-}
-
-/** What the promise gives, or undefined when it takes longer. */
-async function within<T>(ms: number, promise: Promise<T>) {
-  let timer: NodeJS.Timeout | undefined;
-  const timeout = new Promise<undefined>((resolve) => {
-    timer = setTimeout(() => resolve(undefined), ms);
-  });
-  try {
-    return await Promise.race([promise, timeout]);
-  } finally {
-    clearTimeout(timer);
+    if (printed) return printed;
+    const error = new ServiceUnavailableException(
+      'Printing took too long, try again',
+    );
+    // A 503 is not reported by itself, but a print should not time out
+    reportError(error, { operation: 'print' });
+    throw error;
   }
 }
 
@@ -127,8 +94,8 @@ async function printIn(
   return { pdf, pages: count };
 }
 
-/** Answers a request of the printed page without touching the network. */
-async function answer(route: Route, html: string): Promise<void> {
+/** Answers a request of a page Chromium opens without touching the network. */
+export async function answer(route: Route, html: string): Promise<void> {
   const target = printRequest(route.request().url());
   switch (target.kind) {
     case 'document':

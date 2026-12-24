@@ -19,6 +19,9 @@ Repository-wide rules are in the root `AGENTS.md`.
 - `POST /api/render/shared` with the body of a print: the HTML document for readers of a resume shared by a link, who may
   have no account. Only `api` calls it, with `RENDERER_KEY` (`RendererKeyGuard`, no access
   tokens), as it knows who may see the resume; the gateway answers 404. Left out of Swagger. See Shared pages.
+- `POST /api/render/card` with the body of a print: the picture of a shared resume for link previews, a JPEG of 1200x630
+  (`src/print/card-document.ts`). Only `api` calls it, as `shared`. It shows the photo only where the resume does and never
+  contacts. Cards are drawn without network and scripts, one at a time in a line of their own, so prints do not wait for them.
 - `GET /api/render/sample`: the sample resume (`src/render/sample-resume.ts`) as JSON, which the workplace's templates
   page shows every template with. The templates, the preview and the sample need an access token (`CommonJwtAuthGuard`).
 - `GET /api/render/fonts/:family/:file`: font files of `@fontsource` packages, public, with CORS `*` (the preview runs in a
@@ -70,8 +73,8 @@ What the owner hides (a phone, the references) must be cut from `data` by `api`:
   system libraries (Debian, not Alpine) and runs as `node` on port 3004; run it with `init: true` / `--init` so
   Chromium's child processes are reaped. It builds with `pnpm --filter "renderer..."`, not turbo: the root `turbo.json`
   names `@repo/api-client`, which the pruned repository lacks.
-- Whatever waits for Chromium stays under the timeout of `PrintService.printHtml`: a hung one does not even open a page. When
-  it does not close a page in 5 s either, `PrintBrowser.discard` gives it up and the next print starts another.
+- Whatever waits for Chromium goes through `PrintBrowser.use`, prints and cards alike, and stays under its timeout: a hung one
+  does not even open a page. When it does not close a page in 5 s either, `PrintBrowser.discard` gives it up and the next print starts another.
 - On a deploy the renderer finishes its prints and only then closes Chromium (`onApplicationShutdown`; Playwright's own
   signal handlers are off, as they close it at once). `stop_grace_period` in `deploy/docker-compose.yml` must stay above
   `PRINT_TIMEOUT_MS` of the renderer client of `api`.

@@ -151,6 +151,21 @@ describe('renderer HTTP', () => {
     await ask(KEY, { templateId: 'missing' }).expect(404);
   });
 
+  it('draws a card for the key of the api only', async () => {
+    const ask = (authorization: string, templateId = 'classic') =>
+      request(server())
+        .post('/api/render/card')
+        .set('Authorization', authorization)
+        .send({ templateId, data: SAMPLE_RESUME });
+
+    const response = await ask(KEY).expect(200);
+    expect(response.headers['content-type']).toBe('image/jpeg');
+
+    await ask(`Bearer ${token()}`).expect(401);
+    await ask('').expect(401);
+    await ask(KEY, 'missing').expect(404);
+  });
+
   it('serves the sample resume', async () => {
     const response = await request(server())
       .get('/api/render/sample')

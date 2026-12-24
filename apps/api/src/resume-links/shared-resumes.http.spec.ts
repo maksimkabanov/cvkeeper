@@ -99,6 +99,7 @@ describe('/api/shared-resumes/:code', () => {
   /** The queue of PDFs; tested in test/shared-print-queue.e2e-spec.ts. */
   const find = jest.fn();
   const pdf = jest.fn();
+  let content: object = CONTENT;
   let hidden: string[] = [];
   let sharingBlockedAt: Date | null = null;
   let address = 0;
@@ -128,7 +129,7 @@ describe('/api/shared-resumes/:code', () => {
             access,
             hidden,
             updatedAt: new Date(version),
-            profileData: { content: CONTENT, updatedAt: new Date(saved) },
+            profileData: { content, updatedAt: new Date(saved) },
             templateId: 'classic',
             settings: { language: 'es' },
             createdBy: { sharingBlockedAt },
@@ -199,6 +200,7 @@ describe('/api/shared-resumes/:code', () => {
 
     expect(response.body).toEqual({ html: '<html>Jane</html>' });
     expect(response.headers['cache-control']).toBe('private, no-store');
+    expect(response.headers['x-robots-tag']).toBe('noindex, nofollow');
     expect(sentToRenderer()).toEqual({
       templateId: 'classic',
       settings: { language: 'es' },
@@ -374,6 +376,124 @@ describe('/api/shared-resumes/:code', () => {
     expect(await waiting).toBe(404);
     await Promise.all(first);
     expect(renderer).toHaveBeenCalledTimes(PAGES_AT_ONCE);
+  });
+
+  describe('the preview of a link', () => {
+    const preview = (code: string, token?: string) =>
+      read(`${code}/preview`, token);
+    const card = (code: string, token?: string) =>
+      read(`${code}/card.jpg`, token);
+
+    beforeEach(() => {
+      renderer.mockImplementation(() =>
+        Promise.resolve(new Response('picture')),
+      );
+    });
+
+    afterEach(() => {
+      content = CONTENT;
+    });
+
+    it('says in short who the resume is about, without contacts', async () => {
+      content = {
+        ...CONTENT,
+        basics: {
+          ...CONTENT.basics,
+          label: 'Engineer',
+          summary: `Builds\n things. ${'word '.repeat(100)}`,
+        },
+      };
+      const response = await preview(OPEN).expect(200);
+      expect(response.headers).toMatchObject({
+        'cache-control': 'private, no-store',
+        'x-robots-tag': 'noindex, nofollow',
+      });
+      const body = response.body as Record<string, string>;
+      expect(Object.keys(body).sort()).toEqual([
+        'about',
+        'card',
+        'label',
+        'name',
+      ]);
+      expect(body).toMatchObject({ name: 'Jane', label: 'Engineer' });
+      expect(body.about).toMatch(/^Builds things\. word .* word…$/);
+      expect(body.about.length).toBeLessThanOrEqual(200);
+      expect(renderer).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      [
+        'skills when there is no summary',
+        {
+          skills: [
+            { name: 'Go' },
+            { name: ' ' },
+            { name: 'Data', keywords: ['SQL', 'dbt'] },
+          ],
+        },
+        'Go, SQL, dbt',
+      ],
+      ['nothing when there is nothing to say', { basics: null }, ''],
+    ])('names %s', async (_what, resume, about) => {
+      content = resume;
+      const { body } = await preview(OPEN).expect(200);
+      expect(body).toMatchObject({ about });
+    });
+
+    it('gives a picture without what the owner hides, made once for all', async () => {
+      hidden = ['photo'];
+      const [response] = await Promise.all([card(OPEN), card(OPEN)]);
+      await card(OPEN).expect(200);
+
+      expect(response.status).toBe(200);
+      expect(response.headers).toMatchObject({
+        'content-type': 'image/jpeg',
+        'cache-control': 'private, no-store',
+        'x-robots-tag': 'noindex, nofollow',
+      });
+      expect((response.body as Buffer).toString()).toBe('picture');
+      expect(renderer).toHaveBeenCalledTimes(1);
+      expect(sentToRenderer().data.basics).not.toHaveProperty('image');
+    });
+
+    it('has a new address and text once the resume changes', async () => {
+      const { body: before } = await preview(OPEN).expect(200);
+      // Later than the version of the link
+      saved = version + 1000;
+      content = { basics: { name: 'Jane Doe' } };
+      const { body: after } = await preview(OPEN).expect(200);
+      saved = 0;
+
+      expect(after).toMatchObject({ name: 'Jane Doe' });
+      expect((after as { card: string }).card).not.toBe(
+        (before as { card: string }).card,
+      );
+    });
+
+    it.each([
+      ['for signed-in users', MEMBERS, 401],
+      ['that is not there', 'closed-link-1234567890', 404],
+    ])('tells nobody of a resume %s', async (_what, code, status) => {
+      await preview(code, tokenFor(300)).expect(status);
+      await card(code, tokenFor(300)).expect(status);
+      expect(renderer).not.toHaveBeenCalled();
+    });
+
+    it('is gone at once with its link, also while the picture is drawn', async () => {
+      await preview(OPEN).expect(200);
+      renderer.mockImplementation(() => {
+        closed = true;
+        return Promise.resolve(new Response('picture'));
+      });
+      await card(OPEN).expect(404);
+      await preview(OPEN).expect(404);
+    });
+
+    it('tries again after a picture that could not be made', async () => {
+      renderer.mockResolvedValueOnce(Response.json({}, { status: 500 }));
+      await card(OPEN).expect(503);
+      await card(OPEN).expect(200);
+    });
   });
 
   it('gives a printed PDF to readers and lets nobody keep it', async () => {

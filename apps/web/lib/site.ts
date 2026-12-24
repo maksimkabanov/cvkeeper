@@ -7,6 +7,7 @@ import socialFr from "../assets/social/fr.jpg";
 import socialPt from "../assets/social/pt.jpg";
 import socialRu from "../assets/social/ru.jpg";
 import { getTranslations, resources } from "./i18n";
+import { readSharedPreview } from "./shared-preview";
 
 /** Public address of the site, for links that must be absolute. */
 export const SITE_URL = "https://cvkeeper.maxkab.com";
@@ -102,22 +103,30 @@ export function pageMetadata(
 }
 
 /**
- * The page of a shared resume. The preview of its link is the same for all: it must not say whose resume it is.
+ * The page of a shared resume. The preview of its link says in short who the resume is about when anyone may open it;
+ * otherwise it is the same for all and tells nothing.
  */
 export async function sharedResumeMetadata(
   params: LocaleParams,
 ): Promise<Metadata> {
   const locale = await localeOf(params);
-  const { title, description } = resources[locale].shared;
+  const { shared } = resources[locale];
+  const resume = await readSharedPreview();
   const { src, width, height } = SOCIAL_IMAGES[locale];
+  const title =
+    [resume?.name, resume?.label].filter(Boolean).join(", ") || shared.title;
   const card = {
     title: `${title} | ${SITE_NAME}`,
-    description,
-    images: [{ url: src, width, height, alt: SITE_NAME }],
+    description: resume?.about || shared.description,
+    images: [
+      resume
+        ? { url: resume.card, width: 1200, height: 630, alt: title }
+        : { url: src, width, height, alt: SITE_NAME },
+    ],
   };
   return {
     title: card.title,
-    description,
+    description: card.description,
     robots: { index: false, follow: false },
     openGraph: { type: "website", siteName: SITE_NAME, ...card },
     twitter: { card: "summary_large_image", ...card },

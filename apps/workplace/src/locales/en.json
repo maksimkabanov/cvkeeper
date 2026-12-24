@@ -767,7 +767,7 @@
       "label": "Who can open it",
       "ANYONE": {
         "label": "Anyone with the link",
-        "hint": "No account needed"
+        "hint": "No account needed. Messengers show the name, job title and photo in the link preview"
       },
       "SIGNED_IN": {
         "label": "Signed-in users only",

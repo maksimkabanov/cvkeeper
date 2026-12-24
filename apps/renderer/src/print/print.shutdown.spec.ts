@@ -26,35 +26,41 @@ describe('stopping the renderer on a deploy', () => {
     else process.env.JWT_PUBLIC_KEY = previousKey;
   });
 
-  it('finishes the running print, then closes Chromium', async () => {
-    const moduleRef = await Test.createTestingModule({
-      imports: [AppModule],
-    }).compile();
-    const app = configureApp(
-      moduleRef.createNestApplication<NestExpressApplication>(),
-    );
-    await app.listen(0, '127.0.0.1');
-    const { port } = app.getHttpServer().address() as AddressInfo;
-    const chromium = await app.get(PrintBrowser).get();
+  it.each([
+    ['print', 'pdf', '%PDF-'],
+    ['card', 'card', '\xff\xd8\xff'],
+  ])(
+    'finishes the running %s, then closes Chromium',
+    async (_what, route, start) => {
+      const moduleRef = await Test.createTestingModule({
+        imports: [AppModule],
+      }).compile();
+      const app = configureApp(
+        moduleRef.createNestApplication<NestExpressApplication>(),
+      );
+      await app.listen(0, '127.0.0.1');
+      const { port } = app.getHttpServer().address() as AddressInfo;
+      const chromium = await app.get(PrintBrowser).get();
 
-    const answer = fetch(`http://127.0.0.1:${port}/api/render/pdf`, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${getRendererKey()}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ templateId: 'classic', data: SAMPLE_RESUME }),
-    });
-    while (chromium.contexts().length === 0) {
-      await new Promise((resolve) => setTimeout(resolve, 1));
-    }
-    const closed = app.close();
+      const answer = fetch(`http://127.0.0.1:${port}/api/render/${route}`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${getRendererKey()}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ templateId: 'classic', data: SAMPLE_RESUME }),
+      });
+      while (chromium.contexts().length === 0) {
+        await new Promise((resolve) => setTimeout(resolve, 1));
+      }
+      const closed = app.close();
 
-    const response = await answer;
-    expect(response.status).toBe(200);
-    const pdf = Buffer.from(await response.arrayBuffer());
-    expect(pdf.subarray(0, 5).toString()).toBe('%PDF-');
-    await closed;
-    expect(chromium.isConnected()).toBe(false);
-  });
+      const response = await answer;
+      expect(response.status).toBe(200);
+      const file = Buffer.from(await response.arrayBuffer()).toString('latin1');
+      expect(file.slice(0, start.length)).toBe(start);
+      await closed;
+      expect(chromium.isConnected()).toBe(false);
+    },
+  );
 });

@@ -24,13 +24,18 @@ import {
   SharedPdfDto,
   SharedPdfLimitDto,
   SharedResumeDto,
+  SharedResumePreviewDto,
   SharedResumeQueryDto,
 } from './dto/resume-link.dto';
 import { OptionalJwtGuard } from './optional-jwt.guard';
 import { SharedPdfsService } from './shared-pdfs.service';
+import { SharedPreviewsService } from './shared-previews.service';
 import { SharedResumesService } from './shared-resumes.service';
 
-/** The only routes of `api` that take requests without an account. */
+/**
+ * The only routes of `api` that take requests without an account. `robots.txt`
+ * lets crawlers in for the pictures, so whatever shows a resume is `noindex`.
+ */
 @ApiTags('shared-resumes')
 @UseGuards(ThrottlerGuard, OptionalJwtGuard)
 @Controller('api/shared-resumes')
@@ -38,11 +43,13 @@ export class SharedResumesController {
   constructor(
     private readonly resumes: SharedResumesService,
     private readonly pdfs: SharedPdfsService,
+    private readonly previews: SharedPreviewsService,
   ) {}
 
   @Get(':code')
   // Whoever closes a link must be sure that no copy goes on showing it
   @Header('Cache-Control', 'private, no-store')
+  @Header('X-Robots-Tag', 'noindex, nofollow')
   @ApiOperation({
     summary: 'The page of a resume shared by a link',
     description:
@@ -62,6 +69,45 @@ export class SharedResumesController {
     return this.resumes.page(code, readerId, {
       ticket,
       signal: goneSignal(response),
+    });
+  }
+
+  @Get(':code/preview')
+  @Header('Cache-Control', 'private, no-store')
+  @Header('X-Robots-Tag', 'noindex, nofollow')
+  @ApiOperation({
+    summary: 'What the preview of the link says of the resume',
+    description:
+      'For messengers and social networks, so only of a resume open to anyone, ' +
+      'whoever asks.',
+  })
+  @ApiResponse({ status: 200, type: SharedResumePreviewDto })
+  @ApiResponse({ status: 401, description: 'Open to signed-in users only' })
+  @ApiResponse({ status: 404, description: 'No such link, or it is closed' })
+  @ApiResponse({ status: 429, description: 'Too many requests from this IP' })
+  preview(@Param('code') code: string): Promise<SharedResumePreviewDto> {
+    return this.previews.preview(code);
+  }
+
+  @Get(':code/card.jpg')
+  @Header('Cache-Control', 'private, no-store')
+  @Header('X-Robots-Tag', 'noindex, nofollow')
+  @ApiOperation({ summary: 'The picture of the preview of the link' })
+  @ApiProduces('image/jpeg')
+  @ApiResponse({
+    status: 200,
+    description: 'A JPEG of 1200x630',
+    schema: { type: 'string', format: 'binary' },
+  })
+  @ApiResponse({ status: 401, description: 'Open to signed-in users only' })
+  @ApiResponse({ status: 404, description: 'No such link, or it is closed' })
+  @ApiResponse({ status: 429, description: 'Too many requests from this IP' })
+  @ApiResponse({ status: 503, description: 'The picture cannot be made now' })
+  async card(@Param('code') code: string): Promise<StreamableFile> {
+    const picture = await this.previews.card(code);
+    return new StreamableFile(picture, {
+      type: 'image/jpeg',
+      length: picture.length,
     });
   }
 
