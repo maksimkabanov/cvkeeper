@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { JsonResume } from "../../profile-data/model/types";
-import { applyEdits, editsBySection, evidenceOf, isOutdated, projectOf, type Decisions, type Edit } from "./edits";
+import { applyEdits, editsBySection, evidenceOf, hasOpenDraft, isOutdated, projectOf, type Decisions, type Drafts, type Edit } from "./edits";
 
 const CONTENT = {
   basics: { name: "Jane", summary: "Developer" },
@@ -25,6 +25,18 @@ const keyword = (text: string, path = "/work/1/keywords") =>
   edit({ kind: "ADD_KEYWORD" as Edit["kind"], path, before: null, text });
 const accepted = (...texts: string[]): Decisions =>
   Object.fromEntries(texts.map((text, index) => [index, { accepted: true, text }]));
+
+describe("hasOpenDraft", () => {
+  it.each<{ name: string; drafts: Drafts; open: boolean }>([
+    { name: "nothing is typed", drafts: {}, open: false },
+    { name: "a text is typed", drafts: { 0: "Built" }, open: true },
+    { name: "the field was emptied", drafts: { 0: "" }, open: true },
+    { name: "its edit is out of date", drafts: { 1: "Built" }, open: false },
+  ])("is $open when $name", ({ drafts, open }) => {
+    const edits = [edit({}), edit({ before: "An older text" })];
+    expect(hasOpenDraft(CONTENT, edits, drafts, true)).toBe(open);
+  });
+});
 
 describe("applyEdits", () => {
   it("changes only what was accepted, with the text the user made of it", () => {

@@ -9,6 +9,8 @@ export type Requirement = Tailoring["vacancy"]["requirements"][number];
 /** What the user decided about an edit, by its place in the list; none yet when there is no entry. */
 export type Decision = { accepted: true; text: string } | { accepted: false };
 export type Decisions = Readonly<Record<number, Decision>>;
+/** The texts being typed, by the place of their edit in the list. */
+export type Drafts = Readonly<Record<number, string>>;
 
 /** `/work/0/highlights/2` → `["work", 0, "highlights", 2]`. */
 export const pathOf = (pointer: string): Path =>
@@ -36,6 +38,14 @@ export function isOutdated(content: JsonResume, edit: Edit, changed: boolean): b
     ? getAt(content, path) !== edit.before
     : changed || has(keywordsAt(content, path), edit.text);
 }
+
+/** Whether a text is being typed that saving would leave out. */
+export const hasOpenDraft = (
+  content: JsonResume,
+  edits: readonly Edit[],
+  drafts: Drafts,
+  changed: boolean,
+): boolean => edits.some((edit, index) => drafts[index] !== undefined && !isOutdated(content, edit, changed));
 
 /** The profile with the accepted edits; those that are outdated are left out. */
 export function applyEdits(

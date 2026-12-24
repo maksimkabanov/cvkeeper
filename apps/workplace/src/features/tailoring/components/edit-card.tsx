@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { Badge, Button, Card, Group, Stack, Text, Textarea } from "@mantine/core";
 import { Check, Pencil, X } from "lucide-react";
 import { useProfileT } from "../../profile-data/i18n";
@@ -42,12 +41,17 @@ type Props = {
   disabled: boolean;
   /** Without a decision the edit is open again. */
   onDecide: (decision?: Decision) => void;
+  /** The text being typed; none while the field is closed. */
+  draft?: string;
+  onDraft: (draft?: string) => void;
 };
 
 /** One suggestion: what changes, why, and what in the profile it rests on. */
-export function EditCard({ edit, content, requirements, outdated, decision, disabled, onDecide }: Props) {
+export function EditCard(props: Props) {
+  const { edit, content, requirements, outdated, decision, disabled, onDecide, onDraft } = props;
   const { tr } = useProfileT();
-  const [typed, setTyped] = useState<string>();
+  // An edit may go out of date while its text is being typed
+  const typed = outdated ? undefined : props.draft;
   const path = pathOf(edit.path);
   const place = placeKeys(path.join("."));
   const where = [entryNameOf(content, path), tr(place.field)].filter(Boolean).join(" · ");
@@ -82,7 +86,7 @@ export function EditCard({ edit, content, requirements, outdated, decision, disa
             autoFocus
             maxLength={maxLength}
             value={typed}
-            onChange={(event) => setTyped(event.currentTarget.value)}
+            onChange={(event) => onDraft(event.currentTarget.value)}
             aria-label={tr("tailor.newText")}
           />
         ) : (
@@ -121,12 +125,12 @@ export function EditCard({ edit, content, requirements, outdated, decision, disa
                   disabled={disabled || !typed.trim()}
                   onClick={() => {
                     onDecide({ accepted: true, text: typed });
-                    setTyped(undefined);
+                    onDraft(undefined);
                   }}
                 >
                   {tr("tailor.acceptTyped")}
                 </Button>
-                <Button size="sm" className={TOUCH} variant="default" onClick={() => setTyped(undefined)}>
+                <Button size="sm" className={TOUCH} variant="default" onClick={() => onDraft(undefined)}>
                   {tr("profiles.cancel")}
                 </Button>
               </>
@@ -149,7 +153,7 @@ export function EditCard({ edit, content, requirements, outdated, decision, disa
                   variant="default"
                   leftSection={<Pencil size={15} />}
                   disabled={disabled}
-                  onClick={() => setTyped(text)}
+                  onClick={() => onDraft(text)}
                 >
                   {tr("tailor.edit")}
                 </Button>
