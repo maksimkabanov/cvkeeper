@@ -52,6 +52,18 @@ export type AccountPlan = $Result.DefaultSelection<Prisma.$AccountPlanPayload>
  */
 export type AccountPlansOrder = $Result.DefaultSelection<Prisma.$AccountPlansOrderPayload>
 /**
+ * Model PlanInvitation
+ * A link that gives a plan for a time to whoever accepts it, made by an admin
+ * (see src/plans/plan-invitations.service.ts).
+ */
+export type PlanInvitation = $Result.DefaultSelection<Prisma.$PlanInvitationPayload>
+/**
+ * Model PlanInvitationUse
+ * Who accepted an invitation, by `limitsIdOf` the user: a new account of the
+ * same email cannot accept it again. Kept when the account is deleted.
+ */
+export type PlanInvitationUse = $Result.DefaultSelection<Prisma.$PlanInvitationUsePayload>
+/**
  * Model PlanRequest
  * Someone wants a paid plan and waits for an email about it (see src/plans).
  */
@@ -82,6 +94,14 @@ export const PlanCode: {
 export type PlanCode = (typeof PlanCode)[keyof typeof PlanCode]
 
 
+export const DurationUnit: {
+  DAY: 'DAY',
+  MONTH: 'MONTH'
+};
+
+export type DurationUnit = (typeof DurationUnit)[keyof typeof DurationUnit]
+
+
 export const PlanRequestSource: {
   PROFILES: 'PROFILES',
   PARSES: 'PARSES',
@@ -109,6 +129,10 @@ export const Role: typeof $Enums.Role
 export type PlanCode = $Enums.PlanCode
 
 export const PlanCode: typeof $Enums.PlanCode
+
+export type DurationUnit = $Enums.DurationUnit
+
+export const DurationUnit: typeof $Enums.DurationUnit
 
 export type PlanRequestSource = $Enums.PlanRequestSource
 
@@ -298,6 +322,26 @@ export class PrismaClient<
     * ```
     */
   get accountPlansOrder(): Prisma.AccountPlansOrderDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.planInvitation`: Exposes CRUD operations for the **PlanInvitation** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more PlanInvitations
+    * const planInvitations = await prisma.planInvitation.findMany()
+    * ```
+    */
+  get planInvitation(): Prisma.PlanInvitationDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.planInvitationUse`: Exposes CRUD operations for the **PlanInvitationUse** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more PlanInvitationUses
+    * const planInvitationUses = await prisma.planInvitationUse.findMany()
+    * ```
+    */
+  get planInvitationUse(): Prisma.PlanInvitationUseDelegate<ExtArgs, ClientOptions>;
 
   /**
    * `prisma.planRequest`: Exposes CRUD operations for the **PlanRequest** model.
@@ -771,6 +815,8 @@ export namespace Prisma {
     AccountDeletion: 'AccountDeletion',
     AccountPlan: 'AccountPlan',
     AccountPlansOrder: 'AccountPlansOrder',
+    PlanInvitation: 'PlanInvitation',
+    PlanInvitationUse: 'PlanInvitationUse',
     PlanRequest: 'PlanRequest',
     Feedback: 'Feedback'
   };
@@ -788,7 +834,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "refreshToken" | "emailCode" | "accountDeletion" | "accountPlan" | "accountPlansOrder" | "planRequest" | "feedback"
+      modelProps: "user" | "refreshToken" | "emailCode" | "accountDeletion" | "accountPlan" | "accountPlansOrder" | "planInvitation" | "planInvitationUse" | "planRequest" | "feedback"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -1236,6 +1282,154 @@ export namespace Prisma {
           }
         }
       }
+      PlanInvitation: {
+        payload: Prisma.$PlanInvitationPayload<ExtArgs>
+        fields: Prisma.PlanInvitationFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.PlanInvitationFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PlanInvitationPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.PlanInvitationFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PlanInvitationPayload>
+          }
+          findFirst: {
+            args: Prisma.PlanInvitationFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PlanInvitationPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.PlanInvitationFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PlanInvitationPayload>
+          }
+          findMany: {
+            args: Prisma.PlanInvitationFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PlanInvitationPayload>[]
+          }
+          create: {
+            args: Prisma.PlanInvitationCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PlanInvitationPayload>
+          }
+          createMany: {
+            args: Prisma.PlanInvitationCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.PlanInvitationCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PlanInvitationPayload>[]
+          }
+          delete: {
+            args: Prisma.PlanInvitationDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PlanInvitationPayload>
+          }
+          update: {
+            args: Prisma.PlanInvitationUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PlanInvitationPayload>
+          }
+          deleteMany: {
+            args: Prisma.PlanInvitationDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.PlanInvitationUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.PlanInvitationUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PlanInvitationPayload>[]
+          }
+          upsert: {
+            args: Prisma.PlanInvitationUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PlanInvitationPayload>
+          }
+          aggregate: {
+            args: Prisma.PlanInvitationAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregatePlanInvitation>
+          }
+          groupBy: {
+            args: Prisma.PlanInvitationGroupByArgs<ExtArgs>
+            result: $Utils.Optional<PlanInvitationGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.PlanInvitationCountArgs<ExtArgs>
+            result: $Utils.Optional<PlanInvitationCountAggregateOutputType> | number
+          }
+        }
+      }
+      PlanInvitationUse: {
+        payload: Prisma.$PlanInvitationUsePayload<ExtArgs>
+        fields: Prisma.PlanInvitationUseFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.PlanInvitationUseFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PlanInvitationUsePayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.PlanInvitationUseFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PlanInvitationUsePayload>
+          }
+          findFirst: {
+            args: Prisma.PlanInvitationUseFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PlanInvitationUsePayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.PlanInvitationUseFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PlanInvitationUsePayload>
+          }
+          findMany: {
+            args: Prisma.PlanInvitationUseFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PlanInvitationUsePayload>[]
+          }
+          create: {
+            args: Prisma.PlanInvitationUseCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PlanInvitationUsePayload>
+          }
+          createMany: {
+            args: Prisma.PlanInvitationUseCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.PlanInvitationUseCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PlanInvitationUsePayload>[]
+          }
+          delete: {
+            args: Prisma.PlanInvitationUseDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PlanInvitationUsePayload>
+          }
+          update: {
+            args: Prisma.PlanInvitationUseUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PlanInvitationUsePayload>
+          }
+          deleteMany: {
+            args: Prisma.PlanInvitationUseDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.PlanInvitationUseUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.PlanInvitationUseUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PlanInvitationUsePayload>[]
+          }
+          upsert: {
+            args: Prisma.PlanInvitationUseUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PlanInvitationUsePayload>
+          }
+          aggregate: {
+            args: Prisma.PlanInvitationUseAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregatePlanInvitationUse>
+          }
+          groupBy: {
+            args: Prisma.PlanInvitationUseGroupByArgs<ExtArgs>
+            result: $Utils.Optional<PlanInvitationUseGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.PlanInvitationUseCountArgs<ExtArgs>
+            result: $Utils.Optional<PlanInvitationUseCountAggregateOutputType> | number
+          }
+        }
+      }
       PlanRequest: {
         payload: Prisma.$PlanRequestPayload<ExtArgs>
         fields: Prisma.PlanRequestFieldRefs
@@ -1513,6 +1707,8 @@ export namespace Prisma {
     accountDeletion?: AccountDeletionOmit
     accountPlan?: AccountPlanOmit
     accountPlansOrder?: AccountPlansOrderOmit
+    planInvitation?: PlanInvitationOmit
+    planInvitationUse?: PlanInvitationUseOmit
     planRequest?: PlanRequestOmit
     feedback?: FeedbackOmit
   }
@@ -7828,6 +8024,2096 @@ export namespace Prisma {
 
 
   /**
+   * Model PlanInvitation
+   */
+
+  export type AggregatePlanInvitation = {
+    _count: PlanInvitationCountAggregateOutputType | null
+    _avg: PlanInvitationAvgAggregateOutputType | null
+    _sum: PlanInvitationSumAggregateOutputType | null
+    _min: PlanInvitationMinAggregateOutputType | null
+    _max: PlanInvitationMaxAggregateOutputType | null
+  }
+
+  export type PlanInvitationAvgAggregateOutputType = {
+    durationCount: number | null
+    maxUses: number | null
+    uses: number | null
+  }
+
+  export type PlanInvitationSumAggregateOutputType = {
+    durationCount: number | null
+    maxUses: number | null
+    uses: number | null
+  }
+
+  export type PlanInvitationMinAggregateOutputType = {
+    id: string | null
+    code: string | null
+    plan: $Enums.PlanCode | null
+    durationCount: number | null
+    durationUnit: $Enums.DurationUnit | null
+    maxUses: number | null
+    uses: number | null
+    expiresAt: Date | null
+    revokedAt: Date | null
+    createdAt: Date | null
+  }
+
+  export type PlanInvitationMaxAggregateOutputType = {
+    id: string | null
+    code: string | null
+    plan: $Enums.PlanCode | null
+    durationCount: number | null
+    durationUnit: $Enums.DurationUnit | null
+    maxUses: number | null
+    uses: number | null
+    expiresAt: Date | null
+    revokedAt: Date | null
+    createdAt: Date | null
+  }
+
+  export type PlanInvitationCountAggregateOutputType = {
+    id: number
+    code: number
+    plan: number
+    durationCount: number
+    durationUnit: number
+    maxUses: number
+    uses: number
+    expiresAt: number
+    revokedAt: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type PlanInvitationAvgAggregateInputType = {
+    durationCount?: true
+    maxUses?: true
+    uses?: true
+  }
+
+  export type PlanInvitationSumAggregateInputType = {
+    durationCount?: true
+    maxUses?: true
+    uses?: true
+  }
+
+  export type PlanInvitationMinAggregateInputType = {
+    id?: true
+    code?: true
+    plan?: true
+    durationCount?: true
+    durationUnit?: true
+    maxUses?: true
+    uses?: true
+    expiresAt?: true
+    revokedAt?: true
+    createdAt?: true
+  }
+
+  export type PlanInvitationMaxAggregateInputType = {
+    id?: true
+    code?: true
+    plan?: true
+    durationCount?: true
+    durationUnit?: true
+    maxUses?: true
+    uses?: true
+    expiresAt?: true
+    revokedAt?: true
+    createdAt?: true
+  }
+
+  export type PlanInvitationCountAggregateInputType = {
+    id?: true
+    code?: true
+    plan?: true
+    durationCount?: true
+    durationUnit?: true
+    maxUses?: true
+    uses?: true
+    expiresAt?: true
+    revokedAt?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type PlanInvitationAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which PlanInvitation to aggregate.
+     */
+    where?: PlanInvitationWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PlanInvitations to fetch.
+     */
+    orderBy?: PlanInvitationOrderByWithRelationInput | PlanInvitationOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: PlanInvitationWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PlanInvitations from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PlanInvitations.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned PlanInvitations
+    **/
+    _count?: true | PlanInvitationCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: PlanInvitationAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: PlanInvitationSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: PlanInvitationMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: PlanInvitationMaxAggregateInputType
+  }
+
+  export type GetPlanInvitationAggregateType<T extends PlanInvitationAggregateArgs> = {
+        [P in keyof T & keyof AggregatePlanInvitation]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregatePlanInvitation[P]>
+      : GetScalarType<T[P], AggregatePlanInvitation[P]>
+  }
+
+
+
+
+  export type PlanInvitationGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: PlanInvitationWhereInput
+    orderBy?: PlanInvitationOrderByWithAggregationInput | PlanInvitationOrderByWithAggregationInput[]
+    by: PlanInvitationScalarFieldEnum[] | PlanInvitationScalarFieldEnum
+    having?: PlanInvitationScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: PlanInvitationCountAggregateInputType | true
+    _avg?: PlanInvitationAvgAggregateInputType
+    _sum?: PlanInvitationSumAggregateInputType
+    _min?: PlanInvitationMinAggregateInputType
+    _max?: PlanInvitationMaxAggregateInputType
+  }
+
+  export type PlanInvitationGroupByOutputType = {
+    id: string
+    code: string
+    plan: $Enums.PlanCode
+    durationCount: number
+    durationUnit: $Enums.DurationUnit
+    maxUses: number
+    uses: number
+    expiresAt: Date
+    revokedAt: Date | null
+    createdAt: Date
+    _count: PlanInvitationCountAggregateOutputType | null
+    _avg: PlanInvitationAvgAggregateOutputType | null
+    _sum: PlanInvitationSumAggregateOutputType | null
+    _min: PlanInvitationMinAggregateOutputType | null
+    _max: PlanInvitationMaxAggregateOutputType | null
+  }
+
+  type GetPlanInvitationGroupByPayload<T extends PlanInvitationGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<PlanInvitationGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof PlanInvitationGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], PlanInvitationGroupByOutputType[P]>
+            : GetScalarType<T[P], PlanInvitationGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type PlanInvitationSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    code?: boolean
+    plan?: boolean
+    durationCount?: boolean
+    durationUnit?: boolean
+    maxUses?: boolean
+    uses?: boolean
+    expiresAt?: boolean
+    revokedAt?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["planInvitation"]>
+
+  export type PlanInvitationSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    code?: boolean
+    plan?: boolean
+    durationCount?: boolean
+    durationUnit?: boolean
+    maxUses?: boolean
+    uses?: boolean
+    expiresAt?: boolean
+    revokedAt?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["planInvitation"]>
+
+  export type PlanInvitationSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    code?: boolean
+    plan?: boolean
+    durationCount?: boolean
+    durationUnit?: boolean
+    maxUses?: boolean
+    uses?: boolean
+    expiresAt?: boolean
+    revokedAt?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["planInvitation"]>
+
+  export type PlanInvitationSelectScalar = {
+    id?: boolean
+    code?: boolean
+    plan?: boolean
+    durationCount?: boolean
+    durationUnit?: boolean
+    maxUses?: boolean
+    uses?: boolean
+    expiresAt?: boolean
+    revokedAt?: boolean
+    createdAt?: boolean
+  }
+
+  export type PlanInvitationOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "code" | "plan" | "durationCount" | "durationUnit" | "maxUses" | "uses" | "expiresAt" | "revokedAt" | "createdAt", ExtArgs["result"]["planInvitation"]>
+
+  export type $PlanInvitationPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "PlanInvitation"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      /**
+       * The secret of the link.
+       */
+      code: string
+      plan: $Enums.PlanCode
+      durationCount: number
+      durationUnit: $Enums.DurationUnit
+      maxUses: number
+      /**
+       * How many people accepted: the rows of `PlanInvitationUse`.
+       */
+      uses: number
+      /**
+       * Until when it can be accepted; what it gave lasts on.
+       */
+      expiresAt: Date
+      revokedAt: Date | null
+      createdAt: Date
+    }, ExtArgs["result"]["planInvitation"]>
+    composites: {}
+  }
+
+  type PlanInvitationGetPayload<S extends boolean | null | undefined | PlanInvitationDefaultArgs> = $Result.GetResult<Prisma.$PlanInvitationPayload, S>
+
+  type PlanInvitationCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<PlanInvitationFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: PlanInvitationCountAggregateInputType | true
+    }
+
+  export interface PlanInvitationDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['PlanInvitation'], meta: { name: 'PlanInvitation' } }
+    /**
+     * Find zero or one PlanInvitation that matches the filter.
+     * @param {PlanInvitationFindUniqueArgs} args - Arguments to find a PlanInvitation
+     * @example
+     * // Get one PlanInvitation
+     * const planInvitation = await prisma.planInvitation.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends PlanInvitationFindUniqueArgs>(args: SelectSubset<T, PlanInvitationFindUniqueArgs<ExtArgs>>): Prisma__PlanInvitationClient<$Result.GetResult<Prisma.$PlanInvitationPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one PlanInvitation that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {PlanInvitationFindUniqueOrThrowArgs} args - Arguments to find a PlanInvitation
+     * @example
+     * // Get one PlanInvitation
+     * const planInvitation = await prisma.planInvitation.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends PlanInvitationFindUniqueOrThrowArgs>(args: SelectSubset<T, PlanInvitationFindUniqueOrThrowArgs<ExtArgs>>): Prisma__PlanInvitationClient<$Result.GetResult<Prisma.$PlanInvitationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first PlanInvitation that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PlanInvitationFindFirstArgs} args - Arguments to find a PlanInvitation
+     * @example
+     * // Get one PlanInvitation
+     * const planInvitation = await prisma.planInvitation.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends PlanInvitationFindFirstArgs>(args?: SelectSubset<T, PlanInvitationFindFirstArgs<ExtArgs>>): Prisma__PlanInvitationClient<$Result.GetResult<Prisma.$PlanInvitationPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first PlanInvitation that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PlanInvitationFindFirstOrThrowArgs} args - Arguments to find a PlanInvitation
+     * @example
+     * // Get one PlanInvitation
+     * const planInvitation = await prisma.planInvitation.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends PlanInvitationFindFirstOrThrowArgs>(args?: SelectSubset<T, PlanInvitationFindFirstOrThrowArgs<ExtArgs>>): Prisma__PlanInvitationClient<$Result.GetResult<Prisma.$PlanInvitationPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more PlanInvitations that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PlanInvitationFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all PlanInvitations
+     * const planInvitations = await prisma.planInvitation.findMany()
+     * 
+     * // Get first 10 PlanInvitations
+     * const planInvitations = await prisma.planInvitation.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const planInvitationWithIdOnly = await prisma.planInvitation.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends PlanInvitationFindManyArgs>(args?: SelectSubset<T, PlanInvitationFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PlanInvitationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a PlanInvitation.
+     * @param {PlanInvitationCreateArgs} args - Arguments to create a PlanInvitation.
+     * @example
+     * // Create one PlanInvitation
+     * const PlanInvitation = await prisma.planInvitation.create({
+     *   data: {
+     *     // ... data to create a PlanInvitation
+     *   }
+     * })
+     * 
+     */
+    create<T extends PlanInvitationCreateArgs>(args: SelectSubset<T, PlanInvitationCreateArgs<ExtArgs>>): Prisma__PlanInvitationClient<$Result.GetResult<Prisma.$PlanInvitationPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many PlanInvitations.
+     * @param {PlanInvitationCreateManyArgs} args - Arguments to create many PlanInvitations.
+     * @example
+     * // Create many PlanInvitations
+     * const planInvitation = await prisma.planInvitation.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends PlanInvitationCreateManyArgs>(args?: SelectSubset<T, PlanInvitationCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many PlanInvitations and returns the data saved in the database.
+     * @param {PlanInvitationCreateManyAndReturnArgs} args - Arguments to create many PlanInvitations.
+     * @example
+     * // Create many PlanInvitations
+     * const planInvitation = await prisma.planInvitation.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many PlanInvitations and only return the `id`
+     * const planInvitationWithIdOnly = await prisma.planInvitation.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends PlanInvitationCreateManyAndReturnArgs>(args?: SelectSubset<T, PlanInvitationCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PlanInvitationPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a PlanInvitation.
+     * @param {PlanInvitationDeleteArgs} args - Arguments to delete one PlanInvitation.
+     * @example
+     * // Delete one PlanInvitation
+     * const PlanInvitation = await prisma.planInvitation.delete({
+     *   where: {
+     *     // ... filter to delete one PlanInvitation
+     *   }
+     * })
+     * 
+     */
+    delete<T extends PlanInvitationDeleteArgs>(args: SelectSubset<T, PlanInvitationDeleteArgs<ExtArgs>>): Prisma__PlanInvitationClient<$Result.GetResult<Prisma.$PlanInvitationPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one PlanInvitation.
+     * @param {PlanInvitationUpdateArgs} args - Arguments to update one PlanInvitation.
+     * @example
+     * // Update one PlanInvitation
+     * const planInvitation = await prisma.planInvitation.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends PlanInvitationUpdateArgs>(args: SelectSubset<T, PlanInvitationUpdateArgs<ExtArgs>>): Prisma__PlanInvitationClient<$Result.GetResult<Prisma.$PlanInvitationPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more PlanInvitations.
+     * @param {PlanInvitationDeleteManyArgs} args - Arguments to filter PlanInvitations to delete.
+     * @example
+     * // Delete a few PlanInvitations
+     * const { count } = await prisma.planInvitation.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends PlanInvitationDeleteManyArgs>(args?: SelectSubset<T, PlanInvitationDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more PlanInvitations.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PlanInvitationUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many PlanInvitations
+     * const planInvitation = await prisma.planInvitation.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends PlanInvitationUpdateManyArgs>(args: SelectSubset<T, PlanInvitationUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more PlanInvitations and returns the data updated in the database.
+     * @param {PlanInvitationUpdateManyAndReturnArgs} args - Arguments to update many PlanInvitations.
+     * @example
+     * // Update many PlanInvitations
+     * const planInvitation = await prisma.planInvitation.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more PlanInvitations and only return the `id`
+     * const planInvitationWithIdOnly = await prisma.planInvitation.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends PlanInvitationUpdateManyAndReturnArgs>(args: SelectSubset<T, PlanInvitationUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PlanInvitationPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one PlanInvitation.
+     * @param {PlanInvitationUpsertArgs} args - Arguments to update or create a PlanInvitation.
+     * @example
+     * // Update or create a PlanInvitation
+     * const planInvitation = await prisma.planInvitation.upsert({
+     *   create: {
+     *     // ... data to create a PlanInvitation
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the PlanInvitation we want to update
+     *   }
+     * })
+     */
+    upsert<T extends PlanInvitationUpsertArgs>(args: SelectSubset<T, PlanInvitationUpsertArgs<ExtArgs>>): Prisma__PlanInvitationClient<$Result.GetResult<Prisma.$PlanInvitationPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of PlanInvitations.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PlanInvitationCountArgs} args - Arguments to filter PlanInvitations to count.
+     * @example
+     * // Count the number of PlanInvitations
+     * const count = await prisma.planInvitation.count({
+     *   where: {
+     *     // ... the filter for the PlanInvitations we want to count
+     *   }
+     * })
+    **/
+    count<T extends PlanInvitationCountArgs>(
+      args?: Subset<T, PlanInvitationCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], PlanInvitationCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a PlanInvitation.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PlanInvitationAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends PlanInvitationAggregateArgs>(args: Subset<T, PlanInvitationAggregateArgs>): Prisma.PrismaPromise<GetPlanInvitationAggregateType<T>>
+
+    /**
+     * Group by PlanInvitation.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PlanInvitationGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends PlanInvitationGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: PlanInvitationGroupByArgs['orderBy'] }
+        : { orderBy?: PlanInvitationGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, PlanInvitationGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetPlanInvitationGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the PlanInvitation model
+   */
+  readonly fields: PlanInvitationFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for PlanInvitation.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__PlanInvitationClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the PlanInvitation model
+   */
+  interface PlanInvitationFieldRefs {
+    readonly id: FieldRef<"PlanInvitation", 'String'>
+    readonly code: FieldRef<"PlanInvitation", 'String'>
+    readonly plan: FieldRef<"PlanInvitation", 'PlanCode'>
+    readonly durationCount: FieldRef<"PlanInvitation", 'Int'>
+    readonly durationUnit: FieldRef<"PlanInvitation", 'DurationUnit'>
+    readonly maxUses: FieldRef<"PlanInvitation", 'Int'>
+    readonly uses: FieldRef<"PlanInvitation", 'Int'>
+    readonly expiresAt: FieldRef<"PlanInvitation", 'DateTime'>
+    readonly revokedAt: FieldRef<"PlanInvitation", 'DateTime'>
+    readonly createdAt: FieldRef<"PlanInvitation", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * PlanInvitation findUnique
+   */
+  export type PlanInvitationFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PlanInvitation
+     */
+    select?: PlanInvitationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PlanInvitation
+     */
+    omit?: PlanInvitationOmit<ExtArgs> | null
+    /**
+     * Filter, which PlanInvitation to fetch.
+     */
+    where: PlanInvitationWhereUniqueInput
+  }
+
+  /**
+   * PlanInvitation findUniqueOrThrow
+   */
+  export type PlanInvitationFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PlanInvitation
+     */
+    select?: PlanInvitationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PlanInvitation
+     */
+    omit?: PlanInvitationOmit<ExtArgs> | null
+    /**
+     * Filter, which PlanInvitation to fetch.
+     */
+    where: PlanInvitationWhereUniqueInput
+  }
+
+  /**
+   * PlanInvitation findFirst
+   */
+  export type PlanInvitationFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PlanInvitation
+     */
+    select?: PlanInvitationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PlanInvitation
+     */
+    omit?: PlanInvitationOmit<ExtArgs> | null
+    /**
+     * Filter, which PlanInvitation to fetch.
+     */
+    where?: PlanInvitationWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PlanInvitations to fetch.
+     */
+    orderBy?: PlanInvitationOrderByWithRelationInput | PlanInvitationOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for PlanInvitations.
+     */
+    cursor?: PlanInvitationWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PlanInvitations from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PlanInvitations.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of PlanInvitations.
+     */
+    distinct?: PlanInvitationScalarFieldEnum | PlanInvitationScalarFieldEnum[]
+  }
+
+  /**
+   * PlanInvitation findFirstOrThrow
+   */
+  export type PlanInvitationFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PlanInvitation
+     */
+    select?: PlanInvitationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PlanInvitation
+     */
+    omit?: PlanInvitationOmit<ExtArgs> | null
+    /**
+     * Filter, which PlanInvitation to fetch.
+     */
+    where?: PlanInvitationWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PlanInvitations to fetch.
+     */
+    orderBy?: PlanInvitationOrderByWithRelationInput | PlanInvitationOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for PlanInvitations.
+     */
+    cursor?: PlanInvitationWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PlanInvitations from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PlanInvitations.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of PlanInvitations.
+     */
+    distinct?: PlanInvitationScalarFieldEnum | PlanInvitationScalarFieldEnum[]
+  }
+
+  /**
+   * PlanInvitation findMany
+   */
+  export type PlanInvitationFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PlanInvitation
+     */
+    select?: PlanInvitationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PlanInvitation
+     */
+    omit?: PlanInvitationOmit<ExtArgs> | null
+    /**
+     * Filter, which PlanInvitations to fetch.
+     */
+    where?: PlanInvitationWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PlanInvitations to fetch.
+     */
+    orderBy?: PlanInvitationOrderByWithRelationInput | PlanInvitationOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing PlanInvitations.
+     */
+    cursor?: PlanInvitationWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PlanInvitations from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PlanInvitations.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of PlanInvitations.
+     */
+    distinct?: PlanInvitationScalarFieldEnum | PlanInvitationScalarFieldEnum[]
+  }
+
+  /**
+   * PlanInvitation create
+   */
+  export type PlanInvitationCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PlanInvitation
+     */
+    select?: PlanInvitationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PlanInvitation
+     */
+    omit?: PlanInvitationOmit<ExtArgs> | null
+    /**
+     * The data needed to create a PlanInvitation.
+     */
+    data: XOR<PlanInvitationCreateInput, PlanInvitationUncheckedCreateInput>
+  }
+
+  /**
+   * PlanInvitation createMany
+   */
+  export type PlanInvitationCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many PlanInvitations.
+     */
+    data: PlanInvitationCreateManyInput | PlanInvitationCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * PlanInvitation createManyAndReturn
+   */
+  export type PlanInvitationCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PlanInvitation
+     */
+    select?: PlanInvitationSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the PlanInvitation
+     */
+    omit?: PlanInvitationOmit<ExtArgs> | null
+    /**
+     * The data used to create many PlanInvitations.
+     */
+    data: PlanInvitationCreateManyInput | PlanInvitationCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * PlanInvitation update
+   */
+  export type PlanInvitationUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PlanInvitation
+     */
+    select?: PlanInvitationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PlanInvitation
+     */
+    omit?: PlanInvitationOmit<ExtArgs> | null
+    /**
+     * The data needed to update a PlanInvitation.
+     */
+    data: XOR<PlanInvitationUpdateInput, PlanInvitationUncheckedUpdateInput>
+    /**
+     * Choose, which PlanInvitation to update.
+     */
+    where: PlanInvitationWhereUniqueInput
+  }
+
+  /**
+   * PlanInvitation updateMany
+   */
+  export type PlanInvitationUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update PlanInvitations.
+     */
+    data: XOR<PlanInvitationUpdateManyMutationInput, PlanInvitationUncheckedUpdateManyInput>
+    /**
+     * Filter which PlanInvitations to update
+     */
+    where?: PlanInvitationWhereInput
+    /**
+     * Limit how many PlanInvitations to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * PlanInvitation updateManyAndReturn
+   */
+  export type PlanInvitationUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PlanInvitation
+     */
+    select?: PlanInvitationSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the PlanInvitation
+     */
+    omit?: PlanInvitationOmit<ExtArgs> | null
+    /**
+     * The data used to update PlanInvitations.
+     */
+    data: XOR<PlanInvitationUpdateManyMutationInput, PlanInvitationUncheckedUpdateManyInput>
+    /**
+     * Filter which PlanInvitations to update
+     */
+    where?: PlanInvitationWhereInput
+    /**
+     * Limit how many PlanInvitations to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * PlanInvitation upsert
+   */
+  export type PlanInvitationUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PlanInvitation
+     */
+    select?: PlanInvitationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PlanInvitation
+     */
+    omit?: PlanInvitationOmit<ExtArgs> | null
+    /**
+     * The filter to search for the PlanInvitation to update in case it exists.
+     */
+    where: PlanInvitationWhereUniqueInput
+    /**
+     * In case the PlanInvitation found by the `where` argument doesn't exist, create a new PlanInvitation with this data.
+     */
+    create: XOR<PlanInvitationCreateInput, PlanInvitationUncheckedCreateInput>
+    /**
+     * In case the PlanInvitation was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<PlanInvitationUpdateInput, PlanInvitationUncheckedUpdateInput>
+  }
+
+  /**
+   * PlanInvitation delete
+   */
+  export type PlanInvitationDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PlanInvitation
+     */
+    select?: PlanInvitationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PlanInvitation
+     */
+    omit?: PlanInvitationOmit<ExtArgs> | null
+    /**
+     * Filter which PlanInvitation to delete.
+     */
+    where: PlanInvitationWhereUniqueInput
+  }
+
+  /**
+   * PlanInvitation deleteMany
+   */
+  export type PlanInvitationDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which PlanInvitations to delete
+     */
+    where?: PlanInvitationWhereInput
+    /**
+     * Limit how many PlanInvitations to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * PlanInvitation without action
+   */
+  export type PlanInvitationDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PlanInvitation
+     */
+    select?: PlanInvitationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PlanInvitation
+     */
+    omit?: PlanInvitationOmit<ExtArgs> | null
+  }
+
+
+  /**
+   * Model PlanInvitationUse
+   */
+
+  export type AggregatePlanInvitationUse = {
+    _count: PlanInvitationUseCountAggregateOutputType | null
+    _min: PlanInvitationUseMinAggregateOutputType | null
+    _max: PlanInvitationUseMaxAggregateOutputType | null
+  }
+
+  export type PlanInvitationUseMinAggregateOutputType = {
+    invitationId: string | null
+    limitsId: string | null
+    usedAt: Date | null
+  }
+
+  export type PlanInvitationUseMaxAggregateOutputType = {
+    invitationId: string | null
+    limitsId: string | null
+    usedAt: Date | null
+  }
+
+  export type PlanInvitationUseCountAggregateOutputType = {
+    invitationId: number
+    limitsId: number
+    usedAt: number
+    _all: number
+  }
+
+
+  export type PlanInvitationUseMinAggregateInputType = {
+    invitationId?: true
+    limitsId?: true
+    usedAt?: true
+  }
+
+  export type PlanInvitationUseMaxAggregateInputType = {
+    invitationId?: true
+    limitsId?: true
+    usedAt?: true
+  }
+
+  export type PlanInvitationUseCountAggregateInputType = {
+    invitationId?: true
+    limitsId?: true
+    usedAt?: true
+    _all?: true
+  }
+
+  export type PlanInvitationUseAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which PlanInvitationUse to aggregate.
+     */
+    where?: PlanInvitationUseWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PlanInvitationUses to fetch.
+     */
+    orderBy?: PlanInvitationUseOrderByWithRelationInput | PlanInvitationUseOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: PlanInvitationUseWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PlanInvitationUses from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PlanInvitationUses.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned PlanInvitationUses
+    **/
+    _count?: true | PlanInvitationUseCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: PlanInvitationUseMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: PlanInvitationUseMaxAggregateInputType
+  }
+
+  export type GetPlanInvitationUseAggregateType<T extends PlanInvitationUseAggregateArgs> = {
+        [P in keyof T & keyof AggregatePlanInvitationUse]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregatePlanInvitationUse[P]>
+      : GetScalarType<T[P], AggregatePlanInvitationUse[P]>
+  }
+
+
+
+
+  export type PlanInvitationUseGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: PlanInvitationUseWhereInput
+    orderBy?: PlanInvitationUseOrderByWithAggregationInput | PlanInvitationUseOrderByWithAggregationInput[]
+    by: PlanInvitationUseScalarFieldEnum[] | PlanInvitationUseScalarFieldEnum
+    having?: PlanInvitationUseScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: PlanInvitationUseCountAggregateInputType | true
+    _min?: PlanInvitationUseMinAggregateInputType
+    _max?: PlanInvitationUseMaxAggregateInputType
+  }
+
+  export type PlanInvitationUseGroupByOutputType = {
+    invitationId: string
+    limitsId: string
+    usedAt: Date
+    _count: PlanInvitationUseCountAggregateOutputType | null
+    _min: PlanInvitationUseMinAggregateOutputType | null
+    _max: PlanInvitationUseMaxAggregateOutputType | null
+  }
+
+  type GetPlanInvitationUseGroupByPayload<T extends PlanInvitationUseGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<PlanInvitationUseGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof PlanInvitationUseGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], PlanInvitationUseGroupByOutputType[P]>
+            : GetScalarType<T[P], PlanInvitationUseGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type PlanInvitationUseSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    invitationId?: boolean
+    limitsId?: boolean
+    usedAt?: boolean
+  }, ExtArgs["result"]["planInvitationUse"]>
+
+  export type PlanInvitationUseSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    invitationId?: boolean
+    limitsId?: boolean
+    usedAt?: boolean
+  }, ExtArgs["result"]["planInvitationUse"]>
+
+  export type PlanInvitationUseSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    invitationId?: boolean
+    limitsId?: boolean
+    usedAt?: boolean
+  }, ExtArgs["result"]["planInvitationUse"]>
+
+  export type PlanInvitationUseSelectScalar = {
+    invitationId?: boolean
+    limitsId?: boolean
+    usedAt?: boolean
+  }
+
+  export type PlanInvitationUseOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"invitationId" | "limitsId" | "usedAt", ExtArgs["result"]["planInvitationUse"]>
+
+  export type $PlanInvitationUsePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "PlanInvitationUse"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      invitationId: string
+      limitsId: string
+      usedAt: Date
+    }, ExtArgs["result"]["planInvitationUse"]>
+    composites: {}
+  }
+
+  type PlanInvitationUseGetPayload<S extends boolean | null | undefined | PlanInvitationUseDefaultArgs> = $Result.GetResult<Prisma.$PlanInvitationUsePayload, S>
+
+  type PlanInvitationUseCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<PlanInvitationUseFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: PlanInvitationUseCountAggregateInputType | true
+    }
+
+  export interface PlanInvitationUseDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['PlanInvitationUse'], meta: { name: 'PlanInvitationUse' } }
+    /**
+     * Find zero or one PlanInvitationUse that matches the filter.
+     * @param {PlanInvitationUseFindUniqueArgs} args - Arguments to find a PlanInvitationUse
+     * @example
+     * // Get one PlanInvitationUse
+     * const planInvitationUse = await prisma.planInvitationUse.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends PlanInvitationUseFindUniqueArgs>(args: SelectSubset<T, PlanInvitationUseFindUniqueArgs<ExtArgs>>): Prisma__PlanInvitationUseClient<$Result.GetResult<Prisma.$PlanInvitationUsePayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one PlanInvitationUse that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {PlanInvitationUseFindUniqueOrThrowArgs} args - Arguments to find a PlanInvitationUse
+     * @example
+     * // Get one PlanInvitationUse
+     * const planInvitationUse = await prisma.planInvitationUse.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends PlanInvitationUseFindUniqueOrThrowArgs>(args: SelectSubset<T, PlanInvitationUseFindUniqueOrThrowArgs<ExtArgs>>): Prisma__PlanInvitationUseClient<$Result.GetResult<Prisma.$PlanInvitationUsePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first PlanInvitationUse that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PlanInvitationUseFindFirstArgs} args - Arguments to find a PlanInvitationUse
+     * @example
+     * // Get one PlanInvitationUse
+     * const planInvitationUse = await prisma.planInvitationUse.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends PlanInvitationUseFindFirstArgs>(args?: SelectSubset<T, PlanInvitationUseFindFirstArgs<ExtArgs>>): Prisma__PlanInvitationUseClient<$Result.GetResult<Prisma.$PlanInvitationUsePayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first PlanInvitationUse that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PlanInvitationUseFindFirstOrThrowArgs} args - Arguments to find a PlanInvitationUse
+     * @example
+     * // Get one PlanInvitationUse
+     * const planInvitationUse = await prisma.planInvitationUse.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends PlanInvitationUseFindFirstOrThrowArgs>(args?: SelectSubset<T, PlanInvitationUseFindFirstOrThrowArgs<ExtArgs>>): Prisma__PlanInvitationUseClient<$Result.GetResult<Prisma.$PlanInvitationUsePayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more PlanInvitationUses that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PlanInvitationUseFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all PlanInvitationUses
+     * const planInvitationUses = await prisma.planInvitationUse.findMany()
+     * 
+     * // Get first 10 PlanInvitationUses
+     * const planInvitationUses = await prisma.planInvitationUse.findMany({ take: 10 })
+     * 
+     * // Only select the `invitationId`
+     * const planInvitationUseWithInvitationIdOnly = await prisma.planInvitationUse.findMany({ select: { invitationId: true } })
+     * 
+     */
+    findMany<T extends PlanInvitationUseFindManyArgs>(args?: SelectSubset<T, PlanInvitationUseFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PlanInvitationUsePayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a PlanInvitationUse.
+     * @param {PlanInvitationUseCreateArgs} args - Arguments to create a PlanInvitationUse.
+     * @example
+     * // Create one PlanInvitationUse
+     * const PlanInvitationUse = await prisma.planInvitationUse.create({
+     *   data: {
+     *     // ... data to create a PlanInvitationUse
+     *   }
+     * })
+     * 
+     */
+    create<T extends PlanInvitationUseCreateArgs>(args: SelectSubset<T, PlanInvitationUseCreateArgs<ExtArgs>>): Prisma__PlanInvitationUseClient<$Result.GetResult<Prisma.$PlanInvitationUsePayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many PlanInvitationUses.
+     * @param {PlanInvitationUseCreateManyArgs} args - Arguments to create many PlanInvitationUses.
+     * @example
+     * // Create many PlanInvitationUses
+     * const planInvitationUse = await prisma.planInvitationUse.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends PlanInvitationUseCreateManyArgs>(args?: SelectSubset<T, PlanInvitationUseCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many PlanInvitationUses and returns the data saved in the database.
+     * @param {PlanInvitationUseCreateManyAndReturnArgs} args - Arguments to create many PlanInvitationUses.
+     * @example
+     * // Create many PlanInvitationUses
+     * const planInvitationUse = await prisma.planInvitationUse.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many PlanInvitationUses and only return the `invitationId`
+     * const planInvitationUseWithInvitationIdOnly = await prisma.planInvitationUse.createManyAndReturn({
+     *   select: { invitationId: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends PlanInvitationUseCreateManyAndReturnArgs>(args?: SelectSubset<T, PlanInvitationUseCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PlanInvitationUsePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a PlanInvitationUse.
+     * @param {PlanInvitationUseDeleteArgs} args - Arguments to delete one PlanInvitationUse.
+     * @example
+     * // Delete one PlanInvitationUse
+     * const PlanInvitationUse = await prisma.planInvitationUse.delete({
+     *   where: {
+     *     // ... filter to delete one PlanInvitationUse
+     *   }
+     * })
+     * 
+     */
+    delete<T extends PlanInvitationUseDeleteArgs>(args: SelectSubset<T, PlanInvitationUseDeleteArgs<ExtArgs>>): Prisma__PlanInvitationUseClient<$Result.GetResult<Prisma.$PlanInvitationUsePayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one PlanInvitationUse.
+     * @param {PlanInvitationUseUpdateArgs} args - Arguments to update one PlanInvitationUse.
+     * @example
+     * // Update one PlanInvitationUse
+     * const planInvitationUse = await prisma.planInvitationUse.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends PlanInvitationUseUpdateArgs>(args: SelectSubset<T, PlanInvitationUseUpdateArgs<ExtArgs>>): Prisma__PlanInvitationUseClient<$Result.GetResult<Prisma.$PlanInvitationUsePayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more PlanInvitationUses.
+     * @param {PlanInvitationUseDeleteManyArgs} args - Arguments to filter PlanInvitationUses to delete.
+     * @example
+     * // Delete a few PlanInvitationUses
+     * const { count } = await prisma.planInvitationUse.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends PlanInvitationUseDeleteManyArgs>(args?: SelectSubset<T, PlanInvitationUseDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more PlanInvitationUses.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PlanInvitationUseUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many PlanInvitationUses
+     * const planInvitationUse = await prisma.planInvitationUse.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends PlanInvitationUseUpdateManyArgs>(args: SelectSubset<T, PlanInvitationUseUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more PlanInvitationUses and returns the data updated in the database.
+     * @param {PlanInvitationUseUpdateManyAndReturnArgs} args - Arguments to update many PlanInvitationUses.
+     * @example
+     * // Update many PlanInvitationUses
+     * const planInvitationUse = await prisma.planInvitationUse.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more PlanInvitationUses and only return the `invitationId`
+     * const planInvitationUseWithInvitationIdOnly = await prisma.planInvitationUse.updateManyAndReturn({
+     *   select: { invitationId: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends PlanInvitationUseUpdateManyAndReturnArgs>(args: SelectSubset<T, PlanInvitationUseUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PlanInvitationUsePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one PlanInvitationUse.
+     * @param {PlanInvitationUseUpsertArgs} args - Arguments to update or create a PlanInvitationUse.
+     * @example
+     * // Update or create a PlanInvitationUse
+     * const planInvitationUse = await prisma.planInvitationUse.upsert({
+     *   create: {
+     *     // ... data to create a PlanInvitationUse
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the PlanInvitationUse we want to update
+     *   }
+     * })
+     */
+    upsert<T extends PlanInvitationUseUpsertArgs>(args: SelectSubset<T, PlanInvitationUseUpsertArgs<ExtArgs>>): Prisma__PlanInvitationUseClient<$Result.GetResult<Prisma.$PlanInvitationUsePayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of PlanInvitationUses.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PlanInvitationUseCountArgs} args - Arguments to filter PlanInvitationUses to count.
+     * @example
+     * // Count the number of PlanInvitationUses
+     * const count = await prisma.planInvitationUse.count({
+     *   where: {
+     *     // ... the filter for the PlanInvitationUses we want to count
+     *   }
+     * })
+    **/
+    count<T extends PlanInvitationUseCountArgs>(
+      args?: Subset<T, PlanInvitationUseCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], PlanInvitationUseCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a PlanInvitationUse.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PlanInvitationUseAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends PlanInvitationUseAggregateArgs>(args: Subset<T, PlanInvitationUseAggregateArgs>): Prisma.PrismaPromise<GetPlanInvitationUseAggregateType<T>>
+
+    /**
+     * Group by PlanInvitationUse.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PlanInvitationUseGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends PlanInvitationUseGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: PlanInvitationUseGroupByArgs['orderBy'] }
+        : { orderBy?: PlanInvitationUseGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, PlanInvitationUseGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetPlanInvitationUseGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the PlanInvitationUse model
+   */
+  readonly fields: PlanInvitationUseFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for PlanInvitationUse.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__PlanInvitationUseClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the PlanInvitationUse model
+   */
+  interface PlanInvitationUseFieldRefs {
+    readonly invitationId: FieldRef<"PlanInvitationUse", 'String'>
+    readonly limitsId: FieldRef<"PlanInvitationUse", 'String'>
+    readonly usedAt: FieldRef<"PlanInvitationUse", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * PlanInvitationUse findUnique
+   */
+  export type PlanInvitationUseFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PlanInvitationUse
+     */
+    select?: PlanInvitationUseSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PlanInvitationUse
+     */
+    omit?: PlanInvitationUseOmit<ExtArgs> | null
+    /**
+     * Filter, which PlanInvitationUse to fetch.
+     */
+    where: PlanInvitationUseWhereUniqueInput
+  }
+
+  /**
+   * PlanInvitationUse findUniqueOrThrow
+   */
+  export type PlanInvitationUseFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PlanInvitationUse
+     */
+    select?: PlanInvitationUseSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PlanInvitationUse
+     */
+    omit?: PlanInvitationUseOmit<ExtArgs> | null
+    /**
+     * Filter, which PlanInvitationUse to fetch.
+     */
+    where: PlanInvitationUseWhereUniqueInput
+  }
+
+  /**
+   * PlanInvitationUse findFirst
+   */
+  export type PlanInvitationUseFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PlanInvitationUse
+     */
+    select?: PlanInvitationUseSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PlanInvitationUse
+     */
+    omit?: PlanInvitationUseOmit<ExtArgs> | null
+    /**
+     * Filter, which PlanInvitationUse to fetch.
+     */
+    where?: PlanInvitationUseWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PlanInvitationUses to fetch.
+     */
+    orderBy?: PlanInvitationUseOrderByWithRelationInput | PlanInvitationUseOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for PlanInvitationUses.
+     */
+    cursor?: PlanInvitationUseWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PlanInvitationUses from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PlanInvitationUses.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of PlanInvitationUses.
+     */
+    distinct?: PlanInvitationUseScalarFieldEnum | PlanInvitationUseScalarFieldEnum[]
+  }
+
+  /**
+   * PlanInvitationUse findFirstOrThrow
+   */
+  export type PlanInvitationUseFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PlanInvitationUse
+     */
+    select?: PlanInvitationUseSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PlanInvitationUse
+     */
+    omit?: PlanInvitationUseOmit<ExtArgs> | null
+    /**
+     * Filter, which PlanInvitationUse to fetch.
+     */
+    where?: PlanInvitationUseWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PlanInvitationUses to fetch.
+     */
+    orderBy?: PlanInvitationUseOrderByWithRelationInput | PlanInvitationUseOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for PlanInvitationUses.
+     */
+    cursor?: PlanInvitationUseWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PlanInvitationUses from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PlanInvitationUses.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of PlanInvitationUses.
+     */
+    distinct?: PlanInvitationUseScalarFieldEnum | PlanInvitationUseScalarFieldEnum[]
+  }
+
+  /**
+   * PlanInvitationUse findMany
+   */
+  export type PlanInvitationUseFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PlanInvitationUse
+     */
+    select?: PlanInvitationUseSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PlanInvitationUse
+     */
+    omit?: PlanInvitationUseOmit<ExtArgs> | null
+    /**
+     * Filter, which PlanInvitationUses to fetch.
+     */
+    where?: PlanInvitationUseWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PlanInvitationUses to fetch.
+     */
+    orderBy?: PlanInvitationUseOrderByWithRelationInput | PlanInvitationUseOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing PlanInvitationUses.
+     */
+    cursor?: PlanInvitationUseWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PlanInvitationUses from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PlanInvitationUses.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of PlanInvitationUses.
+     */
+    distinct?: PlanInvitationUseScalarFieldEnum | PlanInvitationUseScalarFieldEnum[]
+  }
+
+  /**
+   * PlanInvitationUse create
+   */
+  export type PlanInvitationUseCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PlanInvitationUse
+     */
+    select?: PlanInvitationUseSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PlanInvitationUse
+     */
+    omit?: PlanInvitationUseOmit<ExtArgs> | null
+    /**
+     * The data needed to create a PlanInvitationUse.
+     */
+    data: XOR<PlanInvitationUseCreateInput, PlanInvitationUseUncheckedCreateInput>
+  }
+
+  /**
+   * PlanInvitationUse createMany
+   */
+  export type PlanInvitationUseCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many PlanInvitationUses.
+     */
+    data: PlanInvitationUseCreateManyInput | PlanInvitationUseCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * PlanInvitationUse createManyAndReturn
+   */
+  export type PlanInvitationUseCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PlanInvitationUse
+     */
+    select?: PlanInvitationUseSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the PlanInvitationUse
+     */
+    omit?: PlanInvitationUseOmit<ExtArgs> | null
+    /**
+     * The data used to create many PlanInvitationUses.
+     */
+    data: PlanInvitationUseCreateManyInput | PlanInvitationUseCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * PlanInvitationUse update
+   */
+  export type PlanInvitationUseUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PlanInvitationUse
+     */
+    select?: PlanInvitationUseSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PlanInvitationUse
+     */
+    omit?: PlanInvitationUseOmit<ExtArgs> | null
+    /**
+     * The data needed to update a PlanInvitationUse.
+     */
+    data: XOR<PlanInvitationUseUpdateInput, PlanInvitationUseUncheckedUpdateInput>
+    /**
+     * Choose, which PlanInvitationUse to update.
+     */
+    where: PlanInvitationUseWhereUniqueInput
+  }
+
+  /**
+   * PlanInvitationUse updateMany
+   */
+  export type PlanInvitationUseUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update PlanInvitationUses.
+     */
+    data: XOR<PlanInvitationUseUpdateManyMutationInput, PlanInvitationUseUncheckedUpdateManyInput>
+    /**
+     * Filter which PlanInvitationUses to update
+     */
+    where?: PlanInvitationUseWhereInput
+    /**
+     * Limit how many PlanInvitationUses to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * PlanInvitationUse updateManyAndReturn
+   */
+  export type PlanInvitationUseUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PlanInvitationUse
+     */
+    select?: PlanInvitationUseSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the PlanInvitationUse
+     */
+    omit?: PlanInvitationUseOmit<ExtArgs> | null
+    /**
+     * The data used to update PlanInvitationUses.
+     */
+    data: XOR<PlanInvitationUseUpdateManyMutationInput, PlanInvitationUseUncheckedUpdateManyInput>
+    /**
+     * Filter which PlanInvitationUses to update
+     */
+    where?: PlanInvitationUseWhereInput
+    /**
+     * Limit how many PlanInvitationUses to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * PlanInvitationUse upsert
+   */
+  export type PlanInvitationUseUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PlanInvitationUse
+     */
+    select?: PlanInvitationUseSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PlanInvitationUse
+     */
+    omit?: PlanInvitationUseOmit<ExtArgs> | null
+    /**
+     * The filter to search for the PlanInvitationUse to update in case it exists.
+     */
+    where: PlanInvitationUseWhereUniqueInput
+    /**
+     * In case the PlanInvitationUse found by the `where` argument doesn't exist, create a new PlanInvitationUse with this data.
+     */
+    create: XOR<PlanInvitationUseCreateInput, PlanInvitationUseUncheckedCreateInput>
+    /**
+     * In case the PlanInvitationUse was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<PlanInvitationUseUpdateInput, PlanInvitationUseUncheckedUpdateInput>
+  }
+
+  /**
+   * PlanInvitationUse delete
+   */
+  export type PlanInvitationUseDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PlanInvitationUse
+     */
+    select?: PlanInvitationUseSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PlanInvitationUse
+     */
+    omit?: PlanInvitationUseOmit<ExtArgs> | null
+    /**
+     * Filter which PlanInvitationUse to delete.
+     */
+    where: PlanInvitationUseWhereUniqueInput
+  }
+
+  /**
+   * PlanInvitationUse deleteMany
+   */
+  export type PlanInvitationUseDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which PlanInvitationUses to delete
+     */
+    where?: PlanInvitationUseWhereInput
+    /**
+     * Limit how many PlanInvitationUses to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * PlanInvitationUse without action
+   */
+  export type PlanInvitationUseDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PlanInvitationUse
+     */
+    select?: PlanInvitationUseSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PlanInvitationUse
+     */
+    omit?: PlanInvitationUseOmit<ExtArgs> | null
+  }
+
+
+  /**
    * Model PlanRequest
    */
 
@@ -10065,6 +12351,31 @@ export namespace Prisma {
   export type AccountPlansOrderScalarFieldEnum = (typeof AccountPlansOrderScalarFieldEnum)[keyof typeof AccountPlansOrderScalarFieldEnum]
 
 
+  export const PlanInvitationScalarFieldEnum: {
+    id: 'id',
+    code: 'code',
+    plan: 'plan',
+    durationCount: 'durationCount',
+    durationUnit: 'durationUnit',
+    maxUses: 'maxUses',
+    uses: 'uses',
+    expiresAt: 'expiresAt',
+    revokedAt: 'revokedAt',
+    createdAt: 'createdAt'
+  };
+
+  export type PlanInvitationScalarFieldEnum = (typeof PlanInvitationScalarFieldEnum)[keyof typeof PlanInvitationScalarFieldEnum]
+
+
+  export const PlanInvitationUseScalarFieldEnum: {
+    invitationId: 'invitationId',
+    limitsId: 'limitsId',
+    usedAt: 'usedAt'
+  };
+
+  export type PlanInvitationUseScalarFieldEnum = (typeof PlanInvitationUseScalarFieldEnum)[keyof typeof PlanInvitationUseScalarFieldEnum]
+
+
   export const PlanRequestScalarFieldEnum: {
     id: 'id',
     userId: 'userId',
@@ -10197,6 +12508,20 @@ export namespace Prisma {
    * Reference to a field of type 'PlanCode[]'
    */
   export type ListEnumPlanCodeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PlanCode[]'>
+    
+
+
+  /**
+   * Reference to a field of type 'DurationUnit'
+   */
+  export type EnumDurationUnitFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DurationUnit'>
+    
+
+
+  /**
+   * Reference to a field of type 'DurationUnit[]'
+   */
+  export type ListEnumDurationUnitFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DurationUnit[]'>
     
 
 
@@ -10600,6 +12925,128 @@ export namespace Prisma {
     limitsId?: StringWithAggregatesFilter<"AccountPlansOrder"> | string
     version?: IntWithAggregatesFilter<"AccountPlansOrder"> | number
     confirmed?: BoolWithAggregatesFilter<"AccountPlansOrder"> | boolean
+  }
+
+  export type PlanInvitationWhereInput = {
+    AND?: PlanInvitationWhereInput | PlanInvitationWhereInput[]
+    OR?: PlanInvitationWhereInput[]
+    NOT?: PlanInvitationWhereInput | PlanInvitationWhereInput[]
+    id?: StringFilter<"PlanInvitation"> | string
+    code?: StringFilter<"PlanInvitation"> | string
+    plan?: EnumPlanCodeFilter<"PlanInvitation"> | $Enums.PlanCode
+    durationCount?: IntFilter<"PlanInvitation"> | number
+    durationUnit?: EnumDurationUnitFilter<"PlanInvitation"> | $Enums.DurationUnit
+    maxUses?: IntFilter<"PlanInvitation"> | number
+    uses?: IntFilter<"PlanInvitation"> | number
+    expiresAt?: DateTimeFilter<"PlanInvitation"> | Date | string
+    revokedAt?: DateTimeNullableFilter<"PlanInvitation"> | Date | string | null
+    createdAt?: DateTimeFilter<"PlanInvitation"> | Date | string
+  }
+
+  export type PlanInvitationOrderByWithRelationInput = {
+    id?: SortOrder
+    code?: SortOrder
+    plan?: SortOrder
+    durationCount?: SortOrder
+    durationUnit?: SortOrder
+    maxUses?: SortOrder
+    uses?: SortOrder
+    expiresAt?: SortOrder
+    revokedAt?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type PlanInvitationWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    code?: string
+    AND?: PlanInvitationWhereInput | PlanInvitationWhereInput[]
+    OR?: PlanInvitationWhereInput[]
+    NOT?: PlanInvitationWhereInput | PlanInvitationWhereInput[]
+    plan?: EnumPlanCodeFilter<"PlanInvitation"> | $Enums.PlanCode
+    durationCount?: IntFilter<"PlanInvitation"> | number
+    durationUnit?: EnumDurationUnitFilter<"PlanInvitation"> | $Enums.DurationUnit
+    maxUses?: IntFilter<"PlanInvitation"> | number
+    uses?: IntFilter<"PlanInvitation"> | number
+    expiresAt?: DateTimeFilter<"PlanInvitation"> | Date | string
+    revokedAt?: DateTimeNullableFilter<"PlanInvitation"> | Date | string | null
+    createdAt?: DateTimeFilter<"PlanInvitation"> | Date | string
+  }, "id" | "code">
+
+  export type PlanInvitationOrderByWithAggregationInput = {
+    id?: SortOrder
+    code?: SortOrder
+    plan?: SortOrder
+    durationCount?: SortOrder
+    durationUnit?: SortOrder
+    maxUses?: SortOrder
+    uses?: SortOrder
+    expiresAt?: SortOrder
+    revokedAt?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    _count?: PlanInvitationCountOrderByAggregateInput
+    _avg?: PlanInvitationAvgOrderByAggregateInput
+    _max?: PlanInvitationMaxOrderByAggregateInput
+    _min?: PlanInvitationMinOrderByAggregateInput
+    _sum?: PlanInvitationSumOrderByAggregateInput
+  }
+
+  export type PlanInvitationScalarWhereWithAggregatesInput = {
+    AND?: PlanInvitationScalarWhereWithAggregatesInput | PlanInvitationScalarWhereWithAggregatesInput[]
+    OR?: PlanInvitationScalarWhereWithAggregatesInput[]
+    NOT?: PlanInvitationScalarWhereWithAggregatesInput | PlanInvitationScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"PlanInvitation"> | string
+    code?: StringWithAggregatesFilter<"PlanInvitation"> | string
+    plan?: EnumPlanCodeWithAggregatesFilter<"PlanInvitation"> | $Enums.PlanCode
+    durationCount?: IntWithAggregatesFilter<"PlanInvitation"> | number
+    durationUnit?: EnumDurationUnitWithAggregatesFilter<"PlanInvitation"> | $Enums.DurationUnit
+    maxUses?: IntWithAggregatesFilter<"PlanInvitation"> | number
+    uses?: IntWithAggregatesFilter<"PlanInvitation"> | number
+    expiresAt?: DateTimeWithAggregatesFilter<"PlanInvitation"> | Date | string
+    revokedAt?: DateTimeNullableWithAggregatesFilter<"PlanInvitation"> | Date | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"PlanInvitation"> | Date | string
+  }
+
+  export type PlanInvitationUseWhereInput = {
+    AND?: PlanInvitationUseWhereInput | PlanInvitationUseWhereInput[]
+    OR?: PlanInvitationUseWhereInput[]
+    NOT?: PlanInvitationUseWhereInput | PlanInvitationUseWhereInput[]
+    invitationId?: StringFilter<"PlanInvitationUse"> | string
+    limitsId?: StringFilter<"PlanInvitationUse"> | string
+    usedAt?: DateTimeFilter<"PlanInvitationUse"> | Date | string
+  }
+
+  export type PlanInvitationUseOrderByWithRelationInput = {
+    invitationId?: SortOrder
+    limitsId?: SortOrder
+    usedAt?: SortOrder
+  }
+
+  export type PlanInvitationUseWhereUniqueInput = Prisma.AtLeast<{
+    invitationId_limitsId?: PlanInvitationUseInvitationIdLimitsIdCompoundUniqueInput
+    AND?: PlanInvitationUseWhereInput | PlanInvitationUseWhereInput[]
+    OR?: PlanInvitationUseWhereInput[]
+    NOT?: PlanInvitationUseWhereInput | PlanInvitationUseWhereInput[]
+    invitationId?: StringFilter<"PlanInvitationUse"> | string
+    limitsId?: StringFilter<"PlanInvitationUse"> | string
+    usedAt?: DateTimeFilter<"PlanInvitationUse"> | Date | string
+  }, "invitationId_limitsId">
+
+  export type PlanInvitationUseOrderByWithAggregationInput = {
+    invitationId?: SortOrder
+    limitsId?: SortOrder
+    usedAt?: SortOrder
+    _count?: PlanInvitationUseCountOrderByAggregateInput
+    _max?: PlanInvitationUseMaxOrderByAggregateInput
+    _min?: PlanInvitationUseMinOrderByAggregateInput
+  }
+
+  export type PlanInvitationUseScalarWhereWithAggregatesInput = {
+    AND?: PlanInvitationUseScalarWhereWithAggregatesInput | PlanInvitationUseScalarWhereWithAggregatesInput[]
+    OR?: PlanInvitationUseScalarWhereWithAggregatesInput[]
+    NOT?: PlanInvitationUseScalarWhereWithAggregatesInput | PlanInvitationUseScalarWhereWithAggregatesInput[]
+    invitationId?: StringWithAggregatesFilter<"PlanInvitationUse"> | string
+    limitsId?: StringWithAggregatesFilter<"PlanInvitationUse"> | string
+    usedAt?: DateTimeWithAggregatesFilter<"PlanInvitationUse"> | Date | string
   }
 
   export type PlanRequestWhereInput = {
@@ -11134,6 +13581,139 @@ export namespace Prisma {
     limitsId?: StringFieldUpdateOperationsInput | string
     version?: IntFieldUpdateOperationsInput | number
     confirmed?: BoolFieldUpdateOperationsInput | boolean
+  }
+
+  export type PlanInvitationCreateInput = {
+    id?: string
+    code: string
+    plan: $Enums.PlanCode
+    durationCount: number
+    durationUnit: $Enums.DurationUnit
+    maxUses: number
+    uses?: number
+    expiresAt: Date | string
+    revokedAt?: Date | string | null
+    createdAt?: Date | string
+  }
+
+  export type PlanInvitationUncheckedCreateInput = {
+    id?: string
+    code: string
+    plan: $Enums.PlanCode
+    durationCount: number
+    durationUnit: $Enums.DurationUnit
+    maxUses: number
+    uses?: number
+    expiresAt: Date | string
+    revokedAt?: Date | string | null
+    createdAt?: Date | string
+  }
+
+  export type PlanInvitationUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    code?: StringFieldUpdateOperationsInput | string
+    plan?: EnumPlanCodeFieldUpdateOperationsInput | $Enums.PlanCode
+    durationCount?: IntFieldUpdateOperationsInput | number
+    durationUnit?: EnumDurationUnitFieldUpdateOperationsInput | $Enums.DurationUnit
+    maxUses?: IntFieldUpdateOperationsInput | number
+    uses?: IntFieldUpdateOperationsInput | number
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    revokedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PlanInvitationUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    code?: StringFieldUpdateOperationsInput | string
+    plan?: EnumPlanCodeFieldUpdateOperationsInput | $Enums.PlanCode
+    durationCount?: IntFieldUpdateOperationsInput | number
+    durationUnit?: EnumDurationUnitFieldUpdateOperationsInput | $Enums.DurationUnit
+    maxUses?: IntFieldUpdateOperationsInput | number
+    uses?: IntFieldUpdateOperationsInput | number
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    revokedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PlanInvitationCreateManyInput = {
+    id?: string
+    code: string
+    plan: $Enums.PlanCode
+    durationCount: number
+    durationUnit: $Enums.DurationUnit
+    maxUses: number
+    uses?: number
+    expiresAt: Date | string
+    revokedAt?: Date | string | null
+    createdAt?: Date | string
+  }
+
+  export type PlanInvitationUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    code?: StringFieldUpdateOperationsInput | string
+    plan?: EnumPlanCodeFieldUpdateOperationsInput | $Enums.PlanCode
+    durationCount?: IntFieldUpdateOperationsInput | number
+    durationUnit?: EnumDurationUnitFieldUpdateOperationsInput | $Enums.DurationUnit
+    maxUses?: IntFieldUpdateOperationsInput | number
+    uses?: IntFieldUpdateOperationsInput | number
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    revokedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PlanInvitationUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    code?: StringFieldUpdateOperationsInput | string
+    plan?: EnumPlanCodeFieldUpdateOperationsInput | $Enums.PlanCode
+    durationCount?: IntFieldUpdateOperationsInput | number
+    durationUnit?: EnumDurationUnitFieldUpdateOperationsInput | $Enums.DurationUnit
+    maxUses?: IntFieldUpdateOperationsInput | number
+    uses?: IntFieldUpdateOperationsInput | number
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    revokedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PlanInvitationUseCreateInput = {
+    invitationId: string
+    limitsId: string
+    usedAt?: Date | string
+  }
+
+  export type PlanInvitationUseUncheckedCreateInput = {
+    invitationId: string
+    limitsId: string
+    usedAt?: Date | string
+  }
+
+  export type PlanInvitationUseUpdateInput = {
+    invitationId?: StringFieldUpdateOperationsInput | string
+    limitsId?: StringFieldUpdateOperationsInput | string
+    usedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PlanInvitationUseUncheckedUpdateInput = {
+    invitationId?: StringFieldUpdateOperationsInput | string
+    limitsId?: StringFieldUpdateOperationsInput | string
+    usedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PlanInvitationUseCreateManyInput = {
+    invitationId: string
+    limitsId: string
+    usedAt?: Date | string
+  }
+
+  export type PlanInvitationUseUpdateManyMutationInput = {
+    invitationId?: StringFieldUpdateOperationsInput | string
+    limitsId?: StringFieldUpdateOperationsInput | string
+    usedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PlanInvitationUseUncheckedUpdateManyInput = {
+    invitationId?: StringFieldUpdateOperationsInput | string
+    limitsId?: StringFieldUpdateOperationsInput | string
+    usedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type PlanRequestCreateInput = {
@@ -11681,6 +14261,97 @@ export namespace Prisma {
     version?: SortOrder
   }
 
+  export type EnumDurationUnitFilter<$PrismaModel = never> = {
+    equals?: $Enums.DurationUnit | EnumDurationUnitFieldRefInput<$PrismaModel>
+    in?: $Enums.DurationUnit[] | ListEnumDurationUnitFieldRefInput<$PrismaModel>
+    notIn?: $Enums.DurationUnit[] | ListEnumDurationUnitFieldRefInput<$PrismaModel>
+    not?: NestedEnumDurationUnitFilter<$PrismaModel> | $Enums.DurationUnit
+  }
+
+  export type PlanInvitationCountOrderByAggregateInput = {
+    id?: SortOrder
+    code?: SortOrder
+    plan?: SortOrder
+    durationCount?: SortOrder
+    durationUnit?: SortOrder
+    maxUses?: SortOrder
+    uses?: SortOrder
+    expiresAt?: SortOrder
+    revokedAt?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type PlanInvitationAvgOrderByAggregateInput = {
+    durationCount?: SortOrder
+    maxUses?: SortOrder
+    uses?: SortOrder
+  }
+
+  export type PlanInvitationMaxOrderByAggregateInput = {
+    id?: SortOrder
+    code?: SortOrder
+    plan?: SortOrder
+    durationCount?: SortOrder
+    durationUnit?: SortOrder
+    maxUses?: SortOrder
+    uses?: SortOrder
+    expiresAt?: SortOrder
+    revokedAt?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type PlanInvitationMinOrderByAggregateInput = {
+    id?: SortOrder
+    code?: SortOrder
+    plan?: SortOrder
+    durationCount?: SortOrder
+    durationUnit?: SortOrder
+    maxUses?: SortOrder
+    uses?: SortOrder
+    expiresAt?: SortOrder
+    revokedAt?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type PlanInvitationSumOrderByAggregateInput = {
+    durationCount?: SortOrder
+    maxUses?: SortOrder
+    uses?: SortOrder
+  }
+
+  export type EnumDurationUnitWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.DurationUnit | EnumDurationUnitFieldRefInput<$PrismaModel>
+    in?: $Enums.DurationUnit[] | ListEnumDurationUnitFieldRefInput<$PrismaModel>
+    notIn?: $Enums.DurationUnit[] | ListEnumDurationUnitFieldRefInput<$PrismaModel>
+    not?: NestedEnumDurationUnitWithAggregatesFilter<$PrismaModel> | $Enums.DurationUnit
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumDurationUnitFilter<$PrismaModel>
+    _max?: NestedEnumDurationUnitFilter<$PrismaModel>
+  }
+
+  export type PlanInvitationUseInvitationIdLimitsIdCompoundUniqueInput = {
+    invitationId: string
+    limitsId: string
+  }
+
+  export type PlanInvitationUseCountOrderByAggregateInput = {
+    invitationId?: SortOrder
+    limitsId?: SortOrder
+    usedAt?: SortOrder
+  }
+
+  export type PlanInvitationUseMaxOrderByAggregateInput = {
+    invitationId?: SortOrder
+    limitsId?: SortOrder
+    usedAt?: SortOrder
+  }
+
+  export type PlanInvitationUseMinOrderByAggregateInput = {
+    invitationId?: SortOrder
+    limitsId?: SortOrder
+    usedAt?: SortOrder
+  }
+
   export type EnumPlanRequestSourceFilter<$PrismaModel = never> = {
     equals?: $Enums.PlanRequestSource | EnumPlanRequestSourceFieldRefInput<$PrismaModel>
     in?: $Enums.PlanRequestSource[] | ListEnumPlanRequestSourceFieldRefInput<$PrismaModel>
@@ -11831,6 +14502,10 @@ export namespace Prisma {
 
   export type EnumPlanCodeFieldUpdateOperationsInput = {
     set?: $Enums.PlanCode
+  }
+
+  export type EnumDurationUnitFieldUpdateOperationsInput = {
+    set?: $Enums.DurationUnit
   }
 
   export type EnumPlanRequestSourceFieldUpdateOperationsInput = {
@@ -12047,6 +14722,23 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedEnumPlanCodeFilter<$PrismaModel>
     _max?: NestedEnumPlanCodeFilter<$PrismaModel>
+  }
+
+  export type NestedEnumDurationUnitFilter<$PrismaModel = never> = {
+    equals?: $Enums.DurationUnit | EnumDurationUnitFieldRefInput<$PrismaModel>
+    in?: $Enums.DurationUnit[] | ListEnumDurationUnitFieldRefInput<$PrismaModel>
+    notIn?: $Enums.DurationUnit[] | ListEnumDurationUnitFieldRefInput<$PrismaModel>
+    not?: NestedEnumDurationUnitFilter<$PrismaModel> | $Enums.DurationUnit
+  }
+
+  export type NestedEnumDurationUnitWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.DurationUnit | EnumDurationUnitFieldRefInput<$PrismaModel>
+    in?: $Enums.DurationUnit[] | ListEnumDurationUnitFieldRefInput<$PrismaModel>
+    notIn?: $Enums.DurationUnit[] | ListEnumDurationUnitFieldRefInput<$PrismaModel>
+    not?: NestedEnumDurationUnitWithAggregatesFilter<$PrismaModel> | $Enums.DurationUnit
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumDurationUnitFilter<$PrismaModel>
+    _max?: NestedEnumDurationUnitFilter<$PrismaModel>
   }
 
   export type NestedEnumPlanRequestSourceFilter<$PrismaModel = never> = {

@@ -105,7 +105,7 @@ model AccountDeletion {
 }
 
 /// Plans above Free, from the least to the best. An account gets one from an
-/// admin (see src/plans); none is on sale yet, people can only ask for one.
+/// admin or an invitation (see src/plans); none is on sale yet, people can only ask for one.
 enum PlanCode {
   PLUS
   AI
@@ -133,6 +133,41 @@ model AccountPlansOrder {
   confirmed Boolean @default(false)
 
   @@index([confirmed])
+}
+
+enum DurationUnit {
+  DAY
+  MONTH
+}
+
+/// A link that gives a plan for a time to whoever accepts it, made by an admin
+/// (see src/plans/plan-invitations.service.ts).
+model PlanInvitation {
+  id            String       @id @default(cuid())
+  /// The secret of the link.
+  code          String       @unique
+  plan          PlanCode
+  durationCount Int
+  durationUnit  DurationUnit
+  maxUses       Int
+  /// How many people accepted: the rows of `PlanInvitationUse`.
+  uses          Int          @default(0)
+  /// Until when it can be accepted; what it gave lasts on.
+  expiresAt     DateTime
+  revokedAt     DateTime?
+  createdAt     DateTime     @default(now())
+
+  @@index([createdAt(sort: Desc), id(sort: Desc)])
+}
+
+/// Who accepted an invitation, by `limitsIdOf` the user: a new account of the
+/// same email cannot accept it again. Kept when the account is deleted.
+model PlanInvitationUse {
+  invitationId String
+  limitsId     String
+  usedAt       DateTime @default(now())
+
+  @@id([invitationId, limitsId])
 }
 
 /// Where the plans were shown when the person asked for one.

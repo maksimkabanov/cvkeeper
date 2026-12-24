@@ -539,4 +539,69 @@ export class AuthService {
             },
         });
     }
+    /**
+     * What an invitation to a plan offers
+     * For anyone with its link, signed in or not.
+     * @param code
+     * @returns any
+     * @throws ApiError
+     */
+    public static planInvitationsControllerPlanInvitation(
+        code: string,
+    ): CancelablePromise<{
+        plan: 'PLUS' | 'AI';
+        duration: {
+            count: number;
+            unit: 'DAY' | 'MONTH';
+        };
+        /**
+         * Accept it before
+         */
+        expiresAt: string;
+        /**
+         * false when it ended, was stopped or everyone it was for came
+         */
+        open: boolean;
+    }> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/auth/plan-invitations/{code}',
+            path: {
+                'code': code,
+            },
+            errors: {
+                404: `No such invitation`,
+                429: `Too many requests from this IP; try again in a minute`,
+            },
+        });
+    }
+    /**
+     * Accept an invitation to a plan
+     * Once per person. Its time is added to what the account has: no plan gets shorter or lower.
+     * @param code
+     * @returns any The plans the account has now
+     * @throws ApiError
+     */
+    public static planInvitationsControllerAcceptPlanInvitation(
+        code: string,
+    ): CancelablePromise<Array<{
+        plan: 'PLUS' | 'AI';
+        /**
+         * null when it has no end
+         */
+        endsAt: string | null;
+    }>> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/auth/plan-invitations/{code}/accept',
+            path: {
+                'code': code,
+            },
+            errors: {
+                401: `Not signed in`,
+                404: `No such invitation`,
+                410: `The invitation is closed`,
+            },
+        });
+    }
 }
