@@ -1,5 +1,5 @@
 import { Injectable, Logger, OnApplicationShutdown } from '@nestjs/common';
-import { reportError } from '@repo/error-reporting';
+import { flushErrorReports, reportError } from '@repo/error-reporting';
 import {
   EMAIL_CODE_TTL_MS,
   EmailCodePurpose,
@@ -125,6 +125,8 @@ export class CodeMailService implements OnApplicationShutdown {
   /** Runs after the last request is answered: lets its mail go out. */
   async onApplicationShutdown() {
     await Promise.all(this.sending);
+    // The process ends right after the hooks
+    await flushErrorReports();
   }
 
   /**

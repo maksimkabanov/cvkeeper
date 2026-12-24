@@ -51,6 +51,8 @@ services:
   backup:
     image: prodrigestivill/postgres-backup-local:16@sha256:3bf33549cd42c2556b6d3024e52ec2f97ab7e2be4d6f9a656baed100336daea3
     restart: unless-stopped
+    # Reaps the healthchecks that ran out of time
+    init: true
     environment:
       POSTGRES_HOST: postgres
       POSTGRES_DB: cvkeeper_api,cvkeeper_auth
@@ -122,6 +124,10 @@ services:
   auth:
     image: ghcr.io/maksimkabanov/cvkeeper-auth:${IMAGE_TAG:-only-the-deployer-starts-this}
     restart: unless-stopped
+    # Reaps what the migrations leave behind, and lets Nest end the process: a signal to itself does nothing as PID 1.
+    init: true
+    # Lets the old container send the mail it has begun, through the second server too (SMTP_TIMEOUTS of auth)
+    stop_grace_period: 90s
     environment:
       - DATABASE_URL=postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/cvkeeper_auth
       - JWT_PUBLIC_KEY=${JWT_PUBLIC_KEY:?JWT_PUBLIC_KEY is required}
@@ -161,6 +167,8 @@ services:
   api:
     image: ghcr.io/maksimkabanov/cvkeeper-api:${IMAGE_TAG:-only-the-deployer-starts-this}
     restart: unless-stopped
+    # As for auth
+    init: true
     # Lets the old container finish reading a resume file or a print (READ_TIMEOUT_MS, PRINT_TIMEOUT_MS of api)
     stop_grace_period: 70s
     environment:

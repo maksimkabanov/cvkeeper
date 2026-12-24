@@ -39,6 +39,8 @@ services:
     build:
       context: .
       dockerfile: ./apps/auth/Dockerfile
+    # Reaps what the migrations leave behind, and lets Nest end the process
+    init: true
     environment:
       - DATABASE_URL=postgresql://${POSTGRES_USER:-admin}:${POSTGRES_PASSWORD}@postgres:5432/cvkeeper_auth
       - JWT_PUBLIC_KEY=${JWT_PUBLIC_KEY:?JWT_PUBLIC_KEY is required}
@@ -73,6 +75,8 @@ services:
     build:
       context: .
       dockerfile: ./apps/api/Dockerfile
+    # Reaps what the migrations leave behind, and lets Nest end the process
+    init: true
     environment:
       - DATABASE_URL=postgresql://${POSTGRES_USER:-admin}:${POSTGRES_PASSWORD}@postgres:5432/cvkeeper_api
       - JWT_PUBLIC_KEY=${JWT_PUBLIC_KEY:?JWT_PUBLIC_KEY is required}
