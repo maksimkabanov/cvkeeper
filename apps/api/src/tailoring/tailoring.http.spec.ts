@@ -12,7 +12,7 @@ import { PrismaService } from '../prisma.service';
 import { VACANCY_MAX_LENGTH, WISHES_MAX_LENGTH } from './dto/tailoring.dto';
 import { ResumeTailor } from './resume-tailor';
 import { TailorQueue } from './tailor-queue';
-import { isReleased } from './tailoring.module';
+import { createResumeTailor } from './tailoring.module';
 
 const URL = '/api/tailorings';
 const BODY = {
@@ -134,8 +134,15 @@ describe('tailoring HTTP API', () => {
     expect(body).toMatchObject({ enabled: false });
   });
 
-  it('is off in production until it is released', () => {
-    expect(isReleased({ NODE_ENV: 'production' })).toBe(false);
-    expect(isReleased({ NODE_ENV: 'development' })).toBe(true);
+  it.each([
+    [true, { ANTHROPIC_API_KEY: 'key', TAILORING_ENABLED: 'true' }],
+    [false, { ANTHROPIC_API_KEY: 'key' }],
+    [false, { ANTHROPIC_API_KEY: 'key', TAILORING_ENABLED: '' }],
+    [false, { ANTHROPIC_API_KEY: 'key', TAILORING_ENABLED: 'false' }],
+    [false, { TAILORING_ENABLED: 'true' }],
+  ])('is switched on: %s with %j, in every NODE_ENV', (enabled, env) => {
+    for (const NODE_ENV of ['production', 'development']) {
+      expect(createResumeTailor({ ...env, NODE_ENV }).enabled).toBe(enabled);
+    }
   });
 });

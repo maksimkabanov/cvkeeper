@@ -10,11 +10,18 @@ import { TailoringController } from './tailoring.controller';
 import { TailoringService } from './tailoring.service';
 
 /**
- * Off in production until the privacy policy names this use of the model, which
- * comes with the page (item 27 of docs/roadmap.md): remove it there.
+ * Needs `TAILORING_ENABLED` besides the key, which reading files uses too: off in
+ * production until the privacy policy names this use of the model (item 27 of
+ * docs/roadmap.md).
  */
-export const isReleased = (env: NodeJS.ProcessEnv = process.env) =>
-  env.NODE_ENV !== 'production';
+export function createResumeTailor(env: NodeJS.ProcessEnv): ResumeTailor {
+  const apiKey = env.ANTHROPIC_API_KEY;
+  return new ClaudeResumeTailor(
+    apiKey && env.TAILORING_ENABLED === 'true'
+      ? new Anthropic({ apiKey })
+      : undefined,
+  );
+}
 
 @Module({
   imports: [EntitlementsModule, UsersModule],
@@ -25,12 +32,7 @@ export const isReleased = (env: NodeJS.ProcessEnv = process.env) =>
     TailorWorker,
     {
       provide: ResumeTailor,
-      useFactory: () => {
-        const apiKey = process.env.ANTHROPIC_API_KEY;
-        return new ClaudeResumeTailor(
-          apiKey && isReleased() ? new Anthropic({ apiKey }) : undefined,
-        );
-      },
+      useFactory: () => createResumeTailor(process.env),
     },
   ],
 })
