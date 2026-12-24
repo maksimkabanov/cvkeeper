@@ -8,8 +8,6 @@ async function barriersOf(page: Page): Promise<string[]> {
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
     // The resume itself: its look is up to the template
     .exclude("iframe")
-    // The pale secondary texts are a choice of design, changed only by the owner
-    .disableRules("color-contrast")
     .analyze();
   return violations
     .filter(({ impact }) => impact === "serious" || impact === "critical")
@@ -32,7 +30,7 @@ test("the workplace has no barriers and is used from the keyboard", async ({ pag
   expect.soft(await barriersOf(page), "the list of profiles").toEqual([]);
 
   await page.reload();
-  await expect(page.getByRole("heading", { name: "CV Profiles" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "CV Profiles" })).toBeVisible();
   await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
   await page.keyboard.press("Enter");
@@ -50,4 +48,8 @@ test("the workplace has no barriers and is used from the keyboard", async ({ pag
   const print = page.getByRole("dialog");
   await expect(print.locator("iframe").contentFrame().getByText("Ada Lovelace").first()).toBeVisible();
   expect.soft(await barriersOf(page), "the print dialog").toEqual([]);
+
+  await page.goto("/workplace/templates");
+  await expect(page.locator("iframe").contentFrame().getByRole("heading").first()).toBeVisible();
+  expect.soft(await barriersOf(page), "the templates").toEqual([]);
 });

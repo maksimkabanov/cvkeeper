@@ -39,7 +39,7 @@ export default function AdminPlanRequestsPage() {
   return (
     <Stack gap="lg" maw={1100}>
       <div>
-        <Title order={2}>{tr("admin.planRequests.title")}</Title>
+        <Title order={1} size="h2">{tr("admin.planRequests.title")}</Title>
         <Text c="dimmed" mt={4}>
           {totals?.map(({ plan, count }) => `${tr(`plans.${plan}.name`)}: ${count}`).join(" · ") ??
             "\u00a0"}

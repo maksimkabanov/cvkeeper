@@ -553,6 +553,8 @@ function ProfileEditor({ id }: { id: string }) {
         onStopSharing={() => shared && void stopSharingAndSave(shared)}
         onClose={() => setShared(undefined)}
       />
+      {/* In sight the title is a field, which is no heading to a screen reader */}
+      <h1 className="sr-only">{title || tr("profiles.titleLabel")}</h1>
       {/* Toolbar: back, title, state, actions */}
       <Paper
         id={TOOLBAR_ID}

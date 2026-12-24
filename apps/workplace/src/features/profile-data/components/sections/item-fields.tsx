@@ -116,7 +116,7 @@ export function SectionHeader({ id, action }: { id: SectionId; action?: ReactNod
   return (
     <Group justify="space-between" align="flex-start" gap="xs" wrap="nowrap">
       <div className="min-w-0">
-        <Title order={3}>{tr(`profileEditor.sections.${id}.title`)}</Title>
+        <Title order={2} size="h3">{tr(`profileEditor.sections.${id}.title`)}</Title>
         <Text size="sm" c="dimmed" mt={4}>
           {tr(`profileEditor.sections.${id}.description`)}
         </Text>
