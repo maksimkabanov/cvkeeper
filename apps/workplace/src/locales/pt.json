@@ -223,6 +223,8 @@
     "changed": "O perfil mudou desde que estas alterações foram feitas. As que não servem mais estão marcadas.",
     "notes": "Sobre suas preferências",
     "nothing": "Não há nada a sugerir: o perfil já mostra tudo o que tem para esta vaga.",
+    "nothingFound": "Não há nada a sugerir: o perfil ainda não mostra nada do que esta vaga pede.",
+    "finishFirst": "Aceite ou cancele antes o texto que você está alterando",
     "addKeyword": "Nova palavra-chave",
     "newText": "Novo texto",
     "asksFor": "A vaga pede: {requirements}",
