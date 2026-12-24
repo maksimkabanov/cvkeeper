@@ -1,6 +1,7 @@
 import type { Response } from 'supertest';
 
 import { AccountPlansService } from '../src/plans/account-plans.service';
+import { PlanInvitationsService } from '../src/plans/plan-invitations.service';
 import { PrismaService } from '../src/prisma.service';
 import { cookiesOf, PASSWORD, useAuthApp, wrong } from './auth-app';
 
@@ -36,6 +37,8 @@ describe('auth at the same moment (e2e)', () => {
     const limitsId = userId;
     await prisma.accountPlan.deleteMany({ where: { limitsId } });
     await prisma.accountPlansOrder.deleteMany({ where: { limitsId } });
+    await prisma.planInvitationUse.deleteMany({ where: { limitsId } });
+    await prisma.planInvitation.deleteMany({ where: { id: { in: invited } } });
     await prisma.accountDeletion.deleteMany({ where: { userId } });
     await prisma.user.deleteMany({ where: { id: userId } });
     fetchMock.mockRestore();
@@ -48,6 +51,8 @@ describe('auth at the same moment (e2e)', () => {
 
   /** Accounts the tests delete: these lose their name. */
   const deleted: string[] = [];
+  /** Invitations the tests make. */
+  const invited: string[] = [];
   let count = 0;
   const newEmail = () => `${RUN}-${++count}@example.com`;
 
@@ -176,6 +181,50 @@ describe('auth at the same moment (e2e)', () => {
     await expect(
       prisma.accountPlansOrder.findUnique({ where }),
     ).resolves.toMatchObject({ version: AT_ONCE, confirmed: true });
+  });
+
+  it('lets no more people accept an invitation than it is for', async () => {
+    const { id, code } = await app()
+      .get(PlanInvitationsService)
+      .add({
+        plan: 'PLUS',
+        duration: { count: 1, unit: 'MONTH' },
+        maxUses: 3,
+        openFor: { count: 1, unit: 'DAY' },
+      });
+    invited.push(id);
+    const people: string[][] = [];
+    for (let i = 0; i < AT_ONCE; i++) people.push(await signUp(newEmail()));
+
+    const answers = await atOnce((index) =>
+      post(`plan-invitations/${code}/accept`, {}, { cookies: people[index] }),
+    );
+
+    expect(statuses(answers)).toEqual([200, 200, 200, 410, 410]);
+    const where = { invitationId: id };
+    await expect(prisma.planInvitationUse.count({ where })).resolves.toBe(3);
+  });
+
+  it('gives a person who accepts many times at once one use', async () => {
+    const { id, code } = await app()
+      .get(PlanInvitationsService)
+      .add({
+        plan: 'PLUS',
+        duration: { count: 1, unit: 'MONTH' },
+        maxUses: AT_ONCE,
+        openFor: { count: 1, unit: 'DAY' },
+      });
+    invited.push(id);
+    const cookies = await signUp(newEmail());
+
+    const answers = await atOnce(() =>
+      post(`plan-invitations/${code}/accept`, {}, { cookies }),
+    );
+
+    expect(statuses(answers)).toEqual(onlyOne(200, 409));
+    await expect(
+      prisma.planInvitation.findUnique({ where: { id } }),
+    ).resolves.toMatchObject({ uses: 1 });
   });
 
   it('deletes an account once, and lets its email sign up again', async () => {

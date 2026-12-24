@@ -254,6 +254,17 @@ export function createFakePrisma() {
       (data) => ({ id: id('order'), version: 0, confirmed: false, ...data }),
       ['limitsId'],
     ),
+    planInvitation: table((data) => ({
+      id: id('invitation'),
+      uses: 0,
+      revokedAt: null,
+      createdAt: now(),
+      ...data,
+    })),
+    planInvitationUse: table(
+      (data) => ({ id: id('use'), usedAt: now(), ...data }),
+      ['invitationId', 'limitsId'],
+    ),
     feedback: table((data) => ({
       id: id('feedback'),
       createdAt: now(),

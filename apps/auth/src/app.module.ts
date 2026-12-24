@@ -20,6 +20,8 @@ import { CodeMailService } from './mail/code-mail.service';
 import { MailService } from './mail/mail.service';
 import { PasswordResetService } from './password-reset/password-reset.service';
 import { AccountPlansService } from './plans/account-plans.service';
+import { PlanInvitationsController } from './plans/plan-invitations.controller';
+import { PlanInvitationsService } from './plans/plan-invitations.service';
 import { PlanRequestsService } from './plans/plan-requests.service';
 import { PlansDeliveryService } from './plans/plans-delivery.service';
 import { RateLimitModule } from './rate-limits';
@@ -28,7 +30,12 @@ import { TokenService } from './tokens/token.service';
 
 @Module({
   imports: [JwtModule.register({}), CommonAuthModule, RateLimitModule],
-  controllers: [AuthController, AdminController, HealthController],
+  controllers: [
+    AuthController,
+    AdminController,
+    PlanInvitationsController,
+    HealthController,
+  ],
   providers: [
     AccountService,
     AccountDeliveryService,
@@ -37,6 +44,7 @@ import { TokenService } from './tokens/token.service';
     InternalApiService,
     AccountPlansService,
     PlansDeliveryService,
+    PlanInvitationsService,
     PlanRequestsService,
     FeedbackService,
     CaptchaService,
