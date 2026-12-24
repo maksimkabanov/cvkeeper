@@ -13,7 +13,7 @@ import type { Path } from "../model/types";
 import { useProfileT } from "../i18n";
 import { SectionErrorBoundary } from "../../error-reports/section-error-boundary";
 import type { JsonEditor } from "./json-editor";
-import { useAdded } from "./resume-form";
+import { useTarget } from "./resume-form";
 
 /** Tells the section or card around that a JSON editor opened; returns how to take it back. */
 const JsonScopeContext = createContext<() => () => void>(() => () => undefined);
@@ -30,11 +30,11 @@ export function useJsonMode(path: Path) {
   const [openInside, setOpenInside] = useState(0);
   const busy = Editor !== null || openInside > 0;
 
-  // The new entry shows in the form; the page has asked about unsaved text
-  const { added } = useAdded();
+  // The cursor goes to a field of the form; the page has asked about unsaved text
+  const { target } = useTarget();
   useEffect(() => {
-    if (added) setEditor(null);
-  }, [added]);
+    if (target) setEditor(null);
+  }, [target]);
 
   // Counts for every section and card around, so none of them closes over it
   useEffect(() => (busy ? reportToParent() : undefined), [busy, reportToParent]);

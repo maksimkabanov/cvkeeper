@@ -22,6 +22,7 @@ import { schemaAt } from "../model/schema";
 import type { Path } from "../model/types";
 import { useProfileT } from "../i18n";
 import { ArrayEditor } from "./array-editor";
+import { fieldMark } from "./focus-field";
 import { useResumeField } from "./resume-form";
 
 /**
@@ -52,15 +53,16 @@ function Counter({ length, max }: { length: number; max?: number }) {
   );
 }
 
-/** The issue of a field, shown once the user leaves it. */
+/** The issue of a field, hidden while the user types. */
 function useShownError(path: Path) {
   const { issueText } = useProfileT();
-  const { issue } = useResumeField(path);
-  const [focused, setFocused] = useState(false);
+  const { issue, value } = useResumeField(path);
+  const [focused, setFocused] = useState<{ on: unknown }>();
+  const typing = focused !== undefined && focused.on !== value;
   return {
-    error: issue && !focused ? issueText(issue) : undefined,
-    onFocus: () => setFocused(true),
-    onBlur: () => setFocused(false),
+    error: issue && !typing ? issueText(issue) : undefined,
+    onFocus: () => setFocused({ on: value }),
+    onBlur: () => setFocused(undefined),
   };
 }
 
@@ -86,7 +88,7 @@ export function TextField({
   const example = typeof schema?.example === "string" ? schema.example : undefined;
 
   return (
-    <div>
+    <div {...fieldMark(path)}>
       <TextInput
         label={label}
         description={description}
@@ -128,7 +130,7 @@ export function LongTextField({
   const value = field.value ?? "";
 
   return (
-    <div>
+    <div {...fieldMark(path)}>
       <Textarea
         label={label}
         description={description}
@@ -187,6 +189,7 @@ export function CountryField({ path, label }: FieldProps) {
 
   return (
     <TextInput
+      wrapperProps={fieldMark(path)}
       label={label}
       description={country ?? tr("profileEditor.hints.countryCode")}
       inputWrapperOrder={HINT_BELOW}
@@ -231,7 +234,7 @@ export function ImageField({ path, label }: FieldProps) {
   };
 
   return (
-    <Stack gap={6}>
+    <Stack gap={6} {...fieldMark(path)}>
       <Text size="sm" fw={500}>
         {label}
       </Text>

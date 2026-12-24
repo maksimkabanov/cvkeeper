@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef } from "react";
-import { flushSync } from "react-dom";
+import { finishTyping } from "../../profile-data/components/finish-typing";
 import { useRestoreThrough, useResumeDocument } from "../../profile-data/components/resume-form";
 import { useRemoveEntry } from "../../profile-data/components/use-remove-entry";
 import { moveEntry, type EntryList } from "../../profile-data/model/entries";
@@ -46,12 +46,9 @@ export function useEntryActions(
     latest.current = { content, editing };
   });
 
-  /** What is open now. Fields finish what was typed when they lose the focus: a tag, a date. */
+  /** What is open now, with what was typed. */
   const current = (): EditState => {
-    const field = document.activeElement;
-    if (field instanceof HTMLElement && field.matches("input, textarea")) {
-      flushSync(() => field.blur());
-    }
+    finishTyping();
     return latest.current;
   };
   const run = (change: (state: EditState) => EditState) => {

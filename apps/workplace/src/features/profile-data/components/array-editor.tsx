@@ -44,12 +44,13 @@ import {
 import { moveItem } from "../model/document";
 import { followKeys } from "../model/item-keys";
 import { schemaAt } from "../model/schema";
-import type { Path } from "../model/types";
+import { isWithin, pathKey, type Path } from "../model/types";
 import { useDragAccessibility } from "../../sortable/use-drag-accessibility";
 import { useProfileT } from "../i18n";
 import { JsonModeButton, useJsonMode, type JsonMode } from "./json-mode";
 import { TEXT_INPUTS } from "./first-input";
-import { useAdded, useHasIssuesBelow, useResumeField } from "./resume-form";
+import { focusField } from "./focus-field";
+import { useHasIssuesBelow, useResumeField, useTarget } from "./resume-form";
 import { useRemoveEntry } from "./use-remove-entry";
 
 let nextId = 0;
@@ -119,14 +120,15 @@ export function ArrayEditor<T>({
   const maxItems = schemaAt(path)?.maxItems;
   const full = maxItems !== undefined && all.length >= maxItems;
 
-  const { isAdded, introduce } = useAdded();
+  const { target } = useTarget();
+  const isTarget = (place: number) => target && pathKey(target) === pathKey([...path, place]);
   const removeEntry = useRemoveEntry();
 
   // Cards of a long list start collapsed; a new card opens
   const collapseAll = () =>
     new Set(
       itemTitle && items.length >= COLLAPSE_FROM
-        ? ids.filter((_, position) => !isAdded([...path, places[position]]))
+        ? ids.filter((_, position) => !isTarget(places[position]))
         : [],
     );
   const [collapsed, setCollapsed] = useState<Set<string>>(collapseAll);
@@ -141,7 +143,7 @@ export function ArrayEditor<T>({
   );
 
   const accessibility = useDragAccessibility((id) => {
-    const index = ids.current.indexOf(String(id));
+    const index = ids.indexOf(String(id));
     const item = items[index];
     const title = typeof item === "string" ? item : item && itemTitle?.(item, places[index]).title;
     return title || tr("profileEditor.array.untitled");
@@ -225,8 +227,6 @@ export function ArrayEditor<T>({
                   key={id}
                   id={id}
                   path={[...path, place]}
-                  added={isAdded([...path, place])}
-                  onIntroduced={introduce}
                   issuePaths={issuePaths?.(place)}
                   actions={itemActions?.(place)}
                   index={index}
@@ -269,9 +269,6 @@ export function ArrayEditor<T>({
 type SortableItemProps = {
   id: string;
   path: Path;
-  /** Added from outside of the list: comes into sight, ready to type in. */
-  added: boolean;
-  onIntroduced: () => void;
   issuePaths?: Path[];
   actions?: ReactNode;
   index: number;
@@ -288,8 +285,6 @@ type SortableItemProps = {
 function SortableItem({
   id,
   path,
-  added,
-  onIntroduced,
   issuePaths = [],
   actions,
   index,
@@ -322,22 +317,31 @@ function SortableItem({
   } = useSortable({ id });
 
   const card = useRef<HTMLDivElement>(null);
-  const introduce = () => {
-    // A folded card has its fields only when it has opened: then this is called again
+  const { target, onReached } = useTarget();
+  /** Puts the cursor where it is wanted in this card. Its fields are there only when it has opened. */
+  const reach = () => {
+    if (!target) return;
+    if (pathKey(target) !== pathKey(path)) {
+      if (focusField(card.current, target)) onReached();
+      return;
+    }
     const input = card.current?.querySelector<HTMLElement>(TEXT_INPUTS);
-    if (!added || !input) return;
+    if (!input) return;
     // The first card is in sight already, with the title of its section
     if (index > 0) card.current?.scrollIntoView({ block: "start" });
     input.focus({ preventScroll: true });
-    onIntroduced();
+    onReached();
   };
   const show = useRef(() => {});
   useEffect(() => {
-    show.current = () => (collapsed ? onToggle() : introduce());
+    show.current = () => {
+      if (!target || ![path, ...issuePaths].some((at) => isWithin(pathKey(target), at))) return;
+      if (collapsed) onToggle();
+      else reach();
+    };
   });
-  useEffect(() => {
-    if (added) show.current();
-  }, [added]);
+  // Again when the JSON editor has made way for the fields
+  useEffect(() => show.current(), [target, json.busy]);
 
   const style = {
     transform: CSS.Translate.toString(transform),
@@ -447,7 +451,7 @@ function SortableItem({
         </UnstyledButton>
         {controls}
       </Group>
-      <Collapse expanded={expanded} keepMounted={false} onTransitionEnd={introduce}>
+      <Collapse expanded={expanded} keepMounted={false} onTransitionEnd={reach}>
         <div className="border-t border-border/60 p-3">{json.render(children)}</div>
       </Collapse>
     </Paper>
