@@ -660,7 +660,8 @@
     "tooManyAttempts": "Muitas tentativas. Tente novamente mais tarde.",
     "language": {
       "title": "Idioma da interface",
-      "description": "O idioma do aplicativo. O idioma de um currículo é escolhido na hora de imprimir."
+      "description": "O idioma do aplicativo. O idioma de um currículo é escolhido na hora de imprimir.",
+      "loadFailed": "O idioma não carregou. Verifique sua conexão e tente novamente ou recarregue a página."
     },
     "sharing": {
       "title": "Currículos compartilhados",

@@ -660,7 +660,8 @@
     "tooManyAttempts": "Trop de tentatives. Réessayez plus tard.",
     "language": {
       "title": "Langue de l’interface",
-      "description": "La langue de l’application. La langue d’un CV se choisit au moment de l’imprimer."
+      "description": "La langue de l’application. La langue d’un CV se choisit au moment de l’imprimer.",
+      "loadFailed": "La langue ne s’est pas chargée. Vérifiez votre connexion et réessayez, ou rechargez la page."
     },
     "sharing": {
       "title": "CV partagés",
