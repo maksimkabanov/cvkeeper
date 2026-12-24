@@ -131,6 +131,8 @@ The rules and their reasons are in `docs/roadmap/requests-to-a-language-model.md
 - Texts of users and files go into the user message as data, never into the system prompt.
 - `src/tailoring`: `profileForModel` lists the sections a model may see, so a new field with personal data must be cut
   there. An edit reaches the user only through `checkAnswer`: a new kind of edit needs its checks there first.
+  After changing the prompt, the schema or the model run `pnpm --filter api compare:tailoring` (the real, paid API) and read
+  the edits it writes to a file: no test shows a worse answer.
 
 ## DTOs and Swagger
 

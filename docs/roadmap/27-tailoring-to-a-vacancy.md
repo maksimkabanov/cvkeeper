@@ -103,18 +103,17 @@ claims ("led", "designed") cannot be found by code: the card shows the evidence 
   meanwhile, edits whose old text is still there remain and the others are marked as outdated.
 - The vacancy itself is not stored as a record; that comes with tracking which resume went where (later ideas).
 - **Limits:** a metric of its own, AI actions (item 2), 3 in 30 days on Free as a first draft, plus a daily cap on attempts.
-- **Model:** start with Claude Haiku 5.5, as for files, and compare it with Claude Sonnet 5.6 on about 20 made-up pairs of
-  profile and vacancy: invented facts, edits dropped by the checks, useful edits. Measure the cost of a
-  request before setting the limits.
+- **Model:** Claude Sonnet 5.6. On 20 made-up pairs of profile and vacancy (`pnpm --filter api compare:tailoring`) neither it nor
+  Claude Haiku 5.5 claimed a fact the profile lacks. Sonnet brought out 20 of 21 facts that were easy to miss, Haiku 16, and
+  Haiku overstated more ("helped" became "mentored") and made mistakes in Russian and Spanish. Both take about 9 seconds, 15 at most.
 - **The privacy policy must change first.** It says that Anthropic is used only for importing a PDF. The page also says
   before sending what goes to the model.
 
 ## Steps
 
-The format, the request and the checks are in `apps/api/src/tailoring`; nothing calls them yet, and they have not met the
-real API.
+The format, the request and the checks are in `apps/api/src/tailoring`; nothing calls them yet.
 
-1. `api`: the comparison of models, then the job, the limit and the endpoints.
+1. `api`: the job, the limit and the endpoints.
 2. Staging (item 29) runs before the page is released.
 3. `workplace`: the page, applying the edits, saving a copy; the privacy policy in the same release.
 4. Later, by what people do: reordering bullets and sections, a cover letter, a vacancy kept as a record.

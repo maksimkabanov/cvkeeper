@@ -28,7 +28,7 @@ export class ClaudeResumeTailor extends ResumeTailor {
 
   constructor(
     private readonly client: Anthropic | undefined,
-    private readonly model: Anthropic.Model = 'claude-haiku-5-5',
+    private readonly model: Anthropic.Model = 'claude-sonnet-5-6',
   ) {
     super();
   }
