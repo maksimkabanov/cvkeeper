@@ -532,6 +532,20 @@
         "items": []
       },
       {
+        "title": "Contas de uma empresa",
+        "paragraphs": [
+          "Uma empresa pode guardar no CVKeeper os currículos de seus funcionários e criar contas para eles. A empresa decide para que e como esses currículos e a lista de seus funcionários são usados: ela é a controladora desses dados, e nós os tratamos em nome dela. Em caso de dúvidas ou pedidos sobre eles, fale primeiro com a empresa; repassamos a ela os que recebermos e a ajudamos a responder. Quanto ao acesso, à segurança, aos limites e aos registros, continuamos sendo o controlador, como em qualquer outra conta.",
+          "Se você não sabe se sua conta pertence a uma empresa, abra a página Conta: ela informa isso."
+        ],
+        "items": [
+          "O que guardamos para uma empresa: seu nome, logotipo e contatos, as expressões que ela usa no lugar dos nomes de seus clientes, a lista de seus funcionários com nome e e-mail de trabalho, de quem é o currículo de cada perfil e quem pode gerenciar os perfis.",
+          "Quem vê isso: o proprietário da empresa e os gerentes escolhidos por ele veem, alteram, imprimem e compartilham todos os perfis dela, e veem e fecham os links para eles criados uns pelos outros. Qualquer outro funcionário vê só os próprios perfis que a empresa compartilhou com ele.",
+          "Convites: quando uma empresa convida você, guardamos seu nome, seu e-mail, o nome da empresa e a data, e o código do link só como hash, e excluímos tudo em cerca de oito dias. Enviamos o link por e-mail. Se o seu e-mail já tiver uma conta, a empresa fica sabendo apenas que o endereço está em uso, não de quem é a conta.",
+          "Uma conta criada por um convite pertence à empresa. Ela escolheu o e-mail da conta, pode desativá-la a qualquer momento e pode excluí-la junto com seus perfis na empresa. Você não pode mudar o e-mail nem excluir a conta: peça à empresa. Não aceite um convite enviado ao seu e-mail pessoal se quiser manter esse endereço para você.",
+          "O que permanece: os perfis e links que um gerente criou para a empresa continuam com ela quando a conta do gerente é desativada; os links são fechados quando essa conta é excluída. Quando o proprietário exclui a conta dele, a empresa é excluída com todos os perfis e todas as contas de seus funcionários."
+        ]
+      },
+      {
         "title": "Por que usamos os dados",
         "paragraphs": [
           "Não vendemos seus dados, não mostramos publicidade e não usamos seus currículos para treinar modelos de IA. Não tomamos decisões automatizadas sobre você."
@@ -580,7 +594,7 @@
       {
         "title": "Por quanto tempo guardamos",
         "paragraphs": [
-          "Guardamos seus dados até você excluí-los ou excluir sua conta. Você pode excluir a conta na página Conta do aplicativo; isso remove sua conta, perfis, currículos, pedidos de planos pagos e mensagens de feedback na hora, ou em alguns minutos se parte do serviço estiver fora do ar. Para retirar só um pedido de plano pago ou uma mensagem de feedback, escreva para {email}. As sessões de acesso e os códigos por e-mail são excluídos em até cerca de dois dias depois de deixarem de funcionar. Um PDF importado é excluído assim que é lido, em geral em minutos e no máximo após cerca de um dia; o texto extraído dele, se você não o salvar, após 7 dias. O texto de uma vaga, suas preferências e a cópia do perfil enviada com eles são excluídos assim que a IA responde, em geral em um minuto e no máximo após cerca de um dia; as alterações sugeridas, com as observações sobre suas preferências, após 7 dias, ou antes, se você as salvar no mesmo perfil, pedir outras para ele ou o excluir. A cópia de um currículo que você imprime é excluída depois da impressão, e o PDF pronto após cerca de uma hora. Um PDF criado para os leitores do seu link é guardado por até 7 dias para os próximos leitores; ele é excluído junto com o link e poucos minutos depois de você alterar o currículo. Nada disso entra nos nossos backups, só nas cópias do servidor que a Contabo mantém por 10 dias.",
+          "Guardamos seus dados até você excluí-los ou excluir sua conta. Você pode excluir a conta na página Conta do aplicativo; isso remove sua conta, perfis, currículos, pedidos de planos pagos e mensagens de feedback na hora, ou em alguns minutos se parte do serviço estiver fora do ar. Para retirar só um pedido de plano pago ou uma mensagem de feedback, escreva para {email}. As sessões de acesso e os códigos por e-mail são excluídos em até cerca de dois dias depois de deixarem de funcionar. Um PDF importado é excluído assim que é lido, em geral em minutos e no máximo após cerca de um dia; o texto extraído dele, se você não o salvar, após 7 dias. O texto de uma vaga, suas preferências e a cópia do perfil enviada com eles são excluídos assim que a IA responde, em geral em um minuto e no máximo após cerca de um dia; as alterações sugeridas, com as observações sobre suas preferências, após 7 dias, ou antes, se você as salvar no mesmo perfil, pedir outras para ele ou o excluir. A cópia de um currículo que você imprime é excluída depois da impressão, e o PDF pronto após cerca de uma hora. Um PDF criado para os leitores do seu link é guardado por até 7 dias para os próximos leitores; ele é excluído junto com o link e poucos minutos depois de você alterar o currículo. Nada disso entra nos nossos backups, só nas cópias do servidor que a Contabo mantém por 10 dias. A conta que uma empresa criou para você é excluída pela empresa.",
           "Depois disso, restam:",
           "Se você não confirmar seu e-mail após o cadastro, excluímos a conta em cerca de oito dias."
         ],
@@ -633,6 +647,21 @@
         "items": []
       },
       {
+        "title": "Contas de uma empresa",
+        "paragraphs": [
+          "Se você transformar sua conta na de uma empresa, confirma que pode agir em nome dela; estes termos passam a valer também para a empresa. A empresa é responsável pelas contas que cria, pelo que seus funcionários fazem nelas, por ter o direito de guardar os dados deles e por informá-los disso.",
+          "A empresa escolhe o e-mail da conta de um funcionário e pode desativar ou excluir a conta com os perfis que estão nela. De quem são esses currículos é uma questão entre a empresa e o funcionário. Para os seus próprios currículos, use uma conta sua.",
+          "Quanto aos dados pessoais que uma empresa guarda aqui, a empresa é a controladora e nós somos o operador. Esta seção é o nosso acordo sobre isso (artigo 28 do GDPR): ela abrange os dados dos funcionários da empresa e das pessoas citadas nos currículos deles, enquanto a empresa tiver sua conta. Assumimos os seguintes compromissos:",
+          "Os dados excluídos permanecem nos backups só pelo prazo indicado na política de privacidade."
+        ],
+        "items": [
+          "Tratamos os dados apenas para prestar o serviço, conforme o que a empresa pede por meio dele, salvo se a lei exigir outra coisa, e os mantemos confidenciais e protegidos.",
+          "Usamos só as empresas citadas na política de privacidade, sujeitas às mesmas obrigações, e avisamos a empresa com antecedência sobre uma nova, para que ela possa se opor.",
+          "Avisamos a empresa sem demora injustificada sobre uma violação dos dados dela, e a ajudamos a responder aos pedidos de seus funcionários e a cumprir suas demais obrigações do GDPR.",
+          "Damos à empresa as informações de que ela precisa para verificar que cumprimos isso, e excluímos os dados dela quando ela exclui os dados ou a conta."
+        ]
+      },
+      {
         "title": "Seu conteúdo",
         "paragraphs": [
           "O que você coloca no CVKeeper continua sendo seu. Você nos permite apenas guardá-lo, tratá-lo e exibi-lo conforme necessário para prestar o serviço a você. Você é responsável por ter o direito de usá-lo, inclusive fotos e dados de outras pessoas, e pelo que diz seu currículo."
@@ -672,7 +701,7 @@
       {
         "title": "Encerramento do uso",
         "paragraphs": [
-          "Você pode excluir sua conta a qualquer momento na página Conta. Podemos bloquear ou excluir uma conta que viole estes termos de forma grave ou repetida; quando possível, avisaremos antes e deixaremos você exportar seus dados."
+          "Você pode excluir sua conta a qualquer momento na página Conta. A conta que uma empresa criou para você é excluída pela empresa. Podemos bloquear ou excluir uma conta que viole estes termos de forma grave ou repetida; quando possível, avisaremos antes e deixaremos você exportar seus dados."
         ],
         "items": []
       },

@@ -532,6 +532,20 @@
         "items": []
       },
       {
+        "title": "Cuentas de una empresa",
+        "paragraphs": [
+          "Una empresa puede guardar en CVKeeper los currículums de sus empleados y crear cuentas para ellos. La empresa decide para qué y cómo se usan esos currículums y la lista de sus empleados: es la responsable de su tratamiento, y nosotros los tratamos por cuenta de ella. Si tienes preguntas o solicitudes sobre ellos, dirígete primero a la empresa; le trasladamos las que nos lleguen y la ayudamos a responder. Del inicio de sesión, la seguridad, los límites y los registros seguimos siendo responsables nosotros, como en cualquier otra cuenta.",
+          "Si no sabes si tu cuenta pertenece a una empresa, abre la página Cuenta: ahí se indica."
+        ],
+        "items": [
+          "Qué guardamos para una empresa: su nombre, logotipo y datos de contacto, las expresiones que usa en lugar de los nombres de sus clientes, la lista de sus empleados con nombre y correo de trabajo, de quién es el currículum de cada perfil y quién puede gestionar los perfiles.",
+          "Quién lo ve: el propietario de la empresa y los gestores que él elige ven, modifican, imprimen y comparten todos sus perfiles, y ven y cierran los enlaces a ellos creados por los demás. Cualquier otro empleado ve solo sus propios perfiles que la empresa haya compartido con él.",
+          "Invitaciones: cuando una empresa te invita, guardamos tu nombre, tu correo electrónico, el nombre de la empresa y la fecha, y el código del enlace solo como hash, y los eliminamos en unos ocho días. Te enviamos el enlace por correo. Si tu correo ya tiene una cuenta, la empresa solo sabe que la dirección está en uso, no de quién es la cuenta.",
+          "Una cuenta creada mediante una invitación pertenece a la empresa. La empresa eligió su correo, puede desactivarla en cualquier momento y puede eliminarla junto con tus perfiles en la empresa. Tú no puedes cambiar su correo ni eliminarla: pídeselo a la empresa. No aceptes una invitación enviada a tu correo personal si quieres conservar esa dirección para ti.",
+          "Qué permanece: los perfiles y enlaces que un gestor creó para la empresa siguen siendo de ella cuando se desactiva la cuenta del gestor; los enlaces se cierran cuando esa cuenta se elimina. Cuando el propietario elimina su cuenta, se elimina la empresa con todos sus perfiles y todas las cuentas de sus empleados."
+        ]
+      },
+      {
         "title": "Para qué usamos los datos",
         "paragraphs": [
           "No vendemos tus datos, no mostramos publicidad ni usamos tus currículums para entrenar modelos de IA. No tomamos decisiones automatizadas sobre ti."
@@ -580,7 +594,7 @@
       {
         "title": "Cuánto tiempo los conservamos",
         "paragraphs": [
-          "Conservamos tus datos hasta que los elimines o elimines tu cuenta. Puedes eliminarla en la página Cuenta del espacio de trabajo: la cuenta, los perfiles, los currículums, las solicitudes de planes de pago y los comentarios se borran al momento, o en unos minutos si una parte del servicio no está disponible. Para retirar solo la solicitud de un plan o un comentario, escribe a {email}. Las sesiones y los códigos de correo se eliminan en unos dos días desde que dejan de funcionar. Un PDF importado se elimina en cuanto se lee, normalmente en unos minutos y como máximo en un día aproximadamente; el texto leído, si no lo guardas, a los 7 días. El texto de una vacante, tus preferencias y la copia del perfil enviada con ellos se eliminan en cuanto la IA responde, normalmente en un minuto y como máximo en un día aproximadamente; los cambios propuestos, con las notas sobre tus preferencias, a los 7 días, o antes si los guardas en el mismo perfil, pides otros para él o lo eliminas. La copia del currículum que imprimes se elimina en cuanto se imprime, y el PDF terminado, al cabo de una hora aproximadamente. El PDF creado para los lectores de tu enlace se guarda hasta 7 días para los siguientes lectores; se elimina junto con el enlace y pocos minutos después de que cambies el currículum. Nada de esto llega a nuestras copias de seguridad, solo a las copias del servidor que Contabo guarda durante 10 días.",
+          "Conservamos tus datos hasta que los elimines o elimines tu cuenta. Puedes eliminarla en la página Cuenta del espacio de trabajo: la cuenta, los perfiles, los currículums, las solicitudes de planes de pago y los comentarios se borran al momento, o en unos minutos si una parte del servicio no está disponible. Para retirar solo la solicitud de un plan o un comentario, escribe a {email}. Las sesiones y los códigos de correo se eliminan en unos dos días desde que dejan de funcionar. Un PDF importado se elimina en cuanto se lee, normalmente en unos minutos y como máximo en un día aproximadamente; el texto leído, si no lo guardas, a los 7 días. El texto de una vacante, tus preferencias y la copia del perfil enviada con ellos se eliminan en cuanto la IA responde, normalmente en un minuto y como máximo en un día aproximadamente; los cambios propuestos, con las notas sobre tus preferencias, a los 7 días, o antes si los guardas en el mismo perfil, pides otros para él o lo eliminas. La copia del currículum que imprimes se elimina en cuanto se imprime, y el PDF terminado, al cabo de una hora aproximadamente. El PDF creado para los lectores de tu enlace se guarda hasta 7 días para los siguientes lectores; se elimina junto con el enlace y pocos minutos después de que cambies el currículum. Nada de esto llega a nuestras copias de seguridad, solo a las copias del servidor que Contabo guarda durante 10 días. La cuenta que una empresa ha creado para ti la elimina la empresa.",
           "Después queda:",
           "Si no confirmas tu correo después de registrarte, eliminamos la cuenta en un plazo aproximado de ocho días."
         ],
@@ -633,6 +647,21 @@
         "items": []
       },
       {
+        "title": "Cuentas de una empresa",
+        "paragraphs": [
+          "Si conviertes tu cuenta en la de una empresa, confirmas que puedes actuar en su nombre; estas condiciones obligan entonces también a la empresa. La empresa responde de las cuentas que crea, de lo que hacen en ellas sus empleados, de tener derecho a guardar los datos de estos y de informarles de ello.",
+          "La empresa elige el correo de la cuenta de un empleado y puede desactivarla o eliminarla con los perfiles que contiene. De quién son esos currículums es un asunto entre la empresa y el empleado. Para tus propios currículums, usa una cuenta tuya.",
+          "De los datos personales que una empresa guarda aquí, la empresa es la responsable del tratamiento y nosotros su encargado. Esta sección es nuestro acuerdo al respecto (artículo 28 del RGPD): abarca los datos de los empleados de la empresa y de las personas mencionadas en sus currículums, mientras la empresa tenga su cuenta. Nos comprometemos a lo siguiente:",
+          "Los datos eliminados permanecen en las copias de seguridad solo durante el plazo indicado en la política de privacidad."
+        ],
+        "items": [
+          "Tratamos los datos solo para prestar el servicio, según lo que la empresa pide a través de él, salvo que la ley exija otra cosa, y los mantenemos confidenciales y protegidos.",
+          "Recurrimos solo a las empresas indicadas en la política de privacidad, sujetas a las mismas obligaciones, y avisamos con antelación a la empresa si se suma una nueva, para que pueda oponerse.",
+          "Avisamos a la empresa sin dilación indebida de una violación de la seguridad de sus datos, y la ayudamos a responder a las solicitudes de sus empleados y a cumplir sus demás obligaciones del RGPD.",
+          "Damos a la empresa la información que necesita para comprobar que cumplimos lo anterior, y eliminamos sus datos cuando ella elimina los datos o la cuenta."
+        ]
+      },
+      {
         "title": "Tu contenido",
         "paragraphs": [
           "Lo que añades a CVKeeper sigue siendo tuyo. Solo nos permites guardarlo, tratarlo y mostrarlo en la medida necesaria para prestarte el servicio. Eres responsable de tener derecho a usarlo, incluidas las fotos y los datos de otras personas, y de lo que dice tu currículum."
@@ -672,7 +701,7 @@
       {
         "title": "Fin del uso",
         "paragraphs": [
-          "Puedes eliminar tu cuenta en cualquier momento en la página Cuenta. Podemos bloquear o eliminar una cuenta que incumpla estas condiciones de forma grave o repetida; si es posible, te avisaremos antes y te dejaremos exportar tus datos."
+          "Puedes eliminar tu cuenta en cualquier momento en la página Cuenta. La cuenta que una empresa ha creado para ti la elimina la empresa. Podemos bloquear o eliminar una cuenta que incumpla estas condiciones de forma grave o repetida; si es posible, te avisaremos antes y te dejaremos exportar tus datos."
         ],
         "items": []
       },

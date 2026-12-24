@@ -532,6 +532,20 @@
         "items": []
       },
       {
+        "title": "Accounts of a company",
+        "paragraphs": [
+          "A company can keep resumes of its employees in CVKeeper and make accounts for them. The company decides why and how these resumes and the list of its employees are used: it is their controller, and we process them on its behalf. With questions and requests about them, turn to the company first; we pass on to it those sent to us and help it to answer. For sign-in, security, limits and logs we stay the controller, as for any other account.",
+          "If you are not sure whether your account belongs to a company, open the Account page: it says so."
+        ],
+        "items": [
+          "What we store for a company: its name, logo and contacts, the wording it uses instead of the names of its clients, the list of its employees with their names and work email addresses, whose resume each profile is, and who may manage the profiles.",
+          "Who sees it: the owner of the company and the managers chosen by the owner see, change, print and share all its profiles, and see and close each other’s links to them. Any other employee sees only their own profiles that the company shared with them.",
+          "Invitations: when a company invites you, we store your name, your email address, the name of the company and the date, with the code of the link only as a hash, and delete them within about eight days. We email you the link. If your email address already has an account, the company learns only that the address is in use, not whose account it is.",
+          "An account made by an invitation belongs to the company. The company chose its email address, can stop it at any time, and can delete it together with your profiles in the company. You cannot change its email address or delete it yourself: ask the company. Do not accept an invitation sent to your personal email address if you want to keep that address for yourself.",
+          "What stays: profiles and links made by a manager for the company stay with it when the account of that manager is stopped; the links are closed when the account is deleted. When the owner deletes their account, the company is deleted with all its profiles and all accounts of its employees."
+        ]
+      },
+      {
         "title": "Why we use it",
         "paragraphs": [
           "We do not sell your data, show advertising or use your resumes to train AI models. We make no automated decisions about you."
@@ -580,7 +594,7 @@
       {
         "title": "How long we keep it",
         "paragraphs": [
-          "We keep your data until you delete it or your account. You can delete the account on the Account page of the workspace; this removes your account, profiles, resumes, requests for paid plans and feedback right away, or within minutes if part of the service is down. To withdraw only a request for a paid plan or a feedback message, write to {email}. Sign-in sessions and email codes are deleted within about two days after they stop working. An imported PDF is deleted as soon as it is read, usually within minutes and at the latest after about a day; the text read from it, if you do not save it, after 7 days. The text of a vacancy, your wishes and the copy of the profile sent with them are deleted as soon as the AI has answered, usually within a minute and at the latest after about a day; the suggested edits, with the notes on your wishes, after 7 days, or earlier when you save them into the same profile, ask for new ones for it or delete it. The copy of a resume you print is deleted once it is printed, and the finished PDF after about an hour. A PDF made for the readers of your link is kept for up to 7 days for the next readers; it is deleted together with the link, and within minutes after you change the resume. None of these gets into our backups, only into the copies of the server Contabo keeps for 10 days.",
+          "We keep your data until you delete it or your account. You can delete the account on the Account page of the workspace; this removes your account, profiles, resumes, requests for paid plans and feedback right away, or within minutes if part of the service is down. To withdraw only a request for a paid plan or a feedback message, write to {email}. Sign-in sessions and email codes are deleted within about two days after they stop working. An imported PDF is deleted as soon as it is read, usually within minutes and at the latest after about a day; the text read from it, if you do not save it, after 7 days. The text of a vacancy, your wishes and the copy of the profile sent with them are deleted as soon as the AI has answered, usually within a minute and at the latest after about a day; the suggested edits, with the notes on your wishes, after 7 days, or earlier when you save them into the same profile, ask for new ones for it or delete it. The copy of a resume you print is deleted once it is printed, and the finished PDF after about an hour. A PDF made for the readers of your link is kept for up to 7 days for the next readers; it is deleted together with the link, and within minutes after you change the resume. None of these gets into our backups, only into the copies of the server Contabo keeps for 10 days. An account a company made for you is deleted by the company.",
           "After that, this remains:",
           "If you do not confirm your email after signing up, we delete the account within about eight days."
         ],
@@ -633,6 +647,21 @@
         "items": []
       },
       {
+        "title": "Accounts of a company",
+        "paragraphs": [
+          "If you turn your account into one of a company, you confirm that you may act for it; these terms then bind the company too. The company is responsible for the accounts it makes, for what its people do in them, and for having the right to keep the data of its employees and telling them about it.",
+          "The company chooses the email address of an employee’s account and may stop or delete the account with the profiles in it. Whose the resumes in it are is between the company and the employee. For resumes of your own, use an account of your own.",
+          "For the personal data a company keeps here, the company is the controller and we are its processor. This section is our agreement about it (Article 28 GDPR): it covers the data of the company’s employees and of people named in their resumes, for as long as the company has its account. We commit to the following:",
+          "Deleted data stays in backups only for the time named in the privacy policy."
+        ],
+        "items": [
+          "We process the data only to provide the service, as the company asks for through it, unless the law requires otherwise, and keep it confidential and protected.",
+          "We use only the companies named in the privacy policy, bound by the same duties, and tell the company about a new one in advance, so that it can object.",
+          "We tell the company without undue delay about a breach of its data, and help it to answer requests of its employees and to meet its other duties under the GDPR.",
+          "We give the company the information it needs to check that we keep to this, and delete its data when it deletes the data or the account."
+        ]
+      },
+      {
         "title": "Your content",
         "paragraphs": [
           "What you put into CVKeeper stays yours. You allow us only to store, process and display it as needed to provide the service to you. You are responsible for having the right to use it, including photos and other people’s data, and for what your resume says."
@@ -672,7 +701,7 @@
       {
         "title": "Ending the use",
         "paragraphs": [
-          "You can delete your account at any time on the Account page. We may block or delete an account that seriously or repeatedly breaks these terms; when possible, we will warn you first and let you export your data."
+          "You can delete your account at any time on the Account page. An account a company made for you is deleted by the company. We may block or delete an account that seriously or repeatedly breaks these terms; when possible, we will warn you first and let you export your data."
         ],
         "items": []
       },

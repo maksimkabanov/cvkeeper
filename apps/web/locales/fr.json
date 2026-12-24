@@ -532,6 +532,20 @@
         "items": []
       },
       {
+        "title": "Comptes d’une entreprise",
+        "paragraphs": [
+          "Une entreprise peut conserver dans CVKeeper les CV de ses salariés et créer des comptes pour eux. L’entreprise décide pourquoi et comment ces CV et la liste de ses salariés sont utilisés : elle en est le responsable du traitement, et nous les traitons pour son compte. Pour toute question ou demande à leur sujet, adressez-vous d’abord à l’entreprise ; nous lui transmettons celles que nous recevons et l’aidons à y répondre. Pour la connexion, la sécurité, les limites et les journaux, nous restons le responsable du traitement, comme pour tout autre compte.",
+          "Si vous ne savez pas si votre compte appartient à une entreprise, ouvrez la page Compte : elle l’indique."
+        ],
+        "items": [
+          "Ce que nous conservons pour une entreprise : son nom, son logo et ses coordonnées, les formules qu’elle emploie à la place des noms de ses clients, la liste de ses salariés avec leur nom et leur e-mail professionnel, la personne dont chaque profil est le CV, et qui peut gérer les profils.",
+          "Qui le voit : le propriétaire de l’entreprise et les gestionnaires qu’il choisit voient, modifient, impriment et partagent tous ses profils, et voient et ferment les liens créés par les autres vers ces profils. Tout autre salarié ne voit que ses propres profils que l’entreprise a partagés avec lui.",
+          "Invitations : quand une entreprise vous invite, nous conservons votre nom, votre adresse e-mail, le nom de l’entreprise et la date, et le code du lien seulement sous forme de hash, puis nous les supprimons sous environ huit jours. Nous vous envoyons le lien par e-mail. Si votre adresse a déjà un compte, l’entreprise apprend seulement que l’adresse est utilisée, pas à qui est le compte.",
+          "Un compte créé par une invitation appartient à l’entreprise. Elle a choisi son adresse e-mail, peut le désactiver à tout moment et peut le supprimer avec vos profils dans l’entreprise. Vous ne pouvez ni changer son adresse ni le supprimer vous-même : demandez-le à l’entreprise. N’acceptez pas une invitation envoyée à votre adresse personnelle si vous voulez garder cette adresse pour vous.",
+          "Ce qui reste : les profils et les liens qu’un gestionnaire a créés pour l’entreprise lui restent quand le compte du gestionnaire est désactivé ; les liens sont fermés quand ce compte est supprimé. Quand le propriétaire supprime son compte, l’entreprise est supprimée avec tous ses profils et tous les comptes de ses salariés."
+        ]
+      },
+      {
         "title": "Pourquoi nous les utilisons",
         "paragraphs": [
           "Nous ne vendons pas vos données, n’affichons pas de publicité et n’utilisons pas vos CV pour entraîner des modèles d’IA. Nous ne prenons aucune décision automatisée à votre sujet."
@@ -580,7 +594,7 @@
       {
         "title": "Combien de temps nous les gardons",
         "paragraphs": [
-          "Nous gardons vos données jusqu’à ce que vous les supprimiez ou supprimiez votre compte. Vous pouvez supprimer le compte sur la page Compte de l’application ; votre compte, vos profils, vos CV, vos demandes de formule payante et vos avis sont alors supprimés immédiatement, ou en quelques minutes si une partie du service est indisponible. Pour retirer seulement une demande de formule payante ou un avis, écrivez à {email}. Les sessions de connexion et les codes envoyés par e-mail sont supprimés environ deux jours au plus après leur expiration. Un PDF importé est supprimé dès qu’il est lu, en général en quelques minutes et au plus tard au bout d’un jour environ ; le texte qui en est extrait, si vous ne l’enregistrez pas, au bout de 7 jours. Le texte d’une offre, vos souhaits et la copie du profil envoyée avec eux sont supprimés dès que l’IA a répondu, en général en une minute et au plus tard au bout d’un jour environ ; les modifications proposées, avec les remarques sur vos souhaits, au bout de 7 jours, ou plus tôt si vous les enregistrez dans le même profil, en demandez d’autres pour lui ou le supprimez. La copie d’un CV que vous imprimez est supprimée une fois l’impression faite, et le PDF terminé au bout d’une heure environ. Un PDF créé pour les lecteurs de votre lien est gardé jusqu’à 7 jours pour les lecteurs suivants ; il est supprimé avec le lien, et quelques minutes après une modification du CV. Rien de tout cela n’entre dans nos sauvegardes, seulement dans les copies du serveur que Contabo garde 10 jours.",
+          "Nous gardons vos données jusqu’à ce que vous les supprimiez ou supprimiez votre compte. Vous pouvez supprimer le compte sur la page Compte de l’application ; votre compte, vos profils, vos CV, vos demandes de formule payante et vos avis sont alors supprimés immédiatement, ou en quelques minutes si une partie du service est indisponible. Pour retirer seulement une demande de formule payante ou un avis, écrivez à {email}. Les sessions de connexion et les codes envoyés par e-mail sont supprimés environ deux jours au plus après leur expiration. Un PDF importé est supprimé dès qu’il est lu, en général en quelques minutes et au plus tard au bout d’un jour environ ; le texte qui en est extrait, si vous ne l’enregistrez pas, au bout de 7 jours. Le texte d’une offre, vos souhaits et la copie du profil envoyée avec eux sont supprimés dès que l’IA a répondu, en général en une minute et au plus tard au bout d’un jour environ ; les modifications proposées, avec les remarques sur vos souhaits, au bout de 7 jours, ou plus tôt si vous les enregistrez dans le même profil, en demandez d’autres pour lui ou le supprimez. La copie d’un CV que vous imprimez est supprimée une fois l’impression faite, et le PDF terminé au bout d’une heure environ. Un PDF créé pour les lecteurs de votre lien est gardé jusqu’à 7 jours pour les lecteurs suivants ; il est supprimé avec le lien, et quelques minutes après une modification du CV. Rien de tout cela n’entre dans nos sauvegardes, seulement dans les copies du serveur que Contabo garde 10 jours. Un compte qu’une entreprise a créé pour vous est supprimé par l’entreprise.",
           "Ensuite, il reste ceci :",
           "Si vous ne confirmez pas votre adresse e-mail après l’inscription, nous supprimons le compte au bout de huit jours environ."
         ],
@@ -633,6 +647,21 @@
         "items": []
       },
       {
+        "title": "Comptes d’une entreprise",
+        "paragraphs": [
+          "Si vous transformez votre compte en compte d’une entreprise, vous confirmez que vous pouvez agir en son nom ; ces conditions engagent alors aussi l’entreprise. L’entreprise est responsable des comptes qu’elle crée, de ce que ses salariés y font, d’avoir le droit de conserver leurs données et de les en informer.",
+          "L’entreprise choisit l’adresse e-mail du compte d’un salarié et peut désactiver ou supprimer ce compte avec les profils qu’il contient. À qui sont ces CV est une question entre l’entreprise et le salarié. Pour vos propres CV, utilisez un compte à vous.",
+          "Pour les données personnelles qu’une entreprise conserve ici, l’entreprise est le responsable du traitement et nous sommes son sous-traitant. Cette section est notre accord à ce sujet (article 28 du RGPD) : elle porte sur les données des salariés de l’entreprise et des personnes citées dans leurs CV, tant que l’entreprise a son compte. Nous nous engageons à ce qui suit :",
+          "Les données supprimées ne restent dans les sauvegardes que pendant la durée indiquée dans la politique de confidentialité."
+        ],
+        "items": [
+          "Nous traitons les données seulement pour fournir le service, selon ce que l’entreprise demande par son intermédiaire, sauf si la loi exige autre chose, et nous les gardons confidentielles et protégées.",
+          "Nous ne faisons appel qu’aux entreprises nommées dans la politique de confidentialité, tenues aux mêmes obligations, et nous prévenons l’entreprise à l’avance si une autre s’y ajoute, pour qu’elle puisse s’y opposer.",
+          "Nous informons l’entreprise dans les meilleurs délais d’une violation de ses données, et nous l’aidons à répondre aux demandes de ses salariés et à remplir ses autres obligations prévues par le RGPD.",
+          "Nous donnons à l’entreprise les informations nécessaires pour vérifier que nous respectons ces engagements, et nous supprimons ses données quand elle supprime les données ou le compte."
+        ]
+      },
+      {
         "title": "Votre contenu",
         "paragraphs": [
           "Ce que vous mettez dans CVKeeper reste à vous. Vous nous autorisez seulement à le conserver, à le traiter et à l’afficher dans la mesure nécessaire pour vous fournir le service. Il vous appartient d’avoir le droit de l’utiliser, y compris les photos et les données d’autres personnes, et vous êtes responsable de ce que dit votre CV."
@@ -672,7 +701,7 @@
       {
         "title": "Fin de l’utilisation",
         "paragraphs": [
-          "Vous pouvez supprimer votre compte à tout moment sur la page Compte. Nous pouvons bloquer ou supprimer un compte qui enfreint ces conditions gravement ou à plusieurs reprises ; si possible, nous vous préviendrons d’abord et vous laisserons exporter vos données."
+          "Vous pouvez supprimer votre compte à tout moment sur la page Compte. Un compte qu’une entreprise a créé pour vous est supprimé par l’entreprise. Nous pouvons bloquer ou supprimer un compte qui enfreint ces conditions gravement ou à plusieurs reprises ; si possible, nous vous préviendrons d’abord et vous laisserons exporter vos données."
         ],
         "items": []
       },
