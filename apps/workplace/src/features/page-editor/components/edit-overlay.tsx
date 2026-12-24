@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { ActionIcon, Button, Drawer, Paper, Popover, Tooltip } from "@mantine/core";
 import { useMediaQuery } from "@mantine/hooks";
-import { Plus } from "lucide-react";
+import { ArrowLeft, Plus } from "lucide-react";
 import { useResumeDocument } from "../../profile-data/components/resume-form";
 import { useProfileT } from "../../profile-data/i18n";
 import { parsePath, pathKey } from "../../profile-data/model/types";
@@ -13,12 +13,15 @@ import {
   isBlankEntry,
   placeOf,
 } from "../../profile-data/model/entries";
+import { depthOf, type Editing } from "../model/editing";
 import { markAt, sameMark, type Box, type Mark } from "../model/marks";
 import { samePlace, targetOf } from "../model/target";
 import { toolbarHeight } from "../toolbar-height";
 import { addLabelOf, EntryButtons } from "./entry-buttons";
 import { TargetForm } from "./target-form";
-import type { Editing, EntryActions } from "./use-entry-actions";
+import { useBackSteps } from "./use-back-steps";
+import type { PageActions } from "./use-entry-actions";
+import { useFormName } from "./use-form-name";
 
 /** Height of the buttons over an entry, which stand right above it. */
 const BUTTONS_HEIGHT = 32;
@@ -54,7 +57,7 @@ export function EditOverlay({
 }: {
   page: LaidOutPage;
   editing: Editing | undefined;
-  actions: EntryActions;
+  actions: PageActions;
 }) {
   const { tr } = useProfileT();
   const { content } = useResumeDocument();
@@ -111,11 +114,10 @@ export function EditOverlay({
   // A cleared text is gone from the page: its form stays where it was
   const shownAt = editing && sameMark(page.marks, editing);
   const anchor = shownAt ?? editing;
-  const close = () => {
-    // Fields finish what was typed when they lose the focus: a tag, a date
-    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
-    actions.edit(undefined);
-  };
+  const { close } = actions;
+  const nameOf = useFormName();
+  // On phones the form covers the page as a screen of its own, so "back" of the browser leaves it, not the profile
+  useBackSteps(depthOf(editing), actions.back, narrow === true);
 
   // A new or moved entry may come up out of sight, and its form with it
   const [top, height] = [shownAt?.top, shownAt?.height];
@@ -130,22 +132,40 @@ export function EditOverlay({
   }, [page.version, editing?.path, top, height, narrow]);
 
   const editedPlace = editing && placeOf(content, entryPathOf(parsePath(editing.path)));
+  /** A blank one is for that already. */
+  const isBlank =
+    editedPlace !== undefined && isBlankEntry(content, editedPlace.list, editedPlace.index);
   const canAddAnother =
-    narrow &&
-    editedPlace !== undefined &&
-    !isBlankEntry(content, editedPlace.list, editedPlace.index) &&
-    canAdd(content, editedPlace.list);
+    narrow && editedPlace !== undefined && !isBlank && canAdd(content, editedPlace.list);
+  const back = editing?.from && (
+    <Button
+      variant="subtle"
+      color="gray"
+      size={narrow ? "md" : "compact-sm"}
+      leftSection={<ArrowLeft size={16} />}
+      onClick={() => actions.back()}
+      aria-label={tr("profileEditor.page.back", { name: nameOf(editing.from) })}
+      className="max-w-full self-start"
+      px={narrow ? "xs" : 4}
+    >
+      {nameOf(editing.from)}
+    </Button>
+  );
 
   const form = editing && target && (
     <TargetForm
       key={`${editing.path} ${editing.fields.join()}`}
       target={target}
+      title={nameOf(editing, "title")}
+      back={!narrow && back}
+      all={editing.all === true}
+      onShowAll={actions.showAll}
       buttons={
         <EntryButtons
           path={entryPathOf(parsePath(editing.path))}
           box={anchor ?? editing}
-          actions={actions}
-          adds={!narrow}
+          actions={actions.inForm}
+          adds={!narrow && !isBlank}
           size={narrow ? "lg" : "md"}
         />
       }
@@ -158,7 +178,7 @@ export function EditOverlay({
             leftSection={<Plus size={18} />}
             onClick={() => {
               const { left, top, width, height } = anchor ?? editing;
-              actions.add(
+              actions.inForm.add(
                 editedPlace.list,
                 { left, top: top + height, width, height: 0 },
                 editedPlace.index,
@@ -303,6 +323,7 @@ export function EditOverlay({
           opened={form !== undefined}
           onClose={close}
           position="bottom"
+          title={back}
           // As tall as the fields, so the page stays in sight above them
           styles={{ content: { height: "auto", maxHeight: "70dvh" } }}
           closeButtonProps={{ "aria-label": tr("profileEditor.page.done") }}

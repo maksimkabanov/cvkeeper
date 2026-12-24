@@ -10,7 +10,6 @@ import {
   moveEntry,
   movedIndex,
   openEntry,
-  pathWithout,
   placeOf,
   removeEntry,
   restoreEntry,
@@ -58,15 +57,6 @@ describe("entryPathOf", () => {
     [["basics", "profiles", 1], ["basics", "profiles", 1]],
   ])("finds the entry of %j", (path, entry) => {
     expect(entryPathOf(path)).toEqual(entry);
-  });
-});
-
-describe("pathWithout", () => {
-  it("follows the entries after the removed one", () => {
-    expect(pathWithout(["work", 3, "highlights", 1], ["work", 1])).toEqual(["work", 2, "highlights", 1]);
-    for (const path of [["work", 0], ["skills", 3], ["work"], ["basics"]]) {
-      expect(pathWithout(path, ["work", 1])).toBe(path);
-    }
   });
 });
 

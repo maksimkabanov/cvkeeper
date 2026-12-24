@@ -9,11 +9,12 @@ import { LookDrawer } from "../../resumes/components/look-drawer";
 import { FoldedTemplatePicker } from "../../resumes/components/template-picker";
 import { TemplateSettings } from "../../resumes/components/template-settings";
 import { useTemplateChoice } from "../../resumes/components/use-template-choice";
+import type { Editing } from "../model/editing";
 import type { BasicsPart } from "../model/missing";
 import { toolbarHeight } from "../toolbar-height";
 import { AddSection } from "./add-section";
 import { EditOverlay } from "./edit-overlay";
-import { useEntryActions, type Editing } from "./use-entry-actions";
+import { useEntryActions } from "./use-entry-actions";
 
 export type PageEditorHandle = {
   /** Scrolls to a section; `false` when the page does not show it. */
