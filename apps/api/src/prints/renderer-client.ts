@@ -41,6 +41,13 @@ export class RendererRefusal extends Error {
   }
 }
 
+/** What the renderer makes a resume from. */
+export type RenderRequest = {
+  templateId: string;
+  settings: unknown;
+  data: unknown;
+};
+
 /** Where the renderer listens; required in production. */
 export function readRendererInternalUrl(
   env: NodeJS.ProcessEnv = process.env,
@@ -75,11 +82,7 @@ export class RendererClient {
   }
 
   /** The HTML page of a shared resume, for a reader `api` has let in. */
-  async sharedPage(request: {
-    templateId: string;
-    settings: unknown;
-    data: unknown;
-  }): Promise<string> {
+  async sharedPage(request: RenderRequest): Promise<string> {
     return this.ask(
       'shared',
       JSON.stringify(request),
@@ -88,8 +91,18 @@ export class RendererClient {
     );
   }
 
+  /** The picture of a shared resume for link previews, a JPEG. */
+  async card(request: RenderRequest): Promise<Buffer> {
+    return this.ask(
+      'card',
+      JSON.stringify(request),
+      PAGE_TIMEOUT_MS,
+      async (response) => Buffer.from(await response.arrayBuffer()),
+    );
+  }
+
   private async ask<T>(
-    route: 'pdf' | 'shared',
+    route: 'pdf' | 'shared' | 'card',
     body: Buffer<ArrayBuffer> | string,
     timeout: number,
     read: (response: Response) => Promise<T>,

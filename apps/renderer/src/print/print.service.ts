@@ -102,8 +102,8 @@ export class PrintService {
   }
 }
 
-/** Answers a request of the printed page without touching the network. */
-async function answer(route: Route, html: string): Promise<void> {
+/** Answers a request of a page Chromium opens without touching the network. */
+export async function answer(route: Route, html: string): Promise<void> {
   const target = printRequest(route.request().url());
   switch (target.kind) {
     case 'document':
