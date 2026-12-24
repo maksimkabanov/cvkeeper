@@ -164,6 +164,18 @@ exports.Prisma.AccountDeletionScalarFieldEnum = {
   requestedAt: 'requestedAt'
 };
 
+exports.Prisma.AccountPlanScalarFieldEnum = {
+  limitsId: 'limitsId',
+  plan: 'plan',
+  endsAt: 'endsAt'
+};
+
+exports.Prisma.AccountPlansOrderScalarFieldEnum = {
+  limitsId: 'limitsId',
+  version: 'version',
+  confirmed: 'confirmed'
+};
+
 exports.Prisma.PlanRequestScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
@@ -229,6 +241,8 @@ exports.Prisma.ModelName = {
   RefreshToken: 'RefreshToken',
   EmailCode: 'EmailCode',
   AccountDeletion: 'AccountDeletion',
+  AccountPlan: 'AccountPlan',
+  AccountPlansOrder: 'AccountPlansOrder',
   PlanRequest: 'PlanRequest',
   Feedback: 'Feedback'
 };
