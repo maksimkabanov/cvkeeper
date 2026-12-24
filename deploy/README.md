@@ -268,6 +268,21 @@ Publish the privacy policy that names Sentry before turning it on. Set up once:
 Every event has the tags `service`, `route` and `method`, or `operation` for work outside a request, and `codes` (such as
 Prisma's `P2002`). The release is the image tag, `sha-<commit>`.
 
+## Disk space
+
+`api` looks at the disk of the server every 10 minutes and reports to Sentry when less than 20% of it is free
+(`DiskSpaceLow`), and again below 10% (`DiskAlmostFull`). It needs `SENTRY_DSN` and nothing else. Sentry writes about a new
+issue only, so **mark the issue as resolved** once there is room again, or the next time brings no email.
+
+What takes the space, on the server:
+
+```bash
+df -h / && docker system df && du -sh ~/cvkeeper-deploy/deploy/backups
+```
+
+Old images are removed by the deployer, dumps by the `backup` service, container logs by Docker: at
+most 50 MB of a container, by `docker-compose.yml`, or by `daemon.json` for `postgres`, `mail` and the deployer. A database gives the space of deleted rows back to itself, not to the disk.
+
 ## Deploy status
 
 With a token the deployer reports every deploy to GitHub: the repository's **Deployments** page
@@ -473,7 +488,7 @@ Run these in `~/cvkeeper-deploy/deploy`:
 - Status: `docker compose ps`; logs: `docker compose logs -f <service>`.
 - Roll back: set `IMAGE_TAG=sha-<commit>` in `.env`; the deployer applies it within a minute. While it is set the
   checkout follows its branch without waiting for images. Remove it to follow the branch again. After each deploy the deployer
-  removes our images that no container uses and that are older than 7 days; a rollback to an older commit pulls its
+  removes our images that no container uses and that are older than 7 days, or than one day once 75% of the disk is used; a rollback to an older commit pulls its
   images from GHCR again.
 - Change a setting: edit `.env`; the deployer applies it within a minute to the services that use it.
 - **Do not run `docker compose up` for the other services by hand**, not even for one of them: it recreates

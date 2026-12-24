@@ -27,6 +27,15 @@ x-health: &health
   start_period: 120s
   start_interval: 2s
 
+# Without a limit Docker keeps the log of a container for ever, unless daemon.json of the server says otherwise. Not for
+# postgres and mail: a change of their configuration recreates them, an outage of some seconds. The deployer never
+# recreates itself. Add it to them when they are recreated anyway.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: "5"
+
 services:
   # The production database: its own container and volume. Not published to the host.
   # init-dbs.sql creates cvkeeper_api and cvkeeper_auth on first start only.
@@ -51,6 +60,7 @@ services:
   backup:
     image: prodrigestivill/postgres-backup-local:16@sha256:3bf33549cd42c2556b6d3024e52ec2f97ab7e2be4d6f9a656baed100336daea3
     restart: unless-stopped
+    logging: *logging
     # Reaps the healthchecks that ran out of time
     init: true
     environment:
@@ -78,6 +88,7 @@ services:
   offsite:
     image: ghcr.io/maksimkabanov/cvkeeper-offsite:${IMAGE_TAG:-only-the-deployer-starts-this}
     restart: unless-stopped
+    logging: *logging
     environment:
       - OFFSITE_S3_ENDPOINT=${OFFSITE_S3_ENDPOINT:-}
       - OFFSITE_S3_BUCKET=${OFFSITE_S3_BUCKET:-}
@@ -124,6 +135,7 @@ services:
   auth:
     image: ghcr.io/maksimkabanov/cvkeeper-auth:${IMAGE_TAG:-only-the-deployer-starts-this}
     restart: unless-stopped
+    logging: *logging
     # Reaps what the migrations leave behind, and lets Nest end the process: a signal to itself does nothing as PID 1.
     init: true
     # Lets the old container send the mail it has begun, through the second server too (SMTP_TIMEOUTS of auth)
@@ -167,6 +179,7 @@ services:
   api:
     image: ghcr.io/maksimkabanov/cvkeeper-api:${IMAGE_TAG:-only-the-deployer-starts-this}
     restart: unless-stopped
+    logging: *logging
     # As for auth
     init: true
     # Lets the old container finish reading a resume file or a print (READ_TIMEOUT_MS, PRINT_TIMEOUT_MS of api)
@@ -203,6 +216,7 @@ services:
   renderer:
     image: ghcr.io/maksimkabanov/cvkeeper-renderer:${IMAGE_TAG:-only-the-deployer-starts-this}
     restart: unless-stopped
+    logging: *logging
     # Reaps the processes Chromium leaves behind.
     init: true
     # Lets the old container finish its prints: api waits 45 s for one (PRINT_TIMEOUT_MS of its renderer client)
@@ -226,6 +240,7 @@ services:
   web:
     image: ghcr.io/maksimkabanov/cvkeeper-web:${IMAGE_TAG:-only-the-deployer-starts-this}
     restart: unless-stopped
+    logging: *logging
     environment:
       # Tells the previews of shared links who a resume is about
       - API_INTERNAL_URL=http://api:3002
@@ -238,6 +253,7 @@ services:
   workplace:
     image: ghcr.io/maksimkabanov/cvkeeper-workplace:${IMAGE_TAG:-only-the-deployer-starts-this}
     restart: unless-stopped
+    logging: *logging
     healthcheck:
       test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8080/workplace/"]
       <<: *health
@@ -248,6 +264,7 @@ services:
   docs:
     image: swaggerapi/swagger-ui:latest@sha256:a6c9dae9b7bf7aa691ad8cf76574d0a9c3c8ce6e0d3946d6bb55acc36f24c4e5
     restart: unless-stopped
+    logging: *logging
     environment:
       URLS: "[{ url: '/docs/auth/', name: 'Auth Service' }, { url: '/docs/core/', name: 'Core API' }]"
     healthcheck:
@@ -260,6 +277,7 @@ services:
   gateway:
     image: ghcr.io/maksimkabanov/cvkeeper-gateway:${IMAGE_TAG:-only-the-deployer-starts-this}
     restart: unless-stopped
+    logging: *logging
     healthcheck:
       test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1/gateway-health"]
       <<: *health
@@ -279,6 +297,7 @@ services:
   cloudflared:
     image: cloudflare/cloudflared:2026.12.0@sha256:cfe98613e211b393c5dd7dfd7adc4d302a16d87d7601b5f193edf343cc1e0254
     restart: unless-stopped
+    logging: *logging
     command: tunnel --no-autoupdate run
     # Lets the old connector drain open requests (its default grace period is 30 s)
     stop_grace_period: 40s
