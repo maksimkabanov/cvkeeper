@@ -80,6 +80,7 @@ The reasoning, security and known limits are in [Architecture](docs/architecture
 ## More
 
 - [Run it locally](docs/development.md)
+- [Make a change by hand](CONTRIBUTING.md)
 - [Production and operations](deploy/README.md)
 - [Roadmap](docs/roadmap.md)
 
