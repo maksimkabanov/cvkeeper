@@ -141,4 +141,14 @@ describe('ClaudeResumeTailor', () => {
 
     await expect(tailor.tailor(INPUT)).rejects.not.toHaveProperty('problem');
   });
+
+  it('quotes nothing of a broken answer in its error, which is logged', async () => {
+    const { content, ...rest } = message(ANSWER);
+    create.mockResolvedValue({
+      ...rest,
+      content: [content[0], { type: 'text', text: 'Jane Doe {' }],
+    });
+
+    await expect(tailor.tailor(INPUT)).rejects.toThrow(/^(?!.*Jane)/);
+  });
 });

@@ -1,4 +1,8 @@
-import { Logger, OnModuleDestroy } from '@nestjs/common';
+import {
+  BeforeApplicationShutdown,
+  Logger,
+  OnModuleDestroy,
+} from '@nestjs/common';
 import { reportError } from '@repo/error-reporting';
 
 /** Finds what `wake` does not tell: retries and jobs of another container. */
@@ -10,7 +14,9 @@ const CLEAN_UP_MS = 60_000;
  * Runs the jobs of one queue inside the api process. `main.ts` starts it, so
  * tests and the Swagger generation have no work in the background.
  */
-export abstract class QueueWorker implements OnModuleDestroy {
+export abstract class QueueWorker
+  implements OnModuleDestroy, BeforeApplicationShutdown
+{
   protected readonly logger = new Logger(this.constructor.name);
   private readonly sleeping = new Set<() => void>();
   private loops: Promise<void>[] = [];
@@ -47,11 +53,19 @@ export abstract class QueueWorker implements OnModuleDestroy {
     for (const wakeUp of [...this.sleeping]) wakeUp();
   }
 
-  /** On a deploy: takes no more jobs and finishes the running ones. */
-  async onModuleDestroy(): Promise<void> {
+  /**
+   * On a deploy: takes no more jobs. Does not wait for the running ones, as
+   * Nest closes one module after another: the workers of the next modules would
+   * take jobs meanwhile, too late to finish them in time.
+   */
+  onModuleDestroy(): void {
     this.stopping = true;
     clearInterval(this.cleaning);
     this.wake();
+  }
+
+  /** Then finishes the running ones. */
+  async beforeApplicationShutdown(): Promise<void> {
     await Promise.all(this.loops);
   }
 
