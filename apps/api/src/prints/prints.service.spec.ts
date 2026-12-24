@@ -29,7 +29,11 @@ describe('PrintsService', () => {
     secondsLeft: jest.fn(),
     abandon: jest.fn(),
   };
-  const worker = { wake: jest.fn() };
+  const worker = {
+    wake: jest.fn(),
+    untilJobEnds: (ms: number) =>
+      new Promise((resolve) => setTimeout(resolve, ms)),
+  };
   const service = new PrintsService(
     {} as Entitlements,
     queue as unknown as PrintQueue,

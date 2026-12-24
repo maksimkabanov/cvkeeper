@@ -8,6 +8,7 @@
     ".": "./src/generated/index.ts",
     "./refresh-on-unauthorized": "./src/refresh-on-unauthorized.ts",
     "./shared-resume": "./src/shared-resume.ts",
+    "./shared-resume-ahead": "./src/shared-resume-ahead.ts",
     "./wait-notice": "./src/wait-notice.ts",
     "./openapi-schema.json": "./swagger-api.json",
     "./*": "./src/generated/*"

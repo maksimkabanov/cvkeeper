@@ -36,6 +36,29 @@ class FirstModule {}
 class SecondModule {}
 
 describe('QueueWorker', () => {
+  it('tells who waits that a job is over, without a pause', async () => {
+    const worker = new FirstWorker();
+    worker.start();
+    await settle();
+    let over = false;
+    const waiting = worker.untilJobEnds(60_000).then(() => {
+      over = true;
+    });
+    await settle();
+    expect(over).toBe(false);
+
+    worker.finish();
+    await waiting;
+
+    worker.onModuleDestroy();
+    worker.finish();
+    await worker.beforeApplicationShutdown();
+  });
+
+  it('lets nobody wait for longer than asked when no job ends', async () => {
+    await expect(new FirstWorker().untilJobEnds(1)).resolves.toBeUndefined();
+  });
+
   // Nest closes modules one after another, and the time to stop is short
   it('takes no job while the worker of another module finishes its own', async () => {
     const app = await Test.createTestingModule({
