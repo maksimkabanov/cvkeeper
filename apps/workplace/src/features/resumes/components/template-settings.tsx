@@ -46,6 +46,7 @@ export function TemplateSettings({
         <ColorInput
           label={tr("resumeEditor.accentColor")}
           format="hex"
+          eyeDropperButtonProps={{ "aria-label": tr("resumeEditor.pickFromScreen") }}
           value={shown.accentColor}
           swatches={["#1f2937", "#0f766e", "#1d4ed8", "#7c3aed", "#be123c", "#b45309"]}
           onChange={(value) => {

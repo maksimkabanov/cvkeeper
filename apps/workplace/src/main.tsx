@@ -1,16 +1,15 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
-import { MantineProvider } from "@mantine/core";
 import { ModalsProvider } from "@mantine/modals";
 import { Notifications } from "@mantine/notifications";
 import { I18nProvider } from "@repo/i18n";
 import { installRefreshOnUnauthorized } from "@repo/api-client/refresh-on-unauthorized";
 import App from "./App";
+import { ThemedApp } from "./components/themed-app";
 import { installErrorReports, rootErrorOptions } from "./features/error-reports/install-error-reports";
 import { ErrorPage } from "./pages/error";
 import { applyLanguage, chooseLanguage, openInterface } from "./language";
-import { theme } from "./theme";
 import "./index.css";
 
 import ru from "./locales/ru.json";
@@ -39,14 +38,14 @@ const router = createBrowserRouter([{ path: "*", element: <App />, errorElement:
 
 ReactDOM.createRoot(document.getElementById("root")!, rootErrorOptions).render(
   <React.StrictMode>
-    <MantineProvider theme={theme} defaultColorScheme="light">
-      <ModalsProvider>
-        {/* Above the feedback button, which is in the same corner */}
-        <Notifications position="bottom-right" styles={{ root: { marginBottom: 56 } }} />
-        <I18nProvider resources={resources} initialLocale={locale} onLocaleChange={chooseLanguage}>
+    <I18nProvider resources={resources} initialLocale={locale} onLocaleChange={chooseLanguage}>
+      <ThemedApp>
+        <ModalsProvider>
+          {/* Above the feedback button, which is in the same corner */}
+          <Notifications position="bottom-right" styles={{ root: { marginBottom: 56 } }} />
           <RouterProvider router={router} future={{ v7_startTransition: true }} />
-        </I18nProvider>
-      </ModalsProvider>
-    </MantineProvider>
+        </ModalsProvider>
+      </ThemedApp>
+    </I18nProvider>
   </React.StrictMode>,
 );

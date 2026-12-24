@@ -19,6 +19,7 @@ import { Group, Pill, PillsInput, Text } from "@mantine/core";
 import { moveItem } from "../model/document";
 import { schemaAt } from "../model/schema";
 import type { Path } from "../model/types";
+import { useDragAccessibility } from "../../sortable/use-drag-accessibility";
 import { useProfileT } from "../i18n";
 import { HINT_BELOW } from "./fields";
 import { useResumeField } from "./resume-form";
@@ -64,6 +65,8 @@ export function TagInput({ path, label, description, placeholder }: TagInputProp
   const ids = tags.map(
     (tag, index) => `${tag}\u0000${tags.slice(0, index).filter((t) => t === tag).length}`,
   );
+
+  const accessibility = useDragAccessibility((id) => tags[ids.indexOf(String(id))] ?? "");
 
   const save = (next: string[]) => field.set(next.length > 0 ? next : undefined);
 
@@ -135,7 +138,12 @@ export function TagInput({ path, label, description, placeholder }: TagInputProp
       inputWrapperOrder={HINT_BELOW}
     >
       <Pill.Group>
-        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
+        <DndContext
+          sensors={sensors}
+          collisionDetection={closestCenter}
+          onDragEnd={onDragEnd}
+          accessibility={accessibility}
+        >
           <SortableContext items={ids} strategy={rectSortingStrategy}>
             {tags.map((tag, index) => (
               <SortableTag
@@ -208,6 +216,8 @@ function SortableTag({
         touchAction: "none",
       }}
       {...attributes}
+      // "Sortable" in English otherwise; the instructions say it in the right language
+      aria-roledescription={undefined}
       {...listeners}
     >
       {tag}

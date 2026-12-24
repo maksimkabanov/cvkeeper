@@ -222,7 +222,9 @@ export function EditOverlay({
     <>
       {/* The buttons are inside, so the pointer on its way to them does not leave */}
       <div className="absolute inset-0" ref={layer} onPointerLeave={leave}>
+        {/* For the mouse only: the same fields are in the form, which works from the keyboard */}
         <div
+          role="presentation"
           className={`absolute inset-0 ${outlined ? "cursor-pointer" : ""}`}
           onPointerMove={(event) => {
             if (event.pointerType !== "mouse") return;

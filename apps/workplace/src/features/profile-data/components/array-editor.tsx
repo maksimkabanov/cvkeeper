@@ -44,6 +44,7 @@ import {
 import { moveItem } from "../model/document";
 import { schemaAt } from "../model/schema";
 import type { Path } from "../model/types";
+import { useDragAccessibility } from "../../sortable/use-drag-accessibility";
 import { useProfileT } from "../i18n";
 import { JsonModeButton, useJsonMode, type JsonMode } from "./json-mode";
 import { TEXT_INPUTS } from "./first-input";
@@ -146,6 +147,13 @@ export function ArrayEditor<T>({
     }),
   );
 
+  const accessibility = useDragAccessibility((id) => {
+    const index = ids.current.indexOf(String(id));
+    const item = items[index];
+    const title = typeof item === "string" ? item : item && itemTitle?.(item, places[index]).title;
+    return title || tr("profileEditor.array.untitled");
+  });
+
   const move = (from: number, to: number) => {
     if (to < 0 || to >= items.length || from === to) return;
     ids.current = moveItem(ids.current, from, to);
@@ -213,6 +221,7 @@ export function ArrayEditor<T>({
         sensors={sensors}
         collisionDetection={closestCenter}
         onDragEnd={onDragEnd}
+        accessibility={accessibility}
       >
         <SortableContext
           items={ids.current}
@@ -349,6 +358,8 @@ function SortableItem({
       style={{ cursor: isDragging ? "grabbing" : "grab", touchAction: "none" }}
       aria-label={tr("profileEditor.array.drag")}
       {...attributes}
+      // "Sortable" in English otherwise; the instructions say it in the right language
+      aria-roledescription={undefined}
       {...listeners}
     >
       <GripVertical size={16} />

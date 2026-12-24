@@ -17,7 +17,7 @@ export default async function SiteLayout({ children, params }: Props) {
     <>
       <a
         href="#content"
-        className="sr-only z-60 rounded-lg bg-primary px-4 py-2 text-primary-foreground focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+        className="sr-only z-60 rounded-lg bg-primary text-primary-foreground focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:px-4 focus:py-2"
       >
         {t("skip")}
       </a>
