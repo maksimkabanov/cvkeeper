@@ -26,8 +26,8 @@ auth User:   + deactivatedAt?
   personal account signs up with another email.
 - **The owner belongs to the company too.** A company is created together with its owner's account at sign-up, or later
   by an individual, whose account then becomes the owner's. So nobody chooses an organization at sign-in: the account
-  decides it. To decide: what happens to the profiles an individual already has. The proposal is that they move into
-  the company, after a warning the user confirms.
+  decides it. The profiles an individual already has move into the company, after a warning the user
+  confirms (decided on 2026-12-24).
 - **Working on other people's resumes is a permission,** not another kind of account. The company gives it to some of its
   employees and can take it back; the employee's account and own profiles stay as they are.
 - **Recruiters (HR) are not part of this.** They are a separate audience with a process of their own, not tied to an
