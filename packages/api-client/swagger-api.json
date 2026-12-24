@@ -473,6 +473,33 @@
         ]
       }
     },
+    "/api/plan": {
+      "get": {
+        "operationId": "PlanController_plan",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The plan of the user and what is left of it",
+        "tags": [
+          "plan"
+        ]
+      }
+    },
     "/api/resume-links": {
       "post": {
         "description": "Readers see the profile as it was last saved, without the hidden parts.",
@@ -2657,6 +2684,134 @@
             "maxLength": 200
           }
         }
+      },
+      "HeldPlanCode": {
+        "type": "string",
+        "enum": [
+          "FREE",
+          "PLUS",
+          "AI"
+        ]
+      },
+      "PlanPeriodDto": {
+        "type": "object",
+        "properties": {
+          "plan": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/HeldPlanCode"
+              }
+            ]
+          },
+          "endsAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When it ends; absent when it has no end"
+          }
+        },
+        "required": [
+          "plan"
+        ]
+      },
+      "StockDto": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "number"
+          },
+          "used": {
+            "type": "number",
+            "description": "May be above the limit, after the end of a larger plan"
+          }
+        },
+        "required": [
+          "limit",
+          "used"
+        ]
+      },
+      "FlowDto": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "number"
+          },
+          "days": {
+            "type": "number",
+            "description": "Length of the period in days"
+          },
+          "remaining": {
+            "type": "number"
+          },
+          "renewsAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the whole limit is available again, if any of it is used"
+          }
+        },
+        "required": [
+          "limit",
+          "days",
+          "remaining"
+        ]
+      },
+      "PlanLimitsDto": {
+        "type": "object",
+        "properties": {
+          "profiles": {
+            "$ref": "#/components/schemas/StockDto"
+          },
+          "links": {
+            "$ref": "#/components/schemas/StockDto"
+          },
+          "parses": {
+            "$ref": "#/components/schemas/FlowDto"
+          },
+          "prints": {
+            "$ref": "#/components/schemas/FlowDto"
+          },
+          "aiActions": {
+            "$ref": "#/components/schemas/FlowDto"
+          }
+        },
+        "required": [
+          "profiles",
+          "links",
+          "parses",
+          "prints",
+          "aiActions"
+        ]
+      },
+      "PlanDto": {
+        "type": "object",
+        "properties": {
+          "plan": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/HeldPlanCode"
+              }
+            ]
+          },
+          "endsAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When it ends; absent when it has no end"
+          },
+          "next": {
+            "description": "The plan after `endsAt`; absent when that is FREE",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PlanPeriodDto"
+              }
+            ]
+          },
+          "limits": {
+            "$ref": "#/components/schemas/PlanLimitsDto"
+          }
+        },
+        "required": [
+          "plan",
+          "limits"
+        ]
       },
       "ResumeSettingsDto": {
         "type": "object",

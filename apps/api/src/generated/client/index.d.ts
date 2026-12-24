@@ -36,6 +36,13 @@ export type UserPreferences = $Result.DefaultSelection<Prisma.$UserPreferencesPa
  */
 export type UsageCounter = $Result.DefaultSelection<Prisma.$UsageCounterPayload>
 /**
+ * Model AccountPlans
+ * The plans of an account, as `auth` told them last (src/entitlements). No row:
+ * the account has only the Free plan. Kept when the account is deleted, as
+ * the counters above.
+ */
+export type AccountPlans = $Result.DefaultSelection<Prisma.$AccountPlansPayload>
+/**
  * Model ProfileData
  * 
  */
@@ -254,6 +261,16 @@ export class PrismaClient<
     * ```
     */
   get usageCounter(): Prisma.UsageCounterDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.accountPlans`: Exposes CRUD operations for the **AccountPlans** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more AccountPlans
+    * const accountPlans = await prisma.accountPlans.findMany()
+    * ```
+    */
+  get accountPlans(): Prisma.AccountPlansDelegate<ExtArgs, ClientOptions>;
 
   /**
    * `prisma.profileData`: Exposes CRUD operations for the **ProfileData** model.
@@ -744,6 +761,7 @@ export namespace Prisma {
     User: 'User',
     UserPreferences: 'UserPreferences',
     UsageCounter: 'UsageCounter',
+    AccountPlans: 'AccountPlans',
     ProfileData: 'ProfileData',
     ResumeLink: 'ResumeLink',
     PageTicket: 'PageTicket',
@@ -763,7 +781,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "userPreferences" | "usageCounter" | "profileData" | "resumeLink" | "pageTicket" | "job"
+      modelProps: "user" | "userPreferences" | "usageCounter" | "accountPlans" | "profileData" | "resumeLink" | "pageTicket" | "job"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -986,6 +1004,80 @@ export namespace Prisma {
           count: {
             args: Prisma.UsageCounterCountArgs<ExtArgs>
             result: $Utils.Optional<UsageCounterCountAggregateOutputType> | number
+          }
+        }
+      }
+      AccountPlans: {
+        payload: Prisma.$AccountPlansPayload<ExtArgs>
+        fields: Prisma.AccountPlansFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.AccountPlansFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AccountPlansPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.AccountPlansFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AccountPlansPayload>
+          }
+          findFirst: {
+            args: Prisma.AccountPlansFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AccountPlansPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.AccountPlansFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AccountPlansPayload>
+          }
+          findMany: {
+            args: Prisma.AccountPlansFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AccountPlansPayload>[]
+          }
+          create: {
+            args: Prisma.AccountPlansCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AccountPlansPayload>
+          }
+          createMany: {
+            args: Prisma.AccountPlansCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.AccountPlansCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AccountPlansPayload>[]
+          }
+          delete: {
+            args: Prisma.AccountPlansDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AccountPlansPayload>
+          }
+          update: {
+            args: Prisma.AccountPlansUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AccountPlansPayload>
+          }
+          deleteMany: {
+            args: Prisma.AccountPlansDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.AccountPlansUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.AccountPlansUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AccountPlansPayload>[]
+          }
+          upsert: {
+            args: Prisma.AccountPlansUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AccountPlansPayload>
+          }
+          aggregate: {
+            args: Prisma.AccountPlansAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateAccountPlans>
+          }
+          groupBy: {
+            args: Prisma.AccountPlansGroupByArgs<ExtArgs>
+            result: $Utils.Optional<AccountPlansGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.AccountPlansCountArgs<ExtArgs>
+            result: $Utils.Optional<AccountPlansCountAggregateOutputType> | number
           }
         }
       }
@@ -1411,6 +1503,7 @@ export namespace Prisma {
     user?: UserOmit
     userPreferences?: UserPreferencesOmit
     usageCounter?: UsageCounterOmit
+    accountPlans?: AccountPlansOmit
     profileData?: ProfileDataOmit
     resumeLink?: ResumeLinkOmit
     pageTicket?: PageTicketOmit
@@ -3864,10 +3957,12 @@ export namespace Prisma {
   }
 
   export type UsageCounterAvgAggregateOutputType = {
+    days: number | null
     value: number | null
   }
 
   export type UsageCounterSumAggregateOutputType = {
+    days: number | null
     value: number | null
   }
 
@@ -3875,6 +3970,7 @@ export namespace Prisma {
     userId: string | null
     metric: string | null
     periodStart: Date | null
+    days: number | null
     value: number | null
   }
 
@@ -3882,6 +3978,7 @@ export namespace Prisma {
     userId: string | null
     metric: string | null
     periodStart: Date | null
+    days: number | null
     value: number | null
   }
 
@@ -3889,16 +3986,19 @@ export namespace Prisma {
     userId: number
     metric: number
     periodStart: number
+    days: number
     value: number
     _all: number
   }
 
 
   export type UsageCounterAvgAggregateInputType = {
+    days?: true
     value?: true
   }
 
   export type UsageCounterSumAggregateInputType = {
+    days?: true
     value?: true
   }
 
@@ -3906,6 +4006,7 @@ export namespace Prisma {
     userId?: true
     metric?: true
     periodStart?: true
+    days?: true
     value?: true
   }
 
@@ -3913,6 +4014,7 @@ export namespace Prisma {
     userId?: true
     metric?: true
     periodStart?: true
+    days?: true
     value?: true
   }
 
@@ -3920,6 +4022,7 @@ export namespace Prisma {
     userId?: true
     metric?: true
     periodStart?: true
+    days?: true
     value?: true
     _all?: true
   }
@@ -4014,6 +4117,7 @@ export namespace Prisma {
     userId: string
     metric: string
     periodStart: Date
+    days: number | null
     value: number
     _count: UsageCounterCountAggregateOutputType | null
     _avg: UsageCounterAvgAggregateOutputType | null
@@ -4040,6 +4144,7 @@ export namespace Prisma {
     userId?: boolean
     metric?: boolean
     periodStart?: boolean
+    days?: boolean
     value?: boolean
   }, ExtArgs["result"]["usageCounter"]>
 
@@ -4047,6 +4152,7 @@ export namespace Prisma {
     userId?: boolean
     metric?: boolean
     periodStart?: boolean
+    days?: boolean
     value?: boolean
   }, ExtArgs["result"]["usageCounter"]>
 
@@ -4054,6 +4160,7 @@ export namespace Prisma {
     userId?: boolean
     metric?: boolean
     periodStart?: boolean
+    days?: boolean
     value?: boolean
   }, ExtArgs["result"]["usageCounter"]>
 
@@ -4061,10 +4168,11 @@ export namespace Prisma {
     userId?: boolean
     metric?: boolean
     periodStart?: boolean
+    days?: boolean
     value?: boolean
   }
 
-  export type UsageCounterOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"userId" | "metric" | "periodStart" | "value", ExtArgs["result"]["usageCounter"]>
+  export type UsageCounterOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"userId" | "metric" | "periodStart" | "days" | "value", ExtArgs["result"]["usageCounter"]>
 
   export type $UsageCounterPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "UsageCounter"
@@ -4080,6 +4188,12 @@ export namespace Prisma {
        * The first use of the period.
        */
       periodStart: Date
+      /**
+       * Length of the period. A plan with another length does not go on with it,
+       * or a day's use would count for a month. Empty in rows of the previous
+       * release.
+       */
+      days: number | null
       value: number
     }, ExtArgs["result"]["usageCounter"]>
     composites: {}
@@ -4507,6 +4621,7 @@ export namespace Prisma {
     readonly userId: FieldRef<"UsageCounter", 'String'>
     readonly metric: FieldRef<"UsageCounter", 'String'>
     readonly periodStart: FieldRef<"UsageCounter", 'DateTime'>
+    readonly days: FieldRef<"UsageCounter", 'Int'>
     readonly value: FieldRef<"UsageCounter", 'Int'>
   }
     
@@ -4876,6 +4991,1019 @@ export namespace Prisma {
      * Omit specific fields from the UsageCounter
      */
     omit?: UsageCounterOmit<ExtArgs> | null
+  }
+
+
+  /**
+   * Model AccountPlans
+   */
+
+  export type AggregateAccountPlans = {
+    _count: AccountPlansCountAggregateOutputType | null
+    _avg: AccountPlansAvgAggregateOutputType | null
+    _sum: AccountPlansSumAggregateOutputType | null
+    _min: AccountPlansMinAggregateOutputType | null
+    _max: AccountPlansMaxAggregateOutputType | null
+  }
+
+  export type AccountPlansAvgAggregateOutputType = {
+    version: number | null
+  }
+
+  export type AccountPlansSumAggregateOutputType = {
+    version: number | null
+  }
+
+  export type AccountPlansMinAggregateOutputType = {
+    limitsId: string | null
+    version: number | null
+  }
+
+  export type AccountPlansMaxAggregateOutputType = {
+    limitsId: string | null
+    version: number | null
+  }
+
+  export type AccountPlansCountAggregateOutputType = {
+    limitsId: number
+    plans: number
+    version: number
+    _all: number
+  }
+
+
+  export type AccountPlansAvgAggregateInputType = {
+    version?: true
+  }
+
+  export type AccountPlansSumAggregateInputType = {
+    version?: true
+  }
+
+  export type AccountPlansMinAggregateInputType = {
+    limitsId?: true
+    version?: true
+  }
+
+  export type AccountPlansMaxAggregateInputType = {
+    limitsId?: true
+    version?: true
+  }
+
+  export type AccountPlansCountAggregateInputType = {
+    limitsId?: true
+    plans?: true
+    version?: true
+    _all?: true
+  }
+
+  export type AccountPlansAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which AccountPlans to aggregate.
+     */
+    where?: AccountPlansWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AccountPlans to fetch.
+     */
+    orderBy?: AccountPlansOrderByWithRelationInput | AccountPlansOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: AccountPlansWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AccountPlans from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AccountPlans.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned AccountPlans
+    **/
+    _count?: true | AccountPlansCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: AccountPlansAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: AccountPlansSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: AccountPlansMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: AccountPlansMaxAggregateInputType
+  }
+
+  export type GetAccountPlansAggregateType<T extends AccountPlansAggregateArgs> = {
+        [P in keyof T & keyof AggregateAccountPlans]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateAccountPlans[P]>
+      : GetScalarType<T[P], AggregateAccountPlans[P]>
+  }
+
+
+
+
+  export type AccountPlansGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: AccountPlansWhereInput
+    orderBy?: AccountPlansOrderByWithAggregationInput | AccountPlansOrderByWithAggregationInput[]
+    by: AccountPlansScalarFieldEnum[] | AccountPlansScalarFieldEnum
+    having?: AccountPlansScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: AccountPlansCountAggregateInputType | true
+    _avg?: AccountPlansAvgAggregateInputType
+    _sum?: AccountPlansSumAggregateInputType
+    _min?: AccountPlansMinAggregateInputType
+    _max?: AccountPlansMaxAggregateInputType
+  }
+
+  export type AccountPlansGroupByOutputType = {
+    limitsId: string
+    plans: JsonValue
+    version: number
+    _count: AccountPlansCountAggregateOutputType | null
+    _avg: AccountPlansAvgAggregateOutputType | null
+    _sum: AccountPlansSumAggregateOutputType | null
+    _min: AccountPlansMinAggregateOutputType | null
+    _max: AccountPlansMaxAggregateOutputType | null
+  }
+
+  type GetAccountPlansGroupByPayload<T extends AccountPlansGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<AccountPlansGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof AccountPlansGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], AccountPlansGroupByOutputType[P]>
+            : GetScalarType<T[P], AccountPlansGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type AccountPlansSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    limitsId?: boolean
+    plans?: boolean
+    version?: boolean
+  }, ExtArgs["result"]["accountPlans"]>
+
+  export type AccountPlansSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    limitsId?: boolean
+    plans?: boolean
+    version?: boolean
+  }, ExtArgs["result"]["accountPlans"]>
+
+  export type AccountPlansSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    limitsId?: boolean
+    plans?: boolean
+    version?: boolean
+  }, ExtArgs["result"]["accountPlans"]>
+
+  export type AccountPlansSelectScalar = {
+    limitsId?: boolean
+    plans?: boolean
+    version?: boolean
+  }
+
+  export type AccountPlansOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"limitsId" | "plans" | "version", ExtArgs["result"]["accountPlans"]>
+
+  export type $AccountPlansPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "AccountPlans"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      /**
+       * The `limitsId` of the access token, see `UsageCounter.userId`.
+       */
+      limitsId: string
+      /**
+       * Of `HeldPlan`: ended ones may be among them, the reader leaves them out.
+       */
+      plans: Prisma.JsonValue
+      /**
+       * Grows with every change in `auth`: an order that comes late is ignored.
+       */
+      version: number
+    }, ExtArgs["result"]["accountPlans"]>
+    composites: {}
+  }
+
+  type AccountPlansGetPayload<S extends boolean | null | undefined | AccountPlansDefaultArgs> = $Result.GetResult<Prisma.$AccountPlansPayload, S>
+
+  type AccountPlansCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<AccountPlansFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: AccountPlansCountAggregateInputType | true
+    }
+
+  export interface AccountPlansDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['AccountPlans'], meta: { name: 'AccountPlans' } }
+    /**
+     * Find zero or one AccountPlans that matches the filter.
+     * @param {AccountPlansFindUniqueArgs} args - Arguments to find a AccountPlans
+     * @example
+     * // Get one AccountPlans
+     * const accountPlans = await prisma.accountPlans.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends AccountPlansFindUniqueArgs>(args: SelectSubset<T, AccountPlansFindUniqueArgs<ExtArgs>>): Prisma__AccountPlansClient<$Result.GetResult<Prisma.$AccountPlansPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one AccountPlans that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {AccountPlansFindUniqueOrThrowArgs} args - Arguments to find a AccountPlans
+     * @example
+     * // Get one AccountPlans
+     * const accountPlans = await prisma.accountPlans.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends AccountPlansFindUniqueOrThrowArgs>(args: SelectSubset<T, AccountPlansFindUniqueOrThrowArgs<ExtArgs>>): Prisma__AccountPlansClient<$Result.GetResult<Prisma.$AccountPlansPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first AccountPlans that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AccountPlansFindFirstArgs} args - Arguments to find a AccountPlans
+     * @example
+     * // Get one AccountPlans
+     * const accountPlans = await prisma.accountPlans.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends AccountPlansFindFirstArgs>(args?: SelectSubset<T, AccountPlansFindFirstArgs<ExtArgs>>): Prisma__AccountPlansClient<$Result.GetResult<Prisma.$AccountPlansPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first AccountPlans that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AccountPlansFindFirstOrThrowArgs} args - Arguments to find a AccountPlans
+     * @example
+     * // Get one AccountPlans
+     * const accountPlans = await prisma.accountPlans.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends AccountPlansFindFirstOrThrowArgs>(args?: SelectSubset<T, AccountPlansFindFirstOrThrowArgs<ExtArgs>>): Prisma__AccountPlansClient<$Result.GetResult<Prisma.$AccountPlansPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more AccountPlans that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AccountPlansFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all AccountPlans
+     * const accountPlans = await prisma.accountPlans.findMany()
+     * 
+     * // Get first 10 AccountPlans
+     * const accountPlans = await prisma.accountPlans.findMany({ take: 10 })
+     * 
+     * // Only select the `limitsId`
+     * const accountPlansWithLimitsIdOnly = await prisma.accountPlans.findMany({ select: { limitsId: true } })
+     * 
+     */
+    findMany<T extends AccountPlansFindManyArgs>(args?: SelectSubset<T, AccountPlansFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AccountPlansPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a AccountPlans.
+     * @param {AccountPlansCreateArgs} args - Arguments to create a AccountPlans.
+     * @example
+     * // Create one AccountPlans
+     * const AccountPlans = await prisma.accountPlans.create({
+     *   data: {
+     *     // ... data to create a AccountPlans
+     *   }
+     * })
+     * 
+     */
+    create<T extends AccountPlansCreateArgs>(args: SelectSubset<T, AccountPlansCreateArgs<ExtArgs>>): Prisma__AccountPlansClient<$Result.GetResult<Prisma.$AccountPlansPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many AccountPlans.
+     * @param {AccountPlansCreateManyArgs} args - Arguments to create many AccountPlans.
+     * @example
+     * // Create many AccountPlans
+     * const accountPlans = await prisma.accountPlans.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends AccountPlansCreateManyArgs>(args?: SelectSubset<T, AccountPlansCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many AccountPlans and returns the data saved in the database.
+     * @param {AccountPlansCreateManyAndReturnArgs} args - Arguments to create many AccountPlans.
+     * @example
+     * // Create many AccountPlans
+     * const accountPlans = await prisma.accountPlans.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many AccountPlans and only return the `limitsId`
+     * const accountPlansWithLimitsIdOnly = await prisma.accountPlans.createManyAndReturn({
+     *   select: { limitsId: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends AccountPlansCreateManyAndReturnArgs>(args?: SelectSubset<T, AccountPlansCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AccountPlansPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a AccountPlans.
+     * @param {AccountPlansDeleteArgs} args - Arguments to delete one AccountPlans.
+     * @example
+     * // Delete one AccountPlans
+     * const AccountPlans = await prisma.accountPlans.delete({
+     *   where: {
+     *     // ... filter to delete one AccountPlans
+     *   }
+     * })
+     * 
+     */
+    delete<T extends AccountPlansDeleteArgs>(args: SelectSubset<T, AccountPlansDeleteArgs<ExtArgs>>): Prisma__AccountPlansClient<$Result.GetResult<Prisma.$AccountPlansPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one AccountPlans.
+     * @param {AccountPlansUpdateArgs} args - Arguments to update one AccountPlans.
+     * @example
+     * // Update one AccountPlans
+     * const accountPlans = await prisma.accountPlans.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends AccountPlansUpdateArgs>(args: SelectSubset<T, AccountPlansUpdateArgs<ExtArgs>>): Prisma__AccountPlansClient<$Result.GetResult<Prisma.$AccountPlansPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more AccountPlans.
+     * @param {AccountPlansDeleteManyArgs} args - Arguments to filter AccountPlans to delete.
+     * @example
+     * // Delete a few AccountPlans
+     * const { count } = await prisma.accountPlans.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends AccountPlansDeleteManyArgs>(args?: SelectSubset<T, AccountPlansDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more AccountPlans.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AccountPlansUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many AccountPlans
+     * const accountPlans = await prisma.accountPlans.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends AccountPlansUpdateManyArgs>(args: SelectSubset<T, AccountPlansUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more AccountPlans and returns the data updated in the database.
+     * @param {AccountPlansUpdateManyAndReturnArgs} args - Arguments to update many AccountPlans.
+     * @example
+     * // Update many AccountPlans
+     * const accountPlans = await prisma.accountPlans.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more AccountPlans and only return the `limitsId`
+     * const accountPlansWithLimitsIdOnly = await prisma.accountPlans.updateManyAndReturn({
+     *   select: { limitsId: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends AccountPlansUpdateManyAndReturnArgs>(args: SelectSubset<T, AccountPlansUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AccountPlansPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one AccountPlans.
+     * @param {AccountPlansUpsertArgs} args - Arguments to update or create a AccountPlans.
+     * @example
+     * // Update or create a AccountPlans
+     * const accountPlans = await prisma.accountPlans.upsert({
+     *   create: {
+     *     // ... data to create a AccountPlans
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the AccountPlans we want to update
+     *   }
+     * })
+     */
+    upsert<T extends AccountPlansUpsertArgs>(args: SelectSubset<T, AccountPlansUpsertArgs<ExtArgs>>): Prisma__AccountPlansClient<$Result.GetResult<Prisma.$AccountPlansPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of AccountPlans.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AccountPlansCountArgs} args - Arguments to filter AccountPlans to count.
+     * @example
+     * // Count the number of AccountPlans
+     * const count = await prisma.accountPlans.count({
+     *   where: {
+     *     // ... the filter for the AccountPlans we want to count
+     *   }
+     * })
+    **/
+    count<T extends AccountPlansCountArgs>(
+      args?: Subset<T, AccountPlansCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], AccountPlansCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a AccountPlans.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AccountPlansAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends AccountPlansAggregateArgs>(args: Subset<T, AccountPlansAggregateArgs>): Prisma.PrismaPromise<GetAccountPlansAggregateType<T>>
+
+    /**
+     * Group by AccountPlans.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AccountPlansGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends AccountPlansGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: AccountPlansGroupByArgs['orderBy'] }
+        : { orderBy?: AccountPlansGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, AccountPlansGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetAccountPlansGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the AccountPlans model
+   */
+  readonly fields: AccountPlansFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for AccountPlans.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__AccountPlansClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the AccountPlans model
+   */
+  interface AccountPlansFieldRefs {
+    readonly limitsId: FieldRef<"AccountPlans", 'String'>
+    readonly plans: FieldRef<"AccountPlans", 'Json'>
+    readonly version: FieldRef<"AccountPlans", 'Int'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * AccountPlans findUnique
+   */
+  export type AccountPlansFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AccountPlans
+     */
+    select?: AccountPlansSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AccountPlans
+     */
+    omit?: AccountPlansOmit<ExtArgs> | null
+    /**
+     * Filter, which AccountPlans to fetch.
+     */
+    where: AccountPlansWhereUniqueInput
+  }
+
+  /**
+   * AccountPlans findUniqueOrThrow
+   */
+  export type AccountPlansFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AccountPlans
+     */
+    select?: AccountPlansSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AccountPlans
+     */
+    omit?: AccountPlansOmit<ExtArgs> | null
+    /**
+     * Filter, which AccountPlans to fetch.
+     */
+    where: AccountPlansWhereUniqueInput
+  }
+
+  /**
+   * AccountPlans findFirst
+   */
+  export type AccountPlansFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AccountPlans
+     */
+    select?: AccountPlansSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AccountPlans
+     */
+    omit?: AccountPlansOmit<ExtArgs> | null
+    /**
+     * Filter, which AccountPlans to fetch.
+     */
+    where?: AccountPlansWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AccountPlans to fetch.
+     */
+    orderBy?: AccountPlansOrderByWithRelationInput | AccountPlansOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for AccountPlans.
+     */
+    cursor?: AccountPlansWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AccountPlans from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AccountPlans.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of AccountPlans.
+     */
+    distinct?: AccountPlansScalarFieldEnum | AccountPlansScalarFieldEnum[]
+  }
+
+  /**
+   * AccountPlans findFirstOrThrow
+   */
+  export type AccountPlansFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AccountPlans
+     */
+    select?: AccountPlansSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AccountPlans
+     */
+    omit?: AccountPlansOmit<ExtArgs> | null
+    /**
+     * Filter, which AccountPlans to fetch.
+     */
+    where?: AccountPlansWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AccountPlans to fetch.
+     */
+    orderBy?: AccountPlansOrderByWithRelationInput | AccountPlansOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for AccountPlans.
+     */
+    cursor?: AccountPlansWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AccountPlans from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AccountPlans.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of AccountPlans.
+     */
+    distinct?: AccountPlansScalarFieldEnum | AccountPlansScalarFieldEnum[]
+  }
+
+  /**
+   * AccountPlans findMany
+   */
+  export type AccountPlansFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AccountPlans
+     */
+    select?: AccountPlansSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AccountPlans
+     */
+    omit?: AccountPlansOmit<ExtArgs> | null
+    /**
+     * Filter, which AccountPlans to fetch.
+     */
+    where?: AccountPlansWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AccountPlans to fetch.
+     */
+    orderBy?: AccountPlansOrderByWithRelationInput | AccountPlansOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing AccountPlans.
+     */
+    cursor?: AccountPlansWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AccountPlans from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AccountPlans.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of AccountPlans.
+     */
+    distinct?: AccountPlansScalarFieldEnum | AccountPlansScalarFieldEnum[]
+  }
+
+  /**
+   * AccountPlans create
+   */
+  export type AccountPlansCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AccountPlans
+     */
+    select?: AccountPlansSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AccountPlans
+     */
+    omit?: AccountPlansOmit<ExtArgs> | null
+    /**
+     * The data needed to create a AccountPlans.
+     */
+    data: XOR<AccountPlansCreateInput, AccountPlansUncheckedCreateInput>
+  }
+
+  /**
+   * AccountPlans createMany
+   */
+  export type AccountPlansCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many AccountPlans.
+     */
+    data: AccountPlansCreateManyInput | AccountPlansCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * AccountPlans createManyAndReturn
+   */
+  export type AccountPlansCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AccountPlans
+     */
+    select?: AccountPlansSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the AccountPlans
+     */
+    omit?: AccountPlansOmit<ExtArgs> | null
+    /**
+     * The data used to create many AccountPlans.
+     */
+    data: AccountPlansCreateManyInput | AccountPlansCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * AccountPlans update
+   */
+  export type AccountPlansUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AccountPlans
+     */
+    select?: AccountPlansSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AccountPlans
+     */
+    omit?: AccountPlansOmit<ExtArgs> | null
+    /**
+     * The data needed to update a AccountPlans.
+     */
+    data: XOR<AccountPlansUpdateInput, AccountPlansUncheckedUpdateInput>
+    /**
+     * Choose, which AccountPlans to update.
+     */
+    where: AccountPlansWhereUniqueInput
+  }
+
+  /**
+   * AccountPlans updateMany
+   */
+  export type AccountPlansUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update AccountPlans.
+     */
+    data: XOR<AccountPlansUpdateManyMutationInput, AccountPlansUncheckedUpdateManyInput>
+    /**
+     * Filter which AccountPlans to update
+     */
+    where?: AccountPlansWhereInput
+    /**
+     * Limit how many AccountPlans to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * AccountPlans updateManyAndReturn
+   */
+  export type AccountPlansUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AccountPlans
+     */
+    select?: AccountPlansSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the AccountPlans
+     */
+    omit?: AccountPlansOmit<ExtArgs> | null
+    /**
+     * The data used to update AccountPlans.
+     */
+    data: XOR<AccountPlansUpdateManyMutationInput, AccountPlansUncheckedUpdateManyInput>
+    /**
+     * Filter which AccountPlans to update
+     */
+    where?: AccountPlansWhereInput
+    /**
+     * Limit how many AccountPlans to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * AccountPlans upsert
+   */
+  export type AccountPlansUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AccountPlans
+     */
+    select?: AccountPlansSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AccountPlans
+     */
+    omit?: AccountPlansOmit<ExtArgs> | null
+    /**
+     * The filter to search for the AccountPlans to update in case it exists.
+     */
+    where: AccountPlansWhereUniqueInput
+    /**
+     * In case the AccountPlans found by the `where` argument doesn't exist, create a new AccountPlans with this data.
+     */
+    create: XOR<AccountPlansCreateInput, AccountPlansUncheckedCreateInput>
+    /**
+     * In case the AccountPlans was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<AccountPlansUpdateInput, AccountPlansUncheckedUpdateInput>
+  }
+
+  /**
+   * AccountPlans delete
+   */
+  export type AccountPlansDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AccountPlans
+     */
+    select?: AccountPlansSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AccountPlans
+     */
+    omit?: AccountPlansOmit<ExtArgs> | null
+    /**
+     * Filter which AccountPlans to delete.
+     */
+    where: AccountPlansWhereUniqueInput
+  }
+
+  /**
+   * AccountPlans deleteMany
+   */
+  export type AccountPlansDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which AccountPlans to delete
+     */
+    where?: AccountPlansWhereInput
+    /**
+     * Limit how many AccountPlans to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * AccountPlans without action
+   */
+  export type AccountPlansDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AccountPlans
+     */
+    select?: AccountPlansSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AccountPlans
+     */
+    omit?: AccountPlansOmit<ExtArgs> | null
   }
 
 
@@ -9755,10 +10883,20 @@ export namespace Prisma {
     userId: 'userId',
     metric: 'metric',
     periodStart: 'periodStart',
+    days: 'days',
     value: 'value'
   };
 
   export type UsageCounterScalarFieldEnum = (typeof UsageCounterScalarFieldEnum)[keyof typeof UsageCounterScalarFieldEnum]
+
+
+  export const AccountPlansScalarFieldEnum: {
+    limitsId: 'limitsId',
+    plans: 'plans',
+    version: 'version'
+  };
+
+  export type AccountPlansScalarFieldEnum = (typeof AccountPlansScalarFieldEnum)[keyof typeof AccountPlansScalarFieldEnum]
 
 
   export const ProfileDataScalarFieldEnum: {
@@ -10144,6 +11282,7 @@ export namespace Prisma {
     userId?: StringFilter<"UsageCounter"> | string
     metric?: StringFilter<"UsageCounter"> | string
     periodStart?: DateTimeFilter<"UsageCounter"> | Date | string
+    days?: IntNullableFilter<"UsageCounter"> | number | null
     value?: IntFilter<"UsageCounter"> | number
   }
 
@@ -10151,6 +11290,7 @@ export namespace Prisma {
     userId?: SortOrder
     metric?: SortOrder
     periodStart?: SortOrder
+    days?: SortOrderInput | SortOrder
     value?: SortOrder
   }
 
@@ -10162,6 +11302,7 @@ export namespace Prisma {
     userId?: StringFilter<"UsageCounter"> | string
     metric?: StringFilter<"UsageCounter"> | string
     periodStart?: DateTimeFilter<"UsageCounter"> | Date | string
+    days?: IntNullableFilter<"UsageCounter"> | number | null
     value?: IntFilter<"UsageCounter"> | number
   }, "userId_metric">
 
@@ -10169,6 +11310,7 @@ export namespace Prisma {
     userId?: SortOrder
     metric?: SortOrder
     periodStart?: SortOrder
+    days?: SortOrderInput | SortOrder
     value?: SortOrder
     _count?: UsageCounterCountOrderByAggregateInput
     _avg?: UsageCounterAvgOrderByAggregateInput
@@ -10184,7 +11326,52 @@ export namespace Prisma {
     userId?: StringWithAggregatesFilter<"UsageCounter"> | string
     metric?: StringWithAggregatesFilter<"UsageCounter"> | string
     periodStart?: DateTimeWithAggregatesFilter<"UsageCounter"> | Date | string
+    days?: IntNullableWithAggregatesFilter<"UsageCounter"> | number | null
     value?: IntWithAggregatesFilter<"UsageCounter"> | number
+  }
+
+  export type AccountPlansWhereInput = {
+    AND?: AccountPlansWhereInput | AccountPlansWhereInput[]
+    OR?: AccountPlansWhereInput[]
+    NOT?: AccountPlansWhereInput | AccountPlansWhereInput[]
+    limitsId?: StringFilter<"AccountPlans"> | string
+    plans?: JsonFilter<"AccountPlans">
+    version?: IntFilter<"AccountPlans"> | number
+  }
+
+  export type AccountPlansOrderByWithRelationInput = {
+    limitsId?: SortOrder
+    plans?: SortOrder
+    version?: SortOrder
+  }
+
+  export type AccountPlansWhereUniqueInput = Prisma.AtLeast<{
+    limitsId?: string
+    AND?: AccountPlansWhereInput | AccountPlansWhereInput[]
+    OR?: AccountPlansWhereInput[]
+    NOT?: AccountPlansWhereInput | AccountPlansWhereInput[]
+    plans?: JsonFilter<"AccountPlans">
+    version?: IntFilter<"AccountPlans"> | number
+  }, "limitsId">
+
+  export type AccountPlansOrderByWithAggregationInput = {
+    limitsId?: SortOrder
+    plans?: SortOrder
+    version?: SortOrder
+    _count?: AccountPlansCountOrderByAggregateInput
+    _avg?: AccountPlansAvgOrderByAggregateInput
+    _max?: AccountPlansMaxOrderByAggregateInput
+    _min?: AccountPlansMinOrderByAggregateInput
+    _sum?: AccountPlansSumOrderByAggregateInput
+  }
+
+  export type AccountPlansScalarWhereWithAggregatesInput = {
+    AND?: AccountPlansScalarWhereWithAggregatesInput | AccountPlansScalarWhereWithAggregatesInput[]
+    OR?: AccountPlansScalarWhereWithAggregatesInput[]
+    NOT?: AccountPlansScalarWhereWithAggregatesInput | AccountPlansScalarWhereWithAggregatesInput[]
+    limitsId?: StringWithAggregatesFilter<"AccountPlans"> | string
+    plans?: JsonWithAggregatesFilter<"AccountPlans">
+    version?: IntWithAggregatesFilter<"AccountPlans"> | number
   }
 
   export type ProfileDataWhereInput = {
@@ -10681,6 +11868,7 @@ export namespace Prisma {
     userId: string
     metric: string
     periodStart: Date | string
+    days?: number | null
     value: number
   }
 
@@ -10688,6 +11876,7 @@ export namespace Prisma {
     userId: string
     metric: string
     periodStart: Date | string
+    days?: number | null
     value: number
   }
 
@@ -10695,6 +11884,7 @@ export namespace Prisma {
     userId?: StringFieldUpdateOperationsInput | string
     metric?: StringFieldUpdateOperationsInput | string
     periodStart?: DateTimeFieldUpdateOperationsInput | Date | string
+    days?: NullableIntFieldUpdateOperationsInput | number | null
     value?: IntFieldUpdateOperationsInput | number
   }
 
@@ -10702,6 +11892,7 @@ export namespace Prisma {
     userId?: StringFieldUpdateOperationsInput | string
     metric?: StringFieldUpdateOperationsInput | string
     periodStart?: DateTimeFieldUpdateOperationsInput | Date | string
+    days?: NullableIntFieldUpdateOperationsInput | number | null
     value?: IntFieldUpdateOperationsInput | number
   }
 
@@ -10709,6 +11900,7 @@ export namespace Prisma {
     userId: string
     metric: string
     periodStart: Date | string
+    days?: number | null
     value: number
   }
 
@@ -10716,6 +11908,7 @@ export namespace Prisma {
     userId?: StringFieldUpdateOperationsInput | string
     metric?: StringFieldUpdateOperationsInput | string
     periodStart?: DateTimeFieldUpdateOperationsInput | Date | string
+    days?: NullableIntFieldUpdateOperationsInput | number | null
     value?: IntFieldUpdateOperationsInput | number
   }
 
@@ -10723,7 +11916,50 @@ export namespace Prisma {
     userId?: StringFieldUpdateOperationsInput | string
     metric?: StringFieldUpdateOperationsInput | string
     periodStart?: DateTimeFieldUpdateOperationsInput | Date | string
+    days?: NullableIntFieldUpdateOperationsInput | number | null
     value?: IntFieldUpdateOperationsInput | number
+  }
+
+  export type AccountPlansCreateInput = {
+    limitsId: string
+    plans: JsonNullValueInput | InputJsonValue
+    version: number
+  }
+
+  export type AccountPlansUncheckedCreateInput = {
+    limitsId: string
+    plans: JsonNullValueInput | InputJsonValue
+    version: number
+  }
+
+  export type AccountPlansUpdateInput = {
+    limitsId?: StringFieldUpdateOperationsInput | string
+    plans?: JsonNullValueInput | InputJsonValue
+    version?: IntFieldUpdateOperationsInput | number
+  }
+
+  export type AccountPlansUncheckedUpdateInput = {
+    limitsId?: StringFieldUpdateOperationsInput | string
+    plans?: JsonNullValueInput | InputJsonValue
+    version?: IntFieldUpdateOperationsInput | number
+  }
+
+  export type AccountPlansCreateManyInput = {
+    limitsId: string
+    plans: JsonNullValueInput | InputJsonValue
+    version: number
+  }
+
+  export type AccountPlansUpdateManyMutationInput = {
+    limitsId?: StringFieldUpdateOperationsInput | string
+    plans?: JsonNullValueInput | InputJsonValue
+    version?: IntFieldUpdateOperationsInput | number
+  }
+
+  export type AccountPlansUncheckedUpdateManyInput = {
+    limitsId?: StringFieldUpdateOperationsInput | string
+    plans?: JsonNullValueInput | InputJsonValue
+    version?: IntFieldUpdateOperationsInput | number
   }
 
   export type ProfileDataCreateInput = {
@@ -11394,6 +12630,17 @@ export namespace Prisma {
     _max?: NestedBoolNullableFilter<$PrismaModel>
   }
 
+  export type IntNullableFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel> | null
+    in?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntNullableFilter<$PrismaModel> | number | null
+  }
+
   export type IntFilter<$PrismaModel = never> = {
     equals?: number | IntFieldRefInput<$PrismaModel>
     in?: number[] | ListIntFieldRefInput<$PrismaModel>
@@ -11414,10 +12661,12 @@ export namespace Prisma {
     userId?: SortOrder
     metric?: SortOrder
     periodStart?: SortOrder
+    days?: SortOrder
     value?: SortOrder
   }
 
   export type UsageCounterAvgOrderByAggregateInput = {
+    days?: SortOrder
     value?: SortOrder
   }
 
@@ -11425,6 +12674,7 @@ export namespace Prisma {
     userId?: SortOrder
     metric?: SortOrder
     periodStart?: SortOrder
+    days?: SortOrder
     value?: SortOrder
   }
 
@@ -11432,11 +12682,29 @@ export namespace Prisma {
     userId?: SortOrder
     metric?: SortOrder
     periodStart?: SortOrder
+    days?: SortOrder
     value?: SortOrder
   }
 
   export type UsageCounterSumOrderByAggregateInput = {
+    days?: SortOrder
     value?: SortOrder
+  }
+
+  export type IntNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel> | null
+    in?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntNullableWithAggregatesFilter<$PrismaModel> | number | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _avg?: NestedFloatNullableFilter<$PrismaModel>
+    _sum?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedIntNullableFilter<$PrismaModel>
+    _max?: NestedIntNullableFilter<$PrismaModel>
   }
 
   export type IntWithAggregatesFilter<$PrismaModel = never> = {
@@ -11478,32 +12746,28 @@ export namespace Prisma {
     not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
   }
 
-  export type ProfileDataCountOrderByAggregateInput = {
-    id?: SortOrder
-    title?: SortOrder
-    project?: SortOrder
-    content?: SortOrder
-    createdById?: SortOrder
-    createdAt?: SortOrder
-    updatedAt?: SortOrder
+  export type AccountPlansCountOrderByAggregateInput = {
+    limitsId?: SortOrder
+    plans?: SortOrder
+    version?: SortOrder
   }
 
-  export type ProfileDataMaxOrderByAggregateInput = {
-    id?: SortOrder
-    title?: SortOrder
-    project?: SortOrder
-    createdById?: SortOrder
-    createdAt?: SortOrder
-    updatedAt?: SortOrder
+  export type AccountPlansAvgOrderByAggregateInput = {
+    version?: SortOrder
   }
 
-  export type ProfileDataMinOrderByAggregateInput = {
-    id?: SortOrder
-    title?: SortOrder
-    project?: SortOrder
-    createdById?: SortOrder
-    createdAt?: SortOrder
-    updatedAt?: SortOrder
+  export type AccountPlansMaxOrderByAggregateInput = {
+    limitsId?: SortOrder
+    version?: SortOrder
+  }
+
+  export type AccountPlansMinOrderByAggregateInput = {
+    limitsId?: SortOrder
+    version?: SortOrder
+  }
+
+  export type AccountPlansSumOrderByAggregateInput = {
+    version?: SortOrder
   }
   export type JsonWithAggregatesFilter<$PrismaModel = never> =
     | PatchUndefined<
@@ -11530,6 +12794,34 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedJsonFilter<$PrismaModel>
     _max?: NestedJsonFilter<$PrismaModel>
+  }
+
+  export type ProfileDataCountOrderByAggregateInput = {
+    id?: SortOrder
+    title?: SortOrder
+    project?: SortOrder
+    content?: SortOrder
+    createdById?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type ProfileDataMaxOrderByAggregateInput = {
+    id?: SortOrder
+    title?: SortOrder
+    project?: SortOrder
+    createdById?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type ProfileDataMinOrderByAggregateInput = {
+    id?: SortOrder
+    title?: SortOrder
+    project?: SortOrder
+    createdById?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
   }
 
   export type StringNullableListFilter<$PrismaModel = never> = {
@@ -11966,6 +13258,14 @@ export namespace Prisma {
     upsert?: UserUpsertWithoutPreferencesInput
     connect?: UserWhereUniqueInput
     update?: XOR<XOR<UserUpdateToOneWithWhereWithoutPreferencesInput, UserUpdateWithoutPreferencesInput>, UserUncheckedUpdateWithoutPreferencesInput>
+  }
+
+  export type NullableIntFieldUpdateOperationsInput = {
+    set?: number | null
+    increment?: number
+    decrement?: number
+    multiply?: number
+    divide?: number
   }
 
   export type IntFieldUpdateOperationsInput = {
@@ -12439,6 +13739,33 @@ export namespace Prisma {
     _count?: NestedIntNullableFilter<$PrismaModel>
     _min?: NestedBoolNullableFilter<$PrismaModel>
     _max?: NestedBoolNullableFilter<$PrismaModel>
+  }
+
+  export type NestedIntNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel> | null
+    in?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntNullableWithAggregatesFilter<$PrismaModel> | number | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _avg?: NestedFloatNullableFilter<$PrismaModel>
+    _sum?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedIntNullableFilter<$PrismaModel>
+    _max?: NestedIntNullableFilter<$PrismaModel>
+  }
+
+  export type NestedFloatNullableFilter<$PrismaModel = never> = {
+    equals?: number | FloatFieldRefInput<$PrismaModel> | null
+    in?: number[] | ListFloatFieldRefInput<$PrismaModel> | null
+    notIn?: number[] | ListFloatFieldRefInput<$PrismaModel> | null
+    lt?: number | FloatFieldRefInput<$PrismaModel>
+    lte?: number | FloatFieldRefInput<$PrismaModel>
+    gt?: number | FloatFieldRefInput<$PrismaModel>
+    gte?: number | FloatFieldRefInput<$PrismaModel>
+    not?: NestedFloatNullableFilter<$PrismaModel> | number | null
   }
 
   export type NestedIntWithAggregatesFilter<$PrismaModel = never> = {
