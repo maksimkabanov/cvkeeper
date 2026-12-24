@@ -54,8 +54,9 @@ test("a refused save leads to the field to fix on a phone, through two folded ca
 
   await page.setViewportSize({ width: 375, height: 667 });
   await page.goto(`/workplace/profiles/${id}?section=work`);
-  const job = page.getByRole("button", { name: "Company 3" });
-  const project = page.getByRole("button", { name: "Project 3" });
+  // The name begins so: a mark of an error may follow, and the handle that drags the card has it at the end
+  const job = page.getByRole("button", { name: /^Company 3/ });
+  const project = page.getByRole("button", { name: /^Project 3/ });
   // The one of the project: it comes after that of the job
   const address = page.getByLabel("Website").last();
   await job.click();
