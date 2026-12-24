@@ -2,18 +2,17 @@ import { useMemo, useState } from "react";
 import { Loader, Select, Text } from "@mantine/core";
 import { useDebouncedValue } from "@mantine/hooks";
 import { ProfileDataService } from "@repo/api-client";
+import { useCompany } from "../../company/use-company";
 import { useInfiniteList, type FetchPage } from "../../lists/infinite-list";
 import { ProfileHeading, type NamedProfile } from "../../profile-data/components/profile-heading";
 import { useProfileT } from "../../profile-data/i18n";
 import { profileHeading } from "../../profile-data/model/names";
 import type { ProfileDataSummary } from "../../profile-data/model/types";
 
-const mainOf = (profile: NamedProfile) => profileHeading(profile, "PERSONAL").main;
-
 /**
  * Picks profile data from the user's list of summaries, which it reads itself:
- * page by page as the dropdown scrolls, searched by title and project on the
- * server. Options are named like the cards of `/profiles`.
+ * page by page as the dropdown scrolls, searched by title, project and
+ * employee on the server. Options are named like the cards of `/profiles`.
  */
 export function ProfilePicker({
   value,
@@ -24,6 +23,9 @@ export function ProfilePicker({
   onChange: (profile: NamedProfile) => void;
 }) {
   const { tr } = useProfileT();
+  const { manages } = useCompany();
+  const headingOf = (profile: NamedProfile) => profileHeading(profile, manages ? "COMPANY" : "PERSONAL");
+  const mainOf = (profile: NamedProfile) => headingOf(profile).main;
   const [search, setSearch] = useState("");
   // The input shows the chosen profile once picked: that is no search.
   const typed = value && search === mainOf(value) ? "" : search.trim();
@@ -46,7 +48,7 @@ export function ProfilePicker({
   const byId = useMemo(() => new Map(profiles.map((profile) => [profile.id, profile])), [profiles]);
 
   // The field holds only what leads; the rest of the chosen name is below it.
-  const notes = value && [value.project, ...profileHeading(value, "PERSONAL").details].filter(Boolean);
+  const notes = value && [value.project, ...headingOf(value).details].filter(Boolean);
 
   return (
     <div>

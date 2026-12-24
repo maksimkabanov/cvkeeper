@@ -13,7 +13,7 @@ export const PROFILE_SORTS = [
 export type ProfileSort = (typeof PROFILE_SORTS)[number];
 
 /** What the list can be grouped by, named as the api names it. */
-export const PROFILE_GROUPS = ["project", "label", "name"] as const satisfies readonly FindPage[4][];
+export const PROFILE_GROUPS = ["project", "label", "name", "employee"] as const satisfies readonly FindPage[4][];
 export type ProfileGroup = (typeof PROFILE_GROUPS)[number];
 
 /** How the list is arranged: groups first, the sort within each of them. */
@@ -35,13 +35,16 @@ const COMPARE: Record<ProfileSort, (a: ProfileDataSummary, b: ProfileDataSummary
   title_desc: (a, b) => compare(b.title, a.title),
 };
 
+const valueOf = (profile: ProfileDataSummary, group: ProfileGroup) =>
+  (group === "employee" ? profile.employee?.fullName : profile[group]) ?? "";
+
 /**
  * The key of a profile's group: case and extra spaces do not make another
  * one, and an empty key is the group of the profiles without a value.
  * `groupKeySql` of the api does the same: change both together.
  */
 export function groupKeyOf(profile: ProfileDataSummary, group: ProfileGroup): string {
-  return (profile[group] ?? "").replace(/\s+/g, " ").trim().toLowerCase();
+  return valueOf(profile, group).replace(/\s+/g, " ").trim().toLowerCase();
 }
 
 /**
@@ -84,7 +87,7 @@ export function groupsOf(
   }
   return [...groups].map(([key, items], index) => ({
     key,
-    title: group ? (items[0][group] ?? "").trim() : "",
+    title: group ? valueOf(items[0], group).trim() : "",
     items,
     last: index === groups.size - 1,
   }));

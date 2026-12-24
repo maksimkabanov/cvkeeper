@@ -12,7 +12,7 @@ export const PROFILE_SORTS = [
 export type ProfileSort = (typeof PROFILE_SORTS)[number];
 
 /** What the profile list can be grouped by. */
-export const PROFILE_GROUPS = ['project', 'label', 'name'] as const;
+export const PROFILE_GROUPS = ['project', 'label', 'name', 'employee'] as const;
 export type ProfileGroup = (typeof PROFILE_GROUPS)[number];
 
 /** How a list is arranged: groups first, the sort within each of them. */
@@ -52,10 +52,15 @@ const SORTS: Record<
   },
 };
 
+/** Of the employee whose resume it is; an individual's records have none. */
+export const EMPLOYEE_NAME = Prisma.sql`(SELECT "fullName" FROM "Employee"
+  WHERE "Employee".id = "ProfileData"."employeeId")`;
+
 const GROUP_VALUES: Record<ProfileGroup, Prisma.Sql> = {
   project: Prisma.sql`project`,
   label: Prisma.sql`content #>> '{basics,label}'`,
   name: Prisma.sql`content #>> '{basics,name}'`,
+  employee: EMPLOYEE_NAME,
 };
 
 /**

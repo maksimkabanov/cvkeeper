@@ -414,6 +414,32 @@ describe('companies (e2e)', () => {
       expect(await shown({ q: 'lovel' })).toEqual(ofAda);
 
       await owner.send('patch', path, { employeeId: zoe }).expect(200);
+      const byEmployee = { group: 'employee', sort: 'title_asc' };
+      const grouped = await shown(byEmployee);
+      expect(grouped.map(([title]) => title)).toEqual([
+        'A (copy)',
+        'A',
+        'Nobody',
+      ]);
+      const pages: unknown[] = [];
+      let cursor: string | undefined;
+      do {
+        const search = new URLSearchParams({
+          ...byEmployee,
+          limit: '1',
+          ...(cursor && { cursor }),
+        });
+        const { body } = await owner
+          .send('get', `${PROFILES}?${search.toString()}`)
+          .expect(200);
+        const page = body as {
+          items: { title: string }[];
+          nextCursor: string | null;
+        };
+        pages.push(...page.items.map(({ title }) => title));
+        cursor = page.nextCursor ?? undefined;
+      } while (cursor && pages.length < 10);
+      expect(pages).toEqual(grouped.map(([title]) => title));
       expect(await shown({ employeeId: zoe })).toHaveLength(1);
       await owner.send('patch', path, { employeeId: null }).expect(200);
       expect(await shown({ employeeId: zoe })).toEqual([]);

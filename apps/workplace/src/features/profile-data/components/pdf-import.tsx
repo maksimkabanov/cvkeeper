@@ -54,9 +54,12 @@ export type PdfImportAction = {
  */
 export function usePdfImport({
   suggestedTitle,
+  employeeField,
   onCreate,
 }: {
   suggestedTitle: string;
+  /** Where a company chooses whose resume it is. */
+  employeeField?: ReactNode;
   /** Stores the profile and opens it; rejects when it was not stored. */
   onCreate: (title: string, content: JsonResume) => Promise<void>;
 }): { dialog: ReactNode; action?: PdfImportAction } {
@@ -271,13 +274,16 @@ export function usePdfImport({
   ].join(" ");
 
   const titleField = (
-    <TextInput
-      data-autofocus
-      label={tr("profiles.titleLabel")}
-      value={title}
-      onChange={(event) => setTypedTitle(event.currentTarget.value)}
-      maxLength={titleSchema.maxLength}
-    />
+    <>
+      <TextInput
+        data-autofocus
+        label={tr("profiles.titleLabel")}
+        value={title}
+        onChange={(event) => setTypedTitle(event.currentTarget.value)}
+        maxLength={titleSchema.maxLength}
+      />
+      {employeeField}
+    </>
   );
 
   const dialog = (

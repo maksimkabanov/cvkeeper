@@ -20,7 +20,8 @@ holds only what is easy to break without noticing; how a feature works is in the
 - Every page names its browser tab with `usePageTitle`.
 - The list of profiles has two controls beside its title, and no more: `NewProfileMenu` for every way to add a profile
   and `ListMenu` for what concerns the whole list. A new action goes into one of them. The only extra button is the
-  reading of a PDF while it goes on or waits to be saved.
+  reading of a PDF while it goes on or waits to be saved. A company also has a field below that shows the profiles of one
+  employee.
 - A plain list section of the profile editor is an entry of `LIST_SECTIONS` (`sections/definitions.ts`), not a new file.
 - The menu of sections (`section-nav.tsx`) lists the sections the resume has, then those to add. Blank entries do not make
   a section (`hasSection`). It has the same rows on phones, in a panel from the bottom, with "+" always in sight there.
@@ -56,6 +57,9 @@ holds only what is easy to break without noticing; how a feature works is in the
   on its `role`; the pages for employees and their profiles are for who `manages`. The status and the employees are loaded
   once, by `CompanyProvider`, so read them with `useCompany` and change them there after an action. The answer may be
   missing or out of date: before what cannot be undone, `reload` it and wait for `done`.
+- Whose resume a profile of a company is (`employee`) leads its name in every list, before the title: name a profile with
+  `ProfileHeading` or `profileHeading`. A record has only the id of the employee: give `summaryOf` the known employees. Whatever
+  copies a profile keeps its `employeeId`.
 - The one exception is `company` of `GET /api/plan`: it is true only for an account that has a company, so its texts show
   even while companies are off. The limits are the company's then too, and hiding that would offer plans that do not help.
 

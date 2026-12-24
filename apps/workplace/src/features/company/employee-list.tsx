@@ -2,16 +2,20 @@ import { useEffect, useRef, useState } from "react";
 import { ActionIcon, Alert, Button, Card, Center, Group, Loader, Menu, Stack, Text, TextInput, Title } from "@mantine/core";
 import { modals } from "@mantine/modals";
 import { notifications } from "@mantine/notifications";
-import { MoreHorizontal, Pencil, Plus, Search, Trash2 } from "lucide-react";
-import { EmployeesService } from "@repo/api-client";
+import { FilePlus, MoreHorizontal, Pencil, Plus, Search, Trash2 } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import { EmployeesService, ProfileDataService } from "@repo/api-client";
 import { usePageTitle } from "../page-title/use-page-title";
-import { statusOf } from "../profile-data/api";
+import { usePlanOffer } from "../plans/offer-context";
+import { profileLimitOf, statusOf } from "../profile-data/api";
 import { useProfileT } from "../profile-data/i18n";
+import { freeTitle } from "../profile-data/model/names";
 import { useResumeLinks } from "../resume-links/links-context";
 import { Modal } from "../windows/windows";
 import { EmployeeForm } from "./employee-form";
 import { findEmployees } from "./employees";
 import { useCompany, type Employee } from "./use-company";
+import { profilesOf } from "./use-employee-filter";
 
 /** The people the company keeps profiles of. */
 export function EmployeeList() {
@@ -19,6 +23,10 @@ export function EmployeeList() {
   usePageTitle(tr("company.employees.title"));
   const { employees: list, employeesFailed, loadEmployees, changeEmployees } = useCompany();
   const { reload: reloadLinks } = useResumeLinks();
+  const { offerPlans } = usePlanOffer();
+  const navigate = useNavigate();
+  /** A profile is being made: a second press must not make another one. */
+  const starting = useRef(false);
   const [search, setSearch] = useState("");
   /** The employee in the form; null for a new one. It stays while the window closes. */
   const [edited, setEdited] = useState<Employee | null>(null);
@@ -52,6 +60,34 @@ export function EmployeeList() {
 
   const fail = () => notifications.show({ color: "red", message: tr("profiles.errorGeneric") });
   const forget = (id: string) => changeEmployees((items) => items.filter((item) => item.id !== id));
+
+  /** Starts a profile with what is known of the person, without asking for its names: the editor has them. */
+  const startProfile = async ({ id: employeeId, fullName }: Employee) => {
+    if (starting.current) return;
+    starting.current = true;
+    try {
+      const { items } = await ProfileDataService.profileDataControllerFindPage(
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        employeeId,
+      );
+      const { id } = await ProfileDataService.profileDataControllerCreate({
+        title: freeTitle(tr("company.profileTitle"), items.map(({ title }) => title)),
+        content: { basics: { name: fullName } },
+        employeeId,
+      });
+      navigate(`/profiles/${id}`);
+    } catch (error) {
+      const limit = profileLimitOf(error);
+      if (limit === undefined) return fail();
+      offerPlans("PROFILES", tr("profiles.limitReached", { limit }));
+    } finally {
+      starting.current = false;
+    }
+  };
 
   const remove = async ({ id, fullName }: Employee) => {
     try {
@@ -165,6 +201,7 @@ export function EmployeeList() {
                 <EmployeeRow
                   key={employee.id}
                   employee={employee}
+                  onNewProfile={() => void startProfile(employee)}
                   onEdit={() => openForm(employee)}
                   onDelete={() => void onDelete(employee)}
                 />
@@ -179,25 +216,27 @@ export function EmployeeList() {
 
 function EmployeeRow({
   employee,
+  onNewProfile,
   onEdit,
   onDelete,
 }: {
   employee: Employee;
+  onNewProfile: () => void;
   onEdit: () => void;
   onDelete: () => void;
 }) {
   const { tr } = useProfileT();
   const { fullName, email, profiles } = employee;
   return (
-    <li className="flex items-center gap-3 px-4 py-3">
-      <div className="min-w-0 flex-1">
+    <li className="flex items-center gap-3 pr-4 transition-colors hover:bg-muted">
+      <Link to={profilesOf(employee.id)} className="min-w-0 flex-1 rounded-md py-3 pl-4">
         <Text fw={600} className="wrap-anywhere">
           {fullName}
         </Text>
         <Text size="sm" c="dimmed" className="wrap-anywhere">
           {[tr("company.employees.profiles", { count: profiles }), email].filter(Boolean).join(" · ")}
         </Text>
-      </div>
+      </Link>
       <Menu position="bottom-end" withinPortal shadow="md">
         <Menu.Target>
           <ActionIcon
@@ -210,6 +249,9 @@ function EmployeeRow({
           </ActionIcon>
         </Menu.Target>
         <Menu.Dropdown>
+          <Menu.Item leftSection={<FilePlus size={14} />} onClick={onNewProfile}>
+            {tr("workplace.profiles.new")}
+          </Menu.Item>
           <Menu.Item leftSection={<Pencil size={14} />} onClick={onEdit}>
             {tr("company.employees.edit")}
           </Menu.Item>

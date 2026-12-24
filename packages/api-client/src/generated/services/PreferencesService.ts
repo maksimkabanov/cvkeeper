@@ -20,7 +20,7 @@ export class PreferencesService {
             /**
              * Left out: the list has no groups
              */
-            group?: 'project' | 'label' | 'name';
+            group?: 'project' | 'label' | 'name' | 'employee';
         } | null;
         /**
          * null until the user has chosen
@@ -85,7 +85,7 @@ export class PreferencesService {
                 /**
                  * Left out: the list has no groups
                  */
-                group?: 'project' | 'label' | 'name';
+                group?: 'project' | 'label' | 'name' | 'employee';
             };
             print?: {
                 templateId?: string;

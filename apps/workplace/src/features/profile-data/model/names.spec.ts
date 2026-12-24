@@ -18,6 +18,12 @@ describe("profileHeading", () => {
     });
   });
 
+  it("knows the employee better than the document does", () => {
+    const employee = { id: "e-1", fullName: "Jane Smith" };
+    expect(profileHeading({ ...profile, employee }, "COMPANY").main).toBe("Jane Smith");
+    expect(profileHeading({ ...profile, employee }, "PERSONAL").main).toBe("For startups");
+  });
+
   it("falls back to the title while the document is empty", () => {
     const empty = { title: "New profile", name: null, label: null };
     expect(profileHeading(empty, "COMPANY")).toEqual({ main: "New profile", details: [] });

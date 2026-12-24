@@ -62,6 +62,19 @@ describe("arrangeProfiles", () => {
 });
 
 describe("groupsOf", () => {
+  it("names the groups of employees, namesakes together and nobody last", () => {
+    const of = (id: string, fullName: string) => profile(id, { employee: { id: `e-${id}`, fullName } });
+    const arranged = arrangeProfiles([profile("a", {}), of("b", "Zoe"), of("c", "Ada"), of("d", "ada ")], {
+      sort: "updated_desc",
+      group: "employee",
+    });
+    expect(groupsOf(arranged, "employee").map(({ title, items }) => [title, idsOf(items)])).toEqual([
+      ["ada", "dc"],
+      ["Zoe", "b"],
+      ["", "a"],
+    ]);
+  });
+
   it("is one group when there is nothing to group by", () => {
     const profiles = [profile("a", { project: "Acme" }), profile("b", {})];
     expect(groupsOf(profiles, undefined)).toEqual([

@@ -9,6 +9,8 @@ export type Draft = {
   updatedAt: string;
   title: string;
   project: string;
+  /** Left out of drafts of the previous release. */
+  employeeId?: string | null;
   content: JsonResume;
 };
 

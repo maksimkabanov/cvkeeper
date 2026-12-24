@@ -54,7 +54,7 @@ export class ProfileDataQueryDto extends PageQueryDto {
   @ApiPropertyOptional({
     enum: PROFILE_GROUPS,
     description:
-      'Keeps records with the same project, basics.label or basics.name together, case and extra spaces ignored: groups by name, records without a value last',
+      'Keeps records with the same project, basics.label, basics.name or name of the employee together, case and extra spaces ignored: groups by name, records without a value last',
   })
   @IsOptional()
   @IsIn(PROFILE_GROUPS)
