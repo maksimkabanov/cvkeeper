@@ -782,6 +782,31 @@
       "shownAs": "What to show instead",
       "add": "Add",
       "failed": "Could not save the name. Please try again."
+    },
+    "employees": {
+      "title": "Employees",
+      "used": "Added: {count} of {limit}",
+      "add": "Add employee",
+      "addTitle": "Add an employee",
+      "edit": "Edit",
+      "editTitle": "Edit the employee",
+      "name": "Full name",
+      "email": "Work email (optional)",
+      "search": "Search by name or email",
+      "notFound": "No employee matches the search.",
+      "empty": "Add the people whose resumes your company keeps. They need no account.",
+      "profiles": "Profiles: {count}",
+      "actions": "Actions: {name}",
+      "added": "{name} is added.",
+      "saved": "{name} is saved.",
+      "deleted": "{name} is deleted.",
+      "deleteTitle": "Delete the employee?",
+      "deleteText": "“{name}” will be deleted from the company.",
+      "deleteWithProfiles": "“{name}” will be deleted for good together with all their profiles: {count}. Links to these resumes will close. Export the profiles first if you may need them.",
+      "gone": "This employee has been deleted already.",
+      "invalid": "Check the name and the email.",
+      "limitReached": "Your company can have up to {limit} employees. If you need more, write to us with the feedback button.",
+      "loadFailed": "Could not load the employees"
     }
   },
   "print": {

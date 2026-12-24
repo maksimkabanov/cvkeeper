@@ -782,6 +782,31 @@
       "shownAs": "Qué mostrar en su lugar",
       "add": "Añadir",
       "failed": "No se pudo guardar el nombre. Inténtalo de nuevo."
+    },
+    "employees": {
+      "title": "Empleados",
+      "used": "Añadidos: {count} de {limit}",
+      "add": "Añadir empleado",
+      "addTitle": "Añadir un empleado",
+      "edit": "Editar",
+      "editTitle": "Editar el empleado",
+      "name": "Nombre completo",
+      "email": "Correo de trabajo (opcional)",
+      "search": "Buscar por nombre o correo",
+      "notFound": "Ningún empleado coincide con la búsqueda.",
+      "empty": "Añade a las personas cuyos currículums gestiona tu empresa. No necesitan una cuenta.",
+      "profiles": "Perfiles: {count}",
+      "actions": "Acciones: {name}",
+      "added": "Se ha añadido a {name}.",
+      "saved": "Se han guardado los datos de {name}.",
+      "deleted": "Se ha eliminado a {name}.",
+      "deleteTitle": "¿Eliminar al empleado?",
+      "deleteText": "Se eliminará a «{name}» de la empresa.",
+      "deleteWithProfiles": "Se eliminará para siempre a «{name}» con todos sus perfiles: {count}. Los enlaces a estos currículums se cerrarán. Exporta antes los perfiles si puedes necesitarlos.",
+      "gone": "Este empleado ya se ha eliminado.",
+      "invalid": "Revisa el nombre y el correo.",
+      "limitReached": "Tu empresa puede tener hasta {limit} empleados. Si necesitas más, escríbenos con el botón de comentarios.",
+      "loadFailed": "No se pudieron cargar los empleados"
     }
   },
   "print": {

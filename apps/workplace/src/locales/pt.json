@@ -782,6 +782,31 @@
       "shownAs": "O que mostrar no lugar",
       "add": "Adicionar",
       "failed": "Não foi possível salvar o nome. Tente de novo."
+    },
+    "employees": {
+      "title": "Funcionários",
+      "used": "Adicionados: {count} de {limit}",
+      "add": "Adicionar funcionário",
+      "addTitle": "Adicionar um funcionário",
+      "edit": "Editar",
+      "editTitle": "Editar o funcionário",
+      "name": "Nome completo",
+      "email": "E-mail de trabalho (opcional)",
+      "search": "Buscar por nome ou e-mail",
+      "notFound": "Nenhum funcionário corresponde à busca.",
+      "empty": "Adicione as pessoas cujos currículos sua empresa mantém. Elas não precisam de conta.",
+      "profiles": "Perfis: {count}",
+      "actions": "Ações: {name}",
+      "added": "{name} foi adicionado à lista.",
+      "saved": "Os dados de {name} foram salvos.",
+      "deleted": "{name} foi excluído da lista.",
+      "deleteTitle": "Excluir o funcionário?",
+      "deleteText": "“{name}” será excluído da empresa.",
+      "deleteWithProfiles": "“{name}” será excluído de vez com todos os seus perfis: {count}. Os links para esses currículos serão fechados. Exporte os perfis antes se achar que pode precisar deles.",
+      "gone": "Este funcionário já foi excluído.",
+      "invalid": "Verifique o nome e o e-mail.",
+      "limitReached": "Sua empresa pode ter até {limit} funcionários. Se precisar de mais, escreva para nós pelo botão de feedback.",
+      "loadFailed": "Não foi possível carregar os funcionários"
     }
   },
   "print": {
