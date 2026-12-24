@@ -33,6 +33,18 @@ test("unsaved changes outlive a lost session", async ({ page }) => {
   await card.click();
   await signIn(page, account);
   await expect(name).toHaveValue("Ada Lovelace");
+
+  // A reload keeps the changes too, also when it comes to a sign-in
+  page.on("dialog", (dialog) => void dialog.accept());
+  await name.fill("Ada King");
+  await page.context().clearCookies();
+  await page.reload();
+  await signIn(page, account);
+  await expect(name).toHaveValue("Ada King");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByText("Unsaved", { exact: true })).toBeHidden();
+  await page.reload();
+  await expect(name).toHaveValue("Ada King");
 });
 
 test("another account does not get the page of a lost session", async ({ page, browser }) => {

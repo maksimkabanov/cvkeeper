@@ -48,6 +48,7 @@ import {
 import { finishTyping } from "../features/profile-data/components/finish-typing";
 import { useNameDialog } from "../features/profile-data/components/name-dialog";
 import { SaveConflictDialog } from "../features/profile-data/components/save-conflict-dialog";
+import { useAuth } from "../components/auth-guard";
 import { usePlanOffer } from "../features/plans/offer-context";
 import { useResumeImport } from "../features/profile-data/components/resume-import";
 import { ResumeFormProvider } from "../features/profile-data/components/resume-form";
@@ -64,6 +65,7 @@ import {
   sectionOfIssue,
 } from "../features/profile-data/model/employer-projects";
 import { hasSection, openEntry } from "../features/profile-data/model/entries";
+import { keptDraft } from "../features/profile-data/model/draft";
 import { freeTitle } from "../features/profile-data/model/names";
 import { projectSchema, titleSchema } from "../features/profile-data/model/schema";
 import { withCompactPhoto } from "../features/profile-data/model/image";
@@ -74,6 +76,7 @@ import {
   type Path,
   type ProfileData,
 } from "../features/profile-data/model/types";
+import { useDraft } from "../features/profile-data/use-draft";
 import { validateResume } from "../features/profile-data/model/validate";
 import { preferenceOf } from "../features/preferences/preferences";
 import { SaveSharedDialog } from "../features/resume-links/components/save-shared-dialog";
@@ -100,6 +103,7 @@ export function ProfileEditorPage() {
 
 function ProfileEditor({ id }: { id: string }) {
   const { tr } = useProfileT();
+  const { accountId } = useAuth();
   const { saveFile } = useSaveFile();
   const navigate = useNavigate();
   const importResume = useResumeImport();
@@ -121,6 +125,8 @@ function ProfileEditor({ id }: { id: string }) {
   const [project, setProject] = useState("");
   const [content, setContent] = useState<JsonResume>({});
   const [saved, setSaved] = useState("");
+  /** Version that changes brought back from a draft were made to, while there are any. */
+  const [draftOf, setDraftOf] = useState<string>();
   const [saving, setSaving] = useState(false);
   /** The dialog of "save as new" is open: the shortcut must not save over this profile. */
   const [savingAsNew, setSavingAsNew] = useState(false);
@@ -136,6 +142,12 @@ function ProfileEditor({ id }: { id: string }) {
   const [target, setTarget] = useState<Path>();
   const titleInput = useRef<HTMLInputElement>(null);
   const [serverErrors, setServerErrors] = useState<string[]>([]);
+
+  /** The profile is loaded once, not again when the language changes. */
+  const latestTr = useRef(tr);
+  useEffect(() => {
+    latestTr.current = tr;
+  });
 
   const accept = useCallback((record: ProfileData) => {
     // Records saved before projects were linked get their links here
@@ -154,6 +166,15 @@ function ProfileEditor({ id }: { id: string }) {
         const record = await ProfileDataService.profileDataControllerFindOne(id);
         if (cancelled) return;
         accept(record);
+        const draft = keptDraft(accountId, id);
+        if (!draft) return;
+        setTitle(draft.title);
+        setProject(draft.project);
+        setContent(draft.content);
+        setDraftOf(draft.updatedAt);
+        const stored = snapshot(record.title, record.project, record.content as JsonResume);
+        if (snapshot(draft.title, draft.project, draft.content) === stored) return;
+        notifications.show({ color: "blue", message: latestTr.current("profileEditor.draftRestored") });
       } catch (error) {
         if (!cancelled) setLoadError(statusOf(error) === 404 ? "notFound" : "failed");
       }
@@ -161,7 +182,7 @@ function ProfileEditor({ id }: { id: string }) {
     return () => {
       cancelled = true;
     };
-  }, [id, accept]);
+  }, [id, accountId, accept]);
 
   const change = useCallback((path: Path, value: unknown) => {
     setContent((current) => setAt(current, path, value));
@@ -206,11 +227,22 @@ function ProfileEditor({ id }: { id: string }) {
   const titleTooLong = title.length > (titleSchema.maxLength ?? Infinity);
   const titleMissing = title.trim() === "";
   const jsonDirty = jsonDrafts > 0;
-  const dirty = profile !== undefined && (jsonDirty || snapshot(title, project, content) !== saved);
+  const changed = profile !== undefined && snapshot(title, project, content) !== saved;
+  const dirty = changed || (profile !== undefined && jsonDirty);
   const canStore = !jsonDirty && issues.length === 0 && !saving && !savingAsNew && !conflict;
   const canSave = dirty && canStore && !titleMissing && !titleTooLong;
 
   useUnsavedChanges(dirty);
+
+  // Undone, or saved before a reload without waiting for the answer: what comes next is made to the stored version
+  if (draftOf !== undefined && profile && !changed) setDraftOf(undefined);
+  /** The version the changes are made to: the api refuses to save them over a newer one. */
+  const version = draftOf ?? profile?.updatedAt;
+  const draft = useMemo(() => {
+    if (version === undefined) return undefined;
+    return changed ? { accountId, profileId: id, updatedAt: version, title, project, content } : null;
+  }, [version, changed, accountId, id, title, project, content]);
+  useDraft(draft);
 
   /** Saves the form over the version `updatedAt`; a newer stored one opens the conflict dialog. Tells whether it is saved. */
   const store = async (updatedAt: string): Promise<boolean> => {
@@ -219,6 +251,7 @@ function ProfileEditor({ id }: { id: string }) {
     const done = (record: ProfileData) => {
       setProfile(record);
       setSaved(snapshot(sent.title, sent.project, sent.content));
+      setDraftOf(undefined);
       // What was typed while the request ran stays, as an unsaved change
       setTitle((current) => (current === title ? sent.title : current));
       setProject((current) => (current === project ? sent.project : current));
@@ -292,10 +325,10 @@ function ProfileEditor({ id }: { id: string }) {
   const busy = saving || savingAsNew || conflict !== undefined;
   const save = async () => {
     // Not under a window: its question would open behind the one with the links
-    if (!profile || !dirty || busy || shared || sharing) return;
+    if (!profile || !version || !dirty || busy || shared || sharing) return;
     if (!canSave) return printOpened ? undefined : explainRefusal();
     notifications.hide(REFUSED_NOTICE);
-    await saveOver(profile);
+    await saveOver({ ...profile, updatedAt: version });
   };
 
   const latestSave = useRef(save);
