@@ -3,7 +3,7 @@ import { Button } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { SlidersHorizontal } from "lucide-react";
 import { useProfileT } from "../../profile-data/i18n";
-import type { HideablePart, Look } from "../api";
+import type { LinkOptions, Look } from "../api";
 
 /** Opens the choice of a template and its settings for a link. */
 export function ChangeLookButton({
@@ -11,7 +11,7 @@ export function ChangeLookButton({
   ...props
 }: {
   profileId: string;
-  hidden: HideablePart[];
+  options: LinkOptions;
   look: Look;
   onApply: (look: Look) => void;
   disabled?: boolean;

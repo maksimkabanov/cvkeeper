@@ -747,7 +747,42 @@
     "sharedLimits": "Todos que trabalham com os perfis da empresa compartilham estes limites.",
     "noPlans": "Estes são os limites da sua empresa, e os planos individuais não os aumentam. Se precisar de mais, escreva para nós pelo botão de feedback.",
     "deleteDescription": "Exclui sua conta e toda a empresa com todos os perfis e currículos. Baixe antes o que quiser guardar: isso não pode ser desfeito.",
-    "deleteWarning": "Sua conta, a empresa e todos os perfis e currículos dela serão excluídos para sempre. Não será possível recuperá-los."
+    "deleteWarning": "Sua conta, a empresa e todos os perfis e currículos dela serão excluídos para sempre. Não será possível recuperá-los.",
+    "brand": {
+      "title": "Logotipo e contatos",
+      "text": "Ficam no topo dos currículos anônimos da sua empresa, no papel e nos links.",
+      "logo": "Logotipo",
+      "upload": "Enviar um logotipo",
+      "replace": "Trocar",
+      "remove": "Remover",
+      "logoFailed": "Não é possível usar esta imagem. Tente um arquivo PNG, JPEG ou SVG.",
+      "website": "Site",
+      "email": "E-mail",
+      "phone": "Telefone",
+      "save": "Salvar",
+      "saved": "Salvo.",
+      "saveFailed": "Não foi possível salvar. Confira o site e o e-mail e tente de novo.",
+      "loadFailed": "Não foi possível carregar o logotipo e os contatos"
+    },
+    "anonymous": {
+      "switch": "Não identificar a pessoa",
+      "hint": "Retira o nome, a foto, os contatos, os links, as publicações e as referências. Sua empresa aparece no topo do currículo.",
+      "alias": "No lugar do nome",
+      "aliasHint": "Um código, por exemplo DEV-14. Deixe vazio para mostrar as iniciais.",
+      "checkTitle": "Confira as páginas antes de enviar",
+      "checkText": "Nomes dentro dos textos só são encontrados quando escritos exatamente como em seus próprios campos. Procure outras grafias, produtos e habilidades que revelem a pessoa ou um cliente.",
+      "failed": "Não foi possível ocultar os nomes"
+    },
+    "names": {
+      "title": "Empresas neste currículo",
+      "hint": "O que os clientes leem no lugar do nome. É salvo na hora para todos os currículos anônimos da sua empresa, também os dos links.",
+      "leftOut": "Não aparece",
+      "another": "Substituir outra palavra",
+      "word": "Palavra ou nome",
+      "shownAs": "O que mostrar no lugar",
+      "add": "Adicionar",
+      "failed": "Não foi possível salvar o nome. Tente de novo."
+    }
   },
   "print": {
     "changeLook": "Mudar a aparência",
@@ -802,7 +837,8 @@
       "label": "Quem pode abrir",
       "ANYONE": {
         "label": "Qualquer pessoa com o link",
-        "hint": "Não precisa de conta. Os aplicativos de mensagens mostram o nome, o cargo e a foto na prévia do link"
+        "hint": "Não precisa de conta. Os aplicativos de mensagens mostram o nome, o cargo e a foto na prévia do link",
+        "anonymousHint": "Não precisa de conta. Os aplicativos de mensagens mostram o código ou as iniciais e o cargo na prévia do link"
       },
       "SIGNED_IN": {
         "label": "Só usuários conectados",

@@ -747,7 +747,42 @@
     "sharedLimits": "Ces limites sont partagées par tous ceux qui travaillent sur les profils de l’entreprise.",
     "noPlans": "Ce sont les limites de votre entreprise, et les offres individuelles ne les augmentent pas. S’il vous en faut plus, écrivez-nous avec le bouton d’avis.",
     "deleteDescription": "Supprime votre compte et toute l’entreprise avec tous ses profils et CV. Téléchargez d’abord ce que vous voulez garder : cette action est irréversible.",
-    "deleteWarning": "Votre compte, l’entreprise et tous ses profils et CV seront supprimés définitivement. Ils ne pourront pas être restaurés."
+    "deleteWarning": "Votre compte, l’entreprise et tous ses profils et CV seront supprimés définitivement. Ils ne pourront pas être restaurés.",
+    "brand": {
+      "title": "Logo et coordonnées",
+      "text": "Ils figurent en haut des CV anonymes de votre entreprise, sur papier et derrière les liens.",
+      "logo": "Logo",
+      "upload": "Importer un logo",
+      "replace": "Remplacer",
+      "remove": "Supprimer",
+      "logoFailed": "Cette image ne peut pas être utilisée. Essayez un fichier PNG, JPEG ou SVG.",
+      "website": "Site web",
+      "email": "E-mail",
+      "phone": "Téléphone",
+      "save": "Enregistrer",
+      "saved": "Enregistré.",
+      "saveFailed": "Échec de l’enregistrement. Vérifiez le site web et l’e-mail, puis réessayez.",
+      "loadFailed": "Impossible de charger le logo et les coordonnées"
+    },
+    "anonymous": {
+      "switch": "Ne pas nommer la personne",
+      "hint": "Retire le nom, la photo, les coordonnées, les liens, les publications et les références. Votre entreprise figure en haut du CV.",
+      "alias": "À la place du nom",
+      "aliasHint": "Un code, par exemple DEV-14. Laissez vide pour les initiales.",
+      "checkTitle": "Vérifiez les pages avant de les envoyer",
+      "checkText": "Les noms dans les textes ne sont trouvés que s’ils sont écrits exactement comme dans leurs propres champs. Cherchez les autres graphies, produits et compétences qui trahissent la personne ou un client.",
+      "failed": "Impossible de masquer les noms"
+    },
+    "names": {
+      "title": "Entreprises de ce CV",
+      "hint": "Ce que les clients lisent à la place du nom. C’est enregistré aussitôt pour tous les CV anonymes de votre entreprise, y compris derrière les liens.",
+      "leftOut": "Non affiché",
+      "another": "Remplacer un autre mot",
+      "word": "Mot ou nom",
+      "shownAs": "Texte à afficher à la place",
+      "add": "Ajouter",
+      "failed": "Impossible d’enregistrer le nom. Réessayez."
+    }
   },
   "print": {
     "changeLook": "Changer l’apparence",
@@ -802,7 +837,8 @@
       "label": "Qui peut l’ouvrir",
       "ANYONE": {
         "label": "Toute personne qui a le lien",
-        "hint": "Sans compte. Les messageries affichent le nom, le poste et la photo dans l’aperçu du lien"
+        "hint": "Sans compte. Les messageries affichent le nom, le poste et la photo dans l’aperçu du lien",
+        "anonymousHint": "Sans compte. Les messageries affichent le code ou les initiales et le poste dans l’aperçu du lien"
       },
       "SIGNED_IN": {
         "label": "Utilisateurs connectés uniquement",

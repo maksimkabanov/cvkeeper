@@ -3,6 +3,9 @@ import { Alert, Button, Group, Paper, Stack, Text } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { Link2, Plus } from "lucide-react";
 import { ResumeLinksService } from "@repo/api-client";
+import { CheckNames } from "../../company/client-names";
+import type { Anonymous } from "../../company/use-anonymous-resume";
+import { managesCompany, useCompany } from "../../company/use-company";
 import { useProfileT } from "../../profile-data/i18n";
 import { useTemplateChoice } from "../../resumes/components/use-template-choice";
 import { shareProblemOf, type LinkOptions, type Look, type ResumeLink } from "../api";
@@ -11,12 +14,13 @@ import { LinkCard } from "./link-card";
 import { LinkOptionsFields } from "./link-options";
 
 /** As the api has it for a link made without them. */
-const NEW_LINK: LinkOptions = { access: "ANYONE", hidden: ["phone", "references"] };
+const NEW_LINK: LinkOptions = { access: "ANYONE", hidden: ["phone", "references"], anonymous: false, alias: "" };
 
 /** The links of one profile and the form of a new one. It looks as the user printed last, unless they choose otherwise. */
 export function ShareLinks({
   profileId,
   unsaved = false,
+  anonymous,
   links,
   blocked,
   onChange,
@@ -24,6 +28,7 @@ export function ShareLinks({
 }: {
   profileId: string;
   unsaved?: boolean;
+  anonymous?: Anonymous;
   links: ResumeLink[];
   blocked: boolean;
   onChange: (change: (items: ResumeLink[]) => ResumeLink[]) => void;
@@ -32,10 +37,13 @@ export function ShareLinks({
 }) {
   const { tr, locale } = useProfileT();
   const { chosen, failed, retry } = useTemplateChoice();
-  const [options, setOptions] = useState(NEW_LINK);
+  const [options, setOptions] = useState<LinkOptions>(() =>
+    anonymous ? { ...NEW_LINK, ...anonymous, anonymous: true } : NEW_LINK,
+  );
+  const mayAnonymize = managesCompany(useCompany().status);
   const [picked, setPicked] = useState<Look>();
   const look = picked ?? chosen?.request;
-  const [adding, setAdding] = useState(false);
+  const [adding, setAdding] = useState(anonymous !== undefined);
   const [creating, setCreating] = useState(false);
   const [limit, setLimit] = useState<number>();
 
@@ -80,6 +88,7 @@ export function ShareLinks({
         <LinkCard
           key={link.id}
           link={link}
+          mayAnonymize={mayAnonymize}
           templateName={nameOf(link.templateId)}
           onChange={(changed) =>
             onChange((items) => items.map((item) => (item.id === changed.id ? changed : item)))
@@ -110,6 +119,7 @@ export function ShareLinks({
             <LinkOptionsFields
               value={options}
               disabled={creating}
+              mayAnonymize={mayAnonymize}
               onChange={(change) => setOptions((current) => ({ ...current, ...change }))}
             />
             {look && (
@@ -119,13 +129,14 @@ export function ShareLinks({
                 </Text>
                 <ChangeLookButton
                   profileId={profileId}
-                  hidden={options.hidden}
+                  options={options}
                   look={look}
                   disabled={creating}
                   onApply={setPicked}
                 />
               </Group>
             )}
+            {options.anonymous && <CheckNames />}
             {limit !== undefined && <Alert color="yellow">{tr("share.limit", { limit })}</Alert>}
             <Group>
               <Button

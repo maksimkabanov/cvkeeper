@@ -1,10 +1,13 @@
 import { createContext, useContext } from "react";
+import type { Anonymous } from "../company/use-anonymous-resume";
 import type { Links, ResumeLink } from "./api";
 
 export type ShareRequest = {
   profileId: string;
   /** The profile has changes on the screen that are not saved, so readers do not see them. */
   unsaved?: boolean;
+  /** A new link starts anonymous, as the pages it is asked from. */
+  anonymous?: Anonymous;
 };
 
 export type ResumeLinksContext = {

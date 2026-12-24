@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Alert, Center, Loader, Paper, Text } from "@mantine/core";
 import { RenderService } from "@repo/api-client";
 import { parseMarks, type Mark } from "../../page-editor/model/marks";
+import type { PrintRequest } from "../api";
 import type { ResumeSettings } from "../model/settings";
 
 /** How long the preview waits for the next change before rendering. */
@@ -42,6 +43,7 @@ export function ResumePreview({
   templateId,
   settings,
   data,
+  brand,
   title,
   failedText,
   overlay,
@@ -49,6 +51,8 @@ export function ResumePreview({
   templateId: string;
   settings: ResumeSettings;
   data: object;
+  /** The company above an anonymous resume. */
+  brand?: PrintRequest["brand"];
   title: string;
   failedText: string;
   overlay?: (page: LaidOutPage) => ReactNode;
@@ -64,7 +68,7 @@ export function ResumePreview({
   const [failed, setFailed] = useState(false);
 
   const editable = overlay !== undefined;
-  const request = JSON.stringify({ templateId, settings, data, ...(editable && { editable }) });
+  const request = JSON.stringify({ templateId, settings, data, brand, ...(editable && { editable }) });
 
   useEffect(() => {
     let current = true;

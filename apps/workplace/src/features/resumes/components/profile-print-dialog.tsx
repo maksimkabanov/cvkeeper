@@ -100,7 +100,7 @@ export function useProfilePrint() {
       opened={id !== null}
       source={id && loaded?.id === id ? loaded.source : undefined}
       onClose={close}
-      onShare={id ? () => share({ profileId: id }) : undefined}
+      onShare={id ? (anonymous) => share({ profileId: id, anonymous }) : undefined}
       picker={
         <Paper withBorder radius="lg" p="md">
           <ProfilePicker

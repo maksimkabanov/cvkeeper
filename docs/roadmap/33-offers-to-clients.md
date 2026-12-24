@@ -17,8 +17,8 @@ OfferPerson: id, offerId, profileDataId, position, role, summary, availableFrom?
 - **An offer keeps the resumes as they were when it was sent** (`content`): a later change of a profile must not change
   what a client has seen. The company is told that a profile is newer and may update the offer. This differs from the links
   of individuals, which show the saved profile.
-- **Anonymized by default** (item 21): in the page, the PDF, their file names and the archive. What is hidden is cut in
-  `api` before anything is rendered.
+- **Anonymized by default** (`apps/api/AGENTS.md`, Anonymous resumes): in the page, the PDF, their file
+  names and the archive. What is hidden is cut in `api` before anything is rendered.
 - **`clientName` is internal**, as are notes: the page shows neither. Rates are hidden unless the company turns them on.
 - **Closing works at once.** An offer has an end, 30 days by default. Closed, expired and unknown ones answer the same 404.
 - **Permission:** managers of the company only. Every person is checked with the access policy of item 6.

@@ -16,6 +16,7 @@ export function LookPanes({
   look: { failed, retry, chosen, chooseTemplate, chooseSetting },
   content,
   picker,
+  options,
   drawerZIndex,
   children,
 }: {
@@ -23,6 +24,8 @@ export function LookPanes({
   /** The resume shown, for the sections it has. */
   content: JsonResume | undefined;
   picker?: ReactNode;
+  /** More about what the pages show, above the template; on narrow screens in the panel with the look. */
+  options?: ReactNode;
   drawerZIndex?: number;
   children: ReactNode;
 }) {
@@ -65,6 +68,11 @@ export function LookPanes({
           <div className="grid items-start gap-6 lg:h-full lg:grid-cols-[360px_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)] lg:items-stretch">
             <Stack gap="md" className="lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain">
               {picker}
+              {options && (
+                <Paper withBorder radius="lg" p="md" className="max-lg:hidden">
+                  {options}
+                </Paper>
+              )}
               <Paper withBorder radius="lg" p="md" className="max-lg:hidden">
                 <Text fw={600} size="sm" mb="xs">
                   {tr("resumeEditor.templateLabel")}
@@ -106,6 +114,7 @@ export function LookPanes({
           </div>
           <LookDrawer opened={choosing} onClose={() => setChoosing(false)} zIndex={drawerZIndex}>
             <Stack gap="lg">
+              {options}
               {templatePicker}
               {templateSettings}
             </Stack>

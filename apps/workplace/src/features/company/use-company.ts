@@ -4,6 +4,10 @@ import { CompanyService } from "@repo/api-client";
 export type CompanyStatus = Awaited<ReturnType<typeof CompanyService.companiesControllerStatus>>;
 export type Company = NonNullable<CompanyStatus["company"]>;
 
+/** Whether the user may work on the resumes of the company, and so make them anonymous. */
+export const managesCompany = (status: CompanyStatus | undefined) =>
+  status?.company?.role !== undefined;
+
 /** How the last request for the status went. */
 export type Checking = "loading" | "failed" | "done";
 

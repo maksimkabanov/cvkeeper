@@ -540,7 +540,7 @@ function ProfileEditor({ id }: { id: string }) {
         opened={printOpened}
         source={printSource}
         onClose={closePrint}
-        onShare={() => share({ profileId: profile.id, unsaved: dirty })}
+        onShare={(anonymous) => share({ profileId: profile.id, unsaved: dirty, anonymous })}
       />
       {nameDialog}
       <SaveConflictDialog
