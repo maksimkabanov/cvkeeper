@@ -11,7 +11,7 @@ The decisions below hold for both.
   pages: 8–13 s a file.
 - A `ResumeExtractor` interface keeps the provider replaceable (for example by a local OpenAI-compatible server on
   other hardware).
-- **Upload limits** (defaults; per plan in item 2): a file is PDF or DOCX (checked by content, not extension), up to
+- **Upload limits** (defaults; per plan): a file is PDF or DOCX (checked by content, not extension), up to
   5 MB and about 10 pages (counted as 30,000 input tokens, so no PDF parser meets an unknown file); one upload holds up to 20 files and 50 MB; pending files of an account up to 200 MB. Files
   over a limit are refused at upload with a reason each. The upload endpoint gets its own body limit at the gateway;
   the global 1 MB stays.

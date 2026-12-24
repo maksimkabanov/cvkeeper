@@ -106,7 +106,7 @@ claims ("led", "designed") cannot be found by code: the card shows the evidence 
 - The edits are applied in the workplace to the version they were made for (`updatedAt`). If the profile changed
   meanwhile, edits whose old text is still there remain and the others are marked as outdated.
 - The vacancy itself is not stored as a record; that comes with tracking which resume went where (later ideas).
-- **Limits:** a metric of its own, AI actions (item 2), 3 in 30 days on Free as a first draft, plus a daily cap on attempts.
+- **Limits:** a metric of its own, AI actions, 3 in 30 days on Free as a first draft, plus a daily cap on attempts.
 - **Model:** Claude Sonnet 5.6. On 20 made-up pairs of profile and vacancy (`pnpm --filter api compare:tailoring`) neither it nor
   Claude Haiku 5.5 claimed a fact the profile lacks. Sonnet brought out 20 of 21 facts that were easy to miss, Haiku 16, and
   Haiku overstated more ("helped" became "mentored") and made mistakes in Russian and Spanish. Both take about 9 seconds, 15 at most.

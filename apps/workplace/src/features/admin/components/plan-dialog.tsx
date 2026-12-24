@@ -69,7 +69,12 @@ export function PlanDialog({ user, onChanged, onClose }: Props) {
             data={CODES.map((code) => ({ value: code, label: tr(`plans.${code}.name`) }))}
             onChange={({ currentTarget }) => setPlan(currentTarget.value as PlanCode)}
           />
-          <DurationField value={duration} onChange={setDuration} disabled={endless} />
+          <DurationField
+            label={tr("admin.plans.duration")}
+            value={duration}
+            onChange={setDuration}
+            disabled={endless}
+          />
           <Checkbox
             label={tr("admin.plans.endless")}
             checked={endless}
