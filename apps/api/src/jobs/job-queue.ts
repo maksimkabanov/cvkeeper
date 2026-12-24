@@ -2,9 +2,13 @@ import type { Entitlements } from '../entitlements/entitlements.service';
 import type { FlowMetric } from '../entitlements/plans';
 import { JobStatus, type JobType, Prisma } from '../generated/client';
 import type { PrismaService } from '../prisma.service';
+import { makeRoom } from './job-files';
 
 export const ACTIVE = [JobStatus.QUEUED, JobStatus.RUNNING];
 export const OVER = [JobStatus.DONE, JobStatus.FAILED];
+
+/** How exact `Job.usedAt` is, so that not every request writes. */
+const USED_EVERY_MS = 60_000;
 
 /** One run of a job. `attempts` tells it from a later run of the same job. */
 export type Run = { id: string; attempts: number };
@@ -96,10 +100,37 @@ export abstract class JobQueue {
     return failed;
   }
 
-  protected finishDone(
+  /**
+   * Keeps the PDF of a job that is done from being deleted for room while
+   * somebody fetches it. False when it was just deleted.
+   */
+  protected async keepUsed(job: {
+    id: string;
+    usedAt: Date | null;
+    finishedAt: Date | null;
+  }): Promise<boolean> {
+    const { id, usedAt, finishedAt } = job;
+    const last = (usedAt ?? finishedAt)?.getTime() ?? 0;
+    if (last > Date.now() - USED_EVERY_MS) return true;
+    const { count } = await this.prisma.job.updateMany({
+      where: { id, status: JobStatus.DONE },
+      data: { usedAt: new Date() },
+    });
+    return count > 0;
+  }
+
+  protected async finishDone(
     run: Run,
-    outcome: Pick<Prisma.JobUpdateManyMutationInput, 'result' | 'pdf'>,
+    outcome: { result: Prisma.InputJsonObject; pdf?: Uint8Array<ArrayBuffer> },
   ): Promise<boolean> {
+    if (outcome.pdf) {
+      const job = await this.prisma.job.findFirst({
+        where: { id: run.id },
+        select: { createdById: true },
+      });
+      if (!job) return false;
+      await makeRoom(this.prisma, job.createdById, outcome.pdf.length);
+    }
     return this.finish(run, { ...outcome, status: JobStatus.DONE });
   }
 

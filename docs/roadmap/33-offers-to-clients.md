@@ -30,7 +30,8 @@ OfferPerson: id, offerId, profileDataId, position, role, summary, availableFrom?
 - **"Download all" is one ZIP**, streamed from the PDFs already made and never stored: a stored archive would double the
   space and could outlive a closed offer.
 - A PDF is kept for 7 days after it was made, or until its offer closes, and is made again when asked for.
-- It needs the limit of space in item 4 first.
+- PDFs of offers share the room of all files (`apps/api/AGENTS.md`, Queues): add their type to `makeRoom`, and raise
+  `OWNER_FILES_MAX_BYTES` for a company, whose people make many.
 
 ## Later
 
