@@ -62,7 +62,9 @@ This version has breaking changes — APIs, conventions, and file structure may 
 - `htmlLimitedBots` puts the tags into the head for everyone, as not every messenger is on the list of Next.js. The
   pictures are under `/api/`, so `robots.ts` allows them.
 - The browser itself asks `api` for the resume (`components/shared-resume.tsx`), never the server of `web`: `api` limits readers
-  by IP address and would take all of them for one.
+  by IP address and would take all of them for one. An inline script (`ASK_AHEAD_SCRIPT` of `@repo/api-client/shared-resume-ahead`)
+  asks before the code of the page is loaded, and `openSharedResume` takes its answer or asks again. The script is sent as
+  the text of a function: it may use nothing from outside of that function.
 - While the service is busy the reader waits: `openSharedResume` of `@repo/api-client/shared-resume` asks again with the
   ticket of the tab and says what to show (`wait-notice`). Any other wait shows the same (Waiting for a turn
   in the root `AGENTS.md`), as "Download PDF" does (`sharedPdfAddress`). A PDF is downloaded from its own address: browsers inside
