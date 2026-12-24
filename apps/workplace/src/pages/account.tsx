@@ -19,7 +19,7 @@ import { useAuth } from "../components/auth-guard";
 import { useSignOut } from "../components/use-sign-out";
 import { AccountEmailField } from "../features/account/account-email-field";
 import { ChangeEmailForm } from "../features/account/change-email-form";
-import { usePlanOffer } from "../features/plans/offer-context";
+import { AccountPlan } from "../features/plans/components/account-plan";
 import { usePageTitle } from "../features/page-title/use-page-title";
 import { preferenceOf, setPreference } from "../features/preferences/preferences";
 import { statusOf } from "../features/profile-data/api";
@@ -42,11 +42,10 @@ function problemOf(error: unknown, action: "password" | "delete"): string {
   }
 }
 
-/** Who is signed in, the interface language, the email, the password and deleting the account. */
+/** Who is signed in, the interface language, the plan, the email, the password and deleting the account. */
 export function AccountPage() {
   const { tr } = useProfileT();
   usePageTitle(tr("account.title"));
-  const { offerPlans } = usePlanOffer();
   const signOut = useSignOut();
   const [me, setMe] = useState<Me>();
   const [confirming, setConfirming] = useState(false);
@@ -105,13 +104,7 @@ export function AccountPage() {
       </Paper>
 
       <Paper withBorder radius="lg" p="md">
-        <Stack gap="sm" align="flex-start">
-          <Title order={2} size="h4">{tr("plans.title")}</Title>
-          <Text size="sm">{tr("plans.account")}</Text>
-          <Button variant="default" onClick={() => offerPlans("ACCOUNT")}>
-            {tr("plans.open")}
-          </Button>
-        </Stack>
+        <AccountPlan />
       </Paper>
 
       <Paper withBorder radius="lg" p="md">

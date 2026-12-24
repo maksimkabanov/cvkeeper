@@ -11,8 +11,8 @@ import { isTaken, WindowStack } from "./window-stack";
 
 const windows = new WindowStack();
 
-/** One for the whole app: with a listener for each window, one Escape closes all of them. */
-window.addEventListener(
+/** One for the whole app: with a listener for each window, one Escape closes all of them. Specs have no `window`. */
+globalThis.window?.addEventListener(
   "keydown",
   (event) => {
     if (event.key === "Escape" && !isTaken(event)) windows.closeTop();

@@ -1,14 +1,16 @@
 import { useCallback, useEffect, useState } from "react";
 import { Alert, Anchor, Button, Card, Center, List, Loader, SimpleGrid, Stack, Text, Title } from "@mantine/core";
 import { Check } from "lucide-react";
-import { AuthService } from "@repo/api-client";
+import { AuthService, PlanService } from "@repo/api-client";
 import { useProfileT } from "../../profile-data/i18n";
+import { hasPlan, type HeldPlan } from "../model/held-plan";
 import { PLAN_FEATURES, priceText, type PlanCode, type PlanOffer, type PlanSource } from "../model/offer";
 
 /** The paid plans, none on sale yet: a person may only ask to be told when one is. */
 export function PlanOffers({ source, reason }: { source: PlanSource; reason?: string }) {
   const { tr, locale } = useProfileT();
   const [plans, setPlans] = useState<PlanOffer[]>();
+  const [held, setHeld] = useState<HeldPlan["plan"]>("FREE");
   const [loadFailed, setLoadFailed] = useState(false);
   const [sending, setSending] = useState<PlanCode>();
   const [sendFailed, setSendFailed] = useState(false);
@@ -18,6 +20,11 @@ export function PlanOffers({ source, reason }: { source: PlanSource; reason?: st
     AuthService.authControllerPlanOffers().then(
       (offers) => setPlans(offers.plans),
       () => setLoadFailed(true),
+    );
+    // Without it the window still works; it only offers a plan the user has
+    PlanService.planControllerPlan().then(
+      ({ plan }) => setHeld(plan),
+      () => undefined,
     );
   }, []);
 
@@ -68,7 +75,11 @@ export function PlanOffers({ source, reason }: { source: PlanSource; reason?: st
                     <List.Item key={feature}>{tr(`plans.${plan}.features.${feature}`)}</List.Item>
                   ))}
                 </List>
-                {requested ? (
+                {hasPlan(held, plan) ? (
+                  <Text size="sm" fw={600} c="green.8" mt="auto">
+                    {tr(held === plan ? "plans.yours" : "plans.included")}
+                  </Text>
+                ) : requested ? (
                   <Text size="sm" fw={600} c="green.8" mt="auto" role="status">
                     {tr("plans.requested")}
                   </Text>
