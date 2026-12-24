@@ -100,6 +100,8 @@ holds only what is easy to break without noticing; how a feature works is in the
   may lead out of the app.
 - Only an answer means that nobody is signed in (`loadAccount`, `isSessionUnknown`): any other failure is an outage, and a
   sign-in form would tell a signed-in user that their session is gone.
+- A session that ends over an open page is the business of `AuthGuard` alone (`onSessionLost`): it asks to sign in over the
+  page, which stays with its unsaved changes. A page does nothing about a 401 of its own.
 - `SignupCaptcha` is mounted only in the sign-up form: the privacy policy says Cloudflare's script loads nowhere else.
 
 ## Profiles

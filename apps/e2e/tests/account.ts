@@ -69,3 +69,11 @@ export async function signOut(page: Page): Promise<void> {
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page.getByRole("button", { name: "Sign In" })).toBeVisible();
 }
+
+/** Makes an empty profile from the list of profiles; ends in its editor. */
+export async function createProfile(page: Page, title: string): Promise<void> {
+  await page.getByRole("button", { name: "Blank profile" }).click();
+  const names = page.getByRole("dialog");
+  await names.getByLabel("Profile title").fill(title);
+  await names.getByRole("button", { name: "Create" }).click();
+}

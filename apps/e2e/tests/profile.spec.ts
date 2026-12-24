@@ -1,14 +1,11 @@
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
-import { newAccount, signUp } from "./account";
+import { createProfile, newAccount, signUp } from "./account";
 
 test("a profile is made, saved and downloaded as a PDF", async ({ page }) => {
   await signUp(page, newAccount());
 
-  await page.getByRole("button", { name: "Blank profile" }).click();
-  const names = page.getByRole("dialog");
-  await names.getByLabel("Profile title").fill("Analyst");
-  await names.getByRole("button", { name: "Create" }).click();
+  await createProfile(page, "Analyst");
 
   const name = page.getByLabel("Full name");
   await name.fill("Ada Lovelace");

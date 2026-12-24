@@ -39,6 +39,23 @@ export function isSessionUnknown(error: unknown): boolean {
   return typeof error === 'object' && error !== null && sessionUnknown.has(error);
 }
 
+const lostListeners = new Set<() => void>();
+
+/**
+ * Calls `listener` when a refresh is refused: the session has ended, whatever the request was. Returns a function that
+ * stops it. Not called for an outage, nor for a 401 that a working session gets, such as for a wrong password.
+ */
+export function onSessionLost(listener: () => void): () => void {
+  lostListeners.add(listener);
+  return () => {
+    lostListeners.delete(listener);
+  };
+}
+
+/** Whether a failed refresh was answered that there is no session. */
+const isRefused = (failure: unknown): boolean =>
+  axios.isAxiosError(failure) && failure.response?.status === 401;
+
 type RetriableConfig = InternalAxiosRequestConfig & { _authRetried?: boolean };
 
 function isNoRefreshPath(url: string | undefined): boolean {
@@ -66,7 +83,13 @@ export function installRefreshOnUnauthorized(
     pendingRefresh ??= oneTabAtATime(() =>
       client.post(REFRESH_URL, undefined, { timeout: REFRESH_TIMEOUT_MS }),
     )
-      .then(() => undefined)
+      .then(
+        () => undefined,
+        (failure: unknown) => {
+          if (isRefused(failure)) lostListeners.forEach((listener) => listener());
+          throw failure;
+        },
+      )
       .finally(() => {
         pendingRefresh = null;
       });
@@ -86,9 +109,7 @@ export function installRefreshOnUnauthorized(
     try {
       await refresh();
     } catch (failure) {
-      if (!axios.isAxiosError(failure) || failure.response?.status !== 401) {
-        sessionUnknown.add(error);
-      }
+      if (!isRefused(failure)) sessionUnknown.add(error);
       // Surface the original 401 so callers show the login form.
       throw error;
     }

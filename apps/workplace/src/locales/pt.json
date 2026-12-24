@@ -13,6 +13,8 @@
   "authCard": {
     "loginTitle": "Entre na sua conta",
     "loginSubtitle": "Digite seu e-mail e sua senha para acessar seu espaço",
+    "sessionLostTitle": "Sua sessão terminou",
+    "sessionLostText": "Entre para continuar: esta página e suas alterações não salvas ainda estão aqui. Se você entrar em outra conta, elas serão perdidas.",
     "registerTitle": "Criar uma conta",
     "registerSubtitle": "Comece a usar o cvkeeper hoje",
     "emailLabel": "Endereço de e-mail",

@@ -1,4 +1,5 @@
 import React, {
+  Fragment,
   createContext,
   useCallback,
   useContext,
@@ -9,6 +10,7 @@ import React, {
 import { flushSync } from "react-dom";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { AuthService } from "@repo/api-client";
+import { onSessionLost } from "@repo/api-client/refresh-on-unauthorized";
 import {
   AuthCard,
   type AuthPage,
@@ -40,10 +42,12 @@ import {
   loadPreferences,
   preferenceOf,
 } from "../features/preferences/preferences";
-import { loadAccount } from "../features/account/load-account";
+import { loadAccount, type Account } from "../features/account/load-account";
+import { hasUnsaved } from "../features/unsaved/ask-to-leave";
 import { usePageTitle } from "../features/page-title/use-page-title";
 import { format } from "../features/profile-data/i18n";
 import { homeAddress } from "../language";
+import { SessionLostDialog, type AuthHandlers } from "./session-lost-dialog";
 
 type AuthContextValue = {
   /** Shows the admin link and pages; every admin route of the server checks the access itself. */
@@ -64,6 +68,15 @@ export function useAuth(): AuthContextValue {
   if (!context) throw new Error("useAuth must be used inside AuthGuard");
   return context;
 }
+
+/**
+ * `lost`: it ended while a page was open. The page stays under the sign-in,
+ * as it may hold unsaved changes.
+ */
+type Session = "checking" | "signedOut" | "signedIn" | "lost";
+
+/** After a sign-in an outage is waited out only so long, or the form would hang without a word. */
+const ACCOUNT_TIMEOUT_MS = 10_000;
 
 /** HTTP status of a failed API call, if it has one. */
 function statusOf(err: unknown): number | undefined {
@@ -96,8 +109,11 @@ function AuthPageTitle({ page }: { page: AuthPage }) {
  * opens there afterwards.
  */
 export function AuthGuard({ children }: { children: React.ReactNode }) {
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
-  const [isAdmin, setIsAdmin] = useState(false);
+  const [session, setSession] = useState<Session>("checking");
+  /** Whose pages are open; stays while the session is lost. */
+  const [account, setAccount] = useState<Account>();
+  /** Changes to open the pages anew. */
+  const [visit, setVisit] = useState(0);
   /** The session cannot be checked: the service does not answer. */
   const [unreachable, setUnreachable] = useState(false);
   const location = useLocation();
@@ -119,29 +135,35 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
     let preferences = applyPreferences();
     let lost = false;
     const check = async () => {
-      const account = await loadAccount(page.signal, (times) => {
+      const found = await loadAccount(page.signal, (times) => {
         lost = true;
         // One lost request is no news
         setUnreachable(times > 1);
       });
       if (page.signal.aborted) return;
-      if (!account) {
+      if (!found) {
         // They may have come although `/me` failed; the form is for anyone
         forgetPreferences();
-        setIsAuthenticated(false);
+        setSession("signedOut");
         return;
       }
       // Asked for while the service was away
       if (lost) preferences = applyPreferences();
       await preferences;
       if (page.signal.aborted) return;
-      setIsAdmin(account.admin === true);
-      setIsAuthenticated(true);
+      setAccount(found);
+      setSession("signedIn");
     };
     // Rejects only when the page is gone
     check().catch(() => undefined);
     return () => page.abort();
   }, [applyPreferences]);
+
+  // Any request may be the one that finds the session gone
+  useEffect(
+    () => onSessionLost(() => setSession((now) => (now === "signedIn" ? "lost" : now))),
+    [],
+  );
 
   // A change made just before the page is closed or reloaded
   useEffect(() => {
@@ -149,14 +171,46 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener("pagehide", flushPreferences);
   }, []);
 
-  /** Opens the workplace after a sign-in. Without an answer, only the admin pages are missing. */
+  /** The account signed in now; `undefined` also when there is no answer in time. */
+  const currentAccount = () =>
+    loadAccount(AbortSignal.timeout(ACCOUNT_TIMEOUT_MS), () => undefined).catch(
+      () => undefined,
+    );
+
+  /** Opens the workplace after a sign-in. */
   const enter = async () => {
-    const [account] = await Promise.all([
-      AuthService.authControllerMe().catch(() => undefined),
+    const [found] = await Promise.all([
+      currentAccount(),
       applyPreferences(locale),
     ]);
-    setIsAdmin(account?.admin === true);
-    setIsAuthenticated(true);
+    if (!found) throw generic();
+    setAccount(found);
+    setSession("signedIn");
+  };
+
+  /** Goes on with the page of a lost session, or without it when `found` is someone else. */
+  const goOn = async (found: Account) => {
+    if (found.id === account?.id) {
+      // The page may show the error of the very request that found the session gone
+      if (!hasUnsaved()) setVisit((count) => count + 1);
+      setAccount(found);
+      setSession("signedIn");
+      return;
+    }
+    leave();
+    await enter();
+  };
+
+  const afterSignIn = async () => {
+    if (session !== "lost") return enter();
+    const found = await currentAccount();
+    if (!found) throw generic();
+    await goOn(found);
+  };
+
+  const checkOtherTabs = async () => {
+    const found = await currentAccount();
+    if (found) await goOn(found);
   };
 
   /**
@@ -196,7 +250,7 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
           password: data.password,
           rememberMe: data.rememberMe,
         });
-        await enter();
+        await afterSignIn();
         return;
       }
       const { checkSpam } = await AuthService.authControllerRegister({
@@ -242,7 +296,7 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
     } catch (err) {
       throw statusOf(err) === 400 ? invalidCode() : generic(err);
     }
-    await enter();
+    await afterSignIn();
   };
 
   const handleResendCode = async (email: string) => {
@@ -289,7 +343,10 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
   const leave = () => {
     forgetPreferences();
     // The page goes first, or its unsaved changes would hold the navigation back
-    flushSync(() => setIsAuthenticated(false));
+    flushSync(() => {
+      setSession("signedOut");
+      setAccount(undefined);
+    });
     navigate(AUTH_PATHS.login, { replace: true });
   };
 
@@ -308,9 +365,17 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
     leave();
   };
 
+  const handlers: AuthHandlers = {
+    onSubmit: handleAuthSubmit,
+    onVerifyEmail: handleVerifyEmail,
+    onResendCode: handleResendCode,
+    onForgotPassword: handleForgotPassword,
+    onResetPassword: handleResetPassword,
+  };
+
   const authPage = authPageOf(location.pathname);
   const sharedResume = sharedResumeOf(location);
-  const toResume = isAuthenticated === true && sharedResume !== undefined;
+  const toResume = session === "signedIn" && sharedResume !== undefined;
 
   // A page of the site, out of reach of the router
   useEffect(() => {
@@ -318,18 +383,18 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
   }, [toResume, sharedResume]);
 
   // Spinner while the session is being checked, or the resume opens
-  if (isAuthenticated === null || toResume) {
+  if (session === "checking" || toResume) {
     return (
       <div className="flex h-screen flex-col items-center justify-center gap-4 p-4 text-center">
         <div className="size-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
         <p role="status" className="text-sm text-muted-foreground">
-          {unreachable && isAuthenticated === null && t("authCard.unreachable")}
+          {unreachable && session === "checking" && t("authCard.unreachable")}
         </p>
       </div>
     );
   }
 
-  if (!isAuthenticated) {
+  if (session === "signedOut") {
     const redirect = signedOutRedirect(location);
     if (redirect) {
       return (
@@ -345,11 +410,7 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
         </div>
         <div className="my-auto flex w-full justify-center">
           <AuthCard
-            onSubmit={handleAuthSubmit}
-            onVerifyEmail={handleVerifyEmail}
-            onResendCode={handleResendCode}
-            onForgotPassword={handleForgotPassword}
-            onResetPassword={handleResetPassword}
+            {...handlers}
             homeUrl={homeAddress(locale)}
             page={page}
             onPageChange={(next) =>
@@ -369,8 +430,18 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
   if (authPage) return <Navigate to={destinationOf(location)} replace />;
 
   return (
-    <AuthContext.Provider value={{ isAdmin, logout, deleteAccount }}>
-      {children}
+    <AuthContext.Provider
+      value={{ isAdmin: account?.admin === true, logout, deleteAccount }}
+    >
+      <Fragment key={visit}>{children}</Fragment>
+      {session === "lost" && account && (
+        <SessionLostDialog
+          email={account.email}
+          handlers={handlers}
+          // Fails only once the sign-in form is there instead, to try again
+          onReturn={() => void checkOtherTabs().catch(() => undefined)}
+        />
+      )}
     </AuthContext.Provider>
   );
 }
