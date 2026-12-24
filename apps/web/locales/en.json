@@ -511,7 +511,8 @@
           "Sign-in sessions and one-time email codes, as hashes with their dates. While you change your email, the new address is kept with its code.",
           "Requests for a paid plan, if you leave one: the plan, the price shown, the date and whether you came from a limit or from the Account page.",
           "Messages you send with the feedback button: the text, its kind, the date, the page you were on, the app version, the language, the window size and the browser type.",
-          "Technical logs: the time, requested address, result and browser type of requests, and errors. IP addresses are used to limit sign-in attempts and how often shared resumes are opened; our services hold them in memory for about a minute."
+          "Technical logs: the time, requested address, result and browser type of requests, and errors. IP addresses are used to limit sign-in attempts, how often shared resumes are opened, and how many visits one IP address may add to the counts below; our services hold them in memory for about a minute.",
+          "Counts of visits: for each day, how many times the site was visited, from which kind of source (such as Google, LinkedIn or “other”), and how many times the sign-up form was opened. These are only totals. With them we store nothing about the visitor: no identifier, no IP address and no browser type. Opening a shared resume is not counted."
         ]
       },
       {
@@ -538,7 +539,8 @@
           "To provide the service you signed up for: your account, storing your profiles, and making previews and PDFs, and reading a resume file you import (performance of a contract, Article 6(1)(b) GDPR).",
           "To email you about a paid plan you asked for, and to decide which plans to offer (steps at your request before a contract, Article 6(1)(b) GDPR, and our legitimate interest, Article 6(1)(f) GDPR).",
           "To read your feedback, fix problems and answer you (our legitimate interest, Article 6(1)(f) GDPR).",
-          "To keep the service secure and working: logs, limits on attempts and use, the bot check at sign-up and backups (our legitimate interest, Article 6(1)(f) GDPR)."
+          "To keep the service secure and working: logs, limits on attempts and use, the bot check at sign-up and backups (our legitimate interest, Article 6(1)(f) GDPR).",
+          "To see how many people find the service and where they stop, so that we can improve it: the counts of visits, and totals from the accounts, such as how many confirmed their email or made a profile (our legitimate interest, Article 6(1)(f) GDPR)."
         ]
       },
       {
@@ -559,7 +561,7 @@
       {
         "title": "Cookies",
         "paragraphs": [
-          "We use only cookies the site needs, so there is no consent banner. There is no analytics and no tracking.",
+          "We use only cookies the site needs, so there is no consent banner. We do not track you: to count visits, your browser sends us one word for the source and nothing that identifies you, and no other analytics company takes part. For this we set no cookie and keep nothing in your browser.",
           "The app also remembers its language in the browser tab, not in a cookie, until you close the tab. When you open a shared resume, the tab also keeps a random number that holds your place in the queue; it is removed when the resume opens. While a PDF is being made, it keeps the number and the file name of that print. While you edit a profile, the tab keeps your unsaved changes, so that a reload does not lose them. They are removed when you save or discard them or sign out, and go when you close the tab."
         ],
         "items": [

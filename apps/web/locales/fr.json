@@ -511,7 +511,8 @@
           "Sessions de connexion et codes à usage unique envoyés par e-mail, sous forme d’empreintes avec leurs dates. Pendant un changement d’adresse e-mail, la nouvelle adresse est conservée avec son code.",
           "Demandes de formule payante, si vous en laissez une : la formule, le prix affiché, la date et si vous veniez d’une limite ou de la page Compte.",
           "Messages que vous envoyez avec le bouton d’avis : le texte, son type, la date, la page où vous étiez, la version de l’application, la langue, la taille de la fenêtre et le type de navigateur.",
-          "Journaux techniques : l’heure, l’adresse demandée, le résultat et le type de navigateur des requêtes, ainsi que les erreurs. Les adresses IP servent à limiter les tentatives de connexion et la fréquence d’ouverture des CV partagés ; nos services les gardent en mémoire pendant environ une minute."
+          "Journaux techniques : l’heure, l’adresse demandée, le résultat et le type de navigateur des requêtes, ainsi que les erreurs. Les adresses IP servent à limiter les tentatives de connexion, la fréquence d’ouverture des CV partagés et le nombre de visites qu’une même adresse IP peut ajouter aux décomptes ci-dessous ; nos services les gardent en mémoire pendant environ une minute.",
+          "Décomptes des visites : pour chaque jour, combien de fois le site a été visité, depuis quel type de source (par exemple Google, LinkedIn ou « autre ») et combien de fois le formulaire d’inscription a été ouvert. Ce ne sont que des totaux. Nous n’y associons rien sur le visiteur : ni identifiant, ni adresse IP, ni type de navigateur. L’ouverture d’un CV partagé n’est pas comptée."
         ]
       },
       {
@@ -538,7 +539,8 @@
           "Pour fournir le service auquel vous vous êtes inscrit : votre compte, la conservation de vos profils, la création des aperçus et des PDF, et la lecture d’un fichier de CV que vous importez (exécution d’un contrat, article 6, paragraphe 1, point b) du RGPD).",
           "Pour vous écrire au sujet d’une formule payante que vous avez demandée et pour décider quelles formules proposer (mesures précontractuelles prises à votre demande, article 6, paragraphe 1, point b) du RGPD, et notre intérêt légitime, article 6, paragraphe 1, point f) du RGPD).",
           "Pour lire vos avis, corriger les problèmes et vous répondre (notre intérêt légitime, article 6, paragraphe 1, point f) du RGPD).",
-          "Pour assurer la sécurité et le bon fonctionnement du service : journaux, limites de tentatives et d’utilisation, vérification anti-robot à l’inscription et sauvegardes (notre intérêt légitime, article 6, paragraphe 1, point f) du RGPD)."
+          "Pour assurer la sécurité et le bon fonctionnement du service : journaux, limites de tentatives et d’utilisation, vérification anti-robot à l’inscription et sauvegardes (notre intérêt légitime, article 6, paragraphe 1, point f) du RGPD).",
+          "Pour voir combien de personnes trouvent le service et à quelle étape elles s’arrêtent, afin de l’améliorer : les décomptes des visites et des totaux tirés des comptes, par exemple combien ont confirmé leur adresse e-mail ou créé un profil (notre intérêt légitime, article 6, paragraphe 1, point f) du RGPD)."
         ]
       },
       {
@@ -559,7 +561,7 @@
       {
         "title": "Cookies",
         "paragraphs": [
-          "Nous n’utilisons que les cookies nécessaires au site, il n’y a donc pas de bandeau de consentement. Il n’y a ni mesure d’audience ni suivi.",
+          "Nous n’utilisons que les cookies nécessaires au site, il n’y a donc pas de bandeau de consentement. Nous ne vous suivons pas : pour compter les visites, votre navigateur nous envoie un seul mot sur la source et rien qui vous identifie, et aucune autre société de mesure d’audience n’intervient. Pour cela, nous ne déposons aucun cookie et ne gardons rien dans votre navigateur.",
           "L’application retient aussi sa langue dans l’onglet du navigateur, et non dans un cookie, jusqu’à la fermeture de l’onglet. Quand vous ouvrez un CV partagé, l’onglet garde aussi un numéro aléatoire qui conserve votre tour ; il est supprimé à l’ouverture du CV. Pendant la création d’un PDF, il garde le numéro et le nom de fichier de cette impression. Pendant que vous modifiez un profil, l’onglet conserve vos modifications non enregistrées pour qu’un rechargement ne les perde pas. Elles sont supprimées quand vous les enregistrez, les abandonnez ou vous déconnectez, et disparaissent à la fermeture de l’onglet."
         ],
         "items": [
