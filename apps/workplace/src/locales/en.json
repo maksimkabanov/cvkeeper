@@ -586,6 +586,7 @@
     "page": {
       "hint": "Click a text, a date or a tag to change it. The PDF will look the same. Buttons beside an entry add, move and remove.",
       "template": "Template and settings",
+      "edit": "Edit: {name}",
       "back": "Back to {name}",
       "allFields": "All fields",
       "start": "Fill in the basics",

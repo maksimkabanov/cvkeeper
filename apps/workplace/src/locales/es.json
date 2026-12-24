@@ -586,6 +586,7 @@
     "page": {
       "hint": "Haz clic en un texto, una fecha o una etiqueta para cambiarlo. El PDF se verá igual. Los botones junto a una entrada añaden, mueven y quitan.",
       "template": "Plantilla y ajustes",
+      "edit": "Editar: {name}",
       "back": "Volver a {name}",
       "allFields": "Todos los campos",
       "start": "Rellenar los datos básicos",

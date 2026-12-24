@@ -586,6 +586,7 @@
     "page": {
       "hint": "Clique em um texto, uma data ou uma etiqueta para mudar. O PDF terá a mesma aparência. Os botões ao lado de um item servem para adicionar, mover e remover.",
       "template": "Modelo e configurações",
+      "edit": "Editar: {name}",
       "back": "Voltar para {name}",
       "allFields": "Todos os campos",
       "start": "Preencher os dados básicos",
