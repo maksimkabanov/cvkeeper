@@ -43,8 +43,9 @@ export function FoldedTemplatePicker({ templates, onChange, ...props }: Template
 
 /** The renderer's templates as cards, named in the interface language. */
 export function TemplatePicker({ templates, value, locale, onChange }: TemplatePickerProps) {
+  const { tr } = useProfileT();
   return (
-    <Stack gap="xs" w="100%" role="radiogroup">
+    <Stack gap="xs" w="100%" role="radiogroup" aria-label={tr("resumeEditor.templateLabel")}>
       {templates.map((template) => {
         const { name, description } = templateText(template, locale);
         const selected = template.id === value;
@@ -86,10 +87,11 @@ export function TemplatePicker({ templates, value, locale, onChange }: TemplateP
  * would push the example they switch out of sight.
  */
 export function TemplateChips({ templates, value, locale, onChange }: TemplatePickerProps) {
+  const { tr } = useProfileT();
   const chosen = templates.find((template) => template.id === value);
   return (
     <Stack gap="xs">
-      <div role="radiogroup" className="flex flex-wrap gap-2">
+      <div role="radiogroup" aria-label={tr("resumeEditor.templateLabel")} className="flex flex-wrap gap-2">
         {templates.map((template) => {
           const selected = template.id === value;
           return (

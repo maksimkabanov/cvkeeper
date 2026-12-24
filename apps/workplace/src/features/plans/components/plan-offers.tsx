@@ -55,7 +55,7 @@ export function PlanOffers({ source, reason }: { source: PlanSource; reason?: st
             <Card key={plan} withBorder radius="lg" padding="md">
               <Stack gap="sm" h="100%">
                 <div>
-                  <Title order={4}>{tr(`plans.${plan}.name`)}</Title>
+                  <Title order={3} size="h4">{tr(`plans.${plan}.name`)}</Title>
                   <Text fw={600} mt={4}>
                     {tr("plans.price", { price: priceText(priceCents, locale) })}
                   </Text>

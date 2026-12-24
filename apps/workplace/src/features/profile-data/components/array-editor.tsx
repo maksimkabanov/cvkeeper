@@ -358,7 +358,7 @@ function SortableItem({
       size="sm"
       className="pointer-coarse:h-10 pointer-coarse:w-7"
       style={{ cursor: isDragging ? "grabbing" : "grab", touchAction: "none" }}
-      aria-label={tr("profileEditor.array.drag")}
+      aria-label={heading ? `${tr("profileEditor.array.drag")}: ${heading.title || untitled}` : tr("profileEditor.array.drag")}
       {...attributes}
       // "Sortable" in English otherwise; the instructions say it in the right language
       aria-roledescription={undefined}

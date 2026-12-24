@@ -409,7 +409,7 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
         <div className="self-end">
           <LanguageSelector label={t("account.language.title")} />
         </div>
-        <div className="my-auto flex w-full justify-center">
+        <main className="my-auto flex w-full justify-center">
           <AuthCard
             {...handlers}
             homeUrl={homeAddress(locale)}
@@ -422,7 +422,7 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
             }
             captcha={<SignupCaptcha ref={captcha} />}
           />
-        </div>
+        </main>
       </div>
     );
   }

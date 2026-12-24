@@ -67,7 +67,7 @@ export default function AdminFeedbackPage() {
   return (
     <Stack gap="lg" maw={900}>
       <div>
-        <Title order={2}>{tr("admin.feedback.title")}</Title>
+        <Title order={1} size="h2">{tr("admin.feedback.title")}</Title>
         <Text c="dimmed" mt={4}>
           {open === undefined ? "\u00a0" : tr("admin.feedback.openCount", { count: open })}
         </Text>

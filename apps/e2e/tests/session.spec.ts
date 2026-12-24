@@ -27,7 +27,7 @@ test("unsaved changes outlive a lost session", async ({ page }) => {
 
   // A page that could not load opens after the sign-in
   await page.getByRole("button", { name: "Back to profiles" }).click();
-  const card = page.getByText("Analyst");
+  const card = page.getByRole("button", { name: "Analyst" });
   await expect(card).toBeVisible();
   await page.context().clearCookies();
   await card.click();

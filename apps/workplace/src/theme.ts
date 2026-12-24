@@ -1,4 +1,4 @@
-import { createTheme, Drawer, Input, Modal, mergeThemeOverrides, Notification } from "@mantine/core";
+import { createTheme, type CSSVariablesResolver, Drawer, Input, Modal, mergeThemeOverrides, Notification } from "@mantine/core";
 
 // Close to the shadcn look of the shell: neutral primary and the same radius
 export const theme = createTheme({
@@ -24,3 +24,22 @@ export const themeWithCloseLabel = (closeLabel: string) => {
     },
   });
 };
+
+/**
+ * Mantine's own shades of these texts are too pale to read with ease (2.6:1 to
+ * 3.6:1): here they have at least 4.5:1, as WCAG AA asks for.
+ */
+export const readableColors: CSSVariablesResolver = () => ({
+  variables: {},
+  light: {
+    // Also on the light grey of what is selected
+    "--mantine-color-dimmed": "#6b6b74",
+    "--mantine-color-error": "var(--mantine-color-red-9)",
+    "--mantine-color-red-text": "var(--mantine-color-red-9)",
+    "--mantine-color-orange-text": "#b83a0a",
+    "--mantine-color-orange-light-color": "#b83a0a",
+    "--mantine-color-yellow-light-color": "#8f5200",
+    "--mantine-color-green-light-color": "#237a33",
+  },
+  dark: {},
+});

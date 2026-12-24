@@ -64,3 +64,19 @@ The commands used every day are in [`AGENTS.md`](../AGENTS.md).
   for docker, git, wget, rclone and age; also part of `pnpm test`)
 - Unit tests of the per-user rate limit: `pnpm --filter @repo/common-auth test` (Vitest)
 - Unit tests of the error reports: `pnpm --filter @repo/error-reporting test` (Vitest, with a stand-in for Sentry)
+
+## Merging pull requests
+
+A pull request merges only when its branch is up to date with `main`, so that two changes that pass alone cannot break
+`main` together. After every merge the workflow `Update the next pull request` merges `main` into the one that has waited
+longest for its auto-merge; the others wait for their turn. A pull request without auto-merge, with a conflict or with
+failed checks is left alone.
+
+It needs a token, as GitHub starts no checks for a push made with the token of a workflow:
+
+1. On GitHub: Settings > Developer settings > Personal access tokens > Fine-grained tokens, only for this repository, with
+   the permissions Contents, Pull requests and Workflows, each "Read and write".
+2. In the repository: Settings > Secrets and variables > Actions, a new secret `PR_UPDATE_TOKEN`.
+
+Without the secret the workflow only warns, and with an expired token it fails. Then press "Update branch" on the pull
+request.
