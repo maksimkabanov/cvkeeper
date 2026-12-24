@@ -141,7 +141,7 @@ export function ArrayEditor<T>({
   );
 
   const accessibility = useDragAccessibility((id) => {
-    const index = ids.current.indexOf(String(id));
+    const index = ids.indexOf(String(id));
     const item = items[index];
     const title = typeof item === "string" ? item : item && itemTitle?.(item, places[index]).title;
     return title || tr("profileEditor.array.untitled");
