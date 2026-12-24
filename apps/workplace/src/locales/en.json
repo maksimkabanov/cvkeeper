@@ -121,12 +121,14 @@
         "none": "No grouping",
         "project": "Vacancy or project",
         "label": "Job title",
-        "name": "Person's name"
+        "name": "Person's name",
+        "employee": "Employee"
       },
       "ungrouped": {
         "project": "No vacancy or project",
         "label": "No job title",
-        "name": "No name"
+        "name": "No name",
+        "employee": "No employee"
       }
     },
     "noSummary": "No summary yet",
@@ -783,6 +785,8 @@
       "add": "Add",
       "failed": "Could not save the name. Please try again."
     },
+    "employee": "Employee",
+    "profileTitle": "Resume",
     "employees": {
       "title": "Employees",
       "used": "Added: {count} of {limit}",
@@ -806,7 +810,12 @@
       "gone": "This employee has been deleted already.",
       "invalid": "Check the name and the email.",
       "limitReached": "Your company can have up to {limit} employees. If you need more, write to us with the feedback button.",
-      "loadFailed": "Could not load the employees"
+      "loadFailed": "Could not load the employees",
+      "nobody": "Nobody chosen",
+      "fromResume": "Left empty, it is the employee named in the resume, if there is one.",
+      "all": "All employees",
+      "filter": "Profiles of the employee",
+      "noProfiles": "{name} has no profiles yet. Start with one of these:"
     }
   },
   "print": {

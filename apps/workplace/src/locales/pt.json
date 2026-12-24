@@ -121,12 +121,14 @@
         "none": "Sem agrupamento",
         "project": "Vaga ou projeto",
         "label": "Cargo",
-        "name": "Nome da pessoa"
+        "name": "Nome da pessoa",
+        "employee": "Funcionário"
       },
       "ungrouped": {
         "project": "Sem vaga nem projeto",
         "label": "Sem cargo",
-        "name": "Sem nome"
+        "name": "Sem nome",
+        "employee": "Sem funcionário"
       }
     },
     "noSummary": "Ainda sem resumo",
@@ -783,6 +785,8 @@
       "add": "Adicionar",
       "failed": "Não foi possível salvar o nome. Tente de novo."
     },
+    "employee": "Funcionário",
+    "profileTitle": "Currículo",
     "employees": {
       "title": "Funcionários",
       "used": "Adicionados: {count} de {limit}",
@@ -806,7 +810,12 @@
       "gone": "Este funcionário já foi excluído.",
       "invalid": "Verifique o nome e o e-mail.",
       "limitReached": "Sua empresa pode ter até {limit} funcionários. Se precisar de mais, escreva para nós pelo botão de feedback.",
-      "loadFailed": "Não foi possível carregar os funcionários"
+      "loadFailed": "Não foi possível carregar os funcionários",
+      "nobody": "Ninguém escolhido",
+      "fromResume": "Se ficar vazio, será o funcionário citado no currículo, se houver.",
+      "all": "Todos os funcionários",
+      "filter": "Perfis do funcionário",
+      "noProfiles": "{name} ainda não tem perfis. Comece com uma destas opções:"
     }
   },
   "print": {

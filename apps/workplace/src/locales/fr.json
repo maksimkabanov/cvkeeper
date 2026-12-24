@@ -121,12 +121,14 @@
         "none": "Sans regroupement",
         "project": "Offre ou projet",
         "label": "Intitulé du poste",
-        "name": "Nom de la personne"
+        "name": "Nom de la personne",
+        "employee": "Employé"
       },
       "ungrouped": {
         "project": "Sans offre ni projet",
         "label": "Sans intitulé de poste",
-        "name": "Sans nom"
+        "name": "Sans nom",
+        "employee": "Sans employé"
       }
     },
     "noSummary": "Pas encore de résumé",
@@ -783,6 +785,8 @@
       "add": "Ajouter",
       "failed": "Impossible d’enregistrer le nom. Réessayez."
     },
+    "employee": "Employé",
+    "profileTitle": "CV",
     "employees": {
       "title": "Employés",
       "used": "Ajoutés : {count} sur {limit}",
@@ -806,7 +810,12 @@
       "gone": "Cet employé a déjà été supprimé.",
       "invalid": "Vérifiez le nom et l’e-mail.",
       "limitReached": "Votre entreprise peut avoir jusqu’à {limit} employés. S’il vous en faut plus, écrivez-nous avec le bouton d’avis.",
-      "loadFailed": "Impossible de charger les employés"
+      "loadFailed": "Impossible de charger les employés",
+      "nobody": "Personne n’est choisi",
+      "fromResume": "Si le champ reste vide, ce sera l’employé nommé dans le CV, s’il existe.",
+      "all": "Tous les employés",
+      "filter": "Profils de l’employé",
+      "noProfiles": "{name} n’a pas encore de profil. Commencez par l’une de ces options :"
     }
   },
   "print": {
