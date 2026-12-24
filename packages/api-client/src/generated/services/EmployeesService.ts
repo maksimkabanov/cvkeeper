@@ -24,6 +24,14 @@ export class EmployeesService {
              * How many profiles the company has of them
              */
             profiles: number;
+            /**
+             * Whether the company made an account for them
+             */
+            hasAccount: boolean;
+            /**
+             * Whether they work on the profiles of the company
+             */
+            manages: boolean;
         }>;
         /**
          * How many employees the company may have
@@ -61,6 +69,14 @@ export class EmployeesService {
          * How many profiles the company has of them
          */
         profiles: number;
+        /**
+         * Whether the company made an account for them
+         */
+        hasAccount: boolean;
+        /**
+         * Whether they work on the profiles of the company
+         */
+        manages: boolean;
     }> {
         return __request(OpenAPI, {
             method: 'POST',
@@ -97,6 +113,14 @@ export class EmployeesService {
          * How many profiles the company has of them
          */
         profiles: number;
+        /**
+         * Whether the company made an account for them
+         */
+        hasAccount: boolean;
+        /**
+         * Whether they work on the profiles of the company
+         */
+        manages: boolean;
     }> {
         return __request(OpenAPI, {
             method: 'PATCH',
@@ -130,6 +154,51 @@ export class EmployeesService {
             errors: {
                 404: `No such employee`,
                 409: `The employee has an account (\`EMPLOYEE_HAS_ACCOUNT\`): the owner deletes both together`,
+            },
+        });
+    }
+    /**
+     * Let an employee work on the profiles of the company
+     * Only the owner decides it. Safe to repeat.
+     * @param id
+     * @returns void
+     * @throws ApiError
+     */
+    public static employeesControllerAddManager(
+        id: string,
+    ): CancelablePromise<void> {
+        return __request(OpenAPI, {
+            method: 'PUT',
+            url: '/api/company/employees/{id}/manager',
+            path: {
+                'id': id,
+            },
+            errors: {
+                403: `The user is not the owner`,
+                404: `No such employee`,
+                409: `The employee has no account, or it is stopped`,
+            },
+        });
+    }
+    /**
+     * Take that permission back
+     * The account stays, and so do the profiles and links they made.
+     * @param id
+     * @returns void
+     * @throws ApiError
+     */
+    public static employeesControllerRemoveManager(
+        id: string,
+    ): CancelablePromise<void> {
+        return __request(OpenAPI, {
+            method: 'DELETE',
+            url: '/api/company/employees/{id}/manager',
+            path: {
+                'id': id,
+            },
+            errors: {
+                403: `The user is not the owner`,
+                404: `No such employee`,
             },
         });
     }

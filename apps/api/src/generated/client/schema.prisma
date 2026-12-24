@@ -188,20 +188,29 @@ model SiteCount {
   @@id([day, event, source])
 }
 
+enum ProfileVisibility {
+  /// Only the managers of the company see it.
+  INTERNAL
+  /// So does the employee whose resume it is, as it was last saved.
+  SHARED_WITH_EMPLOYEE
+}
+
 model ProfileData {
-  id             String   @id @default(cuid())
+  id             String            @id @default(cuid())
   title          String
   /// The vacancy or project the record is meant for; empty when not given.
-  project        String   @default("")
-  content        Json     @db.JsonB
+  project        String            @default("")
+  content        Json              @db.JsonB
   /// The user the record belongs to, unless it is of a company.
   createdById    String
   /// The company the record belongs to; empty in one of an individual.
   organizationId String?
   /// Whose resume it is, in a company; empty while nobody is chosen.
   employeeId     String?
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  /// Whether that employee sees it in their account.
+  visibility     ProfileVisibility @default(INTERNAL)
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
 
   createdBy    User          @relation(fields: [createdById], references: [id], onDelete: Restrict)
   organization Organization? @relation(fields: [organizationId], references: [id], onDelete: Restrict)

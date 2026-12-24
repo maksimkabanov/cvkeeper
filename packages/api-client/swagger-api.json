@@ -772,6 +772,79 @@
         ]
       }
     },
+    "/api/company/employees/{id}/manager": {
+      "put": {
+        "description": "Only the owner decides it. Safe to repeat.",
+        "operationId": "EmployeesController_addManager",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The employee is a manager"
+          },
+          "403": {
+            "description": "The user is not the owner"
+          },
+          "404": {
+            "description": "No such employee"
+          },
+          "409": {
+            "description": "The employee has no account, or it is stopped"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Let an employee work on the profiles of the company",
+        "tags": [
+          "employees"
+        ]
+      },
+      "delete": {
+        "description": "The account stays, and so do the profiles and links they made.",
+        "operationId": "EmployeesController_removeManager",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The employee is no manager"
+          },
+          "403": {
+            "description": "The user is not the owner"
+          },
+          "404": {
+            "description": "No such employee"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Take that permission back",
+        "tags": [
+          "employees"
+        ]
+      }
+    },
     "/api/company/brand": {
       "get": {
         "operationId": "AnonymousResumesController_brand",
@@ -2623,6 +2696,14 @@
           }
         }
       },
+      "ProfileVisibility": {
+        "type": "string",
+        "enum": [
+          "INTERNAL",
+          "SHARED_WITH_EMPLOYEE"
+        ],
+        "description": "Whether the employee whose resume it is reads it in their account; INTERNAL when not given"
+      },
       "CreateProfileDataDto": {
         "type": "object",
         "properties": {
@@ -2655,6 +2736,14 @@
             "type": "string",
             "nullable": true,
             "description": "The employee of the company whose resume it is; null for nobody. Only for records of a company"
+          },
+          "visibility": {
+            "description": "Whether the employee whose resume it is reads it in their account; INTERNAL when not given",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProfileVisibility"
+              }
+            ]
           }
         },
         "required": [
@@ -2686,6 +2775,13 @@
           "employeeId": {
             "type": "string"
           },
+          "visibility": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProfileVisibility"
+              }
+            ]
+          },
           "createdAt": {
             "format": "date-time",
             "type": "string"
@@ -2701,6 +2797,7 @@
           "project",
           "content",
           "createdById",
+          "visibility",
           "createdAt",
           "updatedAt"
         ]
@@ -2851,6 +2948,14 @@
               }
             ]
           },
+          "visibility": {
+            "description": "Whether that employee sees it",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProfileVisibility"
+              }
+            ]
+          },
           "name": {
             "type": "string",
             "nullable": true,
@@ -2897,6 +3002,7 @@
           "createdAt",
           "updatedAt",
           "employee",
+          "visibility",
           "name",
           "label",
           "imageUrl",
@@ -2958,6 +3064,14 @@
             "type": "string",
             "nullable": true,
             "description": "The employee of the company whose resume it is; null for nobody. Only for records of a company"
+          },
+          "visibility": {
+            "description": "Whether the employee whose resume it is reads it in their account. Needs employeeId in the same request; another employee starts with INTERNAL",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProfileVisibility"
+              }
+            ]
           },
           "updatedAt": {
             "type": "string",
@@ -3340,7 +3454,7 @@
           "OWNER",
           "MANAGER"
         ],
-        "description": "Absent when the user may not manage the company"
+        "description": "Absent when the user may not manage the company, and reads only what it shares with them"
       },
       "CompanyDto": {
         "type": "object",
@@ -3352,7 +3466,7 @@
             "type": "string"
           },
           "role": {
-            "description": "Absent when the user may not manage the company",
+            "description": "Absent when the user may not manage the company, and reads only what it shares with them",
             "allOf": [
               {
                 "$ref": "#/components/schemas/ManagerRole"
@@ -3439,6 +3553,14 @@
           "profiles": {
             "type": "number",
             "description": "How many profiles the company has of them"
+          },
+          "hasAccount": {
+            "type": "boolean",
+            "description": "Whether the company made an account for them"
+          },
+          "manages": {
+            "type": "boolean",
+            "description": "Whether they work on the profiles of the company"
           }
         },
         "required": [
@@ -3446,7 +3568,9 @@
           "fullName",
           "email",
           "createdAt",
-          "profiles"
+          "profiles",
+          "hasAccount",
+          "manages"
         ]
       },
       "EmployeeListDto": {

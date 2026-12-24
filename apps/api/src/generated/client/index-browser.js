@@ -204,6 +204,7 @@ exports.Prisma.ProfileDataScalarFieldEnum = {
   createdById: 'createdById',
   organizationId: 'organizationId',
   employeeId: 'employeeId',
+  visibility: 'visibility',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };
@@ -289,6 +290,11 @@ exports.Prisma.JsonNullValueFilter = {
 exports.ManagerRole = exports.$Enums.ManagerRole = {
   OWNER: 'OWNER',
   MANAGER: 'MANAGER'
+};
+
+exports.ProfileVisibility = exports.$Enums.ProfileVisibility = {
+  INTERNAL: 'INTERNAL',
+  SHARED_WITH_EMPLOYEE: 'SHARED_WITH_EMPLOYEE'
 };
 
 exports.LinkAccess = exports.$Enums.LinkAccess = {

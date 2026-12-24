@@ -23,7 +23,7 @@ export class CompanyService {
             id: string;
             name: string;
             /**
-             * Absent when the user may not manage the company
+             * Absent when the user may not manage the company, and reads only what it shares with them
              */
             role?: 'OWNER' | 'MANAGER';
         };
@@ -52,7 +52,7 @@ export class CompanyService {
         id: string;
         name: string;
         /**
-         * Absent when the user may not manage the company
+         * Absent when the user may not manage the company, and reads only what it shares with them
          */
         role?: 'OWNER' | 'MANAGER';
     }> {
