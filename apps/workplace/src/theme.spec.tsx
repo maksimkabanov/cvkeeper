@@ -1,8 +1,8 @@
-import { MantineProvider, PillsInput, Select, Textarea, TextInput } from "@mantine/core";
+import { MantineProvider, Modal, PillsInput, Select, Textarea, TextInput } from "@mantine/core";
 import type { ReactElement } from "react";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { theme } from "./theme";
+import { theme, themeWithCloseLabel } from "./theme";
 
 const render = (field: ReactElement) =>
   renderToString(<MantineProvider theme={theme}>{field}</MantineProvider>);
@@ -25,5 +25,14 @@ describe("theme", () => {
     const html = render(field());
     expect(html).toContain("--input-fz:var(--mantine-font-size-md)");
     expect(html).not.toContain("--input-fz:var(--mantine-font-size-sm)");
+  });
+
+  it("names the close button of a window that does not name it itself", () => {
+    const html = renderToString(
+      <MantineProvider theme={themeWithCloseLabel("Fermer")}>
+        <Modal opened onClose={() => {}} title="Window" withinPortal={false} />
+      </MantineProvider>,
+    );
+    expect(html).toContain('aria-label="Fermer"');
   });
 });

@@ -5,7 +5,15 @@
     "imageAlt": "Deux pages de CV créées avec cvkeeper"
   },
   "common": {
-    "delete": "supprimer"
+    "delete": "supprimer",
+    "close": "Fermer"
+  },
+  "sortable": {
+    "instructions": "Pour réordonner, appuyez sur Espace ou Entrée, déplacez avec les flèches, puis appuyez de nouveau sur Espace ou Entrée pour déposer. Échap annule.",
+    "lifted": "{title} : prêt à être déplacé.",
+    "moved": "{title} : position {position} sur {total}.",
+    "dropped": "{title} : déposé. Position {position} sur {total}.",
+    "cancelled": "{title} : remis à sa place."
   },
   "nav": {
     "language": "Langue"
@@ -74,7 +82,8 @@
       "empty": "Vous n’avez pas encore de profil. Commencez par l’une de ces options :",
       "new": "Nouveau profil"
     },
-    "logout": "Se déconnecter"
+    "logout": "Se déconnecter",
+    "skip": "Aller au contenu"
   },
   "profiles": {
     "listMenu": "Options de la liste",
@@ -556,6 +565,7 @@
     "settingsTitle": "Réglages",
     "font": "Police",
     "accentColor": "Couleur d’accent",
+    "pickFromScreen": "Choisir une couleur à l’écran",
     "tagStyle": "Compétences et technologies",
     "tagStylePlain": "Texte",
     "tagStylePill": "Pastilles",

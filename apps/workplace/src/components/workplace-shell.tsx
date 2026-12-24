@@ -1,4 +1,4 @@
-import React, { type ComponentType, lazy, Suspense } from "react";
+import React, { type ComponentType, lazy, Suspense, useRef } from "react";
 import { cn } from "@repo/ui/lib/utils";
 import {
   FileText,
@@ -78,6 +78,7 @@ function AccountLink({ className, iconOnly }: { className?: string; iconOnly?: b
 function WorkplaceLayout({ children }: WorkplaceShellProps) {
   const { t, locale } = useTranslation();
   const { isAdmin } = useAuth();
+  const main = useRef<HTMLElement>(null);
   // A profile has a way back of its own, and on a phone its fields need the room
   const profile = useMatch("/profiles/:id");
   const inEditor = profile !== null && profile.params.id !== "replace";
@@ -97,6 +98,17 @@ function WorkplaceLayout({ children }: WorkplaceShellProps) {
 
   return (
     <div className="flex min-h-screen flex-col md:flex-row">
+      <a
+        href="#content"
+        // Without "#content" in the address: a form with unsaved changes takes that for leaving
+        onClick={(event) => {
+          event.preventDefault();
+          main.current?.focus();
+        }}
+        className="sr-only z-60 rounded-lg bg-primary text-primary-foreground focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:px-4 focus:py-2"
+      >
+        {t("workplace.skip")}
+      </a>
       <aside className="border-b border-border/60 bg-muted/20 md:sticky md:top-0 md:flex md:h-screen md:w-56 md:shrink-0 md:flex-col md:overflow-y-auto md:border-b-0 md:border-r">
         <div className="flex h-14 shrink-0 items-center gap-2 border-b border-border/40 px-4 md:h-16">
           <a
@@ -143,7 +155,7 @@ function WorkplaceLayout({ children }: WorkplaceShellProps) {
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <main className="flex-1 p-4 sm:p-6">{children}</main>
+        <main ref={main} id="content" tabIndex={-1} className="flex-1 p-4 outline-none sm:p-6">{children}</main>
         {/* Phones only: on wider screens some pages fill the window exactly, so it is in the sidebar. The space under it is for the feedback button */}
         <footer className="px-4 pb-16 text-center text-xs text-muted-foreground md:hidden">
           {APP_VERSION}

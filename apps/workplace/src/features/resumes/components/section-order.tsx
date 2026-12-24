@@ -18,6 +18,7 @@ import { CSS } from "@dnd-kit/utilities";
 import { ActionIcon, Badge, Button, Collapse, Group, Paper, Stack, Text } from "@mantine/core";
 import { GripVertical } from "lucide-react";
 import { useProfileT } from "../../profile-data/i18n";
+import { useDragAccessibility } from "../../sortable/use-drag-accessibility";
 import { hasSection } from "../../profile-data/model/entries";
 import type { JsonResume } from "../../profile-data/model/types";
 import { isDefaultOrder, moveSection, type ResumeSection } from "../model/settings";
@@ -47,6 +48,13 @@ export function SectionOrder({
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   );
+  const titleOf = (section: ResumeSection) =>
+    tr(
+      section === "summary"
+        ? "profileEditor.fields.summary"
+        : `profileEditor.sections.${section}.title`,
+    );
+  const accessibility = useDragAccessibility((id) => titleOf(id as ResumeSection));
   const sections = order.filter((section) => isShown(content, section));
   if (sections.length < 2) return null;
 
@@ -78,19 +86,16 @@ export function SectionOrder({
         )}
       </Group>
       <Collapse expanded={expanded} keepMounted={false}>
-        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
+        <DndContext
+          sensors={sensors}
+          collisionDetection={closestCenter}
+          onDragEnd={onDragEnd}
+          accessibility={accessibility}
+        >
           <SortableContext items={sections} strategy={verticalListSortingStrategy}>
             <Stack gap={4}>
               {sections.map((section) => (
-                <SectionRow
-                  key={section}
-                  id={section}
-                  title={tr(
-                    section === "summary"
-                      ? "profileEditor.fields.summary"
-                      : `profileEditor.sections.${section}.title`,
-                  )}
-                />
+                <SectionRow key={section} id={section} title={titleOf(section)} />
               ))}
             </Stack>
           </SortableContext>
@@ -133,6 +138,8 @@ function SectionRow({ id, title }: { id: ResumeSection; title: string }) {
           color="gray"
           style={{ cursor: isDragging ? "grabbing" : "grab", touchAction: "none" }}
           {...attributes}
+          // "Sortable" in English otherwise; the instructions say it in the right language
+          aria-roledescription={undefined}
           {...listeners}
           // Escape puts the section back; it must not close the dialog around too
           data-mantine-stop-propagation={isDragging || undefined}

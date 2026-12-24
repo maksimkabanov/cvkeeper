@@ -189,7 +189,14 @@ function PrintForm({
                 {templateSettings}
               </Paper>
             </Stack>
-            <div ref={pages} className="scroll-mt-20 lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain">
+            <div
+              ref={pages}
+              // Scrolled with the arrow keys once in focus
+              role="region"
+              aria-label={tr("resumeEditor.previewTitle")}
+              tabIndex={0}
+              className="scroll-mt-20 lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain"
+            >
               {request ? (
                 <>
                   <PreviewHint allowance={allowance} />

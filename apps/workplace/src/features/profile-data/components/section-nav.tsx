@@ -116,7 +116,8 @@ function SectionMenu({
           active={section === id}
           onClick={() => onAdd(id)}
           label={tr(`profileEditor.sections.${id}.title`)}
-          aria-label={tr(`profileEditor.sections.${id}.add`)}
+          // Begins with the text in sight: that is what people say to voice control
+          aria-label={`${tr(`profileEditor.sections.${id}.title`)}: ${tr(`profileEditor.sections.${id}.add`)}`}
           leftSection={<Plus size={16} />}
           disabled={!canAdd(content, { path: [id] })}
           c={section === id ? undefined : "dimmed"}

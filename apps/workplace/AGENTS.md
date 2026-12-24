@@ -14,6 +14,8 @@ holds only what is easy to break without noticing; how a feature works is in the
   of `@repo/ui` instead of a styled `<input>`.
 - The version at the bottom (`v109`) is the number of the last merged pull request: CI reads it from the squash commit's
   title and passes it to the image as `VITE_APP_VERSION`. Other builds show `dev`.
+- A `DndContext` gets `accessibility={useDragAccessibility(...)}` (`features/sortable`): the texts dnd-kit has for screen
+  readers are in English only and name items by their ids.
 - Every page names its browser tab with `usePageTitle`.
 - The list of profiles has two controls beside its title, and no more: `NewProfileMenu` for every way to add a profile
   and `ListMenu` for what concerns the whole list. A new action goes into one of them. The only extra button is the

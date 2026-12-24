@@ -37,6 +37,8 @@ describe('PrintService', () => {
       expect(printed.pdf.subarray(0, 5).toString()).toBe('%PDF-');
       expect(printed.pages).toBeGreaterThan(1);
       expect(pdfPages(printed.pdf)).toBe(printed.pages);
+      // The structure a screen reader goes by.
+      expect(printed.pdf.toString('latin1')).toMatch(/\/StructTreeRoot\s/);
       // Arial, or Liberation Sans of the same widths where there is no Arial.
       expect(printed.pdf.toString('latin1')).toMatch(
         /\/FontName\s*\/[A-Z]{6}\+(Arial|LiberationSans)/,

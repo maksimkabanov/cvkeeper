@@ -27,10 +27,10 @@ export function LanguageSelector({ label }: LanguageSelectorProps) {
     <DropdownMenu>
       <DropdownMenuTrigger
         className="flex h-9 w-[140px] items-center justify-between rounded-md border border-input bg-background px-3 py-2 text-sm font-medium ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 hover:bg-accent hover:text-accent-foreground cursor-pointer"
-        aria-label={label || "Select Language"}
+        aria-label={`${label || "Select Language"}: ${localeLabels[activeLocale]}`}
       >
         <span>{localeLabels[activeLocale]}</span>
-        <span className="text-xs text-muted-foreground">▼</span>
+        <span aria-hidden="true" className="text-xs text-muted-foreground">▼</span>
       </DropdownMenuTrigger>
 
       <DropdownMenuContent align="start" className="w-[140px]">

@@ -76,6 +76,8 @@ export class PrintService {
         const pdf = await page.pdf({
           preferCSSPageSize: true,
           printBackground: true,
+          // Headings and lists for screen readers; nothing of it shows on the page
+          tagged: true,
         });
         return { pdf, pages: count };
       })();

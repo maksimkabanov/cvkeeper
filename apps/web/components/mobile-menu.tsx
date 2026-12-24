@@ -19,6 +19,8 @@ export function MobileMenu({ label, links, signIn }: MobileMenuProps) {
 
   return (
     <div
+      // Only catches Escape from the button and the links inside
+      role="presentation"
       className="lg:hidden"
       onKeyDown={(event) => event.key === "Escape" && close()}
     >

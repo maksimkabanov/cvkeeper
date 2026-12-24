@@ -1,0 +1,53 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
+import { newAccount, signUp } from "./account";
+
+/** What keeps people from using the page, by the rules of WCAG 2.2 A and AA. */
+async function barriersOf(page: Page): Promise<string[]> {
+  const { violations } = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+    // The resume itself: its look is up to the template
+    .exclude("iframe")
+    // The pale secondary texts are a choice of design, changed only by the owner
+    .disableRules("color-contrast")
+    .analyze();
+  return violations
+    .filter(({ impact }) => impact === "serious" || impact === "critical")
+    .flatMap(({ id, nodes }) => nodes.map(({ target, failureSummary }) => `${id}: ${target.join(" ")} ${failureSummary}`));
+}
+
+for (const { name, address, ready } of [
+  { name: "home page", address: "/", ready: (page: Page) => page.getByRole("heading", { level: 1 }) },
+  { name: "sign-in form", address: "/workplace/login", ready: (page: Page) => page.getByRole("button", { name: "Sign In" }) },
+]) {
+  test(`the ${name} has no barriers`, async ({ page }) => {
+    await page.goto(address);
+    await expect(ready(page)).toBeVisible();
+    expect(await barriersOf(page)).toEqual([]);
+  });
+}
+
+test("the workplace has no barriers and is used from the keyboard", async ({ page }) => {
+  await signUp(page, newAccount());
+  expect.soft(await barriersOf(page), "the list of profiles").toEqual([]);
+
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "CV Profiles" })).toBeVisible();
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("main")).toBeFocused();
+
+  await page.getByRole("button", { name: "Blank profile" }).click();
+  const names = page.getByRole("dialog");
+  await expect(names.getByRole("button", { name: "Close" })).toBeVisible();
+  await names.getByLabel("Profile title").fill("Analyst");
+  await names.getByRole("button", { name: "Create" }).click();
+  await page.getByLabel("Full name").fill("Ada Lovelace");
+  expect.soft(await barriersOf(page), "the profile editor").toEqual([]);
+
+  await page.getByRole("button", { name: "Print", exact: true }).click();
+  const print = page.getByRole("dialog");
+  await expect(print.locator("iframe").contentFrame().getByText("Ada Lovelace").first()).toBeVisible();
+  expect.soft(await barriersOf(page), "the print dialog").toEqual([]);
+});
