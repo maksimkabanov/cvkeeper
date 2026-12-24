@@ -208,7 +208,7 @@
     "wishes": "Tus preferencias (opcional)",
     "wishesHint": "Qué destacar, el tono, la extensión. Desde aquí no se añaden datos nuevos: ponlos antes en el perfil.",
     "wishesExample": "Destacar el liderazgo de equipos, ser breve",
-    "privacy": "La vacante, tus preferencias y el perfil se envían a Anthropic, cuya IA propone los cambios. No se envían tu nombre, contactos, foto, enlaces ni referencias. Borramos el texto de la vacante en cuanto se lee y guardamos los cambios hasta 7 días.",
+    "privacy": "La vacante, tus preferencias y el perfil se envían a Anthropic, cuya IA propone los cambios. No se envían los campos con tu nombre, contactos, foto y enlaces ni las referencias, pero sí lo que hayas escrito en otros textos. Borramos el texto de la vacante en cuanto se lee y guardamos los cambios hasta 7 días.",
     "remaining": "Usos restantes: {remaining} de {limit}.",
     "renewsAt": "El límite se renueva el {date}.",
     "renews": "El límite se renueva {days} días después del primer uso.",

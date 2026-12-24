@@ -208,7 +208,7 @@
     "wishes": "Suas preferências (opcional)",
     "wishesHint": "O que destacar, o tom, o tamanho. Fatos novos não são adicionados por aqui: coloque-os antes no perfil.",
     "wishesExample": "Destacar a liderança de equipe, ser breve",
-    "privacy": "A vaga, suas preferências e o perfil são enviados à Anthropic, cuja IA sugere as alterações. Seu nome, contatos, foto, links e referências não são enviados. Excluímos o texto da vaga assim que ele é lido e guardamos as alterações por até 7 dias.",
+    "privacy": "A vaga, suas preferências e o perfil são enviados à Anthropic, cuja IA sugere as alterações. Os campos com seu nome, contatos, foto e links e as referências não são enviados, mas o que você escreveu em outros textos é. Excluímos o texto da vaga assim que ele é lido e guardamos as alterações por até 7 dias.",
     "remaining": "Usos restantes: {remaining} de {limit}.",
     "renewsAt": "O limite é renovado em {date}.",
     "renews": "O limite é renovado {days} dias após o primeiro uso.",

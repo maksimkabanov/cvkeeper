@@ -208,7 +208,7 @@
     "wishes": "Vos souhaits (facultatif)",
     "wishesHint": "Ce qu’il faut souligner, le ton, la longueur. Aucun fait nouveau n’est ajouté d’ici : mettez-le d’abord dans le profil.",
     "wishesExample": "Souligner l’encadrement d’équipe, faire court",
-    "privacy": "L’offre, vos souhaits et le profil sont envoyés à Anthropic, dont l’IA propose les modifications. Votre nom, vos coordonnées, votre photo, vos liens et vos références ne sont pas envoyés. Nous supprimons le texte de l’offre dès qu’il est lu et gardons les modifications 7 jours au plus.",
+    "privacy": "L’offre, vos souhaits et le profil sont envoyés à Anthropic, dont l’IA propose les modifications. Les champs du nom, des coordonnées, de la photo et des liens ainsi que les références ne sont pas envoyés, mais ce que vous avez écrit dans d’autres textes l’est. Nous supprimons le texte de l’offre dès qu’il est lu et gardons les modifications 7 jours au plus.",
     "remaining": "Utilisations restantes : {remaining} sur {limit}.",
     "renewsAt": "La limite se renouvelle le {date}.",
     "renews": "La limite se renouvelle {days} jours après la première utilisation.",

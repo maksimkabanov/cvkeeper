@@ -232,17 +232,19 @@ key is wrong, it lets sign-ups through and logs `Captcha not checked`.
 ## Reading resume files
 
 `api` sends an uploaded resume to the Claude API of Anthropic, which turns it into a profile. Without `ANTHROPIC_API_KEY`
-the feature is off.
+the feature is off. Tailoring to a vacancy uses the same key and is on only with `TAILORING_ENABLED=true` besides it.
 
-Publish the privacy policy that names Anthropic before turning it on. Set up once:
+The privacy policy names both uses of Anthropic: the version that does must be published before either is turned on. Set
+up once:
 
 1. In the [Claude Console](https://platform.claude.com/) create the workspace `cvkeeper` and set its monthly spend limit.
    This is the cap on the whole cost; the limits per user are in `api`.
 2. Create an API key in that workspace.
-3. In `deploy/.env` set `ANTHROPIC_API_KEY=<the key>`. The deployer applies it within a minute.
+3. In `deploy/.env` set `ANTHROPIC_API_KEY=<the key>`, and `TAILORING_ENABLED=true` for tailoring. The deployer applies it
+   within a minute.
 
 When the credit or the spend limit runs out, users are told to try later and Sentry gets an error with the operation
-`read-resume-file`.
+`read-resume-file` or `tailor-resume`.
 
 ## Error reports
 
@@ -308,8 +310,7 @@ and shares nothing with production: its own checkout, database, keys and tunnel.
 - The data is made up, never a copy of production, so there are no backups.
 - Every service has limits of CPU and memory, so staging cannot take the server from production.
 - Tailoring to a vacancy is on (`TAILORING_ENABLED`), but works only once `ANTHROPIC_API_KEY` is in `.env`: a key of
-  a workspace of its own with a small spend limit, never the key of production, whose limit staging would use up. Leave
-  `TAILORING_ENABLED` unset in production until the privacy policy names this use of the model.
+  a workspace of its own with a small spend limit, never the key of production, whose limit staging would use up.
 - Links in emails and the addresses the site gives to search engines name production: they are written in the code.
 
 Setup, once:
