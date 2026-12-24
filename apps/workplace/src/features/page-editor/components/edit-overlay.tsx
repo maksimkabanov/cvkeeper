@@ -54,10 +54,12 @@ export function EditOverlay({
   page,
   editing,
   actions,
+  onFirstShown,
 }: {
   page: LaidOutPage;
   editing: Editing | undefined;
   actions: PageActions;
+  onFirstShown: () => void;
 }) {
   const { tr } = useProfileT();
   const { content } = useResumeDocument();
@@ -70,6 +72,9 @@ export function EditOverlay({
   /** The entry under the pointer that gets "+" on its lower edge. */
   const [insertion, setInsertion] = useState<Mark>();
   const layer = useRef<HTMLDivElement>(null);
+
+  const firstShown = useRef(onFirstShown);
+  useEffect(() => firstShown.current(), []);
 
   const isCurrent = (mark: Mark) => samePlace(page.data, content, parsePath(mark.path));
   const canEdit = (mark: Mark) => isCurrent(mark) && targetOf(mark, content) !== undefined;

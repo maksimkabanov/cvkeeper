@@ -167,6 +167,8 @@ function ProfileEditor({ id }: { id: string }) {
     setAdded(undefined);
   };
 
+  const introduced = useCallback(() => setAdded(undefined), []);
+
   const trackJsonDraft = useCallback(() => {
     setJsonDrafts((count) => count + 1);
     return () => setJsonDrafts((count) => count - 1);
@@ -416,7 +418,6 @@ function ProfileEditor({ id }: { id: string }) {
       setContent(next.content);
       show("form", id);
       window.scrollTo({ top: 0 });
-      restartForm();
       if (next.index !== undefined) setAdded([id, next.index]);
     });
   };
@@ -673,12 +674,13 @@ function ProfileEditor({ id }: { id: string }) {
           issues={issues}
           trackJsonDraft={trackJsonDraft}
           added={added}
+          onIntroduced={introduced}
           replaced={formVersion}
         >
           {onPage ? (
             <div className="min-w-0 flex-1">
               <SectionErrorBoundary>
-                <PageEditor key={formVersion} ref={pageEditor} active={!printOpened} onAddSection={addTo} />
+                <PageEditor key={formVersion} ref={pageEditor} active={!printOpened} startAt={section} onAddSection={addTo} />
               </SectionErrorBoundary>
             </div>
           ) : (

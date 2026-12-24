@@ -42,30 +42,27 @@ import {
   Trash2,
 } from "lucide-react";
 import { moveItem } from "../model/document";
+import { followKeys } from "../model/item-keys";
 import { schemaAt } from "../model/schema";
 import type { Path } from "../model/types";
 import { useProfileT } from "../i18n";
 import { JsonModeButton, useJsonMode, type JsonMode } from "./json-mode";
 import { TEXT_INPUTS } from "./first-input";
-import { useHasIssuesBelow, useIsAdded, useResumeField } from "./resume-form";
+import { useAdded, useHasIssuesBelow, useResumeField } from "./resume-form";
 import { useRemoveEntry } from "./use-remove-entry";
 
 let nextId = 0;
 const newId = () => `item-${++nextId}`;
 
-/**
- * Stable keys for the items of a list, kept in step with the moves this
- * editor makes. When the list is replaced from outside (import, reset)
- * and its length changes, fresh keys are made.
- */
-function useItemIds(length: number) {
-  const ids = useRef<string[]>([]);
-  let replaced = false;
-  if (ids.current.length !== length) {
-    ids.current = Array.from({ length }, newId);
-    replaced = true;
-  }
-  return { ids, replaced };
+/** Lasting keys for the items of a list, whoever changes it: an open card stays open and a field keeps the focus. */
+function useItemIds(items: readonly unknown[]): string[] {
+  const [known, setKnown] = useState(() => ({ items, ids: items.map(newId) }));
+  const same =
+    known.items.length === items.length && items.every((item, index) => item === known.items[index]);
+  if (same) return known.ids;
+  const ids = followKeys(known.items, items, known.ids, newId);
+  setKnown({ items, ids });
+  return ids;
 }
 
 /** Long lists of cards start collapsed, so they are easy to reorder. */
@@ -117,27 +114,23 @@ export function ArrayEditor<T>({
   const all = field.value ?? [];
   const places = indexes ?? all.map((_, index) => index);
   const items = places.map((index) => all[index]);
-  const { ids, replaced } = useItemIds(items.length);
+  const ids = useItemIds(items);
   const maxItems = schemaAt(path)?.maxItems;
   const full = maxItems !== undefined && all.length >= maxItems;
 
-  const isAdded = useIsAdded();
+  const { isAdded, introduce } = useAdded();
   const removeEntry = useRemoveEntry();
 
   // Cards of a long list start collapsed; a new card opens
   const collapseAll = () =>
     new Set(
       itemTitle && items.length >= COLLAPSE_FROM
-        ? ids.current.filter((_, position) => !isAdded([...path, places[position]]))
+        ? ids.filter((_, position) => !isAdded([...path, places[position]]))
         : [],
     );
   const [collapsed, setCollapsed] = useState<Set<string>>(collapseAll);
-  if (replaced && items.length > 0) {
-    // The list came from outside (import, discard): start over
-    setCollapsed(collapseAll());
-  }
   const allCollapsed =
-    items.length > 0 && ids.current.every((id) => collapsed.has(id));
+    items.length > 0 && ids.every((id) => collapsed.has(id));
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
@@ -148,7 +141,6 @@ export function ArrayEditor<T>({
 
   const move = (from: number, to: number) => {
     if (to < 0 || to >= items.length || from === to) return;
-    ids.current = moveItem(ids.current, from, to);
     const reordered = moveItem(items, from, to);
     const next = [...all];
     places.forEach((place, position) => {
@@ -157,14 +149,10 @@ export function ArrayEditor<T>({
     field.set(next);
   };
 
-  const remove = (position: number) =>
-    removeEntry({ path }, places[position], () => {
-      ids.current = ids.current.filter((_, i) => i !== position);
-    });
+  const remove = (position: number) => removeEntry({ path }, places[position]);
 
   const add = () => {
     if (full) return;
-    ids.current = [...ids.current, newId()];
     if (onAdd) onAdd();
     else field.set([...all, createItem()]);
   };
@@ -172,8 +160,8 @@ export function ArrayEditor<T>({
   const onDragEnd = ({ active, over }: DragEndEvent) => {
     if (!over || active.id === over.id) return;
     move(
-      ids.current.indexOf(String(active.id)),
-      ids.current.indexOf(String(over.id)),
+      ids.indexOf(String(active.id)),
+      ids.indexOf(String(over.id)),
     );
   };
 
@@ -194,7 +182,7 @@ export function ArrayEditor<T>({
             color="gray"
             size="compact-xs"
             onClick={() =>
-              setCollapsed(allCollapsed ? new Set() : new Set(ids.current))
+              setCollapsed(allCollapsed ? new Set() : new Set(ids))
             }
           >
             {allCollapsed
@@ -215,12 +203,12 @@ export function ArrayEditor<T>({
         onDragEnd={onDragEnd}
       >
         <SortableContext
-          items={ids.current}
+          items={ids}
           strategy={verticalListSortingStrategy}
         >
           <Stack gap={itemTitle ? "sm" : 6}>
             {items.map((item, index) => {
-              const id = ids.current[index];
+              const id = ids[index];
               const place = places[index];
               const heading = itemTitle?.(item, place);
               return (
@@ -229,6 +217,7 @@ export function ArrayEditor<T>({
                   id={id}
                   path={[...path, place]}
                   added={isAdded([...path, place])}
+                  onIntroduced={introduce}
                   issuePaths={issuePaths?.(place)}
                   actions={itemActions?.(place)}
                   index={index}
@@ -273,6 +262,7 @@ type SortableItemProps = {
   path: Path;
   /** Added from outside of the list: comes into sight, ready to type in. */
   added: boolean;
+  onIntroduced: () => void;
   issuePaths?: Path[];
   actions?: ReactNode;
   index: number;
@@ -290,6 +280,7 @@ function SortableItem({
   id,
   path,
   added,
+  onIntroduced,
   issuePaths = [],
   actions,
   index,
@@ -322,15 +313,22 @@ function SortableItem({
   } = useSortable({ id });
 
   const card = useRef<HTMLDivElement>(null);
-  /** Once, when the card appears: moving it later must not take the focus. */
-  const introduced = useRef(false);
-  useEffect(() => {
-    if (!added || introduced.current || !card.current) return;
-    introduced.current = true;
+  const introduce = () => {
+    // A folded card has its fields only when it has opened: then this is called again
+    const input = card.current?.querySelector<HTMLElement>(TEXT_INPUTS);
+    if (!added || !input) return;
     // The first card is in sight already, with the title of its section
-    if (index > 0) card.current.scrollIntoView({ block: "start" });
-    card.current.querySelector<HTMLElement>(TEXT_INPUTS)?.focus({ preventScroll: true });
-  }, [added, index]);
+    if (index > 0) card.current?.scrollIntoView({ block: "start" });
+    input.focus({ preventScroll: true });
+    onIntroduced();
+  };
+  const show = useRef(() => {});
+  useEffect(() => {
+    show.current = () => (collapsed ? onToggle() : introduce());
+  });
+  useEffect(() => {
+    if (added) show.current();
+  }, [added]);
 
   const style = {
     transform: CSS.Translate.toString(transform),
@@ -438,7 +436,7 @@ function SortableItem({
         </UnstyledButton>
         {controls}
       </Group>
-      <Collapse expanded={expanded} keepMounted={false}>
+      <Collapse expanded={expanded} keepMounted={false} onTransitionEnd={introduce}>
         <div className="border-t border-border/60 p-3">{json.render(children)}</div>
       </Collapse>
     </Paper>

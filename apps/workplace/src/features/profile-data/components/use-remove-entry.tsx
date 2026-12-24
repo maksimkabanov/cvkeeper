@@ -43,7 +43,7 @@ export function useRemoveEntry() {
     });
   };
 
-  return (list: EntryList, index: number, forget: (next: JsonResume) => void) => {
+  return (list: EntryList, index: number, forget: (next: JsonResume) => void = () => {}) => {
     const content = latest();
     const projects = list.path[0] === "work" && list.path.length === 1
       ? projectsOf(content, content.work?.[index]?.id).length

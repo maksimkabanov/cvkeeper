@@ -31,6 +31,8 @@ type ResumeFormValue = {
   trackJsonDraft: () => () => void;
   /** An entry added from outside of its list. */
   added?: Path;
+  /** Called when its card is open and in sight. */
+  onIntroduced: () => void;
 };
 
 const ResumeFormContext = createContext<ResumeFormValue | null>(null);
@@ -42,6 +44,7 @@ export function ResumeFormProvider({
   issues,
   trackJsonDraft,
   added,
+  onIntroduced,
   replaced,
   children,
 }: {
@@ -51,6 +54,7 @@ export function ResumeFormProvider({
   issues: readonly ResumeIssue[];
   trackJsonDraft: () => () => void;
   added?: Path;
+  onIntroduced: () => void;
   /** Changes when the document is replaced as a whole. */
   replaced: unknown;
   children: ReactNode;
@@ -74,8 +78,9 @@ export function ResumeFormProvider({
       issues: new Map(issues.map((issue) => [issue.path, issue])),
       trackJsonDraft,
       added,
+      onIntroduced,
     }),
-    [content, change, update, latest, offerUndo, issues, trackJsonDraft, added],
+    [content, change, update, latest, offerUndo, issues, trackJsonDraft, added, onIntroduced],
   );
   return (
     <ResumeFormContext.Provider value={value}>
@@ -119,10 +124,14 @@ export function useRestoreThrough(change: Update) {
   });
 }
 
-/** Whether a path is that of the entry just added from outside of its list. */
-export function useIsAdded(): (path: Path) => boolean {
-  const { added } = useResumeForm();
-  return (path) => added !== undefined && pathKey(added) === pathKey(path);
+/** The entry just added from outside of its list, until its card is shown. */
+export function useAdded() {
+  const { added, onIntroduced } = useResumeForm();
+  return {
+    added,
+    isAdded: (path: Path) => added !== undefined && pathKey(added) === pathKey(path),
+    introduce: onIntroduced,
+  };
 }
 
 /** Marks the document as having unfinished JSON edits while `dirty`. */
