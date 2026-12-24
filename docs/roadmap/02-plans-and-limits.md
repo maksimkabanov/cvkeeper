@@ -1,35 +1,23 @@
 # 2. Plans and limits
 
-Limits are enforced from the first feature that needs them; payments come later (item 12). Until then a plan is
-assigned by hand. `Entitlements` and `UsageCounter` of `api` exist already, with the limits of Free for
-everyone (10 profiles, 3 parses and 20 prints in 30 days, each from the first one).
+Done: `api` applies the limits of Free, Plus and Plus with AI (`apps/api/src/entitlements/plans.ts`) to what `auth` tells it
+an account has. Next: an admin gives a plan by hand, the admin page and the plan on the account page, then links that invite
+people to a plan for a time. Payments come later (item 12).
 
-```
-Plan:         code, audience (INDIVIDUAL | COMPANY), limits Json
-Subscription: ownerId, planCode, status, periodStart, periodEnd
-UsageCounter: ownerId, metric, periodStart, value
-```
-
-- One service, `Entitlements`, used by every feature; plans change only its `limitsOf`. A refusal is a structured error
+- One service, `Entitlements`, used by every feature. A refusal is a structured error
   (`LIMIT_REACHED`, `metric`, `limit`, and `availableAt` for a limit over time) that the workplace turns into an upgrade prompt.
 - **Stock limits** (profiles, presets, custom templates, fonts, employees, managers, storage) are counted from the
   tables. **Flow limits** (prints, parses) use `UsageCounter`, incremented in the same transaction that
   creates the job and given back when the job fails.
 - A daily cap on attempts to parse (3) stays as abuse protection on top of the quota: failed ones cost money too.
 
-Starting limits (accepted as a first draft, to be tuned):
+Limits for features that are not built yet (a first draft, to be tuned):
 
-| Limit                      | Free         | Plus         | Plus with AI  | Team    | Business |
-| -------------------------- | ------------ | ------------ | ------------- | ------- | -------- |
-| Profiles                   | 10           | 50           | 50            | 200     | 2000     |
-| Presets / custom templates | 2 / 0        | 10 / 3       | 10 / 3        | 20 / 10 | 50 / 30  |
-| Custom font families       | —            | —            | —             | 5       | 20       |
-| Employees / managers       | —            | —            | —             | 50 / 5  | 500 / 25 |
-| Prints in 30 days or a day | 20           | 20 a day     | 20 a day      | 2000    | 20000    |
-| Print batch size           | 1            | 20           | 20            | 50      | 100      |
-| Parses in 30 days          | 3 in 30 days | 30, 10 a day | 30, 10 a day  | 300     | 3000     |
-| AI actions (item 27)       | 3 in 30 days | —            | 100, 20 a day | 300     | 3000     |
-| Storage                    | 100 MB       | 1 GB         | 1 GB          | 5 GB    | 20 GB    |
+| Limit                      | Free   | Plus   | Plus with AI |
+| -------------------------- | ------ | ------ | ------------ |
+| Presets / custom templates | 2 / 0  | 10 / 3 | 10 / 3       |
+| Print batch size           | 1      | 20     | 20           |
+| Storage                    | 100 MB | 1 GB   | 1 GB         |
 
 **Requests come before plans** (`PlanRequest` of `auth`, in use): a limit that a plan raises opens a window with Plus and
 Plus with AI, neither on sale yet, where a person asks for one; the admin sees who asked, at which price and what led

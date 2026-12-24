@@ -84,7 +84,7 @@ export class ParseQueue extends JobQueue {
           throw new ConflictException('Another file is being read or is ready');
         }
         // No use in reading a file whose profile could not be saved
-        await this.entitlements.assertProfileRoom(tx, userId);
+        await this.entitlements.assertProfileRoom(tx, account);
         const use = await this.entitlements.spend(tx, account, 'parses');
         await this.entitlements.spend(tx, account, 'parseAttempts');
         // Last, so a refused user takes nothing from the others

@@ -191,6 +191,7 @@ function createInMemoryPrisma() {
     job: { deleteMany: () => Promise.resolve({ count: 0 }) },
     resumeLink: { deleteMany: () => Promise.resolve({ count: 0 }) },
     userPreferences: { deleteMany: () => Promise.resolve({ count: 0 }) },
+    accountPlans: { findUnique: () => Promise.resolve(null) },
     usageCounter: { deleteMany: () => Promise.resolve({ count: 0 }) },
     user: {
       upsert: ({

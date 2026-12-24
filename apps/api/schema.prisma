@@ -64,9 +64,25 @@ model UsageCounter {
   metric      String
   /// The first use of the period.
   periodStart DateTime
+  /// Length of the period. A plan with another length does not go on with it,
+  /// or a day's use would count for a month. Empty in rows of the previous
+  /// release.
+  days        Int?
   value       Int
 
   @@id([userId, metric])
+}
+
+/// The plans of an account, as `auth` told them last (src/entitlements). No row:
+/// the account has only the Free plan. Kept when the account is deleted, as
+/// the counters above.
+model AccountPlans {
+  /// The `limitsId` of the access token, see `UsageCounter.userId`.
+  limitsId String @id
+  /// Of `HeldPlan`: ended ones may be among them, the reader leaves them out.
+  plans    Json   @db.JsonB
+  /// Grows with every change in `auth`: an order that comes late is ignored.
+  version  Int
 }
 
 model ProfileData {

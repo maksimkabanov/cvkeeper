@@ -3,6 +3,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import type { Account } from '@repo/common-auth';
 import { Entitlements } from '../entitlements/entitlements.service';
 import { Prisma } from '../generated/client';
 import { Page, PAGE_LIMIT_DEFAULT } from '../pagination/pagination';
@@ -194,12 +195,11 @@ export class ProfileDataService {
     private readonly entitlements: Entitlements,
   ) {}
 
-  async create(userId: string, dto: CreateProfileDataDto) {
-    return this.insert({
+  async create(account: Account, dto: CreateProfileDataDto) {
+    return this.insert(account, {
       title: dto.title,
       project: dto.project,
       content: toJson(dto.content),
-      createdById: userId,
     });
   }
 
@@ -208,12 +208,15 @@ export class ProfileDataService {
    * one user wait for each other, so parallel requests cannot pass the limit
    * together.
    */
-  private insert(data: Prisma.ProfileDataUncheckedCreateInput) {
+  private insert(
+    account: Account,
+    data: Omit<Prisma.ProfileDataUncheckedCreateInput, 'createdById'>,
+  ) {
+    const createdById = account.userId;
     return this.prisma.$transaction(async (tx) => {
-      const { createdById } = data;
       await this.users.lockActive(tx, createdById);
-      await this.entitlements.assertProfileRoom(tx, createdById);
-      return tx.profileData.create({ data });
+      await this.entitlements.assertProfileRoom(tx, account);
+      return tx.profileData.create({ data: { ...data, createdById } });
     });
   }
 
@@ -306,16 +309,15 @@ export class ProfileDataService {
    */
   async duplicate(
     id: string,
-    userId: string,
+    account: Account,
     names: DuplicateProfileDataDto = {},
   ) {
-    const source = await this.findOne(id, userId); // Ensures existence and ownership
+    const source = await this.findOne(id, account.userId); // Ensures existence and ownership
 
-    return this.insert({
+    return this.insert(account, {
       title: names.title ?? copyTitle(source.title),
       project: names.project,
       content: source.content ?? Prisma.JsonNull,
-      createdById: userId,
     });
   }
 

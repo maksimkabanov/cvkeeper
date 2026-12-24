@@ -54,7 +54,10 @@ describe('tailoring HTTP API', () => {
     process.env.JWT_PUBLIC_KEY = keys.publicKey;
     const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
       .overrideProvider(PrismaService)
-      .useValue({ usageCounter: { findUnique: () => Promise.resolve(null) } })
+      .useValue({
+        accountPlans: { findUnique: () => Promise.resolve(null) },
+        usageCounter: { findUnique: () => Promise.resolve(null) },
+      })
       .overrideProvider(ResumeTailor)
       .useValue(tailor)
       .overrideProvider(TailorQueue)

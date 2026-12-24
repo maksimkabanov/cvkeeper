@@ -28,6 +28,7 @@ type Counter = {
   metric: string;
   periodStart: Date;
   value: number;
+  days: number | null;
 };
 
 /** Keeps the one counter these tests use, as the database would. */
@@ -88,6 +89,7 @@ const prisma = {
       return Promise.resolve({ count: 1 });
     },
   },
+  accountPlans: { findUnique: () => Promise.resolve(null) },
   usageCounter: {
     findUnique: () => Promise.resolve(counter && { ...counter }),
     update: () => {
@@ -130,7 +132,13 @@ describe('prints HTTP API', () => {
   };
   const used = (value: number) => {
     const periodStart = new Date();
-    counter = { userId: 'first-a', metric: 'prints', periodStart, value };
+    counter = {
+      userId: 'first-a',
+      metric: 'prints',
+      periodStart,
+      value,
+      days: 30,
+    };
     return periodStart;
   };
 

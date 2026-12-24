@@ -22,7 +22,12 @@ import {
   ApiProduces,
   ApiQuery,
 } from '@nestjs/swagger';
-import { CommonJwtAuthGuard, CurrentUserId } from '@repo/common-auth';
+import {
+  CommonJwtAuthGuard,
+  CurrentAccount,
+  CurrentUserId,
+  type Account,
+} from '@repo/common-auth';
 import { ProfileDataService } from './profile-data.service';
 import { LimitReachedDto } from '../entitlements/limit-reached';
 import { ReplaceTextService } from './replace-text.service';
@@ -66,10 +71,10 @@ export class ProfileDataController {
     type: LimitReachedDto,
   })
   async create(
-    @CurrentUserId() userId: string,
+    @CurrentAccount() account: Account,
     @Body() createProfileDataDto: CreateProfileDataDto,
   ) {
-    return this.profileDataService.create(userId, createProfileDataDto);
+    return this.profileDataService.create(account, createProfileDataDto);
   }
 
   @Get()
@@ -221,11 +226,11 @@ export class ProfileDataController {
     type: LimitReachedDto,
   })
   async duplicate(
-    @CurrentUserId() userId: string,
+    @CurrentAccount() account: Account,
     @Param('id') id: string,
     @Body() names?: DuplicateProfileDataDto,
   ) {
-    return this.profileDataService.duplicate(id, userId, names);
+    return this.profileDataService.duplicate(id, account, names);
   }
 
   @Delete(':id')

@@ -12,6 +12,7 @@ const WEEK_LATER = new Date('2026-12-24T10:00:00.000Z');
 type Counter = {
   userId: string;
   metric: string;
+  days: number | null;
   periodStart: Date;
   value: number;
 };
@@ -94,12 +95,10 @@ describe('Entitlements', () => {
 
   it('allows profiles up to the limit of the plan', async () => {
     profileData.count.mockResolvedValue(1);
-    await service.assertProfileRoom(tx, ACCOUNT.userId);
+    await service.assertProfileRoom(tx, ACCOUNT);
 
     profileData.count.mockResolvedValue(2);
-    await expect(
-      service.assertProfileRoom(tx, ACCOUNT.userId),
-    ).rejects.toMatchObject({
+    await expect(service.assertProfileRoom(tx, ACCOUNT)).rejects.toMatchObject({
       status: 403,
       response: { code: 'LIMIT_REACHED', metric: 'profiles', limit: 2 },
     });
@@ -135,6 +134,21 @@ describe('Entitlements', () => {
       periodStart: WEEK_LATER,
       value: 1,
     });
+  });
+
+  it('does not count the uses of a day for a month when the plan changes', async () => {
+    const daily = { ...limits, parses: { limit: 2, days: 1 } };
+    jest.spyOn(service, 'limitsOf').mockResolvedValue(daily);
+    await spend();
+    await spend();
+    await expect(spend()).rejects.toThrow();
+
+    jest.spyOn(service, 'limitsOf').mockResolvedValue(limits);
+    await expect(service.allowance(ACCOUNT, 'parses')).resolves.toMatchObject({
+      remaining: 2,
+    });
+    await spend();
+    expect(usageCounter.row()).toMatchObject({ value: 1, days: 7 });
   });
 
   it('counts the uses under the limits id, under its own lock', async () => {

@@ -34,6 +34,7 @@ describe('resume import HTTP API', () => {
   const profileData = { count: jest.fn() };
   const prisma = {
     profileData,
+    accountPlans: { findUnique: () => Promise.resolve(null) },
     usageCounter: { findUnique: () => Promise.resolve(null) },
   };
   const extractor = { enabled: true };

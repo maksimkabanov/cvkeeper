@@ -6,7 +6,9 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
+import type { AccountPlansOrder } from '@repo/common-auth';
 import { EntitlementsModule } from '../src/entitlements/entitlements.module';
+import { Entitlements } from '../src/entitlements/entitlements.service';
 import { FREE_PLAN } from '../src/entitlements/plans';
 import { PrismaModule } from '../src/prisma.module';
 import { PrismaService } from '../src/prisma.service';
@@ -33,11 +35,12 @@ describe('records of a user (e2e)', () => {
   let prisma: PrismaService;
   let profiles: ProfileDataService;
   let users: UsersService;
+  let entitlements: Entitlements;
   let links: ResumeLinksService;
   let shared: SharedResumesService;
 
   const addProfile = (owner = userId) =>
-    profiles.create(owner, { title: 'CV', content: {} });
+    profiles.create(accountOf(owner), { title: 'CV', content: {} });
 
   const addLink = async (owner = userId) => {
     const { id } = await addProfile(owner);
@@ -70,6 +73,7 @@ describe('records of a user (e2e)', () => {
     prisma = moduleRef.get(PrismaService);
     profiles = moduleRef.get(ProfileDataService);
     users = moduleRef.get(UsersService);
+    entitlements = moduleRef.get(Entitlements);
     links = moduleRef.get(ResumeLinksService);
     shared = moduleRef.get(SharedResumesService);
   });
@@ -87,6 +91,7 @@ describe('records of a user (e2e)', () => {
     await prisma.job.deleteMany({ where: { createdById } });
     await prisma.userPreferences.deleteMany({ where: { userId: createdById } });
     await prisma.usageCounter.deleteMany({ where: { userId: createdById } });
+    await prisma.accountPlans.deleteMany({ where: { limitsId: createdById } });
     await prisma.user.deleteMany({ where: { id: createdById } });
     await close();
   });
@@ -344,6 +349,29 @@ describe('records of a user (e2e)', () => {
         items: [],
       });
       await expect(links.remove(id, userId)).resolves.toBeUndefined();
+    });
+  });
+
+  describe('plans', () => {
+    it('allow more until their end, and delete nothing then', async () => {
+      const plans = [{ plan: 'PLUS', endsAt: null }];
+      const ended = [{ plan: 'PLUS', endsAt: new Date().toISOString() }];
+      const tell = (order: Pick<AccountPlansOrder, 'plans' | 'version'>) =>
+        entitlements.setPlans({ limitsId: userId, ...order });
+
+      for (let i = 0; i < FREE_PLAN.profiles; i++) await addProfile();
+      await expect(addProfile()).rejects.toThrow('profiles');
+      // The order of auth, sent by two containers at once
+      await Promise.all([1, 2].map(() => tell({ plans, version: 2 })));
+      await tell({ plans: [], version: 1 });
+      await addProfile();
+
+      await tell({ plans: ended, version: 3 });
+      await expect(addProfile()).rejects.toThrow('profiles');
+      const where = { createdById: userId };
+      await expect(prisma.profileData.count({ where })).resolves.toBe(
+        FREE_PLAN.profiles + 1,
+      );
     });
   });
 
