@@ -15,17 +15,16 @@ This file holds the order and what applies to every item. The details of an item
 
 ### Next
 
-The first days after the post on LinkedIn (2026-12-22) belong to people: answer feedback, fix what breaks, write down
-the numbers of item 20 every day. Then, in this order:
+The first days after the post on LinkedIn (2026-12-22) belong to people: answer feedback, fix what breaks, look at
+the steps of new users on the admin pages. Then, in this order:
 
 | Item | Why here |
 | ---- | -------- |
-| [20. Product analytics](roadmap/20-product-analytics.md) | Without it nobody knows how many visitors leave before the sign-up |
 | [30. Trying it without an account](roadmap/30-trying-it-without-an-account.md) | If many visit and few sign up |
 | [15. Monitoring](roadmap/15-monitoring.md) | Readable errors of the workplace, errors of `web` |
 | [27. Tailoring to a vacancy](roadmap/27-tailoring-to-a-vacancy.md) | The next large feature, and what the paid plan promises |
 
-The numbers may change the order:
+The steps of new users (admin pages) may change the order:
 
 | What we see | What comes first |
 | ----------- | ---------------- |

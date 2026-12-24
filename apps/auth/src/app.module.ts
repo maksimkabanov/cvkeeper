@@ -5,6 +5,7 @@ import { AccountService } from './account/account.service';
 import { AdminController } from './admin/admin.controller';
 import { AdminGuard } from './admin/admin.guard';
 import { AdminService } from './admin/admin.service';
+import { StepsService } from './admin/steps/steps.service';
 import { AuthController } from './app.controller';
 import { CaptchaService } from './captcha/captcha.service';
 import { CleanupService } from './cleanup/cleanup.service';
@@ -41,6 +42,7 @@ import { TokenService } from './tokens/token.service';
     AccountDeliveryService,
     AdminGuard,
     AdminService,
+    StepsService,
     InternalApiService,
     AccountPlansService,
     PlansDeliveryService,

@@ -136,6 +136,11 @@ exports.Prisma.UserScalarFieldEnum = {
   updatedAt: 'updatedAt'
 };
 
+exports.Prisma.UnconfirmedAccountsScalarFieldEnum = {
+  day: 'day',
+  count: 'count'
+};
+
 exports.Prisma.RefreshTokenScalarFieldEnum = {
   id: 'id',
   tokenHash: 'tokenHash',
@@ -262,6 +267,7 @@ exports.FeedbackType = exports.$Enums.FeedbackType = {
 
 exports.Prisma.ModelName = {
   User: 'User',
+  UnconfirmedAccounts: 'UnconfirmedAccounts',
   RefreshToken: 'RefreshToken',
   EmailCode: 'EmailCode',
   AccountDeletion: 'AccountDeletion',

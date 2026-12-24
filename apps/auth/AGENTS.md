@@ -29,7 +29,7 @@ per concern, in a folder of its own. Limits and lifetimes are constants next to 
   a check before the transaction misses a parallel change. After a change pass `createSession` the row it returned.
   Tested in `test/session-end.e2e-spec.ts`.
 - A token for one purpose between services carries an `aud` claim (`ACCOUNT_DELETION_AUDIENCE`, `LIMITS_RESET_AUDIENCE`,
-  `SHARING_BLOCK_AUDIENCE`, `ACCOUNT_PLANS_AUDIENCE` in `@repo/common-auth`); access tokens have none, and `CommonJwtStrategy` rejects a token that
+  `SHARING_BLOCK_AUDIENCE`, `ACCOUNT_PLANS_AUDIENCE`, `PRODUCT_STEPS_AUDIENCE` in `@repo/common-auth`); access tokens have none, and `CommonJwtStrategy` rejects a token that
   has one.
 - "Remember me" is stored with the refresh token and carried over whenever a session is renewed.
 
@@ -82,6 +82,10 @@ A new such service needs all of this, and a line in "How the services talk" of `
 - Blocking an account from sharing resumes is enforced by `api`; `User.sharingBlockedAt` here is what the admin sees, written
   only after `api` confirmed. A new account of the same email inherits it with the `limitsId`.
 - `auth` calls `api` only through `InternalApiService`, with a token for one purpose.
+- `src/admin/steps` counts how far people get: the accounts made in a day or week and how many of them took each step since. It
+  records nothing about a person for it, and `api` answers with totals alone. What the databases do not keep is not seen, such as a
+  deleted profile or a return after which nothing was changed and the session has ended: say so on the page. Unconfirmed accounts are
+  deleted after a week, so the cleanup keeps their number (`UnconfirmedAccounts`).
 
 ## Plans
 

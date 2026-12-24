@@ -1,6 +1,35 @@
 {
   "admin": {
     "menu": "Admin",
+    "steps": {
+      "title": "Steps of new users",
+      "visitsNote": "Visits are not people: whoever comes twice counts twice. Days are in UTC, and “—” means not counted or too early to tell.",
+      "accountsNote": "From the accounts on, a row follows those made in that period, with their share. Only what is still stored counts: a deleted profile does not, and the returns of older rows can go down, as ended sessions are deleted.",
+      "byWeek": "By week",
+      "byDay": "By day",
+      "period": "Period",
+      "day": "Day",
+      "weekFrom": "Week from",
+      "loadFailed": "Could not load the numbers",
+      "columns": {
+        "visits": "Visits",
+        "signUpForms": "Sign-up form opened",
+        "accounts": "Accounts",
+        "confirmed": "Email confirmed",
+        "profiles": "Has a profile",
+        "imports": "Imported a PDF",
+        "prints": "Made a PDF",
+        "returned": "Back after a week"
+      },
+      "sourcesTitle": "Where visits came from",
+      "noVisits": "No visits counted yet.",
+      "sources": {
+        "direct": "Unknown (direct)",
+        "otherSearch": "Other search engines",
+        "ai": "AI assistants",
+        "other": "Other sites"
+      }
+    },
     "users": {
       "title": "Accounts",
       "total": "{count} accounts in all",

@@ -12,6 +12,10 @@ import {
 } from "./account-plans.strategy";
 import { LimitsResetGuard, LimitsResetStrategy } from "./limits-reset.strategy";
 import {
+  ProductStepsGuard,
+  ProductStepsStrategy,
+} from "./product-steps.strategy";
+import {
   SharingBlockGuard,
   SharingBlockStrategy,
 } from "./sharing-block.strategy";
@@ -29,6 +33,8 @@ import {
     AccountDeletionGuard,
     LimitsResetStrategy,
     LimitsResetGuard,
+    ProductStepsStrategy,
+    ProductStepsGuard,
     SharingBlockStrategy,
     SharingBlockGuard,
     AccountPlansStrategy,
@@ -39,6 +45,7 @@ import {
     CommonJwtAuthGuard,
     AccountDeletionGuard,
     LimitsResetGuard,
+    ProductStepsGuard,
     SharingBlockGuard,
     AccountPlansGuard,
   ],

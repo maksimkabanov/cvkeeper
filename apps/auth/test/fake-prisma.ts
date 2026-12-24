@@ -44,13 +44,15 @@ function matches(row: Row, where: Record<string, unknown>): boolean {
       return value instanceof Date && value.getTime() === condition.getTime();
     }
     if (typeof condition === 'object') {
-      const { gt, lt } = condition as {
+      const { gt, gte, lt } = condition as {
         gt?: Date | number;
+        gte?: Date | number;
         lt?: Date | number;
       };
       // As in SQL, an empty column is neither greater nor less
       if (value === null || value === undefined) return false;
       if (gt !== undefined && !((value as Date | number) > gt)) return false;
+      if (gte !== undefined && !((value as Date | number) >= gte)) return false;
       if (lt !== undefined && !((value as Date | number) < lt)) return false;
       return true;
     }
@@ -77,7 +79,10 @@ function table(
     // As in SQL, empty values never clash
     unique.every((key) => data[key] !== undefined && data[key] !== null) &&
     rows.some(
-      (row) => row !== self && unique.every((key) => row[key] === data[key]),
+      (row) =>
+        row !== self &&
+        // `matches` also knows that two dates of one time are equal
+        matches(row, Object.fromEntries(unique.map((key) => [key, data[key]]))),
     )
       ? new Prisma.PrismaClientKnownRequestError('Unique constraint failed', {
           code: 'P2002',
@@ -230,6 +235,10 @@ export function createFakePrisma() {
       createdAt: now(),
       ...data,
     })),
+    unconfirmedAccounts: table(
+      (data) => ({ id: id('day'), count: 0, ...data }),
+      ['day'],
+    ),
     accountDeletion: table(
       (data) => ({
         id: id('deletion'),
