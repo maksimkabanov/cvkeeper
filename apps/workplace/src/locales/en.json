@@ -745,7 +745,42 @@
     "sharedLimits": "Everyone who works on the company's profiles shares these limits.",
     "noPlans": "These are the limits of your company, and individual plans do not raise them. If you need more, write to us with the feedback button.",
     "deleteDescription": "Deletes your account and the whole company with all its profiles and resumes. Download what you want to keep first: this cannot be undone.",
-    "deleteWarning": "Your account, the company and all its profiles and resumes will be deleted for good. They cannot be restored."
+    "deleteWarning": "Your account, the company and all its profiles and resumes will be deleted for good. They cannot be restored.",
+    "brand": {
+      "title": "Logo and contacts",
+      "text": "They stand above the anonymous resumes of your company, on paper and behind links.",
+      "logo": "Logo",
+      "upload": "Upload a logo",
+      "replace": "Replace",
+      "remove": "Remove",
+      "logoFailed": "This picture cannot be used. Try a PNG, JPEG or SVG file.",
+      "website": "Website",
+      "email": "Email",
+      "phone": "Phone",
+      "save": "Save",
+      "saved": "Saved.",
+      "saveFailed": "Could not save. Check the website and the email and try again.",
+      "loadFailed": "Could not load the logo and contacts"
+    },
+    "anonymous": {
+      "switch": "Do not name the person",
+      "hint": "Leaves out the name, photo, contacts, links, publications and references. Your company stands above the resume.",
+      "alias": "Instead of the name",
+      "aliasHint": "A code, for example DEV-14. Leave it empty for the initials.",
+      "checkTitle": "Check the pages before you send them",
+      "checkText": "Names inside texts are found only when written exactly as in their own fields. Look for other spellings, products and skills that give away the person or a client.",
+      "failed": "Could not hide the names"
+    },
+    "names": {
+      "title": "Companies in this resume",
+      "hint": "What clients read instead of the name. It is saved at once for all anonymous resumes of your company, also those behind links.",
+      "leftOut": "Left out",
+      "another": "Replace another word",
+      "word": "Word or name",
+      "shownAs": "What to show instead",
+      "add": "Add",
+      "failed": "Could not save the name. Please try again."
+    }
   },
   "print": {
     "changeLook": "Change the look",
@@ -800,7 +835,8 @@
       "label": "Who can open it",
       "ANYONE": {
         "label": "Anyone with the link",
-        "hint": "No account needed. Messengers show the name, job title and photo in the link preview"
+        "hint": "No account needed. Messengers show the name, job title and photo in the link preview",
+        "anonymousHint": "No account needed. Messengers show the code or the initials and the job title in the link preview"
       },
       "SIGNED_IN": {
         "label": "Signed-in users only",
