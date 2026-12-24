@@ -8,8 +8,9 @@ import { OpenLinks } from './open-links';
 import { PageTickets } from './page-tickets';
 import { ResumeLinksController } from './resume-links.controller';
 import { ResumeLinksService } from './resume-links.service';
-import { SharedPages } from './shared-pages';
+import { SharedCards, SharedPages } from './shared-pages';
 import { SharedPdfsService } from './shared-pdfs.service';
+import { SharedPreviewsService } from './shared-previews.service';
 import { SharedPrintQueue } from './shared-print-queue';
 import { SharedPrintWorker } from './shared-print-worker';
 import { SharedResumesController } from './shared-resumes.controller';
@@ -35,6 +36,8 @@ export const PAGES_PER_MINUTE = 300;
     ResumeLinksService,
     SharedResumesService,
     SharedPages,
+    SharedCards,
+    SharedPreviewsService,
     PageQueue,
     PageTickets,
     OpenLinks,

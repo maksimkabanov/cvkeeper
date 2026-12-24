@@ -54,9 +54,14 @@ This version has breaking changes — APIs, conventions, and file structure may 
 
 ## Shared resumes
 
-- `/r/<code>` shows a resume shared by a link. `proxy.ts` answers every such address with the one page `app/[locale]/r`,
-  built ahead, so that opening links costs the server nothing and unknown codes fill no cache.
-- The browser asks `api` for the resume (`components/shared-resume.tsx`), never the server of `web`: `api` limits readers
+- `/r/<code>` shows a resume shared by a link. `proxy.ts` answers every such address with the one page `app/[locale]/r`
+  and hands it the code in a header, so unknown codes fill no cache.
+- The link preview is all that differs between links (`lib/shared-preview.ts`): the server asks `api` for it at
+  `API_INTERNAL_URL`, passes on the reader's IP address and never their cookies, and waits 2 seconds at most. Any failure,
+  and a resume for signed-in users, gives the general preview. `api` decides what a preview may say.
+- `htmlLimitedBots` puts the tags into the head for everyone, as not every messenger is on the list of Next.js. The
+  pictures are under `/api/`, so `robots.ts` allows them.
+- The browser itself asks `api` for the resume (`components/shared-resume.tsx`), never the server of `web`: `api` limits readers
   by IP address and would take all of them for one.
 - While the service is busy the reader waits: `openSharedResume` of `@repo/api-client/shared-resume` asks again with the
   ticket of the tab and says what to show (`wait-notice`). Any other wait shows the same (Waiting for a turn
@@ -65,8 +70,8 @@ This version has breaking changes — APIs, conventions, and file structure may 
 - The document is a stranger's: it stays in an iframe without `allow-same-origin`, and only its height is taken from it.
 - "Sign in" of a resume for signed-in users leads to `/workplace/login#/r/<code>`, and the workplace back to it. The address
   stays after `#`, which no server sees: whoever has it can open the resume.
-- The page is `noindex` by a header, not by `robots.txt`: a crawler kept out would never see it. It says nowhere outside
-  the iframe whose resume it is, nor in its link preview.
+- The page is `noindex` by a header, not by `robots.txt`: a crawler kept out would never see it. Only its title and
+  link preview say outside the iframe whose resume it is, and only when anyone may open it.
 
 ## Icon and link previews
 

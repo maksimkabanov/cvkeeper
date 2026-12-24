@@ -525,7 +525,7 @@
         "title": "Resumes you share by a link",
         "paragraphs": [
           "When you share a resume by a link, we store who may open it and what you chose to hide. Readers see the profile as you last saved it. Everyone who has the link can read the resume without an account, or only signed-in users if you choose so. Your phone number and references are hidden unless you decide to show them.",
-          "The link works until you close it or delete the profile or your account. It then stops working at once, but we cannot take back what a reader has already saved. The page made from the profile may stay in the memory of our server for up to five more minutes, where no reader can open it. We ask search engines not to list shared resumes."
+          "The link works until you close it or delete the profile or your account. It then stops working at once, but we cannot take back what a reader has already saved. The page made from the profile may stay in the memory of our server for up to five more minutes, where no reader can open it. If anyone may open the link, a messenger or social network where it is sent shows a preview: the name, job title, start of the summary, skills, location and, unless hidden, the photo. That service may keep its copy after the link is closed. We ask search engines not to list shared resumes."
         ],
         "items": []
       },

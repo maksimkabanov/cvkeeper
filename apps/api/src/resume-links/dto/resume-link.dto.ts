@@ -179,6 +179,26 @@ export class SharedResumeDto {
   waitSeconds?: number;
 }
 
+/** What the preview of a link says of the resume, in short. */
+export class SharedResumePreviewDto {
+  @ApiProperty({ description: 'Name of the person; may be empty' })
+  name: string;
+
+  @ApiProperty({ description: 'What they do; may be empty' })
+  label: string;
+
+  @ApiProperty({
+    description: 'Start of the summary, else the skills; may be empty',
+  })
+  about: string;
+
+  @ApiProperty({
+    description:
+      'Address of the picture on this site; it changes with the resume',
+  })
+  card: string;
+}
+
 /** The PDF of a shared resume can be downloaded, or how long it still takes. */
 export class SharedPdfDto {
   @ApiProperty()

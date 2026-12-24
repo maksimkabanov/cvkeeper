@@ -3,7 +3,7 @@
 Repository-wide rules are in the root `AGENTS.md`.
 
 - Nginx routes `/api/auth/*` to the `auth` service, `/api/render/*` to `renderer` (except
-  `/api/render/pdf` and `/api/render/shared`, which get a 404: only `api` calls them), `/api/*` to the `api` service,
+  `/api/render/pdf`, `/api/render/shared` and `/api/render/card`, which get a 404: only `api` calls them), `/api/*` to the `api` service,
   `/workplace/*` and `/<locale>/workplace/*` to `workplace` and the rest to `web`. The Docker stack's gateway
   (`apps/gateway/nginx.conf`) reaches them by compose service name, always through a variable in `proxy_pass` (`set $web_upstream http://web:3000;`) with Docker's `resolver 127.0.0.11`, so a recreated container's new IP is picked up without restarting the gateway; `nginx.dev.conf` by `127.0.0.1` ports. Its `client_max_body_size` (1 MB) must match `REQUEST_BODY_LIMIT` of `api` and `renderer` (`/api/resume-import` has its own, larger one), and it must pass `X-Forwarded-For` (`proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for`), which the rate limits of `auth` rely on.
 - The Docker stack's gateway adds the security headers (HSTS, `nosniff`, `frame-ancestors 'self'`) to every answer. An

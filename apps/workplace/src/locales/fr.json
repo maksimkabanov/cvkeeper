@@ -714,7 +714,7 @@
       "label": "Qui peut l’ouvrir",
       "ANYONE": {
         "label": "Toute personne qui a le lien",
-        "hint": "Sans compte"
+        "hint": "Sans compte. Les messageries affichent le nom, le poste et la photo dans l’aperçu du lien"
       },
       "SIGNED_IN": {
         "label": "Utilisateurs connectés uniquement",

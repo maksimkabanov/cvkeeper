@@ -109,6 +109,9 @@ services:
     build:
       context: .
       dockerfile: ./apps/web/Dockerfile
+    environment:
+      # Tells the previews of shared links who a resume is about
+      - API_INTERNAL_URL=http://api:3002
     networks:
       - app-network
 

@@ -711,6 +711,91 @@
         ]
       }
     },
+    "/api/shared-resumes/{code}/preview": {
+      "get": {
+        "description": "For messengers and social networks, so only of a resume open to anyone, whoever asks.",
+        "operationId": "SharedResumesController_preview",
+        "parameters": [
+          {
+            "name": "code",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharedResumePreviewDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Open to signed-in users only"
+          },
+          "404": {
+            "description": "No such link, or it is closed"
+          },
+          "429": {
+            "description": "Too many requests from this IP"
+          }
+        },
+        "summary": "What the preview of the link says of the resume",
+        "tags": [
+          "shared-resumes"
+        ]
+      }
+    },
+    "/api/shared-resumes/{code}/card.jpg": {
+      "get": {
+        "operationId": "SharedResumesController_card",
+        "parameters": [
+          {
+            "name": "code",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A JPEG of 1200x630",
+            "content": {
+              "image/jpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Open to signed-in users only"
+          },
+          "404": {
+            "description": "No such link, or it is closed"
+          },
+          "429": {
+            "description": "Too many requests from this IP"
+          },
+          "503": {
+            "description": "The picture cannot be made now"
+          }
+        },
+        "summary": "The picture of the preview of the link",
+        "tags": [
+          "shared-resumes"
+        ]
+      }
+    },
     "/api/shared-resumes/{code}/pdf": {
       "post": {
         "description": "Answers within 5 seconds: the PDF can be downloaded, or the time left. A resume that did not change is printed once for all readers.",
@@ -2835,6 +2920,33 @@
             "description": "The page is not made yet: about how many seconds are left. Ask again at once with the same ticket; the place is lost 15 seconds later"
           }
         }
+      },
+      "SharedResumePreviewDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Name of the person; may be empty"
+          },
+          "label": {
+            "type": "string",
+            "description": "What they do; may be empty"
+          },
+          "about": {
+            "type": "string",
+            "description": "Start of the summary, else the skills; may be empty"
+          },
+          "card": {
+            "type": "string",
+            "description": "Address of the picture on this site; it changes with the resume"
+          }
+        },
+        "required": [
+          "name",
+          "label",
+          "about",
+          "card"
+        ]
       },
       "SharedPdfDto": {
         "type": "object",
