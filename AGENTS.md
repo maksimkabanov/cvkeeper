@@ -75,13 +75,13 @@ This repository (`cvkeeper`) is a Turborepo monorepo managed with `pnpm`.
   else (a file of another app, an environment variable) must name it in `inputs` or `env` of `turbo.json`, or it will
   answer with an old result.
 - The e2e tests of `api` and `auth` go through Turbo in CI too (`test:e2e`).
-- `browser-tests` are skipped when they already passed in the same pull request with the same code, whatever its comments
-  in TypeScript, documents and unit tests say. `apps/e2e/fingerprint.mjs` lists the files that have no effect on them;
+- `browser-tests` are skipped when they already passed in the same pull request or on `main` with the same code, whatever
+  its comments in TypeScript, documents and unit tests say. `apps/e2e/fingerprint.mjs` lists the files that have no effect on them;
   add one only if neither the images nor the tests use it. "Re-run all jobs" on GitHub runs them anyway.
 - Merging requires `build-and-test` and `browser-tests`, also for an auto-merge, so neither job may be skipped as a whole
   by a filter on paths: a required check that never starts blocks the pull request.
-- Merging also requires a branch that is up to date with `main`. `update-next-pr.yml` merges `main` into the pull requests
-  with auto-merge, one at a time: before pushing to an open one again, `git pull --rebase`, and never force the push over it.
+- Merging does not require a branch that is up to date with `main`: `CLAUDE.md` (Git workflow) says when to update it
+  first. Both jobs run on `main` again, and no image is built until they pass.
 
 ### Languages
 
