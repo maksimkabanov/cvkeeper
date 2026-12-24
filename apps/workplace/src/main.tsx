@@ -3,26 +3,21 @@ import ReactDOM from "react-dom/client";
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import { ModalsProvider } from "@mantine/modals";
 import { Notifications } from "@mantine/notifications";
-import { I18nProvider } from "@repo/i18n";
+import { I18nProvider, type Dictionary } from "@repo/i18n";
 import { installRefreshOnUnauthorized } from "@repo/api-client/refresh-on-unauthorized";
 import App from "./App";
 import { ThemedApp } from "./components/themed-app";
 import { installErrorReports, rootErrorOptions } from "./features/error-reports/install-error-reports";
 import { CLOSES_ITSELF } from "./features/windows/window-stack";
+import { reportError } from "./features/error-reports/report-error";
+import { loadDictionary } from "./locales/load-dictionary";
 import { ErrorPage } from "./pages/error";
-import { applyLanguage, chooseLanguage, openInterface } from "./language";
+import { StartFailedPage } from "./pages/start-failed";
+import { applyLanguage, languageShown, openInterface } from "./language";
 import "./index.css";
-
-import ru from "./locales/ru.json";
-import en from "./locales/en.json";
-import es from "./locales/es.json";
-import fr from "./locales/fr.json";
-import pt from "./locales/pt.json";
 
 /** Windows of `modals` have an Escape of their own: the ones under them must stay. */
 const QUESTIONS = { closeOnEscape: true, [CLOSES_ITSELF]: true };
-
-const resources = { ru, en, es, fr, pt };
 
 // Errors nobody caught go to the API, which passes them on to Sentry.
 installErrorReports();
@@ -40,9 +35,14 @@ const router = createBrowserRouter([{ path: "*", element: <App />, errorElement:
   future: { v7_relativeSplatPath: true },
 });
 
-ReactDOM.createRoot(document.getElementById("root")!, rootErrorOptions).render(
+const app = (dictionary: Dictionary) => (
   <React.StrictMode>
-    <I18nProvider resources={resources} initialLocale={locale} onLocaleChange={chooseLanguage}>
+    <I18nProvider
+      initialLocale={locale}
+      initialDictionary={dictionary}
+      loadDictionary={loadDictionary}
+      onLocaleChange={languageShown}
+    >
       <ThemedApp>
         <ModalsProvider modalProps={QUESTIONS}>
           {/* Above the feedback button, which is in the same corner */}
@@ -51,5 +51,14 @@ ReactDOM.createRoot(document.getElementById("root")!, rootErrorOptions).render(
         </ModalsProvider>
       </ThemedApp>
     </I18nProvider>
-  </React.StrictMode>,
+  </React.StrictMode>
+);
+
+const root = ReactDOM.createRoot(document.getElementById("root")!, rootErrorOptions);
+loadDictionary(locale).then(
+  (dictionary) => root.render(app(dictionary)),
+  (error: unknown) => {
+    reportError(error, "render");
+    root.render(<StartFailedPage locale={locale} />);
+  },
 );
