@@ -115,11 +115,13 @@ claims ("led", "designed") cannot be found by code: the card shows the evidence 
 
 ## Steps
 
-`api` (`apps/api/src/tailoring`) and the page (`apps/workplace/src/features/tailoring`) are done. `isReleased` of
-`tailoring.module.ts` keeps both switched off in production, and nobody is led to the page.
+`api` (`apps/api/src/tailoring`) and the page (`apps/workplace/src/features/tailoring`) are done. Both are
+off unless `api` has `TAILORING_ENABLED=true` and a key of the model: the page asks `api`. It is not set in production, so
+nobody is led to the page there.
 
-1. The page is tried on staging with the real model. Staging runs the images of production, where `isReleased` is false
-   (`NODE_ENV`), so it needs an environment variable instead, on in staging only.
-2. The release: the privacy policy names this use of the model, in all languages, and the same PR removes `isReleased`.
+1. The page is tried on staging with the real model: `deploy/docker-compose.staging.yml` turns it on, and the `.env` there
+   needs an `ANTHROPIC_API_KEY` of its own (`deploy/README.md`, Staging).
+2. The release: the privacy policy names this use of the model, in all languages, and once it is published,
+   `TAILORING_ENABLED=true` goes into the `.env` of production. The variable is removed later.
 3. The limit of AI actions opens the plans, as the limit of files does: `auth` needs a source of its own for it.
 4. Later, by what people do: reordering bullets and sections, a cover letter, a vacancy kept as a record.

@@ -82,6 +82,8 @@ services:
       - RENDERER_KEY=${RENDERER_KEY:?RENDERER_KEY is required}
       # Optional: the Claude API key that reads resume files; off while it is empty
       - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+      # Optional: "true" turns on tailoring to a vacancy, which needs the key too.
+      - TAILORING_ENABLED=${TAILORING_ENABLED:-}
     depends_on:
       postgres:
         condition: service_healthy
