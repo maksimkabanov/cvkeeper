@@ -172,8 +172,7 @@ services:
       - RENDERER_KEY=${RENDERER_KEY:?RENDERER_KEY is required}
       # Optional: the Claude API key that reads resume files; off while it is empty
       - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
-      # Optional: "true" turns on tailoring to a vacancy, which needs the key too. Off in production
-      # until the privacy policy names it (item 27 of docs/roadmap.md)
+      # Optional: "true" turns on tailoring to a vacancy, which needs the key too.
       - TAILORING_ENABLED=${TAILORING_ENABLED:-}
       # Optional: where unexpected errors are reported (README.md, Error reports)
       - SENTRY_DSN=${SENTRY_DSN:-}

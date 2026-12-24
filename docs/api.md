@@ -35,7 +35,7 @@ The rules behind [`apps/api`](../apps/api/README.md), one by one.
 - **Tailoring to a vacancy.** The text of a vacancy and a profile without its contacts go to a Claude model through the same
   kind of queue, and the answer is a list of edits. `api` drops an edit that points to a field that may not change or
   states a number or a technology the profile lacks; the user decides on the rest. Three in 30 days per user, a
-  failed one is given back. Not released yet: there is no page for it.
+  failed one is given back. It is off unless `TAILORING_ENABLED=true`.
 - **Lists.** Paged by a cursor on `(updatedAt, id)` with a matching index. Summary fields are read out of the JSONB
   document in SQL; the document and the photo stay in the database.
 - **Preferences.** How the user arranges the list of profiles and printed last, the language and whether to ask before
