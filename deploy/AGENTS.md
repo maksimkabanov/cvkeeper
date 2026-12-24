@@ -34,6 +34,9 @@ These rules cover the Dockerfiles, the compose files in the root and `deploy/`.
   `/workplace/`, `/api/health` of `api` (503 when its database does not answer) and `/api/auth/health`,
   `/api/render/health`. These routes answer with `Cache-Control: no-store` and no data. A new service gets such a route
   and a monitor; keep the container healthchecks off the database, so a database outage does not stop deploys.
+- `api` warns about a short disk through Sentry (`apps/api/src/health/disk-space.ts`), and the deployer keeps unused images
+  for a shorter time before that: keep `DEPLOY_DISK_SHORT_AT` below the level of the warning. Whatever is new and grows on
+  the disk needs a clean-up of its own.
 - `workplace` is the static Vite build served by nginx on 8080 (`apps/workplace/nginx.conf`), which answers every app
   route with the index page of its language. `web` runs `next start` on 3000.
 - `docker-compose.yml` (project `cvkeeper-stack`, with Mailpit) and `docker-compose.prod.yml` (project `cvkeeper`, real

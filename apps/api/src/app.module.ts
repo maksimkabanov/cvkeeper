@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { CommonAuthModule } from '@repo/common-auth';
 import { AppController } from './app.controller';
 import { ClientErrorsModule } from './client-errors/client-errors.module';
+import { DiskSpaceWatch } from './health/disk-space';
 import { HealthController } from './health/health.controller';
 import { PrismaModule } from './prisma.module';
 import { PreferencesModule } from './preferences/preferences.module';
@@ -28,5 +29,6 @@ import { UsersModule } from './users/users.module';
     SiteCountsModule,
   ],
   controllers: [AppController, HealthController],
+  providers: [DiskSpaceWatch],
 })
 export class AppModule {}

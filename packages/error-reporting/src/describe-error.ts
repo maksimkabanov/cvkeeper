@@ -39,6 +39,7 @@ const SAFE_MESSAGES = [
   /^Too many documents are being printed, try again shortly$/,
   /^The operation was aborted due to timeout$/,
   /^Gave up prints nobody finished$/,
+  /^Less than \d{1,2}% of the disk is free$/,
   /^Chromium (exited|does not answer)$/,
   // The same mistakes as Firefox and Safari word them
   /^[\w$.]{1,80} is (undefined|null)$/,

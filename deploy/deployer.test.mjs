@@ -32,6 +32,7 @@ const script = fileURLToPath(new URL("./deployer.sh", import.meta.url));
 // (part of the configuration of `web`) gets before that round.
 const STAND_INS = {
   apk: "exit 0",
+  df: `printf 'Filesystem 1024-blocks Used Available Capacity Mounted on\\noverlay 100 0 0 %s%% /\\n' "$(cat "$ROOT/disk-used")"`,
   git: `for last; do :; done
 case "$*" in
   *"fetch "*) echo "$last" >> "$ROOT/branches" ;;
@@ -65,6 +66,7 @@ case "$*" in
   "compose config --images") echo "web:$tag" ;;
   *"-f - config --images") [ ! -e "$ROOT/invalid-compose" ] || exit 1 ;;
   "compose ps --all --quiet web") ls "$ROOT/containers" ;;
+  "compose pull "*) [ ! -e "$ROOT/pull-fails" ] || exit 1 ;;
   "compose up"*--scale*) echo "hash-$tag$setting id-web:$tag" > "$ROOT/containers/$tag$setting" ;;
   "image inspect"*) echo "id-$last" ;;
   "image prune"*) echo "$*" >> "$ROOT/prunes" ;;
@@ -86,6 +88,7 @@ beforeEach(() => {
     fs.writeFileSync(at("bin", name), `#!/bin/sh\n${body}\n`, { mode: 0o755 });
   }
   running("old");
+  fs.writeFileSync(at("disk-used"), "30");
   fs.writeFileSync(at("head"), "old\n");
   composeFile("");
   envFile("GITHUB_DEPLOY_TOKEN=secret");
@@ -175,6 +178,30 @@ test("removes old images after a deploy that worked, and none but ours", () => {
   assert.equal(all.length, 1);
   assert.match(all[0], /--filter label=org\.opencontainers\.image\.source=https:\/\/github\.com\/owner\/repo /);
   assert.match(all[0], /--filter until=168h$/);
+});
+
+const pruned = () =>
+  fs.existsSync(at("prunes")) ? [...fs.readFileSync(at("prunes"), "utf8").matchAll(/until=(\w+)/g)].map(([, age]) => age) : [];
+
+test("keeps images for a shorter time when the disk is short", () => {
+  fs.writeFileSync(at("disk-used"), "75");
+  const log = deploy("new healthy");
+
+  assert.deepEqual(pruned(), ["24h"]);
+  assert.match(log, /75% of the disk is used/);
+});
+
+test("removes old images once when pulls fail on a full disk, and none while there is space", () => {
+  fs.writeFileSync(at("pull-fails"), "");
+  // The registry is away: the images here are all there is for a rollback
+  fs.writeFileSync(at("disk-used"), "94");
+  deploy("new healthy");
+  assert.deepEqual(pruned(), []);
+
+  fs.writeFileSync(at("disk-used"), "95");
+  deploy("new healthy", "new healthy");
+  assert.deepEqual(pruned(), ["24h"]);
+  assert.deepEqual(containers(), ["sha-old"]);
 });
 
 test("reports nothing when there is nothing to change", () => {

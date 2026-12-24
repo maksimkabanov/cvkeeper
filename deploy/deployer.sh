@@ -31,6 +31,11 @@ drain=${DEPLOY_DRAIN_SECONDS:-10}
 stop_first=${DEPLOY_STOP_FIRST:-postgres backup offsite mail}
 # How long the images of earlier commits are kept after CI built them
 image_age=${DEPLOY_IMAGE_AGE:-168h}
+# The same once this much of the disk is used, in percent: before api warns about it (apps/api/src/health/disk-space.ts)
+disk_short_at=${DEPLOY_DISK_SHORT_AT:-75}
+short_image_age=${DEPLOY_SHORT_IMAGE_AGE:-24h}
+# From here on a pull that fails is taken to fail for want of space
+disk_full_at=${DEPLOY_DISK_FULL_AT:-95}
 
 # Reports to GitHub (deploy/README.md, Deploy status). GitHub being away must never hold up a deploy: a failed call is
 # only logged. The token is read from .env here, so adding it needs no recreated deployer.
@@ -226,13 +231,24 @@ remove_orphans() {
     done
 }
 
+# Whether at least $1 percent of the disk is used. The root of this container is on the disk of Docker, where the images are.
+disk_used() {
+  used=$(df -P / | awk 'NR == 2 { sub("%", "", $5); print $5 }')
+  [ "${used:-0}" -ge "$1" ]
+}
+
 # Removes the images of earlier commits. Each has a tag of its own (sha-<commit>), so to Docker none of them is dangling
 # and they would fill the disk. Only ours, by the label CI gives them, which no container uses, of this stack or another.
-# Those of the last days stay for a quick rollback; an older one is pulled again.
+# Those of the last days stay for a quick rollback, fewer when the disk is short; an older one is pulled again.
 remove_old_images() {
+  age=$image_age
+  if disk_used "$disk_short_at"; then
+    age=$short_image_age
+    log "${used}% of the disk is used, keeping unused images for $age only"
+  fi
   docker image prune -f >/dev/null
   docker image prune -af --filter "label=org.opencontainers.image.source=https://github.com/$(repository)" \
-    --filter "until=$image_age" >/dev/null || log "could not remove old images"
+    --filter "until=$age" >/dev/null || log "could not remove old images"
 }
 
 # Whether .env pins the images to a tag (a rollback, see deploy/README.md)
@@ -322,6 +338,8 @@ failed=""
 # Rounds to wait before a failed version is tried again
 retry_rounds=${DEPLOY_RETRY_ROUNDS:-10}
 skipped=0
+# Whether images were removed because a pull failed on a full disk
+made_room=""
 
 while true; do
   read_settings
@@ -350,6 +368,7 @@ while true; do
   services=$(docker compose config --services | grep -vx deployer)
   # shellcheck disable=SC2086
   if docker compose pull --quiet $services; then
+    made_room=""
     images=$(docker compose config --images | sort -u)
     # shellcheck disable=SC2086
     current="$(git -C .. rev-parse HEAD) $(docker image inspect --format '{{.Id}}' $images | tr '\n' ' ')"
@@ -384,6 +403,11 @@ while true; do
     fi
   else
     log "image pull failed, retrying next round"
+    # A full disk would stop every later pull too. Once until a pull works, as this also removes what this one has got.
+    if [ -z "$made_room" ] && disk_used "$disk_full_at"; then
+      made_room=yes
+      remove_old_images
+    fi
   fi
 
   sleep "$interval"
