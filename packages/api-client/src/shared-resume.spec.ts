@@ -1,6 +1,7 @@
 import axios, { AxiosError, AxiosHeaders } from 'axios';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { openSharedResume, sharedPdfAddress } from './shared-resume';
+import { ASK_AHEAD_SCRIPT } from './shared-resume-ahead';
 
 const refusal = (status: number, data?: unknown, headers = {}) =>
   new AxiosError('refused', undefined, undefined, undefined, {
@@ -94,6 +95,60 @@ describe('openSharedResume', () => {
     await expect(opened).resolves.toEqual({ error });
     expect(get).toHaveBeenCalledTimes(requests);
     expect(stored.size).toBe(0);
+  });
+
+  describe('after the script of the page has asked', () => {
+    const fetched = vi.fn();
+    const runScript = () => {
+      vi.stubGlobal('window', globalThis);
+      vi.stubGlobal('location', { pathname: '/r/abc' });
+      vi.stubGlobal('fetch', fetched);
+      // As a browser does: the text alone, without this module
+      new Function(ASK_AHEAD_SCRIPT)();
+    };
+    const askedTicket = () =>
+      new URL(fetched.mock.calls[0]?.[0] as string, 'http://site').searchParams.get('ticket');
+    beforeEach(() => {
+      fetched.mockReset();
+    });
+
+    it('takes its answer and asks no second time', async () => {
+      fetched.mockResolvedValue(Response.json({ html: '<p>' }));
+      runScript();
+      await expect(open()).resolves.toBe('<p>');
+      expect(get).not.toHaveBeenCalled();
+      // The answer is not kept for a retry: the link may be closed by then
+      get.mockResolvedValue({ data: { html: '<b>' } });
+      await expect(open()).resolves.toBe('<b>');
+    });
+
+    it('keeps the place when it has to wait', async () => {
+      stored.set('cvkeeper:turn:abc', JSON.stringify({ ticket: 'mine' }));
+      fetched.mockResolvedValue(Response.json({ waitSeconds: 100 }));
+      get.mockResolvedValue(page);
+      runScript();
+      await expect(open()).resolves.toBe('<p>');
+      expect([askedTicket(), ...tickets()]).toEqual(['mine', 'mine']);
+    });
+
+    it('waits with the ticket of the script on a first visit', async () => {
+      fetched.mockResolvedValue(Response.json({ waitSeconds: 100 }));
+      get.mockResolvedValue(page);
+      runScript();
+      await open();
+      expect(tickets()).toEqual([askedTicket()]);
+    });
+
+    it.each([
+      ['a refusal', () => Promise.resolve(Response.json({}, { status: 401 }))],
+      ['a lost connection', () => Promise.reject(new TypeError('Failed to fetch'))],
+      ['a page of a proxy', () => Promise.resolve(new Response('<html>'))],
+    ])('asks again after %s', async (_what, answer) => {
+      fetched.mockImplementation(answer);
+      get.mockResolvedValue(page);
+      runScript();
+      await expect(open()).resolves.toBe('<p>');
+    });
   });
 
   it('works where nothing can be stored', async () => {

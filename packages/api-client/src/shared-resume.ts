@@ -1,4 +1,5 @@
 import axios, { type AxiosInstance, type AxiosError } from 'axios';
+import { placeKey, type SharedResumeAnswer, takeAhead } from './shared-resume-ahead';
 import { nextNotice, type WaitNotice } from './wait-notice';
 
 /** The api answers a reader who waits within 15 seconds. */
@@ -24,25 +25,36 @@ type Waiting = {
 
 /**
  * Asks for the page of a shared resume until it is there, waiting for a turn
- * when the service is busy. Rejects when the api refuses, or does not answer
+ * when the service is busy. Goes on with the request of `ASK_AHEAD_SCRIPT` when
+ * the page has sent one. Rejects when the api refuses, or does not answer
  * for a while.
  */
 export async function openSharedResume(
   code: string,
   { client, signal, onNotice }: Waiting,
 ): Promise<string> {
-  const key = `cvkeeper:turn:${code}`;
-  const place = storedPlace(key) ?? { ticket: crypto.randomUUID() };
+  const key = placeKey(code);
+  let ahead = takeAhead(code);
+  const place = storedPlace(key) ?? { ticket: ahead?.ticket ?? crypto.randomUUID() };
+  // Whoever leaves gives up the place, also in this request
+  if (ahead) signal.addEventListener('abort', ahead.abort, { once: true });
   store(key, place);
   // After a reload it goes on with what was on the screen
   onNotice(place.notice);
+  const askAgain = async () => {
+    const { data } = await client.get<SharedResumeAnswer>(`/api/shared-resumes/${code}`, {
+      params: { ticket: place.ticket },
+      signal,
+      timeout: ANSWER_TIMEOUT_MS,
+    });
+    return data;
+  };
   try {
     const html = await inTurn<string>(
       async () => {
-        const { data } = await client.get<{ html?: string; waitSeconds?: number }>(
-          `/api/shared-resumes/${code}`,
-          { params: { ticket: place.ticket }, signal, timeout: ANSWER_TIMEOUT_MS },
-        );
+        const first = await ahead?.answer;
+        ahead = undefined;
+        const data = first ?? (await askAgain());
         return data.html === undefined ? { left: data.waitSeconds ?? 0 } : { done: data.html };
       },
       {

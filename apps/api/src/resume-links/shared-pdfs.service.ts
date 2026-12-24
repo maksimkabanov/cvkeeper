@@ -52,7 +52,7 @@ export class SharedPdfsService {
           waitSeconds: await this.queue.secondsLeft(link.page),
         };
       }
-      await new Promise((resolve) => setTimeout(resolve, LOOK_EVERY_MS));
+      await this.worker.untilJobEnds(LOOK_EVERY_MS);
     }
   }
 

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ASK_AHEAD_SCRIPT } from "@repo/api-client/shared-resume-ahead";
 import { ContactText } from "../../../components/contact-text";
 import { Logo } from "../../../components/logo";
 import { SharedResume } from "../../../components/shared-resume";
@@ -28,6 +29,8 @@ export default async function SharedResumePage({ params }: Props) {
 
   return (
     <>
+      {/* Before the rest: the resume is on its way while the code of the page loads */}
+      <script dangerouslySetInnerHTML={{ __html: ASK_AHEAD_SCRIPT }} />
       <SharedResume
         logo={
           <Link

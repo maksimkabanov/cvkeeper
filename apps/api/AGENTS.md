@@ -106,6 +106,8 @@ of emoji. A text that comes another way (a model, the name of a file) goes throu
 - `src/jobs` holds what the queues share: `JobQueue` (retries, leases, giving a use back, clean-up) and `QueueWorker`.
   A new kind of job extends both, gets its own `claim`, and `main.ts` starts its worker, not a module hook, so tests have
   no work in the background. Two containers run the workers at once during a deploy.
+- A request that waits for a job looks it up after `QueueWorker.untilJobEnds`, which ends with the next job of this process
+  or after a pause, as the other container may run the job.
 - On a deploy all workers stop taking jobs first (`onModuleDestroy`) and only then finish the running ones
   (`beforeApplicationShutdown`), as Nest awaits these hooks module by module.
 - Every change of a running job checks `attempts`, which tells its runs apart: without it a late worker overwrites the

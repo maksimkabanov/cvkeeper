@@ -49,7 +49,7 @@ This repository (`cvkeeper`) is a Turborepo monorepo managed with `pnpm`.
   - `@repo/api-client`: Auto-generated API client (`src/generated/**`), plus hand-written `src/refresh-on-unauthorized.ts`
     (exported as `@repo/api-client/refresh-on-unauthorized`): an axios interceptor that, on a 401, calls `/api/auth/refresh`
     once and retries the request. Tabs take turns through a Web Lock, as a refresh token works once. Frontends install it
-    at startup. Also by hand: `src/wait-notice.ts`, what a person who waits for a turn is told, and `src/shared-resume.ts`.
+    at startup. Also by hand: `src/wait-notice.ts`, what a person who waits for a turn is told, `src/shared-resume.ts` and `src/shared-resume-ahead.ts`.
   - `@repo/resume-paginator`: Lays a rendered resume out on A4 pages in the browser (pure algorithm in `paginate.ts`,
     DOM side in `dom-host.ts`), bundled via `tsup` into `dist/browser.global.js`, which `renderer` inlines into its pages.
   - `@repo/i18n`: Internationalization helpers and dictionaries.

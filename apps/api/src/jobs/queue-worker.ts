@@ -19,6 +19,8 @@ export abstract class QueueWorker
 {
   protected readonly logger = new Logger(this.constructor.name);
   private readonly sleeping = new Set<() => void>();
+  /** Requests that wait for the end of a job. */
+  private readonly waiting = new Set<() => void>();
   private loops: Promise<void>[] = [];
   private cleaning?: NodeJS.Timeout;
   private stopping = false;
@@ -54,6 +56,14 @@ export abstract class QueueWorker
   }
 
   /**
+   * Ends when a job of any user is over in this process, after `maxMs` at the
+   * latest: another container may run the job, so look it up in both cases.
+   */
+  untilJobEnds(maxMs: number): Promise<void> {
+    return pause(this.waiting, maxMs);
+  }
+
+  /**
    * On a deploy: takes no more jobs. Does not wait for the running ones, as
    * Nest closes one module after another: the workers of the next modules would
    * take jobs meanwhile, too late to finish them in time.
@@ -78,21 +88,14 @@ export abstract class QueueWorker
         this.logger.error('The queue failed', error);
         reportError(error, { operation: this.operation });
       }
-      if (!worked) await this.sleep();
+      if (worked) for (const tell of [...this.waiting]) tell();
+      else await this.sleep();
     }
   }
 
   private sleep(): Promise<void> {
     if (this.stopping) return Promise.resolve();
-    return new Promise((resolve) => {
-      const wakeUp = () => {
-        clearTimeout(timer);
-        this.sleeping.delete(wakeUp);
-        resolve();
-      };
-      const timer = setTimeout(wakeUp, POLL_MS);
-      this.sleeping.add(wakeUp);
-    });
+    return pause(this.sleeping, POLL_MS);
   }
 
   private async cleanUp(): Promise<void> {
@@ -103,4 +106,17 @@ export abstract class QueueWorker
       reportError(error, { operation: `clean-${this.operation}` });
     }
   }
+}
+
+/** Ends after `ms`, or when somebody calls what it adds to `wakeUps`. */
+function pause(wakeUps: Set<() => void>, ms: number): Promise<void> {
+  return new Promise((resolve) => {
+    const wakeUp = () => {
+      clearTimeout(timer);
+      wakeUps.delete(wakeUp);
+      resolve();
+    };
+    const timer = setTimeout(wakeUp, ms);
+    wakeUps.add(wakeUp);
+  });
 }

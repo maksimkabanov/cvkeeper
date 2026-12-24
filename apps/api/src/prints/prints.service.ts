@@ -72,7 +72,7 @@ export class PrintsService {
       const job = await this.job(userId, id);
       if (isOver(job)) return job;
       if (over) return this.withTime(userId, job);
-      await new Promise((resolve) => setTimeout(resolve, LOOK_EVERY_MS));
+      await this.worker.untilJobEnds(LOOK_EVERY_MS);
     }
   }
 
