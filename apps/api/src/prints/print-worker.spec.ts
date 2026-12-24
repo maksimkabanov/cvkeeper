@@ -40,7 +40,8 @@ describe('PrintWorker', () => {
   });
 
   afterEach(async () => {
-    await worker.onModuleDestroy();
+    worker.onModuleDestroy();
+    await worker.beforeApplicationShutdown();
     log.mockRestore();
   });
 

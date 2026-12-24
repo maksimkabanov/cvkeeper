@@ -19,8 +19,8 @@ export const generateMetadata = ({ params }: Props): Promise<Metadata> =>
   sharedResumeMetadata(params);
 
 /**
- * The page of every link `/r/<code>` (`proxy.ts`): the same for all, built ahead. The browser reads the code from the
- * address and asks `api` for the resume.
+ * The page of every link `/r/<code>` (`proxy.ts`): the same for all but for the link preview in its head. The browser
+ * reads the code from the address and asks `api` for the resume.
  */
 export default async function SharedResumePage({ params }: Props) {
   const locale = await localeOf(params);

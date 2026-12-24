@@ -1,9 +1,16 @@
 import { Injectable, Logger, OnApplicationShutdown } from '@nestjs/common';
 import { reportError } from '@repo/error-reporting';
-import { chromium, type Browser } from 'playwright-core';
+import {
+  chromium,
+  type Browser,
+  type BrowserContext,
+  type BrowserContextOptions,
+} from 'playwright-core';
 
 /** Longest start of Chromium; it usually takes well under a second. */
 const LAUNCH_TIMEOUT_MS = 15_000;
+/** Closing a page takes milliseconds: a Chromium that needs longer hangs. */
+const CLOSE_TIMEOUT_MS = 5_000;
 /**
  * How long a browser that was given up stays open: it may be slow, not hung,
  * and another print may still end in it. Longer than a print may take
@@ -28,6 +35,35 @@ export class PrintBrowser implements OnApplicationShutdown {
   get(): Promise<Browser> {
     this.browser ??= this.launch();
     return this.browser;
+  }
+
+  /**
+   * What `work` makes in a context of its own, or undefined when it takes
+   * longer than `timeoutMs`. Everything that waits for Chromium is under the
+   * timeout: when it hangs, it does not even open a page.
+   */
+  async use<T>(
+    options: BrowserContextOptions,
+    timeoutMs: number,
+    work: (context: BrowserContext) => Promise<T>,
+  ): Promise<T | undefined> {
+    const browser = this.get();
+    const context = browser.then((running) => running.newContext(options));
+    const made = context.then(work);
+    // Closing the context below ends the work; its error is not news.
+    made.catch(() => undefined);
+    try {
+      return await within(timeoutMs, made);
+    } finally {
+      const closed = context
+        .then((opened) => opened.close())
+        .then(
+          () => true,
+          () => true,
+        );
+      // Or it would keep the place of its caller for good
+      if (!(await within(CLOSE_TIMEOUT_MS, closed))) this.discard(browser);
+    }
   }
 
   /**
@@ -85,5 +121,18 @@ export class PrintBrowser implements OnApplicationShutdown {
     this.givenUp.delete(launched);
     const browser = await launched.catch(() => null);
     await browser?.close();
+  }
+}
+
+/** What the promise gives, or undefined when it takes longer. */
+async function within<T>(ms: number, promise: Promise<T>) {
+  let timer: NodeJS.Timeout | undefined;
+  const timeout = new Promise<undefined>((resolve) => {
+    timer = setTimeout(() => resolve(undefined), ms);
+  });
+  try {
+    return await Promise.race([promise, timeout]);
+  } finally {
+    clearTimeout(timer);
   }
 }

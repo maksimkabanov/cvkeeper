@@ -32,6 +32,10 @@ The rules behind [`apps/api`](../apps/api/README.md), one by one.
   and a lease: two containers of a deploy never read the same file at once, and the file of a crashed one is read again. An answer that
   comes after the lease is over is dropped. The model's failures are tried twice. The file is deleted once it is read,
   the draft after 7 days, and neither gets into the backups.
+- **Tailoring to a vacancy.** The text of a vacancy and a profile without its contacts go to a Claude model through the same
+  kind of queue, and the answer is a list of edits. `api` drops an edit that points to a field that may not change or
+  states a number or a technology the profile lacks; the user decides on the rest. Three in 30 days per user, a
+  failed one is given back. Not released yet: there is no page for it.
 - **Lists.** Paged by a cursor on `(updatedAt, id)` with a matching index. Summary fields are read out of the JSONB
   document in SQL; the document and the photo stay in the database.
 - **Preferences.** How the user arranges the list of profiles and printed last, the language and whether to ask before

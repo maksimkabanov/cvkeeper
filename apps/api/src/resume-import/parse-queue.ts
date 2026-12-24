@@ -1,15 +1,13 @@
 import { ConflictException, Injectable } from '@nestjs/common';
 import type { Account } from '@repo/common-auth';
 import { Entitlements } from '../entitlements/entitlements.service';
+import { ServiceLimitReachedException } from '../entitlements/limit-reached';
 import type { FlowLimit } from '../entitlements/plans';
 import { JobStatus, JobType, type Prisma } from '../generated/client';
 import { ACTIVE, JobQueue, type Run } from '../jobs/job-queue';
 import { PrismaService } from '../prisma.service';
 import { UsersService } from '../users/users.service';
-import {
-  ServiceLimitReachedException,
-  type ParseJobDto,
-} from './dto/resume-import.dto';
+import type { ParseJobDto } from './dto/resume-import.dto';
 import type { ParseProblem } from './resume-extractor';
 
 /** Files read at the same time by one process: each is held in memory. */

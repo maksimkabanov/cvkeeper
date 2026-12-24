@@ -65,7 +65,7 @@ of emoji. A text that comes another way (a model, the name of a file) goes throu
   workplace must warn the owner before it. What the owner hides is cut from it by `withoutHidden` before the renderer sees
   it: a new part goes into `HIDEABLE_PARTS` and there.
 - The answer is JSON with the document inside, not HTML: opened by its address, a page of a stranger would run on our origin.
-- `SharedPages` keeps made pages in memory by the versions (`updatedAt`) of the link and its profile. A closed link must
+- `SharedPages` and `SharedCards` keep made pages, preview texts and pictures in memory by the versions (`updatedAt`) of the link and its profile. A closed link must
   stop working at once: read the link on every request and after every wait before answering with its page, and let no
   browser or proxy keep the answer (`no-store`). The privacy policy names `PAGE_KEPT_MS`.
 - A page that is not made yet waits in `PageQueue`, so strangers cannot take the renderer away from users
@@ -78,6 +78,9 @@ of emoji. A text that comes another way (a model, the name of a file) goes throu
   after `SHARED_PDF_KEPT_MS`, which the privacy policy names. The limit `sharedPrints` is only against owners who change a
   profile to have it printed again and again: it is counted by owner, failures too, and the reader gets a 403 with
   `PDF_LIMIT_REACHED` and no numbers.
+- `SharedPreviewsService` gives messengers the texts (`link-preview.ts`) and the picture of a link preview: of links open to
+  anyone only, even to a signed-in reader, never contacts, and nothing the page does not show. Messengers keep what they
+  got, so the address of the picture names the version. The privacy policy lists what a preview holds.
 - An admin blocks a user (`User.sharingBlockedAt`), not a link. Every way to show a shared resume must ask `OpenLinks` on
   each request, and a reader gets the same 404 as for a closed link. The block is also kept under the `limitsId`: ask
   `UsersService.isSharingBlocked`, not the user's row, whether the owner may share.
@@ -103,6 +106,8 @@ of emoji. A text that comes another way (a model, the name of a file) goes throu
 - `src/jobs` holds what the queues share: `JobQueue` (retries, leases, giving a use back, clean-up) and `QueueWorker`.
   A new kind of job extends both, gets its own `claim`, and `main.ts` starts its worker, not a module hook, so tests have
   no work in the background. Two containers run the workers at once during a deploy.
+- On a deploy all workers stop taking jobs first (`onModuleDestroy`) and only then finish the running ones
+  (`beforeApplicationShutdown`), as Nest awaits these hooks module by module.
 - Every change of a running job checks `attempts`, which tells its runs apart: without it a late worker overwrites the
   result of the next one or gives the use back twice. After a change of a queue run the e2e tests.
 - `Job` stays out of the backups (`deploy/docker-compose.yml`), which the privacy policy promises.
@@ -133,6 +138,13 @@ The rules and their reasons are in `docs/roadmap/requests-to-a-language-model.md
   there. An edit reaches the user only through `checkAnswer`: a new kind of edit needs its checks there first.
   After changing the prompt, the schema or the model run `pnpm --filter api compare:tailoring` (the real, paid API) and read
   the edits it writes to a file: no test shows a worse answer.
+- A vacancy goes through the queue: `TailorQueue` holds the state, `TailorWorker` asks the model (see Queues). The texts
+  (`Job.input`) are deleted when the job ends, the edits after `RESULT_KEPT_MS`, with their profile, or when the next ones
+  for it are asked for. `src/tailoring` logs nothing of a vacancy, a profile or an edit.
+- Every paid use of a model spends `aiActions`, `aiAttempts` and a cap of the whole service (`SERVICE_TAILORINGS`), in the
+  transaction that adds the job. `TAILOR_TIMEOUT_MS` must stay below `LEASE_SECONDS` of `TailorQueue` and
+  `stop_grace_period` of `deploy/docker-compose.yml`.
+- Tailoring is off in production (`isReleased`) until the privacy policy names it.
 
 ## DTOs and Swagger
 

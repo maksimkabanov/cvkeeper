@@ -714,7 +714,7 @@
       "label": "Quién puede abrirlo",
       "ANYONE": {
         "label": "Cualquiera que tenga el enlace",
-        "hint": "No hace falta una cuenta"
+        "hint": "No hace falta una cuenta. Las aplicaciones de mensajería muestran el nombre, el puesto y la foto en la vista previa del enlace"
       },
       "SIGNED_IN": {
         "label": "Solo usuarios con sesión iniciada",

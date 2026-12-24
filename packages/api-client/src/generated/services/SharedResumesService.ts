@@ -45,6 +45,69 @@ export class SharedResumesService {
         });
     }
     /**
+     * What the preview of the link says of the resume
+     * For messengers and social networks, so only of a resume open to anyone, whoever asks.
+     * @param code
+     * @returns any
+     * @throws ApiError
+     */
+    public static sharedResumesControllerPreview(
+        code: string,
+    ): CancelablePromise<{
+        /**
+         * Name of the person; may be empty
+         */
+        name: string;
+        /**
+         * What they do; may be empty
+         */
+        label: string;
+        /**
+         * Start of the summary, else the skills; may be empty
+         */
+        about: string;
+        /**
+         * Address of the picture on this site; it changes with the resume
+         */
+        card: string;
+    }> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/shared-resumes/{code}/preview',
+            path: {
+                'code': code,
+            },
+            errors: {
+                401: `Open to signed-in users only`,
+                404: `No such link, or it is closed`,
+                429: `Too many requests from this IP`,
+            },
+        });
+    }
+    /**
+     * The picture of the preview of the link
+     * @param code
+     * @returns binary A JPEG of 1200x630
+     * @throws ApiError
+     */
+    public static sharedResumesControllerCard(
+        code: string,
+    ): CancelablePromise<Blob> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/shared-resumes/{code}/card.jpg',
+            path: {
+                'code': code,
+            },
+            errors: {
+                401: `Open to signed-in users only`,
+                404: `No such link, or it is closed`,
+                429: `Too many requests from this IP`,
+                503: `The picture cannot be made now`,
+            },
+        });
+    }
+    /**
      * Have the PDF of a shared resume made
      * Answers within 5 seconds: the PDF can be downloaded, or the time left. A resume that did not change is printed once for all readers.
      * @param code

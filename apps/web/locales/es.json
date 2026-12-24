@@ -525,7 +525,7 @@
         "title": "Currículums que compartes mediante un enlace",
         "paragraphs": [
           "Cuando compartes un currículum mediante un enlace, guardamos quién puede abrirlo y qué has decidido ocultar. Los lectores ven el perfil tal como lo guardaste por última vez. Cualquiera que tenga el enlace puede leer el currículum sin cuenta, o solo los usuarios que hayan iniciado sesión, si así lo eliges. Tu teléfono y tus referencias están ocultos salvo que decidas mostrarlos.",
-          "El enlace funciona hasta que lo cierres o elimines el perfil o tu cuenta. Entonces deja de funcionar al momento, pero no podemos recuperar lo que un lector ya haya guardado. La página creada a partir del perfil puede permanecer en la memoria de nuestro servidor hasta cinco minutos más, sin que ningún lector pueda abrirla. Pedimos a los buscadores que no muestren los currículums compartidos."
+          "El enlace funciona hasta que lo cierres o elimines el perfil o tu cuenta. Entonces deja de funcionar al momento, pero no podemos recuperar lo que un lector ya haya guardado. La página creada a partir del perfil puede permanecer en la memoria de nuestro servidor hasta cinco minutos más, sin que ningún lector pueda abrirla. Si cualquiera puede abrir el enlace, la aplicación de mensajería o red social donde se envíe muestra una vista previa: el nombre, el puesto, el comienzo del resumen, las habilidades, la ubicación y, si no está oculta, la foto. Ese servicio puede conservar su copia después de cerrar el enlace. Pedimos a los buscadores que no muestren los currículums compartidos."
         ],
         "items": []
       },
