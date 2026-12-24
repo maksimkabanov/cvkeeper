@@ -11,6 +11,24 @@ const ORDER: readonly HeldPlan["plan"][] = ["FREE", "PLUS", "AI"];
 export const hasPlan = (held: HeldPlan["plan"], plan: PlanCode): boolean =>
   ORDER.indexOf(held) >= ORDER.indexOf(plan);
 
+/**
+ * What the window with the plans may show. While it is not known whose limits these are, it offers nothing: no plan of a
+ * person raises those of a company.
+ */
+export function offerView({
+  held,
+  plans,
+  failed,
+}: {
+  held?: Pick<HeldPlan, "company">;
+  plans?: readonly unknown[];
+  failed: boolean;
+}): "company" | "plans" | "failed" | "loading" {
+  if (held?.company) return "company";
+  if (held && plans) return "plans";
+  return failed ? "failed" : "loading";
+}
+
 type Line = { key: string; values: Record<string, number> };
 
 /** What is left of the limits, as texts under `plans.limits`. */

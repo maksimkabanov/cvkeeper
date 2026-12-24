@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { hasPlan, limitLines } from "./held-plan";
+import { hasPlan, limitLines, offerView } from "./held-plan";
 
 describe("hasPlan", () => {
   it.each([
@@ -32,5 +32,19 @@ describe("limitLines", () => {
       ["aiActions", "left"],
     ]);
     expect(lines[0]?.values).toEqual({ used: 12, limit: 10 });
+  });
+});
+
+describe("offerView", () => {
+  const person = { company: false };
+  it.each([
+    ["nothing is known yet", { failed: false }, "loading"],
+    ["whose limits these are is not known yet", { plans: [], failed: false }, "loading"],
+    ["whose limits these are could not be loaded", { plans: [], failed: true }, "failed"],
+    ["the plans could not be loaded", { held: person, failed: true }, "failed"],
+    ["both came, the last one late", { held: person, plans: [], failed: true }, "plans"],
+    ["it is a company, whatever happened to the plans", { held: { company: true }, failed: true }, "company"],
+  ])("when %s", (_name, known, view) => {
+    expect(offerView(known)).toBe(view);
   });
 });

@@ -1,6 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
 import {
-  Alert,
   Button,
   Group,
   Paper,
@@ -15,34 +14,22 @@ import { LogOut } from "lucide-react";
 import { AuthService } from "@repo/api-client";
 import { LanguagePicker } from "../components/language-picker";
 import { Modal } from "../features/windows/windows";
-import { useAuth } from "../components/auth-guard";
 import { useSignOut } from "../components/use-sign-out";
 import { AccountEmailField } from "../features/account/account-email-field";
 import { ChangeEmailForm } from "../features/account/change-email-form";
+import { DeleteAccountForm } from "../features/account/delete-account-form";
+import { passwordProblemOf } from "../features/account/password-problem";
 import { CompanySection } from "../features/company/company-section";
 import { useCompany } from "../features/company/use-company";
 import { AccountPlan } from "../features/plans/components/account-plan";
 import { usePageTitle } from "../features/page-title/use-page-title";
 import { preferenceOf, setPreference } from "../features/preferences/preferences";
-import { statusOf } from "../features/profile-data/api";
 import { useProfileT } from "../features/profile-data/i18n";
 
 type Me = { name: string; email: string };
 
 /** As the api requires of a new password. */
 const PASSWORD_MIN_LENGTH = 6;
-
-/** Message key for a change or a deletion that failed. */
-function problemOf(error: unknown, action: "password" | "delete"): string {
-  switch (statusOf(error)) {
-    case 403:
-      return "account.wrongPassword";
-    case 429:
-      return "account.tooManyAttempts";
-    default:
-      return `account.${action}.failed`;
-  }
-}
 
 /** Who is signed in, the interface language, the plan, the company, the email, the password and deleting the account. */
 export function AccountPage() {
@@ -51,7 +38,7 @@ export function AccountPage() {
   const signOut = useSignOut();
   const [me, setMe] = useState<Me>();
   const [confirming, setConfirming] = useState(false);
-  const { status, setCompany, reload } = useCompany();
+  const { status, checking, setCompany, reload } = useCompany();
   const ownsCompany = status?.company?.role === "OWNER";
   const [warns, setWarns] = useState(() => preferenceOf("warnAboutReaders"));
 
@@ -112,7 +99,7 @@ export function AccountPage() {
         <AccountPlan key={status?.company?.id} />
       </Paper>
 
-      <CompanySection status={status} onChanged={setCompany} onOutdated={() => void reload()} />
+      <CompanySection status={status} onChanged={setCompany} onOutdated={reload} />
 
       <Paper withBorder radius="lg" p="md">
         <ChangeEmailForm
@@ -132,7 +119,11 @@ export function AccountPage() {
           <Button
             color="red"
             variant="light"
-            onClick={() => setConfirming(true)}
+            onClick={() => {
+              // Another tab may have made a company, which goes with the account
+              reload();
+              setConfirming(true);
+            }}
           >
             {tr("account.delete.open")}
           </Button>
@@ -148,6 +139,8 @@ export function AccountPage() {
         <DeleteAccountForm
           email={me?.email}
           ownsCompany={ownsCompany}
+          checking={checking}
+          onRetry={reload}
           onCancel={() => setConfirming(false)}
         />
       </Modal>
@@ -186,7 +179,7 @@ function ChangePasswordForm({ email }: { email?: string }) {
       setRepeat("");
       notifications.show({ color: "green", message: tr("account.password.done") });
     } catch (error) {
-      setProblem({ field: "current", message: problemOf(error, "password") });
+      setProblem({ field: "current", message: passwordProblemOf(error, "password") });
     } finally {
       setSaving(false);
     }
@@ -229,67 +222,6 @@ function ChangePasswordForm({ email }: { email?: string }) {
         <Group>
           <Button type="submit" loading={saving} disabled={!current || !next || !repeat}>
             {tr("account.password.submit")}
-          </Button>
-        </Group>
-      </Stack>
-    </form>
-  );
-}
-
-function DeleteAccountForm({
-  email,
-  ownsCompany,
-  onCancel,
-}: {
-  email?: string;
-  ownsCompany: boolean;
-  onCancel: () => void;
-}) {
-  const { tr } = useProfileT();
-  const { deleteAccount } = useAuth();
-  const [password, setPassword] = useState("");
-  const [problem, setProblem] = useState<string>();
-  const [deleting, setDeleting] = useState(false);
-
-  const submit = async (event: FormEvent) => {
-    event.preventDefault();
-    setDeleting(true);
-    setProblem(undefined);
-    try {
-      await deleteAccount(password);
-    } catch (error) {
-      setProblem(problemOf(error, "delete"));
-      setDeleting(false);
-      return;
-    }
-    notifications.show({ message: tr("account.delete.done") });
-  };
-
-  return (
-    <form onSubmit={(event) => void submit(event)}>
-      <Stack gap="md">
-        <Alert color="red">{tr(ownsCompany ? "company.deleteWarning" : "account.delete.warning")}</Alert>
-        <AccountEmailField email={email} />
-        <PasswordInput
-          label={tr("account.delete.password")}
-          name="current-password"
-          autoComplete="current-password"
-          data-autofocus
-          value={password}
-          onChange={(event) => setPassword(event.currentTarget.value)}
-          error={problem && tr(problem)}
-        />
-        <Group justify="flex-end">
-          <Button variant="default" onClick={onCancel} disabled={deleting}>
-            {tr("account.delete.cancel")}
-          </Button>
-          <Button
-            type="submit"
-            color="red"
-            loading={deleting}
-            disabled={!password}
-          >
-            {tr("account.delete.confirm")}
           </Button>
         </Group>
       </Stack>
