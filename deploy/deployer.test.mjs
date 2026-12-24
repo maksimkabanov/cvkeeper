@@ -67,6 +67,7 @@ case "$*" in
   "compose ps --all --quiet web") ls "$ROOT/containers" ;;
   "compose up"*--scale*) echo "hash-$tag$setting id-web:$tag" > "$ROOT/containers/$tag$setting" ;;
   "image inspect"*) echo "id-$last" ;;
+  "image prune"*) echo "$*" >> "$ROOT/prunes" ;;
   inspect*compose.project*) cat "$ROOT/own-project" 2>/dev/null || echo test ;;
   inspect*config-hash*) cat "$ROOT/containers/$last" ;;
   inspect*State*) echo "running $(sed -n "$(cat "$ROOT/round")p" "$ROOT/rounds" | cut -d' ' -f2)" ;;
@@ -160,6 +161,20 @@ test("follows the branch and reports to the environment that .env names", () => 
   assert.match(calls(), /"environment":"staging"/);
   assert.match(calls(), /"environment_url":"https:\/\/staging\.example\.com"/);
   assert.doesNotMatch(calls(), /maxkab/);
+});
+
+test("removes old images after a deploy that worked, and none but ours", () => {
+  deploy("new unhealthy");
+  assert.equal(fs.existsSync(at("prunes")), false);
+
+  deploy("new healthy");
+  const all = fs
+    .readFileSync(at("prunes"), "utf8")
+    .split("\n")
+    .filter((args) => / -\w*a/.test(args));
+  assert.equal(all.length, 1);
+  assert.match(all[0], /--filter label=org\.opencontainers\.image\.source=https:\/\/github\.com\/owner\/repo /);
+  assert.match(all[0], /--filter until=168h$/);
 });
 
 test("reports nothing when there is nothing to change", () => {

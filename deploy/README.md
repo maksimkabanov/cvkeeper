@@ -462,7 +462,9 @@ Run these in `~/cvkeeper-deploy/deploy`:
 
 - Status: `docker compose ps`; logs: `docker compose logs -f <service>`.
 - Roll back: set `IMAGE_TAG=sha-<commit>` in `.env`; the deployer applies it within a minute. While it is set the
-  checkout follows its branch without waiting for images. Remove it to follow `main` again.
+  checkout follows its branch without waiting for images. Remove it to follow `main` again. After each deploy the deployer
+  removes our images that no container uses and that are older than 7 days; a rollback to an older commit pulls its
+  images from GHCR again.
 - Change a setting: edit `.env`; the deployer applies it within a minute to the services that use it.
 - **Do not run `docker compose up` for the other services by hand**, not even for one of them: it recreates
   `postgres` and `mail` too, as the host's version of compose hashes their configuration differently from the
