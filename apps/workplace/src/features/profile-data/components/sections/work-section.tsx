@@ -28,7 +28,7 @@ function WorkProjects({ workIndex }: { workIndex: number }) {
   return (
     <Stack gap="xs" mt="lg">
       <div>
-        <Title order={5}>{tr("profileEditor.sections.work.projects")}</Title>
+        <Title order={3} size="h5">{tr("profileEditor.sections.work.projects")}</Title>
         <Text size="xs" c="dimmed" mt={2}>
           {tr("profileEditor.sections.work.projectsHint")}
         </Text>

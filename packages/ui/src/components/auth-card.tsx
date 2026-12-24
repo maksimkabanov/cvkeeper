@@ -281,7 +281,7 @@ export function AuthCard({
   return (
     <Card className="w-full max-w-md shadow-md">
       <CardHeader>
-        <CardTitle className="text-2xl font-bold text-center">
+        <CardTitle role="heading" aria-level={1} className="text-2xl font-bold text-center">
           {title}
         </CardTitle>
         <CardDescription className="text-center">{subtitle}</CardDescription>

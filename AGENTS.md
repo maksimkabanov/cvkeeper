@@ -100,6 +100,8 @@ This repository (`cvkeeper`) is a Turborepo monorepo managed with `pnpm`.
 - The interface is used from the keyboard and with a screen reader: `jsx-a11y` rules of ESLint and `accessibility.spec.ts`
   of `apps/e2e` (axe, WCAG 2.2 AA) check a part of it. It must cost ordinary users nothing: do not change the look or a
   habit of the product for a rule without asking the owner. The look of resumes is up to their templates.
+- A page has one `h1` and no level is skipped; the size is set apart from the level (`<Title order={2} size="h4">`).
+  Pale texts take their colours from `readableColors` of the workplace's `theme.ts`, not from Mantine's shades.
 
 ### NestJS services and Prisma
 

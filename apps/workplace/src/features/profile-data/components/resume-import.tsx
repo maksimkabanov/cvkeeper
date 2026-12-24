@@ -28,7 +28,7 @@ function PathList({ items }: { items: { path: string; text?: string }[] }) {
 function ReportGroup({ title, children }: { title: string; children: ReactNode }) {
   return (
     <Stack gap={6}>
-      <Title order={6}>{title}</Title>
+      <Title order={3} size="h6">{title}</Title>
       {children}
     </Stack>
   );

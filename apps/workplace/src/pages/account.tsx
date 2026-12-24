@@ -63,7 +63,7 @@ export function AccountPage() {
     <Stack gap="lg" maw={640}>
       <div>
         <Group justify="space-between" wrap="nowrap">
-          <Title order={2}>{tr("account.title")}</Title>
+          <Title order={1} size="h2">{tr("account.title")}</Title>
           {/* Wider screens have it in the menu */}
           <Button
             variant="default"
@@ -83,7 +83,7 @@ export function AccountPage() {
 
       <Paper withBorder radius="lg" p="md">
         <Stack gap="sm" align="flex-start">
-          <Title order={4}>{tr("account.language.title")}</Title>
+          <Title order={2} size="h4">{tr("account.language.title")}</Title>
           <Text size="sm">{tr("account.language.description")}</Text>
           <LanguageSelector label={tr("account.language.title")} />
         </Stack>
@@ -91,7 +91,7 @@ export function AccountPage() {
 
       <Paper withBorder radius="lg" p="md">
         <Stack gap="sm" align="flex-start">
-          <Title order={4}>{tr("account.sharing.title")}</Title>
+          <Title order={2} size="h4">{tr("account.sharing.title")}</Title>
           <Switch
             checked={warns}
             onChange={({ currentTarget: { checked } }) => {
@@ -106,7 +106,7 @@ export function AccountPage() {
 
       <Paper withBorder radius="lg" p="md">
         <Stack gap="sm" align="flex-start">
-          <Title order={4}>{tr("plans.title")}</Title>
+          <Title order={2} size="h4">{tr("plans.title")}</Title>
           <Text size="sm">{tr("plans.account")}</Text>
           <Button variant="default" onClick={() => offerPlans("ACCOUNT")}>
             {tr("plans.open")}
@@ -127,7 +127,7 @@ export function AccountPage() {
 
       <Paper withBorder radius="lg" p="md">
         <Stack gap="sm" align="flex-start">
-          <Title order={4}>{tr("account.delete.title")}</Title>
+          <Title order={2} size="h4">{tr("account.delete.title")}</Title>
           <Text size="sm">{tr("account.delete.description")}</Text>
           <Button
             color="red"
@@ -197,7 +197,7 @@ function ChangePasswordForm({ email }: { email?: string }) {
   return (
     <form onSubmit={(event) => void submit(event)}>
       <Stack gap="sm">
-        <Title order={4}>{tr("account.password.title")}</Title>
+        <Title order={2} size="h4">{tr("account.password.title")}</Title>
         <Text size="sm">{tr("account.password.description")}</Text>
         <AccountEmailField email={email} />
         <PasswordInput

@@ -12,7 +12,7 @@ export default function AdminPage() {
 
   return (
     <Stack gap="lg" maw={600}>
-      <Title order={2}>{tr("admin.menu")}</Title>
+      <Title order={1} size="h2">{tr("admin.menu")}</Title>
       <Stack gap="sm">
         {ADMIN_SECTIONS.map(({ path, title, icon: Icon }) => (
           <Card

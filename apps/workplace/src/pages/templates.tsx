@@ -58,7 +58,7 @@ export function TemplatesPage() {
     <Stack gap="lg" className="lg:h-[calc(100dvh-3rem)]">
       {print.dialog}
       <div className="shrink-0">
-        <Title order={2}>{tr("templates.title")}</Title>
+        <Title order={1} size="h2">{tr("templates.title")}</Title>
         <Text c="dimmed" mt={4} className="max-lg:hidden">
           {tr("templates.description")}
         </Text>
@@ -88,7 +88,13 @@ export function TemplatesPage() {
             </Button>
           </Stack>
 
-          <div className="lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain">
+          <div
+            // Scrolled with the arrow keys once in focus
+            role="region"
+            aria-label={tr("resumeEditor.previewTitle")}
+            tabIndex={0}
+            className="lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain"
+          >
             <SectionErrorBoundary>
               <ResumePreview
                 templateId={template.id}
