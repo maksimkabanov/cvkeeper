@@ -29,6 +29,8 @@ health_timeout=${DEPLOY_HEALTH_TIMEOUT:-180}
 drain=${DEPLOY_DRAIN_SECONDS:-10}
 # A database, its backup jobs and the mail server with its queue must never run twice
 stop_first=${DEPLOY_STOP_FIRST:-postgres backup offsite mail}
+# How long the images of earlier commits are kept after CI built them
+image_age=${DEPLOY_IMAGE_AGE:-168h}
 
 # Reports to GitHub (deploy/README.md, Deploy status). GitHub being away must never hold up a deploy: a failed call is
 # only logged. The token is read from .env here, so adding it needs no recreated deployer.
@@ -53,15 +55,19 @@ read_settings() {
   site_url=${site_url:-https://cvkeeper.maxkab.com}
 }
 
+# The GitHub repository of this checkout, as owner/name
+repository() {
+  git -C .. remote get-url origin | sed -e 's|^.*github\.com[:/]||' -e 's|\.git$||'
+}
+
 # POSTs a JSON body to the repository's deployments API and prints the answer
 github() {
   token=$(from_env_file GITHUB_DEPLOY_TOKEN)
-  repository=$(git -C .. remote get-url origin | sed -e 's|^.*github\.com[:/]||' -e 's|\.git$||')
   wget -q -T 10 -O - \
     --header "Authorization: Bearer $token" \
     --header "Accept: application/vnd.github+json" \
     --header "Content-Type: application/json" \
-    --post-data "$2" "https://api.github.com/repos/$repository/deployments$1"
+    --post-data "$2" "https://api.github.com/repos/$(repository)/deployments$1"
 }
 
 # The commit whose images run: the checkout's, unless .env pins another one
@@ -220,6 +226,15 @@ remove_orphans() {
     done
 }
 
+# Removes the images of earlier commits. Each has a tag of its own (sha-<commit>), so to Docker none of them is dangling
+# and they would fill the disk. Only ours, by the label CI gives them, which no container uses, of this stack or another.
+# Those of the last days stay for a quick rollback; an older one is pulled again.
+remove_old_images() {
+  docker image prune -f >/dev/null
+  docker image prune -af --filter "label=org.opencontainers.image.source=https://github.com/$(repository)" \
+    --filter "until=$image_age" >/dev/null || log "could not remove old images"
+}
+
 # Whether .env pins the images to a tag (a rollback, see deploy/README.md)
 pinned() {
   grep -q '^IMAGE_TAG=..*' .env 2>/dev/null
@@ -359,7 +374,7 @@ while true; do
         [ -z "$reporting" ] || report success "All services are up to date"
         last=$current
         failed=""
-        docker image prune -f >/dev/null
+        remove_old_images
         log "up to date"
       else
         failed=$current
