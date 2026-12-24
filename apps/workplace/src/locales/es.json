@@ -5,7 +5,15 @@
     "imageAlt": "Dos páginas de currículum hechas con cvkeeper"
   },
   "common": {
-    "delete": "eliminar"
+    "delete": "eliminar",
+    "close": "Cerrar"
+  },
+  "sortable": {
+    "instructions": "Para reordenar, pulsa Espacio o Intro, mueve con las flechas y vuelve a pulsar Espacio o Intro para soltar. Escape cancela.",
+    "lifted": "{title}: listo para mover.",
+    "moved": "{title}: posición {position} de {total}.",
+    "dropped": "{title}: colocado. Posición {position} de {total}.",
+    "cancelled": "{title}: de vuelta en su lugar."
   },
   "nav": {
     "language": "Idioma"
@@ -74,7 +82,8 @@
       "empty": "Aún no tienes perfiles. Empieza de una de estas formas:",
       "new": "Nuevo perfil"
     },
-    "logout": "Cerrar sesión"
+    "logout": "Cerrar sesión",
+    "skip": "Ir al contenido"
   },
   "profiles": {
     "listMenu": "Opciones de la lista",
@@ -556,6 +565,7 @@
     "settingsTitle": "Ajustes",
     "font": "Fuente",
     "accentColor": "Color de acento",
+    "pickFromScreen": "Elegir un color de la pantalla",
     "tagStyle": "Habilidades y tecnologías",
     "tagStylePlain": "Texto",
     "tagStylePill": "Píldoras",

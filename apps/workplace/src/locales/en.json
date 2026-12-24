@@ -5,7 +5,15 @@
     "imageAlt": "Two resume pages made with cvkeeper"
   },
   "common": {
-    "delete": "delete"
+    "delete": "delete",
+    "close": "Close"
+  },
+  "sortable": {
+    "instructions": "To reorder, press Space or Enter, move with the arrow keys, then press Space or Enter again to drop. Escape cancels.",
+    "lifted": "{title} lifted.",
+    "moved": "{title}: position {position} of {total}.",
+    "dropped": "{title} dropped. Position {position} of {total}.",
+    "cancelled": "{title} is back in its place."
   },
   "nav": {
     "language": "Language"
@@ -74,7 +82,8 @@
       "empty": "You have no profiles yet. Start with one of these:",
       "new": "New profile"
     },
-    "logout": "Sign out"
+    "logout": "Sign out",
+    "skip": "Skip to content"
   },
   "profiles": {
     "listMenu": "List options",
@@ -556,6 +565,7 @@
     "settingsTitle": "Settings",
     "font": "Font",
     "accentColor": "Accent colour",
+    "pickFromScreen": "Pick a colour from the screen",
     "tagStyle": "Skills and technologies",
     "tagStylePlain": "Text",
     "tagStylePill": "Pills",

@@ -5,7 +5,15 @@
     "imageAlt": "Две страницы резюме, сделанные в cvkeeper"
   },
   "common": {
-    "delete": "удалить"
+    "delete": "удалить",
+    "close": "Закрыть"
+  },
+  "sortable": {
+    "instructions": "Чтобы изменить порядок, нажмите пробел или Enter, перемещайте стрелками и снова нажмите пробел или Enter, чтобы отпустить. Escape отменяет.",
+    "lifted": "{title}: можно перемещать.",
+    "moved": "{title}: место {position} из {total}.",
+    "dropped": "{title}: перемещение завершено. Место {position} из {total}.",
+    "cancelled": "{title}: возвращено на место."
   },
   "nav": {
     "language": "Язык"
@@ -74,7 +82,8 @@
       "empty": "Профилей пока нет. Создайте первый одним из способов:",
       "new": "Новый профиль"
     },
-    "logout": "Выйти"
+    "logout": "Выйти",
+    "skip": "Перейти к содержанию"
   },
   "profiles": {
     "listMenu": "Настройки списка",
@@ -556,6 +565,7 @@
     "settingsTitle": "Настройки",
     "font": "Шрифт",
     "accentColor": "Акцентный цвет",
+    "pickFromScreen": "Взять цвет с экрана",
     "tagStyle": "Навыки и технологии",
     "tagStylePlain": "Текстом",
     "tagStylePill": "Плашками",
