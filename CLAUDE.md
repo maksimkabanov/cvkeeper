@@ -20,6 +20,16 @@ The only exception is translation files (locale dictionaries under `packages/i18
 - Keep a PR under about 500 changed lines, not counting generated code, translations and lock files. Split a larger task
   into PRs that each work on their own, already in the plan; when it cannot be split, say why in the PR.
 - Before opening a PR, rebase on `origin/main` if it moved.
+- Before turning on auto-merge, `git fetch` and look at what `main` got since the branch left it
+  (`git diff --name-only HEAD...origin/main`). Merge `origin/main` into the branch and push first, so that CI checks both
+  together, when either holds:
+  - `main` changed a file of this PR, or the same module (a folder such as `apps/api/src/<module>` or
+    `apps/workplace/src/features/<feature>`) or code this PR imports;
+  - `main` moved at all, and this PR changes a migration, authentication, `deploy/`, a shared package, the API contract
+    (controllers, DTOs, the generated client) or dependencies.
+
+  Otherwise turn it on at once, without waiting for a fresh `main`.
+- When CI of `main` is red, nothing is deployed: fix that before merging anything else.
 - Open PRs with `gh pr create`, filling in `.github/pull_request_template.md`.
 - When a task is done, commit, push and open its PR without asking. Where the app offers Auto-fix for a PR, turn it on.
   Merging is up to the owner.

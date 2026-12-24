@@ -67,16 +67,9 @@ The commands used every day are in [`AGENTS.md`](../AGENTS.md).
 
 ## Merging pull requests
 
-A pull request merges only when its branch is up to date with `main`, so that two changes that pass alone cannot break
-`main` together. After every merge the workflow `Update the next pull request` merges `main` into the one that has waited
-longest for its auto-merge; the others wait for their turn. A pull request without auto-merge, with a conflict or with
-failed checks is left alone.
+A pull request merges when `build-and-test` and `browser-tests` are green, even if `main` has moved since. Waiting for a
+fresh `main` every time would let in only one pull request per run of CI, while two that pass alone seldom break `main`
+together. When that is likely, the branch is updated first: the cases are in `CLAUDE.md`, Git workflow.
 
-It needs a token, as GitHub starts no checks for a push made with the token of a workflow:
-
-1. On GitHub: Settings > Developer settings > Personal access tokens > Fine-grained tokens, only for this repository, with
-   the permissions Contents, Pull requests and Workflows, each "Read and write".
-2. In the repository: Settings > Secrets and variables > Actions, a new secret `PR_UPDATE_TOKEN`.
-
-Without the secret the workflow only warns, and with an expired token it fails. Then press "Update branch" on the pull
-request.
+What still slips through is caught on `main`: both jobs run there again, and images are built only after they pass, so a
+broken `main` is not deployed. Fix it before merging anything else.
