@@ -2,15 +2,11 @@
 
 ## Queue
 
-A generic job table in the `api` database serves printing (item 5) and parsing (items 10–11).
-
-The queue exists for one file and for single prints (`apps/api/AGENTS.md`, Queues), one job of a type per user at a time.
-Left: batches, `QueueState`, file storage and the Tasks screen. The fields below are the plan for them.
+The queue works for one file and for single prints (`apps/api/AGENTS.md`, Queues), one job of a type per user at a time.
+Left: batches, `QueueState`, file storage and the Tasks screen.
 
 ```
-Job:           id, ownerId, createdById, type (PRINT | PARSE), status (QUEUED | RUNNING | DONE | FAILED | CANCELED),
-               batchId?, payload Json, resultFileId?, error, attempts, lockedUntil,
-               createdAt, startedAt, finishedAt
+Job:           + batchId?, resultFileId?, status CANCELED
 Batch:         id, ownerId, type, status, total, done, failed, createdAt
 QueueState:    ownerId, type, lastServedAt
 ```
@@ -18,10 +14,6 @@ QueueState:    ownerId, type, lastServedAt
 - **Fair share across accounts:** the next job comes from the account served longest ago
   (`QueueState.lastServedAt`), oldest job first within it, and an account has at most one running job of a
   type at a time. A company with 100 queued prints does not delay one person's single print.
-- Jobs are claimed with `SELECT ... FOR UPDATE SKIP LOCKED` and a lease (`lockedUntil`), so two `api` containers during
-  a deploy share the work and a job left by a crashed worker is picked up again. Retries are capped (2).
-- The worker runs inside `api` (or as a second process of its image) with the concurrency of the target: 2 for
-  printing, 3 for parsing, which only waits for the model.
 
 ## File storage
 

@@ -55,7 +55,7 @@ auth User:   + deactivatedAt?
   accounts before the first invitation is sent.
 - **What the employee sees:** the profiles the company shared with them; read-only, or editable with `EDIT` access
   (item 7). Without the permission above they see nothing else of the company.
-- **One access policy** (`canSee` / `canEdit` for a profile and a user) used by profiles, resumes, printing,
+- **One access policy** (`canSee` / `canEdit` for a profile and a user) used by profiles, links to resumes, printing,
   find and replace, tasks and files, instead of checks in each controller. It lands before company batch uploads.
 - **Notifications** start in-app (bell with a list). Email comes later: mail is in `auth` today and would move to a
   shared module.

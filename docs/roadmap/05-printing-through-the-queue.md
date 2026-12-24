@@ -1,12 +1,12 @@
 # 5. Printing through the queue
 
-Single prints go through the queue already (`apps/api/AGENTS.md`, Printing); this item adds batches. A print
-does not need a saved resume: the user picks a template and the profiles to print.
+Single prints go through the queue already (`apps/api/AGENTS.md`, Printing); this item adds batches: the user
+picks a template and the profiles to print.
 
 ```
 POST /api/print-batches
 { template: { builtin: id, settings } | { userTemplateId },
-  profileIds: [...]            -- or resumeIds: [...], each with its own template
+  profileIds: [...]
   language }
 ```
 
