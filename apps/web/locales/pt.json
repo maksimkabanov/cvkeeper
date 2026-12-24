@@ -560,7 +560,7 @@
         "title": "Cookies",
         "paragraphs": [
           "Usamos apenas os cookies de que o site precisa, por isso não há aviso de consentimento. Não há análise de audiência nem rastreamento.",
-          "O aplicativo também lembra o idioma na aba do navegador, não em um cookie, até você fechar a aba. Quando você abre um currículo compartilhado, a aba também guarda um número aleatório que mantém a sua vez; ele é apagado quando o currículo abre. Enquanto um PDF é criado, ela guarda o número e o nome do arquivo dessa impressão."
+          "O aplicativo também lembra o idioma na aba do navegador, não em um cookie, até você fechar a aba. Quando você abre um currículo compartilhado, a aba também guarda um número aleatório que mantém a sua vez; ele é apagado quando o currículo abre. Enquanto um PDF é criado, ela guarda o número e o nome do arquivo dessa impressão. Enquanto você edita um perfil, a aba guarda suas alterações não salvas, para que não se percam ao recarregar. Elas são apagadas quando você as salva, as descarta ou sai da conta, e somem ao fechar a aba."
         ],
         "items": [
           "access_token e refresh_token mantêm você conectado: até fechar o navegador ou, com “Lembrar de mim”, por até 400 dias.",

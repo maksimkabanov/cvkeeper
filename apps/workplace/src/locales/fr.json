@@ -222,6 +222,7 @@
     "saveOptions": "Options d’enregistrement",
     "saveAsNew": "Enregistrer comme nouveau profil",
     "savedAsNew": "Enregistré comme nouveau profil",
+    "draftRestored": "Vos modifications non enregistrées ont été récupérées. Pour les retirer, choisissez « Abandonner les modifications » dans le menu.",
     "saveAsNewLimit": "Un compte peut avoir jusqu’à {limit} profils, aucun nouveau profil n’a donc été créé. Vos modifications sont toujours dans l’éditeur, non enregistrées. Enregistrez-les dans ce profil, ou supprimez un profil dont vous n’avez plus besoin.",
     "conflict": {
       "title": "Ce profil a été modifié ailleurs",

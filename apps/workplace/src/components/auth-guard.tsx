@@ -50,6 +50,7 @@ import { homeAddress } from "../language";
 import { SessionLostDialog, type AuthHandlers } from "./session-lost-dialog";
 
 type AuthContextValue = {
+  accountId: string;
   /** Shows the admin link and pages; every admin route of the server checks the access itself. */
   isAdmin: boolean;
   /** Ends the session on the server and returns to the sign-in card. */
@@ -394,7 +395,7 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
     );
   }
 
-  if (session === "signedOut") {
+  if (session === "signedOut" || !account) {
     const redirect = signedOutRedirect(location);
     if (redirect) {
       return (
@@ -431,10 +432,15 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
 
   return (
     <AuthContext.Provider
-      value={{ isAdmin: account?.admin === true, logout, deleteAccount }}
+      value={{
+        accountId: account.id,
+        isAdmin: account.admin === true,
+        logout,
+        deleteAccount,
+      }}
     >
       <Fragment key={visit}>{children}</Fragment>
-      {session === "lost" && account && (
+      {session === "lost" && (
         <SessionLostDialog
           email={account.email}
           handlers={handlers}

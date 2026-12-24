@@ -222,6 +222,7 @@
     "saveOptions": "Opciones de guardado",
     "saveAsNew": "Guardar como perfil nuevo",
     "savedAsNew": "Guardado como perfil nuevo",
+    "draftRestored": "Hemos recuperado tus cambios sin guardar. Para quitarlos, elige «Descartar cambios» en el menú.",
     "saveAsNewLimit": "Una cuenta puede tener hasta {limit} perfiles, así que no se creó uno nuevo. Tus cambios siguen en el editor, sin guardar. Guárdalos en este perfil o elimina uno que ya no necesites.",
     "conflict": {
       "title": "Este perfil se modificó en otro lugar",

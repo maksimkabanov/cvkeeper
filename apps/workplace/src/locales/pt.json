@@ -222,6 +222,7 @@
     "saveOptions": "Opções de salvamento",
     "saveAsNew": "Salvar como novo perfil",
     "savedAsNew": "Salvo como novo perfil",
+    "draftRestored": "Suas alterações não salvas foram recuperadas. Para removê-las, escolha “Descartar alterações” no menu.",
     "saveAsNewLimit": "Uma conta pode ter até {limit} perfis, por isso não foi criado um novo. Suas alterações continuam no editor, sem salvar. Salve-as neste perfil ou exclua um perfil de que não precisa mais.",
     "conflict": {
       "title": "Este perfil foi alterado em outro lugar",

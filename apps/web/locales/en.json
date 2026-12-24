@@ -560,7 +560,7 @@
         "title": "Cookies",
         "paragraphs": [
           "We use only cookies the site needs, so there is no consent banner. There is no analytics and no tracking.",
-          "The app also remembers its language in the browser tab, not in a cookie, until you close the tab. When you open a shared resume, the tab also keeps a random number that holds your place in the queue; it is removed when the resume opens. While a PDF is being made, it keeps the number and the file name of that print."
+          "The app also remembers its language in the browser tab, not in a cookie, until you close the tab. When you open a shared resume, the tab also keeps a random number that holds your place in the queue; it is removed when the resume opens. While a PDF is being made, it keeps the number and the file name of that print. While you edit a profile, the tab keeps your unsaved changes, so that a reload does not lose them. They are removed when you save or discard them or sign out, and go when you close the tab."
         ],
         "items": [
           "access_token and refresh_token keep you signed in: until you close the browser or, with “Remember me”, for up to 400 days.",

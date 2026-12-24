@@ -89,6 +89,8 @@ holds only what is easy to break without noticing; how a feature works is in the
 - A page with a form calls `useUnsavedChanges(dirty)`; do not add a question of your own to a button that navigates. After
   a save that navigates, mark the page saved inside `flushSync` first. An action that drops the page without a
   navigation (signing out) checks `mayLeave`.
+- Unsaved changes of a profile are kept in the tab (`useDraft`, `sessionStorage`) and come back after a reload; they go
+  when the editor is left. The privacy policy says so: change both together.
 - Saving a profile sends the `updatedAt` it was loaded with. Never resend without it to get past a 409.
 - A profile form stays editable while a save runs: the answer must not replace what was typed meanwhile.
 - Password managers (`AuthCard` of `@repo/ui` and the forms of `/account`): a form with a password has the account's email

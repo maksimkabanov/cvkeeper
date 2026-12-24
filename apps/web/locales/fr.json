@@ -560,7 +560,7 @@
         "title": "Cookies",
         "paragraphs": [
           "Nous n’utilisons que les cookies nécessaires au site, il n’y a donc pas de bandeau de consentement. Il n’y a ni mesure d’audience ni suivi.",
-          "L’application retient aussi sa langue dans l’onglet du navigateur, et non dans un cookie, jusqu’à la fermeture de l’onglet. Quand vous ouvrez un CV partagé, l’onglet garde aussi un numéro aléatoire qui conserve votre tour ; il est supprimé à l’ouverture du CV. Pendant la création d’un PDF, il garde le numéro et le nom de fichier de cette impression."
+          "L’application retient aussi sa langue dans l’onglet du navigateur, et non dans un cookie, jusqu’à la fermeture de l’onglet. Quand vous ouvrez un CV partagé, l’onglet garde aussi un numéro aléatoire qui conserve votre tour ; il est supprimé à l’ouverture du CV. Pendant la création d’un PDF, il garde le numéro et le nom de fichier de cette impression. Pendant que vous modifiez un profil, l’onglet conserve vos modifications non enregistrées pour qu’un rechargement ne les perde pas. Elles sont supprimées quand vous les enregistrez, les abandonnez ou vous déconnectez, et disparaissent à la fermeture de l’onglet."
         ],
         "items": [
           "access_token et refresh_token maintiennent votre connexion : jusqu’à la fermeture du navigateur ou, avec « Se souvenir de moi », jusqu’à 400 jours.",
