@@ -69,6 +69,20 @@ model UsageCounter {
   @@id([userId, metric])
 }
 
+/// How often something happened on the public site in a day, see
+/// src/site-counts. Only totals: no row and no column tells about a person.
+model SiteCount {
+  /// In UTC.
+  day    DateTime @db.Date
+  /// One of SITE_EVENTS.
+  event  String
+  /// Of a visit: one of VISIT_SOURCES. Empty in other events.
+  source String   @default("")
+  count  Int      @default(0)
+
+  @@id([day, event, source])
+}
+
 model ProfileData {
   id          String   @id @default(cuid())
   title       String
