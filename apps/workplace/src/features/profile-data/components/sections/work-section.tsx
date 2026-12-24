@@ -11,7 +11,6 @@ import { useResumeDocument } from "../resume-form";
 import { join, period, sectionOf, str, WORK_PROJECT_FIELDS, type Item } from "./definitions";
 import { ItemFields } from "./item-fields";
 import { MoveProjectMenu } from "./projects-section";
-import { useRemoveWork } from "./use-remove-work";
 
 /** Heading of a project card inside its work entry: no company again. */
 const workProjectHeading = (item: Item, present: string) => ({
@@ -53,7 +52,6 @@ function WorkProjects({ workIndex }: { workIndex: number }) {
 export function WorkSectionForm() {
   const { tr } = useProfileT();
   const { content, update } = useResumeDocument();
-  const removeWithPrompt = useRemoveWork();
   const section = sectionOf("work");
 
   return (
@@ -63,7 +61,6 @@ export function WorkSectionForm() {
       addLabel={tr("profileEditor.sections.work.add")}
       emptyText={tr("profileEditor.sections.work.empty")}
       itemTitle={(item) => section.heading(item, tr("profileEditor.present"))}
-      onRemove={removeWithPrompt}
       issuePaths={(index) =>
         projectsOf(content, content.work?.[index]?.id).map((project) => ["projects", project])
       }

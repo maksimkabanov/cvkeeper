@@ -48,6 +48,7 @@ import { useProfileT } from "../i18n";
 import { JsonModeButton, useJsonMode, type JsonMode } from "./json-mode";
 import { TEXT_INPUTS } from "./first-input";
 import { useHasIssuesBelow, useIsAdded, useResumeField } from "./resume-form";
+import { useRemoveEntry } from "./use-remove-entry";
 
 let nextId = 0;
 const newId = () => `item-${++nextId}`;
@@ -93,11 +94,6 @@ type ArrayEditorProps<T> = {
   indexes?: number[];
   /** Adds an item in place of appending `createItem()`, e.g. with links. */
   onAdd?: () => void;
-  /**
-   * Asks before removing an item, or removes it with other changes. Call
-   * `forget` right before changing the document, to keep the editor's keys.
-   */
-  onRemove?: (index: number, forget: () => void) => void;
   /** Extra buttons of an item, before its move and remove buttons. */
   itemActions?: (index: number) => ReactNode;
   /** Other places whose issues mark an item, besides the item itself. */
@@ -113,7 +109,6 @@ export function ArrayEditor<T>({
   emptyText,
   indexes,
   onAdd,
-  onRemove,
   itemActions,
   issuePaths,
 }: ArrayEditorProps<T>) {
@@ -127,6 +122,7 @@ export function ArrayEditor<T>({
   const full = maxItems !== undefined && all.length >= maxItems;
 
   const isAdded = useIsAdded();
+  const removeEntry = useRemoveEntry();
 
   // Cards of a long list start collapsed; a new card opens
   const collapseAll = () =>
@@ -161,16 +157,10 @@ export function ArrayEditor<T>({
     field.set(next);
   };
 
-  const remove = (position: number) => {
-    const place = places[position];
-    const forget = () => {
+  const remove = (position: number) =>
+    removeEntry({ path }, places[position], () => {
       ids.current = ids.current.filter((_, i) => i !== position);
-    };
-    if (onRemove) return onRemove(place, forget);
-    forget();
-    const next = all.filter((_, i) => i !== place);
-    field.set(next.length > 0 ? next : undefined);
-  };
+    });
 
   const add = () => {
     if (full) return;

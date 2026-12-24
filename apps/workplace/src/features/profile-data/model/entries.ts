@@ -32,6 +32,29 @@ export function entryPathOf(path: Path): Path {
   return path[1] === "profiles" && path.length > 2 ? path.slice(0, 3) : ["basics"];
 }
 
+/**
+ * Where the entry at `path` is after one change of the document: known by being the same object,
+ * or by its place when the list only had an entry edited. `undefined` when it is gone.
+ */
+export function followEntry(before: JsonResume, after: JsonResume, path: Path): Path | undefined {
+  const index = path[path.length - 1];
+  if (typeof index !== "number") return path;
+  const list = path.slice(0, -1);
+  const [was, now] = [getAt(before, list), getAt(after, list)];
+  if (was === now) return path;
+  if (!Array.isArray(was) || !Array.isArray(now)) return undefined;
+  const found = now.indexOf(was[index]);
+  if (found >= 0) return [...list, found];
+  return was.length === now.length ? path : undefined;
+}
+
+/** The same for a list, which may be inside of an entry, as `work[1].highlights` is. */
+export function followList(before: JsonResume, after: JsonResume, path: Path): Path | undefined {
+  if (path.length < 3) return path;
+  const entry = followEntry(before, after, path.slice(0, 2));
+  return entry && [...entry, ...path.slice(2)];
+}
+
 /** Splits the path of an entry, `work[2]`, into its list and its index. */
 export function placeOf(
   content: JsonResume,
@@ -111,7 +134,7 @@ export function moveEntry(
   return withItems(content, list, next);
 }
 
-/** Removes an entry. A work entry with projects goes through `useRemoveWork` instead. */
+/** Removes an entry. A work entry with projects is asked about by `useRemoveEntry`. */
 export function removeEntry(content: JsonResume, list: EntryList, index: number): JsonResume {
   return withItems(
     content,
@@ -120,7 +143,10 @@ export function removeEntry(content: JsonResume, list: EntryList, index: number)
   );
 }
 
-/** Puts a removed entry back where it was, or to the end of a list that got shorter. */
+/**
+ * Puts a removed entry back where it was, or to the end of a list that got shorter.
+ * A project whose company is gone meanwhile becomes the user's own.
+ */
 export function restoreEntry(
   content: JsonResume,
   list: EntryList,
@@ -128,7 +154,13 @@ export function restoreEntry(
   entry: unknown,
 ): JsonResume {
   const items = [...itemsOf(content, list)];
-  items.splice(index, 0, entry as Entry);
+  let restored = entry as Entry;
+  const { workId } = restored;
+  if (workId !== undefined && !content.work?.some(({ id }) => id === workId)) {
+    restored = { ...restored };
+    delete restored.workId;
+  }
+  items.splice(index, 0, restored);
   return withItems(content, list, items);
 }
 

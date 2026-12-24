@@ -104,6 +104,8 @@ holds only what is easy to break without noticing; how a feature works is in the
 
 ## Profiles
 
+- Remove an entry of a list only with `useRemoveEntry`: it offers "Undo" in both modes of the editor. Whatever replaces the whole
+  document changes `replaced` of `ResumeFormProvider`, or an old "Undo" would put an entry into the new one.
 - Limits and formats of a document come from the API's OpenAPI document (`pnpm api:generate`): do not copy them here. Only
   what OpenAPI cannot express goes into `EXTRA_FORMATS` (`model/validate.ts`).
 - The list is sorted and grouped in the browser once it is loaded to its end; with more pages left, the api does it
@@ -164,7 +166,8 @@ The mode "Page" of the profile editor (`features/page-editor`, `?view=page`), it
 - A form opened from another one leads back to it: `Editing.from` (`model/editing.ts`). What a form opens goes through
   `actions.inForm`, what the page opens through `actions`. On phones "back" of the browser does the same (`useBackSteps`).
 - A new entry that is left blank goes away when its form closes. After any change of a list the open forms find their
-  entries again with `followed`, which knows an entry by being the same object: change a list without copying its entries.
+  entries again with `followed`, which knows an entry by being the same object (`followEntry`):
+  change a list without copying its entries.
 - Most templates do not show a blank entry, so its form stands at a place given by us until the page has it.
 - The small forms are made of the fields of the form (`ItemFields`). A new field of a section goes into its definition, and
   both modes have it.
