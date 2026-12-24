@@ -106,6 +106,8 @@ of emoji. A text that comes another way (a model, the name of a file) goes throu
 - `src/jobs` holds what the queues share: `JobQueue` (retries, leases, giving a use back, clean-up) and `QueueWorker`.
   A new kind of job extends both, gets its own `claim`, and `main.ts` starts its worker, not a module hook, so tests have
   no work in the background. Two containers run the workers at once during a deploy.
+- On a deploy all workers stop taking jobs first (`onModuleDestroy`) and only then finish the running ones
+  (`beforeApplicationShutdown`), as Nest awaits these hooks module by module.
 - Every change of a running job checks `attempts`, which tells its runs apart: without it a late worker overwrites the
   result of the next one or gives the use back twice. After a change of a queue run the e2e tests.
 - `Job` stays out of the backups (`deploy/docker-compose.yml`), which the privacy policy promises.
@@ -136,6 +138,13 @@ The rules and their reasons are in `docs/roadmap/requests-to-a-language-model.md
   there. An edit reaches the user only through `checkAnswer`: a new kind of edit needs its checks there first.
   After changing the prompt, the schema or the model run `pnpm --filter api compare:tailoring` (the real, paid API) and read
   the edits it writes to a file: no test shows a worse answer.
+- A vacancy goes through the queue: `TailorQueue` holds the state, `TailorWorker` asks the model (see Queues). The texts
+  (`Job.input`) are deleted when the job ends, the edits after `RESULT_KEPT_MS`, with their profile, or when the next ones
+  for it are asked for. `src/tailoring` logs nothing of a vacancy, a profile or an edit.
+- Every paid use of a model spends `aiActions`, `aiAttempts` and a cap of the whole service (`SERVICE_TAILORINGS`), in the
+  transaction that adds the job. `TAILOR_TIMEOUT_MS` must stay below `LEASE_SECONDS` of `TailorQueue` and
+  `stop_grace_period` of `deploy/docker-compose.yml`.
+- Tailoring is off in production (`isReleased`) until the privacy policy names it.
 
 ## DTOs and Swagger
 

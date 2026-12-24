@@ -82,6 +82,7 @@ model ProfileData {
 
   createdBy User         @relation(fields: [createdById], references: [id], onDelete: Restrict)
   links     ResumeLink[]
+  jobs      Job[]
 
   /// Lists are paged newest first: `updatedAt desc, id desc` of one user.
   @@index([createdById, updatedAt(sort: Desc), id(sort: Desc)])
@@ -151,6 +152,8 @@ enum JobType {
   PRINT
   /// A PDF for the readers of a link, see `SharedPrintQueue`.
   SHARED_PRINT
+  /// Suggests edits of a profile for a vacancy, see src/tailoring.
+  TAILOR
 }
 
 enum JobStatus {
@@ -171,8 +174,11 @@ model Job {
   /// What the job works on, removed as soon as it is over: the uploaded file
   /// of a PARSE, the request to the renderer (JSON) of a PRINT.
   file           Bytes?
+  /// The same of a TAILOR: the texts for the model, see `TailoringInput`.
+  input          Json?     @db.JsonB
   /// What was read, kept until the user saves it or it expires. Of a PRINT:
-  /// `{ disposition }`, the `Content-Disposition` of its PDF.
+  /// `{ disposition }`, the `Content-Disposition` of its PDF. Of a TAILOR: the
+  /// suggested edits, see `StoredTailoring`.
   result         Json?     @db.JsonB
   /// The printed PDF, kept for an hour.
   pdf            Bytes?
@@ -196,15 +202,19 @@ model Job {
   linkId         String?
   /// Of a SHARED_PRINT: the version of the link and its profile (`OpenLink`).
   page           String?   @unique
+  /// Of a TAILOR: its profile, whose texts go with it when it is deleted.
+  profileDataId  String?
   createdById    String
   createdAt      DateTime  @default(now())
   finishedAt     DateTime?
 
-  createdBy User        @relation(fields: [createdById], references: [id], onDelete: Restrict)
-  link      ResumeLink? @relation(fields: [linkId], references: [id], onDelete: Cascade)
+  createdBy User         @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  link      ResumeLink?  @relation(fields: [linkId], references: [id], onDelete: Cascade)
+  profile   ProfileData? @relation(fields: [profileDataId], references: [id], onDelete: Cascade)
 
   /// The queue is served oldest first.
   @@index([status, createdAt, id])
   @@index([createdById])
   @@index([linkId])
+  @@index([profileDataId])
 }

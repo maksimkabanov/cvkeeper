@@ -182,6 +182,7 @@ exports.Prisma.JobScalarFieldEnum = {
   status: 'status',
   fileName: 'fileName',
   file: 'file',
+  input: 'input',
   result: 'result',
   pdf: 'pdf',
   problem: 'problem',
@@ -192,6 +193,7 @@ exports.Prisma.JobScalarFieldEnum = {
   keptUntil: 'keptUntil',
   linkId: 'linkId',
   page: 'page',
+  profileDataId: 'profileDataId',
   createdById: 'createdById',
   createdAt: 'createdAt',
   finishedAt: 'finishedAt'
@@ -234,7 +236,8 @@ exports.LinkAccess = exports.$Enums.LinkAccess = {
 exports.JobType = exports.$Enums.JobType = {
   PARSE: 'PARSE',
   PRINT: 'PRINT',
-  SHARED_PRINT: 'SHARED_PRINT'
+  SHARED_PRINT: 'SHARED_PRINT',
+  TAILOR: 'TAILOR'
 };
 
 exports.JobStatus = exports.$Enums.JobStatus = {

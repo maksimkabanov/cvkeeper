@@ -11,6 +11,10 @@ export type PlanLimits = {
   parses: FlowLimit;
   /** Files sent to the model, read or not: keeps failures from being free. */
   parseAttempts: FlowLimit;
+  /** What a language model does with a resume: one tailored to a vacancy. */
+  aiActions: FlowLimit;
+  /** The same, done or failed: keeps failures from being free. */
+  aiAttempts: FlowLimit;
   /** Resumes printed to PDF. */
   prints: FlowLimit;
   /** PDFs made for the readers of the user's links: only against abuse, no page tells it. */
@@ -31,6 +35,8 @@ export const FREE_PLAN: PlanLimits = {
   links: 5,
   parses: { limit: 3, days: 30 },
   parseAttempts: { limit: 3, days: 1 },
+  aiActions: { limit: 3, days: 30 },
+  aiAttempts: { limit: 5, days: 1 },
   prints: { limit: 20, days: 30 },
   sharedPrints: { limit: 20, days: 1 },
 };

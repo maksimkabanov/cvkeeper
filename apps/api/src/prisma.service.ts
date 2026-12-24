@@ -43,7 +43,7 @@ export class PrismaService
     }
   }
 
-  /** Last: the queues store what they still do in their `onModuleDestroy`. */
+  /** Last: the queues finish their jobs in `beforeApplicationShutdown`. */
   async onApplicationShutdown() {
     if (process.env.DATABASE_URL) {
       await this.$disconnect();
