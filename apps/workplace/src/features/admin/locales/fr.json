@@ -30,6 +30,25 @@
       "allowDone": "{email} peut de nouveau partager des CV",
       "sharingFailed": "La modification a échoué. Réessayez."
     },
+    "plans": {
+      "title": "Formule du compte",
+      "text": "{email} reçoit la formule gratuitement dès maintenant, à la place de l’actuelle. Rien n’est débité à la fin.",
+      "plan": "Formule",
+      "change": "Modifier",
+      "changeOf": "Modifier la formule de {email}",
+      "duration": "Durée",
+      "unit": "Unité de temps",
+      "units": {
+        "DAY": "jours",
+        "MONTH": "mois"
+      },
+      "endless": "Sans date de fin",
+      "give": "Donner la formule",
+      "take": "Retirer",
+      "given": "{email} a la formule",
+      "taken": "{email} revient à la formule gratuite",
+      "failed": "Impossible de modifier la formule. Réessayez."
+    },
     "planRequests": {
       "title": "Demandes de formule",
       "plan": "Formule",

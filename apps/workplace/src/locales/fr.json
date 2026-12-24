@@ -791,7 +791,22 @@
     "limitTitle": "Besoin d’une limite plus élevée ?",
     "close": "Fermer",
     "open": "Voir les formules",
-    "account": "Votre compte est gratuit. Des formules payantes avec des limites plus élevées et l’aide de l’IA arrivent : découvrez ce qu’elles offriront et dites-nous si l’une vous intéresse.",
+    "account": "Des formules payantes avec des limites plus élevées et l’aide de l’IA arrivent : découvrez ce qu’elles offriront et dites-nous si l’une vous intéresse.",
+    "yours": "Votre formule",
+    "included": "Incluse dans votre formule",
+    "until": "{plan} jusqu’au {date}",
+    "next": "Ensuite : {plan}.",
+    "afterEnd": "Ensuite, vous revenez à la formule gratuite. Rien n’est supprimé ; vous ne pourrez simplement rien ajouter au-delà de ses limites.",
+    "limits": {
+      "profiles": "Profils",
+      "links": "Liens vers des CV",
+      "prints": "PDF",
+      "parses": "CV analysés depuis un PDF",
+      "aiActions": "Actions IA",
+      "used": "{used} sur {limit}",
+      "left": "Reste {remaining} sur {limit} en {days} jours",
+      "leftToday": "Reste {remaining} sur {limit} aujourd’hui"
+    },
     "intro": "Les formules payantes ne sont pas encore en vente. Laissez une demande pour celle qu’il vous faut, et nous vous écrirons à son ouverture.",
     "price": "{price} par mois",
     "vat": "TVA incluse",
@@ -800,6 +815,9 @@
     "requestFailed": "Impossible d’envoyer la demande. Veuillez réessayer.",
     "loadFailed": "Impossible de charger les formules",
     "note": "Une demande n’est pas une commande : nous ne débitons rien, et vos limites restent les mêmes pour le moment. Le prix et le contenu définitifs peuvent changer avant le lancement.",
+    "FREE": {
+      "name": "Gratuit"
+    },
     "PLUS": {
       "name": "Plus",
       "features": {

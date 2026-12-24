@@ -791,7 +791,22 @@
     "limitTitle": "¿Necesitas un límite mayor?",
     "close": "Cerrar",
     "open": "Ver los planes",
-    "account": "Tu cuenta es gratuita. Preparamos planes de pago con límites más altos y ayuda de la IA: mira qué ofrecerán y dinos si quieres uno.",
+    "account": "Preparamos planes de pago con límites más altos y ayuda de la IA: mira qué ofrecerán y dinos si quieres uno.",
+    "yours": "Tu plan",
+    "included": "Incluido en tu plan",
+    "until": "{plan} hasta el {date}",
+    "next": "Después: {plan}.",
+    "afterEnd": "Después vuelves al plan gratuito. No se elimina nada; solo no podrás añadir más de lo que permite.",
+    "limits": {
+      "profiles": "Perfiles",
+      "links": "Enlaces a currículums",
+      "prints": "PDF",
+      "parses": "Currículums reconocidos de PDF",
+      "aiActions": "Acciones de IA",
+      "used": "{used} de {limit}",
+      "left": "Quedan {remaining} de {limit} en {days} días",
+      "leftToday": "Quedan {remaining} de {limit} hoy"
+    },
     "intro": "Los planes de pago aún no están a la venta. Deja una solicitud para el que necesites y te escribiremos por email cuando esté disponible.",
     "price": "{price} al mes",
     "vat": "IVA incluido",
@@ -800,6 +815,9 @@
     "requestFailed": "No se pudo enviar la solicitud. Inténtalo de nuevo.",
     "loadFailed": "No se pudieron cargar los planes",
     "note": "Una solicitud no es un pedido: no cobramos nada y tus límites siguen igual por ahora. El precio y el contenido finales pueden cambiar antes del lanzamiento.",
+    "FREE": {
+      "name": "Gratis"
+    },
     "PLUS": {
       "name": "Plus",
       "features": {
