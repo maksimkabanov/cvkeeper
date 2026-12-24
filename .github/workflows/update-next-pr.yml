@@ -1,0 +1,37 @@
+name: Update the next pull request
+
+# Merging needs a branch that is up to date with main. After a merge, and whenever checks end, the next pull request with
+# auto-merge gets main merged into it, one at a time (scripts/update-next-pr.mjs).
+on:
+  push:
+    branches: [main]
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+  workflow_dispatch:
+
+concurrency:
+  group: update-next-pr
+
+permissions:
+  contents: read
+  pull-requests: read
+  checks: read
+  statuses: read
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # Always the script of main, never that of a pull request: it gets a token that can write
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+
+      - run: node scripts/update-next-pr.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          # A push made with the token of the workflow would not start CI
+          UPDATE_TOKEN: ${{ secrets.PR_UPDATE_TOKEN }}
