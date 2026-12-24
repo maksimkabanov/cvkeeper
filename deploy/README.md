@@ -280,8 +280,8 @@ What takes the space, on the server:
 df -h / && docker system df && du -sh ~/cvkeeper-deploy/deploy/backups
 ```
 
-Old images are removed by the deployer, dumps by the `backup` service, container logs by Docker when `daemon.json` limits
-them (see the setup of the server above). A database gives the space of deleted rows back to itself, not to the disk.
+Old images are removed by the deployer, dumps by the `backup` service, container logs by Docker: at
+most 50 MB of a container, by `docker-compose.yml`, or by `daemon.json` for `postgres`, `mail` and the deployer. A database gives the space of deleted rows back to itself, not to the disk.
 
 ## Deploy status
 

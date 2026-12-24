@@ -25,6 +25,14 @@ test("gives our images no default tag that exists, so `docker compose up` by han
   assert.deepEqual(ours.filter((image) => !image.endsWith(":${IMAGE_TAG:-only-the-deployer-starts-this}")), []);
 });
 
+test("limits the log of every service, but for those that a change would stop", () => {
+  const services = compose.split(/^services:$/m)[1].split(/^networks:$/m)[0].split(/^(?= {2}\w+:$)/m).slice(1);
+  const unlimited = services.filter((service) => !service.includes("\n    logging: *logging\n"));
+
+  assert.ok(services.length > 10);
+  assert.deepEqual(unlimited.map((service) => service.trim().split(":")[0]), ["postgres", "mail", "deployer"]);
+});
+
 const script = fileURLToPath(new URL("./deployer.sh", import.meta.url));
 
 // One service, `web`; its containers are files that hold "<config hash> <image id>". Line N of $ROOT/rounds is what
