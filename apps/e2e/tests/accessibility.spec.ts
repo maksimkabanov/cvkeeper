@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
+import { test } from "./test";
 import { newAccount, signUp } from "./account";
 
 /** What keeps people from using the page, by the rules of WCAG 2.2 A and AA. */

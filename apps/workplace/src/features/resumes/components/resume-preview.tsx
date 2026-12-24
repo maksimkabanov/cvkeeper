@@ -10,6 +10,9 @@ const DEBOUNCE_MS = 400;
 /** Height of one A4 page at 96 dpi: the frame's size before the first page. */
 const PAGE_HEIGHT = 1123;
 
+/** Becomes the document it is sent, see the file in `public`. */
+const FRAME_URL = "/workplace/preview-frame.html";
+
 type PaginatedMessage = { type: "cvkeeper:paginated"; height: number; marks?: unknown };
 
 const isPaginated = (data: unknown): data is PaginatedMessage =>
@@ -50,9 +53,10 @@ export function ResumePreview({
   failedText: string;
   overlay?: (page: LaidOutPage) => ReactNode;
 }) {
-  // Each document gets a frame of its own: a new `srcDoc` in the same frame
-  // adds an entry to the browser's history, and "back" would step through them.
+  // Each document gets a frame of its own: loading the same frame again adds an
+  // entry to the browser's history, and "back" would step through them.
   const frames = useRef(new Map<number, HTMLIFrameElement>());
+  const filled = useRef(new WeakSet<HTMLIFrameElement>());
   const lastVersion = useRef(0);
   const [shown, setShown] = useState<LaidOutPage>();
   const [next, setNext] = useState<Document>();
@@ -104,6 +108,17 @@ export function ResumePreview({
     return () => window.removeEventListener("message", onMessage);
   }, [next, shown]);
 
+  /**
+   * Once for a frame: it loads again when a link in the resume is followed, and
+   * the site it leads to must not get the resume.
+   */
+  const fill = (frame: HTMLIFrameElement, html: string) => {
+    if (filled.current.has(frame)) return;
+    filled.current.add(frame);
+    // A sandboxed frame has no origin to name
+    frame.contentWindow?.postMessage({ html }, "*");
+  };
+
   const height = shown?.height ?? PAGE_HEIGHT;
   const documents: Document[] = [shown, next].filter((document) => document !== undefined);
 
@@ -134,7 +149,8 @@ export function ResumePreview({
                 }}
                 title={title}
                 sandbox="allow-scripts"
-                srcDoc={document.html}
+                src={FRAME_URL}
+                onLoad={(event) => fill(event.currentTarget, document.html)}
                 aria-hidden={waiting || undefined}
                 tabIndex={waiting ? -1 : undefined}
                 className={`absolute inset-x-0 top-0 block w-full border-0 ${waiting ? "pointer-events-none opacity-0" : ""}`}
