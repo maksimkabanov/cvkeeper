@@ -125,7 +125,7 @@ export function ChangeEmailForm({
     // and confuse password managers
     <form key={codeSent ? "code" : "email"} onSubmit={submit}>
       <Stack gap="sm">
-        <Title order={4}>{tr("account.email.title")}</Title>
+        <Title order={2} size="h4">{tr("account.email.title")}</Title>
         {codeSent ? (
           <>
             <Text size="sm" className="break-words">

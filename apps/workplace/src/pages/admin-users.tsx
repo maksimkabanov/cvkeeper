@@ -108,7 +108,7 @@ export default function AdminUsersPage() {
     <Stack gap="lg" maw={1100}>
       <Group justify="space-between" align="flex-end" gap="md">
         <div>
-          <Title order={2}>{tr("admin.users.title")}</Title>
+          <Title order={1} size="h2">{tr("admin.users.title")}</Title>
           <Text c="dimmed" mt={4}>
             {total?.search === search
               ? tr(search ? "admin.users.found" : "admin.users.total", { count: total.count })

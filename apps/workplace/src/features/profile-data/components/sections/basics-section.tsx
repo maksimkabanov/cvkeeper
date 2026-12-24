@@ -21,7 +21,7 @@ export function BasicsForm() {
       <ItemFields section="basics" base={["basics"]} fields={BASICS_FIELDS} />
 
       <Stack gap="sm">
-        <Title order={5}>{tr("profileEditor.sections.basics.location")}</Title>
+        <Title order={3} size="h5">{tr("profileEditor.sections.basics.location")}</Title>
         <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="sm">
           <Field section="location" base={["basics", "location"]} def={COUNTRY_FIELD} />
           {LOCATION_FIELDS.slice(0, 3).map((def) => (
@@ -34,7 +34,7 @@ export function BasicsForm() {
       </Stack>
 
       <Stack gap="sm">
-        <Title order={5}>{tr("profileEditor.sections.basics.profiles")}</Title>
+        <Title order={3} size="h5">{tr("profileEditor.sections.basics.profiles")}</Title>
         <ArrayEditor<Item>
           path={["basics", "profiles"]}
           createItem={() => ({})}

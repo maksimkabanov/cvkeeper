@@ -14,7 +14,7 @@ export function ErrorPage() {
 
   return (
     <Stack role="alert" align="center" justify="center" gap="md" mih="100dvh" p="md" ta="center">
-      <Title order={2}>{t("errorPage.title")}</Title>
+      <Title order={1} size="h2">{t("errorPage.title")}</Title>
       <Text maw={480}>{t("errorPage.text")}</Text>
       <Group justify="center">
         <Button onClick={() => window.location.reload()}>{t("errorPage.reload")}</Button>

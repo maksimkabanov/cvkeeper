@@ -236,7 +236,7 @@ export function ProfileReplacePage() {
             {tr("profileEditor.back")}
           </span>
         </Anchor>
-        <Title order={2} mt="xs">
+        <Title order={1} size="h2" mt="xs">
           {tr("profileReplace.title")}
         </Title>
         <Text c="dimmed" mt={4}>

@@ -363,7 +363,7 @@ export function ProfilesPage() {
       {pdf.dialog}
       <Group justify="space-between" align="flex-end" gap="md">
         <div>
-          <Title order={2}>{tr("workplace.profiles.title")}</Title>
+          <Title order={1} size="h2">{tr("workplace.profiles.title")}</Title>
           {/* On phones it gives way to the profiles once there are some */}
           <Text c="dimmed" mt={4} className={profiles?.length === 0 ? undefined : "max-md:hidden"}>
             {tr("workplace.profiles.description")}
@@ -453,7 +453,7 @@ export function ProfilesPage() {
             <section key={key}>
               {group && (
                 <Group gap="xs" mb="sm" wrap="nowrap" align="baseline">
-                  <Title order={3} size="h4" className="min-w-0 wrap-anywhere">
+                  <Title order={2} size="h4" className="min-w-0 wrap-anywhere">
                     {title || tr(`profiles.arrange.ungrouped.${group}`)}
                   </Title>
                   {/* The last group may go on with the next page */}
