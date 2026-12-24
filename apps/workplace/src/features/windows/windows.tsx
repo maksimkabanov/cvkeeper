@@ -29,15 +29,17 @@ function useEscape({ opened, onClose }: { opened: boolean; onClose: () => void }
   return { closeOnEscape: false };
 }
 
+type WithoutEscape<Props> = Omit<Props, "closeOnEscape">;
+
 /** The windows of Mantine, of which Escape closes only the last opened one. */
-export function Modal(props: ModalProps) {
+export function Modal(props: WithoutEscape<ModalProps>) {
   return <MantineModal {...props} {...useEscape(props)} />;
 }
 
-export function ModalRoot(props: ModalRootProps) {
+export function ModalRoot(props: WithoutEscape<ModalRootProps>) {
   return <MantineModalRoot {...props} {...useEscape(props)} />;
 }
 
-export function Drawer(props: DrawerProps) {
+export function Drawer(props: WithoutEscape<DrawerProps>) {
   return <MantineDrawer {...props} {...useEscape(props)} />;
 }
