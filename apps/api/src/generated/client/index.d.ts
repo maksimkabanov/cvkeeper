@@ -36,6 +36,12 @@ export type UserPreferences = $Result.DefaultSelection<Prisma.$UserPreferencesPa
  */
 export type UsageCounter = $Result.DefaultSelection<Prisma.$UsageCounterPayload>
 /**
+ * Model SiteCount
+ * How often something happened on the public site in a day, see
+ * src/site-counts. Only totals: no row and no column tells about a person.
+ */
+export type SiteCount = $Result.DefaultSelection<Prisma.$SiteCountPayload>
+/**
  * Model ProfileData
  * 
  */
@@ -254,6 +260,16 @@ export class PrismaClient<
     * ```
     */
   get usageCounter(): Prisma.UsageCounterDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.siteCount`: Exposes CRUD operations for the **SiteCount** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more SiteCounts
+    * const siteCounts = await prisma.siteCount.findMany()
+    * ```
+    */
+  get siteCount(): Prisma.SiteCountDelegate<ExtArgs, ClientOptions>;
 
   /**
    * `prisma.profileData`: Exposes CRUD operations for the **ProfileData** model.
@@ -744,6 +760,7 @@ export namespace Prisma {
     User: 'User',
     UserPreferences: 'UserPreferences',
     UsageCounter: 'UsageCounter',
+    SiteCount: 'SiteCount',
     ProfileData: 'ProfileData',
     ResumeLink: 'ResumeLink',
     PageTicket: 'PageTicket',
@@ -763,7 +780,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "userPreferences" | "usageCounter" | "profileData" | "resumeLink" | "pageTicket" | "job"
+      modelProps: "user" | "userPreferences" | "usageCounter" | "siteCount" | "profileData" | "resumeLink" | "pageTicket" | "job"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -986,6 +1003,80 @@ export namespace Prisma {
           count: {
             args: Prisma.UsageCounterCountArgs<ExtArgs>
             result: $Utils.Optional<UsageCounterCountAggregateOutputType> | number
+          }
+        }
+      }
+      SiteCount: {
+        payload: Prisma.$SiteCountPayload<ExtArgs>
+        fields: Prisma.SiteCountFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.SiteCountFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SiteCountPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.SiteCountFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SiteCountPayload>
+          }
+          findFirst: {
+            args: Prisma.SiteCountFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SiteCountPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.SiteCountFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SiteCountPayload>
+          }
+          findMany: {
+            args: Prisma.SiteCountFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SiteCountPayload>[]
+          }
+          create: {
+            args: Prisma.SiteCountCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SiteCountPayload>
+          }
+          createMany: {
+            args: Prisma.SiteCountCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.SiteCountCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SiteCountPayload>[]
+          }
+          delete: {
+            args: Prisma.SiteCountDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SiteCountPayload>
+          }
+          update: {
+            args: Prisma.SiteCountUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SiteCountPayload>
+          }
+          deleteMany: {
+            args: Prisma.SiteCountDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.SiteCountUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.SiteCountUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SiteCountPayload>[]
+          }
+          upsert: {
+            args: Prisma.SiteCountUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SiteCountPayload>
+          }
+          aggregate: {
+            args: Prisma.SiteCountAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateSiteCount>
+          }
+          groupBy: {
+            args: Prisma.SiteCountGroupByArgs<ExtArgs>
+            result: $Utils.Optional<SiteCountGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.SiteCountCountArgs<ExtArgs>
+            result: $Utils.Optional<SiteCountCountAggregateOutputType> | number
           }
         }
       }
@@ -1411,6 +1502,7 @@ export namespace Prisma {
     user?: UserOmit
     userPreferences?: UserPreferencesOmit
     usageCounter?: UsageCounterOmit
+    siteCount?: SiteCountOmit
     profileData?: ProfileDataOmit
     resumeLink?: ResumeLinkOmit
     pageTicket?: PageTicketOmit
@@ -4876,6 +4968,1036 @@ export namespace Prisma {
      * Omit specific fields from the UsageCounter
      */
     omit?: UsageCounterOmit<ExtArgs> | null
+  }
+
+
+  /**
+   * Model SiteCount
+   */
+
+  export type AggregateSiteCount = {
+    _count: SiteCountCountAggregateOutputType | null
+    _avg: SiteCountAvgAggregateOutputType | null
+    _sum: SiteCountSumAggregateOutputType | null
+    _min: SiteCountMinAggregateOutputType | null
+    _max: SiteCountMaxAggregateOutputType | null
+  }
+
+  export type SiteCountAvgAggregateOutputType = {
+    count: number | null
+  }
+
+  export type SiteCountSumAggregateOutputType = {
+    count: number | null
+  }
+
+  export type SiteCountMinAggregateOutputType = {
+    day: Date | null
+    event: string | null
+    source: string | null
+    count: number | null
+  }
+
+  export type SiteCountMaxAggregateOutputType = {
+    day: Date | null
+    event: string | null
+    source: string | null
+    count: number | null
+  }
+
+  export type SiteCountCountAggregateOutputType = {
+    day: number
+    event: number
+    source: number
+    count: number
+    _all: number
+  }
+
+
+  export type SiteCountAvgAggregateInputType = {
+    count?: true
+  }
+
+  export type SiteCountSumAggregateInputType = {
+    count?: true
+  }
+
+  export type SiteCountMinAggregateInputType = {
+    day?: true
+    event?: true
+    source?: true
+    count?: true
+  }
+
+  export type SiteCountMaxAggregateInputType = {
+    day?: true
+    event?: true
+    source?: true
+    count?: true
+  }
+
+  export type SiteCountCountAggregateInputType = {
+    day?: true
+    event?: true
+    source?: true
+    count?: true
+    _all?: true
+  }
+
+  export type SiteCountAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which SiteCount to aggregate.
+     */
+    where?: SiteCountWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SiteCounts to fetch.
+     */
+    orderBy?: SiteCountOrderByWithRelationInput | SiteCountOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: SiteCountWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SiteCounts from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SiteCounts.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned SiteCounts
+    **/
+    _count?: true | SiteCountCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: SiteCountAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: SiteCountSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: SiteCountMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: SiteCountMaxAggregateInputType
+  }
+
+  export type GetSiteCountAggregateType<T extends SiteCountAggregateArgs> = {
+        [P in keyof T & keyof AggregateSiteCount]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateSiteCount[P]>
+      : GetScalarType<T[P], AggregateSiteCount[P]>
+  }
+
+
+
+
+  export type SiteCountGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: SiteCountWhereInput
+    orderBy?: SiteCountOrderByWithAggregationInput | SiteCountOrderByWithAggregationInput[]
+    by: SiteCountScalarFieldEnum[] | SiteCountScalarFieldEnum
+    having?: SiteCountScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: SiteCountCountAggregateInputType | true
+    _avg?: SiteCountAvgAggregateInputType
+    _sum?: SiteCountSumAggregateInputType
+    _min?: SiteCountMinAggregateInputType
+    _max?: SiteCountMaxAggregateInputType
+  }
+
+  export type SiteCountGroupByOutputType = {
+    day: Date
+    event: string
+    source: string
+    count: number
+    _count: SiteCountCountAggregateOutputType | null
+    _avg: SiteCountAvgAggregateOutputType | null
+    _sum: SiteCountSumAggregateOutputType | null
+    _min: SiteCountMinAggregateOutputType | null
+    _max: SiteCountMaxAggregateOutputType | null
+  }
+
+  type GetSiteCountGroupByPayload<T extends SiteCountGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<SiteCountGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof SiteCountGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], SiteCountGroupByOutputType[P]>
+            : GetScalarType<T[P], SiteCountGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type SiteCountSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    day?: boolean
+    event?: boolean
+    source?: boolean
+    count?: boolean
+  }, ExtArgs["result"]["siteCount"]>
+
+  export type SiteCountSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    day?: boolean
+    event?: boolean
+    source?: boolean
+    count?: boolean
+  }, ExtArgs["result"]["siteCount"]>
+
+  export type SiteCountSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    day?: boolean
+    event?: boolean
+    source?: boolean
+    count?: boolean
+  }, ExtArgs["result"]["siteCount"]>
+
+  export type SiteCountSelectScalar = {
+    day?: boolean
+    event?: boolean
+    source?: boolean
+    count?: boolean
+  }
+
+  export type SiteCountOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"day" | "event" | "source" | "count", ExtArgs["result"]["siteCount"]>
+
+  export type $SiteCountPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "SiteCount"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      /**
+       * In UTC.
+       */
+      day: Date
+      /**
+       * One of SITE_EVENTS.
+       */
+      event: string
+      /**
+       * Of a visit: one of VISIT_SOURCES. Empty in other events.
+       */
+      source: string
+      count: number
+    }, ExtArgs["result"]["siteCount"]>
+    composites: {}
+  }
+
+  type SiteCountGetPayload<S extends boolean | null | undefined | SiteCountDefaultArgs> = $Result.GetResult<Prisma.$SiteCountPayload, S>
+
+  type SiteCountCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<SiteCountFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: SiteCountCountAggregateInputType | true
+    }
+
+  export interface SiteCountDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['SiteCount'], meta: { name: 'SiteCount' } }
+    /**
+     * Find zero or one SiteCount that matches the filter.
+     * @param {SiteCountFindUniqueArgs} args - Arguments to find a SiteCount
+     * @example
+     * // Get one SiteCount
+     * const siteCount = await prisma.siteCount.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends SiteCountFindUniqueArgs>(args: SelectSubset<T, SiteCountFindUniqueArgs<ExtArgs>>): Prisma__SiteCountClient<$Result.GetResult<Prisma.$SiteCountPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one SiteCount that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {SiteCountFindUniqueOrThrowArgs} args - Arguments to find a SiteCount
+     * @example
+     * // Get one SiteCount
+     * const siteCount = await prisma.siteCount.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends SiteCountFindUniqueOrThrowArgs>(args: SelectSubset<T, SiteCountFindUniqueOrThrowArgs<ExtArgs>>): Prisma__SiteCountClient<$Result.GetResult<Prisma.$SiteCountPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first SiteCount that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SiteCountFindFirstArgs} args - Arguments to find a SiteCount
+     * @example
+     * // Get one SiteCount
+     * const siteCount = await prisma.siteCount.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends SiteCountFindFirstArgs>(args?: SelectSubset<T, SiteCountFindFirstArgs<ExtArgs>>): Prisma__SiteCountClient<$Result.GetResult<Prisma.$SiteCountPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first SiteCount that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SiteCountFindFirstOrThrowArgs} args - Arguments to find a SiteCount
+     * @example
+     * // Get one SiteCount
+     * const siteCount = await prisma.siteCount.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends SiteCountFindFirstOrThrowArgs>(args?: SelectSubset<T, SiteCountFindFirstOrThrowArgs<ExtArgs>>): Prisma__SiteCountClient<$Result.GetResult<Prisma.$SiteCountPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more SiteCounts that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SiteCountFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all SiteCounts
+     * const siteCounts = await prisma.siteCount.findMany()
+     * 
+     * // Get first 10 SiteCounts
+     * const siteCounts = await prisma.siteCount.findMany({ take: 10 })
+     * 
+     * // Only select the `day`
+     * const siteCountWithDayOnly = await prisma.siteCount.findMany({ select: { day: true } })
+     * 
+     */
+    findMany<T extends SiteCountFindManyArgs>(args?: SelectSubset<T, SiteCountFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SiteCountPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a SiteCount.
+     * @param {SiteCountCreateArgs} args - Arguments to create a SiteCount.
+     * @example
+     * // Create one SiteCount
+     * const SiteCount = await prisma.siteCount.create({
+     *   data: {
+     *     // ... data to create a SiteCount
+     *   }
+     * })
+     * 
+     */
+    create<T extends SiteCountCreateArgs>(args: SelectSubset<T, SiteCountCreateArgs<ExtArgs>>): Prisma__SiteCountClient<$Result.GetResult<Prisma.$SiteCountPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many SiteCounts.
+     * @param {SiteCountCreateManyArgs} args - Arguments to create many SiteCounts.
+     * @example
+     * // Create many SiteCounts
+     * const siteCount = await prisma.siteCount.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends SiteCountCreateManyArgs>(args?: SelectSubset<T, SiteCountCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many SiteCounts and returns the data saved in the database.
+     * @param {SiteCountCreateManyAndReturnArgs} args - Arguments to create many SiteCounts.
+     * @example
+     * // Create many SiteCounts
+     * const siteCount = await prisma.siteCount.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many SiteCounts and only return the `day`
+     * const siteCountWithDayOnly = await prisma.siteCount.createManyAndReturn({
+     *   select: { day: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends SiteCountCreateManyAndReturnArgs>(args?: SelectSubset<T, SiteCountCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SiteCountPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a SiteCount.
+     * @param {SiteCountDeleteArgs} args - Arguments to delete one SiteCount.
+     * @example
+     * // Delete one SiteCount
+     * const SiteCount = await prisma.siteCount.delete({
+     *   where: {
+     *     // ... filter to delete one SiteCount
+     *   }
+     * })
+     * 
+     */
+    delete<T extends SiteCountDeleteArgs>(args: SelectSubset<T, SiteCountDeleteArgs<ExtArgs>>): Prisma__SiteCountClient<$Result.GetResult<Prisma.$SiteCountPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one SiteCount.
+     * @param {SiteCountUpdateArgs} args - Arguments to update one SiteCount.
+     * @example
+     * // Update one SiteCount
+     * const siteCount = await prisma.siteCount.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends SiteCountUpdateArgs>(args: SelectSubset<T, SiteCountUpdateArgs<ExtArgs>>): Prisma__SiteCountClient<$Result.GetResult<Prisma.$SiteCountPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more SiteCounts.
+     * @param {SiteCountDeleteManyArgs} args - Arguments to filter SiteCounts to delete.
+     * @example
+     * // Delete a few SiteCounts
+     * const { count } = await prisma.siteCount.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends SiteCountDeleteManyArgs>(args?: SelectSubset<T, SiteCountDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more SiteCounts.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SiteCountUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many SiteCounts
+     * const siteCount = await prisma.siteCount.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends SiteCountUpdateManyArgs>(args: SelectSubset<T, SiteCountUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more SiteCounts and returns the data updated in the database.
+     * @param {SiteCountUpdateManyAndReturnArgs} args - Arguments to update many SiteCounts.
+     * @example
+     * // Update many SiteCounts
+     * const siteCount = await prisma.siteCount.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more SiteCounts and only return the `day`
+     * const siteCountWithDayOnly = await prisma.siteCount.updateManyAndReturn({
+     *   select: { day: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends SiteCountUpdateManyAndReturnArgs>(args: SelectSubset<T, SiteCountUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SiteCountPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one SiteCount.
+     * @param {SiteCountUpsertArgs} args - Arguments to update or create a SiteCount.
+     * @example
+     * // Update or create a SiteCount
+     * const siteCount = await prisma.siteCount.upsert({
+     *   create: {
+     *     // ... data to create a SiteCount
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the SiteCount we want to update
+     *   }
+     * })
+     */
+    upsert<T extends SiteCountUpsertArgs>(args: SelectSubset<T, SiteCountUpsertArgs<ExtArgs>>): Prisma__SiteCountClient<$Result.GetResult<Prisma.$SiteCountPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of SiteCounts.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SiteCountCountArgs} args - Arguments to filter SiteCounts to count.
+     * @example
+     * // Count the number of SiteCounts
+     * const count = await prisma.siteCount.count({
+     *   where: {
+     *     // ... the filter for the SiteCounts we want to count
+     *   }
+     * })
+    **/
+    count<T extends SiteCountCountArgs>(
+      args?: Subset<T, SiteCountCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], SiteCountCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a SiteCount.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SiteCountAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends SiteCountAggregateArgs>(args: Subset<T, SiteCountAggregateArgs>): Prisma.PrismaPromise<GetSiteCountAggregateType<T>>
+
+    /**
+     * Group by SiteCount.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SiteCountGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends SiteCountGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: SiteCountGroupByArgs['orderBy'] }
+        : { orderBy?: SiteCountGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, SiteCountGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetSiteCountGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the SiteCount model
+   */
+  readonly fields: SiteCountFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for SiteCount.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__SiteCountClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the SiteCount model
+   */
+  interface SiteCountFieldRefs {
+    readonly day: FieldRef<"SiteCount", 'DateTime'>
+    readonly event: FieldRef<"SiteCount", 'String'>
+    readonly source: FieldRef<"SiteCount", 'String'>
+    readonly count: FieldRef<"SiteCount", 'Int'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * SiteCount findUnique
+   */
+  export type SiteCountFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SiteCount
+     */
+    select?: SiteCountSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SiteCount
+     */
+    omit?: SiteCountOmit<ExtArgs> | null
+    /**
+     * Filter, which SiteCount to fetch.
+     */
+    where: SiteCountWhereUniqueInput
+  }
+
+  /**
+   * SiteCount findUniqueOrThrow
+   */
+  export type SiteCountFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SiteCount
+     */
+    select?: SiteCountSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SiteCount
+     */
+    omit?: SiteCountOmit<ExtArgs> | null
+    /**
+     * Filter, which SiteCount to fetch.
+     */
+    where: SiteCountWhereUniqueInput
+  }
+
+  /**
+   * SiteCount findFirst
+   */
+  export type SiteCountFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SiteCount
+     */
+    select?: SiteCountSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SiteCount
+     */
+    omit?: SiteCountOmit<ExtArgs> | null
+    /**
+     * Filter, which SiteCount to fetch.
+     */
+    where?: SiteCountWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SiteCounts to fetch.
+     */
+    orderBy?: SiteCountOrderByWithRelationInput | SiteCountOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for SiteCounts.
+     */
+    cursor?: SiteCountWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SiteCounts from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SiteCounts.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of SiteCounts.
+     */
+    distinct?: SiteCountScalarFieldEnum | SiteCountScalarFieldEnum[]
+  }
+
+  /**
+   * SiteCount findFirstOrThrow
+   */
+  export type SiteCountFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SiteCount
+     */
+    select?: SiteCountSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SiteCount
+     */
+    omit?: SiteCountOmit<ExtArgs> | null
+    /**
+     * Filter, which SiteCount to fetch.
+     */
+    where?: SiteCountWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SiteCounts to fetch.
+     */
+    orderBy?: SiteCountOrderByWithRelationInput | SiteCountOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for SiteCounts.
+     */
+    cursor?: SiteCountWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SiteCounts from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SiteCounts.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of SiteCounts.
+     */
+    distinct?: SiteCountScalarFieldEnum | SiteCountScalarFieldEnum[]
+  }
+
+  /**
+   * SiteCount findMany
+   */
+  export type SiteCountFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SiteCount
+     */
+    select?: SiteCountSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SiteCount
+     */
+    omit?: SiteCountOmit<ExtArgs> | null
+    /**
+     * Filter, which SiteCounts to fetch.
+     */
+    where?: SiteCountWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SiteCounts to fetch.
+     */
+    orderBy?: SiteCountOrderByWithRelationInput | SiteCountOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing SiteCounts.
+     */
+    cursor?: SiteCountWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SiteCounts from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SiteCounts.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of SiteCounts.
+     */
+    distinct?: SiteCountScalarFieldEnum | SiteCountScalarFieldEnum[]
+  }
+
+  /**
+   * SiteCount create
+   */
+  export type SiteCountCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SiteCount
+     */
+    select?: SiteCountSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SiteCount
+     */
+    omit?: SiteCountOmit<ExtArgs> | null
+    /**
+     * The data needed to create a SiteCount.
+     */
+    data: XOR<SiteCountCreateInput, SiteCountUncheckedCreateInput>
+  }
+
+  /**
+   * SiteCount createMany
+   */
+  export type SiteCountCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many SiteCounts.
+     */
+    data: SiteCountCreateManyInput | SiteCountCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * SiteCount createManyAndReturn
+   */
+  export type SiteCountCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SiteCount
+     */
+    select?: SiteCountSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the SiteCount
+     */
+    omit?: SiteCountOmit<ExtArgs> | null
+    /**
+     * The data used to create many SiteCounts.
+     */
+    data: SiteCountCreateManyInput | SiteCountCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * SiteCount update
+   */
+  export type SiteCountUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SiteCount
+     */
+    select?: SiteCountSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SiteCount
+     */
+    omit?: SiteCountOmit<ExtArgs> | null
+    /**
+     * The data needed to update a SiteCount.
+     */
+    data: XOR<SiteCountUpdateInput, SiteCountUncheckedUpdateInput>
+    /**
+     * Choose, which SiteCount to update.
+     */
+    where: SiteCountWhereUniqueInput
+  }
+
+  /**
+   * SiteCount updateMany
+   */
+  export type SiteCountUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update SiteCounts.
+     */
+    data: XOR<SiteCountUpdateManyMutationInput, SiteCountUncheckedUpdateManyInput>
+    /**
+     * Filter which SiteCounts to update
+     */
+    where?: SiteCountWhereInput
+    /**
+     * Limit how many SiteCounts to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * SiteCount updateManyAndReturn
+   */
+  export type SiteCountUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SiteCount
+     */
+    select?: SiteCountSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the SiteCount
+     */
+    omit?: SiteCountOmit<ExtArgs> | null
+    /**
+     * The data used to update SiteCounts.
+     */
+    data: XOR<SiteCountUpdateManyMutationInput, SiteCountUncheckedUpdateManyInput>
+    /**
+     * Filter which SiteCounts to update
+     */
+    where?: SiteCountWhereInput
+    /**
+     * Limit how many SiteCounts to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * SiteCount upsert
+   */
+  export type SiteCountUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SiteCount
+     */
+    select?: SiteCountSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SiteCount
+     */
+    omit?: SiteCountOmit<ExtArgs> | null
+    /**
+     * The filter to search for the SiteCount to update in case it exists.
+     */
+    where: SiteCountWhereUniqueInput
+    /**
+     * In case the SiteCount found by the `where` argument doesn't exist, create a new SiteCount with this data.
+     */
+    create: XOR<SiteCountCreateInput, SiteCountUncheckedCreateInput>
+    /**
+     * In case the SiteCount was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<SiteCountUpdateInput, SiteCountUncheckedUpdateInput>
+  }
+
+  /**
+   * SiteCount delete
+   */
+  export type SiteCountDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SiteCount
+     */
+    select?: SiteCountSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SiteCount
+     */
+    omit?: SiteCountOmit<ExtArgs> | null
+    /**
+     * Filter which SiteCount to delete.
+     */
+    where: SiteCountWhereUniqueInput
+  }
+
+  /**
+   * SiteCount deleteMany
+   */
+  export type SiteCountDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which SiteCounts to delete
+     */
+    where?: SiteCountWhereInput
+    /**
+     * Limit how many SiteCounts to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * SiteCount without action
+   */
+  export type SiteCountDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SiteCount
+     */
+    select?: SiteCountSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SiteCount
+     */
+    omit?: SiteCountOmit<ExtArgs> | null
   }
 
 
@@ -9761,6 +10883,16 @@ export namespace Prisma {
   export type UsageCounterScalarFieldEnum = (typeof UsageCounterScalarFieldEnum)[keyof typeof UsageCounterScalarFieldEnum]
 
 
+  export const SiteCountScalarFieldEnum: {
+    day: 'day',
+    event: 'event',
+    source: 'source',
+    count: 'count'
+  };
+
+  export type SiteCountScalarFieldEnum = (typeof SiteCountScalarFieldEnum)[keyof typeof SiteCountScalarFieldEnum]
+
+
   export const ProfileDataScalarFieldEnum: {
     id: 'id',
     title: 'title',
@@ -10185,6 +11317,56 @@ export namespace Prisma {
     metric?: StringWithAggregatesFilter<"UsageCounter"> | string
     periodStart?: DateTimeWithAggregatesFilter<"UsageCounter"> | Date | string
     value?: IntWithAggregatesFilter<"UsageCounter"> | number
+  }
+
+  export type SiteCountWhereInput = {
+    AND?: SiteCountWhereInput | SiteCountWhereInput[]
+    OR?: SiteCountWhereInput[]
+    NOT?: SiteCountWhereInput | SiteCountWhereInput[]
+    day?: DateTimeFilter<"SiteCount"> | Date | string
+    event?: StringFilter<"SiteCount"> | string
+    source?: StringFilter<"SiteCount"> | string
+    count?: IntFilter<"SiteCount"> | number
+  }
+
+  export type SiteCountOrderByWithRelationInput = {
+    day?: SortOrder
+    event?: SortOrder
+    source?: SortOrder
+    count?: SortOrder
+  }
+
+  export type SiteCountWhereUniqueInput = Prisma.AtLeast<{
+    day_event_source?: SiteCountDayEventSourceCompoundUniqueInput
+    AND?: SiteCountWhereInput | SiteCountWhereInput[]
+    OR?: SiteCountWhereInput[]
+    NOT?: SiteCountWhereInput | SiteCountWhereInput[]
+    day?: DateTimeFilter<"SiteCount"> | Date | string
+    event?: StringFilter<"SiteCount"> | string
+    source?: StringFilter<"SiteCount"> | string
+    count?: IntFilter<"SiteCount"> | number
+  }, "day_event_source">
+
+  export type SiteCountOrderByWithAggregationInput = {
+    day?: SortOrder
+    event?: SortOrder
+    source?: SortOrder
+    count?: SortOrder
+    _count?: SiteCountCountOrderByAggregateInput
+    _avg?: SiteCountAvgOrderByAggregateInput
+    _max?: SiteCountMaxOrderByAggregateInput
+    _min?: SiteCountMinOrderByAggregateInput
+    _sum?: SiteCountSumOrderByAggregateInput
+  }
+
+  export type SiteCountScalarWhereWithAggregatesInput = {
+    AND?: SiteCountScalarWhereWithAggregatesInput | SiteCountScalarWhereWithAggregatesInput[]
+    OR?: SiteCountScalarWhereWithAggregatesInput[]
+    NOT?: SiteCountScalarWhereWithAggregatesInput | SiteCountScalarWhereWithAggregatesInput[]
+    day?: DateTimeWithAggregatesFilter<"SiteCount"> | Date | string
+    event?: StringWithAggregatesFilter<"SiteCount"> | string
+    source?: StringWithAggregatesFilter<"SiteCount"> | string
+    count?: IntWithAggregatesFilter<"SiteCount"> | number
   }
 
   export type ProfileDataWhereInput = {
@@ -10724,6 +11906,55 @@ export namespace Prisma {
     metric?: StringFieldUpdateOperationsInput | string
     periodStart?: DateTimeFieldUpdateOperationsInput | Date | string
     value?: IntFieldUpdateOperationsInput | number
+  }
+
+  export type SiteCountCreateInput = {
+    day: Date | string
+    event: string
+    source?: string
+    count?: number
+  }
+
+  export type SiteCountUncheckedCreateInput = {
+    day: Date | string
+    event: string
+    source?: string
+    count?: number
+  }
+
+  export type SiteCountUpdateInput = {
+    day?: DateTimeFieldUpdateOperationsInput | Date | string
+    event?: StringFieldUpdateOperationsInput | string
+    source?: StringFieldUpdateOperationsInput | string
+    count?: IntFieldUpdateOperationsInput | number
+  }
+
+  export type SiteCountUncheckedUpdateInput = {
+    day?: DateTimeFieldUpdateOperationsInput | Date | string
+    event?: StringFieldUpdateOperationsInput | string
+    source?: StringFieldUpdateOperationsInput | string
+    count?: IntFieldUpdateOperationsInput | number
+  }
+
+  export type SiteCountCreateManyInput = {
+    day: Date | string
+    event: string
+    source?: string
+    count?: number
+  }
+
+  export type SiteCountUpdateManyMutationInput = {
+    day?: DateTimeFieldUpdateOperationsInput | Date | string
+    event?: StringFieldUpdateOperationsInput | string
+    source?: StringFieldUpdateOperationsInput | string
+    count?: IntFieldUpdateOperationsInput | number
+  }
+
+  export type SiteCountUncheckedUpdateManyInput = {
+    day?: DateTimeFieldUpdateOperationsInput | Date | string
+    event?: StringFieldUpdateOperationsInput | string
+    source?: StringFieldUpdateOperationsInput | string
+    count?: IntFieldUpdateOperationsInput | number
   }
 
   export type ProfileDataCreateInput = {
@@ -11453,6 +12684,41 @@ export namespace Prisma {
     _sum?: NestedIntFilter<$PrismaModel>
     _min?: NestedIntFilter<$PrismaModel>
     _max?: NestedIntFilter<$PrismaModel>
+  }
+
+  export type SiteCountDayEventSourceCompoundUniqueInput = {
+    day: Date | string
+    event: string
+    source: string
+  }
+
+  export type SiteCountCountOrderByAggregateInput = {
+    day?: SortOrder
+    event?: SortOrder
+    source?: SortOrder
+    count?: SortOrder
+  }
+
+  export type SiteCountAvgOrderByAggregateInput = {
+    count?: SortOrder
+  }
+
+  export type SiteCountMaxOrderByAggregateInput = {
+    day?: SortOrder
+    event?: SortOrder
+    source?: SortOrder
+    count?: SortOrder
+  }
+
+  export type SiteCountMinOrderByAggregateInput = {
+    day?: SortOrder
+    event?: SortOrder
+    source?: SortOrder
+    count?: SortOrder
+  }
+
+  export type SiteCountSumOrderByAggregateInput = {
+    count?: SortOrder
   }
   export type JsonFilter<$PrismaModel = never> =
     | PatchUndefined<

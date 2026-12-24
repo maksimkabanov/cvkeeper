@@ -5957,6 +5957,80 @@
         ]
       }
     },
+    "/api/site-counts/visits": {
+      "post": {
+        "operationId": "SiteCountsController_visit",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "source": {
+                    "type": "string",
+                    "enum": [
+                      "direct",
+                      "linkedin",
+                      "google",
+                      "otherSearch",
+                      "ai",
+                      "facebook",
+                      "instagram",
+                      "x",
+                      "reddit",
+                      "telegram",
+                      "whatsapp",
+                      "youtube",
+                      "github",
+                      "other"
+                    ],
+                    "description": "Where the visitor came from, one of a fixed list"
+                  }
+                },
+                "required": [
+                  "source"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Counted, or left out as a bot"
+          },
+          "400": {
+            "description": "Unknown source"
+          },
+          "429": {
+            "description": "Too many requests from this IP"
+          }
+        },
+        "summary": "Count a visit of the public site",
+        "tags": [
+          "site-counts"
+        ]
+      }
+    },
+    "/api/site-counts/sign-up-forms": {
+      "post": {
+        "operationId": "SiteCountsController_signUpForm",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": "Counted, or left out as a bot"
+          },
+          "429": {
+            "description": "Too many requests from this IP"
+          }
+        },
+        "summary": "Count an opening of the sign-up form",
+        "tags": [
+          "site-counts"
+        ]
+      }
+    },
     "/api/auth/login": {
       "post": {
         "operationId": "AuthController_login",
