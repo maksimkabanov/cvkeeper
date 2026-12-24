@@ -30,6 +30,25 @@
       "allowDone": "{email} can share resumes again",
       "sharingFailed": "Could not change this. Try again."
     },
+    "plans": {
+      "title": "Plan of the account",
+      "text": "{email} gets the plan for free from now on, in place of the one it has. Nothing is charged when it ends.",
+      "plan": "Plan",
+      "change": "Change",
+      "changeOf": "Change the plan of {email}",
+      "duration": "For how long",
+      "unit": "Unit of time",
+      "units": {
+        "DAY": "days",
+        "MONTH": "months"
+      },
+      "endless": "Without an end",
+      "give": "Give the plan",
+      "take": "Take it away",
+      "given": "{email} has the plan",
+      "taken": "{email} is on Free again",
+      "failed": "Could not change the plan. Try again."
+    },
     "planRequests": {
       "title": "Plan requests",
       "plan": "Plan",

@@ -30,6 +30,25 @@
       "allowDone": "{email} pode compartilhar currículos de novo",
       "sharingFailed": "Não foi possível alterar. Tente de novo."
     },
+    "plans": {
+      "title": "Plano da conta",
+      "text": "{email} recebe o plano de graça a partir de agora, no lugar do atual. Nada é cobrado quando ele termina.",
+      "plan": "Plano",
+      "change": "Alterar",
+      "changeOf": "Alterar o plano de {email}",
+      "duration": "Por quanto tempo",
+      "unit": "Unidade de tempo",
+      "units": {
+        "DAY": "dias",
+        "MONTH": "meses"
+      },
+      "endless": "Sem data de término",
+      "give": "Dar o plano",
+      "take": "Retirar",
+      "given": "{email} tem o plano",
+      "taken": "{email} voltou ao plano gratuito",
+      "failed": "Não foi possível alterar o plano. Tente novamente."
+    },
     "planRequests": {
       "title": "Pedidos de plano",
       "plan": "Plano",

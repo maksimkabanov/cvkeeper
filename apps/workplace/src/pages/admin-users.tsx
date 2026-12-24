@@ -7,6 +7,7 @@ import { notifications } from "@mantine/notifications";
 import { Search } from "lucide-react";
 import { AdminService } from "@repo/api-client";
 import { statusOf } from "../features/profile-data/api";
+import { PlanDialog } from "../features/admin/components/plan-dialog";
 import { useAdminT } from "../features/admin/i18n";
 import { usePageTitle } from "../features/page-title/use-page-title";
 import { useInfiniteList, type FetchPage } from "../features/lists/infinite-list";
@@ -29,6 +30,9 @@ export default function AdminUsersPage() {
   /** The account an action runs for: one at a time. */
   const [busy, setBusy] = useState<{ id: string; action: "limits" | "sharing" }>();
 
+  /** Whose plan is being changed. */
+  const [planOf, setPlanOf] = useState<AdminUser>();
+
   const fetchPage = useCallback<FetchPage<AdminUser>>(
     async (cursor) => {
       try {
@@ -48,6 +52,8 @@ export default function AdminUsersPage() {
   if (forbidden) return <Navigate to="/profiles" replace />;
 
   const date = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" });
+
+  const day = new Intl.DateTimeFormat(locale, { dateStyle: "medium" });
 
   const resetLimits = async ({ id, email }: AdminUser) => {
     setBusy({ id, action: "limits" });
@@ -138,13 +144,14 @@ export default function AdminUsersPage() {
       ) : users.length === 0 ? (
         <Text c="dimmed">{tr("admin.users.empty")}</Text>
       ) : (
-        <Table.ScrollContainer minWidth={820}>
+        <Table.ScrollContainer minWidth={980}>
           <Table striped highlightOnHover>
             <Table.Thead>
               <Table.Tr>
                 <Table.Th>{tr("admin.users.name")}</Table.Th>
                 <Table.Th>{tr("admin.users.email")}</Table.Th>
                 <Table.Th>{tr("admin.users.registered")}</Table.Th>
+                <Table.Th>{tr("admin.plans.plan")}</Table.Th>
                 <Table.Th>{tr("admin.users.limits")}</Table.Th>
                 <Table.Th>{tr("admin.users.sharing")}</Table.Th>
               </Table.Tr>
@@ -164,6 +171,29 @@ export default function AdminUsersPage() {
                     </Group>
                   </Table.Td>
                   <Table.Td>{date.format(new Date(user.createdAt))}</Table.Td>
+                  <Table.Td>
+                    <Group gap="xs" wrap="nowrap" justify="space-between">
+                      <div>
+                        {user.plans.length === 0 && <Text size="sm">{tr("plans.FREE.name")}</Text>}
+                        {/* The best first: the others take over when it ends */}
+                        {user.plans.map(({ plan, endsAt }) => (
+                          <Text key={plan} size="sm">
+                            {endsAt
+                              ? tr("plans.until", { plan: tr(`plans.${plan}.name`), date: day.format(new Date(endsAt)) })
+                              : tr(`plans.${plan}.name`)}
+                          </Text>
+                        ))}
+                      </div>
+                      <Button
+                        size="xs"
+                        variant="default"
+                        aria-label={tr("admin.plans.changeOf", { email: user.email ?? "" })}
+                        onClick={() => setPlanOf(user)}
+                      >
+                        {tr("admin.plans.change")}
+                      </Button>
+                    </Group>
+                  </Table.Td>
                   <Table.Td>
                     <Button
                       size="xs"
@@ -200,6 +230,16 @@ export default function AdminUsersPage() {
             </Table.Tbody>
           </Table>
         </Table.ScrollContainer>
+      )}
+
+      {planOf && (
+        <PlanDialog
+          user={planOf}
+          onChanged={(plans) =>
+            list.update((shown) => shown.map((user) => (user.id === planOf.id ? { ...user, plans } : user)))
+          }
+          onClose={() => setPlanOf(undefined)}
+        />
       )}
 
       {users && (

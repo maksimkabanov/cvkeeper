@@ -1,8 +1,8 @@
 # 2. Plans and limits
 
-Done in the backend: the limits of Free, Plus and Plus with AI apply (`apps/api/src/entitlements/plans.ts`), and an admin
-gives a plan by hand (`apps/auth/src/plans`). Next: the admin page and the plan on the account page, then links that
-invite people to a plan for a time. Payments come later (item 12).
+Done: the limits of Free, Plus and Plus with AI apply (`apps/api/src/entitlements/plans.ts`), an admin gives a plan by hand
+in the list of accounts (`apps/auth/src/plans`), and the account page shows it. Next: links that invite people to a plan
+for a time. Payments come later (item 12).
 
 - One service, `Entitlements`, used by every feature. A refusal is a structured error
   (`LIMIT_REACHED`, `metric`, `limit`, and `availableAt` for a limit over time) that the workplace turns into an upgrade prompt.
