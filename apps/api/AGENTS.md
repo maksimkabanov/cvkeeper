@@ -72,6 +72,21 @@ of emoji. A text that comes another way (a model, the name of a file) goes throu
 - Inside a transaction pass it to `membershipOf` and `ProfileAccess`: a second connection for each request would use up the pool.
 - Deleting the owner deletes the company with its profiles; what another manager made stays with the company.
 
+## Anonymous resumes
+
+- `src/anonymous-resumes`: for managers of a company, resumes that do not name the person. `anonymize` is the only place that
+  cuts them, for what a manager previews and prints (`POST /api/company/anonymous-resume`) and for readers of a link
+  (`OpenLinks.request`), always before the renderer, a queue or a cache sees them.
+- It lists the sections it shows, so a new section is hidden until it is added; a new field of a shown entry that names a person,
+  a client or an address must be cut there. `anonymize.spec.ts` has every field of the document.
+- A company nobody has described (`ClientName`) is left out, not shown: a link shows the profile as saved later. Of
+  certificates, education and interests only described names are replaced, of skills and `keywords` none: they name vendors. A
+  name in a text is found only as it is written in its own field, so the interface must tell the user to look at the result.
+- The logo is a `data:` URL in `OrganizationBrand`, at most `LOGO_MAX_LENGTH`: with a resume it must fit the renderer's
+  limit of a body. Read it only where it is shown.
+- Pages and PDFs of a link are kept by its version: whatever changes what anonymous resumes of a company show calls
+  `renewAnonymousLinks` in the same transaction.
+
 ## Settings of a template
 
 - `ResumeSettingsDto` has the same rules as the renderer's `RenderSettingsDto`: change both together.

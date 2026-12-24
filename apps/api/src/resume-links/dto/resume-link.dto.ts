@@ -3,15 +3,21 @@ import { Type } from 'class-transformer';
 import {
   ArrayUnique,
   IsArray,
+  IsBoolean,
   IsIn,
   IsNotEmpty,
   IsObject,
   IsString,
   IsUUID,
   Matches,
+  MaxLength,
   ValidateIf,
   ValidateNested,
 } from 'class-validator';
+import {
+  ALIAS_MAX_LENGTH,
+  Trimmed,
+} from '../../anonymous-resumes/anonymous-resumes.dto';
 import { LinkAccess } from '../../generated/client';
 import {
   ResumeSettingsDto,
@@ -66,6 +72,26 @@ export class CreateResumeLinkDto {
   @ArrayUnique()
   @IsIn(HIDEABLE_PARTS, { each: true })
   hidden?: HideablePart[];
+
+  @ApiPropertyOptional({
+    default: false,
+    description:
+      'Readers get nothing that names the person. Only for a profile of a company',
+  })
+  @ValidateIf(isGiven)
+  @IsBoolean()
+  anonymous?: boolean;
+
+  @ApiPropertyOptional({
+    maxLength: ALIAS_MAX_LENGTH,
+    description:
+      'Stands instead of the name in an anonymous resume; the initials when empty',
+  })
+  @ValidateIf(isGiven)
+  @Trimmed()
+  @IsString()
+  @MaxLength(ALIAS_MAX_LENGTH)
+  alias?: string;
 }
 
 export class UpdateResumeLinkDto {
@@ -99,6 +125,25 @@ export class UpdateResumeLinkDto {
   @ArrayUnique()
   @IsIn(HIDEABLE_PARTS, { each: true })
   hidden?: HideablePart[];
+
+  @ApiPropertyOptional({
+    description:
+      'Readers get nothing that names the person. Only for a profile of a company',
+  })
+  @ValidateIf(isGiven)
+  @IsBoolean()
+  anonymous?: boolean;
+
+  @ApiPropertyOptional({
+    maxLength: ALIAS_MAX_LENGTH,
+    description:
+      'Stands instead of the name in an anonymous resume; the initials when empty',
+  })
+  @ValidateIf(isGiven)
+  @Trimmed()
+  @IsString()
+  @MaxLength(ALIAS_MAX_LENGTH)
+  alias?: string;
 }
 
 /** A link as its owner sees it. */
@@ -114,6 +159,12 @@ export class ResumeLinkDto {
 
   @ApiProperty({ enum: HIDEABLE_PARTS, isArray: true })
   hidden: HideablePart[];
+
+  @ApiProperty()
+  anonymous: boolean;
+
+  @ApiProperty({ description: 'Empty when the initials are shown' })
+  alias: string;
 
   @ApiProperty({ example: 'classic' })
   templateId: string;

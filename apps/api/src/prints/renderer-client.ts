@@ -45,7 +45,9 @@ export class RendererRefusal extends Error {
 export type RenderRequest = {
   templateId: string;
   settings: unknown;
-  data: unknown;
+  data: object;
+  /** The company that sends an anonymous resume. */
+  brand?: object;
 };
 
 /** Where the renderer listens; required in production. */

@@ -4,7 +4,8 @@ import {
   Injectable,
 } from '@nestjs/common';
 import type { Account } from '@repo/common-auth';
-import { membershipOf } from '../access/membership';
+import { lockCompany, membershipOf } from '../access/membership';
+import { renewAnonymousLinks } from '../anonymous-resumes/company-resumes';
 import { ManagerRole } from '../generated/client';
 import { PrismaService } from '../prisma.service';
 import { UsersService } from '../users/users.service';
@@ -63,9 +64,14 @@ export class CompaniesService {
     if (membership?.role !== ManagerRole.OWNER) {
       throw new ForbiddenException('Only the owner may rename the company');
     }
-    await this.prisma.organization.update({
-      where: { id: membership.organizationId },
-      data: { name },
+    const { organizationId } = membership;
+    await this.prisma.$transaction(async (tx) => {
+      await lockCompany(tx, organizationId);
+      await tx.organization.update({
+        where: { id: organizationId },
+        data: { name },
+      });
+      await renewAnonymousLinks(tx, organizationId);
     });
   }
 }
