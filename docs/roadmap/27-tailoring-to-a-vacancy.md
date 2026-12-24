@@ -115,9 +115,10 @@ claims ("led", "designed") cannot be found by code: the card shows the evidence 
 
 ## Steps
 
-`api` is done (`apps/api/src/tailoring`), but switched off in production by `isReleased` of `tailoring.module.ts`.
+`api` (`apps/api/src/tailoring`) and the page (`apps/workplace/src/features/tailoring`) are done. `isReleased` of
+`tailoring.module.ts` keeps both switched off in production, and nobody is led to the page.
 
-1. Staging (item 29) runs before the page is released.
-2. `workplace`: the page, applying the edits, saving a copy; the privacy policy in the same release, which removes
-   `isReleased`.
-3. Later, by what people do: reordering bullets and sections, a cover letter, a vacancy kept as a record.
+1. Staging (item 29) runs, and the page is tried there with the real model.
+2. The release: the privacy policy names this use of the model, in all languages, and the same PR removes `isReleased`.
+3. The limit of AI actions opens the plans, as the limit of files does: `auth` needs a source of its own for it.
+4. Later, by what people do: reordering bullets and sections, a cover letter, a vacancy kept as a record.

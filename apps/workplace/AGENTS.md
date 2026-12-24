@@ -131,6 +131,17 @@ holds only what is easy to break without noticing; how a feature works is in the
 - `heic-to/csp` (never plain `heic-to`, which needs `unsafe-eval`), `components/json-editor.tsx` and `model/json-edit.ts`
   are large: import them only dynamically (types aside), or they land in the main bundle.
 
+## Tailoring to a vacancy
+
+`features/tailoring` and `pages/profile-tailor.tsx`, item 27 of `docs/roadmap.md`.
+
+- The api only suggests: `applyEdits` changes the document in the browser, and it is saved as any other change. Nothing is
+  accepted beforehand.
+- The edits belong to the version `profileUpdatedAt`. After a later save a text is known by what it replaces, while a keyword
+  is outdated, as its list may be of another entry (`isOutdated`).
+- Every way to the page asks `useTailoringEnabled` first; the page itself leads to the editor while it is switched off.
+- The form says what is sent to the model: change that text with `profileForModel` of `api` and the privacy policy.
+
 ## Templates, resumes and printing
 
 - Templates, their names and settings come only from the renderer's catalog (`GET /api/render/templates`): do not
