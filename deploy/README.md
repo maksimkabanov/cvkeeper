@@ -304,6 +304,9 @@ and shares nothing with production: its own checkout, database, keys and tunnel.
 - Mail stays in Mailpit: `ssh -L 8026:127.0.0.1:8026 deploy@<IP>`, then `http://localhost:8026`.
 - The data is made up, never a copy of production, so there are no backups.
 - Every service has limits of CPU and memory, so staging cannot take the server from production.
+- Tailoring to a vacancy is on (`TAILORING_ENABLED`), but works only once `ANTHROPIC_API_KEY` is in `.env`: a key of
+  a workspace of its own with a small spend limit, never the key of production, whose limit staging would use up. Leave
+  `TAILORING_ENABLED` unset in production until the privacy policy names this use of the model.
 - Links in emails and the addresses the site gives to search engines name production: they are written in the code.
 
 Setup, once:
