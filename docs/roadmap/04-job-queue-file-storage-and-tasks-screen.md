@@ -33,11 +33,6 @@ StoredFile: id, ownerId, kind (PRINT_PDF | PRINT_ZIP | UPLOAD_PENDING | FONT), n
 - Only fonts are backed up; results and pending uploads can be recreated.
 - Storage counts against the plan's quota (item 2).
 
-**Limit of space, before offers (item 33).** Files live in `Job` today and go by age only: a print after an hour, a PDF of
-a shared resume after 7 days. Nothing limits their sum. Wanted: a limit for all files together and for one account, above which the
-files that can be made again are deleted, those not used for the longest time first, before a new one is written. A database must never stop because of a
-cache. The server also warns when little of its disk is left.
-
 ## Tasks screen
 
 - One page in the workplace for print and upload batches: type, status, progress `done/total`, per-item errors, time,

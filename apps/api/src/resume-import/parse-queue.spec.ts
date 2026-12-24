@@ -22,6 +22,7 @@ describe('ParseQueue', () => {
   };
   const prisma = {
     job,
+    $executeRaw: () => Promise.resolve(0),
     $transaction: (run: (tx: unknown) => Promise<unknown>) => run(prisma),
   };
   const users = { lockActive: jest.fn() };

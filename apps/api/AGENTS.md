@@ -125,6 +125,10 @@ of emoji. A text that comes another way (a model, the name of a file) goes throu
   (`beforeApplicationShutdown`), as Nest awaits these hooks module by module.
 - Every change of a running job checks `attempts`, which tells its runs apart: without it a late worker overwrites the
   result of the next one or gives the use back twice. After a change of a queue run the e2e tests.
+- A file is stored in `Job` only after `makeRoom` (`job-files.ts`), which keeps the files under a limit for all and one for
+  an owner by deleting finished PDFs, those not used for the longest time first. So a PDF may be gone before its time: add
+  a new kind to `UNUSED` only when it can be made again, and call `keepUsed` when telling somebody that it is there.
+  Nobody is refused for want of room.
 - `Job` stays out of the backups (`deploy/docker-compose.yml`), which the privacy policy promises.
 
 ## Reading resume files

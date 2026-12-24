@@ -14,7 +14,7 @@ The rules behind [`apps/api`](../apps/api/README.md), one by one.
   An admin can start the limits over time of one user anew.
 - **PDFs.** The user asks `api`, which counts the PDF (20 in 30 days) and puts it into a queue in the same transaction.
   Two are printed at a time by `renderer`, one of a user at a time. A print that fails is tried once more, then the use
-  is given back; one whose container crashed is taken over by another. The PDF waits an hour for the user. The wait is
+  is given back; one whose container crashed is taken over by another. The PDF waits an hour for the user, or less when the files of all take more than 5 GB. The wait is
   told in seconds, not as a place. A print still waiting 15 seconds after its page was closed is given back too.
 - **Links to resumes.** A link shows the profile as it was last saved, so a saved edit reaches readers at once, at the
   same address. The address holds 128 random bits. Anyone with it may read, or only

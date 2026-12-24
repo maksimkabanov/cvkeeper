@@ -62,9 +62,13 @@ export class SharedPrintQueue extends JobQueue {
   async find(page: string): Promise<JobStatus | undefined> {
     const job = await this.prisma.job.findUnique({
       where: { page },
-      select: { status: true, finishedAt: true },
+      select: { id: true, status: true, usedAt: true, finishedAt: true },
     });
-    return job && !isOldFailure(job) ? job.status : undefined;
+    if (!job || isOldFailure(job)) return undefined;
+    // The reader fetches the PDF next
+    if (job.status === JobStatus.DONE && !(await this.keepUsed(job)))
+      return undefined;
+    return job.status;
   }
 
   /**
