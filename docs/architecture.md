@@ -15,7 +15,7 @@ flowchart LR
     api --> apidb[(Postgres cvkeeper_api, with the job queue)]
     api -->|resume PDF from the queue| claude[Claude API]
     api -->|PDFs and shared pages| renderer
-    auth -.->|delete user data, retried until confirmed; tell plans; reset limits| api
+    auth -.->|delete user data, retried until confirmed; tell plans; reset limits; totals for the admin| api
 ```
 
 ## How the services talk
@@ -53,6 +53,10 @@ Blocking a user from sharing resumes goes the same way; `api` enforces it, and `
 **The plan of an account goes from `auth` to `api` as a deletion does:** written as an order in the transaction that changes
 it and repeated until `api` confirms. The order names everything the account has with the dates and a version, so a late
 one changes nothing, and `api` needs neither `auth` nor a job to end a plan in time.
+
+**The steps of the admin page come from both databases.** `auth` knows when an account was made and confirmed, `api` what it did.
+`auth` sends the ids of the accounts by day or week, and `api` answers how many of them have a profile, imported a file, made a
+PDF or came back. Nothing is recorded for it, so what was deleted is not counted.
 
 ## Decisions and their price
 

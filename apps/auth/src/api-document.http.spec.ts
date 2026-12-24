@@ -20,7 +20,12 @@ describe('GET /docs-json', () => {
     expect(JSON.stringify(document)).not.toMatch(/admin/i);
     // Their names do not say whose they are
     const { schemas } = document.components;
-    for (const name of ['UsersPageDto', 'FeedbackPageDto', 'MarkFeedbackDto']) {
+    for (const name of [
+      'UsersPageDto',
+      'FeedbackPageDto',
+      'MarkFeedbackDto',
+      'StepsDto',
+    ]) {
       expect(schemas).not.toHaveProperty(name);
     }
   });

@@ -75,6 +75,30 @@ describe('CleanupService', () => {
     ]);
   });
 
+  it('keeps how many accounts of a day were never confirmed', async () => {
+    const day = new Date(
+      hoursAgo(24 * 20)
+        .toISOString()
+        .slice(0, 10),
+    );
+    const noon = new Date(day.getTime() + 12 * HOUR_MS);
+    const add = (email: string, createdAt: Date) =>
+      fake.user.create({ data: { email, createdAt } });
+    await add('a@example.com', noon);
+    await add('b@example.com', noon);
+    await add('c@example.com', new Date(day.getTime() + 24 * HOUR_MS));
+    await service.deleteStale();
+    await add('d@example.com', noon);
+    await service.deleteStale();
+
+    expect(
+      fake.unconfirmedAccounts.rows.map(({ day, count }) => ({ day, count })),
+    ).toEqual([
+      { day, count: 3 },
+      { day: new Date(day.getTime() + 24 * HOUR_MS), count: 1 },
+    ]);
+  });
+
   it('deletes accounts whose email was not confirmed in a week', async () => {
     const user = (email: string, days: number, emailVerified: Date | null) =>
       fake.user.create({
