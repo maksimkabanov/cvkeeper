@@ -1,6 +1,8 @@
 import React, {
   Fragment,
+  Suspense,
   createContext,
+  lazy,
   useCallback,
   useContext,
   useEffect,
@@ -44,6 +46,8 @@ import {
   preferenceOf,
   within,
 } from "../features/preferences/preferences";
+import { loadPage } from "../features/lazy-pages/load-page";
+import { invitationCodeOf } from "../features/plans/model/invitation";
 import { loadAccount, type Account } from "../features/account/load-account";
 import { hasUnsaved } from "../features/unsaved/ask-to-leave";
 import { usePageTitle } from "../features/page-title/use-page-title";
@@ -51,6 +55,10 @@ import { format } from "../features/profile-data/i18n";
 import { homeAddress } from "../language";
 import { LanguagePicker } from "./language-picker";
 import { SessionLostDialog, type AuthHandlers } from "./session-lost-dialog";
+
+const InvitationWelcome = lazy(() =>
+  loadPage(() => import("../pages/invitation").then((page) => ({ default: page.InvitationWelcome }))),
+);
 
 type AuthContextValue = {
   accountId: string;
@@ -413,6 +421,22 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
       );
     }
     const page = authPage ?? "login";
+    const invitation = invitationCodeOf(location.pathname);
+    // What it offers comes before the forms, which lead back here
+    if (invitation) {
+      return (
+        <div className="flex min-h-screen flex-col items-center gap-4 bg-muted/30 p-4">
+          <div className="self-end">
+            <LanguagePicker />
+          </div>
+          <main className="my-auto w-full max-w-lg">
+            <Suspense fallback={null}>
+              <InvitationWelcome code={invitation} />
+            </Suspense>
+          </main>
+        </div>
+      );
+    }
     return (
       <div className="flex min-h-screen flex-col items-center gap-4 bg-muted/30 p-4">
         <AuthPageTitle page={page} />

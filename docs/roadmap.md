@@ -32,15 +32,14 @@ The numbers may change the order:
 | Many visitors, few accounts | Item 30 |
 | Accounts without a profile | The first minutes in the app: the empty list, the PDF import |
 | Profiles without a PDF | Printing and templates (items 22 and 3) |
-| Requests for a paid plan | Items 27, 2 and 12 |
+| Requests for a paid plan | Items 27 and 12 |
 | Nobody comes back in two weeks | Talk to those who tried, before building anything |
 
 ### Later: when people ask for it
 
 - [22. A print page of its own](roadmap/22-a-print-page-of-its-own.md)
 - [3. Template presets](roadmap/03-template-presets.md)
-- [2. Plans and limits](roadmap/02-plans-and-limits.md)
-- [12. Payments](roadmap/12-payments.md), after item 2. A lawyer reviews the privacy policy and the terms before anything is sold.
+- [12. Payments](roadmap/12-payments.md). A lawyer reviews the privacy policy and the terms before anything is sold.
 
 ### Later: companies
 
@@ -49,8 +48,8 @@ Starts once individuals use the product and 2–3 outsourcing companies have con
 
 | Item | Depends on |
 | ---- | ---------- |
-| [6. Employees and company accounts](roadmap/06-employees-and-company-accounts.md) | 2, 29 |
-| [4. Job queue, file storage and Tasks screen](roadmap/04-job-queue-file-storage-and-tasks-screen.md) | 2, 6 |
+| [6. Employees and company accounts](roadmap/06-employees-and-company-accounts.md) | 29 |
+| [4. Job queue, file storage and Tasks screen](roadmap/04-job-queue-file-storage-and-tasks-screen.md) | 6 |
 | [5. Printing through the queue](roadmap/05-printing-through-the-queue.md) | 4, 6 |
 | [21. Anonymized company resumes](roadmap/21-anonymized-company-resumes.md) | 6 |
 | [11. Batch upload](roadmap/11-batch-upload.md), with the rest of [10. Reading a resume file](roadmap/10-reading-a-resume-file.md) | 4, 6 |
@@ -127,7 +126,7 @@ Not planned yet; each needs its own decision before it gets a number.
 ## Open questions
 
 - Payment provider (item 12).
-- Final plan limits (item 2): the table there is a starting point.
+- Prices and limits of the plans (item 12): the first ones are in use, to be tuned by what people do.
 - Tailorings per plan (item 27): 3 in 30 days on Free is a guess until the cost is measured.
 - How to read DOCX files (item 10): convert them to PDF, extract the text, or refuse them.
 - Whether people may try the editor without an account (item 30).

@@ -16,5 +16,5 @@ POST /api/print-batches
   when the job runs.
 - Until then the job of a single print holds the request the client sent, unsaved changes included.
 - A batch shows on the Tasks screen and ends as a ZIP of PDFs in the file manager.
-- Limits: batch size and prints per month by plan (item 2); at most 200 queued jobs per account.
+- Limits: batch size and prints per month by plan (a batch of 1 on Free and 20 on Plus as a first draft); at most 200 queued jobs per account.
 - Only profiles the user may see can be printed (item 6).

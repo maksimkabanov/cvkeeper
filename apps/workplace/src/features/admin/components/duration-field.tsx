@@ -7,15 +7,15 @@ export type Duration = NonNullable<Parameters<typeof AdminService.adminControlle
 /** Most of either unit, as `DURATION_MAX` of auth. */
 const COUNT_MAX = 365;
 
-type Props = { value: Duration; onChange: (value: Duration) => void; disabled?: boolean };
+type Props = { label: string; value: Duration; onChange: (value: Duration) => void; disabled?: boolean };
 
-/** How long a plan is given for: a number of days or months. */
-export function DurationField({ value, onChange, disabled }: Props) {
+/** A number of days or months. */
+export function DurationField({ label, value, onChange, disabled }: Props) {
   const { tr } = useAdminT();
   return (
     <Group align="flex-end" gap="xs" wrap="nowrap">
       <NumberInput
-        label={tr("admin.plans.duration")}
+        label={label}
         min={1}
         max={COUNT_MAX}
         clampBehavior="strict"
