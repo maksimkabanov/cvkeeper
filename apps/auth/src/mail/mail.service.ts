@@ -69,6 +69,19 @@ export function readSmtpConfig(
   };
 }
 
+/**
+ * How long a mail server may stay silent. The defaults of nodemailer are
+ * minutes, and on a deploy `auth` waits for its mail: a mail that Resend fails
+ * to take and the own server gets next must fit into `stop_grace_period` of
+ * deploy/docker-compose.yml.
+ */
+export const SMTP_TIMEOUTS = {
+  connectionTimeout: 10_000,
+  greetingTimeout: 10_000,
+  // Also the wait for the answer to a whole mail: too short sends it twice
+  socketTimeout: 20_000,
+};
+
 type Server = {
   config: NonNullable<ReturnType<typeof readSmtpConfig>>;
   transporter: Transporter;
@@ -82,6 +95,7 @@ function connect(via: MailVia): Server | null {
     port: config.port,
     secure: config.secure,
     auth: config.auth,
+    ...SMTP_TIMEOUTS,
   });
   return { config, transporter };
 }

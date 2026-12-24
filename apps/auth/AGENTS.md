@@ -106,6 +106,8 @@ A new such service needs all of this, and a line in "How the services talk" of `
   `RESEND_CODES_A_DAY` lasts and it did not fail in the last 10 minutes; all other mail goes through our own Postfix
   (`OWN_SMTP_*`), and so does a mail Resend refuses. Choose the server only in `CodeMailService`, and record it in
   `EmailCode.sentVia`: the Resend quota counts those rows.
+- On a deploy `auth` first sends the mail it has begun (`CodeMailService.onApplicationShutdown`). Two silent servers in a
+  row (`SMTP_TIMEOUTS` in `mail/mail.service.ts`) must fit into its `stop_grace_period` in `deploy/docker-compose.yml`.
 - A route that sends a code answers `checkSpam` (`CodeSentDto`, and the 403 of `login` for an unverified email). On a
   public route it must be the same for any email: `CodeMailService.verificationCheckSpam()`, asked before the lookup,
   or a constant. Only `register` waits for the mail (`sendCode(..., { wait: true })`).
