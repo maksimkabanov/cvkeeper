@@ -47,6 +47,19 @@ export class RenderService {
              */
             data: Record<string, any>;
             /**
+             * A company whose logo and contacts stand above the resume
+             */
+            brand?: {
+                name: string;
+                /**
+                 * PNG or JPEG as a `data:` URL; the name is shown without it
+                 */
+                logo?: string;
+                website?: string;
+                email?: string;
+                phone?: string;
+            };
+            /**
              * Mark the elements of the page with the data they show: `data-edit` holds the path of an entry or a list item (`work[0]`, `work[0].highlights[2]`), `data-edit-fields` the fields of it the element shows, separated by spaces. The page looks the same
              */
             editable?: boolean;
@@ -114,6 +127,19 @@ export class RenderService {
              * JSON Resume document, saved or not. Read leniently: fields of the wrong type are left out
              */
             data: Record<string, any>;
+            /**
+             * A company whose logo and contacts stand above the resume
+             */
+            brand?: {
+                name: string;
+                /**
+                 * PNG or JPEG as a `data:` URL; the name is shown without it
+                 */
+                logo?: string;
+                website?: string;
+                email?: string;
+                phone?: string;
+            };
         },
     ): CancelablePromise<Blob> {
         return __request(OpenAPI, {

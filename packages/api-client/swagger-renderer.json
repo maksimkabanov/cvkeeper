@@ -337,6 +337,34 @@
           }
         }
       },
+      "BrandDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "logo": {
+            "type": "string",
+            "description": "PNG or JPEG as a `data:` URL; the name is shown without it"
+          },
+          "website": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "email": {
+            "type": "string",
+            "maxLength": 254
+          },
+          "phone": {
+            "type": "string",
+            "maxLength": 50
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
       "PreviewRequestDto": {
         "type": "object",
         "properties": {
@@ -351,6 +379,14 @@
             "type": "object",
             "additionalProperties": true,
             "description": "JSON Resume document, saved or not. Read leniently: fields of the wrong type are left out"
+          },
+          "brand": {
+            "description": "A company whose logo and contacts stand above the resume",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BrandDto"
+              }
+            ]
           },
           "editable": {
             "type": "boolean",
@@ -377,6 +413,14 @@
             "type": "object",
             "additionalProperties": true,
             "description": "JSON Resume document, saved or not. Read leniently: fields of the wrong type are left out"
+          },
+          "brand": {
+            "description": "A company whose logo and contacts stand above the resume",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BrandDto"
+              }
+            ]
           }
         },
         "required": [

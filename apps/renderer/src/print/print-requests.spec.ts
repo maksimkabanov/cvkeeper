@@ -38,6 +38,7 @@ describe('pdfFileName', () => {
   it('names the file after the person', () => {
     expect(pdfFileName('Alex Morgan')).toBe('Alex Morgan.pdf');
     expect(pdfFileName('Анна Иванова')).toBe('Анна Иванова.pdf');
+    expect(pdfFileName('A. M.')).toBe('A. M.pdf');
   });
 
   it('drops characters a file name cannot hold', () => {

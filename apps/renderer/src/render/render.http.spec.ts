@@ -114,6 +114,17 @@ describe('renderer HTTP', () => {
     expect((response.body as Buffer).subarray(0, 5).toString()).toBe('%PDF-');
   });
 
+  it.each([
+    ['of another kind', 'data:image/svg+xml;base64,PHN2Zy8+'],
+    ['from the network', 'https://example.com/logo.png'],
+  ])('takes no logo %s', async (_kind, logo) => {
+    await request(server())
+      .post('/api/render/preview')
+      .set('Authorization', `Bearer ${token()}`)
+      .send({ templateId: 'classic', data: {}, brand: { name: 'Acme', logo } })
+      .expect(400);
+  });
+
   it('prints for nobody without the key', async () => {
     for (const authorization of [
       '',

@@ -1,0 +1,11 @@
+{{!-- The company that sends the resume: its logo, or its name, and its contacts. --}}
+{{#if brand}}
+<div class="cv-brand" data-pg="block">
+  {{#if brand.logo}}<img class="cv-brand-logo" src="{{brand.logo}}" alt="{{brand.name}}">{{else}}<div class="cv-brand-name">{{brand.name}}</div>{{/if}}
+  <ul class="cv-contacts">
+    {{#if brand.url}}<li><a href="{{brand.url}}">{{brand.urlLabel}}</a></li>{{/if}}
+    {{#if brand.email}}<li><a href="mailto:{{brand.email}}">{{brand.email}}</a></li>{{/if}}
+    {{#if brand.phone}}<li>{{#if brand.phoneUrl}}<a href="{{brand.phoneUrl}}">{{brand.phone}}</a>{{else}}{{brand.phone}}{{/if}}</li>{{/if}}
+  </ul>
+</div>
+{{/if}}

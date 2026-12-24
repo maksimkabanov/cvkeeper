@@ -22,6 +22,8 @@ import {
   type TagStyle,
 } from '../settings';
 
+const LOGO = /^data:image\/(png|jpeg);base64,[A-Za-z0-9+/]+={0,2}$/;
+
 export class RenderSettingsDto {
   @ApiPropertyOptional({ enum: TAG_STYLES })
   @IsOptional()
@@ -89,6 +91,39 @@ export class RenderSettingsDto {
   language?: ResumeLanguage;
 }
 
+/** The company that sends the resume, see `brand.hbs`. */
+export class BrandDto {
+  @ApiProperty({ maxLength: 100 })
+  @IsString()
+  @MaxLength(100)
+  name: string;
+
+  @ApiPropertyOptional({
+    description: 'PNG or JPEG as a `data:` URL; the name is shown without it',
+  })
+  @IsOptional()
+  @Matches(LOGO)
+  logo?: string;
+
+  @ApiPropertyOptional({ maxLength: 200 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  website?: string;
+
+  @ApiPropertyOptional({ maxLength: 254 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(254)
+  email?: string;
+
+  @ApiPropertyOptional({ maxLength: 50 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(50)
+  phone?: string;
+}
+
 export class RenderRequestDto {
   @ApiProperty({ example: 'classic' })
   @IsString()
@@ -109,6 +144,16 @@ export class RenderRequestDto {
   })
   @IsObject()
   data: Record<string, unknown>;
+
+  @ApiPropertyOptional({
+    type: () => BrandDto,
+    description: 'A company whose logo and contacts stand above the resume',
+  })
+  @IsOptional()
+  @IsObject()
+  @ValidateNested()
+  @Type(() => BrandDto)
+  brand?: BrandDto;
 }
 
 /** The body of a preview: that of a print, and what only a screen needs. */

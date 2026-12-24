@@ -368,6 +368,43 @@ describe('RenderService', () => {
     expect(html).toContain('&lt;img src');
   });
 
+  describe('with the company that sends the resume', () => {
+    const logo = 'data:image/png;base64,iVBORw0KGgoA';
+
+    it.each(TEMPLATE_IDS)('shows it above the person with "%s"', (id) => {
+      const html = service.render({
+        templateId: id,
+        data: { basics: { name: 'A. M.' } },
+        brand: {
+          name: 'Acme',
+          logo,
+          website: 'www.acme.example/team',
+          email: 'sales@acme.example',
+          phone: '+34 600',
+        },
+      });
+      expect(html).toContain(`src="${logo}" alt="Acme"`);
+      expect(html).toContain(
+        '<a href="https://www.acme.example/team">acme.example/team</a>',
+      );
+      expect(html).toContain('href="mailto:sales@acme.example"');
+      expect(html).toContain('href="tel:+34600"');
+      expect(html.indexOf(logo)).toBeLessThan(html.indexOf('>A. M.</h1>'));
+      // The tab and the metadata of the PDF
+      expect(html).toContain('<title>A. M.</title>');
+    });
+
+    it('shows its name without a logo, and no unsafe link', () => {
+      const html = service.render({
+        templateId: 'classic',
+        data: {},
+        brand: { name: '<b>Acme</b>', website: 'javascript:alert(1)' },
+      });
+      expect(html).toContain('&lt;b&gt;Acme&lt;/b&gt;');
+      expect(html).not.toContain('javascript:alert');
+    });
+  });
+
   it('rejects an unknown template', () => {
     expect(() => service.render({ templateId: 'nope', data: {} })).toThrow(
       NotFoundException,
