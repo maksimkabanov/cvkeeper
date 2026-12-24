@@ -14,7 +14,7 @@ import { answer } from './print.service';
  */
 const WAITING_CARDS = 64;
 /** Longest a card may take; a messenger waits for it. */
-const CARD_TIMEOUT_MS = 5_000;
+const CARD_TIMEOUT_MS = 8_000;
 
 /** Draws the picture messengers show under the link of a shared resume. */
 @Injectable()
@@ -35,26 +35,31 @@ export class CardService {
     return this.limiter.run(() => this.picture(html));
   }
 
-  private async picture(html: string): Promise<Buffer> {
-    const browser = await this.browser.get();
-    const context = await browser.newContext({
-      viewport: CARD_SIZE,
-      javaScriptEnabled: false,
-    });
-    context.setDefaultTimeout(CARD_TIMEOUT_MS);
+  /** Draws a page; `timeoutMs` is for tests. */
+  async picture(html: string, timeoutMs = CARD_TIMEOUT_MS): Promise<Buffer> {
     try {
-      const page = await context.newPage();
-      await page.route('**/*', (route) => answer(route, html));
-      await page.goto(`${PRINT_ORIGIN}/`);
-      return await page.screenshot({ type: 'jpeg', quality: 88 });
+      const picture = await this.browser.use(
+        { viewport: CARD_SIZE, javaScriptEnabled: false },
+        timeoutMs,
+        async (context) => {
+          const page = await context.newPage();
+          await page.route('**/*', (route) => answer(route, html));
+          await page.goto(`${PRINT_ORIGIN}/`, { timeout: timeoutMs });
+          return page.screenshot({
+            type: 'jpeg',
+            quality: 88,
+            timeout: timeoutMs,
+          });
+        },
+      );
+      if (picture) return picture;
+      throw new Error('Drawing the card took too long');
     } catch (error) {
       // A 503 is not reported by itself, but a card should not fail
       reportError(error, { operation: 'draw-card' });
       throw new ServiceUnavailableException('The card could not be drawn', {
         cause: error,
       });
-    } finally {
-      await context.close().catch(() => undefined);
     }
   }
 }

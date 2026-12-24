@@ -1,3 +1,4 @@
+import { ServiceUnavailableException } from '@nestjs/common';
 import { RenderService } from '../render/render.service';
 import { SAMPLE_RESUME } from '../render/sample-resume';
 import { TemplateLibrary } from '../templates/template-library';
@@ -13,7 +14,7 @@ describe('the card of a shared resume', () => {
   const renderer = new RenderService(new TemplateLibrary());
   const cards = new CardService(renderer, browser);
 
-  afterAll(() => browser.onModuleDestroy());
+  afterAll(() => browser.onApplicationShutdown());
 
   const documentOf = (data: Record<string, unknown>, showPhoto = true) =>
     cardDocument(
@@ -93,6 +94,23 @@ describe('the card of a shared resume', () => {
       expect(footer.bottom).toBeLessThanOrEqual(CARD_SIZE.height);
     } finally {
       await context.close();
+    }
+  });
+
+  it('is drawn in a new Chromium when the running one hangs', async () => {
+    const hung = await browser.get();
+    const session = await hung.newBrowserCDPSession();
+    const { processInfo } = await session.send('SystemInfo.getProcessInfo');
+    const pid = processInfo.find(({ type }) => type === 'browser')!.id;
+    process.kill(pid, 'SIGSTOP');
+    try {
+      await expect(cards.picture('<p>stuck</p>', 500)).rejects.toBeInstanceOf(
+        ServiceUnavailableException,
+      );
+      const picture = await cards.draw({ templateId: 'classic', data: {} });
+      expect(picture.subarray(0, 3).toString('hex')).toBe('ffd8ff');
+    } finally {
+      process.kill(pid, 'SIGKILL');
     }
   });
 });

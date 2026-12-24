@@ -24,7 +24,7 @@ describe('marks of a laid out page', () => {
   const browser = new PrintBrowser();
   const service = new RenderService(new TemplateLibrary());
 
-  afterAll(() => browser.onModuleDestroy());
+  afterAll(() => browser.onApplicationShutdown());
 
   const open = async (
     width: number,
