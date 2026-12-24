@@ -521,6 +521,7 @@
     "page": {
       "hint": "Cliquez sur un texte, une date ou un mot-clé pour le modifier. Le PDF aura le même aspect. Les boutons à côté d’un élément permettent d’ajouter, de déplacer et de supprimer.",
       "template": "Modèle et réglages",
+      "back": "Retour à {name}",
       "allFields": "Tous les champs",
       "start": "Remplir les informations de base",
       "tags": "Mots-clés",
