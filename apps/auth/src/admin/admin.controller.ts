@@ -23,6 +23,12 @@ import {
 import { FeedbackService } from '../feedback/feedback.service';
 import { AccountPlanDto, GivePlanDto } from '../plans/account-plans.dto';
 import { AccountPlansService } from '../plans/account-plans.service';
+import {
+  AddPlanInvitationDto,
+  AdminPlanInvitationDto,
+  PlanInvitationsPageDto,
+} from '../plans/plan-invitations.dto';
+import { PlanInvitationsService } from '../plans/plan-invitations.service';
 import { PlanRequestsPageDto } from '../plans/plan-requests.dto';
 import { PlanRequestsService } from '../plans/plan-requests.service';
 import { AdminPageQueryDto, UsersPageDto, UsersQueryDto } from './admin.dto';
@@ -40,6 +46,7 @@ export class AdminController {
   constructor(
     private readonly admin: AdminService,
     private readonly plans: AccountPlansService,
+    private readonly invitations: PlanInvitationsService,
     private readonly planRequests: PlanRequestsService,
     private readonly feedback: FeedbackService,
   ) {}
@@ -132,6 +139,40 @@ export class AdminController {
     @Query() query: AdminPageQueryDto,
   ): Promise<PlanRequestsPageDto> {
     return this.planRequests.page(query);
+  }
+
+  @Post('plan-invitations')
+  @ApiBody({ type: AddPlanInvitationDto })
+  @ApiOperation({ summary: 'Make a link that gives a plan for a time' })
+  @ApiResponse({ status: 201, type: AdminPlanInvitationDto })
+  @ApiResponse({ status: 403, description: 'The account is not an admin' })
+  addPlanInvitation(
+    @Body() dto: AddPlanInvitationDto,
+  ): Promise<AdminPlanInvitationDto> {
+    return this.invitations.add(dto);
+  }
+
+  @Get('plan-invitations')
+  @ApiOperation({ summary: 'Links that give a plan, newest first' })
+  @ApiResponse({ status: 200, type: PlanInvitationsPageDto })
+  @ApiResponse({ status: 403, description: 'The account is not an admin' })
+  planInvitationsPage(
+    @Query() query: AdminPageQueryDto,
+  ): Promise<PlanInvitationsPageDto> {
+    return this.invitations.page(query);
+  }
+
+  @Delete('plan-invitations/:id')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({
+    summary: 'Stop a link that gives a plan',
+    description: 'Who accepted it before keeps the plan.',
+  })
+  @ApiResponse({ status: 204, description: 'Stopped' })
+  @ApiResponse({ status: 403, description: 'The account is not an admin' })
+  @ApiResponse({ status: 404, description: 'No such invitation' })
+  revokePlanInvitation(@Param('id') id: string): Promise<void> {
+    return this.invitations.revoke(id);
   }
 
   @Get('feedback')

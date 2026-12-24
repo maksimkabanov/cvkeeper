@@ -1,7 +1,8 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsIn, IsInt, Max, Min } from 'class-validator';
+import { IsEnum, IsInt, Max, Min } from 'class-validator';
 
-const UNITS = ['DAY', 'MONTH'] as const;
+import { DurationUnit } from '../generated/client';
+
 /** Of either unit: more than anyone gives, small enough for any date. */
 export const DURATION_MAX = 365;
 
@@ -13,9 +14,9 @@ export class DurationDto {
   @Max(DURATION_MAX)
   count!: number;
 
-  @ApiProperty({ enum: UNITS, enumName: 'DurationUnit' })
-  @IsIn(UNITS)
-  unit!: (typeof UNITS)[number];
+  @ApiProperty({ enum: DurationUnit, enumName: 'DurationUnit' })
+  @IsEnum(DurationUnit)
+  unit!: DurationUnit;
 }
 
 /**

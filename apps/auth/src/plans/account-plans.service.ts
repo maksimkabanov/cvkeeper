@@ -1,10 +1,10 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 
-import { Prisma } from '../generated/client';
+import { PlanCode, Prisma } from '../generated/client';
 import { PrismaService } from '../prisma.service';
 import { findActiveUser, limitsIdOf } from '../users';
 import { AccountPlanDto, GivePlanDto } from './account-plans.dto';
-import { addDuration } from './duration';
+import { addDuration, DurationDto } from './duration';
 import { PlansDeliveryService } from './plans-delivery.service';
 import { PLANS } from './plans';
 
@@ -66,6 +66,50 @@ export class AccountPlansService {
     );
   }
 
+  /**
+   * Adds the time of a plan to what the account has, in a transaction of the
+   * caller, who calls `tell` after it. Nothing gets shorter or lower: the time
+   * starts when this plan and every better one have ended, and what was left of
+   * a lower plan then goes on after it. `false`, and nothing changes, when this
+   * plan or a better one has no end.
+   */
+  async extend(
+    tx: Prisma.TransactionClient,
+    limitsId: string,
+    plan: PlanCode,
+    duration: DurationDto,
+  ): Promise<boolean> {
+    await startChange(tx, limitsId);
+    const held = await tx.accountPlan.findMany({ where: { limitsId } });
+    let from = new Date();
+    for (const { plan: other, endsAt } of held) {
+      if (rankOf(other) < rankOf(plan)) continue;
+      if (!endsAt) return false;
+      if (endsAt > from) from = endsAt;
+    }
+    const endsAt = addDuration(from, duration);
+    await tx.accountPlan.deleteMany({ where: { limitsId, plan } });
+    await tx.accountPlan.create({ data: { limitsId, plan, endsAt } });
+    for (const lower of held) {
+      const left = lower.endsAt ? lower.endsAt.getTime() - from.getTime() : 0;
+      if (rankOf(lower.plan) >= rankOf(plan) || left <= 0) continue;
+      await tx.accountPlan.updateMany({
+        where: { limitsId, plan: lower.plan },
+        data: { endsAt: new Date(endsAt.getTime() + left) },
+      });
+    }
+    return true;
+  }
+
+  /**
+   * Tells the api a committed change. Awaited, so the new limits hold by the
+   * time of the answer; when the api is away, the order is repeated and the
+   * change stays.
+   */
+  tell(limitsId: string): Promise<void> {
+    return this.delivery.deliver(limitsId);
+  }
+
   private async limitsIdOfUser(userId: string): Promise<string> {
     const user = await findActiveUser(this.prisma, userId);
     if (!user) throw new NotFoundException();
@@ -81,9 +125,7 @@ export class AccountPlansService {
       await startChange(tx, limitsId);
       await work(tx, limitsId);
     });
-    // Awaited, so the new limits hold by the time of the answer; when the api
-    // is away, the order is repeated and the change stays
-    await this.delivery.deliver(limitsId);
+    await this.tell(limitsId);
   }
 }
 

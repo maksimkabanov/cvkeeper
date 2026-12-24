@@ -10,6 +10,12 @@ export const CREDENTIAL_ATTEMPTS_PER_WINDOW = 10;
 export const MAIL_REQUESTS_PER_WINDOW = 5;
 
 /**
+ * Views of invitations, per client IP and window. Many, as a team opens a link
+ * from one address; its code is too long to guess.
+ */
+export const INVITATION_VIEWS_PER_WINDOW = 120;
+
+/**
  * Counters live in memory, one set per process: enough for a single auth
  * instance. Several instances would need a shared store (e.g. Redis).
  */
@@ -32,6 +38,19 @@ export const MailRateLimit = () =>
     UseGuards(ThrottlerGuard),
     Throttle({
       default: { ttl: RATE_LIMIT_WINDOW_MS, limit: MAIL_REQUESTS_PER_WINDOW },
+    }),
+    tooManyRequests,
+  );
+
+/** Keeps one address from flooding the page of an invitation. */
+export const InvitationRateLimit = () =>
+  applyDecorators(
+    UseGuards(ThrottlerGuard),
+    Throttle({
+      default: {
+        ttl: RATE_LIMIT_WINDOW_MS,
+        limit: INVITATION_VIEWS_PER_WINDOW,
+      },
     }),
     tooManyRequests,
   );

@@ -1,0 +1,168 @@
+import { randomBytes } from 'node:crypto';
+import {
+  ConflictException,
+  GoneException,
+  Injectable,
+  NotFoundException,
+  UnauthorizedException,
+} from '@nestjs/common';
+
+import { AdminPageQueryDto } from '../admin/admin.dto';
+import { pageArgs, toPage } from '../admin/paging';
+import { PlanInvitation } from '../generated/client';
+import { PrismaService } from '../prisma.service';
+import { limitsIdOf, lockActiveUser } from '../users';
+import { AccountPlanDto } from './account-plans.dto';
+import { AccountPlansService } from './account-plans.service';
+import { addDuration } from './duration';
+import {
+  AddPlanInvitationDto,
+  AdminPlanInvitationDto,
+  InvitationRefusedDto,
+  PlanInvitationDto,
+  PlanInvitationsPageDto,
+} from './plan-invitations.dto';
+
+/** Links that give a plan for a time to whoever accepts them. */
+@Injectable()
+export class PlanInvitationsService {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly plans: AccountPlansService,
+  ) {}
+
+  async add(dto: AddPlanInvitationDto): Promise<AdminPlanInvitationDto> {
+    const { plan, duration, maxUses, openFor } = dto;
+    return forAdmin(
+      await this.prisma.planInvitation.create({
+        data: {
+          code: randomBytes(16).toString('base64url'),
+          plan,
+          durationCount: duration.count,
+          durationUnit: duration.unit,
+          maxUses,
+          expiresAt: addDuration(new Date(), openFor),
+        },
+      }),
+    );
+  }
+
+  /** A page of all invitations, newest first. */
+  async page(query: AdminPageQueryDto): Promise<PlanInvitationsPageDto> {
+    const { limit, take, after, orderBy } = pageArgs(query);
+    const { items, nextCursor } = toPage(
+      await this.prisma.planInvitation.findMany({
+        where: after,
+        orderBy,
+        take,
+      }),
+      limit,
+    );
+    return { items: items.map(forAdmin), nextCursor };
+  }
+
+  /** Nobody accepts it any more; the plans it gave stay. Safe to repeat. */
+  async revoke(id: string): Promise<void> {
+    if (!(await this.prisma.planInvitation.findUnique({ where: { id } }))) {
+      throw new NotFoundException();
+    }
+    await this.prisma.planInvitation.updateMany({
+      where: { id, revokedAt: null },
+      data: { revokedAt: new Date() },
+    });
+  }
+
+  /** What the link offers, to anyone who has it. */
+  async find(code: string): Promise<PlanInvitationDto> {
+    const invitation = await this.prisma.planInvitation.findUnique({
+      where: { code },
+    });
+    if (!invitation) throw new NotFoundException();
+    const { plan, expiresAt } = invitation;
+    return {
+      plan,
+      duration: durationOf(invitation),
+      expiresAt,
+      open: isOpen(invitation),
+    };
+  }
+
+  /** Gives the user the plan. Answers with the plans they have now. */
+  async accept(userId: string, code: string): Promise<AccountPlanDto[]> {
+    const limitsId = await this.prisma.$transaction(async (tx) => {
+      // The access token may outlive an account deleted on another device
+      const user = await lockActiveUser(tx, userId);
+      if (!user) throw new UnauthorizedException('User not found');
+      const limitsId = limitsIdOf(user);
+
+      const invitation = await tx.planInvitation.findUnique({
+        where: { code },
+      });
+      if (!invitation) throw new NotFoundException();
+
+      const { id, plan, maxUses } = invitation;
+      const use = { invitationId: id, limitsId };
+      // First: who took the last place must not read that the link is closed
+      if (await tx.planInvitationUse.count({ where: use })) throw usedBefore();
+      if (!isOpen(invitation)) throw closed();
+      // Whatever is thrown from here on takes the plan back
+      if (
+        !(await this.plans.extend(tx, limitsId, plan, durationOf(invitation)))
+      ) {
+        throw refused('NOTHING_TO_ADD', 'The account has it without an end');
+      }
+      const { count: added } = await tx.planInvitationUse.createMany({
+        data: [use],
+        skipDuplicates: true,
+      });
+      if (!added) throw usedBefore();
+      // Last, as everyone who accepts waits for this row: whoever comes after
+      // the maximum, or after the admin stopped the link, changes nothing
+      const { count: taken } = await tx.planInvitation.updateMany({
+        where: {
+          id,
+          revokedAt: null,
+          expiresAt: { gt: new Date() },
+          uses: { lt: maxUses },
+        },
+        data: { uses: { increment: 1 } },
+      });
+      if (!taken) throw closed();
+      return limitsId;
+    });
+    await this.plans.tell(limitsId);
+    return (await this.plans.plansOf([limitsId])).get(limitsId) ?? [];
+  }
+}
+
+const isOpen = ({ revokedAt, expiresAt, uses, maxUses }: PlanInvitation) =>
+  !revokedAt && expiresAt > new Date() && uses < maxUses;
+
+const durationOf = ({ durationCount, durationUnit }: PlanInvitation) => ({
+  count: durationCount,
+  unit: durationUnit,
+});
+
+function forAdmin(invitation: PlanInvitation): AdminPlanInvitationDto {
+  const { id, code, plan, maxUses, uses, expiresAt, revokedAt, createdAt } =
+    invitation;
+  return {
+    id,
+    code,
+    plan,
+    duration: durationOf(invitation),
+    maxUses,
+    uses,
+    expiresAt,
+    revokedAt,
+    createdAt,
+  };
+}
+
+const closed = () => new GoneException('The invitation is closed');
+const usedBefore = () => refused('INVITATION_USED', 'Accepted before');
+
+function refused(code: InvitationRefusedDto['code'], message: string) {
+  const body: InvitationRefusedDto = { statusCode: 409, message, code };
+  return new ConflictException(body);
+}
