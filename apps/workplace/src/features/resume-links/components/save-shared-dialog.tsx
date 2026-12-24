@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Button, Checkbox, Modal, Stack, Text } from "@mantine/core";
+import { Button, Checkbox, Stack, Text } from "@mantine/core";
+import { Modal } from "../../windows/windows";
 import { setPreference } from "../../preferences/preferences";
 import { useProfileT } from "../../profile-data/i18n";
 

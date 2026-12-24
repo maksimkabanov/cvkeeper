@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type PointerEvent } from "react";
-import { ActionIcon, Button, Drawer, Paper, Popover, Tooltip } from "@mantine/core";
+import { ActionIcon, Button, Paper, Popover, Tooltip } from "@mantine/core";
 import { useMediaQuery } from "@mantine/hooks";
 import { ArrowLeft, Plus } from "lucide-react";
+import { Drawer } from "../../windows/windows";
 import { useResumeDocument } from "../../profile-data/components/resume-form";
 import { useProfileT } from "../../profile-data/i18n";
 import { parsePath, pathKey } from "../../profile-data/model/types";

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Alert, Button, Center, Loader, Modal } from "@mantine/core";
+import { Alert, Button, Center, Loader } from "@mantine/core";
 import { ResumeLinksService } from "@repo/api-client";
+import { Modal } from "../../windows/windows";
 import { statusOf } from "../../profile-data/api";
 import { useProfileT } from "../../profile-data/i18n";
 import { resumeLinks, type Links, type ResumeLink } from "../api";
@@ -19,7 +20,6 @@ export function ResumeLinksProvider({ children }: { children: ReactNode }) {
   const [loaded, setLoaded] = useState<Links>();
   const [failed, setFailed] = useState(false);
   const [opened, setOpened] = useState(false);
-  const [sharing, setSharing] = useState(false);
   /** Stays while the window closes, so its content does not change on the way. */
   const [request, setRequest] = useState<ShareRequest>();
 
@@ -46,17 +46,11 @@ export function ResumeLinksProvider({ children }: { children: ReactNode }) {
     (next: ShareRequest) => {
       setRequest(next);
       setOpened(true);
-      setSharing(true);
       // Another device or an admin may have changed them
       reload();
     },
     [reload],
   );
-  const close = () => {
-    setOpened(false);
-    // Later than the key press that closes it: a dialog under it hears the same Escape
-    setTimeout(() => setSharing(false));
-  };
 
   const linksOf = useCallback(
     (profileId: string) => loaded?.items.filter((link) => link.profileDataId === profileId) ?? [],
@@ -91,8 +85,8 @@ export function ResumeLinksProvider({ children }: { children: ReactNode }) {
   );
 
   const context = useMemo(
-    () => ({ linksOf, latestLinks, deleteLinksOf, reload, share, sharing }),
-    [linksOf, latestLinks, deleteLinksOf, reload, share, sharing],
+    () => ({ linksOf, latestLinks, deleteLinksOf, reload, share, sharing: opened }),
+    [linksOf, latestLinks, deleteLinksOf, reload, share, opened],
   );
 
   return (
@@ -100,7 +94,7 @@ export function ResumeLinksProvider({ children }: { children: ReactNode }) {
       {children}
       <Modal
         opened={opened}
-        onClose={close}
+        onClose={() => setOpened(false)}
         title={tr("share.title")}
         size="lg"
         zIndex={Z_INDEX}

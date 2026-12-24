@@ -8,6 +8,7 @@ import { installRefreshOnUnauthorized } from "@repo/api-client/refresh-on-unauth
 import App from "./App";
 import { ThemedApp } from "./components/themed-app";
 import { installErrorReports, rootErrorOptions } from "./features/error-reports/install-error-reports";
+import { CLOSES_ITSELF } from "./features/windows/window-stack";
 import { ErrorPage } from "./pages/error";
 import { applyLanguage, chooseLanguage, openInterface } from "./language";
 import "./index.css";
@@ -17,6 +18,9 @@ import en from "./locales/en.json";
 import es from "./locales/es.json";
 import fr from "./locales/fr.json";
 import pt from "./locales/pt.json";
+
+/** Windows of `modals` have an Escape of their own: the ones under them must stay. */
+const QUESTIONS = { closeOnEscape: true, [CLOSES_ITSELF]: true };
 
 const resources = { ru, en, es, fr, pt };
 
@@ -40,7 +44,7 @@ ReactDOM.createRoot(document.getElementById("root")!, rootErrorOptions).render(
   <React.StrictMode>
     <I18nProvider resources={resources} initialLocale={locale} onLocaleChange={chooseLanguage}>
       <ThemedApp>
-        <ModalsProvider>
+        <ModalsProvider modalProps={QUESTIONS}>
           {/* Above the feedback button, which is in the same corner */}
           <Notifications position="bottom-right" styles={{ root: { marginBottom: 56 } }} />
           <RouterProvider router={router} future={{ v7_startTransition: true }} />

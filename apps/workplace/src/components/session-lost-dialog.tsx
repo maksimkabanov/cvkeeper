@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Modal, Text } from "@mantine/core";
+import { Text } from "@mantine/core";
 import { useWindowEvent } from "@mantine/hooks";
 import { useTranslation } from "@repo/i18n";
 import {
@@ -7,6 +7,7 @@ import {
   type AuthCardProps,
   type AuthPage,
 } from "@repo/ui/components/auth-card";
+import { Modal } from "../features/windows/windows";
 
 /** Above every other dialog, as nothing works without a session, and above the notices, which cover its button on phones. */
 const Z_INDEX = 500;
@@ -42,10 +43,9 @@ export function SessionLostDialog({
   return (
     <Modal
       opened
-      // Only signing in closes it
+      // Only signing in closes it; on top, it keeps Escape from the windows below
       onClose={() => undefined}
       withCloseButton={false}
-      closeOnEscape={false}
       closeOnClickOutside={false}
       title={t("authCard.sessionLostTitle")}
       zIndex={Z_INDEX}

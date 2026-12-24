@@ -1,9 +1,20 @@
 import { useState } from "react";
 import { useLocation } from "react-router-dom";
-import { ActionIcon, Alert, Anchor, Button, Chip, Group, Modal, Stack, Text, Textarea } from "@mantine/core";
+import {
+  ActionIcon,
+  Alert,
+  Anchor,
+  Button,
+  Chip,
+  Group,
+  Stack,
+  Text,
+  Textarea,
+} from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { MessageSquarePlus } from "lucide-react";
 import { AuthService } from "@repo/api-client";
+import { Modal } from "../windows/windows";
 import { APP_VERSION } from "../../app-version";
 import { statusOf } from "../profile-data/api";
 import { useProfileT } from "../profile-data/i18n";

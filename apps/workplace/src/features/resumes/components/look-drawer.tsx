@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
-import { Drawer, UnstyledButton } from "@mantine/core";
+import { UnstyledButton } from "@mantine/core";
 import { useMediaQuery } from "@mantine/hooks";
 import { ChevronUp, SlidersHorizontal } from "lucide-react";
+import { Drawer } from "../../windows/windows";
 import { useProfileT } from "../../profile-data/i18n";
 import {
   FONT_NAMES,

@@ -16,6 +16,7 @@ holds only what is easy to break without noticing; how a feature works is in the
   title and passes it to the image as `VITE_APP_VERSION`. Other builds show `dev`.
 - A `DndContext` gets `accessibility={useDragAccessibility(...)}` (`features/sortable`): the texts dnd-kit has for screen
   readers are in English only and name items by their ids.
+- Take `Modal` and `Drawer` from `features/windows`, not from Mantine: Escape closes only the last opened window. ESLint checks it.
 - Every page names its browser tab with `usePageTitle`.
 - The list of profiles has two controls beside its title, and no more: `NewProfileMenu` for every way to add a profile
   and `ListMenu` for what concerns the whole list. A new action goes into one of them. The only extra button is the
@@ -65,7 +66,6 @@ holds only what is easy to break without noticing; how a feature works is in the
   hour) stay plain messages: no plan lifts them.
 - What is left of `prints` is shown only when it runs low (`allowanceLevel`), so it does not put people off trying; of
   `parses`, which are few, always.
-- A dialog that can lead to that window passes `closeOnEscape={!offering}`, or Escape closes both.
 
 ## Languages, icons and link previews
 
@@ -136,8 +136,7 @@ holds only what is easy to break without noticing; how a feature works is in the
   and remembers it in `sessionStorage`, so a reload goes on with it. It repeats only requests that count nothing: never
   repeat `POST /api/prints/jobs`, each one counts a PDF of the user's limit.
 - Give files to the user only with `useSaveFile` (`features/downloads`): browsers inside apps, such as the one of LinkedIn,
-  ignore a `blob:` download without an error, so there it opens a window with the share menu or the address of the PDF. A
-  dialog that can lead to that window passes `closeOnEscape={!handing}`.
+  ignore a `blob:` download without an error, so there it opens a window with the share menu or the address of the PDF.
 - On narrow screens the print dialog starts with the pages. The template and settings are behind `LookButton`, always in
   sight at the bottom, and open in `LookDrawer` over the lower half: put nothing more above the pages. The page editor
   uses the same drawer.
@@ -147,8 +146,7 @@ holds only what is easy to break without noticing; how a feature works is in the
 ## Links to resumes
 
 - `useResumeLinks` (`features/resume-links`) holds the links of the user, loaded once for the whole app. Call its `reload`
-  after anything that closes links on the server, such as deleting a profile. A dialog the window opens over passes
-  `closeOnEscape={!sharing}`.
+  after anything that closes links on the server, such as deleting a profile.
 - Neither a user stopped from sharing (403 with `SHARING_BLOCKED`) nor one at the limit of links is led to the offer of
   plans: no plan in it raises that limit.
 - Readers see the saved profile: where a form has unsaved changes, pass `unsaved` to `share`.

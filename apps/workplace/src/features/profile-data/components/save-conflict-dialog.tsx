@@ -1,4 +1,5 @@
-import { Button, Modal, Stack, Text } from "@mantine/core";
+import { Button, Stack, Text } from "@mantine/core";
+import { Modal } from "../../windows/windows";
 import { useProfileT } from "../i18n";
 
 /**
