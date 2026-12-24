@@ -8,8 +8,11 @@ import { resumeLinks, type Links, type ResumeLink } from "../api";
 import { LinksContext, type ShareRequest } from "../links-context";
 import { ShareLinks } from "./share-links";
 
-/** Above the dialog that prints, which it opens from. */
-const Z_INDEX = 300;
+/**
+ * Above the dialog that prints (200), which it opens from, and below the lists that open from fields (300), as the
+ * look of a link is chosen in a window over this one (`LinkLookDialog`).
+ */
+const Z_INDEX = 250;
 
 /** A save that asks for the links first must not hang on them. */
 const LATEST_TIMEOUT_MS = 3_000;

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ApiError } from "@repo/api-client";
-import { openLinksOf, shareProblemOf, type ResumeLink } from "./api";
+import { openLinksOf, shareProblemOf, withoutHidden, type HideablePart, type ResumeLink } from "./api";
 
 const failure = (status: number, body: unknown) =>
   new ApiError(
@@ -35,5 +35,20 @@ describe("openLinksOf", () => {
     ["none when the user may not share", true, []],
   ])("are %s", (_what, blocked, ids) => {
     expect(openLinksOf({ items, blocked }, "one").map(({ id }) => id)).toEqual(ids);
+  });
+});
+
+describe("withoutHidden", () => {
+  const basics = { name: "Jane", phone: "+34 600", email: "jane@example.com", image: "data:image/png;base64,AA" };
+  const references = [{ name: "John" }];
+  const work = [{ name: "Acme" }];
+
+  it.each<[HideablePart, object]>([
+    ["phone", { basics: { ...basics, phone: undefined }, references, work }],
+    ["email", { basics: { ...basics, email: undefined }, references, work }],
+    ["photo", { basics: { ...basics, image: undefined }, references, work }],
+    ["references", { basics, work }],
+  ])("shows the owner a resume without the hidden %s, and all the rest", (part, shown) => {
+    expect(withoutHidden({ basics, references, work }, [part])).toEqual(shown);
   });
 });

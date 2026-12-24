@@ -16,10 +16,23 @@ import {
  * time. While not `active` another part of the page may change them; they are read again after.
  */
 export function useTemplateChoice(active = true) {
+  const [choice, setChoice] = useState<PrintChoice>(() => preferenceOf("print"));
+
+  useEffect(() => {
+    if (active) setChoice(preferenceOf("print"));
+  }, [active]);
+
+  return useLook(choice, (next) => {
+    setChoice(next);
+    setPreference("print", next);
+  });
+}
+
+/** What a choice means with the templates of the catalog, and the ways to change it. */
+export function useLook(choice: PrintChoice, choose: (next: PrintChoice) => void) {
   const { locale } = useProfileT();
   const [templates, setTemplates] = useState<CatalogTemplate[]>();
   const [failed, setFailed] = useState(false);
-  const [choice, setChoice] = useState<PrintChoice>(() => preferenceOf("print"));
 
   const load = useCallback(() => {
     setFailed(false);
@@ -27,15 +40,6 @@ export function useTemplateChoice(active = true) {
   }, []);
 
   useEffect(load, [load]);
-
-  useEffect(() => {
-    if (active) setChoice(preferenceOf("print"));
-  }, [active]);
-
-  const choose = (next: PrintChoice) => {
-    setChoice(next);
-    setPreference("print", next);
-  };
 
   // A stored template may be gone from the catalog.
   const template = templates?.find((t) => t.id === choice.templateId) ?? templates?.[0];

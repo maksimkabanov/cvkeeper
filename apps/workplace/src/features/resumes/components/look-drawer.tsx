@@ -21,12 +21,15 @@ export function LookDrawer({
   opened,
   onClose,
   covered = false,
+  zIndex,
   children,
 }: {
   opened: boolean;
   onClose: () => void;
   /** For a resume that reacts to clicks: a click beside the drawer only closes it. */
   covered?: boolean;
+  /** Above the window it opens in, when that one is not at the usual height. */
+  zIndex?: number;
   children: ReactNode;
 }) {
   const { tr } = useProfileT();
@@ -40,6 +43,7 @@ export function LookDrawer({
       size={wide ? "sm" : "55dvh"}
       title={tr("profileEditor.page.template")}
       closeButtonProps={{ "aria-label": tr("print.close"), size: "lg" }}
+      zIndex={zIndex}
       withOverlay={covered}
       overlayProps={{ backgroundOpacity: 0.1 }}
       lockScroll={covered}
