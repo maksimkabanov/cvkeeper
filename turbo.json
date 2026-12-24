@@ -75,6 +75,7 @@
     },
     "dev": {
       "dependsOn": ["@repo/api-client#generate"],
+      "passThroughEnv": ["API_INTERNAL_URL"],
       "cache": false,
       "persistent": true
     }
