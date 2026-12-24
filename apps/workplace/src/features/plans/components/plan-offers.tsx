@@ -10,7 +10,7 @@ import { PLAN_FEATURES, priceText, type PlanCode, type PlanOffer, type PlanSourc
 export function PlanOffers({ source, reason }: { source: PlanSource; reason?: string }) {
   const { tr, locale } = useProfileT();
   const [plans, setPlans] = useState<PlanOffer[]>();
-  const [held, setHeld] = useState<HeldPlan["plan"]>("FREE");
+  const [held, setHeld] = useState<Pick<HeldPlan, "plan" | "company">>();
   const [loadFailed, setLoadFailed] = useState(false);
   const [sending, setSending] = useState<PlanCode>();
   const [sendFailed, setSendFailed] = useState(false);
@@ -23,8 +23,8 @@ export function PlanOffers({ source, reason }: { source: PlanSource; reason?: st
     );
     // Without it the window still works; it only offers a plan the user has
     PlanService.planControllerPlan().then(
-      ({ plan }) => setHeld(plan),
-      () => undefined,
+      setHeld,
+      () => setHeld({ plan: "FREE", company: false }),
     );
   }, []);
 
@@ -42,6 +42,16 @@ export function PlanOffers({ source, reason }: { source: PlanSource; reason?: st
     }
   };
 
+  // The plans of a person do not raise the limits of a company
+  if (held?.company) {
+    return (
+      <Stack gap="md">
+        {reason && <Alert color="yellow">{reason}</Alert>}
+        <Text size="sm">{tr("company.noPlans")}</Text>
+      </Stack>
+    );
+  }
+
   return (
     <Stack gap="md">
       {reason && <Alert color="yellow">{reason}</Alert>}
@@ -52,7 +62,7 @@ export function PlanOffers({ source, reason }: { source: PlanSource; reason?: st
             {tr("lists.retry")}
           </Button>
         </Alert>
-      ) : !plans ? (
+      ) : !plans || !held ? (
         <Center py="xl">
           <Loader />
         </Center>
@@ -75,9 +85,9 @@ export function PlanOffers({ source, reason }: { source: PlanSource; reason?: st
                     <List.Item key={feature}>{tr(`plans.${plan}.features.${feature}`)}</List.Item>
                   ))}
                 </List>
-                {hasPlan(held, plan) ? (
+                {hasPlan(held.plan, plan) ? (
                   <Text size="sm" fw={600} c="green.8" mt="auto">
-                    {tr(held === plan ? "plans.yours" : "plans.included")}
+                    {tr(held.plan === plan ? "plans.yours" : "plans.included")}
                   </Text>
                 ) : requested ? (
                   <Text size="sm" fw={600} c="green.8" mt="auto" role="status">

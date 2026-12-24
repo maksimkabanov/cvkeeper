@@ -51,6 +51,9 @@ holds only what is easy to break without noticing; how a feature works is in the
 
 - Code only for companies lives in `features/company`, later perhaps recruiters in `features/recruiting`; what they share
   stays outside of both. They do not import each other: ESLint checks it (`AUDIENCES` of `eslint.config.js`).
+- Whether companies are on, and the company of the user, comes from `useCompany`: until it answers `enabled`, nothing in the
+  interface may mention them. What only an owner is told (such as that deleting the account deletes the company) depends
+  on its `role`.
 
 ## Errors
 
@@ -73,6 +76,7 @@ holds only what is easy to break without noticing; how a feature works is in the
   hour) stay plain messages: no plan lifts them.
 - The account page (`AccountPlan`) shows the plan, its end and what is left, as `GET /api/plan` answers; the numbers of the
   limits come from there, never from the code. The window with the plans offers none the user already has (`hasPlan`).
+- The limits of a company (`company` of `GET /api/plan`) are raised by no plan of a person: never offer one there.
 - An invitation to a plan (`pages/invitation.tsx`) opens at its own address also for a visitor, before the forms, which lead
   back to it by `state.from`. It lists what the plan gives today (`INVITATION_FEATURES`), not what is promised for the day
   it is sold.

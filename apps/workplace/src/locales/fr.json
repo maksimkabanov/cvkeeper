@@ -718,6 +718,35 @@
       "done": "Votre compte a été supprimé."
     }
   },
+  "company": {
+    "title": "Entreprise",
+    "offer": "Votre équipe gère les CV de ses employés ? Faites de ce compte celui de votre entreprise.",
+    "open": "Créer une entreprise…",
+    "createTitle": "Créer une entreprise",
+    "name": "Nom de l’entreprise",
+    "warning": {
+      "title": "Cette action est irréversible",
+      "profiles": "Tous les profils de ce compte appartiendront à l’entreprise. Les liens vers les CV continueront de fonctionner.",
+      "account": "Le compte restera définitivement à l’entreprise. Pour vos propres CV, inscrivez-vous avec une autre adresse e-mail.",
+      "delete": "Si vous supprimez ce compte plus tard, l’entreprise sera supprimée avec tous ses profils."
+    },
+    "accept": "Je comprends que ce compte et ses profils appartiendront à l’entreprise",
+    "cancel": "Annuler",
+    "create": "Créer l’entreprise",
+    "created": "{name} a été créée. Vos profils lui appartiennent désormais.",
+    "createFailed": "Impossible de créer l’entreprise. Veuillez réessayer.",
+    "owner": "Vous êtes propriétaire de cette entreprise. Tous les profils de ce compte lui appartiennent.",
+    "manager": "Vous travaillez sur les profils de cette entreprise.",
+    "member": "Ce compte appartient à l’entreprise.",
+    "rename": "Renommer",
+    "renamed": "Entreprise renommée.",
+    "renameFailed": "Impossible de renommer l’entreprise. Veuillez réessayer.",
+    "limits": "Limites de l’entreprise",
+    "sharedLimits": "Ces limites sont partagées par tous ceux qui travaillent sur les profils de l’entreprise.",
+    "noPlans": "Ce sont les limites de votre entreprise, et les offres individuelles ne les augmentent pas. S’il vous en faut plus, écrivez-nous avec le bouton d’avis.",
+    "deleteDescription": "Supprime votre compte et toute l’entreprise avec tous ses profils et CV. Téléchargez d’abord ce que vous voulez garder : cette action est irréversible.",
+    "deleteWarning": "Votre compte, l’entreprise et tous ses profils et CV seront supprimés définitivement. Ils ne pourront pas être restaurés."
+  },
   "print": {
     "changeLook": "Changer l’apparence",
     "open": "Imprimer",

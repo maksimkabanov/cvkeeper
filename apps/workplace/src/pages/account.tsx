@@ -19,6 +19,8 @@ import { useAuth } from "../components/auth-guard";
 import { useSignOut } from "../components/use-sign-out";
 import { AccountEmailField } from "../features/account/account-email-field";
 import { ChangeEmailForm } from "../features/account/change-email-form";
+import { CompanySection } from "../features/company/company-section";
+import { useCompany } from "../features/company/use-company";
 import { AccountPlan } from "../features/plans/components/account-plan";
 import { usePageTitle } from "../features/page-title/use-page-title";
 import { preferenceOf, setPreference } from "../features/preferences/preferences";
@@ -42,13 +44,15 @@ function problemOf(error: unknown, action: "password" | "delete"): string {
   }
 }
 
-/** Who is signed in, the interface language, the plan, the email, the password and deleting the account. */
+/** Who is signed in, the interface language, the plan, the company, the email, the password and deleting the account. */
 export function AccountPage() {
   const { tr } = useProfileT();
   usePageTitle(tr("account.title"));
   const signOut = useSignOut();
   const [me, setMe] = useState<Me>();
   const [confirming, setConfirming] = useState(false);
+  const { status, setCompany, reload } = useCompany();
+  const ownsCompany = status?.company?.role === "OWNER";
   const [warns, setWarns] = useState(() => preferenceOf("warnAboutReaders"));
 
   useEffect(() => {
@@ -104,8 +108,11 @@ export function AccountPage() {
       </Paper>
 
       <Paper withBorder radius="lg" p="md">
-        <AccountPlan />
+        {/* Another company, other limits: they load again */}
+        <AccountPlan key={status?.company?.id} />
       </Paper>
+
+      <CompanySection status={status} onChanged={setCompany} onOutdated={() => void reload()} />
 
       <Paper withBorder radius="lg" p="md">
         <ChangeEmailForm
@@ -121,7 +128,7 @@ export function AccountPage() {
       <Paper withBorder radius="lg" p="md">
         <Stack gap="sm" align="flex-start">
           <Title order={2} size="h4">{tr("account.delete.title")}</Title>
-          <Text size="sm">{tr("account.delete.description")}</Text>
+          <Text size="sm">{tr(ownsCompany ? "company.deleteDescription" : "account.delete.description")}</Text>
           <Button
             color="red"
             variant="light"
@@ -140,6 +147,7 @@ export function AccountPage() {
         {/* Mounted only while open, so a typed password is not kept */}
         <DeleteAccountForm
           email={me?.email}
+          ownsCompany={ownsCompany}
           onCancel={() => setConfirming(false)}
         />
       </Modal>
@@ -230,9 +238,11 @@ function ChangePasswordForm({ email }: { email?: string }) {
 
 function DeleteAccountForm({
   email,
+  ownsCompany,
   onCancel,
 }: {
   email?: string;
+  ownsCompany: boolean;
   onCancel: () => void;
 }) {
   const { tr } = useProfileT();
@@ -258,7 +268,7 @@ function DeleteAccountForm({
   return (
     <form onSubmit={(event) => void submit(event)}>
       <Stack gap="md">
-        <Alert color="red">{tr("account.delete.warning")}</Alert>
+        <Alert color="red">{tr(ownsCompany ? "company.deleteWarning" : "account.delete.warning")}</Alert>
         <AccountEmailField email={email} />
         <PasswordInput
           label={tr("account.delete.password")}

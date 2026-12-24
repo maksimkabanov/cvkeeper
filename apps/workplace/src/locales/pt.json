@@ -718,6 +718,35 @@
       "done": "Sua conta foi excluída."
     }
   },
+  "company": {
+    "title": "Empresa",
+    "offer": "Sua equipe mantém os currículos dos funcionários? Transforme esta conta na conta da sua empresa.",
+    "open": "Criar uma empresa…",
+    "createTitle": "Criar uma empresa",
+    "name": "Nome da empresa",
+    "warning": {
+      "title": "Isso não pode ser desfeito",
+      "profiles": "Todos os perfis desta conta passarão a ser da empresa. Os links para currículos continuarão funcionando.",
+      "account": "A conta será da empresa para sempre. Para seus próprios currículos, cadastre-se com outro e-mail.",
+      "delete": "Se você excluir esta conta depois, a empresa será excluída com todos os perfis."
+    },
+    "accept": "Entendo que esta conta e seus perfis serão da empresa",
+    "cancel": "Cancelar",
+    "create": "Criar a empresa",
+    "created": "{name} foi criada. Seus perfis agora são da empresa.",
+    "createFailed": "Não foi possível criar a empresa. Tente novamente.",
+    "owner": "Você é proprietário desta empresa. Todos os perfis desta conta são dela.",
+    "manager": "Você trabalha com os perfis desta empresa.",
+    "member": "Esta conta pertence à empresa.",
+    "rename": "Renomear",
+    "renamed": "Empresa renomeada.",
+    "renameFailed": "Não foi possível renomear a empresa. Tente novamente.",
+    "limits": "Limites da empresa",
+    "sharedLimits": "Todos que trabalham com os perfis da empresa compartilham estes limites.",
+    "noPlans": "Estes são os limites da sua empresa, e os planos individuais não os aumentam. Se precisar de mais, escreva para nós pelo botão de feedback.",
+    "deleteDescription": "Exclui sua conta e toda a empresa com todos os perfis e currículos. Baixe antes o que quiser guardar: isso não pode ser desfeito.",
+    "deleteWarning": "Sua conta, a empresa e todos os perfis e currículos dela serão excluídos para sempre. Não será possível recuperá-los."
+  },
   "print": {
     "changeLook": "Mudar a aparência",
     "open": "Imprimir",
