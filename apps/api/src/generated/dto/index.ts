@@ -1,5 +1,7 @@
 import { UserRelations as _UserRelations } from './user_relations';
 import { OrganizationRelations as _OrganizationRelations } from './organization_relations';
+import { OrganizationBrandRelations as _OrganizationBrandRelations } from './organization_brand_relations';
+import { ClientNameRelations as _ClientNameRelations } from './client_name_relations';
 import { OrganizationManagerRelations as _OrganizationManagerRelations } from './organization_manager_relations';
 import { UserPreferencesRelations as _UserPreferencesRelations } from './user_preferences_relations';
 import { UsageCounterRelations as _UsageCounterRelations } from './usage_counter_relations';
@@ -11,6 +13,8 @@ import { PageTicketRelations as _PageTicketRelations } from './page_ticket_relat
 import { JobRelations as _JobRelations } from './job_relations';
 import { User as _User } from './user';
 import { Organization as _Organization } from './organization';
+import { OrganizationBrand as _OrganizationBrand } from './organization_brand';
+import { ClientName as _ClientName } from './client_name';
 import { OrganizationManager as _OrganizationManager } from './organization_manager';
 import { UserPreferences as _UserPreferences } from './user_preferences';
 import { UsageCounter as _UsageCounter } from './usage_counter';
@@ -24,6 +28,8 @@ import { Job as _Job } from './job';
 export namespace PrismaModel {
   export class UserRelations extends _UserRelations {}
   export class OrganizationRelations extends _OrganizationRelations {}
+  export class OrganizationBrandRelations extends _OrganizationBrandRelations {}
+  export class ClientNameRelations extends _ClientNameRelations {}
   export class OrganizationManagerRelations extends _OrganizationManagerRelations {}
   export class UserPreferencesRelations extends _UserPreferencesRelations {}
   export class UsageCounterRelations extends _UsageCounterRelations {}
@@ -35,6 +41,8 @@ export namespace PrismaModel {
   export class JobRelations extends _JobRelations {}
   export class User extends _User {}
   export class Organization extends _Organization {}
+  export class OrganizationBrand extends _OrganizationBrand {}
+  export class ClientName extends _ClientName {}
   export class OrganizationManager extends _OrganizationManager {}
   export class UserPreferences extends _UserPreferences {}
   export class UsageCounter extends _UsageCounter {}
@@ -48,6 +56,8 @@ export namespace PrismaModel {
   export const extraModels = [
     UserRelations,
     OrganizationRelations,
+    OrganizationBrandRelations,
+    ClientNameRelations,
     OrganizationManagerRelations,
     UserPreferencesRelations,
     UsageCounterRelations,
@@ -59,6 +69,8 @@ export namespace PrismaModel {
     JobRelations,
     User,
     Organization,
+    OrganizationBrand,
+    ClientName,
     OrganizationManager,
     UserPreferences,
     UsageCounter,

@@ -11,6 +11,7 @@ export { AdminService } from './services/AdminService';
 export { AuthService } from './services/AuthService';
 export { ClientErrorsService } from './services/ClientErrorsService';
 export { CompanyService } from './services/CompanyService';
+export { CompanyResumesService } from './services/CompanyResumesService';
 export { HealthService } from './services/HealthService';
 export { PlanService } from './services/PlanService';
 export { PreferencesService } from './services/PreferencesService';

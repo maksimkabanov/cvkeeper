@@ -1,7 +1,9 @@
 import { User } from './user';
 import { OrganizationManager } from './organization_manager';
 import { ProfileData } from './profile_data';
-import { ApiProperty } from '@nestjs/swagger';
+import { OrganizationBrand } from './organization_brand';
+import { ClientName } from './client_name';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class OrganizationRelations {
   @ApiProperty({ isArray: true, type: () => User })
@@ -12,4 +14,10 @@ export class OrganizationRelations {
 
   @ApiProperty({ isArray: true, type: () => ProfileData })
   profileData: ProfileData[];
+
+  @ApiPropertyOptional({ type: () => OrganizationBrand })
+  brand?: OrganizationBrand;
+
+  @ApiProperty({ isArray: true, type: () => ClientName })
+  clientNames: ClientName[];
 }

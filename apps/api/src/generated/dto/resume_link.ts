@@ -14,6 +14,12 @@ export class ResumeLink {
   @ApiProperty({ isArray: true, type: String })
   hidden: string[];
 
+  @ApiProperty({ type: Boolean })
+  anonymous: boolean;
+
+  @ApiProperty({ type: String })
+  alias: string;
+
   @ApiProperty({ enum: LinkAccess, enumName: 'LinkAccess' })
   access: LinkAccess;
 
