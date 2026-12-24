@@ -25,7 +25,8 @@ export class PlanController {
   @ApiOperation({ summary: 'The plan of the user and what is left of it' })
   @ApiResponse({ status: 200, type: PlanDto })
   async plan(@CurrentAccount() account: Account): Promise<PlanDto> {
-    const [held, max] = await Promise.all([
+    const [company, held, max] = await Promise.all([
+      this.entitlements.isOfCompany(account),
       this.entitlements.plansOf(account),
       this.entitlements.limitsOf(account),
     ]);
@@ -45,6 +46,11 @@ export class PlanController {
       flow('prints'),
       flow('aiActions'),
     ]);
-    return { ...held, limits: { profiles, links, parses, prints, aiActions } };
+    return {
+      company,
+      // A plan of the person says nothing of what the company allows
+      ...(company ? { plan: 'FREE' as const } : held),
+      limits: { profiles, links, parses, prints, aiActions },
+    };
   }
 }

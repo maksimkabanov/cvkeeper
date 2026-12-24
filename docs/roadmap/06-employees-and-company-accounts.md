@@ -1,5 +1,15 @@
 # 6. Employees and company accounts
 
+**Done:** the access policy, and in `api` a company an individual can make, with its owner, shared profiles and shared limits
+(`apps/api/AGENTS.md`, Companies). **Next:** employees and their profiles, the pages of the workplace, invitations with accounts of
+the company in `auth`, a plan given to a company.
+
+Before a company gets a second person:
+
+- deleting an owner must also delete the other accounts of the company;
+- managers must see and close each other's links to a profile, and be warned of their readers before a change: today a user
+  gets only the links they made.
+
 An **employee** is a person the company keeps profiles of; they may have no account. A **manager**
 (`OrganizationManager`) is an employee whom the company has allowed to work in its workspace: to edit and print the
 resumes of other employees. The owner is a manager too. The other users of the company have no row there.
@@ -9,12 +19,8 @@ an account of their own for that company. A personal account is never invited or
 becomes a company account only when its user creates a company.
 
 ```
-Organization:        id, name, createdAt                         -- a company, nothing else
-User:                + organizationId?                           -- empty: an individual
-OrganizationManager: userId (key), role (OWNER | MANAGER)        -- the organization is the user's
 Employee:    id, organizationId, fullName, email?, userId?, createdById, createdAt
-ProfileData: + organizationId?                                   -- set: it belongs to the company
-             + employeeId?
+ProfileData: + employeeId?
              + visibility (INTERNAL | SHARED_WITH_EMPLOYEE)     -- INTERNAL by default
              + employeeAccess (READ | EDIT)                     -- for a shared profile
 Notification: id, userId, organizationId?, type, payload Json, readAt?

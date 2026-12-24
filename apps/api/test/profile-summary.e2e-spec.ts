@@ -152,7 +152,7 @@ describe('summaries of profiles (e2e)', () => {
     // The list would look the same if the query read the photo, only slower
     const rows = await prisma.$queryRaw<SummaryRow[]>(
       summaryQuery(
-        await new ProfileAccess().readableSql(userId),
+        await new ProfileAccess(prisma).readableSql(userId),
         1,
         undefined,
         undefined,

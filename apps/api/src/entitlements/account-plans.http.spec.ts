@@ -23,6 +23,7 @@ function createPrisma() {
   const rows: Row[] = [];
   return {
     rows,
+    user: { findUnique: () => Promise.resolve(null) },
     accountPlans: {
       findUnique: ({ where }: { where: { limitsId: string } }) =>
         Promise.resolve(
@@ -109,6 +110,7 @@ describe('the plans of an account', () => {
 
   it('is Free until auth says otherwise', async () => {
     expect(await shown()).toEqual({
+      company: false,
       plan: 'FREE',
       limits: {
         profiles: { limit: 10, used: 12 },

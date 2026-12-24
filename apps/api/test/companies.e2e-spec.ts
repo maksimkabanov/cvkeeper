@@ -1,0 +1,300 @@
+import { generateKeyPairSync } from 'node:crypto';
+import type { NestExpressApplication } from '@nestjs/platform-express';
+import { Test } from '@nestjs/testing';
+import { sign } from 'jsonwebtoken';
+import request from 'supertest';
+import { AppModule } from '../src/app.module';
+import type { CompanyStatusDto } from '../src/companies/companies.dto';
+import { configureApp } from '../src/configure-app';
+import { Entitlements } from '../src/entitlements/entitlements.service';
+import { COMPANY_PLANS, FREE_PLAN } from '../src/entitlements/plans';
+import { PrismaService } from '../src/prisma.service';
+import { RendererClient } from '../src/prints/renderer-client';
+import { UsersService } from '../src/users/users.service';
+
+const COMPANY = '/api/company';
+const PROFILES = '/api/profile-data';
+const NEW_COMPANY = { name: ' Acme ', accepted: true };
+
+type Method = 'get' | 'post' | 'patch' | 'delete';
+
+/** Against a real Postgres: who sees what depends on its rows. */
+describe('companies (e2e)', () => {
+  const keys = generateKeyPairSync('rsa', {
+    modulusLength: 2048,
+    publicKeyEncoding: { type: 'spki', format: 'pem' },
+    privateKeyEncoding: { type: 'pkcs8', format: 'pem' },
+  });
+  const run = `e2e-company-${process.pid}-${Date.now()}`;
+  let people = 0;
+  let app: NestExpressApplication;
+  let prisma: PrismaService;
+  let users: UsersService;
+
+  const newPerson = async () => {
+    const userId = `${run}-${++people}`;
+    await prisma.user.create({ data: { id: userId } });
+    const token = sign({ sub: userId, email: 'a@b.co' }, keys.privateKey, {
+      algorithm: 'RS256',
+      expiresIn: '5m',
+    });
+    const send = (method: Method, path: string, body?: object) =>
+      request(app.getHttpServer())
+        [method](path)
+        .set('Authorization', `Bearer ${token}`)
+        .send(body);
+    return {
+      userId,
+      send,
+      addProfile: (title = 'CV') =>
+        send('post', PROFILES, { title, content: {} }),
+      titles: async () => {
+        const { body } = await send('get', PROFILES).expect(200);
+        return (body as { items: { title: string }[] }).items.map(
+          ({ title }) => title,
+        );
+      },
+      company: async () =>
+        (await send('get', COMPANY).expect(200)).body as CompanyStatusDto,
+    };
+  };
+
+  const newOwner = async () => {
+    const owner = await newPerson();
+    const { body } = await owner.send('post', COMPANY, NEW_COMPANY).expect(201);
+    return { ...owner, organizationId: (body as { id: string }).id };
+  };
+
+  /** Another account of the company, as an invitation will make one. */
+  const newColleague = async (organizationId: string, manages: boolean) => {
+    const person = await newPerson();
+    const { userId } = person;
+    await prisma.user.update({
+      where: { id: userId },
+      data: { organizationId },
+    });
+    if (manages) {
+      await prisma.organizationManager.create({
+        data: { userId, organizationId, role: 'MANAGER' },
+      });
+    }
+    return person;
+  };
+
+  beforeAll(async () => {
+    process.env.JWT_PUBLIC_KEY = keys.publicKey;
+    const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
+      .overrideProvider(RendererClient)
+      .useValue({ sharedPage: () => Promise.resolve('<html>') })
+      .compile();
+    app = configureApp(
+      moduleRef.createNestApplication<NestExpressApplication>(),
+    );
+    await app.init();
+    prisma = app.get(PrismaService);
+    users = app.get(UsersService);
+  });
+
+  beforeEach(() => {
+    process.env.COMPANIES_ENABLED = 'true';
+  });
+
+  afterAll(async () => {
+    delete process.env.COMPANIES_ENABLED;
+    const startsWith = run;
+    await prisma.resumeLink.deleteMany({
+      where: { createdById: { startsWith } },
+    });
+    await prisma.usageCounter.deleteMany({
+      where: { userId: { startsWith } },
+    });
+    await prisma.profileData.deleteMany({
+      where: { createdById: { startsWith } },
+    });
+    await prisma.organization.deleteMany({
+      where: { users: { some: { id: { startsWith } } } },
+    });
+    await prisma.organizationManager.deleteMany({
+      where: { userId: { startsWith } },
+    });
+    await prisma.user.deleteMany({ where: { id: { startsWith } } });
+    await app.close();
+  });
+
+  it.each([undefined, '', 'false'])(
+    'has no companies when COMPANIES_ENABLED is %p',
+    async (value) => {
+      if (value === undefined) delete process.env.COMPANIES_ENABLED;
+      else process.env.COMPANIES_ENABLED = value;
+      const person = await newPerson();
+
+      expect(await person.company()).toEqual({ enabled: false });
+      await person.send('post', COMPANY, NEW_COMPANY).expect(404);
+      await person.send('patch', COMPANY, { name: 'Acme' }).expect(404);
+    },
+  );
+
+  it('takes the account and its profiles into the new company', async () => {
+    const person = await newPerson();
+    await person.addProfile('First').expect(201);
+    await person.addProfile('Second').expect(201);
+    expect(await person.company()).toEqual({ enabled: true });
+
+    const { body } = await person
+      .send('post', COMPANY, NEW_COMPANY)
+      .expect(201);
+
+    const { id } = body as { id: string };
+    const company = { id, name: 'Acme', role: 'OWNER' };
+    expect(body).toEqual(company);
+    expect(await person.company()).toEqual({ enabled: true, company });
+    await person.addProfile('Third').expect(201);
+    expect(await person.titles()).toEqual(['Third', 'Second', 'First']);
+    expect(
+      await prisma.profileData.count({ where: { organizationId: id } }),
+    ).toBe(3);
+  });
+
+  it.each([
+    ['the move was not accepted', { name: 'Acme' }],
+    ['the name is blank', { ...NEW_COMPANY, name: '  ' }],
+  ])('makes no company when %s', async (_case, body) => {
+    const person = await newPerson();
+    await person.send('post', COMPANY, body).expect(400);
+    expect(await person.company()).toEqual({ enabled: true });
+  });
+
+  it('makes one company of many requests at once', async () => {
+    const person = await newPerson();
+
+    const answers = await Promise.all(
+      Array.from({ length: 4 }, () =>
+        person.send('post', COMPANY, NEW_COMPANY),
+      ),
+    );
+
+    expect(answers.map(({ status }) => status).sort()).toEqual([
+      201, 409, 409, 409,
+    ]);
+  });
+
+  it('shows the profiles of a company to its managers only', async () => {
+    const owner = await newOwner();
+    const { organizationId } = owner;
+    const manager = await newColleague(organizationId, true);
+    const employee = await newColleague(organizationId, false);
+    const others = [employee, await newOwner(), await newPerson()];
+    const { body } = await owner.addProfile('Of the owner').expect(201);
+    await manager.addProfile('Of the manager').expect(201);
+    const path = `${PROFILES}/${(body as { id: string }).id}`;
+
+    for (const person of [owner, manager]) {
+      const titles = await person.titles();
+      expect(titles.sort()).toEqual(['Of the manager', 'Of the owner']);
+      await person.send('patch', path, { project: 'Ours' }).expect(200);
+    }
+    for (const person of others) {
+      expect(await person.titles()).toEqual([]);
+      await person.send('get', path).expect(404);
+      await person.send('patch', path, { project: 'Mine' }).expect(404);
+      await person.send('delete', path).expect(404);
+    }
+    await employee.addProfile().expect(403);
+  });
+
+  it('lets only the owner rename the company', async () => {
+    const owner = await newOwner();
+    const manager = await newColleague(owner.organizationId, true);
+    const stranger = await newPerson();
+
+    await manager.send('patch', COMPANY, { name: 'Theirs' }).expect(403);
+    await stranger.send('patch', COMPANY, { name: 'Theirs' }).expect(403);
+    await owner.send('patch', COMPANY, { name: 'Better' }).expect(204);
+
+    expect((await manager.company()).company).toEqual({
+      id: owner.organizationId,
+      name: 'Better',
+      role: 'MANAGER',
+    });
+  });
+
+  it('gives all people of a company one limit of profiles', async () => {
+    const owner = await newOwner();
+    const { organizationId, userId } = owner;
+    const manager = await newColleague(organizationId, true);
+    const limit = COMPANY_PLANS.COMPANY_25.profiles;
+    expect(limit).toBeGreaterThan(FREE_PLAN.profiles + 1);
+    await prisma.profileData.createMany({
+      data: Array.from({ length: limit - 1 }, () => ({
+        title: 'CV',
+        content: {},
+        createdById: userId,
+        organizationId,
+      })),
+    });
+
+    const answers = await Promise.all([
+      owner.addProfile(),
+      manager.addProfile(),
+    ]);
+
+    expect(answers.map(({ status }) => status).sort()).toEqual([201, 403]);
+  });
+
+  it('goes on with the uses its owner has counted', async () => {
+    const person = await newPerson();
+    const { userId } = person;
+    const used = { metric: 'prints', periodStart: new Date(), days: 30 };
+    await prisma.usageCounter.create({ data: { ...used, userId, value: 7 } });
+    await person.send('post', COMPANY, NEW_COMPANY).expect(201);
+    const { organization } = await prisma.user.findUniqueOrThrow({
+      where: { id: userId },
+      select: { organization: true },
+    });
+    const manager = await newColleague(organization!.id, true);
+    const { limit } = COMPANY_PLANS.COMPANY_25.prints;
+    const prints = async () => {
+      const { body } = await manager.send('get', '/api/plan').expect(200);
+      expect(body).toMatchObject({ company: true, plan: 'FREE' });
+      return (body as { limits: { prints: { remaining: number } } }).limits
+        .prints.remaining;
+    };
+
+    expect(await prints()).toBe(limit - 7);
+    await app.get(Entitlements).reset(manager.userId);
+    expect(await prints()).toBe(limit);
+  });
+
+  it('answers more requests at once than it has connections', async () => {
+    const owner = await newOwner();
+    const { body } = await owner.addProfile().expect(201);
+    const share = () =>
+      owner.send('post', '/api/resume-links', {
+        profileDataId: (body as { id: string }).id,
+        templateId: 'classic',
+      });
+
+    const answers = await Promise.all(Array.from({ length: 12 }, share));
+
+    expect(answers.map(({ status }) => status)).toEqual(Array(12).fill(201));
+  });
+
+  it('keeps the profiles of a deleted manager, not those of the owner', async () => {
+    const owner = await newOwner();
+    const { organizationId } = owner;
+    const manager = await newColleague(organizationId, true);
+    await manager.addProfile('Kept').expect(201);
+
+    await users.deleteUserData(manager.userId);
+    expect(await owner.titles()).toEqual(['Kept']);
+
+    await users.deleteUserData(owner.userId);
+    await users.deleteUserData(owner.userId); // auth may ask again
+    expect(
+      await prisma.organization.count({ where: { id: organizationId } }),
+    ).toBe(0);
+    expect(await prisma.profileData.count({ where: { organizationId } })).toBe(
+      0,
+    );
+  });
+});

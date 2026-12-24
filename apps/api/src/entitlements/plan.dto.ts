@@ -63,6 +63,12 @@ export class PlanLimitsDto {
 
 /** The plan of the user now. */
 export class PlanDto extends PlanPeriodDto {
+  @ApiProperty({
+    description:
+      'Whether the limits are those of the company, which all its people share; `plan` is FREE then',
+  })
+  company: boolean;
+
   @ApiPropertyOptional({
     type: () => PlanPeriodDto,
     description: 'The plan after `endsAt`; absent when that is FREE',

@@ -44,7 +44,10 @@ const isJob = (job: Job, where: { id?: string; createdById?: string }) =>
 const prisma = {
   $transaction: <T>(run: (tx: unknown) => Promise<T>) => run(prisma),
   $executeRaw: () => Promise.resolve(0),
-  user: { upsert: () => Promise.resolve({ id: 'user-a', deletedAt }) },
+  user: {
+    upsert: () => Promise.resolve({ id: 'user-a', deletedAt }),
+    findUnique: () => Promise.resolve(null),
+  },
   // The claim of the worker: the oldest job that waits
   $queryRaw: () => {
     const job = jobs.find(({ status }) => status === 'QUEUED');

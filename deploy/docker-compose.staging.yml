@@ -39,6 +39,7 @@ services:
     environment:
       # Tried here before its release; it works once .env has ANTHROPIC_API_KEY
       TAILORING_ENABLED: "true"
+      COMPANIES_ENABLED: "true"
     mem_limit: 384m
     cpus: 0.5
   renderer:

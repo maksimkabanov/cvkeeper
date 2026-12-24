@@ -113,7 +113,7 @@ export class TailorQueue extends JobQueue {
       async (tx) => {
         await this.users.lockActive(tx, userId);
         const profile = await tx.profileData.findFirst({
-          where: { ...(await this.access.editable(userId)), id: profileId },
+          where: { ...(await this.access.editable(userId, tx)), id: profileId },
           select: { content: true, updatedAt: true },
         });
         if (!profile) return false;

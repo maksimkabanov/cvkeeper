@@ -1,10 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import type { Account, AccountPlansOrder } from '@repo/common-auth';
+import { lockCompany, membershipOf } from '../access/membership';
 import type { Prisma } from '../generated/client';
 import { PrismaService } from '../prisma.service';
 import { heldPlans, HeldPlans } from './held-plans';
 import { LimitReachedDto, LimitReachedException } from './limit-reached';
 import {
+  COMPANY_PLANS,
   FlowLimit,
   FlowMetric,
   INDIVIDUAL_PLANS,
@@ -12,7 +14,10 @@ import {
   StockMetric,
 } from './plans';
 
-type StockTables = Pick<Prisma.TransactionClient, 'profileData' | 'resumeLink'>;
+type StockTables = Pick<
+  Prisma.TransactionClient,
+  'profileData' | 'resumeLink' | 'user'
+>;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -35,6 +40,12 @@ export const SERVICE_LIMITS_ID = 'service';
 const lockCounters = (tx: Prisma.TransactionClient, limitsId: string) =>
   tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`limits:${limitsId}`}, 0))`;
 
+/** What tells the plan of an account. */
+type PlanTables = Pick<Prisma.TransactionClient, 'accountPlans' | 'user'>;
+
+/** What every company has until plans can be given to one (item 6). */
+const NEW_COMPANY_PLAN: PlanLimits = COMPANY_PLANS.COMPANY_25;
+
 /**
  * The one place that knows what a user may do. Features ask it instead of
  * reading a plan.
@@ -49,12 +60,33 @@ export class Entitlements {
    */
   async limitsOf(
     account: Account,
-    db: Pick<Prisma.TransactionClient, 'accountPlans'> = this.prisma,
+    db: PlanTables = this.prisma,
   ): Promise<PlanLimits> {
+    if (await membershipOf(db, account.userId)) return NEW_COMPANY_PLAN;
     return INDIVIDUAL_PLANS[(await this.plansOf(account, db)).plan];
   }
 
-  /** The plan the account has now, and what it has after that. */
+  /** Whether the limits are those of a company. */
+  async isOfCompany({ userId }: Pick<Account, 'userId'>): Promise<boolean> {
+    return (await membershipOf(this.prisma, userId)) !== undefined;
+  }
+
+  /**
+   * Under which `UsageCounter.userId` the uses of the account count: all people
+   * of a company share its counters.
+   */
+  private async counterIdOf(
+    account: Account,
+    db: Pick<Prisma.TransactionClient, 'user'> = this.prisma,
+  ): Promise<string> {
+    const membership = await membershipOf(db, account.userId);
+    return membership?.limitsId ?? account.limitsId;
+  }
+
+  /**
+   * The plan of a person the account has now, and what it has after that. A
+   * company does not use it.
+   */
   async plansOf(
     { limitsId }: Pick<Account, 'limitsId'>,
     db: Pick<Prisma.TransactionClient, 'accountPlans'> = this.prisma,
@@ -89,6 +121,13 @@ export class Entitlements {
     metric: StockMetric,
     db: StockTables = this.prisma,
   ): Promise<number> {
+    const membership = await membershipOf(db, userId);
+    if (membership) {
+      const { organizationId } = membership;
+      return metric === 'profiles'
+        ? db.profileData.count({ where: { organizationId } })
+        : db.resumeLink.count({ where: { profileData: { organizationId } } });
+    }
     const where = { createdById: userId };
     return metric === 'profiles'
       ? db.profileData.count({ where })
@@ -97,12 +136,14 @@ export class Entitlements {
 
   /**
    * Refuses (403) one more profile. Call under `UsersService.lockActive`, or
-   * parallel requests pass the limit together.
+   * parallel requests pass the limit together; people of one company wait for
+   * each other here.
    */
   async assertProfileRoom(
     tx: Prisma.TransactionClient,
     account: Account,
   ): Promise<void> {
+    await this.lockCompanyOf(tx, account);
     const refusal = await this.stockRefusal(tx, account, 'profiles');
     if (refusal) throw refusal;
   }
@@ -112,12 +153,21 @@ export class Entitlements {
     tx: Prisma.TransactionClient,
     account: Account,
   ): Promise<void> {
+    await this.lockCompanyOf(tx, account);
     const refusal = await this.stockRefusal(tx, account, 'links');
     if (refusal) throw refusal;
   }
 
+  private async lockCompanyOf(
+    tx: Prisma.TransactionClient,
+    { userId }: Account,
+  ): Promise<void> {
+    const membership = await membershipOf(tx, userId);
+    if (membership) await lockCompany(tx, membership.organizationId);
+  }
+
   private async stockRefusal(
-    db: StockTables & Pick<Prisma.TransactionClient, 'accountPlans'>,
+    db: StockTables & PlanTables,
     account: Account,
     metric: StockMetric,
   ): Promise<LimitReachedException | undefined> {
@@ -161,7 +211,7 @@ export class Entitlements {
   }
 
   /**
-   * Counts one use under the account's `limitsId`, or refuses it (403) with
+   * Counts one use under the `limitsId` of the account or its company, or refuses it (403) with
    * the time of the next one. The period starts with its first use, not with
    * the calendar. Call after `UsersService.lockActive`.
    */
@@ -170,7 +220,7 @@ export class Entitlements {
     account: Account,
     metric: FlowMetric,
   ): Promise<Use> {
-    const { limitsId } = account;
+    const limitsId = await this.counterIdOf(account, tx);
     const flow = (await this.limitsOf(account, tx))[metric];
     const counted = await this.count(tx, limitsId, metric, flow);
     if ('refusedUntil' in counted) {
@@ -230,10 +280,11 @@ export class Entitlements {
   ): Promise<
     FlowLimit & { remaining: number; renewsAt?: Date; availableAt?: Date }
   > {
+    const limitsId = await this.counterIdOf(account);
     const { limit, days } = (await this.limitsOf(account))[metric];
     const current = await this.currentPeriod(
       this.prisma,
-      { userId: account.limitsId, metric },
+      { userId: limitsId, metric },
       days,
     );
     const remaining = Math.max(0, limit - (current?.value ?? 0));
@@ -263,13 +314,17 @@ export class Entitlements {
   }
 
   /**
-   * Forgets every use counted under a `limitsId`. A job paid for before that
+   * Forgets every use counted under a `limitsId`, and those of the company when
+   * it is the id of one of its people. A job paid for before that
    * gives nothing back when it fails, as its period is gone. Safe to repeat.
    */
   async reset(limitsId: string): Promise<void> {
     await this.prisma.$transaction(async (tx) => {
-      await lockCounters(tx, limitsId);
-      await tx.usageCounter.deleteMany({ where: { userId: limitsId } });
+      const membership = await membershipOf(tx, limitsId);
+      for (const id of new Set([limitsId, membership?.limitsId ?? limitsId])) {
+        await lockCounters(tx, id);
+        await tx.usageCounter.deleteMany({ where: { userId: id } });
+      }
     });
   }
 

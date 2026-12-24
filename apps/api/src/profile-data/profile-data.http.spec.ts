@@ -59,6 +59,7 @@ type ProfileRow = {
   project: string;
   content: unknown;
   createdById: string;
+  organizationId: null;
   createdAt: Date;
   updatedAt: Date;
 };
@@ -181,6 +182,7 @@ function createInMemoryPrisma() {
           project: '',
           content,
           createdById,
+          organizationId: null,
           createdAt: now,
           updatedAt: now,
         });
@@ -192,8 +194,11 @@ function createInMemoryPrisma() {
     resumeLink: { deleteMany: () => Promise.resolve({ count: 0 }) },
     userPreferences: { deleteMany: () => Promise.resolve({ count: 0 }) },
     accountPlans: { findUnique: () => Promise.resolve(null) },
+    organizationManager: { deleteMany: () => Promise.resolve({ count: 0 }) },
     usageCounter: { deleteMany: () => Promise.resolve({ count: 0 }) },
     user: {
+      /** Nobody belongs to a company: test/companies.e2e-spec.ts. */
+      findUnique: () => Promise.resolve(null),
       upsert: ({
         where,
         create,
@@ -257,7 +262,10 @@ function createInMemoryPrisma() {
       create: ({
         data,
       }: {
-        data: Omit<ProfileRow, 'id' | 'project' | 'createdAt' | 'updatedAt'> & {
+        data: Omit<
+          ProfileRow,
+          'id' | 'project' | 'organizationId' | 'createdAt' | 'updatedAt'
+        > & {
           project?: string;
         };
       }) => {
@@ -265,6 +273,7 @@ function createInMemoryPrisma() {
         const row = {
           ...data,
           project: data.project ?? '',
+          organizationId: null,
           id: `pd-${nextId++}`,
           createdAt: now,
           updatedAt: now,
