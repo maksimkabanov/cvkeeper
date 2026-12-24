@@ -1,6 +1,6 @@
 import { Injectable, ServiceUnavailableException } from '@nestjs/common';
 import { reportError } from '@repo/error-reporting';
-import type { Route } from 'playwright-core';
+import type { BrowserContext, Route } from 'playwright-core';
 import type { RenderRequestDto } from '../render/dto/render-request.dto';
 import { RenderService } from '../render/render.service';
 import { Limiter } from './limiter';
@@ -13,6 +13,8 @@ const ACTIVE_PRINTS = 2;
 const WAITING_PRINTS = 16;
 /** Longest a print may take, from opening the page to the PDF. */
 export const PRINT_TIMEOUT_MS = 20_000;
+/** Closing a page takes milliseconds: a Chromium that needs longer hangs. */
+const CLOSE_TIMEOUT_MS = 5_000;
 
 /**
  * Catches the paginator's `cvkeeper:paginated` message, which it posts to
@@ -55,51 +57,74 @@ export class PrintService {
     html: string,
     timeoutMs = PRINT_TIMEOUT_MS,
   ): Promise<{ pdf: Buffer; pages: number }> {
-    const browser = await this.browser.get();
-    const context = await browser.newContext({
-      viewport: { width: 1024, height: 1400 },
-    });
-    let timer: NodeJS.Timeout | undefined;
+    // Everything that waits for Chromium is under the timeout: when it hangs,
+    // it does not even open a page.
+    const browser = this.browser.get();
+    const context = browser.then((running) =>
+      running.newContext({ viewport: { width: 1024, height: 1400 } }),
+    );
+    const work = context.then((opened) => printIn(opened, html, timeoutMs));
+    // Closing the context below ends the work; its error is not news.
+    work.catch(() => undefined);
     try {
-      const page = await context.newPage();
-      await page.route('**/*', (route) => answer(route, html));
-      await page.addInitScript(LISTEN_FOR_PAGES);
-
-      const work = (async () => {
-        await page.goto(`${PRINT_ORIGIN}/`, { timeout: timeoutMs });
-        const pages = await page.waitForFunction(
-          'window.__cvkeeperPages',
-          undefined,
-          { timeout: timeoutMs },
-        );
-        const count = Number(await pages.jsonValue());
-        const pdf = await page.pdf({
-          preferCSSPageSize: true,
-          printBackground: true,
-          // Headings and lists for screen readers; nothing of it shows on the page
-          tagged: true,
-        });
-        return { pdf, pages: count };
-      })();
-      // Closing the context below ends the work; its error is not news.
-      work.catch(() => undefined);
-
-      const timeout = new Promise<never>((_, reject) => {
-        timer = setTimeout(() => {
-          const error = new ServiceUnavailableException(
-            'Printing took too long, try again',
-          );
-          // A 503 is not reported by itself, but a print should not time out
-          reportError(error, { operation: 'print' });
-          reject(error);
-        }, timeoutMs);
-      });
-      return await Promise.race([work, timeout]);
+      const printed = await within(timeoutMs, work);
+      if (printed) return printed;
+      const error = new ServiceUnavailableException(
+        'Printing took too long, try again',
+      );
+      // A 503 is not reported by itself, but a print should not time out
+      reportError(error, { operation: 'print' });
+      throw error;
     } finally {
-      clearTimeout(timer);
-      await context.close().catch(() => undefined);
+      const closed = context
+        .then((opened) => opened.close())
+        .then(
+          () => true,
+          () => true,
+        );
+      // Or it would keep this place, and soon the other one, for good
+      if (!(await within(CLOSE_TIMEOUT_MS, closed))) {
+        this.browser.discard(browser);
+      }
     }
   }
+}
+
+/** What the promise gives, or undefined when it takes longer. */
+async function within<T>(ms: number, promise: Promise<T>) {
+  let timer: NodeJS.Timeout | undefined;
+  const timeout = new Promise<undefined>((resolve) => {
+    timer = setTimeout(() => resolve(undefined), ms);
+  });
+  try {
+    return await Promise.race([promise, timeout]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function printIn(
+  context: BrowserContext,
+  html: string,
+  timeout: number,
+): Promise<{ pdf: Buffer; pages: number }> {
+  const page = await context.newPage();
+  await page.route('**/*', (route) => answer(route, html));
+  await page.addInitScript(LISTEN_FOR_PAGES);
+  await page.goto(`${PRINT_ORIGIN}/`, { timeout });
+  const pages = await page.waitForFunction(
+    'window.__cvkeeperPages',
+    undefined,
+    { timeout },
+  );
+  const count = Number(await pages.jsonValue());
+  const pdf = await page.pdf({
+    preferCSSPageSize: true,
+    printBackground: true,
+    // Headings and lists for screen readers; nothing of it shows on the page
+    tagged: true,
+  });
+  return { pdf, pages: count };
 }
 
 /** Answers a request of the printed page without touching the network. */
