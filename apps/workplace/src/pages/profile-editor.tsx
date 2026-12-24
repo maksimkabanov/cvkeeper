@@ -62,6 +62,7 @@ import {
   linkProjects,
   sectionOfIssue,
 } from "../features/profile-data/model/employer-projects";
+import { firstIssue } from "../features/profile-data/model/first-issue";
 import { hasSection, openEntry } from "../features/profile-data/model/entries";
 import { freeTitle } from "../features/profile-data/model/names";
 import { projectSchema, titleSchema } from "../features/profile-data/model/schema";
@@ -91,7 +92,7 @@ export function ProfileEditorPage() {
 }
 
 function ProfileEditor({ id }: { id: string }) {
-  const { tr } = useProfileT();
+  const { tr, issueText } = useProfileT();
   const { saveFile } = useSaveFile();
   const navigate = useNavigate();
   const importResume = useResumeImport();
@@ -105,6 +106,10 @@ function ProfileEditor({ id }: { id: string }) {
   /** The page shows the resume itself in place of the form. */
   const onPage = searchParams.get("view") === "page";
   const pageEditor = useRef<PageEditorHandle>(null);
+  const titleInput = useRef<HTMLInputElement>(null);
+  const form = useRef<HTMLDivElement>(null);
+  /** The issue the user is led to, until its section is on the screen. */
+  const sought = useRef<ReturnType<typeof firstIssue<SectionId>>>(undefined);
 
   const [profile, setProfile] = useState<ProfileData>();
   const [loadError, setLoadError] = useState<"notFound" | "failed">();
@@ -196,8 +201,7 @@ function ProfileEditor({ id }: { id: string }) {
   const titleMissing = title.trim() === "";
   const jsonDirty = jsonDrafts > 0;
   const dirty = profile !== undefined && (jsonDirty || snapshot(title, project, content) !== saved);
-  const canStore = !jsonDirty && issues.length === 0 && !saving && !savingAsNew && !conflict;
-  const canSave = dirty && canStore && !titleMissing && !titleTooLong;
+  const busy = saving || savingAsNew || conflict !== undefined;
 
   useUnsavedChanges(dirty);
 
@@ -261,7 +265,9 @@ function ProfileEditor({ id }: { id: string }) {
 
   const save = async () => {
     // Not under a window: its question would open behind the one with the links
-    if (canSave && profile && !shared && !sharing) await saveOver(profile);
+    if (!dirty || busy || !profile || shared || sharing) return;
+    if (titleMissing || titleTooLong) return titleInput.current?.focus();
+    if (!leadToProblem()) await saveOver(profile);
   };
 
   /** Deletes the links before saving, or readers would see the change. */
@@ -287,7 +293,7 @@ function ProfileEditor({ id }: { id: string }) {
 
   /** Saves the form as another profile and opens it; the stored version of this one stays as it was. */
   const saveAsNew = async () => {
-    if (!canStore || !profile) return;
+    if (busy || !profile || leadToProblem()) return;
     let createdId: string | undefined;
     setSavingAsNew(true);
     await askNames({
@@ -389,6 +395,47 @@ function ProfileEditor({ id }: { id: string }) {
       onConfirm: open,
     });
   };
+
+  const showIssue = (message?: string) =>
+    notifications.show({
+      id: "issues",
+      color: "red",
+      title: tr("profileEditor.fixIssues", { count: issues.length }),
+      message,
+    });
+
+  /** Leads to what keeps the document from being saved; tells whether there is something. */
+  const leadToProblem = (): boolean => {
+    if (jsonDirty) {
+      notifications.show({ id: "json", color: "red", message: tr("profileEditor.json.finishFirst") });
+      return true;
+    }
+    const found = firstIssue(content, issues, SECTION_IDS, section);
+    if (!found) return false;
+    if (found.section === undefined) {
+      showIssue(`${found.issue.path}: ${issueText(found.issue)}`);
+      return true;
+    }
+    // A field takes over what is typed in it, such as a tag, when it is left
+    flushSync(() => (document.activeElement as HTMLElement | null)?.blur());
+    sought.current = found;
+    // Started over, the form has the cards with issues open
+    restartForm();
+    if (onPage || found.section !== section) show("form", found.section);
+    return true;
+  };
+
+  // After any render: the section may come later than the form starts over, as the address changes in a transition
+  useEffect(() => {
+    const found = sought.current;
+    if (!found || onPage || found.section !== section) return;
+    sought.current = undefined;
+    const field = form.current?.querySelector<HTMLElement>("[aria-invalid=true]");
+    field?.scrollIntoView({ block: "center" });
+    field?.focus({ preventScroll: true });
+    // Not every issue has a field, such as one that JSON Resume does not know
+    showIssue(field ? undefined : `${found.issue.path}: ${issueText(found.issue)}`);
+  });
 
   const openForm = (next: SectionId) =>
     leaveJson(() => {
@@ -501,6 +548,7 @@ function ProfileEditor({ id }: { id: string }) {
             {/* Side by side from `lg`: the section column sticks right under this toolbar */}
             <div className="flex min-w-0 flex-1 flex-col lg:flex-row lg:items-center lg:gap-3">
               <TextInput
+                ref={titleInput}
                 value={title}
                 onChange={(event) => setTitle(event.currentTarget.value)}
                 maxLength={titleSchema.maxLength}
@@ -596,7 +644,7 @@ function ProfileEditor({ id }: { id: string }) {
                   size="sm"
                   leftSection={<Save size={15} />}
                   onClick={() => void save()}
-                  disabled={!canSave}
+                  disabled={!dirty || busy}
                   loading={saving}
                   // No icon on phones: the row has to fit in the toolbar (Mantine's `sm` is Tailwind's `md`)
                   className="rounded-r-none max-md:[&_[data-position=left]]:hidden"
@@ -611,7 +659,7 @@ function ProfileEditor({ id }: { id: string }) {
                     h={36}
                     w={28}
                     miw={28}
-                    disabled={!canStore}
+                    disabled={busy}
                     aria-label={tr("profileEditor.saveOptions")}
                     className="rounded-l-none"
                   >
@@ -683,7 +731,7 @@ function ProfileEditor({ id }: { id: string }) {
             </div>
           ) : (
             /* The selected section */
-            <Paper withBorder radius="lg" p={{ base: "md", sm: "lg" }} className="min-w-0 flex-1">
+            <Paper ref={form} withBorder radius="lg" p={{ base: "md", sm: "lg" }} className="min-w-0 flex-1">
               <SectionForm key={`${section}-${formVersion}`} id={section} />
               {next && (
                 <Group justify="flex-end" mt="lg" className="lg:hidden">

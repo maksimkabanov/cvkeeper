@@ -52,14 +52,15 @@ function Counter({ length, max }: { length: number; max?: number }) {
   );
 }
 
-/** The issue of a field, shown once the user leaves it. */
+/** The issue of a field, shown once the user leaves it and until it is fixed. */
 function useShownError(path: Path) {
   const { issueText } = useProfileT();
   const { issue } = useResumeField(path);
   const [focused, setFocused] = useState(false);
   return {
     error: issue && !focused ? issueText(issue) : undefined,
-    onFocus: () => setFocused(true),
+    // One that is there already stays in sight while it is being fixed
+    onFocus: () => setFocused(!issue),
     onBlur: () => setFocused(false),
   };
 }

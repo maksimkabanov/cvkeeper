@@ -131,20 +131,22 @@ export function useJsonDraft(dirty: boolean) {
   useEffect(() => (dirty ? trackJsonDraft() : undefined), [dirty, trackJsonDraft]);
 }
 
-/** Whether anything at or below any of `paths` has an issue. */
-export function useHasIssuesBelow(...paths: Path[]): boolean {
+/** Tells whether anything at or below any of the paths has an issue. */
+export function useIssuesBelow(): (...paths: Path[]) => boolean {
   const { issues } = useResumeForm();
-  const keys = paths.map(pathKey);
-  for (const issuePath of issues.keys()) {
-    for (const key of keys) {
-      if (
-        issuePath === key ||
-        issuePath.startsWith(`${key}.`) ||
-        issuePath.startsWith(`${key}[`)
-      ) {
-        return true;
+  return (...paths) => {
+    const keys = paths.map(pathKey);
+    for (const issuePath of issues.keys()) {
+      for (const key of keys) {
+        if (
+          issuePath === key ||
+          issuePath.startsWith(`${key}.`) ||
+          issuePath.startsWith(`${key}[`)
+        ) {
+          return true;
+        }
       }
     }
-  }
-  return false;
+    return false;
+  };
 }

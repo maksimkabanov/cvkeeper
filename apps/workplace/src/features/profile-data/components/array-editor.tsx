@@ -47,7 +47,7 @@ import type { Path } from "../model/types";
 import { useProfileT } from "../i18n";
 import { JsonModeButton, useJsonMode, type JsonMode } from "./json-mode";
 import { TEXT_INPUTS } from "./first-input";
-import { useHasIssuesBelow, useIsAdded, useResumeField } from "./resume-form";
+import { useIsAdded, useIssuesBelow, useResumeField } from "./resume-form";
 import { useRemoveEntry } from "./use-remove-entry";
 
 let nextId = 0;
@@ -123,12 +123,15 @@ export function ArrayEditor<T>({
 
   const isAdded = useIsAdded();
   const removeEntry = useRemoveEntry();
+  const hasIssues = useIssuesBelow();
 
-  // Cards of a long list start collapsed; a new card opens
+  // Cards of a long list start collapsed; a new card opens, and one with an issue never hides it
+  const startsOpen = (place: number) =>
+    isAdded([...path, place]) || hasIssues([...path, place], ...(issuePaths?.(place) ?? []));
   const collapseAll = () =>
     new Set(
       itemTitle && items.length >= COLLAPSE_FROM
-        ? ids.current.filter((_, position) => !isAdded([...path, places[position]]))
+        ? ids.current.filter((_, position) => !startsOpen(places[position]))
         : [],
     );
   const [collapsed, setCollapsed] = useState<Set<string>>(collapseAll);
@@ -303,7 +306,7 @@ function SortableItem({
   children,
 }: SortableItemProps) {
   const { tr } = useProfileT();
-  const hasIssues = useHasIssuesBelow(path, ...issuePaths);
+  const hasIssues = useIssuesBelow()(path, ...issuePaths);
   const json = useJsonMode(path);
   // A card with a JSON editor inside stays open, as closing it would lose the text
   const expanded = !collapsed || json.busy;

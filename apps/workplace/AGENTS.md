@@ -88,6 +88,8 @@ holds only what is easy to break without noticing; how a feature works is in the
   a save that navigates, mark the page saved inside `flushSync` first. An action that drops the page without a
   navigation (signing out) checks `mayLeave`.
 - Saving a profile sends the `updatedAt` it was loaded with. Never resend without it to get past a 409.
+- What keeps a profile from being saved is told when Save is pressed (`leadToProblem`), not by a disabled button: a phone
+  shows no tooltip. It leads to the first field marked `aria-invalid`; a card with an issue never starts collapsed.
 - A profile form stays editable while a save runs: the answer must not replace what was typed meanwhile.
 - Password managers (`AuthCard` of `@repo/ui` and the forms of `/account`): a form with a password has the account's email
   before it, visible, with `autoComplete="username"`. Every field has a `name` and the exact `autoComplete`
