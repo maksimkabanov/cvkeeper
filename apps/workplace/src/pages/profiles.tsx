@@ -218,8 +218,10 @@ export function ProfilesPage() {
   const create = async (names: ProfileNames, content: JsonResume = {}) => {
     try {
       await store(names, content);
+      return true;
     } catch (error) {
       failToAdd(error);
+      return false;
     }
   };
 
@@ -262,8 +264,7 @@ export function ProfilesPage() {
       project: "",
     });
     if (!names) return;
-    imported.showReport();
-    await create(names, imported.content);
+    if (await create(names, imported.content)) imported.showReport();
   };
 
   const onRename = async (profile: ProfileDataSummary) => {

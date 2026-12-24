@@ -1,6 +1,7 @@
 import {
   addEntry,
   entryPathOf,
+  followEntry,
   isBlankEntry,
   placeOf,
   removeEntry,
@@ -31,8 +32,7 @@ export const depthOf = (editing: Editing | undefined): number =>
   editing ? 1 + depthOf(editing.from) : 0;
 
 /**
- * The same forms after entries were added, moved or removed. An entry is known by being the same object
- * in both documents. The form of one that is gone gives way to the form it was opened from.
+ * The same forms after entries were added, moved or removed (`followEntry`). The form of one that is gone gives way to the form it was opened from.
  */
 export function followed(
   before: JsonResume,
@@ -42,14 +42,9 @@ export function followed(
   if (!editing) return undefined;
   const from = followed(before, after, editing.from);
   const entry = entryOf(editing);
-  const index = entry[entry.length - 1];
-  if (typeof index !== "number") return { ...editing, from };
-  const list = entry.slice(0, -1);
-  const items = getAt(after, list);
-  const now = Array.isArray(items) ? items.indexOf(getAt(before, entry)) : -1;
-  if (now < 0) return from;
-  const rest = parsePath(editing.path).slice(entry.length);
-  return { ...editing, path: pathKey([...list, now, ...rest]), from };
+  const now = followEntry(before, after, entry);
+  if (!now) return from;
+  return { ...editing, path: pathKey([...now, ...parsePath(editing.path).slice(entry.length)]), from };
 }
 
 /** Goes back `steps` forms. A new entry left blank is removed on the way. */

@@ -1,19 +1,8 @@
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import { flushSync } from "react-dom";
-import { Button, Group, Text } from "@mantine/core";
-import { notifications } from "@mantine/notifications";
-import { useResumeDocument } from "../../profile-data/components/resume-form";
-import { useRemoveWork } from "../../profile-data/components/sections/use-remove-work";
-import { useProfileT } from "../../profile-data/i18n";
-import { getAt } from "../../profile-data/model/document";
-import { projectsOf } from "../../profile-data/model/employer-projects";
-import {
-  isBlankEntry,
-  moveEntry,
-  removeEntry,
-  restoreEntry,
-  type EntryList,
-} from "../../profile-data/model/entries";
+import { useRestoreThrough, useResumeDocument } from "../../profile-data/components/resume-form";
+import { useRemoveEntry } from "../../profile-data/components/use-remove-entry";
+import { moveEntry, type EntryList } from "../../profile-data/model/entries";
 import type { JsonResume } from "../../profile-data/model/types";
 import {
   addFrom,
@@ -27,8 +16,6 @@ import {
   type EditState,
 } from "../model/editing";
 import type { Box, Mark } from "../model/marks";
-
-const REMOVED_NOTICE = "page-entry-removed";
 
 /** What can be done with entries: from the page, or from the form open over it. */
 export type EntryActions = {
@@ -51,12 +38,8 @@ export function useEntryActions(
   editing: Editing | undefined,
   setEditing: (editing: Editing | undefined) => void,
 ): PageActions {
-  const { tr } = useProfileT();
   const { content, update } = useResumeDocument();
-  const removeWork = useRemoveWork();
-
-  // "Undo" is about this document: it goes when another one or the form takes its place
-  useEffect(() => () => void notifications.hide(REMOVED_NOTICE), []);
+  const removeEntry = useRemoveEntry();
 
   const latest = useRef<EditState>({ content, editing });
   useLayoutEffect(() => {
@@ -87,37 +70,14 @@ export function useEntryActions(
   const move = (list: EntryList, index: number, by: number) =>
     changeEntries((doc) => moveEntry(doc, list, index, by));
 
+  // Entries brought back move the others: the open forms stay with theirs
+  useRestoreThrough(changeEntries);
+
   const remove = (list: EntryList, index: number) => {
-    const { content: doc } = current();
-    if (list.path[0] === "work" && projectsOf(doc, doc.work?.[index]?.id).length > 0) {
-      return removeWork(index, (next) => {
-        const state = latest.current;
-        setEditing(followed(state.content, next, state.editing));
-      });
-    }
-    const entry = getAt(doc, [...list.path, index]);
-    const blank = isBlankEntry(doc, list, index);
-    changeEntries((now) => removeEntry(now, list, index));
-    if (blank) return;
-    notifications.hide(REMOVED_NOTICE);
-    notifications.show({
-      id: REMOVED_NOTICE,
-      autoClose: 10_000,
-      message: (
-        <Group justify="space-between" wrap="nowrap">
-          <Text size="sm">{tr("profileEditor.page.removed")}</Text>
-          <Button
-            variant="light"
-            size="xs"
-            onClick={() => {
-              notifications.hide(REMOVED_NOTICE);
-              changeEntries((now) => restoreEntry(now, list, index, entry));
-            }}
-          >
-            {tr("profileEditor.page.undo")}
-          </Button>
-        </Group>
-      ),
+    current();
+    removeEntry(list, index, (next) => {
+      const { content: doc, editing: open } = latest.current;
+      setEditing(followed(doc, next, open));
     });
   };
 

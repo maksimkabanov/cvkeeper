@@ -97,7 +97,6 @@ describe("a click on the page", () => {
 });
 
 describe("followed", () => {
-  const { editing } = addFrom(open("work[1]"), ofBeta, box);
   it.each([
     { name: "moved", after: moveEntry(content, work, 1, -1), path: "work[0]" },
     { name: "after a removed one", after: removeEntry(content, work, 0), path: "work[0]" },
@@ -107,6 +106,8 @@ describe("followed", () => {
   });
 
   it("goes to the form below when the entry is gone", () => {
-    expect(followed(content, content, editing)?.path).toBe("work[1]");
+    const added = addFrom(open("work[1]"), ofBeta, box);
+    const after = removeEntry(added.content, ofBeta, 1);
+    expect(followed(added.content, after, added.editing)?.path).toBe("work[1]");
   });
 });

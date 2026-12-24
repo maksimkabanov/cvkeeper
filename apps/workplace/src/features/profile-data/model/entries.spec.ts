@@ -4,6 +4,7 @@ import {
   addEntry,
   canAdd,
   entryPathOf,
+  followList,
   hasSection,
   indexesOf,
   isBlankEntry,
@@ -168,5 +169,29 @@ describe("openEntry", () => {
   it("adds nothing to a full list", () => {
     const full = { skills: Array.from({ length: 1000 }, () => ({ name: "Go" })) } as JsonResume;
     expect(openEntry(full, { path: ["skills"] })).toEqual({ content: full, index: undefined });
+  });
+});
+
+describe("followList", () => {
+  const lines = ["work", 1, "highlights"];
+  it.each([
+    { name: "stays when its entry is edited", after: { ...content, work: [content.work![0], { id: "b" }] }, path: lines },
+    { name: "goes with a moved entry", after: moveEntry(content, { path: ["work"] }, 1, -1), path: ["work", 0, "highlights"] },
+    { name: "moves up after a removed entry", after: removeEntry(content, { path: ["work"] }, 0), path: ["work", 0, "highlights"] },
+    { name: "ends with its entry", after: removeEntry(content, { path: ["work"] }, 1), path: undefined },
+  ])("$name", ({ after, path }) => {
+    expect(followList(content, after as JsonResume, lines)).toEqual(path);
+  });
+});
+
+describe("restoreEntry of a project", () => {
+  it.each([
+    { name: "keeps its company", doc: content, workId: "a" },
+    { name: "leaves a company that is gone", doc: { ...content, work: [] }, workId: undefined },
+  ])("$name", ({ doc, workId }) => {
+    const project = { name: "Back", workId: "a", entity: "Acme" };
+    const restored = restoreEntry(doc as JsonResume, own, 0, project).projects?.[0];
+    expect(restored).toMatchObject({ name: "Back", entity: "Acme" });
+    expect(restored?.workId).toBe(workId);
   });
 });

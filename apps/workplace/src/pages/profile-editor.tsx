@@ -353,7 +353,6 @@ function ProfileEditor({ id }: { id: string }) {
   const onImport = async (file: File) => {
     const imported = await importResume(file);
     if (!imported) return;
-    imported.showReport();
     modals.openConfirmModal({
       title: tr("profileEditor.import.replaceTitle"),
       children: <Text size="sm">{tr("profileEditor.import.replaceText")}</Text>,
@@ -361,6 +360,7 @@ function ProfileEditor({ id }: { id: string }) {
       onConfirm: () => {
         setContent(imported.content);
         restartForm();
+        imported.showReport();
       },
     });
   };
@@ -673,6 +673,7 @@ function ProfileEditor({ id }: { id: string }) {
           issues={issues}
           trackJsonDraft={trackJsonDraft}
           added={added}
+          replaced={formVersion}
         >
           {onPage ? (
             <div className="min-w-0 flex-1">
