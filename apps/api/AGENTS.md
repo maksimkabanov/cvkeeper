@@ -65,7 +65,7 @@ of emoji. A text that comes another way (a model, the name of a file) goes throu
   workplace must warn the owner before it. What the owner hides is cut from it by `withoutHidden` before the renderer sees
   it: a new part goes into `HIDEABLE_PARTS` and there.
 - The answer is JSON with the document inside, not HTML: opened by its address, a page of a stranger would run on our origin.
-- `SharedPages` keeps made pages in memory by the versions (`updatedAt`) of the link and its profile. A closed link must
+- `SharedPages` and `SharedCards` keep made pages, preview texts and pictures in memory by the versions (`updatedAt`) of the link and its profile. A closed link must
   stop working at once: read the link on every request and after every wait before answering with its page, and let no
   browser or proxy keep the answer (`no-store`). The privacy policy names `PAGE_KEPT_MS`.
 - A page that is not made yet waits in `PageQueue`, so strangers cannot take the renderer away from users
@@ -78,6 +78,9 @@ of emoji. A text that comes another way (a model, the name of a file) goes throu
   after `SHARED_PDF_KEPT_MS`, which the privacy policy names. The limit `sharedPrints` is only against owners who change a
   profile to have it printed again and again: it is counted by owner, failures too, and the reader gets a 403 with
   `PDF_LIMIT_REACHED` and no numbers.
+- `SharedPreviewsService` gives messengers the texts (`link-preview.ts`) and the picture of a link preview: of links open to
+  anyone only, even to a signed-in reader, never contacts, and nothing the page does not show. Messengers keep what they
+  got, so the address of the picture names the version. The privacy policy lists what a preview holds.
 - An admin blocks a user (`User.sharingBlockedAt`), not a link. Every way to show a shared resume must ask `OpenLinks` on
   each request, and a reader gets the same 404 as for a closed link. The block is also kept under the `limitsId`: ask
   `UsersService.isSharingBlocked`, not the user's row, whether the owner may share.

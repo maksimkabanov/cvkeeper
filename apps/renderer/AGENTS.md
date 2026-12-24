@@ -19,6 +19,9 @@ Repository-wide rules are in the root `AGENTS.md`.
 - `POST /api/render/shared` with the body of a print: the HTML document for readers of a resume shared by a link, who may
   have no account. Only `api` calls it, with `RENDERER_KEY` (`RendererKeyGuard`, no access
   tokens), as it knows who may see the resume; the gateway answers 404. Left out of Swagger. See Shared pages.
+- `POST /api/render/card` with the body of a print: the picture of a shared resume for link previews, a JPEG of 1200x630
+  (`src/print/card-document.ts`). Only `api` calls it, as `shared`. It shows the photo only where the resume does and never
+  contacts. Cards are drawn without network and scripts, one at a time in a line of their own, so prints do not wait for them.
 - `GET /api/render/sample`: the sample resume (`src/render/sample-resume.ts`) as JSON, which the workplace's templates
   page shows every template with. The templates, the preview and the sample need an access token (`CommonJwtAuthGuard`).
 - `GET /api/render/fonts/:family/:file`: font files of `@fontsource` packages, public, with CORS `*` (the preview runs in a
