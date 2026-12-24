@@ -53,7 +53,9 @@ holds only what is easy to break without noticing; how a feature works is in the
   stays outside of both. They do not import each other: ESLint checks it (`AUDIENCES` of `eslint.config.js`).
 - Whether companies are on, and the company of the user, comes from `useCompany`: until it answers `enabled`, nothing in the
   interface may mention them. What only an owner is told (such as that deleting the account deletes the company) depends
-  on its `role`. The answer may be missing or out of date: before what cannot be undone, `reload` it and wait for `done`.
+  on its `role`; the pages for employees and their profiles are for who `manages`. The status and the employees are loaded
+  once, by `CompanyProvider`, so read them with `useCompany` and change them there after an action. The answer may be
+  missing or out of date: before what cannot be undone, `reload` it and wait for `done`.
 - The one exception is `company` of `GET /api/plan`: it is true only for an account that has a company, so its texts show
   even while companies are off. The limits are the company's then too, and hiding that would offer plans that do not help.
 

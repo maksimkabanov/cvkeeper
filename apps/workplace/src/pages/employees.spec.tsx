@@ -1,0 +1,61 @@
+import { MantineProvider } from "@mantine/core";
+import { I18nProvider } from "@repo/i18n";
+import { renderToString } from "react-dom/server";
+import { MemoryRouter } from "react-router-dom";
+import { describe, expect, it, vi } from "vitest";
+import { CompanyContext, type CompanyContextValue } from "../features/company/use-company";
+import { LinksContext, type ResumeLinksContext } from "../features/resume-links/links-context";
+import en from "../locales/en.json";
+import { EmployeesPage } from "./employees";
+
+const ada = { id: "1", fullName: "Ada Lovelace", email: "ada@example.com", createdAt: "", profiles: 3 };
+
+const render = (company: Partial<CompanyContextValue>) => {
+  const value: CompanyContextValue = {
+    status: undefined,
+    checking: "done",
+    setCompany: vi.fn(),
+    reload: vi.fn(),
+    manages: false,
+    employees: undefined,
+    employeesFailed: false,
+    loadEmployees: vi.fn(),
+    changeEmployees: vi.fn(),
+    ...company,
+  };
+  return renderToString(
+    <MantineProvider>
+      <I18nProvider initialDictionary={en} loadDictionary={async () => en} initialLocale="en">
+        <MemoryRouter>
+          <CompanyContext.Provider value={value}>
+            <LinksContext.Provider value={{ reload: vi.fn() } as unknown as ResumeLinksContext}>
+              <EmployeesPage />
+            </LinksContext.Provider>
+          </CompanyContext.Provider>
+        </MemoryRouter>
+      </I18nProvider>
+    </MantineProvider>,
+  ).replace(/<!-- -->/g, "");
+};
+
+describe("EmployeesPage", () => {
+  it.each(["loading", "failed", "done"] as const)(
+    "says nothing of employees to who manages no company, with the check %s",
+    (checking) => {
+      expect(render({ checking })).not.toMatch(/employee|company/i);
+    },
+  );
+
+  it("shows a manager the employees and how many of the limit they are", () => {
+    const html = render({ manages: true, employees: { items: [ada], limit: 25 } });
+    for (const text of ["Added: 1 of 25", "Ada Lovelace", "Profiles: 3 · ada@example.com"]) {
+      expect(html).toContain(text);
+    }
+  });
+
+  it("offers to add the first one", () => {
+    const html = render({ manages: true, employees: { items: [], limit: 25 } });
+    expect(html).toContain(en.company.employees.empty);
+    expect(html).toContain(en.company.employees.add);
+  });
+});

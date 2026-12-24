@@ -3,6 +3,7 @@ import { cn } from "@repo/ui/lib/utils";
 import {
   FileText,
   User,
+  Users,
   LayoutTemplate,
   LogOut,
   Settings,
@@ -14,6 +15,8 @@ import { useSignOut } from "./use-sign-out";
 import { useMatch } from "react-router-dom";
 import { useTranslation } from "@repo/i18n";
 import { APP_VERSION } from "../app-version";
+import { CompanyProvider } from "../features/company/company-provider";
+import { useCompany } from "../features/company/use-company";
 import { FeedbackButton } from "../features/feedback/feedback-button";
 import { homeAddress } from "../language";
 
@@ -32,12 +35,15 @@ type WorkplaceShellProps = {
 const navIcons = {
   profiles: User,
   templates: LayoutTemplate,
+  employees: Users,
 } as const;
 
 export function WorkplaceShell({ children }: WorkplaceShellProps) {
   return (
     <AuthGuard>
-      <WorkplaceLayout>{children}</WorkplaceLayout>
+      <CompanyProvider>
+        <WorkplaceLayout>{children}</WorkplaceLayout>
+      </CompanyProvider>
     </AuthGuard>
   );
 }
@@ -78,6 +84,7 @@ function AccountLink({ className, iconOnly }: { className?: string; iconOnly?: b
 function WorkplaceLayout({ children }: WorkplaceShellProps) {
   const { t, locale } = useTranslation();
   const { isAdmin } = useAuth();
+  const { manages } = useCompany();
   const main = useRef<HTMLElement>(null);
   // A profile has a way back of its own, and on a phone its fields need the room
   const profile = useMatch("/profiles/:id");
@@ -94,6 +101,10 @@ function WorkplaceLayout({ children }: WorkplaceShellProps) {
       label: t("workplace.nav.templates"),
       icon: navIcons.templates,
     },
+    // Last, so nothing moves when it appears
+    ...(manages
+      ? [{ route: "/employees", label: t("company.employees.title"), icon: navIcons.employees }]
+      : []),
   ];
 
   return (
@@ -131,10 +142,10 @@ function WorkplaceLayout({ children }: WorkplaceShellProps) {
           </div>
         </div>
 
-        {/* Phones: the two sections side by side; wider screens: a column */}
-        <nav className={cn("grid grid-cols-2 gap-1 p-2 md:flex md:flex-col", inEditor && "max-md:hidden")}>
+        {/* Phones: the sections side by side; wider screens: a column */}
+        <nav className={cn("grid gap-1 p-2 md:flex md:flex-col", manages ? "grid-cols-3" : "grid-cols-2", inEditor && "max-md:hidden")}>
           {navItems.map((item) => (
-            <NavLink key={item.route} to={item.route} label={item.label} icon={item.icon} />
+            <NavLink key={item.route} to={item.route} label={item.label} icon={item.icon} narrow={manages} />
           ))}
         </nav>
 

@@ -6,10 +6,12 @@ type NavLinkProps = {
   to: string;
   label: string;
   icon: LucideIcon;
+  /** One of three on phones: its text needs the room of the icon. */
+  narrow?: boolean;
 };
 
-/** An item of the menu: in the middle of its half of the row on phones, one below the other on wider screens. */
-export function NavLink({ to, label, icon: Icon }: NavLinkProps) {
+/** An item of the menu: in the middle of its part of the row on phones, one below the other on wider screens. */
+export function NavLink({ to, label, icon: Icon, narrow = false }: NavLinkProps) {
   const isActive = useLocation().pathname.startsWith(to);
 
   return (
@@ -18,12 +20,13 @@ export function NavLink({ to, label, icon: Icon }: NavLinkProps) {
       aria-current={isActive ? "page" : undefined}
       className={cn(
         "flex min-w-0 items-center gap-2 rounded-lg px-3 py-2 text-sm transition-colors max-md:justify-center",
+        narrow && "max-md:px-1",
         isActive
           ? "bg-primary text-primary-foreground"
           : "text-muted-foreground hover:bg-muted hover:text-foreground",
       )}
     >
-      <Icon className="size-4 shrink-0" />
+      <Icon className={cn("size-4 shrink-0", narrow && "max-md:hidden")} />
       <span className="max-w-full truncate">{label}</span>
     </Link>
   );

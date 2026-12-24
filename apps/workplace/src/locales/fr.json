@@ -782,6 +782,31 @@
       "shownAs": "Texte à afficher à la place",
       "add": "Ajouter",
       "failed": "Impossible d’enregistrer le nom. Réessayez."
+    },
+    "employees": {
+      "title": "Employés",
+      "used": "Ajoutés : {count} sur {limit}",
+      "add": "Ajouter un employé",
+      "addTitle": "Ajouter un employé",
+      "edit": "Modifier",
+      "editTitle": "Modifier l’employé",
+      "name": "Nom complet",
+      "email": "E-mail professionnel (facultatif)",
+      "search": "Rechercher par nom ou e-mail",
+      "notFound": "Aucun employé ne correspond à la recherche.",
+      "empty": "Ajoutez les personnes dont votre entreprise gère les CV. Elles n’ont pas besoin de compte.",
+      "profiles": "Profils : {count}",
+      "actions": "Actions : {name}",
+      "added": "{name} a été ajouté à la liste.",
+      "saved": "Les données de {name} sont enregistrées.",
+      "deleted": "{name} a été supprimé de la liste.",
+      "deleteTitle": "Supprimer l’employé ?",
+      "deleteText": "« {name} » sera supprimé de l’entreprise.",
+      "deleteWithProfiles": "« {name} » sera supprimé définitivement avec tous ses profils : {count}. Les liens vers ces CV seront fermés. Exportez d’abord les profils si vous risquez d’en avoir besoin.",
+      "gone": "Cet employé a déjà été supprimé.",
+      "invalid": "Vérifiez le nom et l’e-mail.",
+      "limitReached": "Votre entreprise peut avoir jusqu’à {limit} employés. S’il vous en faut plus, écrivez-nous avec le bouton d’avis.",
+      "loadFailed": "Impossible de charger les employés"
     }
   },
   "print": {

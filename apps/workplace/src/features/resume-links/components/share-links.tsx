@@ -5,7 +5,7 @@ import { Link2, Plus } from "lucide-react";
 import { ResumeLinksService } from "@repo/api-client";
 import { CheckNames } from "../../company/client-names";
 import type { Anonymous } from "../../company/use-anonymous-resume";
-import { managesCompany, useCompany } from "../../company/use-company";
+import { useCompany } from "../../company/use-company";
 import { useProfileT } from "../../profile-data/i18n";
 import { useTemplateChoice } from "../../resumes/components/use-template-choice";
 import { shareProblemOf, type LinkOptions, type Look, type ResumeLink } from "../api";
@@ -40,7 +40,7 @@ export function ShareLinks({
   const [options, setOptions] = useState<LinkOptions>(() =>
     anonymous ? { ...NEW_LINK, ...anonymous, anonymous: true } : NEW_LINK,
   );
-  const mayAnonymize = managesCompany(useCompany().status);
+  const { manages: mayAnonymize } = useCompany();
   const [picked, setPicked] = useState<Look>();
   const look = picked ?? chosen?.request;
   const [adding, setAdding] = useState(anonymous !== undefined);
