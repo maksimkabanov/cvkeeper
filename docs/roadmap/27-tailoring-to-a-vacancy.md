@@ -61,6 +61,7 @@ One call gives both the vacancy as JSON and the edits: the vacancy is read once,
 ```
 { isVacancy,                      -- false: nothing else is filled in, the use is given back
   vacancy: { title, company, language,
+             technologies: [name],   -- only for the checks of api
              requirements: [{ id, text, kind: MUST | NICE,
                               status: SHOWN | HIDDEN | MISSING,
                               evidence: [path] }] },
@@ -87,6 +88,7 @@ The prompt forbids new facts, but the guarantees are in code. `api` drops an edi
   `summary`, `description` and `highlights` of jobs and projects, and `keywords` of jobs, projects and skills. Employers,
   positions, dates, education, certificates and languages never change;
 - has no `evidence`, or evidence that points to nothing;
+- serves only requirements the profile does not show;
 - adds a keyword found nowhere in the profile (synonyms aside);
 - breaks the length limits of `JsonResumeDto`.
 
@@ -101,7 +103,7 @@ claims ("led", "designed") cannot be found by code: the card shows the evidence 
   meanwhile, edits whose old text is still there remain and the others are marked as outdated.
 - The vacancy itself is not stored as a record; that comes with tracking which resume went where (later ideas).
 - **Limits:** a metric of its own, AI actions (item 2), 3 in 30 days on Free as a first draft, plus a daily cap on attempts.
-- **Model:** start with Claude Haiku 5.5, as for files, and compare it with Claude Sonnet 5.5 on about 20 made-up pairs of
+- **Model:** start with Claude Haiku 5.5, as for files, and compare it with Claude Sonnet 5.6 on about 20 made-up pairs of
   profile and vacancy: invented facts, edits dropped by the checks, useful edits. Measure the cost of a
   request before setting the limits.
 - **The privacy policy must change first.** It says that Anthropic is used only for importing a PDF. The page also says
@@ -109,6 +111,10 @@ claims ("led", "designed") cannot be found by code: the card shows the evidence 
 
 ## Steps
 
-1. `api`: the format, the checks and the comparison of models; then the job, the limit and the endpoints.
-2. `workplace`: the page, applying the edits, saving a copy; the privacy policy in the same release.
-3. Later, by what people do: reordering bullets and sections, a cover letter, a vacancy kept as a record.
+The format, the request and the checks are in `apps/api/src/tailoring`; nothing calls them yet, and they have not met the
+real API.
+
+1. `api`: the comparison of models, then the job, the limit and the endpoints.
+2. Staging (item 29) runs before the page is released.
+3. `workplace`: the page, applying the edits, saving a copy; the privacy policy in the same release.
+4. Later, by what people do: reordering bullets and sections, a cover letter, a vacancy kept as a record.
