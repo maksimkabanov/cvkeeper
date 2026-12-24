@@ -15,10 +15,11 @@ import {
   placeOf,
 } from "../../profile-data/model/entries";
 import { depthOf, type Editing } from "../model/editing";
-import { markAt, sameMark, type Box, type Mark } from "../model/marks";
-import { samePlace, targetOf } from "../model/target";
+import { markAt, markNear, sameMark, type Box, type Mark } from "../model/marks";
+import { entriesOf, samePlace, targetOf } from "../model/target";
 import { toolbarHeight } from "../toolbar-height";
 import { addLabelOf, EntryButtons } from "./entry-buttons";
+import { EntryStops } from "./entry-stops";
 import { TargetForm } from "./target-form";
 import { useBackSteps } from "./use-back-steps";
 import type { PageActions } from "./use-entry-actions";
@@ -73,6 +74,8 @@ export function EditOverlay({
   /** The entry under the pointer that gets "+" on its lower edge. */
   const [insertion, setInsertion] = useState<Mark>();
   const layer = useRef<HTMLDivElement>(null);
+  /** A click says what made it only in some browsers. */
+  const byFinger = useRef(false);
 
   const firstShown = useRef(onFirstShown);
   useEffect(() => {
@@ -84,9 +87,10 @@ export function EditOverlay({
   const at = (
     event: PointerEvent<HTMLElement> | React.MouseEvent<HTMLElement>,
     accepts: (mark: Mark) => boolean,
+    find = markAt,
   ) => {
     const origin = event.currentTarget.getBoundingClientRect();
-    return markAt(page.marks, event.clientX - origin.left, event.clientY - origin.top, accepts);
+    return find(page.marks, event.clientX - origin.left, event.clientY - origin.top, accepts);
   };
   const isWhole = (mark: Mark) =>
     mark.fields.length === 0 &&
@@ -197,6 +201,7 @@ export function EditOverlay({
           </Button>
         )
       }
+      large={narrow === true}
       onDone={close}
     />
   );
@@ -230,10 +235,23 @@ export function EditOverlay({
     <>
       {/* The buttons are inside, so the pointer on its way to them does not leave */}
       <div className="absolute inset-0" ref={layer} onPointerLeave={leave}>
-        {/* For the mouse only: the same fields are in the form, which works from the keyboard */}
+        {!empty && (
+          <EntryStops
+            page={page}
+            entries={entriesOf(page.marks, content)}
+            editing={editing}
+            onEdit={(mark) => {
+              if (canEdit(mark)) actions.edit(mark);
+            }}
+          />
+        )}
+        {/* For the mouse and fingers: the keyboard has EntryStops */}
         <div
           role="presentation"
           className={`absolute inset-0 ${outlined ? "cursor-pointer" : ""}`}
+          onPointerDown={(event) => {
+            byFinger.current = event.pointerType !== "mouse";
+          }}
           onPointerMove={(event) => {
             if (event.pointerType !== "mouse") return;
             setHovered(at(event, canEdit));
@@ -251,7 +269,7 @@ export function EditOverlay({
             setInsertion((last) => nextInsertion ?? kept(last));
           }}
           onClick={(event) => {
-            const mark = at(event, canEdit);
+            const mark = at(event, canEdit, byFinger.current ? markNear : markAt);
             if (mark) actions.edit(mark);
             else close();
           }}
@@ -360,12 +378,15 @@ export function EditOverlay({
             shadow="lg"
             radius="md"
             withArrow
-            trapFocus={false}
+            // It lies at the end of the document: Tab would leave the window from its last field
+            trapFocus
           >
             <Popover.Target>
               <div className="pointer-events-none absolute" style={boxStyle(anchor)} />
             </Popover.Target>
             <Popover.Dropdown
+              aria-labelledby={undefined}
+              aria-label={nameOf(editing, "title")}
               className="max-h-[60vh] overflow-y-auto overscroll-contain"
               onKeyDown={(event) => event.key === "Escape" && close()}
             >

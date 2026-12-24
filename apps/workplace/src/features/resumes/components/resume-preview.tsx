@@ -152,7 +152,8 @@ export function ResumePreview({
                 src={FRAME_URL}
                 onLoad={(event) => fill(event.currentTarget, document.html)}
                 aria-hidden={waiting || undefined}
-                tabIndex={waiting ? -1 : undefined}
+                // With an overlay the links of the resume are under it, out of reach for the mouse too
+                tabIndex={waiting || editable ? -1 : undefined}
                 className={`absolute inset-x-0 top-0 block w-full border-0 ${waiting ? "pointer-events-none opacity-0" : ""}`}
                 style={{ height }}
               />

@@ -177,10 +177,17 @@ holds only what is easy to break without noticing; how a feature works is in the
 
 ## Editing on the page
 
-The mode "Page" of the profile editor (`features/page-editor`, `?view=page`), item 28 of `docs/roadmap.md`.
+The mode "Page" of the profile editor (`features/page-editor`, `?view=page`).
 
+- No typing into the page itself (`contenteditable`): much of what it shows is computed (dates, durations, a language
+  with its level), and a paragraph may be split between two pages.
+- Sections are moved in the settings of the template (`sectionOrder`), not by dragging them on the page.
 - The page says once, when laid out, where its elements are and what they show (`marks`); pointing and clicking are worked
   out in `EditOverlay`, over the iframe. Put no controls into the page: they would move its page breaks.
+- A line of the page is about 8px high on a phone, so a finger gets what is nearest to it (`markNear`), a mouse only what
+  it is on (`markAt`).
+- The keyboard and screen readers have a button over every entry (`EntryStops`), which the mouse goes through. The form it
+  opens keeps Tab inside and gives the focus back to its entry. What a new action on the page does must be in that form too.
 - The page is not trusted: `targetOf` turns a mark into fields the editor knows, or into nothing.
 - Send the document **as it is**, never through `cleanResume`: the paths count blank items of a list too.
 - The page may be a moment older than the document: `samePlace` refuses a click whose lists have changed or

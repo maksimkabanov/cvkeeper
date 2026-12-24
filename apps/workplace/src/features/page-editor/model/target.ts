@@ -11,7 +11,8 @@ import {
 import { getAt } from "../../profile-data/model/document";
 import { ownProjects } from "../../profile-data/model/employer-projects";
 import type { FieldDef } from "../../profile-data/model/field-rows";
-import { parsePath, type JsonResume, type Path } from "../../profile-data/model/types";
+import { entryPathOf } from "../../profile-data/model/entries";
+import { parsePath, pathKey, type JsonResume, type Path } from "../../profile-data/model/types";
 import type { Mark } from "./marks";
 
 /** What a click on the page edits. */
@@ -126,4 +127,18 @@ export function samePlace(shown: unknown, content: unknown, path: Path): boolean
       JSON.stringify(now[part]) === item || !now.some((other) => JSON.stringify(other) === item)
     );
   });
+}
+
+/**
+ * Every entry the page shows, once and in the order of the page, as a mark for all of its fields. For the keyboard,
+ * which has no point on the page.
+ */
+export function entriesOf(marks: readonly Mark[], content: JsonResume): Mark[] {
+  const entries = new Map<string, Mark>();
+  for (const mark of marks) {
+    const path = pathKey(entryPathOf(parsePath(mark.path)));
+    if (entries.has(path) || !targetOf({ path, fields: [] }, content)) continue;
+    entries.set(path, { ...mark, path, fields: [] });
+  }
+  return [...entries.values()];
 }
