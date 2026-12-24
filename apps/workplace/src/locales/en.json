@@ -208,7 +208,7 @@
     "wishes": "Your wishes (optional)",
     "wishesHint": "What to stress, the tone, the length. New facts are not added from here: put them into the profile first.",
     "wishesExample": "Stress team leadership, keep it short",
-    "privacy": "The vacancy, your wishes and the profile are sent to Anthropic, whose AI suggests the edits. Your name, contacts, photo, links and references are not sent. We delete the text of the vacancy once it is read, and keep the edits for up to 7 days.",
+    "privacy": "The vacancy, your wishes and the profile are sent to Anthropic, whose AI suggests the edits. The fields with your name, contacts, photo and links and the references are not sent, but what you wrote in other texts is. We delete the text of the vacancy once it is read, and keep the edits for up to 7 days.",
     "remaining": "Uses left: {remaining} of {limit}.",
     "renewsAt": "The limit renews on {date}.",
     "renews": "The limit renews {days} days after the first use.",
