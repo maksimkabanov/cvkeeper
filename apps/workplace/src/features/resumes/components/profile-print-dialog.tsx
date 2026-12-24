@@ -1,11 +1,13 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Alert, Button, Paper, Text } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { ProfileDataService } from "@repo/api-client";
+import { useCompany } from "../../company/use-company";
 import type { NamedProfile } from "../../profile-data/components/profile-heading";
 import { useProfileT } from "../../profile-data/i18n";
 import { summaryOf } from "../../profile-data/model/summary";
+import type { ProfileData } from "../../profile-data/model/types";
 import { useResumeLinks } from "../../resume-links/links-context";
 import { PrintDialog, type PrintSource } from "./print-dialog";
 import { ProfilePicker } from "./profile-picker";
@@ -19,13 +21,14 @@ import { ProfilePicker } from "./profile-picker";
 export function useProfilePrint() {
   const { tr } = useProfileT();
   const { share } = useResumeLinks();
+  const { employees } = useCompany();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const id = searchParams.get("print");
   /** Names the profile in the picker while its document loads. */
   const [picked, setPicked] = useState<NamedProfile>();
   /** The lists have no documents: the profile to print is loaded whole. */
-  const [loaded, setLoaded] = useState<{ id: string; source: PrintSource }>();
+  const [loaded, setLoaded] = useState<{ record: ProfileData; source: PrintSource }>();
   const [empty, setEmpty] = useState(false);
   const [failed, setFailed] = useState(false);
 
@@ -78,8 +81,7 @@ export function useProfilePrint() {
     ProfileDataService.profileDataControllerFindOne(id).then(
       (record) => {
         if (!current) return;
-        setPicked(summaryOf(record));
-        setLoaded({ id, source: { title: record.title, content: record.content } });
+        setLoaded({ record, source: { title: record.title, content: record.content } });
       },
       () => current && setFailed(true),
     );
@@ -95,16 +97,22 @@ export function useProfilePrint() {
     close();
   }, [failed, tr, close]);
 
+  // Of the record once it is there; its employee is known by name when the employees are
+  const named = useMemo(
+    () => (loaded?.record.id === id ? loaded && summaryOf(loaded.record, employees?.items) : undefined),
+    [loaded, id, employees],
+  );
+
   const dialog = (
     <PrintDialog
       opened={id !== null}
-      source={id && loaded?.id === id ? loaded.source : undefined}
+      source={id && loaded?.record.id === id ? loaded.source : undefined}
       onClose={close}
       onShare={id ? (anonymous) => share({ profileId: id, anonymous }) : undefined}
       picker={
         <Paper withBorder radius="lg" p="md">
           <ProfilePicker
-            value={picked?.id === id ? picked : undefined}
+            value={named ?? (picked?.id === id ? picked : undefined)}
             onChange={(profile) => {
               setPicked(profile);
               show(profile.id, true);

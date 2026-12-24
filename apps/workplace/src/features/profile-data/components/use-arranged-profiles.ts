@@ -14,14 +14,22 @@ import type { ProfileDataSummary } from "../model/types";
  * arranged here at once. One with more pages is asked of the api anew, as a
  * part of it cannot show what comes first.
  */
-export function useArrangedProfiles() {
+export function useArrangedProfiles({
+  employeeId,
+  waiting = false,
+}: {
+  /** Only the profiles of this employee of the company. */
+  employeeId?: string;
+  /** It is not known yet what to ask for. */
+  waiting?: boolean;
+} = {}) {
   const [arrangement, setArrangement] = useState(() => preferenceOf("profileList"));
   const [initial] = useState(arrangement);
   /** What the api was asked for. */
   const [asked, setAsked] = useState(arrangement);
 
-  const fetchPage = useMemo<FetchPage<ProfileDataSummary>>(
-    () => (cursor) =>
+  const fetchPage = useMemo<FetchPage<ProfileDataSummary> | undefined>(
+    () => waiting ? undefined : (cursor) =>
       ProfileDataService.profileDataControllerFindPage(
         undefined,
         cursor,
@@ -29,8 +37,9 @@ export function useArrangedProfiles() {
         // The default is not named: an api of the previous release refuses it
         asked.sort === PROFILE_SORTS[0] ? undefined : asked.sort,
         asked.group,
+        employeeId,
       ),
-    [asked],
+    [asked, employeeId, waiting],
   );
   const list = useInfiniteList(fetchPage);
   const complete = list.items !== undefined && !list.hasMore;

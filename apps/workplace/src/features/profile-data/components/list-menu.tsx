@@ -1,5 +1,6 @@
 import { ActionIcon, Menu } from "@mantine/core";
 import { Replace, SlidersHorizontal } from "lucide-react";
+import { useCompany } from "../../company/use-company";
 import { useProfileT } from "../i18n";
 import { PROFILE_GROUPS, PROFILE_SORTS, type Arrangement } from "../model/arrange";
 
@@ -17,6 +18,8 @@ export function ListMenu({
   onReplace: () => void;
 }) {
   const { tr } = useProfileT();
+  const { manages } = useCompany();
+  const groups = PROFILE_GROUPS.filter((group) => manages || group !== "employee");
   return (
     <Menu position="bottom-end" withinPortal shadow="md">
       <Menu.Target>
@@ -56,7 +59,7 @@ export function ListMenu({
                 })
               }
             >
-              {[NO_GROUP, ...PROFILE_GROUPS].map((group) => (
+              {[NO_GROUP, ...groups].map((group) => (
                 <Menu.RadioItem key={group} value={group} closeMenuOnClick>
                   {tr(`profiles.arrange.group.${group}`)}
                 </Menu.RadioItem>

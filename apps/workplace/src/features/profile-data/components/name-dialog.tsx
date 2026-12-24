@@ -1,10 +1,17 @@
 import { useCallback, useRef, useState } from "react";
 import { Alert, Button, Group, Stack, TextInput } from "@mantine/core";
+import { EmployeeSelect } from "../../company/employee-select";
+import { useCompany } from "../../company/use-company";
 import { Modal } from "../../windows/windows";
 import { useProfileT } from "../i18n";
 import { projectSchema, titleSchema } from "../model/schema";
 
-export type ProfileNames = { title: string; project: string };
+export type ProfileNames = {
+  title: string;
+  project: string;
+  /** Whose resume it is; left out for nobody and outside of a company. */
+  employeeId?: string | null;
+};
 
 type NameRequest = {
   heading: string;
@@ -12,6 +19,10 @@ type NameRequest = {
   title: string;
   /** Left out where the project is not asked for. */
   project?: string;
+  /** Left out where it is not asked for; managers of a company choose it, for the others it stays. */
+  employeeId?: string | null;
+  /** Suggests a title for the chosen employee, until one is typed. */
+  titleFor?: (employeeId: string | null) => string;
   /**
    * Uses the names while the dialog is still open. A returned text says why
    * they were refused: it is shown in the dialog, which stays open.
@@ -91,23 +102,44 @@ function NameForm({
   onCancel: () => void;
 }) {
   const { tr } = useProfileT();
-  const [title, setTitle] = useState(request.title);
+  const { employees } = useCompany();
+  const [employeeId, setEmployeeId] = useState(request.employeeId ?? null);
+  const [typed, setTyped] = useState<string>();
+  const title = typed ?? request.titleFor?.(employeeId) ?? request.title;
   const [project, setProject] = useState(request.project ?? "");
   const selected = useRef(false);
+  const asksEmployee = request.employeeId !== undefined && Boolean(employees?.items.length);
+  // Of a new profile the person comes first; the title is there already
+  const startsWithEmployee = asksEmployee && employeeId === null && request.titleFor !== undefined;
+  const [focusEmployee] = useState(startsWithEmployee);
 
   return (
     <form
       onSubmit={(event) => {
         event.preventDefault();
-        if (title.trim() && !busy) onSubmit({ title: title.trim(), project: project.trim() });
+        if (title.trim() && !busy) {
+          onSubmit({
+            title: title.trim(),
+            project: project.trim(),
+            employeeId: asksEmployee ? employeeId : (employeeId ?? undefined),
+          });
+        }
       }}
     >
       <Stack gap="sm">
+        {asksEmployee && (
+          <EmployeeSelect
+            data-autofocus={focusEmployee || undefined}
+            label={tr("company.employee")}
+            value={employeeId}
+            onChange={setEmployeeId}
+          />
+        )}
         <TextInput
-          data-autofocus
+          data-autofocus={!focusEmployee || undefined}
           label={tr("profiles.titleLabel")}
           value={title}
-          onChange={(event) => setTitle(event.currentTarget.value)}
+          onChange={(event) => setTyped(event.currentTarget.value)}
           // The suggested title is selected once, so typing replaces it
           onFocus={(event) => {
             if (!selected.current) event.currentTarget.select();

@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import {
   ActionIcon,
@@ -32,6 +32,10 @@ import {
 } from "lucide-react";
 import { ProfileDataService } from "@repo/api-client";
 import { PickFile } from "../components/pick-file";
+import { EmployeeSelect } from "../features/company/employee-select";
+import { namesakeOf } from "../features/company/employees";
+import { useCompany } from "../features/company/use-company";
+import { useEmployeeFilter } from "../features/company/use-employee-filter";
 import { usePageTitle } from "../features/page-title/use-page-title";
 import { useSaveFile } from "../features/downloads/save-file-context";
 import { profileLimitOf } from "../features/profile-data/api";
@@ -46,7 +50,7 @@ import { NewProfileMenu } from "../features/profile-data/components/new-profile-
 import { useArrangedProfiles } from "../features/profile-data/components/use-arranged-profiles";
 import { useProfileT } from "../features/profile-data/i18n";
 import { groupsOf } from "../features/profile-data/model/arrange";
-import { freeTitle } from "../features/profile-data/model/names";
+import { freeTitle, profileHeading } from "../features/profile-data/model/names";
 import { asksForPdfImport, withoutPdfImport } from "../features/profile-data/model/pdf-request";
 import { profileTeaser, summaryOf } from "../features/profile-data/model/summary";
 import { withCompactPhoto } from "../features/profile-data/model/image";
@@ -199,7 +203,9 @@ export function ProfilesPage() {
   const { ask: askNames, dialog: nameDialog } = useNameDialog();
   const importResume = useResumeImport();
   const { offerPlans } = usePlanOffer();
-  const { list, arrangement, arrange, rearranged } = useArrangedProfiles();
+  const { manages, employees } = useCompany();
+  const filter = useEmployeeFilter();
+  const { list, arrangement, arrange, rearranged } = useArrangedProfiles(filter);
   const print = useProfilePrint();
   const { share, latestLinks, reload: reloadLinks } = useResumeLinks();
   const profiles = list.items;
@@ -217,11 +223,12 @@ export function ProfilesPage() {
     offerPlans("PROFILES", tr("profiles.limitReached", { limit }));
   };
 
-  const store = async ({ title, project }: ProfileNames, content: JsonResume) => {
+  const store = async ({ title, project, employeeId }: ProfileNames, content: JsonResume) => {
     const created = await ProfileDataService.profileDataControllerCreate({
       title,
       project,
       content,
+      employeeId,
     });
     navigate(`/profiles/${created.id}`);
   };
@@ -236,12 +243,39 @@ export function ProfilesPage() {
     }
   };
 
-  /** The titles loaded so far: for a person, limited to a few profiles, all of them. */
-  const titles = (profiles ?? []).map((profile) => profile.title);
+  /** The titles loaded so far: of a person, limited to a few profiles, all of them; in a company of one employee. */
+  const titlesOf = (employeeId: string | null | undefined) =>
+    (profiles ?? [])
+      .filter(({ employee }) => (employee?.id ?? null) === (employeeId ?? null))
+      .map(({ title }) => title);
+  // In a company the employee names the profile, so the title is only filled in
+  const defaultTitle = tr(manages ? "company.profileTitle" : "profiles.defaultTitle");
+  const titleFor = (employeeId: string | null) => freeTitle(defaultTitle, titlesOf(employeeId));
+  const chosen = filter.employeeId ?? null;
+
+  /** Whose resume the PDF is; undefined until it is chosen. */
+  const [chosenForPdf, setChosenForPdf] = useState<string | null>();
+  const ofPdf = chosenForPdf === undefined ? chosen : chosenForPdf;
 
   const pdf = usePdfImport({
-    suggestedTitle: freeTitle(tr("profiles.defaultTitle"), titles),
-    onCreate: (title, content) => store({ title, project: "" }, content),
+    suggestedTitle: titleFor(ofPdf),
+    employeeField: employees && employees.items.length > 0 && (
+      <EmployeeSelect
+        label={tr("company.employee")}
+        description={tr("company.employees.fromResume")}
+        value={ofPdf}
+        onChange={setChosenForPdf}
+      />
+    ),
+    onCreate: (title, content) =>
+      store(
+        {
+          title,
+          project: "",
+          employeeId: ofPdf ?? namesakeOf(employees?.items ?? [], content.basics?.name)?.id,
+        },
+        content,
+      ),
   });
 
   // The site's "Fill in from your PDF" opens the dialog once, when it can open
@@ -260,9 +294,13 @@ export function ProfilesPage() {
     const names = await askNames({
       heading: tr("profiles.newTitle"),
       confirm: tr("profiles.create"),
-      title: freeTitle(tr("profiles.defaultTitle"), titles),
+      title: titleFor(chosen),
+      titleFor,
+      employeeId: chosen,
     });
-    if (names) await create(names);
+    if (!names) return;
+    const employee = employees?.items.find(({ id }) => id === names.employeeId);
+    await create(names, employee && { basics: { name: employee.fullName } });
   };
 
   const onImport = async (file: File) => {
@@ -271,8 +309,9 @@ export function ProfilesPage() {
     const names = await askNames({
       heading: tr("profiles.importTitle"),
       confirm: tr("profiles.importConfirm"),
-      title: titleForImport(file.name, tr("profiles.defaultTitle")),
+      title: titleForImport(file.name, defaultTitle),
       project: "",
+      employeeId: chosen ?? namesakeOf(employees?.items ?? [], imported.content.basics?.name)?.id ?? null,
     });
     if (!names) return;
     if (await create(names, imported.content)) imported.showReport();
@@ -284,11 +323,25 @@ export function ProfilesPage() {
       confirm: tr("profiles.save"),
       title: profile.title,
       project: profile.project,
+      employeeId: profile.employee?.id ?? null,
     });
-    if (!names || (names.title === profile.title && names.project === profile.project)) return;
+    if (
+      !names ||
+      (names.title === profile.title &&
+        names.project === profile.project &&
+        (names.employeeId ?? null) === (profile.employee?.id ?? null))
+    ) {
+      return;
+    }
     try {
       const updated = await ProfileDataService.profileDataControllerUpdate(profile.id, names);
-      list.update((items) => items.map((item) => (item.id === updated.id ? summaryOf(updated) : item)));
+      const renamed = summaryOf(updated, employees?.items);
+      list.update((items) =>
+        items
+          .map((item) => (item.id === updated.id ? renamed : item))
+          // Given to another employee, it leaves the list of this one
+          .filter(({ employee }) => !filter.employeeId || employee?.id === filter.employeeId),
+      );
     } catch {
       fail();
     }
@@ -298,18 +351,24 @@ export function ProfilesPage() {
     const names = await askNames({
       heading: tr("profiles.duplicateTitle"),
       confirm: tr("profiles.create"),
-      title: freeTitle(profile.title, titles),
+      title: freeTitle(profile.title, titlesOf(profile.employee?.id)),
       // A copy is usually made for another vacancy
       project: "",
     });
     if (!names) return;
     try {
       const copy = await ProfileDataService.profileDataControllerDuplicate(profile.id, names);
-      list.update((items) => [summaryOf(copy), ...items]);
+      list.update((items) => [summaryOf(copy, employees?.items), ...items]);
       notifications.show({ color: "green", message: tr("profiles.duplicated", { title: copy.title }) });
     } catch (error) {
       failToAdd(error);
     }
+  };
+
+  /** What a question calls a profile: in a company many have the same title. */
+  const nameOf = (profile: ProfileDataSummary) => {
+    const { main } = profileHeading(profile, manages ? "COMPANY" : "PERSONAL");
+    return main === profile.title ? main : `${main} · ${profile.title}`;
   };
 
   const onDelete = async (profile: ProfileDataSummary) => {
@@ -318,7 +377,7 @@ export function ProfilesPage() {
       title: tr("profiles.deleteTitle"),
       children: (
         <Stack gap="sm">
-          <Text size="sm">{tr("profiles.deleteText", { title: profile.title })}</Text>
+          <Text size="sm">{tr("profiles.deleteText", { title: nameOf(profile) })}</Text>
           {links.some(({ profileDataId }) => profileDataId === profile.id) && (
             <Alert color="yellow">{tr("share.deleteProfile")}</Alert>
           )}
@@ -402,7 +461,7 @@ export function ProfilesPage() {
               onJson={(file) => void onImport(file)}
             />
             {/* Stays while the server arranges the list anew */}
-            {(profiles || rearranged) && (
+            {(profiles || rearranged || filter.employeeId) && (
               <ListMenu
                 arrangement={profiles?.length === 1 ? undefined : arrangement}
                 onArrange={arrange}
@@ -412,6 +471,16 @@ export function ProfilesPage() {
           </Group>
         )}
       </Group>
+
+      {employees && employees.items.length > 0 && (
+        <EmployeeSelect
+          value={chosen}
+          onChange={filter.choose}
+          placeholder={tr("company.employees.all")}
+          aria-label={tr("company.employees.filter")}
+          className="w-full md:w-80"
+        />
+      )}
 
       {failed ? (
         <Alert color="red" title={tr("profiles.loadFailed")}>
@@ -427,7 +496,9 @@ export function ProfilesPage() {
         <Card withBorder radius="lg" padding="xl">
           <Stack gap="lg">
             <Text ta="center" fw={500}>
-              {tr("workplace.profiles.empty")}
+              {filter.employee
+                ? tr("company.employees.noProfiles", { name: filter.employee.fullName })
+                : tr("workplace.profiles.empty")}
             </Text>
             <SimpleGrid cols={{ base: 1, md: pdf.action ? 3 : 2 }} spacing="md">
               <StartOption

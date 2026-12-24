@@ -4,6 +4,7 @@ import { renderToString } from "react-dom/server";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
 import { CompanyContext, type CompanyContextValue } from "../features/company/use-company";
+import { OfferContext } from "../features/plans/offer-context";
 import { LinksContext, type ResumeLinksContext } from "../features/resume-links/links-context";
 import en from "../locales/en.json";
 import { EmployeesPage } from "./employees";
@@ -29,7 +30,9 @@ const render = (company: Partial<CompanyContextValue>) => {
         <MemoryRouter>
           <CompanyContext.Provider value={value}>
             <LinksContext.Provider value={{ reload: vi.fn() } as unknown as ResumeLinksContext}>
-              <EmployeesPage />
+              <OfferContext.Provider value={{ offerPlans: vi.fn() }}>
+                <EmployeesPage />
+              </OfferContext.Provider>
             </LinksContext.Provider>
           </CompanyContext.Provider>
         </MemoryRouter>

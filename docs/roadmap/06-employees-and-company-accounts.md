@@ -1,9 +1,9 @@
 # 6. Employees and company accounts
 
 **Done:** the access policy, and in `api` a company an individual can make, with its owner, shared profiles and shared limits
-(`apps/api/AGENTS.md`, Companies); the account page makes and renames it. A page of the workplace for its employees; whose
-resume a profile is, in `api` only. **Next:** the employee of a profile in the workplace, invitations with accounts of the
-company in `auth`, a plan given to a company (an invitation to a plan of a person is of no use to one).
+(`apps/api/AGENTS.md`, Companies); the account page makes and renames it. The workplace has a page for the employees
+and shows whose resume a profile is: the name leads in the lists, which are filtered and grouped by it, and it is chosen for a
+new profile and in the editor. **Next:** invitations with accounts of the company in `auth`, a plan given to a company (an invitation to a plan of a person is of no use to one).
 
 Before a company gets a second person:
 
@@ -71,6 +71,6 @@ auth User:   + deactivatedAt?
   are of the whole company, about six profiles for an employee. They are estimates: check them with the first companies.
   This item gives them to a company (`AccountPlans` is by `limitsId`, which for these accounts becomes the company's id)
   and shows them.
-- **Names in a company's list:** the employee's name leads, then the project, the job title and the profile's title. The
-  rule is in the workplace already (`profileHeading`); company pages pass it `COMPANY`. The title is required today:
-  fill it in by default there, as companies will hardly use it.
+- **Names in a company's list:** the employee's name leads, then the project, the job title and the profile's title
+  (`profileHeading`). The title is filled in by default ("Resume"), as companies will hardly use it. Find and replace still
+  names a profile by its title alone: the preview of `api` has to give the employee first.

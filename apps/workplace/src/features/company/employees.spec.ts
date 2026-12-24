@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { findEmployees } from "./employees";
+import { findEmployees, namesakeOf } from "./employees";
 import type { Employee } from "./use-company";
 
 const employee = (fullName: string, email: string | null = null): Employee => ({
@@ -23,5 +23,21 @@ describe("findEmployees", () => {
     ["null", []],
   ])("finds %j", (search, names) => {
     expect(findEmployees(employees, search).map(({ fullName }) => fullName)).toEqual(names);
+  });
+});
+
+describe("namesakeOf", () => {
+  const john = employee("John Smith", "john@example.com");
+  const employees = [employee("José Núñez"), john, { ...john, id: "2" }];
+
+  it.each([
+    [" jose  NUNEZ ", "José Núñez"],
+    // Nobody can tell which of the two it is
+    ["John Smith", undefined],
+    ["José", undefined],
+    ["", undefined],
+    [undefined, undefined],
+  ])("takes %j for %j", (name, found) => {
+    expect(namesakeOf(employees, name)?.fullName).toBe(found);
   });
 });

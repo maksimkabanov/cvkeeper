@@ -33,6 +33,7 @@ import {
   afterSql,
   Arrangement,
   decodePosition,
+  EMPLOYEE_NAME,
   encodePosition,
   groupKeySql,
   orderSql,
@@ -128,10 +129,6 @@ const SECTION_COUNTS = Prisma.sql`jsonb_build_object(${Prisma.join(
       : Prisma.sql`${key(section)}, ${arrayLength(section)}`,
   ),
 )})`;
-
-/** Of the employee whose resume it is; an individual's records have none. */
-const EMPLOYEE_NAME = Prisma.sql`(SELECT "fullName" FROM "Employee"
-  WHERE "Employee".id = "ProfileData"."employeeId")`;
 
 /** Constants of the query as SQL literals: no parameters for them. */
 const BLANKS = Prisma.raw(String.raw`E' \t\r\n'`);

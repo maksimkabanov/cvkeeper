@@ -187,6 +187,7 @@ function ProfileTailor({ id }: { id: string }) {
       confirm: tr("profiles.create"),
       title: freeTitle(profile.title, [profile.title]),
       project: projectOf(tailoring.vacancy, projectSchema.maxLength),
+      employeeId: profile.employeeId ?? null,
       submit: async (names) => {
         try {
           const created = await ProfileDataService.profileDataControllerCreate({

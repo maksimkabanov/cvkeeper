@@ -40,6 +40,8 @@ import { useSaveFile } from "../features/downloads/save-file-context";
 import { SectionErrorBoundary } from "../features/error-reports/section-error-boundary";
 import { PageEditor, type PageEditorHandle } from "../features/page-editor/components/page-editor";
 import { TOOLBAR_ID } from "../features/page-editor/toolbar-height";
+import { EmployeeSelect } from "../features/company/employee-select";
+import { useCompany } from "../features/company/use-company";
 import { usePageTitle } from "../features/page-title/use-page-title";
 import {
   profileLimitOf,
@@ -89,8 +91,8 @@ import { useTailoringEnabled } from "../features/tailoring/use-tailoring-enabled
 import { useUnsavedChanges } from "../features/unsaved/use-unsaved-changes";
 
 /** What would be saved: compared with the last save to tell unsaved changes. */
-const snapshot = (title: string, project: string, content: JsonResume) =>
-  JSON.stringify({ title: title.trim(), project: project.trim(), content: cleanResume(content) });
+const snapshot = (title: string, project: string, employeeId: string | null, content: JsonResume) =>
+  JSON.stringify({ title: title.trim(), project: project.trim(), employeeId, content: cleanResume(content) });
 
 const REFUSED_NOTICE = "profile-save-refused";
 
@@ -126,6 +128,9 @@ function ProfileEditor({ id }: { id: string }) {
   const [title, setTitle] = useState("");
   usePageTitle(title);
   const [project, setProject] = useState("");
+  /** Whose resume it is, in a company. */
+  const [employeeId, setEmployeeId] = useState<string | null>(null);
+  const { manages, employees } = useCompany();
   const [content, setContent] = useState<JsonResume>({});
   const [saved, setSaved] = useState("");
   /** Version that changes brought back from a draft were made to, while there are any. */
@@ -158,8 +163,9 @@ function ProfileEditor({ id }: { id: string }) {
     setProfile({ ...record, content: recordContent });
     setTitle(record.title);
     setProject(record.project);
+    setEmployeeId(record.employeeId ?? null);
     setContent(recordContent);
-    setSaved(snapshot(record.title, record.project, recordContent));
+    setSaved(snapshot(record.title, record.project, record.employeeId ?? null, recordContent));
   }, []);
 
   useEffect(() => {
@@ -173,10 +179,13 @@ function ProfileEditor({ id }: { id: string }) {
         if (!draft) return;
         setTitle(draft.title);
         setProject(draft.project);
+        const ofRecord = record.employeeId ?? null;
+        const ofDraft = draft.employeeId === undefined ? ofRecord : draft.employeeId;
+        setEmployeeId(ofDraft);
         setContent(draft.content);
         setDraftOf(draft.updatedAt);
-        const stored = snapshot(record.title, record.project, record.content as JsonResume);
-        if (snapshot(draft.title, draft.project, draft.content) === stored) return;
+        const stored = snapshot(record.title, record.project, ofRecord, record.content as JsonResume);
+        if (snapshot(draft.title, draft.project, ofDraft, draft.content) === stored) return;
         notifications.show({ color: "blue", message: latestTr.current("profileEditor.draftRestored") });
       } catch (error) {
         if (!cancelled) setLoadError(statusOf(error) === 404 ? "notFound" : "failed");
@@ -230,7 +239,7 @@ function ProfileEditor({ id }: { id: string }) {
   const titleTooLong = title.length > (titleSchema.maxLength ?? Infinity);
   const titleMissing = title.trim() === "";
   const jsonDirty = jsonDrafts > 0;
-  const changed = profile !== undefined && snapshot(title, project, content) !== saved;
+  const changed = profile !== undefined && snapshot(title, project, employeeId, content) !== saved;
   const dirty = changed || (profile !== undefined && jsonDirty);
   const canStore = !jsonDirty && issues.length === 0 && !saving && !savingAsNew && !conflict;
   const canSave = dirty && canStore && !titleMissing && !titleTooLong;
@@ -243,17 +252,22 @@ function ProfileEditor({ id }: { id: string }) {
   const version = draftOf ?? profile?.updatedAt;
   const draft = useMemo(() => {
     if (version === undefined) return undefined;
-    return changed ? { accountId, profileId: id, updatedAt: version, title, project, content } : null;
-  }, [version, changed, accountId, id, title, project, content]);
+    return changed ? { accountId, profileId: id, updatedAt: version, title, project, employeeId, content } : null;
+  }, [version, changed, accountId, id, title, project, employeeId, content]);
   useDraft(draft);
 
   /** Saves the form over the version `updatedAt`; a newer stored one opens the conflict dialog. Tells whether it is saved. */
   const store = async (updatedAt: string): Promise<boolean> => {
     if (!profile) return false;
-    const sent = { title: title.trim(), project: project.trim(), content: cleanResume(content) };
+    const sent = {
+      title: title.trim(),
+      project: project.trim(),
+      content: cleanResume(content),
+      ...(manages && { employeeId }),
+    };
     const done = (record: ProfileData) => {
       setProfile(record);
-      setSaved(snapshot(sent.title, sent.project, sent.content));
+      setSaved(snapshot(sent.title, sent.project, employeeId, sent.content));
       setDraftOf(undefined);
       // What was typed while the request ran stays, as an unsaved change
       setTitle((current) => (current === title ? sent.title : current));
@@ -274,7 +288,15 @@ function ProfileEditor({ id }: { id: string }) {
       // The stored text may be this very one: an earlier save whose answer got lost
       if (
         stored &&
-        sameJson({ title: stored.title, project: stored.project, content: stored.content }, sent)
+        sameJson(
+          {
+            title: stored.title,
+            project: stored.project,
+            content: stored.content,
+            ...(manages && { employeeId: stored.employeeId ?? null }),
+          },
+          sent,
+        )
       ) {
         return done(stored);
       }
@@ -295,7 +317,7 @@ function ProfileEditor({ id }: { id: string }) {
 
   /** Saves the form over `base`, after asking when readers of the profile would see the change. */
   const saveOver = async (base: ProfileData) => {
-    // The title and the project are private notes: readers do not see them
+    // The title and the project are private notes, and whose resume it is stays in the company: readers do not see them
     const changed = !sameJson(cleanResume(base.content as JsonResume), cleanResume(content));
     if (changed && preferenceOf("warnAboutReaders")) {
       setSaving(true);
@@ -376,6 +398,7 @@ function ProfileEditor({ id }: { id: string }) {
       confirm: tr("profiles.create"),
       title: freeTitle(title.trim() || profile.title, [profile.title]),
       project: project.trim(),
+      employeeId,
       submit: async (names) => {
         try {
           const created = await ProfileDataService.profileDataControllerCreate({
@@ -397,7 +420,7 @@ function ProfileEditor({ id }: { id: string }) {
     });
     if (createdId === undefined) return setSavingAsNew(false);
     // Nothing is lost by leaving: the changes are in the new profile
-    flushSync(() => setSaved(snapshot(title, project, content)));
+    flushSync(() => setSaved(snapshot(title, project, employeeId, content)));
     notifications.show({ color: "green", message: tr("profileEditor.savedAsNew") });
     navigate({ pathname: `/profiles/${createdId}`, search: searchParams.toString() });
   };
@@ -597,16 +620,33 @@ function ProfileEditor({ id }: { id: string }) {
                 // The toolbar stays on the screen: no more of it than the text needs
                 styles={{ input: { height: 32, minHeight: 32 } }}
               />
-              <TextInput
-                value={project}
-                onChange={(event) => setProject(event.currentTarget.value)}
-                maxLength={projectSchema.maxLength}
-                variant="unstyled"
-                placeholder={tr("profiles.projectLabel")}
-                aria-label={tr("profiles.projectLabel")}
-                className="lg:min-w-0 lg:flex-1"
-                styles={{ input: { height: 26, minHeight: 26, color: "var(--mantine-color-dimmed)" } }}
-              />
+              <div className={manages ? "flex gap-2 lg:contents" : "contents"}>
+                <TextInput
+                  value={project}
+                  onChange={(event) => setProject(event.currentTarget.value)}
+                  maxLength={projectSchema.maxLength}
+                  variant="unstyled"
+                  placeholder={tr("profiles.projectLabel")}
+                  aria-label={tr("profiles.projectLabel")}
+                  className={manages ? "min-w-0 flex-1" : "lg:min-w-0 lg:flex-1"}
+                  styles={{ input: { height: 26, minHeight: 26, color: "var(--mantine-color-dimmed)" } }}
+                />
+                {Boolean(employees?.items.length) && (
+                  <EmployeeSelect
+                    value={employeeId}
+                    onChange={setEmployeeId}
+                    variant="unstyled"
+                    aria-label={tr("company.employee")}
+                    // The name needs the room of the usual arrow
+                    rightSection={<ChevronDown size={14} />}
+                    rightSectionWidth={18}
+                    className="min-w-0 flex-1"
+                    styles={{
+                      input: { height: 26, minHeight: 26, paddingRight: 20, color: "var(--mantine-color-dimmed)" },
+                    }}
+                  />
+                )}
+              </div>
             </div>
             <SharedMark profileId={profile.id} unsaved={dirty} />
             <ActionIcon
