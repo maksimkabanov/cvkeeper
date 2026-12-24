@@ -58,6 +58,15 @@ enum Role {
   ADMIN
 }
 
+/// Accounts deleted because nobody confirmed their email, by the day they were
+/// made: the admin sees how many sign-ups stop there (see src/admin/steps).
+/// Only totals.
+model UnconfirmedAccounts {
+  /// In UTC.
+  day   DateTime @id @db.Date
+  count Int      @default(0)
+}
+
 model RefreshToken {
   id        String    @id @default(cuid())
   /// @DtoHide

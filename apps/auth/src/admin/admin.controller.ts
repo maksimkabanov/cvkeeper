@@ -28,6 +28,8 @@ import { PlanRequestsService } from '../plans/plan-requests.service';
 import { AdminPageQueryDto, UsersPageDto, UsersQueryDto } from './admin.dto';
 import { AdminGuard } from './admin.guard';
 import { AdminService } from './admin.service';
+import { StepsDto, StepsQueryDto } from './steps/steps.dto';
+import { StepsService } from './steps/steps.service';
 
 /**
  * Every admin route. The tag gives them a service of their own in the API
@@ -42,7 +44,20 @@ export class AdminController {
     private readonly plans: AccountPlansService,
     private readonly planRequests: PlanRequestsService,
     private readonly feedback: FeedbackService,
+    private readonly steps: StepsService,
   ) {}
+
+  @Get('steps')
+  @ApiOperation({
+    summary: 'How far people get, by day or week',
+    description:
+      'Visits of the site, then the accounts made in a period and how many of them took each step since. Only totals.',
+  })
+  @ApiResponse({ status: 200, type: StepsDto })
+  @ApiResponse({ status: 403, description: 'The account is not an admin' })
+  stepsPage(@Query() { by }: StepsQueryDto): Promise<StepsDto> {
+    return this.steps.table(by);
+  }
 
   @Get('users')
   @ApiOperation({

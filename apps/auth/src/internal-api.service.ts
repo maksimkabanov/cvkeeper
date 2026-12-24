@@ -28,30 +28,45 @@ export class InternalApiService {
 
   constructor(private readonly jwtService: JwtService) {}
 
-  /** Has the api delete what the route holds of `subject`, see `order`. */
+  /** Has the api delete what the route holds of `subject`, see `request`. */
   delete(path: string, about: Order): Promise<void> {
     return this.order('DELETE', path, about);
   }
 
   /**
-   * Has the api set what the route holds of `subject`, see `order`. What to
+   * Has the api set what the route holds of `subject`, see `request`. What to
    * set, if there is more to say, goes into the token as `claims`.
    */
   put(path: string, about: Order, claims?: object): Promise<void> {
     return this.order('PUT', path, about, claims);
   }
 
+  /** Asks the api for numbers; `body` may hold ids, never more of an account. */
+  async ask<T>(path: string, body: object, about: Order): Promise<T> {
+    const response = await this.request('POST', path, about, { body });
+    return (await response.json()) as T;
+  }
+
+  private async order(
+    method: 'PUT' | 'DELETE',
+    path: string,
+    about: Order,
+    claims?: object,
+  ): Promise<void> {
+    await this.request(method, path, about, { claims });
+  }
+
   /**
    * Sends a token that names the `subject` and is good for this purpose
    * (`audience`) only. Rejects unless the api confirms.
    */
-  private async order(
-    method: 'PUT' | 'DELETE',
+  private async request(
+    method: 'POST' | 'PUT' | 'DELETE',
     path: string,
     { subject, audience }: Order,
-    claims: object = {},
-  ): Promise<void> {
-    const token = await this.jwtService.signAsync(claims, {
+    { claims, body }: { claims?: object; body?: object } = {},
+  ): Promise<Response> {
+    const token = await this.jwtService.signAsync(claims ?? {}, {
       privateKey: getJwtPrivateKey(),
       algorithm: JWT_ALGORITHM,
       subject,
@@ -60,9 +75,14 @@ export class InternalApiService {
     });
     const response = await fetch(`${this.apiUrl}${path}`, {
       method,
-      headers: { Authorization: `Bearer ${token}` },
+      headers: {
+        Authorization: `Bearer ${token}`,
+        ...(body && { 'Content-Type': 'application/json' }),
+      },
+      ...(body && { body: JSON.stringify(body) }),
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
     if (!response.ok) throw new Error(`api answered ${response.status}`);
+    return response;
   }
 }
