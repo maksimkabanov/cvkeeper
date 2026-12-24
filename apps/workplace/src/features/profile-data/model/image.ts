@@ -112,7 +112,8 @@ async function decodePhoto(file: File): Promise<HTMLImageElement> {
     return await decodeImage(file);
   } catch (error) {
     if (!isHeic(file)) throw error;
-    const { heicTo } = await import("heic-to");
+    // The build without `new Function`, which a Content-Security-Policy forbids
+    const { heicTo } = await import("heic-to/csp");
     return decodeImage(await heicTo({ blob: file, type: "image/jpeg", quality: 0.95 }));
   }
 }
