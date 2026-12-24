@@ -92,7 +92,7 @@
             "name": "q",
             "required": false,
             "in": "query",
-            "description": "Only records whose title or project contains this text, case ignored",
+            "description": "Only records whose title, project or name of the employee contains this text, case ignored",
             "schema": {
               "maxLength": 200,
               "type": "string"
@@ -125,6 +125,16 @@
                 "label",
                 "name"
               ]
+            }
+          },
+          {
+            "name": "employeeId",
+            "required": false,
+            "in": "query",
+            "description": "Only records of this employee of the company",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
             }
           }
         ],
@@ -600,6 +610,161 @@
         "summary": "Rename the company",
         "tags": [
           "company"
+        ]
+      }
+    },
+    "/api/company/employees": {
+      "get": {
+        "operationId": "EmployeesController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmployeeListDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The user manages no company"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The employees of the company, by name",
+        "tags": [
+          "employees"
+        ]
+      },
+      "post": {
+        "operationId": "EmployeesController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateEmployeeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmployeeDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The user manages no company, or it has as many employees as it may have",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LimitReachedDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Add an employee",
+        "tags": [
+          "employees"
+        ]
+      }
+    },
+    "/api/company/employees/{id}": {
+      "patch": {
+        "operationId": "EmployeesController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateEmployeeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmployeeDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such employee"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Change the name or the email of an employee",
+        "tags": [
+          "employees"
+        ]
+      },
+      "delete": {
+        "description": "It cannot be undone. Links to the profiles close.",
+        "operationId": "EmployeesController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "404": {
+            "description": "No such employee"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete an employee with all their profiles",
+        "tags": [
+          "employees"
         ]
       }
     },
@@ -2329,6 +2494,11 @@
                 "$ref": "#/components/schemas/JsonResumeDto"
               }
             ]
+          },
+          "employeeId": {
+            "type": "string",
+            "nullable": true,
+            "description": "The employee of the company whose resume it is; null for nobody. Only for records of a company"
           }
         },
         "required": [
@@ -2355,6 +2525,9 @@
             "type": "string"
           },
           "organizationId": {
+            "type": "string"
+          },
+          "employeeId": {
             "type": "string"
           },
           "createdAt": {
@@ -2402,7 +2575,8 @@
               "aiActions",
               "aiAttempts",
               "prints",
-              "sharedPrints"
+              "sharedPrints",
+              "employees"
             ]
           },
           "limit": {
@@ -2421,6 +2595,21 @@
           "code",
           "metric",
           "limit"
+        ]
+      },
+      "ProfileEmployeeDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "fullName": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "fullName"
         ]
       },
       "SectionCountsDto": {
@@ -2496,6 +2685,16 @@
             "type": "string",
             "format": "date-time"
           },
+          "employee": {
+            "nullable": true,
+            "description": "Whose resume it is, in a company; null when nobody is chosen",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProfileEmployeeDto"
+              }
+            ]
+          },
           "name": {
             "type": "string",
             "nullable": true,
@@ -2541,6 +2740,7 @@
           "project",
           "createdAt",
           "updatedAt",
+          "employee",
           "name",
           "label",
           "imageUrl",
@@ -2597,6 +2797,11 @@
                 "$ref": "#/components/schemas/JsonResumeDto"
               }
             ]
+          },
+          "employeeId": {
+            "type": "string",
+            "nullable": true,
+            "description": "The employee of the company whose resume it is; null for nobody. Only for records of a company"
           },
           "updatedAt": {
             "type": "string",
@@ -3057,6 +3262,91 @@
         "required": [
           "name"
         ]
+      },
+      "EmployeeDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "profiles": {
+            "type": "number",
+            "description": "How many profiles the company has of them"
+          }
+        },
+        "required": [
+          "id",
+          "fullName",
+          "email",
+          "createdAt",
+          "profiles"
+        ]
+      },
+      "EmployeeListDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "description": "All employees by name: a plan keeps their number small",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EmployeeDto"
+            }
+          },
+          "limit": {
+            "type": "number",
+            "description": "How many employees the company may have"
+          }
+        },
+        "required": [
+          "items",
+          "limit"
+        ]
+      },
+      "CreateEmployeeDto": {
+        "type": "object",
+        "properties": {
+          "fullName": {
+            "type": "string",
+            "example": "Ada Lovelace",
+            "maxLength": 200
+          },
+          "email": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 254,
+            "description": "The work email; null for none"
+          }
+        },
+        "required": [
+          "fullName"
+        ]
+      },
+      "UpdateEmployeeDto": {
+        "type": "object",
+        "properties": {
+          "fullName": {
+            "type": "string",
+            "example": "Ada Lovelace",
+            "maxLength": 200
+          },
+          "email": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 254,
+            "description": "The work email; null for none"
+          }
+        }
       },
       "ResumeSettingsDto": {
         "type": "object",

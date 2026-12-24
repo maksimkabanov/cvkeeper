@@ -4,6 +4,7 @@ import {
   IsISO8601,
   IsNotEmpty,
   IsObject,
+  IsOptional,
   IsString,
   Matches,
   MaxLength,
@@ -14,6 +15,7 @@ import { JsonResumeDto } from './json-resume.dto';
 
 export const PROFILE_DATA_TITLE_MAX_LENGTH = 200;
 export const PROFILE_DATA_PROJECT_MAX_LENGTH = 200;
+export const ID_MAX_LENGTH = 100;
 
 export class CreateProfileDataDto {
   @ApiProperty({
@@ -47,6 +49,18 @@ export class CreateProfileDataDto {
   @ValidateNested()
   @Type(() => JsonResumeDto)
   content: JsonResumeDto;
+
+  @ApiPropertyOptional({
+    type: String,
+    nullable: true,
+    description:
+      'The employee of the company whose resume it is; null for nobody. Only for records of a company',
+  })
+  @IsOptional()
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(ID_MAX_LENGTH)
+  employeeId?: string | null;
 }
 
 export class UpdateProfileDataDto {
@@ -83,6 +97,18 @@ export class UpdateProfileDataDto {
   @ValidateNested()
   @Type(() => JsonResumeDto)
   content?: JsonResumeDto;
+
+  @ApiPropertyOptional({
+    type: String,
+    nullable: true,
+    description:
+      'The employee of the company whose resume it is; null for nobody. Only for records of a company',
+  })
+  @IsOptional()
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(ID_MAX_LENGTH)
+  employeeId?: string | null;
 
   @ApiPropertyOptional({
     type: 'string',

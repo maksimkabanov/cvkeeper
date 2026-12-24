@@ -99,12 +99,13 @@ export class UsersService {
         create: { id: userId, deletedAt },
         update: { deletedAt },
       });
-      await tx.resumeLink.deleteMany({ where: { createdById: userId } });
       const membership = await membershipOf(tx, userId);
+      // Before any row, as those who delete an employee with links do
+      if (membership) await lockCompany(tx, membership.organizationId);
+      await tx.resumeLink.deleteMany({ where: { createdById: userId } });
       await tx.organizationManager.deleteMany({ where: { userId } });
       if (membership?.role === 'OWNER') {
         const { organizationId } = membership;
-        await lockCompany(tx, organizationId);
         await tx.profileData.deleteMany({ where: { organizationId } });
         await tx.organization.deleteMany({ where: { id: organizationId } });
       }
