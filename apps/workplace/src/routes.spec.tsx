@@ -19,7 +19,14 @@ const render = (address: string, routes: ReactElement) =>
   );
 
 describe("WorkplaceRoutes", () => {
-  it.each(["/admin", "/admin/users", "/admin/plan-requests", "/admin/feedback", "/admin/steps"])(
+  it.each([
+    "/admin",
+    "/admin/users",
+    "/admin/plan-invitations",
+    "/admin/plan-requests",
+    "/admin/feedback",
+    "/admin/steps",
+  ])(
     "treats %s as an unknown address unless the user is an admin",
     (address) => {
       const unknown = render("/no-such-page", <WorkplaceRoutes isAdmin={false} />);
@@ -44,7 +51,7 @@ describe("AdminRoutes", () => {
 
   it("lists the pages at /admin", () => {
     const html = admin("/admin");
-    for (const path of ["users", "plan-requests", "feedback"]) {
+    for (const path of ["users", "plan-invitations", "plan-requests", "feedback"]) {
       expect(html).toContain(`href="/admin/${path}"`);
     }
   });
@@ -52,6 +59,7 @@ describe("AdminRoutes", () => {
   it.each([
     ["steps", adminTexts.admin.steps.title],
     ["users", adminTexts.admin.users.title],
+    ["plan-invitations", adminTexts.admin.invitations.title],
     ["plan-requests", adminTexts.admin.planRequests.title],
     ["feedback", adminTexts.admin.feedback.title],
   ])("opens /admin/%s with a way back", (path, title) => {

@@ -31,20 +31,19 @@ The steps of new users (admin pages) may change the order:
 | Many visitors, few accounts | Item 30 |
 | Accounts without a profile | The first minutes in the app: the empty list, the PDF import |
 | Profiles without a PDF | Printing and templates (items 22 and 3) |
-| Requests for a paid plan | Items 27, 2 and 12 |
+| Requests for a paid plan | Items 27 and 12 |
 | Nobody comes back in two weeks | Talk to those who tried, before building anything |
 
 ### Later: when people ask for it
 
 - [22. A print page of its own](roadmap/22-a-print-page-of-its-own.md)
 - [3. Template presets](roadmap/03-template-presets.md)
-- [2. Plans and limits](roadmap/02-plans-and-limits.md)
-- [12. Payments](roadmap/12-payments.md), after item 2. A lawyer reviews the privacy policy and the terms before anything is sold.
+- [12. Payments](roadmap/12-payments.md). A lawyer reviews the privacy policy and the terms before anything is sold.
 
 ### Companies: the first version
 
-Decided on 2026-12-24: companies start as soon as plans (item 2) are in `main`. The work goes there in small PRs and stays
-switched off in production until it is ready
+Decided on 2026-12-24: companies start right after plans, which are done. The work goes into `main` in small PRs and
+stays switched off in production until it is ready
 (see [Companies are built in `main`, behind a flag](#companies-are-built-in-main-behind-a-flag)).
 
 | Order | Item | What of it |
@@ -131,7 +130,7 @@ Not planned yet; each needs its own decision before it gets a number.
 ## Open questions
 
 - Payment provider (item 12).
-- Final plan limits (item 2): the table there is a starting point.
+- Prices and limits of the plans (item 12): the first ones are in use, to be tuned by what people do.
 - Tailorings per plan (item 27): 3 in 30 days on Free is a guess until the cost is measured.
 - How to read DOCX files (item 10): convert them to PDF, extract the text, or refuse them.
 - Whether people may try the editor without an account (item 30).

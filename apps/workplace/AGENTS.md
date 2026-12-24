@@ -73,6 +73,9 @@ holds only what is easy to break without noticing; how a feature works is in the
   hour) stay plain messages: no plan lifts them.
 - The account page (`AccountPlan`) shows the plan, its end and what is left, as `GET /api/plan` answers; the numbers of the
   limits come from there, never from the code. The window with the plans offers none the user already has (`hasPlan`).
+- An invitation to a plan (`pages/invitation.tsx`) opens at its own address also for a visitor, before the forms, which lead
+  back to it by `state.from`. It lists what the plan gives today (`INVITATION_FEATURES`), not what is promised for the day
+  it is sold.
 - What is left of `prints` is shown only when it runs low (`allowanceLevel`), so it does not put people off trying; of
   `parses`, which are few, always.
 

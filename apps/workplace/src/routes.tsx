@@ -1,6 +1,7 @@
 import { lazy, Suspense } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { Center, Loader } from "@mantine/core";
+import { INVITATION_ROUTE } from "./features/plans/model/invitation";
 import { loadPage } from "./features/lazy-pages/load-page";
 
 // Each page is a file of its own, so that the sign-in form does not wait for the editor
@@ -21,6 +22,9 @@ const TemplatesPage = lazy(() =>
 );
 const AccountPage = lazy(() =>
   loadPage(() => import("./pages/account").then((page) => ({ default: page.AccountPage }))),
+);
+const InvitationPage = lazy(() =>
+  loadPage(() => import("./pages/invitation").then((page) => ({ default: page.InvitationPage }))),
 );
 
 /** One chunk with all the admin pages, which only an admin downloads. */
@@ -43,6 +47,7 @@ export function WorkplaceRoutes({ isAdmin }: { isAdmin: boolean }) {
         <Route path="profiles/:id/tailor" element={<ProfileTailorPage />} />
         <Route path="templates" element={<TemplatesPage />} />
         <Route path="account" element={<AccountPage />} />
+        <Route path={INVITATION_ROUTE} element={<InvitationPage />} />
         {/* The app starts with the profiles */}
         <Route index element={<Navigate to="/profiles" replace />} />
         {/* Unknown paths lead there too. For an admin the chunk decides, so that no address of its pages is named here,

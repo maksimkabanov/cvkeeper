@@ -31,7 +31,7 @@ StoredFile: id, ownerId, kind (PRINT_PDF | PRINT_ZIP | UPLOAD_PENDING | FONT), n
 - Expiry: print results after 7 days; pending uploads are deleted right after parsing (success or failure) or after
   48 h if never parsed. A cleanup job removes expired files.
 - Only fonts are backed up; results and pending uploads can be recreated.
-- Storage counts against the plan's quota (item 2).
+- Storage counts against the plan's quota (100 MB on Free and 1 GB on Plus as a first draft).
 
 ## Tasks screen
 
