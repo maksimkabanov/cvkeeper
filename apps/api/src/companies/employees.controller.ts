@@ -78,6 +78,11 @@ export class EmployeesController {
   })
   @ApiResponse({ status: 204, description: 'Deleted' })
   @ApiResponse({ status: 404, description: 'No such employee' })
+  @ApiResponse({
+    status: 409,
+    description:
+      'The employee has an account (`EMPLOYEE_HAS_ACCOUNT`): the owner deletes both together',
+  })
   remove(
     @CurrentUserId() userId: string,
     @Param('id') id: string,

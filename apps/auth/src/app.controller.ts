@@ -10,12 +10,20 @@ import {
   Get,
 } from '@nestjs/common';
 import type express from 'express';
-import { ApiTags, ApiOperation, ApiResponse, ApiBody } from '@nestjs/swagger';
+import {
+  ApiBody,
+  ApiExtraModels,
+  ApiOperation,
+  ApiResponse,
+  ApiTags,
+  getSchemaPath,
+} from '@nestjs/swagger';
 import { AccountService } from './account/account.service';
 import { HoldErrors, HoldEveryAnswer } from './answer-time-floor';
 import { LimitReachedDto, ServiceLimitReachedDto } from './limit-reached';
 import { CaptchaService } from './captcha/captcha.service';
 import {
+  AccountDeactivatedDto,
   CaptchaConfigDto,
   CurrentAccountDto,
   ChangeEmailDto,
@@ -54,6 +62,7 @@ import { TokenService } from './tokens/token.service';
 import { type AuthSession, type CurrentAccount } from './types';
 
 @ApiTags('auth')
+@ApiExtraModels(EmailNotVerifiedDto, AccountDeactivatedDto)
 @Controller('api/auth')
 export class AuthController {
   constructor(
@@ -109,8 +118,13 @@ export class AuthController {
   @ApiResponse({
     status: 403,
     description:
-      'Email is not verified; a new verification code is sent (at most once a minute and ten times a day)',
-    type: EmailNotVerifiedDto,
+      'Email is not verified; a new verification code is sent (at most once a minute and ten times a day). Or the company of the account has deactivated it (`ACCOUNT_DEACTIVATED`)',
+    schema: {
+      oneOf: [
+        { $ref: getSchemaPath(EmailNotVerifiedDto) },
+        { $ref: getSchemaPath(AccountDeactivatedDto) },
+      ],
+    },
   })
   @ApiResponse({
     status: 503,
@@ -314,7 +328,11 @@ export class AuthController {
     description: 'Not an email, or already the email of the account',
   })
   @ApiResponse({ status: 401, description: 'Not signed in' })
-  @ApiResponse({ status: 403, description: 'Wrong current password' })
+  @ApiResponse({
+    status: 403,
+    description:
+      'Wrong current password, or a company chose the email (`COMPANY_ACCOUNT`)',
+  })
   @ApiResponse({ status: 409, description: 'Email already registered' })
   @ApiResponse({
     status: 429,
@@ -360,6 +378,10 @@ export class AuthController {
   })
   @ApiResponse({ status: 400, description: 'Invalid or expired code' })
   @ApiResponse({ status: 401, description: 'Not signed in' })
+  @ApiResponse({
+    status: 403,
+    description: 'A company chose the email (`COMPANY_ACCOUNT`)',
+  })
   @ApiResponse({ status: 409, description: 'Email already registered' })
   @ApiResponse({
     status: 429,
@@ -396,7 +418,11 @@ export class AuthController {
   })
   @ApiResponse({ status: 200, type: SuccessResponseDto })
   @ApiResponse({ status: 401, description: 'Not signed in' })
-  @ApiResponse({ status: 403, description: 'Wrong password' })
+  @ApiResponse({
+    status: 403,
+    description:
+      'Wrong password, or the account belongs to a company (`COMPANY_ACCOUNT`), which alone may delete it',
+  })
   async deleteAccount(
     @Res({ passthrough: true }) res: express.Response,
     @CurrentUserId() userId: string,

@@ -1,5 +1,7 @@
 import {
+  ConflictException,
   ForbiddenException,
+  HttpStatus,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -98,14 +100,24 @@ export class EmployeesService {
     return toDto(shown);
   }
 
-  /** Deletes the employee with all their profiles and the links to these. */
+  /**
+   * Deletes the employee with all their profiles and the links to these. One who
+   * has an account goes with it, which `auth` deletes.
+   */
   async remove(id: string, userId: string): Promise<void> {
     await this.prisma.$transaction(async (tx) => {
       const organizationId = await this.lockManaged(tx, userId);
       const { count } = await tx.employee.deleteMany({
-        where: { id, organizationId },
+        where: { id, organizationId, userId: null },
       });
-      if (count === 0) throw notFound(id);
+      if (count > 0) return;
+      const kept = await tx.employee.count({ where: { id, organizationId } });
+      if (kept === 0) throw notFound(id);
+      throw new ConflictException({
+        statusCode: HttpStatus.CONFLICT,
+        message: 'The employee has an account: the owner deletes both together',
+        code: 'EMPLOYEE_HAS_ACCOUNT',
+      });
     });
   }
 

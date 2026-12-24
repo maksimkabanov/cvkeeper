@@ -35,6 +35,15 @@ export class User {
   @ApiPropertyOptional({ type: Date })
   sharingBlockedAt?: Date;
 
+  @ApiPropertyOptional({ type: String })
+  companyId?: string;
+
+  @ApiPropertyOptional({ type: String })
+  employeeId?: string;
+
+  @ApiPropertyOptional({ type: Date })
+  deactivatedAt?: Date;
+
   @ApiProperty({ type: Date })
   createdAt: Date;
 

@@ -241,6 +241,14 @@ export class CurrentAccountDto extends OmitType(AccountDto, [
       'Only in the answer to an admin: shows the menu of the admin pages. Access is checked by each admin route.',
   })
   admin?: true;
+
+  @ApiPropertyOptional({
+    type: Boolean,
+    enum: [true],
+    description:
+      'Only for an account a company made for an employee: its email cannot be changed, and only the company deletes it.',
+  })
+  ofCompany?: true;
 }
 
 export class LoginResult {
@@ -284,6 +292,18 @@ export class CodeSentDto extends SuccessResponseDto {
       'The code went, or may still go, through our own mail server: tell the user to look in the spam folder',
   })
   checkSpam!: boolean;
+}
+
+/** Body of the 403 of `login` for an account its company has stopped. */
+export class AccountDeactivatedDto {
+  @ApiProperty({ example: 403 })
+  statusCode!: number;
+
+  @ApiProperty()
+  message!: string;
+
+  @ApiProperty({ enum: ['ACCOUNT_DEACTIVATED'] })
+  code!: 'ACCOUNT_DEACTIVATED';
 }
 
 /** Body of the 403 of `login` for an email that is not verified yet. */

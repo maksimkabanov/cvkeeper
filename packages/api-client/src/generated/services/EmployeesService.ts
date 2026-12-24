@@ -129,6 +129,7 @@ export class EmployeesService {
             },
             errors: {
                 404: `No such employee`,
+                409: `The employee has an account (\`EMPLOYEE_HAS_ACCOUNT\`): the owner deletes both together`,
             },
         });
     }

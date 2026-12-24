@@ -6,8 +6,11 @@ export type SafeUser = Pick<
   'id' | 'name' | 'email' | 'emailVerified' | 'createdAt' | 'updatedAt'
 >;
 
-/** The account of the session; `admin` is only in the answer to an admin. */
-export type CurrentAccount = SafeUser & { admin?: true };
+/**
+ * The account of the session; `admin` is only in the answer to an admin,
+ * `ofCompany` only to an employee whose company made the account.
+ */
+export type CurrentAccount = SafeUser & { admin?: true; ofCompany?: true };
 
 export type AuthTokens = {
   accessToken: string;

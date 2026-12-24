@@ -14,7 +14,7 @@ import { PrismaService } from '../prisma.service';
  * the transaction ends, so a deletion never misses a record that a parallel
  * request is about to create.
  */
-const lockUser = (tx: Prisma.TransactionClient, userId: string) =>
+export const lockUser = (tx: Prisma.TransactionClient, userId: string) =>
   tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${userId}, 0))`;
 
 @Injectable()
@@ -24,11 +24,13 @@ export class UsersService {
   /**
    * Call first in a transaction that creates a record of the user: takes the
    * user's lock and stores the user on first use. The still valid access
-   * token of a deleted user gets 401.
+   * token of a deleted or deactivated user gets 401. `evenStopped` is for what
+   * others do with the records of a deactivated one, which stay.
    */
   async lockActive(
     tx: Prisma.TransactionClient,
     userId: string,
+    { evenStopped = false } = {},
   ): Promise<void> {
     await lockUser(tx, userId);
     const user = await tx.user.upsert({
@@ -37,6 +39,9 @@ export class UsersService {
       update: {},
     });
     if (user.deletedAt) throw new UnauthorizedException('Account is deleted');
+    if (user.deactivatedAt && !evenStopped) {
+      throw new UnauthorizedException('Account is deactivated');
+    }
   }
 
   /** Refuses (403) an account an admin has stopped from sharing resumes. */
@@ -85,8 +90,9 @@ export class UsersService {
 
   /**
    * Deletes everything the user owns and marks the user deleted. The owner of a
-   * company takes it along with all its profiles; what a manager made for it
-   * stays with it, but for links, which show their maker's choice. The usage
+   * company takes it along with all its profiles and accounts. An employee goes
+   * with the profiles of them; what a manager made of others
+   * stays with the company, but for links, which show their maker's choice. The usage
    * counters stay: a new account of the same email goes on with them. Safe to
    * repeat: the auth service asks again until it gets an answer.
    */
@@ -100,12 +106,24 @@ export class UsersService {
         update: { deletedAt },
       });
       const membership = await membershipOf(tx, userId);
+      const owned =
+        membership?.role === 'OWNER' ? membership.organizationId : undefined;
+      // Each before the company, the order in which their own requests lock
+      if (owned) await this.lockColleagues(tx, owned, userId);
       // Before any row, as those who delete an employee with links do
       if (membership) await lockCompany(tx, membership.organizationId);
       await tx.resumeLink.deleteMany({ where: { createdById: userId } });
       await tx.organizationManager.deleteMany({ where: { userId } });
-      if (membership?.role === 'OWNER') {
-        const { organizationId } = membership;
+      // With the profiles of them and the links to these
+      await tx.employee.deleteMany({ where: { userId } });
+      if (owned) {
+        const organizationId = owned;
+        // `auth` orders the deletion of each account too, but an access token
+        // must not turn one into that of an individual until then
+        await tx.user.updateMany({
+          where: { organizationId, deletedAt: null },
+          data: { deletedAt },
+        });
         await tx.profileData.deleteMany({ where: { organizationId } });
         await tx.organization.deleteMany({ where: { id: organizationId } });
       }
@@ -115,5 +133,18 @@ export class UsersService {
       await tx.job.deleteMany({ where: { createdById: userId } });
       await tx.userPreferences.deleteMany({ where: { userId } });
     });
+  }
+
+  /** Locks every other user of the company, always in the same order. */
+  private async lockColleagues(
+    tx: Prisma.TransactionClient,
+    organizationId: string,
+    ownerId: string,
+  ): Promise<void> {
+    await tx.$executeRaw`
+      SELECT pg_advisory_xact_lock(hashtextextended(id, 0)) FROM (
+        SELECT id FROM "User"
+        WHERE "organizationId" = ${organizationId} AND id <> ${ownerId}
+        ORDER BY id OFFSET 0) AS colleagues`;
   }
 }

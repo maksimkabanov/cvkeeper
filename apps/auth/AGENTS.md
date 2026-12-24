@@ -29,7 +29,7 @@ per concern, in a folder of its own. Limits and lifetimes are constants next to 
   a check before the transaction misses a parallel change. After a change pass `createSession` the row it returned.
   Tested in `test/session-end.e2e-spec.ts`.
 - A token for one purpose between services carries an `aud` claim (`ACCOUNT_DELETION_AUDIENCE`, `LIMITS_RESET_AUDIENCE`,
-  `SHARING_BLOCK_AUDIENCE`, `ACCOUNT_PLANS_AUDIENCE`, `PRODUCT_STEPS_AUDIENCE` in `@repo/common-auth`); access tokens have none, and `CommonJwtStrategy` rejects a token that
+  `SHARING_BLOCK_AUDIENCE`, `ACCOUNT_PLANS_AUDIENCE`, `PRODUCT_STEPS_AUDIENCE`, `COMPANY_ACCOUNT_AUDIENCE` in `@repo/common-auth`); access tokens have none, and `CommonJwtStrategy` rejects a token that
   has one.
 - "Remember me" is stored with the refresh token and carried over whenever a session is renewed.
 
@@ -52,6 +52,17 @@ per concern, in a folder of its own. Limits and lifetimes are constants next to 
   codes, counters in `api`) is kept, not deleted, so deleting an account does not start the limits anew.
 - A new account of an email whose account was deleted inherits its `limitsId`, which goes into the access token. Count
   a new per-user limit by `limitsId`, not by `id`.
+
+## Accounts of companies
+
+- `src/company`: an account a company made for an employee has `User.companyId` and `employeeId`. The owner of a company has
+  neither: `Company.ownerId` names them. What else a company is, and who manages it, only `api` knows.
+- The company chose the email and alone deletes the account: a new way to change an email or to delete an account calls
+  `assertOwnAccount` (403 `COMPANY_ACCOUNT`).
+- A deactivated account keeps everything but its sessions. `login` tells it after the password (403 `ACCOUNT_DEACTIVATED`), and
+  a new way to start or renew a session calls `assertNotDeactivated`. `api` is told first, as it stops the access tokens too.
+- The account of an owner takes the other accounts of the company along, in one transaction with an order for each. Whoever adds
+  an account to a company locks the owner and then the company first (`lockCompanyOf`), or it may be left behind.
 
 ## Deleting an account
 

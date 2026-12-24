@@ -31,8 +31,12 @@ model User {
   sharingBlockedAt DateTime?
   /// The company the account belongs to, for good; empty for an individual.
   organizationId   String?
+  /// When the company stopped the account. `auth` lets nobody sign in to it, and
+  /// this ends what an access token would still allow.
+  deactivatedAt    DateTime?
 
   organization Organization?        @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+  employee     Employee?
   manager      OrganizationManager?
   profileData  ProfileData[]
   jobs         Job[]
@@ -84,16 +88,19 @@ model ClientName {
   @@id([organizationId, key])
 }
 
-/// A person a company keeps profiles of. They need no account here.
+/// A person a company keeps profiles of.
 model Employee {
   id             String   @id @default(cuid())
   organizationId String
   fullName       String
   /// The work email; empty when not given.
   email          String?
+  /// The account the company made for them; empty while there is none.
+  userId         String?  @unique
   createdAt      DateTime @default(now())
 
   organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user         User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
   profileData  ProfileData[]
 
   @@index([organizationId])

@@ -1,6 +1,8 @@
 import { Module } from '@nestjs/common';
 import { UsersModule } from '../users/users.module';
 import { EntitlementsModule } from '../entitlements/entitlements.module';
+import { CompanyAccountsController } from './company-accounts.controller';
+import { CompanyAccountsService } from './company-accounts.service';
 import { CompaniesController } from './companies.controller';
 import { CompaniesService } from './companies.service';
 import { EmployeesController } from './employees.controller';
@@ -8,7 +10,11 @@ import { EmployeesService } from './employees.service';
 
 @Module({
   imports: [UsersModule, EntitlementsModule],
-  controllers: [CompaniesController, EmployeesController],
-  providers: [CompaniesService, EmployeesService],
+  controllers: [
+    CompaniesController,
+    EmployeesController,
+    CompanyAccountsController,
+  ],
+  providers: [CompaniesService, EmployeesService, CompanyAccountsService],
 })
 export class CompaniesModule {}

@@ -5,6 +5,10 @@ import {
 } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 
+import {
+  assertNotDeactivated,
+  assertOwnAccount,
+} from '../company/company-account';
 import { EmailCodePurpose } from '../email-codes/email-code.service';
 import { hashEmail } from '../email-hash';
 import { Prisma } from '../generated/client';
@@ -17,8 +21,12 @@ import {
   findActiveUser,
   limitsIdOf,
   lockActiveUser,
+  lockCompanyOf,
 } from '../users';
 import { AccountDeliveryService } from './account-delivery.service';
+
+/** Of the transaction, as the owner of a company takes all its accounts along. */
+const DELETION_TIMEOUT_MS = 30 * 1000;
 
 @Injectable()
 export class AccountService {
@@ -36,14 +44,66 @@ export class AccountService {
    * (`SignInService.register`). The codes and the emptied feedback stay until
    * the cleanup, as the daily limits count them. A note to delete the user's data in the api is
    * left in the same transaction: the two databases share none, so the api is
-   * asked afterwards, until it confirms.
+   * asked afterwards, until it confirms. The owner of a company takes the accounts
+   * of its employees along.
    */
   async deleteAccount(userId: string, password: string): Promise<void> {
     const user = await this.confirmPassword(userId, password);
-    const now = new Date();
+    assertOwnAccount(user);
 
+    const deleted = await this.prisma.$transaction(
+      async (tx) => {
+        const owner = await this.lockChecked(tx, user);
+        const accounts = [...(await this.lockAccountsOf(tx, owner.id)), owner];
+        await this.erase(tx, accounts);
+        await tx.company.deleteMany({ where: { ownerId: owner.id } });
+        return accounts;
+      },
+      { timeout: DELETION_TIMEOUT_MS },
+    );
+
+    // Not awaited: the accounts are gone whether or not the api answers now
+    void this.deliverAll(deleted);
+  }
+
+  /**
+   * Deletes an account of a company for its owner. Waits for the api, if it
+   * answers, so that the list of employees shows it.
+   */
+  async deleteCompanyAccount(userId: string): Promise<void> {
     await this.prisma.$transaction(async (tx) => {
-      const { email, limitsId, id } = await this.lockChecked(tx, user);
+      const user = await lockActiveUser(tx, userId);
+      // Deleted by a parallel request, which has left the order
+      if (user) await this.erase(tx, [user]);
+    });
+    await this.delivery.deliver(userId);
+  }
+
+  /** The accounts that go with their company when its owner's does. */
+  private async lockAccountsOf(
+    tx: Prisma.TransactionClient,
+    ownerId: string,
+  ): Promise<ActiveUser[]> {
+    // Whoever adds an account to the company locks this row too
+    const company = await lockCompanyOf(tx, ownerId);
+    if (!company) return [];
+    await tx.$queryRaw`SELECT "id" FROM "User" WHERE "companyId" = ${company.id} ORDER BY "id" FOR UPDATE`;
+    const accounts = await tx.user.findMany({
+      where: { companyId: company.id, deletedAt: null },
+    });
+    return accounts.map(asActive);
+  }
+
+  /**
+   * What `deleteAccount` does with each account, once its row is locked. A
+   * company may have hundreds, so only the row itself takes a query of its own.
+   */
+  private async erase(
+    tx: Prisma.TransactionClient,
+    users: ActiveUser[],
+  ): Promise<void> {
+    const now = new Date();
+    for (const { id, email, limitsId } of users) {
       await tx.user.update({
         where: { id },
         data: {
@@ -53,28 +113,35 @@ export class AccountService {
           passwordHash: null,
           emailHash: hashEmail(email),
           limitsId: limitsIdOf({ id, limitsId }),
+          companyId: null,
+          employeeId: null,
         },
       });
-      await tx.accountDeletion.create({ data: { userId } });
-      await tx.refreshToken.deleteMany({ where: { userId } });
-      await tx.planRequest.deleteMany({ where: { userId } });
-      await tx.feedback.updateMany({
-        where: { userId },
-        data: { text: null, page: '', browser: '', viewport: '' },
-      });
-      await tx.emailCode.updateMany({
-        where: { userId, consumedAt: null },
-        data: { consumedAt: now },
-      });
-      // The address an email change was asked for
-      await tx.emailCode.updateMany({
-        where: { userId, newEmail: { not: null } },
-        data: { newEmail: null },
-      });
+    }
+    const ids = users.map(({ id }) => id);
+    const userId = { in: ids };
+    await tx.accountDeletion.createMany({
+      data: ids.map((id) => ({ userId: id })),
     });
+    await tx.refreshToken.deleteMany({ where: { userId } });
+    await tx.planRequest.deleteMany({ where: { userId } });
+    await tx.feedback.updateMany({
+      where: { userId },
+      data: { text: null, page: '', browser: '', viewport: '' },
+    });
+    await tx.emailCode.updateMany({
+      where: { userId, consumedAt: null },
+      data: { consumedAt: now },
+    });
+    // The address an email change was asked for
+    await tx.emailCode.updateMany({
+      where: { userId, newEmail: { not: null } },
+      data: { newEmail: null },
+    });
+  }
 
-    // Not awaited: the account is gone whether or not the api answers now
-    void this.delivery.deliver(userId);
+  private async deliverAll(users: ActiveUser[]): Promise<void> {
+    for (const { id } of users) await this.delivery.deliver(id);
   }
 
   /**
@@ -132,6 +199,7 @@ export class AccountService {
       // The access token outlived an account deleted on another device
       throw new UnauthorizedException('User not found');
     }
+    assertNotDeactivated(user);
     // 403, not 401: a client takes 401 for an expired access token
     if (
       !user.passwordHash ||

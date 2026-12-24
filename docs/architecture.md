@@ -45,6 +45,10 @@ An access token cannot be taken back and stays valid for up to 15 minutes after 
 It cannot store anything: `api` checks the mark in the same transaction that would write, and answers 401. A request that
 starts at the same moment as the deletion waits for it, so it is either deleted with the rest or refused.
 
+**`auth` makes the accounts of employees, `api` keeps the companies.** So `auth` tells `api` whose account is new or stopped, with a
+token for this purpose, and waits for the answer: the account works only once `api` knows its company, and never as one of an
+individual. When `api` does not confirm, the person sees an error and tries again.
+
 **An admin resets the limits of a user through `auth`.** Only `auth` knows who is an admin, and only `api` counts prints and
 read files. So `auth` checks the role and sends `api` an order the same way as a deletion, with a token for this purpose. It is
 not repeated: if `api` does not confirm, the admin sees an error and tries again.

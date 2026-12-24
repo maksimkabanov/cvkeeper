@@ -7,6 +7,8 @@ import { AdminGuard } from './admin/admin.guard';
 import { AdminService } from './admin/admin.service';
 import { StepsService } from './admin/steps/steps.service';
 import { AuthController } from './app.controller';
+import { CompanyAccountsController } from './company/company-accounts.controller';
+import { CompanyAccountsService } from './company/company-accounts.service';
 import { CaptchaService } from './captcha/captcha.service';
 import { CleanupService } from './cleanup/cleanup.service';
 import { FeedbackService } from './feedback/feedback.service';
@@ -35,11 +37,13 @@ import { TokenService } from './tokens/token.service';
     AuthController,
     AdminController,
     PlanInvitationsController,
+    CompanyAccountsController,
     HealthController,
   ],
   providers: [
     AccountService,
     AccountDeliveryService,
+    CompanyAccountsService,
     AdminGuard,
     AdminService,
     StepsService,
