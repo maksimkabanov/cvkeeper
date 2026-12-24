@@ -5,14 +5,15 @@ import { Link2, Plus } from "lucide-react";
 import { ResumeLinksService } from "@repo/api-client";
 import { useProfileT } from "../../profile-data/i18n";
 import { useTemplateChoice } from "../../resumes/components/use-template-choice";
-import { shareProblemOf, type LinkOptions, type ResumeLink } from "../api";
+import { shareProblemOf, type LinkOptions, type Look, type ResumeLink } from "../api";
+import { ChangeLookButton } from "./change-look-button";
 import { LinkCard } from "./link-card";
 import { LinkOptionsFields } from "./link-options";
 
 /** As the api has it for a link made without them. */
 const NEW_LINK: LinkOptions = { access: "ANYONE", hidden: ["phone", "references"] };
 
-/** The links of one profile and the form of a new one. It looks as the user printed last. */
+/** The links of one profile and the form of a new one. It looks as the user printed last, unless they choose otherwise. */
 export function ShareLinks({
   profileId,
   unsaved = false,
@@ -32,6 +33,8 @@ export function ShareLinks({
   const { tr, locale } = useProfileT();
   const { chosen, failed, retry } = useTemplateChoice();
   const [options, setOptions] = useState(NEW_LINK);
+  const [picked, setPicked] = useState<Look>();
+  const look = picked ?? chosen?.request;
   const [adding, setAdding] = useState(false);
   const [creating, setCreating] = useState(false);
   const [limit, setLimit] = useState<number>();
@@ -40,18 +43,19 @@ export function ShareLinks({
     chosen?.templates.find(({ id }) => id === templateId)?.locales[locale].name ?? templateId;
 
   const create = async () => {
-    if (!chosen) return;
+    if (!look) return;
     setCreating(true);
     setLimit(undefined);
     try {
       const link = await ResumeLinksService.resumeLinksControllerCreate({
         profileDataId: profileId,
-        ...chosen.request,
+        ...look,
         ...options,
       });
       onChange((items) => [link, ...items]);
       setAdding(false);
       setOptions(NEW_LINK);
+      setPicked(undefined);
     } catch (error) {
       const problem = shareProblemOf(error);
       if (problem === "blocked") onStale();
@@ -77,7 +81,6 @@ export function ShareLinks({
           key={link.id}
           link={link}
           templateName={nameOf(link.templateId)}
-          look={chosen?.request}
           onChange={(changed) =>
             onChange((items) => items.map((item) => (item.id === changed.id ? changed : item)))
           }
@@ -109,17 +112,26 @@ export function ShareLinks({
               disabled={creating}
               onChange={(change) => setOptions((current) => ({ ...current, ...change }))}
             />
-            {chosen && (
-              <Text size="sm" c="dimmed">
-                {tr("share.look", { template: nameOf(chosen.template.id) })}
-              </Text>
+            {look && (
+              <Group gap="xs">
+                <Text size="sm" c="dimmed">
+                  {tr("share.template", { template: nameOf(look.templateId) })}
+                </Text>
+                <ChangeLookButton
+                  profileId={profileId}
+                  hidden={options.hidden}
+                  look={look}
+                  disabled={creating}
+                  onApply={setPicked}
+                />
+              </Group>
             )}
             {limit !== undefined && <Alert color="yellow">{tr("share.limit", { limit })}</Alert>}
             <Group>
               <Button
                 leftSection={<Link2 size={16} />}
                 loading={creating}
-                disabled={!chosen}
+                disabled={!look}
                 onClick={() => void create()}
               >
                 {tr("share.create")}
