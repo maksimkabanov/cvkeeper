@@ -7766,12 +7766,43 @@
                           "createdAt": {
                             "format": "date-time",
                             "type": "string"
+                          },
+                          "plans": {
+                            "description": "The plans it has now, the best first: that one counts, the next takes over when it ends. Empty: Free.",
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "plan": {
+                                  "allOf": [
+                                    {
+                                      "type": "string",
+                                      "enum": [
+                                        "PLUS",
+                                        "AI"
+                                      ]
+                                    }
+                                  ]
+                                },
+                                "endsAt": {
+                                  "type": "string",
+                                  "format": "date-time",
+                                  "nullable": true,
+                                  "description": "null when it has no end"
+                                }
+                              },
+                              "required": [
+                                "plan",
+                                "endsAt"
+                              ]
+                            }
                           }
                         },
                         "required": [
                           "id",
                           "name",
-                          "createdAt"
+                          "createdAt",
+                          "plans"
                         ]
                       }
                     },
@@ -7890,6 +7921,155 @@
           }
         },
         "summary": "Allow an account to share resumes again",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/auth/admin/users/{id}/plan": {
+      "put": {
+        "description": "In place of any plan it had. Nothing is charged at its end.",
+        "operationId": "AdminController_givePlan",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "plan": {
+                    "allOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "PLUS",
+                          "AI"
+                        ]
+                      }
+                    ]
+                  },
+                  "duration": {
+                    "description": "From now on; without it the plan has no end",
+                    "allOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "count": {
+                            "type": "number",
+                            "minimum": 1,
+                            "maximum": 365
+                          },
+                          "unit": {
+                            "allOf": [
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "DAY",
+                                  "MONTH"
+                                ]
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "count",
+                          "unit"
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "plan"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "plan": {
+                        "allOf": [
+                          {
+                            "type": "string",
+                            "enum": [
+                              "PLUS",
+                              "AI"
+                            ]
+                          }
+                        ]
+                      },
+                      "endsAt": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true,
+                        "description": "null when it has no end"
+                      }
+                    },
+                    "required": [
+                      "plan",
+                      "endsAt"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The account is not an admin"
+          },
+          "404": {
+            "description": "No such account"
+          }
+        },
+        "summary": "Give an account a plan, free of charge",
+        "tags": [
+          "admin"
+        ]
+      },
+      "delete": {
+        "description": "It has Free then. Nothing is deleted: what is above the limits stays.",
+        "operationId": "AdminController_takePlanAway",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Taken away"
+          },
+          "403": {
+            "description": "The account is not an admin"
+          },
+          "404": {
+            "description": "No such account"
+          }
+        },
+        "summary": "Take the plan of an account away",
         "tags": [
           "admin"
         ]

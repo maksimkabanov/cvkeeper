@@ -73,6 +73,7 @@ describe('GET /api/auth/admin/users', () => {
       'emailVerified',
       'id',
       'name',
+      'plans',
       'sharingBlockedAt',
     ]);
   });

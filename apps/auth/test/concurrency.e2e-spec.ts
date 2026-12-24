@@ -1,5 +1,6 @@
 import type { Response } from 'supertest';
 
+import { AccountPlansService } from '../src/plans/account-plans.service';
 import { PrismaService } from '../src/prisma.service';
 import { cookiesOf, PASSWORD, useAuthApp, wrong } from './auth-app';
 
@@ -32,12 +33,15 @@ describe('auth at the same moment (e2e)', () => {
     await prisma.refreshToken.deleteMany({ where: { userId } });
     await prisma.emailCode.deleteMany({ where: { userId } });
     await prisma.planRequest.deleteMany({ where: { userId } });
+    const limitsId = userId;
+    await prisma.accountPlan.deleteMany({ where: { limitsId } });
+    await prisma.accountPlansOrder.deleteMany({ where: { limitsId } });
     await prisma.accountDeletion.deleteMany({ where: { userId } });
     await prisma.user.deleteMany({ where: { id: userId } });
     fetchMock.mockRestore();
   });
 
-  const { post, codeFor, mailTo } = useAuthApp({
+  const { app, post, codeFor, mailTo } = useAuthApp({
     override: (builder) =>
       builder.overrideProvider(PrismaService).useValue(prisma),
   });
@@ -153,6 +157,25 @@ describe('auth at the same moment (e2e)', () => {
     await expect(prisma.planRequest.count({ where: { userId } })).resolves.toBe(
       1,
     );
+  });
+
+  it('leaves an account with one of the plans given at once', async () => {
+    const email = newEmail();
+    await signUp(email);
+    const { id } = await prisma.user.findUniqueOrThrow({ where: { email } });
+    const plans = app().get(AccountPlansService);
+
+    await Promise.all(
+      Array.from({ length: AT_ONCE }, (_, index) =>
+        plans.give(id, { plan: index % 2 ? 'AI' : 'PLUS' }),
+      ),
+    );
+
+    const where = { limitsId: id };
+    await expect(prisma.accountPlan.count({ where })).resolves.toBe(1);
+    await expect(
+      prisma.accountPlansOrder.findUnique({ where }),
+    ).resolves.toMatchObject({ version: AT_ONCE, confirmed: true });
   });
 
   it('deletes an account once, and lets its email sign up again', async () => {

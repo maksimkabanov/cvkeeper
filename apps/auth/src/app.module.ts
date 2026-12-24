@@ -19,7 +19,9 @@ import { EmailCodeService } from './email-codes/email-code.service';
 import { CodeMailService } from './mail/code-mail.service';
 import { MailService } from './mail/mail.service';
 import { PasswordResetService } from './password-reset/password-reset.service';
+import { AccountPlansService } from './plans/account-plans.service';
 import { PlanRequestsService } from './plans/plan-requests.service';
+import { PlansDeliveryService } from './plans/plans-delivery.service';
 import { RateLimitModule } from './rate-limits';
 import { SignInService } from './sign-in/sign-in.service';
 import { TokenService } from './tokens/token.service';
@@ -33,6 +35,8 @@ import { TokenService } from './tokens/token.service';
     AdminGuard,
     AdminService,
     InternalApiService,
+    AccountPlansService,
+    PlansDeliveryService,
     PlanRequestsService,
     FeedbackService,
     CaptchaService,

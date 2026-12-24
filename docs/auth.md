@@ -30,6 +30,9 @@ The rules behind [`apps/auth`](../apps/auth/README.md), one by one.
   HMAC of the email for 30 days: an account made again with that email gets a new id and none of the old data, but its
   token carries the first account's id as `limitsId`, so the limits it already used do not start anew. The HMAC key is
   derived from `JWT_REFRESH_SECRET`; a new secret only makes deleted accounts unrecognizable.
+- **Plans given by an admin.** An admin can give an account Plus or Plus with AI for free, until a date or without an end.
+  `auth` keeps who has what and tells `api`, which applies the limits. A plan belongs to the `limitsId`, so a new account
+  of the same email still has it.
 - **Requests for paid plans.** No plan is on sale yet; a user may ask for one, from the window that opens at a limit or from
   the account page. The request keeps the price that was shown and what led to it, so demand is known before payments are
   built. It lives here and not in `api`, because only `auth` knows whom to write to. It changes no limit.

@@ -21,6 +21,8 @@ import {
   MarkFeedbackDto,
 } from '../feedback/feedback.dto';
 import { FeedbackService } from '../feedback/feedback.service';
+import { AccountPlanDto, GivePlanDto } from '../plans/account-plans.dto';
+import { AccountPlansService } from '../plans/account-plans.service';
 import { PlanRequestsPageDto } from '../plans/plan-requests.dto';
 import { PlanRequestsService } from '../plans/plan-requests.service';
 import { AdminPageQueryDto, UsersPageDto, UsersQueryDto } from './admin.dto';
@@ -37,6 +39,7 @@ import { AdminService } from './admin.service';
 export class AdminController {
   constructor(
     private readonly admin: AdminService,
+    private readonly plans: AccountPlansService,
     private readonly planRequests: PlanRequestsService,
     private readonly feedback: FeedbackService,
   ) {}
@@ -89,6 +92,36 @@ export class AdminController {
   @ApiResponse({ status: 404, description: 'No such account' })
   allowSharing(@Param('id') id: string): Promise<void> {
     return this.admin.setSharingBlocked(id, false);
+  }
+
+  @Put('users/:id/plan')
+  @ApiBody({ type: GivePlanDto })
+  @ApiOperation({
+    summary: 'Give an account a plan, free of charge',
+    description: 'In place of any plan it had. Nothing is charged at its end.',
+  })
+  @ApiResponse({ status: 200, type: [AccountPlanDto] })
+  @ApiResponse({ status: 403, description: 'The account is not an admin' })
+  @ApiResponse({ status: 404, description: 'No such account' })
+  givePlan(
+    @Param('id') id: string,
+    @Body() dto: GivePlanDto,
+  ): Promise<AccountPlanDto[]> {
+    return this.plans.give(id, dto);
+  }
+
+  @Delete('users/:id/plan')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({
+    summary: 'Take the plan of an account away',
+    description:
+      'It has Free then. Nothing is deleted: what is above the limits stays.',
+  })
+  @ApiResponse({ status: 204, description: 'Taken away' })
+  @ApiResponse({ status: 403, description: 'The account is not an admin' })
+  @ApiResponse({ status: 404, description: 'No such account' })
+  takePlanAway(@Param('id') id: string): Promise<void> {
+    return this.plans.takeAway(id);
   }
 
   @Get('plan-requests')

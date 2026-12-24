@@ -26,6 +26,16 @@ export class AdminService {
             emailVerified?: string;
             sharingBlockedAt?: string;
             createdAt: string;
+            /**
+             * The plans it has now, the best first: that one counts, the next takes over when it ends. Empty: Free.
+             */
+            plans: Array<{
+                plan: 'PLUS' | 'AI';
+                /**
+                 * null when it has no end
+                 */
+                endsAt: string | null;
+            }>;
         }>;
         /**
          * Pass as `cursor` for the next page; null on the last one
@@ -106,6 +116,69 @@ export class AdminService {
         return __request(OpenAPI, {
             method: 'DELETE',
             url: '/api/auth/admin/users/{id}/sharing-block',
+            path: {
+                'id': id,
+            },
+            errors: {
+                403: `The account is not an admin`,
+                404: `No such account`,
+            },
+        });
+    }
+    /**
+     * Give an account a plan, free of charge
+     * In place of any plan it had. Nothing is charged at its end.
+     * @param id
+     * @param requestBody
+     * @returns any
+     * @throws ApiError
+     */
+    public static adminControllerGivePlan(
+        id: string,
+        requestBody: {
+            plan: 'PLUS' | 'AI';
+            /**
+             * From now on; without it the plan has no end
+             */
+            duration?: {
+                count: number;
+                unit: 'DAY' | 'MONTH';
+            };
+        },
+    ): CancelablePromise<Array<{
+        plan: 'PLUS' | 'AI';
+        /**
+         * null when it has no end
+         */
+        endsAt: string | null;
+    }>> {
+        return __request(OpenAPI, {
+            method: 'PUT',
+            url: '/api/auth/admin/users/{id}/plan',
+            path: {
+                'id': id,
+            },
+            body: requestBody,
+            mediaType: 'application/json',
+            errors: {
+                403: `The account is not an admin`,
+                404: `No such account`,
+            },
+        });
+    }
+    /**
+     * Take the plan of an account away
+     * It has Free then. Nothing is deleted: what is above the limits stays.
+     * @param id
+     * @returns void
+     * @throws ApiError
+     */
+    public static adminControllerTakePlanAway(
+        id: string,
+    ): CancelablePromise<void> {
+        return __request(OpenAPI, {
+            method: 'DELETE',
+            url: '/api/auth/admin/users/{id}/plan',
             path: {
                 'id': id,
             },

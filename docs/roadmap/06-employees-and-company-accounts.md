@@ -60,8 +60,8 @@ auth User:   + deactivatedAt?
 - **Notifications** start in-app (bell with a list). Email comes later: mail is in `auth` today and would move to a
   shared module.
 
-- **Plans of companies** are sized by the number of employees and written down already, with limits in `COMPANY_PLANS` of
-  `api`: up to 25 employees €29 a month, up to 100 €89, up to 300 €219, without VAT. Limits
+- **Plans of companies** are sized by the number of employees and written down already, limits in `COMPANY_PLANS` of `api`,
+  prices in `COMPANY_PLANS` of `auth`: up to 25 employees €29 a month, up to 100 €89, up to 300 €219, without VAT. Limits
   are of the whole company, about six profiles for an employee. They are estimates: check them with the first companies.
   This item gives them to a company (`AccountPlans` is by `limitsId`, which for these accounts becomes the company's id)
   and shows them.

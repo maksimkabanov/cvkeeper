@@ -33,9 +33,12 @@ export class InternalApiService {
     return this.order('DELETE', path, about);
   }
 
-  /** Has the api set what the route holds of `subject`, see `order`. */
-  put(path: string, about: Order): Promise<void> {
-    return this.order('PUT', path, about);
+  /**
+   * Has the api set what the route holds of `subject`, see `order`. What to
+   * set, if there is more to say, goes into the token as `claims`.
+   */
+  put(path: string, about: Order, claims?: object): Promise<void> {
+    return this.order('PUT', path, about, claims);
   }
 
   /**
@@ -46,17 +49,15 @@ export class InternalApiService {
     method: 'PUT' | 'DELETE',
     path: string,
     { subject, audience }: Order,
+    claims: object = {},
   ): Promise<void> {
-    const token = await this.jwtService.signAsync(
-      {},
-      {
-        privateKey: getJwtPrivateKey(),
-        algorithm: JWT_ALGORITHM,
-        subject,
-        audience,
-        expiresIn: TOKEN_TTL_SECONDS,
-      },
-    );
+    const token = await this.jwtService.signAsync(claims, {
+      privateKey: getJwtPrivateKey(),
+      algorithm: JWT_ALGORITHM,
+      subject,
+      audience,
+      expiresIn: TOKEN_TTL_SECONDS,
+    });
     const response = await fetch(`${this.apiUrl}${path}`, {
       method,
       headers: { Authorization: `Bearer ${token}` },

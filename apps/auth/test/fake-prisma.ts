@@ -246,6 +246,14 @@ export function createFakePrisma() {
       }),
       ['userId', 'plan'],
     ),
+    accountPlan: table(
+      (data) => ({ id: id('plan'), endsAt: null, ...data }),
+      ['limitsId', 'plan'],
+    ),
+    accountPlansOrder: table(
+      (data) => ({ id: id('order'), version: 0, confirmed: false, ...data }),
+      ['limitsId'],
+    ),
     feedback: table((data) => ({
       id: id('feedback'),
       createdAt: now(),
