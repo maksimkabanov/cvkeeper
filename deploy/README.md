@@ -10,15 +10,18 @@ Nothing on the server listens to the internet: a Cloudflare Tunnel connects out 
 2. CI (`.github/workflows/ci.yml`) builds and tests it, then the `images` job builds amd64 images of `auth`, `api`,
    `renderer`, `web`, `workplace`, `gateway` and `offsite` and pushes them to GHCR as
    `ghcr.io/maksimkabanov/cvkeeper-<app>:main` and `:sha-<commit>`.
-3. The `deployer` container on the server checks every minute: once GHCR has the `sha-<commit>` images of the
-   latest `origin/main`, it resets its checkout to that commit, pulls those images and updates every service whose
+3. [Staging](#staging) follows `main` by itself: a merge is there within some minutes after CI turns green.
+4. A [release](#releases), started by hand, moves the branch `production` to a commit of `main` that was looked at on staging.
+5. The `deployer` container on the server checks every minute: once GHCR has the `sha-<commit>` images of the
+   latest commit of the branch its stack follows, it resets its checkout to that commit, pulls those images and updates every service whose
    image or configuration changed, one at a time, without downtime (below). `auth` and `api` apply their Prisma
    migrations on start.
 
-So a merge goes live within a minute or two after CI turns green. `docker compose logs -f deployer` shows each
-deploy, and so does GitHub once it is [set up](#deploy-status). Until then the server keeps the previous commit, compose file included: the compose file and the images
+So people get a change only with a release, and production runs the very images that ran on staging. `docker compose logs -f deployer` shows each
+deploy, and so does GitHub once it is [set up](#deploy-status). Until the images are there, a stack keeps its previous commit, compose file included: the compose file and the images
 always come from the same commit, so a new healthcheck or variable never meets an image that predates it. If the
-`images` job of a commit fails, the server stays on the previous commit until a later one has its images.
+`images` job of a commit fails, staging stays on the previous commit until a later one has its images, and the commit
+cannot be released.
 
 ### Deploys without downtime
 
@@ -44,8 +47,8 @@ gateway does the same with every other error, such as the 404 of an icon asked f
 Two rules follow from it:
 
 - **Migrations must be backward compatible.** For a few seconds the old and the new `api` (or `auth`) run against the
-  migrated database together. Add first (a nullable column, a new table), remove in a later release once no running
-  code uses it.
+  migrated database together. Add first (a nullable column, a new table), remove once the code that does not use it
+  **runs in production**: a merge is not enough, as one release may bring many merges at once.
 - **`cloudflared` is pinned** to a version: a new image restarts the connector, so update its tag on purpose.
 
 Measured on a copy of the stack under constant load through the gateway: the rolling update of all seven app services
@@ -62,7 +65,7 @@ refused connections).
 | `mail`        | Our own outgoing mail server (Postfix), see [Mail](#mail)                      |
 | `auth`, `api`, `renderer`, `web`, `workplace`, `docs`, `gateway` | The app, as in `docker-compose.prod.yml` |
 | `cloudflared` | The tunnel; sends all its traffic to `http://gateway:80`                       |
-| `deployer`    | Keeps everything above at the latest `main`                                    |
+| `deployer`    | Keeps everything above at the latest commit of the branch the stack follows    |
 
 The dev stack (`docker-compose.dev.yml`, `docker-compose.yml`) uses other project names and volumes, so it never
 touches the production data.
@@ -127,7 +130,7 @@ git clone https://github.com/maksimkabanov/cvkeeper.git ~/cvkeeper-deploy
 ~/cvkeeper-deploy/deploy/setup.sh
 ```
 
-Use a separate clone, not a working copy: the deployer resets it to `origin/main`. The first run writes
+Use a separate clone, not a working copy: the deployer resets it to the branch it follows. The first run writes
 `deploy/.env` with a fresh database password, JWT keys and the secret between `api` and `renderer` (`RENDERER_KEY`). Put the tunnel token into `TUNNEL_TOKEN=` and the Resend
 API key into `SMTP_PASS=` there, and set up the DNS of the own mail server (see [Mail](#mail)) and run `setup.sh` again: it pulls the images and starts the stack. Keep a copy of `deploy/.env` somewhere safe; without it
 the database and issued tokens cannot be used.
@@ -325,29 +328,32 @@ Setup, once:
 
 What tells the stacks apart, in `.env` (the deployer reads them every round):
 
-| Variable             | Without it                    | Staging                                |
-| -------------------- | ----------------------------- | -------------------------------------- |
-| `DEPLOY_BRANCH`      | `main`                        | `main`                                 |
-| `DEPLOY_ENVIRONMENT` | `production`                  | `staging`                              |
-| `DEPLOY_SITE_URL`    | `https://cvkeeper.maxkab.com` | `https://cvkeeper-staging.maxkab.com`  |
-| `COMPOSE_FILE`       | `docker-compose.yml`          | both compose files                     |
+| Variable             | Without it                    | Production   | Staging                               |
+| -------------------- | ----------------------------- | ------------ | ------------------------------------- |
+| `DEPLOY_BRANCH`      | `production`                  | `production` | `main`                                |
+| `DEPLOY_ENVIRONMENT` | `production`                  | not set      | `staging`                             |
+| `DEPLOY_SITE_URL`    | `https://cvkeeper.maxkab.com` | not set      | `https://cvkeeper-staging.maxkab.com` |
+| `COMPOSE_FILE`       | `docker-compose.yml`          | not set      | both compose files                    |
 
 ## Releases
 
-**Not in use yet:** production still follows `main`, so a merge is a release. Once staging has proved itself, production
-gets `DEPLOY_BRANCH=production`, and this section applies.
-
-The branch `production` names the commit of `main` that production runs. Nothing is ever committed to it. To release, run
-the workflow **Promote** on the Actions page, or:
+The branch `production` names the commit of `main` that production runs. Nothing is ever committed to it, and a ruleset of
+GitHub refuses to delete it, to move it back or to move it to a commit whose checks did not pass. To release, look at
+staging, then name the commit you saw there, as `main` may have moved on since. Run the workflow **Promote** on the Actions
+page, or:
 
 ```bash
-gh workflow run promote.yml
+gh workflow run promote.yml -f commit=<id>
 ```
 
-`-f commit=<id>` releases an older commit than the latest of `main`. `promote.sh` refuses a commit that is not on `main`, has no images
+The commit staging runs: `ssh deploy@<IP> git -C cvkeeper-staging rev-parse HEAD`. `promote.sh` refuses a commit that is not on `main`, has no images
 or is behind what production runs; to go back, set `IMAGE_TAG` ([Day to day](#day-to-day)). GitHub does not let the workflow
 push a commit whose workflow files differ from those of every branch. If that stops an older commit, run
 `deploy/promote.sh <id>` in your own clone.
+
+- What the next release would bring: `git fetch && git log --oneline origin/production..origin/main`.
+- An urgent fix goes through `main` too and brings everything merged since the last release. So release often, and hide
+  unfinished work behind a flag.
 
 ## Uptime monitoring
 
@@ -462,7 +468,7 @@ Run these in `~/cvkeeper-deploy/deploy`:
 
 - Status: `docker compose ps`; logs: `docker compose logs -f <service>`.
 - Roll back: set `IMAGE_TAG=sha-<commit>` in `.env`; the deployer applies it within a minute. While it is set the
-  checkout follows its branch without waiting for images. Remove it to follow `main` again. After each deploy the deployer
+  checkout follows its branch without waiting for images. Remove it to follow the branch again. After each deploy the deployer
   removes our images that no container uses and that are older than 7 days; a rollback to an older commit pulls its
   images from GHCR again.
 - Change a setting: edit `.env`; the deployer applies it within a minute to the services that use it.

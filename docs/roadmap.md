@@ -20,7 +20,6 @@ the numbers of item 20 every day. Then, in this order:
 
 | Item | Why here |
 | ---- | -------- |
-| [29. Staging and releases by command](roadmap/29-staging-and-releases-by-command.md) | People use production now, and today every merge goes live unseen |
 | [20. Product analytics](roadmap/20-product-analytics.md) | Without it nobody knows how many visitors leave before the sign-up |
 | [28. Editing on the page](roadmap/28-editing-on-the-page.md), the rest | Most people open a link from LinkedIn on a phone |
 | [30. Trying it without an account](roadmap/30-trying-it-without-an-account.md) | If many visit and few sign up |
@@ -102,7 +101,7 @@ services. Item 18 prepares the frontend for it.
 No long-lived branch and no stand of their own. Companies change what individuals use too (who owns a profile, access,
 limits, printing), so a second `main` would mean constant conflicts, two histories of migrations and one huge release.
 
-- **One environment variable of `api`** (for example `COMPANIES_ENABLED`) is on in staging (item 29) and off in
+- **One environment variable of `api`** (for example `COMPANIES_ENABLED`) is on in staging and off in
   production, and off when it is not set. While it is off, no account gets the capabilities of companies, `api` refuses
   their routes, and the workplace shows nothing of them.
 - **Migrations reach production before the feature does,** so they only add tables and columns.

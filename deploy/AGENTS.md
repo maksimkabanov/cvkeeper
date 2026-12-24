@@ -17,7 +17,8 @@ These rules cover the Dockerfiles, the compose files in the root and `deploy/`.
 - Production deploys are rolling (`deploy/deployer.sh`, see `deploy/README.md`): the new container starts next to the
   old one and the old one stops once the new one is healthy. So every app service has a healthcheck in
   `deploy/docker-compose.yml` (a new service needs one too), and a migration must work with the previous release's
-  code: add in one release, drop in a later one.
+  code: add in one release, drop in a later one. A release is a promotion of `main` to the branch `production`, not a
+  merge: before a PR drops a column, check that `origin/production` has the code that does not use it.
 - Never run, or tell the user to run, `docker compose up` on the production server: it recreates the database and may
   start an old image (`deploy/README.md`, Day to day). An edit of `deploy/.env` is applied by the deployer. The default
   of `IMAGE_TAG` in `deploy/docker-compose.yml` is a tag that does not exist, so that such an `up` fails: keep it.
@@ -42,6 +43,6 @@ These rules cover the Dockerfiles, the compose files in the root and `deploy/`.
 - One image: `docker build -f apps/<app>/Dockerfile -t cvkeeper-<app> .` from the root (`api`, `auth`, `renderer`, `web`,
   `workplace`; the gateway builds from `apps/gateway`).
 - Production: `deploy/docker-compose.yml` on a Contabo VPS (Ubuntu, x86), at https://cvkeeper.maxkab.com via a Cloudflare
-  Tunnel. CI pushes amd64 images to GHCR after every green push to `main` and the stack's `deployer` container rolls
-  them out within a minute; setup and operations, off-site backups included, in `deploy/README.md`. A new app service needs its image in the
+  Tunnel. CI pushes amd64 images to GHCR after every green push to `main`; staging
+  rolls them out by itself, production once the workflow Promote moves the branch `production`; setup and operations, off-site backups included, in `deploy/README.md`. A new app service needs its image in the
   `images` matrix of `ci.yml` and a service in `deploy/docker-compose.yml`.
