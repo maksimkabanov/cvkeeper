@@ -7,6 +7,7 @@ import { heldPlans, HeldPlans } from './held-plans';
 import { LimitReachedDto, LimitReachedException } from './limit-reached';
 import {
   COMPANY_PLANS,
+  CompanyLimits,
   FlowLimit,
   FlowMetric,
   INDIVIDUAL_PLANS,
@@ -44,7 +45,7 @@ const lockCounters = (tx: Prisma.TransactionClient, limitsId: string) =>
 type PlanTables = Pick<Prisma.TransactionClient, 'accountPlans' | 'user'>;
 
 /** What every company has until plans can be given to one (item 6). */
-const NEW_COMPANY_PLAN: PlanLimits = COMPANY_PLANS.COMPANY_25;
+const NEW_COMPANY_PLAN: CompanyLimits = COMPANY_PLANS.COMPANY_25;
 
 /**
  * The one place that knows what a user may do. Features ask it instead of
@@ -156,6 +157,22 @@ export class Entitlements {
     await this.lockCompanyOf(tx, account);
     const refusal = await this.stockRefusal(tx, account, 'links');
     if (refusal) throw refusal;
+  }
+
+  /** How many employees a company may have. */
+  employeeLimit(): number {
+    return NEW_COMPANY_PLAN.employees;
+  }
+
+  /** Refuses (403) one more employee of a company; parallel requests wait here. */
+  async assertEmployeeRoom(
+    tx: Prisma.TransactionClient,
+    organizationId: string,
+  ): Promise<void> {
+    await lockCompany(tx, organizationId);
+    const limit = this.employeeLimit();
+    const used = await tx.employee.count({ where: { organizationId } });
+    if (used >= limit) throw new LimitReachedException('employees', limit);
   }
 
   private async lockCompanyOf(

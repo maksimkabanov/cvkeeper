@@ -5,6 +5,10 @@ import { sign } from 'jsonwebtoken';
 import request from 'supertest';
 import { AppModule } from '../src/app.module';
 import type { CompanyStatusDto } from '../src/companies/companies.dto';
+import type {
+  EmployeeDto,
+  EmployeeListDto,
+} from '../src/companies/employees.dto';
 import { configureApp } from '../src/configure-app';
 import { Entitlements } from '../src/entitlements/entitlements.service';
 import { COMPANY_PLANS, FREE_PLAN } from '../src/entitlements/plans';
@@ -13,6 +17,7 @@ import { RendererClient } from '../src/prints/renderer-client';
 import { UsersService } from '../src/users/users.service';
 
 const COMPANY = '/api/company';
+const EMPLOYEES = '/api/company/employees';
 const PROFILES = '/api/profile-data';
 const NEW_COMPANY = { name: ' Acme ', accepted: true };
 
@@ -277,6 +282,162 @@ describe('companies (e2e)', () => {
     const answers = await Promise.all(Array.from({ length: 12 }, share));
 
     expect(answers.map(({ status }) => status)).toEqual(Array(12).fill(201));
+  });
+
+  describe('employees', () => {
+    type Person = Awaited<ReturnType<typeof newPerson>>;
+    const add = async (person: Person, fullName: string) => {
+      const { body } = await person
+        .send('post', EMPLOYEES, { fullName })
+        .expect(201);
+      return (body as EmployeeDto).id;
+    };
+    const listOf = async (person: Person) =>
+      (await person.send('get', EMPLOYEES).expect(200)).body as EmployeeListDto;
+
+    it('are kept by the managers of the company', async () => {
+      const owner = await newOwner();
+      const manager = await newColleague(owner.organizationId, true);
+      const id = await add(owner, ' Zoe ');
+      await add(manager, 'ada 10');
+      await add(manager, 'Ada 9');
+
+      const { items, limit } = await listOf(manager);
+      expect(items.map(({ fullName }) => fullName)).toEqual([
+        'Ada 9',
+        'ada 10',
+        'Zoe',
+      ]);
+      expect(limit).toBe(COMPANY_PLANS.COMPANY_25.employees);
+
+      const path = `${EMPLOYEES}/${id}`;
+      const changed = { fullName: 'Zoe Doe', email: 'zoe@example.com' };
+      const { body } = await manager.send('patch', path, changed).expect(200);
+      expect(body).toMatchObject({ id, profiles: 0, ...changed });
+      await owner.send('patch', path, { email: null }).expect(200);
+      expect((await listOf(owner)).items.at(-1)).toMatchObject({
+        fullName: 'Zoe Doe',
+        email: null,
+      });
+    });
+
+    it.each([
+      ['no name', {}],
+      ['a blank name', { fullName: ' ' }],
+      ['a wrong email', { fullName: 'Ada', email: 'ada' }],
+    ])('are not added with %s', async (_case, body) => {
+      const owner = await newOwner();
+      await owner.send('post', EMPLOYEES, body).expect(400);
+    });
+
+    it('keep their name when a change gives null', async () => {
+      const owner = await newOwner();
+      const path = `${EMPLOYEES}/${await add(owner, 'Ada')}`;
+      await owner.send('patch', path, { fullName: null }).expect(400);
+    });
+
+    it('are out of reach for everybody else', async () => {
+      const owner = await newOwner();
+      const path = `${EMPLOYEES}/${await add(owner, 'Ada')}`;
+      const colleague = await newColleague(owner.organizationId, false);
+      const mine = { fullName: 'Mine' };
+
+      for (const person of [colleague, await newPerson()]) {
+        await person.send('get', EMPLOYEES).expect(403);
+        await person.send('post', EMPLOYEES, mine).expect(403);
+        await person.send('patch', path, mine).expect(403);
+        await person.send('delete', path).expect(403);
+      }
+      const other = await newOwner();
+      expect((await listOf(other)).items).toEqual([]);
+      await other.send('patch', path, mine).expect(404);
+      await other.send('delete', path).expect(404);
+
+      process.env.COMPANIES_ENABLED = 'false';
+      await owner.send('get', EMPLOYEES).expect(404);
+    });
+
+    it('are no more than the company may have', async () => {
+      const owner = await newOwner();
+      const { organizationId } = owner;
+      const { employees } = COMPANY_PLANS.COMPANY_25;
+      await prisma.employee.createMany({
+        data: Array.from({ length: employees - 1 }, (_, index) => ({
+          organizationId,
+          fullName: `Person ${index}`,
+        })),
+      });
+
+      const answers = await Promise.all(
+        ['A', 'B', 'C'].map((fullName) =>
+          owner.send('post', EMPLOYEES, { fullName }),
+        ),
+      );
+
+      const refused = answers.filter(({ status }) => status === 403);
+      expect(refused).toHaveLength(2);
+      expect(refused[0].body).toMatchObject({
+        code: 'LIMIT_REACHED',
+        metric: 'employees',
+        limit: employees,
+      });
+    });
+
+    it('have profiles, which are found by them and go with them', async () => {
+      const owner = await newOwner();
+      const ada = await add(owner, 'Ada Lovelace');
+      const zoe = await add(owner, 'Zoe');
+      const created = await owner
+        .send('post', PROFILES, { title: 'A', content: {}, employeeId: ada })
+        .expect(201);
+      const path = `${PROFILES}/${(created.body as { id: string }).id}`;
+      await owner.send('post', `${path}/duplicate`).expect(201);
+      await owner.addProfile('Nobody').expect(201);
+      const shown = async (query: object) => {
+        const search = new URLSearchParams(query as Record<string, string>);
+        const { body } = await owner
+          .send('get', `${PROFILES}?${search.toString()}`)
+          .expect(200);
+        return (
+          body as { items: { title: string; employee: object | null }[] }
+        ).items.map(({ title, employee }) => [title, employee]);
+      };
+      const adaShown = { id: ada, fullName: 'Ada Lovelace' };
+      const ofAda = [
+        ['A (copy)', adaShown],
+        ['A', adaShown],
+      ];
+      expect(await shown({})).toEqual([['Nobody', null], ...ofAda]);
+      expect(await shown({ employeeId: ada })).toEqual(ofAda);
+      expect(await shown({ q: 'lovel' })).toEqual(ofAda);
+
+      await owner.send('patch', path, { employeeId: zoe }).expect(200);
+      expect(await shown({ employeeId: zoe })).toHaveLength(1);
+      await owner.send('patch', path, { employeeId: null }).expect(200);
+      expect(await shown({ employeeId: zoe })).toEqual([]);
+      expect((await listOf(owner)).items).toMatchObject([
+        { id: ada, profiles: 1 },
+        { id: zoe, profiles: 0 },
+      ]);
+
+      await owner.send('delete', `${EMPLOYEES}/${ada}`).expect(204);
+      expect((await owner.titles()).sort()).toEqual(['A', 'Nobody']);
+    });
+
+    it('belong only to profiles of their company', async () => {
+      const owner = await newOwner();
+      const employeeId = await add(owner, 'Ada');
+
+      for (const person of [await newOwner(), await newPerson()]) {
+        const data = { title: 'CV', content: {} };
+        const { body } = await person.send('post', PROFILES, data).expect(201);
+        const path = `${PROFILES}/${(body as { id: string }).id}`;
+        await person.send('patch', path, { employeeId }).expect(400);
+        await person
+          .send('post', PROFILES, { ...data, employeeId })
+          .expect(400);
+      }
+    });
   });
 
   it('keeps the profiles of a deleted manager, not those of the owner', async () => {
