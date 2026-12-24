@@ -164,13 +164,18 @@ export class TailorQueue extends JobQueue {
     );
   }
 
-  /** The last request for a profile. */
+  /** The last request for a profile the user may still change. */
   async current(
     userId: string,
     profileId: string,
   ): Promise<TailoringJobDto | undefined> {
     const job = await this.prisma.job.findFirst({
-      where: { createdById: userId, type: TYPE, profileDataId: profileId },
+      where: {
+        createdById: userId,
+        type: TYPE,
+        profileDataId: profileId,
+        profile: await this.access.editable(userId),
+      },
       orderBy: { createdAt: 'desc' },
       select: { id: true, status: true, problem: true, createdAt: true },
     });
@@ -224,7 +229,14 @@ export class TailorQueue extends JobQueue {
     id: string,
   ): Promise<StoredTailoring | undefined> {
     const job = await this.prisma.job.findFirst({
-      where: { id, createdById: userId, type: TYPE, status: JobStatus.DONE },
+      where: {
+        id,
+        createdById: userId,
+        type: TYPE,
+        status: JobStatus.DONE,
+        // A manager may be none any more
+        profile: await this.access.editable(userId),
+      },
       select: { result: true },
     });
     return job ? (job.result as StoredTailoring) : undefined;

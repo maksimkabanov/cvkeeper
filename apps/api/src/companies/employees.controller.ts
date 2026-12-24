@@ -8,6 +8,7 @@ import {
   Param,
   Patch,
   Post,
+  Put,
   UseGuards,
 } from '@nestjs/common';
 import {
@@ -68,6 +69,43 @@ export class EmployeesController {
     @Body() dto: UpdateEmployeeDto,
   ): Promise<EmployeeDto> {
     return this.employees.update(id, userId, dto);
+  }
+
+  @Put(':id/manager')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({
+    summary: 'Let an employee work on the profiles of the company',
+    description: 'Only the owner decides it. Safe to repeat.',
+  })
+  @ApiResponse({ status: 204, description: 'The employee is a manager' })
+  @ApiResponse({ status: 403, description: 'The user is not the owner' })
+  @ApiResponse({ status: 404, description: 'No such employee' })
+  @ApiResponse({
+    status: 409,
+    description: 'The employee has no account, or it is stopped',
+  })
+  addManager(
+    @CurrentUserId() userId: string,
+    @Param('id') id: string,
+  ): Promise<void> {
+    return this.employees.setManager(id, userId, true);
+  }
+
+  @Delete(':id/manager')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({
+    summary: 'Take that permission back',
+    description:
+      'The account stays, and so do the profiles and links they made.',
+  })
+  @ApiResponse({ status: 204, description: 'The employee is no manager' })
+  @ApiResponse({ status: 403, description: 'The user is not the owner' })
+  @ApiResponse({ status: 404, description: 'No such employee' })
+  removeManager(
+    @CurrentUserId() userId: string,
+    @Param('id') id: string,
+  ): Promise<void> {
+    return this.employees.setManager(id, userId, false);
   }
 
   @Delete(':id')

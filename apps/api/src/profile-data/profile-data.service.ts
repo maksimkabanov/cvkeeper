@@ -9,7 +9,7 @@ import type { Account } from '@repo/common-auth';
 import { lockCompany, membershipOf } from '../access/membership';
 import { ProfileAccess } from '../access/profile-access';
 import { Entitlements } from '../entitlements/entitlements.service';
-import { Prisma } from '../generated/client';
+import { Prisma, ProfileVisibility } from '../generated/client';
 import { Page, PAGE_LIMIT_DEFAULT } from '../pagination/pagination';
 import { PrismaService } from '../prisma.service';
 import { storableText } from '../storable-text';
@@ -97,6 +97,7 @@ export type SummaryRow = {
   /** basics.image when it is a link; null for an uploaded photo or none. */
   imageLink: string | null;
   hasPhoto: boolean;
+  visibility: ProfileVisibility;
   employeeId: string | null;
   employeeName: string | null;
   /** The start of basics.summary; null when it is blank. */
@@ -155,7 +156,7 @@ export function summaryQuery(
   const image = Prisma.sql`content #>> '{basics,image}'`;
   return Prisma.sql`
     SELECT id, title, project, "createdAt", "updatedAt",
-      "employeeId", ${EMPLOYEE_NAME} AS "employeeName",
+      visibility, "employeeId", ${EMPLOYEE_NAME} AS "employeeName",
       ${arrangement.group ? Prisma.sql`"groupKey",` : Prisma.empty}
       content #>> '{basics,name}' AS name,
       content #>> '{basics,label}' AS label,
@@ -196,6 +197,7 @@ export function toSummary(row: SummaryRow): ProfileDataSummaryDto {
       row.employeeId && row.employeeName
         ? { id: row.employeeId, fullName: row.employeeName }
         : null,
+    visibility: row.visibility,
     name: row.name,
     label: row.label,
     imageUrl: row.hasPhoto ? photoPath(row.id, row.updatedAt) : row.imageLink,
@@ -220,6 +222,7 @@ export class ProfileDataService {
       title: dto.title,
       project: dto.project,
       employeeId: dto.employeeId,
+      visibility: dto.visibility,
       content: toJson(dto.content),
     });
   }
@@ -241,9 +244,6 @@ export class ProfileDataService {
       await this.users.lockActive(tx, createdById);
       await this.entitlements.assertProfileRoom(tx, account);
       const membership = await membershipOf(tx, createdById);
-      if (membership && !membership.role) {
-        throw new ForbiddenException('Only managers add profiles of a company');
-      }
       if (data.employeeId) {
         await this.assertEmployee(tx, createdById, data.employeeId);
       }
@@ -341,25 +341,53 @@ export class ProfileDataService {
     return profileData;
   }
 
+  /** The same for a change: 403 for who may only read the record. */
+  private async findEditable(id: string, userId: string) {
+    const record = await this.findOne(id, userId);
+    const editable = await this.prisma.profileData.count({
+      where: { ...(await this.access.editable(userId)), id },
+    });
+    if (editable === 0) {
+      throw new ForbiddenException('Only managers change it');
+    }
+    return record;
+  }
+
   /**
    * Changes the given fields. With `dto.updatedAt` only when the record is
    * still that version, else 409. One statement checks, writes and returns the
    * record: two saves of the same version cannot both pass, and the caller
-   * gets the version it wrote, never a later one.
+   * gets the version it wrote, never a later one. What was shared with one
+   * employee is not shared with the next one by itself.
    */
   async update(id: string, userId: string, dto: UpdateProfileDataDto) {
     const { employeeId } = dto;
-    const [updated] = employeeId
-      ? await this.prisma.$transaction(async (tx) => {
-          const membership = await membershipOf(tx, userId);
-          if (membership) await lockCompany(tx, membership.organizationId);
-          await this.assertEmployee(tx, userId, employeeId);
-          return this.write(tx, id, userId, dto);
-        })
-      : await this.write(this.prisma, id, userId, dto);
+    // The profile may have been given to somebody else in the meantime
+    if (dto.visibility !== undefined && employeeId === undefined) {
+      throw new BadRequestException(
+        'visibility needs the employeeId it is for',
+      );
+    }
+    const [updated] =
+      employeeId !== undefined
+        ? await this.prisma.$transaction(async (tx) => {
+            const membership = await membershipOf(tx, userId);
+            if (membership) await lockCompany(tx, membership.organizationId);
+            if (employeeId) await this.assertEmployee(tx, userId, employeeId);
+            const before = await tx.profileData.findFirst({
+              where: { ...(await this.access.editable(userId, tx)), id },
+              select: { employeeId: true },
+            });
+            const visibility =
+              before?.employeeId === employeeId
+                ? dto.visibility
+                : (dto.visibility ?? ProfileVisibility.INTERNAL);
+            return this.write(tx, id, userId, { ...dto, visibility });
+          })
+        : await this.write(this.prisma, id, userId, dto);
     if (updated) return updated;
 
-    await this.findOne(id, userId); // 404 when there is no such record
+    await this.findEditable(id, userId); // 404 when there is no such record
     throw new ConflictException(
       'This profile data was changed since it was loaded',
     );
@@ -384,6 +412,7 @@ export class ProfileDataService {
         ...(dto.project !== undefined && { project: dto.project }),
         ...(dto.content !== undefined && { content: toJson(dto.content) }),
         ...(dto.employeeId !== undefined && { employeeId: dto.employeeId }),
+        visibility: dto.visibility,
       },
     });
   }
@@ -409,7 +438,7 @@ export class ProfileDataService {
 
   /** Deletes a record with the links that show it. */
   async remove(id: string, userId: string) {
-    const record = await this.findOne(id, userId);
+    const record = await this.findEditable(id, userId);
     const { count } = await this.prisma.profileData.deleteMany({
       where: { ...(await this.access.editable(userId)), id },
     });

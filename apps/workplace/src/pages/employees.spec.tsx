@@ -9,7 +9,7 @@ import { LinksContext, type ResumeLinksContext } from "../features/resume-links/
 import en from "../locales/en.json";
 import { EmployeesPage } from "./employees";
 
-const ada = { id: "1", fullName: "Ada Lovelace", email: "ada@example.com", createdAt: "", profiles: 3 };
+const ada = { id: "1", fullName: "Ada Lovelace", email: "ada@example.com", createdAt: "", profiles: 3, hasAccount: false, manages: false };
 
 const render = (company: Partial<CompanyContextValue>) => {
   const value: CompanyContextValue = {

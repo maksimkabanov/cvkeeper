@@ -24,7 +24,7 @@ const EMPLOYEES = '/api/company/employees';
 const PROFILES = '/api/profile-data';
 const NEW_COMPANY = { name: ' Acme ', accepted: true };
 
-type Method = 'get' | 'post' | 'patch' | 'delete';
+type Method = 'get' | 'post' | 'put' | 'patch' | 'delete';
 
 /** Against a real Postgres: who sees what depends on its rows. */
 describe('companies (e2e)', () => {
@@ -752,6 +752,141 @@ describe('companies (e2e)', () => {
       // The permission does not come back by itself
       expect(await ada.titles()).toEqual([]);
       await ada.addProfile().expect(403);
+    });
+
+    it('read only what is shared with them', async () => {
+      const { owner, ada, employeeId, organizationId, claims } =
+        await newTeam();
+      const add = async (title: string, data: object) =>
+        (
+          (
+            await owner
+              .send('post', PROFILES, { title, content: {}, ...data })
+              .expect(201)
+          ).body as { id: string }
+        ).id;
+      const shared = { visibility: 'SHARED_WITH_EMPLOYEE' };
+      const others = await newEmployee(organizationId);
+      const hers = await add('Hers', { employeeId, ...shared });
+      const hidden = [
+        await add('Internal', { employeeId }),
+        await add('Of a colleague', { employeeId: others, ...shared }),
+        await add('Of nobody', shared),
+      ];
+
+      expect(await ada.titles()).toEqual(['Hers']);
+      const path = `${PROFILES}/${hers}`;
+      await ada.send('get', path).expect(200);
+      for (const id of hidden) {
+        await ada.send('get', `${PROFILES}/${id}`).expect(404);
+        await ada.send('patch', `${PROFILES}/${id}`, {}).expect(404);
+      }
+      await ada.send('patch', path, { title: 'Mine' }).expect(403);
+      await ada
+        .send('patch', path, { employeeId, visibility: 'INTERNAL' })
+        .expect(400);
+      await ada.send('delete', path).expect(403);
+      await ada.send('post', `${path}/duplicate`, {}).expect(403);
+      await ada
+        .send('post', '/api/resume-links', {
+          profileDataId: hers,
+          templateId: 'classic',
+        })
+        .expect(400);
+
+      await order('delete', claims).expect(204);
+      expect(await ada.titles()).toEqual([]);
+      await ada.send('get', path).expect(404);
+    });
+
+    it('do not get what was shared with a colleague', async () => {
+      const { owner, ada, employeeId, organizationId } = await newTeam();
+      const { body } = await owner
+        .send('post', PROFILES, {
+          title: 'CV',
+          content: {},
+          employeeId: await newEmployee(organizationId),
+          visibility: 'SHARED_WITH_EMPLOYEE',
+        })
+        .expect(201);
+      const path = `${PROFILES}/${(body as { id: string }).id}`;
+
+      await owner.send('patch', path, { employeeId }).expect(200);
+      expect(await ada.titles()).toEqual([]);
+      const visibility = 'SHARED_WITH_EMPLOYEE';
+      // Else it could be shared with whom another manager has just chosen
+      await owner.send('patch', path, { visibility }).expect(400);
+      await owner.send('patch', path, { employeeId, visibility }).expect(200);
+      // The same employee again changes nothing
+      await owner.send('patch', path, { employeeId }).expect(200);
+      expect(await ada.titles()).toEqual(['CV']);
+      await owner.send('post', `${path}/duplicate`, {}).expect(201);
+      expect(await ada.titles()).toEqual(['CV']);
+      await owner
+        .send('patch', path, { employeeId, visibility: 'ALL' })
+        .expect(400);
+    });
+
+    it('manage the company while its owner lets them', async () => {
+      const { owner, ada, employeeId, claims } = await newTeam();
+      const path = `${EMPLOYEES}/${employeeId}/manager`;
+      const shown = async () => {
+        const { body } = await owner.send('get', EMPLOYEES).expect(200);
+        return (body as { items: object[] }).items;
+      };
+      await owner.addProfile().expect(201);
+      expect(await shown()).toMatchObject([
+        { hasAccount: true, manages: false },
+      ]);
+      await ada.send('put', path).expect(403);
+
+      await owner.send('put', path).expect(204);
+      await owner.send('put', path).expect(204);
+      expect(await shown()).toMatchObject([{ manages: true }]);
+      expect(await ada.titles()).toEqual(['CV']);
+      // A manager chooses no managers, not even themselves
+      await ada.send('put', path).expect(403);
+      await ada.send('delete', path).expect(403);
+
+      const { body: profile } = await ada.addProfile('Internal').expect(201);
+      const profileDataId = (profile as { id: string }).id;
+      const { id } = await prisma.job.create({
+        data: {
+          type: 'TAILOR',
+          status: 'DONE',
+          createdById: ada.userId,
+          fileName: '',
+          profileDataId,
+          usePeriodStart: new Date(),
+          result: { changes: [], profileUpdatedAt: '' },
+        },
+      });
+      const tailoring = `/api/tailorings/${id}`;
+      await ada.send('get', tailoring).expect(200);
+      const importing = async () =>
+        (await ada.send('get', '/api/resume-import').expect(200))
+          .body as object;
+
+      await owner.send('delete', path).expect(204);
+      await owner.send('delete', path).expect(204);
+      expect(await ada.titles()).toEqual([]);
+      await ada.send('get', tailoring).expect(404);
+      expect(await importing()).toMatchObject({ enabled: false });
+
+      await order('delete', claims).expect(204);
+      const { body } = await owner.send('put', path).expect(409);
+      expect(body).toMatchObject({ code: 'NO_ACCOUNT' });
+    });
+
+    it('make a manager only of an employee of the company', async () => {
+      const { owner, organizationId, employeeId } = await newTeam();
+      const other = await newOwner();
+      const path = (id: string) => `${EMPLOYEES}/${id}/manager`;
+      await other.send('put', path(employeeId)).expect(404);
+      await other.send('delete', path(employeeId)).expect(404);
+      const free = await newEmployee(organizationId);
+      await owner.send('put', path(free)).expect(409);
+      await owner.send('delete', path(free)).expect(204);
     });
 
     it('go with their employee, whom nobody deletes alone', async () => {

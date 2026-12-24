@@ -4,7 +4,8 @@
 (`apps/api/AGENTS.md`, Companies); the account page makes and renames it. The workplace has a page for the employees
 and shows whose resume a profile is: the name leads in the lists, which are filtered and grouped by it, and it is chosen for a
 new profile and in the editor. `auth` knows accounts of a company: the owner stops and deletes them, and they go with the
-account of the owner. **Next:** invitations that make such accounts, managers, a plan given to a company (an invitation to a plan of a person is of no use to one).
+account of the owner. `api` lets the owner make an employee with an account a manager, and shows an employee the profiles
+shared with them. **Next:** invitations that make such accounts, the pages for all this, a plan given to a company (an invitation to a plan of a person is of no use to one).
 
 Managers see, change and close the links to all profiles of the company, and are warned of the readers of each other's.
 
@@ -17,11 +18,7 @@ an account of their own for that company. A personal account is never invited or
 becomes a company account only when its user creates a company.
 
 ```
-Employee:    + userId?                                     -- comes with the invitations
-ProfileData: + visibility (INTERNAL | SHARED_WITH_EMPLOYEE)     -- INTERNAL by default
-             + employeeAccess (READ | EDIT)                     -- for a shared profile
 Notification: id, userId, organizationId?, type, payload Json, readAt?
-auth User:   + deactivatedAt?
 ```
 
 - **A company account belongs to exactly one company** (`User.organizationId` in `api`). It has no personal data beside
@@ -56,8 +53,8 @@ auth User:   + deactivatedAt?
 - **Only the company deletes a company account:** "Delete account" is not offered to the employee, who is told
   to ask the company. Deleting the company deletes its company accounts. The privacy policy and terms describe these
   accounts before the first invitation is sent.
-- **What the employee sees:** the profiles the company shared with them; read-only, or editable with `EDIT` access
-  (item 7). Without the permission above they see nothing else of the company.
+- **What the employee sees:** the profiles the company shared with them; read-only until item 7
+  adds `employeeAccess` (READ | EDIT). Without the permission above they see nothing else of the company.
 - **One access policy** (`canSee` / `canEdit` for a profile and a user) used by profiles, links to resumes, printing,
   find and replace, tasks and files, instead of checks in each controller. It lands before company batch uploads.
 - **Notifications** start in-app (bell with a list). Email comes later: mail is in `auth` today and would move to a

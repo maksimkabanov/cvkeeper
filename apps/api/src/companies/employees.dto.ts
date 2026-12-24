@@ -62,6 +62,14 @@ export class EmployeeDto {
 
   @ApiProperty({ description: 'How many profiles the company has of them' })
   profiles: number;
+
+  @ApiProperty({ description: 'Whether the company made an account for them' })
+  hasAccount: boolean;
+
+  @ApiProperty({
+    description: 'Whether they work on the profiles of the company',
+  })
+  manages: boolean;
 }
 
 export class EmployeeListDto {

@@ -7,9 +7,9 @@ import {
 } from '@nestjs/common';
 import { lockCompany, membershipOf } from '../access/membership';
 import { Entitlements } from '../entitlements/entitlements.service';
-import type { Prisma } from '../generated/client';
+import { ManagerRole, type Prisma } from '../generated/client';
 import { PrismaService } from '../prisma.service';
-import { UsersService } from '../users/users.service';
+import { lockUser, UsersService } from '../users/users.service';
 import {
   CreateEmployeeDto,
   EmployeeDto,
@@ -23,13 +23,16 @@ const SHOWN = {
   email: true,
   createdAt: true,
   _count: { select: { profileData: true } },
+  user: { select: { manager: { select: { role: true } } } },
 } satisfies Prisma.EmployeeSelect;
 
 type ShownEmployee = Prisma.EmployeeGetPayload<{ select: typeof SHOWN }>;
 
-const toDto = ({ _count, ...employee }: ShownEmployee): EmployeeDto => ({
+const toDto = ({ _count, user, ...employee }: ShownEmployee): EmployeeDto => ({
   ...employee,
   profiles: _count.profileData,
+  hasAccount: user !== null,
+  manages: Boolean(user?.manager),
 });
 
 const notFound = (id: string) =>
@@ -117,6 +120,52 @@ export class EmployeesService {
         statusCode: HttpStatus.CONFLICT,
         message: 'The employee has an account: the owner deletes both together',
         code: 'EMPLOYEE_HAS_ACCOUNT',
+      });
+    });
+  }
+
+  /** Lets an employee manage the company, or no longer. Only its owner may. */
+  async setManager(
+    id: string,
+    ownerId: string,
+    manages: boolean,
+  ): Promise<void> {
+    await this.prisma.$transaction(async (tx) => {
+      await this.users.lockActive(tx, ownerId);
+      const membership = await membershipOf(tx, ownerId);
+      if (membership?.role !== ManagerRole.OWNER) {
+        throw new ForbiddenException('Only the owner chooses the managers');
+      }
+      const { organizationId } = membership;
+      const accountOf = () =>
+        tx.employee.findFirst({
+          where: { id, organizationId },
+          select: { user: { select: { id: true, deactivatedAt: true } } },
+        });
+      const account = (await accountOf())?.user;
+      // Users before the company, as everybody locks them
+      if (account) await lockUser(tx, account.id);
+      await lockCompany(tx, organizationId);
+      const employee = await accountOf();
+      if (!employee) throw notFound(id);
+      const { user } = employee;
+      if (!manages) {
+        if (!user) return;
+        await tx.organizationManager.deleteMany({
+          where: { userId: user.id, role: ManagerRole.MANAGER },
+        });
+        return;
+      }
+      if (!user || user.deactivatedAt || user.id !== account?.id) {
+        throw new ConflictException({
+          statusCode: HttpStatus.CONFLICT,
+          message: 'The employee has no active account',
+          code: 'NO_ACCOUNT',
+        });
+      }
+      await tx.organizationManager.createMany({
+        data: [{ userId: user.id, organizationId, role: ManagerRole.MANAGER }],
+        skipDuplicates: true,
       });
     });
   }

@@ -34,7 +34,8 @@ export class ResumeImportService {
   ) {}
 
   async status(account: Account): Promise<ResumeImportStatusDto> {
-    const [allowance, refusal, job] = await Promise.all([
+    const [mayAdd, allowance, refusal, job] = await Promise.all([
+      this.entitlements.mayAddProfiles(account),
       this.entitlements.allowance(account, 'parses'),
       // What `ParseQueue.add` checks
       this.entitlements.refusalOf(account, [
@@ -45,7 +46,7 @@ export class ResumeImportService {
       this.queue.current(account.userId),
     ]);
     return {
-      enabled: this.extractor.enabled,
+      enabled: this.extractor.enabled && mayAdd,
       maxFileBytes: RESUME_FILE_MAX_BYTES,
       ...allowance,
       ...(refusal && { refusal }),

@@ -65,10 +65,17 @@ of emoji. A text that comes another way (a model, the name of a file) goes throu
   404: put it on every route for companies but `GET /api/company`, which tells the workplace whether they are on. The flag
   guards only the routes: who sees a profile depends on the rows (`membershipOf`).
 - An account belongs to one company for good (`User.organizationId`), an individual to none. Only an account with a row in
-  `OrganizationManager` works on the profiles of the company; the others see nothing of it yet.
+  `OrganizationManager` works on the profiles of the company, and only the owner
+  gives it (`EmployeesService.setManager`). The others read what is shared with them: profiles of their own `Employee` with
+  `visibility` `SHARED_WITH_EMPLOYEE`.
 - People of a company share its limits: `Entitlements` counts their uses under the `limitsId` of the owner
   (`Organization.limitsId`), so a new company does not start them anew. Every company has the limits of `COMPANY_25` until plans
   can be given to one.
+- `ProfileAccess.readable` lets in more people than `editable`: a route that changes a profile, or uses the limits of the
+  company for it, asks `editable`.
+- A profile given to another employee is `INTERNAL` again unless the same request says otherwise.
+  A `visibility` comes with the `employeeId` it is for, or another manager's choice could be shared by mistake.
+- An employee sees a shared profile whole, with its title and `project`: the interface tells the manager so.
 - Inside a transaction pass it to `membershipOf` and `ProfileAccess`: a second connection for each request would use up the pool.
 - An `Employee` is a person the company keeps profiles of. `Employee.userId` is their account, which `auth` makes and tells of here
   (`CompanyAccountsService`): `open` connects it, `stop` ends what its access token still allows and takes the permission to
