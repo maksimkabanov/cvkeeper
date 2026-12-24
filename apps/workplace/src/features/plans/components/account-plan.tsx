@@ -5,7 +5,10 @@ import { useProfileT } from "../../profile-data/i18n";
 import { limitLines, type HeldPlan } from "../model/held-plan";
 import { usePlanOffer } from "../offer-context";
 
-/** The plan of the user on the account page: its end, what is left of the limits, and the way to the others. */
+/**
+ * The plan of the user on the account page: its end, what is left of the limits, and the way to the others. A company has
+ * limits of its own, which no plan of a person raises.
+ */
 export function AccountPlan() {
   const { tr, locale } = useProfileT();
   const { offerPlans } = usePlanOffer();
@@ -27,7 +30,7 @@ export function AccountPlan() {
 
   return (
     <Stack gap="sm">
-      <Title order={2} size="h4">{tr("plans.yours")}</Title>
+      <Title order={2} size="h4">{tr(held?.company ? "company.limits" : "plans.yours")}</Title>
       {failed ? (
         <Alert color="red" title={tr("plans.loadFailed")}>
           <Button size="xs" variant="light" color="red" onClick={load}>
@@ -38,7 +41,11 @@ export function AccountPlan() {
         <Loader size="sm" />
       ) : (
         <>
-          <Text fw={600}>{nameOf(held)}</Text>
+          {held.company ? (
+            <Text size="sm">{tr("company.sharedLimits")}</Text>
+          ) : (
+            <Text fw={600}>{nameOf(held)}</Text>
+          )}
           {held.endsAt && (
             <Text size="sm">
               {held.next ? tr("plans.next", { plan: nameOf(held.next) }) : tr("plans.afterEnd")}
@@ -56,7 +63,7 @@ export function AccountPlan() {
           </Table>
         </>
       )}
-      {held?.plan !== "AI" && (
+      {!held?.company && held?.plan !== "AI" && (
         <>
           <Text size="sm">{tr("plans.account")}</Text>
           <Group>
