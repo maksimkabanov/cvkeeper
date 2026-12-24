@@ -1,7 +1,7 @@
 import { ApiError } from "@repo/api-client";
 import { AxiosError } from "axios";
 import { describe, expect, it } from "vitest";
-import { describeError, routeOf } from "./describe-error";
+import { describeError, describeViolation, routeOf } from "./describe-error";
 
 const ORIGIN = "https://cvkeeper.example";
 
@@ -131,6 +131,41 @@ describe("describeError", () => {
       message: "",
       frames: [],
     });
+  });
+});
+
+describe("describeViolation", () => {
+  const violation = (effectiveDirective: string, blockedURI: string, sourceFile = "") => ({
+    effectiveDirective,
+    blockedURI,
+    sourceFile,
+    lineNumber: 1,
+    columnNumber: 20,
+  });
+
+  it.each([
+    ["script-src-elem", "inline", "script-src-elem blocked inline"],
+    ["script-src-elem", "https://evil.example/x.js?a=1", "script-src-elem blocked evil.example"],
+    // The photo and the links of a resume are data of a user
+    ["img-src", "http://alex.example/me.jpg", "img-src blocked an address"],
+    ["frame-src", "https://alex.example", "frame-src blocked an address"],
+  ])("describes %s of %s", (directive, blocked, message) => {
+    expect(describeViolation(violation(directive, blocked), ORIGIN)?.message).toBe(message);
+  });
+
+  it("names the place in a file of the app", () => {
+    const file = `${ORIGIN}/workplace/assets/index-abc.js`;
+    expect(describeViolation(violation("script-src", "eval", file), ORIGIN)?.frames).toEqual([
+      { filename: "/workplace/assets/index-abc.js", function: "", lineno: 1, colno: 20 },
+    ]);
+  });
+
+  it.each([
+    ["chrome-extension://abc/x.js", ""],
+    ["inline", "moz-extension://abc/content.js"],
+    ["chrome-extension", ""],
+  ])("leaves out browser extensions: %s from %s", (blocked, source) => {
+    expect(describeViolation(violation("script-src-elem", blocked, source), ORIGIN)).toBeUndefined();
   });
 });
 

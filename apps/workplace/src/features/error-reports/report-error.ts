@@ -1,5 +1,11 @@
 import { ClientErrorsService } from "@repo/api-client";
-import { describeError, routeOf, type ErrorOperation } from "./describe-error";
+import {
+  describeError,
+  describeViolation,
+  routeOf,
+  type ErrorOperation,
+  type ErrorReport,
+} from "./describe-error";
 
 /** The same error is sent once in this time: a loop is one report. */
 const REPEAT_AFTER_MS = 60 * 60 * 1000;
@@ -14,7 +20,15 @@ let sentCount = 0;
  * reports. Never throws: a report that fails is dropped.
  */
 export function reportError(error: unknown, operation: ErrorOperation): void {
-  const report = describeError(error, window.location.origin);
+  send(describeError(error, window.location.origin), operation);
+}
+
+/** Sends what the Content-Security-Policy blocked, or would block, in the same way. */
+export function reportViolation(event: SecurityPolicyViolationEvent): void {
+  send(describeViolation(event, window.location.origin), "csp");
+}
+
+function send(report: ErrorReport | undefined, operation: ErrorOperation): void {
   if (!report) return;
 
   const top = report.frames[report.frames.length - 1];
@@ -45,14 +59,14 @@ export function reportError(error: unknown, operation: ErrorOperation): void {
     route: routeOf(window.location.pathname),
     ...(version && { version }),
   };
-  const send = () =>
+  const post = () =>
     void ClientErrorsService.clientErrorsControllerReport(body).catch(
       () => undefined,
     );
   // A lost connection is reported once it is back
   if (navigator.onLine === false)
-    window.addEventListener("online", send, { once: true });
-  else send();
+    window.addEventListener("online", post, { once: true });
+  else post();
 }
 
 /** Lets a test start again from no reports sent. */
