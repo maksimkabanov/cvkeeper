@@ -56,6 +56,7 @@ describe('tailoring HTTP API', () => {
       .overrideProvider(PrismaService)
       .useValue({
         accountPlans: { findUnique: () => Promise.resolve(null) },
+        user: { findUnique: () => Promise.resolve(null) },
         usageCounter: { findUnique: () => Promise.resolve(null) },
       })
       .overrideProvider(ResumeTailor)

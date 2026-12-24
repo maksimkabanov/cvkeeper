@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import type { Account } from '@repo/common-auth';
 import type { Prisma } from '../generated/client';
+import { lockCompany, membershipOf } from '../access/membership';
 import { PrismaService } from '../prisma.service';
 
 /**
@@ -83,7 +84,9 @@ export class UsersService {
   }
 
   /**
-   * Deletes everything the user owns and marks the user deleted. The usage
+   * Deletes everything the user owns and marks the user deleted. The owner of a
+   * company takes it along with all its profiles; what a manager made for it
+   * stays with it, but for links, which show their maker's choice. The usage
    * counters stay: a new account of the same email goes on with them. Safe to
    * repeat: the auth service asks again until it gets an answer.
    */
@@ -97,7 +100,17 @@ export class UsersService {
         update: { deletedAt },
       });
       await tx.resumeLink.deleteMany({ where: { createdById: userId } });
-      await tx.profileData.deleteMany({ where: { createdById: userId } });
+      const membership = await membershipOf(tx, userId);
+      await tx.organizationManager.deleteMany({ where: { userId } });
+      if (membership?.role === 'OWNER') {
+        const { organizationId } = membership;
+        await lockCompany(tx, organizationId);
+        await tx.profileData.deleteMany({ where: { organizationId } });
+        await tx.organization.deleteMany({ where: { id: organizationId } });
+      }
+      await tx.profileData.deleteMany({
+        where: { createdById: userId, organizationId: null },
+      });
       await tx.job.deleteMany({ where: { createdById: userId } });
       await tx.userPreferences.deleteMany({ where: { userId } });
     });

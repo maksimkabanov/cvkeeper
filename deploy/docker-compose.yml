@@ -195,6 +195,8 @@ services:
       - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
       # Optional: "true" turns on tailoring to a vacancy, which needs the key too.
       - TAILORING_ENABLED=${TAILORING_ENABLED:-}
+      # Optional: "true" lets people make companies, which are not ready yet.
+      - COMPANIES_ENABLED=${COMPANIES_ENABLED:-}
       # Optional: where unexpected errors are reported (README.md, Error reports)
       - SENTRY_DSN=${SENTRY_DSN:-}
       # Optional: the project for errors of the workplace; SENTRY_DSN while it is empty

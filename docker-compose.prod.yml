@@ -83,6 +83,8 @@ services:
       - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
       # Optional: "true" turns on tailoring to a vacancy, which needs the key too.
       - TAILORING_ENABLED=${TAILORING_ENABLED:-}
+      # Optional: "true" lets people make companies, which are not ready yet.
+      - COMPANIES_ENABLED=${COMPANIES_ENABLED:-}
     depends_on:
       postgres:
         condition: service_healthy

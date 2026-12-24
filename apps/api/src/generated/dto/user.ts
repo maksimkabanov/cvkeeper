@@ -12,4 +12,7 @@ export class User {
 
   @ApiPropertyOptional({ type: Date })
   sharingBlockedAt?: Date;
+
+  @ApiPropertyOptional({ type: String })
+  organizationId?: string;
 }

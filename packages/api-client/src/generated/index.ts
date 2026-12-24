@@ -10,6 +10,7 @@ export type { OpenAPIConfig } from './core/OpenAPI';
 export { AdminService } from './services/AdminService';
 export { AuthService } from './services/AuthService';
 export { ClientErrorsService } from './services/ClientErrorsService';
+export { CompanyService } from './services/CompanyService';
 export { HealthService } from './services/HealthService';
 export { PlanService } from './services/PlanService';
 export { PreferencesService } from './services/PreferencesService';

@@ -35,6 +35,7 @@ describe('resume import HTTP API', () => {
   const prisma = {
     profileData,
     accountPlans: { findUnique: () => Promise.resolve(null) },
+    user: { findUnique: () => Promise.resolve(null) },
     usageCounter: { findUnique: () => Promise.resolve(null) },
   };
   const extractor = { enabled: true };

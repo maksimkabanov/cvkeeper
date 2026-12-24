@@ -29,11 +29,48 @@ model User {
   /// When an admin stopped the user from sharing resumes: their links open for
   /// nobody and new ones are refused.
   sharingBlockedAt DateTime?
+  /// The company the account belongs to, for good; empty for an individual.
+  organizationId   String?
 
+  organization Organization?        @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+  manager      OrganizationManager?
+  profileData  ProfileData[]
+  jobs         Job[]
+  preferences  UserPreferences?
+  resumeLinks  ResumeLink[]
+}
+
+/// A company. An individual has none.
+model Organization {
+  id        String   @id @default(cuid())
+  name      String
+  /// The `limitsId` of its owner, under which the uses of all its people count: a
+  /// new company of the same person goes on with them.
+  limitsId  String
+  createdAt DateTime @default(now())
+
+  users       User[]
+  managers    OrganizationManager[]
   profileData ProfileData[]
-  jobs        Job[]
-  preferences UserPreferences?
-  resumeLinks ResumeLink[]
+}
+
+enum ManagerRole {
+  /// Made the company; there is one.
+  OWNER
+  MANAGER
+}
+
+/// An account that may work on the resumes of other people of its company
+/// (`User.organizationId`). The other accounts of the company have no row.
+model OrganizationManager {
+  userId         String      @id
+  organizationId String
+  role           ManagerRole
+
+  user         User         @relation(fields: [userId], references: [id], onDelete: Restrict)
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
 }
 
 /// How the user likes the workplace, the same on every device. One row per
@@ -100,22 +137,26 @@ model SiteCount {
 }
 
 model ProfileData {
-  id          String   @id @default(cuid())
-  title       String
+  id             String   @id @default(cuid())
+  title          String
   /// The vacancy or project the record is meant for; empty when not given.
-  project     String   @default("")
-  content     Json     @db.JsonB
-  /// The user the record belongs to.
-  createdById String
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  project        String   @default("")
+  content        Json     @db.JsonB
+  /// The user the record belongs to, unless it is of a company.
+  createdById    String
+  /// The company the record belongs to; empty in one of an individual.
+  organizationId String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
 
-  createdBy User         @relation(fields: [createdById], references: [id], onDelete: Restrict)
-  links     ResumeLink[]
-  jobs      Job[]
+  createdBy    User          @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  organization Organization? @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  links        ResumeLink[]
+  jobs         Job[]
 
   /// Lists are paged newest first: `updatedAt desc, id desc` of one user.
   @@index([createdById, updatedAt(sort: Desc), id(sort: Desc)])
+  @@index([organizationId, updatedAt(sort: Desc), id(sort: Desc)])
 }
 
 enum LinkAccess {

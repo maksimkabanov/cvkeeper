@@ -7,8 +7,9 @@ easy to break without noticing; how a feature works is in `docs/api.md` and the 
 
 Follow `src/profile-data`.
 
-- It belongs to a user: `createdById` and an index `(createdById, updatedAt desc, id desc)`. There are no companies yet
-  (item 6 of `docs/roadmap.md`): add nothing for them.
+- It belongs to a user: `createdById` and an index `(createdById, updatedAt desc, id desc)`. What a company shares (item 6 of
+  `docs/roadmap.md`) also has `organizationId`, empty for an individual, and is reached through a policy such as
+  `ProfileAccess`.
 - Routes live under `api/...` with `@UseGuards(CommonJwtAuthGuard)` and take the user from `@CurrentUserId()`. Every query
   filters by it; a record of another user gets 404.
 - Creating a record that needs no other record of the user starts its transaction with `UsersService.lockActive`: it refuses
@@ -57,6 +58,19 @@ of emoji. A text that comes another way (a model, the name of a file) goes throu
   (`model/arrange.ts`): change both together, with the e2e test (`profile-list.e2e-spec.ts`) that checks the pages against Postgres.
   Alphabetical order uses the collation `natural_order`, which matches `Intl.Collator("en", { numeric: true })`.
 - Keep the parameters of `summaryQuery` in their order: the fake of the HTTP test reads them by position.
+
+## Companies
+
+- `src/companies`, off unless `COMPANIES_ENABLED=true`: on in staging, off in production. While it is off, `CompaniesGuard` answers
+  404: put it on every route for companies but `GET /api/company`, which tells the workplace whether they are on. The flag
+  guards only the routes: who sees a profile depends on the rows (`membershipOf`).
+- An account belongs to one company for good (`User.organizationId`), an individual to none. Only an account with a row in
+  `OrganizationManager` works on the profiles of the company; the others see nothing of it yet.
+- People of a company share its limits: `Entitlements` counts their uses under the `limitsId` of the owner
+  (`Organization.limitsId`), so a new company does not start them anew. Every company has the limits of `COMPANY_25` until plans
+  can be given to one.
+- Inside a transaction pass it to `membershipOf` and `ProfileAccess`: a second connection for each request would use up the pool.
+- Deleting the owner deletes the company with its profiles; what another manager made stays with the company.
 
 ## Settings of a template
 

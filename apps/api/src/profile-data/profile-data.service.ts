@@ -1,9 +1,11 @@
 import {
   ConflictException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 import type { Account } from '@repo/common-auth';
+import { membershipOf } from '../access/membership';
 import { ProfileAccess } from '../access/profile-access';
 import { Entitlements } from '../entitlements/entitlements.service';
 import { Prisma } from '../generated/client';
@@ -212,13 +214,26 @@ export class ProfileDataService {
    */
   private insert(
     account: Account,
-    data: Omit<Prisma.ProfileDataUncheckedCreateInput, 'createdById'>,
+    data: Omit<
+      Prisma.ProfileDataUncheckedCreateInput,
+      'createdById' | 'organizationId'
+    >,
   ) {
     const createdById = account.userId;
     return this.prisma.$transaction(async (tx) => {
       await this.users.lockActive(tx, createdById);
       await this.entitlements.assertProfileRoom(tx, account);
-      return tx.profileData.create({ data: { ...data, createdById } });
+      const membership = await membershipOf(tx, createdById);
+      if (membership && !membership.role) {
+        throw new ForbiddenException('Only managers add profiles of a company');
+      }
+      return tx.profileData.create({
+        data: {
+          ...data,
+          createdById,
+          ...(membership && { organizationId: membership.organizationId }),
+        },
+      });
     });
   }
 

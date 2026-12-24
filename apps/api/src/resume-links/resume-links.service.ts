@@ -77,7 +77,7 @@ export class ResumeLinksService {
       await this.entitlements.assertLinkRoom(tx, account);
       const profile = await tx.profileData.findFirst({
         where: {
-          ...(await this.access.editable(userId)),
+          ...(await this.access.editable(userId, tx)),
           id: dto.profileDataId,
         },
         select: { id: true },

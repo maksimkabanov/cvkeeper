@@ -1,10 +1,18 @@
+import { Organization } from './organization';
+import { OrganizationManager } from './organization_manager';
 import { ProfileData } from './profile_data';
 import { Job } from './job';
 import { UserPreferences } from './user_preferences';
 import { ResumeLink } from './resume_link';
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { ApiPropertyOptional, ApiProperty } from '@nestjs/swagger';
 
 export class UserRelations {
+  @ApiPropertyOptional({ type: () => Organization })
+  organization?: Organization;
+
+  @ApiPropertyOptional({ type: () => OrganizationManager })
+  manager?: OrganizationManager;
+
   @ApiProperty({ isArray: true, type: () => ProfileData })
   profileData: ProfileData[];
 

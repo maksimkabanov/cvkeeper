@@ -64,6 +64,7 @@ describe('Entitlements', () => {
   const prisma = {
     profileData,
     usageCounter,
+    user: { findUnique: () => Promise.resolve(null) },
     $executeRaw,
     $transaction: (run: (tx: unknown) => Promise<unknown>) => run(prisma),
   };

@@ -18,6 +18,10 @@ export class PlanService {
          */
         endsAt?: string;
         /**
+         * Whether the limits are those of the company, which all its people share; `plan` is FREE then
+         */
+        company: boolean;
+        /**
          * The plan after `endsAt`; absent when that is FREE
          */
         next?: {
