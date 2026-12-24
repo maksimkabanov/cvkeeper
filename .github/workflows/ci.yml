@@ -106,12 +106,12 @@ jobs:
           docker compose -f docker-compose.yml -f docker-compose.staging.yml config --quiet
 
   # The main paths of a user in a real browser, against the images built as in production (apps/e2e).
-  # Skips the build and the tests when they already passed in this pull request with the same code: a change of comments,
-  # documents or unit tests alone does not repeat them (apps/e2e/fingerprint.mjs). "Re-run all jobs" always runs them.
-  # The job itself must always run: merging requires it.
+  # Skips the build and the tests when they already passed with the same code, in this pull request or on main: a change of
+  # comments, documents or unit tests alone does not repeat them (apps/e2e/fingerprint.mjs). "Re-run all jobs" always runs
+  # them. The job itself must always run: merging requires it, and on main the images wait for it, as two pull requests
+  # that passed alone may not work together.
   browser-tests:
     name: browser-tests
-    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -206,7 +206,7 @@ jobs:
   # After every green push to main: amd64 images to GHCR, which the deployer on the server pulls (deploy/README.md).
   images:
     name: images (${{ matrix.app }})
-    needs: build-and-test
+    needs: [build-and-test, browser-tests]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
