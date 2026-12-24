@@ -72,4 +72,4 @@ fresh `main` every time would let in only one pull request per run of CI, while 
 together. When that is likely, the branch is updated first: the cases are in `CLAUDE.md`, Git workflow.
 
 What still slips through is caught on `main`: both jobs run there again, and images are built only after they pass, so a
-broken `main` is not deployed. Fix it before merging anything else.
+broken `main` is not deployed, not even to staging. Fix it before merging anything else.
