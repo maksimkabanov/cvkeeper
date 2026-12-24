@@ -119,8 +119,9 @@ claims ("led", "designed") cannot be found by code: the card shows the evidence 
 feature is off unless `api` has `TAILORING_ENABLED=true` and a key of the model: the page asks `api`. It is not set in
 production, so nobody is led to the page there.
 
-1. The page is tried on staging with the real model: `deploy/docker-compose.staging.yml` turns it on, and the `.env` there
-   needs an `ANTHROPIC_API_KEY` of its own (`deploy/README.md`, Staging).
+1. The owner tries the page on staging, where it is on with a key of its own. So far it was walked only with a stand-in
+   for the model. To try: a long real vacancy, one in another language than the profile, wishes that ask for facts the
+   profile lacks, a text that is no vacancy, and whether the edits claim more than the profile says.
 2. The release: production gets a build with the new privacy policy, then `TAILORING_ENABLED=true` goes into its `.env`
    (`deploy/README.md`, Reading resume files). The texts of the site (`home`, `faq`, `about`, the plans) name tailoring as
    something one can use only after that. The variable is removed later.
