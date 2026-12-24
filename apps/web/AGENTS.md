@@ -52,6 +52,12 @@ This version has breaking changes — APIs, conventions, and file structure may 
   sharing picture and `OG_LOCALES` in `lib/site.ts`, the pattern in `next.config.mjs`, and the texts that list the
   languages (`templates`, `about`, `faq`).
 
+## Counting visits
+
+- `VisitCount` in the layout of `(site)` counts a visit in the browser (`apps/api/AGENTS.md`, Counts of the site). Keep it out
+  of the page of a shared resume: the privacy policy says that opening one is not counted.
+- No cookie, storage or script of another company for it.
+
 ## Shared resumes
 
 - `/r/<code>` shows a resume shared by a link. `proxy.ts` answers every such address with the one page `app/[locale]/r`

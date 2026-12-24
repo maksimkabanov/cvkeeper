@@ -131,6 +131,5 @@ Not planned yet; each needs its own decision before it gets a number.
 - Final plan limits (item 2): the table there is a starting point.
 - Tailorings per plan (item 27): 3 in 30 days on Free is a guess until the cost is measured.
 - How to read DOCX files (item 10): convert them to PDF, extract the text, or refuse them.
-- Whether Cloudflare Web Analytics is the tool (item 20).
 - Whether people may try the editor without an account (item 30).
 - How overrides of a variant behave when the profile entry they refer to changes or is deleted (item 19).
