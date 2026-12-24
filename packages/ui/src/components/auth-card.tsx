@@ -59,6 +59,10 @@ export interface AuthCardProps {
   /** The form to show. The host keeps it, as each has an address of its own. */
   page: AuthPage;
   onPageChange: (page: AuthPage) => void;
+  /** Filled in at the start. */
+  initialEmail?: string;
+  /** Someone with an account signs in again over their page: no sign-up and no way home. */
+  signInOnly?: boolean;
   /** Bot check of the sign-up form; mounted only while that form is shown. */
   captcha?: React.ReactNode;
 }
@@ -132,6 +136,8 @@ export function AuthCard({
   homeUrl = "/",
   page,
   onPageChange,
+  initialEmail = "",
+  signInOnly = false,
   captcha,
 }: AuthCardProps) {
   const { t } = useTranslation();
@@ -140,7 +146,7 @@ export function AuthCard({
   const mode: Mode = codeStep ?? page;
 
   const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(initialEmail);
   const [password, setPassword] = useState("");
   const [passwordRepeat, setPasswordRepeat] = useState("");
   const [code, setCode] = useState("");
@@ -472,25 +478,24 @@ export function AuthCard({
           )}
         </form>
 
-        <div className="mt-6 text-center text-sm text-muted-foreground">
-          {mode === "login" || mode === "register" ? (
-            <>
+        {(mode === "login" || mode === "register") && !signInOnly && (
+          <div className="mt-6 text-center text-sm text-muted-foreground">
+            {mode === "login"
+              ? t("authCard.dontHaveAccount")
+              : t("authCard.alreadyHaveAccount")}{" "}
+            <button
+              type="button"
+              onClick={() => openPage(mode === "login" ? "register" : "login")}
+              className="font-medium text-primary underline cursor-pointer"
+            >
               {mode === "login"
-                ? t("authCard.dontHaveAccount")
-                : t("authCard.alreadyHaveAccount")}{" "}
-              <button
-                type="button"
-                onClick={() =>
-                  openPage(mode === "login" ? "register" : "login")
-                }
-                className="font-medium text-primary underline cursor-pointer"
-              >
-                {mode === "login"
-                  ? t("authCard.toRegister")
-                  : t("authCard.toLogin")}
-              </button>
-            </>
-          ) : (
+                ? t("authCard.toRegister")
+                : t("authCard.toLogin")}
+            </button>
+          </div>
+        )}
+        {mode !== "login" && mode !== "register" && (
+          <div className="mt-6 text-center text-sm text-muted-foreground">
             <button
               type="button"
               onClick={() => openPage("login")}
@@ -498,27 +503,29 @@ export function AuthCard({
             >
               {t("authCard.backToSignIn")}
             </button>
-          )}
-        </div>
+          </div>
+        )}
 
-        <div className="mt-2 text-center text-sm text-muted-foreground">
-          {onBackToHome ? (
-            <button
-              type="button"
-              onClick={onBackToHome}
-              className="inline-flex items-center gap-1 text-xs transition-colors hover:text-foreground cursor-pointer bg-transparent border-0"
-            >
-              ← {t("authCard.backToHome")}
-            </button>
-          ) : (
-            <a
-              href={homeUrl}
-              className="inline-flex items-center gap-1 text-xs transition-colors hover:text-foreground"
-            >
-              ← {t("authCard.backToHome")}
-            </a>
-          )}
-        </div>
+        {!signInOnly && (
+          <div className="mt-2 text-center text-sm text-muted-foreground">
+            {onBackToHome ? (
+              <button
+                type="button"
+                onClick={onBackToHome}
+                className="inline-flex items-center gap-1 text-xs transition-colors hover:text-foreground cursor-pointer bg-transparent border-0"
+              >
+                ← {t("authCard.backToHome")}
+              </button>
+            ) : (
+              <a
+                href={homeUrl}
+                className="inline-flex items-center gap-1 text-xs transition-colors hover:text-foreground"
+              >
+                ← {t("authCard.backToHome")}
+              </a>
+            )}
+          </div>
+        )}
       </CardContent>
     </Card>
   );

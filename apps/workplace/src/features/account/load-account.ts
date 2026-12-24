@@ -2,7 +2,7 @@ import axios from "axios";
 import type { AuthService } from "@repo/api-client";
 import { isSessionUnknown } from "@repo/api-client/refresh-on-unauthorized";
 
-type Account = Awaited<ReturnType<typeof AuthService.authControllerMe>>;
+export type Account = Awaited<ReturnType<typeof AuthService.authControllerMe>>;
 
 /** How long to wait before asking again after a request without an answer. */
 export const RETRY_DELAY_MS = 3_000;

@@ -13,6 +13,8 @@
   "authCard": {
     "loginTitle": "Sign in to your account",
     "loginSubtitle": "Enter your email and password to access your workplace",
+    "sessionLostTitle": "Your session has ended",
+    "sessionLostText": "Sign in to go on: this page and your unsaved changes are still here. Signing in to another account discards them.",
     "registerTitle": "Create an account",
     "registerSubtitle": "Get started with cvkeeper today",
     "emailLabel": "Email address",

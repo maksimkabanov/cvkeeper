@@ -9,6 +9,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   installRefreshOnUnauthorized,
   isSessionUnknown,
+  onSessionLost,
   REFRESH_URL,
 } from './refresh-on-unauthorized';
 
@@ -159,6 +160,24 @@ describe('installRefreshOnUnauthorized', () => {
     const error: unknown = await client.get('/api/auth/me').catch((failure: unknown) => failure);
     expect(error).toMatchObject({ response: { status: 401 } });
     expect(isSessionUnknown(error)).toBe(unknown);
+  });
+
+  it.each([
+    ['the refresh is refused', 401, 1],
+    ['the refresh fails for another reason', 503, 0],
+    // Such as a wrong password in the settings of the account
+    ['the request is refused again with a fresh token', 200, 0],
+  ])('tells once that the session is lost: %s', async (_, status, times) => {
+    const { client } = createClient((config) => (config.url === REFRESH_URL ? status : 401));
+    const lost = vi.fn();
+    const stop = onSessionLost(lost);
+
+    await Promise.allSettled([client.get('/api/a'), client.get('/api/b')]);
+    expect(lost).toHaveBeenCalledTimes(times);
+
+    stop();
+    await client.get('/api/a').catch(() => undefined);
+    expect(lost).toHaveBeenCalledTimes(times);
   });
 
   it('retries a request only once', async () => {
