@@ -23,7 +23,6 @@ the numbers of item 20 every day. Then, in this order:
 | [29. Staging and releases by command](roadmap/29-staging-and-releases-by-command.md) | People use production now, and today every merge goes live unseen |
 | [20. Product analytics](roadmap/20-product-analytics.md) | Without it nobody knows how many visitors leave before the sign-up |
 | [28. Editing on the page](roadmap/28-editing-on-the-page.md), the rest | Most people open a link from LinkedIn on a phone |
-| [31. Rough edges of the editor](roadmap/31-rough-edges-of-the-editor.md) | Small things that annoy whoever fills in a profile, some of which lose what was typed |
 | [30. Trying it without an account](roadmap/30-trying-it-without-an-account.md) | If many visit and few sign up |
 | [18. Frontend modules and lazy loading](roadmap/18-frontend-modules-and-lazy-loading.md) | The app still loads about 310 KB (gzipped) before the sign-up form shows; the languages are next |
 | [15. Monitoring](roadmap/15-monitoring.md) | Readable errors of the workplace, errors of `web` |
