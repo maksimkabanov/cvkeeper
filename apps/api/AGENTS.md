@@ -96,6 +96,7 @@ of emoji. A text that comes another way (a model, the name of a file) goes throu
   lists of `site-events.ts`, which also bound the rows of a day, and into the policy when it tells something new.
 - The browser decides what a visit is and names its source (`@repo/api-client/site-counts`), so that no address of
   a page or of a referrer is sent. Pages are kept by caches: a count on the server would miss them.
+- `src/product-steps` answers `auth`, which asks for the admin, with totals only: how many of the given accounts took a step.
 - Visits are not people: nothing recognizes who comes again. Say so wherever the numbers are shown.
 
 ## Printing

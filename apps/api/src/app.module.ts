@@ -6,6 +6,7 @@ import { HealthController } from './health/health.controller';
 import { PrismaModule } from './prisma.module';
 import { PreferencesModule } from './preferences/preferences.module';
 import { PrintsModule } from './prints/prints.module';
+import { ProductStepsModule } from './product-steps/product-steps.module';
 import { ProfileDataModule } from './profile-data/profile-data.module';
 import { ResumeImportModule } from './resume-import/resume-import.module';
 import { ResumeLinksModule } from './resume-links/resume-links.module';
@@ -26,6 +27,7 @@ import { UsersModule } from './users/users.module';
     PreferencesModule,
     ClientErrorsModule,
     SiteCountsModule,
+    ProductStepsModule,
   ],
   controllers: [AppController, HealthController],
 })
