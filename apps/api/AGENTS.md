@@ -107,6 +107,16 @@ of emoji. A text that comes another way (a model, the name of a file) goes throu
 - `src/notifications`: `notify` replaces what was told of the same kind about the same profile, so the table needs no
   clean-up. A row holds no text and no name. The list leaves out what the user may no longer see (`ProfileAccess.readable`).
 
+## Search of people
+
+- `src/people`: managers of a company find its people by technologies, a job title, a language and any text. Postgres picks the profiles
+  (`people-query.ts`), the code counts the years and judges the level. A technology is matched by one regular expression that Postgres and
+  JavaScript must read the same (`skillPattern`); spellings of one name go into `SPELLINGS`.
+- It reads `SearchedProfile`, the documents of companies without their photos, which only a trigger of Postgres writes
+  (`keepSearchedProfile` in the migrations). A new large field, such as a file inside of the document, must be cut there too.
+- Years come from entries with a start that name the technology in `keywords`, counted as the renderer counts the experience of a
+  resume (`totalMonths`): change both together.
+
 ## Anonymous resumes
 
 - `src/anonymous-resumes`: for managers of a company, resumes that do not name the person. `anonymize` is the only place that
