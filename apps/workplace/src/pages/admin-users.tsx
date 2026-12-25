@@ -131,6 +131,8 @@ export default function AdminUsersPage() {
         />
       </Group>
 
+      {users?.some(({ company }) => company === null) && <Alert color="yellow">{tr("admin.users.companiesUnknown")}</Alert>}
+
       {list.failed && users === undefined ? (
         <Alert color="red" title={tr("admin.users.loadFailed")}>
           <Button size="xs" variant="light" color="red" onClick={list.reload}>
@@ -169,30 +171,44 @@ export default function AdminUsersPage() {
                         </Badge>
                       )}
                     </Group>
+                    {user.company && (
+                      <Text size="xs" c="dimmed">
+                        {tr(user.company.owner ? "admin.users.ownerOf" : "admin.users.accountOf", {
+                          company: user.company.name,
+                        })}
+                      </Text>
+                    )}
                   </Table.Td>
                   <Table.Td>{date.format(new Date(user.createdAt))}</Table.Td>
                   <Table.Td>
-                    <Group gap="xs" wrap="nowrap" justify="space-between">
-                      <div>
-                        {user.plans.length === 0 && <Text size="sm">{tr("plans.FREE.name")}</Text>}
-                        {/* The best first: the others take over when it ends */}
-                        {user.plans.map(({ plan, endsAt }) => (
-                          <Text key={plan} size="sm">
-                            {endsAt
-                              ? tr("plans.until", { plan: tr(`plans.${plan}.name`), date: day.format(new Date(endsAt)) })
-                              : tr(`plans.${plan}.name`)}
-                          </Text>
-                        ))}
-                      </div>
-                      <Button
-                        size="xs"
-                        variant="default"
-                        aria-label={tr("admin.plans.changeOf", { email: user.email ?? "" })}
-                        onClick={() => setPlanOf(user)}
-                      >
-                        {tr("admin.plans.change")}
-                      </Button>
-                    </Group>
+                    {user.company && !user.company.owner ? (
+                      <Text size="sm">{tr("admin.plans.ofCompany")}</Text>
+                    ) : (
+                      <Group gap="xs" wrap="nowrap" justify="space-between">
+                        <div>
+                          {user.plans.length === 0 && <Text size="sm">{tr("plans.FREE.name")}</Text>}
+                          {/* The best first: the others take over when it ends */}
+                          {user.plans.map(({ plan, endsAt }) => (
+                            <Text key={plan} size="sm">
+                              {endsAt
+                                ? tr("plans.until", { plan: tr(`plans.${plan}.name`), date: day.format(new Date(endsAt)) })
+                                : tr(`plans.${plan}.name`)}
+                            </Text>
+                          ))}
+                        </div>
+                        <Button
+                          size="xs"
+                          variant="default"
+                          flex="none"
+                          // Whether to give a plan of a person or of a company is not known
+                          disabled={user.company === null}
+                          aria-label={tr("admin.plans.changeOf", { email: user.email ?? "" })}
+                          onClick={() => setPlanOf(user)}
+                        >
+                          {tr("admin.plans.change")}
+                        </Button>
+                      </Group>
+                    )}
                   </Table.Td>
                   <Table.Td>
                     <Button

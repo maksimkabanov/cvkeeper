@@ -6,6 +6,7 @@ import { useInfiniteList, type FetchPage } from "../features/lists/infinite-list
 import { LoadMore } from "../features/lists/load-more";
 import { useAdminT } from "../features/admin/i18n";
 import { usePageTitle } from "../features/page-title/use-page-title";
+import { isCompanyPlan } from "../features/plans/model/company-plans";
 import { priceText } from "../features/plans/model/offer";
 import { statusOf } from "../features/profile-data/api";
 
@@ -77,7 +78,14 @@ export default function AdminPlanRequestsPage() {
                   <Table.Td>{request.name}</Table.Td>
                   <Table.Td>{request.email}</Table.Td>
                   <Table.Td>{tr(`plans.${request.plan}.name`)}</Table.Td>
-                  <Table.Td>{priceText(request.priceCents, locale)}</Table.Td>
+                  <Table.Td>
+                    {priceText(request.priceCents, locale)}
+                    {isCompanyPlan(request.plan) && (
+                      <Text size="xs" c="dimmed">
+                        {tr("plans.withoutVat")}
+                      </Text>
+                    )}
+                  </Table.Td>
                   <Table.Td>{tr(`admin.planRequests.sources.${request.source}`)}</Table.Td>
                   <Table.Td>{date.format(new Date(request.createdAt))}</Table.Td>
                 </Table.Tr>

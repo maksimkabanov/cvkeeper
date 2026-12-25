@@ -40,7 +40,7 @@ export function AccountPage() {
   const { ofCompany } = useAuth();
   const [me, setMe] = useState<Me>();
   const [confirming, setConfirming] = useState(false);
-  const { status, checking, setCompany, reload } = useCompany();
+  const { status, checking, setCompany, reload, onlyReads } = useCompany();
   // Another tab may have made a company since the app opened
   useEffect(reload, [reload]);
   const ownsCompany = status?.company?.role === "OWNER";
@@ -100,7 +100,7 @@ export function AccountPage() {
 
       <Paper withBorder radius="lg" p="md">
         {/* Another company, other limits: they load again */}
-        <AccountPlan key={status?.company?.id} />
+        <AccountPlan key={status?.company?.id} onlyReads={onlyReads} />
       </Paper>
 
       <CompanySection status={status} onChanged={setCompany} onOutdated={reload} />

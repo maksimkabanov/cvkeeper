@@ -139,9 +139,17 @@
     "retry": "Reintentar",
     "limitReached": "Una cuenta puede tener hasta {limit} perfiles. Elimina uno que ya no necesites para añadir otro.",
     "start": {
-      "blank": { "title": "Perfil vacío", "text": "Rellena las secciones tú mismo." },
-      "json": { "title": "Desde JSON", "text": "Importa un archivo JSON Resume." },
-      "pdf": { "text": "La IA rellena un perfil a partir de tu PDF." }
+      "blank": {
+        "title": "Perfil vacío",
+        "text": "Rellena las secciones tú mismo."
+      },
+      "json": {
+        "title": "Desde JSON",
+        "text": "Importa un archivo JSON Resume."
+      },
+      "pdf": {
+        "text": "La IA rellena un perfil a partir de tu PDF."
+      }
     },
     "pdf": {
       "import": "Reconocer currículum",
@@ -736,6 +744,7 @@
       "title": "Esto no se puede deshacer",
       "profiles": "Todos los perfiles de esta cuenta pasarán a ser de la empresa. Los enlaces a los currículums seguirán funcionando.",
       "account": "La cuenta será de la empresa para siempre. Para tus propios currículums, regístrate con otro correo.",
+      "plan": "La empresa empieza con los límites gratuitos. El plan que tengas tú no se le aplica.",
       "delete": "Si más adelante eliminas esta cuenta, se eliminará la empresa con todos sus perfiles."
     },
     "accept": "Entiendo que esta cuenta y sus perfiles serán de la empresa",
@@ -752,7 +761,6 @@
     "renameFailed": "No se pudo cambiar el nombre de la empresa. Inténtalo de nuevo.",
     "limits": "Límites de la empresa",
     "sharedLimits": "Todos los que trabajan con los perfiles de la empresa comparten estos límites.",
-    "noPlans": "Estos son los límites de tu empresa y los planes individuales no los amplían. Si necesitas más, escríbenos con el botón de comentarios.",
     "deleteDescription": "Elimina tu cuenta y toda la empresa con todos sus perfiles y currículums. Descarga antes lo que quieras conservar: esto no se puede deshacer.",
     "deleteWarning": "Tu cuenta, la empresa y todos sus perfiles y currículums se eliminarán para siempre. No se podrán recuperar.",
     "brand": {
@@ -801,7 +809,7 @@
       "managerConfirm": "Hacer gestor",
       "managerDone": "{name} ya gestiona los perfiles de la empresa.",
       "managerRemoved": "{name} ya no gestiona los perfiles de la empresa.",
-      "managersLimit": "Gestores que puede tener tu empresa además de ti: {limit}. Si necesitas más, escríbenos con el botón de comentarios.",
+      "managersLimit": "Gestores que puede tener tu empresa además de ti con su plan: {limit}.",
       "invite": "Invitar a una cuenta…",
       "inviteAgain": "Enviar la invitación de nuevo…",
       "cancelInvitation": "Cancelar la invitación",
@@ -890,7 +898,7 @@
       "deleteWithProfiles": "Se eliminará para siempre a «{name}» con todos sus perfiles: {count}. Los enlaces a estos currículums se cerrarán. Exporta antes los perfiles si puedes necesitarlos.",
       "gone": "Este empleado ya se ha eliminado.",
       "invalid": "Revisa el nombre y el correo.",
-      "limitReached": "Tu empresa puede tener hasta {limit} empleados. Si necesitas más, escríbenos con el botón de comentarios.",
+      "limitReached": "Con su plan, tu empresa puede tener hasta {limit} empleados.",
       "loadFailed": "No se pudieron cargar los empleados",
       "nobody": "Nadie elegido",
       "fromResume": "Si lo dejas vacío, será el empleado que nombra el currículum, si existe.",
@@ -976,12 +984,14 @@
     "close": "Cerrar",
     "open": "Ver los planes",
     "account": "Preparamos planes de pago con límites más altos y ayuda de la IA: mira qué ofrecerán y dinos si quieres uno.",
+    "companyAccount": "Pronto habrá planes de pago con límites más altos para toda la empresa: mira qué ofrecerán y dinos si quieres uno.",
     "yours": "Tu plan",
     "included": "Incluido en tu plan",
     "until": "{plan} hasta el {date}",
     "next": "Después: {plan}.",
     "afterEnd": "Después vuelves al plan gratuito. No se elimina nada; solo no podrás añadir más de lo que permite.",
     "limits": {
+      "employees": "Empleados",
       "profiles": "Perfiles",
       "links": "Enlaces a currículums",
       "prints": "PDF",
@@ -994,11 +1004,13 @@
     "intro": "Los planes de pago aún no están a la venta. Deja una solicitud para el que necesites y te escribiremos por email cuando esté disponible.",
     "price": "{price} al mes",
     "vat": "IVA incluido",
+    "withoutVat": "Sin IVA",
     "request": "Dejar una solicitud",
     "requested": "Solicitud recibida",
     "requestFailed": "No se pudo enviar la solicitud. Inténtalo de nuevo.",
     "loadFailed": "No se pudieron cargar los planes",
     "note": "Una solicitud no es un pedido: no cobramos nada y tus límites siguen igual por ahora. El precio y el contenido finales pueden cambiar antes del lanzamiento.",
+    "companyMore": "¿Necesitas más que el plan más grande? Escríbenos con el botón de comentarios.",
     "invitation": {
       "title": "Una invitación a {plan}",
       "text": "{plan} gratis: {duration}.",
@@ -1022,7 +1034,12 @@
       "nothing": "Ya tienes este plan o uno mejor",
       "nothingText": "No tiene fecha de fin, así que no hay nada que añadir. La invitación queda sin usar.",
       "loadFailed": "No se pudo cargar la invitación",
-      "acceptFailed": "No se pudo aceptar la invitación. Inténtalo de nuevo."
+      "acceptFailed": "No se pudo aceptar la invitación. Inténtalo de nuevo.",
+      "forCompany": "Este plan es para una empresa y lo acepta su propietario.",
+      "companiesOnly": "Este plan es para una empresa",
+      "companiesOnlyText": "Tu cuenta no tiene empresa. Crea una en la página Cuenta y vuelve a abrir este enlace. La invitación queda sin usar.",
+      "ownerOnly": "Solo el propietario puede aceptar esta invitación",
+      "ownerOnlyText": "El plan es para toda la empresa. Envía este enlace a su propietario."
     },
     "FREE": {
       "name": "Gratis"
@@ -1043,6 +1060,24 @@
         "letter": "Cartas de presentación",
         "actions": "100 acciones de IA al mes, hasta 20 al día: una acción es un currículum editado o una carta"
       }
+    },
+    "COMPANY_25": {
+      "name": "Empresa 25"
+    },
+    "COMPANY_100": {
+      "name": "Empresa 100"
+    },
+    "COMPANY_300": {
+      "name": "Empresa 300"
+    },
+    "companyFeatures": {
+      "employees": "Hasta {count} empleados",
+      "managers": "Gestores además del propietario: {count}",
+      "profiles": "Perfiles: {count}",
+      "links": "Enlaces abiertos a currículums: {count}",
+      "prints": "PDF al mes: {count}",
+      "parses": "Currículums reconocidos de PDF al mes: {count}",
+      "aiActions": "Acciones de IA al mes: {count}"
     }
   },
   "feedback": {

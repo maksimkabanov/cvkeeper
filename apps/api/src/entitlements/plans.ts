@@ -78,7 +78,7 @@ export type CompanyLimits = PlanLimits & {
  * Plans of companies by the number of employees, from the least to the best as
  * above. Without one a company has the first, enough to try it: what costs us
  * money is no more than a person has for free, or making a company would be a
- * way to get it.
+ * way to get it. The workplace repeats the others in `model/company-plans.ts`.
  */
 export const COMPANY_PLANS = {
   FREE: { ...FREE_PLAN, employees: 5, managers: 1, offers: 3 },

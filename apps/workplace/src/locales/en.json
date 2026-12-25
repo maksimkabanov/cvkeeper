@@ -139,9 +139,17 @@
     "retry": "Try again",
     "limitReached": "An account can have up to {limit} profiles. Delete one you no longer need to add another.",
     "start": {
-      "blank": { "title": "Blank profile", "text": "Fill in the sections yourself." },
-      "json": { "title": "From JSON", "text": "Import a JSON Resume file." },
-      "pdf": { "text": "AI fills in a profile from your PDF." }
+      "blank": {
+        "title": "Blank profile",
+        "text": "Fill in the sections yourself."
+      },
+      "json": {
+        "title": "From JSON",
+        "text": "Import a JSON Resume file."
+      },
+      "pdf": {
+        "text": "AI fills in a profile from your PDF."
+      }
     },
     "pdf": {
       "import": "Recognize resume",
@@ -736,6 +744,7 @@
       "title": "This cannot be undone",
       "profiles": "All profiles of this account will belong to the company. Links to resumes keep working.",
       "account": "The account stays with the company for good. For resumes of your own, sign up with another email.",
+      "plan": "The company starts with the free limits. A plan you have yourself does not apply to it.",
       "delete": "Deleting this account later deletes the company with all its profiles."
     },
     "accept": "I understand that this account and its profiles will belong to the company",
@@ -752,7 +761,6 @@
     "renameFailed": "Could not rename the company. Please try again.",
     "limits": "Limits of the company",
     "sharedLimits": "Everyone who works on the company's profiles shares these limits.",
-    "noPlans": "These are the limits of your company, and individual plans do not raise them. If you need more, write to us with the feedback button.",
     "deleteDescription": "Deletes your account and the whole company with all its profiles and resumes. Download what you want to keep first: this cannot be undone.",
     "deleteWarning": "Your account, the company and all its profiles and resumes will be deleted for good. They cannot be restored.",
     "brand": {
@@ -801,7 +809,7 @@
       "managerConfirm": "Make a manager",
       "managerDone": "{name} is a manager now.",
       "managerRemoved": "{name} is no longer a manager.",
-      "managersLimit": "Managers your company can have besides you: {limit}. If you need more, write to us with the feedback button.",
+      "managersLimit": "Managers your company can have besides you on its plan: {limit}.",
       "invite": "Invite to an account…",
       "inviteAgain": "Send the invitation again…",
       "cancelInvitation": "Cancel the invitation",
@@ -890,7 +898,7 @@
       "deleteWithProfiles": "“{name}” will be deleted for good together with all their profiles: {count}. Links to these resumes will close. Export the profiles first if you may need them.",
       "gone": "This employee has been deleted already.",
       "invalid": "Check the name and the email.",
-      "limitReached": "Your company can have up to {limit} employees. If you need more, write to us with the feedback button.",
+      "limitReached": "Your company can have up to {limit} employees on its plan.",
       "loadFailed": "Could not load the employees",
       "nobody": "Nobody chosen",
       "fromResume": "Left empty, it is the employee named in the resume, if there is one.",
@@ -976,12 +984,14 @@
     "close": "Close",
     "open": "See plans",
     "account": "Paid plans with higher limits and AI help are coming: see what they will offer and tell us if you want one.",
+    "companyAccount": "Paid plans with higher limits for the whole company are coming: see what they will offer and tell us if you want one.",
     "yours": "Your plan",
     "included": "Included in your plan",
     "until": "{plan} until {date}",
     "next": "After that: {plan}.",
     "afterEnd": "After that you are back on Free. Nothing is deleted; you only cannot add more than Free allows.",
     "limits": {
+      "employees": "Employees",
       "profiles": "Profiles",
       "links": "Links to resumes",
       "prints": "PDFs",
@@ -994,11 +1004,13 @@
     "intro": "Paid plans are not on sale yet. Leave a request for the one you need, and we will email you when it opens.",
     "price": "{price} a month",
     "vat": "VAT included",
+    "withoutVat": "Without VAT",
     "request": "Leave a request",
     "requested": "Request received",
     "requestFailed": "Could not send the request. Please try again.",
     "loadFailed": "Could not load the plans",
     "note": "A request is not an order: we charge nothing, and your limits stay as they are for now. The final price and contents may change before the start.",
+    "companyMore": "Need more than the largest plan? Write to us with the feedback button.",
     "invitation": {
       "title": "An invitation to {plan}",
       "text": "{plan} for free: {duration}.",
@@ -1022,7 +1034,12 @@
       "nothing": "You already have this plan or a better one",
       "nothingText": "It has no end, so there is nothing to add. The invitation stays unused.",
       "loadFailed": "Could not load the invitation",
-      "acceptFailed": "Could not accept the invitation. Please try again."
+      "acceptFailed": "Could not accept the invitation. Please try again.",
+      "forCompany": "This plan is for a company, and its owner accepts it.",
+      "companiesOnly": "This plan is for a company",
+      "companiesOnlyText": "Your account has no company. Create one on the Account page and open this link again. The invitation stays unused.",
+      "ownerOnly": "Only the owner can accept this invitation",
+      "ownerOnlyText": "The plan is for the whole company. Send this link to its owner."
     },
     "FREE": {
       "name": "Free"
@@ -1043,6 +1060,24 @@
         "letter": "Cover letters",
         "actions": "100 AI actions a month, up to 20 a day: an action is one edited resume or one letter"
       }
+    },
+    "COMPANY_25": {
+      "name": "Company 25"
+    },
+    "COMPANY_100": {
+      "name": "Company 100"
+    },
+    "COMPANY_300": {
+      "name": "Company 300"
+    },
+    "companyFeatures": {
+      "employees": "Up to {count} employees",
+      "managers": "Managers besides the owner: {count}",
+      "profiles": "Profiles: {count}",
+      "links": "Open links to resumes: {count}",
+      "prints": "PDFs a month: {count}",
+      "parses": "Resumes recognized from PDF a month: {count}",
+      "aiActions": "AI actions a month: {count}"
     }
   },
   "feedback": {

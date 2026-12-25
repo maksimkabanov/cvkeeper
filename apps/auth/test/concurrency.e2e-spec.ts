@@ -27,7 +27,9 @@ describe('auth at the same moment (e2e)', () => {
               fullName: RUN,
               connected: true,
             })
-          : new Response(null, { status: 204 }),
+          : (url as string).endsWith('/internal/company-memberships')
+            ? Response.json([])
+            : new Response(null, { status: 204 }),
       ),
     );
   });

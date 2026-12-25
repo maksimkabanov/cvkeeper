@@ -11532,14 +11532,53 @@
                                 "type": "string",
                                 "enum": [
                                   "PLUS",
-                                  "AI"
+                                  "AI",
+                                  "COMPANY_25",
+                                  "COMPANY_100",
+                                  "COMPANY_300"
                                 ]
                               }
                             ]
                           },
                           "priceCents": {
                             "type": "number",
-                            "description": "A month with VAT, in euro cents"
+                            "description": "A month in euro cents: with VAT for a person, without it for a company"
+                          },
+                          "requested": {
+                            "type": "boolean",
+                            "description": "The user has asked for it"
+                          }
+                        },
+                        "required": [
+                          "plan",
+                          "priceCents",
+                          "requested"
+                        ]
+                      }
+                    },
+                    "companyPlans": {
+                      "description": "Of use only to people of a company",
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "plan": {
+                            "allOf": [
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "PLUS",
+                                  "AI",
+                                  "COMPANY_25",
+                                  "COMPANY_100",
+                                  "COMPANY_300"
+                                ]
+                              }
+                            ]
+                          },
+                          "priceCents": {
+                            "type": "number",
+                            "description": "A month in euro cents: with VAT for a person, without it for a company"
                           },
                           "requested": {
                             "type": "boolean",
@@ -11555,7 +11594,8 @@
                     }
                   },
                   "required": [
-                    "plans"
+                    "plans",
+                    "companyPlans"
                   ]
                 }
               }
@@ -11587,7 +11627,10 @@
                         "type": "string",
                         "enum": [
                           "PLUS",
-                          "AI"
+                          "AI",
+                          "COMPANY_25",
+                          "COMPANY_100",
+                          "COMPANY_300"
                         ]
                       }
                     ]
@@ -11601,7 +11644,9 @@
                           "PROFILES",
                           "PARSES",
                           "PRINTS",
-                          "ACCOUNT"
+                          "ACCOUNT",
+                          "EMPLOYEES",
+                          "MANAGERS"
                         ],
                         "description": "The limit that led to the plans, or the account page"
                       }
@@ -11635,14 +11680,53 @@
                                 "type": "string",
                                 "enum": [
                                   "PLUS",
-                                  "AI"
+                                  "AI",
+                                  "COMPANY_25",
+                                  "COMPANY_100",
+                                  "COMPANY_300"
                                 ]
                               }
                             ]
                           },
                           "priceCents": {
                             "type": "number",
-                            "description": "A month with VAT, in euro cents"
+                            "description": "A month in euro cents: with VAT for a person, without it for a company"
+                          },
+                          "requested": {
+                            "type": "boolean",
+                            "description": "The user has asked for it"
+                          }
+                        },
+                        "required": [
+                          "plan",
+                          "priceCents",
+                          "requested"
+                        ]
+                      }
+                    },
+                    "companyPlans": {
+                      "description": "Of use only to people of a company",
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "plan": {
+                            "allOf": [
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "PLUS",
+                                  "AI",
+                                  "COMPANY_25",
+                                  "COMPANY_100",
+                                  "COMPANY_300"
+                                ]
+                              }
+                            ]
+                          },
+                          "priceCents": {
+                            "type": "number",
+                            "description": "A month in euro cents: with VAT for a person, without it for a company"
                           },
                           "requested": {
                             "type": "boolean",
@@ -11658,7 +11742,8 @@
                     }
                   },
                   "required": [
-                    "plans"
+                    "plans",
+                    "companyPlans"
                   ]
                 }
               }
@@ -11666,6 +11751,42 @@
           },
           "401": {
             "description": "Not signed in"
+          },
+          "409": {
+            "description": "A plan of a company, and the account has none",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "number",
+                      "example": 409
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "COMPANIES_ONLY",
+                        "OWNER_ONLY",
+                        "INDIVIDUALS_ONLY"
+                      ],
+                      "description": "COMPANIES_ONLY: a plan of a company, and the account has none; OWNER_ONLY: only the owner of the company gets a plan for it; INDIVIDUALS_ONLY: a plan of a person, and the account belongs to a company"
+                    }
+                  },
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "code"
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Not kept; try again"
           }
         },
         "summary": "Ask for a paid plan",
@@ -11992,7 +12113,7 @@
                             "type": "string"
                           },
                           "plans": {
-                            "description": "The plans it has now, the best first: that one counts, the next takes over when it ends. Empty: Free.",
+                            "description": "The plans it has now, or its company when it owns one, the best first: that one counts, the next takes over when it ends. Empty: Free.",
                             "type": "array",
                             "items": {
                               "type": "object",
@@ -12003,7 +12124,10 @@
                                       "type": "string",
                                       "enum": [
                                         "PLUS",
-                                        "AI"
+                                        "AI",
+                                        "COMPANY_25",
+                                        "COMPANY_100",
+                                        "COMPANY_300"
                                       ]
                                     }
                                   ]
@@ -12020,6 +12144,29 @@
                                 "endsAt"
                               ]
                             }
+                          },
+                          "company": {
+                            "nullable": true,
+                            "description": "Absent for an individual; null when the api did not answer: `plans` may be of both kinds then",
+                            "type": "object",
+                            "allOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "owner": {
+                                    "type": "boolean",
+                                    "description": "Only the owner is given a plan for it"
+                                  }
+                                },
+                                "required": [
+                                  "name",
+                                  "owner"
+                                ]
+                              }
+                            ]
                           }
                         },
                         "required": [
@@ -12152,7 +12299,7 @@
     },
     "/api/auth/admin/users/{id}/plan": {
       "put": {
-        "description": "In place of any plan it had. Nothing is charged at its end.",
+        "description": "In place of any plan it had. Nothing is charged at its end. The owner of a company gets a plan for the company.",
         "operationId": "AdminController_givePlan",
         "parameters": [
           {
@@ -12177,7 +12324,10 @@
                         "type": "string",
                         "enum": [
                           "PLUS",
-                          "AI"
+                          "AI",
+                          "COMPANY_25",
+                          "COMPANY_100",
+                          "COMPANY_300"
                         ]
                       }
                     ]
@@ -12236,7 +12386,10 @@
                             "type": "string",
                             "enum": [
                               "PLUS",
-                              "AI"
+                              "AI",
+                              "COMPANY_25",
+                              "COMPANY_100",
+                              "COMPANY_300"
                             ]
                           }
                         ]
@@ -12262,6 +12415,42 @@
           },
           "404": {
             "description": "No such account"
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "number",
+                      "example": 409
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "COMPANIES_ONLY",
+                        "OWNER_ONLY",
+                        "INDIVIDUALS_ONLY"
+                      ],
+                      "description": "COMPANIES_ONLY: a plan of a company, and the account has none; OWNER_ONLY: only the owner of the company gets a plan for it; INDIVIDUALS_ONLY: a plan of a person, and the account belongs to a company"
+                    }
+                  },
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "code"
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Not given; try again"
           }
         },
         "summary": "Give an account a plan, free of charge",
@@ -12280,6 +12469,22 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "plan",
+            "required": true,
+            "in": "query",
+            "description": "The plan the admin saw: tells one of a company from others",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PLUS",
+                "AI",
+                "COMPANY_25",
+                "COMPANY_100",
+                "COMPANY_300"
+              ]
+            }
           }
         ],
         "responses": {
@@ -12291,6 +12496,42 @@
           },
           "404": {
             "description": "No such account"
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "number",
+                      "example": 409
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "COMPANIES_ONLY",
+                        "OWNER_ONLY",
+                        "INDIVIDUALS_ONLY"
+                      ],
+                      "description": "COMPANIES_ONLY: a plan of a company, and the account has none; OWNER_ONLY: only the owner of the company gets a plan for it; INDIVIDUALS_ONLY: a plan of a person, and the account belongs to a company"
+                    }
+                  },
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "code"
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Not taken; try again"
           }
         },
         "summary": "Take the plan of an account away",
@@ -12355,7 +12596,10 @@
                                 "type": "string",
                                 "enum": [
                                   "PLUS",
-                                  "AI"
+                                  "AI",
+                                  "COMPANY_25",
+                                  "COMPANY_100",
+                                  "COMPANY_300"
                                 ]
                               }
                             ]
@@ -12368,7 +12612,9 @@
                                   "PROFILES",
                                   "PARSES",
                                   "PRINTS",
-                                  "ACCOUNT"
+                                  "ACCOUNT",
+                                  "EMPLOYEES",
+                                  "MANAGERS"
                                 ],
                                 "description": "The limit that led to the plans, or the account page"
                               }
@@ -12409,7 +12655,10 @@
                                 "type": "string",
                                 "enum": [
                                   "PLUS",
-                                  "AI"
+                                  "AI",
+                                  "COMPANY_25",
+                                  "COMPANY_100",
+                                  "COMPANY_300"
                                 ]
                               }
                             ]
@@ -12461,7 +12710,10 @@
                         "type": "string",
                         "enum": [
                           "PLUS",
-                          "AI"
+                          "AI",
+                          "COMPANY_25",
+                          "COMPANY_100",
+                          "COMPANY_300"
                         ]
                       }
                     ]
@@ -12562,7 +12814,10 @@
                           "type": "string",
                           "enum": [
                             "PLUS",
-                            "AI"
+                            "AI",
+                            "COMPANY_25",
+                            "COMPANY_100",
+                            "COMPANY_300"
                           ]
                         }
                       ]
@@ -12687,7 +12942,10 @@
                                 "type": "string",
                                 "enum": [
                                   "PLUS",
-                                  "AI"
+                                  "AI",
+                                  "COMPANY_25",
+                                  "COMPANY_100",
+                                  "COMPANY_300"
                                 ]
                               }
                             ]
@@ -13034,7 +13292,10 @@
                           "type": "string",
                           "enum": [
                             "PLUS",
-                            "AI"
+                            "AI",
+                            "COMPANY_25",
+                            "COMPANY_100",
+                            "COMPANY_300"
                           ]
                         }
                       ]
@@ -13099,7 +13360,7 @@
     },
     "/api/auth/plan-invitations/{code}/accept": {
       "post": {
-        "description": "Once per person. Its time is added to what the account has: no plan gets shorter or lower.",
+        "description": "Once per person. Its time is added to what the account has: no plan gets shorter or lower. A plan of a company is accepted by its owner.",
         "operationId": "PlanInvitationsController_acceptPlanInvitation",
         "parameters": [
           {
@@ -13127,7 +13388,10 @@
                             "type": "string",
                             "enum": [
                               "PLUS",
-                              "AI"
+                              "AI",
+                              "COMPANY_25",
+                              "COMPANY_100",
+                              "COMPANY_300"
                             ]
                           }
                         ]
@@ -13172,9 +13436,12 @@
                       "type": "string",
                       "enum": [
                         "INVITATION_USED",
-                        "NOTHING_TO_ADD"
+                        "NOTHING_TO_ADD",
+                        "COMPANIES_ONLY",
+                        "OWNER_ONLY",
+                        "INDIVIDUALS_ONLY"
                       ],
-                      "description": "INVITATION_USED: this person accepted it before; NOTHING_TO_ADD: they have this plan or a better one without an end"
+                      "description": "INVITATION_USED: this person accepted it before; NOTHING_TO_ADD: they have this plan or a better one without an end; the others as in `WrongPlanKindDto`"
                     }
                   },
                   "required": [
@@ -13188,6 +13455,9 @@
           },
           "410": {
             "description": "The invitation is closed"
+          },
+          "503": {
+            "description": "Not accepted; try again"
           }
         },
         "summary": "Accept an invitation to a plan",

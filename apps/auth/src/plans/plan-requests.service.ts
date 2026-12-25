@@ -2,6 +2,7 @@ import { Injectable, UnauthorizedException } from '@nestjs/common';
 
 import { AdminPageQueryDto } from '../admin/admin.dto';
 import { pageArgs, toPage } from '../admin/paging';
+import { CompanyMembershipsService } from '../company/company-memberships.service';
 import { PrismaService } from '../prisma.service';
 import { findActiveUser } from '../users';
 import {
@@ -9,7 +10,8 @@ import {
   PlanOffersDto,
   PlanRequestsPageDto,
 } from './plan-requests.dto';
-import { PLANS, priceOf } from './plans';
+import { wrongPlanKind } from './plan-kind';
+import { isCompanyPlan, planCodes, priceOf } from './plans';
 
 /**
  * Collects who wants a paid plan before any is on sale. A request changes no
@@ -17,7 +19,10 @@ import { PLANS, priceOf } from './plans';
  */
 @Injectable()
 export class PlanRequestsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly memberships: CompanyMembershipsService,
+  ) {}
 
   /** The plans with their prices, and which of them the user asked for. */
   async offers(userId: string): Promise<PlanOffersDto> {
@@ -26,12 +31,13 @@ export class PlanRequestsService {
       select: { plan: true },
     });
     const requested = new Set(requests.map(({ plan }) => plan));
-    return {
-      plans: PLANS.map((offer) => ({
-        ...offer,
-        requested: requested.has(offer.plan),
-      })),
-    };
+    const offersOf = (ofCompany: boolean) =>
+      planCodes(ofCompany).map((plan) => ({
+        plan,
+        priceCents: priceOf(plan),
+        requested: requested.has(plan),
+      }));
+    return { plans: offersOf(false), companyPlans: offersOf(true) };
   }
 
   /** One request per plan: a repeated one keeps the price and date of the first. */
@@ -42,6 +48,10 @@ export class PlanRequestsService {
     // The access token may outlive an account deleted on another device
     if (!(await findActiveUser(this.prisma, userId))) {
       throw new UnauthorizedException('User not found');
+    }
+    // Anyone of the company may ask, unlike for the plan itself
+    if (isCompanyPlan(plan) && !(await this.memberships.of(userId))) {
+      throw wrongPlanKind('COMPANIES_ONLY', 'The account has no company');
     }
     // Not an upsert: of two requests at once it fails one on the unique key
     await this.prisma.planRequest.createMany({
@@ -57,7 +67,7 @@ export class PlanRequestsService {
     const [rows, totals] = await Promise.all([
       this.prisma.planRequest.findMany({ where: after, orderBy, take }),
       Promise.all(
-        PLANS.map(async ({ plan }) => ({
+        [...planCodes(false), ...planCodes(true)].map(async (plan) => ({
           plan,
           count: await this.prisma.planRequest.count({ where: { plan } }),
         })),
