@@ -123,7 +123,9 @@
         "PROFILES": "Limite de perfis",
         "PARSES": "Limite de reconhecimento",
         "PRINTS": "Limite de PDFs",
-        "ACCOUNT": "Página Conta"
+        "ACCOUNT": "Página Conta",
+        "EMPLOYEES": "Limite de funcionários",
+        "MANAGERS": "Limite de gestores"
       }
     },
     "feedback": {
