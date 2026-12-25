@@ -233,6 +233,37 @@ export class TailoringService {
          * Wishes that could not be followed, and why
          */
         notes: Array<string>;
+        /**
+         * What the model made of the answers of the user, once they asked for it
+         */
+        wording?: {
+            /**
+             * After FAILED it may be asked for again
+             */
+            status: 'QUEUED' | 'RUNNING' | 'DONE' | 'FAILED';
+            /**
+             * About how long until the texts are there, until they are
+             */
+            secondsLeft?: number;
+            /**
+             * Without the answers that could not be worded
+             */
+            texts: Array<{
+                requirementId: string;
+                /**
+                 * The job or project it is for
+                 */
+                path: string;
+                /**
+                 * A new item of its highlights
+                 */
+                text: string;
+            }>;
+            /**
+             * `updatedAt` of the profile the paths are of
+             */
+            profileUpdatedAt?: string;
+        };
     }> {
         return __request(OpenAPI, {
             method: 'GET',
@@ -262,6 +293,135 @@ export class TailoringService {
             },
             errors: {
                 404: `No finished request with this id`,
+            },
+        });
+    }
+    /**
+     * Word what the user says about requirements the profile lacks
+     * Once for each tailoring, without using a request of the plan. Ask for the edits until `wording` is over
+     * @param id
+     * @param requestBody
+     * @returns any
+     * @throws ApiError
+     */
+    public static tailoringControllerWord(
+        id: string,
+        requestBody: {
+            /**
+             * `updatedAt` of the profile as the client shows it: one saved since then gets 409
+             */
+            updatedAt: string;
+            answers: Array<{
+                /**
+                 * A requirement that is `MISSING`
+                 */
+                requirementId: string;
+                /**
+                 * The job or project it was done at: a JSON Pointer
+                 */
+                path: string;
+                text: string;
+            }>;
+        },
+    ): CancelablePromise<{
+        /**
+         * `updatedAt` of the profile the edits were made for
+         */
+        profileUpdatedAt: string;
+        vacancy: {
+            title: string;
+            /**
+             * Empty when the vacancy does not name it
+             */
+            company: string;
+            /**
+             * ISO 639-1 code of the language it is in
+             */
+            language: string;
+            requirements: Array<{
+                id: string;
+                text: string;
+                kind: 'MUST' | 'NICE';
+                /**
+                 * HIDDEN: the profile has it where a reader would not notice
+                 */
+                status: 'SHOWN' | 'HIDDEN' | 'MISSING';
+                /**
+                 * JSON Pointers into the document of the profile
+                 */
+                evidence: Array<string>;
+            }>;
+        };
+        edits: Array<{
+            kind: 'REPLACE' | 'ADD_KEYWORD';
+            /**
+             * A JSON Pointer: the text to replace, or the list that gets the keyword (it may not exist yet)
+             */
+            path: string;
+            /**
+             * The text it replaces; null for a keyword
+             */
+            before: string | null;
+            /**
+             * The new text, or the keyword
+             */
+            text: string;
+            requirementIds: Array<string>;
+            /**
+             * Where the profile says it: JSON Pointers, at least one
+             */
+            evidence: Array<string>;
+            reason: string;
+        }>;
+        /**
+         * Wishes that could not be followed, and why
+         */
+        notes: Array<string>;
+        /**
+         * What the model made of the answers of the user, once they asked for it
+         */
+        wording?: {
+            /**
+             * After FAILED it may be asked for again
+             */
+            status: 'QUEUED' | 'RUNNING' | 'DONE' | 'FAILED';
+            /**
+             * About how long until the texts are there, until they are
+             */
+            secondsLeft?: number;
+            /**
+             * Without the answers that could not be worded
+             */
+            texts: Array<{
+                requirementId: string;
+                /**
+                 * The job or project it is for
+                 */
+                path: string;
+                /**
+                 * A new item of its highlights
+                 */
+                text: string;
+            }>;
+            /**
+             * `updatedAt` of the profile the paths are of
+             */
+            profileUpdatedAt?: string;
+        };
+    }> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/tailorings/{id}/wording',
+            path: {
+                'id': id,
+            },
+            body: requestBody,
+            mediaType: 'application/json',
+            errors: {
+                403: `Failed too often today`,
+                404: `No edits with this id`,
+                409: `The profile was saved since, or it was asked for already`,
+                503: `Switched off, or the requests of the day are used up (\`SERVICE_LIMIT_REACHED\`)`,
             },
         });
     }

@@ -447,7 +447,8 @@ export class Entitlements {
    * Takes back a use whose job never reached the model, with its attempts, of
    * the user and of the whole service. A job does not keep the period of an
    * attempt, so one that began meanwhile gets it: a day's limit against abuse
-   * does not have to be more exact.
+   * does not have to be more exact. A use of `SERVICE_LIMITS_ID` is one that no
+   * user has paid for.
    */
   async giveBackUnpaid(
     tx: Prisma.TransactionClient,
@@ -455,7 +456,7 @@ export class Entitlements {
     attemptMetric: FlowMetric,
   ): Promise<void> {
     // In the order of `spend`: several counters at once could deadlock
-    for (const userId of [use.limitsId, SERVICE_LIMITS_ID]) {
+    for (const userId of new Set([use.limitsId, SERVICE_LIMITS_ID])) {
       await lockCounters(tx, userId);
       if (userId === use.limitsId) await this.giveBack(tx, use);
       await tx.usageCounter.updateMany({

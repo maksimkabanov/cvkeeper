@@ -14,6 +14,15 @@ import {
   TAILORING_SCHEMA,
   type TailoringAnswer,
 } from './tailoring-schema';
+import {
+  checkWording,
+  WORDING_PROMPT,
+  WORDING_SCHEMA,
+  type WordedAnswer,
+  type WordingAnswer,
+  type WordingInput,
+  wordingText,
+} from './wording';
 
 /** Both calls together. */
 export const TAILOR_TIMEOUT_MS = 60_000;
@@ -22,6 +31,13 @@ export const TAILOR_TIMEOUT_MS = 60_000;
 export const INPUT_TOKENS_MAX = 40_000;
 
 const OUTPUT_TOKENS_MAX = 16_000;
+
+type Question = {
+  system: string;
+  content: string;
+  schema: Record<string, unknown>;
+  effort: 'low' | 'medium';
+};
 
 /** Asks a Claude model for edits. Logs nothing of the profile or the vacancy. */
 export class ClaudeResumeTailor extends ResumeTailor {
@@ -42,36 +58,27 @@ export class ClaudeResumeTailor extends ResumeTailor {
     return tellingUnpaid(() => this.ask(input));
   }
 
+  word(input: WordingInput): Promise<WordedAnswer[]> {
+    return tellingUnpaid(async () => {
+      const answer = await this.answerTo<WordingAnswer>({
+        system: WORDING_PROMPT,
+        content: wordingText(input),
+        schema: WORDING_SCHEMA,
+        effort: 'low',
+      });
+      const texts = checkWording(answer, input);
+      this.logger.log(`Worded ${texts.length} of ${input.answers.length}`);
+      return texts;
+    });
+  }
+
   private async ask(input: TailoringInput): Promise<Tailoring> {
-    if (!this.client) throw new Error('No API key for the model');
-    const { messages } = this.client;
-    const options = {
-      signal: AbortSignal.timeout(TAILOR_TIMEOUT_MS),
-      maxRetries: 1,
-    };
-    const request = {
-      model: this.model,
+    const answer = await this.answerTo<TailoringAnswer>({
       system: TAILORING_PROMPT,
-      messages: [{ role: 'user' as const, content: requestText(input) }],
-    };
-
-    // Free, and stops a huge profile before it is paid for
-    const { input_tokens } = await messages.countTokens(request, options);
-    if (input_tokens > INPUT_TOKENS_MAX) throw new TailoringError('TOO_LONG');
-
-    const answer = this.answerOf(
-      await messages.create(
-        {
-          ...request,
-          max_tokens: OUTPUT_TOKENS_MAX,
-          output_config: {
-            effort: 'medium',
-            format: { type: 'json_schema', schema: TAILORING_SCHEMA },
-          },
-        },
-        options,
-      ),
-    );
+      content: requestText(input),
+      schema: TAILORING_SCHEMA,
+      effort: 'medium',
+    });
     if (!answer.isVacancy) throw new TailoringError('NOT_A_VACANCY');
 
     const { tailoring, dropped } = checkAnswer(answer, input);
@@ -82,13 +89,43 @@ export class ClaudeResumeTailor extends ResumeTailor {
     return tailoring;
   }
 
-  private answerOf({
-    stop_reason,
-    usage,
+  private async answerTo<Answer>({
+    system,
     content,
-  }: Anthropic.Message): TailoringAnswer {
+    schema,
+    effort,
+  }: Question) {
+    if (!this.client) throw new Error('No API key for the model');
+    const { messages } = this.client;
+    const options = {
+      signal: AbortSignal.timeout(TAILOR_TIMEOUT_MS),
+      maxRetries: 1,
+    };
+    const request = {
+      model: this.model,
+      system,
+      messages: [{ role: 'user' as const, content }],
+    };
+
+    // Free, and stops a huge profile before it is paid for
+    const { input_tokens } = await messages.countTokens(request, options);
+    if (input_tokens > INPUT_TOKENS_MAX) throw new TailoringError('TOO_LONG');
+
+    return this.parsed<Answer>(
+      await messages.create(
+        {
+          ...request,
+          max_tokens: OUTPUT_TOKENS_MAX,
+          output_config: { effort, format: { type: 'json_schema', schema } },
+        },
+        options,
+      ),
+    );
+  }
+
+  private parsed<Answer>({ stop_reason, usage, content }: Anthropic.Message) {
     this.logger.log(
-      `Read a vacancy: ${stop_reason}, ${usage.input_tokens} tokens in, ${usage.output_tokens} out`,
+      `The model answered: ${stop_reason}, ${usage.input_tokens} tokens in, ${usage.output_tokens} out`,
     );
     if (stop_reason === 'max_tokens') throw new TailoringError('TOO_LONG');
     if (stop_reason === 'refusal') throw new TailoringError('REFUSED');
@@ -97,7 +134,7 @@ export class ClaudeResumeTailor extends ResumeTailor {
       throw new Error(`The model stopped early: ${stop_reason}`);
     const text = content.find((block) => block.type === 'text')?.text ?? '';
     try {
-      return JSON.parse(text) as TailoringAnswer;
+      return JSON.parse(text) as Answer;
     } catch {
       // The error of the parser quotes the text, and errors are logged
       throw new Error('The answer of the model is no JSON');

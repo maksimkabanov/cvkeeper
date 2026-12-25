@@ -5,6 +5,7 @@ import { Entitlements } from '../entitlements/entitlements.service';
 import { ServiceLimitReachedException } from '../entitlements/limit-reached';
 import type { FlowLimit } from '../entitlements/plans';
 import { JobStatus, JobType, Prisma } from '../generated/client';
+import { claimOldest, jobsAhead } from '../jobs/claim-oldest';
 import { ACTIVE, JobQueue, OVER, type Run } from '../jobs/job-queue';
 import { PrismaService } from '../prisma.service';
 import { storable } from '../storable-text';
@@ -211,16 +212,7 @@ export class TailorQueue extends JobQueue {
     const ahead =
       status === JobStatus.RUNNING
         ? 0
-        : await this.prisma.job.count({
-            where: {
-              type: TYPE,
-              status: { in: ACTIVE },
-              OR: [
-                { createdAt: { lt: createdAt } },
-                { createdAt, id: { lt: id } },
-              ],
-            },
-          });
+        : await jobsAhead(this.prisma, TYPE, { id, createdAt });
     const turns = Math.floor(ahead / CONCURRENT_TAILORINGS) + 1;
     return Math.ceil((turns * this.usualMs) / 1000);
   }
@@ -243,30 +235,11 @@ export class TailorQueue extends JobQueue {
     return job ? (job.result as StoredTailoring) : undefined;
   }
 
-  /**
-   * Takes the oldest request that waits, or whose worker died and let the lease
-   * run out. `SKIP LOCKED` lets parallel workers take different ones.
-   */
-  async claim(): Promise<ClaimedTailoring | undefined> {
-    const [job] = await this.prisma.$queryRaw<ClaimedTailoring[]>`
-      UPDATE "Job"
-      SET "status" = 'RUNNING',
-          "attempts" = "attempts" + 1,
-          "lockedUntil" = (now() AT TIME ZONE 'UTC')
-            + ${LEASE_SECONDS}::int * interval '1 second'
-      WHERE "id" = (
-        SELECT "id" FROM "Job"
-        WHERE "type" = 'TAILOR'
-          AND "status" IN ('QUEUED', 'RUNNING')
-          AND "attempts" < ${ATTEMPTS_MAX}::int
-          AND ("lockedUntil" IS NULL
-            OR "lockedUntil" < (now() AT TIME ZONE 'UTC'))
-        ORDER BY "createdAt", "id"
-        LIMIT 1
-        FOR UPDATE SKIP LOCKED
-      )
-      RETURNING "id", "attempts", "input"`;
-    return job;
+  claim(): Promise<ClaimedTailoring | undefined> {
+    return claimOldest<ClaimedTailoring['input']>(this.prisma, TYPE, {
+      attemptsMax: ATTEMPTS_MAX,
+      leaseSeconds: LEASE_SECONDS,
+    });
   }
 
   /** Stores the edits. False when the run had lost the job. */

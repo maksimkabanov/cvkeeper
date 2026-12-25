@@ -57,7 +57,7 @@ function valueAt(document: unknown, pointer: string): unknown {
 }
 
 /** Every text at any depth of a value, a line each. */
-function textOf(value: unknown): string {
+export function textOf(value: unknown): string {
   if (typeof value === 'string') return value;
   if (typeof value !== 'object' || value === null) return '';
   return Object.entries(value)

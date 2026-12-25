@@ -151,4 +151,25 @@ describe('ClaudeResumeTailor', () => {
 
     await expect(tailor.tailor(INPUT)).rejects.toThrow(/^(?!.*Jane)/);
   });
+
+  it('words answers, and leaves out what the person did not say', async () => {
+    const answer = { requirement: 'Kafka', path: '/work/0', text: 'ran it' };
+    const texts = [
+      { requirementId: 'r1', text: 'Ran Kafka', names: ['Kafka'] },
+      { requirementId: 'r2', text: 'Ran Kafka for 9 years', names: [] },
+    ];
+    create.mockResolvedValue(message({ texts }));
+
+    await expect(
+      tailor.word({
+        answers: texts.map(({ requirementId }) => ({
+          ...answer,
+          requirementId,
+        })),
+        entries: { '/work/0': { name: 'Globex' } },
+      }),
+    ).resolves.toEqual([
+      { requirementId: 'r1', path: '/work/0', text: 'Ran Kafka' },
+    ]);
+  });
 });

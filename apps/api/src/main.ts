@@ -11,6 +11,7 @@ import { PrintWorker } from './prints/print-worker';
 import { SharedPrintWorker } from './resume-links/shared-print-worker';
 import { ParseWorker } from './resume-import/parse-worker';
 import { TailorWorker } from './tailoring/tailor-worker';
+import { WordingWorker } from './tailoring/wording-worker';
 
 async function bootstrap() {
   startErrorReports('api');
@@ -35,6 +36,7 @@ async function bootstrap() {
   app.get(PrintWorker).start();
   app.get(SharedPrintWorker).start();
   app.get(TailorWorker).start();
+  app.get(WordingWorker).start();
   app.get(DiskSpaceWatch).start();
   console.log(`API running on http://localhost:${port}/docs`);
 }

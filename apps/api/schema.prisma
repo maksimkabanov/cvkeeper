@@ -467,6 +467,8 @@ enum JobType {
   SHARED_PRINT
   /// Suggests edits of a profile for a vacancy, see src/tailoring.
   TAILOR
+  /// Words what a person says about requirements their profile lacks.
+  WORD_ANSWERS
 }
 
 enum JobStatus {
@@ -520,6 +522,8 @@ model Job {
   page           String?   @unique
   /// Of a TAILOR: its profile, whose texts go with it when it is deleted.
   profileDataId  String?
+  /// Of a WORD_ANSWERS: its TAILOR, which has one at most and takes it along.
+  tailoringId    String?   @unique
   createdById    String
   /// Of a PARSE from an upload of many files: the company, whose managers
   /// decide together what becomes of it. Empty in every other job.
@@ -537,6 +541,8 @@ model Job {
   link         ResumeLink?   @relation(fields: [linkId], references: [id], onDelete: Cascade)
   offerPerson  OfferPerson?  @relation(fields: [offerPersonId], references: [id], onDelete: Cascade)
   profile      ProfileData?  @relation(fields: [profileDataId], references: [id], onDelete: Cascade)
+  tailoring    Job?          @relation("Wording", fields: [tailoringId], references: [id], onDelete: Cascade)
+  wording      Job?          @relation("Wording")
 
   /// The queue is served oldest first.
   @@index([status, createdAt, id])

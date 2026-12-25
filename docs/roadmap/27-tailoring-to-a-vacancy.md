@@ -114,6 +114,11 @@ claims ("led", "designed") cannot be found by code: the card shows the evidence 
 - **The privacy policy** names this use of the model, what is sent and how long it is kept. The page also says before
   sending what goes to the model.
 
+- **What the profile lacks** may be worded by the model too (`POST /api/tailorings/:id/wording`): one request for all answers, once
+  for each tailoring, on every plan and without using an AI action. The model gets only the requirements, the answers and the
+  jobs or projects they are about. `api` drops a text with a number or a name that neither the answer nor the entry has.
+  The tests cannot tell an overstated text or a number written as a word: the person sees each before accepting it.
+
 ## Steps
 
 `api` (`apps/api/src/tailoring`), the page (`apps/workplace/src/features/tailoring`) and the privacy policy are done. The
@@ -127,7 +132,5 @@ production, so nobody is led to the page there.
    (`deploy/README.md`, Reading resume files). The texts of the site (`home`, `faq`, `about`, the plans) name tailoring as
    something one can use only after that. The variable is removed later.
 3. The limit of AI actions opens the plans, as the limit of files does: `auth` needs a source of its own for it.
-4. The model words the answers to what the profile lacks: one request for all of them, once for each tailoring, on every
-   plan and without using an AI action. It gets only the requirements, the answers and the entries they are about, and the user
-   accepts its texts.
+4. The page asks for the wording of the answers to what the profile lacks; `api` has it.
 5. Later, by what people do: reordering bullets and sections, a cover letter, a vacancy kept as a record.
