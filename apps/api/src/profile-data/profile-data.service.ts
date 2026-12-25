@@ -9,7 +9,7 @@ import type { Account } from '@repo/common-auth';
 import { lockCompany, membershipOf } from '../access/membership';
 import { ProfileAccess } from '../access/profile-access';
 import { Entitlements } from '../entitlements/entitlements.service';
-import { Prisma, ProfileVisibility } from '../generated/client';
+import { EmployeeAccess, Prisma, ProfileVisibility } from '../generated/client';
 import { Page, PAGE_LIMIT_DEFAULT } from '../pagination/pagination';
 import { PrismaService } from '../prisma.service';
 import { storableText } from '../storable-text';
@@ -57,7 +57,7 @@ export function copyTitle(title: string): string {
  * The validated DTO is a class instance whose absent fields are own
  * `undefined` properties; store it as plain JSON with only the given fields.
  */
-function toJson(content: JsonResumeDto): Prisma.InputJsonObject {
+export function toJson(content: JsonResumeDto): Prisma.InputJsonObject {
   return JSON.parse(JSON.stringify(content)) as Prisma.InputJsonObject;
 }
 
@@ -98,6 +98,8 @@ export type SummaryRow = {
   imageLink: string | null;
   hasPhoto: boolean;
   visibility: ProfileVisibility;
+  employeeAccess: EmployeeAccess;
+  hasRevision: boolean;
   employeeId: string | null;
   employeeName: string | null;
   /** The start of basics.summary; null when it is blank. */
@@ -131,6 +133,9 @@ const SECTION_COUNTS = Prisma.sql`jsonb_build_object(${Prisma.join(
   ),
 )})`;
 
+const HAS_REVISION = Prisma.sql`EXISTS (SELECT 1 FROM "ProfileRevision"
+  WHERE "profileDataId" = "ProfileData".id AND status = 'PENDING')`;
+
 /** Constants of the query as SQL literals: no parameters for them. */
 const BLANKS = Prisma.raw(String.raw`E' \t\r\n'`);
 const SUMMARY_LENGTH = Prisma.raw(String(SUMMARY_TEXT_LENGTH));
@@ -156,7 +161,8 @@ export function summaryQuery(
   const image = Prisma.sql`content #>> '{basics,image}'`;
   return Prisma.sql`
     SELECT id, title, project, "createdAt", "updatedAt",
-      visibility, "employeeId", ${EMPLOYEE_NAME} AS "employeeName",
+      visibility, "employeeAccess", ${HAS_REVISION} AS "hasRevision",
+      "employeeId", ${EMPLOYEE_NAME} AS "employeeName",
       ${arrangement.group ? Prisma.sql`"groupKey",` : Prisma.empty}
       content #>> '{basics,name}' AS name,
       content #>> '{basics,label}' AS label,
@@ -198,6 +204,8 @@ export function toSummary(row: SummaryRow): ProfileDataSummaryDto {
         ? { id: row.employeeId, fullName: row.employeeName }
         : null,
     visibility: row.visibility,
+    employeeAccess: row.employeeAccess,
+    hasRevision: row.hasRevision,
     name: row.name,
     label: row.label,
     imageUrl: row.hasPhoto ? photoPath(row.id, row.updatedAt) : row.imageLink,
@@ -223,6 +231,7 @@ export class ProfileDataService {
       project: dto.project,
       employeeId: dto.employeeId,
       visibility: dto.visibility,
+      employeeAccess: dto.employeeAccess,
       content: toJson(dto.content),
     });
   }
@@ -363,9 +372,10 @@ export class ProfileDataService {
   async update(id: string, userId: string, dto: UpdateProfileDataDto) {
     const { employeeId } = dto;
     // The profile may have been given to somebody else in the meantime
-    if (dto.visibility !== undefined && employeeId === undefined) {
+    const shares = dto.visibility ?? dto.employeeAccess;
+    if (shares !== undefined && employeeId === undefined) {
       throw new BadRequestException(
-        'visibility needs the employeeId it is for',
+        'visibility and employeeAccess need the employeeId they are for',
       );
     }
     const [updated] =
@@ -378,11 +388,21 @@ export class ProfileDataService {
               where: { ...(await this.access.editable(userId, tx)), id },
               select: { employeeId: true },
             });
-            const visibility =
-              before?.employeeId === employeeId
-                ? dto.visibility
-                : (dto.visibility ?? ProfileVisibility.INTERNAL);
-            return this.write(tx, id, userId, { ...dto, visibility });
+            if (before?.employeeId === employeeId) {
+              return this.write(tx, id, userId, dto);
+            }
+            const written = await this.write(tx, id, userId, {
+              ...dto,
+              visibility: dto.visibility ?? ProfileVisibility.INTERNAL,
+              employeeAccess: dto.employeeAccess ?? EmployeeAccess.READ,
+            });
+            if (written.length > 0) {
+              // The words of one employee are not for the next one
+              await tx.profileRevision.deleteMany({
+                where: { profileDataId: id },
+              });
+            }
+            return written;
           })
         : await this.write(this.prisma, id, userId, dto);
     if (updated) return updated;
@@ -413,6 +433,7 @@ export class ProfileDataService {
         ...(dto.content !== undefined && { content: toJson(dto.content) }),
         ...(dto.employeeId !== undefined && { employeeId: dto.employeeId }),
         visibility: dto.visibility,
+        employeeAccess: dto.employeeAccess,
       },
     });
   }

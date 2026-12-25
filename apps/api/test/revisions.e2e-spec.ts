@@ -1,0 +1,418 @@
+import { generateKeyPairSync } from 'node:crypto';
+import type { NestExpressApplication } from '@nestjs/platform-express';
+import { Test } from '@nestjs/testing';
+import { sign } from 'jsonwebtoken';
+import request from 'supertest';
+import { AppModule } from '../src/app.module';
+import { configureApp } from '../src/configure-app';
+import type { ProfileData } from '../src/generated/client';
+import { PrismaService } from '../src/prisma.service';
+import type { RevisionAnswerDto } from '../src/revisions/revisions.dto';
+import { UsersService } from '../src/users/users.service';
+
+type Method = 'get' | 'post' | 'put' | 'patch' | 'delete';
+
+const named = (name: string) => ({ basics: { name } });
+const COMPANY_VERSION = named('Of the company');
+const EMPLOYEE_VERSION = named('Of the employee');
+
+/** Against a real Postgres: locks, keys and who sees what are its work. */
+describe('revisions of employees (e2e)', () => {
+  const keys = generateKeyPairSync('rsa', {
+    modulusLength: 2048,
+    publicKeyEncoding: { type: 'spki', format: 'pem' },
+    privateKeyEncoding: { type: 'pkcs8', format: 'pem' },
+  });
+  const run = `e2e-revision-${process.pid}-${Date.now()}`;
+  let count = 0;
+  let app: NestExpressApplication;
+  let prisma: PrismaService;
+
+  const newPerson = async (organizationId?: string) => {
+    const userId = `${run}-${++count}`;
+    await prisma.user.create({ data: { id: userId, organizationId } });
+    const token = sign({ sub: userId, email: 'a@b.co' }, keys.privateKey, {
+      algorithm: 'RS256',
+      expiresIn: '5m',
+    });
+    const send = (method: Method, path: string, body?: object) =>
+      request(app.getHttpServer())
+        [method](path)
+        .set('Authorization', `Bearer ${token}`)
+        .send(body);
+    return {
+      userId,
+      send,
+    };
+  };
+  type Person = Awaited<ReturnType<typeof newPerson>>;
+
+  const newManager = async (
+    organizationId: string,
+    role: 'OWNER' | 'MANAGER',
+  ) => {
+    const person = await newPerson(organizationId);
+    const { userId } = person;
+    await prisma.organizationManager.create({
+      data: { userId, organizationId, role },
+    });
+    return person;
+  };
+
+  /** A company with two managers and Ada, who may propose changes of a profile. */
+  const newTeam = async (
+    sharing: Partial<ProfileData> = {
+      visibility: 'SHARED_WITH_EMPLOYEE',
+      employeeAccess: 'EDIT',
+    },
+  ) => {
+    const { id: organizationId } = await prisma.organization.create({
+      data: { name: run, limitsId: run },
+    });
+    const owner = await newManager(organizationId, 'OWNER');
+    const manager = await newManager(organizationId, 'MANAGER');
+    const ada = await newPerson(organizationId);
+    const employee = await prisma.employee.create({
+      data: { organizationId, fullName: 'Ada', userId: ada.userId },
+    });
+    const { id } = await prisma.profileData.create({
+      data: {
+        title: 'CV',
+        ...sharing,
+        content: COMPANY_VERSION,
+        createdById: owner.userId,
+        organizationId,
+        employeeId: employee.id,
+      },
+    });
+    const path = `/api/profile-data/${id}`;
+    const profile = () =>
+      prisma.profileData.findUniqueOrThrow({ where: { id } });
+    const revision = async (person: Person) => {
+      const { body } = await person.send('get', `${path}/revision`).expect(200);
+      return (body as RevisionAnswerDto).revision;
+    };
+    const propose = async (updatedAt?: string | Date, content?: object) =>
+      ada.send('put', `${path}/revision`, {
+        content: content ?? EMPLOYEE_VERSION,
+        updatedAt: updatedAt ?? (await profile()).updatedAt,
+      });
+    /** With what this manager sees now, unless a test says otherwise. */
+    const decision = async (
+      person: Person,
+      choice: 'ACCEPTED' | 'REJECTED',
+      seen: object = {},
+    ) => ({
+      decision: choice,
+      revisionUpdatedAt: (await revision(person))?.updatedAt,
+      profileUpdatedAt: (await profile()).updatedAt,
+      ...seen,
+    });
+    const decide = async (...args: Parameters<typeof decision>) =>
+      args[0].send(
+        'post',
+        `${path}/revision/decision`,
+        await decision(...args),
+      );
+    return {
+      organizationId,
+      employeeId: employee.id,
+      owner,
+      manager,
+      ada,
+      id,
+      path,
+      profile,
+      revision,
+      propose,
+      decision,
+      decide,
+    };
+  };
+
+  beforeAll(async () => {
+    process.env.JWT_PUBLIC_KEY = keys.publicKey;
+    process.env.COMPANIES_ENABLED = 'true';
+    const moduleRef = await Test.createTestingModule({
+      imports: [AppModule],
+    }).compile();
+    app = configureApp(
+      moduleRef.createNestApplication<NestExpressApplication>(),
+    );
+    await app.init();
+    prisma = app.get(PrismaService);
+  });
+
+  afterAll(async () => {
+    delete process.env.COMPANIES_ENABLED;
+    const startsWith = run;
+    await prisma.profileData.deleteMany({
+      where: { createdById: { startsWith } },
+    });
+    await prisma.organization.deleteMany({ where: { name: run } });
+    await prisma.user.deleteMany({ where: { id: { startsWith } } });
+    await app.close();
+  });
+
+  it('change the profile only when a manager accepts them', async () => {
+    const { ada, manager, owner, profile, propose, decide, revision } =
+      await newTeam();
+    const before = await profile();
+
+    expect((await propose()).status).toBe(200);
+
+    expect(await profile()).toEqual(before);
+    const waiting = {
+      status: 'PENDING',
+      content: EMPLOYEE_VERSION,
+      base: COMPANY_VERSION,
+      baseUpdatedAt: before.updatedAt.toISOString(),
+    };
+    expect(await revision(ada)).toMatchObject(waiting);
+    expect(await revision(manager)).toMatchObject(waiting);
+
+    expect((await decide(manager, 'ACCEPTED')).status).toBe(204);
+
+    expect((await profile()).content).toEqual(EMPLOYEE_VERSION);
+    expect(await revision(owner)).toBeNull();
+    expect(await revision(ada)).toMatchObject({
+      status: 'ACCEPTED',
+      content: null,
+      base: null,
+    });
+  });
+
+  it('leave the profile as it is when refused, and stay with the employee', async () => {
+    const { ada, owner, profile, propose, decide, revision } = await newTeam();
+    const before = await profile();
+    await propose();
+
+    expect((await decide(owner, 'REJECTED')).status).toBe(204);
+
+    expect(await profile()).toEqual(before);
+    expect(await revision(ada)).toMatchObject({
+      status: 'REJECTED',
+      content: EMPLOYEE_VERSION,
+    });
+
+    expect((await propose()).status).toBe(200);
+    expect(await revision(owner)).toMatchObject({ status: 'PENDING' });
+  });
+
+  it('are one of a profile, changed until the decision', async () => {
+    const { owner, profile, propose, revision, organizationId } =
+      await newTeam();
+    await propose();
+    const first = await revision(owner);
+
+    // From the version of the company, though a later one of hers waits
+    expect((await propose()).status).toBe(409);
+    expect((await propose(first?.updatedAt, named('Later'))).status).toBe(200);
+
+    expect(await revision(owner)).toMatchObject({
+      content: named('Later'),
+      base: COMPANY_VERSION,
+      baseUpdatedAt: (await profile()).updatedAt.toISOString(),
+    });
+    expect(
+      await prisma.profileRevision.count({
+        where: { profileData: { organizationId } },
+      }),
+    ).toBe(1);
+  });
+
+  it('keep the version they started from when the company changes its own', async () => {
+    const { owner, path, profile, propose, decide, decision, revision } =
+      await newTeam();
+    const before = await profile();
+    await propose();
+    const seen = await decision(owner, 'ACCEPTED');
+    const latest = named('Changed by the company');
+    await owner
+      .send('patch', path, { content: latest, updatedAt: before.updatedAt })
+      .expect(200);
+
+    expect(await revision(owner)).toMatchObject({
+      base: COMPANY_VERSION,
+      baseUpdatedAt: before.updatedAt.toISOString(),
+    });
+    // The manager has not seen what would be lost
+    expect((await decide(owner, 'ACCEPTED', seen)).status).toBe(409);
+    expect((await profile()).content).toEqual(latest);
+    expect(await revision(owner)).toMatchObject({ status: 'PENDING' });
+
+    expect((await decide(owner, 'ACCEPTED')).status).toBe(204);
+    expect((await profile()).content).toEqual(EMPLOYEE_VERSION);
+  });
+
+  it('are not started from a version the company has changed', async () => {
+    const { owner, path, profile, propose } = await newTeam();
+    const { updatedAt } = await profile();
+    await owner.send('patch', path, { title: 'Newer' }).expect(200);
+
+    expect((await propose(updatedAt)).status).toBe(409);
+  });
+
+  it.each(['ACCEPTED', 'REJECTED'] as const)(
+    'are not %s in a version nobody has seen',
+    async (choice) => {
+      const { owner, propose, decide, decision, revision } = await newTeam();
+      await propose();
+      const seen = await decision(owner, choice);
+      await propose(seen.revisionUpdatedAt, named('Later'));
+
+      expect((await decide(owner, choice, seen)).status).toBe(409);
+      expect(await revision(owner)).toMatchObject({ status: 'PENDING' });
+    },
+  );
+
+  it('are decided once by two managers at the same moment', async () => {
+    const { owner, manager, path, profile, propose, decision } =
+      await newTeam();
+    await propose();
+    const url = `${path}/revision/decision`;
+    const accept = await decision(owner, 'ACCEPTED');
+    const reject = await decision(manager, 'REJECTED');
+
+    const answers = await Promise.all([
+      owner.send('post', url, accept),
+      manager.send('post', url, reject),
+    ]);
+
+    expect(answers.map(({ status }) => status).sort()).toEqual([204, 409]);
+    const late = answers.find(({ status }) => status === 409);
+    expect(late?.body).toMatchObject({ code: 'NO_PENDING_REVISION' });
+    const accepted = answers[0].status === 204;
+    expect((await profile()).content).toEqual(
+      accepted ? EMPLOYEE_VERSION : COMPANY_VERSION,
+    );
+  });
+
+  it('may be taken back until they are accepted', async () => {
+    const { ada, owner, path, propose, decide, revision } = await newTeam();
+    await propose();
+
+    await ada.send('delete', `${path}/revision`).expect(204);
+
+    expect(await revision(ada)).toBeNull();
+    await ada.send('delete', `${path}/revision`).expect(409);
+    await propose();
+    await decide(owner, 'ACCEPTED');
+    await ada.send('delete', `${path}/revision`).expect(409);
+  });
+
+  it.each([
+    ['is only for reading', { visibility: 'SHARED_WITH_EMPLOYEE' }, 403],
+    ['is not shared', { employeeAccess: 'EDIT' }, 404],
+  ] as [string, Partial<ProfileData>, number][])(
+    'are refused when the profile %s',
+    async (_case, sharing, status) => {
+      const { propose } = await newTeam(sharing);
+      expect((await propose()).status).toBe(status);
+    },
+  );
+
+  it('are out of reach for everybody else', async () => {
+    const { ada, owner, path, profile, propose, decision } = await newTeam();
+    await propose();
+    const { organizationId } = await profile();
+    const colleague = await newPerson(organizationId ?? undefined);
+    const { owner: stranger } = await newTeam();
+    const body = await decision(owner, 'ACCEPTED');
+    const put = { content: {}, updatedAt: body.profileUpdatedAt };
+
+    for (const person of [colleague, stranger, await newPerson()]) {
+      await person.send('get', `${path}/revision`).expect(404);
+      await person.send('put', `${path}/revision`, put).expect(404);
+      await person.send('post', `${path}/revision/decision`, body).expect(404);
+      expect(
+        (await person.send('delete', `${path}/revision`)).status,
+      ).toBeGreaterThanOrEqual(404);
+    }
+    // Neither does the employee decide, nor a manager propose
+    await ada.send('post', `${path}/revision/decision`, body).expect(403);
+    await owner.send('put', `${path}/revision`, put).expect(403);
+    expect((await profile()).content).toEqual(COMPANY_VERSION);
+  });
+
+  it('are refused from a stopped account, and stay to be decided on', async () => {
+    const { ada, owner, path, propose, decide, revision } = await newTeam();
+    await propose();
+    await prisma.user.update({
+      where: { id: ada.userId },
+      data: { deactivatedAt: new Date() },
+    });
+
+    expect((await propose()).status).toBe(401);
+    await ada.send('delete', `${path}/revision`).expect(401);
+    await ada.send('get', `${path}/revision`).expect(404);
+    expect(await revision(owner)).toMatchObject({ status: 'PENDING' });
+    expect((await decide(owner, 'ACCEPTED')).status).toBe(204);
+  });
+
+  it('are not for the next employee of the profile', async () => {
+    const { ada, owner, path, organizationId, employeeId, propose, revision } =
+      await newTeam();
+    await propose();
+    // The same employee again changes nothing
+    await owner.send('patch', path, { employeeId }).expect(200);
+    expect(await revision(owner)).not.toBeNull();
+    const bob = await newPerson(organizationId);
+    const { id: next } = await prisma.employee.create({
+      data: { organizationId, fullName: 'Bob', userId: bob.userId },
+    });
+
+    await owner
+      .send('patch', path, {
+        employeeId: next,
+        visibility: 'SHARED_WITH_EMPLOYEE',
+      })
+      .expect(200);
+
+    expect(await revision(bob)).toBeNull();
+    expect(await revision(owner)).toBeNull();
+    await ada.send('get', path).expect(404);
+    const { body } = await bob.send('get', path).expect(200);
+    expect(body).toMatchObject({ employeeAccess: 'READ' });
+    await owner.send('patch', path, { employeeAccess: 'EDIT' }).expect(400);
+  });
+
+  it.each(['profile', 'employee'] as const)(
+    'go with their %s',
+    async (deleted) => {
+      const { ada, owner, id, path, propose } = await newTeam();
+      await propose();
+
+      if (deleted === 'profile') await owner.send('delete', path).expect(200);
+      else await app.get(UsersService).deleteUserData(ada.userId);
+
+      const where = { profileDataId: id };
+      expect(await prisma.profileRevision.count({ where })).toBe(0);
+    },
+  );
+
+  it('are named in the list of profiles while they wait', async () => {
+    const { owner, propose, decide } = await newTeam();
+    const listed = async () => {
+      const { body } = await owner.send('get', '/api/profile-data').expect(200);
+      return (body as { items: object[] }).items;
+    };
+    expect(await listed()).toMatchObject([
+      { employeeAccess: 'EDIT', hasRevision: false },
+    ]);
+    await propose();
+    expect(await listed()).toMatchObject([{ hasRevision: true }]);
+    await decide(owner, 'REJECTED');
+    expect(await listed()).toMatchObject([{ hasRevision: false }]);
+  });
+
+  it('are off with the companies', async () => {
+    const { ada, path } = await newTeam();
+    process.env.COMPANIES_ENABLED = 'false';
+    try {
+      await ada.send('get', `${path}/revision`).expect(404);
+    } finally {
+      process.env.COMPANIES_ENABLED = 'true';
+    }
+  });
+});

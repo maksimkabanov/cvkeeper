@@ -205,6 +205,21 @@ exports.Prisma.ProfileDataScalarFieldEnum = {
   organizationId: 'organizationId',
   employeeId: 'employeeId',
   visibility: 'visibility',
+  employeeAccess: 'employeeAccess',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.ProfileRevisionScalarFieldEnum = {
+  id: 'id',
+  profileDataId: 'profileDataId',
+  authorUserId: 'authorUserId',
+  status: 'status',
+  baseUpdatedAt: 'baseUpdatedAt',
+  base: 'base',
+  content: 'content',
+  decidedById: 'decidedById',
+  decidedAt: 'decidedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };
@@ -336,6 +351,17 @@ exports.ProfileVisibility = exports.$Enums.ProfileVisibility = {
   SHARED_WITH_EMPLOYEE: 'SHARED_WITH_EMPLOYEE'
 };
 
+exports.EmployeeAccess = exports.$Enums.EmployeeAccess = {
+  READ: 'READ',
+  EDIT: 'EDIT'
+};
+
+exports.RevisionStatus = exports.$Enums.RevisionStatus = {
+  PENDING: 'PENDING',
+  ACCEPTED: 'ACCEPTED',
+  REJECTED: 'REJECTED'
+};
+
 exports.LinkAccess = exports.$Enums.LinkAccess = {
   ANYONE: 'ANYONE',
   SIGNED_IN: 'SIGNED_IN'
@@ -373,6 +399,7 @@ exports.Prisma.ModelName = {
   AccountPlans: 'AccountPlans',
   SiteCount: 'SiteCount',
   ProfileData: 'ProfileData',
+  ProfileRevision: 'ProfileRevision',
   ResumeLink: 'ResumeLink',
   Offer: 'Offer',
   OfferPerson: 'OfferPerson',

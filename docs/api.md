@@ -4,6 +4,10 @@ The rules behind [`apps/api`](../apps/api/README.md), one by one.
 
 - **Access.** A record belongs to a user, and every query is limited to the user of the access token. A stranger gets a
   404, which does not reveal that the record exists.
+- **Changes proposed by employees.** A company may let an employee propose changes of a profile it shares with them. They are
+  stored beside the profile with a copy of the version they started from, and a manager accepts all of them or none; until
+  then prints, links and offers show the version of the company. The decision names both versions the manager saw: a later
+  one, or a decision of another manager, gets a 409.
 - **Validation.** A profile is checked field by field against JSON Resume v1.0.0. Unknown fields are refused at any depth
   instead of being dropped, so nobody loses data without noticing.
 - **Save conflicts.** `PATCH` takes the `updatedAt` the edit started from. The check, the write and the answer are one

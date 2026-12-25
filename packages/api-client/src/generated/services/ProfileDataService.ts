@@ -215,6 +215,10 @@ export class ProfileDataService {
              * Whether the employee whose resume it is reads it in their account; INTERNAL when not given
              */
             visibility?: 'INTERNAL' | 'SHARED_WITH_EMPLOYEE';
+            /**
+             * EDIT lets the employee who sees it propose changes; READ when not given
+             */
+            employeeAccess?: 'READ' | 'EDIT';
         },
     ): CancelablePromise<{
         id: string;
@@ -225,6 +229,7 @@ export class ProfileDataService {
         organizationId?: string;
         employeeId?: string;
         visibility: 'INTERNAL' | 'SHARED_WITH_EMPLOYEE';
+        employeeAccess: 'READ' | 'EDIT';
         createdAt: string;
         updatedAt: string;
     }> {
@@ -278,6 +283,14 @@ export class ProfileDataService {
              * Whether that employee sees it
              */
             visibility: 'INTERNAL' | 'SHARED_WITH_EMPLOYEE';
+            /**
+             * What that employee may do with it while they see it
+             */
+            employeeAccess: 'READ' | 'EDIT';
+            /**
+             * The employee proposes changes that wait for a decision
+             */
+            hasRevision: boolean;
             /**
              * basics.name
              */
@@ -386,6 +399,7 @@ export class ProfileDataService {
         organizationId?: string;
         employeeId?: string;
         visibility: 'INTERNAL' | 'SHARED_WITH_EMPLOYEE';
+        employeeAccess: 'READ' | 'EDIT';
         createdAt: string;
         updatedAt: string;
     }> {
@@ -612,6 +626,10 @@ export class ProfileDataService {
              */
             visibility?: 'INTERNAL' | 'SHARED_WITH_EMPLOYEE';
             /**
+             * EDIT lets the employee who sees it propose changes. Needs employeeId in the same request; another employee starts with READ
+             */
+            employeeAccess?: 'READ' | 'EDIT';
+            /**
              * `updatedAt` of the record the change started from: a record changed since then gets 409 and stays as it is. Without it the change is stored over whatever is there.
              */
             updatedAt?: string;
@@ -625,6 +643,7 @@ export class ProfileDataService {
         organizationId?: string;
         employeeId?: string;
         visibility: 'INTERNAL' | 'SHARED_WITH_EMPLOYEE';
+        employeeAccess: 'READ' | 'EDIT';
         createdAt: string;
         updatedAt: string;
     }> {
@@ -824,6 +843,7 @@ export class ProfileDataService {
         organizationId?: string;
         employeeId?: string;
         visibility: 'INTERNAL' | 'SHARED_WITH_EMPLOYEE';
+        employeeAccess: 'READ' | 'EDIT';
         createdAt: string;
         updatedAt: string;
     }> {

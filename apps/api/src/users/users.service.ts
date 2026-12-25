@@ -138,6 +138,9 @@ export class UsersService {
       });
       await tx.job.deleteMany({ where: { createdById: userId } });
       await tx.userPreferences.deleteMany({ where: { userId } });
+      // What is left after the profiles took theirs; last, as those who delete
+      // a profile lock it first
+      await tx.profileRevision.deleteMany({ where: { authorUserId: userId } });
     });
   }
 
