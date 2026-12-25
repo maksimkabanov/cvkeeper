@@ -6,6 +6,10 @@
       "title": "cvkeeper : créateur de CV gratuit, avec une version pour chaque offre",
       "description": "Importez un ancien PDF ou saisissez votre expérience, faites une copie pour chaque offre, changez l’essentiel et téléchargez un PDF. Gratuit."
     },
+    "tailoring": {
+      "title": "Comment adapter un CV à une offre, avec un exemple",
+      "description": "Six étapes pour adapter un CV à une offre à la main, et un exemple de ce que propose l’IA : les modifications, d’où elles viennent et ce qu’elle n’invente pas."
+    },
     "templates": {
       "title": "Modèles de CV",
       "description": "Cinq modèles de CV au texte lisible dans le PDF : Classique, Accent, Simple, Chronologique et Bandeau. Changez la couleur, la photo et la langue sans toucher au contenu."
@@ -88,6 +92,7 @@
   },
   "nav": {
     "templates": "Modèles",
+    "tailoring": "Pour une offre",
     "about": "Pourquoi cvkeeper",
     "faq": "FAQ",
     "signIn": "Se connecter",
@@ -179,6 +184,7 @@
         "Ce qui vous manque devient une question, pas une invention"
       ],
       "limit": "3 offres en 30 jours",
+      "more": "Voir un exemple",
       "mock": {
         "asksFor": "L’offre demande : des pages web plus rapides",
         "before": "Travail sur le catalogue de la boutique en ligne",
@@ -238,6 +244,95 @@
       "title": "Questions fréquentes",
       "more": "Toutes les questions"
     }
+  },
+  "tailoring": {
+    "title": "Comment adapter un CV à une offre",
+    "intro": "Ne le réécrivez pas. Mettez en avant ce que cherche l’entreprise et que vous avez déjà fait. Voici un exemple expliqué et six étapes valables même sans cvkeeper.",
+    "example": {
+      "title": "Un exemple : une offre, un CV",
+      "text": "Une personne qui développe en frontend postule dans une boutique en ligne. Dans cvkeeper, elle colle le texte de l’offre et voit en 10 à 20 secondes ce qui est demandé et ce que son CV en dit.",
+      "asks": "Ce que demande l’offre",
+      "requirements": [
+        {
+          "status": "SHOWN",
+          "label": "Bien visible",
+          "text": "React et TypeScript",
+          "note": "Dans le résumé et dans deux projets"
+        },
+        {
+          "status": "HIDDEN",
+          "label": "Facile à manquer",
+          "text": "Des pages web plus rapides",
+          "note": "Seulement dans la description d’un projet"
+        },
+        {
+          "status": "HIDDEN",
+          "label": "Facile à manquer",
+          "text": "Aide aux développeurs juniors",
+          "note": "Une ligne à la fin d’un ancien projet"
+        },
+        {
+          "status": "MISSING",
+          "label": "Absent",
+          "text": "GraphQL",
+          "note": "Le CV n’en dit rien"
+        }
+      ]
+    },
+    "edits": {
+      "title": "Ce que propose l’IA",
+      "text": "Elle ne propose de modifications que pour ce que le CV contient déjà. Rien ne change tant que vous n’avez pas accepté.",
+      "before": "Avant",
+      "after": "Après",
+      "second": {
+        "asksFor": "L’offre demande : aide aux développeurs juniors",
+        "before": "Participation au travail de l’équipe",
+        "after": "Mentorat de deux développeurs juniors et relecture de leur code",
+        "evidence": "Dans votre CV : projet « Paiement », mentorat de deux juniors, revue de code",
+        "accept": "Accepter",
+        "edit": "Modifier",
+        "reject": "Refuser"
+      }
+    },
+    "missing": {
+      "title": "Ce qui n’est pas dans le CV",
+      "text": "Le CV ne dit rien de GraphQL, l’IA ne l’ajoute donc pas. Elle pose plutôt la question : avez-vous déjà travaillé avec ? Si oui, dites où et ce que vous avez fait, et cela entre dans le profil. Sinon, laissez : une ligne inventée ne tient pas à la première question de l’entretien."
+    },
+    "steps": {
+      "title": "La même chose à la main, en six étapes",
+      "items": [
+        {
+          "title": "Repérez ce qui compte pour l’entreprise",
+          "text": "Regardez ce qui figure dans le titre de l’offre, vient en premier ou se répète. Il s’agit en général de trois à cinq éléments."
+        },
+        {
+          "title": "Trouvez une preuve pour chacun",
+          "text": "Un projet, un chiffre, un problème résolu. Sans preuve, ne l’écrivez pas."
+        },
+        {
+          "title": "Remontez les preuves",
+          "text": "Dans le résumé et les premiers points de votre dernier poste : c’est ce qu’on lit d’abord."
+        },
+        {
+          "title": "Reprenez les mots de l’offre",
+          "text": "Elle dit React et vous avez écrit React.js ? Écrivez React. Mais seulement s’il s’agit de la même chose."
+        },
+        {
+          "title": "Retirez ce qui n’aide pas",
+          "text": "Un projet sur un tout autre sujet peut rester dans le CV principal."
+        },
+        {
+          "title": "Relisez-le à côté de l’offre",
+          "text": "Pourriez-vous parler de chaque ligne ? Alors envoyez-le."
+        }
+      ]
+    },
+    "same": {
+      "title": "Ce qui reste identique dans chaque version",
+      "text": "Les employeurs, les postes, les dates et la formation. Changez ce que vous racontez et dans quel ordre, pas ce qui s’est passé. L’IA de cvkeeper suit la même règle : elle ne touche pas à ces champs.",
+      "link": "Ce que l’IA fait ici, et ce qu’elle ne fait pas"
+    },
+    "limit": "L’adaptation à 3 offres en 30 jours est gratuite. À la main, vous pouvez faire autant de versions que 10 profils en contiennent."
   },
   "templates": {
     "title": "Cinq modèles, les mêmes données",
