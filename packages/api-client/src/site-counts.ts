@@ -93,11 +93,11 @@ function count(
 const shownAgain = (opened?: PerformanceNavigationTiming) =>
   opened && opened.type !== 'navigate' ? new URL(opened.name).pathname : undefined;
 
-/** Counts that someone came to the site. Whoever goes on to it from a shared resume came to the resume. */
+/** Counts that someone came to the site. Whoever goes on to it from a shared resume or an offer came to that. */
 export const countVisit = (): void =>
   count('visits', (opened) => {
     if (shownAgain(opened)) return undefined;
-    if (opened && new URL(opened.name).pathname.startsWith('/r/')) return undefined;
+    if (opened && /^\/[ro]\//.test(new URL(opened.name).pathname)) return undefined;
     const source = visitSource(location.href, document.referrer);
     return source && { source };
   });

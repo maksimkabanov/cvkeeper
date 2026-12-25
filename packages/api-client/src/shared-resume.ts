@@ -29,12 +29,42 @@ type Waiting = {
  * the page has sent one. Rejects when the api refuses, or does not answer
  * for a while.
  */
-export async function openSharedResume(
+export const openSharedResume = (code: string, waiting: Waiting): Promise<string> =>
+  openPage(`/api/shared-resumes/${code}`, { key: placeKey(code), ahead: takeAhead(code) }, waiting);
+
+/** Reads an offer, through full minutes and lost connections as `openSharedResume` does. */
+export const readOffer = <T>(
   code: string,
   { client, signal, onNotice }: Waiting,
+): Promise<T> =>
+  inTurn<T>(
+    async () => {
+      const { data } = await client.get<T>(`/api/shared-offers/${code}`, {
+        signal,
+        timeout: ANSWER_TIMEOUT_MS,
+      });
+      return { done: data };
+    },
+    { signal, onNotice },
+  );
+
+/** The same as `openSharedResume` for the resume of a person in an offer. */
+export const openOfferResume = (
+  code: string,
+  personId: string,
+  waiting: Waiting,
+): Promise<string> =>
+  openPage(
+    `/api/shared-offers/${code}/people/${personId}`,
+    { key: placeKey(`${code}:${personId}`) },
+    waiting,
+  );
+
+async function openPage(
+  address: string,
+  { key, ahead }: { key: string; ahead?: ReturnType<typeof takeAhead> },
+  { client, signal, onNotice }: Waiting,
 ): Promise<string> {
-  const key = placeKey(code);
-  let ahead = takeAhead(code);
   const place = storedPlace(key) ?? { ticket: ahead?.ticket ?? crypto.randomUUID() };
   // Whoever leaves gives up the place, also in this request
   if (ahead) signal.addEventListener('abort', ahead.abort, { once: true });
@@ -42,7 +72,7 @@ export async function openSharedResume(
   // After a reload it goes on with what was on the screen
   onNotice(place.notice);
   const askAgain = async () => {
-    const { data } = await client.get<SharedResumeAnswer>(`/api/shared-resumes/${code}`, {
+    const { data } = await client.get<SharedResumeAnswer>(address, {
       params: { ticket: place.ticket },
       signal,
       timeout: ANSWER_TIMEOUT_MS,
@@ -77,11 +107,24 @@ export async function openSharedResume(
 }
 
 /** The address of the PDF of a shared resume, once the PDF is made. Waits and rejects as the page does. */
-export async function sharedPdfAddress(
+export const sharedPdfAddress = (code: string, waiting: Waiting): Promise<string> =>
+  fileAddress(`/api/shared-resumes/${code}/pdf`, waiting);
+
+/** The same for a person in an offer. */
+export const offerPdfAddress = (
   code: string,
+  personId: string,
+  waiting: Waiting,
+): Promise<string> => fileAddress(`/api/shared-offers/${code}/people/${personId}/pdf`, waiting);
+
+/** The same for the PDFs of all people of an offer in one ZIP. */
+export const offerArchiveAddress = (code: string, waiting: Waiting): Promise<string> =>
+  fileAddress(`/api/shared-offers/${code}/archive`, waiting);
+
+async function fileAddress(
+  address: string,
   { client, signal, onNotice }: Waiting,
 ): Promise<string> {
-  const address = `/api/shared-resumes/${code}/pdf`;
   return inTurn<string>(
     async () => {
       const { data } = await client.post<{ ready: boolean; waitSeconds?: number }>(

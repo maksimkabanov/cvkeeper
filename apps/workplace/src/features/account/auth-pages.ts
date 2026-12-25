@@ -38,7 +38,7 @@ export function destinationOf(address: Address): string {
 }
 
 /**
- * The shared resume that asked for the sign-in: its page of the site links to a form with its address after `#`, and a
+ * The shared resume or offer that asked for the sign-in: its page of the site links to a form with its address after `#`, and a
  * move to another form carries it in `state.resume`. No other address is taken, or a link to our form could lead
  * people to any site.
  */
@@ -46,7 +46,7 @@ export function sharedResumeOf({ pathname, hash, state }: Omit<Address, "search"
   if (!authPageOf(pathname)) return undefined;
   const carried = (state as { resume?: unknown } | null)?.resume;
   const address = typeof carried === "string" ? carried : hash.slice(1);
-  return /^\/r\/[\w-]+$/.test(address) ? address : undefined;
+  return /^\/[ro]\/[\w-]+$/.test(address) ? address : undefined;
 }
 
 /**
