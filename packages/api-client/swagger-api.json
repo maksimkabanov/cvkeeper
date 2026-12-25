@@ -2029,6 +2029,311 @@
         ]
       }
     },
+    "/api/shared-offers/{code}": {
+      "get": {
+        "description": "Managers of the company get a draft too.",
+        "operationId": "SharedOffersController_offer",
+        "parameters": [
+          {
+            "name": "code",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharedOfferDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Open to signed-in users only"
+          },
+          "404": {
+            "description": "No such offer, or it is over"
+          },
+          "429": {
+            "description": "Too many requests from this IP"
+          }
+        },
+        "summary": "An offer with its people, without their resumes",
+        "tags": [
+          "shared-offers"
+        ]
+      }
+    },
+    "/api/shared-offers/{code}/people/{personId}": {
+      "get": {
+        "description": "Answers within 15 seconds, with the page or with the time left.",
+        "operationId": "SharedOffersController_page",
+        "parameters": [
+          {
+            "name": "code",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "personId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ticket",
+            "required": true,
+            "in": "query",
+            "description": "A random id the browser tab makes up and sends with every request for the page, also after a reload: it holds the place of the reader",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharedResumeDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Open to signed-in users only"
+          },
+          "404": {
+            "description": "No such offer, or it is over"
+          },
+          "429": {
+            "description": "Too many requests from this IP"
+          },
+          "503": {
+            "description": "The page cannot be made now"
+          }
+        },
+        "summary": "The page of a resume in an offer",
+        "tags": [
+          "shared-offers"
+        ]
+      }
+    },
+    "/api/shared-offers/{code}/people/{personId}/pdf": {
+      "post": {
+        "description": "Answers within 5 seconds: the PDF can be downloaded, or the time left.",
+        "operationId": "SharedOffersController_preparePdf",
+        "parameters": [
+          {
+            "name": "code",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "personId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharedPdfDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Open to signed-in users only"
+          },
+          "403": {
+            "description": "Too many new PDFs of this company today",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharedPdfLimitDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such offer, or it is over"
+          },
+          "429": {
+            "description": "Too many requests from this IP"
+          },
+          "503": {
+            "description": "The PDF cannot be made now"
+          }
+        },
+        "summary": "Have the PDF of a resume in an offer made",
+        "tags": [
+          "shared-offers"
+        ]
+      },
+      "get": {
+        "operationId": "SharedOffersController_pdf",
+        "parameters": [
+          {
+            "name": "code",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "personId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The PDF, as an attachment",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Open to signed-in users only"
+          },
+          "404": {
+            "description": "No such offer, or no PDF yet"
+          },
+          "429": {
+            "description": "Too many requests from this IP"
+          }
+        },
+        "summary": "The PDF of a resume in an offer, once it is made",
+        "tags": [
+          "shared-offers"
+        ]
+      }
+    },
+    "/api/shared-offers/{code}/archive": {
+      "post": {
+        "description": "Answers within 5 seconds: the archive can be downloaded, or the time left.",
+        "operationId": "SharedOffersController_prepareArchive",
+        "parameters": [
+          {
+            "name": "code",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharedPdfDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Open to signed-in users only"
+          },
+          "403": {
+            "description": "Too many new PDFs of this company today",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharedPdfLimitDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such offer, or it is over"
+          },
+          "429": {
+            "description": "Too many requests from this IP"
+          },
+          "503": {
+            "description": "A PDF cannot be made now"
+          }
+        },
+        "summary": "Have the PDFs of all people of an offer made",
+        "tags": [
+          "shared-offers"
+        ]
+      },
+      "get": {
+        "operationId": "SharedOffersController_archive",
+        "parameters": [
+          {
+            "name": "code",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The archive, as an attachment named after the offer",
+            "content": {
+              "application/zip": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Open to signed-in users only"
+          },
+          "404": {
+            "description": "No such offer, or no PDFs yet"
+          },
+          "429": {
+            "description": "Too many requests from this IP"
+          }
+        },
+        "summary": "The PDFs of all people of an offer in one ZIP, once they are made",
+        "tags": [
+          "shared-offers"
+        ]
+      }
+    },
     "/api/resume-import": {
       "get": {
         "operationId": "ResumeImportController_status",
@@ -5095,6 +5400,109 @@
             "description": "Takes the resume from the profile as it is saved now"
           }
         }
+      },
+      "OfferCompanyDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "logo": {
+            "type": "string",
+            "description": "PNG or JPEG as a `data:` URL"
+          },
+          "website": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "SharedOfferPersonDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "description": "The name, or what stands instead of it; may be empty"
+          },
+          "role": {
+            "type": "string",
+            "description": "May be empty"
+          },
+          "summary": {
+            "type": "string",
+            "description": "Plain text; may be empty"
+          },
+          "availableFrom": {
+            "type": "string",
+            "format": "date",
+            "description": "The first day they can work"
+          },
+          "allocation": {
+            "type": "number",
+            "description": "How much of their time is free, in percent"
+          },
+          "rate": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "role",
+          "summary"
+        ]
+      },
+      "SharedOfferDto": {
+        "type": "object",
+        "properties": {
+          "draft": {
+            "type": "boolean",
+            "description": "Not open yet: only managers of the company get it"
+          },
+          "title": {
+            "type": "string"
+          },
+          "intro": {
+            "type": "string",
+            "description": "Plain text; may be empty"
+          },
+          "contactName": {
+            "type": "string",
+            "description": "May be empty"
+          },
+          "contactEmail": {
+            "type": "string",
+            "description": "May be empty"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "company": {
+            "$ref": "#/components/schemas/OfferCompanyDto"
+          },
+          "people": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SharedOfferPersonDto"
+            }
+          }
+        },
+        "required": [
+          "draft",
+          "title",
+          "intro",
+          "contactName",
+          "contactEmail",
+          "expiresAt",
+          "company",
+          "people"
+        ]
       },
       "ParseJobDto": {
         "type": "object",

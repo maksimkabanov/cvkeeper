@@ -48,6 +48,9 @@ export class Job {
   linkId?: string;
 
   @ApiPropertyOptional({ type: String })
+  offerPersonId?: string;
+
+  @ApiPropertyOptional({ type: String })
   page?: string;
 
   @ApiPropertyOptional({ type: String })

@@ -4,8 +4,11 @@ export class PageTicket {
   @ApiProperty({ type: String })
   id: string;
 
-  @ApiProperty({ type: String })
-  linkId: string;
+  @ApiPropertyOptional({ type: String })
+  linkId?: string;
+
+  @ApiPropertyOptional({ type: String })
+  offerPersonId?: string;
 
   @ApiProperty({ type: String })
   page: string;
