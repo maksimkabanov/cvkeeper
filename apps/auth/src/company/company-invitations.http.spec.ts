@@ -195,7 +195,13 @@ describe('invitations to a company', () => {
       code: 'EMAIL_TAKEN',
     });
 
+    // A corrected email needs no waiting, but each question counts
     const code = await invite(owner);
+    expect(
+      fake.companyInvitation.rows.filter(
+        ({ limitsId }) => limitsId === owner.id,
+      ),
+    ).toHaveLength(2);
     await auth.addUser(owner.guest);
     const { body } = await accept(code).expect(409);
     expect(body).toMatchObject({ code: 'EMAIL_TAKEN' });
@@ -237,6 +243,8 @@ describe('invitations to a company', () => {
       await accept(code).expect(answer);
 
       expect(accountOf(owner.guest)).toBeUndefined();
+      // It may have done it before it failed
+      expect(calls.at(-1)).toMatchObject({ method: 'DELETE', path: ACCOUNT });
       answers.clear();
       expect((await find(code)).body).toMatchObject({ returning: false });
       await accept(code).expect(200);
@@ -267,8 +275,12 @@ describe('invitations to a company', () => {
     await owner.remove(owner.employeeId).expect(404);
     connected.add(owner.id);
 
+    const code = await invite(owner);
+
     await owner.remove(owner.employeeId).expect(204);
 
+    await accept(code).expect(410);
+    expect((await owner.list()).invitations).toEqual([]);
     expect(calls.at(-1)).toMatchObject({
       method: 'DELETE',
       path: '/internal/user-data',
