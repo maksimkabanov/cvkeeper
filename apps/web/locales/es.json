@@ -53,6 +53,39 @@
     "retry": "Reintentar",
     "report": "¿Hay algún problema con esta página? Envía su dirección a {email}."
   },
+  "offer": {
+    "title": "Oferta",
+    "description": "Profesionales propuestos para un proyecto, con sus currículums.",
+    "loading": "Abriendo la oferta…",
+    "busy": "Ahora mismo tenemos mucha actividad. Espera, por favor: el currículum se abrirá solo.",
+    "missing": {
+      "title": "Esta oferta no está disponible",
+      "text": "El enlace tiene una errata o la oferta ha terminado. Pregunta a la empresa que te la envió."
+    },
+    "signIn": {
+      "title": "Inicia sesión para ver esta oferta",
+      "text": "La empresa solo la muestra a usuarios que han iniciado sesión."
+    },
+    "failed": {
+      "title": "No se pudo abrir la oferta",
+      "text": "Vuelve a intentarlo en un minuto."
+    },
+    "draft": "Es un borrador. Solo lo ven los gestores de tu empresa; el cliente lo verá cuando abras la oferta.",
+    "validUntil": "Válida hasta",
+    "contact": "Contacto",
+    "availableNow": "Disponible ya",
+    "availableFrom": "Disponible desde el {date}",
+    "allocation": "{percent} % de la jornada",
+    "open": "Abrir el currículum",
+    "resumeOf": "Abrir el currículum: {name}",
+    "back": "Volver a la oferta",
+    "archive": {
+      "download": "Descargar todos los currículums",
+      "busy": "Ahora mismo tenemos mucha actividad. Espera, por favor: el archivo se descargará solo.",
+      "limit": "La empresa ha alcanzado por hoy su límite de impresión. Vuelve mañana.",
+      "failed": "No se pudo crear el archivo. Inténtalo más tarde."
+    }
+  },
   "nav": {
     "templates": "Plantillas",
     "about": "Por qué cvkeeper",
@@ -540,6 +573,7 @@
         "items": [
           "Qué guardamos para una empresa: su nombre, logotipo y datos de contacto, las expresiones que usa en lugar de los nombres de sus clientes, la lista de sus empleados con nombre y correo de trabajo, de quién es el currículum de cada perfil y quién puede gestionar los perfiles.",
           "Quién lo ve: el propietario de la empresa y los gestores que él elige ven, modifican, imprimen y comparten todos sus perfiles, y ven y cierran los enlaces a ellos creados por los demás. Cualquier otro empleado ve solo sus propios perfiles que la empresa haya compartido con él.",
+          "Ofertas a clientes: una empresa puede reunir varios currículums en una página y enviar su enlace a un cliente. Guardamos el texto de la oferta, a quién va dirigida (solo lo ve la empresa) y una copia de cada currículum tal como era al añadirlo. Los nombres y los contactos se ocultan salvo que la empresa decida mostrarlos. La oferta se cierra en la fecha que fija la empresa o antes; entonces los currículums dejan de abrirse de inmediato. Las copias se eliminan con la oferta, el perfil o la empresa. Los PDF creados para clientes se conservan hasta 7 días.",
           "Invitaciones: cuando una empresa te invita, guardamos tu nombre, tu correo electrónico, el nombre de la empresa y la fecha, y el código del enlace solo como hash, y los eliminamos en unos ocho días. Te enviamos el enlace por correo. Si tu correo ya tiene una cuenta, la empresa solo sabe que la dirección está en uso, no de quién es la cuenta.",
           "Una cuenta creada mediante una invitación pertenece a la empresa. La empresa eligió su correo, puede desactivarla en cualquier momento y puede eliminarla junto con tus perfiles en la empresa. Tú no puedes cambiar su correo ni eliminarla: pídeselo a la empresa. No aceptes una invitación enviada a tu correo personal si quieres conservar esa dirección para ti.",
           "Qué permanece: los perfiles y enlaces que un gestor creó para la empresa siguen siendo de ella cuando se desactiva la cuenta del gestor; los enlaces se cierran cuando esa cuenta se elimina. Cuando el propietario elimina su cuenta, se elimina la empresa con todos sus perfiles y todas las cuentas de sus empleados."
