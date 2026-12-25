@@ -64,6 +64,8 @@ type AuthContextValue = {
   accountId: string;
   /** Shows the admin link and pages; every admin route of the server checks the access itself. */
   isAdmin: boolean;
+  /** A company made the account for its employee, and only it changes the email or deletes the account. */
+  ofCompany: boolean;
   /** Ends the session on the server and returns to the sign-in card. */
   logout: () => Promise<void>;
   /**
@@ -469,6 +471,7 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
       value={{
         accountId: account.id,
         isAdmin: account.admin === true,
+        ofCompany: account.ofCompany === true,
         logout,
         deleteAccount,
       }}

@@ -57,6 +57,8 @@ holds only what is easy to break without noticing; how a feature works is in the
   on its `role`; the pages for employees and their profiles are for who `manages`. The status and the employees are loaded
   once, by `CompanyProvider`, so read them with `useCompany` and change them there after an action. The answer may be
   missing or out of date: before what cannot be undone, `reload` it and wait for `done`.
+- An employee without the permission to manage reads the profiles the company shares with them: whatever adds or changes a profile,
+  or opens a link to one, is offered only with `mayEdit` of `useCompany`, and its pages go under `EditorRoutes`.
 - Whose resume a profile of a company is (`employee`) leads its name in every list, before the title: name a profile with
   `ProfileHeading` or `profileHeading`. A record has only the id of the employee: give `summaryOf` the known employees. Whatever
   copies a profile keeps its `employeeId`.
