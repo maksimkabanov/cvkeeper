@@ -862,18 +862,23 @@
     },
     "sharing": {
       "changed": "Ce profil a changé entre-temps. Regardez-le à nouveau.",
-      "share": "Montrer à {name}…",
-      "stop": "Masquer à {name}",
-      "title": "Montrer le profil à l’employé ?",
-      "text": "{name} verra le profil en entier, avec son titre, son projet et toutes les modifications à venir, et pourra l’imprimer et le télécharger, mais pas le modifier.",
+      "title": "Que peut faire {name} avec ce profil ?",
       "noAccount": "Le profil sera visible dès que cette personne aura un compte de votre entreprise.",
-      "confirm": "Montrer",
       "done": "{name} peut maintenant voir ce profil.",
       "stopped": "{name} ne voit plus ce profil.",
-      "mark": "Visible par l’employé"
+      "mark": "Visible par l’employé",
+      "open": "Accès de {name}…",
+      "hidden": "Rien",
+      "hiddenText": "Le salarié ne voit pas le profil.",
+      "reads": "Le voir",
+      "readsText": "Le profil entier, avec son titre, son projet et toutes les modifications ultérieures. Il peut l’imprimer et le télécharger.",
+      "proposes": "Le voir et proposer des modifications",
+      "proposesText": "Le profil, son PDF et ses liens ne changent que lorsqu’un gestionnaire accepte.",
+      "doneProposes": "{name} peut voir ce profil et proposer des modifications.",
+      "markProposes": "Le salarié peut proposer des modifications"
     },
     "reader": {
-      "description": "Les profils que votre entreprise partage avec vous. Elle seule peut les modifier.",
+      "description": "Profils que votre entreprise partage avec vous. Pour certains, vous pouvez proposer des modifications ; l’entreprise décide.",
       "empty": "Votre entreprise n’a pas encore partagé de profil avec vous."
     },
     "employees": {
@@ -1027,6 +1032,28 @@
         "REVISION_PROPOSED": "{name} propose des modifications d’un profil",
         "REVISION_ACCEPTED": "L’entreprise a accepté vos modifications",
         "REVISION_REJECTED": "L’entreprise a gardé sa version de votre profil"
+      }
+    },
+    "propose": {
+      "open": "Proposer des modifications",
+      "send": "Proposer",
+      "sent": "Vos modifications sont envoyées à l’entreprise.",
+      "state": "Envoyé",
+      "hint": "Vous proposez des modifications et l’entreprise décide. D’ici là, le profil et son PDF restent tels quels.",
+      "waiting": "Vos modifications attendent l’entreprise",
+      "waitingText": "Vous pouvez continuer à modifier et les renvoyer. Le profil et son PDF restent tels quels jusqu’à l’accord de l’entreprise.",
+      "withdraw": "Retirer les modifications",
+      "withdrawTitle": "Retirer vos modifications ?",
+      "withdrawText": "Ce que vous avez proposé sera supprimé et vous reverrez la version de l’entreprise.",
+      "withdrawFailed": "Impossible de retirer les modifications. L’entreprise a peut-être déjà décidé.",
+      "refused": "L’entreprise a gardé sa version",
+      "refusedText": "Votre texte est toujours là. Vous pouvez le reprendre et le proposer à nouveau, ou le supprimer.",
+      "continue": "Reprendre mon texte",
+      "forget": "Supprimer mon texte",
+      "conflict": {
+        "text": "Depuis que vous l’avez ouvert ici, l’entreprise a décidé ou modifié sa version, ou vous avez envoyé des modifications depuis un autre onglet. La version actuelle date du {date}. Vos dernières modifications ne sont pas encore envoyées.",
+        "overwrite": "Proposer ma version",
+        "hint": "Charger la version enregistrée abandonne vos modifications non envoyées. Proposer envoie ce qui est à l’écran ; l’entreprise décide."
       }
     }
   },

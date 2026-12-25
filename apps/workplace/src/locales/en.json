@@ -862,18 +862,23 @@
     },
     "sharing": {
       "changed": "This profile has changed meanwhile. Please look at it again.",
-      "share": "Show to {name}…",
-      "stop": "Hide from {name}",
-      "title": "Show the profile to the employee?",
-      "text": "{name} will see the whole profile, with its title, project and every later change, and can print and download it. They cannot change it.",
+      "title": "What may {name} do with this profile?",
       "noAccount": "They will see it once they have an account of your company.",
-      "confirm": "Show",
       "done": "{name} can see this profile.",
       "stopped": "{name} no longer sees this profile.",
-      "mark": "Visible to the employee"
+      "mark": "Visible to the employee",
+      "open": "Access of {name}…",
+      "hidden": "Nothing",
+      "hiddenText": "The employee does not see the profile.",
+      "reads": "See it",
+      "readsText": "The whole profile, with its title, project and every later change. They can print and download it.",
+      "proposes": "See it and propose changes",
+      "proposesText": "The profile, its PDF and links change only when a manager accepts.",
+      "doneProposes": "{name} can see this profile and propose changes.",
+      "markProposes": "The employee may propose changes"
     },
     "reader": {
-      "description": "Profiles your company shares with you. Only the company can change them.",
+      "description": "Profiles your company shares with you. Some of them you can propose changes to; the company decides.",
       "empty": "Your company has not shared a profile with you yet."
     },
     "employees": {
@@ -1027,6 +1032,28 @@
         "REVISION_PROPOSED": "{name} proposes changes to a profile",
         "REVISION_ACCEPTED": "The company accepted your changes",
         "REVISION_REJECTED": "The company kept its version of your profile"
+      }
+    },
+    "propose": {
+      "open": "Propose changes",
+      "send": "Propose",
+      "sent": "Your changes are sent to the company.",
+      "state": "Sent",
+      "hint": "You propose changes, and the company decides. Until then the profile and its PDF stay as they are.",
+      "waiting": "Your changes wait for the company",
+      "waitingText": "You can go on editing and send them again. The profile and its PDF stay as they are until the company accepts.",
+      "withdraw": "Take the changes back",
+      "withdrawTitle": "Take your changes back?",
+      "withdrawText": "What you proposed will be deleted, and you will see the version of the company again.",
+      "withdrawFailed": "Could not take the changes back. The company may have decided already.",
+      "refused": "The company kept its version",
+      "refusedText": "Your text is still here. You can go on with it and propose it again, or delete it.",
+      "continue": "Go on with my text",
+      "forget": "Delete my text",
+      "conflict": {
+        "text": "Since you opened it here, the company has decided or changed its version, or you have sent changes from another tab. The version there now is of {date}. Your latest changes are not sent yet.",
+        "overwrite": "Propose my version",
+        "hint": "Loading the saved version drops your unsent changes. Proposing sends what is on your screen; the company decides on it."
       }
     }
   },

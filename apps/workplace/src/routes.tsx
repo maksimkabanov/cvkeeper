@@ -59,9 +59,17 @@ export function WorkplaceRoutes({ isAdmin }: { isAdmin: boolean }) {
             </KnownRole>
           }
         />
+        {/* An employee may propose changes here, when the company lets them: the page itself asks */}
+        <Route
+          path="profiles/:id"
+          element={
+            <KnownRole>
+              <ProfileEditorPage />
+            </KnownRole>
+          }
+        />
         <Route element={<EditorRoutes />}>
           <Route path="profiles/replace" element={<ProfileReplacePage />} />
-          <Route path="profiles/:id" element={<ProfileEditorPage />} />
           <Route path="profiles/:id/tailor" element={<ProfileTailorPage />} />
           <Route path="profiles/:id/review" element={<ProfileReviewPage />} />
         </Route>

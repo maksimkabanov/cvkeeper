@@ -862,18 +862,23 @@
     },
     "sharing": {
       "changed": "Este perfil mudou nesse meio-tempo. Veja-o de novo.",
-      "share": "Mostrar para {name}…",
-      "stop": "Ocultar de {name}",
-      "title": "Mostrar o perfil ao funcionário?",
-      "text": "{name} verá o perfil inteiro, com título, projeto e todas as alterações futuras, e poderá imprimi-lo e baixá-lo, mas não alterá-lo.",
+      "title": "O que {name} pode fazer com este perfil?",
       "noAccount": "O perfil ficará visível quando essa pessoa tiver uma conta da sua empresa.",
-      "confirm": "Mostrar",
       "done": "{name} já pode ver este perfil.",
       "stopped": "{name} não vê mais este perfil.",
-      "mark": "Visível para o funcionário"
+      "mark": "Visível para o funcionário",
+      "open": "Acesso de {name}…",
+      "hidden": "Nada",
+      "hiddenText": "O funcionário não vê o perfil.",
+      "reads": "Ver",
+      "readsText": "O perfil inteiro, com o título, o projeto e todas as alterações futuras. Pode imprimir e baixar.",
+      "proposes": "Ver e propor alterações",
+      "proposesText": "O perfil, o PDF e os links só mudam quando um gerente aceita.",
+      "doneProposes": "{name} pode ver este perfil e propor alterações.",
+      "markProposes": "O funcionário pode propor alterações"
     },
     "reader": {
-      "description": "Perfis que sua empresa compartilha com você. Só a empresa pode alterá-los.",
+      "description": "Perfis que a sua empresa compartilha com você. Em alguns você pode propor alterações; a empresa decide.",
       "empty": "Sua empresa ainda não compartilhou nenhum perfil com você."
     },
     "employees": {
@@ -1027,6 +1032,28 @@
         "REVISION_PROPOSED": "{name} propõe alterações em um perfil",
         "REVISION_ACCEPTED": "A empresa aceitou as suas alterações",
         "REVISION_REJECTED": "A empresa manteve a versão dela do seu perfil"
+      }
+    },
+    "propose": {
+      "open": "Propor alterações",
+      "send": "Propor",
+      "sent": "Suas alterações foram enviadas à empresa.",
+      "state": "Enviado",
+      "hint": "Você propõe alterações e a empresa decide. Até lá, o perfil e o PDF continuam como estão.",
+      "waiting": "Suas alterações aguardam a empresa",
+      "waitingText": "Você pode continuar editando e enviar de novo. O perfil e o PDF continuam como estão até a empresa aceitar.",
+      "withdraw": "Retirar as alterações",
+      "withdrawTitle": "Retirar suas alterações?",
+      "withdrawText": "O que você propôs será excluído e você verá de novo a versão da empresa.",
+      "withdrawFailed": "Não foi possível retirar as alterações. Talvez a empresa já tenha decidido.",
+      "refused": "A empresa manteve a versão dela",
+      "refusedText": "Seu texto continua aqui. Você pode seguir com ele e propor de novo, ou excluí-lo.",
+      "continue": "Continuar com meu texto",
+      "forget": "Excluir meu texto",
+      "conflict": {
+        "text": "Desde que você abriu aqui, a empresa decidiu ou mudou a versão dela, ou você enviou alterações de outra aba. A versão atual é de {date}. Suas últimas alterações ainda não foram enviadas.",
+        "overwrite": "Propor minha versão",
+        "hint": "Carregar a versão salva descarta as alterações não enviadas. Propor envia o que está na tela; a empresa decide."
       }
     }
   },

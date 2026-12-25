@@ -2,9 +2,10 @@
 
 **Done:** the access policy; a company an individual can make, with its owner, shared profiles, limits and links; the page
 for its employees, whose names lead in the lists of profiles; accounts of a company, which its owner makes by an invitation, stops
-and deletes; managers; and profiles shown to their employee, who reads, prints and downloads them. The rules are in the `AGENTS.md` of
+and deletes; managers; profiles shown to their employee, who reads, prints and downloads them, and changes to them proposed by the
+employee and decided on by a manager; notifications of these in the app. The rules are in the `AGENTS.md` of
 `api`, `auth` and `workplace`. A company has a plan of its own, which an admin gives by hand or by a link; its people see it and its
-end, and are led to the larger ones at a limit. **Next:** notifications.
+end, and are led to the larger ones at a limit. **Next:** notifications by email.
 
 Managers see, change and close the links to all profiles of the company, and are warned of the readers of each other's.
 
@@ -15,10 +16,6 @@ resumes of other employees. The owner is a manager too. The other users of the c
 **Personal and company data never mix.** Companies usually give an employee a work email, so an employee signs in with
 an account of their own for that company. A personal account is never invited or linked, and
 becomes a company account only when its user creates a company.
-
-```
-Notification: id, userId, organizationId?, type, payload Json, readAt?
-```
 
 - **A company account belongs to exactly one company** (`User.organizationId` in `api`). It has no personal data beside
   it and cannot leave the company or be turned into a personal account. Someone who also wants a
@@ -52,12 +49,11 @@ Notification: id, userId, organizationId?, type, payload Json, readAt?
 - **Only the company deletes a company account:** "Delete account" is not offered to the employee, who is told
   to ask the company. Deleting the company deletes its company accounts. The privacy policy and terms describe these
   accounts before the first invitation is sent.
-- **What the employee sees:** the profiles the company shared with them; read-only until item 7
-  adds `employeeAccess` (READ | EDIT). Without the permission above they see nothing else of the company.
+- **What the employee sees:** the profiles the company shared with them; read-only, or with
+  the right to propose changes (`employeeAccess`). Without the permission above they see nothing else of the company.
 - **One access policy** (`canSee` / `canEdit` for a profile and a user) used by profiles, links to resumes, printing,
   find and replace, tasks and files, instead of checks in each controller. It lands before company batch uploads.
-- **Notifications** start in-app (bell with a list). Email comes later: mail is in `auth` today and would move to a
-  shared module.
+- **Notifications by email** come later: mail is in `auth` today and would move to a shared module. The bell in the app is done.
 
 - **Plans of companies** are sized by the number of employees and written down already, limits in `COMPANY_PLANS` of `api`,
   prices in `COMPANY_PLANS` of `auth`: up to 25 employees €29 a month, up to 100 €89, up to 300 €219, without VAT. Limits
