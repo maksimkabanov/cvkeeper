@@ -52,7 +52,7 @@ clients, plans, and the upload of many resumes, which was the last part. It stay
   ([item 6](roadmap/06-employees-and-company-accounts.md)).
 
 [Tailoring to a vacancy](roadmap/27-tailoring-to-a-vacancy.md) works for profiles of companies too. After the first
-version: clearer suggestions for uploaded resumes and notifications by email (item 6), the Tasks screen (item 4), [5. Printing through the queue](roadmap/05-printing-through-the-queue.md)
+version: clearer suggestions for uploaded resumes, the import of employees from CSV and notifications by email (item 6), the Tasks screen (item 4), [5. Printing through the queue](roadmap/05-printing-through-the-queue.md)
 in batches, and DOCX files ([item 10](roadmap/10-reading-a-resume-file.md)).
 
 ### On request
@@ -116,6 +116,10 @@ Not planned yet; each needs its own decision before it gets a number.
 - **Links to resumes**, when people ask: an expiry date, a count of views without IP addresses, a note on whom a link is
   for, a password, letting search engines in, an address of one's own.
 - **Companies:** reminders to update an old profile, one template with its settings for all resumes of a company.
+- **Synchronization with an HR service** (BambooHR, Personio, HiBob or another), when a company asks for it: ask the first
+  companies where they keep their list of employees, and start with one service. The import from CSV (item 6) serves the
+  rest. To decide: how the keys to the service are kept, and what happens to the profiles and the account of somebody who
+  left; they are never deleted automatically.
 - **Offers to clients** (`apps/api/AGENTS.md`): an answer of the client on the page (interested, wants an interview, no), a
   notice that an offer was opened, a set of people suggested from the text of the request (item 27 and the search of people), one
   PDF instead of a ZIP, the plans of companies in the window where the limit of offers is reached.
