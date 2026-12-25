@@ -117,6 +117,28 @@ const PHONE = /(?<![\w+])\+(?:\d[\s().-]*){9,14}\d(?!\d)/g;
 /** `(912) 555-4321`, `8 916 123-45-67`. */
 const LOCAL_PHONE =
   /(?<![\w+])(?:\d[\s-])?\(?\d{3}\)?[\s-]\d{3}-\d{2}-?\d{2}(?!\d)/g;
+/** `01.02.2020`, `02/2020`: the start of a date, which looks like a phone. */
+const NO_DATE = '(?!(?:\\d{1,2}[./-])?\\d{1,2}[./-](?:19|20)\\d{2}(?!\\d))';
+/** Phones as they are written inside of a country, which no amount looks like. */
+const NATIONAL_PHONE = new RegExp(
+  `(?<![\\p{L}\\p{N}_+]|\\d[.,:/-])(?:${[
+    // `89161234567`
+    '[78][3489]\\d{9}',
+    // `06 12 34 56 78`, `020 7946 0958`, `0171/123456`
+    `${NO_DATE}\\(?0\\d(?:\\)?[\\s./-]{0,2}\\d){7,9}`,
+    // `612 34 56 78`
+    '[6-9]\\d{2}(?:\\s\\d{2}){3}',
+    // `(11) 91234-5678`, but not `(15) 2014-2020`
+    '\\(\\d{2}\\)\\s?(?!(?:19|20)\\d{2}-(?:19|20)\\d{2})\\d{4,5}-\\d{4}',
+    '\\d{2}\\s9\\d{4}-\\d{4}',
+  ].join('|')})(?![./-]?\\d)`,
+  'gu',
+);
+/** After a word that tells what it is, any number long enough: `tel. 612 345 678`. */
+const NAMED_PHONE = new RegExp(
+  `(?<=(?<!\\p{L})(?:cell|celular|m[oó]vil|mobile|phone|t[eé]l|tel[eé]fono|telefone|t[eé]l[eé]phone|tfno|whatsapp|моб|тел|телефон)[^\\p{L}\\d\\n]{0,4})${NO_DATE}\\(?\\d(?:[\\s()./-]{0,2}\\d){8,13}(?![./-]?\\d)`,
+  'giu',
+);
 
 /** Patterns of the contacts the document holds, however they look. */
 function contactsOf(basics: Data): RegExp[] {
@@ -155,6 +177,8 @@ const contactsRemover = (basics: Data) => {
     ...contactsOf(basics),
     PHONE,
     LOCAL_PHONE,
+    NATIONAL_PHONE,
+    NAMED_PHONE,
   ];
   return (text: string) => {
     const left = patterns.reduce(
