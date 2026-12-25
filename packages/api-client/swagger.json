@@ -701,7 +701,8 @@
                         "aiAttempts",
                         "prints",
                         "sharedPrints",
-                        "employees"
+                        "employees",
+                        "managers"
                       ]
                     },
                     "limit": {
@@ -2279,7 +2280,8 @@
                         "aiAttempts",
                         "prints",
                         "sharedPrints",
-                        "employees"
+                        "employees",
+                        "managers"
                       ]
                     },
                     "limit": {
@@ -2337,7 +2339,10 @@
                           "enum": [
                             "FREE",
                             "PLUS",
-                            "AI"
+                            "AI",
+                            "COMPANY_25",
+                            "COMPANY_100",
+                            "COMPANY_300"
                           ]
                         }
                       ]
@@ -2349,7 +2354,7 @@
                     },
                     "company": {
                       "type": "boolean",
-                      "description": "Whether the limits are those of the company, which all its people share; `plan` is FREE then"
+                      "description": "Whether the plan and the limits are those of the company, which all its people share"
                     },
                     "next": {
                       "description": "The plan after `endsAt`; absent when that is FREE",
@@ -2364,7 +2369,10 @@
                                   "enum": [
                                     "FREE",
                                     "PLUS",
-                                    "AI"
+                                    "AI",
+                                    "COMPANY_25",
+                                    "COMPANY_100",
+                                    "COMPANY_300"
                                   ]
                                 }
                               ]
@@ -2489,6 +2497,27 @@
                             "limit",
                             "days",
                             "remaining"
+                          ]
+                        },
+                        "employees": {
+                          "description": "Of a company only",
+                          "allOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "limit": {
+                                  "type": "number"
+                                },
+                                "used": {
+                                  "type": "number",
+                                  "description": "May be above the limit, after the end of a larger plan"
+                                }
+                              },
+                              "required": [
+                                "limit",
+                                "used"
+                              ]
+                            }
                           ]
                         }
                       },
@@ -2911,7 +2940,8 @@
                         "aiAttempts",
                         "prints",
                         "sharedPrints",
-                        "employees"
+                        "employees",
+                        "managers"
                       ]
                     },
                     "limit": {
@@ -3099,7 +3129,60 @@
             "description": "The employee is a manager"
           },
           "403": {
-            "description": "The user is not the owner"
+            "description": "The user is not the owner, or the company has as many managers as it may (`LIMIT_REACHED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "number",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "LIMIT_REACHED"
+                      ]
+                    },
+                    "metric": {
+                      "type": "string",
+                      "enum": [
+                        "profiles",
+                        "links",
+                        "parses",
+                        "parseAttempts",
+                        "aiActions",
+                        "aiAttempts",
+                        "prints",
+                        "sharedPrints",
+                        "employees",
+                        "managers"
+                      ]
+                    },
+                    "limit": {
+                      "type": "number",
+                      "example": 10
+                    },
+                    "availableAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "When a limit over time allows the next use"
+                    }
+                  },
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "code",
+                    "metric",
+                    "limit"
+                  ]
+                }
+              }
+            }
           },
           "404": {
             "description": "No such employee"
@@ -3808,7 +3891,8 @@
                         "aiAttempts",
                         "prints",
                         "sharedPrints",
-                        "employees"
+                        "employees",
+                        "managers"
                       ]
                     },
                     "limit": {
@@ -4862,7 +4946,8 @@
                         "aiAttempts",
                         "prints",
                         "sharedPrints",
-                        "employees"
+                        "employees",
+                        "managers"
                       ]
                     },
                     "limit": {
@@ -4995,7 +5080,8 @@
                         "aiAttempts",
                         "prints",
                         "sharedPrints",
-                        "employees"
+                        "employees",
+                        "managers"
                       ]
                     },
                     "limit": {
@@ -5216,7 +5302,8 @@
                                 "aiAttempts",
                                 "prints",
                                 "sharedPrints",
-                                "employees"
+                                "employees",
+                                "managers"
                               ]
                             },
                             "limit": {
@@ -5399,7 +5486,8 @@
                                 "aiAttempts",
                                 "prints",
                                 "sharedPrints",
-                                "employees"
+                                "employees",
+                                "managers"
                               ]
                             },
                             "limit": {
@@ -5514,7 +5602,8 @@
                         "aiAttempts",
                         "prints",
                         "sharedPrints",
-                        "employees"
+                        "employees",
+                        "managers"
                       ]
                     },
                     "limit": {
@@ -6312,7 +6401,8 @@
                                 "aiAttempts",
                                 "prints",
                                 "sharedPrints",
-                                "employees"
+                                "employees",
+                                "managers"
                               ]
                             },
                             "limit": {
@@ -6512,7 +6602,8 @@
                                 "aiAttempts",
                                 "prints",
                                 "sharedPrints",
-                                "employees"
+                                "employees",
+                                "managers"
                               ]
                             },
                             "limit": {
@@ -6617,7 +6708,8 @@
                         "aiAttempts",
                         "prints",
                         "sharedPrints",
-                        "employees"
+                        "employees",
+                        "managers"
                       ]
                     },
                     "limit": {

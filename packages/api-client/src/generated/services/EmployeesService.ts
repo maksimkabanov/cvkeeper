@@ -174,7 +174,7 @@ export class EmployeesService {
                 'id': id,
             },
             errors: {
-                403: `The user is not the owner`,
+                403: `The user is not the owner, or the company has as many managers as it may (\`LIMIT_REACHED\`)`,
                 404: `No such employee`,
                 409: `The employee has no account, or it is stopped`,
             },

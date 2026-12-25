@@ -78,7 +78,12 @@ export class EmployeesController {
     description: 'Only the owner decides it. Safe to repeat.',
   })
   @ApiResponse({ status: 204, description: 'The employee is a manager' })
-  @ApiResponse({ status: 403, description: 'The user is not the owner' })
+  @ApiResponse({
+    status: 403,
+    type: LimitReachedDto,
+    description:
+      'The user is not the owner, or the company has as many managers as it may (`LIMIT_REACHED`)',
+  })
   @ApiResponse({ status: 404, description: 'No such employee' })
   @ApiResponse({
     status: 409,

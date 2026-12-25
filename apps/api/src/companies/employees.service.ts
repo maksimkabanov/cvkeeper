@@ -52,10 +52,13 @@ export class EmployeesService {
 
   async list(userId: string): Promise<EmployeeListDto> {
     const organizationId = await this.managedBy(userId);
-    const employees = await this.prisma.employee.findMany({
-      where: { organizationId },
-      select: SHOWN,
-    });
+    const [employees, { limit }] = await Promise.all([
+      this.prisma.employee.findMany({
+        where: { organizationId },
+        select: SHOWN,
+      }),
+      this.entitlements.employeesOf(organizationId),
+    ]);
     return {
       items: employees
         .map(toDto)
@@ -63,7 +66,7 @@ export class EmployeesService {
           (a, b) =>
             byName.compare(a.fullName, b.fullName) || (a.id < b.id ? -1 : 1),
         ),
-      limit: this.entitlements.employeeLimit(),
+      limit,
     };
   }
 
@@ -163,9 +166,12 @@ export class EmployeesService {
           code: 'NO_ACCOUNT',
         });
       }
-      await tx.organizationManager.createMany({
-        data: [{ userId: user.id, organizationId, role: ManagerRole.MANAGER }],
-        skipDuplicates: true,
+      const { id: userId } = user;
+      const role = ManagerRole.MANAGER;
+      if (await tx.organizationManager.count({ where: { userId } })) return;
+      await this.entitlements.assertManagerRoom(tx, organizationId);
+      await tx.organizationManager.create({
+        data: { userId, organizationId, role },
       });
     });
   }

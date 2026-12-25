@@ -791,7 +791,14 @@
             "description": "The employee is a manager"
           },
           "403": {
-            "description": "The user is not the owner"
+            "description": "The user is not the owner, or the company has as many managers as it may (`LIMIT_REACHED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LimitReachedDto"
+                }
+              }
+            }
           },
           "404": {
             "description": "No such employee"
@@ -2829,7 +2836,8 @@
               "aiAttempts",
               "prints",
               "sharedPrints",
-              "employees"
+              "employees",
+              "managers"
             ]
           },
           "limit": {
@@ -3320,7 +3328,10 @@
         "enum": [
           "FREE",
           "PLUS",
-          "AI"
+          "AI",
+          "COMPANY_25",
+          "COMPANY_100",
+          "COMPANY_300"
         ]
       },
       "PlanPeriodDto": {
@@ -3401,6 +3412,14 @@
           },
           "aiActions": {
             "$ref": "#/components/schemas/FlowDto"
+          },
+          "employees": {
+            "description": "Of a company only",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StockDto"
+              }
+            ]
           }
         },
         "required": [
@@ -3428,7 +3447,7 @@
           },
           "company": {
             "type": "boolean",
-            "description": "Whether the limits are those of the company, which all its people share; `plan` is FREE then"
+            "description": "Whether the plan and the limits are those of the company, which all its people share"
           },
           "next": {
             "description": "The plan after `endsAt`; absent when that is FREE",

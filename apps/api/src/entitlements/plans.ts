@@ -65,20 +65,21 @@ export const INDIVIDUAL_PLANS = {
   AI: AI_PLAN,
 } as const satisfies Record<string, PlanLimits>;
 
-export type PlanCode = keyof typeof INDIVIDUAL_PLANS;
-export const PLAN_CODES = Object.keys(INDIVIDUAL_PLANS) as PlanCode[];
-
 /** What a company may do, all its people together. */
 export type CompanyLimits = PlanLimits & {
   employees: number;
+  /** Besides the owner. */
   managers: number;
 };
 
 /**
- * Plans of companies (item 6 of docs/roadmap.md), by the number of employees.
- * Every company has the first one: the others cannot be given to one yet.
+ * Plans of companies by the number of employees, from the least to the best as
+ * above. Without one a company has the first, enough to try it: what costs us
+ * money is no more than a person has for free, or making a company would be a
+ * way to get it.
  */
 export const COMPANY_PLANS = {
+  FREE: { ...FREE_PLAN, employees: 5, managers: 1 },
   COMPANY_25: {
     employees: 25,
     managers: 3,
@@ -116,3 +117,10 @@ export const COMPANY_PLANS = {
     sharedPrints: { limit: 1000, days: 1 },
   },
 } as const satisfies Record<string, CompanyLimits>;
+
+export type PlanCode =
+  keyof typeof INDIVIDUAL_PLANS | keyof typeof COMPANY_PLANS;
+/** Every code there is; `FREE` is the first of both kinds. */
+export const PLAN_CODES = [
+  ...new Set([...Object.keys(INDIVIDUAL_PLANS), ...Object.keys(COMPANY_PLANS)]),
+] as PlanCode[];

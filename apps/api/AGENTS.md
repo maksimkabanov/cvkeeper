@@ -33,7 +33,10 @@ of emoji. A text that comes another way (a model, the name of a file) goes throu
 - What each plan allows is in `plans.ts`. A later plan of `INDIVIDUAL_PLANS` must allow nothing less than the one before:
   of several plans an account has the last one counts. `auth` decides who has which plan and tells it here
   (`AccountPlans`, kept by `limitsId`); no job ends a plan, `heldPlans` looks at the clock. At the end nothing is deleted.
-- `COMPANY_PLANS` are for item 6 of `docs/roadmap.md`: `heldPlans` ignores them, so no account of a person can have one.
+- `COMPANY_PLANS` are the same for companies, all whose people have the plan of the company. Its owner has the same `limitsId`, so a
+  row of `AccountPlans` may hold plans of both kinds: `heldPlans` reads one kind and leaves the other out.
+- `COMPANY_PLANS.FREE` is what a company has without a plan or after its end. Its paid calls stay those of a person on Free, or
+  anyone could make a company to get more.
 - Check a limit in the transaction that uses it, after `UsersService.lockActive`.
 - `spend` counts a use of a limit over time; call `giveBack` when what it paid for fails.
 - An account costs one email, so a paid call to an outside service also needs a cap of the whole service:
@@ -69,8 +72,7 @@ of emoji. A text that comes another way (a model, the name of a file) goes throu
   gives it (`EmployeesService.setManager`). The others read what is shared with them: profiles of their own `Employee` with
   `visibility` `SHARED_WITH_EMPLOYEE`.
 - People of a company share its limits: `Entitlements` counts their uses under the `limitsId` of the owner
-  (`Organization.limitsId`), so a new company does not start them anew. Every company has the limits of `COMPANY_25` until plans
-  can be given to one.
+  (`Organization.limitsId`), so a new company does not start them anew. Its plan is kept there too (Limits).
 - `ProfileAccess.readable` lets in more people than `editable`: a route that changes a profile, or uses the limits of the
   company for it, asks `editable`.
 - A profile given to another employee is `INTERNAL` again unless the same request says otherwise.

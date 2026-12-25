@@ -59,13 +59,19 @@ export class PlanLimitsDto {
 
   @ApiProperty({ type: () => FlowDto })
   aiActions: FlowDto;
+
+  @ApiPropertyOptional({
+    type: () => StockDto,
+    description: 'Of a company only',
+  })
+  employees?: StockDto;
 }
 
 /** The plan of the user now. */
 export class PlanDto extends PlanPeriodDto {
   @ApiProperty({
     description:
-      'Whether the limits are those of the company, which all its people share; `plan` is FREE then',
+      'Whether the plan and the limits are those of the company, which all its people share',
   })
   company: boolean;
 
