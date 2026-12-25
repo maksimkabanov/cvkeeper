@@ -963,8 +963,8 @@ describe('companies (e2e)', () => {
     it('manage the company up to the limit of its plan', async () => {
       const { owner, organizationId, employeeId } = await newTeam();
       const { managers } = COMPANY_PLANS.COMPANY_25;
-      for (let i = 1; i < managers; i++) await newColleague(organizationId, true);
-      const last = `${EMPLOYEES}/${employeeId}/manager`;
+      for (let i = 1; i < managers; i++)
+        await newColleague(organizationId, true);
       const extra = await newPerson();
       const extraEmployee = await prisma.employee.create({
         data: { organizationId, fullName: 'Extra', userId: extra.userId },
@@ -974,21 +974,23 @@ describe('companies (e2e)', () => {
         data: { organizationId },
       });
 
-      const answers = await Promise.all([
-        owner.send('put', last),
-        owner.send('put', `${EMPLOYEES}/${extraEmployee.id}/manager`),
-      ]);
+      const paths = [employeeId, extraEmployee.id].map(
+        (id) => `${EMPLOYEES}/${id}/manager`,
+      );
+
+      const answers = await Promise.all(
+        paths.map((path) => owner.send('put', path)),
+      );
 
       expect(answers.map(({ status }) => status).sort()).toEqual([204, 403]);
-      const refused = answers.find(({ status }) => status === 403)!;
-      expect(refused.body).toMatchObject({
+      const refused = answers.findIndex(({ status }) => status === 403);
+      expect(answers[refused].body).toMatchObject({
         code: 'LIMIT_REACHED',
         metric: 'managers',
         limit: managers,
       });
-      // Who manages it already does not take a place twice
-      const made = answers[0].status === 204 ? last : undefined;
-      if (made) await owner.send('put', made).expect(204);
+      // Who manages the company already takes no second place
+      await owner.send('put', paths[1 - refused]).expect(204);
     });
 
     it('go with their employee, whom nobody deletes alone', async () => {
