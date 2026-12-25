@@ -88,6 +88,12 @@ export type ProfileData = $Result.DefaultSelection<Prisma.$ProfileDataPayload>
  */
 export type ProfileRevision = $Result.DefaultSelection<Prisma.$ProfileRevisionPayload>
 /**
+ * Model Notification
+ * What the bell of the workplace shows, see src/notifications. Holds no names:
+ * they are read from the profile.
+ */
+export type Notification = $Result.DefaultSelection<Prisma.$NotificationPayload>
+/**
  * Model ResumeLink
  * A resume shared by a link: the profile as it was last saved.
  */
@@ -154,6 +160,15 @@ export const RevisionStatus: {
 export type RevisionStatus = (typeof RevisionStatus)[keyof typeof RevisionStatus]
 
 
+export const NotificationType: {
+  REVISION_PROPOSED: 'REVISION_PROPOSED',
+  REVISION_ACCEPTED: 'REVISION_ACCEPTED',
+  REVISION_REJECTED: 'REVISION_REJECTED'
+};
+
+export type NotificationType = (typeof NotificationType)[keyof typeof NotificationType]
+
+
 export const LinkAccess: {
   ANYONE: 'ANYONE',
   SIGNED_IN: 'SIGNED_IN'
@@ -207,6 +222,10 @@ export const EmployeeAccess: typeof $Enums.EmployeeAccess
 export type RevisionStatus = $Enums.RevisionStatus
 
 export const RevisionStatus: typeof $Enums.RevisionStatus
+
+export type NotificationType = $Enums.NotificationType
+
+export const NotificationType: typeof $Enums.NotificationType
 
 export type LinkAccess = $Enums.LinkAccess
 
@@ -464,6 +483,16 @@ export class PrismaClient<
     * ```
     */
   get profileRevision(): Prisma.ProfileRevisionDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.notification`: Exposes CRUD operations for the **Notification** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more Notifications
+    * const notifications = await prisma.notification.findMany()
+    * ```
+    */
+  get notification(): Prisma.NotificationDelegate<ExtArgs, ClientOptions>;
 
   /**
    * `prisma.resumeLink`: Exposes CRUD operations for the **ResumeLink** model.
@@ -973,6 +1002,7 @@ export namespace Prisma {
     SiteCount: 'SiteCount',
     ProfileData: 'ProfileData',
     ProfileRevision: 'ProfileRevision',
+    Notification: 'Notification',
     ResumeLink: 'ResumeLink',
     Offer: 'Offer',
     OfferPerson: 'OfferPerson',
@@ -993,7 +1023,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "organization" | "organizationBrand" | "clientName" | "employee" | "organizationManager" | "userPreferences" | "usageCounter" | "accountPlans" | "siteCount" | "profileData" | "profileRevision" | "resumeLink" | "offer" | "offerPerson" | "pageTicket" | "job"
+      modelProps: "user" | "organization" | "organizationBrand" | "clientName" | "employee" | "organizationManager" | "userPreferences" | "usageCounter" | "accountPlans" | "siteCount" | "profileData" | "profileRevision" | "notification" | "resumeLink" | "offer" | "offerPerson" | "pageTicket" | "job"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -1885,6 +1915,80 @@ export namespace Prisma {
           }
         }
       }
+      Notification: {
+        payload: Prisma.$NotificationPayload<ExtArgs>
+        fields: Prisma.NotificationFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.NotificationFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$NotificationPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.NotificationFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$NotificationPayload>
+          }
+          findFirst: {
+            args: Prisma.NotificationFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$NotificationPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.NotificationFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$NotificationPayload>
+          }
+          findMany: {
+            args: Prisma.NotificationFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$NotificationPayload>[]
+          }
+          create: {
+            args: Prisma.NotificationCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$NotificationPayload>
+          }
+          createMany: {
+            args: Prisma.NotificationCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.NotificationCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$NotificationPayload>[]
+          }
+          delete: {
+            args: Prisma.NotificationDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$NotificationPayload>
+          }
+          update: {
+            args: Prisma.NotificationUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$NotificationPayload>
+          }
+          deleteMany: {
+            args: Prisma.NotificationDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.NotificationUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.NotificationUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$NotificationPayload>[]
+          }
+          upsert: {
+            args: Prisma.NotificationUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$NotificationPayload>
+          }
+          aggregate: {
+            args: Prisma.NotificationAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateNotification>
+          }
+          groupBy: {
+            args: Prisma.NotificationGroupByArgs<ExtArgs>
+            result: $Utils.Optional<NotificationGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.NotificationCountArgs<ExtArgs>
+            result: $Utils.Optional<NotificationCountAggregateOutputType> | number
+          }
+        }
+      }
       ResumeLink: {
         payload: Prisma.$ResumeLinkPayload<ExtArgs>
         fields: Prisma.ResumeLinkFieldRefs
@@ -2390,6 +2494,7 @@ export namespace Prisma {
     siteCount?: SiteCountOmit
     profileData?: ProfileDataOmit
     profileRevision?: ProfileRevisionOmit
+    notification?: NotificationOmit
     resumeLink?: ResumeLinkOmit
     offer?: OfferOmit
     offerPerson?: OfferPersonOmit
@@ -2480,6 +2585,7 @@ export namespace Prisma {
     resumeLinks: number
     offers: number
     revisions: number
+    notifications: number
   }
 
   export type UserCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -2488,6 +2594,7 @@ export namespace Prisma {
     resumeLinks?: boolean | UserCountOutputTypeCountResumeLinksArgs
     offers?: boolean | UserCountOutputTypeCountOffersArgs
     revisions?: boolean | UserCountOutputTypeCountRevisionsArgs
+    notifications?: boolean | UserCountOutputTypeCountNotificationsArgs
   }
 
   // Custom InputTypes
@@ -2534,6 +2641,13 @@ export namespace Prisma {
    */
   export type UserCountOutputTypeCountRevisionsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: ProfileRevisionWhereInput
+  }
+
+  /**
+   * UserCountOutputType without action
+   */
+  export type UserCountOutputTypeCountNotificationsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: NotificationWhereInput
   }
 
 
@@ -2652,12 +2766,14 @@ export namespace Prisma {
     links: number
     jobs: number
     offered: number
+    notifications: number
   }
 
   export type ProfileDataCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     links?: boolean | ProfileDataCountOutputTypeCountLinksArgs
     jobs?: boolean | ProfileDataCountOutputTypeCountJobsArgs
     offered?: boolean | ProfileDataCountOutputTypeCountOfferedArgs
+    notifications?: boolean | ProfileDataCountOutputTypeCountNotificationsArgs
   }
 
   // Custom InputTypes
@@ -2690,6 +2806,13 @@ export namespace Prisma {
    */
   export type ProfileDataCountOutputTypeCountOfferedArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: OfferPersonWhereInput
+  }
+
+  /**
+   * ProfileDataCountOutputType without action
+   */
+  export type ProfileDataCountOutputTypeCountNotificationsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: NotificationWhereInput
   }
 
 
@@ -2989,6 +3112,7 @@ export namespace Prisma {
     resumeLinks?: boolean | User$resumeLinksArgs<ExtArgs>
     offers?: boolean | User$offersArgs<ExtArgs>
     revisions?: boolean | User$revisionsArgs<ExtArgs>
+    notifications?: boolean | User$notificationsArgs<ExtArgs>
     _count?: boolean | UserCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["user"]>
 
@@ -3032,6 +3156,7 @@ export namespace Prisma {
     resumeLinks?: boolean | User$resumeLinksArgs<ExtArgs>
     offers?: boolean | User$offersArgs<ExtArgs>
     revisions?: boolean | User$revisionsArgs<ExtArgs>
+    notifications?: boolean | User$notificationsArgs<ExtArgs>
     _count?: boolean | UserCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type UserIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -3053,6 +3178,7 @@ export namespace Prisma {
       resumeLinks: Prisma.$ResumeLinkPayload<ExtArgs>[]
       offers: Prisma.$OfferPayload<ExtArgs>[]
       revisions: Prisma.$ProfileRevisionPayload<ExtArgs>[]
+      notifications: Prisma.$NotificationPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       /**
@@ -3478,6 +3604,7 @@ export namespace Prisma {
     resumeLinks<T extends User$resumeLinksArgs<ExtArgs> = {}>(args?: Subset<T, User$resumeLinksArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ResumeLinkPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     offers<T extends User$offersArgs<ExtArgs> = {}>(args?: Subset<T, User$offersArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$OfferPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     revisions<T extends User$revisionsArgs<ExtArgs> = {}>(args?: Subset<T, User$revisionsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ProfileRevisionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    notifications<T extends User$notificationsArgs<ExtArgs> = {}>(args?: Subset<T, User$notificationsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$NotificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -4107,6 +4234,30 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: ProfileRevisionScalarFieldEnum | ProfileRevisionScalarFieldEnum[]
+  }
+
+  /**
+   * User.notifications
+   */
+  export type User$notificationsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Notification
+     */
+    select?: NotificationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Notification
+     */
+    omit?: NotificationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: NotificationInclude<ExtArgs> | null
+    where?: NotificationWhereInput
+    orderBy?: NotificationOrderByWithRelationInput | NotificationOrderByWithRelationInput[]
+    cursor?: NotificationWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: NotificationScalarFieldEnum | NotificationScalarFieldEnum[]
   }
 
   /**
@@ -14048,6 +14199,7 @@ export namespace Prisma {
     jobs?: boolean | ProfileData$jobsArgs<ExtArgs>
     offered?: boolean | ProfileData$offeredArgs<ExtArgs>
     revision?: boolean | ProfileData$revisionArgs<ExtArgs>
+    notifications?: boolean | ProfileData$notificationsArgs<ExtArgs>
     _count?: boolean | ProfileDataCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["profileData"]>
 
@@ -14108,6 +14260,7 @@ export namespace Prisma {
     jobs?: boolean | ProfileData$jobsArgs<ExtArgs>
     offered?: boolean | ProfileData$offeredArgs<ExtArgs>
     revision?: boolean | ProfileData$revisionArgs<ExtArgs>
+    notifications?: boolean | ProfileData$notificationsArgs<ExtArgs>
     _count?: boolean | ProfileDataCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type ProfileDataIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -14131,6 +14284,7 @@ export namespace Prisma {
       jobs: Prisma.$JobPayload<ExtArgs>[]
       offered: Prisma.$OfferPersonPayload<ExtArgs>[]
       revision: Prisma.$ProfileRevisionPayload<ExtArgs> | null
+      notifications: Prisma.$NotificationPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -14563,6 +14717,7 @@ export namespace Prisma {
     jobs<T extends ProfileData$jobsArgs<ExtArgs> = {}>(args?: Subset<T, ProfileData$jobsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$JobPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     offered<T extends ProfileData$offeredArgs<ExtArgs> = {}>(args?: Subset<T, ProfileData$offeredArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$OfferPersonPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     revision<T extends ProfileData$revisionArgs<ExtArgs> = {}>(args?: Subset<T, ProfileData$revisionArgs<ExtArgs>>): Prisma__ProfileRevisionClient<$Result.GetResult<Prisma.$ProfileRevisionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    notifications<T extends ProfileData$notificationsArgs<ExtArgs> = {}>(args?: Subset<T, ProfileData$notificationsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$NotificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -15130,6 +15285,30 @@ export namespace Prisma {
      */
     include?: ProfileRevisionInclude<ExtArgs> | null
     where?: ProfileRevisionWhereInput
+  }
+
+  /**
+   * ProfileData.notifications
+   */
+  export type ProfileData$notificationsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Notification
+     */
+    select?: NotificationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Notification
+     */
+    omit?: NotificationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: NotificationInclude<ExtArgs> | null
+    where?: NotificationWhereInput
+    orderBy?: NotificationOrderByWithRelationInput | NotificationOrderByWithRelationInput[]
+    cursor?: NotificationWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: NotificationScalarFieldEnum | NotificationScalarFieldEnum[]
   }
 
   /**
@@ -16303,6 +16482,1090 @@ export namespace Prisma {
      * Choose, which related nodes to fetch as well
      */
     include?: ProfileRevisionInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model Notification
+   */
+
+  export type AggregateNotification = {
+    _count: NotificationCountAggregateOutputType | null
+    _min: NotificationMinAggregateOutputType | null
+    _max: NotificationMaxAggregateOutputType | null
+  }
+
+  export type NotificationMinAggregateOutputType = {
+    id: string | null
+    userId: string | null
+    type: $Enums.NotificationType | null
+    profileDataId: string | null
+    createdAt: Date | null
+    readAt: Date | null
+  }
+
+  export type NotificationMaxAggregateOutputType = {
+    id: string | null
+    userId: string | null
+    type: $Enums.NotificationType | null
+    profileDataId: string | null
+    createdAt: Date | null
+    readAt: Date | null
+  }
+
+  export type NotificationCountAggregateOutputType = {
+    id: number
+    userId: number
+    type: number
+    profileDataId: number
+    createdAt: number
+    readAt: number
+    _all: number
+  }
+
+
+  export type NotificationMinAggregateInputType = {
+    id?: true
+    userId?: true
+    type?: true
+    profileDataId?: true
+    createdAt?: true
+    readAt?: true
+  }
+
+  export type NotificationMaxAggregateInputType = {
+    id?: true
+    userId?: true
+    type?: true
+    profileDataId?: true
+    createdAt?: true
+    readAt?: true
+  }
+
+  export type NotificationCountAggregateInputType = {
+    id?: true
+    userId?: true
+    type?: true
+    profileDataId?: true
+    createdAt?: true
+    readAt?: true
+    _all?: true
+  }
+
+  export type NotificationAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which Notification to aggregate.
+     */
+    where?: NotificationWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Notifications to fetch.
+     */
+    orderBy?: NotificationOrderByWithRelationInput | NotificationOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: NotificationWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Notifications from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Notifications.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned Notifications
+    **/
+    _count?: true | NotificationCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: NotificationMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: NotificationMaxAggregateInputType
+  }
+
+  export type GetNotificationAggregateType<T extends NotificationAggregateArgs> = {
+        [P in keyof T & keyof AggregateNotification]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateNotification[P]>
+      : GetScalarType<T[P], AggregateNotification[P]>
+  }
+
+
+
+
+  export type NotificationGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: NotificationWhereInput
+    orderBy?: NotificationOrderByWithAggregationInput | NotificationOrderByWithAggregationInput[]
+    by: NotificationScalarFieldEnum[] | NotificationScalarFieldEnum
+    having?: NotificationScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: NotificationCountAggregateInputType | true
+    _min?: NotificationMinAggregateInputType
+    _max?: NotificationMaxAggregateInputType
+  }
+
+  export type NotificationGroupByOutputType = {
+    id: string
+    userId: string
+    type: $Enums.NotificationType
+    profileDataId: string
+    createdAt: Date
+    readAt: Date | null
+    _count: NotificationCountAggregateOutputType | null
+    _min: NotificationMinAggregateOutputType | null
+    _max: NotificationMaxAggregateOutputType | null
+  }
+
+  type GetNotificationGroupByPayload<T extends NotificationGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<NotificationGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof NotificationGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], NotificationGroupByOutputType[P]>
+            : GetScalarType<T[P], NotificationGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type NotificationSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    userId?: boolean
+    type?: boolean
+    profileDataId?: boolean
+    createdAt?: boolean
+    readAt?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
+    profileData?: boolean | ProfileDataDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["notification"]>
+
+  export type NotificationSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    userId?: boolean
+    type?: boolean
+    profileDataId?: boolean
+    createdAt?: boolean
+    readAt?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
+    profileData?: boolean | ProfileDataDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["notification"]>
+
+  export type NotificationSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    userId?: boolean
+    type?: boolean
+    profileDataId?: boolean
+    createdAt?: boolean
+    readAt?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
+    profileData?: boolean | ProfileDataDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["notification"]>
+
+  export type NotificationSelectScalar = {
+    id?: boolean
+    userId?: boolean
+    type?: boolean
+    profileDataId?: boolean
+    createdAt?: boolean
+    readAt?: boolean
+  }
+
+  export type NotificationOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "type" | "profileDataId" | "createdAt" | "readAt", ExtArgs["result"]["notification"]>
+  export type NotificationInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | UserDefaultArgs<ExtArgs>
+    profileData?: boolean | ProfileDataDefaultArgs<ExtArgs>
+  }
+  export type NotificationIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | UserDefaultArgs<ExtArgs>
+    profileData?: boolean | ProfileDataDefaultArgs<ExtArgs>
+  }
+  export type NotificationIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | UserDefaultArgs<ExtArgs>
+    profileData?: boolean | ProfileDataDefaultArgs<ExtArgs>
+  }
+
+  export type $NotificationPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "Notification"
+    objects: {
+      user: Prisma.$UserPayload<ExtArgs>
+      profileData: Prisma.$ProfileDataPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      userId: string
+      type: $Enums.NotificationType
+      profileDataId: string
+      createdAt: Date
+      readAt: Date | null
+    }, ExtArgs["result"]["notification"]>
+    composites: {}
+  }
+
+  type NotificationGetPayload<S extends boolean | null | undefined | NotificationDefaultArgs> = $Result.GetResult<Prisma.$NotificationPayload, S>
+
+  type NotificationCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<NotificationFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: NotificationCountAggregateInputType | true
+    }
+
+  export interface NotificationDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['Notification'], meta: { name: 'Notification' } }
+    /**
+     * Find zero or one Notification that matches the filter.
+     * @param {NotificationFindUniqueArgs} args - Arguments to find a Notification
+     * @example
+     * // Get one Notification
+     * const notification = await prisma.notification.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends NotificationFindUniqueArgs>(args: SelectSubset<T, NotificationFindUniqueArgs<ExtArgs>>): Prisma__NotificationClient<$Result.GetResult<Prisma.$NotificationPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one Notification that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {NotificationFindUniqueOrThrowArgs} args - Arguments to find a Notification
+     * @example
+     * // Get one Notification
+     * const notification = await prisma.notification.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends NotificationFindUniqueOrThrowArgs>(args: SelectSubset<T, NotificationFindUniqueOrThrowArgs<ExtArgs>>): Prisma__NotificationClient<$Result.GetResult<Prisma.$NotificationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first Notification that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {NotificationFindFirstArgs} args - Arguments to find a Notification
+     * @example
+     * // Get one Notification
+     * const notification = await prisma.notification.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends NotificationFindFirstArgs>(args?: SelectSubset<T, NotificationFindFirstArgs<ExtArgs>>): Prisma__NotificationClient<$Result.GetResult<Prisma.$NotificationPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first Notification that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {NotificationFindFirstOrThrowArgs} args - Arguments to find a Notification
+     * @example
+     * // Get one Notification
+     * const notification = await prisma.notification.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends NotificationFindFirstOrThrowArgs>(args?: SelectSubset<T, NotificationFindFirstOrThrowArgs<ExtArgs>>): Prisma__NotificationClient<$Result.GetResult<Prisma.$NotificationPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more Notifications that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {NotificationFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all Notifications
+     * const notifications = await prisma.notification.findMany()
+     * 
+     * // Get first 10 Notifications
+     * const notifications = await prisma.notification.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const notificationWithIdOnly = await prisma.notification.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends NotificationFindManyArgs>(args?: SelectSubset<T, NotificationFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$NotificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a Notification.
+     * @param {NotificationCreateArgs} args - Arguments to create a Notification.
+     * @example
+     * // Create one Notification
+     * const Notification = await prisma.notification.create({
+     *   data: {
+     *     // ... data to create a Notification
+     *   }
+     * })
+     * 
+     */
+    create<T extends NotificationCreateArgs>(args: SelectSubset<T, NotificationCreateArgs<ExtArgs>>): Prisma__NotificationClient<$Result.GetResult<Prisma.$NotificationPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many Notifications.
+     * @param {NotificationCreateManyArgs} args - Arguments to create many Notifications.
+     * @example
+     * // Create many Notifications
+     * const notification = await prisma.notification.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends NotificationCreateManyArgs>(args?: SelectSubset<T, NotificationCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many Notifications and returns the data saved in the database.
+     * @param {NotificationCreateManyAndReturnArgs} args - Arguments to create many Notifications.
+     * @example
+     * // Create many Notifications
+     * const notification = await prisma.notification.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many Notifications and only return the `id`
+     * const notificationWithIdOnly = await prisma.notification.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends NotificationCreateManyAndReturnArgs>(args?: SelectSubset<T, NotificationCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$NotificationPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a Notification.
+     * @param {NotificationDeleteArgs} args - Arguments to delete one Notification.
+     * @example
+     * // Delete one Notification
+     * const Notification = await prisma.notification.delete({
+     *   where: {
+     *     // ... filter to delete one Notification
+     *   }
+     * })
+     * 
+     */
+    delete<T extends NotificationDeleteArgs>(args: SelectSubset<T, NotificationDeleteArgs<ExtArgs>>): Prisma__NotificationClient<$Result.GetResult<Prisma.$NotificationPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one Notification.
+     * @param {NotificationUpdateArgs} args - Arguments to update one Notification.
+     * @example
+     * // Update one Notification
+     * const notification = await prisma.notification.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends NotificationUpdateArgs>(args: SelectSubset<T, NotificationUpdateArgs<ExtArgs>>): Prisma__NotificationClient<$Result.GetResult<Prisma.$NotificationPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more Notifications.
+     * @param {NotificationDeleteManyArgs} args - Arguments to filter Notifications to delete.
+     * @example
+     * // Delete a few Notifications
+     * const { count } = await prisma.notification.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends NotificationDeleteManyArgs>(args?: SelectSubset<T, NotificationDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more Notifications.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {NotificationUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many Notifications
+     * const notification = await prisma.notification.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends NotificationUpdateManyArgs>(args: SelectSubset<T, NotificationUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more Notifications and returns the data updated in the database.
+     * @param {NotificationUpdateManyAndReturnArgs} args - Arguments to update many Notifications.
+     * @example
+     * // Update many Notifications
+     * const notification = await prisma.notification.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more Notifications and only return the `id`
+     * const notificationWithIdOnly = await prisma.notification.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends NotificationUpdateManyAndReturnArgs>(args: SelectSubset<T, NotificationUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$NotificationPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one Notification.
+     * @param {NotificationUpsertArgs} args - Arguments to update or create a Notification.
+     * @example
+     * // Update or create a Notification
+     * const notification = await prisma.notification.upsert({
+     *   create: {
+     *     // ... data to create a Notification
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the Notification we want to update
+     *   }
+     * })
+     */
+    upsert<T extends NotificationUpsertArgs>(args: SelectSubset<T, NotificationUpsertArgs<ExtArgs>>): Prisma__NotificationClient<$Result.GetResult<Prisma.$NotificationPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of Notifications.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {NotificationCountArgs} args - Arguments to filter Notifications to count.
+     * @example
+     * // Count the number of Notifications
+     * const count = await prisma.notification.count({
+     *   where: {
+     *     // ... the filter for the Notifications we want to count
+     *   }
+     * })
+    **/
+    count<T extends NotificationCountArgs>(
+      args?: Subset<T, NotificationCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], NotificationCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a Notification.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {NotificationAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends NotificationAggregateArgs>(args: Subset<T, NotificationAggregateArgs>): Prisma.PrismaPromise<GetNotificationAggregateType<T>>
+
+    /**
+     * Group by Notification.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {NotificationGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends NotificationGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: NotificationGroupByArgs['orderBy'] }
+        : { orderBy?: NotificationGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, NotificationGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetNotificationGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the Notification model
+   */
+  readonly fields: NotificationFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for Notification.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__NotificationClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    user<T extends UserDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserDefaultArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    profileData<T extends ProfileDataDefaultArgs<ExtArgs> = {}>(args?: Subset<T, ProfileDataDefaultArgs<ExtArgs>>): Prisma__ProfileDataClient<$Result.GetResult<Prisma.$ProfileDataPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the Notification model
+   */
+  interface NotificationFieldRefs {
+    readonly id: FieldRef<"Notification", 'String'>
+    readonly userId: FieldRef<"Notification", 'String'>
+    readonly type: FieldRef<"Notification", 'NotificationType'>
+    readonly profileDataId: FieldRef<"Notification", 'String'>
+    readonly createdAt: FieldRef<"Notification", 'DateTime'>
+    readonly readAt: FieldRef<"Notification", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * Notification findUnique
+   */
+  export type NotificationFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Notification
+     */
+    select?: NotificationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Notification
+     */
+    omit?: NotificationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: NotificationInclude<ExtArgs> | null
+    /**
+     * Filter, which Notification to fetch.
+     */
+    where: NotificationWhereUniqueInput
+  }
+
+  /**
+   * Notification findUniqueOrThrow
+   */
+  export type NotificationFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Notification
+     */
+    select?: NotificationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Notification
+     */
+    omit?: NotificationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: NotificationInclude<ExtArgs> | null
+    /**
+     * Filter, which Notification to fetch.
+     */
+    where: NotificationWhereUniqueInput
+  }
+
+  /**
+   * Notification findFirst
+   */
+  export type NotificationFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Notification
+     */
+    select?: NotificationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Notification
+     */
+    omit?: NotificationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: NotificationInclude<ExtArgs> | null
+    /**
+     * Filter, which Notification to fetch.
+     */
+    where?: NotificationWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Notifications to fetch.
+     */
+    orderBy?: NotificationOrderByWithRelationInput | NotificationOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for Notifications.
+     */
+    cursor?: NotificationWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Notifications from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Notifications.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of Notifications.
+     */
+    distinct?: NotificationScalarFieldEnum | NotificationScalarFieldEnum[]
+  }
+
+  /**
+   * Notification findFirstOrThrow
+   */
+  export type NotificationFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Notification
+     */
+    select?: NotificationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Notification
+     */
+    omit?: NotificationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: NotificationInclude<ExtArgs> | null
+    /**
+     * Filter, which Notification to fetch.
+     */
+    where?: NotificationWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Notifications to fetch.
+     */
+    orderBy?: NotificationOrderByWithRelationInput | NotificationOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for Notifications.
+     */
+    cursor?: NotificationWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Notifications from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Notifications.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of Notifications.
+     */
+    distinct?: NotificationScalarFieldEnum | NotificationScalarFieldEnum[]
+  }
+
+  /**
+   * Notification findMany
+   */
+  export type NotificationFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Notification
+     */
+    select?: NotificationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Notification
+     */
+    omit?: NotificationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: NotificationInclude<ExtArgs> | null
+    /**
+     * Filter, which Notifications to fetch.
+     */
+    where?: NotificationWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Notifications to fetch.
+     */
+    orderBy?: NotificationOrderByWithRelationInput | NotificationOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing Notifications.
+     */
+    cursor?: NotificationWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Notifications from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Notifications.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of Notifications.
+     */
+    distinct?: NotificationScalarFieldEnum | NotificationScalarFieldEnum[]
+  }
+
+  /**
+   * Notification create
+   */
+  export type NotificationCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Notification
+     */
+    select?: NotificationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Notification
+     */
+    omit?: NotificationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: NotificationInclude<ExtArgs> | null
+    /**
+     * The data needed to create a Notification.
+     */
+    data: XOR<NotificationCreateInput, NotificationUncheckedCreateInput>
+  }
+
+  /**
+   * Notification createMany
+   */
+  export type NotificationCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many Notifications.
+     */
+    data: NotificationCreateManyInput | NotificationCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * Notification createManyAndReturn
+   */
+  export type NotificationCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Notification
+     */
+    select?: NotificationSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the Notification
+     */
+    omit?: NotificationOmit<ExtArgs> | null
+    /**
+     * The data used to create many Notifications.
+     */
+    data: NotificationCreateManyInput | NotificationCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: NotificationIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * Notification update
+   */
+  export type NotificationUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Notification
+     */
+    select?: NotificationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Notification
+     */
+    omit?: NotificationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: NotificationInclude<ExtArgs> | null
+    /**
+     * The data needed to update a Notification.
+     */
+    data: XOR<NotificationUpdateInput, NotificationUncheckedUpdateInput>
+    /**
+     * Choose, which Notification to update.
+     */
+    where: NotificationWhereUniqueInput
+  }
+
+  /**
+   * Notification updateMany
+   */
+  export type NotificationUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update Notifications.
+     */
+    data: XOR<NotificationUpdateManyMutationInput, NotificationUncheckedUpdateManyInput>
+    /**
+     * Filter which Notifications to update
+     */
+    where?: NotificationWhereInput
+    /**
+     * Limit how many Notifications to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * Notification updateManyAndReturn
+   */
+  export type NotificationUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Notification
+     */
+    select?: NotificationSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the Notification
+     */
+    omit?: NotificationOmit<ExtArgs> | null
+    /**
+     * The data used to update Notifications.
+     */
+    data: XOR<NotificationUpdateManyMutationInput, NotificationUncheckedUpdateManyInput>
+    /**
+     * Filter which Notifications to update
+     */
+    where?: NotificationWhereInput
+    /**
+     * Limit how many Notifications to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: NotificationIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * Notification upsert
+   */
+  export type NotificationUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Notification
+     */
+    select?: NotificationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Notification
+     */
+    omit?: NotificationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: NotificationInclude<ExtArgs> | null
+    /**
+     * The filter to search for the Notification to update in case it exists.
+     */
+    where: NotificationWhereUniqueInput
+    /**
+     * In case the Notification found by the `where` argument doesn't exist, create a new Notification with this data.
+     */
+    create: XOR<NotificationCreateInput, NotificationUncheckedCreateInput>
+    /**
+     * In case the Notification was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<NotificationUpdateInput, NotificationUncheckedUpdateInput>
+  }
+
+  /**
+   * Notification delete
+   */
+  export type NotificationDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Notification
+     */
+    select?: NotificationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Notification
+     */
+    omit?: NotificationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: NotificationInclude<ExtArgs> | null
+    /**
+     * Filter which Notification to delete.
+     */
+    where: NotificationWhereUniqueInput
+  }
+
+  /**
+   * Notification deleteMany
+   */
+  export type NotificationDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which Notifications to delete
+     */
+    where?: NotificationWhereInput
+    /**
+     * Limit how many Notifications to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * Notification without action
+   */
+  export type NotificationDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Notification
+     */
+    select?: NotificationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Notification
+     */
+    omit?: NotificationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: NotificationInclude<ExtArgs> | null
   }
 
 
@@ -22887,6 +24150,18 @@ export namespace Prisma {
   export type ProfileRevisionScalarFieldEnum = (typeof ProfileRevisionScalarFieldEnum)[keyof typeof ProfileRevisionScalarFieldEnum]
 
 
+  export const NotificationScalarFieldEnum: {
+    id: 'id',
+    userId: 'userId',
+    type: 'type',
+    profileDataId: 'profileDataId',
+    createdAt: 'createdAt',
+    readAt: 'readAt'
+  };
+
+  export type NotificationScalarFieldEnum = (typeof NotificationScalarFieldEnum)[keyof typeof NotificationScalarFieldEnum]
+
+
   export const ResumeLinkScalarFieldEnum: {
     id: 'id',
     code: 'code',
@@ -23163,6 +24438,20 @@ export namespace Prisma {
 
 
   /**
+   * Reference to a field of type 'NotificationType'
+   */
+  export type EnumNotificationTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'NotificationType'>
+    
+
+
+  /**
+   * Reference to a field of type 'NotificationType[]'
+   */
+  export type ListEnumNotificationTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'NotificationType[]'>
+    
+
+
+  /**
    * Reference to a field of type 'LinkAccess'
    */
   export type EnumLinkAccessFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'LinkAccess'>
@@ -23268,6 +24557,7 @@ export namespace Prisma {
     resumeLinks?: ResumeLinkListRelationFilter
     offers?: OfferListRelationFilter
     revisions?: ProfileRevisionListRelationFilter
+    notifications?: NotificationListRelationFilter
   }
 
   export type UserOrderByWithRelationInput = {
@@ -23286,6 +24576,7 @@ export namespace Prisma {
     resumeLinks?: ResumeLinkOrderByRelationAggregateInput
     offers?: OfferOrderByRelationAggregateInput
     revisions?: ProfileRevisionOrderByRelationAggregateInput
+    notifications?: NotificationOrderByRelationAggregateInput
   }
 
   export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -23307,6 +24598,7 @@ export namespace Prisma {
     resumeLinks?: ResumeLinkListRelationFilter
     offers?: OfferListRelationFilter
     revisions?: ProfileRevisionListRelationFilter
+    notifications?: NotificationListRelationFilter
   }, "id">
 
   export type UserOrderByWithAggregationInput = {
@@ -23852,6 +25144,7 @@ export namespace Prisma {
     jobs?: JobListRelationFilter
     offered?: OfferPersonListRelationFilter
     revision?: XOR<ProfileRevisionNullableScalarRelationFilter, ProfileRevisionWhereInput> | null
+    notifications?: NotificationListRelationFilter
   }
 
   export type ProfileDataOrderByWithRelationInput = {
@@ -23873,6 +25166,7 @@ export namespace Prisma {
     jobs?: JobOrderByRelationAggregateInput
     offered?: OfferPersonOrderByRelationAggregateInput
     revision?: ProfileRevisionOrderByWithRelationInput
+    notifications?: NotificationOrderByRelationAggregateInput
   }
 
   export type ProfileDataWhereUniqueInput = Prisma.AtLeast<{
@@ -23897,6 +25191,7 @@ export namespace Prisma {
     jobs?: JobListRelationFilter
     offered?: OfferPersonListRelationFilter
     revision?: XOR<ProfileRevisionNullableScalarRelationFilter, ProfileRevisionWhereInput> | null
+    notifications?: NotificationListRelationFilter
   }, "id">
 
   export type ProfileDataOrderByWithAggregationInput = {
@@ -24019,6 +25314,70 @@ export namespace Prisma {
     decidedAt?: DateTimeNullableWithAggregatesFilter<"ProfileRevision"> | Date | string | null
     createdAt?: DateTimeWithAggregatesFilter<"ProfileRevision"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"ProfileRevision"> | Date | string
+  }
+
+  export type NotificationWhereInput = {
+    AND?: NotificationWhereInput | NotificationWhereInput[]
+    OR?: NotificationWhereInput[]
+    NOT?: NotificationWhereInput | NotificationWhereInput[]
+    id?: StringFilter<"Notification"> | string
+    userId?: StringFilter<"Notification"> | string
+    type?: EnumNotificationTypeFilter<"Notification"> | $Enums.NotificationType
+    profileDataId?: StringFilter<"Notification"> | string
+    createdAt?: DateTimeFilter<"Notification"> | Date | string
+    readAt?: DateTimeNullableFilter<"Notification"> | Date | string | null
+    user?: XOR<UserScalarRelationFilter, UserWhereInput>
+    profileData?: XOR<ProfileDataScalarRelationFilter, ProfileDataWhereInput>
+  }
+
+  export type NotificationOrderByWithRelationInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    type?: SortOrder
+    profileDataId?: SortOrder
+    createdAt?: SortOrder
+    readAt?: SortOrderInput | SortOrder
+    user?: UserOrderByWithRelationInput
+    profileData?: ProfileDataOrderByWithRelationInput
+  }
+
+  export type NotificationWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    userId_type_profileDataId?: NotificationUserIdTypeProfileDataIdCompoundUniqueInput
+    AND?: NotificationWhereInput | NotificationWhereInput[]
+    OR?: NotificationWhereInput[]
+    NOT?: NotificationWhereInput | NotificationWhereInput[]
+    userId?: StringFilter<"Notification"> | string
+    type?: EnumNotificationTypeFilter<"Notification"> | $Enums.NotificationType
+    profileDataId?: StringFilter<"Notification"> | string
+    createdAt?: DateTimeFilter<"Notification"> | Date | string
+    readAt?: DateTimeNullableFilter<"Notification"> | Date | string | null
+    user?: XOR<UserScalarRelationFilter, UserWhereInput>
+    profileData?: XOR<ProfileDataScalarRelationFilter, ProfileDataWhereInput>
+  }, "id" | "userId_type_profileDataId">
+
+  export type NotificationOrderByWithAggregationInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    type?: SortOrder
+    profileDataId?: SortOrder
+    createdAt?: SortOrder
+    readAt?: SortOrderInput | SortOrder
+    _count?: NotificationCountOrderByAggregateInput
+    _max?: NotificationMaxOrderByAggregateInput
+    _min?: NotificationMinOrderByAggregateInput
+  }
+
+  export type NotificationScalarWhereWithAggregatesInput = {
+    AND?: NotificationScalarWhereWithAggregatesInput | NotificationScalarWhereWithAggregatesInput[]
+    OR?: NotificationScalarWhereWithAggregatesInput[]
+    NOT?: NotificationScalarWhereWithAggregatesInput | NotificationScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"Notification"> | string
+    userId?: StringWithAggregatesFilter<"Notification"> | string
+    type?: EnumNotificationTypeWithAggregatesFilter<"Notification"> | $Enums.NotificationType
+    profileDataId?: StringWithAggregatesFilter<"Notification"> | string
+    createdAt?: DateTimeWithAggregatesFilter<"Notification"> | Date | string
+    readAt?: DateTimeNullableWithAggregatesFilter<"Notification"> | Date | string | null
   }
 
   export type ResumeLinkWhereInput = {
@@ -24592,6 +25951,7 @@ export namespace Prisma {
     resumeLinks?: ResumeLinkCreateNestedManyWithoutCreatedByInput
     offers?: OfferCreateNestedManyWithoutCreatedByInput
     revisions?: ProfileRevisionCreateNestedManyWithoutAuthorInput
+    notifications?: NotificationCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateInput = {
@@ -24609,6 +25969,7 @@ export namespace Prisma {
     resumeLinks?: ResumeLinkUncheckedCreateNestedManyWithoutCreatedByInput
     offers?: OfferUncheckedCreateNestedManyWithoutCreatedByInput
     revisions?: ProfileRevisionUncheckedCreateNestedManyWithoutAuthorInput
+    notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserUpdateInput = {
@@ -24626,6 +25987,7 @@ export namespace Prisma {
     resumeLinks?: ResumeLinkUpdateManyWithoutCreatedByNestedInput
     offers?: OfferUpdateManyWithoutCreatedByNestedInput
     revisions?: ProfileRevisionUpdateManyWithoutAuthorNestedInput
+    notifications?: NotificationUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateInput = {
@@ -24643,6 +26005,7 @@ export namespace Prisma {
     resumeLinks?: ResumeLinkUncheckedUpdateManyWithoutCreatedByNestedInput
     offers?: OfferUncheckedUpdateManyWithoutCreatedByNestedInput
     revisions?: ProfileRevisionUncheckedUpdateManyWithoutAuthorNestedInput
+    notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type UserCreateManyInput = {
@@ -25181,6 +26544,7 @@ export namespace Prisma {
     jobs?: JobCreateNestedManyWithoutProfileInput
     offered?: OfferPersonCreateNestedManyWithoutProfileDataInput
     revision?: ProfileRevisionCreateNestedOneWithoutProfileDataInput
+    notifications?: NotificationCreateNestedManyWithoutProfileDataInput
   }
 
   export type ProfileDataUncheckedCreateInput = {
@@ -25199,6 +26563,7 @@ export namespace Prisma {
     jobs?: JobUncheckedCreateNestedManyWithoutProfileInput
     offered?: OfferPersonUncheckedCreateNestedManyWithoutProfileDataInput
     revision?: ProfileRevisionUncheckedCreateNestedOneWithoutProfileDataInput
+    notifications?: NotificationUncheckedCreateNestedManyWithoutProfileDataInput
   }
 
   export type ProfileDataUpdateInput = {
@@ -25217,6 +26582,7 @@ export namespace Prisma {
     jobs?: JobUpdateManyWithoutProfileNestedInput
     offered?: OfferPersonUpdateManyWithoutProfileDataNestedInput
     revision?: ProfileRevisionUpdateOneWithoutProfileDataNestedInput
+    notifications?: NotificationUpdateManyWithoutProfileDataNestedInput
   }
 
   export type ProfileDataUncheckedUpdateInput = {
@@ -25235,6 +26601,7 @@ export namespace Prisma {
     jobs?: JobUncheckedUpdateManyWithoutProfileNestedInput
     offered?: OfferPersonUncheckedUpdateManyWithoutProfileDataNestedInput
     revision?: ProfileRevisionUncheckedUpdateOneWithoutProfileDataNestedInput
+    notifications?: NotificationUncheckedUpdateManyWithoutProfileDataNestedInput
   }
 
   export type ProfileDataCreateManyInput = {
@@ -25370,6 +26737,67 @@ export namespace Prisma {
     decidedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type NotificationCreateInput = {
+    id?: string
+    type: $Enums.NotificationType
+    createdAt?: Date | string
+    readAt?: Date | string | null
+    user: UserCreateNestedOneWithoutNotificationsInput
+    profileData: ProfileDataCreateNestedOneWithoutNotificationsInput
+  }
+
+  export type NotificationUncheckedCreateInput = {
+    id?: string
+    userId: string
+    type: $Enums.NotificationType
+    profileDataId: string
+    createdAt?: Date | string
+    readAt?: Date | string | null
+  }
+
+  export type NotificationUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    type?: EnumNotificationTypeFieldUpdateOperationsInput | $Enums.NotificationType
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    readAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    user?: UserUpdateOneRequiredWithoutNotificationsNestedInput
+    profileData?: ProfileDataUpdateOneRequiredWithoutNotificationsNestedInput
+  }
+
+  export type NotificationUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    type?: EnumNotificationTypeFieldUpdateOperationsInput | $Enums.NotificationType
+    profileDataId?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    readAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type NotificationCreateManyInput = {
+    id?: string
+    userId: string
+    type: $Enums.NotificationType
+    profileDataId: string
+    createdAt?: Date | string
+    readAt?: Date | string | null
+  }
+
+  export type NotificationUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    type?: EnumNotificationTypeFieldUpdateOperationsInput | $Enums.NotificationType
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    readAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type NotificationUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    type?: EnumNotificationTypeFieldUpdateOperationsInput | $Enums.NotificationType
+    profileDataId?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    readAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
   export type ResumeLinkCreateInput = {
@@ -26098,6 +27526,12 @@ export namespace Prisma {
     none?: ProfileRevisionWhereInput
   }
 
+  export type NotificationListRelationFilter = {
+    every?: NotificationWhereInput
+    some?: NotificationWhereInput
+    none?: NotificationWhereInput
+  }
+
   export type SortOrderInput = {
     sort: SortOrder
     nulls?: NullsOrder
@@ -26120,6 +27554,10 @@ export namespace Prisma {
   }
 
   export type ProfileRevisionOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type NotificationOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -26842,6 +28280,56 @@ export namespace Prisma {
     _max?: NestedEnumRevisionStatusFilter<$PrismaModel>
   }
 
+  export type EnumNotificationTypeFilter<$PrismaModel = never> = {
+    equals?: $Enums.NotificationType | EnumNotificationTypeFieldRefInput<$PrismaModel>
+    in?: $Enums.NotificationType[] | ListEnumNotificationTypeFieldRefInput<$PrismaModel>
+    notIn?: $Enums.NotificationType[] | ListEnumNotificationTypeFieldRefInput<$PrismaModel>
+    not?: NestedEnumNotificationTypeFilter<$PrismaModel> | $Enums.NotificationType
+  }
+
+  export type NotificationUserIdTypeProfileDataIdCompoundUniqueInput = {
+    userId: string
+    type: $Enums.NotificationType
+    profileDataId: string
+  }
+
+  export type NotificationCountOrderByAggregateInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    type?: SortOrder
+    profileDataId?: SortOrder
+    createdAt?: SortOrder
+    readAt?: SortOrder
+  }
+
+  export type NotificationMaxOrderByAggregateInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    type?: SortOrder
+    profileDataId?: SortOrder
+    createdAt?: SortOrder
+    readAt?: SortOrder
+  }
+
+  export type NotificationMinOrderByAggregateInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    type?: SortOrder
+    profileDataId?: SortOrder
+    createdAt?: SortOrder
+    readAt?: SortOrder
+  }
+
+  export type EnumNotificationTypeWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.NotificationType | EnumNotificationTypeFieldRefInput<$PrismaModel>
+    in?: $Enums.NotificationType[] | ListEnumNotificationTypeFieldRefInput<$PrismaModel>
+    notIn?: $Enums.NotificationType[] | ListEnumNotificationTypeFieldRefInput<$PrismaModel>
+    not?: NestedEnumNotificationTypeWithAggregatesFilter<$PrismaModel> | $Enums.NotificationType
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumNotificationTypeFilter<$PrismaModel>
+    _max?: NestedEnumNotificationTypeFilter<$PrismaModel>
+  }
+
   export type StringNullableListFilter<$PrismaModel = never> = {
     equals?: string[] | ListStringFieldRefInput<$PrismaModel> | null
     has?: string | StringFieldRefInput<$PrismaModel> | null
@@ -27314,6 +28802,13 @@ export namespace Prisma {
     connect?: ProfileRevisionWhereUniqueInput | ProfileRevisionWhereUniqueInput[]
   }
 
+  export type NotificationCreateNestedManyWithoutUserInput = {
+    create?: XOR<NotificationCreateWithoutUserInput, NotificationUncheckedCreateWithoutUserInput> | NotificationCreateWithoutUserInput[] | NotificationUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: NotificationCreateOrConnectWithoutUserInput | NotificationCreateOrConnectWithoutUserInput[]
+    createMany?: NotificationCreateManyUserInputEnvelope
+    connect?: NotificationWhereUniqueInput | NotificationWhereUniqueInput[]
+  }
+
   export type EmployeeUncheckedCreateNestedOneWithoutUserInput = {
     create?: XOR<EmployeeCreateWithoutUserInput, EmployeeUncheckedCreateWithoutUserInput>
     connectOrCreate?: EmployeeCreateOrConnectWithoutUserInput
@@ -27365,6 +28860,13 @@ export namespace Prisma {
     connectOrCreate?: ProfileRevisionCreateOrConnectWithoutAuthorInput | ProfileRevisionCreateOrConnectWithoutAuthorInput[]
     createMany?: ProfileRevisionCreateManyAuthorInputEnvelope
     connect?: ProfileRevisionWhereUniqueInput | ProfileRevisionWhereUniqueInput[]
+  }
+
+  export type NotificationUncheckedCreateNestedManyWithoutUserInput = {
+    create?: XOR<NotificationCreateWithoutUserInput, NotificationUncheckedCreateWithoutUserInput> | NotificationCreateWithoutUserInput[] | NotificationUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: NotificationCreateOrConnectWithoutUserInput | NotificationCreateOrConnectWithoutUserInput[]
+    createMany?: NotificationCreateManyUserInputEnvelope
+    connect?: NotificationWhereUniqueInput | NotificationWhereUniqueInput[]
   }
 
   export type StringFieldUpdateOperationsInput = {
@@ -27489,6 +28991,20 @@ export namespace Prisma {
     deleteMany?: ProfileRevisionScalarWhereInput | ProfileRevisionScalarWhereInput[]
   }
 
+  export type NotificationUpdateManyWithoutUserNestedInput = {
+    create?: XOR<NotificationCreateWithoutUserInput, NotificationUncheckedCreateWithoutUserInput> | NotificationCreateWithoutUserInput[] | NotificationUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: NotificationCreateOrConnectWithoutUserInput | NotificationCreateOrConnectWithoutUserInput[]
+    upsert?: NotificationUpsertWithWhereUniqueWithoutUserInput | NotificationUpsertWithWhereUniqueWithoutUserInput[]
+    createMany?: NotificationCreateManyUserInputEnvelope
+    set?: NotificationWhereUniqueInput | NotificationWhereUniqueInput[]
+    disconnect?: NotificationWhereUniqueInput | NotificationWhereUniqueInput[]
+    delete?: NotificationWhereUniqueInput | NotificationWhereUniqueInput[]
+    connect?: NotificationWhereUniqueInput | NotificationWhereUniqueInput[]
+    update?: NotificationUpdateWithWhereUniqueWithoutUserInput | NotificationUpdateWithWhereUniqueWithoutUserInput[]
+    updateMany?: NotificationUpdateManyWithWhereWithoutUserInput | NotificationUpdateManyWithWhereWithoutUserInput[]
+    deleteMany?: NotificationScalarWhereInput | NotificationScalarWhereInput[]
+  }
+
   export type NullableStringFieldUpdateOperationsInput = {
     set?: string | null
   }
@@ -27591,6 +29107,20 @@ export namespace Prisma {
     update?: ProfileRevisionUpdateWithWhereUniqueWithoutAuthorInput | ProfileRevisionUpdateWithWhereUniqueWithoutAuthorInput[]
     updateMany?: ProfileRevisionUpdateManyWithWhereWithoutAuthorInput | ProfileRevisionUpdateManyWithWhereWithoutAuthorInput[]
     deleteMany?: ProfileRevisionScalarWhereInput | ProfileRevisionScalarWhereInput[]
+  }
+
+  export type NotificationUncheckedUpdateManyWithoutUserNestedInput = {
+    create?: XOR<NotificationCreateWithoutUserInput, NotificationUncheckedCreateWithoutUserInput> | NotificationCreateWithoutUserInput[] | NotificationUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: NotificationCreateOrConnectWithoutUserInput | NotificationCreateOrConnectWithoutUserInput[]
+    upsert?: NotificationUpsertWithWhereUniqueWithoutUserInput | NotificationUpsertWithWhereUniqueWithoutUserInput[]
+    createMany?: NotificationCreateManyUserInputEnvelope
+    set?: NotificationWhereUniqueInput | NotificationWhereUniqueInput[]
+    disconnect?: NotificationWhereUniqueInput | NotificationWhereUniqueInput[]
+    delete?: NotificationWhereUniqueInput | NotificationWhereUniqueInput[]
+    connect?: NotificationWhereUniqueInput | NotificationWhereUniqueInput[]
+    update?: NotificationUpdateWithWhereUniqueWithoutUserInput | NotificationUpdateWithWhereUniqueWithoutUserInput[]
+    updateMany?: NotificationUpdateManyWithWhereWithoutUserInput | NotificationUpdateManyWithWhereWithoutUserInput[]
+    deleteMany?: NotificationScalarWhereInput | NotificationScalarWhereInput[]
   }
 
   export type UserCreateNestedManyWithoutOrganizationInput = {
@@ -28088,6 +29618,13 @@ export namespace Prisma {
     connect?: ProfileRevisionWhereUniqueInput
   }
 
+  export type NotificationCreateNestedManyWithoutProfileDataInput = {
+    create?: XOR<NotificationCreateWithoutProfileDataInput, NotificationUncheckedCreateWithoutProfileDataInput> | NotificationCreateWithoutProfileDataInput[] | NotificationUncheckedCreateWithoutProfileDataInput[]
+    connectOrCreate?: NotificationCreateOrConnectWithoutProfileDataInput | NotificationCreateOrConnectWithoutProfileDataInput[]
+    createMany?: NotificationCreateManyProfileDataInputEnvelope
+    connect?: NotificationWhereUniqueInput | NotificationWhereUniqueInput[]
+  }
+
   export type ResumeLinkUncheckedCreateNestedManyWithoutProfileDataInput = {
     create?: XOR<ResumeLinkCreateWithoutProfileDataInput, ResumeLinkUncheckedCreateWithoutProfileDataInput> | ResumeLinkCreateWithoutProfileDataInput[] | ResumeLinkUncheckedCreateWithoutProfileDataInput[]
     connectOrCreate?: ResumeLinkCreateOrConnectWithoutProfileDataInput | ResumeLinkCreateOrConnectWithoutProfileDataInput[]
@@ -28113,6 +29650,13 @@ export namespace Prisma {
     create?: XOR<ProfileRevisionCreateWithoutProfileDataInput, ProfileRevisionUncheckedCreateWithoutProfileDataInput>
     connectOrCreate?: ProfileRevisionCreateOrConnectWithoutProfileDataInput
     connect?: ProfileRevisionWhereUniqueInput
+  }
+
+  export type NotificationUncheckedCreateNestedManyWithoutProfileDataInput = {
+    create?: XOR<NotificationCreateWithoutProfileDataInput, NotificationUncheckedCreateWithoutProfileDataInput> | NotificationCreateWithoutProfileDataInput[] | NotificationUncheckedCreateWithoutProfileDataInput[]
+    connectOrCreate?: NotificationCreateOrConnectWithoutProfileDataInput | NotificationCreateOrConnectWithoutProfileDataInput[]
+    createMany?: NotificationCreateManyProfileDataInputEnvelope
+    connect?: NotificationWhereUniqueInput | NotificationWhereUniqueInput[]
   }
 
   export type EnumProfileVisibilityFieldUpdateOperationsInput = {
@@ -28203,6 +29747,20 @@ export namespace Prisma {
     update?: XOR<XOR<ProfileRevisionUpdateToOneWithWhereWithoutProfileDataInput, ProfileRevisionUpdateWithoutProfileDataInput>, ProfileRevisionUncheckedUpdateWithoutProfileDataInput>
   }
 
+  export type NotificationUpdateManyWithoutProfileDataNestedInput = {
+    create?: XOR<NotificationCreateWithoutProfileDataInput, NotificationUncheckedCreateWithoutProfileDataInput> | NotificationCreateWithoutProfileDataInput[] | NotificationUncheckedCreateWithoutProfileDataInput[]
+    connectOrCreate?: NotificationCreateOrConnectWithoutProfileDataInput | NotificationCreateOrConnectWithoutProfileDataInput[]
+    upsert?: NotificationUpsertWithWhereUniqueWithoutProfileDataInput | NotificationUpsertWithWhereUniqueWithoutProfileDataInput[]
+    createMany?: NotificationCreateManyProfileDataInputEnvelope
+    set?: NotificationWhereUniqueInput | NotificationWhereUniqueInput[]
+    disconnect?: NotificationWhereUniqueInput | NotificationWhereUniqueInput[]
+    delete?: NotificationWhereUniqueInput | NotificationWhereUniqueInput[]
+    connect?: NotificationWhereUniqueInput | NotificationWhereUniqueInput[]
+    update?: NotificationUpdateWithWhereUniqueWithoutProfileDataInput | NotificationUpdateWithWhereUniqueWithoutProfileDataInput[]
+    updateMany?: NotificationUpdateManyWithWhereWithoutProfileDataInput | NotificationUpdateManyWithWhereWithoutProfileDataInput[]
+    deleteMany?: NotificationScalarWhereInput | NotificationScalarWhereInput[]
+  }
+
   export type ResumeLinkUncheckedUpdateManyWithoutProfileDataNestedInput = {
     create?: XOR<ResumeLinkCreateWithoutProfileDataInput, ResumeLinkUncheckedCreateWithoutProfileDataInput> | ResumeLinkCreateWithoutProfileDataInput[] | ResumeLinkUncheckedCreateWithoutProfileDataInput[]
     connectOrCreate?: ResumeLinkCreateOrConnectWithoutProfileDataInput | ResumeLinkCreateOrConnectWithoutProfileDataInput[]
@@ -28255,6 +29813,20 @@ export namespace Prisma {
     update?: XOR<XOR<ProfileRevisionUpdateToOneWithWhereWithoutProfileDataInput, ProfileRevisionUpdateWithoutProfileDataInput>, ProfileRevisionUncheckedUpdateWithoutProfileDataInput>
   }
 
+  export type NotificationUncheckedUpdateManyWithoutProfileDataNestedInput = {
+    create?: XOR<NotificationCreateWithoutProfileDataInput, NotificationUncheckedCreateWithoutProfileDataInput> | NotificationCreateWithoutProfileDataInput[] | NotificationUncheckedCreateWithoutProfileDataInput[]
+    connectOrCreate?: NotificationCreateOrConnectWithoutProfileDataInput | NotificationCreateOrConnectWithoutProfileDataInput[]
+    upsert?: NotificationUpsertWithWhereUniqueWithoutProfileDataInput | NotificationUpsertWithWhereUniqueWithoutProfileDataInput[]
+    createMany?: NotificationCreateManyProfileDataInputEnvelope
+    set?: NotificationWhereUniqueInput | NotificationWhereUniqueInput[]
+    disconnect?: NotificationWhereUniqueInput | NotificationWhereUniqueInput[]
+    delete?: NotificationWhereUniqueInput | NotificationWhereUniqueInput[]
+    connect?: NotificationWhereUniqueInput | NotificationWhereUniqueInput[]
+    update?: NotificationUpdateWithWhereUniqueWithoutProfileDataInput | NotificationUpdateWithWhereUniqueWithoutProfileDataInput[]
+    updateMany?: NotificationUpdateManyWithWhereWithoutProfileDataInput | NotificationUpdateManyWithWhereWithoutProfileDataInput[]
+    deleteMany?: NotificationScalarWhereInput | NotificationScalarWhereInput[]
+  }
+
   export type ProfileDataCreateNestedOneWithoutRevisionInput = {
     create?: XOR<ProfileDataCreateWithoutRevisionInput, ProfileDataUncheckedCreateWithoutRevisionInput>
     connectOrCreate?: ProfileDataCreateOrConnectWithoutRevisionInput
@@ -28285,6 +29857,38 @@ export namespace Prisma {
     upsert?: UserUpsertWithoutRevisionsInput
     connect?: UserWhereUniqueInput
     update?: XOR<XOR<UserUpdateToOneWithWhereWithoutRevisionsInput, UserUpdateWithoutRevisionsInput>, UserUncheckedUpdateWithoutRevisionsInput>
+  }
+
+  export type UserCreateNestedOneWithoutNotificationsInput = {
+    create?: XOR<UserCreateWithoutNotificationsInput, UserUncheckedCreateWithoutNotificationsInput>
+    connectOrCreate?: UserCreateOrConnectWithoutNotificationsInput
+    connect?: UserWhereUniqueInput
+  }
+
+  export type ProfileDataCreateNestedOneWithoutNotificationsInput = {
+    create?: XOR<ProfileDataCreateWithoutNotificationsInput, ProfileDataUncheckedCreateWithoutNotificationsInput>
+    connectOrCreate?: ProfileDataCreateOrConnectWithoutNotificationsInput
+    connect?: ProfileDataWhereUniqueInput
+  }
+
+  export type EnumNotificationTypeFieldUpdateOperationsInput = {
+    set?: $Enums.NotificationType
+  }
+
+  export type UserUpdateOneRequiredWithoutNotificationsNestedInput = {
+    create?: XOR<UserCreateWithoutNotificationsInput, UserUncheckedCreateWithoutNotificationsInput>
+    connectOrCreate?: UserCreateOrConnectWithoutNotificationsInput
+    upsert?: UserUpsertWithoutNotificationsInput
+    connect?: UserWhereUniqueInput
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutNotificationsInput, UserUpdateWithoutNotificationsInput>, UserUncheckedUpdateWithoutNotificationsInput>
+  }
+
+  export type ProfileDataUpdateOneRequiredWithoutNotificationsNestedInput = {
+    create?: XOR<ProfileDataCreateWithoutNotificationsInput, ProfileDataUncheckedCreateWithoutNotificationsInput>
+    connectOrCreate?: ProfileDataCreateOrConnectWithoutNotificationsInput
+    upsert?: ProfileDataUpsertWithoutNotificationsInput
+    connect?: ProfileDataWhereUniqueInput
+    update?: XOR<XOR<ProfileDataUpdateToOneWithWhereWithoutNotificationsInput, ProfileDataUpdateWithoutNotificationsInput>, ProfileDataUncheckedUpdateWithoutNotificationsInput>
   }
 
   export type ResumeLinkCreatehiddenInput = {
@@ -29023,6 +30627,23 @@ export namespace Prisma {
     _max?: NestedEnumRevisionStatusFilter<$PrismaModel>
   }
 
+  export type NestedEnumNotificationTypeFilter<$PrismaModel = never> = {
+    equals?: $Enums.NotificationType | EnumNotificationTypeFieldRefInput<$PrismaModel>
+    in?: $Enums.NotificationType[] | ListEnumNotificationTypeFieldRefInput<$PrismaModel>
+    notIn?: $Enums.NotificationType[] | ListEnumNotificationTypeFieldRefInput<$PrismaModel>
+    not?: NestedEnumNotificationTypeFilter<$PrismaModel> | $Enums.NotificationType
+  }
+
+  export type NestedEnumNotificationTypeWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.NotificationType | EnumNotificationTypeFieldRefInput<$PrismaModel>
+    in?: $Enums.NotificationType[] | ListEnumNotificationTypeFieldRefInput<$PrismaModel>
+    notIn?: $Enums.NotificationType[] | ListEnumNotificationTypeFieldRefInput<$PrismaModel>
+    not?: NestedEnumNotificationTypeWithAggregatesFilter<$PrismaModel> | $Enums.NotificationType
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumNotificationTypeFilter<$PrismaModel>
+    _max?: NestedEnumNotificationTypeFilter<$PrismaModel>
+  }
+
   export type NestedBoolFilter<$PrismaModel = never> = {
     equals?: boolean | BooleanFieldRefInput<$PrismaModel>
     not?: NestedBoolFilter<$PrismaModel> | boolean
@@ -29205,6 +30826,7 @@ export namespace Prisma {
     jobs?: JobCreateNestedManyWithoutProfileInput
     offered?: OfferPersonCreateNestedManyWithoutProfileDataInput
     revision?: ProfileRevisionCreateNestedOneWithoutProfileDataInput
+    notifications?: NotificationCreateNestedManyWithoutProfileDataInput
   }
 
   export type ProfileDataUncheckedCreateWithoutCreatedByInput = {
@@ -29222,6 +30844,7 @@ export namespace Prisma {
     jobs?: JobUncheckedCreateNestedManyWithoutProfileInput
     offered?: OfferPersonUncheckedCreateNestedManyWithoutProfileDataInput
     revision?: ProfileRevisionUncheckedCreateNestedOneWithoutProfileDataInput
+    notifications?: NotificationUncheckedCreateNestedManyWithoutProfileDataInput
   }
 
   export type ProfileDataCreateOrConnectWithoutCreatedByInput = {
@@ -29438,6 +31061,32 @@ export namespace Prisma {
 
   export type ProfileRevisionCreateManyAuthorInputEnvelope = {
     data: ProfileRevisionCreateManyAuthorInput | ProfileRevisionCreateManyAuthorInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type NotificationCreateWithoutUserInput = {
+    id?: string
+    type: $Enums.NotificationType
+    createdAt?: Date | string
+    readAt?: Date | string | null
+    profileData: ProfileDataCreateNestedOneWithoutNotificationsInput
+  }
+
+  export type NotificationUncheckedCreateWithoutUserInput = {
+    id?: string
+    type: $Enums.NotificationType
+    profileDataId: string
+    createdAt?: Date | string
+    readAt?: Date | string | null
+  }
+
+  export type NotificationCreateOrConnectWithoutUserInput = {
+    where: NotificationWhereUniqueInput
+    create: XOR<NotificationCreateWithoutUserInput, NotificationUncheckedCreateWithoutUserInput>
+  }
+
+  export type NotificationCreateManyUserInputEnvelope = {
+    data: NotificationCreateManyUserInput | NotificationCreateManyUserInput[]
     skipDuplicates?: boolean
   }
 
@@ -29738,6 +31387,34 @@ export namespace Prisma {
     updatedAt?: DateTimeFilter<"ProfileRevision"> | Date | string
   }
 
+  export type NotificationUpsertWithWhereUniqueWithoutUserInput = {
+    where: NotificationWhereUniqueInput
+    update: XOR<NotificationUpdateWithoutUserInput, NotificationUncheckedUpdateWithoutUserInput>
+    create: XOR<NotificationCreateWithoutUserInput, NotificationUncheckedCreateWithoutUserInput>
+  }
+
+  export type NotificationUpdateWithWhereUniqueWithoutUserInput = {
+    where: NotificationWhereUniqueInput
+    data: XOR<NotificationUpdateWithoutUserInput, NotificationUncheckedUpdateWithoutUserInput>
+  }
+
+  export type NotificationUpdateManyWithWhereWithoutUserInput = {
+    where: NotificationScalarWhereInput
+    data: XOR<NotificationUpdateManyMutationInput, NotificationUncheckedUpdateManyWithoutUserInput>
+  }
+
+  export type NotificationScalarWhereInput = {
+    AND?: NotificationScalarWhereInput | NotificationScalarWhereInput[]
+    OR?: NotificationScalarWhereInput[]
+    NOT?: NotificationScalarWhereInput | NotificationScalarWhereInput[]
+    id?: StringFilter<"Notification"> | string
+    userId?: StringFilter<"Notification"> | string
+    type?: EnumNotificationTypeFilter<"Notification"> | $Enums.NotificationType
+    profileDataId?: StringFilter<"Notification"> | string
+    createdAt?: DateTimeFilter<"Notification"> | Date | string
+    readAt?: DateTimeNullableFilter<"Notification"> | Date | string | null
+  }
+
   export type UserCreateWithoutOrganizationInput = {
     id: string
     createdAt?: Date | string
@@ -29752,6 +31429,7 @@ export namespace Prisma {
     resumeLinks?: ResumeLinkCreateNestedManyWithoutCreatedByInput
     offers?: OfferCreateNestedManyWithoutCreatedByInput
     revisions?: ProfileRevisionCreateNestedManyWithoutAuthorInput
+    notifications?: NotificationCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutOrganizationInput = {
@@ -29768,6 +31446,7 @@ export namespace Prisma {
     resumeLinks?: ResumeLinkUncheckedCreateNestedManyWithoutCreatedByInput
     offers?: OfferUncheckedCreateNestedManyWithoutCreatedByInput
     revisions?: ProfileRevisionUncheckedCreateNestedManyWithoutAuthorInput
+    notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutOrganizationInput = {
@@ -29843,6 +31522,7 @@ export namespace Prisma {
     jobs?: JobCreateNestedManyWithoutProfileInput
     offered?: OfferPersonCreateNestedManyWithoutProfileDataInput
     revision?: ProfileRevisionCreateNestedOneWithoutProfileDataInput
+    notifications?: NotificationCreateNestedManyWithoutProfileDataInput
   }
 
   export type ProfileDataUncheckedCreateWithoutOrganizationInput = {
@@ -29860,6 +31540,7 @@ export namespace Prisma {
     jobs?: JobUncheckedCreateNestedManyWithoutProfileInput
     offered?: OfferPersonUncheckedCreateNestedManyWithoutProfileDataInput
     revision?: ProfileRevisionUncheckedCreateNestedOneWithoutProfileDataInput
+    notifications?: NotificationUncheckedCreateNestedManyWithoutProfileDataInput
   }
 
   export type ProfileDataCreateOrConnectWithoutOrganizationInput = {
@@ -30308,6 +31989,7 @@ export namespace Prisma {
     resumeLinks?: ResumeLinkCreateNestedManyWithoutCreatedByInput
     offers?: OfferCreateNestedManyWithoutCreatedByInput
     revisions?: ProfileRevisionCreateNestedManyWithoutAuthorInput
+    notifications?: NotificationCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutEmployeeInput = {
@@ -30324,6 +32006,7 @@ export namespace Prisma {
     resumeLinks?: ResumeLinkUncheckedCreateNestedManyWithoutCreatedByInput
     offers?: OfferUncheckedCreateNestedManyWithoutCreatedByInput
     revisions?: ProfileRevisionUncheckedCreateNestedManyWithoutAuthorInput
+    notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutEmployeeInput = {
@@ -30346,6 +32029,7 @@ export namespace Prisma {
     jobs?: JobCreateNestedManyWithoutProfileInput
     offered?: OfferPersonCreateNestedManyWithoutProfileDataInput
     revision?: ProfileRevisionCreateNestedOneWithoutProfileDataInput
+    notifications?: NotificationCreateNestedManyWithoutProfileDataInput
   }
 
   export type ProfileDataUncheckedCreateWithoutEmployeeInput = {
@@ -30363,6 +32047,7 @@ export namespace Prisma {
     jobs?: JobUncheckedCreateNestedManyWithoutProfileInput
     offered?: OfferPersonUncheckedCreateNestedManyWithoutProfileDataInput
     revision?: ProfileRevisionUncheckedCreateNestedOneWithoutProfileDataInput
+    notifications?: NotificationUncheckedCreateNestedManyWithoutProfileDataInput
   }
 
   export type ProfileDataCreateOrConnectWithoutEmployeeInput = {
@@ -30437,6 +32122,7 @@ export namespace Prisma {
     resumeLinks?: ResumeLinkUpdateManyWithoutCreatedByNestedInput
     offers?: OfferUpdateManyWithoutCreatedByNestedInput
     revisions?: ProfileRevisionUpdateManyWithoutAuthorNestedInput
+    notifications?: NotificationUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutEmployeeInput = {
@@ -30453,6 +32139,7 @@ export namespace Prisma {
     resumeLinks?: ResumeLinkUncheckedUpdateManyWithoutCreatedByNestedInput
     offers?: OfferUncheckedUpdateManyWithoutCreatedByNestedInput
     revisions?: ProfileRevisionUncheckedUpdateManyWithoutAuthorNestedInput
+    notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type ProfileDataUpsertWithWhereUniqueWithoutEmployeeInput = {
@@ -30485,6 +32172,7 @@ export namespace Prisma {
     resumeLinks?: ResumeLinkCreateNestedManyWithoutCreatedByInput
     offers?: OfferCreateNestedManyWithoutCreatedByInput
     revisions?: ProfileRevisionCreateNestedManyWithoutAuthorInput
+    notifications?: NotificationCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutManagerInput = {
@@ -30501,6 +32189,7 @@ export namespace Prisma {
     resumeLinks?: ResumeLinkUncheckedCreateNestedManyWithoutCreatedByInput
     offers?: OfferUncheckedCreateNestedManyWithoutCreatedByInput
     revisions?: ProfileRevisionUncheckedCreateNestedManyWithoutAuthorInput
+    notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutManagerInput = {
@@ -30564,6 +32253,7 @@ export namespace Prisma {
     resumeLinks?: ResumeLinkUpdateManyWithoutCreatedByNestedInput
     offers?: OfferUpdateManyWithoutCreatedByNestedInput
     revisions?: ProfileRevisionUpdateManyWithoutAuthorNestedInput
+    notifications?: NotificationUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutManagerInput = {
@@ -30580,6 +32270,7 @@ export namespace Prisma {
     resumeLinks?: ResumeLinkUncheckedUpdateManyWithoutCreatedByNestedInput
     offers?: OfferUncheckedUpdateManyWithoutCreatedByNestedInput
     revisions?: ProfileRevisionUncheckedUpdateManyWithoutAuthorNestedInput
+    notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type OrganizationUpsertWithoutManagersInput = {
@@ -30633,6 +32324,7 @@ export namespace Prisma {
     resumeLinks?: ResumeLinkCreateNestedManyWithoutCreatedByInput
     offers?: OfferCreateNestedManyWithoutCreatedByInput
     revisions?: ProfileRevisionCreateNestedManyWithoutAuthorInput
+    notifications?: NotificationCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutPreferencesInput = {
@@ -30649,6 +32341,7 @@ export namespace Prisma {
     resumeLinks?: ResumeLinkUncheckedCreateNestedManyWithoutCreatedByInput
     offers?: OfferUncheckedCreateNestedManyWithoutCreatedByInput
     revisions?: ProfileRevisionUncheckedCreateNestedManyWithoutAuthorInput
+    notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutPreferencesInput = {
@@ -30681,6 +32374,7 @@ export namespace Prisma {
     resumeLinks?: ResumeLinkUpdateManyWithoutCreatedByNestedInput
     offers?: OfferUpdateManyWithoutCreatedByNestedInput
     revisions?: ProfileRevisionUpdateManyWithoutAuthorNestedInput
+    notifications?: NotificationUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutPreferencesInput = {
@@ -30697,6 +32391,7 @@ export namespace Prisma {
     resumeLinks?: ResumeLinkUncheckedUpdateManyWithoutCreatedByNestedInput
     offers?: OfferUncheckedUpdateManyWithoutCreatedByNestedInput
     revisions?: ProfileRevisionUncheckedUpdateManyWithoutAuthorNestedInput
+    notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type UserCreateWithoutProfileDataInput = {
@@ -30713,6 +32408,7 @@ export namespace Prisma {
     resumeLinks?: ResumeLinkCreateNestedManyWithoutCreatedByInput
     offers?: OfferCreateNestedManyWithoutCreatedByInput
     revisions?: ProfileRevisionCreateNestedManyWithoutAuthorInput
+    notifications?: NotificationCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutProfileDataInput = {
@@ -30729,6 +32425,7 @@ export namespace Prisma {
     resumeLinks?: ResumeLinkUncheckedCreateNestedManyWithoutCreatedByInput
     offers?: OfferUncheckedCreateNestedManyWithoutCreatedByInput
     revisions?: ProfileRevisionUncheckedCreateNestedManyWithoutAuthorInput
+    notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutProfileDataInput = {
@@ -30967,6 +32664,32 @@ export namespace Prisma {
     create: XOR<ProfileRevisionCreateWithoutProfileDataInput, ProfileRevisionUncheckedCreateWithoutProfileDataInput>
   }
 
+  export type NotificationCreateWithoutProfileDataInput = {
+    id?: string
+    type: $Enums.NotificationType
+    createdAt?: Date | string
+    readAt?: Date | string | null
+    user: UserCreateNestedOneWithoutNotificationsInput
+  }
+
+  export type NotificationUncheckedCreateWithoutProfileDataInput = {
+    id?: string
+    userId: string
+    type: $Enums.NotificationType
+    createdAt?: Date | string
+    readAt?: Date | string | null
+  }
+
+  export type NotificationCreateOrConnectWithoutProfileDataInput = {
+    where: NotificationWhereUniqueInput
+    create: XOR<NotificationCreateWithoutProfileDataInput, NotificationUncheckedCreateWithoutProfileDataInput>
+  }
+
+  export type NotificationCreateManyProfileDataInputEnvelope = {
+    data: NotificationCreateManyProfileDataInput | NotificationCreateManyProfileDataInput[]
+    skipDuplicates?: boolean
+  }
+
   export type UserUpsertWithoutProfileDataInput = {
     update: XOR<UserUpdateWithoutProfileDataInput, UserUncheckedUpdateWithoutProfileDataInput>
     create: XOR<UserCreateWithoutProfileDataInput, UserUncheckedCreateWithoutProfileDataInput>
@@ -30992,6 +32715,7 @@ export namespace Prisma {
     resumeLinks?: ResumeLinkUpdateManyWithoutCreatedByNestedInput
     offers?: OfferUpdateManyWithoutCreatedByNestedInput
     revisions?: ProfileRevisionUpdateManyWithoutAuthorNestedInput
+    notifications?: NotificationUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutProfileDataInput = {
@@ -31008,6 +32732,7 @@ export namespace Prisma {
     resumeLinks?: ResumeLinkUncheckedUpdateManyWithoutCreatedByNestedInput
     offers?: OfferUncheckedUpdateManyWithoutCreatedByNestedInput
     revisions?: ProfileRevisionUncheckedUpdateManyWithoutAuthorNestedInput
+    notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type OrganizationUpsertWithoutProfileDataInput = {
@@ -31181,6 +32906,22 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type NotificationUpsertWithWhereUniqueWithoutProfileDataInput = {
+    where: NotificationWhereUniqueInput
+    update: XOR<NotificationUpdateWithoutProfileDataInput, NotificationUncheckedUpdateWithoutProfileDataInput>
+    create: XOR<NotificationCreateWithoutProfileDataInput, NotificationUncheckedCreateWithoutProfileDataInput>
+  }
+
+  export type NotificationUpdateWithWhereUniqueWithoutProfileDataInput = {
+    where: NotificationWhereUniqueInput
+    data: XOR<NotificationUpdateWithoutProfileDataInput, NotificationUncheckedUpdateWithoutProfileDataInput>
+  }
+
+  export type NotificationUpdateManyWithWhereWithoutProfileDataInput = {
+    where: NotificationScalarWhereInput
+    data: XOR<NotificationUpdateManyMutationInput, NotificationUncheckedUpdateManyWithoutProfileDataInput>
+  }
+
   export type ProfileDataCreateWithoutRevisionInput = {
     id?: string
     title: string
@@ -31196,6 +32937,7 @@ export namespace Prisma {
     links?: ResumeLinkCreateNestedManyWithoutProfileDataInput
     jobs?: JobCreateNestedManyWithoutProfileInput
     offered?: OfferPersonCreateNestedManyWithoutProfileDataInput
+    notifications?: NotificationCreateNestedManyWithoutProfileDataInput
   }
 
   export type ProfileDataUncheckedCreateWithoutRevisionInput = {
@@ -31213,6 +32955,7 @@ export namespace Prisma {
     links?: ResumeLinkUncheckedCreateNestedManyWithoutProfileDataInput
     jobs?: JobUncheckedCreateNestedManyWithoutProfileInput
     offered?: OfferPersonUncheckedCreateNestedManyWithoutProfileDataInput
+    notifications?: NotificationUncheckedCreateNestedManyWithoutProfileDataInput
   }
 
   export type ProfileDataCreateOrConnectWithoutRevisionInput = {
@@ -31234,6 +32977,7 @@ export namespace Prisma {
     preferences?: UserPreferencesCreateNestedOneWithoutUserInput
     resumeLinks?: ResumeLinkCreateNestedManyWithoutCreatedByInput
     offers?: OfferCreateNestedManyWithoutCreatedByInput
+    notifications?: NotificationCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutRevisionsInput = {
@@ -31250,6 +32994,7 @@ export namespace Prisma {
     preferences?: UserPreferencesUncheckedCreateNestedOneWithoutUserInput
     resumeLinks?: ResumeLinkUncheckedCreateNestedManyWithoutCreatedByInput
     offers?: OfferUncheckedCreateNestedManyWithoutCreatedByInput
+    notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutRevisionsInput = {
@@ -31283,6 +33028,7 @@ export namespace Prisma {
     links?: ResumeLinkUpdateManyWithoutProfileDataNestedInput
     jobs?: JobUpdateManyWithoutProfileNestedInput
     offered?: OfferPersonUpdateManyWithoutProfileDataNestedInput
+    notifications?: NotificationUpdateManyWithoutProfileDataNestedInput
   }
 
   export type ProfileDataUncheckedUpdateWithoutRevisionInput = {
@@ -31300,6 +33046,7 @@ export namespace Prisma {
     links?: ResumeLinkUncheckedUpdateManyWithoutProfileDataNestedInput
     jobs?: JobUncheckedUpdateManyWithoutProfileNestedInput
     offered?: OfferPersonUncheckedUpdateManyWithoutProfileDataNestedInput
+    notifications?: NotificationUncheckedUpdateManyWithoutProfileDataNestedInput
   }
 
   export type UserUpsertWithoutRevisionsInput = {
@@ -31327,6 +33074,7 @@ export namespace Prisma {
     preferences?: UserPreferencesUpdateOneWithoutUserNestedInput
     resumeLinks?: ResumeLinkUpdateManyWithoutCreatedByNestedInput
     offers?: OfferUpdateManyWithoutCreatedByNestedInput
+    notifications?: NotificationUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutRevisionsInput = {
@@ -31343,6 +33091,179 @@ export namespace Prisma {
     preferences?: UserPreferencesUncheckedUpdateOneWithoutUserNestedInput
     resumeLinks?: ResumeLinkUncheckedUpdateManyWithoutCreatedByNestedInput
     offers?: OfferUncheckedUpdateManyWithoutCreatedByNestedInput
+    notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
+  }
+
+  export type UserCreateWithoutNotificationsInput = {
+    id: string
+    createdAt?: Date | string
+    deletedAt?: Date | string | null
+    sharingBlockedAt?: Date | string | null
+    deactivatedAt?: Date | string | null
+    organization?: OrganizationCreateNestedOneWithoutUsersInput
+    employee?: EmployeeCreateNestedOneWithoutUserInput
+    manager?: OrganizationManagerCreateNestedOneWithoutUserInput
+    profileData?: ProfileDataCreateNestedManyWithoutCreatedByInput
+    jobs?: JobCreateNestedManyWithoutCreatedByInput
+    preferences?: UserPreferencesCreateNestedOneWithoutUserInput
+    resumeLinks?: ResumeLinkCreateNestedManyWithoutCreatedByInput
+    offers?: OfferCreateNestedManyWithoutCreatedByInput
+    revisions?: ProfileRevisionCreateNestedManyWithoutAuthorInput
+  }
+
+  export type UserUncheckedCreateWithoutNotificationsInput = {
+    id: string
+    createdAt?: Date | string
+    deletedAt?: Date | string | null
+    sharingBlockedAt?: Date | string | null
+    organizationId?: string | null
+    deactivatedAt?: Date | string | null
+    employee?: EmployeeUncheckedCreateNestedOneWithoutUserInput
+    manager?: OrganizationManagerUncheckedCreateNestedOneWithoutUserInput
+    profileData?: ProfileDataUncheckedCreateNestedManyWithoutCreatedByInput
+    jobs?: JobUncheckedCreateNestedManyWithoutCreatedByInput
+    preferences?: UserPreferencesUncheckedCreateNestedOneWithoutUserInput
+    resumeLinks?: ResumeLinkUncheckedCreateNestedManyWithoutCreatedByInput
+    offers?: OfferUncheckedCreateNestedManyWithoutCreatedByInput
+    revisions?: ProfileRevisionUncheckedCreateNestedManyWithoutAuthorInput
+  }
+
+  export type UserCreateOrConnectWithoutNotificationsInput = {
+    where: UserWhereUniqueInput
+    create: XOR<UserCreateWithoutNotificationsInput, UserUncheckedCreateWithoutNotificationsInput>
+  }
+
+  export type ProfileDataCreateWithoutNotificationsInput = {
+    id?: string
+    title: string
+    project?: string
+    content: JsonNullValueInput | InputJsonValue
+    visibility?: $Enums.ProfileVisibility
+    employeeAccess?: $Enums.EmployeeAccess
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    createdBy: UserCreateNestedOneWithoutProfileDataInput
+    organization?: OrganizationCreateNestedOneWithoutProfileDataInput
+    employee?: EmployeeCreateNestedOneWithoutProfileDataInput
+    links?: ResumeLinkCreateNestedManyWithoutProfileDataInput
+    jobs?: JobCreateNestedManyWithoutProfileInput
+    offered?: OfferPersonCreateNestedManyWithoutProfileDataInput
+    revision?: ProfileRevisionCreateNestedOneWithoutProfileDataInput
+  }
+
+  export type ProfileDataUncheckedCreateWithoutNotificationsInput = {
+    id?: string
+    title: string
+    project?: string
+    content: JsonNullValueInput | InputJsonValue
+    createdById: string
+    organizationId?: string | null
+    employeeId?: string | null
+    visibility?: $Enums.ProfileVisibility
+    employeeAccess?: $Enums.EmployeeAccess
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    links?: ResumeLinkUncheckedCreateNestedManyWithoutProfileDataInput
+    jobs?: JobUncheckedCreateNestedManyWithoutProfileInput
+    offered?: OfferPersonUncheckedCreateNestedManyWithoutProfileDataInput
+    revision?: ProfileRevisionUncheckedCreateNestedOneWithoutProfileDataInput
+  }
+
+  export type ProfileDataCreateOrConnectWithoutNotificationsInput = {
+    where: ProfileDataWhereUniqueInput
+    create: XOR<ProfileDataCreateWithoutNotificationsInput, ProfileDataUncheckedCreateWithoutNotificationsInput>
+  }
+
+  export type UserUpsertWithoutNotificationsInput = {
+    update: XOR<UserUpdateWithoutNotificationsInput, UserUncheckedUpdateWithoutNotificationsInput>
+    create: XOR<UserCreateWithoutNotificationsInput, UserUncheckedCreateWithoutNotificationsInput>
+    where?: UserWhereInput
+  }
+
+  export type UserUpdateToOneWithWhereWithoutNotificationsInput = {
+    where?: UserWhereInput
+    data: XOR<UserUpdateWithoutNotificationsInput, UserUncheckedUpdateWithoutNotificationsInput>
+  }
+
+  export type UserUpdateWithoutNotificationsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    sharingBlockedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    deactivatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    organization?: OrganizationUpdateOneWithoutUsersNestedInput
+    employee?: EmployeeUpdateOneWithoutUserNestedInput
+    manager?: OrganizationManagerUpdateOneWithoutUserNestedInput
+    profileData?: ProfileDataUpdateManyWithoutCreatedByNestedInput
+    jobs?: JobUpdateManyWithoutCreatedByNestedInput
+    preferences?: UserPreferencesUpdateOneWithoutUserNestedInput
+    resumeLinks?: ResumeLinkUpdateManyWithoutCreatedByNestedInput
+    offers?: OfferUpdateManyWithoutCreatedByNestedInput
+    revisions?: ProfileRevisionUpdateManyWithoutAuthorNestedInput
+  }
+
+  export type UserUncheckedUpdateWithoutNotificationsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    sharingBlockedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    organizationId?: NullableStringFieldUpdateOperationsInput | string | null
+    deactivatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    employee?: EmployeeUncheckedUpdateOneWithoutUserNestedInput
+    manager?: OrganizationManagerUncheckedUpdateOneWithoutUserNestedInput
+    profileData?: ProfileDataUncheckedUpdateManyWithoutCreatedByNestedInput
+    jobs?: JobUncheckedUpdateManyWithoutCreatedByNestedInput
+    preferences?: UserPreferencesUncheckedUpdateOneWithoutUserNestedInput
+    resumeLinks?: ResumeLinkUncheckedUpdateManyWithoutCreatedByNestedInput
+    offers?: OfferUncheckedUpdateManyWithoutCreatedByNestedInput
+    revisions?: ProfileRevisionUncheckedUpdateManyWithoutAuthorNestedInput
+  }
+
+  export type ProfileDataUpsertWithoutNotificationsInput = {
+    update: XOR<ProfileDataUpdateWithoutNotificationsInput, ProfileDataUncheckedUpdateWithoutNotificationsInput>
+    create: XOR<ProfileDataCreateWithoutNotificationsInput, ProfileDataUncheckedCreateWithoutNotificationsInput>
+    where?: ProfileDataWhereInput
+  }
+
+  export type ProfileDataUpdateToOneWithWhereWithoutNotificationsInput = {
+    where?: ProfileDataWhereInput
+    data: XOR<ProfileDataUpdateWithoutNotificationsInput, ProfileDataUncheckedUpdateWithoutNotificationsInput>
+  }
+
+  export type ProfileDataUpdateWithoutNotificationsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    project?: StringFieldUpdateOperationsInput | string
+    content?: JsonNullValueInput | InputJsonValue
+    visibility?: EnumProfileVisibilityFieldUpdateOperationsInput | $Enums.ProfileVisibility
+    employeeAccess?: EnumEmployeeAccessFieldUpdateOperationsInput | $Enums.EmployeeAccess
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdBy?: UserUpdateOneRequiredWithoutProfileDataNestedInput
+    organization?: OrganizationUpdateOneWithoutProfileDataNestedInput
+    employee?: EmployeeUpdateOneWithoutProfileDataNestedInput
+    links?: ResumeLinkUpdateManyWithoutProfileDataNestedInput
+    jobs?: JobUpdateManyWithoutProfileNestedInput
+    offered?: OfferPersonUpdateManyWithoutProfileDataNestedInput
+    revision?: ProfileRevisionUpdateOneWithoutProfileDataNestedInput
+  }
+
+  export type ProfileDataUncheckedUpdateWithoutNotificationsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    project?: StringFieldUpdateOperationsInput | string
+    content?: JsonNullValueInput | InputJsonValue
+    createdById?: StringFieldUpdateOperationsInput | string
+    organizationId?: NullableStringFieldUpdateOperationsInput | string | null
+    employeeId?: NullableStringFieldUpdateOperationsInput | string | null
+    visibility?: EnumProfileVisibilityFieldUpdateOperationsInput | $Enums.ProfileVisibility
+    employeeAccess?: EnumEmployeeAccessFieldUpdateOperationsInput | $Enums.EmployeeAccess
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    links?: ResumeLinkUncheckedUpdateManyWithoutProfileDataNestedInput
+    jobs?: JobUncheckedUpdateManyWithoutProfileNestedInput
+    offered?: OfferPersonUncheckedUpdateManyWithoutProfileDataNestedInput
+    revision?: ProfileRevisionUncheckedUpdateOneWithoutProfileDataNestedInput
   }
 
   export type UserCreateWithoutResumeLinksInput = {
@@ -31359,6 +33280,7 @@ export namespace Prisma {
     preferences?: UserPreferencesCreateNestedOneWithoutUserInput
     offers?: OfferCreateNestedManyWithoutCreatedByInput
     revisions?: ProfileRevisionCreateNestedManyWithoutAuthorInput
+    notifications?: NotificationCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutResumeLinksInput = {
@@ -31375,6 +33297,7 @@ export namespace Prisma {
     preferences?: UserPreferencesUncheckedCreateNestedOneWithoutUserInput
     offers?: OfferUncheckedCreateNestedManyWithoutCreatedByInput
     revisions?: ProfileRevisionUncheckedCreateNestedManyWithoutAuthorInput
+    notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutResumeLinksInput = {
@@ -31397,6 +33320,7 @@ export namespace Prisma {
     jobs?: JobCreateNestedManyWithoutProfileInput
     offered?: OfferPersonCreateNestedManyWithoutProfileDataInput
     revision?: ProfileRevisionCreateNestedOneWithoutProfileDataInput
+    notifications?: NotificationCreateNestedManyWithoutProfileDataInput
   }
 
   export type ProfileDataUncheckedCreateWithoutLinksInput = {
@@ -31414,6 +33338,7 @@ export namespace Prisma {
     jobs?: JobUncheckedCreateNestedManyWithoutProfileInput
     offered?: OfferPersonUncheckedCreateNestedManyWithoutProfileDataInput
     revision?: ProfileRevisionUncheckedCreateNestedOneWithoutProfileDataInput
+    notifications?: NotificationUncheckedCreateNestedManyWithoutProfileDataInput
   }
 
   export type ProfileDataCreateOrConnectWithoutLinksInput = {
@@ -31534,6 +33459,7 @@ export namespace Prisma {
     preferences?: UserPreferencesUpdateOneWithoutUserNestedInput
     offers?: OfferUpdateManyWithoutCreatedByNestedInput
     revisions?: ProfileRevisionUpdateManyWithoutAuthorNestedInput
+    notifications?: NotificationUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutResumeLinksInput = {
@@ -31550,6 +33476,7 @@ export namespace Prisma {
     preferences?: UserPreferencesUncheckedUpdateOneWithoutUserNestedInput
     offers?: OfferUncheckedUpdateManyWithoutCreatedByNestedInput
     revisions?: ProfileRevisionUncheckedUpdateManyWithoutAuthorNestedInput
+    notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type ProfileDataUpsertWithoutLinksInput = {
@@ -31578,6 +33505,7 @@ export namespace Prisma {
     jobs?: JobUpdateManyWithoutProfileNestedInput
     offered?: OfferPersonUpdateManyWithoutProfileDataNestedInput
     revision?: ProfileRevisionUpdateOneWithoutProfileDataNestedInput
+    notifications?: NotificationUpdateManyWithoutProfileDataNestedInput
   }
 
   export type ProfileDataUncheckedUpdateWithoutLinksInput = {
@@ -31595,6 +33523,7 @@ export namespace Prisma {
     jobs?: JobUncheckedUpdateManyWithoutProfileNestedInput
     offered?: OfferPersonUncheckedUpdateManyWithoutProfileDataNestedInput
     revision?: ProfileRevisionUncheckedUpdateOneWithoutProfileDataNestedInput
+    notifications?: NotificationUncheckedUpdateManyWithoutProfileDataNestedInput
   }
 
   export type PageTicketUpsertWithWhereUniqueWithoutLinkInput = {
@@ -31688,6 +33617,7 @@ export namespace Prisma {
     preferences?: UserPreferencesCreateNestedOneWithoutUserInput
     resumeLinks?: ResumeLinkCreateNestedManyWithoutCreatedByInput
     revisions?: ProfileRevisionCreateNestedManyWithoutAuthorInput
+    notifications?: NotificationCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutOffersInput = {
@@ -31704,6 +33634,7 @@ export namespace Prisma {
     preferences?: UserPreferencesUncheckedCreateNestedOneWithoutUserInput
     resumeLinks?: ResumeLinkUncheckedCreateNestedManyWithoutCreatedByInput
     revisions?: ProfileRevisionUncheckedCreateNestedManyWithoutAuthorInput
+    notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutOffersInput = {
@@ -31819,6 +33750,7 @@ export namespace Prisma {
     preferences?: UserPreferencesUpdateOneWithoutUserNestedInput
     resumeLinks?: ResumeLinkUpdateManyWithoutCreatedByNestedInput
     revisions?: ProfileRevisionUpdateManyWithoutAuthorNestedInput
+    notifications?: NotificationUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutOffersInput = {
@@ -31835,6 +33767,7 @@ export namespace Prisma {
     preferences?: UserPreferencesUncheckedUpdateOneWithoutUserNestedInput
     resumeLinks?: ResumeLinkUncheckedUpdateManyWithoutCreatedByNestedInput
     revisions?: ProfileRevisionUncheckedUpdateManyWithoutAuthorNestedInput
+    notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type OfferPersonUpsertWithWhereUniqueWithoutOfferInput = {
@@ -31913,6 +33846,7 @@ export namespace Prisma {
     links?: ResumeLinkCreateNestedManyWithoutProfileDataInput
     jobs?: JobCreateNestedManyWithoutProfileInput
     revision?: ProfileRevisionCreateNestedOneWithoutProfileDataInput
+    notifications?: NotificationCreateNestedManyWithoutProfileDataInput
   }
 
   export type ProfileDataUncheckedCreateWithoutOfferedInput = {
@@ -31930,6 +33864,7 @@ export namespace Prisma {
     links?: ResumeLinkUncheckedCreateNestedManyWithoutProfileDataInput
     jobs?: JobUncheckedCreateNestedManyWithoutProfileInput
     revision?: ProfileRevisionUncheckedCreateNestedOneWithoutProfileDataInput
+    notifications?: NotificationUncheckedCreateNestedManyWithoutProfileDataInput
   }
 
   export type ProfileDataCreateOrConnectWithoutOfferedInput = {
@@ -32102,6 +34037,7 @@ export namespace Prisma {
     links?: ResumeLinkUpdateManyWithoutProfileDataNestedInput
     jobs?: JobUpdateManyWithoutProfileNestedInput
     revision?: ProfileRevisionUpdateOneWithoutProfileDataNestedInput
+    notifications?: NotificationUpdateManyWithoutProfileDataNestedInput
   }
 
   export type ProfileDataUncheckedUpdateWithoutOfferedInput = {
@@ -32119,6 +34055,7 @@ export namespace Prisma {
     links?: ResumeLinkUncheckedUpdateManyWithoutProfileDataNestedInput
     jobs?: JobUncheckedUpdateManyWithoutProfileNestedInput
     revision?: ProfileRevisionUncheckedUpdateOneWithoutProfileDataNestedInput
+    notifications?: NotificationUncheckedUpdateManyWithoutProfileDataNestedInput
   }
 
   export type PageTicketUpsertWithWhereUniqueWithoutOfferPersonInput = {
@@ -32335,6 +34272,7 @@ export namespace Prisma {
     resumeLinks?: ResumeLinkCreateNestedManyWithoutCreatedByInput
     offers?: OfferCreateNestedManyWithoutCreatedByInput
     revisions?: ProfileRevisionCreateNestedManyWithoutAuthorInput
+    notifications?: NotificationCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutJobsInput = {
@@ -32351,6 +34289,7 @@ export namespace Prisma {
     resumeLinks?: ResumeLinkUncheckedCreateNestedManyWithoutCreatedByInput
     offers?: OfferUncheckedCreateNestedManyWithoutCreatedByInput
     revisions?: ProfileRevisionUncheckedCreateNestedManyWithoutAuthorInput
+    notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutJobsInput = {
@@ -32451,6 +34390,7 @@ export namespace Prisma {
     links?: ResumeLinkCreateNestedManyWithoutProfileDataInput
     offered?: OfferPersonCreateNestedManyWithoutProfileDataInput
     revision?: ProfileRevisionCreateNestedOneWithoutProfileDataInput
+    notifications?: NotificationCreateNestedManyWithoutProfileDataInput
   }
 
   export type ProfileDataUncheckedCreateWithoutJobsInput = {
@@ -32468,6 +34408,7 @@ export namespace Prisma {
     links?: ResumeLinkUncheckedCreateNestedManyWithoutProfileDataInput
     offered?: OfferPersonUncheckedCreateNestedManyWithoutProfileDataInput
     revision?: ProfileRevisionUncheckedCreateNestedOneWithoutProfileDataInput
+    notifications?: NotificationUncheckedCreateNestedManyWithoutProfileDataInput
   }
 
   export type ProfileDataCreateOrConnectWithoutJobsInput = {
@@ -32500,6 +34441,7 @@ export namespace Prisma {
     resumeLinks?: ResumeLinkUpdateManyWithoutCreatedByNestedInput
     offers?: OfferUpdateManyWithoutCreatedByNestedInput
     revisions?: ProfileRevisionUpdateManyWithoutAuthorNestedInput
+    notifications?: NotificationUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutJobsInput = {
@@ -32516,6 +34458,7 @@ export namespace Prisma {
     resumeLinks?: ResumeLinkUncheckedUpdateManyWithoutCreatedByNestedInput
     offers?: OfferUncheckedUpdateManyWithoutCreatedByNestedInput
     revisions?: ProfileRevisionUncheckedUpdateManyWithoutAuthorNestedInput
+    notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type ResumeLinkUpsertWithoutJobsInput = {
@@ -32634,6 +34577,7 @@ export namespace Prisma {
     links?: ResumeLinkUpdateManyWithoutProfileDataNestedInput
     offered?: OfferPersonUpdateManyWithoutProfileDataNestedInput
     revision?: ProfileRevisionUpdateOneWithoutProfileDataNestedInput
+    notifications?: NotificationUpdateManyWithoutProfileDataNestedInput
   }
 
   export type ProfileDataUncheckedUpdateWithoutJobsInput = {
@@ -32651,6 +34595,7 @@ export namespace Prisma {
     links?: ResumeLinkUncheckedUpdateManyWithoutProfileDataNestedInput
     offered?: OfferPersonUncheckedUpdateManyWithoutProfileDataNestedInput
     revision?: ProfileRevisionUncheckedUpdateOneWithoutProfileDataNestedInput
+    notifications?: NotificationUncheckedUpdateManyWithoutProfileDataNestedInput
   }
 
   export type ProfileDataCreateManyCreatedByInput = {
@@ -32736,6 +34681,14 @@ export namespace Prisma {
     updatedAt?: Date | string
   }
 
+  export type NotificationCreateManyUserInput = {
+    id?: string
+    type: $Enums.NotificationType
+    profileDataId: string
+    createdAt?: Date | string
+    readAt?: Date | string | null
+  }
+
   export type ProfileDataUpdateWithoutCreatedByInput = {
     id?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
@@ -32751,6 +34704,7 @@ export namespace Prisma {
     jobs?: JobUpdateManyWithoutProfileNestedInput
     offered?: OfferPersonUpdateManyWithoutProfileDataNestedInput
     revision?: ProfileRevisionUpdateOneWithoutProfileDataNestedInput
+    notifications?: NotificationUpdateManyWithoutProfileDataNestedInput
   }
 
   export type ProfileDataUncheckedUpdateWithoutCreatedByInput = {
@@ -32768,6 +34722,7 @@ export namespace Prisma {
     jobs?: JobUncheckedUpdateManyWithoutProfileNestedInput
     offered?: OfferPersonUncheckedUpdateManyWithoutProfileDataNestedInput
     revision?: ProfileRevisionUncheckedUpdateOneWithoutProfileDataNestedInput
+    notifications?: NotificationUncheckedUpdateManyWithoutProfileDataNestedInput
   }
 
   export type ProfileDataUncheckedUpdateManyWithoutCreatedByInput = {
@@ -32999,6 +34954,30 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type NotificationUpdateWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    type?: EnumNotificationTypeFieldUpdateOperationsInput | $Enums.NotificationType
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    readAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    profileData?: ProfileDataUpdateOneRequiredWithoutNotificationsNestedInput
+  }
+
+  export type NotificationUncheckedUpdateWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    type?: EnumNotificationTypeFieldUpdateOperationsInput | $Enums.NotificationType
+    profileDataId?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    readAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type NotificationUncheckedUpdateManyWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    type?: EnumNotificationTypeFieldUpdateOperationsInput | $Enums.NotificationType
+    profileDataId?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    readAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
   export type UserCreateManyOrganizationInput = {
     id: string
     createdAt?: Date | string
@@ -33072,6 +35051,7 @@ export namespace Prisma {
     resumeLinks?: ResumeLinkUpdateManyWithoutCreatedByNestedInput
     offers?: OfferUpdateManyWithoutCreatedByNestedInput
     revisions?: ProfileRevisionUpdateManyWithoutAuthorNestedInput
+    notifications?: NotificationUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutOrganizationInput = {
@@ -33088,6 +35068,7 @@ export namespace Prisma {
     resumeLinks?: ResumeLinkUncheckedUpdateManyWithoutCreatedByNestedInput
     offers?: OfferUncheckedUpdateManyWithoutCreatedByNestedInput
     revisions?: ProfileRevisionUncheckedUpdateManyWithoutAuthorNestedInput
+    notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateManyWithoutOrganizationInput = {
@@ -33154,6 +35135,7 @@ export namespace Prisma {
     jobs?: JobUpdateManyWithoutProfileNestedInput
     offered?: OfferPersonUpdateManyWithoutProfileDataNestedInput
     revision?: ProfileRevisionUpdateOneWithoutProfileDataNestedInput
+    notifications?: NotificationUpdateManyWithoutProfileDataNestedInput
   }
 
   export type ProfileDataUncheckedUpdateWithoutOrganizationInput = {
@@ -33171,6 +35153,7 @@ export namespace Prisma {
     jobs?: JobUncheckedUpdateManyWithoutProfileNestedInput
     offered?: OfferPersonUncheckedUpdateManyWithoutProfileDataNestedInput
     revision?: ProfileRevisionUncheckedUpdateOneWithoutProfileDataNestedInput
+    notifications?: NotificationUncheckedUpdateManyWithoutProfileDataNestedInput
   }
 
   export type ProfileDataUncheckedUpdateManyWithoutOrganizationInput = {
@@ -33291,6 +35274,7 @@ export namespace Prisma {
     jobs?: JobUpdateManyWithoutProfileNestedInput
     offered?: OfferPersonUpdateManyWithoutProfileDataNestedInput
     revision?: ProfileRevisionUpdateOneWithoutProfileDataNestedInput
+    notifications?: NotificationUpdateManyWithoutProfileDataNestedInput
   }
 
   export type ProfileDataUncheckedUpdateWithoutEmployeeInput = {
@@ -33308,6 +35292,7 @@ export namespace Prisma {
     jobs?: JobUncheckedUpdateManyWithoutProfileNestedInput
     offered?: OfferPersonUncheckedUpdateManyWithoutProfileDataNestedInput
     revision?: ProfileRevisionUncheckedUpdateOneWithoutProfileDataNestedInput
+    notifications?: NotificationUncheckedUpdateManyWithoutProfileDataNestedInput
   }
 
   export type ProfileDataUncheckedUpdateManyWithoutEmployeeInput = {
@@ -33375,6 +35360,14 @@ export namespace Prisma {
     content: JsonNullValueInput | InputJsonValue
     contentAt?: Date | string
     version?: number
+  }
+
+  export type NotificationCreateManyProfileDataInput = {
+    id?: string
+    userId: string
+    type: $Enums.NotificationType
+    createdAt?: Date | string
+    readAt?: Date | string | null
   }
 
   export type ResumeLinkUpdateWithoutProfileDataInput = {
@@ -33545,6 +35538,30 @@ export namespace Prisma {
     content?: JsonNullValueInput | InputJsonValue
     contentAt?: DateTimeFieldUpdateOperationsInput | Date | string
     version?: IntFieldUpdateOperationsInput | number
+  }
+
+  export type NotificationUpdateWithoutProfileDataInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    type?: EnumNotificationTypeFieldUpdateOperationsInput | $Enums.NotificationType
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    readAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    user?: UserUpdateOneRequiredWithoutNotificationsNestedInput
+  }
+
+  export type NotificationUncheckedUpdateWithoutProfileDataInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    type?: EnumNotificationTypeFieldUpdateOperationsInput | $Enums.NotificationType
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    readAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type NotificationUncheckedUpdateManyWithoutProfileDataInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    type?: EnumNotificationTypeFieldUpdateOperationsInput | $Enums.NotificationType
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    readAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
   export type PageTicketCreateManyLinkInput = {

@@ -224,6 +224,15 @@ exports.Prisma.ProfileRevisionScalarFieldEnum = {
   updatedAt: 'updatedAt'
 };
 
+exports.Prisma.NotificationScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  type: 'type',
+  profileDataId: 'profileDataId',
+  createdAt: 'createdAt',
+  readAt: 'readAt'
+};
+
 exports.Prisma.ResumeLinkScalarFieldEnum = {
   id: 'id',
   code: 'code',
@@ -362,6 +371,12 @@ exports.RevisionStatus = exports.$Enums.RevisionStatus = {
   REJECTED: 'REJECTED'
 };
 
+exports.NotificationType = exports.$Enums.NotificationType = {
+  REVISION_PROPOSED: 'REVISION_PROPOSED',
+  REVISION_ACCEPTED: 'REVISION_ACCEPTED',
+  REVISION_REJECTED: 'REVISION_REJECTED'
+};
+
 exports.LinkAccess = exports.$Enums.LinkAccess = {
   ANYONE: 'ANYONE',
   SIGNED_IN: 'SIGNED_IN'
@@ -400,6 +415,7 @@ exports.Prisma.ModelName = {
   SiteCount: 'SiteCount',
   ProfileData: 'ProfileData',
   ProfileRevision: 'ProfileRevision',
+  Notification: 'Notification',
   ResumeLink: 'ResumeLink',
   Offer: 'Offer',
   OfferPerson: 'OfferPerson',
