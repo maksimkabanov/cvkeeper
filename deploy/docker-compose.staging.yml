@@ -33,6 +33,9 @@ services:
     mem_limit: 384m
     cpus: 0.5
   auth:
+    environment:
+      # Accounts of staging are of no use on the site of production
+      SITE_URL: ${DEPLOY_SITE_URL:-}
     mem_limit: 384m
     cpus: 0.5
   api:

@@ -158,6 +158,8 @@ services:
       - OWN_SMTP_HOST=mail
       - OWN_SMTP_PORT=587
       - OWN_SMTP_SECURE=false
+      # Where links in emails lead; empty means the site of production
+      - SITE_URL=${SITE_URL:-}
       # Sign-up captcha (Cloudflare Turnstile); off while both are empty
       - TURNSTILE_SITE_KEY=${TURNSTILE_SITE_KEY:-}
       - TURNSTILE_SECRET_KEY=${TURNSTILE_SECRET_KEY:-}

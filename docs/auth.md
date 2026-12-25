@@ -33,6 +33,10 @@ The rules behind [`apps/auth`](../apps/auth/README.md), one by one.
 - **Accounts of a company.** A company makes accounts for its employees. It chose their email, so they cannot change it, and only
   the owner of the company deletes them, or stops them for a time: that ends every session, and nobody can sign in. They go
   with the account of the owner in the same transaction.
+- **Invitations to a company.** The owner enters an email, and the person gets a link that works once and for 7 days. Its page
+  names the company; only accepting it, with a password of their own, makes the account. The link proves the email, so no code
+  follows, and the owner never sees it: only its hash is stored. An email that has an account is refused without a word on
+  whose it is. A link for a stopped account lets it in again.
 - **Plans given by an admin.** An admin can give an account Plus or Plus with AI for free, until a date or without an end.
   `auth` keeps who has what and tells `api`, which applies the limits. A plan belongs to the `limitsId`, so a new account
   of the same email still has it.

@@ -6,7 +6,11 @@ import {
   EmailCodeService,
 } from '../email-codes/email-code.service';
 import { ServiceLimitReachedException } from '../limit-reached';
-import { codeEmail, emailChangedEmail } from './code-emails';
+import {
+  codeEmail,
+  companyInvitationEmail,
+  emailChangedEmail,
+} from './code-emails';
 import type { MailLanguage } from './mail-language';
 import { MailMessage, MailService, MailVia } from './mail.service';
 import type { ActiveUser } from '../users';
@@ -118,6 +122,15 @@ export class CodeMailService implements OnApplicationShutdown {
     void this.sendInBackground(
       emailChangedEmail(oldEmail, language),
       'email change notice',
+      MailVia.OWN,
+    );
+  }
+
+  /** Invites a person to an account of a company, see `companyInvitationEmail`. */
+  sendCompanyInvitation(email: string, code: string, language: MailLanguage) {
+    void this.sendInBackground(
+      companyInvitationEmail(email, language, code),
+      'company invitation',
       MailVia.OWN,
     );
   }

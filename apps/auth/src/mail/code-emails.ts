@@ -4,6 +4,7 @@ import {
   layoutHtml,
   layoutText,
   SITE_URL,
+  workplaceUrl,
 } from './email-layout';
 import { EMAIL_TEXTS } from './email-texts';
 import type { MailLanguage } from './mail-language';
@@ -47,6 +48,31 @@ export function emailChangedEmail(
       text: link,
       url: `${SITE_URL}/${language}/privacy`,
     },
+  ];
+  return {
+    to,
+    subject,
+    text: layoutText(blocks),
+    html: layoutHtml(language, title, blocks),
+  };
+}
+
+/**
+ * Invites a person to an account of a company. It does not say which company:
+ * its name is a user's text, and the page of the link shows it. The code comes
+ * after `#`, which no server on the way sees or logs.
+ */
+export function companyInvitationEmail(
+  to: string,
+  language: MailLanguage,
+  code: string,
+): MailMessage {
+  const { subject, title, intro, open, outro } =
+    EMAIL_TEXTS[language].companyInvitation;
+  const blocks: EmailBlock[] = [
+    { type: 'text', text: intro },
+    { type: 'button', text: open, url: workplaceUrl(`/join#${code}`) },
+    { type: 'note', text: outro },
   ];
   return {
     to,

@@ -7636,7 +7636,7 @@
                     "availableAt": {
                       "type": "string",
                       "format": "date-time",
-                      "description": "When email codes are sent again"
+                      "description": "When they are sent again"
                     }
                   },
                   "required": [
@@ -7787,7 +7787,7 @@
                     "availableAt": {
                       "type": "string",
                       "format": "date-time",
-                      "description": "When email codes are sent again"
+                      "description": "When they are sent again"
                     }
                   },
                   "required": [
@@ -7978,7 +7978,7 @@
                     "availableAt": {
                       "type": "string",
                       "format": "date-time",
-                      "description": "When email codes are sent again"
+                      "description": "When they are sent again"
                     }
                   },
                   "required": [
@@ -8073,7 +8073,7 @@
                     "availableAt": {
                       "type": "string",
                       "format": "date-time",
-                      "description": "When email codes are sent again"
+                      "description": "When they are sent again"
                     }
                   },
                   "required": [
@@ -8369,7 +8369,7 @@
                     "availableAt": {
                       "type": "string",
                       "format": "date-time",
-                      "description": "When email codes are sent again"
+                      "description": "When they are sent again"
                     }
                   },
                   "required": [
@@ -8931,9 +8931,10 @@
                       "enum": [
                         "emailCodes",
                         "emailChanges",
-                        "feedback"
+                        "feedback",
+                        "invitations"
                       ],
-                      "description": "emailCodes: codes of one purpose a day; emailChanges: email changes in 30 days; feedback: messages to us a day"
+                      "description": "emailCodes: codes of one purpose a day; emailChanges: email changes in 30 days; feedback: messages to us a day; invitations: those a company sends, or one address gets, a day"
                     },
                     "limit": {
                       "type": "number",
@@ -10398,17 +10399,42 @@
                           "active"
                         ]
                       }
+                    },
+                    "invitations": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "employeeId": {
+                            "type": "string",
+                            "description": "The employee it is for, as in `api`"
+                          },
+                          "email": {
+                            "type": "string"
+                          },
+                          "expiresAt": {
+                            "format": "date-time",
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "employeeId",
+                          "email",
+                          "expiresAt"
+                        ]
+                      }
                     }
                   },
                   "required": [
-                    "accounts"
+                    "accounts",
+                    "invitations"
                   ]
                 }
               }
             }
           }
         },
-        "summary": "The accounts of the employees of the company the user owns",
+        "summary": "The accounts of the employees of the company the user owns, and open invitations",
         "tags": [
           "auth"
         ]
@@ -10468,6 +10494,411 @@
           }
         },
         "summary": "Delete the account of an employee, the employee and all profiles",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/auth/company/invitations": {
+      "post": {
+        "description": "The link works once and for 7 days; the last one of the employee stops working. It makes an account, or lets a stopped one in again.",
+        "operationId": "CompanyInvitationsController_send",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "employeeId": {
+                    "type": "string",
+                    "description": "Whom it is for, as in `api`",
+                    "maxLength": 100
+                  },
+                  "email": {
+                    "type": "string",
+                    "example": "ada@example.com",
+                    "maxLength": 254
+                  }
+                },
+                "required": [
+                  "employeeId",
+                  "email"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "The email is on its way"
+          },
+          "404": {
+            "description": "No such employee"
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "number",
+                      "example": 409
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "EMAIL_TAKEN",
+                        "HAS_ACCOUNT",
+                        "OTHER_EMAIL"
+                      ],
+                      "description": "EMAIL_TAKEN: the email already has an account, nobody is told whose; HAS_ACCOUNT: the employee can sign in already; OTHER_EMAIL: the employee has a stopped account of another email"
+                    }
+                  },
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "code"
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Over a limit of the day; without `code`, the employee got one within a minute",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "number",
+                      "example": 429
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "LIMIT_REACHED"
+                      ]
+                    },
+                    "metric": {
+                      "type": "string",
+                      "enum": [
+                        "emailCodes",
+                        "emailChanges",
+                        "feedback",
+                        "invitations"
+                      ],
+                      "description": "emailCodes: codes of one purpose a day; emailChanges: email changes in 30 days; feedback: messages to us a day; invitations: those a company sends, or one address gets, a day"
+                    },
+                    "limit": {
+                      "type": "number",
+                      "example": 1
+                    },
+                    "availableAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "When the limit allows the next use"
+                    }
+                  },
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "code",
+                    "metric",
+                    "limit",
+                    "availableAt"
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "number",
+                      "example": 503
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "SERVICE_LIMIT_REACHED"
+                      ]
+                    },
+                    "availableAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "When they are sent again"
+                    }
+                  },
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "code",
+                    "availableAt"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "summary": "Invite an employee of the company the user owns, by email",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/auth/company/invitations/{employeeId}": {
+      "delete": {
+        "description": "Safe to repeat.",
+        "operationId": "CompanyInvitationsController_cancel",
+        "parameters": [
+          {
+            "name": "employeeId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The link does not work any more"
+          }
+        },
+        "summary": "Cancel the invitation of an employee",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/auth/company-invitations/find": {
+      "post": {
+        "description": "For the person who got the link, signed in or not.",
+        "operationId": "CompanyInvitationsController_find",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "description": "The end of the link",
+                    "maxLength": 100
+                  }
+                },
+                "required": [
+                  "code"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "companyName": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string",
+                      "description": "The name the company gave the person"
+                    },
+                    "email": {
+                      "type": "string",
+                      "description": "What the person will sign in with"
+                    },
+                    "expiresAt": {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "returning": {
+                      "type": "boolean",
+                      "description": "Whether it lets a stopped account in again, with all it has"
+                    }
+                  },
+                  "required": [
+                    "companyName",
+                    "name",
+                    "email",
+                    "expiresAt",
+                    "returning"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such invitation"
+          },
+          "410": {
+            "description": "Used, cancelled or too old"
+          },
+          "429": {
+            "description": "Too many requests from this IP; try again in a minute"
+          }
+        },
+        "summary": "Which company invites, and whom",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/auth/company-invitations/accept": {
+      "post": {
+        "description": "Makes the account, which belongs to the company, and signs in to it.",
+        "operationId": "CompanyInvitationsController_accept",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "description": "The end of the link",
+                    "maxLength": 100
+                  },
+                  "password": {
+                    "type": "string",
+                    "minLength": 6,
+                    "description": "Of the account from now on"
+                  },
+                  "rememberMe": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "code",
+                  "password"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "user": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "email": {
+                          "type": "string"
+                        },
+                        "emailVerified": {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "createdAt": {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "updatedAt": {
+                          "format": "date-time",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name",
+                        "createdAt",
+                        "updatedAt"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "user"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such invitation"
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "number",
+                      "example": 409
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "EMAIL_TAKEN",
+                        "HAS_ACCOUNT",
+                        "OTHER_EMAIL"
+                      ],
+                      "description": "EMAIL_TAKEN: the email already has an account, nobody is told whose; HAS_ACCOUNT: the employee can sign in already; OTHER_EMAIL: the employee has a stopped account of another email"
+                    }
+                  },
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "code"
+                  ]
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Used, cancelled or too old"
+          },
+          "429": {
+            "description": "Too many requests from this IP; try again in a minute"
+          },
+          "503": {
+            "description": "Not accepted; try again"
+          }
+        },
+        "summary": "Accept an invitation to an account of a company",
         "tags": [
           "auth"
         ]

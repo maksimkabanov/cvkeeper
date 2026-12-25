@@ -754,6 +754,37 @@ describe('companies (e2e)', () => {
       await ada.addProfile().expect(403);
     });
 
+    it('are named to auth only for the owner who invites', async () => {
+      const { owner, ada, employeeId } = await newTeam();
+      const ask = (userId: string, audience = 'company-invitation') =>
+        request(app.getHttpServer())
+          .post('/internal/company-invitation')
+          .set(
+            'Authorization',
+            `Bearer ${sign({}, keys.privateKey, {
+              algorithm: 'RS256',
+              subject: userId,
+              expiresIn: '1m',
+              audience,
+            })}`,
+          )
+          .send({ employeeId });
+
+      const { body } = await ask(owner.userId).expect(200);
+      expect(body).toEqual({
+        organizationId: owner.organizationId,
+        companyName: 'Acme',
+        fullName: 'A',
+        connected: true,
+      });
+      await owner.send('put', `${EMPLOYEES}/${employeeId}/manager`).expect(204);
+      await ask(ada.userId).expect(404);
+      await ask((await newOwner()).userId).expect(404);
+      await ask(owner.userId, 'company-account').expect(401);
+      process.env.COMPANIES_ENABLED = 'false';
+      await ask(owner.userId).expect(404);
+    });
+
     it('read only what is shared with them', async () => {
       const { owner, ada, employeeId, organizationId, claims } =
         await newTeam();

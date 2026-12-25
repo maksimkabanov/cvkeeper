@@ -153,6 +153,7 @@ describe('accounts of a company', () => {
       accounts: [
         { employeeId: ada.employeeId, email: ada.email, active: false },
       ],
+      invitations: [],
     });
   });
 

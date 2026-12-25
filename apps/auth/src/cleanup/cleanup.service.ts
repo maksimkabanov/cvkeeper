@@ -21,11 +21,11 @@ export const UNVERIFIED_ACCOUNT_TTL_MS = 7 * DAY_MS;
 export const DELETED_EMAIL_HASH_TTL_MS = 30 * DAY_MS;
 
 /**
- * Deletes refresh tokens and email codes a day after they stopped working, the
+ * Deletes refresh tokens, email codes and invitations of companies a day after they stopped working, the
  * emptied feedback of deleted accounts and accounts whose email was not
  * confirmed in a week (keeping their number), and forgets the email hashes of deleted accounts after
  * 30 days, on start and then once a day. The day matters: the daily limits
- * count stored codes and feedback. Two auth containers may both do it.
+ * count stored codes, invitations and feedback. Two auth containers may both do it.
  */
 @Injectable()
 export class CleanupService implements OnApplicationBootstrap, OnModuleDestroy {
@@ -99,6 +99,9 @@ export class CleanupService implements OnApplicationBootstrap, OnModuleDestroy {
       // Of deleted accounts: emptied, kept only for the daily limit
       await this.prisma.feedback.deleteMany({
         where: { text: null, createdAt: { lt: dayAgo } },
+      });
+      await this.prisma.companyInvitation.deleteMany({
+        where: { expiresAt: { lt: dayAgo } },
       });
       await this.deleteUnconfirmed();
       await this.prisma.user.updateMany({

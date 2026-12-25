@@ -610,7 +610,7 @@ export class AuthService {
         });
     }
     /**
-     * The accounts of the employees of the company the user owns
+     * The accounts of the employees of the company the user owns, and open invitations
      * @returns any
      * @throws ApiError
      */
@@ -625,6 +625,14 @@ export class AuthService {
              * Whether the person can sign in
              */
             active: boolean;
+        }>;
+        invitations: Array<{
+            /**
+             * The employee it is for, as in `api`
+             */
+            employeeId: string;
+            email: string;
+            expiresAt: string;
         }>;
     }> {
         return __request(OpenAPI, {
@@ -672,6 +680,135 @@ export class AuthService {
             },
             errors: {
                 404: `No such account`,
+            },
+        });
+    }
+    /**
+     * Invite an employee of the company the user owns, by email
+     * The link works once and for 7 days; the last one of the employee stops working. It makes an account, or lets a stopped one in again.
+     * @param requestBody
+     * @returns void
+     * @throws ApiError
+     */
+    public static companyInvitationsControllerSend(
+        requestBody: {
+            /**
+             * Whom it is for, as in `api`
+             */
+            employeeId: string;
+            email: string;
+        },
+    ): CancelablePromise<void> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/auth/company/invitations',
+            body: requestBody,
+            mediaType: 'application/json',
+            errors: {
+                404: `No such employee`,
+                429: `Over a limit of the day; without \`code\`, the employee got one within a minute`,
+            },
+        });
+    }
+    /**
+     * Cancel the invitation of an employee
+     * Safe to repeat.
+     * @param employeeId
+     * @returns void
+     * @throws ApiError
+     */
+    public static companyInvitationsControllerCancel(
+        employeeId: string,
+    ): CancelablePromise<void> {
+        return __request(OpenAPI, {
+            method: 'DELETE',
+            url: '/api/auth/company/invitations/{employeeId}',
+            path: {
+                'employeeId': employeeId,
+            },
+        });
+    }
+    /**
+     * Which company invites, and whom
+     * For the person who got the link, signed in or not.
+     * @param requestBody
+     * @returns any
+     * @throws ApiError
+     */
+    public static companyInvitationsControllerFind(
+        requestBody: {
+            /**
+             * The end of the link
+             */
+            code: string;
+        },
+    ): CancelablePromise<{
+        companyName: string;
+        /**
+         * The name the company gave the person
+         */
+        name: string;
+        /**
+         * What the person will sign in with
+         */
+        email: string;
+        expiresAt: string;
+        /**
+         * Whether it lets a stopped account in again, with all it has
+         */
+        returning: boolean;
+    }> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/auth/company-invitations/find',
+            body: requestBody,
+            mediaType: 'application/json',
+            errors: {
+                404: `No such invitation`,
+                410: `Used, cancelled or too old`,
+                429: `Too many requests from this IP; try again in a minute`,
+            },
+        });
+    }
+    /**
+     * Accept an invitation to an account of a company
+     * Makes the account, which belongs to the company, and signs in to it.
+     * @param requestBody
+     * @returns any
+     * @throws ApiError
+     */
+    public static companyInvitationsControllerAccept(
+        requestBody: {
+            /**
+             * The end of the link
+             */
+            code: string;
+            /**
+             * Of the account from now on
+             */
+            password: string;
+            rememberMe?: boolean;
+        },
+    ): CancelablePromise<{
+        user: {
+            id: string;
+            name: string;
+            email?: string;
+            emailVerified?: string;
+            createdAt: string;
+            updatedAt: string;
+        };
+    }> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/auth/company-invitations/accept',
+            body: requestBody,
+            mediaType: 'application/json',
+            errors: {
+                404: `No such invitation`,
+                410: `Used, cancelled or too old`,
+                429: `Too many requests from this IP; try again in a minute`,
+                503: `Not accepted; try again`,
             },
         });
     }

@@ -20,6 +20,14 @@ type EmailTexts = {
     outro: string;
     link: string;
   };
+  companyInvitation: {
+    subject: string;
+    title: string;
+    intro: string;
+    /** On the button. */
+    open: string;
+    outro: string;
+  };
 };
 
 export const EMAIL_TEXTS: Record<MailLanguage, EmailTexts> = {
@@ -55,6 +63,15 @@ export const EMAIL_TEXTS: Record<MailLanguage, EmailTexts> = {
       outro: 'If this was not you, contact us at once. Our address is in the',
       link: 'privacy policy',
     },
+    companyInvitation: {
+      subject: 'You are invited to a company account in CVKeeper',
+      title: 'A company invites you',
+      intro:
+        'A company keeps your resume in CVKeeper and invites you to an account of your own there. Open the invitation to see which company it is and to choose a password. The link works for 7 days.',
+      open: 'Open the invitation',
+      outro:
+        'If you do not expect this, ignore this email: no account is made until you accept.',
+    },
   },
   es: {
     codes: {
@@ -88,6 +105,15 @@ export const EMAIL_TEXTS: Record<MailLanguage, EmailTexts> = {
       outro:
         'Si no has sido tú, escríbenos cuanto antes. Nuestra dirección está en la',
       link: 'política de privacidad',
+    },
+    companyInvitation: {
+      subject: 'Te invitan a una cuenta de empresa en CVKeeper',
+      title: 'Una empresa te invita',
+      intro:
+        'Una empresa guarda tu currículum en CVKeeper y te invita a tener allí tu propia cuenta. Abre la invitación para ver qué empresa es y elegir una contraseña. El enlace funciona durante 7 días.',
+      open: 'Abrir la invitación',
+      outro:
+        'Si no esperabas este mensaje, ignóralo: no se crea ninguna cuenta hasta que aceptes.',
     },
   },
   fr: {
@@ -125,6 +151,15 @@ export const EMAIL_TEXTS: Record<MailLanguage, EmailTexts> = {
         'Si ce n’était pas vous, contactez-nous au plus vite. Notre adresse figure dans la',
       link: 'politique de confidentialité',
     },
+    companyInvitation: {
+      subject: 'Vous êtes invité à un compte d’entreprise sur CVKeeper',
+      title: 'Une entreprise vous invite',
+      intro:
+        'Une entreprise conserve votre CV dans CVKeeper et vous propose d’y avoir votre propre compte. Ouvrez l’invitation pour voir de quelle entreprise il s’agit et choisir un mot de passe. Le lien fonctionne pendant 7 jours.',
+      open: 'Ouvrir l’invitation',
+      outro:
+        'Si vous n’attendiez pas ce message, ignorez-le : aucun compte n’est créé tant que vous n’acceptez pas.',
+    },
   },
   pt: {
     codes: {
@@ -158,6 +193,15 @@ export const EMAIL_TEXTS: Record<MailLanguage, EmailTexts> = {
       outro:
         'Se não foi você, fale conosco o quanto antes. Nosso endereço está na',
       link: 'política de privacidade',
+    },
+    companyInvitation: {
+      subject: 'Convite para uma conta de empresa no CVKeeper',
+      title: 'Uma empresa convida você',
+      intro:
+        'Uma empresa guarda seu currículo no CVKeeper e convida você a ter sua própria conta lá. Abra o convite para ver qual é a empresa e escolher uma senha. O link funciona por 7 dias.',
+      open: 'Abrir o convite',
+      outro:
+        'Se você não esperava este e-mail, ignore-o: nenhuma conta é criada até você aceitar.',
     },
   },
   ru: {
@@ -193,6 +237,15 @@ export const EMAIL_TEXTS: Record<MailLanguage, EmailTexts> = {
         'К вашему аккаунту CVKeeper теперь привязан другой email. Входите с новым адресом: этот больше не действует.',
       outro: 'Если это были не вы, сразу напишите нам. Наш адрес указан в',
       link: 'политике конфиденциальности',
+    },
+    companyInvitation: {
+      subject: 'Вас приглашают в аккаунт компании в CVKeeper',
+      title: 'Компания приглашает вас',
+      intro:
+        'Компания хранит ваше резюме в CVKeeper и приглашает вас завести там свой аккаунт. Откройте приглашение, чтобы увидеть, какая это компания, и выбрать пароль. Ссылка действует 7 дней.',
+      open: 'Открыть приглашение',
+      outro:
+        'Если вы не ждали этого письма, не обращайте на него внимания: пока вы не согласитесь, аккаунт не создаётся.',
     },
   },
 };

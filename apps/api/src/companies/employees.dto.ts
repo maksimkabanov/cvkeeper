@@ -82,3 +82,10 @@ export class EmployeeListDto {
   @ApiProperty({ description: 'How many employees the company may have' })
   limit: number;
 }
+
+/** What `auth` asks before it invites somebody. */
+export class InvitedEmployeeQueryDto {
+  @IsString()
+  @MaxLength(100)
+  employeeId: string;
+}

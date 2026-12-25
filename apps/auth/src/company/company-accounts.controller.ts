@@ -23,11 +23,12 @@ export class CompanyAccountsController {
 
   @Get()
   @ApiOperation({
-    summary: 'The accounts of the employees of the company the user owns',
+    summary:
+      'The accounts of the employees of the company the user owns, and open invitations',
   })
   @ApiResponse({ status: 200, type: CompanyAccountsDto })
-  async list(@CurrentUserId() userId: string): Promise<CompanyAccountsDto> {
-    return { accounts: await this.accounts.list(userId) };
+  list(@CurrentUserId() userId: string): Promise<CompanyAccountsDto> {
+    return this.accounts.list(userId);
   }
 
   @Post(':employeeId/deactivate')

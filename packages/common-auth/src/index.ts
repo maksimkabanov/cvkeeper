@@ -9,4 +9,5 @@ export * from "./product-steps.strategy";
 export * from "./sharing-block.strategy";
 export * from "./account-plans.strategy";
 export * from "./company-account.strategy";
+export * from "./company-invitation.strategy";
 export * from "./user-rate-limit";

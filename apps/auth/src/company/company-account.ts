@@ -32,3 +32,16 @@ export function assertNotDeactivated({
     throw new UnauthorizedException('The account is deactivated');
   }
 }
+
+/** Which invitations can still be accepted, for the `where` of a query. */
+export const openInvitation = () => ({
+  acceptedAt: null,
+  revokedAt: null,
+  expiresAt: { gt: new Date() },
+});
+
+/**
+ * Of a transaction under `lockCompanyOf`: the one before it may be waiting for
+ * `api`, which has 10 seconds to answer.
+ */
+export const TURN_TIMEOUT_MS = 30 * 1000;

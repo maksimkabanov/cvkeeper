@@ -18,11 +18,17 @@ describe('auth at the same moment (e2e)', () => {
 
   // The api, which is told about deleted accounts
   beforeAll(() => {
-    fetchMock = jest
-      .spyOn(globalThis, 'fetch')
-      .mockImplementation(() =>
-        Promise.resolve(new Response(null, { status: 204 })),
-      );
+    fetchMock = jest.spyOn(globalThis, 'fetch').mockImplementation((url) =>
+      Promise.resolve(
+        (url as string).endsWith('/internal/company-invitation')
+          ? Response.json({
+              organizationId: `${RUN}-company-${count}`,
+              companyName: 'Acme',
+              fullName: RUN,
+            })
+          : new Response(null, { status: 204 }),
+      ),
+    );
   });
   // Before `useAuthApp`, whose hook closes the connection
   afterAll(async () => {
@@ -40,6 +46,11 @@ describe('auth at the same moment (e2e)', () => {
     await prisma.planInvitationUse.deleteMany({ where: { limitsId } });
     await prisma.planInvitation.deleteMany({ where: { id: { in: invited } } });
     await prisma.accountDeletion.deleteMany({ where: { userId } });
+    const startsWith = RUN;
+    await prisma.company.deleteMany({ where: { id: { startsWith } } });
+    await prisma.companyInvitation.deleteMany({
+      where: { companyId: { startsWith } },
+    });
     await prisma.user.deleteMany({ where: { id: userId } });
     fetchMock.mockRestore();
   });
@@ -225,6 +236,54 @@ describe('auth at the same moment (e2e)', () => {
     await expect(
       prisma.planInvitation.findUnique({ where: { id } }),
     ).resolves.toMatchObject({ uses: 1 });
+  });
+
+  describe('an invitation to a company', () => {
+    const invite = async () => {
+      const cookies = await signUp(newEmail());
+      const email = newEmail();
+      const employeeId = `${RUN}-employee-${count}`;
+      await post(
+        'company/invitations',
+        { employeeId, email },
+        { cookies },
+      ).expect(204);
+      const [, code] = /\/join#([\w-]+)/.exec(mailTo(email)[0].text)!;
+      const accept = () =>
+        post('company-invitations/accept', { code, password: PASSWORD });
+      return { cookies, employeeId, accept };
+    };
+
+    it('makes one account of many clicks', async () => {
+      const { employeeId, accept } = await invite();
+
+      const answers = await atOnce(accept);
+
+      expect(answers.filter(({ status }) => status === 200)).toHaveLength(1);
+      expect(answers.every(({ status }) => [200, 410].includes(status))).toBe(
+        true,
+      );
+      expect(await prisma.user.findMany({ where: { employeeId } })).toEqual([
+        expect.objectContaining({ deactivatedAt: null }),
+      ]);
+    });
+
+    it('leaves no account behind when the owner goes', async () => {
+      for (let round = 0; round < AT_ONCE; round++) {
+        const { cookies, employeeId, accept } = await invite();
+
+        const [accepted, gone] = await Promise.all([
+          accept(),
+          post('delete-account', { password: PASSWORD }, { cookies }),
+        ]);
+
+        expect(gone.status).toBe(200);
+        expect([200, 401, 410]).toContain(accepted.status);
+        expect(await prisma.user.count({ where: { employeeId } })).toBe(0);
+      }
+      const orders = await prisma.accountDeletion.findMany();
+      deleted.push(...orders.map(({ userId }) => userId));
+    });
   });
 
   it('deletes an account once, and lets its email sign up again', async () => {

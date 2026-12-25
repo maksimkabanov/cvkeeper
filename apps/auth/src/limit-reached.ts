@@ -5,7 +5,12 @@ import {
 } from '@nestjs/common';
 import { ApiProperty } from '@nestjs/swagger';
 
-const METRICS = ['emailCodes', 'emailChanges', 'feedback'] as const;
+const METRICS = [
+  'emailCodes',
+  'emailChanges',
+  'feedback',
+  'invitations',
+] as const;
 
 /**
  * Body of the 429 for a limit of the account, so clients can name it. The
@@ -25,7 +30,7 @@ export class LimitReachedDto {
   @ApiProperty({
     enum: METRICS,
     description:
-      'emailCodes: codes of one purpose a day; emailChanges: email changes in 30 days; feedback: messages to us a day',
+      'emailCodes: codes of one purpose a day; emailChanges: email changes in 30 days; feedback: messages to us a day; invitations: those a company sends, or one address gets, a day',
   })
   metric: (typeof METRICS)[number];
 
@@ -74,16 +79,16 @@ export class ServiceLimitReachedDto {
 
   @ApiProperty({
     format: 'date-time',
-    description: 'When email codes are sent again',
+    description: 'When they are sent again',
   })
   availableAt: string;
 }
 
 export class ServiceLimitReachedException extends ServiceUnavailableException {
-  constructor(availableAt: Date) {
+  constructor(availableAt: Date, mail = 'email codes') {
     const body: ServiceLimitReachedDto = {
       statusCode: HttpStatus.SERVICE_UNAVAILABLE,
-      message: 'The service has sent all the email codes it may today',
+      message: `The service has sent all the ${mail} it may today`,
       code: 'SERVICE_LIMIT_REACHED',
       availableAt: availableAt.toISOString(),
     };

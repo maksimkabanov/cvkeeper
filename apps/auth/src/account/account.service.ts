@@ -28,6 +28,14 @@ import { AccountDeliveryService } from './account-delivery.service';
 /** Of the transaction, as the owner of a company takes all its accounts along. */
 const DELETION_TIMEOUT_MS = 30 * 1000;
 
+/** What is left of an invitation once its company or account is deleted. */
+const forgottenInvitation = () => ({
+  companyName: '',
+  name: '',
+  email: '',
+  revokedAt: new Date(),
+});
+
 @Injectable()
 export class AccountService {
   constructor(
@@ -56,6 +64,15 @@ export class AccountService {
         const owner = await this.lockChecked(tx, user);
         const accounts = [...(await this.lockAccountsOf(tx, owner.id)), owner];
         await this.erase(tx, accounts);
+        const company = await tx.company.findUnique({
+          where: { ownerId: owner.id },
+        });
+        if (company) {
+          await tx.companyInvitation.updateMany({
+            where: { companyId: company.id },
+            data: forgottenInvitation(),
+          });
+        }
         await tx.company.deleteMany({ where: { ownerId: owner.id } });
         return accounts;
       },
@@ -118,6 +135,12 @@ export class AccountService {
         },
       });
     }
+    // The daily limits still count the rows of invitations
+    const employeeIds = users.flatMap(({ employeeId }) => employeeId ?? []);
+    await tx.companyInvitation.updateMany({
+      where: { employeeId: { in: employeeIds } },
+      data: forgottenInvitation(),
+    });
     const ids = users.map(({ id }) => id);
     const userId = { in: ids };
     await tx.accountDeletion.createMany({

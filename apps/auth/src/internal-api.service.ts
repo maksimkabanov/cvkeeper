@@ -19,6 +19,13 @@ export function readApiInternalUrl(
   return 'http://127.0.0.1:3002';
 }
 
+/** The api refused, or failed: `status` is its answer. */
+export class ApiAnswerError extends Error {
+  constructor(readonly status: number) {
+    super(`api answered ${status}`);
+  }
+}
+
 type Order = { subject: string; audience: string };
 
 /** Gives orders to the api over routes the gateway does not expose. */
@@ -41,7 +48,7 @@ export class InternalApiService {
     return this.order('PUT', path, about, claims);
   }
 
-  /** Asks the api for numbers; `body` may hold ids, never more of an account. */
+  /** Asks the api a question; `body` may hold ids, never more of an account. */
   async ask<T>(path: string, body: object, about: Order): Promise<T> {
     const response = await this.request('POST', path, about, { body });
     return (await response.json()) as T;
@@ -82,7 +89,7 @@ export class InternalApiService {
       ...(body && { body: JSON.stringify(body) }),
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
-    if (!response.ok) throw new Error(`api answered ${response.status}`);
+    if (!response.ok) throw new ApiAnswerError(response.status);
     return response;
   }
 }

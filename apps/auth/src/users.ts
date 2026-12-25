@@ -106,15 +106,17 @@ export async function idsWithLimitsOf(
   return [...new Set([user.id, ...accounts.map(({ id }) => id)])];
 }
 
+/** Whether the database refused a second row with a value that must be unique. */
+export const isDuplicate = (error: unknown): boolean =>
+  error instanceof Prisma.PrismaClientKnownRequestError &&
+  error.code === 'P2002';
+
 /**
  * Turns a violation of the unique `User.email` into a 409. A check before the
  * write is not enough: a parallel request may take the email in between.
  */
 export function rethrowTakenEmail(error: unknown): never {
-  if (
-    error instanceof Prisma.PrismaClientKnownRequestError &&
-    error.code === 'P2002'
-  ) {
+  if (isDuplicate(error)) {
     throw new ConflictException('User with this email already exists');
   }
   throw error;

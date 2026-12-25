@@ -5,7 +5,8 @@
 and shows whose resume a profile is: the name leads in the lists, which are filtered and grouped by it, and it is chosen for a
 new profile and in the editor. `auth` knows accounts of a company: the owner stops and deletes them, and they go with the
 account of the owner. `api` lets the owner make an employee with an account a manager, and shows an employee the profiles
-shared with them. **Next:** invitations that make such accounts, the pages for all this, a plan given to a company (an invitation to a plan of a person is of no use to one).
+shared with them. `auth` sends and accepts invitations. **Next:** the pages for all
+this, a plan given to a company (an invitation to a plan of a person is of no use to one).
 
 Managers see, change and close the links to all profiles of the company, and are warned of the readers of each other's.
 
