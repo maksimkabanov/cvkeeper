@@ -143,7 +143,7 @@ export function EmployeeList() {
     } catch (error) {
       const limit = limitReachedOf(error, "managers");
       if (limit === undefined) fail();
-      else notifications.show({ color: "yellow", message: tr("company.accounts.managersLimit", { limit }) });
+      else offerPlans("MANAGERS", tr("company.accounts.managersLimit", { limit }));
     }
     // Somebody else may have changed them, also when it failed
     await Promise.all([accounts.reload(), loadEmployees()]);

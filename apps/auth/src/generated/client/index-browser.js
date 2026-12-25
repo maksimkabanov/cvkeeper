@@ -283,7 +283,9 @@ exports.PlanRequestSource = exports.$Enums.PlanRequestSource = {
   PROFILES: 'PROFILES',
   PARSES: 'PARSES',
   PRINTS: 'PRINTS',
-  ACCOUNT: 'ACCOUNT'
+  ACCOUNT: 'ACCOUNT',
+  EMPLOYEES: 'EMPLOYEES',
+  MANAGERS: 'MANAGERS'
 };
 
 exports.FeedbackType = exports.$Enums.FeedbackType = {

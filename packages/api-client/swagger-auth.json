@@ -621,6 +621,19 @@
           },
           "401": {
             "description": "Not signed in"
+          },
+          "409": {
+            "description": "A plan of a company, and the account has none",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WrongPlanKindDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Not kept; try again"
           }
         },
         "summary": "Ask for a paid plan",
@@ -2028,7 +2041,7 @@
           },
           "priceCents": {
             "type": "number",
-            "description": "A month with VAT, in euro cents"
+            "description": "A month in euro cents: with VAT for a person, without it for a company"
           },
           "requested": {
             "type": "boolean",
@@ -2049,10 +2062,18 @@
             "items": {
               "$ref": "#/components/schemas/PlanOfferDto"
             }
+          },
+          "companyPlans": {
+            "description": "Of use only to people of a company",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlanOfferDto"
+            }
           }
         },
         "required": [
-          "plans"
+          "plans",
+          "companyPlans"
         ]
       },
       "PlanRequestSource": {
@@ -2061,7 +2082,9 @@
           "PROFILES",
           "PARSES",
           "PRINTS",
-          "ACCOUNT"
+          "ACCOUNT",
+          "EMPLOYEES",
+          "MANAGERS"
         ],
         "description": "The limit that led to the plans, or the account page"
       },
@@ -2087,6 +2110,32 @@
         "required": [
           "plan",
           "source"
+        ]
+      },
+      "WrongPlanKindDto": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "number",
+            "example": 409
+          },
+          "message": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string",
+            "enum": [
+              "COMPANIES_ONLY",
+              "OWNER_ONLY",
+              "INDIVIDUALS_ONLY"
+            ],
+            "description": "COMPANIES_ONLY: a plan of a company, and the account has none; OWNER_ONLY: only the owner of the company gets a plan for it; INDIVIDUALS_ONLY: a plan of a person, and the account belongs to a company"
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "code"
         ]
       },
       "FeedbackType": {
@@ -2436,32 +2485,6 @@
         },
         "required": [
           "plan"
-        ]
-      },
-      "WrongPlanKindDto": {
-        "type": "object",
-        "properties": {
-          "statusCode": {
-            "type": "number",
-            "example": 409
-          },
-          "message": {
-            "type": "string"
-          },
-          "code": {
-            "type": "string",
-            "enum": [
-              "COMPANIES_ONLY",
-              "OWNER_ONLY",
-              "INDIVIDUALS_ONLY"
-            ],
-            "description": "COMPANIES_ONLY: a plan of a company, and the account has none; OWNER_ONLY: only the owner of the company gets a plan for it; INDIVIDUALS_ONLY: a plan of a person, and the account belongs to a company"
-          }
-        },
-        "required": [
-          "statusCode",
-          "message",
-          "code"
         ]
       },
       "AdminPlanRequestDto": {

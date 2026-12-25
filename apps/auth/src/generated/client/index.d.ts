@@ -132,7 +132,9 @@ export const PlanRequestSource: {
   PROFILES: 'PROFILES',
   PARSES: 'PARSES',
   PRINTS: 'PRINTS',
-  ACCOUNT: 'ACCOUNT'
+  ACCOUNT: 'ACCOUNT',
+  EMPLOYEES: 'EMPLOYEES',
+  MANAGERS: 'MANAGERS'
 };
 
 export type PlanRequestSource = (typeof PlanRequestSource)[keyof typeof PlanRequestSource]
@@ -13779,7 +13781,8 @@ export namespace Prisma {
       userId: string
       plan: $Enums.PlanCode
       /**
-       * A month with VAT, in euro cents, as shown when the person asked.
+       * A month in euro cents, as shown when the person asked: with VAT for a plan
+       * of a person, without it for one of a company.
        */
       priceCents: number
       source: $Enums.PlanRequestSource

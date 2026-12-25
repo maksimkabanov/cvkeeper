@@ -1,13 +1,12 @@
 import { ApiProperty, PickType } from '@nestjs/swagger';
-import { IsEnum, IsIn } from 'class-validator';
+import { IsEnum } from 'class-validator';
 
 import { PlanCode, PlanRequestSource } from '../generated/client';
 import { PlanRequest } from '../generated/dto/plan_request';
-import { planCodes } from './plans';
 
 export class AddPlanRequestDto {
   @ApiProperty({ enum: PlanCode, enumName: 'PlanCode' })
-  @IsIn(planCodes(false))
+  @IsEnum(PlanCode)
   plan!: PlanCode;
 
   @ApiProperty({
@@ -23,7 +22,10 @@ export class PlanOfferDto {
   @ApiProperty({ enum: PlanCode, enumName: 'PlanCode' })
   plan!: PlanCode;
 
-  @ApiProperty({ description: 'A month with VAT, in euro cents' })
+  @ApiProperty({
+    description:
+      'A month in euro cents: with VAT for a person, without it for a company',
+  })
   priceCents!: number;
 
   @ApiProperty({ description: 'The user has asked for it' })
@@ -33,6 +35,12 @@ export class PlanOfferDto {
 export class PlanOffersDto {
   @ApiProperty({ type: () => [PlanOfferDto] })
   plans!: PlanOfferDto[];
+
+  @ApiProperty({
+    type: () => [PlanOfferDto],
+    description: 'Of use only to people of a company',
+  })
+  companyPlans!: PlanOfferDto[];
 }
 
 /** A request as the admin sees it. */

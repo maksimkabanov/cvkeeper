@@ -34,17 +34,24 @@ export function assertPlanFits(
 ): void {
   if (!isCompanyPlan(plan)) {
     if (membership) {
-      throw wrong('INDIVIDUALS_ONLY', 'The account belongs to a company');
+      throw wrongPlanKind(
+        'INDIVIDUALS_ONLY',
+        'The account belongs to a company',
+      );
     }
     return;
   }
-  if (!membership) throw wrong('COMPANIES_ONLY', 'The account has no company');
+  if (!membership)
+    throw wrongPlanKind('COMPANIES_ONLY', 'The account has no company');
   if (!membership.owner) {
-    throw wrong('OWNER_ONLY', 'The plan of a company is given to its owner');
+    throw wrongPlanKind(
+      'OWNER_ONLY',
+      'The plan of a company is given to its owner',
+    );
   }
 }
 
-function wrong(code: WrongPlanKindDto['code'], message: string) {
+export function wrongPlanKind(code: WrongPlanKindDto['code'], message: string) {
   const body: WrongPlanKindDto = { statusCode: 409, message, code };
   return new ConflictException(body);
 }

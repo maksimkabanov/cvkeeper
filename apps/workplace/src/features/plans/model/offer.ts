@@ -1,11 +1,9 @@
 import type { AuthService } from "@repo/api-client";
-import type { CompanyPlanCode } from "./company-plans";
+import { companyFeatures, isCompanyPlan, type CompanyPlanCode, type Feature } from "./company-plans";
 
-export type PlanOffer = Awaited<
-  ReturnType<typeof AuthService.authControllerPlanOffers>
->["plans"][number];
+export type Offers = Awaited<ReturnType<typeof AuthService.authControllerPlanOffers>>;
 
-export type PlanCode = PlanOffer["plan"];
+export type PlanCode = Offers["plans"][number]["plan"];
 
 /** What led to the plans: a limit that a plan raises, or the account page. */
 export type PlanSource = Parameters<typeof AuthService.authControllerRequestPlan>[0]["source"];
@@ -17,6 +15,12 @@ export const PLAN_FEATURES: Record<Exclude<PlanCode, CompanyPlanCode>, readonly 
 };
 
 export const PERSON_PLAN_CODES = Object.keys(PLAN_FEATURES) as (keyof typeof PLAN_FEATURES)[];
+
+/** What a plan promises, for its card. */
+export const planFeatures = (plan: PlanCode, locale: string): Feature[] =>
+  isCompanyPlan(plan)
+    ? companyFeatures(plan, locale)
+    : PLAN_FEATURES[plan].map((feature) => ({ key: `plans.${plan}.features.${feature}` }));
 
 /** `€3.99` in the format of the language, from cents. */
 export const priceText = (priceCents: number, locale: string): string =>

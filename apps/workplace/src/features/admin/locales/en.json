@@ -123,7 +123,9 @@
         "PROFILES": "Profile limit",
         "PARSES": "Recognition limit",
         "PRINTS": "PDF limit",
-        "ACCOUNT": "Account page"
+        "ACCOUNT": "Account page",
+        "EMPLOYEES": "Employee limit",
+        "MANAGERS": "Manager limit"
       }
     },
     "feedback": {

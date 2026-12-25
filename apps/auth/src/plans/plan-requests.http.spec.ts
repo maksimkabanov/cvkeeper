@@ -40,6 +40,11 @@ describe('Requests for paid plans', () => {
         { plan: 'PLUS', priceCents: 399, requested: false },
         { plan: 'AI', priceCents: 1199, requested: false },
       ],
+      companyPlans: [
+        { plan: 'COMPANY_25', priceCents: 2900, requested: false },
+        { plan: 'COMPANY_100', priceCents: 8900, requested: false },
+        { plan: 'COMPANY_300', priceCents: 21900, requested: false },
+      ],
     });
   });
 
@@ -84,10 +89,38 @@ describe('Requests for paid plans', () => {
     ]);
   });
 
+  it('keeps a request for a plan of a company only from its people', async () => {
+    const user = await signedIn('manager@example.com');
+    let companies: object | undefined;
+    const api = jest
+      .spyOn(globalThis, 'fetch')
+      .mockImplementation(() =>
+        Promise.resolve(
+          companies
+            ? Response.json(companies)
+            : new Response(null, { status: 503 }),
+        ),
+      );
+    const ask = () => user.ask({ plan: 'COMPANY_100', source: 'EMPLOYEES' });
+
+    await ask().expect(503);
+    companies = [];
+    expect((await ask().expect(409)).body.code).toBe('COMPANIES_ONLY');
+    expect(fake.planRequest.rows).toEqual([]);
+
+    companies = [{ userId: user.id, company: 'Acme', owner: false }];
+    const { body } = await ask().expect(200);
+    expect(body.companyPlans).toContainEqual({
+      plan: 'COMPANY_100',
+      priceCents: 8900,
+      requested: true,
+    });
+    api.mockRestore();
+  });
+
   it('refuses unknown plans and sources, and a price of the client', async () => {
     const user = await signedIn('wrong@example.com');
     await user.ask({ plan: 'GOLD', source: 'ACCOUNT' }).expect(400);
-    await user.ask({ plan: 'COMPANY_25', source: 'ACCOUNT' }).expect(400);
     await user.ask({ plan: 'PLUS', source: 'elsewhere' }).expect(400);
     await user
       .ask({ plan: 'PLUS', source: 'ACCOUNT', priceCents: 1 })
@@ -155,6 +188,9 @@ describe('Requests for paid plans', () => {
       expect(first.totals).toEqual([
         { plan: 'PLUS', count: 2 },
         { plan: 'AI', count: 1 },
+        { plan: 'COMPANY_25', count: 0 },
+        { plan: 'COMPANY_100', count: 0 },
+        { plan: 'COMPANY_300', count: 0 },
       ]);
 
       const second = (

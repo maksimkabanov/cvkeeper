@@ -54,6 +54,7 @@ import { JwtRefreshGuard } from './jwt-refresh.strategy';
 import { authCookieOptions, sendSession } from './auth-cookies';
 import { CredentialRateLimit, MailRateLimit } from './rate-limits';
 import { AddPlanRequestDto, PlanOffersDto } from './plans/plan-requests.dto';
+import { WrongPlanKindDto } from './plans/plan-kind';
 import { PlanRequestsService } from './plans/plan-requests.service';
 import { PasswordResetService } from './password-reset/password-reset.service';
 import { SignInService } from './sign-in/sign-in.service';
@@ -458,6 +459,12 @@ export class AuthController {
   })
   @ApiResponse({ status: 200, type: PlanOffersDto })
   @ApiResponse({ status: 401, description: 'Not signed in' })
+  @ApiResponse({
+    status: 409,
+    type: WrongPlanKindDto,
+    description: 'A plan of a company, and the account has none',
+  })
+  @ApiResponse({ status: 503, description: 'Not kept; try again' })
   requestPlan(
     @CurrentUserId() userId: string,
     @Body() dto: AddPlanRequestDto,
