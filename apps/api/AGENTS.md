@@ -278,8 +278,8 @@ The rules and their reasons are in `docs/roadmap/requests-to-a-language-model.md
 - Every other paid use of a model spends `aiActions`, `aiAttempts` and a cap of the whole service (`SERVICE_TAILORINGS`), in the
   transaction that adds the job. `TAILOR_TIMEOUT_MS` must stay below `LEASE_SECONDS` of `TailorQueue` and
   `stop_grace_period` of `deploy/docker-compose.yml`.
-- Tailoring needs `TAILORING_ENABLED=true` besides the key. Staging has it on; production gets it at the release (item 27
-  of `docs/roadmap.md`). The workplace follows `enabled` of the status, never a value of its build.
+- Tailoring needs `TAILORING_ENABLED=true` besides the key. It is on in staging and production; the variable goes later
+  (item 27 of `docs/roadmap.md`). The workplace follows `enabled` of the status, never a value of its build.
 
 ## DTOs and Swagger
 

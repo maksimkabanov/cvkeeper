@@ -11,8 +11,8 @@
       "description": "Cinco plantillas de currículum con texto legible en el PDF: Clásica, Destacada, Sencilla, Cronológica y Cabecera. Cambia el color, la foto y el idioma sin tocar el contenido."
     },
     "about": {
-      "title": "Por qué cvkeeper: un creador de currículums que separa tus datos del diseño",
-      "description": "En qué se diferencia un currículum guardado como datos de un documento de Word o Google Docs, para quién es cvkeeper, cuánto cuesta y qué no hace todavía."
+      "title": "Por qué cvkeeper: un perfil y un currículum adaptado a cada oferta",
+      "description": "Cómo cvkeeper guarda tu experiencia en un solo lugar y adapta el currículum a una oferta, qué hace y qué no hace la IA, para quién es, cuánto cuesta y qué no hace todavía."
     },
     "faq": {
       "title": "Preguntas y respuestas",
@@ -170,6 +170,25 @@
       ],
       "note": "En la aplicación, cada versión se llama perfil."
     },
+    "tailoring": {
+      "title": "¿Has encontrado una oferta? Mira qué cambiar",
+      "text": "Pega su texto: la IA lo compara con tu currículum y propone cambios. Tú aceptas o rechazas cada uno.",
+      "points": [
+        "Destaca lo que tienes pero es fácil pasar por alto",
+        "Junto a cada cambio ves de qué parte del currículum sale",
+        "Lo que te falta se convierte en una pregunta, no en un invento"
+      ],
+      "limit": "3 ofertas cada 30 días",
+      "mock": {
+        "asksFor": "La oferta pide: páginas web más rápidas",
+        "before": "Trabajé en el catálogo de la tienda en línea",
+        "after": "Aceleré el catálogo de la tienda en línea: las páginas se abren en 1,2 s en lugar de 3,4 s",
+        "evidence": "De tu currículum: proyecto «Catálogo», carga reducida de 3,4 a 1,2 s",
+        "accept": "Aceptar",
+        "edit": "Editar",
+        "reject": "Rechazar"
+      }
+    },
     "pdf": {
       "title": "Empieza con el currículum que ya tienes",
       "text": "No hace falta volver a escribirlo todo. La IA lee el archivo y rellena los campos, normalmente en 10–20 segundos.",
@@ -288,16 +307,16 @@
     }
   },
   "about": {
-    "title": "Un currículum son datos. El diseño puede esperar.",
-    "intro": "cvkeeper es un creador de currículums en línea y gratuito. Guardas tu experiencia en un perfil, haces una versión para cada oferta y descargas un PDF. El diseño se elige aparte, así que cambiar una cosa nunca estropea la otra.",
+    "title": "Guarda tu experiencia una vez. Envía a cada empresa su versión.",
+    "intro": "cvkeeper es un creador de currículums en línea y gratuito. Guardas tu experiencia en un perfil, adaptas una copia a cada oferta, con IA o a mano, y descargas un PDF. El diseño se elige aparte, así que cambiar una cosa nunca estropea la otra.",
     "contents": "En esta página",
     "blocks": [
       {
         "id": "problem",
         "title": "Qué falla en un currículum hecho en un documento",
         "paragraphs": [
-          "Quizá conoces esta carpeta: CV_final.pdf, CV_final_2.pdf, CV_lead_NUEVO.pdf. En un editor de texto, contenido y maquetación son una sola cosa: añades una línea y se mueve la segunda página. ¿Quieres otro aspecto? Cópialo todo a mano.",
-          "Al cabo de un año hay cinco archivos y nadie recuerda cuál es el bueno. El tiempo se va en sangrías y saltos de página, y no en contar lo que has hecho."
+          "Un solo currículum rara vez encaja en todas las ofertas. Una empresa busca React, otra experiencia con pagos; tienes ambas cosas, pero una está en la segunda página. Así aparecen las copias: CV_final.pdf, CV_final_2.pdf, CV_lead_NUEVO.pdf.",
+          "En un editor de texto hay que maquetar de nuevo cada copia, porque el contenido y la maquetación son una sola cosa: añades una línea y se mueve la segunda página. Al cabo de un año hay cinco archivos y nadie recuerda cuál es el bueno."
         ]
       },
       {
@@ -312,8 +331,18 @@
         "id": "tailoring",
         "title": "Cómo adaptar el currículum a una oferta",
         "paragraphs": [
-          "Copia el perfil y cambia la copia: sube los proyectos que importan, reescribe el resumen, quita lo que no viene al caso. El original se queda como estaba.",
-          "Los perfiles se pueden agrupar por oferta. Si hay que cambiar una expresión en varias versiones, buscar y reemplazar muestra cada cambio antes de guardarlo."
+          "Pega el texto de la oferta y la IA lo compara con tu perfil. Busca lo que tienes pero es fácil pasar por alto y propone cambios: una línea más clara sobre un proyecto, una palabra clave, otro resumen. Junto a cada cambio ves qué pide la oferta y de qué parte de tu perfil sale.",
+          "Aceptas, editas o rechazas cada cambio y guardas el resultado como copia, así que el perfil principal se queda como estaba. Leer una oferta suele llevar entre 10 y 20 segundos, y 3 ofertas cada 30 días son gratis.",
+          "También puedes hacerlo a mano: copia el perfil, sube los proyectos que importan y quita lo que no viene al caso. Los perfiles se pueden agrupar por oferta. Si hay que cambiar una expresión en varios, buscar y reemplazar muestra cada cambio antes de guardarlo."
+        ]
+      },
+      {
+        "id": "ai",
+        "title": "Qué hace aquí la IA y qué no",
+        "paragraphs": [
+          "La IA ayuda en dos cosas, y solo cuando lo pides: lee un PDF que subes y propone cambios para una oferta. De ambas se encarga Claude, un modelo de Anthropic.",
+          "Al adaptar un perfil no toca empresas, puestos, fechas ni estudios. Un cambio con una cifra o una tecnología que no está en la parte del perfil en la que se basa se descarta antes de que lo veas. Lo que pide la oferta y no está en tu perfil se convierte en una pregunta: si lo has hecho, cuenta dónde, con tus propias palabras.",
+          "Aun así, la IA puede decir más de lo que hiciste: «ayudé» puede convertirse en «dirigí». Por eso, lee cada cambio y acepta solo lo que sea cierto. Para adaptar un perfil no enviamos los campos con tu nombre, contactos, foto y enlaces, pero sí lo que hayas escrito en otros textos. Anthropic no entrena sus modelos con estos datos."
         ]
       },
       {
@@ -353,7 +382,12 @@
         {
           "label": "Una versión para una oferta",
           "document": "Otro archivo con un nombre parecido",
-          "cvkeeper": "Una copia del perfil, agrupada por oferta"
+          "cvkeeper": "Una copia adaptada del perfil, agrupada por oferta"
+        },
+        {
+          "label": "Qué cambiar para una oferta",
+          "document": "Compararla con el currículum por tu cuenta",
+          "cvkeeper": "La IA muestra lo que es fácil pasar por alto y lo que falta"
         },
         {
           "label": "La misma corrección en todas las versiones",
@@ -384,6 +418,7 @@
           "title": "Te encaja si",
           "items": [
             "te presentas a puestos distintos y necesitas varias versiones",
+            "quieres ver qué cambiar para una oferta y decidir por tu cuenta",
             "tienes muchos proyectos, también para varios clientes dentro de una empresa",
             "te presentas en más de un idioma",
             "quieres un PDF cuidado sin encargarte de la maquetación"
@@ -392,6 +427,7 @@
         {
           "title": "No es la mejor opción si",
           "items": [
+            "quieres que te inventen la experiencia: la IA trabaja solo con lo que le has contado",
             "necesitas un diseño propio y único: hay cinco plantillas y cuatro fuentes, y no puedes añadir las tuyas",
             "quieres que se traduzca el texto: solo se traducen los títulos y las fechas",
             "necesitas un archivo de Word: cvkeeper genera PDF"
@@ -404,6 +440,10 @@
       {
         "title": "Prometemos solo lo que funciona",
         "text": "Este sitio describe el producto tal como es hoy. Las novedades aparecen aquí cuando ya puedes usarlas."
+      },
+      {
+        "title": "La IA propone, tú decides",
+        "text": "Ningún cambio entra en tu perfil hasta que lo aceptas y lo guardas."
       },
       {
         "title": "La vista previa es el resultado",
@@ -423,7 +463,11 @@
         },
         {
           "label": "Límites gratuitos",
-          "value": "10 perfiles, 5 enlaces a currículums, 20 PDF y 3 importaciones de PDF cada 30 días"
+          "value": "10 perfiles, 5 enlaces a currículums; cada 30 días, 20 PDF, 3 importaciones de PDF y adaptación a 3 ofertas"
+        },
+        {
+          "label": "IA",
+          "value": "Claude, de Anthropic: lee un PDF y propone cambios para una oferta"
         },
         {
           "label": "Plantillas",
@@ -455,14 +499,14 @@
     "business": {
       "title": "Cómo gana dinero cvkeeper",
       "paragraphs": [
-        "Hoy cvkeeper es gratuito y todavía no hay nada a la venta. Los planes de pago están en preparación: Plus por 3,99 € al mes, con límites más altos, y Plus con IA por 11,99 € al mes, que además ayudará a adaptar el currículum a una oferta. El IVA está incluido.",
+        "Hoy cvkeeper es gratuito y todavía no hay nada a la venta. Los planes de pago están en preparación: Plus por 3,99 € al mes, con límites más altos, y Plus con IA por 11,99 € al mes, que añade la adaptación a 100 ofertas cada 30 días. El IVA está incluido.",
         "El dinero debe venir de quienes necesitan más, no de sus datos. No vendemos currículums, no los mostramos a reclutadores y no ponemos anuncios a su lado."
       ]
     },
     "contact": {
       "title": "Quién hace cvkeeper",
       "paragraphs": [
-        "{owner} desarrolla y gestiona cvkeeper. El producto avanza a pasos pequeños, y lo que se describe aquí ya funciona, salvo donde dice «en preparación».",
+        "{owner} desarrolla y gestiona cvkeeper. El producto avanza a pasos pequeños, y lo que nos escribe la gente cambia su orden. Lo que se describe aquí ya funciona, salvo donde dice «en preparación».",
         "Preguntas, ideas, colaboración o inversión: {email}."
       ]
     }
@@ -473,7 +517,7 @@
     "items": [
       {
         "question": "¿Es gratis?",
-        "answer": "Sí. Hoy todas las funciones son gratuitas y no hace falta tarjeta. Una cuenta puede tener hasta 10 perfiles y descargar 20 PDF cada 30 días. Preparamos planes de pago, pero aún no están a la venta: Plus por 3,99 € al mes (hasta 50 perfiles, 30 importaciones de PDF al mes y 20 PDF al día) y Plus con IA por 11,99 € (además, adaptación a una oferta, cambios y cartas de presentación), IVA incluido. Puedes solicitar uno en la página Cuenta: no cobramos nada y te escribiremos cuando esté disponible."
+        "answer": "Sí. Hoy todas las funciones son gratuitas y no hace falta tarjeta. Una cuenta puede tener hasta 10 perfiles y, cada 30 días, descargar 20 PDF y adaptar el currículum a 3 ofertas. Preparamos planes de pago, pero aún no están a la venta: Plus por 3,99 € al mes (hasta 50 perfiles, 30 importaciones de PDF al mes y 20 PDF al día) y Plus con IA por 11,99 € (además, adaptación a 100 ofertas cada 30 días), IVA incluido. Puedes solicitar uno en la página Cuenta: no cobramos nada y te escribiremos cuando esté disponible."
       },
       {
         "question": "¿Qué diferencia hay entre un perfil y un currículum?",
@@ -485,7 +529,11 @@
       },
       {
         "question": "¿Cómo adapto el currículum a una oferta?",
-        "answer": "Duplica el perfil, cambia la copia e imprímela. El original se queda como estaba. Si necesitas la misma corrección en varios perfiles, usa buscar y reemplazar."
+        "answer": "Elige «Adaptar a una vacante» en el menú de un perfil y pega el texto de la oferta. La IA propone cambios: acepta los que sean ciertos y guárdalos como copia, así el original se queda como estaba. Tres ofertas cada 30 días son gratis. También puedes duplicar el perfil y cambiar la copia a mano. Si necesitas la misma corrección en varios perfiles, usa buscar y reemplazar."
+      },
+      {
+        "question": "¿Puede la IA inventar experiencia que no tengo?",
+        "answer": "Tiene instrucciones de no hacerlo, y los cambios con una cifra o una tecnología que tu perfil no respalda se descartan antes de que los veas. Lo que te falta se muestra como una pregunta, no se añade. Aun así, una frase puede decir más de lo que hiciste, así que lee cada cambio antes de aceptarlo."
       },
       {
         "question": "¿Puedo importar el currículum que ya tengo?",

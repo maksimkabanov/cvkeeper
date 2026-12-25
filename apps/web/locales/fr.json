@@ -11,8 +11,8 @@
       "description": "Cinq modèles de CV au texte lisible dans le PDF : Classique, Accent, Simple, Chronologique et Bandeau. Changez la couleur, la photo et la langue sans toucher au contenu."
     },
     "about": {
-      "title": "Pourquoi cvkeeper : un créateur de CV qui sépare vos données de la mise en page",
-      "description": "En quoi un CV conservé sous forme de données diffère d’un document Word ou Google Docs, à qui cvkeeper convient, combien il coûte et ce qu’il ne sait pas encore faire."
+      "title": "Pourquoi cvkeeper : un profil et un CV adapté à chaque offre",
+      "description": "Comment cvkeeper garde votre expérience au même endroit et adapte un CV à une offre, ce que l’IA fait et ne fait pas, à qui il convient, combien il coûte et ce qu’il ne sait pas encore faire."
     },
     "faq": {
       "title": "Questions et réponses",
@@ -170,6 +170,25 @@
       ],
       "note": "Dans l’application, chaque version s’appelle un profil."
     },
+    "tailoring": {
+      "title": "Une offre vous intéresse ? Voyez quoi modifier",
+      "text": "Collez son texte : l’IA le compare à votre CV et propose des modifications. Vous acceptez ou refusez chacune d’elles.",
+      "points": [
+        "Elle met en avant ce que vous avez mais qu’on pourrait manquer",
+        "À côté de chaque modification, vous voyez de quelle partie du CV elle vient",
+        "Ce qui vous manque devient une question, pas une invention"
+      ],
+      "limit": "3 offres en 30 jours",
+      "mock": {
+        "asksFor": "L’offre demande : des pages web plus rapides",
+        "before": "Travail sur le catalogue de la boutique en ligne",
+        "after": "Accélération du catalogue de la boutique en ligne : les pages s’ouvrent en 1,2 s au lieu de 3,4 s",
+        "evidence": "Dans votre CV : projet « Catalogue », chargement réduit de 3,4 à 1,2 s",
+        "accept": "Accepter",
+        "edit": "Modifier",
+        "reject": "Refuser"
+      }
+    },
     "pdf": {
       "title": "Partez du CV que vous avez déjà",
       "text": "Inutile de tout ressaisir. L’IA lit le fichier et remplit les champs, en général en 10 à 20 secondes.",
@@ -288,16 +307,16 @@
     }
   },
   "about": {
-    "title": "Un CV, ce sont des données. La mise en page peut attendre.",
-    "intro": "cvkeeper est un créateur de CV en ligne gratuit. Vous gardez votre expérience dans un profil, vous en faites une version pour chaque offre et vous téléchargez un PDF. La présentation se choisit à part : modifier l’un n’abîme jamais l’autre.",
+    "title": "Gardez votre expérience une fois. Envoyez à chaque entreprise sa version.",
+    "intro": "cvkeeper est un créateur de CV en ligne gratuit. Vous gardez votre expérience dans un profil, vous en adaptez une copie à chaque offre, avec l’IA ou à la main, et vous téléchargez un PDF. La présentation se choisit à part : modifier l’un n’abîme jamais l’autre.",
     "contents": "Sur cette page",
     "blocks": [
       {
         "id": "problem",
         "title": "Le problème d’un CV dans un document",
         "paragraphs": [
-          "Vous connaissez peut-être ce dossier : CV_final.pdf, CV_final_2.pdf, CV_manager_NOUVEAU.pdf. Dans un traitement de texte, le contenu et la mise en page ne font qu’un : ajoutez une ligne, et la deuxième page se décale. Envie d’un autre style ? Il faut tout recopier à la main.",
-          "Au bout d’un an, il y a cinq fichiers et personne ne sait plus lequel est à jour. Le temps passe dans les retraits et les sauts de page plutôt que dans ce que vous avez accompli."
+          "Un seul CV convient rarement à toutes les offres. Une entreprise cherche React, une autre une expérience des paiements ; vous avez les deux, mais l’une se trouve en deuxième page. Les copies s’accumulent alors : CV_final.pdf, CV_final_2.pdf, CV_manager_NOUVEAU.pdf.",
+          "Dans un traitement de texte, il faut refaire la mise en page de chaque copie, car le contenu et la présentation ne font qu’un : ajoutez une ligne, et la deuxième page se décale. Au bout d’un an, il y a cinq fichiers et personne ne sait plus lequel est à jour."
         ]
       },
       {
@@ -312,8 +331,18 @@
         "id": "tailoring",
         "title": "Comment adapter un CV à une offre",
         "paragraphs": [
-          "Copiez le profil et modifiez la copie : remontez les projets pertinents, réécrivez le résumé, retirez ce qui ne compte pas pour ce poste. L’original reste tel quel.",
-          "Les profils peuvent être regroupés par offre. Quand une formulation doit changer dans plusieurs versions, la fonction Rechercher et remplacer montre chaque modification avant de l’enregistrer."
+          "Collez le texte de l’offre, et l’IA le compare à votre profil. Elle cherche ce que vous avez mais qu’on pourrait manquer, et propose des modifications : une ligne plus claire sur un projet, un mot-clé, un autre résumé. À côté de chacune, vous voyez ce que demande l’offre et de quelle partie du profil elle vient.",
+          "Vous acceptez, retouchez ou refusez chaque modification, puis vous enregistrez le résultat comme copie : le profil principal reste tel quel. La lecture d’une offre prend en général 10 à 20 secondes, et 3 offres en 30 jours sont gratuites.",
+          "Vous pouvez aussi le faire à la main : copiez le profil, remontez les projets pertinents et retirez ce qui ne compte pas pour ce poste. Les profils peuvent être regroupés par offre. Quand une formulation doit changer dans plusieurs d’entre eux, la fonction Rechercher et remplacer montre chaque modification avant de l’enregistrer."
+        ]
+      },
+      {
+        "id": "ai",
+        "title": "Ce que l’IA fait ici, et ce qu’elle ne fait pas",
+        "paragraphs": [
+          "L’IA aide pour deux choses, et seulement à votre demande : elle lit un PDF que vous importez et propose des modifications pour une offre. Dans les deux cas, il s’agit de Claude, un modèle d’Anthropic.",
+          "Lors de l’adaptation, elle ne touche ni aux employeurs, ni aux postes, ni aux dates, ni à la formation. Une modification contenant un chiffre ou une technologie absents de la partie du profil sur laquelle elle s’appuie est écartée avant que vous ne la voyiez. Ce que l’offre demande et que votre profil n’a pas devient une question : si vous l’avez fait, dites où, avec vos propres mots.",
+          "L’IA peut malgré tout en dire plus que la réalité : « aidé » peut devenir « dirigé ». Lisez donc chaque modification et n’acceptez que ce qui est vrai. Pour l’adaptation, nous n’envoyons pas les champs du nom, des coordonnées, de la photo et des liens, mais ce que vous avez écrit dans d’autres textes est envoyé. Anthropic n’entraîne pas ses modèles sur ces données."
         ]
       },
       {
@@ -353,7 +382,12 @@
         {
           "label": "Une version pour une offre",
           "document": "Un fichier de plus au nom presque identique",
-          "cvkeeper": "Une copie du profil, regroupée par offre"
+          "cvkeeper": "Une copie adaptée du profil, regroupée par offre"
+        },
+        {
+          "label": "Quoi modifier pour une offre",
+          "document": "La comparer vous-même à votre CV",
+          "cvkeeper": "L’IA montre ce qu’on pourrait manquer et ce qui n’y est pas"
         },
         {
           "label": "La même correction dans toutes les versions",
@@ -384,6 +418,7 @@
           "title": "Un bon choix si vous",
           "items": [
             "postulez à des postes différents et avez besoin de plusieurs versions",
+            "voulez voir quoi modifier pour une offre et décider vous-même",
             "avez beaucoup de projets, y compris pour plusieurs clients au sein d’une même entreprise",
             "postulez dans plusieurs langues",
             "voulez un PDF soigné sans vous occuper de la mise en page"
@@ -392,6 +427,7 @@
         {
           "title": "Pas le meilleur choix si vous",
           "items": [
+            "voulez qu’on vous invente une expérience : l’IA ne travaille qu’avec ce que vous lui avez dit",
             "avez besoin d’un design unique : il y a cinq modèles et quatre polices, et vous ne pouvez pas ajouter les vôtres",
             "voulez faire traduire le texte : seuls les titres et les dates le sont",
             "avez besoin d’un fichier Word : cvkeeper produit des PDF"
@@ -404,6 +440,10 @@
       {
         "title": "Nous ne promettons que ce qui marche",
         "text": "Ce site décrit le produit tel qu’il est aujourd’hui. Les nouveautés apparaissent ici une fois que vous pouvez les utiliser."
+      },
+      {
+        "title": "L’IA propose, vous décidez",
+        "text": "Aucune modification n’entre dans votre profil tant que vous ne l’avez pas acceptée et enregistrée."
       },
       {
         "title": "L’aperçu est le résultat",
@@ -423,7 +463,11 @@
         },
         {
           "label": "Limites gratuites",
-          "value": "10 profils, 5 liens vers des CV, 20 PDF et 3 imports de PDF en 30 jours"
+          "value": "10 profils, 5 liens vers des CV ; en 30 jours, 20 PDF, 3 imports de PDF et l’adaptation à 3 offres"
+        },
+        {
+          "label": "IA",
+          "value": "Claude d’Anthropic : lit un PDF et propose des modifications pour une offre"
         },
         {
           "label": "Modèles",
@@ -455,14 +499,14 @@
     "business": {
       "title": "Comment cvkeeper gagne de l’argent",
       "paragraphs": [
-        "Aujourd’hui, cvkeeper est gratuit et rien n’est encore en vente. Des formules payantes sont prévues : Plus à 3,99 € par mois avec des limites plus élevées, et Plus avec IA à 11,99 € par mois, qui aidera aussi à adapter un CV à une offre. Les prix incluent la TVA.",
+        "Aujourd’hui, cvkeeper est gratuit et rien n’est encore en vente. Des formules payantes sont prévues : Plus à 3,99 € par mois avec des limites plus élevées, et Plus avec IA à 11,99 € par mois, qui ajoute l’adaptation à 100 offres en 30 jours. Les prix incluent la TVA.",
         "L’argent doit venir des personnes qui ont besoin de plus, et non de leurs données. Nous ne vendons pas les CV, nous ne les montrons pas aux recruteurs et nous n’affichons pas de publicité à côté."
       ]
     },
     "contact": {
       "title": "Qui est derrière cvkeeper",
       "paragraphs": [
-        "cvkeeper est créé et géré par {owner}. Le produit évolue par petites étapes, et ce qui est décrit ici fonctionne déjà, sauf là où il est écrit « prévu ».",
+        "cvkeeper est créé et géré par {owner}. Le produit évolue par petites étapes, et ce que l’on nous écrit en change l’ordre. Ce qui est décrit ici fonctionne déjà, sauf là où il est écrit « prévu ».",
         "Questions, idées, partenariat ou investissement : {email}."
       ]
     }
@@ -473,7 +517,7 @@
     "items": [
       {
         "question": "Est-ce gratuit ?",
-        "answer": "Oui. Aujourd’hui, toutes les fonctions sont gratuites, sans carte bancaire. Un compte peut avoir jusqu’à 10 profils et télécharger 20 PDF en 30 jours. Des formules payantes sont prévues, mais pas encore en vente : Plus à 3,99 € par mois (jusqu’à 50 profils, 30 imports de PDF par mois et 20 PDF par jour) et Plus avec IA à 11,99 € (en plus : adaptation à une offre, corrections et lettres de motivation), TVA incluse. Vous pouvez en demander une sur la page Compte ; rien n’est débité, et nous vous écrirons à l’ouverture de la formule."
+        "answer": "Oui. Aujourd’hui, toutes les fonctions sont gratuites, sans carte bancaire. Un compte peut avoir jusqu’à 10 profils et, en 30 jours, télécharger 20 PDF et adapter un CV à 3 offres. Des formules payantes sont prévues, mais pas encore en vente : Plus à 3,99 € par mois (jusqu’à 50 profils, 30 imports de PDF par mois et 20 PDF par jour) et Plus avec IA à 11,99 € (en plus : l’adaptation à 100 offres en 30 jours), TVA incluse. Vous pouvez en demander une sur la page Compte ; rien n’est débité, et nous vous écrirons à l’ouverture de la formule."
       },
       {
         "question": "Quelle est la différence entre un profil et un CV ?",
@@ -485,7 +529,11 @@
       },
       {
         "question": "Comment adapter un CV à une offre ?",
-        "answer": "Dupliquez le profil, modifiez la copie et imprimez-la. L’original reste tel quel. Si la même correction est nécessaire dans plusieurs profils, utilisez Rechercher et remplacer."
+        "answer": "Choisissez « Adapter à une offre » dans le menu d’un profil et collez le texte de l’offre. L’IA propose des modifications : acceptez celles qui sont vraies et enregistrez-les comme copie, l’original reste ainsi tel quel. Trois offres en 30 jours sont gratuites. Vous pouvez aussi dupliquer le profil et modifier la copie à la main. Si la même correction est nécessaire dans plusieurs profils, utilisez Rechercher et remplacer."
+      },
+      {
+        "question": "L’IA peut-elle inventer une expérience que je n’ai pas ?",
+        "answer": "Elle a pour consigne de ne pas le faire, et les modifications contenant un chiffre ou une technologie que votre profil ne confirme pas sont écartées avant que vous ne les voyiez. Ce qui vous manque est présenté comme une question, et non ajouté. Une formulation peut malgré tout en dire plus que la réalité : lisez chaque modification avant de l’accepter."
       },
       {
         "question": "Puis-je importer le CV que j’ai déjà ?",
