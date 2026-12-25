@@ -57,7 +57,10 @@
       "blockText": "Os links de currículos de {email} deixam de abrir e não é possível criar outros. Todo o resto funciona como antes.",
       "blockDone": "{email} não pode mais compartilhar currículos",
       "allowDone": "{email} pode compartilhar currículos de novo",
-      "sharingFailed": "Não foi possível alterar. Tente de novo."
+      "sharingFailed": "Não foi possível alterar. Tente de novo.",
+      "ownerOf": "Proprietário de {company}",
+      "accountOf": "Conta de {company}",
+      "companiesUnknown": "Não foi possível saber quais contas têm empresa. Recarregue a página antes de alterar planos."
     },
     "plans": {
       "title": "Plano da conta",
@@ -76,7 +79,10 @@
       "take": "Retirar",
       "given": "{email} tem o plano",
       "taken": "{email} voltou ao plano gratuito",
-      "failed": "Não foi possível alterar o plano. Tente novamente."
+      "failed": "Não foi possível alterar o plano. Tente novamente.",
+      "companyText": "A empresa {company} de {email} recebe o plano de graça a partir de agora, no lugar do atual. Nada é cobrado quando ele termina.",
+      "ofCompany": "Plano da empresa",
+      "wrongKind": "Este plano não serve para a conta: empresas e pessoas têm planos diferentes. Recarregue a página."
     },
     "invitations": {
       "title": "Links de convite",
@@ -102,7 +108,8 @@
       "stopText": "Ninguém mais poderá aceitá-lo. Quem já aceitou mantém o plano.",
       "stopFailed": "Não foi possível interromper o link. Tente novamente.",
       "empty": "Ainda não há links",
-      "loadFailed": "Não foi possível carregar os links"
+      "loadFailed": "Não foi possível carregar os links",
+      "companyText": "Só o proprietário de uma empresa pode aceitá-lo, para toda a empresa."
     },
     "planRequests": {
       "title": "Pedidos de plano",

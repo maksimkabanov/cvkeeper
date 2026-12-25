@@ -138,9 +138,17 @@
     "retry": "Try again",
     "limitReached": "An account can have up to {limit} profiles. Delete one you no longer need to add another.",
     "start": {
-      "blank": { "title": "Blank profile", "text": "Fill in the sections yourself." },
-      "json": { "title": "From JSON", "text": "Import a JSON Resume file." },
-      "pdf": { "text": "AI fills in a profile from your PDF." }
+      "blank": {
+        "title": "Blank profile",
+        "text": "Fill in the sections yourself."
+      },
+      "json": {
+        "title": "From JSON",
+        "text": "Import a JSON Resume file."
+      },
+      "pdf": {
+        "text": "AI fills in a profile from your PDF."
+      }
     },
     "pdf": {
       "import": "Recognize resume",
@@ -955,7 +963,14 @@
       "nothing": "You already have this plan or a better one",
       "nothingText": "It has no end, so there is nothing to add. The invitation stays unused.",
       "loadFailed": "Could not load the invitation",
-      "acceptFailed": "Could not accept the invitation. Please try again."
+      "acceptFailed": "Could not accept the invitation. Please try again.",
+      "forCompany": "This plan is for a company, and its owner accepts it.",
+      "companiesOnly": "This plan is for a company",
+      "companiesOnlyText": "Your account has no company. Create one on the Account page and open this link again. The invitation stays unused.",
+      "ownerOnly": "Only the owner can accept this invitation",
+      "ownerOnlyText": "The plan is for the whole company. Send this link to its owner.",
+      "individualsOnly": "This plan is not for companies",
+      "individualsOnlyText": "Your account belongs to a company, which has plans of its own. The invitation stays unused."
     },
     "FREE": {
       "name": "Free"
@@ -976,6 +991,24 @@
         "letter": "Cover letters",
         "actions": "100 AI actions a month, up to 20 a day: an action is one edited resume or one letter"
       }
+    },
+    "COMPANY_25": {
+      "name": "Company 25"
+    },
+    "COMPANY_100": {
+      "name": "Company 100"
+    },
+    "COMPANY_300": {
+      "name": "Company 300"
+    },
+    "companyFeatures": {
+      "employees": "Up to {count} employees",
+      "managers": "Managers besides the owner: {count}",
+      "profiles": "Profiles: {count}",
+      "links": "Open links to resumes: {count}",
+      "prints": "PDFs a month: {count}",
+      "parses": "Resumes recognized from PDF a month: {count}",
+      "aiActions": "AI actions a month: {count}"
     }
   },
   "feedback": {

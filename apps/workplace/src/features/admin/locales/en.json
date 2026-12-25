@@ -57,7 +57,10 @@
       "blockText": "The resume links of {email} stop opening, and new ones cannot be made. Everything else works as before.",
       "blockDone": "{email} can no longer share resumes",
       "allowDone": "{email} can share resumes again",
-      "sharingFailed": "Could not change this. Try again."
+      "sharingFailed": "Could not change this. Try again.",
+      "ownerOf": "Owner of {company}",
+      "accountOf": "Account of {company}",
+      "companiesUnknown": "Could not find out which accounts have a company. Reload the page before you change plans."
     },
     "plans": {
       "title": "Plan of the account",
@@ -76,7 +79,10 @@
       "take": "Take it away",
       "given": "{email} has the plan",
       "taken": "{email} is on Free again",
-      "failed": "Could not change the plan. Try again."
+      "failed": "Could not change the plan. Try again.",
+      "companyText": "The company {company} of {email} gets the plan for free from now on, in place of the one it has. Nothing is charged when it ends.",
+      "ofCompany": "Plan of the company",
+      "wrongKind": "This plan does not fit the account: companies and people have different ones. Reload the page."
     },
     "invitations": {
       "title": "Invitation links",
@@ -102,7 +108,8 @@
       "stopText": "Nobody can accept it any more. Who already did keeps the plan.",
       "stopFailed": "Could not stop the link. Try again.",
       "empty": "No links yet",
-      "loadFailed": "Could not load the links"
+      "loadFailed": "Could not load the links",
+      "companyText": "Only the owner of a company can accept it, for the whole company."
     },
     "planRequests": {
       "title": "Plan requests",

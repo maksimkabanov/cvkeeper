@@ -138,9 +138,17 @@
     "retry": "Réessayer",
     "limitReached": "Un compte peut avoir jusqu’à {limit} profils. Supprimez-en un dont vous n’avez plus besoin pour en ajouter un autre.",
     "start": {
-      "blank": { "title": "Profil vierge", "text": "Remplissez vous-même les sections." },
-      "json": { "title": "Depuis un JSON", "text": "Importez un fichier JSON Resume." },
-      "pdf": { "text": "L’IA remplit un profil à partir de votre PDF." }
+      "blank": {
+        "title": "Profil vierge",
+        "text": "Remplissez vous-même les sections."
+      },
+      "json": {
+        "title": "Depuis un JSON",
+        "text": "Importez un fichier JSON Resume."
+      },
+      "pdf": {
+        "text": "L’IA remplit un profil à partir de votre PDF."
+      }
     },
     "pdf": {
       "import": "Analyser un CV",
@@ -955,7 +963,14 @@
       "nothing": "Vous avez déjà cette formule ou une meilleure",
       "nothingText": "Elle n’a pas de fin, il n’y a donc rien à ajouter. L’invitation reste inutilisée.",
       "loadFailed": "Impossible de charger l’invitation",
-      "acceptFailed": "Impossible d’accepter l’invitation. Veuillez réessayer."
+      "acceptFailed": "Impossible d’accepter l’invitation. Veuillez réessayer.",
+      "forCompany": "Cette formule est destinée à une entreprise, et c’est son propriétaire qui l’accepte.",
+      "companiesOnly": "Cette formule est destinée à une entreprise",
+      "companiesOnlyText": "Votre compte n’a pas d’entreprise. Créez-en une sur la page Compte, puis rouvrez ce lien. L’invitation reste inutilisée.",
+      "ownerOnly": "Seul le propriétaire peut accepter cette invitation",
+      "ownerOnlyText": "La formule vaut pour toute l’entreprise. Envoyez ce lien à son propriétaire.",
+      "individualsOnly": "Cette formule n’est pas destinée aux entreprises",
+      "individualsOnlyText": "Votre compte appartient à une entreprise, qui a ses propres formules. L’invitation reste inutilisée."
     },
     "FREE": {
       "name": "Gratuit"
@@ -976,6 +991,24 @@
         "letter": "Lettres de motivation",
         "actions": "100 actions IA par mois, jusqu’à 20 par jour : une action est un CV modifié ou une lettre"
       }
+    },
+    "COMPANY_25": {
+      "name": "Entreprise 25"
+    },
+    "COMPANY_100": {
+      "name": "Entreprise 100"
+    },
+    "COMPANY_300": {
+      "name": "Entreprise 300"
+    },
+    "companyFeatures": {
+      "employees": "Jusqu’à {count} employés",
+      "managers": "Gestionnaires en plus du propriétaire : {count}",
+      "profiles": "Profils : {count}",
+      "links": "Liens ouverts vers des CV : {count}",
+      "prints": "PDF par mois : {count}",
+      "parses": "CV analysés depuis un PDF par mois : {count}",
+      "aiActions": "Actions IA par mois : {count}"
     }
   },
   "feedback": {
