@@ -20,6 +20,7 @@ import { openLinksOf } from "../features/resume-links/api";
 import { useResumeLinks } from "../features/resume-links/links-context";
 import { Suggestions } from "../features/tailoring/components/suggestions";
 import { VacancyForm, type Asked } from "../features/tailoring/components/vacancy-form";
+import { applyAnswers, hasOpenAnswer, type Answer, type Answers } from "../features/tailoring/model/answers";
 import {
   applyEdits,
   hasOpenDraft,
@@ -63,6 +64,7 @@ function ProfileTailor({ id }: { id: string }) {
   const [ready, setReady] = useState<{ jobId: string; tailoring: Tailoring }>();
   const [decisions, setDecisions] = useState<Decisions>({});
   const [drafts, setDrafts] = useState<Drafts>({});
+  const [answers, setAnswers] = useState<Answers>({});
   const [asked, setAsked] = useState(NOTHING_ASKED);
   /** The form is open over edits that are there. */
   const [askingAgain, setAskingAgain] = useState(false);
@@ -126,15 +128,20 @@ function ProfileTailor({ id }: { id: string }) {
 
   const tailoring = ready && ready.jobId === doneId ? ready.tailoring : undefined;
   const changed = profile !== undefined && tailoring !== undefined && profile.updatedAt !== tailoring.profileUpdatedAt;
-  const applied =
+  const edited =
     profile && tailoring
       ? applyEdits(profile.content as JsonResume, tailoring.edits, decisions, changed)
       : undefined;
-  const count = applied?.count ?? 0;
+  // Edits change texts and add keywords, so the entries of the answers stay in their places
+  const applied = edited && applyAnswers(edited.content, answers);
+  const count = (edited?.count ?? 0) + (applied?.count ?? 0);
   const typing =
-    profile && tailoring ? hasOpenDraft(profile.content as JsonResume, tailoring.edits, drafts, changed) : false;
+    profile && tailoring
+      ? hasOpenDraft(profile.content as JsonResume, tailoring.edits, drafts, changed) ||
+        (edited !== undefined && hasOpenAnswer(edited.content, answers))
+      : false;
 
-  useUnsavedChanges(!active && (Object.keys(decisions).length > 0 || typing || asked.vacancy.trim() !== ""));
+  useUnsavedChanges(!active && (count > 0 || Object.keys(decisions).length > 0 || typing || asked.vacancy.trim() !== ""));
 
   const problemText = ({ key, availableAt }: TailoringProblem) =>
     tr(`tailor.problems.${key}`, {
@@ -160,6 +167,7 @@ function ProfileTailor({ id }: { id: string }) {
       );
       setDecisions({});
       setDrafts({});
+      setAnswers({});
       setAskingAgain(false);
     } catch (error) {
       setProblem(tailoringProblemOf(error));
@@ -174,6 +182,7 @@ function ProfileTailor({ id }: { id: string }) {
     flushSync(() => {
       setDecisions({});
       setDrafts({});
+      setAnswers({});
       setAsked(NOTHING_ASKED);
     });
     navigate(`/profiles/${profileId}`);
@@ -276,6 +285,14 @@ function ProfileTailor({ id }: { id: string }) {
       return next;
     });
 
+  const answer = (requirementId: string, next?: Answer) =>
+    setAnswers((current) => {
+      const answered = { ...current };
+      if (next) answered[requirementId] = next;
+      else delete answered[requirementId];
+      return answered;
+    });
+
   const step = () => {
     if (loadError) {
       return (
@@ -327,6 +344,8 @@ function ProfileTailor({ id }: { id: string }) {
             onDecide={decide}
             drafts={drafts}
             onDraft={type}
+            answers={answers}
+            onAnswer={answer}
             disabled={busy !== undefined}
             action={
               <Button size="sm" variant="default" onClick={() => setAskingAgain(true)}>
@@ -334,11 +353,11 @@ function ProfileTailor({ id }: { id: string }) {
               </Button>
             }
           />
-          {tailoring.edits.length > 0 && (
+          {(tailoring.edits.length > 0 || Object.keys(answers).length > 0) && (
             <div className="sticky bottom-0 border-t border-border/60 bg-background py-3 pr-12">
               <Group justify="space-between" gap="sm">
                 <Text size="sm" c="dimmed" role="status">
-                  {typing ? tr("tailor.finishFirst") : tr("tailor.chosen", { count, total: tailoring.edits.length })}
+                  {typing ? tr("tailor.finishFirst") : tr("tailor.chosen", { count, total: tailoring.edits.length + (applied?.count ?? 0) })}
                 </Text>
                 {/* Narrow enough for one line on a phone */}
                 <Group gap="xs">

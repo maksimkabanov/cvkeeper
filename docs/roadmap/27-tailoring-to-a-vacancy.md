@@ -24,7 +24,7 @@ model is easier to keep from inventing experience.
 +----------------------------------+                     |  [ Accept ] [ Edit ] [ Reject ]       |
                                                          |---------------------------------------|
                                                          | Not in your profile: Kafka            |
-                                                         |  Worked with it? Add it yourself      |
+                                                         |  [ I have this ]                      |
                                                          |---------------------------------------|
                                                          | [ Save as a copy ] [ Change this one ]|
                                                          +---------------------------------------+
@@ -36,8 +36,9 @@ model is easier to keep from inventing experience.
   "add five years of Java" changes nothing, and the answer says so in `notes`.
 - Edits are grouped by section, with the changed words highlighted. Nothing is accepted beforehand. "Edit" opens the
   new text for changes by hand. On a phone the cards go one under another.
-- **A requirement the profile does not show becomes a question, never an edit.** It links to the section where the user
-  can add it.
+- **A requirement the profile does not show becomes a question, never an edit.** Under "I have this" the user says where and
+  what, and their own words go into the profile with the accepted edits. This asks no model and uses no limit, so it is for
+  everyone, on Free too.
 - **Saving makes a copy by default**, with the vacancy in `project`, so the original stays general (item 19 is
   postponed). The copy counts against the limit of profiles; at the limit only "Change this one" is offered.
 - After saving the editor opens, with printing one click away.
@@ -126,4 +127,7 @@ production, so nobody is led to the page there.
    (`deploy/README.md`, Reading resume files). The texts of the site (`home`, `faq`, `about`, the plans) name tailoring as
    something one can use only after that. The variable is removed later.
 3. The limit of AI actions opens the plans, as the limit of files does: `auth` needs a source of its own for it.
-4. Later, by what people do: reordering bullets and sections, a cover letter, a vacancy kept as a record.
+4. The model words the answers to what the profile lacks: one request for all of them, once for each tailoring, on every
+   plan and without using an AI action. It gets only the requirements, the answers and the entries they are about, and the user
+   accepts its texts.
+5. Later, by what people do: reordering bullets and sections, a cover letter, a vacancy kept as a record.
