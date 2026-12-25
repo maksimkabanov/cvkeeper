@@ -19,7 +19,7 @@ import { useResumeLinks } from "../../resume-links/links-context";
 import { useUnsavedChanges } from "../../unsaved/use-unsaved-changes";
 import { isActive } from "../../waiting/use-wait-notice";
 import { useCompany } from "../use-company";
-import { decide, isReady, type Choice, type Confirmed, type Decision, type Upload } from "./decisions";
+import { decide, isReady, withAdded, type Choice, type Confirmed, type Decision, type Upload } from "./decisions";
 import { canRetry, fileKind, type SendProblem } from "./sender";
 import { UploadRow } from "./upload-row";
 import { useUploads } from "./use-uploads";
@@ -85,6 +85,12 @@ export function Uploads() {
     setChoices((all) => ({ ...all, [id]: { ...all[id], ...change } }));
     setProblems((all) => ({ ...all, [id]: undefined }));
   }, []);
+
+  /** Whether the employee was deleted since; the list shows it then. */
+  const isGone = async (employeeId: string | null) => {
+    const now = await loadEmployees();
+    return now !== undefined && !now.items.some(({ id }) => id === employeeId);
+  };
 
   /** Makes the profile. "stop" when a limit would refuse the next ones too. */
   const confirm = async (upload: Upload, decision: Decision, before: Made[]): Promise<Made | "failed" | "stop"> => {
@@ -164,6 +170,8 @@ export function Uploads() {
         } else {
           notifications.show({ color: "yellow", message: tr("company.uploads.decided", { file: upload.fileName }) });
         }
+      } else if (statusOf(error) === 400 && "employeeId" in person && (await isGone(person.employeeId))) {
+        tell(tr("company.uploads.gone"));
       } else {
         tell(tr("profiles.errorGeneric"));
         // Without an answer it may have been done all the same
@@ -177,10 +185,12 @@ export function Uploads() {
   const confirmAll = async (uploads: Upload[]) => {
     setBusy(true);
     const done = [...made];
+    const added: Made[] = [];
     const replaced = new Set<string>();
     let count = 0;
     for (const upload of uploads) {
-      const decision = decide([upload], choices, people ?? [], done).get(upload.id) as Decision;
+      const shown = decisions.get(upload.id) as Decision;
+      const decision = withAdded(shown, upload, added);
       if (decision.replaces && replaced.has(decision.replaces.id)) {
         setProblems((all) => ({ ...all, [upload.id]: tr("company.uploads.changed") }));
         continue;
@@ -190,6 +200,7 @@ export function Uploads() {
       if (result === "failed") continue;
       if (decision.replaces) replaced.add(decision.replaces.id);
       done.unshift(result);
+      if ("newName" in shown.person) added.push(result);
       count += 1;
     }
     setBusy(false);
