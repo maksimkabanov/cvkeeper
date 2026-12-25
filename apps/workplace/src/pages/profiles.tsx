@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
   ActionIcon,
   Alert,
+  Anchor,
   Avatar,
   Button,
   Card,
@@ -36,6 +37,7 @@ import { ProfileDataService } from "@repo/api-client";
 import { PickFile } from "../components/pick-file";
 import { EmployeeSelect } from "../features/company/employee-select";
 import { namesakeOf } from "../features/company/employees";
+import { reviewPath } from "../features/company/revision-notice";
 import { useCompany } from "../features/company/use-company";
 import { useEmployeeFilter } from "../features/company/use-employee-filter";
 import { usePageTitle } from "../features/page-title/use-page-title";
@@ -174,6 +176,11 @@ function ProfileCard({
       </Text>
       <Group justify="space-between" gap="sm" mt="auto" pt="sm">
         <div className="min-w-0">
+          {edit?.onVisibility && profile.hasRevision && (
+            <Anchor component={Link} to={reviewPath(profile.id)} size="sm" fw={600} className="pointer-coarse:py-2">
+              {tr("company.revision.mark")}
+            </Anchor>
+          )}
           {edit && visible && (
             <Text size="xs" className="flex items-center gap-1">
               <Eye size={12} aria-hidden className="shrink-0" />
@@ -371,7 +378,12 @@ export function ProfilesPage() {
       const renamed = summaryOf(updated, employees?.items);
       list.update((items) =>
         items
-          .map((item) => (item.id === updated.id ? renamed : item))
+          .map((item) =>
+            item.id === updated.id
+              ? // What the employee proposes stays while the profile is theirs
+                { ...renamed, hasRevision: item.hasRevision && item.employee?.id === renamed.employee?.id }
+              : item,
+          )
           // Given to another employee, it leaves the list of this one
           .filter(({ employee }) => !filter.employeeId || employee?.id === filter.employeeId),
       );

@@ -17,6 +17,7 @@ import { useMatch } from "react-router-dom";
 import { useTranslation } from "@repo/i18n";
 import { APP_VERSION } from "../app-version";
 import { CompanyProvider } from "../features/company/company-provider";
+import { NotificationBell } from "../features/company/notification-bell";
 import { useCompany } from "../features/company/use-company";
 import { FeedbackButton } from "../features/feedback/feedback-button";
 import { homeAddress } from "../language";
@@ -137,7 +138,10 @@ function WorkplaceLayout({ children }: WorkplaceShellProps) {
             </span>
           </a>
           {/* Phones: these share the logo's row; signing out is on the account page. The admin link comes first, so nothing moves when it appears */}
-          <div className="ml-auto flex items-center gap-1 md:hidden">
+          <div className="ml-auto flex items-center gap-1">
+            <NotificationBell />
+          </div>
+          <div className="flex items-center gap-1 md:hidden">
             {isAdmin && (
               <Suspense fallback={null}>
                 <AdminLink iconOnly className="px-2" />
