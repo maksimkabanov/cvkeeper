@@ -8,6 +8,7 @@ import { CompaniesModule } from './companies/companies.module';
 import { HealthController } from './health/health.controller';
 import { NotificationsModule } from './notifications/notifications.module';
 import { OffersModule } from './offers/offers.module';
+import { PeopleModule } from './people/people.module';
 import { PrismaModule } from './prisma.module';
 import { PreferencesModule } from './preferences/preferences.module';
 import { PrintsModule } from './prints/prints.module';
@@ -27,6 +28,7 @@ import { UsersModule } from './users/users.module';
     UsersModule,
     ProfileDataModule,
     CompaniesModule,
+    PeopleModule,
     AnonymousResumesModule,
     ResumeLinksModule,
     OffersModule,

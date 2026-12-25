@@ -232,11 +232,23 @@ model ProfileData {
   offered       OfferPerson[]
   revision      ProfileRevision?
   notifications Notification[]
+  searched      SearchedProfile?
 
   /// Lists are paged newest first: `updatedAt desc, id desc` of one user.
   @@index([createdById, updatedAt(sort: Desc), id(sort: Desc)])
   @@index([organizationId, updatedAt(sort: Desc), id(sort: Desc)])
   @@index([employeeId])
+}
+
+/// The document of a profile of a company without its photo, for the search of
+/// people (src/people): with the photos it would read a hundred times more.
+/// A trigger of Postgres ("keepSearchedProfile" in the migrations) writes it
+/// with every change of `ProfileData.content`: never write it from the code.
+model SearchedProfile {
+  profileDataId String @id
+  content       Json   @db.JsonB
+
+  profileData ProfileData @relation(fields: [profileDataId], references: [id], onDelete: Cascade)
 }
 
 enum RevisionStatus {

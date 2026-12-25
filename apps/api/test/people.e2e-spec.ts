@@ -1,0 +1,305 @@
+import { generateKeyPairSync } from 'node:crypto';
+import type { NestExpressApplication } from '@nestjs/platform-express';
+import { Test } from '@nestjs/testing';
+import { sign } from 'jsonwebtoken';
+import request from 'supertest';
+import { AppModule } from '../src/app.module';
+import { configureApp } from '../src/configure-app';
+import type { Prisma } from '../src/generated/client';
+import type { PeopleFoundDto } from '../src/people/people.dto';
+import { PrismaService } from '../src/prisma.service';
+
+const SEARCH = '/api/company/people/search';
+const PHOTO = 'data:image/png;base64,iVBORw0KGgo=';
+
+/** Against a real Postgres, which finds the people. */
+describe('search of people (e2e)', () => {
+  const keys = generateKeyPairSync('rsa', {
+    modulusLength: 2048,
+    publicKeyEncoding: { type: 'spki', format: 'pem' },
+    privateKeyEncoding: { type: 'pkcs8', format: 'pem' },
+  });
+  const run = `e2e-people-${process.pid}-${Date.now()}`;
+  let accounts = 0;
+  let app: NestExpressApplication;
+  let prisma: PrismaService;
+
+  /** An account of the company, or of nobody. */
+  const newAccount = async (
+    organizationId?: string,
+    role?: 'OWNER' | 'MANAGER',
+  ) => {
+    const userId = `${run}-${++accounts}`;
+    await prisma.user.create({ data: { id: userId, organizationId } });
+    if (organizationId && role) {
+      await prisma.organizationManager.create({
+        data: { userId, organizationId, role },
+      });
+    }
+    const token = sign({ sub: userId, email: 'a@b.co' }, keys.privateKey, {
+      algorithm: 'RS256',
+      expiresIn: '5m',
+    });
+    const send = (method: 'post' | 'patch', path: string, body: object) =>
+      request(app.getHttpServer())
+        [method](path)
+        .set('Authorization', `Bearer ${token}`)
+        .send(body);
+    return { userId, send };
+  };
+
+  const newCompany = async () => {
+    const { id: organizationId } = await prisma.organization.create({
+      data: { name: run, limitsId: run },
+    });
+    const owner = await newAccount(organizationId, 'OWNER');
+    const search = async (asked: object) =>
+      (await owner.send('post', SEARCH, asked).expect(200))
+        .body as PeopleFoundDto;
+    return {
+      ...owner,
+      organizationId,
+      search,
+      /** The names of those found, in their order. */
+      names: async (asked: object) =>
+        (await search(asked)).items.map(
+          ({ employee, profiles }) => employee?.fullName ?? profiles[0].title,
+        ),
+      add: async (fullName: string, ...contents: Prisma.InputJsonObject[]) => {
+        const { id: employeeId } = await prisma.employee.create({
+          data: { fullName, organizationId },
+        });
+        for (const content of contents) {
+          await prisma.profileData.create({
+            data: {
+              title: 'Resume',
+              content,
+              createdById: owner.userId,
+              organizationId,
+              employeeId,
+            },
+          });
+        }
+      },
+    };
+  };
+
+  beforeAll(async () => {
+    process.env.JWT_PUBLIC_KEY = keys.publicKey;
+    process.env.COMPANIES_ENABLED = 'true';
+    const moduleRef = await Test.createTestingModule({
+      imports: [AppModule],
+    }).compile();
+    app = configureApp(
+      moduleRef.createNestApplication<NestExpressApplication>(),
+    );
+    await app.init();
+    prisma = app.get(PrismaService);
+  });
+
+  afterAll(async () => {
+    delete process.env.COMPANIES_ENABLED;
+    const startsWith = run;
+    await prisma.profileData.deleteMany({
+      where: { createdById: { startsWith } },
+    });
+    await prisma.organization.deleteMany({ where: { name: run } });
+    await prisma.user.deleteMany({ where: { id: { startsWith } } });
+    await app.close();
+  });
+
+  const job = (keywords: string[], startDate?: string, endDate?: string) => ({
+    name: 'Bank',
+    position: 'Developer',
+    keywords,
+    ...(startDate && { startDate }),
+    ...(endDate && { endDate }),
+  });
+
+  it('counts the years from the jobs and projects that name a skill', async () => {
+    const company = await newCompany();
+    await company.add('Long', {
+      basics: { image: PHOTO, label: 'Backend developer' },
+      work: [
+        job(['Golang', 'Redis'], '2018-01', '2020-12'),
+        job(['Java'], '2010-01', '2017-12'),
+      ],
+      projects: [
+        {
+          name: 'Payments',
+          keywords: ['Go 1.22'],
+          startDate: '2020-07',
+          endDate: '2021-12',
+        },
+      ],
+    });
+    await company.add('Short', {
+      work: [job(['Go'], '2020-01', '2020-12')],
+    });
+    await company.add('Undated', { work: [job(['Go'])] });
+    await company.add('Listed', { skills: [{ name: 'Go' }] });
+    await company.add('Other', { work: [job(['MongoDB'], '2018-01')] });
+
+    const asked = { skills: [{ name: 'Go' }] };
+    const { items, total } = await company.search(asked);
+    expect(total).toBe(4);
+    expect(items[0]).toMatchObject({
+      employee: { fullName: 'Long' },
+      profiles: [
+        {
+          label: 'Backend developer',
+          skills: [
+            {
+              name: 'Go',
+              months: 48,
+              entries: [
+                { section: 'work', name: 'Bank', startDate: '2018-01' },
+                { section: 'projects', name: 'Payments', position: null },
+              ],
+            },
+          ],
+        },
+      ],
+    });
+    expect(await company.names(asked)).toEqual([
+      'Long',
+      'Short',
+      'Listed',
+      'Undated',
+    ]);
+    expect(await company.names({ skills: [{ name: 'Go', years: 1 }] })).toEqual(
+      ['Long', 'Short'],
+    );
+    expect(await company.names({ skills: [{ name: 'Go', years: 2 }] })).toEqual(
+      ['Long'],
+    );
+    expect(
+      await company.names({ skills: [{ name: 'Go' }, { name: 'redis' }] }),
+    ).toEqual(['Long']);
+  });
+
+  it('finds by a job title, a language and any text', async () => {
+    const company = await newCompany();
+    await company.add('Ada', {
+      basics: { label: 'Senior Backend Developer', summary: 'Line\nПлатежи' },
+      languages: [{ language: 'Inglés', fluency: 'C1' }],
+      interests: [{ name: 'Say "hi"', keywords: ['Go'] }],
+    });
+    await company.add('Bob', {
+      basics: { label: 'Designer', url: 'https://example.com/work' },
+      work: [{ position: 'Backend lead' }, { position: 'Developer' }],
+      languages: [
+        { language: 'English', fluency: 'A2' },
+        { language: 'German', fluency: 'Native' },
+      ],
+    });
+    await company.add('Cy', {});
+
+    const found: [object, string[]][] = [
+      // All words of one title
+      [{ title: 'developer backend' }, ['Ada']],
+      [{ title: 'back' }, ['Ada', 'Bob']],
+      [{ title: 'end' }, []],
+      [{ language: { name: 'English' } }, ['Ada', 'Bob']],
+      [{ language: { name: 'английский', level: 'B2' } }, ['Ada']],
+      [{ language: { name: 'German', level: 'C2' } }, ['Bob']],
+      [{ text: 'платеж' }, ['Ada']],
+      [{ text: 'senior ПЛАТЕЖИ' }, ['Ada']],
+      [{ text: '"hi"' }, ['Ada']],
+      // A part of a word, and names of fields
+      [{ text: 'ackend' }, []],
+      [{ text: 'summary' }, []],
+      [{ text: 'label' }, []],
+      [{ text: '.*' }, []],
+      [{ text: '%' }, []],
+      // Interests are no skills
+      [{ skills: [{ name: 'Go' }] }, []],
+      [{ title: 'backend', language: { name: 'German' } }, ['Bob']],
+    ];
+    for (const [asked, names] of found) {
+      expect([asked, (await company.names(asked)).sort()]).toEqual([
+        asked,
+        names,
+      ]);
+    }
+  });
+
+  it('shows a person once, with the profiles that fit', async () => {
+    const company = await newCompany();
+    await company.add(
+      'Ada',
+      { work: [job(['Go'], '2024-01', '2024-06')] },
+      { work: [job(['Go'], '2020-01', '2024-06')] },
+      { work: [job(['Java'], '2020-01', '2024-06')] },
+    );
+    const { items, total } = await company.search({ skills: [{ name: 'go' }] });
+    expect(total).toBe(1);
+    expect(items[0].profiles.map(({ skills }) => skills[0].months)).toEqual([
+      54, 6,
+    ]);
+  });
+
+  it('knows a profile as it was last changed, also one brought into the company', async () => {
+    const person = await newAccount();
+    const { body } = await person
+      .send('post', '/api/profile-data', {
+        title: 'Mine',
+        content: { skills: [{ name: 'Rust' }] },
+      })
+      .expect(201);
+    const { id, updatedAt } = body as { id: string; updatedAt: string };
+    await person
+      .send('post', '/api/company', { name: run, accepted: true })
+      .expect(201);
+    const search = async (name: string) =>
+      (
+        (await person.send('post', SEARCH, { skills: [{ name }] }).expect(200))
+          .body as PeopleFoundDto
+      ).items.map(({ employee, profiles }) => [employee, profiles[0].id]);
+    expect(await search('Rust')).toEqual([[null, id]]);
+
+    const { body: latest } = await person
+      .send('patch', `/api/profile-data/${id}`, { title: 'Ours', updatedAt })
+      .expect(200);
+    await person
+      .send('patch', `/api/profile-data/${id}`, {
+        content: { skills: [{ name: 'Zig' }] },
+        updatedAt: (latest as { updatedAt: string }).updatedAt,
+      })
+      .expect(200);
+    expect(await search('Rust')).toEqual([]);
+    expect(await search('Zig')).toEqual([[null, id]]);
+  });
+
+  it('is for managers only, and only about their company', async () => {
+    const company = await newCompany();
+    await company.add('Ada', { skills: [{ name: 'Go' }] });
+    const asked = { skills: [{ name: 'Go' }] };
+
+    expect(await (await newCompany()).names(asked)).toEqual([]);
+    for (const stranger of [
+      await newAccount(),
+      await newAccount(company.organizationId),
+    ]) {
+      await stranger.send('post', SEARCH, asked).expect(403);
+    }
+    const manager = await newAccount(company.organizationId, 'MANAGER');
+    const { body } = await manager.send('post', SEARCH, asked).expect(200);
+    expect((body as PeopleFoundDto).total).toBe(1);
+
+    process.env.COMPANIES_ENABLED = 'false';
+    await company.send('post', SEARCH, asked).expect(404);
+    process.env.COMPANIES_ENABLED = 'true';
+  });
+
+  it.each([
+    ['nothing', {}],
+    ['blank texts', { title: ' ', text: '', skills: [] }],
+    ['a skill of signs only', { skills: [{ name: '--' }] }],
+    ['a language without a name', { language: { level: 'B2' } }],
+    ['an unknown level', { language: { name: 'English', level: 'D1' } }],
+  ])('refuses %s', async (_, asked) => {
+    const company = await newCompany();
+    await company.send('post', SEARCH, asked).expect(400);
+  });
+});

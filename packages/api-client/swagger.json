@@ -3337,6 +3337,284 @@
         ]
       }
     },
+    "/api/company/people/search": {
+      "post": {
+        "description": "At least one thing must be asked for. Usual spellings of a technology and its versions count as one.",
+        "operationId": "PeopleController_search",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "skills": {
+                    "maxItems": 10,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "example": "Go",
+                          "maxLength": 100
+                        },
+                        "years": {
+                          "type": "number",
+                          "minimum": 1,
+                          "maximum": 50,
+                          "description": "At least so many years in jobs and projects that name it"
+                        }
+                      },
+                      "required": [
+                        "name"
+                      ]
+                    }
+                  },
+                  "title": {
+                    "type": "string",
+                    "maxLength": 200,
+                    "description": "Words of one job title, now or before, in any order"
+                  },
+                  "language": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "example": "English",
+                        "maxLength": 100,
+                        "description": "The name of the language in any language of resumes"
+                      },
+                      "level": {
+                        "type": "string",
+                        "enum": [
+                          "A1",
+                          "A2",
+                          "B1",
+                          "B2",
+                          "C1",
+                          "C2",
+                          "NATIVE"
+                        ],
+                        "description": "At least this level; a resume whose words name no level is left out"
+                      }
+                    },
+                    "required": [
+                      "name"
+                    ]
+                  },
+                  "text": {
+                    "type": "string",
+                    "maxLength": 200,
+                    "description": "Words that stand anywhere in the resume"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "maxItems": 50,
+                      "description": "Those with the most time in the technologies asked for first, then those with the latest profiles",
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "employee": {
+                            "nullable": true,
+                            "description": "Null for a profile nobody is chosen for",
+                            "type": "object",
+                            "allOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string"
+                                  },
+                                  "fullName": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "fullName"
+                                ]
+                              }
+                            ]
+                          },
+                          "profiles": {
+                            "description": "Their profiles that fit, the most fitting first",
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string"
+                                },
+                                "title": {
+                                  "type": "string"
+                                },
+                                "project": {
+                                  "type": "string"
+                                },
+                                "name": {
+                                  "type": "string",
+                                  "nullable": true,
+                                  "description": "basics.name"
+                                },
+                                "label": {
+                                  "type": "string",
+                                  "nullable": true,
+                                  "description": "basics.label"
+                                },
+                                "updatedAt": {
+                                  "type": "string",
+                                  "format": "date-time"
+                                },
+                                "skills": {
+                                  "description": "In the order they were asked for",
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "name": {
+                                        "type": "string",
+                                        "description": "As it was asked for"
+                                      },
+                                      "months": {
+                                        "type": "number",
+                                        "description": "Months in the entries, overlapping ones counted once; 0 when only the section of skills names it"
+                                      },
+                                      "entries": {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "object",
+                                          "properties": {
+                                            "section": {
+                                              "type": "string",
+                                              "enum": [
+                                                "work",
+                                                "projects"
+                                              ]
+                                            },
+                                            "name": {
+                                              "type": "string",
+                                              "nullable": true
+                                            },
+                                            "position": {
+                                              "type": "string",
+                                              "nullable": true,
+                                              "description": "Of a job"
+                                            },
+                                            "startDate": {
+                                              "type": "string",
+                                              "nullable": true,
+                                              "description": "Without it the entry does not count"
+                                            },
+                                            "endDate": {
+                                              "type": "string",
+                                              "nullable": true
+                                            }
+                                          },
+                                          "required": [
+                                            "section",
+                                            "name",
+                                            "position",
+                                            "startDate",
+                                            "endDate"
+                                          ]
+                                        }
+                                      }
+                                    },
+                                    "required": [
+                                      "name",
+                                      "months",
+                                      "entries"
+                                    ]
+                                  }
+                                },
+                                "language": {
+                                  "nullable": true,
+                                  "type": "object",
+                                  "allOf": [
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "language": {
+                                          "type": "string"
+                                        },
+                                        "fluency": {
+                                          "type": "string",
+                                          "nullable": true
+                                        }
+                                      },
+                                      "required": [
+                                        "language",
+                                        "fluency"
+                                      ]
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "title",
+                                "project",
+                                "name",
+                                "label",
+                                "updatedAt",
+                                "skills",
+                                "language"
+                              ]
+                            }
+                          }
+                        },
+                        "required": [
+                          "employee",
+                          "profiles"
+                        ]
+                      }
+                    },
+                    "total": {
+                      "type": "number",
+                      "description": "How many people fit in all"
+                    }
+                  },
+                  "required": [
+                    "items",
+                    "total"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Nothing is asked for"
+          },
+          "403": {
+            "description": "The user manages no company"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Find people of the company by what their profiles say",
+        "tags": [
+          "people"
+        ]
+      }
+    },
     "/api/company/brand": {
       "get": {
         "operationId": "AnonymousResumesController_brand",

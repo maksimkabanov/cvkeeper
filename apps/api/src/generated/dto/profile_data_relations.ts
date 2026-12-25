@@ -6,6 +6,7 @@ import { Job } from './job';
 import { OfferPerson } from './offer_person';
 import { ProfileRevision } from './profile_revision';
 import { Notification } from './notification';
+import { SearchedProfile } from './searched_profile';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class ProfileDataRelations {
@@ -32,4 +33,7 @@ export class ProfileDataRelations {
 
   @ApiProperty({ isArray: true, type: () => Notification })
   notifications: Notification[];
+
+  @ApiPropertyOptional({ type: () => SearchedProfile })
+  searched?: SearchedProfile;
 }
