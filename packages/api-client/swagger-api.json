@@ -2777,6 +2777,238 @@
         ]
       }
     },
+    "/api/company/uploads": {
+      "get": {
+        "operationId": "UploadsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UploadListDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The user manages no company"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The uploaded resume files that wait for a decision",
+        "tags": [
+          "Resume uploads"
+        ]
+      },
+      "post": {
+        "description": "Many files are many requests, so none stops the others.",
+        "operationId": "UploadsController_add",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/ResumeFileDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted: it is in the list now"
+          },
+          "400": {
+            "description": "Not one file in `file`"
+          },
+          "403": {
+            "description": "The user manages no company, or a limit of it is reached",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LimitReachedDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The files in the list take all the room (`UPLOADS_FULL`)"
+          },
+          "413": {
+            "description": "The file is too large"
+          },
+          "422": {
+            "description": "Neither a PDF nor a JSON document",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResumeFileProblemDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Switched off, no room, or the files of the day are read (`SERVICE_LIMIT_REACHED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceLimitReachedDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Upload one of the resume files, a PDF or a JSON Resume document",
+        "tags": [
+          "Resume uploads"
+        ]
+      }
+    },
+    "/api/company/uploads/{id}": {
+      "get": {
+        "operationId": "UploadsController_draft",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportedResumeDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No file with this id is read"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "What was read from a file",
+        "tags": [
+          "Resume uploads"
+        ]
+      },
+      "delete": {
+        "operationId": "UploadsController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "404": {
+            "description": "No file with this id"
+          },
+          "409": {
+            "description": "It is being read (`BEING_READ`)"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Leave a file out, with what was read from it",
+        "tags": [
+          "Resume uploads"
+        ]
+      }
+    },
+    "/api/company/uploads/{id}/profile": {
+      "post": {
+        "operationId": "UploadsController_confirm",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmUploadDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfirmedUploadDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "A limit of the company is reached",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LimitReachedDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No file with this id is read, or somebody has decided on it"
+          },
+          "409": {
+            "description": "The profile to replace has changed (`VERSION_CHANGED`)"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Make a profile of an employee from a file that is read",
+        "tags": [
+          "Resume uploads"
+        ]
+      }
+    },
     "/api/tailorings": {
       "get": {
         "operationId": "TailoringController_status",
@@ -6478,6 +6710,210 @@
         "required": [
           "fileName",
           "content"
+        ]
+      },
+      "UploadDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "QUEUED",
+              "RUNNING",
+              "DONE",
+              "FAILED"
+            ]
+          },
+          "fileName": {
+            "type": "string",
+            "description": "Name of the uploaded file"
+          },
+          "problem": {
+            "type": "string",
+            "enum": [
+              "NOT_A_PDF",
+              "UNREADABLE",
+              "TOO_LONG",
+              "NOT_A_RESUME",
+              "FAILED"
+            ],
+            "description": "Why the reading failed; FAILED when the file is not to blame"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "keptUntil": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When what was read from the file is deleted"
+          },
+          "name": {
+            "type": "string",
+            "description": "The name in the resume, once it is read; may be missing"
+          },
+          "email": {
+            "type": "string",
+            "description": "The email in the resume"
+          },
+          "label": {
+            "type": "string",
+            "description": "The job title in the resume"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "fileName",
+          "createdAt"
+        ]
+      },
+      "UploadListDto": {
+        "type": "object",
+        "properties": {
+          "readsPdf": {
+            "type": "boolean",
+            "description": "False when reading PDFs is switched off; JSON files still go"
+          },
+          "maxPdfBytes": {
+            "type": "number",
+            "description": "Largest PDF in bytes"
+          },
+          "maxJsonBytes": {
+            "type": "number",
+            "description": "Largest JSON file in bytes"
+          },
+          "maxFiles": {
+            "type": "number",
+            "description": "How many files may wait here at a time"
+          },
+          "limit": {
+            "type": "number",
+            "description": "PDFs the company may read in a period"
+          },
+          "remaining": {
+            "type": "number",
+            "description": "PDFs the company may still read now"
+          },
+          "refusal": {
+            "description": "The limit that would refuse a PDF now, if one would",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LimitReachedDto"
+              }
+            ]
+          },
+          "secondsLeft": {
+            "type": "number",
+            "description": "About how long until all the files are read, until they are"
+          },
+          "items": {
+            "description": "Of all managers of the company together, oldest first",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UploadDto"
+            }
+          }
+        },
+        "required": [
+          "readsPdf",
+          "maxPdfBytes",
+          "maxJsonBytes",
+          "maxFiles",
+          "limit",
+          "remaining",
+          "items"
+        ]
+      },
+      "ReplacedProfileDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "A profile of the employee"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "updatedAt"
+        ]
+      },
+      "ConfirmUploadDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "Title of the profile data",
+            "example": "Software Engineer Resume Data",
+            "maxLength": 200
+          },
+          "content": {
+            "description": "A JSON Resume document (https://jsonresume.org/schema). Fields outside the specification are rejected.",
+            "example": {
+              "basics": {
+                "name": "John Doe"
+              }
+            },
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/JsonResumeDto"
+              }
+            ]
+          },
+          "visibility": {
+            "description": "Whether the employee whose resume it is reads it in their account; INTERNAL when not given",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProfileVisibility"
+              }
+            ]
+          },
+          "employeeId": {
+            "type": "string",
+            "description": "The employee whose resume it is"
+          },
+          "newEmployee": {
+            "description": "An employee to add together with the profile",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CreateEmployeeDto"
+              }
+            ]
+          },
+          "replaces": {
+            "description": "A profile of `employeeId` that gets the document instead of a new one. Its title and visibility stay",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReplacedProfileDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "title",
+          "content"
+        ]
+      },
+      "ConfirmedUploadDto": {
+        "type": "object",
+        "properties": {
+          "profileId": {
+            "type": "string"
+          },
+          "employeeId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "profileId",
+          "employeeId"
         ]
       },
       "TailoringJobDto": {
