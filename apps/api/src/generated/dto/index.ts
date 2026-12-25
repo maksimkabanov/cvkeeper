@@ -10,6 +10,8 @@ import { AccountPlansRelations as _AccountPlansRelations } from './account_plans
 import { SiteCountRelations as _SiteCountRelations } from './site_count_relations';
 import { ProfileDataRelations as _ProfileDataRelations } from './profile_data_relations';
 import { ResumeLinkRelations as _ResumeLinkRelations } from './resume_link_relations';
+import { OfferRelations as _OfferRelations } from './offer_relations';
+import { OfferPersonRelations as _OfferPersonRelations } from './offer_person_relations';
 import { PageTicketRelations as _PageTicketRelations } from './page_ticket_relations';
 import { JobRelations as _JobRelations } from './job_relations';
 import { User as _User } from './user';
@@ -24,6 +26,8 @@ import { AccountPlans as _AccountPlans } from './account_plans';
 import { SiteCount as _SiteCount } from './site_count';
 import { ProfileData as _ProfileData } from './profile_data';
 import { ResumeLink as _ResumeLink } from './resume_link';
+import { Offer as _Offer } from './offer';
+import { OfferPerson as _OfferPerson } from './offer_person';
 import { PageTicket as _PageTicket } from './page_ticket';
 import { Job as _Job } from './job';
 
@@ -40,6 +44,8 @@ export namespace PrismaModel {
   export class SiteCountRelations extends _SiteCountRelations {}
   export class ProfileDataRelations extends _ProfileDataRelations {}
   export class ResumeLinkRelations extends _ResumeLinkRelations {}
+  export class OfferRelations extends _OfferRelations {}
+  export class OfferPersonRelations extends _OfferPersonRelations {}
   export class PageTicketRelations extends _PageTicketRelations {}
   export class JobRelations extends _JobRelations {}
   export class User extends _User {}
@@ -54,6 +60,8 @@ export namespace PrismaModel {
   export class SiteCount extends _SiteCount {}
   export class ProfileData extends _ProfileData {}
   export class ResumeLink extends _ResumeLink {}
+  export class Offer extends _Offer {}
+  export class OfferPerson extends _OfferPerson {}
   export class PageTicket extends _PageTicket {}
   export class Job extends _Job {}
 
@@ -70,6 +78,8 @@ export namespace PrismaModel {
     SiteCountRelations,
     ProfileDataRelations,
     ResumeLinkRelations,
+    OfferRelations,
+    OfferPersonRelations,
     PageTicketRelations,
     JobRelations,
     User,
@@ -84,6 +94,8 @@ export namespace PrismaModel {
     SiteCount,
     ProfileData,
     ResumeLink,
+    Offer,
+    OfferPerson,
     PageTicket,
     Job,
   ];

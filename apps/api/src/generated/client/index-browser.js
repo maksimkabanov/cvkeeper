@@ -224,6 +224,43 @@ exports.Prisma.ResumeLinkScalarFieldEnum = {
   updatedAt: 'updatedAt'
 };
 
+exports.Prisma.OfferScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  code: 'code',
+  title: 'title',
+  clientName: 'clientName',
+  intro: 'intro',
+  contactName: 'contactName',
+  contactEmail: 'contactEmail',
+  showRates: 'showRates',
+  access: 'access',
+  status: 'status',
+  expiresAt: 'expiresAt',
+  templateId: 'templateId',
+  settings: 'settings',
+  createdById: 'createdById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.OfferPersonScalarFieldEnum = {
+  id: 'id',
+  offerId: 'offerId',
+  profileDataId: 'profileDataId',
+  position: 'position',
+  role: 'role',
+  summary: 'summary',
+  availableFrom: 'availableFrom',
+  allocation: 'allocation',
+  rate: 'rate',
+  anonymous: 'anonymous',
+  alias: 'alias',
+  content: 'content',
+  contentAt: 'contentAt',
+  version: 'version'
+};
+
 exports.Prisma.PageTicketScalarFieldEnum = {
   id: 'id',
   linkId: 'linkId',
@@ -302,6 +339,12 @@ exports.LinkAccess = exports.$Enums.LinkAccess = {
   SIGNED_IN: 'SIGNED_IN'
 };
 
+exports.OfferStatus = exports.$Enums.OfferStatus = {
+  DRAFT: 'DRAFT',
+  OPEN: 'OPEN',
+  CLOSED: 'CLOSED'
+};
+
 exports.JobType = exports.$Enums.JobType = {
   PARSE: 'PARSE',
   PRINT: 'PRINT',
@@ -329,6 +372,8 @@ exports.Prisma.ModelName = {
   SiteCount: 'SiteCount',
   ProfileData: 'ProfileData',
   ResumeLink: 'ResumeLink',
+  Offer: 'Offer',
+  OfferPerson: 'OfferPerson',
   PageTicket: 'PageTicket',
   Job: 'Job'
 };

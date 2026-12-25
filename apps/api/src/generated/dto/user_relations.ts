@@ -5,6 +5,7 @@ import { ProfileData } from './profile_data';
 import { Job } from './job';
 import { UserPreferences } from './user_preferences';
 import { ResumeLink } from './resume_link';
+import { Offer } from './offer';
 import { ApiPropertyOptional, ApiProperty } from '@nestjs/swagger';
 
 export class UserRelations {
@@ -28,4 +29,7 @@ export class UserRelations {
 
   @ApiProperty({ isArray: true, type: () => ResumeLink })
   resumeLinks: ResumeLink[];
+
+  @ApiProperty({ isArray: true, type: () => Offer })
+  offers: Offer[];
 }
