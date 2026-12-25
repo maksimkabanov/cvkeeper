@@ -49,8 +49,7 @@ stays switched off in production until it is ready
 | Order | Item | What of it |
 | ----- | ---- | ---------- |
 | 1 | [6. Employees and company accounts](roadmap/06-employees-and-company-accounts.md) | The access policy first, changing nothing for individuals; then the company, employees, invitations and managers |
-| 2 | [34. Search by skills](roadmap/34-search-by-skills.md) | People for a project |
-| 3 | [11. Batch upload](roadmap/11-batch-upload.md) | The first resumes of a company; PDF and JSON |
+| 2 | [11. Batch upload](roadmap/11-batch-upload.md) | The first resumes of a company; PDF and JSON |
 
 [Tailoring to a vacancy](roadmap/27-tailoring-to-a-vacancy.md) works for profiles of companies from item 6 on. After the first
 version: the Tasks screen (item 4), [5. Printing through the queue](roadmap/05-printing-through-the-queue.md) in batches, and
@@ -119,8 +118,10 @@ Not planned yet; each needs its own decision before it gets a number.
   for, a password, letting search engines in, an address of one's own.
 - **Companies:** reminders to update an old profile, one template with its settings for all resumes of a company.
 - **Offers to clients** (`apps/api/AGENTS.md`): an answer of the client on the page (interested, wants an interview, no), a
-  notice that an offer was opened, a set of people suggested from the text of the request (items 27 and 34), one PDF
-  instead of a ZIP, the plans of companies in the window where the limit of offers is reached.
+  notice that an offer was opened, a set of people suggested from the text of the request (item 27 and the search of people), one
+  PDF instead of a ZIP, the plans of companies in the window where the limit of offers is reached.
+- **Search of people** (`apps/api/AGENTS.md`): who is free and from when, which nothing stores for an employee today, so ask
+  companies first how they keep it; people for a vacancy by its meaning (see [Vector database](roadmap/vector-database.md)).
 - **Verified company domain:** a company proves it owns a domain (for example with a DNS record) and may then claim
   emails of that domain already used by other accounts. To decide: what happens to the personal data in such an account,
   and how its holder is warned.
