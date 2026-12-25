@@ -1,3 +1,4 @@
+import { ForbiddenException } from '@nestjs/common';
 import type { ManagerRole, Prisma } from '../generated/client';
 
 /** The company of an account; without a `role` it may not manage it. */
@@ -43,3 +44,25 @@ export const lockCompany = (
   organizationId: string,
 ) =>
   tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`company:${organizationId}`}, 0))`;
+
+/** The company the user manages; 403 for anybody else. */
+export async function managedBy(
+  db: Pick<Prisma.TransactionClient, 'user'>,
+  userId: string,
+): Promise<string> {
+  const membership = await membershipOf(db, userId);
+  if (!membership?.role) {
+    throw new ForbiddenException('Only managers of a company may do this');
+  }
+  return membership.organizationId;
+}
+
+/** `managedBy`, true until the transaction ends. */
+export async function lockManaged(
+  tx: Prisma.TransactionClient,
+  userId: string,
+): Promise<string> {
+  await lockCompany(tx, await managedBy(tx, userId));
+  // The company may have been deleted during the wait
+  return managedBy(tx, userId);
+}
