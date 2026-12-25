@@ -95,7 +95,7 @@ function Field({
 }
 
 /** What the user accepts by signing up, with links to the site's pages. */
-function LegalNotice() {
+export function LegalNotice() {
   const { t, locale } = useTranslation();
   const links: Record<string, [path: string, label: string]> = {
     "{terms}": ["terms", t("authCard.termsLink")],

@@ -3,14 +3,15 @@ import { ApiError } from "@repo/api-client";
 /**
  * A limit of `auth` that refused a request, and when it allows one again:
  * `mail` the emails of the whole service for a day, `emailCodes` the codes of
- * the account for a day, `emailChanges` the email changes in 30 days.
+ * the account for a day, `emailChanges` the email changes in 30 days,
+ * `invitations` those of a company, or to one address, for a day.
  */
 export type LimitRefusal = {
-  kind: "mail" | "emailCodes" | "emailChanges";
+  kind: "mail" | "emailCodes" | "emailChanges" | "invitations";
   availableAt: Date;
 };
 
-const METRICS = ["emailCodes", "emailChanges"] as const;
+const METRICS = ["emailCodes", "emailChanges", "invitations"] as const;
 
 /** The limit an `auth` call was refused for, if it was. */
 export function limitRefusalOf(error: unknown): LimitRefusal | undefined {

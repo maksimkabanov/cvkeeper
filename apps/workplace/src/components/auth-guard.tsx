@@ -47,6 +47,7 @@ import {
   within,
 } from "../features/preferences/preferences";
 import { loadPage } from "../features/lazy-pages/load-page";
+import { joinCodeOf } from "../features/company/join-problem";
 import { invitationCodeOf } from "../features/plans/model/invitation";
 import { loadAccount, type Account } from "../features/account/load-account";
 import { hasUnsaved } from "../features/unsaved/ask-to-leave";
@@ -59,6 +60,8 @@ import { SessionLostDialog, type AuthHandlers } from "./session-lost-dialog";
 const InvitationWelcome = lazy(() =>
   loadPage(() => import("../pages/invitation").then((page) => ({ default: page.InvitationWelcome }))),
 );
+
+const JoinPage = lazy(() => loadPage(() => import("../pages/join").then((page) => ({ default: page.JoinPage }))));
 
 type AuthContextValue = {
   accountId: string;
@@ -104,11 +107,31 @@ function checkSpamOf(err: unknown): boolean {
   return e?.body?.checkSpam === true;
 }
 
+/** The company of the account has stopped it: also a 403 of a sign-in. */
+function isDeactivated(err: unknown): boolean {
+  const e = err as { body?: { code?: unknown } } | null;
+  return e?.body?.code === "ACCOUNT_DEACTIVATED";
+}
+
 const TITLES: Record<AuthPage, string> = {
   login: "authCard.loginTitle",
   register: "authCard.registerTitle",
   forgot: "authCard.forgotTitle",
 };
+
+/** An invitation, outside of the pages of an account. */
+function InvitedPage({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="flex min-h-screen flex-col items-center gap-4 bg-muted/30 p-4">
+      <div className="self-end">
+        <LanguagePicker />
+      </div>
+      <main className="my-auto w-full max-w-lg">
+        <Suspense fallback={null}>{children}</Suspense>
+      </main>
+    </div>
+  );
+}
 
 /** A component, as the guard itself must not name the tab over the page it lets through. */
 function AuthPageTitle({ page }: { page: AuthPage }) {
@@ -284,6 +307,7 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
       if (err instanceof CaptchaError || (!isLogin && status === 403)) {
         throw new Error(t("authCard.errorCaptcha"));
       }
+      if (isLogin && isDeactivated(err)) throw new Error(t("authCard.errorDeactivated"));
       // The email is not verified yet: the server has sent a new code
       if (isLogin && status === 403) return { checkSpam: checkSpamOf(err) };
       if (isLogin && status === 401) {
@@ -415,6 +439,15 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
     );
   }
 
+  const joinCode = joinCodeOf(location);
+  if (joinCode !== undefined) {
+    return (
+      <InvitedPage>
+        <JoinPage key={joinCode} code={joinCode} signedInAs={account?.email} />
+      </InvitedPage>
+    );
+  }
+
   if (session === "signedOut" || !account) {
     const redirect = signedOutRedirect(location);
     if (redirect) {
@@ -427,16 +460,9 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
     // What it offers comes before the forms, which lead back here
     if (invitation) {
       return (
-        <div className="flex min-h-screen flex-col items-center gap-4 bg-muted/30 p-4">
-          <div className="self-end">
-            <LanguagePicker />
-          </div>
-          <main className="my-auto w-full max-w-lg">
-            <Suspense fallback={null}>
-              <InvitationWelcome code={invitation} />
-            </Suspense>
-          </main>
-        </div>
+        <InvitedPage>
+          <InvitationWelcome code={invitation} />
+        </InvitedPage>
       );
     }
     return (

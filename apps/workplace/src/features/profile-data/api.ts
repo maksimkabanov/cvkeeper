@@ -6,7 +6,7 @@ export function statusOf(error: unknown): number | undefined {
 }
 
 /** How much of `metric` an account or a company may have, when the call failed for it. */
-export function limitReachedOf(error: unknown, metric: "profiles" | "employees"): number | undefined {
+export function limitReachedOf(error: unknown, metric: "profiles" | "employees" | "managers"): number | undefined {
   if (!(error instanceof ApiError) || error.status !== 403) return undefined;
   const body = error.body as
     | { code?: unknown; metric?: unknown; limit?: unknown }

@@ -3,7 +3,10 @@ import { Link, useParams } from "react-router-dom";
 import { Alert, Button, Center, Group, List, Loader, Paper, Stack, Text, Title } from "@mantine/core";
 import { Check } from "lucide-react";
 import { AuthService } from "@repo/api-client";
+import { useAuth } from "../components/auth-guard";
 import { AUTH_PATHS } from "../features/account/auth-pages";
+import { CompanyGate } from "../features/company/company-gate";
+import { useCompany } from "../features/company/use-company";
 import { usePageTitle } from "../features/page-title/use-page-title";
 import {
   durationText,
@@ -141,10 +144,21 @@ export function InvitationWelcome({ code }: { code: string }) {
   );
 }
 
-/** For a signed-in user, who accepts it here. */
+/** For a signed-in user, who accepts it here, once it is known whether their limits are those of a company. */
 export function InvitationPage() {
+  const { status } = useCompany();
+  return (
+    <CompanyGate allowed={status !== undefined} otherwise="/profiles">
+      <AcceptInvitation />
+    </CompanyGate>
+  );
+}
+
+function AcceptInvitation() {
   const { code = "" } = useParams();
   const { tr } = useProfileT();
+  const { ofCompany } = useAuth();
+  const { status } = useCompany();
   const [busy, setBusy] = useState(false);
   const [accepted, setAccepted] = useState<AcceptedPlans>();
   const [failure, setFailure] = useState<{ problem?: InvitationProblem }>();
@@ -169,6 +183,14 @@ export function InvitationPage() {
     </Group>
   );
 
+  // The limits are those of the company, and no plan of a person raises them
+  if (ofCompany || status?.company) {
+    return (
+      <Stack maw={560}>
+        <ProblemCard problem="company">{goOn}</ProblemCard>
+      </Stack>
+    );
+  }
   if (accepted) return <AcceptedCard plans={accepted}>{goOn}</AcceptedCard>;
 
   return (

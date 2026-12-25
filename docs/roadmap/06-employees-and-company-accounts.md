@@ -1,12 +1,11 @@
 # 6. Employees and company accounts
 
-**Done:** the access policy, and in `api` a company an individual can make, with its owner, shared profiles and shared limits
-(`apps/api/AGENTS.md`, Companies); the account page makes and renames it. The workplace has a page for the employees
-and shows whose resume a profile is: the name leads in the lists, which are filtered and grouped by it, and it is chosen for a
-new profile and in the editor. `auth` knows accounts of a company: the owner stops and deletes them, and they go with the
-account of the owner. `api` lets the owner make an employee with an account a manager, and shows an employee the profiles
-shared with them. `auth` sends and accepts invitations. **Next:** the pages for all
-this, a plan given to a company (an invitation to a plan of a person is of no use to one).
+**Done:** the access policy; a company an individual can make, with its owner, shared profiles, limits and links; the page
+for its employees, whose names lead in the lists of profiles; accounts of a company, which its owner makes by an invitation, stops
+and deletes; managers; and profiles shown to their employee, who reads, prints and downloads them. The rules are in the `AGENTS.md` of
+`api`, `auth` and `workplace`. `api` limits a
+company by a plan of its own. **Next:** an admin gives such a plan, the workplace shows it (an invitation to a plan of a person is
+refused there), and notifications.
 
 Managers see, change and close the links to all profiles of the company, and are warned of the readers of each other's.
 

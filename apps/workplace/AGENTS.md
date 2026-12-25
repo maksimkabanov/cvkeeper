@@ -59,6 +59,11 @@ holds only what is easy to break without noticing; how a feature works is in the
   missing or out of date: before what cannot be undone, `reload` it and wait for `done`.
 - An employee without the permission to manage reads the profiles the company shares with them: whatever adds or changes a profile,
   or opens a link to one, is offered only with `mayEdit` of `useCompany`, and its pages go under `EditorRoutes`.
+- `auth` has the accounts of employees and shows them only to the owner (`useEmployeeAccounts`); the employees and who manages come
+  from `api`. After an action on an account load both again. An employee with an account is deleted through `auth`.
+- An invitation of a company (`pages/join.tsx`) opens outside of the app also for who is signed in, and accepting it starts
+  the app anew, as the account changes. Its code is after `#`: never put it into a request's address. What it warns
+  of is promised by the privacy policy and the terms: change them together.
 - Whose resume a profile of a company is (`employee`) leads its name in every list, before the title: name a profile with
   `ProfileHeading` or `profileHeading`. A record has only the id of the employee: give `summaryOf` the known employees. Whatever
   copies a profile keeps its `employeeId`.

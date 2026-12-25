@@ -12,6 +12,8 @@ const LIMIT_MESSAGES: Record<LimitRefusal["kind"], string> = {
   mail: "account.email.mailLimit",
   emailCodes: "account.email.codesLimit",
   emailChanges: "account.email.changesLimit",
+  // Of another form
+  invitations: "account.tooManyAttempts",
 };
 
 const limitProblem = ({ kind, availableAt }: LimitRefusal): EmailChangeProblem => ({
