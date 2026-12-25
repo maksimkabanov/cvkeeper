@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
-import { Link } from "react-router-dom";
-import { Alert, Anchor, List, Stack, Text, Title } from "@mantine/core";
+import { Alert, List, Stack, Text, Title } from "@mantine/core";
 import { SECTION_IDS } from "../../profile-data/components/sections";
 import { useProfileT } from "../../profile-data/i18n";
 import type { JsonResume } from "../../profile-data/model/types";
@@ -13,7 +12,9 @@ import {
   type Drafts,
   type Tailoring,
 } from "../model/edits";
+import type { Answer, Answers } from "../model/answers";
 import { EditCard } from "./edit-card";
+import { MissingRequirements } from "./missing-requirements";
 
 type Props = {
   profileId: string;
@@ -25,6 +26,8 @@ type Props = {
   onDecide: (index: number, decision?: Decision) => void;
   drafts: Drafts;
   onDraft: (index: number, draft?: string) => void;
+  answers: Answers;
+  onAnswer: (requirementId: string, answer?: Answer) => void;
   disabled: boolean;
   /** Asks for edits for another vacancy. */
   action: ReactNode;
@@ -32,7 +35,8 @@ type Props = {
 
 /** The last step: what the vacancy asks for and the edits to decide on. */
 export function Suggestions(props: Props) {
-  const { profileId, content, tailoring, changed, decisions, onDecide, drafts, onDraft, disabled, action } = props;
+  const { profileId, content, tailoring, changed, decisions, onDecide, drafts, onDraft, answers, onAnswer, disabled, action } =
+    props;
   const { tr } = useProfileT();
   const { vacancy, edits, notes } = tailoring;
   const withStatus = (status: string) => vacancy.requirements.filter((item) => item.status === status);
@@ -90,22 +94,14 @@ export function Suggestions(props: Props) {
         </section>
       ))}
       {missing.length > 0 && (
-        <section>
-          <Title order={3} size="h5" mb="xs">
-            {tr("tailor.missing")}
-          </Title>
-          <List size="sm" listStyleType="disc">
-            {missing.map(({ id, text }) => (
-              <List.Item key={id}>{text}</List.Item>
-            ))}
-          </List>
-          <Text size="sm" c="dimmed" mt="xs">
-            {tr("tailor.missingHint")}{" "}
-            <Anchor component={Link} to={`/profiles/${profileId}`} size="sm" underline="always">
-              {tr("tailor.openEditor")}
-            </Anchor>
-          </Text>
-        </section>
+        <MissingRequirements
+          profileId={profileId}
+          content={content}
+          requirements={missing}
+          answers={answers}
+          onAnswer={onAnswer}
+          disabled={disabled}
+        />
       )}
     </Stack>
   );
