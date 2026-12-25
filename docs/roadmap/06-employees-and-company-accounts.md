@@ -3,9 +3,8 @@
 **Done:** the access policy; a company an individual can make, with its owner, shared profiles, limits and links; the page
 for its employees, whose names lead in the lists of profiles; accounts of a company, which its owner makes by an invitation, stops
 and deletes; managers; and profiles shown to their employee, who reads, prints and downloads them. The rules are in the `AGENTS.md` of
-`api`, `auth` and `workplace`. `api` limits a
-company by a plan of its own. **Next:** an admin gives such a plan, the workplace shows it (an invitation to a plan of a person is
-refused there), and notifications.
+`api`, `auth` and `workplace`. A company has a plan of its own, which an admin gives by hand or by a link; its people see it and its
+end, and are led to the larger ones at a limit. **Next:** notifications.
 
 Managers see, change and close the links to all profiles of the company, and are warned of the readers of each other's.
 
@@ -63,8 +62,11 @@ Notification: id, userId, organizationId?, type, payload Json, readAt?
 - **Plans of companies** are sized by the number of employees and written down already, limits in `COMPANY_PLANS` of `api`,
   prices in `COMPANY_PLANS` of `auth`: up to 25 employees €29 a month, up to 100 €89, up to 300 €219, without VAT. Limits
   are of the whole company, about six profiles for an employee. They are estimates: check them with the first companies.
-  This item gives them to a company (`AccountPlans` is by `limitsId`, which for these accounts becomes the company's id)
-  and shows them.
+  Until they are sold, the people of a company leave requests for them.
+- **A company without a plan, or after its end,** keeps everything and has the limits of `COMPANY_PLANS.FREE`: those of one
+  person on Free, with 5 employees and 1 manager besides the owner. So making a company is no way to get more model calls. To confirm by the owner.
+- **The plan an owner had alone sleeps** while the account belongs to a company, and its time goes on. The owner is warned of it
+  before it is made.
 - **Names in a company's list:** the employee's name leads, then the project, the job title and the profile's title
   (`profileHeading`). The title is filled in by default ("Resume"), as companies will hardly use it. Find and replace still
   names a profile by its title alone: the preview of `api` has to give the employee first.

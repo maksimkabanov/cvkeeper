@@ -114,6 +114,7 @@ A new such service needs all of this, and a line in "How the services talk" of `
 - A company has the `limitsId` of its owner, so its plans (`COMPANY_PLANS` of `plans.ts`) and those the owner had alone stand side by
   side there. A change touches one kind only (`planCodes`), and the api reads the kind that fits. `assertPlanFits` refuses
   (409) a plan of the other kind; only the owner gets one for the company.
+- Anyone of a company may ask for a plan of it (`PlanRequest`), at the price without VAT; only its owner gets one.
 - Who has a company only the api knows: ask `CompanyMembershipsService`, before a transaction. Without an answer nothing is
   given (503), and the list of the admin says that it does not know.
 - An account has at most one row of each plan, by `limitsId`. The best one that has not ended counts, and the next takes

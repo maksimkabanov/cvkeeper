@@ -245,6 +245,10 @@ enum PlanRequestSource {
   PRINTS
   /// Opened from the account page.
   ACCOUNT
+  /// The limit of employees of a company was reached.
+  EMPLOYEES
+  /// The limit of managers of a company was reached.
+  MANAGERS
 }
 
 /// Someone wants a paid plan and waits for an email about it (see src/plans).
@@ -252,7 +256,8 @@ model PlanRequest {
   id         String            @id @default(cuid())
   userId     String
   plan       PlanCode
-  /// A month with VAT, in euro cents, as shown when the person asked.
+  /// A month in euro cents, as shown when the person asked: with VAT for a plan
+  /// of a person, without it for one of a company.
   priceCents Int
   source     PlanRequestSource
   createdAt  DateTime          @default(now())

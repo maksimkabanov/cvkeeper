@@ -5,11 +5,14 @@ import { useProfileT } from "../../profile-data/i18n";
 import { limitLines, type HeldPlan } from "../model/held-plan";
 import { usePlanOffer } from "../offer-context";
 
+/** Nothing is above these. */
+const BEST: readonly HeldPlan["plan"][] = ["AI", "COMPANY_300"];
+
 /**
- * The plan of the user on the account page: its end, what is left of the limits, and the way to the others. A company has
- * limits of its own, which no plan of a person raises.
+ * The plan of the user, or of their company, on the account page: its end, what is left of the limits, and the way to the
+ * others, except for an employee who only reads.
  */
-export function AccountPlan() {
+export function AccountPlan({ onlyReads = false }: { onlyReads?: boolean }) {
   const { tr, locale } = useProfileT();
   const { offerPlans } = usePlanOffer();
   const [held, setHeld] = useState<HeldPlan>();
@@ -60,9 +63,9 @@ export function AccountPlan() {
           </Table>
         </>
       )}
-      {held && !held.company && held.plan !== "AI" && (
+      {held && !onlyReads && !BEST.includes(held.plan) && (
         <>
-          <Text size="sm">{tr("plans.account")}</Text>
+          <Text size="sm">{tr(held.company ? "plans.companyAccount" : "plans.account")}</Text>
           <Group>
             <Button variant="default" onClick={() => offerPlans("ACCOUNT")}>
               {tr("plans.open")}

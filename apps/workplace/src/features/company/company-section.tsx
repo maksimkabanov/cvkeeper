@@ -120,7 +120,7 @@ function CreateForm({
         />
         <Alert color="yellow" title={tr("company.warning.title")}>
           <List size="sm" spacing={6} listStyleType="disc">
-            {["profiles", "account", "delete"].map((key) => (
+            {["profiles", "account", "plan", "delete"].map((key) => (
               <List.Item key={key}>{tr(`company.warning.${key}`)}</List.Item>
             ))}
           </List>
