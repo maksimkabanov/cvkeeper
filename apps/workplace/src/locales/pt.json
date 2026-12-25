@@ -1055,6 +1055,36 @@
         "overwrite": "Propor minha versão",
         "hint": "Carregar a versão salva descarta as alterações não enviadas. Propor envia o que está na tela; a empresa decide."
       }
+    },
+    "search": {
+      "open": "Buscar por habilidades",
+      "heading": "Encontrar pessoas para um projeto",
+      "description": "Busca nos perfis da sua empresa. Todas as pessoas exibidas atendem a tudo o que você pede.",
+      "skills": "Tecnologias",
+      "skill": "Tecnologia {number}",
+      "skillExample": "Por exemplo, Go",
+      "years": "Anos, mín.",
+      "yearsOf": "Tecnologia {number}: mínimo de anos",
+      "yearsHint": "Os anos são contados pelos empregos e projetos que citam a tecnologia na lista de tecnologias.",
+      "addSkill": "Adicionar uma tecnologia",
+      "removeSkill": "Remover a tecnologia {number}",
+      "title": "Cargo",
+      "text": "Quaisquer palavras do currículo",
+      "language": "Idioma",
+      "level": "Nível mínimo",
+      "anyLevel": "Qualquer",
+      "native": "Nativo",
+      "empty": "Preencha pelo menos um campo.",
+      "find": "Buscar",
+      "failed": "Não foi possível buscar. Tente novamente.",
+      "nobody": "Ninguém atende a tudo. Peça menos coisas ou menos anos.",
+      "found": "Encontrados: {count}",
+      "foundMany": "Encontrados: {count}. Aqui estão os primeiros {shown}: adicione critérios para ver menos.",
+      "otherProfiles": "Outros perfis que atendem:",
+      "onlyListed": "só na lista de habilidades",
+      "noDates": "sem datas",
+      "notCounted": "sem data de início, não conta",
+      "now": "atual"
     }
   },
   "print": {
