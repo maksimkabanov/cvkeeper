@@ -787,6 +787,22 @@
     },
     "employee": "Employee",
     "profileTitle": "Resume",
+    "sharing": {
+      "changed": "This profile has changed meanwhile. Please look at it again.",
+      "share": "Show to {name}…",
+      "stop": "Hide from {name}",
+      "title": "Show the profile to the employee?",
+      "text": "{name} will see the whole profile, with its title, project and every later change, and can print and download it. They cannot change it.",
+      "noAccount": "They will see it once they have an account of your company.",
+      "confirm": "Show",
+      "done": "{name} can see this profile.",
+      "stopped": "{name} no longer sees this profile.",
+      "mark": "Visible to the employee"
+    },
+    "reader": {
+      "description": "Profiles your company shares with you. Only the company can change them.",
+      "empty": "Your company has not shared a profile with you yet."
+    },
     "employees": {
       "title": "Employees",
       "used": "Added: {count} of {limit}",

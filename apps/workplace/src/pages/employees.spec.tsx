@@ -18,6 +18,8 @@ const render = (company: Partial<CompanyContextValue>) => {
     setCompany: vi.fn(),
     reload: vi.fn(),
     manages: false,
+    mayEdit: true,
+    onlyReads: false,
     employees: undefined,
     employeesFailed: false,
     loadEmployees: vi.fn(),

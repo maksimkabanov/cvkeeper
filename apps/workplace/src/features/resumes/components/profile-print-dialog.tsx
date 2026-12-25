@@ -21,7 +21,7 @@ import { ProfilePicker } from "./profile-picker";
 export function useProfilePrint() {
   const { tr } = useProfileT();
   const { share } = useResumeLinks();
-  const { employees } = useCompany();
+  const { employees, mayEdit } = useCompany();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const id = searchParams.get("print");
@@ -108,7 +108,7 @@ export function useProfilePrint() {
       opened={id !== null}
       source={id && loaded?.record.id === id ? loaded.source : undefined}
       onClose={close}
-      onShare={id ? (anonymous) => share({ profileId: id, anonymous }) : undefined}
+      onShare={id && mayEdit ? (anonymous) => share({ profileId: id, anonymous }) : undefined}
       picker={
         <Paper withBorder radius="lg" p="md">
           <ProfilePicker
@@ -123,7 +123,7 @@ export function useProfilePrint() {
       nothingToPrint={
         id === "" && empty ? (
           <Alert color="yellow" title={tr("resumeEditor.noProfiles")} maw={600}>
-            <Text size="sm">{tr("resumeEditor.noProfilesText")}</Text>
+            <Text size="sm">{tr(mayEdit ? "resumeEditor.noProfilesText" : "company.reader.empty")}</Text>
             <Button
               size="xs"
               variant="light"

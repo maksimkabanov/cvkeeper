@@ -21,6 +21,8 @@ import { notifications } from "@mantine/notifications";
 import {
   Copy,
   Download,
+  Eye,
+  EyeOff,
   FileJson,
   MoreHorizontal,
   Pencil,
@@ -38,7 +40,7 @@ import { useCompany } from "../features/company/use-company";
 import { useEmployeeFilter } from "../features/company/use-employee-filter";
 import { usePageTitle } from "../features/page-title/use-page-title";
 import { useSaveFile } from "../features/downloads/save-file-context";
-import { profileLimitOf } from "../features/profile-data/api";
+import { profileLimitOf, statusOf } from "../features/profile-data/api";
 import { useNameDialog, type ProfileNames } from "../features/profile-data/components/name-dialog";
 import { ProfileHeading } from "../features/profile-data/components/profile-heading";
 import { usePdfImport } from "../features/profile-data/components/pdf-import";
@@ -65,26 +67,28 @@ function ProfileCard({
   profile,
   onOpen,
   onPrint,
-  onShare,
-  onTailor,
-  onRename,
-  onDuplicate,
   onExport,
-  onDelete,
+  edit,
 }: {
   profile: ProfileDataSummary;
   onOpen: () => void;
   onPrint: () => void;
-  onShare: () => void;
-  /** Left out while tailoring is switched off. */
-  onTailor?: () => void;
-  onRename: () => void;
-  onDuplicate: () => void;
   onExport: () => void;
-  onDelete: () => void;
+  /** Left out for who may only read it. */
+  edit?: {
+    onShare: () => void;
+    /** Left out while tailoring is switched off. */
+    onTailor?: () => void;
+    onRename: () => void;
+    onDuplicate: () => void;
+    onDelete: () => void;
+    /** Shows it to its employee or hides it from them; left out when it is of nobody. */
+    onVisibility?: () => void;
+  };
 }) {
   const { tr, locale } = useProfileT();
   const teaser = profileTeaser(profile);
+  const visible = profile.visibility === "SHARED_WITH_EMPLOYEE";
   const updated = new Intl.DateTimeFormat(locale, {
     dateStyle: "medium",
     timeStyle: "short",
@@ -120,27 +124,47 @@ function ProfileCard({
             </ActionIcon>
           </Menu.Target>
           <Menu.Dropdown>
-            <Menu.Item leftSection={<Pencil size={14} />} onClick={onRename}>
-              {tr("profiles.rename")}
-            </Menu.Item>
-            <Menu.Item leftSection={<Copy size={14} />} onClick={onDuplicate}>
-              {tr("profiles.duplicate")}
-            </Menu.Item>
+            {edit && (
+              <>
+                <Menu.Item leftSection={<Pencil size={14} />} onClick={edit.onRename}>
+                  {tr("profiles.rename")}
+                </Menu.Item>
+                <Menu.Item leftSection={<Copy size={14} />} onClick={edit.onDuplicate}>
+                  {tr("profiles.duplicate")}
+                </Menu.Item>
+              </>
+            )}
             <Menu.Item leftSection={<Download size={14} />} onClick={onExport}>
               {tr("profiles.export")}
             </Menu.Item>
-            <Menu.Item leftSection={<Share2 size={14} />} onClick={onShare}>
-              {tr("share.action")}
-            </Menu.Item>
-            {onTailor && (
-              <Menu.Item leftSection={<Sparkles size={14} />} onClick={onTailor}>
-                {tr("tailor.title")}
-              </Menu.Item>
+            {edit && (
+              <>
+                <Menu.Item leftSection={<Share2 size={14} />} onClick={edit.onShare}>
+                  {tr("share.action")}
+                </Menu.Item>
+                {edit.onVisibility && (
+                  <Menu.Item
+                    leftSection={visible ? <EyeOff size={14} /> : <Eye size={14} />}
+                    onClick={edit.onVisibility}
+                    maw={320}
+                    className="wrap-anywhere"
+                  >
+                    {tr(visible ? "company.sharing.stop" : "company.sharing.share", {
+                      name: profile.employee?.fullName ?? "",
+                    })}
+                  </Menu.Item>
+                )}
+                {edit.onTailor && (
+                  <Menu.Item leftSection={<Sparkles size={14} />} onClick={edit.onTailor}>
+                    {tr("tailor.title")}
+                  </Menu.Item>
+                )}
+                <Menu.Divider />
+                <Menu.Item color="red" leftSection={<Trash2 size={14} />} onClick={edit.onDelete}>
+                  {tr("profiles.delete")}
+                </Menu.Item>
+              </>
             )}
-            <Menu.Divider />
-            <Menu.Item color="red" leftSection={<Trash2 size={14} />} onClick={onDelete}>
-              {tr("profiles.delete")}
-            </Menu.Item>
           </Menu.Dropdown>
         </Menu>
       </Group>
@@ -149,9 +173,17 @@ function ProfileCard({
         {teaser ?? tr("profiles.noSummary")}
       </Text>
       <Group justify="space-between" gap="sm" mt="auto" pt="sm">
-        <Text size="xs" c="dimmed">
-          {tr("profiles.updated", { date: updated })}
-        </Text>
+        <div className="min-w-0">
+          {edit && visible && (
+            <Text size="xs" className="flex items-center gap-1">
+              <Eye size={12} aria-hidden className="shrink-0" />
+              {tr("company.sharing.mark")}
+            </Text>
+          )}
+          <Text size="xs" c="dimmed">
+            {tr("profiles.updated", { date: updated })}
+          </Text>
+        </div>
         <Button size="xs" variant="default" leftSection={<Printer size={14} />} onClick={onPrint}>
           {tr("print.open")}
         </Button>
@@ -203,13 +235,13 @@ export function ProfilesPage() {
   const { ask: askNames, dialog: nameDialog } = useNameDialog();
   const importResume = useResumeImport();
   const { offerPlans } = usePlanOffer();
-  const { manages, employees } = useCompany();
+  const { manages, mayEdit, onlyReads, employees } = useCompany();
   const filter = useEmployeeFilter();
   const { list, arrangement, arrange, rearranged } = useArrangedProfiles(filter);
   const print = useProfilePrint();
   const { share, latestLinks, reload: reloadLinks } = useResumeLinks();
   const profiles = list.items;
-  const tailoring = useTailoringEnabled(profiles?.[0]?.id);
+  const tailoring = useTailoringEnabled(mayEdit ? profiles?.[0]?.id : undefined);
   // Only a failed first page replaces the list; a later one fails at its end.
   const failed = list.failed && profiles === undefined;
 
@@ -281,14 +313,15 @@ export function ProfilesPage() {
   // The site's "Fill in from your PDF" opens the dialog once, when it can open
   const [search, setSearch] = useSearchParams();
   const pdfRequested = asksForPdfImport(search);
-  const pdfAction = pdf.action;
+  const pdfAction = mayEdit ? pdf.action : undefined;
   const pdfRequestTaken = useRef(false);
   useEffect(() => {
+    if (pdfRequested && !mayEdit) return setSearch(withoutPdfImport, { replace: true });
     if (!pdfRequested || !pdfAction || pdfAction.loading || pdfRequestTaken.current) return;
     pdfRequestTaken.current = true;
     setSearch(withoutPdfImport, { replace: true });
     pdfAction.open();
-  }, [pdfRequested, pdfAction, setSearch]);
+  }, [pdfRequested, pdfAction, mayEdit, setSearch]);
 
   const onNew = async () => {
     const names = await askNames({
@@ -365,6 +398,47 @@ export function ProfilesPage() {
     }
   };
 
+  const setVisibility = async (
+    { id, employee, updatedAt }: ProfileDataSummary,
+    visibility: ProfileDataSummary["visibility"],
+  ) => {
+    if (!employee) return;
+    try {
+      const updated = await ProfileDataService.profileDataControllerUpdate(id, {
+        employeeId: employee.id,
+        visibility,
+        // It may be of somebody else by now, and would go back to this employee
+        updatedAt,
+      });
+      const shown = { visibility: updated.visibility, updatedAt: updated.updatedAt };
+      list.update((items) => items.map((item) => (item.id === id ? { ...item, ...shown } : item)));
+      const done = visibility === "INTERNAL" ? "stopped" : "done";
+      notifications.show({ color: "green", message: tr(`company.sharing.${done}`, { name: employee.fullName }) });
+    } catch (error) {
+      if (statusOf(error) !== 409) return fail();
+      list.reload();
+      notifications.show({ color: "yellow", message: tr("company.sharing.changed") });
+    }
+  };
+
+  /** Hiding needs no question; before showing it the manager is told how much the employee will see. */
+  const onVisibility = (profile: ProfileDataSummary) => {
+    if (profile.visibility === "SHARED_WITH_EMPLOYEE") return void setVisibility(profile, "INTERNAL");
+    const name = profile.employee?.fullName ?? "";
+    const hasAccount = employees?.items.find(({ id }) => id === profile.employee?.id)?.hasAccount;
+    modals.openConfirmModal({
+      title: tr("company.sharing.title"),
+      children: (
+        <Stack gap="sm" className="wrap-anywhere">
+          <Text size="sm">{tr("company.sharing.text", { name })}</Text>
+          {!hasAccount && <Text size="sm">{tr("company.sharing.noAccount")}</Text>}
+        </Stack>
+      ),
+      labels: { confirm: tr("company.sharing.confirm"), cancel: tr("company.cancel") },
+      onConfirm: () => void setVisibility(profile, "SHARED_WITH_EMPLOYEE"),
+    });
+  };
+
   /** What a question calls a profile: in a company many have the same title. */
   const nameOf = (profile: ProfileDataSummary) => {
     const { main } = profileHeading(profile, manages ? "COMPANY" : "PERSONAL");
@@ -415,14 +489,21 @@ export function ProfilesPage() {
     <ProfileCard
       key={profile.id}
       profile={profile}
-      onOpen={() => navigate(`/profiles/${profile.id}`)}
+      onOpen={() => (mayEdit ? navigate(`/profiles/${profile.id}`) : print.open(profile.id))}
       onPrint={() => print.open(profile.id)}
-      onShare={() => share({ profileId: profile.id })}
-      onTailor={tailoring ? () => navigate(`/profiles/${profile.id}/tailor`) : undefined}
-      onRename={() => void onRename(profile)}
-      onDuplicate={() => void onDuplicate(profile)}
       onExport={() => void onExport(profile)}
-      onDelete={() => void onDelete(profile)}
+      edit={
+        mayEdit
+          ? {
+              onShare: () => share({ profileId: profile.id }),
+              onTailor: tailoring ? () => navigate(`/profiles/${profile.id}/tailor`) : undefined,
+              onRename: () => void onRename(profile),
+              onDuplicate: () => void onDuplicate(profile),
+              onDelete: () => void onDelete(profile),
+              onVisibility: manages && profile.employee ? () => onVisibility(profile) : undefined,
+            }
+          : undefined
+      }
     />
   );
   const { group } = arrangement;
@@ -436,36 +517,38 @@ export function ProfilesPage() {
         <div>
           <Title order={1} size="h2">{tr("workplace.profiles.title")}</Title>
           {/* On phones it gives way to the profiles once there are some */}
-          <Text c="dimmed" mt={4} className={profiles?.length === 0 ? undefined : "max-md:hidden"}>
-            {tr("workplace.profiles.description")}
+          <Text c="dimmed" mt={4} className={onlyReads || profiles?.length === 0 ? undefined : "max-md:hidden"}>
+            {tr(onlyReads ? "company.reader.description" : "workplace.profiles.description")}
           </Text>
         </div>
         {/* An empty list offers the same ways to start in its panel */}
         {profiles?.length !== 0 && (
           <Group gap="xs" className="max-md:w-full">
-            {pdf.action?.pending && (
+            {pdfAction?.pending && (
               <Button
-                variant={pdf.action.ready ? "light" : "default"}
-                color={pdf.action.ready ? "green" : undefined}
-                leftSection={pdf.action.icon}
-                loading={pdf.action.loading}
-                onClick={pdf.action.open}
+                variant={pdfAction.ready ? "light" : "default"}
+                color={pdfAction.ready ? "green" : undefined}
+                leftSection={pdfAction.icon}
+                loading={pdfAction.loading}
+                onClick={pdfAction.open}
                 className="max-md:w-full"
               >
-                {pdf.action.label}
+                {pdfAction.label}
               </Button>
             )}
-            <NewProfileMenu
-              pdf={pdf.action?.pending ? undefined : pdf.action}
-              onBlank={() => void onNew()}
-              onJson={(file) => void onImport(file)}
-            />
+            {mayEdit && (
+              <NewProfileMenu
+                pdf={pdfAction?.pending ? undefined : pdfAction}
+                onBlank={() => void onNew()}
+                onJson={(file) => void onImport(file)}
+              />
+            )}
             {/* Stays while the server arranges the list anew */}
-            {(profiles || rearranged || filter.employeeId) && (
+            {(mayEdit || (profiles && profiles.length > 1)) && (profiles || rearranged || filter.employeeId) && (
               <ListMenu
                 arrangement={profiles?.length === 1 ? undefined : arrangement}
                 onArrange={arrange}
-                onReplace={() => navigate("/profiles/replace")}
+                onReplace={mayEdit ? () => navigate("/profiles/replace") : undefined}
               />
             )}
           </Group>
@@ -492,6 +575,10 @@ export function ProfilesPage() {
         <Center py="xl">
           <Loader />
         </Center>
+      ) : profiles.length === 0 && !mayEdit ? (
+        <Card withBorder radius="lg" padding="xl">
+          <Text ta="center">{tr("company.reader.empty")}</Text>
+        </Card>
       ) : profiles.length === 0 ? (
         <Card withBorder radius="lg" padding="xl">
           <Stack gap="lg">
@@ -500,7 +587,7 @@ export function ProfilesPage() {
                 ? tr("company.employees.noProfiles", { name: filter.employee.fullName })
                 : tr("workplace.profiles.empty")}
             </Text>
-            <SimpleGrid cols={{ base: 1, md: pdf.action ? 3 : 2 }} spacing="md">
+            <SimpleGrid cols={{ base: 1, md: pdfAction ? 3 : 2 }} spacing="md">
               <StartOption
                 icon={<Plus size={18} />}
                 title={tr("profiles.start.blank.title")}
@@ -517,14 +604,14 @@ export function ProfilesPage() {
                   />
                 )}
               </PickFile>
-              {pdf.action && (
+              {pdfAction && (
                 <StartOption
-                  icon={pdf.action.icon}
+                  icon={pdfAction.icon}
                   // Also tells how a reading goes
-                  title={pdf.action.label}
+                  title={pdfAction.label}
                   text={tr("profiles.start.pdf.text")}
-                  loading={pdf.action.loading}
-                  onClick={pdf.action.open}
+                  loading={pdfAction.loading}
+                  onClick={pdfAction.open}
                 />
               )}
             </SimpleGrid>
