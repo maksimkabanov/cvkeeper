@@ -6,6 +6,10 @@
       "title": "cvkeeper: a free resume builder with a version for every job",
       "description": "Upload an old PDF or type in your experience, make a copy for each job, change what matters and download a PDF. Free."
     },
+    "tailoring": {
+      "title": "How to tailor a resume to a vacancy, with an example",
+      "description": "Six steps to fit a resume to a vacancy by hand, and an example of what AI suggests: the edits, where they come from and what it does not make up."
+    },
     "templates": {
       "title": "Resume templates",
       "description": "Five resume templates with readable PDF text: Classic, Highlight, Simple, Timeline and Banner. Change the colour, photo and language without touching the content."
@@ -88,6 +92,7 @@
   },
   "nav": {
     "templates": "Templates",
+    "tailoring": "For a vacancy",
     "about": "Why cvkeeper",
     "faq": "FAQ",
     "signIn": "Sign in",
@@ -179,6 +184,7 @@
         "What you lack becomes a question, not a made-up line"
       ],
       "limit": "3 vacancies in 30 days",
+      "more": "See an example",
       "mock": {
         "asksFor": "The vacancy asks for: faster web pages",
         "before": "Worked on the online shop’s catalogue",
@@ -238,6 +244,95 @@
       "title": "Common questions",
       "more": "All questions"
     }
+  },
+  "tailoring": {
+    "title": "How to tailor a resume to a vacancy",
+    "intro": "Do not rewrite it. Bring forward what this company looks for and you have already done. Here is an example taken apart, and six steps that work even without cvkeeper.",
+    "example": {
+      "title": "An example: one vacancy, one resume",
+      "text": "A frontend developer applies to an online shop. In cvkeeper they paste the text of the vacancy, and in 10–20 seconds see what it asks for and what the resume says about it.",
+      "asks": "What the vacancy asks for",
+      "requirements": [
+        {
+          "status": "SHOWN",
+          "label": "Easy to see",
+          "text": "React and TypeScript",
+          "note": "In the summary and in two projects"
+        },
+        {
+          "status": "HIDDEN",
+          "label": "Easy to miss",
+          "text": "Faster web pages",
+          "note": "Only in the description of one project"
+        },
+        {
+          "status": "HIDDEN",
+          "label": "Easy to miss",
+          "text": "Helping junior developers",
+          "note": "One line at the end of an old project"
+        },
+        {
+          "status": "MISSING",
+          "label": "Not there",
+          "text": "GraphQL",
+          "note": "The resume says nothing about it"
+        }
+      ]
+    },
+    "edits": {
+      "title": "What AI suggests",
+      "text": "Edits are made only for what the resume already has. Nothing changes until you accept it.",
+      "before": "Before",
+      "after": "After",
+      "second": {
+        "asksFor": "The vacancy asks for: helping junior developers",
+        "before": "Took part in the work of the team",
+        "after": "Mentored two junior developers and reviewed their code",
+        "evidence": "From your resume: “Checkout” project, mentoring two juniors, code review",
+        "accept": "Accept",
+        "edit": "Edit",
+        "reject": "Reject"
+      }
+    },
+    "missing": {
+      "title": "What is not in the resume",
+      "text": "The resume says nothing about GraphQL, so AI does not add it. It asks instead: have you worked with it? If you have, say where and what you did, and it goes into the profile. If not, leave it: a made-up line falls apart at the first question of an interview."
+    },
+    "steps": {
+      "title": "The same by hand, in six steps",
+      "items": [
+        {
+          "title": "Mark what matters to the company",
+          "text": "Look at what is in the title of the vacancy, comes first or is said twice. Usually that is three to five things."
+        },
+        {
+          "title": "Find proof for each",
+          "text": "A project, a number, a problem you solved. If there is no proof, do not write it."
+        },
+        {
+          "title": "Move the proof up",
+          "text": "Into the summary and the first points of your latest job: they are read first."
+        },
+        {
+          "title": "Use the words of the vacancy",
+          "text": "It says React and you wrote React.js? Write React. But only when it is the same thing."
+        },
+        {
+          "title": "Remove what does not help",
+          "text": "A project about something else can stay in the main resume."
+        },
+        {
+          "title": "Read it next to the vacancy",
+          "text": "Are you ready to talk about every line? Then send it."
+        }
+      ]
+    },
+    "same": {
+      "title": "What stays the same in every version",
+      "text": "Employers, positions, dates and education. Change what you tell and in what order, not what happened. The AI of cvkeeper follows the same rule: it does not touch these fields.",
+      "link": "What AI does here, and what it does not"
+    },
+    "limit": "Tailoring to 3 vacancies in 30 days is free. By hand, you can make as many versions as fit into 10 profiles."
   },
   "templates": {
     "title": "Five templates, one set of data",

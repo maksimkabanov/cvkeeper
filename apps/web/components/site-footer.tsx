@@ -23,6 +23,7 @@ export function SiteFooter({ locale }: { locale: Locale }) {
       title: t("footer.product"),
       links: [
         page("templates", t("nav.templates")),
+        page("tailoring", t("nav.tailoring")),
         page("about", t("nav.about")),
         page("faq", t("nav.faq")),
       ],

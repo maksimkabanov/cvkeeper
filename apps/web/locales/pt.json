@@ -6,6 +6,10 @@
       "title": "cvkeeper: criador de currículos grátis, com uma versão para cada vaga",
       "description": "Envie um PDF antigo ou digite sua experiência, faça uma cópia para cada vaga, mude o que importa e baixe um PDF. Grátis."
     },
+    "tailoring": {
+      "title": "Como adaptar um currículo a uma vaga, com um exemplo",
+      "description": "Seis passos para adaptar o currículo a uma vaga à mão e um exemplo do que a IA sugere: as alterações, de onde vêm e o que ela não inventa."
+    },
     "templates": {
       "title": "Modelos de currículo",
       "description": "Cinco modelos de currículo com texto legível no PDF: Clássico, Destaque, Simples, Cronológico e Faixa. Mude a cor, a foto e o idioma sem mexer no conteúdo."
@@ -88,6 +92,7 @@
   },
   "nav": {
     "templates": "Modelos",
+    "tailoring": "Para uma vaga",
     "about": "Por que o cvkeeper",
     "faq": "FAQ",
     "signIn": "Entrar",
@@ -179,6 +184,7 @@
         "O que falta vira uma pergunta, não uma invenção"
       ],
       "limit": "3 vagas em 30 dias",
+      "more": "Ver um exemplo",
       "mock": {
         "asksFor": "A vaga pede: páginas web mais rápidas",
         "before": "Trabalhei no catálogo da loja virtual",
@@ -238,6 +244,95 @@
       "title": "Perguntas frequentes",
       "more": "Todas as perguntas"
     }
+  },
+  "tailoring": {
+    "title": "Como adaptar um currículo a uma vaga",
+    "intro": "Não reescreva tudo. Destaque o que a empresa procura e você já fez. Aqui estão um exemplo explicado e seis passos que funcionam até sem o cvkeeper.",
+    "example": {
+      "title": "Um exemplo: uma vaga, um currículo",
+      "text": "Uma pessoa que desenvolve frontend se candidata a uma loja virtual. No cvkeeper, ela cola o texto da vaga e em 10 a 20 segundos vê o que é pedido e o que o currículo diz sobre isso.",
+      "asks": "O que a vaga pede",
+      "requirements": [
+        {
+          "status": "SHOWN",
+          "label": "Bem visível",
+          "text": "React e TypeScript",
+          "note": "No resumo e em dois projetos"
+        },
+        {
+          "status": "HIDDEN",
+          "label": "Passaria despercebido",
+          "text": "Páginas web mais rápidas",
+          "note": "Só na descrição de um projeto"
+        },
+        {
+          "status": "HIDDEN",
+          "label": "Passaria despercebido",
+          "text": "Ajuda a desenvolvedores juniores",
+          "note": "Uma linha no fim de um projeto antigo"
+        },
+        {
+          "status": "MISSING",
+          "label": "Não consta",
+          "text": "GraphQL",
+          "note": "O currículo não diz nada sobre isso"
+        }
+      ]
+    },
+    "edits": {
+      "title": "O que a IA sugere",
+      "text": "Ela só sugere alterações para o que o currículo já tem. Nada muda até você aceitar.",
+      "before": "Antes",
+      "after": "Depois",
+      "second": {
+        "asksFor": "A vaga pede: ajuda a desenvolvedores juniores",
+        "before": "Participei do trabalho da equipe",
+        "after": "Fui mentor de dois desenvolvedores juniores e revisei o código deles",
+        "evidence": "Do seu currículo: projeto “Pagamento”, mentoria de dois juniores, revisão de código",
+        "accept": "Aceitar",
+        "edit": "Editar",
+        "reject": "Rejeitar"
+      }
+    },
+    "missing": {
+      "title": "O que não está no currículo",
+      "text": "O currículo não diz nada sobre GraphQL, então a IA não acrescenta. Em vez disso, ela pergunta: você já trabalhou com isso? Se sim, conte onde e o que fez, e isso entra no perfil. Se não, deixe como está: uma linha inventada cai na primeira pergunta da entrevista."
+    },
+    "steps": {
+      "title": "O mesmo à mão, em seis passos",
+      "items": [
+        {
+          "title": "Marque o que importa para a empresa",
+          "text": "Veja o que está no título da vaga, vem primeiro ou se repete. Em geral são de três a cinco coisas."
+        },
+        {
+          "title": "Encontre uma prova para cada uma",
+          "text": "Um projeto, um número, um problema resolvido. Sem prova, não escreva."
+        },
+        {
+          "title": "Suba as provas",
+          "text": "Para o resumo e os primeiros itens do último emprego: é o que se lê primeiro."
+        },
+        {
+          "title": "Use as palavras da vaga",
+          "text": "Ela diz React e você escreveu React.js? Escreva React. Mas só se for a mesma coisa."
+        },
+        {
+          "title": "Tire o que não ajuda",
+          "text": "Um projeto sobre outro assunto pode ficar no currículo principal."
+        },
+        {
+          "title": "Leia ao lado da vaga",
+          "text": "Você conseguiria falar sobre cada linha? Então envie."
+        }
+      ]
+    },
+    "same": {
+      "title": "O que é igual em todas as versões",
+      "text": "Empresas, cargos, datas e formação. Mude o que você conta e em que ordem, não o que aconteceu. A IA do cvkeeper segue a mesma regra: ela não mexe nesses campos.",
+      "link": "O que a IA faz aqui e o que não faz"
+    },
+    "limit": "Adaptar o currículo a 3 vagas em 30 dias é grátis. À mão, você pode fazer tantas versões quantas couberem em 10 perfis."
   },
   "templates": {
     "title": "Cinco modelos, os mesmos dados",

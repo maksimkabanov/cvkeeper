@@ -22,7 +22,7 @@ export const productJsonLd = (locale: Locale) => ({
 /** Where an inner page is on the site: search engines show it in place of the address. */
 export const breadcrumbJsonLd = (
   locale: Locale,
-  page: "about" | "templates" | "faq",
+  page: "about" | "templates" | "tailoring" | "faq",
 ) => ({
   "@context": "https://schema.org",
   "@type": "BreadcrumbList",

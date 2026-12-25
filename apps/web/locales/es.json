@@ -6,6 +6,10 @@
       "title": "cvkeeper: creador de currículums gratis, con una versión para cada oferta",
       "description": "Sube un PDF antiguo o escribe tu experiencia, haz una copia para cada oferta, cambia lo importante y descarga un PDF. Gratis."
     },
+    "tailoring": {
+      "title": "Cómo adaptar el currículum a una oferta, con un ejemplo",
+      "description": "Seis pasos para adaptar el currículum a una oferta a mano y un ejemplo de lo que propone la IA: los cambios, de dónde salen y qué no se inventa."
+    },
     "templates": {
       "title": "Plantillas de currículum",
       "description": "Cinco plantillas de currículum con texto legible en el PDF: Clásica, Destacada, Sencilla, Cronológica y Cabecera. Cambia el color, la foto y el idioma sin tocar el contenido."
@@ -88,6 +92,7 @@
   },
   "nav": {
     "templates": "Plantillas",
+    "tailoring": "Para una oferta",
     "about": "Por qué cvkeeper",
     "faq": "Preguntas",
     "signIn": "Entrar",
@@ -179,6 +184,7 @@
         "Lo que te falta se convierte en una pregunta, no en un invento"
       ],
       "limit": "3 ofertas cada 30 días",
+      "more": "Ver un ejemplo",
       "mock": {
         "asksFor": "La oferta pide: páginas web más rápidas",
         "before": "Trabajé en el catálogo de la tienda en línea",
@@ -238,6 +244,95 @@
       "title": "Preguntas frecuentes",
       "more": "Todas las preguntas"
     }
+  },
+  "tailoring": {
+    "title": "Cómo adaptar el currículum a una oferta",
+    "intro": "No lo reescribas. Destaca lo que busca esa empresa y tú ya has hecho. Aquí tienes un ejemplo explicado y seis pasos que sirven incluso sin cvkeeper.",
+    "example": {
+      "title": "Un ejemplo: una oferta, un currículum",
+      "text": "Alguien que desarrolla frontend se presenta a una tienda en línea. En cvkeeper pega el texto de la oferta y en 10–20 segundos ve qué pide y qué dice de ello su currículum.",
+      "asks": "Qué pide la oferta",
+      "requirements": [
+        {
+          "status": "SHOWN",
+          "label": "Se ve bien",
+          "text": "React y TypeScript",
+          "note": "En el resumen y en dos proyectos"
+        },
+        {
+          "status": "HIDDEN",
+          "label": "Fácil de pasar por alto",
+          "text": "Páginas web más rápidas",
+          "note": "Solo en la descripción de un proyecto"
+        },
+        {
+          "status": "HIDDEN",
+          "label": "Fácil de pasar por alto",
+          "text": "Ayuda a desarrolladores júnior",
+          "note": "Una línea al final de un proyecto antiguo"
+        },
+        {
+          "status": "MISSING",
+          "label": "No está",
+          "text": "GraphQL",
+          "note": "El currículum no dice nada de ello"
+        }
+      ]
+    },
+    "edits": {
+      "title": "Qué propone la IA",
+      "text": "Solo propone cambios sobre lo que el currículum ya tiene. Nada cambia hasta que lo aceptas.",
+      "before": "Antes",
+      "after": "Después",
+      "second": {
+        "asksFor": "La oferta pide: ayuda a desarrolladores júnior",
+        "before": "Participé en el trabajo del equipo",
+        "after": "Fui mentor de dos desarrolladores júnior y revisé su código",
+        "evidence": "De tu currículum: proyecto «Pago», mentoría de dos júnior, revisión de código",
+        "accept": "Aceptar",
+        "edit": "Editar",
+        "reject": "Rechazar"
+      }
+    },
+    "missing": {
+      "title": "Qué no está en el currículum",
+      "text": "El currículum no dice nada de GraphQL, así que la IA no lo añade. En su lugar pregunta: ¿has trabajado con ello? Si es así, cuenta dónde y qué hiciste, y entrará en el perfil. Si no, déjalo: una línea inventada se cae con la primera pregunta de la entrevista."
+    },
+    "steps": {
+      "title": "Lo mismo a mano, en seis pasos",
+      "items": [
+        {
+          "title": "Marca lo que le importa a la empresa",
+          "text": "Fíjate en lo que está en el título de la oferta, aparece primero o se repite. Suelen ser entre tres y cinco cosas."
+        },
+        {
+          "title": "Busca una prueba de cada una",
+          "text": "Un proyecto, una cifra, un problema resuelto. Si no hay prueba, no lo escribas."
+        },
+        {
+          "title": "Sube las pruebas",
+          "text": "Al resumen y a los primeros puntos de tu último trabajo: es lo que se lee primero."
+        },
+        {
+          "title": "Usa las palabras de la oferta",
+          "text": "¿Dice React y tú pusiste React.js? Escribe React. Pero solo si es lo mismo."
+        },
+        {
+          "title": "Quita lo que no ayuda",
+          "text": "Un proyecto sobre otra cosa puede quedarse en el currículum principal."
+        },
+        {
+          "title": "Léelo junto a la oferta",
+          "text": "¿Podrías hablar de cada línea? Entonces envíalo."
+        }
+      ]
+    },
+    "same": {
+      "title": "Qué es igual en todas las versiones",
+      "text": "Empresas, puestos, fechas y estudios. Cambia lo que cuentas y en qué orden, no lo que pasó. La IA de cvkeeper sigue la misma regla: no toca esos campos.",
+      "link": "Qué hace aquí la IA y qué no"
+    },
+    "limit": "Adaptar el currículum a 3 ofertas cada 30 días es gratis. A mano puedes hacer tantas versiones como quepan en 10 perfiles."
   },
   "templates": {
     "title": "Cinco plantillas, los mismos datos",

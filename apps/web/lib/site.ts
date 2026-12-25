@@ -17,6 +17,7 @@ export const SITE_NAME = "cvkeeper";
 export const SITE_PAGES = [
   "",
   "/templates",
+  "/tailoring",
   "/about",
   "/faq",
   "/privacy",
@@ -158,7 +159,7 @@ export async function sharedOfferMetadata(
 export async function siteMetadata(
   params: LocaleParams,
   page: SitePage,
-  name: "home" | "templates" | "about" | "faq",
+  name: "home" | "templates" | "tailoring" | "about" | "faq",
 ): Promise<Metadata> {
   const locale = await localeOf(params);
   const t = getTranslations({ locale, namespace: `meta.${name}` });
