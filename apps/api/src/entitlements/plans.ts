@@ -70,6 +70,8 @@ export type CompanyLimits = PlanLimits & {
   employees: number;
   /** Besides the owner. */
   managers: number;
+  /** Offers to clients, in any state: each keeps copies of its resumes. */
+  offers: number;
 };
 
 /**
@@ -79,10 +81,11 @@ export type CompanyLimits = PlanLimits & {
  * way to get it.
  */
 export const COMPANY_PLANS = {
-  FREE: { ...FREE_PLAN, employees: 5, managers: 1 },
+  FREE: { ...FREE_PLAN, employees: 5, managers: 1, offers: 3 },
   COMPANY_25: {
     employees: 25,
     managers: 3,
+    offers: 50,
     profiles: 150,
     links: 25,
     parses: { limit: 100, days: 30 },
@@ -95,6 +98,7 @@ export const COMPANY_PLANS = {
   COMPANY_100: {
     employees: 100,
     managers: 10,
+    offers: 200,
     profiles: 600,
     links: 100,
     parses: { limit: 300, days: 30 },
@@ -107,6 +111,7 @@ export const COMPANY_PLANS = {
   COMPANY_300: {
     employees: 300,
     managers: 25,
+    offers: 600,
     profiles: 1800,
     links: 300,
     parses: { limit: 900, days: 30 },

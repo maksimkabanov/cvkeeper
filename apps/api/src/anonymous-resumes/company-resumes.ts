@@ -44,14 +44,20 @@ const brandOf = (
 
 /**
  * Call in the transaction that changes what anonymous resumes of a company show
- * besides the profile: pages and PDFs are kept by the version of their link.
+ * besides the profile: pages and PDFs are kept by the version of their link or
+ * of the person in an offer.
  */
-export const renewAnonymousLinks = (
+export async function renewAnonymousResumes(
   tx: Prisma.TransactionClient,
   organizationId: string,
-) =>
-  tx.resumeLink.updateMany({
+): Promise<void> {
+  await tx.resumeLink.updateMany({
     where: { anonymous: true, profileData: { organizationId } },
     // Sets `updatedAt`
     data: { anonymous: true },
   });
+  await tx.offerPerson.updateMany({
+    where: { anonymous: true, offer: { organizationId } },
+    data: { version: { increment: 1 } },
+  });
+}

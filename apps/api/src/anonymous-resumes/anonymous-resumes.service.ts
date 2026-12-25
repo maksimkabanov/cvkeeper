@@ -17,7 +17,7 @@ import type {
 import {
   anonymousResume,
   COMPANY_OF_RESUME,
-  renewAnonymousLinks,
+  renewAnonymousResumes,
 } from './company-resumes';
 
 /** All are looked for in every text of a resume. */
@@ -108,7 +108,7 @@ export class AnonymousResumesService {
       // Again: the company may have been deleted before the lock
       const organizationId = await managedCompany(tx, userId);
       await change(tx, organizationId);
-      await renewAnonymousLinks(tx, organizationId);
+      await renewAnonymousResumes(tx, organizationId);
     });
   }
 }

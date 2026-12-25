@@ -17,6 +17,7 @@ const METRICS = [
   'sharedPrints',
   'employees',
   'managers',
+  'offers',
 ] as const satisfies (keyof CompanyLimits)[];
 
 /** Body of the 403 for a limit, so clients can name it. */

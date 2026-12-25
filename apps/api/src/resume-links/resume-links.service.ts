@@ -1,9 +1,7 @@
-import { randomBytes } from 'node:crypto';
 import {
   BadRequestException,
   Injectable,
   NotFoundException,
-  ServiceUnavailableException,
 } from '@nestjs/common';
 import type { Account } from '@repo/common-auth';
 import { ProfileAccess } from '../access/profile-access';
@@ -15,7 +13,7 @@ import {
   pageArgs,
   toPage,
 } from '../pagination/pagination';
-import { RendererClient, RendererRefusal } from '../prints/renderer-client';
+import { RendererClient } from '../prints/renderer-client';
 import { PrismaService } from '../prisma.service';
 import type { ResumeSettingsDto } from '../resume-settings/resume-settings.dto';
 import { UsersService } from '../users/users.service';
@@ -27,13 +25,7 @@ import {
   UpdateResumeLinkDto,
 } from './dto/resume-link.dto';
 import { HIDDEN_BY_DEFAULT, type HideablePart } from './hidden-parts';
-
-/** 128 random bits: the address is the only key to a resume open to anyone. */
-const newCode = () => randomBytes(16).toString('base64url');
-
-/** The validated settings as plain JSON with only the given fields. */
-const settingsToJson = (settings: ResumeSettingsDto = {}) =>
-  JSON.parse(JSON.stringify(settings)) as Prisma.InputJsonObject;
+import { assertTemplate, newCode, settingsToJson } from './link-parts';
 
 const SHOWN = {
   id: true,
@@ -70,7 +62,7 @@ export class ResumeLinksService {
     dto: CreateResumeLinkDto,
   ): Promise<ResumeLinkDto> {
     const { userId } = account;
-    await this.assertTemplate(dto.templateId);
+    await assertTemplate(this.renderer, dto.templateId);
     const noProfile = () =>
       new BadRequestException(
         `profileDataId ${dto.profileDataId} is not profile data of this user`,
@@ -151,7 +143,8 @@ export class ResumeLinksService {
   ): Promise<ResumeLinkDto> {
     const { userId } = account;
     const { access, anonymous, alias, templateId, settings } = dto;
-    if (templateId !== undefined) await this.assertTemplate(templateId);
+    if (templateId !== undefined)
+      await assertTemplate(this.renderer, templateId);
     return this.prisma.$transaction(async (tx) => {
       // Another manager may change it now: what each hides must add up
       await tx.$queryRaw`SELECT 1 FROM "ResumeLink" WHERE "id" = ${id} FOR NO KEY UPDATE`;
@@ -190,25 +183,6 @@ export class ResumeLinksService {
       where: { ...(await this.access.links(userId)), id },
     });
     if (count === 0) throw notFound(id);
-  }
-
-  /**
-   * Refuses a template the renderer does not know: the link would be sent out
-   * and never open.
-   */
-  private async assertTemplate(templateId: string): Promise<void> {
-    try {
-      await this.renderer.sharedPage({ templateId, settings: {}, data: {} });
-    } catch (error) {
-      if (error instanceof RendererRefusal) {
-        throw error.final
-          ? new BadRequestException(`There is no template ${templateId}`)
-          : new ServiceUnavailableException('Templates cannot be checked now', {
-              cause: error,
-            });
-      }
-      throw error;
-    }
   }
 }
 

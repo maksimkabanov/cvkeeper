@@ -12,9 +12,7 @@ import { PrismaService } from '../prisma.service';
 import type { ResumeSettingsDto } from '../resume-settings/resume-settings.dto';
 import type { RenderRequest } from '../prints/renderer-client';
 import { withoutHidden } from './hidden-parts';
-
-/** What `newCode` of the links makes: 16 bytes as base64url. */
-const CODE = /^[\w-]{22}$/;
+import { CODE } from './link-parts';
 
 /** When the link and its profile were last changed. */
 type Version = { link: Date; profile: Date };
