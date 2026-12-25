@@ -14680,7 +14680,8 @@
                       "type": "string",
                       "enum": [
                         "PROFILE_CHANGED",
-                        "TAILORING_RUNNING"
+                        "TAILORING_RUNNING",
+                        "ANSWERS_WORDED"
                       ]
                     }
                   },
@@ -14893,6 +14894,64 @@
                       "items": {
                         "type": "string"
                       }
+                    },
+                    "wording": {
+                      "description": "What the model made of the answers of the user, once they asked for it",
+                      "allOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "status": {
+                              "type": "string",
+                              "enum": [
+                                "QUEUED",
+                                "RUNNING",
+                                "DONE",
+                                "FAILED"
+                              ],
+                              "description": "After FAILED it may be asked for again"
+                            },
+                            "secondsLeft": {
+                              "type": "number",
+                              "description": "About how long until the texts are there, until they are"
+                            },
+                            "texts": {
+                              "description": "Without the answers that could not be worded",
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "requirementId": {
+                                    "type": "string"
+                                  },
+                                  "path": {
+                                    "type": "string",
+                                    "description": "The job or project it is for"
+                                  },
+                                  "text": {
+                                    "type": "string",
+                                    "description": "A new item of its highlights"
+                                  }
+                                },
+                                "required": [
+                                  "requirementId",
+                                  "path",
+                                  "text"
+                                ]
+                              }
+                            },
+                            "profileUpdatedAt": {
+                              "type": "string",
+                              "format": "date-time",
+                              "description": "`updatedAt` of the profile the paths are of"
+                            }
+                          },
+                          "required": [
+                            "status",
+                            "texts"
+                          ]
+                        }
+                      ]
                     }
                   },
                   "required": [
@@ -14945,6 +15004,418 @@
           }
         ],
         "summary": "Forget a request that is over, with its edits",
+        "tags": [
+          "Tailoring"
+        ]
+      }
+    },
+    "/api/tailorings/{id}/wording": {
+      "post": {
+        "description": "Once for each tailoring, without using a request of the plan. Ask for the edits until `wording` is over",
+        "operationId": "TailoringController_word",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "updatedAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "`updatedAt` of the profile as the client shows it: one saved since then gets 409"
+                  },
+                  "answers": {
+                    "minItems": 1,
+                    "maxItems": 20,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "requirementId": {
+                          "type": "string",
+                          "description": "A requirement that is `MISSING`"
+                        },
+                        "path": {
+                          "type": "string",
+                          "description": "The job or project it was done at: a JSON Pointer",
+                          "example": "/work/0"
+                        },
+                        "text": {
+                          "type": "string",
+                          "maxLength": 1000
+                        }
+                      },
+                      "required": [
+                        "requirementId",
+                        "path",
+                        "text"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "updatedAt",
+                  "answers"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "profileUpdatedAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "`updatedAt` of the profile the edits were made for"
+                    },
+                    "vacancy": {
+                      "type": "object",
+                      "properties": {
+                        "title": {
+                          "type": "string"
+                        },
+                        "company": {
+                          "type": "string",
+                          "description": "Empty when the vacancy does not name it"
+                        },
+                        "language": {
+                          "type": "string",
+                          "description": "ISO 639-1 code of the language it is in"
+                        },
+                        "requirements": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "text": {
+                                "type": "string"
+                              },
+                              "kind": {
+                                "type": "string",
+                                "enum": [
+                                  "MUST",
+                                  "NICE"
+                                ]
+                              },
+                              "status": {
+                                "type": "string",
+                                "enum": [
+                                  "SHOWN",
+                                  "HIDDEN",
+                                  "MISSING"
+                                ],
+                                "description": "HIDDEN: the profile has it where a reader would not notice"
+                              },
+                              "evidence": {
+                                "description": "JSON Pointers into the document of the profile",
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "text",
+                              "kind",
+                              "status",
+                              "evidence"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "title",
+                        "company",
+                        "language",
+                        "requirements"
+                      ]
+                    },
+                    "edits": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "REPLACE",
+                              "ADD_KEYWORD"
+                            ]
+                          },
+                          "path": {
+                            "type": "string",
+                            "description": "A JSON Pointer: the text to replace, or the list that gets the keyword (it may not exist yet)",
+                            "example": "/work/0/highlights/2"
+                          },
+                          "before": {
+                            "type": "string",
+                            "nullable": true,
+                            "description": "The text it replaces; null for a keyword"
+                          },
+                          "text": {
+                            "type": "string",
+                            "description": "The new text, or the keyword"
+                          },
+                          "requirementIds": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "evidence": {
+                            "description": "Where the profile says it: JSON Pointers, at least one",
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "reason": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "path",
+                          "before",
+                          "text",
+                          "requirementIds",
+                          "evidence",
+                          "reason"
+                        ]
+                      }
+                    },
+                    "notes": {
+                      "description": "Wishes that could not be followed, and why",
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "wording": {
+                      "description": "What the model made of the answers of the user, once they asked for it",
+                      "allOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "status": {
+                              "type": "string",
+                              "enum": [
+                                "QUEUED",
+                                "RUNNING",
+                                "DONE",
+                                "FAILED"
+                              ],
+                              "description": "After FAILED it may be asked for again"
+                            },
+                            "secondsLeft": {
+                              "type": "number",
+                              "description": "About how long until the texts are there, until they are"
+                            },
+                            "texts": {
+                              "description": "Without the answers that could not be worded",
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "requirementId": {
+                                    "type": "string"
+                                  },
+                                  "path": {
+                                    "type": "string",
+                                    "description": "The job or project it is for"
+                                  },
+                                  "text": {
+                                    "type": "string",
+                                    "description": "A new item of its highlights"
+                                  }
+                                },
+                                "required": [
+                                  "requirementId",
+                                  "path",
+                                  "text"
+                                ]
+                              }
+                            },
+                            "profileUpdatedAt": {
+                              "type": "string",
+                              "format": "date-time",
+                              "description": "`updatedAt` of the profile the paths are of"
+                            }
+                          },
+                          "required": [
+                            "status",
+                            "texts"
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "profileUpdatedAt",
+                    "vacancy",
+                    "edits",
+                    "notes"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Failed too often today",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "number",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "LIMIT_REACHED"
+                      ]
+                    },
+                    "metric": {
+                      "type": "string",
+                      "enum": [
+                        "profiles",
+                        "links",
+                        "parses",
+                        "parseAttempts",
+                        "aiActions",
+                        "aiAttempts",
+                        "prints",
+                        "sharedPrints",
+                        "employees",
+                        "managers",
+                        "offers"
+                      ]
+                    },
+                    "limit": {
+                      "type": "number",
+                      "example": 10
+                    },
+                    "availableAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "When a limit over time allows the next use"
+                    }
+                  },
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "code",
+                    "metric",
+                    "limit"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No edits with this id"
+          },
+          "409": {
+            "description": "The profile was saved since, or it was asked for already",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "number",
+                      "example": 409
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "PROFILE_CHANGED",
+                        "TAILORING_RUNNING",
+                        "ANSWERS_WORDED"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "code"
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Switched off, or the requests of the day are used up (`SERVICE_LIMIT_REACHED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "number",
+                      "example": 503
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "SERVICE_LIMIT_REACHED"
+                      ]
+                    },
+                    "availableAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "When the next request is taken"
+                    }
+                  },
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "code",
+                    "availableAt"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Word what the user says about requirements the profile lacks",
         "tags": [
           "Tailoring"
         ]

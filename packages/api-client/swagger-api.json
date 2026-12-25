@@ -3182,6 +3182,86 @@
         ]
       }
     },
+    "/api/tailorings/{id}/wording": {
+      "post": {
+        "description": "Once for each tailoring, without using a request of the plan. Ask for the edits until `wording` is over",
+        "operationId": "TailoringController_word",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WordAnswersDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TailoringDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Failed too often today",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LimitReachedDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No edits with this id"
+          },
+          "409": {
+            "description": "The profile was saved since, or it was asked for already",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TailoringConflictDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Switched off, or the requests of the day are used up (`SERVICE_LIMIT_REACHED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceLimitReachedDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Word what the user says about requirements the profile lacks",
+        "tags": [
+          "Tailoring"
+        ]
+      }
+    },
     "/api/preferences": {
       "get": {
         "operationId": "PreferencesController_find",
@@ -7059,7 +7139,8 @@
             "type": "string",
             "enum": [
               "PROFILE_CHANGED",
-              "TAILORING_RUNNING"
+              "TAILORING_RUNNING",
+              "ANSWERS_WORDED"
             ]
           }
         },
@@ -7189,6 +7270,62 @@
           "reason"
         ]
       },
+      "WordedAnswerDto": {
+        "type": "object",
+        "properties": {
+          "requirementId": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string",
+            "description": "The job or project it is for"
+          },
+          "text": {
+            "type": "string",
+            "description": "A new item of its highlights"
+          }
+        },
+        "required": [
+          "requirementId",
+          "path",
+          "text"
+        ]
+      },
+      "TailoringWordingDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "QUEUED",
+              "RUNNING",
+              "DONE",
+              "FAILED"
+            ],
+            "description": "After FAILED it may be asked for again"
+          },
+          "secondsLeft": {
+            "type": "number",
+            "description": "About how long until the texts are there, until they are"
+          },
+          "texts": {
+            "description": "Without the answers that could not be worded",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WordedAnswerDto"
+            }
+          },
+          "profileUpdatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "`updatedAt` of the profile the paths are of"
+          }
+        },
+        "required": [
+          "status",
+          "texts"
+        ]
+      },
       "TailoringDto": {
         "type": "object",
         "properties": {
@@ -7212,6 +7349,14 @@
             "items": {
               "type": "string"
             }
+          },
+          "wording": {
+            "description": "What the model made of the answers of the user, once they asked for it",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TailoringWordingDto"
+              }
+            ]
           }
         },
         "required": [
@@ -7219,6 +7364,51 @@
           "vacancy",
           "edits",
           "notes"
+        ]
+      },
+      "OwnAnswerDto": {
+        "type": "object",
+        "properties": {
+          "requirementId": {
+            "type": "string",
+            "description": "A requirement that is `MISSING`"
+          },
+          "path": {
+            "type": "string",
+            "description": "The job or project it was done at: a JSON Pointer",
+            "example": "/work/0"
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "requirementId",
+          "path",
+          "text"
+        ]
+      },
+      "WordAnswersDto": {
+        "type": "object",
+        "properties": {
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "`updatedAt` of the profile as the client shows it: one saved since then gets 409"
+          },
+          "answers": {
+            "minItems": 1,
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OwnAnswerDto"
+            }
+          }
+        },
+        "required": [
+          "updatedAt",
+          "answers"
         ]
       },
       "ProfileListPreferencesDto": {

@@ -320,6 +320,7 @@ exports.Prisma.JobScalarFieldEnum = {
   offerPersonId: 'offerPersonId',
   page: 'page',
   profileDataId: 'profileDataId',
+  tailoringId: 'tailoringId',
   createdById: 'createdById',
   organizationId: 'organizationId',
   createdAt: 'createdAt',
@@ -399,7 +400,8 @@ exports.JobType = exports.$Enums.JobType = {
   PARSE: 'PARSE',
   PRINT: 'PRINT',
   SHARED_PRINT: 'SHARED_PRINT',
-  TAILOR: 'TAILOR'
+  TAILOR: 'TAILOR',
+  WORD_ANSWERS: 'WORD_ANSWERS'
 };
 
 exports.JobStatus = exports.$Enums.JobStatus = {

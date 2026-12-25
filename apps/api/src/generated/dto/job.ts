@@ -56,6 +56,9 @@ export class Job {
   @ApiPropertyOptional({ type: String })
   profileDataId?: string;
 
+  @ApiPropertyOptional({ type: String })
+  tailoringId?: string;
+
   @ApiProperty({ type: String })
   createdById: string;
 

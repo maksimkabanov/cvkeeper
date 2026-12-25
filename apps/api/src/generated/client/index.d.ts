@@ -198,7 +198,8 @@ export const JobType: {
   PARSE: 'PARSE',
   PRINT: 'PRINT',
   SHARED_PRINT: 'SHARED_PRINT',
-  TAILOR: 'TAILOR'
+  TAILOR: 'TAILOR',
+  WORD_ANSWERS: 'WORD_ANSWERS'
 };
 
 export type JobType = (typeof JobType)[keyof typeof JobType]
@@ -23762,6 +23763,7 @@ export namespace Prisma {
     offerPersonId: string | null
     page: string | null
     profileDataId: string | null
+    tailoringId: string | null
     createdById: string | null
     organizationId: string | null
     createdAt: Date | null
@@ -23787,6 +23789,7 @@ export namespace Prisma {
     offerPersonId: string | null
     page: string | null
     profileDataId: string | null
+    tailoringId: string | null
     createdById: string | null
     organizationId: string | null
     createdAt: Date | null
@@ -23814,6 +23817,7 @@ export namespace Prisma {
     offerPersonId: number
     page: number
     profileDataId: number
+    tailoringId: number
     createdById: number
     organizationId: number
     createdAt: number
@@ -23849,6 +23853,7 @@ export namespace Prisma {
     offerPersonId?: true
     page?: true
     profileDataId?: true
+    tailoringId?: true
     createdById?: true
     organizationId?: true
     createdAt?: true
@@ -23874,6 +23879,7 @@ export namespace Prisma {
     offerPersonId?: true
     page?: true
     profileDataId?: true
+    tailoringId?: true
     createdById?: true
     organizationId?: true
     createdAt?: true
@@ -23901,6 +23907,7 @@ export namespace Prisma {
     offerPersonId?: true
     page?: true
     profileDataId?: true
+    tailoringId?: true
     createdById?: true
     organizationId?: true
     createdAt?: true
@@ -24015,6 +24022,7 @@ export namespace Prisma {
     offerPersonId: string | null
     page: string | null
     profileDataId: string | null
+    tailoringId: string | null
     createdById: string
     organizationId: string | null
     createdAt: Date
@@ -24061,6 +24069,7 @@ export namespace Prisma {
     offerPersonId?: boolean
     page?: boolean
     profileDataId?: boolean
+    tailoringId?: boolean
     createdById?: boolean
     organizationId?: boolean
     createdAt?: boolean
@@ -24072,6 +24081,8 @@ export namespace Prisma {
     link?: boolean | Job$linkArgs<ExtArgs>
     offerPerson?: boolean | Job$offerPersonArgs<ExtArgs>
     profile?: boolean | Job$profileArgs<ExtArgs>
+    tailoring?: boolean | Job$tailoringArgs<ExtArgs>
+    wording?: boolean | Job$wordingArgs<ExtArgs>
   }, ExtArgs["result"]["job"]>
 
   export type JobSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -24093,6 +24104,7 @@ export namespace Prisma {
     offerPersonId?: boolean
     page?: boolean
     profileDataId?: boolean
+    tailoringId?: boolean
     createdById?: boolean
     organizationId?: boolean
     createdAt?: boolean
@@ -24104,6 +24116,7 @@ export namespace Prisma {
     link?: boolean | Job$linkArgs<ExtArgs>
     offerPerson?: boolean | Job$offerPersonArgs<ExtArgs>
     profile?: boolean | Job$profileArgs<ExtArgs>
+    tailoring?: boolean | Job$tailoringArgs<ExtArgs>
   }, ExtArgs["result"]["job"]>
 
   export type JobSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -24125,6 +24138,7 @@ export namespace Prisma {
     offerPersonId?: boolean
     page?: boolean
     profileDataId?: boolean
+    tailoringId?: boolean
     createdById?: boolean
     organizationId?: boolean
     createdAt?: boolean
@@ -24136,6 +24150,7 @@ export namespace Prisma {
     link?: boolean | Job$linkArgs<ExtArgs>
     offerPerson?: boolean | Job$offerPersonArgs<ExtArgs>
     profile?: boolean | Job$profileArgs<ExtArgs>
+    tailoring?: boolean | Job$tailoringArgs<ExtArgs>
   }, ExtArgs["result"]["job"]>
 
   export type JobSelectScalar = {
@@ -24157,6 +24172,7 @@ export namespace Prisma {
     offerPersonId?: boolean
     page?: boolean
     profileDataId?: boolean
+    tailoringId?: boolean
     createdById?: boolean
     organizationId?: boolean
     createdAt?: boolean
@@ -24165,13 +24181,15 @@ export namespace Prisma {
     usedAt?: boolean
   }
 
-  export type JobOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "type" | "status" | "fileName" | "file" | "input" | "result" | "pdf" | "problem" | "usePeriodStart" | "limitsId" | "attempts" | "lockedUntil" | "keptUntil" | "linkId" | "offerPersonId" | "page" | "profileDataId" | "createdById" | "organizationId" | "createdAt" | "startedAt" | "finishedAt" | "usedAt", ExtArgs["result"]["job"]>
+  export type JobOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "type" | "status" | "fileName" | "file" | "input" | "result" | "pdf" | "problem" | "usePeriodStart" | "limitsId" | "attempts" | "lockedUntil" | "keptUntil" | "linkId" | "offerPersonId" | "page" | "profileDataId" | "tailoringId" | "createdById" | "organizationId" | "createdAt" | "startedAt" | "finishedAt" | "usedAt", ExtArgs["result"]["job"]>
   export type JobInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     createdBy?: boolean | UserDefaultArgs<ExtArgs>
     organization?: boolean | Job$organizationArgs<ExtArgs>
     link?: boolean | Job$linkArgs<ExtArgs>
     offerPerson?: boolean | Job$offerPersonArgs<ExtArgs>
     profile?: boolean | Job$profileArgs<ExtArgs>
+    tailoring?: boolean | Job$tailoringArgs<ExtArgs>
+    wording?: boolean | Job$wordingArgs<ExtArgs>
   }
   export type JobIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     createdBy?: boolean | UserDefaultArgs<ExtArgs>
@@ -24179,6 +24197,7 @@ export namespace Prisma {
     link?: boolean | Job$linkArgs<ExtArgs>
     offerPerson?: boolean | Job$offerPersonArgs<ExtArgs>
     profile?: boolean | Job$profileArgs<ExtArgs>
+    tailoring?: boolean | Job$tailoringArgs<ExtArgs>
   }
   export type JobIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     createdBy?: boolean | UserDefaultArgs<ExtArgs>
@@ -24186,6 +24205,7 @@ export namespace Prisma {
     link?: boolean | Job$linkArgs<ExtArgs>
     offerPerson?: boolean | Job$offerPersonArgs<ExtArgs>
     profile?: boolean | Job$profileArgs<ExtArgs>
+    tailoring?: boolean | Job$tailoringArgs<ExtArgs>
   }
 
   export type $JobPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -24196,6 +24216,8 @@ export namespace Prisma {
       link: Prisma.$ResumeLinkPayload<ExtArgs> | null
       offerPerson: Prisma.$OfferPersonPayload<ExtArgs> | null
       profile: Prisma.$ProfileDataPayload<ExtArgs> | null
+      tailoring: Prisma.$JobPayload<ExtArgs> | null
+      wording: Prisma.$JobPayload<ExtArgs> | null
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -24266,6 +24288,10 @@ export namespace Prisma {
        * Of a TAILOR: its profile, whose texts go with it when it is deleted.
        */
       profileDataId: string | null
+      /**
+       * Of a WORD_ANSWERS: its TAILOR, which has one at most and takes it along.
+       */
+      tailoringId: string | null
       createdById: string
       /**
        * Of a PARSE from an upload of many files: the company, whose managers
@@ -24682,6 +24708,8 @@ export namespace Prisma {
     link<T extends Job$linkArgs<ExtArgs> = {}>(args?: Subset<T, Job$linkArgs<ExtArgs>>): Prisma__ResumeLinkClient<$Result.GetResult<Prisma.$ResumeLinkPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     offerPerson<T extends Job$offerPersonArgs<ExtArgs> = {}>(args?: Subset<T, Job$offerPersonArgs<ExtArgs>>): Prisma__OfferPersonClient<$Result.GetResult<Prisma.$OfferPersonPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     profile<T extends Job$profileArgs<ExtArgs> = {}>(args?: Subset<T, Job$profileArgs<ExtArgs>>): Prisma__ProfileDataClient<$Result.GetResult<Prisma.$ProfileDataPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    tailoring<T extends Job$tailoringArgs<ExtArgs> = {}>(args?: Subset<T, Job$tailoringArgs<ExtArgs>>): Prisma__JobClient<$Result.GetResult<Prisma.$JobPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    wording<T extends Job$wordingArgs<ExtArgs> = {}>(args?: Subset<T, Job$wordingArgs<ExtArgs>>): Prisma__JobClient<$Result.GetResult<Prisma.$JobPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -24729,6 +24757,7 @@ export namespace Prisma {
     readonly offerPersonId: FieldRef<"Job", 'String'>
     readonly page: FieldRef<"Job", 'String'>
     readonly profileDataId: FieldRef<"Job", 'String'>
+    readonly tailoringId: FieldRef<"Job", 'String'>
     readonly createdById: FieldRef<"Job", 'String'>
     readonly organizationId: FieldRef<"Job", 'String'>
     readonly createdAt: FieldRef<"Job", 'DateTime'>
@@ -25212,6 +25241,44 @@ export namespace Prisma {
   }
 
   /**
+   * Job.tailoring
+   */
+  export type Job$tailoringArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Job
+     */
+    select?: JobSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Job
+     */
+    omit?: JobOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: JobInclude<ExtArgs> | null
+    where?: JobWhereInput
+  }
+
+  /**
+   * Job.wording
+   */
+  export type Job$wordingArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Job
+     */
+    select?: JobSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Job
+     */
+    omit?: JobOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: JobInclude<ExtArgs> | null
+    where?: JobWhereInput
+  }
+
+  /**
    * Job without action
    */
   export type JobDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -25498,6 +25565,7 @@ export namespace Prisma {
     offerPersonId: 'offerPersonId',
     page: 'page',
     profileDataId: 'profileDataId',
+    tailoringId: 'tailoringId',
     createdById: 'createdById',
     organizationId: 'organizationId',
     createdAt: 'createdAt',
@@ -27097,6 +27165,7 @@ export namespace Prisma {
     offerPersonId?: StringNullableFilter<"Job"> | string | null
     page?: StringNullableFilter<"Job"> | string | null
     profileDataId?: StringNullableFilter<"Job"> | string | null
+    tailoringId?: StringNullableFilter<"Job"> | string | null
     createdById?: StringFilter<"Job"> | string
     organizationId?: StringNullableFilter<"Job"> | string | null
     createdAt?: DateTimeFilter<"Job"> | Date | string
@@ -27108,6 +27177,8 @@ export namespace Prisma {
     link?: XOR<ResumeLinkNullableScalarRelationFilter, ResumeLinkWhereInput> | null
     offerPerson?: XOR<OfferPersonNullableScalarRelationFilter, OfferPersonWhereInput> | null
     profile?: XOR<ProfileDataNullableScalarRelationFilter, ProfileDataWhereInput> | null
+    tailoring?: XOR<JobNullableScalarRelationFilter, JobWhereInput> | null
+    wording?: XOR<JobNullableScalarRelationFilter, JobWhereInput> | null
   }
 
   export type JobOrderByWithRelationInput = {
@@ -27129,6 +27200,7 @@ export namespace Prisma {
     offerPersonId?: SortOrderInput | SortOrder
     page?: SortOrderInput | SortOrder
     profileDataId?: SortOrderInput | SortOrder
+    tailoringId?: SortOrderInput | SortOrder
     createdById?: SortOrder
     organizationId?: SortOrderInput | SortOrder
     createdAt?: SortOrder
@@ -27140,11 +27212,14 @@ export namespace Prisma {
     link?: ResumeLinkOrderByWithRelationInput
     offerPerson?: OfferPersonOrderByWithRelationInput
     profile?: ProfileDataOrderByWithRelationInput
+    tailoring?: JobOrderByWithRelationInput
+    wording?: JobOrderByWithRelationInput
   }
 
   export type JobWhereUniqueInput = Prisma.AtLeast<{
     id?: string
     page?: string
+    tailoringId?: string
     AND?: JobWhereInput | JobWhereInput[]
     OR?: JobWhereInput[]
     NOT?: JobWhereInput | JobWhereInput[]
@@ -27175,7 +27250,9 @@ export namespace Prisma {
     link?: XOR<ResumeLinkNullableScalarRelationFilter, ResumeLinkWhereInput> | null
     offerPerson?: XOR<OfferPersonNullableScalarRelationFilter, OfferPersonWhereInput> | null
     profile?: XOR<ProfileDataNullableScalarRelationFilter, ProfileDataWhereInput> | null
-  }, "id" | "page">
+    tailoring?: XOR<JobNullableScalarRelationFilter, JobWhereInput> | null
+    wording?: XOR<JobNullableScalarRelationFilter, JobWhereInput> | null
+  }, "id" | "page" | "tailoringId">
 
   export type JobOrderByWithAggregationInput = {
     id?: SortOrder
@@ -27196,6 +27273,7 @@ export namespace Prisma {
     offerPersonId?: SortOrderInput | SortOrder
     page?: SortOrderInput | SortOrder
     profileDataId?: SortOrderInput | SortOrder
+    tailoringId?: SortOrderInput | SortOrder
     createdById?: SortOrder
     organizationId?: SortOrderInput | SortOrder
     createdAt?: SortOrder
@@ -27231,6 +27309,7 @@ export namespace Prisma {
     offerPersonId?: StringNullableWithAggregatesFilter<"Job"> | string | null
     page?: StringNullableWithAggregatesFilter<"Job"> | string | null
     profileDataId?: StringNullableWithAggregatesFilter<"Job"> | string | null
+    tailoringId?: StringNullableWithAggregatesFilter<"Job"> | string | null
     createdById?: StringWithAggregatesFilter<"Job"> | string
     organizationId?: StringNullableWithAggregatesFilter<"Job"> | string | null
     createdAt?: DateTimeWithAggregatesFilter<"Job"> | Date | string
@@ -28623,6 +28702,8 @@ export namespace Prisma {
     link?: ResumeLinkCreateNestedOneWithoutJobsInput
     offerPerson?: OfferPersonCreateNestedOneWithoutJobsInput
     profile?: ProfileDataCreateNestedOneWithoutJobsInput
+    tailoring?: JobCreateNestedOneWithoutWordingInput
+    wording?: JobCreateNestedOneWithoutTailoringInput
   }
 
   export type JobUncheckedCreateInput = {
@@ -28644,12 +28725,14 @@ export namespace Prisma {
     offerPersonId?: string | null
     page?: string | null
     profileDataId?: string | null
+    tailoringId?: string | null
     createdById: string
     organizationId?: string | null
     createdAt?: Date | string
     startedAt?: Date | string | null
     finishedAt?: Date | string | null
     usedAt?: Date | string | null
+    wording?: JobUncheckedCreateNestedOneWithoutTailoringInput
   }
 
   export type JobUpdateInput = {
@@ -28677,6 +28760,8 @@ export namespace Prisma {
     link?: ResumeLinkUpdateOneWithoutJobsNestedInput
     offerPerson?: OfferPersonUpdateOneWithoutJobsNestedInput
     profile?: ProfileDataUpdateOneWithoutJobsNestedInput
+    tailoring?: JobUpdateOneWithoutWordingNestedInput
+    wording?: JobUpdateOneWithoutTailoringNestedInput
   }
 
   export type JobUncheckedUpdateInput = {
@@ -28698,12 +28783,14 @@ export namespace Prisma {
     offerPersonId?: NullableStringFieldUpdateOperationsInput | string | null
     page?: NullableStringFieldUpdateOperationsInput | string | null
     profileDataId?: NullableStringFieldUpdateOperationsInput | string | null
+    tailoringId?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
     organizationId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     usedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    wording?: JobUncheckedUpdateOneWithoutTailoringNestedInput
   }
 
   export type JobCreateManyInput = {
@@ -28725,6 +28812,7 @@ export namespace Prisma {
     offerPersonId?: string | null
     page?: string | null
     profileDataId?: string | null
+    tailoringId?: string | null
     createdById: string
     organizationId?: string | null
     createdAt?: Date | string
@@ -28774,6 +28862,7 @@ export namespace Prisma {
     offerPersonId?: NullableStringFieldUpdateOperationsInput | string | null
     page?: NullableStringFieldUpdateOperationsInput | string | null
     profileDataId?: NullableStringFieldUpdateOperationsInput | string | null
+    tailoringId?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
     organizationId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -30010,6 +30099,11 @@ export namespace Prisma {
     isNot?: ProfileDataWhereInput | null
   }
 
+  export type JobNullableScalarRelationFilter = {
+    is?: JobWhereInput | null
+    isNot?: JobWhereInput | null
+  }
+
   export type JobCountOrderByAggregateInput = {
     id?: SortOrder
     type?: SortOrder
@@ -30029,6 +30123,7 @@ export namespace Prisma {
     offerPersonId?: SortOrder
     page?: SortOrder
     profileDataId?: SortOrder
+    tailoringId?: SortOrder
     createdById?: SortOrder
     organizationId?: SortOrder
     createdAt?: SortOrder
@@ -30058,6 +30153,7 @@ export namespace Prisma {
     offerPersonId?: SortOrder
     page?: SortOrder
     profileDataId?: SortOrder
+    tailoringId?: SortOrder
     createdById?: SortOrder
     organizationId?: SortOrder
     createdAt?: SortOrder
@@ -30083,6 +30179,7 @@ export namespace Prisma {
     offerPersonId?: SortOrder
     page?: SortOrder
     profileDataId?: SortOrder
+    tailoringId?: SortOrder
     createdById?: SortOrder
     organizationId?: SortOrder
     createdAt?: SortOrder
@@ -31738,6 +31835,24 @@ export namespace Prisma {
     connect?: ProfileDataWhereUniqueInput
   }
 
+  export type JobCreateNestedOneWithoutWordingInput = {
+    create?: XOR<JobCreateWithoutWordingInput, JobUncheckedCreateWithoutWordingInput>
+    connectOrCreate?: JobCreateOrConnectWithoutWordingInput
+    connect?: JobWhereUniqueInput
+  }
+
+  export type JobCreateNestedOneWithoutTailoringInput = {
+    create?: XOR<JobCreateWithoutTailoringInput, JobUncheckedCreateWithoutTailoringInput>
+    connectOrCreate?: JobCreateOrConnectWithoutTailoringInput
+    connect?: JobWhereUniqueInput
+  }
+
+  export type JobUncheckedCreateNestedOneWithoutTailoringInput = {
+    create?: XOR<JobCreateWithoutTailoringInput, JobUncheckedCreateWithoutTailoringInput>
+    connectOrCreate?: JobCreateOrConnectWithoutTailoringInput
+    connect?: JobWhereUniqueInput
+  }
+
   export type EnumJobTypeFieldUpdateOperationsInput = {
     set?: $Enums.JobType
   }
@@ -31796,6 +31911,36 @@ export namespace Prisma {
     delete?: ProfileDataWhereInput | boolean
     connect?: ProfileDataWhereUniqueInput
     update?: XOR<XOR<ProfileDataUpdateToOneWithWhereWithoutJobsInput, ProfileDataUpdateWithoutJobsInput>, ProfileDataUncheckedUpdateWithoutJobsInput>
+  }
+
+  export type JobUpdateOneWithoutWordingNestedInput = {
+    create?: XOR<JobCreateWithoutWordingInput, JobUncheckedCreateWithoutWordingInput>
+    connectOrCreate?: JobCreateOrConnectWithoutWordingInput
+    upsert?: JobUpsertWithoutWordingInput
+    disconnect?: JobWhereInput | boolean
+    delete?: JobWhereInput | boolean
+    connect?: JobWhereUniqueInput
+    update?: XOR<XOR<JobUpdateToOneWithWhereWithoutWordingInput, JobUpdateWithoutWordingInput>, JobUncheckedUpdateWithoutWordingInput>
+  }
+
+  export type JobUpdateOneWithoutTailoringNestedInput = {
+    create?: XOR<JobCreateWithoutTailoringInput, JobUncheckedCreateWithoutTailoringInput>
+    connectOrCreate?: JobCreateOrConnectWithoutTailoringInput
+    upsert?: JobUpsertWithoutTailoringInput
+    disconnect?: JobWhereInput | boolean
+    delete?: JobWhereInput | boolean
+    connect?: JobWhereUniqueInput
+    update?: XOR<XOR<JobUpdateToOneWithWhereWithoutTailoringInput, JobUpdateWithoutTailoringInput>, JobUncheckedUpdateWithoutTailoringInput>
+  }
+
+  export type JobUncheckedUpdateOneWithoutTailoringNestedInput = {
+    create?: XOR<JobCreateWithoutTailoringInput, JobUncheckedCreateWithoutTailoringInput>
+    connectOrCreate?: JobCreateOrConnectWithoutTailoringInput
+    upsert?: JobUpsertWithoutTailoringInput
+    disconnect?: JobWhereInput | boolean
+    delete?: JobWhereInput | boolean
+    connect?: JobWhereUniqueInput
+    update?: XOR<XOR<JobUpdateToOneWithWhereWithoutTailoringInput, JobUpdateWithoutTailoringInput>, JobUncheckedUpdateWithoutTailoringInput>
   }
 
   export type NestedStringFilter<$PrismaModel = never> = {
@@ -32371,6 +32516,8 @@ export namespace Prisma {
     link?: ResumeLinkCreateNestedOneWithoutJobsInput
     offerPerson?: OfferPersonCreateNestedOneWithoutJobsInput
     profile?: ProfileDataCreateNestedOneWithoutJobsInput
+    tailoring?: JobCreateNestedOneWithoutWordingInput
+    wording?: JobCreateNestedOneWithoutTailoringInput
   }
 
   export type JobUncheckedCreateWithoutCreatedByInput = {
@@ -32392,11 +32539,13 @@ export namespace Prisma {
     offerPersonId?: string | null
     page?: string | null
     profileDataId?: string | null
+    tailoringId?: string | null
     organizationId?: string | null
     createdAt?: Date | string
     startedAt?: Date | string | null
     finishedAt?: Date | string | null
     usedAt?: Date | string | null
+    wording?: JobUncheckedCreateNestedOneWithoutTailoringInput
   }
 
   export type JobCreateOrConnectWithoutCreatedByInput = {
@@ -32744,6 +32893,7 @@ export namespace Prisma {
     offerPersonId?: StringNullableFilter<"Job"> | string | null
     page?: StringNullableFilter<"Job"> | string | null
     profileDataId?: StringNullableFilter<"Job"> | string | null
+    tailoringId?: StringNullableFilter<"Job"> | string | null
     createdById?: StringFilter<"Job"> | string
     organizationId?: StringNullableFilter<"Job"> | string | null
     createdAt?: DateTimeFilter<"Job"> | Date | string
@@ -33077,6 +33227,8 @@ export namespace Prisma {
     link?: ResumeLinkCreateNestedOneWithoutJobsInput
     offerPerson?: OfferPersonCreateNestedOneWithoutJobsInput
     profile?: ProfileDataCreateNestedOneWithoutJobsInput
+    tailoring?: JobCreateNestedOneWithoutWordingInput
+    wording?: JobCreateNestedOneWithoutTailoringInput
   }
 
   export type JobUncheckedCreateWithoutOrganizationInput = {
@@ -33098,11 +33250,13 @@ export namespace Prisma {
     offerPersonId?: string | null
     page?: string | null
     profileDataId?: string | null
+    tailoringId?: string | null
     createdById: string
     createdAt?: Date | string
     startedAt?: Date | string | null
     finishedAt?: Date | string | null
     usedAt?: Date | string | null
+    wording?: JobUncheckedCreateNestedOneWithoutTailoringInput
   }
 
   export type JobCreateOrConnectWithoutOrganizationInput = {
@@ -34151,6 +34305,8 @@ export namespace Prisma {
     organization?: OrganizationCreateNestedOneWithoutJobsInput
     link?: ResumeLinkCreateNestedOneWithoutJobsInput
     offerPerson?: OfferPersonCreateNestedOneWithoutJobsInput
+    tailoring?: JobCreateNestedOneWithoutWordingInput
+    wording?: JobCreateNestedOneWithoutTailoringInput
   }
 
   export type JobUncheckedCreateWithoutProfileInput = {
@@ -34171,12 +34327,14 @@ export namespace Prisma {
     linkId?: string | null
     offerPersonId?: string | null
     page?: string | null
+    tailoringId?: string | null
     createdById: string
     organizationId?: string | null
     createdAt?: Date | string
     startedAt?: Date | string | null
     finishedAt?: Date | string | null
     usedAt?: Date | string | null
+    wording?: JobUncheckedCreateNestedOneWithoutTailoringInput
   }
 
   export type JobCreateOrConnectWithoutProfileInput = {
@@ -35138,6 +35296,8 @@ export namespace Prisma {
     organization?: OrganizationCreateNestedOneWithoutJobsInput
     offerPerson?: OfferPersonCreateNestedOneWithoutJobsInput
     profile?: ProfileDataCreateNestedOneWithoutJobsInput
+    tailoring?: JobCreateNestedOneWithoutWordingInput
+    wording?: JobCreateNestedOneWithoutTailoringInput
   }
 
   export type JobUncheckedCreateWithoutLinkInput = {
@@ -35158,12 +35318,14 @@ export namespace Prisma {
     offerPersonId?: string | null
     page?: string | null
     profileDataId?: string | null
+    tailoringId?: string | null
     createdById: string
     organizationId?: string | null
     createdAt?: Date | string
     startedAt?: Date | string | null
     finishedAt?: Date | string | null
     usedAt?: Date | string | null
+    wording?: JobUncheckedCreateNestedOneWithoutTailoringInput
   }
 
   export type JobCreateOrConnectWithoutLinkInput = {
@@ -35676,6 +35838,8 @@ export namespace Prisma {
     organization?: OrganizationCreateNestedOneWithoutJobsInput
     link?: ResumeLinkCreateNestedOneWithoutJobsInput
     profile?: ProfileDataCreateNestedOneWithoutJobsInput
+    tailoring?: JobCreateNestedOneWithoutWordingInput
+    wording?: JobCreateNestedOneWithoutTailoringInput
   }
 
   export type JobUncheckedCreateWithoutOfferPersonInput = {
@@ -35696,12 +35860,14 @@ export namespace Prisma {
     linkId?: string | null
     page?: string | null
     profileDataId?: string | null
+    tailoringId?: string | null
     createdById: string
     organizationId?: string | null
     createdAt?: Date | string
     startedAt?: Date | string | null
     finishedAt?: Date | string | null
     usedAt?: Date | string | null
+    wording?: JobUncheckedCreateNestedOneWithoutTailoringInput
   }
 
   export type JobCreateOrConnectWithoutOfferPersonInput = {
@@ -36207,6 +36373,128 @@ export namespace Prisma {
     create: XOR<ProfileDataCreateWithoutJobsInput, ProfileDataUncheckedCreateWithoutJobsInput>
   }
 
+  export type JobCreateWithoutWordingInput = {
+    id?: string
+    type: $Enums.JobType
+    status?: $Enums.JobStatus
+    fileName: string
+    file?: Bytes | null
+    input?: NullableJsonNullValueInput | InputJsonValue
+    result?: NullableJsonNullValueInput | InputJsonValue
+    pdf?: Bytes | null
+    problem?: string | null
+    usePeriodStart: Date | string
+    limitsId?: string | null
+    attempts?: number
+    lockedUntil?: Date | string | null
+    keptUntil?: Date | string | null
+    page?: string | null
+    createdAt?: Date | string
+    startedAt?: Date | string | null
+    finishedAt?: Date | string | null
+    usedAt?: Date | string | null
+    createdBy: UserCreateNestedOneWithoutJobsInput
+    organization?: OrganizationCreateNestedOneWithoutJobsInput
+    link?: ResumeLinkCreateNestedOneWithoutJobsInput
+    offerPerson?: OfferPersonCreateNestedOneWithoutJobsInput
+    profile?: ProfileDataCreateNestedOneWithoutJobsInput
+    tailoring?: JobCreateNestedOneWithoutWordingInput
+  }
+
+  export type JobUncheckedCreateWithoutWordingInput = {
+    id?: string
+    type: $Enums.JobType
+    status?: $Enums.JobStatus
+    fileName: string
+    file?: Bytes | null
+    input?: NullableJsonNullValueInput | InputJsonValue
+    result?: NullableJsonNullValueInput | InputJsonValue
+    pdf?: Bytes | null
+    problem?: string | null
+    usePeriodStart: Date | string
+    limitsId?: string | null
+    attempts?: number
+    lockedUntil?: Date | string | null
+    keptUntil?: Date | string | null
+    linkId?: string | null
+    offerPersonId?: string | null
+    page?: string | null
+    profileDataId?: string | null
+    tailoringId?: string | null
+    createdById: string
+    organizationId?: string | null
+    createdAt?: Date | string
+    startedAt?: Date | string | null
+    finishedAt?: Date | string | null
+    usedAt?: Date | string | null
+  }
+
+  export type JobCreateOrConnectWithoutWordingInput = {
+    where: JobWhereUniqueInput
+    create: XOR<JobCreateWithoutWordingInput, JobUncheckedCreateWithoutWordingInput>
+  }
+
+  export type JobCreateWithoutTailoringInput = {
+    id?: string
+    type: $Enums.JobType
+    status?: $Enums.JobStatus
+    fileName: string
+    file?: Bytes | null
+    input?: NullableJsonNullValueInput | InputJsonValue
+    result?: NullableJsonNullValueInput | InputJsonValue
+    pdf?: Bytes | null
+    problem?: string | null
+    usePeriodStart: Date | string
+    limitsId?: string | null
+    attempts?: number
+    lockedUntil?: Date | string | null
+    keptUntil?: Date | string | null
+    page?: string | null
+    createdAt?: Date | string
+    startedAt?: Date | string | null
+    finishedAt?: Date | string | null
+    usedAt?: Date | string | null
+    createdBy: UserCreateNestedOneWithoutJobsInput
+    organization?: OrganizationCreateNestedOneWithoutJobsInput
+    link?: ResumeLinkCreateNestedOneWithoutJobsInput
+    offerPerson?: OfferPersonCreateNestedOneWithoutJobsInput
+    profile?: ProfileDataCreateNestedOneWithoutJobsInput
+    wording?: JobCreateNestedOneWithoutTailoringInput
+  }
+
+  export type JobUncheckedCreateWithoutTailoringInput = {
+    id?: string
+    type: $Enums.JobType
+    status?: $Enums.JobStatus
+    fileName: string
+    file?: Bytes | null
+    input?: NullableJsonNullValueInput | InputJsonValue
+    result?: NullableJsonNullValueInput | InputJsonValue
+    pdf?: Bytes | null
+    problem?: string | null
+    usePeriodStart: Date | string
+    limitsId?: string | null
+    attempts?: number
+    lockedUntil?: Date | string | null
+    keptUntil?: Date | string | null
+    linkId?: string | null
+    offerPersonId?: string | null
+    page?: string | null
+    profileDataId?: string | null
+    createdById: string
+    organizationId?: string | null
+    createdAt?: Date | string
+    startedAt?: Date | string | null
+    finishedAt?: Date | string | null
+    usedAt?: Date | string | null
+    wording?: JobUncheckedCreateNestedOneWithoutTailoringInput
+  }
+
+  export type JobCreateOrConnectWithoutTailoringInput = {
+    where: JobWhereUniqueInput
+    create: XOR<JobCreateWithoutTailoringInput, JobUncheckedCreateWithoutTailoringInput>
+  }
+
   export type UserUpsertWithoutJobsInput = {
     update: XOR<UserUpdateWithoutJobsInput, UserUncheckedUpdateWithoutJobsInput>
     create: XOR<UserCreateWithoutJobsInput, UserUncheckedCreateWithoutJobsInput>
@@ -36430,6 +36718,140 @@ export namespace Prisma {
     searched?: SearchedProfileUncheckedUpdateOneWithoutProfileDataNestedInput
   }
 
+  export type JobUpsertWithoutWordingInput = {
+    update: XOR<JobUpdateWithoutWordingInput, JobUncheckedUpdateWithoutWordingInput>
+    create: XOR<JobCreateWithoutWordingInput, JobUncheckedCreateWithoutWordingInput>
+    where?: JobWhereInput
+  }
+
+  export type JobUpdateToOneWithWhereWithoutWordingInput = {
+    where?: JobWhereInput
+    data: XOR<JobUpdateWithoutWordingInput, JobUncheckedUpdateWithoutWordingInput>
+  }
+
+  export type JobUpdateWithoutWordingInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    type?: EnumJobTypeFieldUpdateOperationsInput | $Enums.JobType
+    status?: EnumJobStatusFieldUpdateOperationsInput | $Enums.JobStatus
+    fileName?: StringFieldUpdateOperationsInput | string
+    file?: NullableBytesFieldUpdateOperationsInput | Bytes | null
+    input?: NullableJsonNullValueInput | InputJsonValue
+    result?: NullableJsonNullValueInput | InputJsonValue
+    pdf?: NullableBytesFieldUpdateOperationsInput | Bytes | null
+    problem?: NullableStringFieldUpdateOperationsInput | string | null
+    usePeriodStart?: DateTimeFieldUpdateOperationsInput | Date | string
+    limitsId?: NullableStringFieldUpdateOperationsInput | string | null
+    attempts?: IntFieldUpdateOperationsInput | number
+    lockedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    keptUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    page?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    finishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    usedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdBy?: UserUpdateOneRequiredWithoutJobsNestedInput
+    organization?: OrganizationUpdateOneWithoutJobsNestedInput
+    link?: ResumeLinkUpdateOneWithoutJobsNestedInput
+    offerPerson?: OfferPersonUpdateOneWithoutJobsNestedInput
+    profile?: ProfileDataUpdateOneWithoutJobsNestedInput
+    tailoring?: JobUpdateOneWithoutWordingNestedInput
+  }
+
+  export type JobUncheckedUpdateWithoutWordingInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    type?: EnumJobTypeFieldUpdateOperationsInput | $Enums.JobType
+    status?: EnumJobStatusFieldUpdateOperationsInput | $Enums.JobStatus
+    fileName?: StringFieldUpdateOperationsInput | string
+    file?: NullableBytesFieldUpdateOperationsInput | Bytes | null
+    input?: NullableJsonNullValueInput | InputJsonValue
+    result?: NullableJsonNullValueInput | InputJsonValue
+    pdf?: NullableBytesFieldUpdateOperationsInput | Bytes | null
+    problem?: NullableStringFieldUpdateOperationsInput | string | null
+    usePeriodStart?: DateTimeFieldUpdateOperationsInput | Date | string
+    limitsId?: NullableStringFieldUpdateOperationsInput | string | null
+    attempts?: IntFieldUpdateOperationsInput | number
+    lockedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    keptUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    linkId?: NullableStringFieldUpdateOperationsInput | string | null
+    offerPersonId?: NullableStringFieldUpdateOperationsInput | string | null
+    page?: NullableStringFieldUpdateOperationsInput | string | null
+    profileDataId?: NullableStringFieldUpdateOperationsInput | string | null
+    tailoringId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: StringFieldUpdateOperationsInput | string
+    organizationId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    finishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    usedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type JobUpsertWithoutTailoringInput = {
+    update: XOR<JobUpdateWithoutTailoringInput, JobUncheckedUpdateWithoutTailoringInput>
+    create: XOR<JobCreateWithoutTailoringInput, JobUncheckedCreateWithoutTailoringInput>
+    where?: JobWhereInput
+  }
+
+  export type JobUpdateToOneWithWhereWithoutTailoringInput = {
+    where?: JobWhereInput
+    data: XOR<JobUpdateWithoutTailoringInput, JobUncheckedUpdateWithoutTailoringInput>
+  }
+
+  export type JobUpdateWithoutTailoringInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    type?: EnumJobTypeFieldUpdateOperationsInput | $Enums.JobType
+    status?: EnumJobStatusFieldUpdateOperationsInput | $Enums.JobStatus
+    fileName?: StringFieldUpdateOperationsInput | string
+    file?: NullableBytesFieldUpdateOperationsInput | Bytes | null
+    input?: NullableJsonNullValueInput | InputJsonValue
+    result?: NullableJsonNullValueInput | InputJsonValue
+    pdf?: NullableBytesFieldUpdateOperationsInput | Bytes | null
+    problem?: NullableStringFieldUpdateOperationsInput | string | null
+    usePeriodStart?: DateTimeFieldUpdateOperationsInput | Date | string
+    limitsId?: NullableStringFieldUpdateOperationsInput | string | null
+    attempts?: IntFieldUpdateOperationsInput | number
+    lockedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    keptUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    page?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    finishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    usedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdBy?: UserUpdateOneRequiredWithoutJobsNestedInput
+    organization?: OrganizationUpdateOneWithoutJobsNestedInput
+    link?: ResumeLinkUpdateOneWithoutJobsNestedInput
+    offerPerson?: OfferPersonUpdateOneWithoutJobsNestedInput
+    profile?: ProfileDataUpdateOneWithoutJobsNestedInput
+    wording?: JobUpdateOneWithoutTailoringNestedInput
+  }
+
+  export type JobUncheckedUpdateWithoutTailoringInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    type?: EnumJobTypeFieldUpdateOperationsInput | $Enums.JobType
+    status?: EnumJobStatusFieldUpdateOperationsInput | $Enums.JobStatus
+    fileName?: StringFieldUpdateOperationsInput | string
+    file?: NullableBytesFieldUpdateOperationsInput | Bytes | null
+    input?: NullableJsonNullValueInput | InputJsonValue
+    result?: NullableJsonNullValueInput | InputJsonValue
+    pdf?: NullableBytesFieldUpdateOperationsInput | Bytes | null
+    problem?: NullableStringFieldUpdateOperationsInput | string | null
+    usePeriodStart?: DateTimeFieldUpdateOperationsInput | Date | string
+    limitsId?: NullableStringFieldUpdateOperationsInput | string | null
+    attempts?: IntFieldUpdateOperationsInput | number
+    lockedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    keptUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    linkId?: NullableStringFieldUpdateOperationsInput | string | null
+    offerPersonId?: NullableStringFieldUpdateOperationsInput | string | null
+    page?: NullableStringFieldUpdateOperationsInput | string | null
+    profileDataId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: StringFieldUpdateOperationsInput | string
+    organizationId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    finishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    usedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    wording?: JobUncheckedUpdateOneWithoutTailoringNestedInput
+  }
+
   export type ProfileDataCreateManyCreatedByInput = {
     id?: string
     title: string
@@ -36462,6 +36884,7 @@ export namespace Prisma {
     offerPersonId?: string | null
     page?: string | null
     profileDataId?: string | null
+    tailoringId?: string | null
     organizationId?: string | null
     createdAt?: Date | string
     startedAt?: Date | string | null
@@ -36598,6 +37021,8 @@ export namespace Prisma {
     link?: ResumeLinkUpdateOneWithoutJobsNestedInput
     offerPerson?: OfferPersonUpdateOneWithoutJobsNestedInput
     profile?: ProfileDataUpdateOneWithoutJobsNestedInput
+    tailoring?: JobUpdateOneWithoutWordingNestedInput
+    wording?: JobUpdateOneWithoutTailoringNestedInput
   }
 
   export type JobUncheckedUpdateWithoutCreatedByInput = {
@@ -36619,11 +37044,13 @@ export namespace Prisma {
     offerPersonId?: NullableStringFieldUpdateOperationsInput | string | null
     page?: NullableStringFieldUpdateOperationsInput | string | null
     profileDataId?: NullableStringFieldUpdateOperationsInput | string | null
+    tailoringId?: NullableStringFieldUpdateOperationsInput | string | null
     organizationId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     usedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    wording?: JobUncheckedUpdateOneWithoutTailoringNestedInput
   }
 
   export type JobUncheckedUpdateManyWithoutCreatedByInput = {
@@ -36645,6 +37072,7 @@ export namespace Prisma {
     offerPersonId?: NullableStringFieldUpdateOperationsInput | string | null
     page?: NullableStringFieldUpdateOperationsInput | string | null
     profileDataId?: NullableStringFieldUpdateOperationsInput | string | null
+    tailoringId?: NullableStringFieldUpdateOperationsInput | string | null
     organizationId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -36873,6 +37301,7 @@ export namespace Prisma {
     offerPersonId?: string | null
     page?: string | null
     profileDataId?: string | null
+    tailoringId?: string | null
     createdById: string
     createdAt?: Date | string
     startedAt?: Date | string | null
@@ -37063,6 +37492,8 @@ export namespace Prisma {
     link?: ResumeLinkUpdateOneWithoutJobsNestedInput
     offerPerson?: OfferPersonUpdateOneWithoutJobsNestedInput
     profile?: ProfileDataUpdateOneWithoutJobsNestedInput
+    tailoring?: JobUpdateOneWithoutWordingNestedInput
+    wording?: JobUpdateOneWithoutTailoringNestedInput
   }
 
   export type JobUncheckedUpdateWithoutOrganizationInput = {
@@ -37084,11 +37515,13 @@ export namespace Prisma {
     offerPersonId?: NullableStringFieldUpdateOperationsInput | string | null
     page?: NullableStringFieldUpdateOperationsInput | string | null
     profileDataId?: NullableStringFieldUpdateOperationsInput | string | null
+    tailoringId?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     usedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    wording?: JobUncheckedUpdateOneWithoutTailoringNestedInput
   }
 
   export type JobUncheckedUpdateManyWithoutOrganizationInput = {
@@ -37110,6 +37543,7 @@ export namespace Prisma {
     offerPersonId?: NullableStringFieldUpdateOperationsInput | string | null
     page?: NullableStringFieldUpdateOperationsInput | string | null
     profileDataId?: NullableStringFieldUpdateOperationsInput | string | null
+    tailoringId?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -37290,6 +37724,7 @@ export namespace Prisma {
     linkId?: string | null
     offerPersonId?: string | null
     page?: string | null
+    tailoringId?: string | null
     createdById: string
     organizationId?: string | null
     createdAt?: Date | string
@@ -37392,6 +37827,8 @@ export namespace Prisma {
     organization?: OrganizationUpdateOneWithoutJobsNestedInput
     link?: ResumeLinkUpdateOneWithoutJobsNestedInput
     offerPerson?: OfferPersonUpdateOneWithoutJobsNestedInput
+    tailoring?: JobUpdateOneWithoutWordingNestedInput
+    wording?: JobUpdateOneWithoutTailoringNestedInput
   }
 
   export type JobUncheckedUpdateWithoutProfileInput = {
@@ -37412,12 +37849,14 @@ export namespace Prisma {
     linkId?: NullableStringFieldUpdateOperationsInput | string | null
     offerPersonId?: NullableStringFieldUpdateOperationsInput | string | null
     page?: NullableStringFieldUpdateOperationsInput | string | null
+    tailoringId?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
     organizationId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     usedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    wording?: JobUncheckedUpdateOneWithoutTailoringNestedInput
   }
 
   export type JobUncheckedUpdateManyWithoutProfileInput = {
@@ -37438,6 +37877,7 @@ export namespace Prisma {
     linkId?: NullableStringFieldUpdateOperationsInput | string | null
     offerPersonId?: NullableStringFieldUpdateOperationsInput | string | null
     page?: NullableStringFieldUpdateOperationsInput | string | null
+    tailoringId?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
     organizationId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -37550,6 +37990,7 @@ export namespace Prisma {
     offerPersonId?: string | null
     page?: string | null
     profileDataId?: string | null
+    tailoringId?: string | null
     createdById: string
     organizationId?: string | null
     createdAt?: Date | string
@@ -37612,6 +38053,8 @@ export namespace Prisma {
     organization?: OrganizationUpdateOneWithoutJobsNestedInput
     offerPerson?: OfferPersonUpdateOneWithoutJobsNestedInput
     profile?: ProfileDataUpdateOneWithoutJobsNestedInput
+    tailoring?: JobUpdateOneWithoutWordingNestedInput
+    wording?: JobUpdateOneWithoutTailoringNestedInput
   }
 
   export type JobUncheckedUpdateWithoutLinkInput = {
@@ -37632,12 +38075,14 @@ export namespace Prisma {
     offerPersonId?: NullableStringFieldUpdateOperationsInput | string | null
     page?: NullableStringFieldUpdateOperationsInput | string | null
     profileDataId?: NullableStringFieldUpdateOperationsInput | string | null
+    tailoringId?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
     organizationId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     usedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    wording?: JobUncheckedUpdateOneWithoutTailoringNestedInput
   }
 
   export type JobUncheckedUpdateManyWithoutLinkInput = {
@@ -37658,6 +38103,7 @@ export namespace Prisma {
     offerPersonId?: NullableStringFieldUpdateOperationsInput | string | null
     page?: NullableStringFieldUpdateOperationsInput | string | null
     profileDataId?: NullableStringFieldUpdateOperationsInput | string | null
+    tailoringId?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
     organizationId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -37762,6 +38208,7 @@ export namespace Prisma {
     linkId?: string | null
     page?: string | null
     profileDataId?: string | null
+    tailoringId?: string | null
     createdById: string
     organizationId?: string | null
     createdAt?: Date | string
@@ -37824,6 +38271,8 @@ export namespace Prisma {
     organization?: OrganizationUpdateOneWithoutJobsNestedInput
     link?: ResumeLinkUpdateOneWithoutJobsNestedInput
     profile?: ProfileDataUpdateOneWithoutJobsNestedInput
+    tailoring?: JobUpdateOneWithoutWordingNestedInput
+    wording?: JobUpdateOneWithoutTailoringNestedInput
   }
 
   export type JobUncheckedUpdateWithoutOfferPersonInput = {
@@ -37844,12 +38293,14 @@ export namespace Prisma {
     linkId?: NullableStringFieldUpdateOperationsInput | string | null
     page?: NullableStringFieldUpdateOperationsInput | string | null
     profileDataId?: NullableStringFieldUpdateOperationsInput | string | null
+    tailoringId?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
     organizationId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     usedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    wording?: JobUncheckedUpdateOneWithoutTailoringNestedInput
   }
 
   export type JobUncheckedUpdateManyWithoutOfferPersonInput = {
@@ -37870,6 +38321,7 @@ export namespace Prisma {
     linkId?: NullableStringFieldUpdateOperationsInput | string | null
     page?: NullableStringFieldUpdateOperationsInput | string | null
     profileDataId?: NullableStringFieldUpdateOperationsInput | string | null
+    tailoringId?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
     organizationId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
