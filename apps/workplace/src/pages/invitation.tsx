@@ -3,11 +3,12 @@ import { Link, useParams } from "react-router-dom";
 import { Alert, Button, Center, Group, List, Loader, Paper, Stack, Text, Title } from "@mantine/core";
 import { Check } from "lucide-react";
 import { AuthService } from "@repo/api-client";
+import { isCompanyPlan } from "../features/plans/model/company-plans";
 import { AUTH_PATHS } from "../features/account/auth-pages";
 import { usePageTitle } from "../features/page-title/use-page-title";
 import {
   durationText,
-  INVITATION_FEATURES,
+  invitationFeatures,
   invitationProblemOf,
   type Invitation,
   type InvitationProblem,
@@ -66,10 +67,11 @@ function OfferCard({ invitation, children }: { invitation: Invitation; children:
           {tr("plans.invitation.text", { plan, duration: durationText(invitation.duration, locale) })}
         </Text>
         <List spacing="xs" center icon={<Check size={16} aria-hidden />}>
-          {INVITATION_FEATURES[invitation.plan].map((key) => (
-            <List.Item key={key}>{tr(key)}</List.Item>
+          {invitationFeatures(invitation.plan, locale).map(({ key, values }) => (
+            <List.Item key={key}>{tr(key, values)}</List.Item>
           ))}
         </List>
+        {isCompanyPlan(invitation.plan) && <Text size="sm">{tr("plans.invitation.forCompany")}</Text>}
         <Text size="sm">{tr("plans.invitation.free")}</Text>
         <Text size="sm" c="dimmed">{tr("plans.invitation.by", { date })}</Text>
         {children}

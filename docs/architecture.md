@@ -49,6 +49,9 @@ starts at the same moment as the deletion waits for it, so it is either deleted 
 token for this purpose, and waits for the answer: the account works only once `api` knows its company, and never as one of an
 individual. When `api` does not confirm, the person sees an error and tries again.
 
+**`auth` asks `api` who has a company** before it gives a plan, as a plan of a company and one of a person are of no use to each
+other. The plans themselves are told to `api` as an order that is repeated until confirmed, like a deletion.
+
 **An admin resets the limits of a user through `auth`.** Only `auth` knows who is an admin, and only `api` counts prints and
 read files. So `auth` checks the role and sends `api` an order the same way as a deletion, with a token for this purpose. It is
 not repeated: if `api` does not confirm, the admin sees an error and tries again.

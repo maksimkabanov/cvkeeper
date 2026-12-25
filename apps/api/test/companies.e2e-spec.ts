@@ -344,6 +344,38 @@ describe('companies (e2e)', () => {
       .expect(200);
   });
 
+  it('tells auth who belongs to a company, and nobody else', async () => {
+    const owner = await newOwner();
+    const colleague = await newColleague(owner.organizationId, true);
+    const userIds = [owner, colleague, await newPerson()].map(
+      ({ userId }) => userId,
+    );
+    const ask = (audience?: string) =>
+      request(app.getHttpServer())
+        .post('/internal/company-memberships')
+        .set(
+          'Authorization',
+          `Bearer ${sign({}, keys.privateKey, {
+            algorithm: 'RS256',
+            expiresIn: '1m',
+            subject: 'admin',
+            ...(audience && { audience }),
+          })}`,
+        )
+        .send({ userIds });
+
+    const { body } = await ask('company-memberships').expect(200);
+    expect(body).toHaveLength(2);
+    expect(body).toEqual(
+      expect.arrayContaining([
+        { userId: owner.userId, company: 'Acme', owner: true },
+        { userId: colleague.userId, company: 'Acme', owner: false },
+      ]),
+    );
+    await ask().expect(401);
+    await ask('company-account').expect(401);
+  });
+
   it('answers more requests at once than it has connections', async () => {
     const owner = await newOwner();
     const { body } = await owner.addProfile().expect(201);

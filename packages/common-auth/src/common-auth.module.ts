@@ -18,6 +18,10 @@ import {
   CompanyInvitationGuard,
   CompanyInvitationStrategy,
 } from "./company-invitation.strategy";
+import {
+  CompanyMembershipsGuard,
+  CompanyMembershipsStrategy,
+} from "./company-memberships.strategy";
 import { LimitsResetGuard, LimitsResetStrategy } from "./limits-reset.strategy";
 import {
   ProductStepsGuard,
@@ -51,6 +55,8 @@ import {
     CompanyAccountGuard,
     CompanyInvitationStrategy,
     CompanyInvitationGuard,
+    CompanyMembershipsStrategy,
+    CompanyMembershipsGuard,
   ],
   exports: [
     PassportModule,
@@ -62,6 +68,7 @@ import {
     AccountPlansGuard,
     CompanyAccountGuard,
     CompanyInvitationGuard,
+    CompanyMembershipsGuard,
   ],
 })
 export class CommonAuthModule {}

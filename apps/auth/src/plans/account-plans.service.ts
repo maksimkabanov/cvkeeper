@@ -1,27 +1,34 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 
 import { PlanCode, Prisma } from '../generated/client';
+import { CompanyMembershipsService } from '../company/company-memberships.service';
 import { PrismaService } from '../prisma.service';
 import { findActiveUser, limitsIdOf } from '../users';
 import { AccountPlanDto, GivePlanDto } from './account-plans.dto';
 import { addDuration, DurationDto } from './duration';
 import { PlansDeliveryService } from './plans-delivery.service';
-import { PLANS } from './plans';
-
-const rankOf = (code: string) => PLANS.findIndex(({ plan }) => plan === code);
+import { assertPlanFits } from './plan-kind';
+import { isCompanyPlan, planCodes, rankOf } from './plans';
 
 /**
  * Who has which plan. Kept by `limitsId`, as the limits are. What a plan allows
  * is decided by `Entitlements` of the api, which is told every change.
+ *
+ * A company has the `limitsId` of its owner. The plans it has and those the owner
+ * had alone stand there side by side: each change touches one kind only.
  */
 @Injectable()
 export class AccountPlansService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly delivery: PlansDeliveryService,
+    private readonly memberships: CompanyMembershipsService,
   ) {}
 
-  /** The plans of now by `limitsId`, the best of an account first. */
+  /**
+   * The plans of now by `limitsId`, the best of an account first; of an account
+   * with a company those of both kinds.
+   */
   async plansOf(limitsIds: string[]): Promise<Map<string, AccountPlanDto[]>> {
     const rows = await this.prisma.accountPlan.findMany({
       where: {
@@ -38,32 +45,37 @@ export class AccountPlansService {
   }
 
   /**
-   * Gives the account this plan in place of all it had: what the admin sets is
-   * what counts. Answers with the plans it has now.
+   * Gives the account, or the company it owns, this plan in place of all it had:
+   * what the admin sets is what counts. Answers with the plans it has now.
    */
   async give(
     userId: string,
     { plan, duration }: GivePlanDto,
   ): Promise<AccountPlanDto[]> {
+    const id = await this.limitsIdOfUser(userId);
+    assertPlanFits(plan, await this.memberships.of(userId));
     const endsAt = duration ? addDuration(new Date(), duration) : null;
-    await this.change(
-      await this.limitsIdOfUser(userId),
-      async (tx, limitsId) => {
-        await tx.accountPlan.deleteMany({ where: { limitsId } });
-        await tx.accountPlan.create({ data: { limitsId, plan, endsAt } });
-      },
-    );
+    await this.change(id, async (tx, limitsId) => {
+      await tx.accountPlan.deleteMany({
+        where: { limitsId, plan: { in: planCodes(isCompanyPlan(plan)) } },
+      });
+      await tx.accountPlan.create({ data: { limitsId, plan, endsAt } });
+    });
     return [{ plan, endsAt }];
   }
 
-  /** Leaves the account with Free. Safe to repeat. */
-  async takeAway(userId: string): Promise<void> {
-    await this.change(
-      await this.limitsIdOfUser(userId),
-      async (tx, limitsId) => {
-        await tx.accountPlan.deleteMany({ where: { limitsId } });
-      },
-    );
+  /**
+   * Leaves the account, or the company it owns, with Free. `plan` is one it was
+   * seen with: it may have got a company since. Safe to repeat.
+   */
+  async takeAway(userId: string, plan: PlanCode): Promise<void> {
+    const id = await this.limitsIdOfUser(userId);
+    assertPlanFits(plan, await this.memberships.of(userId));
+    await this.change(id, async (tx, limitsId) => {
+      await tx.accountPlan.deleteMany({
+        where: { limitsId, plan: { in: planCodes(isCompanyPlan(plan)) } },
+      });
+    });
   }
 
   /**
@@ -80,7 +92,9 @@ export class AccountPlansService {
     duration: DurationDto,
   ): Promise<boolean> {
     await startChange(tx, limitsId);
-    const held = await tx.accountPlan.findMany({ where: { limitsId } });
+    const held = await tx.accountPlan.findMany({
+      where: { limitsId, plan: { in: planCodes(isCompanyPlan(plan)) } },
+    });
     let from = new Date();
     for (const { plan: other, endsAt } of held) {
       if (rankOf(other) < rankOf(plan)) continue;

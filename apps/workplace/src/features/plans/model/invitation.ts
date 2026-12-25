@@ -1,5 +1,6 @@
 import type { AuthService } from "@repo/api-client";
 import { ApiError } from "@repo/api-client";
+import { companyFeatures, isCompanyPlan, type Feature } from "./company-plans";
 import type { PlanCode } from "./offer";
 
 export type Invitation = Awaited<ReturnType<typeof AuthService.planInvitationsControllerPlanInvitation>>;
@@ -24,14 +25,29 @@ export const durationText = ({ count, unit }: Invitation["duration"], locale: st
 
 const PLUS = ["profiles", "parses", "prints"].map((key) => `plans.PLUS.features.${key}`);
 
-/** What the plan gives today, as keys of texts: not what `PLAN_FEATURES` promises for the day it is sold. */
-export const INVITATION_FEATURES: Record<PlanCode, readonly string[]> = {
-  PLUS,
-  AI: [...PLUS, "plans.AI.features.tailor", "plans.invitation.actions"],
-};
+/** What the plan gives today: not what `PLAN_FEATURES` promises for the day it is sold. */
+export function invitationFeatures(plan: PlanCode, locale: string): Feature[] {
+  if (isCompanyPlan(plan)) return companyFeatures(plan, locale);
+  const keys = plan === "AI" ? [...PLUS, "plans.AI.features.tailor", "plans.invitation.actions"] : PLUS;
+  return keys.map((key) => ({ key }));
+}
 
 /** Why an invitation cannot be accepted: keys under `plans.invitation`, each with a `…Text` that explains it. */
-export type InvitationProblem = "unknown" | "closed" | "used" | "nothing";
+export type InvitationProblem =
+  | "unknown"
+  | "closed"
+  | "used"
+  | "nothing"
+  | "companiesOnly"
+  | "ownerOnly"
+  | "individualsOnly";
+
+const REFUSALS: Record<string, InvitationProblem> = {
+  NOTHING_TO_ADD: "nothing",
+  COMPANIES_ONLY: "companiesOnly",
+  OWNER_ONLY: "ownerOnly",
+  INDIVIDUALS_ONLY: "individualsOnly",
+};
 
 /** `undefined` for a failure that may pass: it is worth another try. */
 export function invitationProblemOf(error: unknown): InvitationProblem | undefined {
@@ -40,5 +56,5 @@ export function invitationProblemOf(error: unknown): InvitationProblem | undefin
   if (error.status === 410) return "closed";
   if (error.status !== 409) return undefined;
   const { code } = (error.body ?? {}) as { code?: unknown };
-  return code === "NOTHING_TO_ADD" ? "nothing" : "used";
+  return REFUSALS[String(code)] ?? "used";
 }
