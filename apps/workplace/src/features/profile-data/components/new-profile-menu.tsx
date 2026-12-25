@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Button, Menu, Text } from "@mantine/core";
-import { ChevronDown, FileJson, Plus } from "lucide-react";
+import { ChevronDown, FileJson, Files, Plus } from "lucide-react";
 import { PickFile } from "../../../components/pick-file";
 import { useProfileT } from "../i18n";
 import type { PdfImportAction } from "./pdf-import";
@@ -10,11 +10,14 @@ export function NewProfileMenu({
   pdf,
   onBlank,
   onJson,
+  onMany,
 }: {
   /** Left out while a PDF cannot be read, or one is being read. */
   pdf: PdfImportAction | undefined;
   onBlank: () => void;
   onJson: (file: File) => void;
+  /** Many files at once, for who works on the profiles of a company. */
+  onMany?: () => void;
 }) {
   const { tr } = useProfileT();
   const item = (title: string, text: string, icon: ReactNode, onClick: () => void) => (
@@ -56,6 +59,8 @@ export function NewProfileMenu({
               <FileJson size={18} />,
               pickJson,
             )}
+            {onMany &&
+              item(tr("company.uploads.title"), tr("company.uploads.menuText"), <Files size={18} />, onMany)}
           </Menu.Dropdown>
         </Menu>
       )}

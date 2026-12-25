@@ -42,18 +42,18 @@ The steps of new users (admin pages) may change the order:
 
 ### Companies: the first version
 
-Decided on 2026-12-24: companies start right after plans, which are done. The work goes into `main` in small PRs and
-stays switched off in production until it is ready
-(see [Companies are built in `main`, behind a flag](#companies-are-built-in-main-behind-a-flag)).
+Decided on 2026-12-24: companies start right after plans. What the first version needs is built: the company, its employees
+and managers, invitations, shared profiles and proposed changes, anonymous resumes, the search of people, offers to
+clients, plans, and the upload of many resumes, which was the last part. It stays behind a flag
+(see [Companies are built in `main`, behind a flag](#companies-are-built-in-main-behind-a-flag)). Still to decide:
 
-| Order | Item | What of it |
-| ----- | ---- | ---------- |
-| 1 | [6. Employees and company accounts](roadmap/06-employees-and-company-accounts.md) | The access policy first, changing nothing for individuals; then the company, employees, invitations and managers |
-| 2 | [11. Batch upload](roadmap/11-batch-upload.md) | The first resumes of a company; PDF and JSON |
+- how to open it to the first 2–3 companies before everyone else: the flag is one for all accounts;
+- the limits of a company without a plan and the sizes of the plans
+  ([item 6](roadmap/06-employees-and-company-accounts.md)).
 
-[Tailoring to a vacancy](roadmap/27-tailoring-to-a-vacancy.md) works for profiles of companies from item 6 on. After the first
-version: the Tasks screen (item 4), [5. Printing through the queue](roadmap/05-printing-through-the-queue.md) in batches, and
-DOCX files ([item 10](roadmap/10-reading-a-resume-file.md)).
+[Tailoring to a vacancy](roadmap/27-tailoring-to-a-vacancy.md) works for profiles of companies too. After the first
+version: notifications by email (item 6), the Tasks screen (item 4), [5. Printing through the queue](roadmap/05-printing-through-the-queue.md)
+in batches, and DOCX files ([item 10](roadmap/10-reading-a-resume-file.md)).
 
 ### On request
 
@@ -104,14 +104,13 @@ limits, printing), so a second `main` would mean constant conflicts, two histori
 - **Migrations reach production before the feature does,** so they only add tables and columns.
 - **A flag does not hide a change of shared code,** such as who owns a profile. It goes in a PR of its own, with tests that
   nothing changed for individuals.
-- **To decide:** how to open it to the first 2–3 companies before everyone else.
 - The flag is removed once companies are open to everyone.
 
 ## Later ideas
 
 Not planned yet; each needs its own decision before it gets a number.
 
-- **Individuals:** translating a profile
+- **Individuals:** many resume files at once, as companies have it; translating a profile
   between the languages of the app, tracking which resume went to which company,
   export to DOCX, sign-in with Google.
 - **Links to resumes**, when people ask: an expiry date, a count of views without IP addresses, a note on whom a link is

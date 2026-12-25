@@ -41,6 +41,7 @@ import { useEmployeeAccounts, type EmployeeAccount } from "./employee-accounts";
 import { EmployeeForm } from "./employee-form";
 import { findEmployees } from "./employees";
 import { InviteForm } from "./invite-form";
+import { UploadsLink } from "./uploads/uploads-link";
 import { useCompany, type Employee } from "./use-company";
 import { profilesOf } from "./use-employee-filter";
 
@@ -317,6 +318,7 @@ export function EmployeeList() {
             >
               {tr("company.search.open")}
             </Button>
+            <UploadsLink />
             {addButton}
           </Group>
         )}
@@ -340,7 +342,10 @@ export function EmployeeList() {
             <Text ta="center" maw={440}>
               {tr("company.employees.empty")}
             </Text>
-            {addButton}
+            <Group justify="center" gap="xs" className="max-md:w-full">
+              {addButton}
+              <UploadsLink />
+            </Group>
           </Stack>
         </Card>
       ) : (

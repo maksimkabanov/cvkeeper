@@ -1,0 +1,70 @@
+import { ApiError } from "@repo/api-client";
+import { describe, expect, it, vi } from "vitest";
+import { createSender, type Outgoing } from "./sender";
+
+const max = { pdf: 100, json: 10 };
+const named = (name: string, size = 1) => new File(["x".repeat(size)], name);
+
+const refusal = (status: number, body: unknown = {}) =>
+  new ApiError({ method: "POST", url: "" }, { url: "", ok: false, status, statusText: "", body }, "");
+
+/** A sender whose requests end when the test says so. */
+function setUp() {
+  const requests: { name: string; ok: () => void; fail: (error: unknown) => void }[] = [];
+  let files: Outgoing[] = [];
+  const sender = createSender({
+    send: ({ name }) => new Promise<void>((ok, fail) => requests.push({ name, ok, fail })),
+    onChange: (now) => (files = now),
+    onAnswer: () => undefined,
+  });
+  const stop = sender.start();
+  const shown = () => files.map(({ file, state, problem }) => [file.name, state, problem?.key]);
+  return { sender, requests, shown, stop };
+}
+
+describe("createSender", () => {
+  it("sends three at a time, and the next one after each answer", async () => {
+    const { sender, requests } = setUp();
+    sender.add(["1", "2", "3", "4", "5"].map((name) => named(`${name}.pdf`)), max);
+    expect(requests).toHaveLength(3);
+    requests[0].ok();
+    await vi.waitFor(() => expect(requests.map(({ name }) => name)).toEqual(["1.pdf", "2.pdf", "3.pdf", "4.pdf"]));
+  });
+
+  it("keeps bad files out without a request and sends the others", () => {
+    const { sender, requests, shown } = setUp();
+    sender.add([named("a.docx"), named("big.json", 11), named("ok.pdf", 11)], max);
+    expect(requests.map(({ name }) => name)).toEqual(["ok.pdf"]);
+    expect(shown().slice(0, 2)).toEqual([
+      ["a.docx", "refused", "type"],
+      ["big.json", "refused", "tooLarge"],
+    ]);
+  });
+
+  it("does not try the other PDFs after a limit, but goes on with JSON", async () => {
+    const { sender, requests, shown } = setUp();
+    sender.add(["1.pdf", "2.pdf", "3.pdf", "4.pdf", "5.json"].map((name) => named(name)), max);
+    requests[0].fail(refusal(403, { code: "LIMIT_REACHED", metric: "parses", limit: 5 }));
+    await vi.waitFor(() => expect(requests.slice(-1)[0].name).toBe("5.json"));
+    expect(shown()[3]).toEqual(["4.pdf", "refused", "limit"]);
+  });
+
+  it("does not stop the others for one unreadable file, and does not offer to send it again", async () => {
+    const { sender, requests, shown } = setUp();
+    sender.add([named("1.pdf"), named("2.pdf")], max);
+    requests[0].fail(refusal(422, { code: "NOT_A_PDF" }));
+    requests[1].fail(new TypeError("Failed to fetch"));
+    await vi.waitFor(() => expect(shown().map(([, state]) => state)).toEqual(["refused", "refused"]));
+    sender.retry();
+    expect(requests.map(({ name }) => name)).toEqual(["1.pdf", "2.pdf", "2.pdf"]);
+  });
+
+  it("starts no more files once the page is left", async () => {
+    const { sender, requests, stop } = setUp();
+    sender.add(["1", "2", "3", "4"].map((name) => named(`${name}.pdf`)), max);
+    stop();
+    requests[0].ok();
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(requests).toHaveLength(3);
+  });
+});

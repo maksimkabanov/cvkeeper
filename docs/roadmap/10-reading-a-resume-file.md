@@ -1,9 +1,9 @@
 # 10. Reading a resume file
 
-One PDF can be read already (`apps/api/AGENTS.md`, Reading resume files). Left, together with item 11: many files at once, and
+A PDF can be read already, for companies also many at once (`apps/api/AGENTS.md`, Reading resume files). Left:
 DOCX, for which it is still open how to turn it into something the model reads.
 
-The decisions below hold for both.
+The decisions below hold for it too.
 
 - **External model, not local:** the server has no memory to spare for one (see constraints). Claude Haiku 5.5 reads a
   PDF directly and answers in a fixed JSON schema (structured outputs); it refuses a format for the
@@ -12,7 +12,7 @@ The decisions below hold for both.
 - A `ResumeExtractor` interface keeps the provider replaceable (for example by a local OpenAI-compatible server on
   other hardware).
 - **Upload limits** (defaults; per plan): a file is PDF or DOCX (checked by content, not extension), up to
-  5 MB and about 10 pages (counted as 30,000 input tokens, so no PDF parser meets an unknown file); one upload holds up to 20 files and 50 MB; pending files of an account up to 200 MB. Files
+  5 MB and about 10 pages (counted as 30,000 input tokens, so no PDF parser meets an unknown file); what a company may upload at once is in `apps/api/AGENTS.md`, Many files of a company. Files
   over a limit are refused at upload with a reason each. The upload endpoint gets its own body limit at the gateway;
   the global 1 MB stays.
 - **A cap of the whole service** (`SERVICE_READS`, 200 files a day): new accounts get around the limits of a user, this
