@@ -228,7 +228,7 @@ export class OffersService {
       await this.users.assertMayShare(tx, account);
       const person = await tx.offerPerson.findFirst({
         where: { id: personId, offerId: id },
-        select: { profileDataId: true },
+        select: { profileDataId: true, anonymous: true, alias: true },
       });
       if (!person) throw notFound();
       const { profileDataId } = person;
@@ -236,7 +236,12 @@ export class OffersService {
         renewResume &&
         (await this.contentsOf(tx, account.userId, [profileDataId]));
       const looksDifferent =
-        renewResume || rest.alias !== undefined || rest.anonymous !== undefined;
+        renewResume ||
+        shownAlias(person) !==
+          shownAlias({
+            anonymous: rest.anonymous ?? person.anonymous,
+            alias: rest.alias ?? person.alias,
+          });
       const { count } = await tx.offerPerson.updateMany({
         where: { id: personId },
         data: {
@@ -421,6 +426,10 @@ function toSummary(
     peopleCount: _count.people,
   };
 }
+
+/** What stands instead of the name; undefined when the name is shown. */
+const shownAlias = (person: { anonymous: boolean; alias: string }) =>
+  person.anonymous ? person.alias : undefined;
 
 /** The given end of an offer, unless it has passed or is too far away. */
 function endOf(expiresAt: string | undefined): Date | undefined {

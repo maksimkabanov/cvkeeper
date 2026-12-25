@@ -91,8 +91,8 @@ export class SharedPrintQueue extends JobQueue {
         await tx.job.deleteMany({ where: { ...of, type: TYPE } });
         const use = await this.entitlements.spend(
           tx,
-          // The owner's `limitsId` is not known here, so not their plan: every
-          // plan has the same limit of these
+          // The `limitsId` of an individual is not known here, so not their
+          // plan: all of these have the same limit. Of a company it is looked up
           { userId: ownerId, limitsId: ownerId },
           'sharedPrints',
         );

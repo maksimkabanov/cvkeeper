@@ -93,7 +93,8 @@ export function OfferDetails({
               type="date"
               required
               withAsterisk={false}
-              min={dayOf(new Date())}
+              // The day of an offer that is over may stay while its texts are changed
+              min={values.until === saved.until ? undefined : dayOf(new Date())}
               max={dayOf(new Date(Date.now() + (DAYS_MAX - 1) * DAY_MS))}
               {...field("until")}
             />
