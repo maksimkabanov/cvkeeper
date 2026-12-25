@@ -230,12 +230,24 @@ describe('offers of a company (e2e)', () => {
       [true, () => owner.change('patch', id, { templateId: 'simple' })],
       [true, () => owner.change('patch', id, { settings: {} })],
       [true, () => owner.change('patch', path, { alias: 'DEV-1' })],
+      // The form sends all its fields, also those nobody has changed
+      [
+        false,
+        () =>
+          owner.change('patch', path, {
+            rate: '50',
+            anonymous: true,
+            alias: 'DEV-1',
+          }),
+      ],
       [true, () => owner.change('patch', path, { renewResume: true })],
       [
         true,
         () => owner.send('patch', '/api/company', { name: 'New' }).expect(204),
       ],
       [true, () => owner.change('patch', path, { anonymous: false })],
+      // Nobody sees the alias of a person who is named
+      [false, () => owner.change('patch', path, { alias: 'DEV-2' })],
       // Without the name of the company
       [
         false,
