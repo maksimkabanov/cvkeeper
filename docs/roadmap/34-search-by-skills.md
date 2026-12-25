@@ -8,4 +8,4 @@ A manager looks for people of the company for a project: "Go, at least 3 years, 
   once. The answer shows from which entries they come, as a number alone cannot be checked.
 - Postgres does it (`jsonb`, `pg_trgm`), without a service of its own. Spellings of one technology ("Postgres",
   "PostgreSQL") are matched by a short list in the code. Meaning comes later, see [Vector database](vector-database.md).
-- The people found can be added to an offer (item 33).
+- The people found can be added to an offer to a client (`POST /api/company/offers/:id/people`).
