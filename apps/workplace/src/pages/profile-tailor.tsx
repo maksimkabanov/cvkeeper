@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { flushSync } from "react-dom";
 import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
 import { Alert, Anchor, Button, Center, Group, Loader, Paper, Stack, Text, Title } from "@mantine/core";
@@ -19,6 +19,7 @@ import type { JsonResume, ProfileData } from "../features/profile-data/model/typ
 import { openLinksOf } from "../features/resume-links/api";
 import { useResumeLinks } from "../features/resume-links/links-context";
 import { Suggestions } from "../features/tailoring/components/suggestions";
+import { WordAnswers } from "../features/tailoring/components/word-answers";
 import { VacancyForm, type Asked } from "../features/tailoring/components/vacancy-form";
 import { applyAnswers, hasOpenAnswer, type Answer, type Answers } from "../features/tailoring/model/answers";
 import {
@@ -37,6 +38,7 @@ import {
   type TailoringProblem,
   type TailoringStatus,
 } from "../features/tailoring/model/tailoring-problem";
+import { answersToWord, wordedAnswers } from "../features/tailoring/model/wording";
 import { useUnsavedChanges } from "../features/unsaved/use-unsaved-changes";
 import { isActive, useWaitNotice } from "../features/waiting/use-wait-notice";
 
@@ -69,7 +71,8 @@ function ProfileTailor({ id }: { id: string }) {
   /** The form is open over edits that are there. */
   const [askingAgain, setAskingAgain] = useState(false);
   const [problem, setProblem] = useState<TailoringProblem>();
-  const [busy, setBusy] = useState<"send" | "save">();
+  const [wordProblem, setWordProblem] = useState<TailoringProblem>();
+  const [busy, setBusy] = useState<"send" | "save" | "word">();
 
   const job = status?.job;
   const active = isActive(job);
@@ -127,6 +130,23 @@ function ProfileTailor({ id }: { id: string }) {
   }, [doneId, loadProfile]);
 
   const tailoring = ready && ready.jobId === doneId ? ready.tailoring : undefined;
+  const wording = tailoring?.wording;
+  const wordingActive = isActive(wording);
+  const wordNotice = useWaitNotice(
+    useMemo(() => (doneId && wording ? { id: doneId, ...wording } : undefined), [doneId, wording]),
+  );
+
+  const loadTailoring = useCallback(async (jobId: string) => {
+    const loaded = await TailoringService.tailoringControllerResult(jobId);
+    setReady((current) => (current?.jobId === jobId ? { jobId, tailoring: loaded } : current));
+  }, []);
+
+  useEffect(() => {
+    if (!doneId || !wordingActive) return;
+    const timer = setInterval(() => void loadTailoring(doneId).catch(() => {}), POLL_MS);
+    return () => clearInterval(timer);
+  }, [doneId, wordingActive, loadTailoring]);
+
   const changed = profile !== undefined && tailoring !== undefined && profile.updatedAt !== tailoring.profileUpdatedAt;
   const edited =
     profile && tailoring
@@ -168,10 +188,34 @@ function ProfileTailor({ id }: { id: string }) {
       setDecisions({});
       setDrafts({});
       setAnswers({});
+      setWordProblem(undefined);
       setAskingAgain(false);
     } catch (error) {
       setProblem(tailoringProblemOf(error));
       await loadStatus().catch(() => {});
+    } finally {
+      setBusy(undefined);
+    }
+  };
+
+  const toWord = profile ? answersToWord(profile.content as JsonResume, answers) : [];
+
+  /** The answers stay as they are: a text of the model is only offered beside them. */
+  const word = async () => {
+    if (!profile || !doneId || busy) return;
+    setBusy("word");
+    setWordProblem(undefined);
+    try {
+      const { updatedAt } = profile;
+      const loaded = await TailoringService.tailoringControllerWord(doneId, { updatedAt, answers: toWord });
+      setReady({ jobId: doneId, tailoring: loaded });
+    } catch (error) {
+      if (statusOf(error) === 409) {
+        // Saved, or asked for, in another tab: show what is there now
+        await Promise.all([loadProfile(), loadTailoring(doneId)]).catch(() => {});
+      } else {
+        setWordProblem(tailoringProblemOf(error));
+      }
     } finally {
       setBusy(undefined);
     }
@@ -346,6 +390,19 @@ function ProfileTailor({ id }: { id: string }) {
             onDraft={type}
             answers={answers}
             onAnswer={answer}
+            worded={wordedAnswers(profile.content as JsonResume, wording, profile.updatedAt)}
+            wordAction={
+              <WordAnswers
+                wording={wording}
+                count={toWord.length}
+                typing={hasOpenAnswer(profile.content as JsonResume, answers)}
+                notice={wordNotice}
+                problem={wordProblem && problemText(wordProblem)}
+                sending={busy === "word"}
+                disabled={busy !== undefined || !status.enabled}
+                onWord={() => void word()}
+              />
+            }
             disabled={busy !== undefined}
             action={
               <Button size="sm" variant="default" onClick={() => setAskingAgain(true)}>

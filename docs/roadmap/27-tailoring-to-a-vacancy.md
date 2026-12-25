@@ -38,7 +38,7 @@ model is easier to keep from inventing experience.
   new text for changes by hand. On a phone the cards go one under another.
 - **A requirement the profile does not show becomes a question, never an edit.** Under "I have this" the user says where and
   what, and their own words go into the profile with the accepted edits. This asks no model and uses no limit, so it is for
-  everyone, on Free too.
+  everyone, on Free too. "Word it with AI" offers a text of the model beside each answer, once for each vacancy.
 - **Saving makes a copy by default**, with the vacancy in `project`, so the original stays general (item 19 is
   postponed). The copy counts against the limit of profiles; at the limit only "Change this one" is offered.
 - After saving the editor opens, with printing one click away.
@@ -132,5 +132,4 @@ production, so nobody is led to the page there.
    (`deploy/README.md`, Reading resume files). The texts of the site (`home`, `faq`, `about`, the plans) name tailoring as
    something one can use only after that. The variable is removed later.
 3. The limit of AI actions opens the plans, as the limit of files does: `auth` needs a source of its own for it.
-4. The page asks for the wording of the answers to what the profile lacks; `api` has it.
-5. Later, by what people do: reordering bullets and sections, a cover letter, a vacancy kept as a record.
+4. Later, by what people do: reordering bullets and sections, a cover letter, a vacancy kept as a record.

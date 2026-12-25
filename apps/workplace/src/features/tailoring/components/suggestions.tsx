@@ -28,6 +28,9 @@ type Props = {
   onDraft: (index: number, draft?: string) => void;
   answers: Answers;
   onAnswer: (requirementId: string, answer?: Answer) => void;
+  /** What the model made of the answers. */
+  worded: Answers;
+  wordAction: ReactNode;
   disabled: boolean;
   /** Asks for edits for another vacancy. */
   action: ReactNode;
@@ -37,6 +40,7 @@ type Props = {
 export function Suggestions(props: Props) {
   const { profileId, content, tailoring, changed, decisions, onDecide, drafts, onDraft, answers, onAnswer, disabled, action } =
     props;
+  const { worded, wordAction } = props;
   const { tr } = useProfileT();
   const { vacancy, edits, notes } = tailoring;
   const withStatus = (status: string) => vacancy.requirements.filter((item) => item.status === status);
@@ -99,6 +103,8 @@ export function Suggestions(props: Props) {
           content={content}
           requirements={missing}
           answers={answers}
+          worded={worded}
+          action={wordAction}
           onAnswer={onAnswer}
           disabled={disabled}
         />

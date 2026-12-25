@@ -67,6 +67,8 @@ const suggestions = (status: "SHOWN" | "MISSING", edits: Tailoring["edits"], lab
       drafts={{ 0: "My own text" }}
       onDraft={() => {}}
       answers={{}}
+      worded={{}}
+      wordAction={null}
       onAnswer={() => {}}
       disabled={false}
       action={null}
