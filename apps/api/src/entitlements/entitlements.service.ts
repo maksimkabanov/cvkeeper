@@ -336,7 +336,7 @@ export class Entitlements {
   /**
    * Counts one use of the whole service, whoever makes it: a cap that new
    * accounts cannot get around. Answers when the next use is allowed instead,
-   * as the caller decides how to refuse. Nothing is ever given back.
+   * as the caller decides how to refuse. Given back only by `giveBackUnpaid`.
    */
   async spendServiceWide(
     tx: Prisma.TransactionClient,
@@ -441,5 +441,27 @@ export class Entitlements {
       where: { userId: limitsId, metric, periodStart, value: { gt: 0 } },
       data: { value: { decrement: 1 } },
     });
+  }
+
+  /**
+   * Takes back a use whose job never reached the model, with its attempts, of
+   * the user and of the whole service. A job does not keep the period of an
+   * attempt, so one that began meanwhile gets it: a day's limit against abuse
+   * does not have to be more exact.
+   */
+  async giveBackUnpaid(
+    tx: Prisma.TransactionClient,
+    use: Use,
+    attemptMetric: FlowMetric,
+  ): Promise<void> {
+    // In the order of `spend`: several counters at once could deadlock
+    for (const userId of [use.limitsId, SERVICE_LIMITS_ID]) {
+      await lockCounters(tx, userId);
+      if (userId === use.limitsId) await this.giveBack(tx, use);
+      await tx.usageCounter.updateMany({
+        where: { userId, metric: attemptMetric, value: { gt: 0 } },
+        data: { value: { decrement: 1 } },
+      });
+    }
   }
 }

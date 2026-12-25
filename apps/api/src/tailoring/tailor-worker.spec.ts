@@ -1,4 +1,5 @@
 import { Logger } from '@nestjs/common';
+import { UnpaidModelError } from '../language-model/unpaid';
 import { TailoringError } from './resume-tailor';
 import { ATTEMPTS_MAX, type TailorQueue } from './tailor-queue';
 import { TailorWorker } from './tailor-worker';
@@ -22,6 +23,7 @@ describe('TailorWorker', () => {
     claim: jest.fn(),
     succeed: jest.fn(),
     fail: jest.fn(),
+    failUnpaid: jest.fn(),
     retry: jest.fn(),
     cleanUp: jest.fn(),
     tookMs: jest.fn(),
@@ -57,6 +59,16 @@ describe('TailorWorker', () => {
     expect(queue.fail).toHaveBeenCalledWith(job(), 'NOT_A_VACANCY');
     expect(queue.retry).not.toHaveBeenCalled();
     expect(log).not.toHaveBeenCalled();
+  });
+
+  it('does not try again while the model is not paid for', async () => {
+    queue.claim.mockResolvedValueOnce(job());
+    tailor.tailor.mockRejectedValue(new UnpaidModelError());
+
+    await worker.runNext();
+
+    expect(queue.failUnpaid).toHaveBeenCalledWith(job());
+    expect(queue.retry).not.toHaveBeenCalled();
   });
 
   it('tries again when the model fails, but not for ever', async () => {

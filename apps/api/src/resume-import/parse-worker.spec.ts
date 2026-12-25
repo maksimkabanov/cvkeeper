@@ -1,4 +1,5 @@
 import { Logger } from '@nestjs/common';
+import { UnpaidModelError } from '../language-model/unpaid';
 import { ATTEMPTS_MAX, CONCURRENT_READS, ParseQueue } from './parse-queue';
 import { ParseWorker } from './parse-worker';
 import { ResumeFileError } from './resume-extractor';
@@ -15,6 +16,7 @@ describe('ParseWorker', () => {
     claim: jest.fn(),
     succeed: jest.fn(),
     fail: jest.fn(),
+    failUnpaid: jest.fn(),
     retry: jest.fn(),
     cleanUp: jest.fn(),
     tookMs: jest.fn(),
@@ -59,6 +61,16 @@ describe('ParseWorker', () => {
     expect(queue.fail).toHaveBeenCalledWith(job('a'), 'NOT_A_RESUME');
     expect(queue.retry).not.toHaveBeenCalled();
     expect(log).not.toHaveBeenCalled();
+  });
+
+  it('does not try again while the model is not paid for', async () => {
+    queue.claim.mockResolvedValueOnce(job('a'));
+    extractor.read.mockRejectedValue(new UnpaidModelError());
+
+    await worker.runNext();
+
+    expect(queue.failUnpaid).toHaveBeenCalledWith(job('a'));
+    expect(queue.retry).not.toHaveBeenCalled();
   });
 
   it('tries again when the model fails, but not for ever', async () => {

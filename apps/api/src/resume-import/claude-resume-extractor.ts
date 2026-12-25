@@ -1,5 +1,6 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { Logger } from '@nestjs/common';
+import { isUnpaid, tellingUnpaid } from '../language-model/unpaid';
 import {
   EXTRACTION_PARTS,
   EXTRACTION_PROMPT,
@@ -39,7 +40,11 @@ export class ClaudeResumeExtractor extends ResumeExtractor {
     return this.client !== undefined;
   }
 
-  async read(pdf: Buffer): Promise<Record<string, unknown>> {
+  read(pdf: Buffer): Promise<Record<string, unknown>> {
+    return tellingUnpaid(() => this.ask(pdf));
+  }
+
+  private async ask(pdf: Buffer): Promise<Record<string, unknown>> {
     if (!this.client) throw new Error('No API key for the model');
     const { messages } = this.client;
     const options = {
@@ -106,7 +111,7 @@ export class ClaudeResumeExtractor extends ResumeExtractor {
         throw new ResumeFileError('TOO_LONG');
     } catch (error) {
       // Nothing but the file differs from one request to another
-      if (error instanceof Anthropic.BadRequestError) {
+      if (error instanceof Anthropic.BadRequestError && !isUnpaid(error)) {
         throw new ResumeFileError('UNREADABLE', { cause: error });
       }
       throw error;

@@ -24,7 +24,8 @@ export abstract class ResumeExtractor {
 
   /**
    * The document as written in the file: its values may break the rules of
-   * `JsonResumeDto`. Throws `ResumeFileError` when the file is to blame.
+   * `JsonResumeDto`. Throws `ResumeFileError` when the file is to blame and
+   * `UnpaidModelError` when the model is not paid for.
    */
   abstract read(pdf: Buffer): Promise<Record<string, unknown>>;
 }

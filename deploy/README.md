@@ -243,8 +243,10 @@ up once:
 3. In `deploy/.env` set `ANTHROPIC_API_KEY=<the key>`, and `TAILORING_ENABLED=true` for tailoring. The deployer applies it
    within a minute.
 
-When the credit or the spend limit runs out, users are told to try later and Sentry gets an error with the operation
-`read-resume-file` or `tailor-resume`.
+When the credit or a spend limit runs out, users are told to try later, their use and attempt are given back, and Sentry
+gets the error `AiBillingProblem` with the operation `read-resume-file` or `tailor-resume`. Pay or raise the limit in the
+Console, then **mark the issue as resolved**: Sentry writes about a new issue only, so the next time brings no email
+otherwise. To hear of it before users do, set up the email alerts for spending in the Console too.
 
 ## Error reports
 

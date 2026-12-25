@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { reportError } from '@repo/error-reporting';
 import { QueueWorker } from '../jobs/queue-worker';
+import { UnpaidModelError } from '../language-model/unpaid';
 import { ResumeTailor, type Tailoring, TailoringError } from './resume-tailor';
 import {
   ATTEMPTS_MAX,
@@ -46,7 +47,8 @@ export class TailorWorker extends QueueWorker {
       }
       this.logger.error('Tailoring a resume failed', error);
       reportError(error, { operation: 'tailor-resume' });
-      if (job.attempts < ATTEMPTS_MAX) await this.queue.retry(job);
+      if (error instanceof UnpaidModelError) await this.queue.failUnpaid(job);
+      else if (job.attempts < ATTEMPTS_MAX) await this.queue.retry(job);
       else await this.queue.fail(job, 'FAILED');
       return undefined;
     }

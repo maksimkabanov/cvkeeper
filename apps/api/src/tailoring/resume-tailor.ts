@@ -64,6 +64,9 @@ export abstract class ResumeTailor {
   /** False when no model is set up: the feature is off. */
   abstract readonly enabled: boolean;
 
-  /** Throws `TailoringError` when the texts of the user are to blame. */
+  /**
+   * Throws `TailoringError` when the texts of the user are to blame and
+   * `UnpaidModelError` when the model is not paid for.
+   */
   abstract tailor(input: TailoringInput): Promise<Tailoring>;
 }
