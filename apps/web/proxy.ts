@@ -6,8 +6,8 @@ import { SHARED_CODE_HEADER } from "./lib/shared-preview";
 /** Held the chosen language until December 2026, for a year. Nothing reads it: remove this once it has expired everywhere. */
 const OLD_LANGUAGE_COOKIE = "LANGUAGE";
 
-/** The address of a shared resume, `/r/<code>`. */
-const SHARED_RESUME = /^\/r\/([^/]+)\/?$/;
+/** The address of a shared resume, `/r/<code>`, or of an offer, `/o/<code>`. */
+const SHARED = /^\/(r|o)\/([^/]+)\/?$/;
 
 /**
  * Shows a page whose address names no language in the one of the visitor's browser; the address stays as it is. Nothing
@@ -32,19 +32,20 @@ function answer(request: NextRequest): NextResponse {
     acceptedLanguages(request.headers.get("accept-language")),
   );
   const url = request.nextUrl.clone();
-  const code = SHARED_RESUME.exec(pathname)?.[1];
-  if (code) {
-    // One page for all links: the browser reads the code from the address, which stays, the link preview from the header
+  const [, page, code] = SHARED.exec(pathname) ?? [];
+  if (page && code) {
+    // One page for all links: the browser reads the code from the address, which stays, the link preview of a
+    // resume from the header
     const forwarded = new Headers(request.headers);
-    forwarded.set(SHARED_CODE_HEADER, code);
-    url.pathname = `/${locale}/r`;
+    if (page === "r") forwarded.set(SHARED_CODE_HEADER, code);
+    url.pathname = `/${locale}/${page}`;
     return NextResponse.rewrite(url, {
       request: { headers: forwarded },
       headers: {
         "Cache-Control": "private, no-cache, no-transform",
         // Not in `robots.txt`: a crawler kept out would never see this and could still list the address
         "X-Robots-Tag": "noindex, nofollow",
-        // The address is the key to the resume: no other site may learn it
+        // The address is the key to the page: no other site may learn it
         "Referrer-Policy": "same-origin",
       },
     });

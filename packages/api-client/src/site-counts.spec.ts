@@ -73,6 +73,7 @@ describe('counting', () => {
     ['"back"', { type: 'back_forward' }],
     ['a test browser', { webdriver: true }],
     ['the way on from a shared resume', { path: '/r/secret' }],
+    ['the way on from an offer', { path: '/o/secret' }],
   ])('does not count %s as a visit', async (_, options) => {
     (await page(options)).countVisit();
     expect(fetchMock).not.toHaveBeenCalled();

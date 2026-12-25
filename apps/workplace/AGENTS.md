@@ -143,7 +143,7 @@ holds only what is easy to break without noticing; how a feature works is in the
   runs, fields are `readOnly`, never `disabled`.
 - Signing in, signing up and resetting a password have addresses (`AUTH_PATHS` of `features/account/auth-pages.ts`): link to
   them. A page opened without a session shows the sign-in at its own address, never by a redirect, and opens there
-  afterwards; a move to another form carries that address in `state.from`. Only a shared resume (`/r/<code>`, a page of the
+  afterwards; a move to another form carries that address in `state.from`. Only a shared resume or an offer (`/r/<code>`, `/o/<code>`, pages of the
   site) comes to a form after `#` and goes on in `state.resume`: `sharedResumeOf` takes no other address, and nothing else
   may lead out of the app.
 - Only an answer means that nobody is signed in (`loadAccount`, `isSessionUnknown`): any other failure is an outage, and a

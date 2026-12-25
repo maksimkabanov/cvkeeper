@@ -133,6 +133,27 @@ export async function sharedResumeMetadata(
   };
 }
 
+/** The page of an offer: its link preview tells nothing of the offer or the company. */
+export async function sharedOfferMetadata(
+  params: LocaleParams,
+): Promise<Metadata> {
+  const locale = await localeOf(params);
+  const { title, description } = resources[locale].offer;
+  const { src, width, height } = SOCIAL_IMAGES[locale];
+  const card = {
+    title: `${title} | ${SITE_NAME}`,
+    description,
+    images: [{ url: src, width, height, alt: SITE_NAME }],
+  };
+  return {
+    title: card.title,
+    description,
+    robots: { index: false, follow: false },
+    openGraph: { type: "website", siteName: SITE_NAME, ...card },
+    twitter: { card: "summary_large_image", ...card },
+  };
+}
+
 /** `generateMetadata` of a page whose texts are in `meta.<name>`. */
 export async function siteMetadata(
   params: LocaleParams,

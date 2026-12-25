@@ -53,6 +53,39 @@
     "retry": "Try again",
     "report": "Something wrong with this page? Send its address to {email}."
   },
+  "offer": {
+    "title": "Offer",
+    "description": "People offered for a project, with their resumes.",
+    "loading": "Opening the offer…",
+    "busy": "We are very busy right now. Please wait, the resume will open by itself.",
+    "missing": {
+      "title": "This offer is not available",
+      "text": "The link has a typo, or the offer has ended. Ask the company that sent it."
+    },
+    "signIn": {
+      "title": "Sign in to see this offer",
+      "text": "The company shows it to signed-in users only."
+    },
+    "failed": {
+      "title": "The offer could not be opened",
+      "text": "Try again in a minute."
+    },
+    "draft": "This is a draft. Only managers of your company see it; the client will after you open the offer.",
+    "validUntil": "Valid until",
+    "contact": "Contact",
+    "availableNow": "Available now",
+    "availableFrom": "Available from {date}",
+    "allocation": "{percent}% of full time",
+    "open": "Open the resume",
+    "resumeOf": "Open the resume: {name}",
+    "back": "Back to the offer",
+    "archive": {
+      "download": "Download all resumes",
+      "busy": "We are very busy right now. Please wait, the file will download by itself.",
+      "limit": "The print limit of this company is reached for today. Please come back tomorrow.",
+      "failed": "The file could not be created. Try again later."
+    }
+  },
   "nav": {
     "templates": "Templates",
     "about": "Why cvkeeper",
@@ -540,6 +573,7 @@
         "items": [
           "What we store for a company: its name, logo and contacts, the wording it uses instead of the names of its clients, the list of its employees with their names and work email addresses, whose resume each profile is, and who may manage the profiles.",
           "Who sees it: the owner of the company and the managers chosen by the owner see, change, print and share all its profiles, and see and close each other’s links to them. Any other employee sees only their own profiles that the company shared with them.",
+          "Offers to clients: a company can put several resumes on one page and send its link to a client. We store the text of the offer, whom it is for (only the company sees this) and a copy of each resume as it was when it was added. Names and contacts are hidden unless the company decides to show them. The offer closes on the date the company sets or earlier; the resumes then stop opening at once. The copies are deleted with the offer, the profile or the company. PDFs made for clients are kept for up to 7 days.",
           "Changes an employee proposes to a profile shared with them are stored next to it, with the version they started from, and seen by that employee and the managers. Once accepted, they become part of the profile. Refused ones are kept, for the employee only, until they take them back or propose others, or until the profile is deleted or given to someone else.",
           "Invitations: when a company invites you, we store your name, your email address, the name of the company and the date, with the code of the link only as a hash, and delete them within about eight days. We email you the link. If your email address already has an account, the company learns only that the address is in use, not whose account it is.",
           "An account made by an invitation belongs to the company. The company chose its email address, can stop it at any time, and can delete it together with your profiles in the company. You cannot change its email address or delete it yourself: ask the company. Do not accept an invitation sent to your personal email address if you want to keep that address for yourself.",

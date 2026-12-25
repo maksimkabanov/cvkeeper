@@ -52,10 +52,18 @@ This version has breaking changes — APIs, conventions, and file structure may 
   sharing picture and `OG_LOCALES` in `lib/site.ts`, the pattern in `next.config.mjs`, and the texts that list the
   languages (`templates`, `about`, `faq`).
 
+## Pages behind a link
+
+- `/r/<code>` (a resume) and `/o/<code>` (an offer of a company) are one page each for all links: `proxy.ts` rewrites the
+  address and forbids indexing, the browser reads the code from the address. Their common parts are in
+  `components/shared-page.tsx`.
+- The code is the key to the page: never in a query, a log or a `Referer`. The link preview of an offer tells nothing of it.
+- What a stranger wrote is shown as text, and a resume only in the sandboxed `DocumentFrame`.
+
 ## Counting visits
 
 - `VisitCount` in the layout of `(site)` counts a visit in the browser (`apps/api/AGENTS.md`, Counts of the site). Keep it out
-  of the page of a shared resume: the privacy policy says that opening one is not counted.
+  of the pages behind a link: the privacy policy says that opening one is not counted.
 - No cookie, storage or script of another company for it.
 
 ## Shared resumes
