@@ -263,8 +263,11 @@ describe('the queue of shared pages (e2e)', () => {
     const turns = await Promise.allSettled([first, second]);
     expect(turns.map(({ status }) => status)).toEqual(['rejected', 'rejected']);
     expect(make).toHaveBeenCalledTimes(1);
-    await reader('next', () => Promise.resolve('next')).turn;
-    expect(await prisma.pageTicket.count()).toBe(0);
+    // The second one may just have got the turn, which is given back a moment later
+    await until(async () => {
+      await reader('next', () => Promise.resolve('next')).turn;
+      return (await prisma.pageTicket.count()) === 0;
+    });
   });
 
   it('tells a waiting reader when the link is closed', async () => {
