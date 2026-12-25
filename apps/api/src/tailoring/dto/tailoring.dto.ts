@@ -1,15 +1,22 @@
 import { HttpStatus } from '@nestjs/common';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { Type } from 'class-transformer';
 import {
+  ArrayMaxSize,
+  ArrayMinSize,
+  ArrayUnique,
+  IsArray,
   IsIn,
   IsISO8601,
   IsNotEmpty,
   IsString,
   Matches,
   MaxLength,
+  ValidateNested,
 } from 'class-validator';
 import { LimitReachedDto } from '../../entitlements/limit-reached';
 import { JobStatus } from '../../generated/client';
+import { JSON_RESUME_LIMITS } from '../../profile-data/dto/json-resume.dto';
 import {
   RESUME_LANGUAGES,
   type ResumeLanguage,
@@ -20,9 +27,12 @@ import type {
   TailoringProblem,
   Vacancy,
 } from '../resume-tailor';
+import type { WordedAnswer } from '../wording';
 
 export const VACANCY_MAX_LENGTH = 20_000;
 export const WISHES_MAX_LENGTH = 1_000;
+/** Requirements one request may answer. */
+export const ANSWERS_MAX = 20;
 
 const PROBLEMS = [
   'NOT_A_VACANCY',
@@ -216,6 +226,93 @@ export class TailoringEditDto implements Edit {
   reason: string;
 }
 
+export class OwnAnswerDto {
+  @ApiProperty({ description: 'A requirement that is `MISSING`' })
+  @IsString()
+  @MaxLength(50)
+  requirementId: string;
+
+  @ApiProperty({
+    description: 'The job or project it was done at: a JSON Pointer',
+    example: '/work/0',
+  })
+  @Matches(/^\/(work|projects)\/\d{1,3}$/)
+  path: string;
+
+  @ApiProperty({ maxLength: JSON_RESUME_LIMITS.highlight })
+  @IsString()
+  @Matches(/\S/, { message: 'text must not be blank' })
+  @MaxLength(JSON_RESUME_LIMITS.highlight)
+  text: string;
+}
+
+export class WordAnswersDto {
+  @ApiProperty({
+    type: 'string',
+    format: 'date-time',
+    description:
+      '`updatedAt` of the profile as the client shows it: one saved since then gets 409',
+  })
+  @IsString()
+  @IsISO8601({ strict: true })
+  // ISO 8601 has forms `Date` cannot read, such as 2026-W01
+  @Matches(/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d{1,3})?Z$/, {
+    message: 'updatedAt must be a time in UTC as the api returns it',
+  })
+  updatedAt: string;
+
+  @ApiProperty({
+    type: () => OwnAnswerDto,
+    isArray: true,
+    minItems: 1,
+    maxItems: ANSWERS_MAX,
+  })
+  @IsArray()
+  @ArrayMinSize(1)
+  @ArrayMaxSize(ANSWERS_MAX)
+  @ArrayUnique(({ requirementId }: OwnAnswerDto) => requirementId)
+  @ValidateNested({ each: true })
+  @Type(() => OwnAnswerDto)
+  answers: OwnAnswerDto[];
+}
+
+export class WordedAnswerDto implements WordedAnswer {
+  @ApiProperty()
+  requirementId: string;
+
+  @ApiProperty({ description: 'The job or project it is for' })
+  path: string;
+
+  @ApiProperty({ description: 'A new item of its highlights' })
+  text: string;
+}
+
+export class TailoringWordingDto {
+  @ApiProperty({
+    enum: JobStatus,
+    description: 'After FAILED it may be asked for again',
+  })
+  status: JobStatus;
+
+  @ApiPropertyOptional({
+    description: 'About how long until the texts are there, until they are',
+  })
+  secondsLeft?: number;
+
+  @ApiProperty({
+    type: () => WordedAnswerDto,
+    isArray: true,
+    description: 'Without the answers that could not be worded',
+  })
+  texts: WordedAnswerDto[];
+
+  @ApiPropertyOptional({
+    format: 'date-time',
+    description: '`updatedAt` of the profile the paths are of',
+  })
+  profileUpdatedAt?: string;
+}
+
 /** Suggestions only: the client applies what the user accepts and saves it. */
 export class TailoringDto {
   @ApiProperty({
@@ -235,6 +332,13 @@ export class TailoringDto {
     description: 'Wishes that could not be followed, and why',
   })
   notes: string[];
+
+  @ApiPropertyOptional({
+    type: () => TailoringWordingDto,
+    description:
+      'What the model made of the answers of the user, once they asked for it',
+  })
+  wording?: TailoringWordingDto;
 }
 
 /** Body of the 409. */
@@ -245,6 +349,8 @@ export class TailoringConflictDto {
   @ApiProperty()
   message: string;
 
-  @ApiProperty({ enum: ['PROFILE_CHANGED', 'TAILORING_RUNNING'] })
-  code: 'PROFILE_CHANGED' | 'TAILORING_RUNNING';
+  @ApiProperty({
+    enum: ['PROFILE_CHANGED', 'TAILORING_RUNNING', 'ANSWERS_WORDED'],
+  })
+  code: 'PROFILE_CHANGED' | 'TAILORING_RUNNING' | 'ANSWERS_WORDED';
 }

@@ -192,7 +192,10 @@ export abstract class JobQueue {
         },
       });
       if (count === 0) return false;
-      if (outcome.status === JobStatus.FAILED && !this.rules.failuresCount) {
+      if (
+        outcome.status === JobStatus.FAILED &&
+        (unusedAttempt || !this.rules.failuresCount)
+      ) {
         const { createdById, limitsId, usePeriodStart } =
           await tx.job.findUniqueOrThrow({
             where: { id },

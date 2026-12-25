@@ -1,4 +1,5 @@
 import type { ResumeLanguage } from '../resume-settings/resume-settings.dto';
+import type { WordedAnswer, WordingInput } from './wording';
 
 /** Why the texts of the user cannot be worked with. */
 export type TailoringProblem = 'NOT_A_VACANCY' | 'TOO_LONG' | 'REFUSED';
@@ -69,4 +70,7 @@ export abstract class ResumeTailor {
    * `UnpaidModelError` when the model is not paid for.
    */
   abstract tailor(input: TailoringInput): Promise<Tailoring>;
+
+  /** Words what a person says about requirements; throws as `tailor` does. */
+  abstract word(input: WordingInput): Promise<WordedAnswer[]>;
 }

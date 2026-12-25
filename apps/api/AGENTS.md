@@ -272,7 +272,10 @@ The rules and their reasons are in `docs/roadmap/requests-to-a-language-model.md
 - A vacancy goes through the queue: `TailorQueue` holds the state, `TailorWorker` asks the model (see Queues). The texts
   (`Job.input`) are deleted when the job ends, the edits after `RESULT_KEPT_MS`, with their profile, or when the next ones
   for it are asked for. `src/tailoring` logs nothing of a vacancy, a profile or an edit.
-- Every paid use of a model spends `aiActions`, `aiAttempts` and a cap of the whole service (`SERVICE_TAILORINGS`), in the
+- `WordingQueue` words what a person says about requirements their profile lacks: one job for each tailoring (`Job.tailoringId`),
+  paid by it, so it spends only the cap of the service, and `aiAttempts` when asked for again after a failure. A text reaches
+  the user only through `checkWording`.
+- Every other paid use of a model spends `aiActions`, `aiAttempts` and a cap of the whole service (`SERVICE_TAILORINGS`), in the
   transaction that adds the job. `TAILOR_TIMEOUT_MS` must stay below `LEASE_SECONDS` of `TailorQueue` and
   `stop_grace_period` of `deploy/docker-compose.yml`.
 - Tailoring needs `TAILORING_ENABLED=true` besides the key. Staging has it on; production gets it at the release (item 27

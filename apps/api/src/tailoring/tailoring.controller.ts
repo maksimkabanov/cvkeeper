@@ -31,6 +31,7 @@ import {
   TailoringDto,
   TailoringQueryDto,
   TailoringStatusDto,
+  WordAnswersDto,
 } from './dto/tailoring.dto';
 import { TailoringService } from './tailoring.service';
 
@@ -96,6 +97,39 @@ export class TailoringController {
     @Param('id') id: string,
   ): Promise<TailoringDto> {
     return this.tailoring.result(userId, id);
+  }
+
+  @Post(':id/wording')
+  @HttpCode(202)
+  @ApiOperation({
+    summary: 'Word what the user says about requirements the profile lacks',
+    description:
+      'Once for each tailoring, without using a request of the plan. Ask for the edits until `wording` is over',
+  })
+  @ApiResponse({ status: 202, type: TailoringDto })
+  @ApiResponse({
+    status: 403,
+    description: 'Failed too often today',
+    type: LimitReachedDto,
+  })
+  @ApiResponse({ status: 404, description: 'No edits with this id' })
+  @ApiResponse({
+    status: 409,
+    description: 'The profile was saved since, or it was asked for already',
+    type: TailoringConflictDto,
+  })
+  @ApiResponse({
+    status: 503,
+    description:
+      'Switched off, or the requests of the day are used up (`SERVICE_LIMIT_REACHED`)',
+    type: ServiceLimitReachedDto,
+  })
+  word(
+    @CurrentAccount() account: Account,
+    @Param('id') id: string,
+    @Body() dto: WordAnswersDto,
+  ): Promise<TailoringDto> {
+    return this.tailoring.word(account, id, dto);
   }
 
   @Delete(':id')

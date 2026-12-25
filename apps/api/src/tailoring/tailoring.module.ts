@@ -9,6 +9,8 @@ import { TailorQueue } from './tailor-queue';
 import { TailorWorker } from './tailor-worker';
 import { TailoringController } from './tailoring.controller';
 import { TailoringService } from './tailoring.service';
+import { WordingQueue } from './wording-queue';
+import { WordingWorker } from './wording-worker';
 
 /**
  * Needs `TAILORING_ENABLED` besides the key, which reading files uses too, so it
@@ -30,6 +32,8 @@ export function createResumeTailor(env: NodeJS.ProcessEnv): ResumeTailor {
     TailoringService,
     TailorQueue,
     TailorWorker,
+    WordingQueue,
+    WordingWorker,
     {
       provide: ResumeTailor,
       useFactory: () => createResumeTailor(process.env),
