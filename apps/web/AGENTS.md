@@ -40,6 +40,8 @@ This version has breaking changes — APIs, conventions, and file structure may 
   slogans; the home page has the short version. Its sections have addresses (`/about#ats`): the ids are the same in every
   language and must not change, as others link to them. Name what is only planned as planned, and no numbers we lack.
   Its limits must match `apps/api/src/entitlements/plans.ts`.
+- `/tailoring` shows an example of what tailoring suggests, then advice that works without the product. The example keeps the
+  rules of `api`: an edit has evidence in the resume, and what the resume lacks is asked, never added.
 - `/llms.txt` and the JSON-LD (`lib/structured-data.ts`) are made from the same texts: write no facts in them by hand.
 - A new page goes into `SITE_PAGES` of `lib/site.ts` (sitemap and `hreflang`) and takes its metadata from `pageMetadata`.
 - Pictures of resumes are real pages: `pnpm --filter web capture:templates` draws them with the built renderer from

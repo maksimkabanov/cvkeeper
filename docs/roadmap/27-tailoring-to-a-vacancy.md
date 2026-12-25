@@ -123,9 +123,9 @@ claims ("led", "designed") cannot be found by code: the card shows the evidence 
 
 `api` (`apps/api/src/tailoring`), the page (`apps/workplace/src/features/tailoring`) and the privacy policy are done. The
 feature is off unless `api` has `TAILORING_ENABLED=true` and a key of the model: the page asks `api`. It is on in staging
-and, since 2026-12-25, in production; the texts of the site (`home`, `faq`, `about`) name it as something one can use.
+and, since 2026-12-25, in production; the texts of the site (`home`, `tailoring`, `faq`, `about`) name it as something one
+can use.
 
-1. A page of the site about tailoring, `/tailoring`, with an example taken apart.
-2. Remove `TAILORING_ENABLED` once it has worked in production for a while.
-3. The limit of AI actions opens the plans, as the limit of files does: `auth` needs a source of its own for it.
-4. Later, by what people do: reordering bullets and sections, a cover letter, a vacancy kept as a record.
+1. Remove `TAILORING_ENABLED` once it has worked in production for a while.
+2. The limit of AI actions opens the plans, as the limit of files does: `auth` needs a source of its own for it.
+3. Later, by what people do: reordering bullets and sections, a cover letter, a vacancy kept as a record.

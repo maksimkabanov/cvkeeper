@@ -9,10 +9,12 @@ import { MobileMenu } from "./mobile-menu";
 
 export function SiteHeader({ locale }: { locale: Locale }) {
   const t = getTranslations({ locale, namespace: "nav" });
-  const links = (["templates", "about", "faq"] as const).map((page) => ({
-    href: getLocalizedHref(page, locale),
-    label: t(page),
-  }));
+  const links = (["templates", "tailoring", "about", "faq"] as const).map(
+    (page) => ({
+      href: getLocalizedHref(page, locale),
+      label: t(page),
+    }),
+  );
   const signIn = { href: signInPath(locale), label: t("signIn") };
 
   return (
