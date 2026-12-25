@@ -26,5 +26,6 @@ import { ResumeImportService } from './resume-import.service';
       },
     },
   ],
+  exports: [ParseQueue, ParseWorker, ResumeExtractor],
 })
 export class ResumeImportModule {}

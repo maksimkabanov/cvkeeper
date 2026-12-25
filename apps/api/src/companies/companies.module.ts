@@ -20,5 +20,6 @@ import { EmployeesService } from './employees.service';
     CompanyMembershipsController,
   ],
   providers: [CompaniesService, EmployeesService, CompanyAccountsService],
+  exports: [EmployeesService],
 })
 export class CompaniesModule {}

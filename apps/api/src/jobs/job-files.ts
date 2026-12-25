@@ -27,7 +27,8 @@ export const JUST_USED_SECONDS = 5 * 60;
  *
  * The file is stored even when nothing is left to delete: nobody is told to come
  * back later. What cannot be deleted is bounded elsewhere: a user has one upload
- * at a time, all of them together `SERVICE_READS` a day.
+ * at a time, all of them together `SERVICE_READS` a day, a company what
+ * `src/resume-uploads` allows.
  *
  * Never rejects: a finished PDF must not be lost because old ones could not be
  * deleted.
@@ -38,18 +39,19 @@ export const JUST_USED_SECONDS = 5 * 60;
  */
 export async function makeRoom(
   prisma: PrismaService,
-  ownerId: string,
+  /** Null for a file of a company, whose files `UploadsService` limits. */
+  ownerId: string | null,
   bytes: number,
   limits?: { owner: number; all: number },
 ): Promise<void> {
-  // What a manager sent for the company is not theirs
-  const ofOwner = Prisma.sql`"createdById" = ${ownerId} AND "organizationId" IS NULL`;
   try {
-    const { owner, all } = limits ?? {
-      owner: await ownerLimit(prisma, ownerId),
-      all: ALL_FILES_MAX_BYTES,
-    };
-    await deleteUnused(prisma, ofOwner, owner - bytes);
+    if (ownerId !== null) {
+      // What a manager sent for the company is not theirs
+      const ofOwner = Prisma.sql`"createdById" = ${ownerId} AND "organizationId" IS NULL`;
+      const owner = limits?.owner ?? (await ownerLimit(prisma, ownerId));
+      await deleteUnused(prisma, ofOwner, owner - bytes);
+    }
+    const all = limits?.all ?? ALL_FILES_MAX_BYTES;
     await deleteUnused(prisma, Prisma.sql`TRUE`, all - bytes);
   } catch (error) {
     new Logger(makeRoom.name).error('Could not delete unused PDFs', error);

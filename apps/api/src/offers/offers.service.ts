@@ -1,13 +1,12 @@
 import {
   BadRequestException,
   ConflictException,
-  ForbiddenException,
   HttpStatus,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 import type { Account } from '@repo/common-auth';
-import { lockCompany, membershipOf } from '../access/membership';
+import { lockManaged, managedBy } from '../access/membership';
 import { ProfileAccess } from '../access/profile-access';
 import { Entitlements } from '../entitlements/entitlements.service';
 import { OfferStatus, Prisma } from '../generated/client';
@@ -493,25 +492,3 @@ async function assertRoomForResumes(
 
 const refusal = (code: string, message: string) =>
   new ConflictException({ statusCode: HttpStatus.CONFLICT, message, code });
-
-/** `managedBy`, true until the transaction ends. */
-async function lockManaged(
-  tx: Prisma.TransactionClient,
-  userId: string,
-): Promise<string> {
-  await lockCompany(tx, await managedBy(tx, userId));
-  // The company may have been deleted during the wait
-  return managedBy(tx, userId);
-}
-
-/** The company the user manages; 403 for anybody else. */
-async function managedBy(
-  db: Pick<Prisma.TransactionClient, 'user'>,
-  userId: string,
-): Promise<string> {
-  const membership = await membershipOf(db, userId);
-  if (!membership?.role) {
-    throw new ForbiddenException('Only managers of a company have offers');
-  }
-  return membership.organizationId;
-}

@@ -5,7 +5,12 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { lockCompany, membershipOf } from '../access/membership';
+import {
+  lockCompany,
+  lockManaged,
+  managedBy,
+  membershipOf,
+} from '../access/membership';
 import { Entitlements } from '../entitlements/entitlements.service';
 import { ManagerRole, type Prisma } from '../generated/client';
 import { PrismaService } from '../prisma.service';
@@ -51,7 +56,7 @@ export class EmployeesService {
   ) {}
 
   async list(userId: string): Promise<EmployeeListDto> {
-    const organizationId = await this.managedBy(userId);
+    const organizationId = await managedBy(this.prisma, userId);
     const [employees, { limit }] = await Promise.all([
       this.prisma.employee.findMany({
         where: { organizationId },
@@ -73,16 +78,23 @@ export class EmployeesService {
   create(userId: string, dto: CreateEmployeeDto): Promise<EmployeeDto> {
     return this.prisma.$transaction(async (tx) => {
       await this.users.lockActive(tx, userId);
-      const organizationId = await this.lockManaged(tx, userId);
-      await this.entitlements.assertEmployeeRoom(tx, organizationId);
-      const { fullName, email } = dto;
-      return toDto(
-        await tx.employee.create({
-          data: { fullName, email, organizationId },
-          select: SHOWN,
-        }),
-      );
+      return this.add(tx, await lockManaged(tx, userId), dto);
     });
+  }
+
+  /** The same in a transaction that holds `lockCompany`. */
+  async add(
+    tx: Prisma.TransactionClient,
+    organizationId: string,
+    { fullName, email }: CreateEmployeeDto,
+  ): Promise<EmployeeDto> {
+    await this.entitlements.assertEmployeeRoom(tx, organizationId);
+    return toDto(
+      await tx.employee.create({
+        data: { fullName, email, organizationId },
+        select: SHOWN,
+      }),
+    );
   }
 
   async update(
@@ -90,7 +102,7 @@ export class EmployeesService {
     userId: string,
     { fullName, email }: UpdateEmployeeDto,
   ): Promise<EmployeeDto> {
-    const organizationId = await this.managedBy(userId);
+    const organizationId = await managedBy(this.prisma, userId);
     const [employee] = await this.prisma.employee.updateManyAndReturn({
       where: { id, organizationId },
       data: { fullName, email },
@@ -112,7 +124,7 @@ export class EmployeesService {
    */
   async remove(id: string, userId: string): Promise<void> {
     await this.prisma.$transaction(async (tx) => {
-      const organizationId = await this.lockManaged(tx, userId);
+      const organizationId = await lockManaged(tx, userId);
       const { count } = await tx.employee.deleteMany({
         where: { id, organizationId, userId: null },
       });
@@ -174,27 +186,5 @@ export class EmployeesService {
         data: { userId, organizationId, role },
       });
     });
-  }
-
-  /** `managedBy`, true until the transaction ends. */
-  private async lockManaged(
-    tx: Prisma.TransactionClient,
-    userId: string,
-  ): Promise<string> {
-    await lockCompany(tx, await this.managedBy(userId, tx));
-    // The company may have been deleted during the wait
-    return this.managedBy(userId, tx);
-  }
-
-  /** The company the user manages; 403 for anybody else. */
-  private async managedBy(
-    userId: string,
-    db: Pick<Prisma.TransactionClient, 'user'> = this.prisma,
-  ): Promise<string> {
-    const membership = await membershipOf(db, userId);
-    if (!membership?.role) {
-      throw new ForbiddenException('Only managers of a company have employees');
-    }
-    return membership.organizationId;
   }
 }

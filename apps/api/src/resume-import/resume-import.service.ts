@@ -19,10 +19,10 @@ import { ResumeExtractor } from './resume-extractor';
 /** Largest file; the gateway lets a little more through for this route. */
 export const RESUME_FILE_MAX_BYTES = 5 * 1024 * 1024;
 
-const FILE_NAME_MAX = 255;
+export const FILE_NAME_MAX = 255;
 
 /** The header may come after some other bytes, as PDF readers allow. */
-const isPdf = (file: Buffer) => file.subarray(0, 1024).includes('%PDF-');
+export const isPdf = (file: Buffer) => file.subarray(0, 1024).includes('%PDF-');
 
 @Injectable()
 export class ResumeImportService {

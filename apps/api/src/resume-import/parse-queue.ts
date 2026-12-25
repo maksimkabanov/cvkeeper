@@ -27,6 +27,15 @@ export const OWNER_READS = 2;
  */
 export const SERVICE_READS: FlowLimit = { limit: 200, days: 1 };
 
+/**
+ * Up to which use of `SERVICE_READS` files of companies are taken: the rest of
+ * the day is for people, whom a few large uploads must not leave without any.
+ */
+export const COMPANY_SERVICE_READS: FlowLimit = {
+  ...SERVICE_READS,
+  limit: 150,
+};
+
 /** How often a file is read when the model, not the file, is to blame. */
 export const ATTEMPTS_MAX = 2;
 
@@ -46,6 +55,9 @@ const WAIT_MAX_MS = DAY_MS;
 export const RESULT_KEPT_MS = 7 * DAY_MS;
 
 const TYPE = JobType.PARSE;
+
+/** Many uploads at once wait for a connection instead of failing. */
+export const UPLOAD_TRANSACTION = { maxWait: 15_000, timeout: 15_000 };
 
 export type ClaimedJob = Run & { file: Uint8Array };
 
@@ -102,42 +114,75 @@ export class ParseQueue extends JobQueue {
   async add(account: Account, fileName: string, file: Buffer): Promise<void> {
     const { userId } = account;
     await makeRoom(this.prisma, userId, file.length);
-    await this.prisma.$transaction(
-      async (tx) => {
-        await this.users.lockActive(tx, userId);
-        const mine = { createdById: userId, organizationId: null, type: TYPE };
-        // A failed reading gives way to the next one, a draft does not
-        await tx.job.deleteMany({
-          where: { ...mine, status: JobStatus.FAILED },
-        });
-        if (await tx.job.count({ where: mine })) {
-          throw new ConflictException('Another file is being read or is ready');
-        }
-        // No use in reading a file whose profile could not be saved
-        await this.entitlements.assertProfileRoom(tx, account);
-        const use = await this.entitlements.spend(tx, account, 'parses');
-        await this.entitlements.spend(tx, account, 'parseAttempts');
-        // Last, so a refused user takes nothing from the others
-        const { refusedUntil } = await this.entitlements.spendServiceWide(
-          tx,
-          'parseAttempts',
-          SERVICE_READS,
-        );
-        if (refusedUntil) throw new ServiceLimitReachedException(refusedUntil);
-        await tx.job.create({
-          data: {
-            ...mine,
-            fileName,
-            file: new Uint8Array(file),
-            usePeriodStart: use.periodStart,
-            limitsId: use.limitsId,
-          },
-          select: { id: true },
-        });
+    await this.prisma.$transaction(async (tx) => {
+      await this.users.lockActive(tx, userId);
+      const mine = { createdById: userId, organizationId: null, type: TYPE };
+      // A failed reading gives way to the next one, a draft does not
+      await tx.job.deleteMany({
+        where: { ...mine, status: JobStatus.FAILED },
+      });
+      if (await tx.job.count({ where: mine })) {
+        throw new ConflictException('Another file is being read or is ready');
+      }
+      // No use in reading a file whose profile could not be saved
+      await this.entitlements.assertProfileRoom(tx, account);
+      const use = await this.pay(tx, account, SERVICE_READS);
+      await tx.job.create({
+        data: { ...mine, ...use, fileName, file: new Uint8Array(file) },
+        select: { id: true },
+      });
+    }, UPLOAD_TRANSACTION);
+  }
+
+  /**
+   * One of many files of a company, in a transaction that holds `lockCompany`
+   * and has found room for it.
+   */
+  async addForCompany(
+    tx: Prisma.TransactionClient,
+    account: Account,
+    organizationId: string,
+    { fileName, file }: { fileName: string; file: Buffer },
+  ): Promise<void> {
+    const use = await this.pay(tx, account, COMPANY_SERVICE_READS);
+    await tx.job.create({
+      data: {
+        ...use,
+        createdById: account.userId,
+        organizationId,
+        type: TYPE,
+        fileName,
+        file: new Uint8Array(file),
       },
-      // Many uploads at once wait for a connection instead of failing
-      { maxWait: 15_000, timeout: 15_000 },
+      select: { id: true },
+    });
+  }
+
+  /** Counts one reading, or refuses it. */
+  private async pay(
+    tx: Prisma.TransactionClient,
+    account: Account,
+    ofService: FlowLimit,
+  ): Promise<{ usePeriodStart: Date; limitsId: string }> {
+    const use = await this.entitlements.spend(tx, account, 'parses');
+    await this.entitlements.spend(tx, account, 'parseAttempts');
+    // Last, so a refused user takes nothing from the others
+    const { refusedUntil } = await this.entitlements.spendServiceWide(
+      tx,
+      'parseAttempts',
+      ofService,
     );
+    if (refusedUntil) throw new ServiceLimitReachedException(refusedUntil);
+    return { usePeriodStart: use.periodStart, limitsId: use.limitsId };
+  }
+
+  /** Takes a file out of the queue that nobody reads yet. */
+  cancel(organizationId: string, id: string): Promise<boolean> {
+    return this.finishFailed({ id }, 'FAILED', {
+      type: TYPE,
+      organizationId,
+      status: JobStatus.QUEUED,
+    });
   }
 
   /** The user's last reading, not of the files of their company. */
@@ -179,7 +224,7 @@ export class ParseQueue extends JobQueue {
   }
 
   /** About how long until the `files` of an owner are read, up to the `last`. */
-  private async secondsLeft(
+  async secondsLeft(
     ownerId: string,
     files: number,
     last: { id: string; createdAt: Date },

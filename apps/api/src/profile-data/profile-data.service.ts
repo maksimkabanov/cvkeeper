@@ -2,6 +2,7 @@ import {
   BadRequestException,
   ConflictException,
   ForbiddenException,
+  HttpStatus,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -225,8 +226,17 @@ export class ProfileDataService {
     private readonly access: ProfileAccess,
   ) {}
 
-  async create(account: Account, dto: CreateProfileDataDto) {
-    return this.insert(account, {
+  create(account: Account, dto: CreateProfileDataDto) {
+    return this.prisma.$transaction((tx) => this.createIn(tx, account, dto));
+  }
+
+  /** The same as a part of a larger change. */
+  createIn(
+    tx: Prisma.TransactionClient,
+    account: Account,
+    dto: CreateProfileDataDto,
+  ) {
+    return this.insert(tx, account, {
       title: dto.title,
       project: dto.project,
       employeeId: dto.employeeId,
@@ -241,7 +251,8 @@ export class ProfileDataService {
    * one user wait for each other, so parallel requests cannot pass the limit
    * together.
    */
-  private insert(
+  private async insert(
+    tx: Prisma.TransactionClient,
     account: Account,
     data: Omit<
       Prisma.ProfileDataUncheckedCreateInput,
@@ -249,21 +260,48 @@ export class ProfileDataService {
     >,
   ) {
     const createdById = account.userId;
-    return this.prisma.$transaction(async (tx) => {
-      await this.users.lockActive(tx, createdById);
-      await this.entitlements.assertProfileRoom(tx, account);
-      const membership = await membershipOf(tx, createdById);
-      if (data.employeeId) {
-        await this.assertEmployee(tx, createdById, data.employeeId);
-      }
-      return tx.profileData.create({
-        data: {
-          ...data,
-          createdById,
-          ...(membership && { organizationId: membership.organizationId }),
-        },
-      });
+    await this.users.lockActive(tx, createdById);
+    await this.entitlements.assertProfileRoom(tx, account);
+    const membership = await membershipOf(tx, createdById);
+    if (data.employeeId) {
+      await this.assertEmployee(tx, createdById, data.employeeId);
+    }
+    return tx.profileData.create({
+      data: {
+        ...data,
+        createdById,
+        ...(membership && { organizationId: membership.organizationId }),
+      },
     });
+  }
+
+  /**
+   * Puts another document into a profile of this employee, as a part of a larger
+   * change. 409 when the profile has changed since `updatedAt`, is gone or of
+   * somebody else.
+   */
+  async replaceContent(
+    tx: Prisma.TransactionClient,
+    userId: string,
+    profile: { id: string; employeeId: string; updatedAt: string },
+    content: JsonResumeDto,
+  ): Promise<void> {
+    const { count } = await tx.profileData.updateMany({
+      where: {
+        ...(await this.access.editable(userId, tx)),
+        id: profile.id,
+        employeeId: profile.employeeId,
+        updatedAt: new Date(profile.updatedAt),
+      },
+      data: { content: toJson(content) },
+    });
+    if (count === 0) {
+      throw new ConflictException({
+        statusCode: HttpStatus.CONFLICT,
+        message: 'The profile was changed since it was loaded',
+        code: 'VERSION_CHANGED',
+      });
+    }
   }
 
   /**
@@ -449,12 +487,14 @@ export class ProfileDataService {
   ) {
     const source = await this.findOne(id, account.userId); // Ensures existence and access
 
-    return this.insert(account, {
-      title: names.title ?? copyTitle(source.title),
-      project: names.project,
-      employeeId: source.employeeId,
-      content: source.content ?? Prisma.JsonNull,
-    });
+    return this.prisma.$transaction((tx) =>
+      this.insert(tx, account, {
+        title: names.title ?? copyTitle(source.title),
+        project: names.project,
+        employeeId: source.employeeId,
+        content: source.content ?? Prisma.JsonNull,
+      }),
+    );
   }
 
   /** Deletes a record with the links that show it. */

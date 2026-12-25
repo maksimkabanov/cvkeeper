@@ -243,8 +243,17 @@ of emoji. A text that comes another way (a model, the name of a file) goes throu
   values are not validated here: the client repairs them as it does for an imported document, and saving validates.
 - The model reads the page, not the links under it, and loses a hyphen where a narrow column breaks an address (the PDF of a
   LinkedIn profile). `withLinksOfFile` puts it back from the links the file keeps uncompressed.
-- `RESUME_FILE_MAX_BYTES` has its counterpart in both gateway configs. `READ_TIMEOUT_MS` must stay below `LEASE_SECONDS`
+- `RESUME_FILE_MAX_BYTES` has its counterparts in both gateway configs. `READ_TIMEOUT_MS` must stay below `LEASE_SECONDS`
   and `stop_grace_period` of `deploy/docker-compose.yml`.
+
+## Many files of a company
+
+- `src/resume-uploads`: each file is a request and a `PARSE` job of its own with the `organizationId`; there is no record of a
+  batch. JSON is stored as read at once and costs nothing. All managers of the company work on one list.
+- A profile is made only by `UploadsService.confirm`, in one transaction with taking the job away and adding the employee, so a
+  refusal changes nothing and two managers cannot use one file twice.
+- Nothing deletes these files for room, so they are limited: by number and size for a company, by size for all of them.
+  `COMPANY_SERVICE_READS` leaves a part of the readings of a day to people.
 
 ## Asking a language model
 

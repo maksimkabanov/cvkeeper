@@ -36,6 +36,10 @@ The rules behind [`apps/api`](../apps/api/README.md), one by one.
   and a lease: two containers of a deploy never read the same file at once, and the file of a crashed one is read again. An answer that
   comes after the lease is over is dropped. The model's failures are tried twice. The file is deleted once it is read,
   the draft after 7 days, and neither gets into the backups.
+- **Many files of a company.** Its managers upload many PDF and JSON Resume files, each a request of its own, and
+  then decide on a list whose resume each is: of an employee, of a new one, or of nobody. Nothing becomes a profile before
+  that. Accounts take turns in the queue, and a company has at most two files read at once, so its long list does not hold
+  up others. The list may have 200 files and 100 MB.
 - **Tailoring to a vacancy.** The text of a vacancy and a profile without its contacts go to a Claude model through the same
   kind of queue, and the answer is a list of edits. `api` drops an edit that points to a field that may not change or
   states a number or a technology the profile lacks; the user decides on the rest. Three in 30 days per user, a
