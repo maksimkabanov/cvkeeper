@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { Navigate, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import {
   ActionIcon,
   Alert,
@@ -42,6 +42,8 @@ import { PageEditor, type PageEditorHandle } from "../features/page-editor/compo
 import { TOOLBAR_ID } from "../features/page-editor/toolbar-height";
 import { EmployeeSelect } from "../features/company/employee-select";
 import { RevisionNotice } from "../features/company/revision-notice";
+import { OwnRevisionNotice } from "../features/company/own-revision-notice";
+import { loadWorkingCopy, propose, type OwnRevision } from "../features/company/working-copy";
 import { useCompany } from "../features/company/use-company";
 import { usePageTitle } from "../features/page-title/use-page-title";
 import {
@@ -115,7 +117,11 @@ function ProfileEditor({ id }: { id: string }) {
   const { offerPlans } = usePlanOffer();
   const { share, sharing, latestLinks, deleteLinksOf } = useResumeLinks();
   const { ask: askNames, dialog: nameDialog } = useNameDialog();
-  const tailoring = useTailoringEnabled(id);
+  const { manages, mayEdit, employees } = useCompany();
+  /** An employee edits a copy: what they save waits for the company, and the profile stays as it is. */
+  const proposes = !mayEdit;
+  const [revision, setRevision] = useState<OwnRevision | null>(null);
+  const tailoring = useTailoringEnabled(mayEdit ? id : undefined);
   const [searchParams, setSearchParams] = useSearchParams();
   const section: SectionId = isSection(searchParams.get("section"))
     ? (searchParams.get("section") as SectionId)
@@ -131,7 +137,6 @@ function ProfileEditor({ id }: { id: string }) {
   const [project, setProject] = useState("");
   /** Whose resume it is, in a company. */
   const [employeeId, setEmployeeId] = useState<string | null>(null);
-  const { manages, employees } = useCompany();
   const [content, setContent] = useState<JsonResume>({});
   const [saved, setSaved] = useState("");
   /** Version that changes brought back from a draft were made to, while there are any. */
@@ -169,11 +174,19 @@ function ProfileEditor({ id }: { id: string }) {
     setSaved(snapshot(record.title, record.project, record.employeeId ?? null, recordContent));
   }, []);
 
+  /** The record as this user goes on with it. */
+  const loadRecord = useCallback(async () => {
+    if (!proposes) return ProfileDataService.profileDataControllerFindOne(id);
+    const copy = await loadWorkingCopy(id);
+    setRevision(copy.revision);
+    return copy.record;
+  }, [id, proposes]);
+
   useEffect(() => {
     let cancelled = false;
     void (async () => {
       try {
-        const record = await ProfileDataService.profileDataControllerFindOne(id);
+        const record = await loadRecord();
         if (cancelled) return;
         accept(record);
         const draft = keptDraft(accountId, id);
@@ -195,7 +208,7 @@ function ProfileEditor({ id }: { id: string }) {
     return () => {
       cancelled = true;
     };
-  }, [id, accountId, accept]);
+  }, [id, accountId, accept, loadRecord]);
 
   const change = useCallback((path: Path, value: unknown) => {
     setContent((current) => setAt(current, path, value));
@@ -274,17 +287,22 @@ function ProfileEditor({ id }: { id: string }) {
       setTitle((current) => (current === title ? sent.title : current));
       setProject((current) => (current === project ? sent.project : current));
       setContent((current) => (current === content ? sent.content : current));
-      notifications.show({ color: "green", message: tr("profileEditor.saved") });
+      notifications.show({ color: "green", message: tr(proposes ? "company.propose.sent" : "profileEditor.saved") });
       return true;
     };
     setSaving(true);
     setServerErrors([]);
     try {
+      if (proposes) {
+        const copy = await propose(profile, sent.content, updatedAt);
+        setRevision(copy.revision);
+        return done(copy.record);
+      }
       return done(await ProfileDataService.profileDataControllerUpdate(profile.id, { ...sent, updatedAt }));
     } catch (error) {
       const stored =
         statusOf(error) === 409
-          ? await ProfileDataService.profileDataControllerFindOne(profile.id).catch(() => undefined)
+          ? await loadRecord().catch(() => undefined)
           : undefined;
       // The stored text may be this very one: an earlier save whose answer got lost
       if (
@@ -320,7 +338,7 @@ function ProfileEditor({ id }: { id: string }) {
   const saveOver = async (base: ProfileData) => {
     // The title and the project are private notes, and whose resume it is stays in the company: readers do not see them
     const changed = !sameJson(cleanResume(base.content as JsonResume), cleanResume(content));
-    if (changed && preferenceOf("warnAboutReaders")) {
+    if (changed && !proposes && preferenceOf("warnAboutReaders")) {
       setSaving(true);
       const links = await latestLinks();
       setSaving(false);
@@ -440,6 +458,16 @@ function ProfileEditor({ id }: { id: string }) {
     void saveOver(conflict);
   };
 
+  /** After the employee took their changes back: the version of the company again. */
+  const reloadCopy = async () => {
+    try {
+      accept(await loadRecord());
+      restartForm();
+    } catch {
+      setLoadError("failed");
+    }
+  };
+
   useHotkeys([["mod+S", saveTyped]], []);
 
   const discard = () =>
@@ -539,6 +567,11 @@ function ProfileEditor({ id }: { id: string }) {
     );
   }
 
+  // It may have been shared only for reading since the list was loaded
+  if (proposes && profile && profile.employeeAccess !== "EDIT") {
+    return <Navigate to={`/profiles?print=${encodeURIComponent(id)}`} replace />;
+  }
+
   if (!profile) {
     return (
       <Center py="xl">
@@ -571,6 +604,7 @@ function ProfileEditor({ id }: { id: string }) {
         storedAt={conflict?.updatedAt}
         onLoad={loadStored}
         onOverwrite={overwriteStored}
+        proposes={proposes}
         onClose={() => setConflict(undefined)}
       />
       <SaveSharedDialog
@@ -617,12 +651,16 @@ function ProfileEditor({ id }: { id: string }) {
                 placeholder={tr("profiles.titleLabel")}
                 error={titleMissing ? tr("profileEditor.titleRequired") : undefined}
                 aria-label={tr("profiles.titleLabel")}
+                readOnly={proposes}
                 className="lg:min-w-0 lg:flex-1"
                 // The toolbar stays on the screen: no more of it than the text needs
                 styles={{ input: { height: 32, minHeight: 32 } }}
               />
               <div className={manages ? "flex gap-2 lg:contents" : "contents"}>
                 <TextInput
+                  // The names are of the company; an empty one says nothing to who cannot change it
+                  display={proposes && !project ? "none" : undefined}
+                  readOnly={proposes}
                   value={project}
                   onChange={(event) => setProject(event.currentTarget.value)}
                   maxLength={projectSchema.maxLength}
@@ -649,17 +687,22 @@ function ProfileEditor({ id }: { id: string }) {
                 )}
               </div>
             </div>
-            <SharedMark profileId={profile.id} unsaved={dirty} />
-            <ActionIcon
-              variant="default"
-              size="lg"
-              onClick={openPrint}
-              disabled={jsonDirty}
-              aria-label={tr("print.open")}
-              hiddenFrom="sm"
-            >
-              <Printer size={16} />
-            </ActionIcon>
+            {/* An employee prints the version of the company, from the list */}
+            {!proposes && (
+              <>
+                <SharedMark profileId={profile.id} unsaved={dirty} />
+                <ActionIcon
+                  variant="default"
+                  size="lg"
+                  onClick={openPrint}
+                  disabled={jsonDirty}
+                  aria-label={tr("print.open")}
+                  hiddenFrom="sm"
+                >
+                  <Printer size={16} />
+                </ActionIcon>
+              </>
+            )}
           </Group>
           <Group gap={6} wrap="nowrap" ml="auto" className="min-w-0 max-w-full">
             {dirty ? (
@@ -667,9 +710,12 @@ function ProfileEditor({ id }: { id: string }) {
                 {tr("profileEditor.unsaved")}
               </Badge>
             ) : (
-              <Badge color="green" variant="light" className="min-w-0 shrink">
-                {tr("profileEditor.allSaved")}
-              </Badge>
+              // Nothing to say of a copy the employee has not touched
+              (!proposes || revision?.status === "PENDING") && (
+                <Badge color="green" variant="light" className="min-w-0 shrink">
+                  {tr(proposes ? "company.propose.state" : "profileEditor.allSaved")}
+                </Badge>
+              )
             )}
             {/* Around the menu: a closed menu takes its items away, and the file chosen after that would be lost */}
             <PickFile onPick={onImport} accept="application/json,.json">
@@ -702,18 +748,20 @@ function ProfileEditor({ id }: { id: string }) {
                 </Menu>
               )}
             </PickFile>
-            <Tooltip label={tr("profileEditor.json.finishFirst")} disabled={!jsonDirty}>
-              <Button
-                variant="default"
-                size="sm"
-                leftSection={<Printer size={15} />}
-                onClick={openPrint}
-                disabled={jsonDirty}
-                visibleFrom="sm"
-              >
-                {tr("print.open")}
-              </Button>
-            </Tooltip>
+            {!proposes && (
+              <Tooltip label={tr("profileEditor.json.finishFirst")} disabled={!jsonDirty}>
+                <Button
+                  variant="default"
+                  size="sm"
+                  leftSection={<Printer size={15} />}
+                  onClick={openPrint}
+                  disabled={jsonDirty}
+                  visibleFrom="sm"
+                >
+                  {tr("print.open")}
+                </Button>
+              </Tooltip>
+            )}
             <Group gap={1} wrap="nowrap" className="shrink-0">
               <Tooltip
                 label={
@@ -731,12 +779,12 @@ function ProfileEditor({ id }: { id: string }) {
                   disabled={!dirty || busy}
                   loading={saving}
                   // No icon on phones: the row has to fit in the toolbar (Mantine's `sm` is Tailwind's `md`)
-                  className="rounded-r-none max-md:[&_[data-position=left]]:hidden"
+                  className={`${proposes ? "" : "rounded-r-none"} max-md:[&_[data-position=left]]:hidden`}
                 >
-                  {tr("profiles.save")}
+                  {tr(proposes ? "company.propose.send" : "profiles.save")}
                 </Button>
               </Tooltip>
-              <Menu position="bottom-end" shadow="md">
+              {!proposes && <Menu position="bottom-end" shadow="md">
                 <Menu.Target>
                   <ActionIcon
                     variant="filled"
@@ -755,12 +803,24 @@ function ProfileEditor({ id }: { id: string }) {
                     {tr("profileEditor.saveAsNew")}
                   </Menu.Item>
                 </Menu.Dropdown>
-              </Menu>
+              </Menu>}
             </Group>
           </Group>
         </Group>
       </Paper>
 
+      {proposes && (
+        <OwnRevisionNotice
+          profileId={profile.id}
+          revision={revision}
+          disabled={busy || dirty}
+          onWithdrawn={() => void reloadCopy()}
+          onContinue={(refused) => {
+            setContent(refused);
+            restartForm();
+          }}
+        />
+      )}
       {manages && profile.employeeId && <RevisionNotice profileId={profile.id} />}
 
       {serverErrors.length > 0 && (

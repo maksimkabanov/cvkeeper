@@ -49,9 +49,8 @@ stays switched off in production until it is ready
 | Order | Item | What of it |
 | ----- | ---- | ---------- |
 | 1 | [6. Employees and company accounts](roadmap/06-employees-and-company-accounts.md) | The access policy first, changing nothing for individuals; then the company, employees, invitations and managers |
-| 2 | [7. Employee revisions](roadmap/07-employee-revisions.md) | All: a client never gets a change nobody approved |
-| 3 | [34. Search by skills](roadmap/34-search-by-skills.md) | People for a project |
-| 4 | [11. Batch upload](roadmap/11-batch-upload.md) | The first resumes of a company; PDF and JSON |
+| 2 | [34. Search by skills](roadmap/34-search-by-skills.md) | People for a project |
+| 3 | [11. Batch upload](roadmap/11-batch-upload.md) | The first resumes of a company; PDF and JSON |
 
 [Tailoring to a vacancy](roadmap/27-tailoring-to-a-vacancy.md) works for profiles of companies from item 6 on. After the first
 version: the Tasks screen (item 4), [5. Printing through the queue](roadmap/05-printing-through-the-queue.md) in batches, and

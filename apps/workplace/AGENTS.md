@@ -59,6 +59,13 @@ holds only what is easy to break without noticing; how a feature works is in the
   missing or out of date: before what cannot be undone, `reload` it and wait for `done`.
 - An employee without the permission to manage reads the profiles the company shares with them: whatever adds or changes a profile,
   or opens a link to one, is offered only with `mayEdit` of `useCompany`, and its pages go under `EditorRoutes`.
+- The exception is the editor (`profiles/:id`, under `KnownRole`): with `employeeAccess` `EDIT` the employee changes a copy of
+  their own there (`features/company/working-copy.ts`) and proposes it. The profile itself never changes from it, so nothing
+  in the editor may print, share or save elsewhere what the company has not accepted: hide such an action when `proposes`.
+- A manager decides on the review page (`profiles/:id/review`) about the two versions on the screen: after a 409 show the
+  latest ones, never resend. What accepting would undo of the company's later changes is marked (`undoes` of `revision-diff.ts`).
+- The bell (`notification-bell.tsx`) is only for accounts of a company. A new kind of notification needs a text in
+  `company.bell.types` and an address in `targetOf`.
 - `auth` has the accounts of employees and shows them only to the owner (`useEmployeeAccounts`); the employees and who manages come
   from `api`. After an action on an account load both again. An employee with an account is deleted through `auth`.
 - An invitation of a company (`pages/join.tsx`) opens outside of the app also for who is signed in, and accepting it starts

@@ -23,7 +23,6 @@ import {
   Copy,
   Download,
   Eye,
-  EyeOff,
   FileJson,
   MoreHorizontal,
   Pencil,
@@ -38,6 +37,7 @@ import { PickFile } from "../components/pick-file";
 import { EmployeeSelect } from "../features/company/employee-select";
 import { namesakeOf } from "../features/company/employees";
 import { reviewPath } from "../features/company/revision-notice";
+import { ShareWithEmployee, type Sharing } from "../features/company/share-with-employee";
 import { useCompany } from "../features/company/use-company";
 import { useEmployeeFilter } from "../features/company/use-employee-filter";
 import { usePageTitle } from "../features/page-title/use-page-title";
@@ -70,12 +70,15 @@ function ProfileCard({
   onOpen,
   onPrint,
   onExport,
+  onPropose,
   edit,
 }: {
   profile: ProfileDataSummary;
   onOpen: () => void;
   onPrint: () => void;
   onExport: () => void;
+  /** For an employee the company lets propose changes. */
+  onPropose?: () => void;
   /** Left out for who may only read it. */
   edit?: {
     onShare: () => void;
@@ -84,13 +87,14 @@ function ProfileCard({
     onRename: () => void;
     onDuplicate: () => void;
     onDelete: () => void;
-    /** Shows it to its employee or hides it from them; left out when it is of nobody. */
-    onVisibility?: () => void;
+    /** Asks what its employee may do with it; left out when it is of nobody. */
+    onSharing?: () => void;
   };
 }) {
   const { tr, locale } = useProfileT();
   const teaser = profileTeaser(profile);
   const visible = profile.visibility === "SHARED_WITH_EMPLOYEE";
+  const proposes = profile.employeeAccess === "EDIT";
   const updated = new Intl.DateTimeFormat(locale, {
     dateStyle: "medium",
     timeStyle: "short",
@@ -136,6 +140,11 @@ function ProfileCard({
                 </Menu.Item>
               </>
             )}
+            {onPropose && (
+              <Menu.Item leftSection={<Pencil size={14} />} onClick={onPropose}>
+                {tr("company.propose.open")}
+              </Menu.Item>
+            )}
             <Menu.Item leftSection={<Download size={14} />} onClick={onExport}>
               {tr("profiles.export")}
             </Menu.Item>
@@ -144,16 +153,9 @@ function ProfileCard({
                 <Menu.Item leftSection={<Share2 size={14} />} onClick={edit.onShare}>
                   {tr("share.action")}
                 </Menu.Item>
-                {edit.onVisibility && (
-                  <Menu.Item
-                    leftSection={visible ? <EyeOff size={14} /> : <Eye size={14} />}
-                    onClick={edit.onVisibility}
-                    maw={320}
-                    className="wrap-anywhere"
-                  >
-                    {tr(visible ? "company.sharing.stop" : "company.sharing.share", {
-                      name: profile.employee?.fullName ?? "",
-                    })}
+                {edit.onSharing && (
+                  <Menu.Item leftSection={<Eye size={14} />} onClick={edit.onSharing} maw={320} className="wrap-anywhere">
+                    {tr("company.sharing.open", { name: profile.employee?.fullName ?? "" })}
                   </Menu.Item>
                 )}
                 {edit.onTailor && (
@@ -176,7 +178,7 @@ function ProfileCard({
       </Text>
       <Group justify="space-between" gap="sm" mt="auto" pt="sm">
         <div className="min-w-0">
-          {edit?.onVisibility && profile.hasRevision && (
+          {edit?.onSharing && profile.hasRevision && (
             <Anchor component={Link} to={reviewPath(profile.id)} size="sm" fw={600} className="pointer-coarse:py-2">
               {tr("company.revision.mark")}
             </Anchor>
@@ -184,9 +186,10 @@ function ProfileCard({
           {edit && visible && (
             <Text size="xs" className="flex items-center gap-1">
               <Eye size={12} aria-hidden className="shrink-0" />
-              {tr("company.sharing.mark")}
+              {tr(`company.sharing.${proposes ? "markProposes" : "mark"}`)}
             </Text>
           )}
+          {!edit && profile.hasRevision && <Text size="xs">{tr("company.propose.waiting")}</Text>}
           <Text size="xs" c="dimmed">
             {tr("profiles.updated", { date: updated })}
           </Text>
@@ -410,45 +413,27 @@ export function ProfilesPage() {
     }
   };
 
-  const setVisibility = async (
-    { id, employee, updatedAt }: ProfileDataSummary,
-    visibility: ProfileDataSummary["visibility"],
-  ) => {
+  /** The profile whose sharing with its employee is being chosen. */
+  const [sharingOf, setSharingOf] = useState<ProfileDataSummary>();
+  const setSharing = async ({ id, employee, updatedAt }: ProfileDataSummary, sharing: Sharing) => {
     if (!employee) return;
     try {
       const updated = await ProfileDataService.profileDataControllerUpdate(id, {
         employeeId: employee.id,
-        visibility,
+        ...sharing,
         // It may be of somebody else by now, and would go back to this employee
         updatedAt,
       });
-      const shown = { visibility: updated.visibility, updatedAt: updated.updatedAt };
+      const { visibility, employeeAccess } = updated;
+      const shown = { visibility, employeeAccess, updatedAt: updated.updatedAt };
       list.update((items) => items.map((item) => (item.id === id ? { ...item, ...shown } : item)));
-      const done = visibility === "INTERNAL" ? "stopped" : "done";
+      const done = visibility === "INTERNAL" ? "stopped" : employeeAccess === "EDIT" ? "doneProposes" : "done";
       notifications.show({ color: "green", message: tr(`company.sharing.${done}`, { name: employee.fullName }) });
     } catch (error) {
       if (statusOf(error) !== 409) return fail();
       list.reload();
       notifications.show({ color: "yellow", message: tr("company.sharing.changed") });
     }
-  };
-
-  /** Hiding needs no question; before showing it the manager is told how much the employee will see. */
-  const onVisibility = (profile: ProfileDataSummary) => {
-    if (profile.visibility === "SHARED_WITH_EMPLOYEE") return void setVisibility(profile, "INTERNAL");
-    const name = profile.employee?.fullName ?? "";
-    const hasAccount = employees?.items.find(({ id }) => id === profile.employee?.id)?.hasAccount;
-    modals.openConfirmModal({
-      title: tr("company.sharing.title"),
-      children: (
-        <Stack gap="sm" className="wrap-anywhere">
-          <Text size="sm">{tr("company.sharing.text", { name })}</Text>
-          {!hasAccount && <Text size="sm">{tr("company.sharing.noAccount")}</Text>}
-        </Stack>
-      ),
-      labels: { confirm: tr("company.sharing.confirm"), cancel: tr("company.cancel") },
-      onConfirm: () => void setVisibility(profile, "SHARED_WITH_EMPLOYEE"),
-    });
   };
 
   /** What a question calls a profile: in a company many have the same title. */
@@ -501,7 +486,12 @@ export function ProfilesPage() {
     <ProfileCard
       key={profile.id}
       profile={profile}
-      onOpen={() => (mayEdit ? navigate(`/profiles/${profile.id}`) : print.open(profile.id))}
+      onOpen={() =>
+        mayEdit || profile.employeeAccess === "EDIT" ? navigate(`/profiles/${profile.id}`) : print.open(profile.id)
+      }
+      onPropose={
+        onlyReads && profile.employeeAccess === "EDIT" ? () => navigate(`/profiles/${profile.id}`) : undefined
+      }
       onPrint={() => print.open(profile.id)}
       onExport={() => void onExport(profile)}
       edit={
@@ -512,7 +502,7 @@ export function ProfilesPage() {
               onRename: () => void onRename(profile),
               onDuplicate: () => void onDuplicate(profile),
               onDelete: () => void onDelete(profile),
-              onVisibility: manages && profile.employee ? () => onVisibility(profile) : undefined,
+              onSharing: manages && profile.employee ? () => setSharingOf(profile) : undefined,
             }
           : undefined
       }
@@ -525,6 +515,15 @@ export function ProfilesPage() {
       {nameDialog}
       {print.dialog}
       {pdf.dialog}
+      {sharingOf?.employee && (
+        <ShareWithEmployee
+          name={sharingOf.employee.fullName}
+          sharing={sharingOf}
+          hasAccount={employees?.items.find(({ id }) => id === sharingOf.employee?.id)?.hasAccount ?? false}
+          onSave={(sharing) => void setSharing(sharingOf, sharing)}
+          onClose={() => setSharingOf(undefined)}
+        />
+      )}
       <Group justify="space-between" align="flex-end" gap="md">
         <div>
           <Title order={1} size="h2">{tr("workplace.profiles.title")}</Title>

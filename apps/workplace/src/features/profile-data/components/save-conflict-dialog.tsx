@@ -11,14 +11,18 @@ export function SaveConflictDialog({
   onLoad,
   onOverwrite,
   onClose,
+  proposes = false,
 }: {
   /** When the stored version was saved; the dialog is open while it is set. */
   storedAt: string | undefined;
   onLoad: () => void;
   onOverwrite: () => void;
   onClose: () => void;
+  /** An employee sends changes: the company has decided or changed its version, or they went on in another tab. */
+  proposes?: boolean;
 }) {
   const { tr, locale } = useProfileT();
+  const texts = proposes ? "company.propose.conflict" : "profileEditor.conflict";
   const date =
     storedAt &&
     new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "medium" }).format(
@@ -34,7 +38,7 @@ export function SaveConflictDialog({
       transitionProps={{ duration: 0 }}
     >
       <Stack gap="md">
-        <Text size="sm">{tr("profileEditor.conflict.text", { date: date ?? "" })}</Text>
+        <Text size="sm">{tr(`${texts}.text`, { date: date ?? "" })}</Text>
         <Stack gap="xs">
           <Button variant="default" onClick={onClose} data-autofocus>
             {tr("profileEditor.conflict.keep")}
@@ -43,11 +47,11 @@ export function SaveConflictDialog({
             {tr("profileEditor.conflict.load")}
           </Button>
           <Button variant="light" color="red" onClick={onOverwrite}>
-            {tr("profileEditor.conflict.overwrite")}
+            {tr(`${texts}.overwrite`)}
           </Button>
         </Stack>
         <Text size="xs" c="dimmed">
-          {tr("profileEditor.conflict.hint")}
+          {tr(`${texts}.hint`)}
         </Text>
       </Stack>
     </Modal>
