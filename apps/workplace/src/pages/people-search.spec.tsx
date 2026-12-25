@@ -67,7 +67,7 @@ describe("PersonCard", () => {
   };
 
   it("names the person, leads to their profiles and tells where the years come from", () => {
-    const text = render(<PersonCard person={person} />);
+    const text = render(<PersonCard person={person} chosen={false} onChoose={undefined} />);
     for (const part of [
       "Ada Lovelace",
       "Backend developer · Resume",

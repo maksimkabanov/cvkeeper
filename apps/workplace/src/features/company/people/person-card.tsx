@@ -1,4 +1,4 @@
-import { Card, Stack, Text } from "@mantine/core";
+import { Card, Checkbox, Group, Stack, Text } from "@mantine/core";
 import { Link } from "react-router-dom";
 import { useProfileT } from "../../profile-data/i18n";
 import { profileHeading } from "../../profile-data/model/names";
@@ -9,21 +9,41 @@ const headingOf = (profile: FoundProfile, employee: FoundPerson["employee"]) =>
   profileHeading({ ...profile, employee }, "COMPANY");
 
 /** Somebody who was found: the profile that fits best, why it does, and their other ones. */
-export function PersonCard({ person: { employee, profiles } }: { person: FoundPerson }) {
+export function PersonCard({
+  person: { employee, profiles },
+  chosen,
+  onChoose,
+}: {
+  person: FoundPerson;
+  /** Whether the profile that fits best goes into an offer. */
+  chosen: boolean;
+  /** Undefined when no more people can be chosen. */
+  onChoose: ((chosen: boolean) => void) | undefined;
+}) {
   const { tr } = useProfileT();
   const [best, ...others] = profiles;
   const { main, details } = headingOf(best, employee);
   return (
     <Card withBorder radius="lg" padding="md" component="li">
       <Stack gap="xs">
-        <div>
-          <Text component={Link} to={`/profiles/${best.id}`} fw={600} size="lg" className="wrap-anywhere hover:underline">
-            {main}
-          </Text>
-          <Text size="sm" c="dimmed" className="wrap-anywhere">
-            {[...details, best.project].filter(Boolean).join(" · ")}
-          </Text>
-        </div>
+        <Group justify="space-between" align="flex-start" wrap="nowrap" gap="sm">
+          <div className="min-w-0">
+            <Text component={Link} to={`/profiles/${best.id}`} fw={600} size="lg" className="wrap-anywhere hover:underline">
+              {main}
+            </Text>
+            <Text size="sm" c="dimmed" className="wrap-anywhere">
+              {[...details, best.project].filter(Boolean).join(" · ")}
+            </Text>
+          </div>
+          <Checkbox
+            size="md"
+            className="shrink-0 p-1"
+            aria-label={tr("company.search.choose", { name: main })}
+            checked={chosen}
+            disabled={!onChoose}
+            onChange={(event) => onChoose?.(event.currentTarget.checked)}
+          />
+        </Group>
         {best.language && (
           <Text size="sm" className="wrap-anywhere">
             {[best.language.language, best.language.fluency].filter(Boolean).join(": ")}

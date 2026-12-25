@@ -41,6 +41,7 @@ export function OfferList() {
     [],
   );
   const { items, hasMore, loading, failed, loadMore, reload } = useInfiniteList(fetchPage);
+  const navigate = useNavigate();
   const [opened, setOpened] = useState(false);
   const day = new Intl.DateTimeFormat(locale, { dateStyle: "medium" });
   const addButton = (
@@ -52,7 +53,7 @@ export function OfferList() {
   return (
     <Stack gap="lg" maw={800}>
       <Modal opened={opened} onClose={() => setOpened(false)} title={tr("company.offers.add")}>
-        <NewOffer onCancel={() => setOpened(false)} />
+        <NewOffer onCancel={() => setOpened(false)} onCreated={(id) => navigate(`/offers/${id}`)} />
       </Modal>
       <Group justify="space-between" align="flex-end" gap="md">
         <Title order={1} size="h2">
@@ -117,9 +118,8 @@ export function OfferList() {
 }
 
 /** Asks only for the name; the rest is on the page of the offer. It looks as the user printed last. */
-function NewOffer({ onCancel }: { onCancel: () => void }) {
+export function NewOffer({ onCancel, onCreated }: { onCancel: () => void; onCreated: (id: string) => unknown }) {
   const { tr } = useProfileT();
-  const navigate = useNavigate();
   const { chosen, failed, retry } = useTemplateChoice();
   const [title, setTitle] = useState("");
   const [clientName, setClientName] = useState("");
@@ -137,7 +137,7 @@ function NewOffer({ onCancel }: { onCancel: () => void }) {
         title: title.trim(),
         clientName: clientName.trim(),
       });
-      navigate(`/offers/${id}`);
+      await onCreated(id);
     } catch (error) {
       const { key, values } = offerProblemOf(error);
       setProblem(tr(key, values));

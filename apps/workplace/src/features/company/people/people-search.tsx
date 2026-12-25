@@ -5,8 +5,10 @@ import { Link, useSearchParams } from "react-router-dom";
 import { PeopleService } from "@repo/api-client";
 import { usePageTitle } from "../../page-title/use-page-title";
 import { useProfileT } from "../../profile-data/i18n";
+import { PEOPLE_MAX } from "../offers/offers";
+import { ChosenPeople } from "./chosen-people";
 import { PersonCard } from "./person-card";
-import { readSearch, requestOf, type PeopleFound } from "./search";
+import { readSearch, requestOf, type FoundPerson, type PeopleFound } from "./search";
 import { SearchForm } from "./search-form";
 
 /** Finds people of the company for a project. What is asked for stands in the address. */
@@ -61,14 +63,37 @@ export function PeopleSearch() {
               ? tr("company.search.foundMany", { count: found.total, shown: found.items.length })
               : tr("company.search.found", { count: found.total }))}
       </Text>
-      {found && found.items.length > 0 && (
-        <Stack component="ul" gap="sm">
-          {found.items.map((person) => (
-            <PersonCard key={person.profiles[0].id} person={person} />
-          ))}
-        </Stack>
-      )}
+      {/* Another search starts with nobody chosen. The form has the address for a key already */}
+      {found && found.items.length > 0 && <FoundPeople key={`people ${address}`} people={found.items} />}
     </Stack>
+  );
+}
+
+/** Those who were found, to choose for an offer. */
+function FoundPeople({ people }: { people: FoundPerson[] }) {
+  const [chosen, setChosen] = useState<string[]>([]);
+  return (
+    <>
+      <Stack component="ul" gap="sm">
+        {people.map((person) => {
+          const { id } = person.profiles[0];
+          const isChosen = chosen.includes(id);
+          return (
+            <PersonCard
+              key={id}
+              person={person}
+              chosen={isChosen}
+              onChoose={
+                isChosen || chosen.length < PEOPLE_MAX
+                  ? (add) => setChosen((ids) => (add ? [...ids, id] : ids.filter((other) => other !== id)))
+                  : undefined
+              }
+            />
+          );
+        })}
+      </Stack>
+      {chosen.length > 0 && <ChosenPeople profileDataIds={chosen} onClear={() => setChosen([])} />}
+    </>
   );
 }
 
