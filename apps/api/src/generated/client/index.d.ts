@@ -87,6 +87,17 @@ export type ProfileData = $Result.DefaultSelection<Prisma.$ProfileDataPayload>
  */
 export type ResumeLink = $Result.DefaultSelection<Prisma.$ResumeLinkPayload>
 /**
+ * Model Offer
+ * People a company offers a client for a project, on one page behind a link, see
+ * src/offers. It belongs to the company, whoever made it.
+ */
+export type Offer = $Result.DefaultSelection<Prisma.$OfferPayload>
+/**
+ * Model OfferPerson
+ * A person in an offer, with their resume as it was when it was added.
+ */
+export type OfferPerson = $Result.DefaultSelection<Prisma.$OfferPersonPayload>
+/**
  * Model PageTicket
  * A place in the line of readers whose page of a shared resume has to be made,
  * see src/resume-links/page-queue.ts. Gone once the reader has the page.
@@ -128,6 +139,15 @@ export const LinkAccess: {
 export type LinkAccess = (typeof LinkAccess)[keyof typeof LinkAccess]
 
 
+export const OfferStatus: {
+  DRAFT: 'DRAFT',
+  OPEN: 'OPEN',
+  CLOSED: 'CLOSED'
+};
+
+export type OfferStatus = (typeof OfferStatus)[keyof typeof OfferStatus]
+
+
 export const JobType: {
   PARSE: 'PARSE',
   PRINT: 'PRINT',
@@ -160,6 +180,10 @@ export const ProfileVisibility: typeof $Enums.ProfileVisibility
 export type LinkAccess = $Enums.LinkAccess
 
 export const LinkAccess: typeof $Enums.LinkAccess
+
+export type OfferStatus = $Enums.OfferStatus
+
+export const OfferStatus: typeof $Enums.OfferStatus
 
 export type JobType = $Enums.JobType
 
@@ -409,6 +433,26 @@ export class PrismaClient<
     * ```
     */
   get resumeLink(): Prisma.ResumeLinkDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.offer`: Exposes CRUD operations for the **Offer** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more Offers
+    * const offers = await prisma.offer.findMany()
+    * ```
+    */
+  get offer(): Prisma.OfferDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.offerPerson`: Exposes CRUD operations for the **OfferPerson** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more OfferPeople
+    * const offerPeople = await prisma.offerPerson.findMany()
+    * ```
+    */
+  get offerPerson(): Prisma.OfferPersonDelegate<ExtArgs, ClientOptions>;
 
   /**
    * `prisma.pageTicket`: Exposes CRUD operations for the **PageTicket** model.
@@ -888,6 +932,8 @@ export namespace Prisma {
     SiteCount: 'SiteCount',
     ProfileData: 'ProfileData',
     ResumeLink: 'ResumeLink',
+    Offer: 'Offer',
+    OfferPerson: 'OfferPerson',
     PageTicket: 'PageTicket',
     Job: 'Job'
   };
@@ -905,7 +951,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "organization" | "organizationBrand" | "clientName" | "employee" | "organizationManager" | "userPreferences" | "usageCounter" | "accountPlans" | "siteCount" | "profileData" | "resumeLink" | "pageTicket" | "job"
+      modelProps: "user" | "organization" | "organizationBrand" | "clientName" | "employee" | "organizationManager" | "userPreferences" | "usageCounter" | "accountPlans" | "siteCount" | "profileData" | "resumeLink" | "offer" | "offerPerson" | "pageTicket" | "job"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -1797,6 +1843,154 @@ export namespace Prisma {
           }
         }
       }
+      Offer: {
+        payload: Prisma.$OfferPayload<ExtArgs>
+        fields: Prisma.OfferFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.OfferFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$OfferPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.OfferFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$OfferPayload>
+          }
+          findFirst: {
+            args: Prisma.OfferFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$OfferPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.OfferFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$OfferPayload>
+          }
+          findMany: {
+            args: Prisma.OfferFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$OfferPayload>[]
+          }
+          create: {
+            args: Prisma.OfferCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$OfferPayload>
+          }
+          createMany: {
+            args: Prisma.OfferCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.OfferCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$OfferPayload>[]
+          }
+          delete: {
+            args: Prisma.OfferDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$OfferPayload>
+          }
+          update: {
+            args: Prisma.OfferUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$OfferPayload>
+          }
+          deleteMany: {
+            args: Prisma.OfferDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.OfferUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.OfferUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$OfferPayload>[]
+          }
+          upsert: {
+            args: Prisma.OfferUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$OfferPayload>
+          }
+          aggregate: {
+            args: Prisma.OfferAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateOffer>
+          }
+          groupBy: {
+            args: Prisma.OfferGroupByArgs<ExtArgs>
+            result: $Utils.Optional<OfferGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.OfferCountArgs<ExtArgs>
+            result: $Utils.Optional<OfferCountAggregateOutputType> | number
+          }
+        }
+      }
+      OfferPerson: {
+        payload: Prisma.$OfferPersonPayload<ExtArgs>
+        fields: Prisma.OfferPersonFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.OfferPersonFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$OfferPersonPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.OfferPersonFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$OfferPersonPayload>
+          }
+          findFirst: {
+            args: Prisma.OfferPersonFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$OfferPersonPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.OfferPersonFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$OfferPersonPayload>
+          }
+          findMany: {
+            args: Prisma.OfferPersonFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$OfferPersonPayload>[]
+          }
+          create: {
+            args: Prisma.OfferPersonCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$OfferPersonPayload>
+          }
+          createMany: {
+            args: Prisma.OfferPersonCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.OfferPersonCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$OfferPersonPayload>[]
+          }
+          delete: {
+            args: Prisma.OfferPersonDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$OfferPersonPayload>
+          }
+          update: {
+            args: Prisma.OfferPersonUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$OfferPersonPayload>
+          }
+          deleteMany: {
+            args: Prisma.OfferPersonDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.OfferPersonUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.OfferPersonUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$OfferPersonPayload>[]
+          }
+          upsert: {
+            args: Prisma.OfferPersonUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$OfferPersonPayload>
+          }
+          aggregate: {
+            args: Prisma.OfferPersonAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateOfferPerson>
+          }
+          groupBy: {
+            args: Prisma.OfferPersonGroupByArgs<ExtArgs>
+            result: $Utils.Optional<OfferPersonGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.OfferPersonCountArgs<ExtArgs>
+            result: $Utils.Optional<OfferPersonCountAggregateOutputType> | number
+          }
+        }
+      }
       PageTicket: {
         payload: Prisma.$PageTicketPayload<ExtArgs>
         fields: Prisma.PageTicketFieldRefs
@@ -2080,6 +2274,8 @@ export namespace Prisma {
     siteCount?: SiteCountOmit
     profileData?: ProfileDataOmit
     resumeLink?: ResumeLinkOmit
+    offer?: OfferOmit
+    offerPerson?: OfferPersonOmit
     pageTicket?: PageTicketOmit
     job?: JobOmit
   }
@@ -2165,12 +2361,14 @@ export namespace Prisma {
     profileData: number
     jobs: number
     resumeLinks: number
+    offers: number
   }
 
   export type UserCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     profileData?: boolean | UserCountOutputTypeCountProfileDataArgs
     jobs?: boolean | UserCountOutputTypeCountJobsArgs
     resumeLinks?: boolean | UserCountOutputTypeCountResumeLinksArgs
+    offers?: boolean | UserCountOutputTypeCountOffersArgs
   }
 
   // Custom InputTypes
@@ -2205,6 +2403,13 @@ export namespace Prisma {
     where?: ResumeLinkWhereInput
   }
 
+  /**
+   * UserCountOutputType without action
+   */
+  export type UserCountOutputTypeCountOffersArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: OfferWhereInput
+  }
+
 
   /**
    * Count Type OrganizationCountOutputType
@@ -2216,6 +2421,7 @@ export namespace Prisma {
     employees: number
     profileData: number
     clientNames: number
+    offers: number
   }
 
   export type OrganizationCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -2224,6 +2430,7 @@ export namespace Prisma {
     employees?: boolean | OrganizationCountOutputTypeCountEmployeesArgs
     profileData?: boolean | OrganizationCountOutputTypeCountProfileDataArgs
     clientNames?: boolean | OrganizationCountOutputTypeCountClientNamesArgs
+    offers?: boolean | OrganizationCountOutputTypeCountOffersArgs
   }
 
   // Custom InputTypes
@@ -2272,6 +2479,13 @@ export namespace Prisma {
     where?: ClientNameWhereInput
   }
 
+  /**
+   * OrganizationCountOutputType without action
+   */
+  export type OrganizationCountOutputTypeCountOffersArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: OfferWhereInput
+  }
+
 
   /**
    * Count Type EmployeeCountOutputType
@@ -2311,11 +2525,13 @@ export namespace Prisma {
   export type ProfileDataCountOutputType = {
     links: number
     jobs: number
+    offered: number
   }
 
   export type ProfileDataCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     links?: boolean | ProfileDataCountOutputTypeCountLinksArgs
     jobs?: boolean | ProfileDataCountOutputTypeCountJobsArgs
+    offered?: boolean | ProfileDataCountOutputTypeCountOfferedArgs
   }
 
   // Custom InputTypes
@@ -2341,6 +2557,13 @@ export namespace Prisma {
    */
   export type ProfileDataCountOutputTypeCountJobsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: JobWhereInput
+  }
+
+  /**
+   * ProfileDataCountOutputType without action
+   */
+  export type ProfileDataCountOutputTypeCountOfferedArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: OfferPersonWhereInput
   }
 
 
@@ -2381,6 +2604,37 @@ export namespace Prisma {
    */
   export type ResumeLinkCountOutputTypeCountJobsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: JobWhereInput
+  }
+
+
+  /**
+   * Count Type OfferCountOutputType
+   */
+
+  export type OfferCountOutputType = {
+    people: number
+  }
+
+  export type OfferCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    people?: boolean | OfferCountOutputTypeCountPeopleArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * OfferCountOutputType without action
+   */
+  export type OfferCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the OfferCountOutputType
+     */
+    select?: OfferCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * OfferCountOutputType without action
+   */
+  export type OfferCountOutputTypeCountPeopleArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: OfferPersonWhereInput
   }
 
 
@@ -2567,6 +2821,7 @@ export namespace Prisma {
     jobs?: boolean | User$jobsArgs<ExtArgs>
     preferences?: boolean | User$preferencesArgs<ExtArgs>
     resumeLinks?: boolean | User$resumeLinksArgs<ExtArgs>
+    offers?: boolean | User$offersArgs<ExtArgs>
     _count?: boolean | UserCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["user"]>
 
@@ -2608,6 +2863,7 @@ export namespace Prisma {
     jobs?: boolean | User$jobsArgs<ExtArgs>
     preferences?: boolean | User$preferencesArgs<ExtArgs>
     resumeLinks?: boolean | User$resumeLinksArgs<ExtArgs>
+    offers?: boolean | User$offersArgs<ExtArgs>
     _count?: boolean | UserCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type UserIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -2627,6 +2883,7 @@ export namespace Prisma {
       jobs: Prisma.$JobPayload<ExtArgs>[]
       preferences: Prisma.$UserPreferencesPayload<ExtArgs> | null
       resumeLinks: Prisma.$ResumeLinkPayload<ExtArgs>[]
+      offers: Prisma.$OfferPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       /**
@@ -3050,6 +3307,7 @@ export namespace Prisma {
     jobs<T extends User$jobsArgs<ExtArgs> = {}>(args?: Subset<T, User$jobsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$JobPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     preferences<T extends User$preferencesArgs<ExtArgs> = {}>(args?: Subset<T, User$preferencesArgs<ExtArgs>>): Prisma__UserPreferencesClient<$Result.GetResult<Prisma.$UserPreferencesPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     resumeLinks<T extends User$resumeLinksArgs<ExtArgs> = {}>(args?: Subset<T, User$resumeLinksArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ResumeLinkPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    offers<T extends User$offersArgs<ExtArgs> = {}>(args?: Subset<T, User$offersArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$OfferPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -3634,6 +3892,30 @@ export namespace Prisma {
   }
 
   /**
+   * User.offers
+   */
+  export type User$offersArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Offer
+     */
+    select?: OfferSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Offer
+     */
+    omit?: OfferOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: OfferInclude<ExtArgs> | null
+    where?: OfferWhereInput
+    orderBy?: OfferOrderByWithRelationInput | OfferOrderByWithRelationInput[]
+    cursor?: OfferWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: OfferScalarFieldEnum | OfferScalarFieldEnum[]
+  }
+
+  /**
    * User without action
    */
   export type UserDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -3814,6 +4096,7 @@ export namespace Prisma {
     profileData?: boolean | Organization$profileDataArgs<ExtArgs>
     brand?: boolean | Organization$brandArgs<ExtArgs>
     clientNames?: boolean | Organization$clientNamesArgs<ExtArgs>
+    offers?: boolean | Organization$offersArgs<ExtArgs>
     _count?: boolean | OrganizationCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["organization"]>
 
@@ -3846,6 +4129,7 @@ export namespace Prisma {
     profileData?: boolean | Organization$profileDataArgs<ExtArgs>
     brand?: boolean | Organization$brandArgs<ExtArgs>
     clientNames?: boolean | Organization$clientNamesArgs<ExtArgs>
+    offers?: boolean | Organization$offersArgs<ExtArgs>
     _count?: boolean | OrganizationCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type OrganizationIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
@@ -3860,6 +4144,7 @@ export namespace Prisma {
       profileData: Prisma.$ProfileDataPayload<ExtArgs>[]
       brand: Prisma.$OrganizationBrandPayload<ExtArgs> | null
       clientNames: Prisma.$ClientNamePayload<ExtArgs>[]
+      offers: Prisma.$OfferPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -4270,6 +4555,7 @@ export namespace Prisma {
     profileData<T extends Organization$profileDataArgs<ExtArgs> = {}>(args?: Subset<T, Organization$profileDataArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ProfileDataPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     brand<T extends Organization$brandArgs<ExtArgs> = {}>(args?: Subset<T, Organization$brandArgs<ExtArgs>>): Prisma__OrganizationBrandClient<$Result.GetResult<Prisma.$OrganizationBrandPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     clientNames<T extends Organization$clientNamesArgs<ExtArgs> = {}>(args?: Subset<T, Organization$clientNamesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ClientNamePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    offers<T extends Organization$offersArgs<ExtArgs> = {}>(args?: Subset<T, Organization$offersArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$OfferPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -4832,6 +5118,30 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: ClientNameScalarFieldEnum | ClientNameScalarFieldEnum[]
+  }
+
+  /**
+   * Organization.offers
+   */
+  export type Organization$offersArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Offer
+     */
+    select?: OfferSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Offer
+     */
+    omit?: OfferOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: OfferInclude<ExtArgs> | null
+    where?: OfferWhereInput
+    orderBy?: OfferOrderByWithRelationInput | OfferOrderByWithRelationInput[]
+    cursor?: OfferWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: OfferScalarFieldEnum | OfferScalarFieldEnum[]
   }
 
   /**
@@ -13534,6 +13844,7 @@ export namespace Prisma {
     employee?: boolean | ProfileData$employeeArgs<ExtArgs>
     links?: boolean | ProfileData$linksArgs<ExtArgs>
     jobs?: boolean | ProfileData$jobsArgs<ExtArgs>
+    offered?: boolean | ProfileData$offeredArgs<ExtArgs>
     _count?: boolean | ProfileDataCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["profileData"]>
 
@@ -13589,6 +13900,7 @@ export namespace Prisma {
     employee?: boolean | ProfileData$employeeArgs<ExtArgs>
     links?: boolean | ProfileData$linksArgs<ExtArgs>
     jobs?: boolean | ProfileData$jobsArgs<ExtArgs>
+    offered?: boolean | ProfileData$offeredArgs<ExtArgs>
     _count?: boolean | ProfileDataCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type ProfileDataIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -13610,6 +13922,7 @@ export namespace Prisma {
       employee: Prisma.$EmployeePayload<ExtArgs> | null
       links: Prisma.$ResumeLinkPayload<ExtArgs>[]
       jobs: Prisma.$JobPayload<ExtArgs>[]
+      offered: Prisma.$OfferPersonPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -14036,6 +14349,7 @@ export namespace Prisma {
     employee<T extends ProfileData$employeeArgs<ExtArgs> = {}>(args?: Subset<T, ProfileData$employeeArgs<ExtArgs>>): Prisma__EmployeeClient<$Result.GetResult<Prisma.$EmployeePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     links<T extends ProfileData$linksArgs<ExtArgs> = {}>(args?: Subset<T, ProfileData$linksArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ResumeLinkPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     jobs<T extends ProfileData$jobsArgs<ExtArgs> = {}>(args?: Subset<T, ProfileData$jobsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$JobPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    offered<T extends ProfileData$offeredArgs<ExtArgs> = {}>(args?: Subset<T, ProfileData$offeredArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$OfferPersonPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -14559,6 +14873,30 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: JobScalarFieldEnum | JobScalarFieldEnum[]
+  }
+
+  /**
+   * ProfileData.offered
+   */
+  export type ProfileData$offeredArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the OfferPerson
+     */
+    select?: OfferPersonSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the OfferPerson
+     */
+    omit?: OfferPersonOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: OfferPersonInclude<ExtArgs> | null
+    where?: OfferPersonWhereInput
+    orderBy?: OfferPersonOrderByWithRelationInput | OfferPersonOrderByWithRelationInput[]
+    cursor?: OfferPersonWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: OfferPersonScalarFieldEnum | OfferPersonScalarFieldEnum[]
   }
 
   /**
@@ -15808,6 +16146,2532 @@ export namespace Prisma {
      * Choose, which related nodes to fetch as well
      */
     include?: ResumeLinkInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model Offer
+   */
+
+  export type AggregateOffer = {
+    _count: OfferCountAggregateOutputType | null
+    _min: OfferMinAggregateOutputType | null
+    _max: OfferMaxAggregateOutputType | null
+  }
+
+  export type OfferMinAggregateOutputType = {
+    id: string | null
+    organizationId: string | null
+    code: string | null
+    title: string | null
+    clientName: string | null
+    intro: string | null
+    contactName: string | null
+    contactEmail: string | null
+    showRates: boolean | null
+    access: $Enums.LinkAccess | null
+    status: $Enums.OfferStatus | null
+    expiresAt: Date | null
+    templateId: string | null
+    createdById: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type OfferMaxAggregateOutputType = {
+    id: string | null
+    organizationId: string | null
+    code: string | null
+    title: string | null
+    clientName: string | null
+    intro: string | null
+    contactName: string | null
+    contactEmail: string | null
+    showRates: boolean | null
+    access: $Enums.LinkAccess | null
+    status: $Enums.OfferStatus | null
+    expiresAt: Date | null
+    templateId: string | null
+    createdById: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type OfferCountAggregateOutputType = {
+    id: number
+    organizationId: number
+    code: number
+    title: number
+    clientName: number
+    intro: number
+    contactName: number
+    contactEmail: number
+    showRates: number
+    access: number
+    status: number
+    expiresAt: number
+    templateId: number
+    settings: number
+    createdById: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type OfferMinAggregateInputType = {
+    id?: true
+    organizationId?: true
+    code?: true
+    title?: true
+    clientName?: true
+    intro?: true
+    contactName?: true
+    contactEmail?: true
+    showRates?: true
+    access?: true
+    status?: true
+    expiresAt?: true
+    templateId?: true
+    createdById?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type OfferMaxAggregateInputType = {
+    id?: true
+    organizationId?: true
+    code?: true
+    title?: true
+    clientName?: true
+    intro?: true
+    contactName?: true
+    contactEmail?: true
+    showRates?: true
+    access?: true
+    status?: true
+    expiresAt?: true
+    templateId?: true
+    createdById?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type OfferCountAggregateInputType = {
+    id?: true
+    organizationId?: true
+    code?: true
+    title?: true
+    clientName?: true
+    intro?: true
+    contactName?: true
+    contactEmail?: true
+    showRates?: true
+    access?: true
+    status?: true
+    expiresAt?: true
+    templateId?: true
+    settings?: true
+    createdById?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type OfferAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which Offer to aggregate.
+     */
+    where?: OfferWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Offers to fetch.
+     */
+    orderBy?: OfferOrderByWithRelationInput | OfferOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: OfferWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Offers from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Offers.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned Offers
+    **/
+    _count?: true | OfferCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: OfferMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: OfferMaxAggregateInputType
+  }
+
+  export type GetOfferAggregateType<T extends OfferAggregateArgs> = {
+        [P in keyof T & keyof AggregateOffer]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateOffer[P]>
+      : GetScalarType<T[P], AggregateOffer[P]>
+  }
+
+
+
+
+  export type OfferGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: OfferWhereInput
+    orderBy?: OfferOrderByWithAggregationInput | OfferOrderByWithAggregationInput[]
+    by: OfferScalarFieldEnum[] | OfferScalarFieldEnum
+    having?: OfferScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: OfferCountAggregateInputType | true
+    _min?: OfferMinAggregateInputType
+    _max?: OfferMaxAggregateInputType
+  }
+
+  export type OfferGroupByOutputType = {
+    id: string
+    organizationId: string
+    code: string
+    title: string
+    clientName: string
+    intro: string
+    contactName: string
+    contactEmail: string
+    showRates: boolean
+    access: $Enums.LinkAccess
+    status: $Enums.OfferStatus
+    expiresAt: Date
+    templateId: string
+    settings: JsonValue
+    createdById: string
+    createdAt: Date
+    updatedAt: Date
+    _count: OfferCountAggregateOutputType | null
+    _min: OfferMinAggregateOutputType | null
+    _max: OfferMaxAggregateOutputType | null
+  }
+
+  type GetOfferGroupByPayload<T extends OfferGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<OfferGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof OfferGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], OfferGroupByOutputType[P]>
+            : GetScalarType<T[P], OfferGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type OfferSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    organizationId?: boolean
+    code?: boolean
+    title?: boolean
+    clientName?: boolean
+    intro?: boolean
+    contactName?: boolean
+    contactEmail?: boolean
+    showRates?: boolean
+    access?: boolean
+    status?: boolean
+    expiresAt?: boolean
+    templateId?: boolean
+    settings?: boolean
+    createdById?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    organization?: boolean | OrganizationDefaultArgs<ExtArgs>
+    createdBy?: boolean | UserDefaultArgs<ExtArgs>
+    people?: boolean | Offer$peopleArgs<ExtArgs>
+    _count?: boolean | OfferCountOutputTypeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["offer"]>
+
+  export type OfferSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    organizationId?: boolean
+    code?: boolean
+    title?: boolean
+    clientName?: boolean
+    intro?: boolean
+    contactName?: boolean
+    contactEmail?: boolean
+    showRates?: boolean
+    access?: boolean
+    status?: boolean
+    expiresAt?: boolean
+    templateId?: boolean
+    settings?: boolean
+    createdById?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    organization?: boolean | OrganizationDefaultArgs<ExtArgs>
+    createdBy?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["offer"]>
+
+  export type OfferSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    organizationId?: boolean
+    code?: boolean
+    title?: boolean
+    clientName?: boolean
+    intro?: boolean
+    contactName?: boolean
+    contactEmail?: boolean
+    showRates?: boolean
+    access?: boolean
+    status?: boolean
+    expiresAt?: boolean
+    templateId?: boolean
+    settings?: boolean
+    createdById?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    organization?: boolean | OrganizationDefaultArgs<ExtArgs>
+    createdBy?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["offer"]>
+
+  export type OfferSelectScalar = {
+    id?: boolean
+    organizationId?: boolean
+    code?: boolean
+    title?: boolean
+    clientName?: boolean
+    intro?: boolean
+    contactName?: boolean
+    contactEmail?: boolean
+    showRates?: boolean
+    access?: boolean
+    status?: boolean
+    expiresAt?: boolean
+    templateId?: boolean
+    settings?: boolean
+    createdById?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type OfferOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "organizationId" | "code" | "title" | "clientName" | "intro" | "contactName" | "contactEmail" | "showRates" | "access" | "status" | "expiresAt" | "templateId" | "settings" | "createdById" | "createdAt" | "updatedAt", ExtArgs["result"]["offer"]>
+  export type OfferInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    organization?: boolean | OrganizationDefaultArgs<ExtArgs>
+    createdBy?: boolean | UserDefaultArgs<ExtArgs>
+    people?: boolean | Offer$peopleArgs<ExtArgs>
+    _count?: boolean | OfferCountOutputTypeDefaultArgs<ExtArgs>
+  }
+  export type OfferIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    organization?: boolean | OrganizationDefaultArgs<ExtArgs>
+    createdBy?: boolean | UserDefaultArgs<ExtArgs>
+  }
+  export type OfferIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    organization?: boolean | OrganizationDefaultArgs<ExtArgs>
+    createdBy?: boolean | UserDefaultArgs<ExtArgs>
+  }
+
+  export type $OfferPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "Offer"
+    objects: {
+      organization: Prisma.$OrganizationPayload<ExtArgs>
+      createdBy: Prisma.$UserPayload<ExtArgs>
+      people: Prisma.$OfferPersonPayload<ExtArgs>[]
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      organizationId: string
+      /**
+       * The secret part of the address, see `newCode`.
+       */
+      code: string
+      title: string
+      /**
+       * Whom it is for: a note of the company, never told to readers.
+       */
+      clientName: string
+      intro: string
+      contactName: string
+      contactEmail: string
+      /**
+       * Whether readers get the rates.
+       */
+      showRates: boolean
+      access: $Enums.LinkAccess
+      status: $Enums.OfferStatus
+      /**
+       * An open offer closes by itself then.
+       */
+      expiresAt: Date
+      templateId: string
+      /**
+       * Render settings of all its resumes, see ResumeSettingsDto.
+       */
+      settings: Prisma.JsonValue
+      createdById: string
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["offer"]>
+    composites: {}
+  }
+
+  type OfferGetPayload<S extends boolean | null | undefined | OfferDefaultArgs> = $Result.GetResult<Prisma.$OfferPayload, S>
+
+  type OfferCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<OfferFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: OfferCountAggregateInputType | true
+    }
+
+  export interface OfferDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['Offer'], meta: { name: 'Offer' } }
+    /**
+     * Find zero or one Offer that matches the filter.
+     * @param {OfferFindUniqueArgs} args - Arguments to find a Offer
+     * @example
+     * // Get one Offer
+     * const offer = await prisma.offer.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends OfferFindUniqueArgs>(args: SelectSubset<T, OfferFindUniqueArgs<ExtArgs>>): Prisma__OfferClient<$Result.GetResult<Prisma.$OfferPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one Offer that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {OfferFindUniqueOrThrowArgs} args - Arguments to find a Offer
+     * @example
+     * // Get one Offer
+     * const offer = await prisma.offer.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends OfferFindUniqueOrThrowArgs>(args: SelectSubset<T, OfferFindUniqueOrThrowArgs<ExtArgs>>): Prisma__OfferClient<$Result.GetResult<Prisma.$OfferPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first Offer that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {OfferFindFirstArgs} args - Arguments to find a Offer
+     * @example
+     * // Get one Offer
+     * const offer = await prisma.offer.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends OfferFindFirstArgs>(args?: SelectSubset<T, OfferFindFirstArgs<ExtArgs>>): Prisma__OfferClient<$Result.GetResult<Prisma.$OfferPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first Offer that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {OfferFindFirstOrThrowArgs} args - Arguments to find a Offer
+     * @example
+     * // Get one Offer
+     * const offer = await prisma.offer.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends OfferFindFirstOrThrowArgs>(args?: SelectSubset<T, OfferFindFirstOrThrowArgs<ExtArgs>>): Prisma__OfferClient<$Result.GetResult<Prisma.$OfferPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more Offers that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {OfferFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all Offers
+     * const offers = await prisma.offer.findMany()
+     * 
+     * // Get first 10 Offers
+     * const offers = await prisma.offer.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const offerWithIdOnly = await prisma.offer.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends OfferFindManyArgs>(args?: SelectSubset<T, OfferFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$OfferPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a Offer.
+     * @param {OfferCreateArgs} args - Arguments to create a Offer.
+     * @example
+     * // Create one Offer
+     * const Offer = await prisma.offer.create({
+     *   data: {
+     *     // ... data to create a Offer
+     *   }
+     * })
+     * 
+     */
+    create<T extends OfferCreateArgs>(args: SelectSubset<T, OfferCreateArgs<ExtArgs>>): Prisma__OfferClient<$Result.GetResult<Prisma.$OfferPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many Offers.
+     * @param {OfferCreateManyArgs} args - Arguments to create many Offers.
+     * @example
+     * // Create many Offers
+     * const offer = await prisma.offer.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends OfferCreateManyArgs>(args?: SelectSubset<T, OfferCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many Offers and returns the data saved in the database.
+     * @param {OfferCreateManyAndReturnArgs} args - Arguments to create many Offers.
+     * @example
+     * // Create many Offers
+     * const offer = await prisma.offer.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many Offers and only return the `id`
+     * const offerWithIdOnly = await prisma.offer.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends OfferCreateManyAndReturnArgs>(args?: SelectSubset<T, OfferCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$OfferPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a Offer.
+     * @param {OfferDeleteArgs} args - Arguments to delete one Offer.
+     * @example
+     * // Delete one Offer
+     * const Offer = await prisma.offer.delete({
+     *   where: {
+     *     // ... filter to delete one Offer
+     *   }
+     * })
+     * 
+     */
+    delete<T extends OfferDeleteArgs>(args: SelectSubset<T, OfferDeleteArgs<ExtArgs>>): Prisma__OfferClient<$Result.GetResult<Prisma.$OfferPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one Offer.
+     * @param {OfferUpdateArgs} args - Arguments to update one Offer.
+     * @example
+     * // Update one Offer
+     * const offer = await prisma.offer.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends OfferUpdateArgs>(args: SelectSubset<T, OfferUpdateArgs<ExtArgs>>): Prisma__OfferClient<$Result.GetResult<Prisma.$OfferPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more Offers.
+     * @param {OfferDeleteManyArgs} args - Arguments to filter Offers to delete.
+     * @example
+     * // Delete a few Offers
+     * const { count } = await prisma.offer.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends OfferDeleteManyArgs>(args?: SelectSubset<T, OfferDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more Offers.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {OfferUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many Offers
+     * const offer = await prisma.offer.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends OfferUpdateManyArgs>(args: SelectSubset<T, OfferUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more Offers and returns the data updated in the database.
+     * @param {OfferUpdateManyAndReturnArgs} args - Arguments to update many Offers.
+     * @example
+     * // Update many Offers
+     * const offer = await prisma.offer.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more Offers and only return the `id`
+     * const offerWithIdOnly = await prisma.offer.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends OfferUpdateManyAndReturnArgs>(args: SelectSubset<T, OfferUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$OfferPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one Offer.
+     * @param {OfferUpsertArgs} args - Arguments to update or create a Offer.
+     * @example
+     * // Update or create a Offer
+     * const offer = await prisma.offer.upsert({
+     *   create: {
+     *     // ... data to create a Offer
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the Offer we want to update
+     *   }
+     * })
+     */
+    upsert<T extends OfferUpsertArgs>(args: SelectSubset<T, OfferUpsertArgs<ExtArgs>>): Prisma__OfferClient<$Result.GetResult<Prisma.$OfferPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of Offers.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {OfferCountArgs} args - Arguments to filter Offers to count.
+     * @example
+     * // Count the number of Offers
+     * const count = await prisma.offer.count({
+     *   where: {
+     *     // ... the filter for the Offers we want to count
+     *   }
+     * })
+    **/
+    count<T extends OfferCountArgs>(
+      args?: Subset<T, OfferCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], OfferCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a Offer.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {OfferAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends OfferAggregateArgs>(args: Subset<T, OfferAggregateArgs>): Prisma.PrismaPromise<GetOfferAggregateType<T>>
+
+    /**
+     * Group by Offer.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {OfferGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends OfferGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: OfferGroupByArgs['orderBy'] }
+        : { orderBy?: OfferGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, OfferGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetOfferGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the Offer model
+   */
+  readonly fields: OfferFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for Offer.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__OfferClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    organization<T extends OrganizationDefaultArgs<ExtArgs> = {}>(args?: Subset<T, OrganizationDefaultArgs<ExtArgs>>): Prisma__OrganizationClient<$Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    createdBy<T extends UserDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserDefaultArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    people<T extends Offer$peopleArgs<ExtArgs> = {}>(args?: Subset<T, Offer$peopleArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$OfferPersonPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the Offer model
+   */
+  interface OfferFieldRefs {
+    readonly id: FieldRef<"Offer", 'String'>
+    readonly organizationId: FieldRef<"Offer", 'String'>
+    readonly code: FieldRef<"Offer", 'String'>
+    readonly title: FieldRef<"Offer", 'String'>
+    readonly clientName: FieldRef<"Offer", 'String'>
+    readonly intro: FieldRef<"Offer", 'String'>
+    readonly contactName: FieldRef<"Offer", 'String'>
+    readonly contactEmail: FieldRef<"Offer", 'String'>
+    readonly showRates: FieldRef<"Offer", 'Boolean'>
+    readonly access: FieldRef<"Offer", 'LinkAccess'>
+    readonly status: FieldRef<"Offer", 'OfferStatus'>
+    readonly expiresAt: FieldRef<"Offer", 'DateTime'>
+    readonly templateId: FieldRef<"Offer", 'String'>
+    readonly settings: FieldRef<"Offer", 'Json'>
+    readonly createdById: FieldRef<"Offer", 'String'>
+    readonly createdAt: FieldRef<"Offer", 'DateTime'>
+    readonly updatedAt: FieldRef<"Offer", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * Offer findUnique
+   */
+  export type OfferFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Offer
+     */
+    select?: OfferSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Offer
+     */
+    omit?: OfferOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: OfferInclude<ExtArgs> | null
+    /**
+     * Filter, which Offer to fetch.
+     */
+    where: OfferWhereUniqueInput
+  }
+
+  /**
+   * Offer findUniqueOrThrow
+   */
+  export type OfferFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Offer
+     */
+    select?: OfferSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Offer
+     */
+    omit?: OfferOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: OfferInclude<ExtArgs> | null
+    /**
+     * Filter, which Offer to fetch.
+     */
+    where: OfferWhereUniqueInput
+  }
+
+  /**
+   * Offer findFirst
+   */
+  export type OfferFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Offer
+     */
+    select?: OfferSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Offer
+     */
+    omit?: OfferOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: OfferInclude<ExtArgs> | null
+    /**
+     * Filter, which Offer to fetch.
+     */
+    where?: OfferWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Offers to fetch.
+     */
+    orderBy?: OfferOrderByWithRelationInput | OfferOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for Offers.
+     */
+    cursor?: OfferWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Offers from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Offers.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of Offers.
+     */
+    distinct?: OfferScalarFieldEnum | OfferScalarFieldEnum[]
+  }
+
+  /**
+   * Offer findFirstOrThrow
+   */
+  export type OfferFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Offer
+     */
+    select?: OfferSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Offer
+     */
+    omit?: OfferOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: OfferInclude<ExtArgs> | null
+    /**
+     * Filter, which Offer to fetch.
+     */
+    where?: OfferWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Offers to fetch.
+     */
+    orderBy?: OfferOrderByWithRelationInput | OfferOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for Offers.
+     */
+    cursor?: OfferWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Offers from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Offers.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of Offers.
+     */
+    distinct?: OfferScalarFieldEnum | OfferScalarFieldEnum[]
+  }
+
+  /**
+   * Offer findMany
+   */
+  export type OfferFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Offer
+     */
+    select?: OfferSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Offer
+     */
+    omit?: OfferOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: OfferInclude<ExtArgs> | null
+    /**
+     * Filter, which Offers to fetch.
+     */
+    where?: OfferWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Offers to fetch.
+     */
+    orderBy?: OfferOrderByWithRelationInput | OfferOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing Offers.
+     */
+    cursor?: OfferWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Offers from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Offers.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of Offers.
+     */
+    distinct?: OfferScalarFieldEnum | OfferScalarFieldEnum[]
+  }
+
+  /**
+   * Offer create
+   */
+  export type OfferCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Offer
+     */
+    select?: OfferSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Offer
+     */
+    omit?: OfferOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: OfferInclude<ExtArgs> | null
+    /**
+     * The data needed to create a Offer.
+     */
+    data: XOR<OfferCreateInput, OfferUncheckedCreateInput>
+  }
+
+  /**
+   * Offer createMany
+   */
+  export type OfferCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many Offers.
+     */
+    data: OfferCreateManyInput | OfferCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * Offer createManyAndReturn
+   */
+  export type OfferCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Offer
+     */
+    select?: OfferSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the Offer
+     */
+    omit?: OfferOmit<ExtArgs> | null
+    /**
+     * The data used to create many Offers.
+     */
+    data: OfferCreateManyInput | OfferCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: OfferIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * Offer update
+   */
+  export type OfferUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Offer
+     */
+    select?: OfferSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Offer
+     */
+    omit?: OfferOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: OfferInclude<ExtArgs> | null
+    /**
+     * The data needed to update a Offer.
+     */
+    data: XOR<OfferUpdateInput, OfferUncheckedUpdateInput>
+    /**
+     * Choose, which Offer to update.
+     */
+    where: OfferWhereUniqueInput
+  }
+
+  /**
+   * Offer updateMany
+   */
+  export type OfferUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update Offers.
+     */
+    data: XOR<OfferUpdateManyMutationInput, OfferUncheckedUpdateManyInput>
+    /**
+     * Filter which Offers to update
+     */
+    where?: OfferWhereInput
+    /**
+     * Limit how many Offers to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * Offer updateManyAndReturn
+   */
+  export type OfferUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Offer
+     */
+    select?: OfferSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the Offer
+     */
+    omit?: OfferOmit<ExtArgs> | null
+    /**
+     * The data used to update Offers.
+     */
+    data: XOR<OfferUpdateManyMutationInput, OfferUncheckedUpdateManyInput>
+    /**
+     * Filter which Offers to update
+     */
+    where?: OfferWhereInput
+    /**
+     * Limit how many Offers to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: OfferIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * Offer upsert
+   */
+  export type OfferUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Offer
+     */
+    select?: OfferSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Offer
+     */
+    omit?: OfferOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: OfferInclude<ExtArgs> | null
+    /**
+     * The filter to search for the Offer to update in case it exists.
+     */
+    where: OfferWhereUniqueInput
+    /**
+     * In case the Offer found by the `where` argument doesn't exist, create a new Offer with this data.
+     */
+    create: XOR<OfferCreateInput, OfferUncheckedCreateInput>
+    /**
+     * In case the Offer was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<OfferUpdateInput, OfferUncheckedUpdateInput>
+  }
+
+  /**
+   * Offer delete
+   */
+  export type OfferDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Offer
+     */
+    select?: OfferSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Offer
+     */
+    omit?: OfferOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: OfferInclude<ExtArgs> | null
+    /**
+     * Filter which Offer to delete.
+     */
+    where: OfferWhereUniqueInput
+  }
+
+  /**
+   * Offer deleteMany
+   */
+  export type OfferDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which Offers to delete
+     */
+    where?: OfferWhereInput
+    /**
+     * Limit how many Offers to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * Offer.people
+   */
+  export type Offer$peopleArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the OfferPerson
+     */
+    select?: OfferPersonSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the OfferPerson
+     */
+    omit?: OfferPersonOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: OfferPersonInclude<ExtArgs> | null
+    where?: OfferPersonWhereInput
+    orderBy?: OfferPersonOrderByWithRelationInput | OfferPersonOrderByWithRelationInput[]
+    cursor?: OfferPersonWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: OfferPersonScalarFieldEnum | OfferPersonScalarFieldEnum[]
+  }
+
+  /**
+   * Offer without action
+   */
+  export type OfferDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Offer
+     */
+    select?: OfferSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Offer
+     */
+    omit?: OfferOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: OfferInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model OfferPerson
+   */
+
+  export type AggregateOfferPerson = {
+    _count: OfferPersonCountAggregateOutputType | null
+    _avg: OfferPersonAvgAggregateOutputType | null
+    _sum: OfferPersonSumAggregateOutputType | null
+    _min: OfferPersonMinAggregateOutputType | null
+    _max: OfferPersonMaxAggregateOutputType | null
+  }
+
+  export type OfferPersonAvgAggregateOutputType = {
+    position: number | null
+    allocation: number | null
+    version: number | null
+  }
+
+  export type OfferPersonSumAggregateOutputType = {
+    position: number | null
+    allocation: number | null
+    version: number | null
+  }
+
+  export type OfferPersonMinAggregateOutputType = {
+    id: string | null
+    offerId: string | null
+    profileDataId: string | null
+    position: number | null
+    role: string | null
+    summary: string | null
+    availableFrom: Date | null
+    allocation: number | null
+    rate: string | null
+    anonymous: boolean | null
+    alias: string | null
+    contentAt: Date | null
+    version: number | null
+  }
+
+  export type OfferPersonMaxAggregateOutputType = {
+    id: string | null
+    offerId: string | null
+    profileDataId: string | null
+    position: number | null
+    role: string | null
+    summary: string | null
+    availableFrom: Date | null
+    allocation: number | null
+    rate: string | null
+    anonymous: boolean | null
+    alias: string | null
+    contentAt: Date | null
+    version: number | null
+  }
+
+  export type OfferPersonCountAggregateOutputType = {
+    id: number
+    offerId: number
+    profileDataId: number
+    position: number
+    role: number
+    summary: number
+    availableFrom: number
+    allocation: number
+    rate: number
+    anonymous: number
+    alias: number
+    content: number
+    contentAt: number
+    version: number
+    _all: number
+  }
+
+
+  export type OfferPersonAvgAggregateInputType = {
+    position?: true
+    allocation?: true
+    version?: true
+  }
+
+  export type OfferPersonSumAggregateInputType = {
+    position?: true
+    allocation?: true
+    version?: true
+  }
+
+  export type OfferPersonMinAggregateInputType = {
+    id?: true
+    offerId?: true
+    profileDataId?: true
+    position?: true
+    role?: true
+    summary?: true
+    availableFrom?: true
+    allocation?: true
+    rate?: true
+    anonymous?: true
+    alias?: true
+    contentAt?: true
+    version?: true
+  }
+
+  export type OfferPersonMaxAggregateInputType = {
+    id?: true
+    offerId?: true
+    profileDataId?: true
+    position?: true
+    role?: true
+    summary?: true
+    availableFrom?: true
+    allocation?: true
+    rate?: true
+    anonymous?: true
+    alias?: true
+    contentAt?: true
+    version?: true
+  }
+
+  export type OfferPersonCountAggregateInputType = {
+    id?: true
+    offerId?: true
+    profileDataId?: true
+    position?: true
+    role?: true
+    summary?: true
+    availableFrom?: true
+    allocation?: true
+    rate?: true
+    anonymous?: true
+    alias?: true
+    content?: true
+    contentAt?: true
+    version?: true
+    _all?: true
+  }
+
+  export type OfferPersonAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which OfferPerson to aggregate.
+     */
+    where?: OfferPersonWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of OfferPeople to fetch.
+     */
+    orderBy?: OfferPersonOrderByWithRelationInput | OfferPersonOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: OfferPersonWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` OfferPeople from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` OfferPeople.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned OfferPeople
+    **/
+    _count?: true | OfferPersonCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: OfferPersonAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: OfferPersonSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: OfferPersonMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: OfferPersonMaxAggregateInputType
+  }
+
+  export type GetOfferPersonAggregateType<T extends OfferPersonAggregateArgs> = {
+        [P in keyof T & keyof AggregateOfferPerson]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateOfferPerson[P]>
+      : GetScalarType<T[P], AggregateOfferPerson[P]>
+  }
+
+
+
+
+  export type OfferPersonGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: OfferPersonWhereInput
+    orderBy?: OfferPersonOrderByWithAggregationInput | OfferPersonOrderByWithAggregationInput[]
+    by: OfferPersonScalarFieldEnum[] | OfferPersonScalarFieldEnum
+    having?: OfferPersonScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: OfferPersonCountAggregateInputType | true
+    _avg?: OfferPersonAvgAggregateInputType
+    _sum?: OfferPersonSumAggregateInputType
+    _min?: OfferPersonMinAggregateInputType
+    _max?: OfferPersonMaxAggregateInputType
+  }
+
+  export type OfferPersonGroupByOutputType = {
+    id: string
+    offerId: string
+    profileDataId: string
+    position: number
+    role: string
+    summary: string
+    availableFrom: Date | null
+    allocation: number | null
+    rate: string
+    anonymous: boolean
+    alias: string
+    content: JsonValue
+    contentAt: Date
+    version: number
+    _count: OfferPersonCountAggregateOutputType | null
+    _avg: OfferPersonAvgAggregateOutputType | null
+    _sum: OfferPersonSumAggregateOutputType | null
+    _min: OfferPersonMinAggregateOutputType | null
+    _max: OfferPersonMaxAggregateOutputType | null
+  }
+
+  type GetOfferPersonGroupByPayload<T extends OfferPersonGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<OfferPersonGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof OfferPersonGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], OfferPersonGroupByOutputType[P]>
+            : GetScalarType<T[P], OfferPersonGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type OfferPersonSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    offerId?: boolean
+    profileDataId?: boolean
+    position?: boolean
+    role?: boolean
+    summary?: boolean
+    availableFrom?: boolean
+    allocation?: boolean
+    rate?: boolean
+    anonymous?: boolean
+    alias?: boolean
+    content?: boolean
+    contentAt?: boolean
+    version?: boolean
+    offer?: boolean | OfferDefaultArgs<ExtArgs>
+    profileData?: boolean | ProfileDataDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["offerPerson"]>
+
+  export type OfferPersonSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    offerId?: boolean
+    profileDataId?: boolean
+    position?: boolean
+    role?: boolean
+    summary?: boolean
+    availableFrom?: boolean
+    allocation?: boolean
+    rate?: boolean
+    anonymous?: boolean
+    alias?: boolean
+    content?: boolean
+    contentAt?: boolean
+    version?: boolean
+    offer?: boolean | OfferDefaultArgs<ExtArgs>
+    profileData?: boolean | ProfileDataDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["offerPerson"]>
+
+  export type OfferPersonSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    offerId?: boolean
+    profileDataId?: boolean
+    position?: boolean
+    role?: boolean
+    summary?: boolean
+    availableFrom?: boolean
+    allocation?: boolean
+    rate?: boolean
+    anonymous?: boolean
+    alias?: boolean
+    content?: boolean
+    contentAt?: boolean
+    version?: boolean
+    offer?: boolean | OfferDefaultArgs<ExtArgs>
+    profileData?: boolean | ProfileDataDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["offerPerson"]>
+
+  export type OfferPersonSelectScalar = {
+    id?: boolean
+    offerId?: boolean
+    profileDataId?: boolean
+    position?: boolean
+    role?: boolean
+    summary?: boolean
+    availableFrom?: boolean
+    allocation?: boolean
+    rate?: boolean
+    anonymous?: boolean
+    alias?: boolean
+    content?: boolean
+    contentAt?: boolean
+    version?: boolean
+  }
+
+  export type OfferPersonOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "offerId" | "profileDataId" | "position" | "role" | "summary" | "availableFrom" | "allocation" | "rate" | "anonymous" | "alias" | "content" | "contentAt" | "version", ExtArgs["result"]["offerPerson"]>
+  export type OfferPersonInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    offer?: boolean | OfferDefaultArgs<ExtArgs>
+    profileData?: boolean | ProfileDataDefaultArgs<ExtArgs>
+  }
+  export type OfferPersonIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    offer?: boolean | OfferDefaultArgs<ExtArgs>
+    profileData?: boolean | ProfileDataDefaultArgs<ExtArgs>
+  }
+  export type OfferPersonIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    offer?: boolean | OfferDefaultArgs<ExtArgs>
+    profileData?: boolean | ProfileDataDefaultArgs<ExtArgs>
+  }
+
+  export type $OfferPersonPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "OfferPerson"
+    objects: {
+      offer: Prisma.$OfferPayload<ExtArgs>
+      profileData: Prisma.$ProfileDataPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      offerId: string
+      /**
+       * Deleting the profile takes the person out of the offer.
+       */
+      profileDataId: string
+      /**
+       * The order on the page, from 0.
+       */
+      position: number
+      role: string
+      summary: string
+      /**
+       * The first day they can work; empty when it is not said.
+       */
+      availableFrom: Date | null
+      /**
+       * How much of their time is free, in percent; empty when it is not said.
+       */
+      allocation: number | null
+      /**
+       * In the words of the company: "45 € / h".
+       */
+      rate: string
+      /**
+       * Readers get nothing that names the person, see src/anonymous-resumes.
+       */
+      anonymous: boolean
+      /**
+       * Stands instead of the name of an anonymous one; empty for the initials.
+       */
+      alias: string
+      /**
+       * A copy of `ProfileData.content`: what a client has seen does not change by
+       * itself.
+       */
+      content: Prisma.JsonValue
+      /**
+       * When the copy was made.
+       */
+      contentAt: Date
+      /**
+       * Grows with every change of what the resume shows: pages and PDFs are kept
+       * by it.
+       */
+      version: number
+    }, ExtArgs["result"]["offerPerson"]>
+    composites: {}
+  }
+
+  type OfferPersonGetPayload<S extends boolean | null | undefined | OfferPersonDefaultArgs> = $Result.GetResult<Prisma.$OfferPersonPayload, S>
+
+  type OfferPersonCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<OfferPersonFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: OfferPersonCountAggregateInputType | true
+    }
+
+  export interface OfferPersonDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['OfferPerson'], meta: { name: 'OfferPerson' } }
+    /**
+     * Find zero or one OfferPerson that matches the filter.
+     * @param {OfferPersonFindUniqueArgs} args - Arguments to find a OfferPerson
+     * @example
+     * // Get one OfferPerson
+     * const offerPerson = await prisma.offerPerson.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends OfferPersonFindUniqueArgs>(args: SelectSubset<T, OfferPersonFindUniqueArgs<ExtArgs>>): Prisma__OfferPersonClient<$Result.GetResult<Prisma.$OfferPersonPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one OfferPerson that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {OfferPersonFindUniqueOrThrowArgs} args - Arguments to find a OfferPerson
+     * @example
+     * // Get one OfferPerson
+     * const offerPerson = await prisma.offerPerson.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends OfferPersonFindUniqueOrThrowArgs>(args: SelectSubset<T, OfferPersonFindUniqueOrThrowArgs<ExtArgs>>): Prisma__OfferPersonClient<$Result.GetResult<Prisma.$OfferPersonPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first OfferPerson that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {OfferPersonFindFirstArgs} args - Arguments to find a OfferPerson
+     * @example
+     * // Get one OfferPerson
+     * const offerPerson = await prisma.offerPerson.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends OfferPersonFindFirstArgs>(args?: SelectSubset<T, OfferPersonFindFirstArgs<ExtArgs>>): Prisma__OfferPersonClient<$Result.GetResult<Prisma.$OfferPersonPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first OfferPerson that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {OfferPersonFindFirstOrThrowArgs} args - Arguments to find a OfferPerson
+     * @example
+     * // Get one OfferPerson
+     * const offerPerson = await prisma.offerPerson.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends OfferPersonFindFirstOrThrowArgs>(args?: SelectSubset<T, OfferPersonFindFirstOrThrowArgs<ExtArgs>>): Prisma__OfferPersonClient<$Result.GetResult<Prisma.$OfferPersonPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more OfferPeople that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {OfferPersonFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all OfferPeople
+     * const offerPeople = await prisma.offerPerson.findMany()
+     * 
+     * // Get first 10 OfferPeople
+     * const offerPeople = await prisma.offerPerson.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const offerPersonWithIdOnly = await prisma.offerPerson.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends OfferPersonFindManyArgs>(args?: SelectSubset<T, OfferPersonFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$OfferPersonPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a OfferPerson.
+     * @param {OfferPersonCreateArgs} args - Arguments to create a OfferPerson.
+     * @example
+     * // Create one OfferPerson
+     * const OfferPerson = await prisma.offerPerson.create({
+     *   data: {
+     *     // ... data to create a OfferPerson
+     *   }
+     * })
+     * 
+     */
+    create<T extends OfferPersonCreateArgs>(args: SelectSubset<T, OfferPersonCreateArgs<ExtArgs>>): Prisma__OfferPersonClient<$Result.GetResult<Prisma.$OfferPersonPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many OfferPeople.
+     * @param {OfferPersonCreateManyArgs} args - Arguments to create many OfferPeople.
+     * @example
+     * // Create many OfferPeople
+     * const offerPerson = await prisma.offerPerson.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends OfferPersonCreateManyArgs>(args?: SelectSubset<T, OfferPersonCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many OfferPeople and returns the data saved in the database.
+     * @param {OfferPersonCreateManyAndReturnArgs} args - Arguments to create many OfferPeople.
+     * @example
+     * // Create many OfferPeople
+     * const offerPerson = await prisma.offerPerson.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many OfferPeople and only return the `id`
+     * const offerPersonWithIdOnly = await prisma.offerPerson.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends OfferPersonCreateManyAndReturnArgs>(args?: SelectSubset<T, OfferPersonCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$OfferPersonPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a OfferPerson.
+     * @param {OfferPersonDeleteArgs} args - Arguments to delete one OfferPerson.
+     * @example
+     * // Delete one OfferPerson
+     * const OfferPerson = await prisma.offerPerson.delete({
+     *   where: {
+     *     // ... filter to delete one OfferPerson
+     *   }
+     * })
+     * 
+     */
+    delete<T extends OfferPersonDeleteArgs>(args: SelectSubset<T, OfferPersonDeleteArgs<ExtArgs>>): Prisma__OfferPersonClient<$Result.GetResult<Prisma.$OfferPersonPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one OfferPerson.
+     * @param {OfferPersonUpdateArgs} args - Arguments to update one OfferPerson.
+     * @example
+     * // Update one OfferPerson
+     * const offerPerson = await prisma.offerPerson.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends OfferPersonUpdateArgs>(args: SelectSubset<T, OfferPersonUpdateArgs<ExtArgs>>): Prisma__OfferPersonClient<$Result.GetResult<Prisma.$OfferPersonPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more OfferPeople.
+     * @param {OfferPersonDeleteManyArgs} args - Arguments to filter OfferPeople to delete.
+     * @example
+     * // Delete a few OfferPeople
+     * const { count } = await prisma.offerPerson.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends OfferPersonDeleteManyArgs>(args?: SelectSubset<T, OfferPersonDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more OfferPeople.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {OfferPersonUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many OfferPeople
+     * const offerPerson = await prisma.offerPerson.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends OfferPersonUpdateManyArgs>(args: SelectSubset<T, OfferPersonUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more OfferPeople and returns the data updated in the database.
+     * @param {OfferPersonUpdateManyAndReturnArgs} args - Arguments to update many OfferPeople.
+     * @example
+     * // Update many OfferPeople
+     * const offerPerson = await prisma.offerPerson.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more OfferPeople and only return the `id`
+     * const offerPersonWithIdOnly = await prisma.offerPerson.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends OfferPersonUpdateManyAndReturnArgs>(args: SelectSubset<T, OfferPersonUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$OfferPersonPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one OfferPerson.
+     * @param {OfferPersonUpsertArgs} args - Arguments to update or create a OfferPerson.
+     * @example
+     * // Update or create a OfferPerson
+     * const offerPerson = await prisma.offerPerson.upsert({
+     *   create: {
+     *     // ... data to create a OfferPerson
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the OfferPerson we want to update
+     *   }
+     * })
+     */
+    upsert<T extends OfferPersonUpsertArgs>(args: SelectSubset<T, OfferPersonUpsertArgs<ExtArgs>>): Prisma__OfferPersonClient<$Result.GetResult<Prisma.$OfferPersonPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of OfferPeople.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {OfferPersonCountArgs} args - Arguments to filter OfferPeople to count.
+     * @example
+     * // Count the number of OfferPeople
+     * const count = await prisma.offerPerson.count({
+     *   where: {
+     *     // ... the filter for the OfferPeople we want to count
+     *   }
+     * })
+    **/
+    count<T extends OfferPersonCountArgs>(
+      args?: Subset<T, OfferPersonCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], OfferPersonCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a OfferPerson.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {OfferPersonAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends OfferPersonAggregateArgs>(args: Subset<T, OfferPersonAggregateArgs>): Prisma.PrismaPromise<GetOfferPersonAggregateType<T>>
+
+    /**
+     * Group by OfferPerson.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {OfferPersonGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends OfferPersonGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: OfferPersonGroupByArgs['orderBy'] }
+        : { orderBy?: OfferPersonGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, OfferPersonGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetOfferPersonGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the OfferPerson model
+   */
+  readonly fields: OfferPersonFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for OfferPerson.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__OfferPersonClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    offer<T extends OfferDefaultArgs<ExtArgs> = {}>(args?: Subset<T, OfferDefaultArgs<ExtArgs>>): Prisma__OfferClient<$Result.GetResult<Prisma.$OfferPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    profileData<T extends ProfileDataDefaultArgs<ExtArgs> = {}>(args?: Subset<T, ProfileDataDefaultArgs<ExtArgs>>): Prisma__ProfileDataClient<$Result.GetResult<Prisma.$ProfileDataPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the OfferPerson model
+   */
+  interface OfferPersonFieldRefs {
+    readonly id: FieldRef<"OfferPerson", 'String'>
+    readonly offerId: FieldRef<"OfferPerson", 'String'>
+    readonly profileDataId: FieldRef<"OfferPerson", 'String'>
+    readonly position: FieldRef<"OfferPerson", 'Int'>
+    readonly role: FieldRef<"OfferPerson", 'String'>
+    readonly summary: FieldRef<"OfferPerson", 'String'>
+    readonly availableFrom: FieldRef<"OfferPerson", 'DateTime'>
+    readonly allocation: FieldRef<"OfferPerson", 'Int'>
+    readonly rate: FieldRef<"OfferPerson", 'String'>
+    readonly anonymous: FieldRef<"OfferPerson", 'Boolean'>
+    readonly alias: FieldRef<"OfferPerson", 'String'>
+    readonly content: FieldRef<"OfferPerson", 'Json'>
+    readonly contentAt: FieldRef<"OfferPerson", 'DateTime'>
+    readonly version: FieldRef<"OfferPerson", 'Int'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * OfferPerson findUnique
+   */
+  export type OfferPersonFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the OfferPerson
+     */
+    select?: OfferPersonSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the OfferPerson
+     */
+    omit?: OfferPersonOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: OfferPersonInclude<ExtArgs> | null
+    /**
+     * Filter, which OfferPerson to fetch.
+     */
+    where: OfferPersonWhereUniqueInput
+  }
+
+  /**
+   * OfferPerson findUniqueOrThrow
+   */
+  export type OfferPersonFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the OfferPerson
+     */
+    select?: OfferPersonSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the OfferPerson
+     */
+    omit?: OfferPersonOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: OfferPersonInclude<ExtArgs> | null
+    /**
+     * Filter, which OfferPerson to fetch.
+     */
+    where: OfferPersonWhereUniqueInput
+  }
+
+  /**
+   * OfferPerson findFirst
+   */
+  export type OfferPersonFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the OfferPerson
+     */
+    select?: OfferPersonSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the OfferPerson
+     */
+    omit?: OfferPersonOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: OfferPersonInclude<ExtArgs> | null
+    /**
+     * Filter, which OfferPerson to fetch.
+     */
+    where?: OfferPersonWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of OfferPeople to fetch.
+     */
+    orderBy?: OfferPersonOrderByWithRelationInput | OfferPersonOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for OfferPeople.
+     */
+    cursor?: OfferPersonWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` OfferPeople from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` OfferPeople.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of OfferPeople.
+     */
+    distinct?: OfferPersonScalarFieldEnum | OfferPersonScalarFieldEnum[]
+  }
+
+  /**
+   * OfferPerson findFirstOrThrow
+   */
+  export type OfferPersonFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the OfferPerson
+     */
+    select?: OfferPersonSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the OfferPerson
+     */
+    omit?: OfferPersonOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: OfferPersonInclude<ExtArgs> | null
+    /**
+     * Filter, which OfferPerson to fetch.
+     */
+    where?: OfferPersonWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of OfferPeople to fetch.
+     */
+    orderBy?: OfferPersonOrderByWithRelationInput | OfferPersonOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for OfferPeople.
+     */
+    cursor?: OfferPersonWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` OfferPeople from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` OfferPeople.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of OfferPeople.
+     */
+    distinct?: OfferPersonScalarFieldEnum | OfferPersonScalarFieldEnum[]
+  }
+
+  /**
+   * OfferPerson findMany
+   */
+  export type OfferPersonFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the OfferPerson
+     */
+    select?: OfferPersonSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the OfferPerson
+     */
+    omit?: OfferPersonOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: OfferPersonInclude<ExtArgs> | null
+    /**
+     * Filter, which OfferPeople to fetch.
+     */
+    where?: OfferPersonWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of OfferPeople to fetch.
+     */
+    orderBy?: OfferPersonOrderByWithRelationInput | OfferPersonOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing OfferPeople.
+     */
+    cursor?: OfferPersonWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` OfferPeople from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` OfferPeople.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of OfferPeople.
+     */
+    distinct?: OfferPersonScalarFieldEnum | OfferPersonScalarFieldEnum[]
+  }
+
+  /**
+   * OfferPerson create
+   */
+  export type OfferPersonCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the OfferPerson
+     */
+    select?: OfferPersonSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the OfferPerson
+     */
+    omit?: OfferPersonOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: OfferPersonInclude<ExtArgs> | null
+    /**
+     * The data needed to create a OfferPerson.
+     */
+    data: XOR<OfferPersonCreateInput, OfferPersonUncheckedCreateInput>
+  }
+
+  /**
+   * OfferPerson createMany
+   */
+  export type OfferPersonCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many OfferPeople.
+     */
+    data: OfferPersonCreateManyInput | OfferPersonCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * OfferPerson createManyAndReturn
+   */
+  export type OfferPersonCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the OfferPerson
+     */
+    select?: OfferPersonSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the OfferPerson
+     */
+    omit?: OfferPersonOmit<ExtArgs> | null
+    /**
+     * The data used to create many OfferPeople.
+     */
+    data: OfferPersonCreateManyInput | OfferPersonCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: OfferPersonIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * OfferPerson update
+   */
+  export type OfferPersonUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the OfferPerson
+     */
+    select?: OfferPersonSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the OfferPerson
+     */
+    omit?: OfferPersonOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: OfferPersonInclude<ExtArgs> | null
+    /**
+     * The data needed to update a OfferPerson.
+     */
+    data: XOR<OfferPersonUpdateInput, OfferPersonUncheckedUpdateInput>
+    /**
+     * Choose, which OfferPerson to update.
+     */
+    where: OfferPersonWhereUniqueInput
+  }
+
+  /**
+   * OfferPerson updateMany
+   */
+  export type OfferPersonUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update OfferPeople.
+     */
+    data: XOR<OfferPersonUpdateManyMutationInput, OfferPersonUncheckedUpdateManyInput>
+    /**
+     * Filter which OfferPeople to update
+     */
+    where?: OfferPersonWhereInput
+    /**
+     * Limit how many OfferPeople to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * OfferPerson updateManyAndReturn
+   */
+  export type OfferPersonUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the OfferPerson
+     */
+    select?: OfferPersonSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the OfferPerson
+     */
+    omit?: OfferPersonOmit<ExtArgs> | null
+    /**
+     * The data used to update OfferPeople.
+     */
+    data: XOR<OfferPersonUpdateManyMutationInput, OfferPersonUncheckedUpdateManyInput>
+    /**
+     * Filter which OfferPeople to update
+     */
+    where?: OfferPersonWhereInput
+    /**
+     * Limit how many OfferPeople to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: OfferPersonIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * OfferPerson upsert
+   */
+  export type OfferPersonUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the OfferPerson
+     */
+    select?: OfferPersonSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the OfferPerson
+     */
+    omit?: OfferPersonOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: OfferPersonInclude<ExtArgs> | null
+    /**
+     * The filter to search for the OfferPerson to update in case it exists.
+     */
+    where: OfferPersonWhereUniqueInput
+    /**
+     * In case the OfferPerson found by the `where` argument doesn't exist, create a new OfferPerson with this data.
+     */
+    create: XOR<OfferPersonCreateInput, OfferPersonUncheckedCreateInput>
+    /**
+     * In case the OfferPerson was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<OfferPersonUpdateInput, OfferPersonUncheckedUpdateInput>
+  }
+
+  /**
+   * OfferPerson delete
+   */
+  export type OfferPersonDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the OfferPerson
+     */
+    select?: OfferPersonSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the OfferPerson
+     */
+    omit?: OfferPersonOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: OfferPersonInclude<ExtArgs> | null
+    /**
+     * Filter which OfferPerson to delete.
+     */
+    where: OfferPersonWhereUniqueInput
+  }
+
+  /**
+   * OfferPerson deleteMany
+   */
+  export type OfferPersonDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which OfferPeople to delete
+     */
+    where?: OfferPersonWhereInput
+    /**
+     * Limit how many OfferPeople to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * OfferPerson without action
+   */
+  export type OfferPersonDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the OfferPerson
+     */
+    select?: OfferPersonSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the OfferPerson
+     */
+    omit?: OfferPersonOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: OfferPersonInclude<ExtArgs> | null
   }
 
 
@@ -18472,6 +21336,49 @@ export namespace Prisma {
   export type ResumeLinkScalarFieldEnum = (typeof ResumeLinkScalarFieldEnum)[keyof typeof ResumeLinkScalarFieldEnum]
 
 
+  export const OfferScalarFieldEnum: {
+    id: 'id',
+    organizationId: 'organizationId',
+    code: 'code',
+    title: 'title',
+    clientName: 'clientName',
+    intro: 'intro',
+    contactName: 'contactName',
+    contactEmail: 'contactEmail',
+    showRates: 'showRates',
+    access: 'access',
+    status: 'status',
+    expiresAt: 'expiresAt',
+    templateId: 'templateId',
+    settings: 'settings',
+    createdById: 'createdById',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type OfferScalarFieldEnum = (typeof OfferScalarFieldEnum)[keyof typeof OfferScalarFieldEnum]
+
+
+  export const OfferPersonScalarFieldEnum: {
+    id: 'id',
+    offerId: 'offerId',
+    profileDataId: 'profileDataId',
+    position: 'position',
+    role: 'role',
+    summary: 'summary',
+    availableFrom: 'availableFrom',
+    allocation: 'allocation',
+    rate: 'rate',
+    anonymous: 'anonymous',
+    alias: 'alias',
+    content: 'content',
+    contentAt: 'contentAt',
+    version: 'version'
+  };
+
+  export type OfferPersonScalarFieldEnum = (typeof OfferPersonScalarFieldEnum)[keyof typeof OfferPersonScalarFieldEnum]
+
+
   export const PageTicketScalarFieldEnum: {
     id: 'id',
     linkId: 'linkId',
@@ -18671,6 +21578,20 @@ export namespace Prisma {
 
 
   /**
+   * Reference to a field of type 'OfferStatus'
+   */
+  export type EnumOfferStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'OfferStatus'>
+    
+
+
+  /**
+   * Reference to a field of type 'OfferStatus[]'
+   */
+  export type ListEnumOfferStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'OfferStatus[]'>
+    
+
+
+  /**
    * Reference to a field of type 'JobType'
    */
   export type EnumJobTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'JobType'>
@@ -18746,6 +21667,7 @@ export namespace Prisma {
     jobs?: JobListRelationFilter
     preferences?: XOR<UserPreferencesNullableScalarRelationFilter, UserPreferencesWhereInput> | null
     resumeLinks?: ResumeLinkListRelationFilter
+    offers?: OfferListRelationFilter
   }
 
   export type UserOrderByWithRelationInput = {
@@ -18762,6 +21684,7 @@ export namespace Prisma {
     jobs?: JobOrderByRelationAggregateInput
     preferences?: UserPreferencesOrderByWithRelationInput
     resumeLinks?: ResumeLinkOrderByRelationAggregateInput
+    offers?: OfferOrderByRelationAggregateInput
   }
 
   export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -18781,6 +21704,7 @@ export namespace Prisma {
     jobs?: JobListRelationFilter
     preferences?: XOR<UserPreferencesNullableScalarRelationFilter, UserPreferencesWhereInput> | null
     resumeLinks?: ResumeLinkListRelationFilter
+    offers?: OfferListRelationFilter
   }, "id">
 
   export type UserOrderByWithAggregationInput = {
@@ -18821,6 +21745,7 @@ export namespace Prisma {
     profileData?: ProfileDataListRelationFilter
     brand?: XOR<OrganizationBrandNullableScalarRelationFilter, OrganizationBrandWhereInput> | null
     clientNames?: ClientNameListRelationFilter
+    offers?: OfferListRelationFilter
   }
 
   export type OrganizationOrderByWithRelationInput = {
@@ -18834,6 +21759,7 @@ export namespace Prisma {
     profileData?: ProfileDataOrderByRelationAggregateInput
     brand?: OrganizationBrandOrderByWithRelationInput
     clientNames?: ClientNameOrderByRelationAggregateInput
+    offers?: OfferOrderByRelationAggregateInput
   }
 
   export type OrganizationWhereUniqueInput = Prisma.AtLeast<{
@@ -18850,6 +21776,7 @@ export namespace Prisma {
     profileData?: ProfileDataListRelationFilter
     brand?: XOR<OrganizationBrandNullableScalarRelationFilter, OrganizationBrandWhereInput> | null
     clientNames?: ClientNameListRelationFilter
+    offers?: OfferListRelationFilter
   }, "id">
 
   export type OrganizationOrderByWithAggregationInput = {
@@ -19320,6 +22247,7 @@ export namespace Prisma {
     employee?: XOR<EmployeeNullableScalarRelationFilter, EmployeeWhereInput> | null
     links?: ResumeLinkListRelationFilter
     jobs?: JobListRelationFilter
+    offered?: OfferPersonListRelationFilter
   }
 
   export type ProfileDataOrderByWithRelationInput = {
@@ -19338,6 +22266,7 @@ export namespace Prisma {
     employee?: EmployeeOrderByWithRelationInput
     links?: ResumeLinkOrderByRelationAggregateInput
     jobs?: JobOrderByRelationAggregateInput
+    offered?: OfferPersonOrderByRelationAggregateInput
   }
 
   export type ProfileDataWhereUniqueInput = Prisma.AtLeast<{
@@ -19359,6 +22288,7 @@ export namespace Prisma {
     employee?: XOR<EmployeeNullableScalarRelationFilter, EmployeeWhereInput> | null
     links?: ResumeLinkListRelationFilter
     jobs?: JobListRelationFilter
+    offered?: OfferPersonListRelationFilter
   }, "id">
 
   export type ProfileDataOrderByWithAggregationInput = {
@@ -19490,6 +22420,233 @@ export namespace Prisma {
     createdById?: StringWithAggregatesFilter<"ResumeLink"> | string
     createdAt?: DateTimeWithAggregatesFilter<"ResumeLink"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"ResumeLink"> | Date | string
+  }
+
+  export type OfferWhereInput = {
+    AND?: OfferWhereInput | OfferWhereInput[]
+    OR?: OfferWhereInput[]
+    NOT?: OfferWhereInput | OfferWhereInput[]
+    id?: StringFilter<"Offer"> | string
+    organizationId?: StringFilter<"Offer"> | string
+    code?: StringFilter<"Offer"> | string
+    title?: StringFilter<"Offer"> | string
+    clientName?: StringFilter<"Offer"> | string
+    intro?: StringFilter<"Offer"> | string
+    contactName?: StringFilter<"Offer"> | string
+    contactEmail?: StringFilter<"Offer"> | string
+    showRates?: BoolFilter<"Offer"> | boolean
+    access?: EnumLinkAccessFilter<"Offer"> | $Enums.LinkAccess
+    status?: EnumOfferStatusFilter<"Offer"> | $Enums.OfferStatus
+    expiresAt?: DateTimeFilter<"Offer"> | Date | string
+    templateId?: StringFilter<"Offer"> | string
+    settings?: JsonFilter<"Offer">
+    createdById?: StringFilter<"Offer"> | string
+    createdAt?: DateTimeFilter<"Offer"> | Date | string
+    updatedAt?: DateTimeFilter<"Offer"> | Date | string
+    organization?: XOR<OrganizationScalarRelationFilter, OrganizationWhereInput>
+    createdBy?: XOR<UserScalarRelationFilter, UserWhereInput>
+    people?: OfferPersonListRelationFilter
+  }
+
+  export type OfferOrderByWithRelationInput = {
+    id?: SortOrder
+    organizationId?: SortOrder
+    code?: SortOrder
+    title?: SortOrder
+    clientName?: SortOrder
+    intro?: SortOrder
+    contactName?: SortOrder
+    contactEmail?: SortOrder
+    showRates?: SortOrder
+    access?: SortOrder
+    status?: SortOrder
+    expiresAt?: SortOrder
+    templateId?: SortOrder
+    settings?: SortOrder
+    createdById?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    organization?: OrganizationOrderByWithRelationInput
+    createdBy?: UserOrderByWithRelationInput
+    people?: OfferPersonOrderByRelationAggregateInput
+  }
+
+  export type OfferWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    code?: string
+    AND?: OfferWhereInput | OfferWhereInput[]
+    OR?: OfferWhereInput[]
+    NOT?: OfferWhereInput | OfferWhereInput[]
+    organizationId?: StringFilter<"Offer"> | string
+    title?: StringFilter<"Offer"> | string
+    clientName?: StringFilter<"Offer"> | string
+    intro?: StringFilter<"Offer"> | string
+    contactName?: StringFilter<"Offer"> | string
+    contactEmail?: StringFilter<"Offer"> | string
+    showRates?: BoolFilter<"Offer"> | boolean
+    access?: EnumLinkAccessFilter<"Offer"> | $Enums.LinkAccess
+    status?: EnumOfferStatusFilter<"Offer"> | $Enums.OfferStatus
+    expiresAt?: DateTimeFilter<"Offer"> | Date | string
+    templateId?: StringFilter<"Offer"> | string
+    settings?: JsonFilter<"Offer">
+    createdById?: StringFilter<"Offer"> | string
+    createdAt?: DateTimeFilter<"Offer"> | Date | string
+    updatedAt?: DateTimeFilter<"Offer"> | Date | string
+    organization?: XOR<OrganizationScalarRelationFilter, OrganizationWhereInput>
+    createdBy?: XOR<UserScalarRelationFilter, UserWhereInput>
+    people?: OfferPersonListRelationFilter
+  }, "id" | "code">
+
+  export type OfferOrderByWithAggregationInput = {
+    id?: SortOrder
+    organizationId?: SortOrder
+    code?: SortOrder
+    title?: SortOrder
+    clientName?: SortOrder
+    intro?: SortOrder
+    contactName?: SortOrder
+    contactEmail?: SortOrder
+    showRates?: SortOrder
+    access?: SortOrder
+    status?: SortOrder
+    expiresAt?: SortOrder
+    templateId?: SortOrder
+    settings?: SortOrder
+    createdById?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: OfferCountOrderByAggregateInput
+    _max?: OfferMaxOrderByAggregateInput
+    _min?: OfferMinOrderByAggregateInput
+  }
+
+  export type OfferScalarWhereWithAggregatesInput = {
+    AND?: OfferScalarWhereWithAggregatesInput | OfferScalarWhereWithAggregatesInput[]
+    OR?: OfferScalarWhereWithAggregatesInput[]
+    NOT?: OfferScalarWhereWithAggregatesInput | OfferScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"Offer"> | string
+    organizationId?: StringWithAggregatesFilter<"Offer"> | string
+    code?: StringWithAggregatesFilter<"Offer"> | string
+    title?: StringWithAggregatesFilter<"Offer"> | string
+    clientName?: StringWithAggregatesFilter<"Offer"> | string
+    intro?: StringWithAggregatesFilter<"Offer"> | string
+    contactName?: StringWithAggregatesFilter<"Offer"> | string
+    contactEmail?: StringWithAggregatesFilter<"Offer"> | string
+    showRates?: BoolWithAggregatesFilter<"Offer"> | boolean
+    access?: EnumLinkAccessWithAggregatesFilter<"Offer"> | $Enums.LinkAccess
+    status?: EnumOfferStatusWithAggregatesFilter<"Offer"> | $Enums.OfferStatus
+    expiresAt?: DateTimeWithAggregatesFilter<"Offer"> | Date | string
+    templateId?: StringWithAggregatesFilter<"Offer"> | string
+    settings?: JsonWithAggregatesFilter<"Offer">
+    createdById?: StringWithAggregatesFilter<"Offer"> | string
+    createdAt?: DateTimeWithAggregatesFilter<"Offer"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"Offer"> | Date | string
+  }
+
+  export type OfferPersonWhereInput = {
+    AND?: OfferPersonWhereInput | OfferPersonWhereInput[]
+    OR?: OfferPersonWhereInput[]
+    NOT?: OfferPersonWhereInput | OfferPersonWhereInput[]
+    id?: StringFilter<"OfferPerson"> | string
+    offerId?: StringFilter<"OfferPerson"> | string
+    profileDataId?: StringFilter<"OfferPerson"> | string
+    position?: IntFilter<"OfferPerson"> | number
+    role?: StringFilter<"OfferPerson"> | string
+    summary?: StringFilter<"OfferPerson"> | string
+    availableFrom?: DateTimeNullableFilter<"OfferPerson"> | Date | string | null
+    allocation?: IntNullableFilter<"OfferPerson"> | number | null
+    rate?: StringFilter<"OfferPerson"> | string
+    anonymous?: BoolFilter<"OfferPerson"> | boolean
+    alias?: StringFilter<"OfferPerson"> | string
+    content?: JsonFilter<"OfferPerson">
+    contentAt?: DateTimeFilter<"OfferPerson"> | Date | string
+    version?: IntFilter<"OfferPerson"> | number
+    offer?: XOR<OfferScalarRelationFilter, OfferWhereInput>
+    profileData?: XOR<ProfileDataScalarRelationFilter, ProfileDataWhereInput>
+  }
+
+  export type OfferPersonOrderByWithRelationInput = {
+    id?: SortOrder
+    offerId?: SortOrder
+    profileDataId?: SortOrder
+    position?: SortOrder
+    role?: SortOrder
+    summary?: SortOrder
+    availableFrom?: SortOrderInput | SortOrder
+    allocation?: SortOrderInput | SortOrder
+    rate?: SortOrder
+    anonymous?: SortOrder
+    alias?: SortOrder
+    content?: SortOrder
+    contentAt?: SortOrder
+    version?: SortOrder
+    offer?: OfferOrderByWithRelationInput
+    profileData?: ProfileDataOrderByWithRelationInput
+  }
+
+  export type OfferPersonWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    offerId_profileDataId?: OfferPersonOfferIdProfileDataIdCompoundUniqueInput
+    AND?: OfferPersonWhereInput | OfferPersonWhereInput[]
+    OR?: OfferPersonWhereInput[]
+    NOT?: OfferPersonWhereInput | OfferPersonWhereInput[]
+    offerId?: StringFilter<"OfferPerson"> | string
+    profileDataId?: StringFilter<"OfferPerson"> | string
+    position?: IntFilter<"OfferPerson"> | number
+    role?: StringFilter<"OfferPerson"> | string
+    summary?: StringFilter<"OfferPerson"> | string
+    availableFrom?: DateTimeNullableFilter<"OfferPerson"> | Date | string | null
+    allocation?: IntNullableFilter<"OfferPerson"> | number | null
+    rate?: StringFilter<"OfferPerson"> | string
+    anonymous?: BoolFilter<"OfferPerson"> | boolean
+    alias?: StringFilter<"OfferPerson"> | string
+    content?: JsonFilter<"OfferPerson">
+    contentAt?: DateTimeFilter<"OfferPerson"> | Date | string
+    version?: IntFilter<"OfferPerson"> | number
+    offer?: XOR<OfferScalarRelationFilter, OfferWhereInput>
+    profileData?: XOR<ProfileDataScalarRelationFilter, ProfileDataWhereInput>
+  }, "id" | "offerId_profileDataId">
+
+  export type OfferPersonOrderByWithAggregationInput = {
+    id?: SortOrder
+    offerId?: SortOrder
+    profileDataId?: SortOrder
+    position?: SortOrder
+    role?: SortOrder
+    summary?: SortOrder
+    availableFrom?: SortOrderInput | SortOrder
+    allocation?: SortOrderInput | SortOrder
+    rate?: SortOrder
+    anonymous?: SortOrder
+    alias?: SortOrder
+    content?: SortOrder
+    contentAt?: SortOrder
+    version?: SortOrder
+    _count?: OfferPersonCountOrderByAggregateInput
+    _avg?: OfferPersonAvgOrderByAggregateInput
+    _max?: OfferPersonMaxOrderByAggregateInput
+    _min?: OfferPersonMinOrderByAggregateInput
+    _sum?: OfferPersonSumOrderByAggregateInput
+  }
+
+  export type OfferPersonScalarWhereWithAggregatesInput = {
+    AND?: OfferPersonScalarWhereWithAggregatesInput | OfferPersonScalarWhereWithAggregatesInput[]
+    OR?: OfferPersonScalarWhereWithAggregatesInput[]
+    NOT?: OfferPersonScalarWhereWithAggregatesInput | OfferPersonScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"OfferPerson"> | string
+    offerId?: StringWithAggregatesFilter<"OfferPerson"> | string
+    profileDataId?: StringWithAggregatesFilter<"OfferPerson"> | string
+    position?: IntWithAggregatesFilter<"OfferPerson"> | number
+    role?: StringWithAggregatesFilter<"OfferPerson"> | string
+    summary?: StringWithAggregatesFilter<"OfferPerson"> | string
+    availableFrom?: DateTimeNullableWithAggregatesFilter<"OfferPerson"> | Date | string | null
+    allocation?: IntNullableWithAggregatesFilter<"OfferPerson"> | number | null
+    rate?: StringWithAggregatesFilter<"OfferPerson"> | string
+    anonymous?: BoolWithAggregatesFilter<"OfferPerson"> | boolean
+    alias?: StringWithAggregatesFilter<"OfferPerson"> | string
+    content?: JsonWithAggregatesFilter<"OfferPerson">
+    contentAt?: DateTimeWithAggregatesFilter<"OfferPerson"> | Date | string
+    version?: IntWithAggregatesFilter<"OfferPerson"> | number
   }
 
   export type PageTicketWhereInput = {
@@ -19713,6 +22870,7 @@ export namespace Prisma {
     jobs?: JobCreateNestedManyWithoutCreatedByInput
     preferences?: UserPreferencesCreateNestedOneWithoutUserInput
     resumeLinks?: ResumeLinkCreateNestedManyWithoutCreatedByInput
+    offers?: OfferCreateNestedManyWithoutCreatedByInput
   }
 
   export type UserUncheckedCreateInput = {
@@ -19728,6 +22886,7 @@ export namespace Prisma {
     jobs?: JobUncheckedCreateNestedManyWithoutCreatedByInput
     preferences?: UserPreferencesUncheckedCreateNestedOneWithoutUserInput
     resumeLinks?: ResumeLinkUncheckedCreateNestedManyWithoutCreatedByInput
+    offers?: OfferUncheckedCreateNestedManyWithoutCreatedByInput
   }
 
   export type UserUpdateInput = {
@@ -19743,6 +22902,7 @@ export namespace Prisma {
     jobs?: JobUpdateManyWithoutCreatedByNestedInput
     preferences?: UserPreferencesUpdateOneWithoutUserNestedInput
     resumeLinks?: ResumeLinkUpdateManyWithoutCreatedByNestedInput
+    offers?: OfferUpdateManyWithoutCreatedByNestedInput
   }
 
   export type UserUncheckedUpdateInput = {
@@ -19758,6 +22918,7 @@ export namespace Prisma {
     jobs?: JobUncheckedUpdateManyWithoutCreatedByNestedInput
     preferences?: UserPreferencesUncheckedUpdateOneWithoutUserNestedInput
     resumeLinks?: ResumeLinkUncheckedUpdateManyWithoutCreatedByNestedInput
+    offers?: OfferUncheckedUpdateManyWithoutCreatedByNestedInput
   }
 
   export type UserCreateManyInput = {
@@ -19797,6 +22958,7 @@ export namespace Prisma {
     profileData?: ProfileDataCreateNestedManyWithoutOrganizationInput
     brand?: OrganizationBrandCreateNestedOneWithoutOrganizationInput
     clientNames?: ClientNameCreateNestedManyWithoutOrganizationInput
+    offers?: OfferCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateInput = {
@@ -19810,6 +22972,7 @@ export namespace Prisma {
     profileData?: ProfileDataUncheckedCreateNestedManyWithoutOrganizationInput
     brand?: OrganizationBrandUncheckedCreateNestedOneWithoutOrganizationInput
     clientNames?: ClientNameUncheckedCreateNestedManyWithoutOrganizationInput
+    offers?: OfferUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUpdateInput = {
@@ -19823,6 +22986,7 @@ export namespace Prisma {
     profileData?: ProfileDataUpdateManyWithoutOrganizationNestedInput
     brand?: OrganizationBrandUpdateOneWithoutOrganizationNestedInput
     clientNames?: ClientNameUpdateManyWithoutOrganizationNestedInput
+    offers?: OfferUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateInput = {
@@ -19836,6 +23000,7 @@ export namespace Prisma {
     profileData?: ProfileDataUncheckedUpdateManyWithoutOrganizationNestedInput
     brand?: OrganizationBrandUncheckedUpdateOneWithoutOrganizationNestedInput
     clientNames?: ClientNameUncheckedUpdateManyWithoutOrganizationNestedInput
+    offers?: OfferUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationCreateManyInput = {
@@ -20289,6 +23454,7 @@ export namespace Prisma {
     employee?: EmployeeCreateNestedOneWithoutProfileDataInput
     links?: ResumeLinkCreateNestedManyWithoutProfileDataInput
     jobs?: JobCreateNestedManyWithoutProfileInput
+    offered?: OfferPersonCreateNestedManyWithoutProfileDataInput
   }
 
   export type ProfileDataUncheckedCreateInput = {
@@ -20304,6 +23470,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     links?: ResumeLinkUncheckedCreateNestedManyWithoutProfileDataInput
     jobs?: JobUncheckedCreateNestedManyWithoutProfileInput
+    offered?: OfferPersonUncheckedCreateNestedManyWithoutProfileDataInput
   }
 
   export type ProfileDataUpdateInput = {
@@ -20319,6 +23486,7 @@ export namespace Prisma {
     employee?: EmployeeUpdateOneWithoutProfileDataNestedInput
     links?: ResumeLinkUpdateManyWithoutProfileDataNestedInput
     jobs?: JobUpdateManyWithoutProfileNestedInput
+    offered?: OfferPersonUpdateManyWithoutProfileDataNestedInput
   }
 
   export type ProfileDataUncheckedUpdateInput = {
@@ -20334,6 +23502,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     links?: ResumeLinkUncheckedUpdateManyWithoutProfileDataNestedInput
     jobs?: JobUncheckedUpdateManyWithoutProfileNestedInput
+    offered?: OfferPersonUncheckedUpdateManyWithoutProfileDataNestedInput
   }
 
   export type ProfileDataCreateManyInput = {
@@ -20481,6 +23650,265 @@ export namespace Prisma {
     createdById?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type OfferCreateInput = {
+    id?: string
+    code: string
+    title: string
+    clientName?: string
+    intro?: string
+    contactName?: string
+    contactEmail?: string
+    showRates?: boolean
+    access?: $Enums.LinkAccess
+    status?: $Enums.OfferStatus
+    expiresAt: Date | string
+    templateId: string
+    settings?: JsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    organization: OrganizationCreateNestedOneWithoutOffersInput
+    createdBy: UserCreateNestedOneWithoutOffersInput
+    people?: OfferPersonCreateNestedManyWithoutOfferInput
+  }
+
+  export type OfferUncheckedCreateInput = {
+    id?: string
+    organizationId: string
+    code: string
+    title: string
+    clientName?: string
+    intro?: string
+    contactName?: string
+    contactEmail?: string
+    showRates?: boolean
+    access?: $Enums.LinkAccess
+    status?: $Enums.OfferStatus
+    expiresAt: Date | string
+    templateId: string
+    settings?: JsonNullValueInput | InputJsonValue
+    createdById: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    people?: OfferPersonUncheckedCreateNestedManyWithoutOfferInput
+  }
+
+  export type OfferUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    code?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    clientName?: StringFieldUpdateOperationsInput | string
+    intro?: StringFieldUpdateOperationsInput | string
+    contactName?: StringFieldUpdateOperationsInput | string
+    contactEmail?: StringFieldUpdateOperationsInput | string
+    showRates?: BoolFieldUpdateOperationsInput | boolean
+    access?: EnumLinkAccessFieldUpdateOperationsInput | $Enums.LinkAccess
+    status?: EnumOfferStatusFieldUpdateOperationsInput | $Enums.OfferStatus
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    templateId?: StringFieldUpdateOperationsInput | string
+    settings?: JsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    organization?: OrganizationUpdateOneRequiredWithoutOffersNestedInput
+    createdBy?: UserUpdateOneRequiredWithoutOffersNestedInput
+    people?: OfferPersonUpdateManyWithoutOfferNestedInput
+  }
+
+  export type OfferUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    organizationId?: StringFieldUpdateOperationsInput | string
+    code?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    clientName?: StringFieldUpdateOperationsInput | string
+    intro?: StringFieldUpdateOperationsInput | string
+    contactName?: StringFieldUpdateOperationsInput | string
+    contactEmail?: StringFieldUpdateOperationsInput | string
+    showRates?: BoolFieldUpdateOperationsInput | boolean
+    access?: EnumLinkAccessFieldUpdateOperationsInput | $Enums.LinkAccess
+    status?: EnumOfferStatusFieldUpdateOperationsInput | $Enums.OfferStatus
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    templateId?: StringFieldUpdateOperationsInput | string
+    settings?: JsonNullValueInput | InputJsonValue
+    createdById?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    people?: OfferPersonUncheckedUpdateManyWithoutOfferNestedInput
+  }
+
+  export type OfferCreateManyInput = {
+    id?: string
+    organizationId: string
+    code: string
+    title: string
+    clientName?: string
+    intro?: string
+    contactName?: string
+    contactEmail?: string
+    showRates?: boolean
+    access?: $Enums.LinkAccess
+    status?: $Enums.OfferStatus
+    expiresAt: Date | string
+    templateId: string
+    settings?: JsonNullValueInput | InputJsonValue
+    createdById: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type OfferUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    code?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    clientName?: StringFieldUpdateOperationsInput | string
+    intro?: StringFieldUpdateOperationsInput | string
+    contactName?: StringFieldUpdateOperationsInput | string
+    contactEmail?: StringFieldUpdateOperationsInput | string
+    showRates?: BoolFieldUpdateOperationsInput | boolean
+    access?: EnumLinkAccessFieldUpdateOperationsInput | $Enums.LinkAccess
+    status?: EnumOfferStatusFieldUpdateOperationsInput | $Enums.OfferStatus
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    templateId?: StringFieldUpdateOperationsInput | string
+    settings?: JsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type OfferUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    organizationId?: StringFieldUpdateOperationsInput | string
+    code?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    clientName?: StringFieldUpdateOperationsInput | string
+    intro?: StringFieldUpdateOperationsInput | string
+    contactName?: StringFieldUpdateOperationsInput | string
+    contactEmail?: StringFieldUpdateOperationsInput | string
+    showRates?: BoolFieldUpdateOperationsInput | boolean
+    access?: EnumLinkAccessFieldUpdateOperationsInput | $Enums.LinkAccess
+    status?: EnumOfferStatusFieldUpdateOperationsInput | $Enums.OfferStatus
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    templateId?: StringFieldUpdateOperationsInput | string
+    settings?: JsonNullValueInput | InputJsonValue
+    createdById?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type OfferPersonCreateInput = {
+    id?: string
+    position: number
+    role?: string
+    summary?: string
+    availableFrom?: Date | string | null
+    allocation?: number | null
+    rate?: string
+    anonymous?: boolean
+    alias?: string
+    content: JsonNullValueInput | InputJsonValue
+    contentAt?: Date | string
+    version?: number
+    offer: OfferCreateNestedOneWithoutPeopleInput
+    profileData: ProfileDataCreateNestedOneWithoutOfferedInput
+  }
+
+  export type OfferPersonUncheckedCreateInput = {
+    id?: string
+    offerId: string
+    profileDataId: string
+    position: number
+    role?: string
+    summary?: string
+    availableFrom?: Date | string | null
+    allocation?: number | null
+    rate?: string
+    anonymous?: boolean
+    alias?: string
+    content: JsonNullValueInput | InputJsonValue
+    contentAt?: Date | string
+    version?: number
+  }
+
+  export type OfferPersonUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
+    role?: StringFieldUpdateOperationsInput | string
+    summary?: StringFieldUpdateOperationsInput | string
+    availableFrom?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    allocation?: NullableIntFieldUpdateOperationsInput | number | null
+    rate?: StringFieldUpdateOperationsInput | string
+    anonymous?: BoolFieldUpdateOperationsInput | boolean
+    alias?: StringFieldUpdateOperationsInput | string
+    content?: JsonNullValueInput | InputJsonValue
+    contentAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    version?: IntFieldUpdateOperationsInput | number
+    offer?: OfferUpdateOneRequiredWithoutPeopleNestedInput
+    profileData?: ProfileDataUpdateOneRequiredWithoutOfferedNestedInput
+  }
+
+  export type OfferPersonUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    offerId?: StringFieldUpdateOperationsInput | string
+    profileDataId?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
+    role?: StringFieldUpdateOperationsInput | string
+    summary?: StringFieldUpdateOperationsInput | string
+    availableFrom?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    allocation?: NullableIntFieldUpdateOperationsInput | number | null
+    rate?: StringFieldUpdateOperationsInput | string
+    anonymous?: BoolFieldUpdateOperationsInput | boolean
+    alias?: StringFieldUpdateOperationsInput | string
+    content?: JsonNullValueInput | InputJsonValue
+    contentAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    version?: IntFieldUpdateOperationsInput | number
+  }
+
+  export type OfferPersonCreateManyInput = {
+    id?: string
+    offerId: string
+    profileDataId: string
+    position: number
+    role?: string
+    summary?: string
+    availableFrom?: Date | string | null
+    allocation?: number | null
+    rate?: string
+    anonymous?: boolean
+    alias?: string
+    content: JsonNullValueInput | InputJsonValue
+    contentAt?: Date | string
+    version?: number
+  }
+
+  export type OfferPersonUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
+    role?: StringFieldUpdateOperationsInput | string
+    summary?: StringFieldUpdateOperationsInput | string
+    availableFrom?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    allocation?: NullableIntFieldUpdateOperationsInput | number | null
+    rate?: StringFieldUpdateOperationsInput | string
+    anonymous?: BoolFieldUpdateOperationsInput | boolean
+    alias?: StringFieldUpdateOperationsInput | string
+    content?: JsonNullValueInput | InputJsonValue
+    contentAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    version?: IntFieldUpdateOperationsInput | number
+  }
+
+  export type OfferPersonUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    offerId?: StringFieldUpdateOperationsInput | string
+    profileDataId?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
+    role?: StringFieldUpdateOperationsInput | string
+    summary?: StringFieldUpdateOperationsInput | string
+    availableFrom?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    allocation?: NullableIntFieldUpdateOperationsInput | number | null
+    rate?: StringFieldUpdateOperationsInput | string
+    anonymous?: BoolFieldUpdateOperationsInput | boolean
+    alias?: StringFieldUpdateOperationsInput | string
+    content?: JsonNullValueInput | InputJsonValue
+    contentAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    version?: IntFieldUpdateOperationsInput | number
   }
 
   export type PageTicketCreateInput = {
@@ -20807,6 +24235,12 @@ export namespace Prisma {
     none?: ResumeLinkWhereInput
   }
 
+  export type OfferListRelationFilter = {
+    every?: OfferWhereInput
+    some?: OfferWhereInput
+    none?: OfferWhereInput
+  }
+
   export type SortOrderInput = {
     sort: SortOrder
     nulls?: NullsOrder
@@ -20821,6 +24255,10 @@ export namespace Prisma {
   }
 
   export type ResumeLinkOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type OfferOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -21401,6 +24839,16 @@ export namespace Prisma {
     not?: NestedEnumProfileVisibilityFilter<$PrismaModel> | $Enums.ProfileVisibility
   }
 
+  export type OfferPersonListRelationFilter = {
+    every?: OfferPersonWhereInput
+    some?: OfferPersonWhereInput
+    none?: OfferPersonWhereInput
+  }
+
+  export type OfferPersonOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
   export type ProfileDataCountOrderByAggregateInput = {
     id?: SortOrder
     title?: SortOrder
@@ -21540,6 +24988,152 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedEnumLinkAccessFilter<$PrismaModel>
     _max?: NestedEnumLinkAccessFilter<$PrismaModel>
+  }
+
+  export type EnumOfferStatusFilter<$PrismaModel = never> = {
+    equals?: $Enums.OfferStatus | EnumOfferStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.OfferStatus[] | ListEnumOfferStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.OfferStatus[] | ListEnumOfferStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumOfferStatusFilter<$PrismaModel> | $Enums.OfferStatus
+  }
+
+  export type OfferCountOrderByAggregateInput = {
+    id?: SortOrder
+    organizationId?: SortOrder
+    code?: SortOrder
+    title?: SortOrder
+    clientName?: SortOrder
+    intro?: SortOrder
+    contactName?: SortOrder
+    contactEmail?: SortOrder
+    showRates?: SortOrder
+    access?: SortOrder
+    status?: SortOrder
+    expiresAt?: SortOrder
+    templateId?: SortOrder
+    settings?: SortOrder
+    createdById?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type OfferMaxOrderByAggregateInput = {
+    id?: SortOrder
+    organizationId?: SortOrder
+    code?: SortOrder
+    title?: SortOrder
+    clientName?: SortOrder
+    intro?: SortOrder
+    contactName?: SortOrder
+    contactEmail?: SortOrder
+    showRates?: SortOrder
+    access?: SortOrder
+    status?: SortOrder
+    expiresAt?: SortOrder
+    templateId?: SortOrder
+    createdById?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type OfferMinOrderByAggregateInput = {
+    id?: SortOrder
+    organizationId?: SortOrder
+    code?: SortOrder
+    title?: SortOrder
+    clientName?: SortOrder
+    intro?: SortOrder
+    contactName?: SortOrder
+    contactEmail?: SortOrder
+    showRates?: SortOrder
+    access?: SortOrder
+    status?: SortOrder
+    expiresAt?: SortOrder
+    templateId?: SortOrder
+    createdById?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type EnumOfferStatusWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.OfferStatus | EnumOfferStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.OfferStatus[] | ListEnumOfferStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.OfferStatus[] | ListEnumOfferStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumOfferStatusWithAggregatesFilter<$PrismaModel> | $Enums.OfferStatus
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumOfferStatusFilter<$PrismaModel>
+    _max?: NestedEnumOfferStatusFilter<$PrismaModel>
+  }
+
+  export type OfferScalarRelationFilter = {
+    is?: OfferWhereInput
+    isNot?: OfferWhereInput
+  }
+
+  export type OfferPersonOfferIdProfileDataIdCompoundUniqueInput = {
+    offerId: string
+    profileDataId: string
+  }
+
+  export type OfferPersonCountOrderByAggregateInput = {
+    id?: SortOrder
+    offerId?: SortOrder
+    profileDataId?: SortOrder
+    position?: SortOrder
+    role?: SortOrder
+    summary?: SortOrder
+    availableFrom?: SortOrder
+    allocation?: SortOrder
+    rate?: SortOrder
+    anonymous?: SortOrder
+    alias?: SortOrder
+    content?: SortOrder
+    contentAt?: SortOrder
+    version?: SortOrder
+  }
+
+  export type OfferPersonAvgOrderByAggregateInput = {
+    position?: SortOrder
+    allocation?: SortOrder
+    version?: SortOrder
+  }
+
+  export type OfferPersonMaxOrderByAggregateInput = {
+    id?: SortOrder
+    offerId?: SortOrder
+    profileDataId?: SortOrder
+    position?: SortOrder
+    role?: SortOrder
+    summary?: SortOrder
+    availableFrom?: SortOrder
+    allocation?: SortOrder
+    rate?: SortOrder
+    anonymous?: SortOrder
+    alias?: SortOrder
+    contentAt?: SortOrder
+    version?: SortOrder
+  }
+
+  export type OfferPersonMinOrderByAggregateInput = {
+    id?: SortOrder
+    offerId?: SortOrder
+    profileDataId?: SortOrder
+    position?: SortOrder
+    role?: SortOrder
+    summary?: SortOrder
+    availableFrom?: SortOrder
+    allocation?: SortOrder
+    rate?: SortOrder
+    anonymous?: SortOrder
+    alias?: SortOrder
+    contentAt?: SortOrder
+    version?: SortOrder
+  }
+
+  export type OfferPersonSumOrderByAggregateInput = {
+    position?: SortOrder
+    allocation?: SortOrder
+    version?: SortOrder
   }
 
   export type ResumeLinkScalarRelationFilter = {
@@ -21759,6 +25353,13 @@ export namespace Prisma {
     connect?: ResumeLinkWhereUniqueInput | ResumeLinkWhereUniqueInput[]
   }
 
+  export type OfferCreateNestedManyWithoutCreatedByInput = {
+    create?: XOR<OfferCreateWithoutCreatedByInput, OfferUncheckedCreateWithoutCreatedByInput> | OfferCreateWithoutCreatedByInput[] | OfferUncheckedCreateWithoutCreatedByInput[]
+    connectOrCreate?: OfferCreateOrConnectWithoutCreatedByInput | OfferCreateOrConnectWithoutCreatedByInput[]
+    createMany?: OfferCreateManyCreatedByInputEnvelope
+    connect?: OfferWhereUniqueInput | OfferWhereUniqueInput[]
+  }
+
   export type EmployeeUncheckedCreateNestedOneWithoutUserInput = {
     create?: XOR<EmployeeCreateWithoutUserInput, EmployeeUncheckedCreateWithoutUserInput>
     connectOrCreate?: EmployeeCreateOrConnectWithoutUserInput
@@ -21796,6 +25397,13 @@ export namespace Prisma {
     connectOrCreate?: ResumeLinkCreateOrConnectWithoutCreatedByInput | ResumeLinkCreateOrConnectWithoutCreatedByInput[]
     createMany?: ResumeLinkCreateManyCreatedByInputEnvelope
     connect?: ResumeLinkWhereUniqueInput | ResumeLinkWhereUniqueInput[]
+  }
+
+  export type OfferUncheckedCreateNestedManyWithoutCreatedByInput = {
+    create?: XOR<OfferCreateWithoutCreatedByInput, OfferUncheckedCreateWithoutCreatedByInput> | OfferCreateWithoutCreatedByInput[] | OfferUncheckedCreateWithoutCreatedByInput[]
+    connectOrCreate?: OfferCreateOrConnectWithoutCreatedByInput | OfferCreateOrConnectWithoutCreatedByInput[]
+    createMany?: OfferCreateManyCreatedByInputEnvelope
+    connect?: OfferWhereUniqueInput | OfferWhereUniqueInput[]
   }
 
   export type StringFieldUpdateOperationsInput = {
@@ -21892,6 +25500,20 @@ export namespace Prisma {
     deleteMany?: ResumeLinkScalarWhereInput | ResumeLinkScalarWhereInput[]
   }
 
+  export type OfferUpdateManyWithoutCreatedByNestedInput = {
+    create?: XOR<OfferCreateWithoutCreatedByInput, OfferUncheckedCreateWithoutCreatedByInput> | OfferCreateWithoutCreatedByInput[] | OfferUncheckedCreateWithoutCreatedByInput[]
+    connectOrCreate?: OfferCreateOrConnectWithoutCreatedByInput | OfferCreateOrConnectWithoutCreatedByInput[]
+    upsert?: OfferUpsertWithWhereUniqueWithoutCreatedByInput | OfferUpsertWithWhereUniqueWithoutCreatedByInput[]
+    createMany?: OfferCreateManyCreatedByInputEnvelope
+    set?: OfferWhereUniqueInput | OfferWhereUniqueInput[]
+    disconnect?: OfferWhereUniqueInput | OfferWhereUniqueInput[]
+    delete?: OfferWhereUniqueInput | OfferWhereUniqueInput[]
+    connect?: OfferWhereUniqueInput | OfferWhereUniqueInput[]
+    update?: OfferUpdateWithWhereUniqueWithoutCreatedByInput | OfferUpdateWithWhereUniqueWithoutCreatedByInput[]
+    updateMany?: OfferUpdateManyWithWhereWithoutCreatedByInput | OfferUpdateManyWithWhereWithoutCreatedByInput[]
+    deleteMany?: OfferScalarWhereInput | OfferScalarWhereInput[]
+  }
+
   export type NullableStringFieldUpdateOperationsInput = {
     set?: string | null
   }
@@ -21968,6 +25590,20 @@ export namespace Prisma {
     deleteMany?: ResumeLinkScalarWhereInput | ResumeLinkScalarWhereInput[]
   }
 
+  export type OfferUncheckedUpdateManyWithoutCreatedByNestedInput = {
+    create?: XOR<OfferCreateWithoutCreatedByInput, OfferUncheckedCreateWithoutCreatedByInput> | OfferCreateWithoutCreatedByInput[] | OfferUncheckedCreateWithoutCreatedByInput[]
+    connectOrCreate?: OfferCreateOrConnectWithoutCreatedByInput | OfferCreateOrConnectWithoutCreatedByInput[]
+    upsert?: OfferUpsertWithWhereUniqueWithoutCreatedByInput | OfferUpsertWithWhereUniqueWithoutCreatedByInput[]
+    createMany?: OfferCreateManyCreatedByInputEnvelope
+    set?: OfferWhereUniqueInput | OfferWhereUniqueInput[]
+    disconnect?: OfferWhereUniqueInput | OfferWhereUniqueInput[]
+    delete?: OfferWhereUniqueInput | OfferWhereUniqueInput[]
+    connect?: OfferWhereUniqueInput | OfferWhereUniqueInput[]
+    update?: OfferUpdateWithWhereUniqueWithoutCreatedByInput | OfferUpdateWithWhereUniqueWithoutCreatedByInput[]
+    updateMany?: OfferUpdateManyWithWhereWithoutCreatedByInput | OfferUpdateManyWithWhereWithoutCreatedByInput[]
+    deleteMany?: OfferScalarWhereInput | OfferScalarWhereInput[]
+  }
+
   export type UserCreateNestedManyWithoutOrganizationInput = {
     create?: XOR<UserCreateWithoutOrganizationInput, UserUncheckedCreateWithoutOrganizationInput> | UserCreateWithoutOrganizationInput[] | UserUncheckedCreateWithoutOrganizationInput[]
     connectOrCreate?: UserCreateOrConnectWithoutOrganizationInput | UserCreateOrConnectWithoutOrganizationInput[]
@@ -22009,6 +25645,13 @@ export namespace Prisma {
     connect?: ClientNameWhereUniqueInput | ClientNameWhereUniqueInput[]
   }
 
+  export type OfferCreateNestedManyWithoutOrganizationInput = {
+    create?: XOR<OfferCreateWithoutOrganizationInput, OfferUncheckedCreateWithoutOrganizationInput> | OfferCreateWithoutOrganizationInput[] | OfferUncheckedCreateWithoutOrganizationInput[]
+    connectOrCreate?: OfferCreateOrConnectWithoutOrganizationInput | OfferCreateOrConnectWithoutOrganizationInput[]
+    createMany?: OfferCreateManyOrganizationInputEnvelope
+    connect?: OfferWhereUniqueInput | OfferWhereUniqueInput[]
+  }
+
   export type UserUncheckedCreateNestedManyWithoutOrganizationInput = {
     create?: XOR<UserCreateWithoutOrganizationInput, UserUncheckedCreateWithoutOrganizationInput> | UserCreateWithoutOrganizationInput[] | UserUncheckedCreateWithoutOrganizationInput[]
     connectOrCreate?: UserCreateOrConnectWithoutOrganizationInput | UserCreateOrConnectWithoutOrganizationInput[]
@@ -22048,6 +25691,13 @@ export namespace Prisma {
     connectOrCreate?: ClientNameCreateOrConnectWithoutOrganizationInput | ClientNameCreateOrConnectWithoutOrganizationInput[]
     createMany?: ClientNameCreateManyOrganizationInputEnvelope
     connect?: ClientNameWhereUniqueInput | ClientNameWhereUniqueInput[]
+  }
+
+  export type OfferUncheckedCreateNestedManyWithoutOrganizationInput = {
+    create?: XOR<OfferCreateWithoutOrganizationInput, OfferUncheckedCreateWithoutOrganizationInput> | OfferCreateWithoutOrganizationInput[] | OfferUncheckedCreateWithoutOrganizationInput[]
+    connectOrCreate?: OfferCreateOrConnectWithoutOrganizationInput | OfferCreateOrConnectWithoutOrganizationInput[]
+    createMany?: OfferCreateManyOrganizationInputEnvelope
+    connect?: OfferWhereUniqueInput | OfferWhereUniqueInput[]
   }
 
   export type UserUpdateManyWithoutOrganizationNestedInput = {
@@ -22130,6 +25780,20 @@ export namespace Prisma {
     deleteMany?: ClientNameScalarWhereInput | ClientNameScalarWhereInput[]
   }
 
+  export type OfferUpdateManyWithoutOrganizationNestedInput = {
+    create?: XOR<OfferCreateWithoutOrganizationInput, OfferUncheckedCreateWithoutOrganizationInput> | OfferCreateWithoutOrganizationInput[] | OfferUncheckedCreateWithoutOrganizationInput[]
+    connectOrCreate?: OfferCreateOrConnectWithoutOrganizationInput | OfferCreateOrConnectWithoutOrganizationInput[]
+    upsert?: OfferUpsertWithWhereUniqueWithoutOrganizationInput | OfferUpsertWithWhereUniqueWithoutOrganizationInput[]
+    createMany?: OfferCreateManyOrganizationInputEnvelope
+    set?: OfferWhereUniqueInput | OfferWhereUniqueInput[]
+    disconnect?: OfferWhereUniqueInput | OfferWhereUniqueInput[]
+    delete?: OfferWhereUniqueInput | OfferWhereUniqueInput[]
+    connect?: OfferWhereUniqueInput | OfferWhereUniqueInput[]
+    update?: OfferUpdateWithWhereUniqueWithoutOrganizationInput | OfferUpdateWithWhereUniqueWithoutOrganizationInput[]
+    updateMany?: OfferUpdateManyWithWhereWithoutOrganizationInput | OfferUpdateManyWithWhereWithoutOrganizationInput[]
+    deleteMany?: OfferScalarWhereInput | OfferScalarWhereInput[]
+  }
+
   export type UserUncheckedUpdateManyWithoutOrganizationNestedInput = {
     create?: XOR<UserCreateWithoutOrganizationInput, UserUncheckedCreateWithoutOrganizationInput> | UserCreateWithoutOrganizationInput[] | UserUncheckedCreateWithoutOrganizationInput[]
     connectOrCreate?: UserCreateOrConnectWithoutOrganizationInput | UserCreateOrConnectWithoutOrganizationInput[]
@@ -22208,6 +25872,20 @@ export namespace Prisma {
     update?: ClientNameUpdateWithWhereUniqueWithoutOrganizationInput | ClientNameUpdateWithWhereUniqueWithoutOrganizationInput[]
     updateMany?: ClientNameUpdateManyWithWhereWithoutOrganizationInput | ClientNameUpdateManyWithWhereWithoutOrganizationInput[]
     deleteMany?: ClientNameScalarWhereInput | ClientNameScalarWhereInput[]
+  }
+
+  export type OfferUncheckedUpdateManyWithoutOrganizationNestedInput = {
+    create?: XOR<OfferCreateWithoutOrganizationInput, OfferUncheckedCreateWithoutOrganizationInput> | OfferCreateWithoutOrganizationInput[] | OfferUncheckedCreateWithoutOrganizationInput[]
+    connectOrCreate?: OfferCreateOrConnectWithoutOrganizationInput | OfferCreateOrConnectWithoutOrganizationInput[]
+    upsert?: OfferUpsertWithWhereUniqueWithoutOrganizationInput | OfferUpsertWithWhereUniqueWithoutOrganizationInput[]
+    createMany?: OfferCreateManyOrganizationInputEnvelope
+    set?: OfferWhereUniqueInput | OfferWhereUniqueInput[]
+    disconnect?: OfferWhereUniqueInput | OfferWhereUniqueInput[]
+    delete?: OfferWhereUniqueInput | OfferWhereUniqueInput[]
+    connect?: OfferWhereUniqueInput | OfferWhereUniqueInput[]
+    update?: OfferUpdateWithWhereUniqueWithoutOrganizationInput | OfferUpdateWithWhereUniqueWithoutOrganizationInput[]
+    updateMany?: OfferUpdateManyWithWhereWithoutOrganizationInput | OfferUpdateManyWithWhereWithoutOrganizationInput[]
+    deleteMany?: OfferScalarWhereInput | OfferScalarWhereInput[]
   }
 
   export type OrganizationCreateNestedOneWithoutBrandInput = {
@@ -22408,6 +26086,13 @@ export namespace Prisma {
     connect?: JobWhereUniqueInput | JobWhereUniqueInput[]
   }
 
+  export type OfferPersonCreateNestedManyWithoutProfileDataInput = {
+    create?: XOR<OfferPersonCreateWithoutProfileDataInput, OfferPersonUncheckedCreateWithoutProfileDataInput> | OfferPersonCreateWithoutProfileDataInput[] | OfferPersonUncheckedCreateWithoutProfileDataInput[]
+    connectOrCreate?: OfferPersonCreateOrConnectWithoutProfileDataInput | OfferPersonCreateOrConnectWithoutProfileDataInput[]
+    createMany?: OfferPersonCreateManyProfileDataInputEnvelope
+    connect?: OfferPersonWhereUniqueInput | OfferPersonWhereUniqueInput[]
+  }
+
   export type ResumeLinkUncheckedCreateNestedManyWithoutProfileDataInput = {
     create?: XOR<ResumeLinkCreateWithoutProfileDataInput, ResumeLinkUncheckedCreateWithoutProfileDataInput> | ResumeLinkCreateWithoutProfileDataInput[] | ResumeLinkUncheckedCreateWithoutProfileDataInput[]
     connectOrCreate?: ResumeLinkCreateOrConnectWithoutProfileDataInput | ResumeLinkCreateOrConnectWithoutProfileDataInput[]
@@ -22420,6 +26105,13 @@ export namespace Prisma {
     connectOrCreate?: JobCreateOrConnectWithoutProfileInput | JobCreateOrConnectWithoutProfileInput[]
     createMany?: JobCreateManyProfileInputEnvelope
     connect?: JobWhereUniqueInput | JobWhereUniqueInput[]
+  }
+
+  export type OfferPersonUncheckedCreateNestedManyWithoutProfileDataInput = {
+    create?: XOR<OfferPersonCreateWithoutProfileDataInput, OfferPersonUncheckedCreateWithoutProfileDataInput> | OfferPersonCreateWithoutProfileDataInput[] | OfferPersonUncheckedCreateWithoutProfileDataInput[]
+    connectOrCreate?: OfferPersonCreateOrConnectWithoutProfileDataInput | OfferPersonCreateOrConnectWithoutProfileDataInput[]
+    createMany?: OfferPersonCreateManyProfileDataInputEnvelope
+    connect?: OfferPersonWhereUniqueInput | OfferPersonWhereUniqueInput[]
   }
 
   export type EnumProfileVisibilityFieldUpdateOperationsInput = {
@@ -22482,6 +26174,20 @@ export namespace Prisma {
     deleteMany?: JobScalarWhereInput | JobScalarWhereInput[]
   }
 
+  export type OfferPersonUpdateManyWithoutProfileDataNestedInput = {
+    create?: XOR<OfferPersonCreateWithoutProfileDataInput, OfferPersonUncheckedCreateWithoutProfileDataInput> | OfferPersonCreateWithoutProfileDataInput[] | OfferPersonUncheckedCreateWithoutProfileDataInput[]
+    connectOrCreate?: OfferPersonCreateOrConnectWithoutProfileDataInput | OfferPersonCreateOrConnectWithoutProfileDataInput[]
+    upsert?: OfferPersonUpsertWithWhereUniqueWithoutProfileDataInput | OfferPersonUpsertWithWhereUniqueWithoutProfileDataInput[]
+    createMany?: OfferPersonCreateManyProfileDataInputEnvelope
+    set?: OfferPersonWhereUniqueInput | OfferPersonWhereUniqueInput[]
+    disconnect?: OfferPersonWhereUniqueInput | OfferPersonWhereUniqueInput[]
+    delete?: OfferPersonWhereUniqueInput | OfferPersonWhereUniqueInput[]
+    connect?: OfferPersonWhereUniqueInput | OfferPersonWhereUniqueInput[]
+    update?: OfferPersonUpdateWithWhereUniqueWithoutProfileDataInput | OfferPersonUpdateWithWhereUniqueWithoutProfileDataInput[]
+    updateMany?: OfferPersonUpdateManyWithWhereWithoutProfileDataInput | OfferPersonUpdateManyWithWhereWithoutProfileDataInput[]
+    deleteMany?: OfferPersonScalarWhereInput | OfferPersonScalarWhereInput[]
+  }
+
   export type ResumeLinkUncheckedUpdateManyWithoutProfileDataNestedInput = {
     create?: XOR<ResumeLinkCreateWithoutProfileDataInput, ResumeLinkUncheckedCreateWithoutProfileDataInput> | ResumeLinkCreateWithoutProfileDataInput[] | ResumeLinkUncheckedCreateWithoutProfileDataInput[]
     connectOrCreate?: ResumeLinkCreateOrConnectWithoutProfileDataInput | ResumeLinkCreateOrConnectWithoutProfileDataInput[]
@@ -22508,6 +26214,20 @@ export namespace Prisma {
     update?: JobUpdateWithWhereUniqueWithoutProfileInput | JobUpdateWithWhereUniqueWithoutProfileInput[]
     updateMany?: JobUpdateManyWithWhereWithoutProfileInput | JobUpdateManyWithWhereWithoutProfileInput[]
     deleteMany?: JobScalarWhereInput | JobScalarWhereInput[]
+  }
+
+  export type OfferPersonUncheckedUpdateManyWithoutProfileDataNestedInput = {
+    create?: XOR<OfferPersonCreateWithoutProfileDataInput, OfferPersonUncheckedCreateWithoutProfileDataInput> | OfferPersonCreateWithoutProfileDataInput[] | OfferPersonUncheckedCreateWithoutProfileDataInput[]
+    connectOrCreate?: OfferPersonCreateOrConnectWithoutProfileDataInput | OfferPersonCreateOrConnectWithoutProfileDataInput[]
+    upsert?: OfferPersonUpsertWithWhereUniqueWithoutProfileDataInput | OfferPersonUpsertWithWhereUniqueWithoutProfileDataInput[]
+    createMany?: OfferPersonCreateManyProfileDataInputEnvelope
+    set?: OfferPersonWhereUniqueInput | OfferPersonWhereUniqueInput[]
+    disconnect?: OfferPersonWhereUniqueInput | OfferPersonWhereUniqueInput[]
+    delete?: OfferPersonWhereUniqueInput | OfferPersonWhereUniqueInput[]
+    connect?: OfferPersonWhereUniqueInput | OfferPersonWhereUniqueInput[]
+    update?: OfferPersonUpdateWithWhereUniqueWithoutProfileDataInput | OfferPersonUpdateWithWhereUniqueWithoutProfileDataInput[]
+    updateMany?: OfferPersonUpdateManyWithWhereWithoutProfileDataInput | OfferPersonUpdateManyWithWhereWithoutProfileDataInput[]
+    deleteMany?: OfferPersonScalarWhereInput | OfferPersonScalarWhereInput[]
   }
 
   export type ResumeLinkCreatehiddenInput = {
@@ -22637,6 +26357,108 @@ export namespace Prisma {
     update?: JobUpdateWithWhereUniqueWithoutLinkInput | JobUpdateWithWhereUniqueWithoutLinkInput[]
     updateMany?: JobUpdateManyWithWhereWithoutLinkInput | JobUpdateManyWithWhereWithoutLinkInput[]
     deleteMany?: JobScalarWhereInput | JobScalarWhereInput[]
+  }
+
+  export type OrganizationCreateNestedOneWithoutOffersInput = {
+    create?: XOR<OrganizationCreateWithoutOffersInput, OrganizationUncheckedCreateWithoutOffersInput>
+    connectOrCreate?: OrganizationCreateOrConnectWithoutOffersInput
+    connect?: OrganizationWhereUniqueInput
+  }
+
+  export type UserCreateNestedOneWithoutOffersInput = {
+    create?: XOR<UserCreateWithoutOffersInput, UserUncheckedCreateWithoutOffersInput>
+    connectOrCreate?: UserCreateOrConnectWithoutOffersInput
+    connect?: UserWhereUniqueInput
+  }
+
+  export type OfferPersonCreateNestedManyWithoutOfferInput = {
+    create?: XOR<OfferPersonCreateWithoutOfferInput, OfferPersonUncheckedCreateWithoutOfferInput> | OfferPersonCreateWithoutOfferInput[] | OfferPersonUncheckedCreateWithoutOfferInput[]
+    connectOrCreate?: OfferPersonCreateOrConnectWithoutOfferInput | OfferPersonCreateOrConnectWithoutOfferInput[]
+    createMany?: OfferPersonCreateManyOfferInputEnvelope
+    connect?: OfferPersonWhereUniqueInput | OfferPersonWhereUniqueInput[]
+  }
+
+  export type OfferPersonUncheckedCreateNestedManyWithoutOfferInput = {
+    create?: XOR<OfferPersonCreateWithoutOfferInput, OfferPersonUncheckedCreateWithoutOfferInput> | OfferPersonCreateWithoutOfferInput[] | OfferPersonUncheckedCreateWithoutOfferInput[]
+    connectOrCreate?: OfferPersonCreateOrConnectWithoutOfferInput | OfferPersonCreateOrConnectWithoutOfferInput[]
+    createMany?: OfferPersonCreateManyOfferInputEnvelope
+    connect?: OfferPersonWhereUniqueInput | OfferPersonWhereUniqueInput[]
+  }
+
+  export type EnumOfferStatusFieldUpdateOperationsInput = {
+    set?: $Enums.OfferStatus
+  }
+
+  export type OrganizationUpdateOneRequiredWithoutOffersNestedInput = {
+    create?: XOR<OrganizationCreateWithoutOffersInput, OrganizationUncheckedCreateWithoutOffersInput>
+    connectOrCreate?: OrganizationCreateOrConnectWithoutOffersInput
+    upsert?: OrganizationUpsertWithoutOffersInput
+    connect?: OrganizationWhereUniqueInput
+    update?: XOR<XOR<OrganizationUpdateToOneWithWhereWithoutOffersInput, OrganizationUpdateWithoutOffersInput>, OrganizationUncheckedUpdateWithoutOffersInput>
+  }
+
+  export type UserUpdateOneRequiredWithoutOffersNestedInput = {
+    create?: XOR<UserCreateWithoutOffersInput, UserUncheckedCreateWithoutOffersInput>
+    connectOrCreate?: UserCreateOrConnectWithoutOffersInput
+    upsert?: UserUpsertWithoutOffersInput
+    connect?: UserWhereUniqueInput
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutOffersInput, UserUpdateWithoutOffersInput>, UserUncheckedUpdateWithoutOffersInput>
+  }
+
+  export type OfferPersonUpdateManyWithoutOfferNestedInput = {
+    create?: XOR<OfferPersonCreateWithoutOfferInput, OfferPersonUncheckedCreateWithoutOfferInput> | OfferPersonCreateWithoutOfferInput[] | OfferPersonUncheckedCreateWithoutOfferInput[]
+    connectOrCreate?: OfferPersonCreateOrConnectWithoutOfferInput | OfferPersonCreateOrConnectWithoutOfferInput[]
+    upsert?: OfferPersonUpsertWithWhereUniqueWithoutOfferInput | OfferPersonUpsertWithWhereUniqueWithoutOfferInput[]
+    createMany?: OfferPersonCreateManyOfferInputEnvelope
+    set?: OfferPersonWhereUniqueInput | OfferPersonWhereUniqueInput[]
+    disconnect?: OfferPersonWhereUniqueInput | OfferPersonWhereUniqueInput[]
+    delete?: OfferPersonWhereUniqueInput | OfferPersonWhereUniqueInput[]
+    connect?: OfferPersonWhereUniqueInput | OfferPersonWhereUniqueInput[]
+    update?: OfferPersonUpdateWithWhereUniqueWithoutOfferInput | OfferPersonUpdateWithWhereUniqueWithoutOfferInput[]
+    updateMany?: OfferPersonUpdateManyWithWhereWithoutOfferInput | OfferPersonUpdateManyWithWhereWithoutOfferInput[]
+    deleteMany?: OfferPersonScalarWhereInput | OfferPersonScalarWhereInput[]
+  }
+
+  export type OfferPersonUncheckedUpdateManyWithoutOfferNestedInput = {
+    create?: XOR<OfferPersonCreateWithoutOfferInput, OfferPersonUncheckedCreateWithoutOfferInput> | OfferPersonCreateWithoutOfferInput[] | OfferPersonUncheckedCreateWithoutOfferInput[]
+    connectOrCreate?: OfferPersonCreateOrConnectWithoutOfferInput | OfferPersonCreateOrConnectWithoutOfferInput[]
+    upsert?: OfferPersonUpsertWithWhereUniqueWithoutOfferInput | OfferPersonUpsertWithWhereUniqueWithoutOfferInput[]
+    createMany?: OfferPersonCreateManyOfferInputEnvelope
+    set?: OfferPersonWhereUniqueInput | OfferPersonWhereUniqueInput[]
+    disconnect?: OfferPersonWhereUniqueInput | OfferPersonWhereUniqueInput[]
+    delete?: OfferPersonWhereUniqueInput | OfferPersonWhereUniqueInput[]
+    connect?: OfferPersonWhereUniqueInput | OfferPersonWhereUniqueInput[]
+    update?: OfferPersonUpdateWithWhereUniqueWithoutOfferInput | OfferPersonUpdateWithWhereUniqueWithoutOfferInput[]
+    updateMany?: OfferPersonUpdateManyWithWhereWithoutOfferInput | OfferPersonUpdateManyWithWhereWithoutOfferInput[]
+    deleteMany?: OfferPersonScalarWhereInput | OfferPersonScalarWhereInput[]
+  }
+
+  export type OfferCreateNestedOneWithoutPeopleInput = {
+    create?: XOR<OfferCreateWithoutPeopleInput, OfferUncheckedCreateWithoutPeopleInput>
+    connectOrCreate?: OfferCreateOrConnectWithoutPeopleInput
+    connect?: OfferWhereUniqueInput
+  }
+
+  export type ProfileDataCreateNestedOneWithoutOfferedInput = {
+    create?: XOR<ProfileDataCreateWithoutOfferedInput, ProfileDataUncheckedCreateWithoutOfferedInput>
+    connectOrCreate?: ProfileDataCreateOrConnectWithoutOfferedInput
+    connect?: ProfileDataWhereUniqueInput
+  }
+
+  export type OfferUpdateOneRequiredWithoutPeopleNestedInput = {
+    create?: XOR<OfferCreateWithoutPeopleInput, OfferUncheckedCreateWithoutPeopleInput>
+    connectOrCreate?: OfferCreateOrConnectWithoutPeopleInput
+    upsert?: OfferUpsertWithoutPeopleInput
+    connect?: OfferWhereUniqueInput
+    update?: XOR<XOR<OfferUpdateToOneWithWhereWithoutPeopleInput, OfferUpdateWithoutPeopleInput>, OfferUncheckedUpdateWithoutPeopleInput>
+  }
+
+  export type ProfileDataUpdateOneRequiredWithoutOfferedNestedInput = {
+    create?: XOR<ProfileDataCreateWithoutOfferedInput, ProfileDataUncheckedCreateWithoutOfferedInput>
+    connectOrCreate?: ProfileDataCreateOrConnectWithoutOfferedInput
+    upsert?: ProfileDataUpsertWithoutOfferedInput
+    connect?: ProfileDataWhereUniqueInput
+    update?: XOR<XOR<ProfileDataUpdateToOneWithWhereWithoutOfferedInput, ProfileDataUpdateWithoutOfferedInput>, ProfileDataUncheckedUpdateWithoutOfferedInput>
   }
 
   export type ResumeLinkCreateNestedOneWithoutTicketsInput = {
@@ -23022,6 +26844,23 @@ export namespace Prisma {
     _max?: NestedEnumLinkAccessFilter<$PrismaModel>
   }
 
+  export type NestedEnumOfferStatusFilter<$PrismaModel = never> = {
+    equals?: $Enums.OfferStatus | EnumOfferStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.OfferStatus[] | ListEnumOfferStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.OfferStatus[] | ListEnumOfferStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumOfferStatusFilter<$PrismaModel> | $Enums.OfferStatus
+  }
+
+  export type NestedEnumOfferStatusWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.OfferStatus | EnumOfferStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.OfferStatus[] | ListEnumOfferStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.OfferStatus[] | ListEnumOfferStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumOfferStatusWithAggregatesFilter<$PrismaModel> | $Enums.OfferStatus
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumOfferStatusFilter<$PrismaModel>
+    _max?: NestedEnumOfferStatusFilter<$PrismaModel>
+  }
+
   export type NestedEnumJobTypeFilter<$PrismaModel = never> = {
     equals?: $Enums.JobType | EnumJobTypeFieldRefInput<$PrismaModel>
     in?: $Enums.JobType[] | ListEnumJobTypeFieldRefInput<$PrismaModel>
@@ -23083,6 +26922,7 @@ export namespace Prisma {
     profileData?: ProfileDataCreateNestedManyWithoutOrganizationInput
     brand?: OrganizationBrandCreateNestedOneWithoutOrganizationInput
     clientNames?: ClientNameCreateNestedManyWithoutOrganizationInput
+    offers?: OfferCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutUsersInput = {
@@ -23095,6 +26935,7 @@ export namespace Prisma {
     profileData?: ProfileDataUncheckedCreateNestedManyWithoutOrganizationInput
     brand?: OrganizationBrandUncheckedCreateNestedOneWithoutOrganizationInput
     clientNames?: ClientNameUncheckedCreateNestedManyWithoutOrganizationInput
+    offers?: OfferUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutUsersInput = {
@@ -23152,6 +26993,7 @@ export namespace Prisma {
     employee?: EmployeeCreateNestedOneWithoutProfileDataInput
     links?: ResumeLinkCreateNestedManyWithoutProfileDataInput
     jobs?: JobCreateNestedManyWithoutProfileInput
+    offered?: OfferPersonCreateNestedManyWithoutProfileDataInput
   }
 
   export type ProfileDataUncheckedCreateWithoutCreatedByInput = {
@@ -23166,6 +27008,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     links?: ResumeLinkUncheckedCreateNestedManyWithoutProfileDataInput
     jobs?: JobUncheckedCreateNestedManyWithoutProfileInput
+    offered?: OfferPersonUncheckedCreateNestedManyWithoutProfileDataInput
   }
 
   export type ProfileDataCreateOrConnectWithoutCreatedByInput = {
@@ -23297,6 +27140,56 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type OfferCreateWithoutCreatedByInput = {
+    id?: string
+    code: string
+    title: string
+    clientName?: string
+    intro?: string
+    contactName?: string
+    contactEmail?: string
+    showRates?: boolean
+    access?: $Enums.LinkAccess
+    status?: $Enums.OfferStatus
+    expiresAt: Date | string
+    templateId: string
+    settings?: JsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    organization: OrganizationCreateNestedOneWithoutOffersInput
+    people?: OfferPersonCreateNestedManyWithoutOfferInput
+  }
+
+  export type OfferUncheckedCreateWithoutCreatedByInput = {
+    id?: string
+    organizationId: string
+    code: string
+    title: string
+    clientName?: string
+    intro?: string
+    contactName?: string
+    contactEmail?: string
+    showRates?: boolean
+    access?: $Enums.LinkAccess
+    status?: $Enums.OfferStatus
+    expiresAt: Date | string
+    templateId: string
+    settings?: JsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    people?: OfferPersonUncheckedCreateNestedManyWithoutOfferInput
+  }
+
+  export type OfferCreateOrConnectWithoutCreatedByInput = {
+    where: OfferWhereUniqueInput
+    create: XOR<OfferCreateWithoutCreatedByInput, OfferUncheckedCreateWithoutCreatedByInput>
+  }
+
+  export type OfferCreateManyCreatedByInputEnvelope = {
+    data: OfferCreateManyCreatedByInput | OfferCreateManyCreatedByInput[]
+    skipDuplicates?: boolean
+  }
+
   export type OrganizationUpsertWithoutUsersInput = {
     update: XOR<OrganizationUpdateWithoutUsersInput, OrganizationUncheckedUpdateWithoutUsersInput>
     create: XOR<OrganizationCreateWithoutUsersInput, OrganizationUncheckedCreateWithoutUsersInput>
@@ -23318,6 +27211,7 @@ export namespace Prisma {
     profileData?: ProfileDataUpdateManyWithoutOrganizationNestedInput
     brand?: OrganizationBrandUpdateOneWithoutOrganizationNestedInput
     clientNames?: ClientNameUpdateManyWithoutOrganizationNestedInput
+    offers?: OfferUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutUsersInput = {
@@ -23330,6 +27224,7 @@ export namespace Prisma {
     profileData?: ProfileDataUncheckedUpdateManyWithoutOrganizationNestedInput
     brand?: OrganizationBrandUncheckedUpdateOneWithoutOrganizationNestedInput
     clientNames?: ClientNameUncheckedUpdateManyWithoutOrganizationNestedInput
+    offers?: OfferUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type EmployeeUpsertWithoutUserInput = {
@@ -23518,6 +27413,45 @@ export namespace Prisma {
     updatedAt?: DateTimeFilter<"ResumeLink"> | Date | string
   }
 
+  export type OfferUpsertWithWhereUniqueWithoutCreatedByInput = {
+    where: OfferWhereUniqueInput
+    update: XOR<OfferUpdateWithoutCreatedByInput, OfferUncheckedUpdateWithoutCreatedByInput>
+    create: XOR<OfferCreateWithoutCreatedByInput, OfferUncheckedCreateWithoutCreatedByInput>
+  }
+
+  export type OfferUpdateWithWhereUniqueWithoutCreatedByInput = {
+    where: OfferWhereUniqueInput
+    data: XOR<OfferUpdateWithoutCreatedByInput, OfferUncheckedUpdateWithoutCreatedByInput>
+  }
+
+  export type OfferUpdateManyWithWhereWithoutCreatedByInput = {
+    where: OfferScalarWhereInput
+    data: XOR<OfferUpdateManyMutationInput, OfferUncheckedUpdateManyWithoutCreatedByInput>
+  }
+
+  export type OfferScalarWhereInput = {
+    AND?: OfferScalarWhereInput | OfferScalarWhereInput[]
+    OR?: OfferScalarWhereInput[]
+    NOT?: OfferScalarWhereInput | OfferScalarWhereInput[]
+    id?: StringFilter<"Offer"> | string
+    organizationId?: StringFilter<"Offer"> | string
+    code?: StringFilter<"Offer"> | string
+    title?: StringFilter<"Offer"> | string
+    clientName?: StringFilter<"Offer"> | string
+    intro?: StringFilter<"Offer"> | string
+    contactName?: StringFilter<"Offer"> | string
+    contactEmail?: StringFilter<"Offer"> | string
+    showRates?: BoolFilter<"Offer"> | boolean
+    access?: EnumLinkAccessFilter<"Offer"> | $Enums.LinkAccess
+    status?: EnumOfferStatusFilter<"Offer"> | $Enums.OfferStatus
+    expiresAt?: DateTimeFilter<"Offer"> | Date | string
+    templateId?: StringFilter<"Offer"> | string
+    settings?: JsonFilter<"Offer">
+    createdById?: StringFilter<"Offer"> | string
+    createdAt?: DateTimeFilter<"Offer"> | Date | string
+    updatedAt?: DateTimeFilter<"Offer"> | Date | string
+  }
+
   export type UserCreateWithoutOrganizationInput = {
     id: string
     createdAt?: Date | string
@@ -23530,6 +27464,7 @@ export namespace Prisma {
     jobs?: JobCreateNestedManyWithoutCreatedByInput
     preferences?: UserPreferencesCreateNestedOneWithoutUserInput
     resumeLinks?: ResumeLinkCreateNestedManyWithoutCreatedByInput
+    offers?: OfferCreateNestedManyWithoutCreatedByInput
   }
 
   export type UserUncheckedCreateWithoutOrganizationInput = {
@@ -23544,6 +27479,7 @@ export namespace Prisma {
     jobs?: JobUncheckedCreateNestedManyWithoutCreatedByInput
     preferences?: UserPreferencesUncheckedCreateNestedOneWithoutUserInput
     resumeLinks?: ResumeLinkUncheckedCreateNestedManyWithoutCreatedByInput
+    offers?: OfferUncheckedCreateNestedManyWithoutCreatedByInput
   }
 
   export type UserCreateOrConnectWithoutOrganizationInput = {
@@ -23616,6 +27552,7 @@ export namespace Prisma {
     employee?: EmployeeCreateNestedOneWithoutProfileDataInput
     links?: ResumeLinkCreateNestedManyWithoutProfileDataInput
     jobs?: JobCreateNestedManyWithoutProfileInput
+    offered?: OfferPersonCreateNestedManyWithoutProfileDataInput
   }
 
   export type ProfileDataUncheckedCreateWithoutOrganizationInput = {
@@ -23630,6 +27567,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     links?: ResumeLinkUncheckedCreateNestedManyWithoutProfileDataInput
     jobs?: JobUncheckedCreateNestedManyWithoutProfileInput
+    offered?: OfferPersonUncheckedCreateNestedManyWithoutProfileDataInput
   }
 
   export type ProfileDataCreateOrConnectWithoutOrganizationInput = {
@@ -23680,6 +27618,56 @@ export namespace Prisma {
 
   export type ClientNameCreateManyOrganizationInputEnvelope = {
     data: ClientNameCreateManyOrganizationInput | ClientNameCreateManyOrganizationInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type OfferCreateWithoutOrganizationInput = {
+    id?: string
+    code: string
+    title: string
+    clientName?: string
+    intro?: string
+    contactName?: string
+    contactEmail?: string
+    showRates?: boolean
+    access?: $Enums.LinkAccess
+    status?: $Enums.OfferStatus
+    expiresAt: Date | string
+    templateId: string
+    settings?: JsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    createdBy: UserCreateNestedOneWithoutOffersInput
+    people?: OfferPersonCreateNestedManyWithoutOfferInput
+  }
+
+  export type OfferUncheckedCreateWithoutOrganizationInput = {
+    id?: string
+    code: string
+    title: string
+    clientName?: string
+    intro?: string
+    contactName?: string
+    contactEmail?: string
+    showRates?: boolean
+    access?: $Enums.LinkAccess
+    status?: $Enums.OfferStatus
+    expiresAt: Date | string
+    templateId: string
+    settings?: JsonNullValueInput | InputJsonValue
+    createdById: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    people?: OfferPersonUncheckedCreateNestedManyWithoutOfferInput
+  }
+
+  export type OfferCreateOrConnectWithoutOrganizationInput = {
+    where: OfferWhereUniqueInput
+    create: XOR<OfferCreateWithoutOrganizationInput, OfferUncheckedCreateWithoutOrganizationInput>
+  }
+
+  export type OfferCreateManyOrganizationInputEnvelope = {
+    data: OfferCreateManyOrganizationInput | OfferCreateManyOrganizationInput[]
     skipDuplicates?: boolean
   }
 
@@ -23831,6 +27819,22 @@ export namespace Prisma {
     shownAs?: StringFilter<"ClientName"> | string
   }
 
+  export type OfferUpsertWithWhereUniqueWithoutOrganizationInput = {
+    where: OfferWhereUniqueInput
+    update: XOR<OfferUpdateWithoutOrganizationInput, OfferUncheckedUpdateWithoutOrganizationInput>
+    create: XOR<OfferCreateWithoutOrganizationInput, OfferUncheckedCreateWithoutOrganizationInput>
+  }
+
+  export type OfferUpdateWithWhereUniqueWithoutOrganizationInput = {
+    where: OfferWhereUniqueInput
+    data: XOR<OfferUpdateWithoutOrganizationInput, OfferUncheckedUpdateWithoutOrganizationInput>
+  }
+
+  export type OfferUpdateManyWithWhereWithoutOrganizationInput = {
+    where: OfferScalarWhereInput
+    data: XOR<OfferUpdateManyMutationInput, OfferUncheckedUpdateManyWithoutOrganizationInput>
+  }
+
   export type OrganizationCreateWithoutBrandInput = {
     id?: string
     name: string
@@ -23841,6 +27845,7 @@ export namespace Prisma {
     employees?: EmployeeCreateNestedManyWithoutOrganizationInput
     profileData?: ProfileDataCreateNestedManyWithoutOrganizationInput
     clientNames?: ClientNameCreateNestedManyWithoutOrganizationInput
+    offers?: OfferCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutBrandInput = {
@@ -23853,6 +27858,7 @@ export namespace Prisma {
     employees?: EmployeeUncheckedCreateNestedManyWithoutOrganizationInput
     profileData?: ProfileDataUncheckedCreateNestedManyWithoutOrganizationInput
     clientNames?: ClientNameUncheckedCreateNestedManyWithoutOrganizationInput
+    offers?: OfferUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutBrandInput = {
@@ -23881,6 +27887,7 @@ export namespace Prisma {
     employees?: EmployeeUpdateManyWithoutOrganizationNestedInput
     profileData?: ProfileDataUpdateManyWithoutOrganizationNestedInput
     clientNames?: ClientNameUpdateManyWithoutOrganizationNestedInput
+    offers?: OfferUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutBrandInput = {
@@ -23893,6 +27900,7 @@ export namespace Prisma {
     employees?: EmployeeUncheckedUpdateManyWithoutOrganizationNestedInput
     profileData?: ProfileDataUncheckedUpdateManyWithoutOrganizationNestedInput
     clientNames?: ClientNameUncheckedUpdateManyWithoutOrganizationNestedInput
+    offers?: OfferUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationCreateWithoutClientNamesInput = {
@@ -23905,6 +27913,7 @@ export namespace Prisma {
     employees?: EmployeeCreateNestedManyWithoutOrganizationInput
     profileData?: ProfileDataCreateNestedManyWithoutOrganizationInput
     brand?: OrganizationBrandCreateNestedOneWithoutOrganizationInput
+    offers?: OfferCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutClientNamesInput = {
@@ -23917,6 +27926,7 @@ export namespace Prisma {
     employees?: EmployeeUncheckedCreateNestedManyWithoutOrganizationInput
     profileData?: ProfileDataUncheckedCreateNestedManyWithoutOrganizationInput
     brand?: OrganizationBrandUncheckedCreateNestedOneWithoutOrganizationInput
+    offers?: OfferUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutClientNamesInput = {
@@ -23945,6 +27955,7 @@ export namespace Prisma {
     employees?: EmployeeUpdateManyWithoutOrganizationNestedInput
     profileData?: ProfileDataUpdateManyWithoutOrganizationNestedInput
     brand?: OrganizationBrandUpdateOneWithoutOrganizationNestedInput
+    offers?: OfferUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutClientNamesInput = {
@@ -23957,6 +27968,7 @@ export namespace Prisma {
     employees?: EmployeeUncheckedUpdateManyWithoutOrganizationNestedInput
     profileData?: ProfileDataUncheckedUpdateManyWithoutOrganizationNestedInput
     brand?: OrganizationBrandUncheckedUpdateOneWithoutOrganizationNestedInput
+    offers?: OfferUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationCreateWithoutEmployeesInput = {
@@ -23969,6 +27981,7 @@ export namespace Prisma {
     profileData?: ProfileDataCreateNestedManyWithoutOrganizationInput
     brand?: OrganizationBrandCreateNestedOneWithoutOrganizationInput
     clientNames?: ClientNameCreateNestedManyWithoutOrganizationInput
+    offers?: OfferCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutEmployeesInput = {
@@ -23981,6 +27994,7 @@ export namespace Prisma {
     profileData?: ProfileDataUncheckedCreateNestedManyWithoutOrganizationInput
     brand?: OrganizationBrandUncheckedCreateNestedOneWithoutOrganizationInput
     clientNames?: ClientNameUncheckedCreateNestedManyWithoutOrganizationInput
+    offers?: OfferUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutEmployeesInput = {
@@ -24000,6 +28014,7 @@ export namespace Prisma {
     jobs?: JobCreateNestedManyWithoutCreatedByInput
     preferences?: UserPreferencesCreateNestedOneWithoutUserInput
     resumeLinks?: ResumeLinkCreateNestedManyWithoutCreatedByInput
+    offers?: OfferCreateNestedManyWithoutCreatedByInput
   }
 
   export type UserUncheckedCreateWithoutEmployeeInput = {
@@ -24014,6 +28029,7 @@ export namespace Prisma {
     jobs?: JobUncheckedCreateNestedManyWithoutCreatedByInput
     preferences?: UserPreferencesUncheckedCreateNestedOneWithoutUserInput
     resumeLinks?: ResumeLinkUncheckedCreateNestedManyWithoutCreatedByInput
+    offers?: OfferUncheckedCreateNestedManyWithoutCreatedByInput
   }
 
   export type UserCreateOrConnectWithoutEmployeeInput = {
@@ -24033,6 +28049,7 @@ export namespace Prisma {
     organization?: OrganizationCreateNestedOneWithoutProfileDataInput
     links?: ResumeLinkCreateNestedManyWithoutProfileDataInput
     jobs?: JobCreateNestedManyWithoutProfileInput
+    offered?: OfferPersonCreateNestedManyWithoutProfileDataInput
   }
 
   export type ProfileDataUncheckedCreateWithoutEmployeeInput = {
@@ -24047,6 +28064,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     links?: ResumeLinkUncheckedCreateNestedManyWithoutProfileDataInput
     jobs?: JobUncheckedCreateNestedManyWithoutProfileInput
+    offered?: OfferPersonUncheckedCreateNestedManyWithoutProfileDataInput
   }
 
   export type ProfileDataCreateOrConnectWithoutEmployeeInput = {
@@ -24080,6 +28098,7 @@ export namespace Prisma {
     profileData?: ProfileDataUpdateManyWithoutOrganizationNestedInput
     brand?: OrganizationBrandUpdateOneWithoutOrganizationNestedInput
     clientNames?: ClientNameUpdateManyWithoutOrganizationNestedInput
+    offers?: OfferUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutEmployeesInput = {
@@ -24092,6 +28111,7 @@ export namespace Prisma {
     profileData?: ProfileDataUncheckedUpdateManyWithoutOrganizationNestedInput
     brand?: OrganizationBrandUncheckedUpdateOneWithoutOrganizationNestedInput
     clientNames?: ClientNameUncheckedUpdateManyWithoutOrganizationNestedInput
+    offers?: OfferUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type UserUpsertWithoutEmployeeInput = {
@@ -24117,6 +28137,7 @@ export namespace Prisma {
     jobs?: JobUpdateManyWithoutCreatedByNestedInput
     preferences?: UserPreferencesUpdateOneWithoutUserNestedInput
     resumeLinks?: ResumeLinkUpdateManyWithoutCreatedByNestedInput
+    offers?: OfferUpdateManyWithoutCreatedByNestedInput
   }
 
   export type UserUncheckedUpdateWithoutEmployeeInput = {
@@ -24131,6 +28152,7 @@ export namespace Prisma {
     jobs?: JobUncheckedUpdateManyWithoutCreatedByNestedInput
     preferences?: UserPreferencesUncheckedUpdateOneWithoutUserNestedInput
     resumeLinks?: ResumeLinkUncheckedUpdateManyWithoutCreatedByNestedInput
+    offers?: OfferUncheckedUpdateManyWithoutCreatedByNestedInput
   }
 
   export type ProfileDataUpsertWithWhereUniqueWithoutEmployeeInput = {
@@ -24161,6 +28183,7 @@ export namespace Prisma {
     jobs?: JobCreateNestedManyWithoutCreatedByInput
     preferences?: UserPreferencesCreateNestedOneWithoutUserInput
     resumeLinks?: ResumeLinkCreateNestedManyWithoutCreatedByInput
+    offers?: OfferCreateNestedManyWithoutCreatedByInput
   }
 
   export type UserUncheckedCreateWithoutManagerInput = {
@@ -24175,6 +28198,7 @@ export namespace Prisma {
     jobs?: JobUncheckedCreateNestedManyWithoutCreatedByInput
     preferences?: UserPreferencesUncheckedCreateNestedOneWithoutUserInput
     resumeLinks?: ResumeLinkUncheckedCreateNestedManyWithoutCreatedByInput
+    offers?: OfferUncheckedCreateNestedManyWithoutCreatedByInput
   }
 
   export type UserCreateOrConnectWithoutManagerInput = {
@@ -24192,6 +28216,7 @@ export namespace Prisma {
     profileData?: ProfileDataCreateNestedManyWithoutOrganizationInput
     brand?: OrganizationBrandCreateNestedOneWithoutOrganizationInput
     clientNames?: ClientNameCreateNestedManyWithoutOrganizationInput
+    offers?: OfferCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutManagersInput = {
@@ -24204,6 +28229,7 @@ export namespace Prisma {
     profileData?: ProfileDataUncheckedCreateNestedManyWithoutOrganizationInput
     brand?: OrganizationBrandUncheckedCreateNestedOneWithoutOrganizationInput
     clientNames?: ClientNameUncheckedCreateNestedManyWithoutOrganizationInput
+    offers?: OfferUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutManagersInput = {
@@ -24234,6 +28260,7 @@ export namespace Prisma {
     jobs?: JobUpdateManyWithoutCreatedByNestedInput
     preferences?: UserPreferencesUpdateOneWithoutUserNestedInput
     resumeLinks?: ResumeLinkUpdateManyWithoutCreatedByNestedInput
+    offers?: OfferUpdateManyWithoutCreatedByNestedInput
   }
 
   export type UserUncheckedUpdateWithoutManagerInput = {
@@ -24248,6 +28275,7 @@ export namespace Prisma {
     jobs?: JobUncheckedUpdateManyWithoutCreatedByNestedInput
     preferences?: UserPreferencesUncheckedUpdateOneWithoutUserNestedInput
     resumeLinks?: ResumeLinkUncheckedUpdateManyWithoutCreatedByNestedInput
+    offers?: OfferUncheckedUpdateManyWithoutCreatedByNestedInput
   }
 
   export type OrganizationUpsertWithoutManagersInput = {
@@ -24271,6 +28299,7 @@ export namespace Prisma {
     profileData?: ProfileDataUpdateManyWithoutOrganizationNestedInput
     brand?: OrganizationBrandUpdateOneWithoutOrganizationNestedInput
     clientNames?: ClientNameUpdateManyWithoutOrganizationNestedInput
+    offers?: OfferUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutManagersInput = {
@@ -24283,6 +28312,7 @@ export namespace Prisma {
     profileData?: ProfileDataUncheckedUpdateManyWithoutOrganizationNestedInput
     brand?: OrganizationBrandUncheckedUpdateOneWithoutOrganizationNestedInput
     clientNames?: ClientNameUncheckedUpdateManyWithoutOrganizationNestedInput
+    offers?: OfferUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type UserCreateWithoutPreferencesInput = {
@@ -24297,6 +28327,7 @@ export namespace Prisma {
     profileData?: ProfileDataCreateNestedManyWithoutCreatedByInput
     jobs?: JobCreateNestedManyWithoutCreatedByInput
     resumeLinks?: ResumeLinkCreateNestedManyWithoutCreatedByInput
+    offers?: OfferCreateNestedManyWithoutCreatedByInput
   }
 
   export type UserUncheckedCreateWithoutPreferencesInput = {
@@ -24311,6 +28342,7 @@ export namespace Prisma {
     profileData?: ProfileDataUncheckedCreateNestedManyWithoutCreatedByInput
     jobs?: JobUncheckedCreateNestedManyWithoutCreatedByInput
     resumeLinks?: ResumeLinkUncheckedCreateNestedManyWithoutCreatedByInput
+    offers?: OfferUncheckedCreateNestedManyWithoutCreatedByInput
   }
 
   export type UserCreateOrConnectWithoutPreferencesInput = {
@@ -24341,6 +28373,7 @@ export namespace Prisma {
     profileData?: ProfileDataUpdateManyWithoutCreatedByNestedInput
     jobs?: JobUpdateManyWithoutCreatedByNestedInput
     resumeLinks?: ResumeLinkUpdateManyWithoutCreatedByNestedInput
+    offers?: OfferUpdateManyWithoutCreatedByNestedInput
   }
 
   export type UserUncheckedUpdateWithoutPreferencesInput = {
@@ -24355,6 +28388,7 @@ export namespace Prisma {
     profileData?: ProfileDataUncheckedUpdateManyWithoutCreatedByNestedInput
     jobs?: JobUncheckedUpdateManyWithoutCreatedByNestedInput
     resumeLinks?: ResumeLinkUncheckedUpdateManyWithoutCreatedByNestedInput
+    offers?: OfferUncheckedUpdateManyWithoutCreatedByNestedInput
   }
 
   export type UserCreateWithoutProfileDataInput = {
@@ -24369,6 +28403,7 @@ export namespace Prisma {
     jobs?: JobCreateNestedManyWithoutCreatedByInput
     preferences?: UserPreferencesCreateNestedOneWithoutUserInput
     resumeLinks?: ResumeLinkCreateNestedManyWithoutCreatedByInput
+    offers?: OfferCreateNestedManyWithoutCreatedByInput
   }
 
   export type UserUncheckedCreateWithoutProfileDataInput = {
@@ -24383,6 +28418,7 @@ export namespace Prisma {
     jobs?: JobUncheckedCreateNestedManyWithoutCreatedByInput
     preferences?: UserPreferencesUncheckedCreateNestedOneWithoutUserInput
     resumeLinks?: ResumeLinkUncheckedCreateNestedManyWithoutCreatedByInput
+    offers?: OfferUncheckedCreateNestedManyWithoutCreatedByInput
   }
 
   export type UserCreateOrConnectWithoutProfileDataInput = {
@@ -24400,6 +28436,7 @@ export namespace Prisma {
     employees?: EmployeeCreateNestedManyWithoutOrganizationInput
     brand?: OrganizationBrandCreateNestedOneWithoutOrganizationInput
     clientNames?: ClientNameCreateNestedManyWithoutOrganizationInput
+    offers?: OfferCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutProfileDataInput = {
@@ -24412,6 +28449,7 @@ export namespace Prisma {
     employees?: EmployeeUncheckedCreateNestedManyWithoutOrganizationInput
     brand?: OrganizationBrandUncheckedCreateNestedOneWithoutOrganizationInput
     clientNames?: ClientNameUncheckedCreateNestedManyWithoutOrganizationInput
+    offers?: OfferUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutProfileDataInput = {
@@ -24540,6 +28578,48 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type OfferPersonCreateWithoutProfileDataInput = {
+    id?: string
+    position: number
+    role?: string
+    summary?: string
+    availableFrom?: Date | string | null
+    allocation?: number | null
+    rate?: string
+    anonymous?: boolean
+    alias?: string
+    content: JsonNullValueInput | InputJsonValue
+    contentAt?: Date | string
+    version?: number
+    offer: OfferCreateNestedOneWithoutPeopleInput
+  }
+
+  export type OfferPersonUncheckedCreateWithoutProfileDataInput = {
+    id?: string
+    offerId: string
+    position: number
+    role?: string
+    summary?: string
+    availableFrom?: Date | string | null
+    allocation?: number | null
+    rate?: string
+    anonymous?: boolean
+    alias?: string
+    content: JsonNullValueInput | InputJsonValue
+    contentAt?: Date | string
+    version?: number
+  }
+
+  export type OfferPersonCreateOrConnectWithoutProfileDataInput = {
+    where: OfferPersonWhereUniqueInput
+    create: XOR<OfferPersonCreateWithoutProfileDataInput, OfferPersonUncheckedCreateWithoutProfileDataInput>
+  }
+
+  export type OfferPersonCreateManyProfileDataInputEnvelope = {
+    data: OfferPersonCreateManyProfileDataInput | OfferPersonCreateManyProfileDataInput[]
+    skipDuplicates?: boolean
+  }
+
   export type UserUpsertWithoutProfileDataInput = {
     update: XOR<UserUpdateWithoutProfileDataInput, UserUncheckedUpdateWithoutProfileDataInput>
     create: XOR<UserCreateWithoutProfileDataInput, UserUncheckedCreateWithoutProfileDataInput>
@@ -24563,6 +28643,7 @@ export namespace Prisma {
     jobs?: JobUpdateManyWithoutCreatedByNestedInput
     preferences?: UserPreferencesUpdateOneWithoutUserNestedInput
     resumeLinks?: ResumeLinkUpdateManyWithoutCreatedByNestedInput
+    offers?: OfferUpdateManyWithoutCreatedByNestedInput
   }
 
   export type UserUncheckedUpdateWithoutProfileDataInput = {
@@ -24577,6 +28658,7 @@ export namespace Prisma {
     jobs?: JobUncheckedUpdateManyWithoutCreatedByNestedInput
     preferences?: UserPreferencesUncheckedUpdateOneWithoutUserNestedInput
     resumeLinks?: ResumeLinkUncheckedUpdateManyWithoutCreatedByNestedInput
+    offers?: OfferUncheckedUpdateManyWithoutCreatedByNestedInput
   }
 
   export type OrganizationUpsertWithoutProfileDataInput = {
@@ -24600,6 +28682,7 @@ export namespace Prisma {
     employees?: EmployeeUpdateManyWithoutOrganizationNestedInput
     brand?: OrganizationBrandUpdateOneWithoutOrganizationNestedInput
     clientNames?: ClientNameUpdateManyWithoutOrganizationNestedInput
+    offers?: OfferUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutProfileDataInput = {
@@ -24612,6 +28695,7 @@ export namespace Prisma {
     employees?: EmployeeUncheckedUpdateManyWithoutOrganizationNestedInput
     brand?: OrganizationBrandUncheckedUpdateOneWithoutOrganizationNestedInput
     clientNames?: ClientNameUncheckedUpdateManyWithoutOrganizationNestedInput
+    offers?: OfferUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type EmployeeUpsertWithoutProfileDataInput = {
@@ -24675,6 +28759,42 @@ export namespace Prisma {
     data: XOR<JobUpdateManyMutationInput, JobUncheckedUpdateManyWithoutProfileInput>
   }
 
+  export type OfferPersonUpsertWithWhereUniqueWithoutProfileDataInput = {
+    where: OfferPersonWhereUniqueInput
+    update: XOR<OfferPersonUpdateWithoutProfileDataInput, OfferPersonUncheckedUpdateWithoutProfileDataInput>
+    create: XOR<OfferPersonCreateWithoutProfileDataInput, OfferPersonUncheckedCreateWithoutProfileDataInput>
+  }
+
+  export type OfferPersonUpdateWithWhereUniqueWithoutProfileDataInput = {
+    where: OfferPersonWhereUniqueInput
+    data: XOR<OfferPersonUpdateWithoutProfileDataInput, OfferPersonUncheckedUpdateWithoutProfileDataInput>
+  }
+
+  export type OfferPersonUpdateManyWithWhereWithoutProfileDataInput = {
+    where: OfferPersonScalarWhereInput
+    data: XOR<OfferPersonUpdateManyMutationInput, OfferPersonUncheckedUpdateManyWithoutProfileDataInput>
+  }
+
+  export type OfferPersonScalarWhereInput = {
+    AND?: OfferPersonScalarWhereInput | OfferPersonScalarWhereInput[]
+    OR?: OfferPersonScalarWhereInput[]
+    NOT?: OfferPersonScalarWhereInput | OfferPersonScalarWhereInput[]
+    id?: StringFilter<"OfferPerson"> | string
+    offerId?: StringFilter<"OfferPerson"> | string
+    profileDataId?: StringFilter<"OfferPerson"> | string
+    position?: IntFilter<"OfferPerson"> | number
+    role?: StringFilter<"OfferPerson"> | string
+    summary?: StringFilter<"OfferPerson"> | string
+    availableFrom?: DateTimeNullableFilter<"OfferPerson"> | Date | string | null
+    allocation?: IntNullableFilter<"OfferPerson"> | number | null
+    rate?: StringFilter<"OfferPerson"> | string
+    anonymous?: BoolFilter<"OfferPerson"> | boolean
+    alias?: StringFilter<"OfferPerson"> | string
+    content?: JsonFilter<"OfferPerson">
+    contentAt?: DateTimeFilter<"OfferPerson"> | Date | string
+    version?: IntFilter<"OfferPerson"> | number
+  }
+
   export type UserCreateWithoutResumeLinksInput = {
     id: string
     createdAt?: Date | string
@@ -24687,6 +28807,7 @@ export namespace Prisma {
     profileData?: ProfileDataCreateNestedManyWithoutCreatedByInput
     jobs?: JobCreateNestedManyWithoutCreatedByInput
     preferences?: UserPreferencesCreateNestedOneWithoutUserInput
+    offers?: OfferCreateNestedManyWithoutCreatedByInput
   }
 
   export type UserUncheckedCreateWithoutResumeLinksInput = {
@@ -24701,6 +28822,7 @@ export namespace Prisma {
     profileData?: ProfileDataUncheckedCreateNestedManyWithoutCreatedByInput
     jobs?: JobUncheckedCreateNestedManyWithoutCreatedByInput
     preferences?: UserPreferencesUncheckedCreateNestedOneWithoutUserInput
+    offers?: OfferUncheckedCreateNestedManyWithoutCreatedByInput
   }
 
   export type UserCreateOrConnectWithoutResumeLinksInput = {
@@ -24720,6 +28842,7 @@ export namespace Prisma {
     organization?: OrganizationCreateNestedOneWithoutProfileDataInput
     employee?: EmployeeCreateNestedOneWithoutProfileDataInput
     jobs?: JobCreateNestedManyWithoutProfileInput
+    offered?: OfferPersonCreateNestedManyWithoutProfileDataInput
   }
 
   export type ProfileDataUncheckedCreateWithoutLinksInput = {
@@ -24734,6 +28857,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     jobs?: JobUncheckedCreateNestedManyWithoutProfileInput
+    offered?: OfferPersonUncheckedCreateNestedManyWithoutProfileDataInput
   }
 
   export type ProfileDataCreateOrConnectWithoutLinksInput = {
@@ -24848,6 +28972,7 @@ export namespace Prisma {
     profileData?: ProfileDataUpdateManyWithoutCreatedByNestedInput
     jobs?: JobUpdateManyWithoutCreatedByNestedInput
     preferences?: UserPreferencesUpdateOneWithoutUserNestedInput
+    offers?: OfferUpdateManyWithoutCreatedByNestedInput
   }
 
   export type UserUncheckedUpdateWithoutResumeLinksInput = {
@@ -24862,6 +28987,7 @@ export namespace Prisma {
     profileData?: ProfileDataUncheckedUpdateManyWithoutCreatedByNestedInput
     jobs?: JobUncheckedUpdateManyWithoutCreatedByNestedInput
     preferences?: UserPreferencesUncheckedUpdateOneWithoutUserNestedInput
+    offers?: OfferUncheckedUpdateManyWithoutCreatedByNestedInput
   }
 
   export type ProfileDataUpsertWithoutLinksInput = {
@@ -24887,6 +29013,7 @@ export namespace Prisma {
     organization?: OrganizationUpdateOneWithoutProfileDataNestedInput
     employee?: EmployeeUpdateOneWithoutProfileDataNestedInput
     jobs?: JobUpdateManyWithoutProfileNestedInput
+    offered?: OfferPersonUpdateManyWithoutProfileDataNestedInput
   }
 
   export type ProfileDataUncheckedUpdateWithoutLinksInput = {
@@ -24901,6 +29028,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     jobs?: JobUncheckedUpdateManyWithoutProfileNestedInput
+    offered?: OfferPersonUncheckedUpdateManyWithoutProfileDataNestedInput
   }
 
   export type PageTicketUpsertWithWhereUniqueWithoutLinkInput = {
@@ -24946,6 +29074,380 @@ export namespace Prisma {
   export type JobUpdateManyWithWhereWithoutLinkInput = {
     where: JobScalarWhereInput
     data: XOR<JobUpdateManyMutationInput, JobUncheckedUpdateManyWithoutLinkInput>
+  }
+
+  export type OrganizationCreateWithoutOffersInput = {
+    id?: string
+    name: string
+    limitsId: string
+    createdAt?: Date | string
+    users?: UserCreateNestedManyWithoutOrganizationInput
+    managers?: OrganizationManagerCreateNestedManyWithoutOrganizationInput
+    employees?: EmployeeCreateNestedManyWithoutOrganizationInput
+    profileData?: ProfileDataCreateNestedManyWithoutOrganizationInput
+    brand?: OrganizationBrandCreateNestedOneWithoutOrganizationInput
+    clientNames?: ClientNameCreateNestedManyWithoutOrganizationInput
+  }
+
+  export type OrganizationUncheckedCreateWithoutOffersInput = {
+    id?: string
+    name: string
+    limitsId: string
+    createdAt?: Date | string
+    users?: UserUncheckedCreateNestedManyWithoutOrganizationInput
+    managers?: OrganizationManagerUncheckedCreateNestedManyWithoutOrganizationInput
+    employees?: EmployeeUncheckedCreateNestedManyWithoutOrganizationInput
+    profileData?: ProfileDataUncheckedCreateNestedManyWithoutOrganizationInput
+    brand?: OrganizationBrandUncheckedCreateNestedOneWithoutOrganizationInput
+    clientNames?: ClientNameUncheckedCreateNestedManyWithoutOrganizationInput
+  }
+
+  export type OrganizationCreateOrConnectWithoutOffersInput = {
+    where: OrganizationWhereUniqueInput
+    create: XOR<OrganizationCreateWithoutOffersInput, OrganizationUncheckedCreateWithoutOffersInput>
+  }
+
+  export type UserCreateWithoutOffersInput = {
+    id: string
+    createdAt?: Date | string
+    deletedAt?: Date | string | null
+    sharingBlockedAt?: Date | string | null
+    deactivatedAt?: Date | string | null
+    organization?: OrganizationCreateNestedOneWithoutUsersInput
+    employee?: EmployeeCreateNestedOneWithoutUserInput
+    manager?: OrganizationManagerCreateNestedOneWithoutUserInput
+    profileData?: ProfileDataCreateNestedManyWithoutCreatedByInput
+    jobs?: JobCreateNestedManyWithoutCreatedByInput
+    preferences?: UserPreferencesCreateNestedOneWithoutUserInput
+    resumeLinks?: ResumeLinkCreateNestedManyWithoutCreatedByInput
+  }
+
+  export type UserUncheckedCreateWithoutOffersInput = {
+    id: string
+    createdAt?: Date | string
+    deletedAt?: Date | string | null
+    sharingBlockedAt?: Date | string | null
+    organizationId?: string | null
+    deactivatedAt?: Date | string | null
+    employee?: EmployeeUncheckedCreateNestedOneWithoutUserInput
+    manager?: OrganizationManagerUncheckedCreateNestedOneWithoutUserInput
+    profileData?: ProfileDataUncheckedCreateNestedManyWithoutCreatedByInput
+    jobs?: JobUncheckedCreateNestedManyWithoutCreatedByInput
+    preferences?: UserPreferencesUncheckedCreateNestedOneWithoutUserInput
+    resumeLinks?: ResumeLinkUncheckedCreateNestedManyWithoutCreatedByInput
+  }
+
+  export type UserCreateOrConnectWithoutOffersInput = {
+    where: UserWhereUniqueInput
+    create: XOR<UserCreateWithoutOffersInput, UserUncheckedCreateWithoutOffersInput>
+  }
+
+  export type OfferPersonCreateWithoutOfferInput = {
+    id?: string
+    position: number
+    role?: string
+    summary?: string
+    availableFrom?: Date | string | null
+    allocation?: number | null
+    rate?: string
+    anonymous?: boolean
+    alias?: string
+    content: JsonNullValueInput | InputJsonValue
+    contentAt?: Date | string
+    version?: number
+    profileData: ProfileDataCreateNestedOneWithoutOfferedInput
+  }
+
+  export type OfferPersonUncheckedCreateWithoutOfferInput = {
+    id?: string
+    profileDataId: string
+    position: number
+    role?: string
+    summary?: string
+    availableFrom?: Date | string | null
+    allocation?: number | null
+    rate?: string
+    anonymous?: boolean
+    alias?: string
+    content: JsonNullValueInput | InputJsonValue
+    contentAt?: Date | string
+    version?: number
+  }
+
+  export type OfferPersonCreateOrConnectWithoutOfferInput = {
+    where: OfferPersonWhereUniqueInput
+    create: XOR<OfferPersonCreateWithoutOfferInput, OfferPersonUncheckedCreateWithoutOfferInput>
+  }
+
+  export type OfferPersonCreateManyOfferInputEnvelope = {
+    data: OfferPersonCreateManyOfferInput | OfferPersonCreateManyOfferInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type OrganizationUpsertWithoutOffersInput = {
+    update: XOR<OrganizationUpdateWithoutOffersInput, OrganizationUncheckedUpdateWithoutOffersInput>
+    create: XOR<OrganizationCreateWithoutOffersInput, OrganizationUncheckedCreateWithoutOffersInput>
+    where?: OrganizationWhereInput
+  }
+
+  export type OrganizationUpdateToOneWithWhereWithoutOffersInput = {
+    where?: OrganizationWhereInput
+    data: XOR<OrganizationUpdateWithoutOffersInput, OrganizationUncheckedUpdateWithoutOffersInput>
+  }
+
+  export type OrganizationUpdateWithoutOffersInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    limitsId?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    users?: UserUpdateManyWithoutOrganizationNestedInput
+    managers?: OrganizationManagerUpdateManyWithoutOrganizationNestedInput
+    employees?: EmployeeUpdateManyWithoutOrganizationNestedInput
+    profileData?: ProfileDataUpdateManyWithoutOrganizationNestedInput
+    brand?: OrganizationBrandUpdateOneWithoutOrganizationNestedInput
+    clientNames?: ClientNameUpdateManyWithoutOrganizationNestedInput
+  }
+
+  export type OrganizationUncheckedUpdateWithoutOffersInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    limitsId?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    users?: UserUncheckedUpdateManyWithoutOrganizationNestedInput
+    managers?: OrganizationManagerUncheckedUpdateManyWithoutOrganizationNestedInput
+    employees?: EmployeeUncheckedUpdateManyWithoutOrganizationNestedInput
+    profileData?: ProfileDataUncheckedUpdateManyWithoutOrganizationNestedInput
+    brand?: OrganizationBrandUncheckedUpdateOneWithoutOrganizationNestedInput
+    clientNames?: ClientNameUncheckedUpdateManyWithoutOrganizationNestedInput
+  }
+
+  export type UserUpsertWithoutOffersInput = {
+    update: XOR<UserUpdateWithoutOffersInput, UserUncheckedUpdateWithoutOffersInput>
+    create: XOR<UserCreateWithoutOffersInput, UserUncheckedCreateWithoutOffersInput>
+    where?: UserWhereInput
+  }
+
+  export type UserUpdateToOneWithWhereWithoutOffersInput = {
+    where?: UserWhereInput
+    data: XOR<UserUpdateWithoutOffersInput, UserUncheckedUpdateWithoutOffersInput>
+  }
+
+  export type UserUpdateWithoutOffersInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    sharingBlockedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    deactivatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    organization?: OrganizationUpdateOneWithoutUsersNestedInput
+    employee?: EmployeeUpdateOneWithoutUserNestedInput
+    manager?: OrganizationManagerUpdateOneWithoutUserNestedInput
+    profileData?: ProfileDataUpdateManyWithoutCreatedByNestedInput
+    jobs?: JobUpdateManyWithoutCreatedByNestedInput
+    preferences?: UserPreferencesUpdateOneWithoutUserNestedInput
+    resumeLinks?: ResumeLinkUpdateManyWithoutCreatedByNestedInput
+  }
+
+  export type UserUncheckedUpdateWithoutOffersInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    sharingBlockedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    organizationId?: NullableStringFieldUpdateOperationsInput | string | null
+    deactivatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    employee?: EmployeeUncheckedUpdateOneWithoutUserNestedInput
+    manager?: OrganizationManagerUncheckedUpdateOneWithoutUserNestedInput
+    profileData?: ProfileDataUncheckedUpdateManyWithoutCreatedByNestedInput
+    jobs?: JobUncheckedUpdateManyWithoutCreatedByNestedInput
+    preferences?: UserPreferencesUncheckedUpdateOneWithoutUserNestedInput
+    resumeLinks?: ResumeLinkUncheckedUpdateManyWithoutCreatedByNestedInput
+  }
+
+  export type OfferPersonUpsertWithWhereUniqueWithoutOfferInput = {
+    where: OfferPersonWhereUniqueInput
+    update: XOR<OfferPersonUpdateWithoutOfferInput, OfferPersonUncheckedUpdateWithoutOfferInput>
+    create: XOR<OfferPersonCreateWithoutOfferInput, OfferPersonUncheckedCreateWithoutOfferInput>
+  }
+
+  export type OfferPersonUpdateWithWhereUniqueWithoutOfferInput = {
+    where: OfferPersonWhereUniqueInput
+    data: XOR<OfferPersonUpdateWithoutOfferInput, OfferPersonUncheckedUpdateWithoutOfferInput>
+  }
+
+  export type OfferPersonUpdateManyWithWhereWithoutOfferInput = {
+    where: OfferPersonScalarWhereInput
+    data: XOR<OfferPersonUpdateManyMutationInput, OfferPersonUncheckedUpdateManyWithoutOfferInput>
+  }
+
+  export type OfferCreateWithoutPeopleInput = {
+    id?: string
+    code: string
+    title: string
+    clientName?: string
+    intro?: string
+    contactName?: string
+    contactEmail?: string
+    showRates?: boolean
+    access?: $Enums.LinkAccess
+    status?: $Enums.OfferStatus
+    expiresAt: Date | string
+    templateId: string
+    settings?: JsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    organization: OrganizationCreateNestedOneWithoutOffersInput
+    createdBy: UserCreateNestedOneWithoutOffersInput
+  }
+
+  export type OfferUncheckedCreateWithoutPeopleInput = {
+    id?: string
+    organizationId: string
+    code: string
+    title: string
+    clientName?: string
+    intro?: string
+    contactName?: string
+    contactEmail?: string
+    showRates?: boolean
+    access?: $Enums.LinkAccess
+    status?: $Enums.OfferStatus
+    expiresAt: Date | string
+    templateId: string
+    settings?: JsonNullValueInput | InputJsonValue
+    createdById: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type OfferCreateOrConnectWithoutPeopleInput = {
+    where: OfferWhereUniqueInput
+    create: XOR<OfferCreateWithoutPeopleInput, OfferUncheckedCreateWithoutPeopleInput>
+  }
+
+  export type ProfileDataCreateWithoutOfferedInput = {
+    id?: string
+    title: string
+    project?: string
+    content: JsonNullValueInput | InputJsonValue
+    visibility?: $Enums.ProfileVisibility
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    createdBy: UserCreateNestedOneWithoutProfileDataInput
+    organization?: OrganizationCreateNestedOneWithoutProfileDataInput
+    employee?: EmployeeCreateNestedOneWithoutProfileDataInput
+    links?: ResumeLinkCreateNestedManyWithoutProfileDataInput
+    jobs?: JobCreateNestedManyWithoutProfileInput
+  }
+
+  export type ProfileDataUncheckedCreateWithoutOfferedInput = {
+    id?: string
+    title: string
+    project?: string
+    content: JsonNullValueInput | InputJsonValue
+    createdById: string
+    organizationId?: string | null
+    employeeId?: string | null
+    visibility?: $Enums.ProfileVisibility
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    links?: ResumeLinkUncheckedCreateNestedManyWithoutProfileDataInput
+    jobs?: JobUncheckedCreateNestedManyWithoutProfileInput
+  }
+
+  export type ProfileDataCreateOrConnectWithoutOfferedInput = {
+    where: ProfileDataWhereUniqueInput
+    create: XOR<ProfileDataCreateWithoutOfferedInput, ProfileDataUncheckedCreateWithoutOfferedInput>
+  }
+
+  export type OfferUpsertWithoutPeopleInput = {
+    update: XOR<OfferUpdateWithoutPeopleInput, OfferUncheckedUpdateWithoutPeopleInput>
+    create: XOR<OfferCreateWithoutPeopleInput, OfferUncheckedCreateWithoutPeopleInput>
+    where?: OfferWhereInput
+  }
+
+  export type OfferUpdateToOneWithWhereWithoutPeopleInput = {
+    where?: OfferWhereInput
+    data: XOR<OfferUpdateWithoutPeopleInput, OfferUncheckedUpdateWithoutPeopleInput>
+  }
+
+  export type OfferUpdateWithoutPeopleInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    code?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    clientName?: StringFieldUpdateOperationsInput | string
+    intro?: StringFieldUpdateOperationsInput | string
+    contactName?: StringFieldUpdateOperationsInput | string
+    contactEmail?: StringFieldUpdateOperationsInput | string
+    showRates?: BoolFieldUpdateOperationsInput | boolean
+    access?: EnumLinkAccessFieldUpdateOperationsInput | $Enums.LinkAccess
+    status?: EnumOfferStatusFieldUpdateOperationsInput | $Enums.OfferStatus
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    templateId?: StringFieldUpdateOperationsInput | string
+    settings?: JsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    organization?: OrganizationUpdateOneRequiredWithoutOffersNestedInput
+    createdBy?: UserUpdateOneRequiredWithoutOffersNestedInput
+  }
+
+  export type OfferUncheckedUpdateWithoutPeopleInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    organizationId?: StringFieldUpdateOperationsInput | string
+    code?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    clientName?: StringFieldUpdateOperationsInput | string
+    intro?: StringFieldUpdateOperationsInput | string
+    contactName?: StringFieldUpdateOperationsInput | string
+    contactEmail?: StringFieldUpdateOperationsInput | string
+    showRates?: BoolFieldUpdateOperationsInput | boolean
+    access?: EnumLinkAccessFieldUpdateOperationsInput | $Enums.LinkAccess
+    status?: EnumOfferStatusFieldUpdateOperationsInput | $Enums.OfferStatus
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    templateId?: StringFieldUpdateOperationsInput | string
+    settings?: JsonNullValueInput | InputJsonValue
+    createdById?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ProfileDataUpsertWithoutOfferedInput = {
+    update: XOR<ProfileDataUpdateWithoutOfferedInput, ProfileDataUncheckedUpdateWithoutOfferedInput>
+    create: XOR<ProfileDataCreateWithoutOfferedInput, ProfileDataUncheckedCreateWithoutOfferedInput>
+    where?: ProfileDataWhereInput
+  }
+
+  export type ProfileDataUpdateToOneWithWhereWithoutOfferedInput = {
+    where?: ProfileDataWhereInput
+    data: XOR<ProfileDataUpdateWithoutOfferedInput, ProfileDataUncheckedUpdateWithoutOfferedInput>
+  }
+
+  export type ProfileDataUpdateWithoutOfferedInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    project?: StringFieldUpdateOperationsInput | string
+    content?: JsonNullValueInput | InputJsonValue
+    visibility?: EnumProfileVisibilityFieldUpdateOperationsInput | $Enums.ProfileVisibility
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdBy?: UserUpdateOneRequiredWithoutProfileDataNestedInput
+    organization?: OrganizationUpdateOneWithoutProfileDataNestedInput
+    employee?: EmployeeUpdateOneWithoutProfileDataNestedInput
+    links?: ResumeLinkUpdateManyWithoutProfileDataNestedInput
+    jobs?: JobUpdateManyWithoutProfileNestedInput
+  }
+
+  export type ProfileDataUncheckedUpdateWithoutOfferedInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    project?: StringFieldUpdateOperationsInput | string
+    content?: JsonNullValueInput | InputJsonValue
+    createdById?: StringFieldUpdateOperationsInput | string
+    organizationId?: NullableStringFieldUpdateOperationsInput | string | null
+    employeeId?: NullableStringFieldUpdateOperationsInput | string | null
+    visibility?: EnumProfileVisibilityFieldUpdateOperationsInput | $Enums.ProfileVisibility
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    links?: ResumeLinkUncheckedUpdateManyWithoutProfileDataNestedInput
+    jobs?: JobUncheckedUpdateManyWithoutProfileNestedInput
   }
 
   export type ResumeLinkCreateWithoutTicketsInput = {
@@ -25040,6 +29542,7 @@ export namespace Prisma {
     profileData?: ProfileDataCreateNestedManyWithoutCreatedByInput
     preferences?: UserPreferencesCreateNestedOneWithoutUserInput
     resumeLinks?: ResumeLinkCreateNestedManyWithoutCreatedByInput
+    offers?: OfferCreateNestedManyWithoutCreatedByInput
   }
 
   export type UserUncheckedCreateWithoutJobsInput = {
@@ -25054,6 +29557,7 @@ export namespace Prisma {
     profileData?: ProfileDataUncheckedCreateNestedManyWithoutCreatedByInput
     preferences?: UserPreferencesUncheckedCreateNestedOneWithoutUserInput
     resumeLinks?: ResumeLinkUncheckedCreateNestedManyWithoutCreatedByInput
+    offers?: OfferUncheckedCreateNestedManyWithoutCreatedByInput
   }
 
   export type UserCreateOrConnectWithoutJobsInput = {
@@ -25110,6 +29614,7 @@ export namespace Prisma {
     organization?: OrganizationCreateNestedOneWithoutProfileDataInput
     employee?: EmployeeCreateNestedOneWithoutProfileDataInput
     links?: ResumeLinkCreateNestedManyWithoutProfileDataInput
+    offered?: OfferPersonCreateNestedManyWithoutProfileDataInput
   }
 
   export type ProfileDataUncheckedCreateWithoutJobsInput = {
@@ -25124,6 +29629,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     links?: ResumeLinkUncheckedCreateNestedManyWithoutProfileDataInput
+    offered?: OfferPersonUncheckedCreateNestedManyWithoutProfileDataInput
   }
 
   export type ProfileDataCreateOrConnectWithoutJobsInput = {
@@ -25154,6 +29660,7 @@ export namespace Prisma {
     profileData?: ProfileDataUpdateManyWithoutCreatedByNestedInput
     preferences?: UserPreferencesUpdateOneWithoutUserNestedInput
     resumeLinks?: ResumeLinkUpdateManyWithoutCreatedByNestedInput
+    offers?: OfferUpdateManyWithoutCreatedByNestedInput
   }
 
   export type UserUncheckedUpdateWithoutJobsInput = {
@@ -25168,6 +29675,7 @@ export namespace Prisma {
     profileData?: ProfileDataUncheckedUpdateManyWithoutCreatedByNestedInput
     preferences?: UserPreferencesUncheckedUpdateOneWithoutUserNestedInput
     resumeLinks?: ResumeLinkUncheckedUpdateManyWithoutCreatedByNestedInput
+    offers?: OfferUncheckedUpdateManyWithoutCreatedByNestedInput
   }
 
   export type ResumeLinkUpsertWithoutJobsInput = {
@@ -25236,6 +29744,7 @@ export namespace Prisma {
     organization?: OrganizationUpdateOneWithoutProfileDataNestedInput
     employee?: EmployeeUpdateOneWithoutProfileDataNestedInput
     links?: ResumeLinkUpdateManyWithoutProfileDataNestedInput
+    offered?: OfferPersonUpdateManyWithoutProfileDataNestedInput
   }
 
   export type ProfileDataUncheckedUpdateWithoutJobsInput = {
@@ -25250,6 +29759,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     links?: ResumeLinkUncheckedUpdateManyWithoutProfileDataNestedInput
+    offered?: OfferPersonUncheckedUpdateManyWithoutProfileDataNestedInput
   }
 
   export type ProfileDataCreateManyCreatedByInput = {
@@ -25301,6 +29811,25 @@ export namespace Prisma {
     updatedAt?: Date | string
   }
 
+  export type OfferCreateManyCreatedByInput = {
+    id?: string
+    organizationId: string
+    code: string
+    title: string
+    clientName?: string
+    intro?: string
+    contactName?: string
+    contactEmail?: string
+    showRates?: boolean
+    access?: $Enums.LinkAccess
+    status?: $Enums.OfferStatus
+    expiresAt: Date | string
+    templateId: string
+    settings?: JsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
   export type ProfileDataUpdateWithoutCreatedByInput = {
     id?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
@@ -25313,6 +29842,7 @@ export namespace Prisma {
     employee?: EmployeeUpdateOneWithoutProfileDataNestedInput
     links?: ResumeLinkUpdateManyWithoutProfileDataNestedInput
     jobs?: JobUpdateManyWithoutProfileNestedInput
+    offered?: OfferPersonUpdateManyWithoutProfileDataNestedInput
   }
 
   export type ProfileDataUncheckedUpdateWithoutCreatedByInput = {
@@ -25327,6 +29857,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     links?: ResumeLinkUncheckedUpdateManyWithoutProfileDataNestedInput
     jobs?: JobUncheckedUpdateManyWithoutProfileNestedInput
+    offered?: OfferPersonUncheckedUpdateManyWithoutProfileDataNestedInput
   }
 
   export type ProfileDataUncheckedUpdateManyWithoutCreatedByInput = {
@@ -25456,6 +29987,65 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type OfferUpdateWithoutCreatedByInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    code?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    clientName?: StringFieldUpdateOperationsInput | string
+    intro?: StringFieldUpdateOperationsInput | string
+    contactName?: StringFieldUpdateOperationsInput | string
+    contactEmail?: StringFieldUpdateOperationsInput | string
+    showRates?: BoolFieldUpdateOperationsInput | boolean
+    access?: EnumLinkAccessFieldUpdateOperationsInput | $Enums.LinkAccess
+    status?: EnumOfferStatusFieldUpdateOperationsInput | $Enums.OfferStatus
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    templateId?: StringFieldUpdateOperationsInput | string
+    settings?: JsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    organization?: OrganizationUpdateOneRequiredWithoutOffersNestedInput
+    people?: OfferPersonUpdateManyWithoutOfferNestedInput
+  }
+
+  export type OfferUncheckedUpdateWithoutCreatedByInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    organizationId?: StringFieldUpdateOperationsInput | string
+    code?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    clientName?: StringFieldUpdateOperationsInput | string
+    intro?: StringFieldUpdateOperationsInput | string
+    contactName?: StringFieldUpdateOperationsInput | string
+    contactEmail?: StringFieldUpdateOperationsInput | string
+    showRates?: BoolFieldUpdateOperationsInput | boolean
+    access?: EnumLinkAccessFieldUpdateOperationsInput | $Enums.LinkAccess
+    status?: EnumOfferStatusFieldUpdateOperationsInput | $Enums.OfferStatus
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    templateId?: StringFieldUpdateOperationsInput | string
+    settings?: JsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    people?: OfferPersonUncheckedUpdateManyWithoutOfferNestedInput
+  }
+
+  export type OfferUncheckedUpdateManyWithoutCreatedByInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    organizationId?: StringFieldUpdateOperationsInput | string
+    code?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    clientName?: StringFieldUpdateOperationsInput | string
+    intro?: StringFieldUpdateOperationsInput | string
+    contactName?: StringFieldUpdateOperationsInput | string
+    contactEmail?: StringFieldUpdateOperationsInput | string
+    showRates?: BoolFieldUpdateOperationsInput | boolean
+    access?: EnumLinkAccessFieldUpdateOperationsInput | $Enums.LinkAccess
+    status?: EnumOfferStatusFieldUpdateOperationsInput | $Enums.OfferStatus
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    templateId?: StringFieldUpdateOperationsInput | string
+    settings?: JsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type UserCreateManyOrganizationInput = {
     id: string
     createdAt?: Date | string
@@ -25495,6 +30085,25 @@ export namespace Prisma {
     shownAs: string
   }
 
+  export type OfferCreateManyOrganizationInput = {
+    id?: string
+    code: string
+    title: string
+    clientName?: string
+    intro?: string
+    contactName?: string
+    contactEmail?: string
+    showRates?: boolean
+    access?: $Enums.LinkAccess
+    status?: $Enums.OfferStatus
+    expiresAt: Date | string
+    templateId: string
+    settings?: JsonNullValueInput | InputJsonValue
+    createdById: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
   export type UserUpdateWithoutOrganizationInput = {
     id?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -25507,6 +30116,7 @@ export namespace Prisma {
     jobs?: JobUpdateManyWithoutCreatedByNestedInput
     preferences?: UserPreferencesUpdateOneWithoutUserNestedInput
     resumeLinks?: ResumeLinkUpdateManyWithoutCreatedByNestedInput
+    offers?: OfferUpdateManyWithoutCreatedByNestedInput
   }
 
   export type UserUncheckedUpdateWithoutOrganizationInput = {
@@ -25521,6 +30131,7 @@ export namespace Prisma {
     jobs?: JobUncheckedUpdateManyWithoutCreatedByNestedInput
     preferences?: UserPreferencesUncheckedUpdateOneWithoutUserNestedInput
     resumeLinks?: ResumeLinkUncheckedUpdateManyWithoutCreatedByNestedInput
+    offers?: OfferUncheckedUpdateManyWithoutCreatedByNestedInput
   }
 
   export type UserUncheckedUpdateManyWithoutOrganizationInput = {
@@ -25584,6 +30195,7 @@ export namespace Prisma {
     employee?: EmployeeUpdateOneWithoutProfileDataNestedInput
     links?: ResumeLinkUpdateManyWithoutProfileDataNestedInput
     jobs?: JobUpdateManyWithoutProfileNestedInput
+    offered?: OfferPersonUpdateManyWithoutProfileDataNestedInput
   }
 
   export type ProfileDataUncheckedUpdateWithoutOrganizationInput = {
@@ -25598,6 +30210,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     links?: ResumeLinkUncheckedUpdateManyWithoutProfileDataNestedInput
     jobs?: JobUncheckedUpdateManyWithoutProfileNestedInput
+    offered?: OfferPersonUncheckedUpdateManyWithoutProfileDataNestedInput
   }
 
   export type ProfileDataUncheckedUpdateManyWithoutOrganizationInput = {
@@ -25630,6 +30243,65 @@ export namespace Prisma {
     shownAs?: StringFieldUpdateOperationsInput | string
   }
 
+  export type OfferUpdateWithoutOrganizationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    code?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    clientName?: StringFieldUpdateOperationsInput | string
+    intro?: StringFieldUpdateOperationsInput | string
+    contactName?: StringFieldUpdateOperationsInput | string
+    contactEmail?: StringFieldUpdateOperationsInput | string
+    showRates?: BoolFieldUpdateOperationsInput | boolean
+    access?: EnumLinkAccessFieldUpdateOperationsInput | $Enums.LinkAccess
+    status?: EnumOfferStatusFieldUpdateOperationsInput | $Enums.OfferStatus
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    templateId?: StringFieldUpdateOperationsInput | string
+    settings?: JsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdBy?: UserUpdateOneRequiredWithoutOffersNestedInput
+    people?: OfferPersonUpdateManyWithoutOfferNestedInput
+  }
+
+  export type OfferUncheckedUpdateWithoutOrganizationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    code?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    clientName?: StringFieldUpdateOperationsInput | string
+    intro?: StringFieldUpdateOperationsInput | string
+    contactName?: StringFieldUpdateOperationsInput | string
+    contactEmail?: StringFieldUpdateOperationsInput | string
+    showRates?: BoolFieldUpdateOperationsInput | boolean
+    access?: EnumLinkAccessFieldUpdateOperationsInput | $Enums.LinkAccess
+    status?: EnumOfferStatusFieldUpdateOperationsInput | $Enums.OfferStatus
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    templateId?: StringFieldUpdateOperationsInput | string
+    settings?: JsonNullValueInput | InputJsonValue
+    createdById?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    people?: OfferPersonUncheckedUpdateManyWithoutOfferNestedInput
+  }
+
+  export type OfferUncheckedUpdateManyWithoutOrganizationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    code?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    clientName?: StringFieldUpdateOperationsInput | string
+    intro?: StringFieldUpdateOperationsInput | string
+    contactName?: StringFieldUpdateOperationsInput | string
+    contactEmail?: StringFieldUpdateOperationsInput | string
+    showRates?: BoolFieldUpdateOperationsInput | boolean
+    access?: EnumLinkAccessFieldUpdateOperationsInput | $Enums.LinkAccess
+    status?: EnumOfferStatusFieldUpdateOperationsInput | $Enums.OfferStatus
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    templateId?: StringFieldUpdateOperationsInput | string
+    settings?: JsonNullValueInput | InputJsonValue
+    createdById?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type ProfileDataCreateManyEmployeeInput = {
     id?: string
     title: string
@@ -25654,6 +30326,7 @@ export namespace Prisma {
     organization?: OrganizationUpdateOneWithoutProfileDataNestedInput
     links?: ResumeLinkUpdateManyWithoutProfileDataNestedInput
     jobs?: JobUpdateManyWithoutProfileNestedInput
+    offered?: OfferPersonUpdateManyWithoutProfileDataNestedInput
   }
 
   export type ProfileDataUncheckedUpdateWithoutEmployeeInput = {
@@ -25668,6 +30341,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     links?: ResumeLinkUncheckedUpdateManyWithoutProfileDataNestedInput
     jobs?: JobUncheckedUpdateManyWithoutProfileNestedInput
+    offered?: OfferPersonUncheckedUpdateManyWithoutProfileDataNestedInput
   }
 
   export type ProfileDataUncheckedUpdateManyWithoutEmployeeInput = {
@@ -25717,6 +30391,22 @@ export namespace Prisma {
     createdAt?: Date | string
     finishedAt?: Date | string | null
     usedAt?: Date | string | null
+  }
+
+  export type OfferPersonCreateManyProfileDataInput = {
+    id?: string
+    offerId: string
+    position: number
+    role?: string
+    summary?: string
+    availableFrom?: Date | string | null
+    allocation?: number | null
+    rate?: string
+    anonymous?: boolean
+    alias?: string
+    content: JsonNullValueInput | InputJsonValue
+    contentAt?: Date | string
+    version?: number
   }
 
   export type ResumeLinkUpdateWithoutProfileDataInput = {
@@ -25832,6 +30522,54 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     finishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     usedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type OfferPersonUpdateWithoutProfileDataInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
+    role?: StringFieldUpdateOperationsInput | string
+    summary?: StringFieldUpdateOperationsInput | string
+    availableFrom?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    allocation?: NullableIntFieldUpdateOperationsInput | number | null
+    rate?: StringFieldUpdateOperationsInput | string
+    anonymous?: BoolFieldUpdateOperationsInput | boolean
+    alias?: StringFieldUpdateOperationsInput | string
+    content?: JsonNullValueInput | InputJsonValue
+    contentAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    version?: IntFieldUpdateOperationsInput | number
+    offer?: OfferUpdateOneRequiredWithoutPeopleNestedInput
+  }
+
+  export type OfferPersonUncheckedUpdateWithoutProfileDataInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    offerId?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
+    role?: StringFieldUpdateOperationsInput | string
+    summary?: StringFieldUpdateOperationsInput | string
+    availableFrom?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    allocation?: NullableIntFieldUpdateOperationsInput | number | null
+    rate?: StringFieldUpdateOperationsInput | string
+    anonymous?: BoolFieldUpdateOperationsInput | boolean
+    alias?: StringFieldUpdateOperationsInput | string
+    content?: JsonNullValueInput | InputJsonValue
+    contentAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    version?: IntFieldUpdateOperationsInput | number
+  }
+
+  export type OfferPersonUncheckedUpdateManyWithoutProfileDataInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    offerId?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
+    role?: StringFieldUpdateOperationsInput | string
+    summary?: StringFieldUpdateOperationsInput | string
+    availableFrom?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    allocation?: NullableIntFieldUpdateOperationsInput | number | null
+    rate?: StringFieldUpdateOperationsInput | string
+    anonymous?: BoolFieldUpdateOperationsInput | boolean
+    alias?: StringFieldUpdateOperationsInput | string
+    content?: JsonNullValueInput | InputJsonValue
+    contentAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    version?: IntFieldUpdateOperationsInput | number
   }
 
   export type PageTicketCreateManyLinkInput = {
@@ -25960,6 +30698,70 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     finishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     usedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type OfferPersonCreateManyOfferInput = {
+    id?: string
+    profileDataId: string
+    position: number
+    role?: string
+    summary?: string
+    availableFrom?: Date | string | null
+    allocation?: number | null
+    rate?: string
+    anonymous?: boolean
+    alias?: string
+    content: JsonNullValueInput | InputJsonValue
+    contentAt?: Date | string
+    version?: number
+  }
+
+  export type OfferPersonUpdateWithoutOfferInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
+    role?: StringFieldUpdateOperationsInput | string
+    summary?: StringFieldUpdateOperationsInput | string
+    availableFrom?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    allocation?: NullableIntFieldUpdateOperationsInput | number | null
+    rate?: StringFieldUpdateOperationsInput | string
+    anonymous?: BoolFieldUpdateOperationsInput | boolean
+    alias?: StringFieldUpdateOperationsInput | string
+    content?: JsonNullValueInput | InputJsonValue
+    contentAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    version?: IntFieldUpdateOperationsInput | number
+    profileData?: ProfileDataUpdateOneRequiredWithoutOfferedNestedInput
+  }
+
+  export type OfferPersonUncheckedUpdateWithoutOfferInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    profileDataId?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
+    role?: StringFieldUpdateOperationsInput | string
+    summary?: StringFieldUpdateOperationsInput | string
+    availableFrom?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    allocation?: NullableIntFieldUpdateOperationsInput | number | null
+    rate?: StringFieldUpdateOperationsInput | string
+    anonymous?: BoolFieldUpdateOperationsInput | boolean
+    alias?: StringFieldUpdateOperationsInput | string
+    content?: JsonNullValueInput | InputJsonValue
+    contentAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    version?: IntFieldUpdateOperationsInput | number
+  }
+
+  export type OfferPersonUncheckedUpdateManyWithoutOfferInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    profileDataId?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
+    role?: StringFieldUpdateOperationsInput | string
+    summary?: StringFieldUpdateOperationsInput | string
+    availableFrom?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    allocation?: NullableIntFieldUpdateOperationsInput | number | null
+    rate?: StringFieldUpdateOperationsInput | string
+    anonymous?: BoolFieldUpdateOperationsInput | boolean
+    alias?: StringFieldUpdateOperationsInput | string
+    content?: JsonNullValueInput | InputJsonValue
+    contentAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    version?: IntFieldUpdateOperationsInput | number
   }
 
 

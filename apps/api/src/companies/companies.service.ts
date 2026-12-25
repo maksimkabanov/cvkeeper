@@ -5,7 +5,7 @@ import {
 } from '@nestjs/common';
 import type { Account } from '@repo/common-auth';
 import { lockCompany, membershipOf } from '../access/membership';
-import { renewAnonymousLinks } from '../anonymous-resumes/company-resumes';
+import { renewAnonymousResumes } from '../anonymous-resumes/company-resumes';
 import { ManagerRole } from '../generated/client';
 import { PrismaService } from '../prisma.service';
 import { UsersService } from '../users/users.service';
@@ -71,7 +71,7 @@ export class CompaniesService {
         where: { id: organizationId },
         data: { name },
       });
-      await renewAnonymousLinks(tx, organizationId);
+      await renewAnonymousResumes(tx, organizationId);
     });
   }
 }

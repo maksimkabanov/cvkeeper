@@ -104,7 +104,20 @@ of emoji. A text that comes another way (a model, the name of a file) goes throu
 - The logo is a `data:` URL in `OrganizationBrand`, at most `LOGO_MAX_LENGTH`: with a resume it must fit the renderer's
   limit of a body. Read it only where it is shown.
 - Pages and PDFs of a link are kept by its version: whatever changes what anonymous resumes of a company show calls
-  `renewAnonymousLinks` in the same transaction.
+  `renewAnonymousResumes` in the same transaction.
+
+## Offers to clients
+
+- `src/offers`: a company offers people for a project on one page. An offer belongs to the company and stays when its maker leaves.
+- `OfferPerson.content` is a copy of the profile, renewed only when a manager asks for it: never read `ProfileData.content` for what a
+  client sees. Deleting the profile takes the person out of all offers.
+- Pages and PDFs of a person are kept by `OfferPerson.version`: raise it in every change of what the resume shows.
+- `clientName` is a note of the company: no answer to a reader may hold it. Texts about a person are stored as written, and may
+  name them: cut them with `anonymize` before a reader gets them.
+- Ask `whoAnswers` and `UsersService.blockedAmong` on each request of a reader: an admin may have stopped the owner or the maker.
+- Copies take room, so a company has a limit of offers (`offers`), an offer one of people, and all copies of a company
+  `OFFER_RESUMES_MAX_BYTES`.
+- Whoever changes an offer holds `lockCompany`.
 
 ## Settings of a template
 

@@ -702,7 +702,8 @@
                         "prints",
                         "sharedPrints",
                         "employees",
-                        "managers"
+                        "managers",
+                        "offers"
                       ]
                     },
                     "limit": {
@@ -2281,7 +2282,8 @@
                         "prints",
                         "sharedPrints",
                         "employees",
-                        "managers"
+                        "managers",
+                        "offers"
                       ]
                     },
                     "limit": {
@@ -2941,7 +2943,8 @@
                         "prints",
                         "sharedPrints",
                         "employees",
-                        "managers"
+                        "managers",
+                        "offers"
                       ]
                     },
                     "limit": {
@@ -3160,7 +3163,8 @@
                         "prints",
                         "sharedPrints",
                         "employees",
-                        "managers"
+                        "managers",
+                        "offers"
                       ]
                     },
                     "limit": {
@@ -3892,7 +3896,8 @@
                         "prints",
                         "sharedPrints",
                         "employees",
-                        "managers"
+                        "managers",
+                        "offers"
                       ]
                     },
                     "limit": {
@@ -4947,7 +4952,8 @@
                         "prints",
                         "sharedPrints",
                         "employees",
-                        "managers"
+                        "managers",
+                        "offers"
                       ]
                     },
                     "limit": {
@@ -5081,7 +5087,8 @@
                         "prints",
                         "sharedPrints",
                         "employees",
-                        "managers"
+                        "managers",
+                        "offers"
                       ]
                     },
                     "limit": {
@@ -5230,6 +5237,2260 @@
         ]
       }
     },
+    "/api/company/offers": {
+      "get": {
+        "operationId": "OffersController_findPage",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Most items to return",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50,
+              "type": "number"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "`nextCursor` of the previous page; omit for the first page",
+            "schema": {
+              "maxLength": 4000,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "code": {
+                            "type": "string",
+                            "description": "The secret part of the address of the page"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "clientName": {
+                            "type": "string"
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "DRAFT",
+                              "OPEN",
+                              "CLOSED"
+                            ]
+                          },
+                          "expiresAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "opens": {
+                            "type": "boolean",
+                            "description": "false when an admin stopped whoever made it, or the owner of the company, from sharing: it opens for nobody"
+                          },
+                          "peopleCount": {
+                            "type": "number",
+                            "description": "How many people it offers"
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "updatedAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "code",
+                          "title",
+                          "clientName",
+                          "status",
+                          "expiresAt",
+                          "opens",
+                          "peopleCount",
+                          "createdAt",
+                          "updatedAt"
+                        ]
+                      }
+                    },
+                    "nextCursor": {
+                      "type": "string",
+                      "nullable": true,
+                      "description": "Pass as `cursor` for the next page; null on the last page"
+                    },
+                    "limit": {
+                      "type": "number",
+                      "description": "How many offers the company may have"
+                    }
+                  },
+                  "required": [
+                    "items",
+                    "nextCursor",
+                    "limit"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid limit or cursor"
+          },
+          "403": {
+            "description": "The user manages no company"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Offers of the company, the latest change first",
+        "tags": [
+          "offers"
+        ]
+      },
+      "post": {
+        "operationId": "OffersController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "example": "Backend team for a payment service",
+                    "maxLength": 200
+                  },
+                  "clientName": {
+                    "type": "string",
+                    "maxLength": 200,
+                    "description": "Whom it is for: a note of the company, readers never get it"
+                  },
+                  "intro": {
+                    "type": "string",
+                    "maxLength": 5000,
+                    "description": "What the reader sees above the people; plain text"
+                  },
+                  "contactName": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "contactEmail": {
+                    "type": "string",
+                    "maxLength": 254,
+                    "description": "May be empty"
+                  },
+                  "showRates": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Whether readers see the rates"
+                  },
+                  "access": {
+                    "type": "string",
+                    "enum": [
+                      "ANYONE",
+                      "SIGNED_IN"
+                    ],
+                    "default": "ANYONE"
+                  },
+                  "expiresAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "When it closes by itself: by default in 30 days, at most 366 days from now"
+                  },
+                  "templateId": {
+                    "type": "string",
+                    "example": "classic",
+                    "pattern": "^[a-z0-9-]{1,64}$",
+                    "description": "Template of all its resumes, from GET /api/render/templates"
+                  },
+                  "settings": {
+                    "description": "A change replaces the stored settings as a whole",
+                    "allOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "tagStyle": {
+                            "type": "string",
+                            "enum": [
+                              "plain",
+                              "pill"
+                            ]
+                          },
+                          "accentColor": {
+                            "type": "string",
+                            "example": "#1f2937",
+                            "pattern": "^#[0-9a-fA-F]{6}$"
+                          },
+                          "showPhoto": {
+                            "type": "boolean"
+                          },
+                          "showSkillLevel": {
+                            "type": "boolean",
+                            "description": "Show the level of each skill after its name"
+                          },
+                          "showDuration": {
+                            "type": "boolean",
+                            "description": "Show how long each job and separate project lasted after its dates"
+                          },
+                          "smartPageBreaks": {
+                            "type": "boolean",
+                            "default": true,
+                            "description": "Keep paragraphs, entries and headings together across pages; when off, the content runs on to the next page like plain text"
+                          },
+                          "font": {
+                            "type": "string",
+                            "enum": [
+                              "arial",
+                              "times",
+                              "roboto",
+                              "inter"
+                            ],
+                            "description": "Font of the whole page"
+                          },
+                          "sectionOrder": {
+                            "type": "array",
+                            "description": "Sections from top to bottom; those left out follow in the default order",
+                            "items": {
+                              "type": "string",
+                              "enum": [
+                                "summary",
+                                "skills",
+                                "work",
+                                "projects",
+                                "education",
+                                "volunteer",
+                                "certificates",
+                                "awards",
+                                "publications",
+                                "interests",
+                                "references",
+                                "languages"
+                              ]
+                            }
+                          },
+                          "language": {
+                            "type": "string",
+                            "enum": [
+                              "en",
+                              "es",
+                              "fr",
+                              "pt",
+                              "ru"
+                            ],
+                            "description": "Language of headings, dates and durations"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "title",
+                  "templateId"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "The secret part of the address of the page"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "clientName": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "DRAFT",
+                        "OPEN",
+                        "CLOSED"
+                      ]
+                    },
+                    "expiresAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "opens": {
+                      "type": "boolean",
+                      "description": "false when an admin stopped whoever made it, or the owner of the company, from sharing: it opens for nobody"
+                    },
+                    "peopleCount": {
+                      "type": "number",
+                      "description": "How many people it offers"
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "updatedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "intro": {
+                      "type": "string"
+                    },
+                    "contactName": {
+                      "type": "string"
+                    },
+                    "contactEmail": {
+                      "type": "string"
+                    },
+                    "showRates": {
+                      "type": "boolean"
+                    },
+                    "access": {
+                      "type": "string",
+                      "enum": [
+                        "ANYONE",
+                        "SIGNED_IN"
+                      ]
+                    },
+                    "templateId": {
+                      "type": "string",
+                      "example": "classic"
+                    },
+                    "settings": {
+                      "type": "object",
+                      "properties": {
+                        "tagStyle": {
+                          "type": "string",
+                          "enum": [
+                            "plain",
+                            "pill"
+                          ]
+                        },
+                        "accentColor": {
+                          "type": "string",
+                          "example": "#1f2937",
+                          "pattern": "^#[0-9a-fA-F]{6}$"
+                        },
+                        "showPhoto": {
+                          "type": "boolean"
+                        },
+                        "showSkillLevel": {
+                          "type": "boolean",
+                          "description": "Show the level of each skill after its name"
+                        },
+                        "showDuration": {
+                          "type": "boolean",
+                          "description": "Show how long each job and separate project lasted after its dates"
+                        },
+                        "smartPageBreaks": {
+                          "type": "boolean",
+                          "default": true,
+                          "description": "Keep paragraphs, entries and headings together across pages; when off, the content runs on to the next page like plain text"
+                        },
+                        "font": {
+                          "type": "string",
+                          "enum": [
+                            "arial",
+                            "times",
+                            "roboto",
+                            "inter"
+                          ],
+                          "description": "Font of the whole page"
+                        },
+                        "sectionOrder": {
+                          "type": "array",
+                          "description": "Sections from top to bottom; those left out follow in the default order",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "summary",
+                              "skills",
+                              "work",
+                              "projects",
+                              "education",
+                              "volunteer",
+                              "certificates",
+                              "awards",
+                              "publications",
+                              "interests",
+                              "references",
+                              "languages"
+                            ]
+                          }
+                        },
+                        "language": {
+                          "type": "string",
+                          "enum": [
+                            "en",
+                            "es",
+                            "fr",
+                            "pt",
+                            "ru"
+                          ],
+                          "description": "Language of headings, dates and durations"
+                        }
+                      }
+                    },
+                    "people": {
+                      "description": "In their order",
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "profileDataId": {
+                            "type": "string"
+                          },
+                          "profileDataTitle": {
+                            "type": "string",
+                            "description": "Title the profile has now"
+                          },
+                          "name": {
+                            "type": "string",
+                            "description": "Name in the resume; may be empty"
+                          },
+                          "role": {
+                            "type": "string"
+                          },
+                          "summary": {
+                            "type": "string"
+                          },
+                          "availableFrom": {
+                            "type": "string",
+                            "format": "date",
+                            "nullable": true
+                          },
+                          "allocation": {
+                            "type": "number",
+                            "nullable": true
+                          },
+                          "rate": {
+                            "type": "string"
+                          },
+                          "anonymous": {
+                            "type": "boolean"
+                          },
+                          "alias": {
+                            "type": "string",
+                            "description": "Empty when the initials are shown"
+                          },
+                          "contentAt": {
+                            "type": "string",
+                            "format": "date-time",
+                            "description": "When the resume was taken from the profile"
+                          },
+                          "profileChanged": {
+                            "type": "boolean",
+                            "description": "The profile was changed since: see `renewResume`"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "profileDataId",
+                          "profileDataTitle",
+                          "name",
+                          "role",
+                          "summary",
+                          "availableFrom",
+                          "allocation",
+                          "rate",
+                          "anonymous",
+                          "alias",
+                          "contentAt",
+                          "profileChanged"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "code",
+                    "title",
+                    "clientName",
+                    "status",
+                    "expiresAt",
+                    "opens",
+                    "peopleCount",
+                    "createdAt",
+                    "updatedAt",
+                    "intro",
+                    "contactName",
+                    "contactEmail",
+                    "showRates",
+                    "access",
+                    "templateId",
+                    "settings",
+                    "people"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid body or template"
+          },
+          "403": {
+            "description": "The user manages no company or is stopped from sharing (`SHARING_BLOCKED`), or the company has as many offers as it may have",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "number",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "LIMIT_REACHED"
+                      ]
+                    },
+                    "metric": {
+                      "type": "string",
+                      "enum": [
+                        "profiles",
+                        "links",
+                        "parses",
+                        "parseAttempts",
+                        "aiActions",
+                        "aiAttempts",
+                        "prints",
+                        "sharedPrints",
+                        "employees",
+                        "managers",
+                        "offers"
+                      ]
+                    },
+                    "limit": {
+                      "type": "number",
+                      "example": 10
+                    },
+                    "availableAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "When a limit over time allows the next use"
+                    }
+                  },
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "code",
+                    "metric",
+                    "limit"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Start an offer; clients do not see it yet",
+        "tags": [
+          "offers"
+        ]
+      }
+    },
+    "/api/company/offers/{id}": {
+      "get": {
+        "operationId": "OffersController_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "The secret part of the address of the page"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "clientName": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "DRAFT",
+                        "OPEN",
+                        "CLOSED"
+                      ]
+                    },
+                    "expiresAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "opens": {
+                      "type": "boolean",
+                      "description": "false when an admin stopped whoever made it, or the owner of the company, from sharing: it opens for nobody"
+                    },
+                    "peopleCount": {
+                      "type": "number",
+                      "description": "How many people it offers"
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "updatedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "intro": {
+                      "type": "string"
+                    },
+                    "contactName": {
+                      "type": "string"
+                    },
+                    "contactEmail": {
+                      "type": "string"
+                    },
+                    "showRates": {
+                      "type": "boolean"
+                    },
+                    "access": {
+                      "type": "string",
+                      "enum": [
+                        "ANYONE",
+                        "SIGNED_IN"
+                      ]
+                    },
+                    "templateId": {
+                      "type": "string",
+                      "example": "classic"
+                    },
+                    "settings": {
+                      "type": "object",
+                      "properties": {
+                        "tagStyle": {
+                          "type": "string",
+                          "enum": [
+                            "plain",
+                            "pill"
+                          ]
+                        },
+                        "accentColor": {
+                          "type": "string",
+                          "example": "#1f2937",
+                          "pattern": "^#[0-9a-fA-F]{6}$"
+                        },
+                        "showPhoto": {
+                          "type": "boolean"
+                        },
+                        "showSkillLevel": {
+                          "type": "boolean",
+                          "description": "Show the level of each skill after its name"
+                        },
+                        "showDuration": {
+                          "type": "boolean",
+                          "description": "Show how long each job and separate project lasted after its dates"
+                        },
+                        "smartPageBreaks": {
+                          "type": "boolean",
+                          "default": true,
+                          "description": "Keep paragraphs, entries and headings together across pages; when off, the content runs on to the next page like plain text"
+                        },
+                        "font": {
+                          "type": "string",
+                          "enum": [
+                            "arial",
+                            "times",
+                            "roboto",
+                            "inter"
+                          ],
+                          "description": "Font of the whole page"
+                        },
+                        "sectionOrder": {
+                          "type": "array",
+                          "description": "Sections from top to bottom; those left out follow in the default order",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "summary",
+                              "skills",
+                              "work",
+                              "projects",
+                              "education",
+                              "volunteer",
+                              "certificates",
+                              "awards",
+                              "publications",
+                              "interests",
+                              "references",
+                              "languages"
+                            ]
+                          }
+                        },
+                        "language": {
+                          "type": "string",
+                          "enum": [
+                            "en",
+                            "es",
+                            "fr",
+                            "pt",
+                            "ru"
+                          ],
+                          "description": "Language of headings, dates and durations"
+                        }
+                      }
+                    },
+                    "people": {
+                      "description": "In their order",
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "profileDataId": {
+                            "type": "string"
+                          },
+                          "profileDataTitle": {
+                            "type": "string",
+                            "description": "Title the profile has now"
+                          },
+                          "name": {
+                            "type": "string",
+                            "description": "Name in the resume; may be empty"
+                          },
+                          "role": {
+                            "type": "string"
+                          },
+                          "summary": {
+                            "type": "string"
+                          },
+                          "availableFrom": {
+                            "type": "string",
+                            "format": "date",
+                            "nullable": true
+                          },
+                          "allocation": {
+                            "type": "number",
+                            "nullable": true
+                          },
+                          "rate": {
+                            "type": "string"
+                          },
+                          "anonymous": {
+                            "type": "boolean"
+                          },
+                          "alias": {
+                            "type": "string",
+                            "description": "Empty when the initials are shown"
+                          },
+                          "contentAt": {
+                            "type": "string",
+                            "format": "date-time",
+                            "description": "When the resume was taken from the profile"
+                          },
+                          "profileChanged": {
+                            "type": "boolean",
+                            "description": "The profile was changed since: see `renewResume`"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "profileDataId",
+                          "profileDataTitle",
+                          "name",
+                          "role",
+                          "summary",
+                          "availableFrom",
+                          "allocation",
+                          "rate",
+                          "anonymous",
+                          "alias",
+                          "contentAt",
+                          "profileChanged"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "code",
+                    "title",
+                    "clientName",
+                    "status",
+                    "expiresAt",
+                    "opens",
+                    "peopleCount",
+                    "createdAt",
+                    "updatedAt",
+                    "intro",
+                    "contactName",
+                    "contactEmail",
+                    "showRates",
+                    "access",
+                    "templateId",
+                    "settings",
+                    "people"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Offer not found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "An offer with its people",
+        "tags": [
+          "offers"
+        ]
+      },
+      "patch": {
+        "operationId": "OffersController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "example": "Backend team for a payment service",
+                    "maxLength": 200
+                  },
+                  "clientName": {
+                    "type": "string",
+                    "maxLength": 200,
+                    "description": "Whom it is for: a note of the company, readers never get it"
+                  },
+                  "intro": {
+                    "type": "string",
+                    "maxLength": 5000,
+                    "description": "What the reader sees above the people; plain text"
+                  },
+                  "contactName": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "contactEmail": {
+                    "type": "string",
+                    "maxLength": 254,
+                    "description": "May be empty"
+                  },
+                  "showRates": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Whether readers see the rates"
+                  },
+                  "access": {
+                    "type": "string",
+                    "enum": [
+                      "ANYONE",
+                      "SIGNED_IN"
+                    ],
+                    "default": "ANYONE"
+                  },
+                  "expiresAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "When it closes by itself: by default in 30 days, at most 366 days from now"
+                  },
+                  "templateId": {
+                    "type": "string",
+                    "example": "classic",
+                    "pattern": "^[a-z0-9-]{1,64}$",
+                    "description": "Template of all its resumes, from GET /api/render/templates"
+                  },
+                  "settings": {
+                    "description": "A change replaces the stored settings as a whole",
+                    "allOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "tagStyle": {
+                            "type": "string",
+                            "enum": [
+                              "plain",
+                              "pill"
+                            ]
+                          },
+                          "accentColor": {
+                            "type": "string",
+                            "example": "#1f2937",
+                            "pattern": "^#[0-9a-fA-F]{6}$"
+                          },
+                          "showPhoto": {
+                            "type": "boolean"
+                          },
+                          "showSkillLevel": {
+                            "type": "boolean",
+                            "description": "Show the level of each skill after its name"
+                          },
+                          "showDuration": {
+                            "type": "boolean",
+                            "description": "Show how long each job and separate project lasted after its dates"
+                          },
+                          "smartPageBreaks": {
+                            "type": "boolean",
+                            "default": true,
+                            "description": "Keep paragraphs, entries and headings together across pages; when off, the content runs on to the next page like plain text"
+                          },
+                          "font": {
+                            "type": "string",
+                            "enum": [
+                              "arial",
+                              "times",
+                              "roboto",
+                              "inter"
+                            ],
+                            "description": "Font of the whole page"
+                          },
+                          "sectionOrder": {
+                            "type": "array",
+                            "description": "Sections from top to bottom; those left out follow in the default order",
+                            "items": {
+                              "type": "string",
+                              "enum": [
+                                "summary",
+                                "skills",
+                                "work",
+                                "projects",
+                                "education",
+                                "volunteer",
+                                "certificates",
+                                "awards",
+                                "publications",
+                                "interests",
+                                "references",
+                                "languages"
+                              ]
+                            }
+                          },
+                          "language": {
+                            "type": "string",
+                            "enum": [
+                              "en",
+                              "es",
+                              "fr",
+                              "pt",
+                              "ru"
+                            ],
+                            "description": "Language of headings, dates and durations"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "DRAFT",
+                      "OPEN",
+                      "CLOSED"
+                    ],
+                    "description": "Readers get an OPEN one until it ends. Opening one whose end has passed gives it 30 more days"
+                  },
+                  "order": {
+                    "description": "Ids of all its people in their new order",
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "The secret part of the address of the page"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "clientName": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "DRAFT",
+                        "OPEN",
+                        "CLOSED"
+                      ]
+                    },
+                    "expiresAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "opens": {
+                      "type": "boolean",
+                      "description": "false when an admin stopped whoever made it, or the owner of the company, from sharing: it opens for nobody"
+                    },
+                    "peopleCount": {
+                      "type": "number",
+                      "description": "How many people it offers"
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "updatedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "intro": {
+                      "type": "string"
+                    },
+                    "contactName": {
+                      "type": "string"
+                    },
+                    "contactEmail": {
+                      "type": "string"
+                    },
+                    "showRates": {
+                      "type": "boolean"
+                    },
+                    "access": {
+                      "type": "string",
+                      "enum": [
+                        "ANYONE",
+                        "SIGNED_IN"
+                      ]
+                    },
+                    "templateId": {
+                      "type": "string",
+                      "example": "classic"
+                    },
+                    "settings": {
+                      "type": "object",
+                      "properties": {
+                        "tagStyle": {
+                          "type": "string",
+                          "enum": [
+                            "plain",
+                            "pill"
+                          ]
+                        },
+                        "accentColor": {
+                          "type": "string",
+                          "example": "#1f2937",
+                          "pattern": "^#[0-9a-fA-F]{6}$"
+                        },
+                        "showPhoto": {
+                          "type": "boolean"
+                        },
+                        "showSkillLevel": {
+                          "type": "boolean",
+                          "description": "Show the level of each skill after its name"
+                        },
+                        "showDuration": {
+                          "type": "boolean",
+                          "description": "Show how long each job and separate project lasted after its dates"
+                        },
+                        "smartPageBreaks": {
+                          "type": "boolean",
+                          "default": true,
+                          "description": "Keep paragraphs, entries and headings together across pages; when off, the content runs on to the next page like plain text"
+                        },
+                        "font": {
+                          "type": "string",
+                          "enum": [
+                            "arial",
+                            "times",
+                            "roboto",
+                            "inter"
+                          ],
+                          "description": "Font of the whole page"
+                        },
+                        "sectionOrder": {
+                          "type": "array",
+                          "description": "Sections from top to bottom; those left out follow in the default order",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "summary",
+                              "skills",
+                              "work",
+                              "projects",
+                              "education",
+                              "volunteer",
+                              "certificates",
+                              "awards",
+                              "publications",
+                              "interests",
+                              "references",
+                              "languages"
+                            ]
+                          }
+                        },
+                        "language": {
+                          "type": "string",
+                          "enum": [
+                            "en",
+                            "es",
+                            "fr",
+                            "pt",
+                            "ru"
+                          ],
+                          "description": "Language of headings, dates and durations"
+                        }
+                      }
+                    },
+                    "people": {
+                      "description": "In their order",
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "profileDataId": {
+                            "type": "string"
+                          },
+                          "profileDataTitle": {
+                            "type": "string",
+                            "description": "Title the profile has now"
+                          },
+                          "name": {
+                            "type": "string",
+                            "description": "Name in the resume; may be empty"
+                          },
+                          "role": {
+                            "type": "string"
+                          },
+                          "summary": {
+                            "type": "string"
+                          },
+                          "availableFrom": {
+                            "type": "string",
+                            "format": "date",
+                            "nullable": true
+                          },
+                          "allocation": {
+                            "type": "number",
+                            "nullable": true
+                          },
+                          "rate": {
+                            "type": "string"
+                          },
+                          "anonymous": {
+                            "type": "boolean"
+                          },
+                          "alias": {
+                            "type": "string",
+                            "description": "Empty when the initials are shown"
+                          },
+                          "contentAt": {
+                            "type": "string",
+                            "format": "date-time",
+                            "description": "When the resume was taken from the profile"
+                          },
+                          "profileChanged": {
+                            "type": "boolean",
+                            "description": "The profile was changed since: see `renewResume`"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "profileDataId",
+                          "profileDataTitle",
+                          "name",
+                          "role",
+                          "summary",
+                          "availableFrom",
+                          "allocation",
+                          "rate",
+                          "anonymous",
+                          "alias",
+                          "contentAt",
+                          "profileChanged"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "code",
+                    "title",
+                    "clientName",
+                    "status",
+                    "expiresAt",
+                    "opens",
+                    "peopleCount",
+                    "createdAt",
+                    "updatedAt",
+                    "intro",
+                    "contactName",
+                    "contactEmail",
+                    "showRates",
+                    "access",
+                    "templateId",
+                    "settings",
+                    "people"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid body or template"
+          },
+          "403": {
+            "description": "The user is stopped from sharing (`SHARING_BLOCKED`)"
+          },
+          "404": {
+            "description": "Offer not found"
+          },
+          "409": {
+            "description": "Opened without people (`OFFER_EMPTY`), or `order` does not name them all"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Change, open or close an offer",
+        "tags": [
+          "offers"
+        ]
+      },
+      "delete": {
+        "operationId": "OffersController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "404": {
+            "description": "Offer not found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete an offer; its address never works again",
+        "tags": [
+          "offers"
+        ]
+      }
+    },
+    "/api/company/offers/{id}/people": {
+      "post": {
+        "description": "It keeps a copy of each profile as saved now: later changes of a profile do not reach the client by themselves.",
+        "operationId": "OffersController_addPeople",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "profileDataIds": {
+                    "maxItems": 20,
+                    "description": "Profiles of the company. Those in the offer already stay as they are",
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": [
+                  "profileDataIds"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "The secret part of the address of the page"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "clientName": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "DRAFT",
+                        "OPEN",
+                        "CLOSED"
+                      ]
+                    },
+                    "expiresAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "opens": {
+                      "type": "boolean",
+                      "description": "false when an admin stopped whoever made it, or the owner of the company, from sharing: it opens for nobody"
+                    },
+                    "peopleCount": {
+                      "type": "number",
+                      "description": "How many people it offers"
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "updatedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "intro": {
+                      "type": "string"
+                    },
+                    "contactName": {
+                      "type": "string"
+                    },
+                    "contactEmail": {
+                      "type": "string"
+                    },
+                    "showRates": {
+                      "type": "boolean"
+                    },
+                    "access": {
+                      "type": "string",
+                      "enum": [
+                        "ANYONE",
+                        "SIGNED_IN"
+                      ]
+                    },
+                    "templateId": {
+                      "type": "string",
+                      "example": "classic"
+                    },
+                    "settings": {
+                      "type": "object",
+                      "properties": {
+                        "tagStyle": {
+                          "type": "string",
+                          "enum": [
+                            "plain",
+                            "pill"
+                          ]
+                        },
+                        "accentColor": {
+                          "type": "string",
+                          "example": "#1f2937",
+                          "pattern": "^#[0-9a-fA-F]{6}$"
+                        },
+                        "showPhoto": {
+                          "type": "boolean"
+                        },
+                        "showSkillLevel": {
+                          "type": "boolean",
+                          "description": "Show the level of each skill after its name"
+                        },
+                        "showDuration": {
+                          "type": "boolean",
+                          "description": "Show how long each job and separate project lasted after its dates"
+                        },
+                        "smartPageBreaks": {
+                          "type": "boolean",
+                          "default": true,
+                          "description": "Keep paragraphs, entries and headings together across pages; when off, the content runs on to the next page like plain text"
+                        },
+                        "font": {
+                          "type": "string",
+                          "enum": [
+                            "arial",
+                            "times",
+                            "roboto",
+                            "inter"
+                          ],
+                          "description": "Font of the whole page"
+                        },
+                        "sectionOrder": {
+                          "type": "array",
+                          "description": "Sections from top to bottom; those left out follow in the default order",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "summary",
+                              "skills",
+                              "work",
+                              "projects",
+                              "education",
+                              "volunteer",
+                              "certificates",
+                              "awards",
+                              "publications",
+                              "interests",
+                              "references",
+                              "languages"
+                            ]
+                          }
+                        },
+                        "language": {
+                          "type": "string",
+                          "enum": [
+                            "en",
+                            "es",
+                            "fr",
+                            "pt",
+                            "ru"
+                          ],
+                          "description": "Language of headings, dates and durations"
+                        }
+                      }
+                    },
+                    "people": {
+                      "description": "In their order",
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "profileDataId": {
+                            "type": "string"
+                          },
+                          "profileDataTitle": {
+                            "type": "string",
+                            "description": "Title the profile has now"
+                          },
+                          "name": {
+                            "type": "string",
+                            "description": "Name in the resume; may be empty"
+                          },
+                          "role": {
+                            "type": "string"
+                          },
+                          "summary": {
+                            "type": "string"
+                          },
+                          "availableFrom": {
+                            "type": "string",
+                            "format": "date",
+                            "nullable": true
+                          },
+                          "allocation": {
+                            "type": "number",
+                            "nullable": true
+                          },
+                          "rate": {
+                            "type": "string"
+                          },
+                          "anonymous": {
+                            "type": "boolean"
+                          },
+                          "alias": {
+                            "type": "string",
+                            "description": "Empty when the initials are shown"
+                          },
+                          "contentAt": {
+                            "type": "string",
+                            "format": "date-time",
+                            "description": "When the resume was taken from the profile"
+                          },
+                          "profileChanged": {
+                            "type": "boolean",
+                            "description": "The profile was changed since: see `renewResume`"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "profileDataId",
+                          "profileDataTitle",
+                          "name",
+                          "role",
+                          "summary",
+                          "availableFrom",
+                          "allocation",
+                          "rate",
+                          "anonymous",
+                          "alias",
+                          "contentAt",
+                          "profileChanged"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "code",
+                    "title",
+                    "clientName",
+                    "status",
+                    "expiresAt",
+                    "opens",
+                    "peopleCount",
+                    "createdAt",
+                    "updatedAt",
+                    "intro",
+                    "contactName",
+                    "contactEmail",
+                    "showRates",
+                    "access",
+                    "templateId",
+                    "settings",
+                    "people"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A profile of somebody else"
+          },
+          "404": {
+            "description": "Offer not found"
+          },
+          "409": {
+            "description": "Too many people (`OFFER_FULL`), or no room for more resumes in all offers (`OFFERS_TOO_LARGE`)"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Add people to an offer",
+        "tags": [
+          "offers"
+        ]
+      }
+    },
+    "/api/company/offers/{id}/people/{personId}": {
+      "patch": {
+        "operationId": "OffersController_updatePerson",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "personId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "role": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "summary": {
+                    "type": "string",
+                    "maxLength": 2000,
+                    "description": "Why this person fits; plain text"
+                  },
+                  "availableFrom": {
+                    "type": "string",
+                    "format": "date",
+                    "nullable": true,
+                    "example": "2027-02-01",
+                    "description": "The first day they can work"
+                  },
+                  "allocation": {
+                    "type": "number",
+                    "nullable": true,
+                    "minimum": 1,
+                    "maximum": 100,
+                    "description": "How much of their time is free, in percent"
+                  },
+                  "rate": {
+                    "type": "string",
+                    "maxLength": 60,
+                    "example": "45 € / h"
+                  },
+                  "anonymous": {
+                    "type": "boolean",
+                    "description": "Readers get nothing that names the person"
+                  },
+                  "alias": {
+                    "type": "string",
+                    "maxLength": 60,
+                    "description": "Stands instead of the name of an anonymous person; the initials when empty"
+                  },
+                  "renewResume": {
+                    "type": "boolean",
+                    "enum": [
+                      true
+                    ],
+                    "description": "Takes the resume from the profile as it is saved now"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "The secret part of the address of the page"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "clientName": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "DRAFT",
+                        "OPEN",
+                        "CLOSED"
+                      ]
+                    },
+                    "expiresAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "opens": {
+                      "type": "boolean",
+                      "description": "false when an admin stopped whoever made it, or the owner of the company, from sharing: it opens for nobody"
+                    },
+                    "peopleCount": {
+                      "type": "number",
+                      "description": "How many people it offers"
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "updatedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "intro": {
+                      "type": "string"
+                    },
+                    "contactName": {
+                      "type": "string"
+                    },
+                    "contactEmail": {
+                      "type": "string"
+                    },
+                    "showRates": {
+                      "type": "boolean"
+                    },
+                    "access": {
+                      "type": "string",
+                      "enum": [
+                        "ANYONE",
+                        "SIGNED_IN"
+                      ]
+                    },
+                    "templateId": {
+                      "type": "string",
+                      "example": "classic"
+                    },
+                    "settings": {
+                      "type": "object",
+                      "properties": {
+                        "tagStyle": {
+                          "type": "string",
+                          "enum": [
+                            "plain",
+                            "pill"
+                          ]
+                        },
+                        "accentColor": {
+                          "type": "string",
+                          "example": "#1f2937",
+                          "pattern": "^#[0-9a-fA-F]{6}$"
+                        },
+                        "showPhoto": {
+                          "type": "boolean"
+                        },
+                        "showSkillLevel": {
+                          "type": "boolean",
+                          "description": "Show the level of each skill after its name"
+                        },
+                        "showDuration": {
+                          "type": "boolean",
+                          "description": "Show how long each job and separate project lasted after its dates"
+                        },
+                        "smartPageBreaks": {
+                          "type": "boolean",
+                          "default": true,
+                          "description": "Keep paragraphs, entries and headings together across pages; when off, the content runs on to the next page like plain text"
+                        },
+                        "font": {
+                          "type": "string",
+                          "enum": [
+                            "arial",
+                            "times",
+                            "roboto",
+                            "inter"
+                          ],
+                          "description": "Font of the whole page"
+                        },
+                        "sectionOrder": {
+                          "type": "array",
+                          "description": "Sections from top to bottom; those left out follow in the default order",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "summary",
+                              "skills",
+                              "work",
+                              "projects",
+                              "education",
+                              "volunteer",
+                              "certificates",
+                              "awards",
+                              "publications",
+                              "interests",
+                              "references",
+                              "languages"
+                            ]
+                          }
+                        },
+                        "language": {
+                          "type": "string",
+                          "enum": [
+                            "en",
+                            "es",
+                            "fr",
+                            "pt",
+                            "ru"
+                          ],
+                          "description": "Language of headings, dates and durations"
+                        }
+                      }
+                    },
+                    "people": {
+                      "description": "In their order",
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "profileDataId": {
+                            "type": "string"
+                          },
+                          "profileDataTitle": {
+                            "type": "string",
+                            "description": "Title the profile has now"
+                          },
+                          "name": {
+                            "type": "string",
+                            "description": "Name in the resume; may be empty"
+                          },
+                          "role": {
+                            "type": "string"
+                          },
+                          "summary": {
+                            "type": "string"
+                          },
+                          "availableFrom": {
+                            "type": "string",
+                            "format": "date",
+                            "nullable": true
+                          },
+                          "allocation": {
+                            "type": "number",
+                            "nullable": true
+                          },
+                          "rate": {
+                            "type": "string"
+                          },
+                          "anonymous": {
+                            "type": "boolean"
+                          },
+                          "alias": {
+                            "type": "string",
+                            "description": "Empty when the initials are shown"
+                          },
+                          "contentAt": {
+                            "type": "string",
+                            "format": "date-time",
+                            "description": "When the resume was taken from the profile"
+                          },
+                          "profileChanged": {
+                            "type": "boolean",
+                            "description": "The profile was changed since: see `renewResume`"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "profileDataId",
+                          "profileDataTitle",
+                          "name",
+                          "role",
+                          "summary",
+                          "availableFrom",
+                          "allocation",
+                          "rate",
+                          "anonymous",
+                          "alias",
+                          "contentAt",
+                          "profileChanged"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "code",
+                    "title",
+                    "clientName",
+                    "status",
+                    "expiresAt",
+                    "opens",
+                    "peopleCount",
+                    "createdAt",
+                    "updatedAt",
+                    "intro",
+                    "contactName",
+                    "contactEmail",
+                    "showRates",
+                    "access",
+                    "templateId",
+                    "settings",
+                    "people"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Offer or person not found"
+          },
+          "409": {
+            "description": "No room for more resumes in all offers (`OFFERS_TOO_LARGE`)"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Change what an offer says of a person",
+        "tags": [
+          "offers"
+        ]
+      },
+      "delete": {
+        "operationId": "OffersController_removePerson",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "personId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "The secret part of the address of the page"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "clientName": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "DRAFT",
+                        "OPEN",
+                        "CLOSED"
+                      ]
+                    },
+                    "expiresAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "opens": {
+                      "type": "boolean",
+                      "description": "false when an admin stopped whoever made it, or the owner of the company, from sharing: it opens for nobody"
+                    },
+                    "peopleCount": {
+                      "type": "number",
+                      "description": "How many people it offers"
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "updatedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "intro": {
+                      "type": "string"
+                    },
+                    "contactName": {
+                      "type": "string"
+                    },
+                    "contactEmail": {
+                      "type": "string"
+                    },
+                    "showRates": {
+                      "type": "boolean"
+                    },
+                    "access": {
+                      "type": "string",
+                      "enum": [
+                        "ANYONE",
+                        "SIGNED_IN"
+                      ]
+                    },
+                    "templateId": {
+                      "type": "string",
+                      "example": "classic"
+                    },
+                    "settings": {
+                      "type": "object",
+                      "properties": {
+                        "tagStyle": {
+                          "type": "string",
+                          "enum": [
+                            "plain",
+                            "pill"
+                          ]
+                        },
+                        "accentColor": {
+                          "type": "string",
+                          "example": "#1f2937",
+                          "pattern": "^#[0-9a-fA-F]{6}$"
+                        },
+                        "showPhoto": {
+                          "type": "boolean"
+                        },
+                        "showSkillLevel": {
+                          "type": "boolean",
+                          "description": "Show the level of each skill after its name"
+                        },
+                        "showDuration": {
+                          "type": "boolean",
+                          "description": "Show how long each job and separate project lasted after its dates"
+                        },
+                        "smartPageBreaks": {
+                          "type": "boolean",
+                          "default": true,
+                          "description": "Keep paragraphs, entries and headings together across pages; when off, the content runs on to the next page like plain text"
+                        },
+                        "font": {
+                          "type": "string",
+                          "enum": [
+                            "arial",
+                            "times",
+                            "roboto",
+                            "inter"
+                          ],
+                          "description": "Font of the whole page"
+                        },
+                        "sectionOrder": {
+                          "type": "array",
+                          "description": "Sections from top to bottom; those left out follow in the default order",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "summary",
+                              "skills",
+                              "work",
+                              "projects",
+                              "education",
+                              "volunteer",
+                              "certificates",
+                              "awards",
+                              "publications",
+                              "interests",
+                              "references",
+                              "languages"
+                            ]
+                          }
+                        },
+                        "language": {
+                          "type": "string",
+                          "enum": [
+                            "en",
+                            "es",
+                            "fr",
+                            "pt",
+                            "ru"
+                          ],
+                          "description": "Language of headings, dates and durations"
+                        }
+                      }
+                    },
+                    "people": {
+                      "description": "In their order",
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "profileDataId": {
+                            "type": "string"
+                          },
+                          "profileDataTitle": {
+                            "type": "string",
+                            "description": "Title the profile has now"
+                          },
+                          "name": {
+                            "type": "string",
+                            "description": "Name in the resume; may be empty"
+                          },
+                          "role": {
+                            "type": "string"
+                          },
+                          "summary": {
+                            "type": "string"
+                          },
+                          "availableFrom": {
+                            "type": "string",
+                            "format": "date",
+                            "nullable": true
+                          },
+                          "allocation": {
+                            "type": "number",
+                            "nullable": true
+                          },
+                          "rate": {
+                            "type": "string"
+                          },
+                          "anonymous": {
+                            "type": "boolean"
+                          },
+                          "alias": {
+                            "type": "string",
+                            "description": "Empty when the initials are shown"
+                          },
+                          "contentAt": {
+                            "type": "string",
+                            "format": "date-time",
+                            "description": "When the resume was taken from the profile"
+                          },
+                          "profileChanged": {
+                            "type": "boolean",
+                            "description": "The profile was changed since: see `renewResume`"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "profileDataId",
+                          "profileDataTitle",
+                          "name",
+                          "role",
+                          "summary",
+                          "availableFrom",
+                          "allocation",
+                          "rate",
+                          "anonymous",
+                          "alias",
+                          "contentAt",
+                          "profileChanged"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "code",
+                    "title",
+                    "clientName",
+                    "status",
+                    "expiresAt",
+                    "opens",
+                    "peopleCount",
+                    "createdAt",
+                    "updatedAt",
+                    "intro",
+                    "contactName",
+                    "contactEmail",
+                    "showRates",
+                    "access",
+                    "templateId",
+                    "settings",
+                    "people"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Offer or person not found"
+          },
+          "409": {
+            "description": "The last person of an open offer (`OFFER_EMPTY`)"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Take a person out of an offer",
+        "tags": [
+          "offers"
+        ]
+      }
+    },
     "/api/resume-import": {
       "get": {
         "operationId": "ResumeImportController_status",
@@ -5303,7 +7564,8 @@
                                 "prints",
                                 "sharedPrints",
                                 "employees",
-                                "managers"
+                                "managers",
+                                "offers"
                               ]
                             },
                             "limit": {
@@ -5487,7 +7749,8 @@
                                 "prints",
                                 "sharedPrints",
                                 "employees",
-                                "managers"
+                                "managers",
+                                "offers"
                               ]
                             },
                             "limit": {
@@ -5603,7 +7866,8 @@
                         "prints",
                         "sharedPrints",
                         "employees",
-                        "managers"
+                        "managers",
+                        "offers"
                       ]
                     },
                     "limit": {
@@ -6402,7 +8666,8 @@
                                 "prints",
                                 "sharedPrints",
                                 "employees",
-                                "managers"
+                                "managers",
+                                "offers"
                               ]
                             },
                             "limit": {
@@ -6603,7 +8868,8 @@
                                 "prints",
                                 "sharedPrints",
                                 "employees",
-                                "managers"
+                                "managers",
+                                "offers"
                               ]
                             },
                             "limit": {
@@ -6709,7 +8975,8 @@
                         "prints",
                         "sharedPrints",
                         "employees",
-                        "managers"
+                        "managers",
+                        "offers"
                       ]
                     },
                     "limit": {

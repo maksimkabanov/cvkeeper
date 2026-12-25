@@ -42,6 +42,7 @@ model User {
   jobs         Job[]
   preferences  UserPreferences?
   resumeLinks  ResumeLink[]
+  offers       Offer[]
 }
 
 /// A company. An individual has none.
@@ -59,6 +60,7 @@ model Organization {
   profileData ProfileData[]
   brand       OrganizationBrand?
   clientNames ClientName[]
+  offers      Offer[]
 }
 
 /// What a company puts above its anonymous resumes, see src/anonymous-resumes.
@@ -217,6 +219,7 @@ model ProfileData {
   employee     Employee?     @relation(fields: [employeeId], references: [id], onDelete: Cascade)
   links        ResumeLink[]
   jobs         Job[]
+  offered      OfferPerson[]
 
   /// Lists are paged newest first: `updatedAt desc, id desc` of one user.
   @@index([createdById, updatedAt(sort: Desc), id(sort: Desc)])
@@ -260,6 +263,84 @@ model ResumeLink {
 
   /// Lists are paged newest first: `updatedAt desc, id desc` of one user.
   @@index([createdById, updatedAt(sort: Desc), id(sort: Desc)])
+  @@index([profileDataId])
+}
+
+enum OfferStatus {
+  /// Only managers of the company see its page.
+  DRAFT
+  OPEN
+  CLOSED
+}
+
+/// People a company offers a client for a project, on one page behind a link, see
+/// src/offers. It belongs to the company, whoever made it.
+model Offer {
+  id             String      @id @default(cuid())
+  organizationId String
+  /// The secret part of the address, see `newCode`.
+  code           String      @unique
+  title          String
+  /// Whom it is for: a note of the company, never told to readers.
+  clientName     String      @default("")
+  intro          String      @default("")
+  contactName    String      @default("")
+  contactEmail   String      @default("")
+  /// Whether readers get the rates.
+  showRates      Boolean     @default(false)
+  access         LinkAccess  @default(ANYONE)
+  status         OfferStatus @default(DRAFT)
+  /// An open offer closes by itself then.
+  expiresAt      DateTime
+  templateId     String
+  /// Render settings of all its resumes, see ResumeSettingsDto.
+  settings       Json        @default("{}") @db.JsonB
+  createdById    String
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  createdBy    User          @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  people       OfferPerson[]
+
+  /// Lists are paged newest first: `updatedAt desc, id desc` of one company.
+  @@index([organizationId, updatedAt(sort: Desc), id(sort: Desc)])
+  @@index([createdById])
+}
+
+/// A person in an offer, with their resume as it was when it was added.
+model OfferPerson {
+  id            String    @id @default(cuid())
+  offerId       String
+  /// Deleting the profile takes the person out of the offer.
+  profileDataId String
+  /// The order on the page, from 0.
+  position      Int
+  role          String    @default("")
+  summary       String    @default("")
+  /// The first day they can work; empty when it is not said.
+  availableFrom DateTime? @db.Date
+  /// How much of their time is free, in percent; empty when it is not said.
+  allocation    Int?
+  /// In the words of the company: "45 € / h".
+  rate          String    @default("")
+  /// Readers get nothing that names the person, see src/anonymous-resumes.
+  anonymous     Boolean   @default(true)
+  /// Stands instead of the name of an anonymous one; empty for the initials.
+  alias         String    @default("")
+  /// A copy of `ProfileData.content`: what a client has seen does not change by
+  /// itself.
+  content       Json      @db.JsonB
+  /// When the copy was made.
+  contentAt     DateTime  @default(now())
+  /// Grows with every change of what the resume shows: pages and PDFs are kept
+  /// by it.
+  version       Int       @default(0)
+
+  offer       Offer       @relation(fields: [offerId], references: [id], onDelete: Cascade)
+  profileData ProfileData @relation(fields: [profileDataId], references: [id], onDelete: Cascade)
+
+  @@unique([offerId, profileDataId])
   @@index([profileDataId])
 }
 
