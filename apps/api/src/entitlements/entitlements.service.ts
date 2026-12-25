@@ -247,6 +247,21 @@ export class Entitlements {
     if (used >= managers) throw new LimitReachedException('managers', managers);
   }
 
+  /** How many offers to clients a company may have. */
+  async offerLimit(organizationId: string): Promise<number> {
+    return (await this.limitsOfCompany(organizationId, this.prisma)).offers;
+  }
+
+  /** Refuses (403) one more offer of a company. Call under `lockCompany`. */
+  async assertOfferRoom(
+    tx: Prisma.TransactionClient,
+    organizationId: string,
+  ): Promise<void> {
+    const { offers } = await this.limitsOfCompany(organizationId, tx);
+    const used = await tx.offer.count({ where: { organizationId } });
+    if (used >= offers) throw new LimitReachedException('offers', offers);
+  }
+
   private async lockCompanyOf(
     tx: Prisma.TransactionClient,
     { userId }: Account,

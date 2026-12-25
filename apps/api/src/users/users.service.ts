@@ -66,13 +66,19 @@ export class UsersService {
     { userId, limitsId }: Account,
     db: Prisma.TransactionClient = this.prisma,
   ): Promise<boolean> {
-    const blocked = await db.user.count({
-      where: {
-        id: { in: [userId, limitsId] },
-        sharingBlockedAt: { not: null },
-      },
+    return (await this.blockedAmong([userId, limitsId], db)).size > 0;
+  }
+
+  /** Those of the ids that an admin has stopped from sharing resumes. */
+  async blockedAmong(
+    ids: string[],
+    db: Prisma.TransactionClient = this.prisma,
+  ): Promise<ReadonlySet<string>> {
+    const blocked = await db.user.findMany({
+      where: { id: { in: ids }, sharingBlockedAt: { not: null } },
+      select: { id: true },
     });
-    return blocked > 0;
+    return new Set(blocked.map(({ id }) => id));
   }
 
   /**

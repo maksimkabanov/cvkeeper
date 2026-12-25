@@ -4,6 +4,7 @@ import { Employee } from './employee';
 import { ProfileData } from './profile_data';
 import { OrganizationBrand } from './organization_brand';
 import { ClientName } from './client_name';
+import { Offer } from './offer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class OrganizationRelations {
@@ -24,4 +25,7 @@ export class OrganizationRelations {
 
   @ApiProperty({ isArray: true, type: () => ClientName })
   clientNames: ClientName[];
+
+  @ApiProperty({ isArray: true, type: () => Offer })
+  offers: Offer[];
 }
