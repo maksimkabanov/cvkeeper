@@ -11,8 +11,8 @@
       "description": "Five resume templates with readable PDF text: Classic, Highlight, Simple, Timeline and Banner. Change the colour, photo and language without touching the content."
     },
     "about": {
-      "title": "Why cvkeeper: a resume builder that keeps your data apart from the design",
-      "description": "How a resume kept as data differs from a document in Word or Google Docs, who cvkeeper suits, what it costs and what it cannot do yet."
+      "title": "Why cvkeeper: one profile, a tailored resume for every vacancy",
+      "description": "How cvkeeper keeps your experience in one place and tailors a resume to a vacancy, what AI does and does not do, who it suits, what it costs and what it cannot do yet."
     },
     "faq": {
       "title": "Questions and answers",
@@ -170,6 +170,25 @@
       ],
       "note": "In the app, each version is called a profile."
     },
+    "tailoring": {
+      "title": "Found a vacancy? See what to change for it",
+      "text": "Paste its text, and AI compares it with your resume and suggests edits. You accept or reject each one.",
+      "points": [
+        "It brings out what you have but a reader could miss",
+        "Beside each edit you see where in your resume it comes from",
+        "What you lack becomes a question, not a made-up line"
+      ],
+      "limit": "3 vacancies in 30 days",
+      "mock": {
+        "asksFor": "The vacancy asks for: faster web pages",
+        "before": "Worked on the online shop’s catalogue",
+        "after": "Sped up the online shop’s catalogue: pages open in 1.2 s instead of 3.4 s",
+        "evidence": "From your resume: “Catalogue” project, page load cut from 3.4 to 1.2 s",
+        "accept": "Accept",
+        "edit": "Edit",
+        "reject": "Reject"
+      }
+    },
     "pdf": {
       "title": "Start with the resume you have",
       "text": "No need to type it all again. AI reads the file and fills in the fields, usually in 10–20 seconds.",
@@ -288,16 +307,16 @@
     }
   },
   "about": {
-    "title": "A resume is data. The layout can wait.",
-    "intro": "cvkeeper is a free online resume builder. You keep your experience in a profile, make a version for each job and download a PDF. The design is chosen separately, so changing one never breaks the other.",
+    "title": "Keep your experience once. Send each company its own version.",
+    "intro": "cvkeeper is a free online resume builder. You keep your experience in a profile, tailor a copy of it to each vacancy, with AI or by hand, and download a PDF. The design is chosen separately, so changing one never breaks the other.",
     "contents": "On this page",
     "blocks": [
       {
         "id": "problem",
         "title": "What is wrong with a resume in a document",
         "paragraphs": [
-          "You may know this folder: Resume_final.pdf, Resume_final_2.pdf, Resume_lead_NEW.pdf. In a text editor the content and the layout are one thing: add a line, and the second page moves. Want another look? Copy everything by hand.",
-          "After a year there are five files, and nobody remembers which one is current. The time goes into indents and page breaks instead of what you have done."
+          "One resume rarely fits every vacancy. One company looks for React, another for experience with payments; you have both, but one of them is on the second page. So copies appear: Resume_final.pdf, Resume_final_2.pdf, Resume_lead_NEW.pdf.",
+          "In a text editor each copy is laid out again, because the content and the layout are one thing: add a line, and the second page moves. After a year there are five files, and nobody remembers which one is current."
         ]
       },
       {
@@ -312,8 +331,18 @@
         "id": "tailoring",
         "title": "How to tailor a resume to a vacancy",
         "paragraphs": [
-          "Copy the profile and change the copy: move the right projects up, rewrite the summary, remove what does not matter for this job. The original stays as it was.",
-          "Profiles can be grouped by vacancy. When a wording has to change in several versions, find and replace shows every change before it is saved."
+          "Paste the text of the vacancy, and AI compares it with your profile. It looks for what you have but a reader could miss, and suggests edits: a clearer line about a project, a keyword, another summary. Beside each edit you see what the vacancy asks for and which part of your profile the edit comes from.",
+          "You accept, change or reject each edit, then save the result as a copy, so the main profile stays as it was. Reading a vacancy usually takes 10–20 seconds, and 3 vacancies in 30 days are free.",
+          "You can do it by hand too: copy the profile, move the right projects up and remove what does not matter for this job. Profiles can be grouped by vacancy. When a wording has to change in several of them, find and replace shows every change before it is saved."
+        ]
+      },
+      {
+        "id": "ai",
+        "title": "What AI does here, and what it does not",
+        "paragraphs": [
+          "AI helps with two things, and only when you ask: it reads a PDF you upload, and it suggests edits for a vacancy. Both are done by Claude, a model made by Anthropic.",
+          "Tailoring does not touch employers, positions, dates or education. An edit with a number or a technology that is missing from the part of your profile it is based on is dropped before you see it. What the vacancy asks for and your profile lacks becomes a question: if you have done it, say where, in your own words.",
+          "AI can still say more than you did: “helped” may turn into “led”. So read each edit and accept only what is true. For tailoring we do not send the fields with your name, contacts, photo and links, but what you wrote in other texts is sent. Anthropic does not train its models on this data."
         ]
       },
       {
@@ -353,7 +382,12 @@
         {
           "label": "A version for a vacancy",
           "document": "One more file with a similar name",
-          "cvkeeper": "A copy of the profile, grouped by vacancy"
+          "cvkeeper": "A tailored copy of the profile, grouped by vacancy"
+        },
+        {
+          "label": "What to change for a vacancy",
+          "document": "Compare it with your resume yourself",
+          "cvkeeper": "AI shows what is easy to miss and what is not there"
         },
         {
           "label": "The same fix in every version",
@@ -384,6 +418,7 @@
           "title": "A good fit if you",
           "items": [
             "apply for different roles and need several versions",
+            "want to see what to change for a vacancy and decide yourself",
             "have many projects, also for several clients inside one company",
             "apply in more than one language",
             "want a tidy PDF without doing the layout"
@@ -392,6 +427,7 @@
         {
           "title": "Not the best choice if you",
           "items": [
+            "want your experience made up for you: AI works only with what you have told it",
             "need a unique design of your own: there are five templates and four fonts, and you cannot add your own",
             "want the text translated: only headings and dates are",
             "need a Word file: cvkeeper makes PDFs"
@@ -404,6 +440,10 @@
       {
         "title": "We promise only what works",
         "text": "This site describes the product as it is today. New features appear here once you can use them."
+      },
+      {
+        "title": "AI suggests, you decide",
+        "text": "No edit gets into your profile until you accept and save it."
       },
       {
         "title": "The preview is the result",
@@ -423,7 +463,11 @@
         },
         {
           "label": "Free limits",
-          "value": "10 profiles, 5 links to resumes, 20 PDFs and 3 PDF imports in 30 days"
+          "value": "10 profiles, 5 links to resumes; in 30 days 20 PDFs, 3 PDF imports and tailoring to 3 vacancies"
+        },
+        {
+          "label": "AI",
+          "value": "Claude by Anthropic: reads a PDF and suggests edits for a vacancy"
         },
         {
           "label": "Templates",
@@ -455,14 +499,14 @@
     "business": {
       "title": "How cvkeeper earns money",
       "paragraphs": [
-        "Today cvkeeper is free, and nothing is on sale yet. Paid plans are planned: Plus for €3.99 a month with higher limits, and Plus with AI for €11.99 a month, which will also help tailor a resume to a vacancy. Prices include VAT.",
+        "Today cvkeeper is free, and nothing is on sale yet. Paid plans are planned: Plus for €3.99 a month with higher limits, and Plus with AI for €11.99 a month, which adds tailoring to 100 vacancies in 30 days. Prices include VAT.",
         "Money is meant to come from people who need more, not from their data. We do not sell resumes, do not show them to recruiters and do not place ads next to them."
       ]
     },
     "contact": {
       "title": "Who makes cvkeeper",
       "paragraphs": [
-        "cvkeeper is made and run by {owner}. The product is developed in small steps, and what is described here already works, except where it says “planned”.",
+        "cvkeeper is made and run by {owner}. It grows in small steps, and what people write to us changes their order. What is described here already works, except where it says “planned”.",
         "Questions, ideas, partnership or investment: {email}."
       ]
     }
@@ -473,7 +517,7 @@
     "items": [
       {
         "question": "Is it free?",
-        "answer": "Yes. Today every feature is free, and no card is needed. An account can have up to 10 profiles and download 20 PDFs in 30 days. Paid plans are planned but not on sale yet: Plus for €3.99 a month (up to 50 profiles, 30 PDF imports a month and 20 PDFs a day) and Plus with AI for €11.99 (also tailoring to a vacancy, edits and cover letters), VAT included. You can ask for one on the Account page; it charges nothing, and we will email you when the plan opens."
+        "answer": "Yes. Today every feature is free, and no card is needed. An account can have up to 10 profiles, and in 30 days it can download 20 PDFs and tailor a resume to 3 vacancies. Paid plans are planned but not on sale yet: Plus for €3.99 a month (up to 50 profiles, 30 PDF imports a month and 20 PDFs a day) and Plus with AI for €11.99 (also tailoring to 100 vacancies in 30 days), VAT included. You can ask for one on the Account page; it charges nothing, and we will email you when the plan opens."
       },
       {
         "question": "What is the difference between a profile and a resume?",
@@ -485,7 +529,11 @@
       },
       {
         "question": "How do I adapt a resume to a vacancy?",
-        "answer": "Duplicate the profile, change the copy and print it. The original stays as it was. If the same correction is needed in several profiles, use find and replace."
+        "answer": "Choose “Tailor to a vacancy” in the menu of a profile and paste the text of the vacancy. AI suggests edits: accept the ones that are true and save them as a copy, so the original stays as it was. Three vacancies in 30 days are free. You can also duplicate the profile and change the copy by hand. If the same correction is needed in several profiles, use find and replace."
+      },
+      {
+        "question": "Can AI make up experience I do not have?",
+        "answer": "It is told not to, and edits with a number or a technology that your profile does not support are dropped before you see them. What you lack is shown as a question, not written in. A wording can still say more than you did, so read each edit before you accept it."
       },
       {
         "question": "Can I import the resume I already have?",

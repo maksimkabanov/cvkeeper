@@ -22,9 +22,9 @@ This version has breaking changes — APIs, conventions, and file structure may 
   a thing once.
 - The home page is for someone who looks for a job now and has never heard of the product. Its one idea is versions: one
   resume and a copy of it for every job. The first screen says it and, in plain words, what this is (a resume builder)
-  and what you do. Then come the versions, the start from an old PDF, the look, and price with data. A feature gets a
-  place there only as an answer to a situation of the reader ("the recruiter asks for a change"); the rest goes to
-  `/about` and `/faq`.
+  and what you do. Then come the versions, tailoring to a vacancy, the start from an old PDF, the look, and price with
+  data. A feature gets a place there only as an answer to a situation of the reader ("the recruiter asks for a change");
+  the rest goes to `/about` and `/faq`.
 - Plain words on the home page: "version", not "profile" (a note there says that the app calls it so), and no "JSON
   Resume" or "ATS" without an explanation.
 - The home page shows a few templates as pictures, without switches: the product is about versions, not templates. All of

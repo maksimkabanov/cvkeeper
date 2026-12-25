@@ -7,6 +7,7 @@ import { FaqList } from "../faq-list";
 import { JsonLd } from "../json-ld";
 import { Hero } from "../home/hero";
 import { PdfImport } from "../home/pdf-import";
+import { Tailoring } from "../home/tailoring";
 import { TemplateExamples } from "../home/template-examples";
 import { Versions } from "../home/versions";
 
@@ -21,6 +22,7 @@ export function HomePage({ locale }: { locale: Locale }) {
       <JsonLd data={productJsonLd(locale)} />
       <Hero locale={locale} />
       <Versions locale={locale} />
+      <Tailoring locale={locale} />
       <PdfImport locale={locale} />
       <TemplateExamples locale={locale} />
 

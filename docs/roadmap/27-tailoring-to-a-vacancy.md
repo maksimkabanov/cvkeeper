@@ -122,14 +122,10 @@ claims ("led", "designed") cannot be found by code: the card shows the evidence 
 ## Steps
 
 `api` (`apps/api/src/tailoring`), the page (`apps/workplace/src/features/tailoring`) and the privacy policy are done. The
-feature is off unless `api` has `TAILORING_ENABLED=true` and a key of the model: the page asks `api`. It is not set in
-production, so nobody is led to the page there.
+feature is off unless `api` has `TAILORING_ENABLED=true` and a key of the model: the page asks `api`. It is on in staging
+and, since 2026-12-25, in production; the texts of the site (`home`, `faq`, `about`) name it as something one can use.
 
-1. The owner tries the page on staging, where it is on with a key of its own. So far it was walked only with a stand-in
-   for the model. To try: a long real vacancy, one in another language than the profile, wishes that ask for facts the
-   profile lacks, a text that is no vacancy, and whether the edits claim more than the profile says.
-2. The release: production gets a build with the new privacy policy, then `TAILORING_ENABLED=true` goes into its `.env`
-   (`deploy/README.md`, Reading resume files). The texts of the site (`home`, `faq`, `about`, the plans) name tailoring as
-   something one can use only after that. The variable is removed later.
+1. A page of the site about tailoring, `/tailoring`, with an example taken apart.
+2. Remove `TAILORING_ENABLED` once it has worked in production for a while.
 3. The limit of AI actions opens the plans, as the limit of files does: `auth` needs a source of its own for it.
 4. Later, by what people do: reordering bullets and sections, a cover letter, a vacancy kept as a record.
