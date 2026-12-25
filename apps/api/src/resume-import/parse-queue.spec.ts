@@ -2,7 +2,7 @@ import { ConflictException, ForbiddenException } from '@nestjs/common';
 import type { Entitlements } from '../entitlements/entitlements.service';
 import type { PrismaService } from '../prisma.service';
 import type { UsersService } from '../users/users.service';
-import { ParseQueue, SERVICE_READS } from './parse-queue';
+import { ParseQueue, roundsLeft, SERVICE_READS } from './parse-queue';
 
 const USER = 'user-2';
 const ACCOUNT = { userId: USER, limitsId: 'user-1' };
@@ -76,6 +76,7 @@ describe('ParseQueue', () => {
         expect.objectContaining({
           data: {
             createdById: USER,
+            organizationId: null,
             type: 'PARSE',
             fileName: 'cv.pdf',
             file: new Uint8Array(PDF),
@@ -191,5 +192,27 @@ describe('ParseQueue', () => {
 
     await expect(queue.cleanUp()).resolves.toBe(1);
     expect(entitlements.giveBack).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('roundsLeft', () => {
+  const waiting = (files: number, reading = 0) => ({ files, reading });
+
+  it.each([
+    ['one file, nobody else', 1, [], 1],
+    ['one file after two people', 1, [waiting(1), waiting(1)], 1],
+    ['one file after three people', 1, [1, 1, 1].map((n) => waiting(n)), 2],
+    ['one file after a company with many', 1, [waiting(50, 2)], 1],
+    [
+      'one file while companies have all places',
+      1,
+      [2, 1].map((n) => waiting(50, n)),
+      2,
+    ],
+    ['many files, nobody else: two at a time', 10, [], 5],
+    ['many files after another company with as many', 10, [waiting(10)], 7],
+    ['many files after a company with more', 10, [waiting(90, 2)], 7],
+  ])('%s', (_name, mine, others, rounds) => {
+    expect(roundsLeft(mine, others)).toBe(rounds);
   });
 });

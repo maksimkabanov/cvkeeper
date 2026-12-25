@@ -136,7 +136,10 @@ export class UsersService {
       await tx.profileData.deleteMany({
         where: { createdById: userId, organizationId: null },
       });
-      await tx.job.deleteMany({ where: { createdById: userId } });
+      // Files for the company stay with it, or have just gone with it
+      await tx.job.deleteMany({
+        where: { createdById: userId, organizationId: null },
+      });
       await tx.userPreferences.deleteMany({ where: { userId } });
       // What is left after the profiles took theirs; last, as those who delete
       // a profile lock it first

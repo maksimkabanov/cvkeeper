@@ -78,6 +78,26 @@ describe('the room for files of jobs (e2e)', () => {
     await Promise.all(containers.splice(0).map((each) => each.close()));
   });
 
+  it('does not take files for the company as those of who sent them', async () => {
+    const manager = await newOwner();
+    await prisma.organization.create({
+      data: { id: manager, name: 'Acme', limitsId: manager },
+    });
+    await store(manager, 'printed', 3600);
+    await store(manager, 'sent', 0, {
+      type: 'PARSE',
+      status: 'QUEUED',
+      organizationId: manager,
+      pdf: null,
+      file: file(5 * FILE),
+      finishedAt: null,
+    });
+
+    await makeRoom(prisma, manager, FILE, LIMITS);
+
+    expect(await left()).toEqual(['printed', 'sent']);
+  });
+
   it('deletes nothing while the new file fits', async () => {
     const owner = await newOwner();
     for (const id of ['a', 'b', 'c']) await store(owner, id, 3000);

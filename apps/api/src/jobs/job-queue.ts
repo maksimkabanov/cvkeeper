@@ -41,11 +41,17 @@ export abstract class JobQueue {
     private readonly rules: QueueRules,
   ) {}
 
-  /** Forgets a job that is over. False when there is none. */
+  /** Forgets a job of the user that is over. False when there is none. */
   async dismiss(userId: string, id: string): Promise<boolean> {
     const { type } = this.rules;
     const { count } = await this.prisma.job.deleteMany({
-      where: { id, createdById: userId, type, status: { in: OVER } },
+      where: {
+        id,
+        createdById: userId,
+        organizationId: null,
+        type,
+        status: { in: OVER },
+      },
     });
     return count > 0;
   }

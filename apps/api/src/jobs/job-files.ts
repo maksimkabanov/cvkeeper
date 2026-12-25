@@ -42,7 +42,8 @@ export async function makeRoom(
   bytes: number,
   limits?: { owner: number; all: number },
 ): Promise<void> {
-  const ofOwner = Prisma.sql`"createdById" = ${ownerId}`;
+  // What a manager sent for the company is not theirs
+  const ofOwner = Prisma.sql`"createdById" = ${ownerId} AND "organizationId" IS NULL`;
   try {
     const { owner, all } = limits ?? {
       owner: await ownerLimit(prisma, ownerId),
