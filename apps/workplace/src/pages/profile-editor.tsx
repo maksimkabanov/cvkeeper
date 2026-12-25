@@ -41,6 +41,7 @@ import { SectionErrorBoundary } from "../features/error-reports/section-error-bo
 import { PageEditor, type PageEditorHandle } from "../features/page-editor/components/page-editor";
 import { TOOLBAR_ID } from "../features/page-editor/toolbar-height";
 import { EmployeeSelect } from "../features/company/employee-select";
+import { RevisionNotice } from "../features/company/revision-notice";
 import { useCompany } from "../features/company/use-company";
 import { usePageTitle } from "../features/page-title/use-page-title";
 import {
@@ -759,6 +760,8 @@ function ProfileEditor({ id }: { id: string }) {
           </Group>
         </Group>
       </Paper>
+
+      {manages && profile.employeeId && <RevisionNotice profileId={profile.id} />}
 
       {serverErrors.length > 0 && (
         <Alert

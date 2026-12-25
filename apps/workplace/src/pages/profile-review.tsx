@@ -1,0 +1,187 @@
+import { useCallback, useEffect, useState } from "react";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import { Alert, Anchor, Button, Center, Group, Loader, Stack, Text, Title } from "@mantine/core";
+import { modals } from "@mantine/modals";
+import { notifications } from "@mantine/notifications";
+import { ArrowLeft } from "lucide-react";
+import { ProfileDataService, RevisionsService } from "@repo/api-client";
+import { RevisionChanges } from "../features/company/revision-changes";
+import { diffRevision, type SectionDiff } from "../features/company/revision-diff";
+import { useCompany } from "../features/company/use-company";
+import { usePageTitle } from "../features/page-title/use-page-title";
+import { preferenceOf } from "../features/preferences/preferences";
+import { statusOf } from "../features/profile-data/api";
+import { useProfileT } from "../features/profile-data/i18n";
+import type { ProfileData } from "../features/profile-data/model/types";
+import { openLinksOf } from "../features/resume-links/api";
+import { useResumeLinks } from "../features/resume-links/links-context";
+
+type Revision = NonNullable<Awaited<ReturnType<typeof RevisionsService.revisionsControllerFind>>["revision"]>;
+type Decision = Parameters<typeof RevisionsService.revisionsControllerDecide>[1]["decision"];
+type Loaded = { profile: ProfileData; revision: Revision | null; sections: SectionDiff[]; companyChanged: boolean };
+
+/** Another profile is another page. */
+export function ProfileReviewPage() {
+  const { id = "" } = useParams();
+  return <ProfileReview key={id} id={id} />;
+}
+
+/** What an employee proposes to change, for a manager who accepts all of it or keeps the version of the company. */
+function ProfileReview({ id }: { id: string }) {
+  const { tr } = useProfileT();
+  usePageTitle(tr("company.revision.title"));
+  const navigate = useNavigate();
+  const { employees } = useCompany();
+  const { latestLinks } = useResumeLinks();
+  const [loaded, setLoaded] = useState<Loaded>();
+  const [loadError, setLoadError] = useState<"notFound" | "failed">();
+  const [busy, setBusy] = useState<Decision>();
+
+  const load = useCallback(async () => {
+    setLoadError(undefined);
+    try {
+      const [profile, { revision }] = await Promise.all([
+        ProfileDataService.profileDataControllerFindOne(id),
+        RevisionsService.revisionsControllerFind(id),
+      ]);
+      const companyChanged = revision !== null && revision.baseUpdatedAt !== profile.updatedAt;
+      const base = companyChanged ? (revision.base ?? undefined) : undefined;
+      const sections = revision ? diffRevision(profile.content, revision.content, base) : [];
+      setLoaded({ profile, revision, sections, companyChanged });
+    } catch (error) {
+      setLoadError(statusOf(error) === 404 ? "notFound" : "failed");
+    }
+  }, [id]);
+  useEffect(() => void load(), [load]);
+
+  const send = async (decision: Decision) => {
+    if (!loaded?.revision) return;
+    setBusy(decision);
+    try {
+      await RevisionsService.revisionsControllerDecide(id, {
+        decision,
+        revisionUpdatedAt: loaded.revision.updatedAt,
+        profileUpdatedAt: loaded.profile.updatedAt,
+      });
+      const done = decision === "ACCEPTED" ? "accepted" : "kept";
+      notifications.show({ color: "green", message: tr(`company.revision.${done}`) });
+      navigate("/profiles");
+    } catch (error) {
+      if (statusOf(error) === 409) {
+        // Another manager was faster, or one of the versions is not the one on the screen
+        await load();
+        notifications.show({ color: "yellow", message: tr("company.revision.changed") });
+      } else {
+        notifications.show({ color: "red", message: tr("profiles.errorGeneric") });
+      }
+      setBusy(undefined);
+    }
+  };
+
+  /** Asks first when readers of a shared resume would see the change, or when changes of the company would be lost. */
+  const accept = async () => {
+    if (!loaded || busy) return;
+    const undoes = loaded.sections.some(({ entries }) => entries.some((entry) => entry.undoes));
+    let read = false;
+    if (preferenceOf("warnAboutReaders")) {
+      setBusy("ACCEPTED");
+      read = openLinksOf(await latestLinks(), id).length > 0;
+      setBusy(undefined);
+    }
+    if (!undoes && !read) return send("ACCEPTED");
+    modals.openConfirmModal({
+      title: tr("company.revision.acceptTitle"),
+      children: (
+        <Stack gap="sm">
+          {undoes && <Text size="sm">{tr("company.revision.acceptUndoes")}</Text>}
+          {read && <Text size="sm">{tr("company.revision.acceptReaders")}</Text>}
+        </Stack>
+      ),
+      labels: { confirm: tr("company.revision.accept"), cancel: tr("company.cancel") },
+      onConfirm: () => void send("ACCEPTED"),
+    });
+  };
+
+  const employee = employees?.items.find((item) => item.id === loaded?.profile.employeeId)?.fullName;
+
+  const body = () => {
+    if (loadError) {
+      return (
+        <Alert color={loadError === "notFound" ? "yellow" : "red"} title={tr(`profileEditor.${loadError}`)}>
+          {loadError === "failed" && (
+            <Button size="xs" variant="light" color="red" onClick={() => void load()}>
+              {tr("profiles.retry")}
+            </Button>
+          )}
+        </Alert>
+      );
+    }
+    if (!loaded) {
+      return (
+        <Center py="xl">
+          <Loader />
+        </Center>
+      );
+    }
+    if (!loaded.revision) {
+      return (
+        <Alert color="gray" title={tr("company.revision.nothing")}>
+          <Button component={Link} to={`/profiles/${id}`} size="xs" variant="light">
+            {tr("company.revision.openProfile")}
+          </Button>
+        </Alert>
+      );
+    }
+    return (
+      <>
+        {loaded.companyChanged && <Alert color="yellow">{tr("company.revision.companyChanged")}</Alert>}
+        {loaded.sections.length > 0 ? (
+          <RevisionChanges sections={loaded.sections} />
+        ) : (
+          <Text>{tr("company.revision.same")}</Text>
+        )}
+        {/* Room on the right for the feedback button */}
+        <div className="sticky bottom-0 border-t border-border/60 bg-background py-3 pr-12">
+          <Group gap="xs">
+            <Button onClick={() => void accept()} loading={busy === "ACCEPTED"} disabled={busy !== undefined}>
+              {tr("company.revision.accept")}
+            </Button>
+            <Button
+              variant="default"
+              onClick={() => void send("REJECTED")}
+              loading={busy === "REJECTED"}
+              disabled={busy !== undefined}
+            >
+              {tr("company.revision.keep")}
+            </Button>
+          </Group>
+        </div>
+      </>
+    );
+  };
+
+  return (
+    <Stack gap="lg" maw={900}>
+      <div>
+        <Anchor component={Link} to="/profiles" size="sm" c="dimmed">
+          <span className="inline-flex items-center gap-1">
+            <ArrowLeft className="size-4" />
+            {tr("profileEditor.back")}
+          </span>
+        </Anchor>
+        <Title order={1} size="h2" mt="xs">
+          {tr("company.revision.title")}
+        </Title>
+        {loaded && (
+          <Text mt={4} className="wrap-anywhere">
+            {[employee, loaded.profile.title, loaded.profile.project].filter(Boolean).join(" · ")}
+          </Text>
+        )}
+        <Text c="dimmed" mt={4}>
+          {tr("company.revision.description")}
+        </Text>
+      </div>
+      {body()}
+    </Stack>
+  );
+}

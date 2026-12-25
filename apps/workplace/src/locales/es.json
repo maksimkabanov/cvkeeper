@@ -983,6 +983,51 @@
         "gone": "Esta oferta o persona ya no existe. Recarga la página.",
         "invalid": "Revisa el correo y las fechas."
       }
+    },
+    "revision": {
+      "title": "Cambios propuestos",
+      "description": "Acéptalos todos o conserva tu versión. Hasta entonces, el PDF, los enlaces y las ofertas muestran tu versión.",
+      "mark": "Revisar los cambios propuestos",
+      "waits": "El empleado propone cambios en este perfil",
+      "review": "Revisar",
+      "versions": {
+        "base": "Cuando empezó el empleado",
+        "company": "Tu versión actual",
+        "employee": "Propuesta del empleado"
+      },
+      "kinds": {
+        "added": "Nuevo",
+        "removed": "Eliminado",
+        "changed": "Modificado"
+      },
+      "undoes": {
+        "changed": "Lo has cambiado después de que el empleado empezara. Si aceptas, volverá el texto anterior.",
+        "added": "Lo has eliminado después de que el empleado empezara. Si aceptas, volverá a aparecer.",
+        "removed": "Lo has añadido después de que el empleado empezara. Si aceptas, se eliminará."
+      },
+      "reordered": "El orden es distinto.",
+      "companyChanged": "Tu versión ha cambiado desde que el empleado empezó. Donde importa, se muestran las tres versiones.",
+      "same": "Ahora las dos versiones son iguales.",
+      "accept": "Aceptar todo",
+      "keep": "Conservar la nuestra",
+      "acceptTitle": "¿Aceptar todos los cambios?",
+      "acceptUndoes": "Se perderán algunos de tus cambios posteriores: están marcados en amarillo.",
+      "acceptReaders": "Este currículum está compartido con un enlace. Quienes lo leen verán los cambios al instante.",
+      "accepted": "Los cambios ya están en el perfil.",
+      "kept": "Se conserva tu versión. Avisaremos al empleado.",
+      "changed": "Algo ha cambiado mientras tanto, o ya ha decidido otro gestor. Revísalo de nuevo.",
+      "nothing": "No hay cambios propuestos por decidir",
+      "openProfile": "Abrir el perfil"
+    },
+    "bell": {
+      "title": "Notificaciones",
+      "unread": "Notificaciones nuevas: {count}",
+      "empty": "Todavía no hay nada nuevo.",
+      "types": {
+        "REVISION_PROPOSED": "{name} propone cambios en un perfil",
+        "REVISION_ACCEPTED": "La empresa ha aceptado tus cambios",
+        "REVISION_REJECTED": "La empresa ha conservado su versión de tu perfil"
+      }
     }
   },
   "print": {

@@ -983,6 +983,51 @@
         "gone": "This offer or person is not there any more. Reload the page.",
         "invalid": "Check the email and the dates."
       }
+    },
+    "revision": {
+      "title": "Proposed changes",
+      "description": "Accept all of them or keep your version. Until then the PDF, links and offers show your version.",
+      "mark": "Review proposed changes",
+      "waits": "The employee proposes changes to this profile",
+      "review": "Review",
+      "versions": {
+        "base": "When the employee started",
+        "company": "Your version now",
+        "employee": "The employee proposes"
+      },
+      "kinds": {
+        "added": "New",
+        "removed": "Removed",
+        "changed": "Changed"
+      },
+      "undoes": {
+        "changed": "You have changed this since the employee started. Accepting brings the earlier text back.",
+        "added": "You have removed this since the employee started. Accepting brings it back.",
+        "removed": "You have added this since the employee started. Accepting removes it."
+      },
+      "reordered": "The order is different.",
+      "companyChanged": "Your version has changed since the employee started. Where it matters, you see all three versions.",
+      "same": "Both versions are the same now.",
+      "accept": "Accept all",
+      "keep": "Keep our version",
+      "acceptTitle": "Accept all changes?",
+      "acceptUndoes": "Some of your own later changes will be lost: they are marked in yellow.",
+      "acceptReaders": "This resume is shared by a link. Its readers will see the changes at once.",
+      "accepted": "The changes are in the profile now.",
+      "kept": "Your version stays. The employee will be told.",
+      "changed": "Something has changed meanwhile, or another manager has decided. Please look again.",
+      "nothing": "There are no proposed changes to decide on",
+      "openProfile": "Open the profile"
+    },
+    "bell": {
+      "title": "Notifications",
+      "unread": "Notifications, new: {count}",
+      "empty": "Nothing new yet.",
+      "types": {
+        "REVISION_PROPOSED": "{name} proposes changes to a profile",
+        "REVISION_ACCEPTED": "The company accepted your changes",
+        "REVISION_REJECTED": "The company kept its version of your profile"
+      }
     }
   },
   "print": {
