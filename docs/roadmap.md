@@ -45,16 +45,11 @@ The steps of new users (admin pages) may change the order:
 Decided on 2026-12-24: companies start right after plans. What the first version needs is built: the company, its employees
 and managers, invitations, shared profiles and proposed changes, anonymous resumes, the search of people, offers to
 clients, plans, and the upload of many resumes, which was the last part. It stays behind a flag
-(see [Companies are built in `main`, behind a flag](#companies-are-built-in-main-behind-a-flag)). Left before it is switched on:
+(see [Companies are built in `main`, behind a flag](#companies-are-built-in-main-behind-a-flag)). Still to decide:
 
-1. **How to open it to the first 2–3 companies** before everyone else: the flag is one for all accounts today.
-2. **The limits of a company without a plan,** to confirm by the owner, and the sizes of the plans, to check with the first
-   companies ([item 6](roadmap/06-employees-and-company-accounts.md)).
-3. **The files read a day:** companies together get 150 of the 200 of the service (`COMPANY_SERVICE_READS`), so the resumes of
-   a larger company take several days. Decide whether that will do for the first ones.
-4. **A trial on staging** of the whole way, from making a company to an offer, with real PDF files of resumes: the
-   automated tests read none with the real model.
-5. **The layout in the other languages** of the pages for companies, checked in English only.
+- how to open it to the first 2–3 companies before everyone else: the flag is one for all accounts;
+- the limits of a company without a plan and the sizes of the plans
+  ([item 6](roadmap/06-employees-and-company-accounts.md)).
 
 [Tailoring to a vacancy](roadmap/27-tailoring-to-a-vacancy.md) works for profiles of companies too. After the first
 version: notifications by email (item 6), the Tasks screen (item 4), [5. Printing through the queue](roadmap/05-printing-through-the-queue.md)
