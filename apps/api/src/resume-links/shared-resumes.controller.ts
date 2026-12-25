@@ -27,13 +27,16 @@ import {
   SharedResumePreviewDto,
   SharedResumeQueryDto,
 } from './dto/resume-link.dto';
+import { OpenLinks } from './open-links';
+import { goneSignal } from './gone-signal';
 import { OptionalJwtGuard } from './optional-jwt.guard';
+import { pdfFile } from './pdf-file';
 import { SharedPdfsService } from './shared-pdfs.service';
 import { SharedPreviewsService } from './shared-previews.service';
 import { SharedResumesService } from './shared-resumes.service';
 
 /**
- * The only routes of `api` that take requests without an account. `robots.txt`
+ * With those of offers the only routes of `api` that show something without an account. `robots.txt`
  * lets crawlers in for the pictures, so whatever shows a resume is `noindex`.
  */
 @ApiTags('shared-resumes')
@@ -41,6 +44,7 @@ import { SharedResumesService } from './shared-resumes.service';
 @Controller('api/shared-resumes')
 export class SharedResumesController {
   constructor(
+    private readonly links: OpenLinks,
     private readonly resumes: SharedResumesService,
     private readonly pdfs: SharedPdfsService,
     private readonly previews: SharedPreviewsService,
@@ -66,7 +70,7 @@ export class SharedResumesController {
     @CurrentUserId() readerId: string | undefined,
     @Res({ passthrough: true }) response: Response,
   ): Promise<SharedResumeDto> {
-    return this.resumes.page(code, readerId, {
+    return this.resumes.page(() => this.links.open(code, readerId), {
       ticket,
       signal: goneSignal(response),
     });
@@ -135,7 +139,10 @@ export class SharedResumesController {
     @CurrentUserId() readerId: string | undefined,
     @Res({ passthrough: true }) response: Response,
   ): Promise<SharedPdfDto> {
-    return this.pdfs.prepare(code, readerId, goneSignal(response));
+    return this.pdfs.prepare(
+      () => this.links.open(code, readerId),
+      goneSignal(response),
+    );
   }
 
   @Get(':code/pdf')
@@ -155,20 +162,7 @@ export class SharedResumesController {
     @Param('code') code: string,
     @CurrentUserId() readerId: string | undefined,
   ): Promise<StreamableFile> {
-    const { pdf, disposition } = await this.pdfs.pdf(code, readerId);
-    return new StreamableFile(pdf, {
-      type: 'application/pdf',
-      disposition,
-      length: pdf.length,
-    });
+    const link = await this.links.open(code, readerId);
+    return pdfFile(await this.pdfs.pdf(link));
   }
-}
-
-/** Tells when the reader has left; also after the answer, when nobody listens any more. */
-function goneSignal(response: Response): AbortSignal {
-  const gone = new AbortController();
-  response.once('close', () => gone.abort());
-  // The reader may have left while the guards ran
-  if (response.destroyed) gone.abort();
-  return gone.signal;
 }

@@ -1,24 +1,23 @@
 import { Injectable, ServiceUnavailableException } from '@nestjs/common';
 import { RendererClient, RendererRefusal } from '../prints/renderer-client';
-import { LinkChanged, type OpenLink, OpenLinks } from './open-links';
+import { LinkChanged, type OpenResume } from './open-resume';
 import { AWAY_MS, PageQueue } from './page-queue';
 import { SharedPages } from './shared-pages';
 
 /** A page, or about how long the reader still has to wait for it. */
 export type SharedPage = { html: string } | { waitSeconds: number };
 
-/** Resumes as the readers of their links get them. */
+/** Resumes as their readers get them, behind a link or in an offer. */
 @Injectable()
 export class SharedResumesService {
   constructor(
-    private readonly links: OpenLinks,
     private readonly renderer: RendererClient,
     private readonly pages: SharedPages,
     private readonly queue: PageQueue,
   ) {}
 
   /**
-   * The page behind a link. Whether the link is open and which version it has
+   * The page of a resume. Whether it is open and which version it has (`look`)
    * is read on every request and again after a wait, so a closed or changed link
    * takes effect at once; only the page of a version is kept (`SharedPages`).
    *
@@ -26,12 +25,11 @@ export class SharedResumesService {
    * it takes, and keeps the place by asking again with the same `ticket`.
    */
   async page(
-    code: string,
-    readerId: string | undefined,
+    look: () => Promise<OpenResume>,
     { ticket, signal }: { ticket: string; signal: AbortSignal },
   ): Promise<SharedPage> {
     for (let waited = false; ; waited = true) {
-      const link = await this.links.open(code, readerId);
+      const link = await look();
       const id = `${link.id} ${ticket}`;
       const html = this.pages.find(link.page);
       if (html !== undefined) {
@@ -39,8 +37,8 @@ export class SharedResumesService {
         return { html };
       }
       const turn = await this.queue.inTurn(
-        { id, linkId: link.id, page: link.page },
-        () => this.makeLatest(code, readerId),
+        { id, page: link.page, ...link.of },
+        () => this.makeLatest(look),
         { awayMs: AWAY_MS, signal },
       );
       if (turn === 'look') continue;
@@ -53,12 +51,9 @@ export class SharedResumesService {
    * Makes the page as it is now that its turn has come: an owner who saved
    * meanwhile does not send the reader back to the end of the line.
    */
-  private async makeLatest(
-    code: string,
-    readerId: string | undefined,
-  ): Promise<string> {
+  private async makeLatest(look: () => Promise<OpenResume>): Promise<string> {
     for (;;) {
-      const link = await this.links.open(code, readerId);
+      const link = await look();
       const { page } = link;
       // A reader who came after the save may have had it made already
       const kept = this.pages.find(page);
@@ -73,8 +68,8 @@ export class SharedResumesService {
     }
   }
 
-  private async make(link: OpenLink): Promise<string> {
-    const request = await this.links.request(link);
+  private async make(link: OpenResume): Promise<string> {
+    const request = await link.request();
     try {
       return await this.renderer.sharedPage(request);
     } catch (error) {

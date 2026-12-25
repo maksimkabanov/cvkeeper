@@ -39,6 +39,7 @@ describe('records of a user (e2e)', () => {
   let entitlements: Entitlements;
   let links: ResumeLinksService;
   let shared: SharedResumesService;
+  let openLinks: OpenLinks;
 
   const addProfile = (owner = userId) =>
     profiles.create(accountOf(owner), { title: 'CV', content: {} });
@@ -73,6 +74,7 @@ describe('records of a user (e2e)', () => {
     close = () => moduleRef.close();
     prisma = moduleRef.get(PrismaService);
     profiles = moduleRef.get(ProfileDataService);
+    openLinks = moduleRef.get(OpenLinks);
     users = moduleRef.get(UsersService);
     entitlements = moduleRef.get(Entitlements);
     links = moduleRef.get(ResumeLinksService);
@@ -185,7 +187,8 @@ describe('records of a user (e2e)', () => {
       const { id, code, profileDataId } = await addLink();
       const readerSees = async () => {
         sharedPage.mockClear();
-        await shared.page(code, undefined, {
+        const look = () => openLinks.open(code, undefined);
+        await shared.page(look, {
           ticket: randomUUID(),
           signal: new AbortController().signal,
         });

@@ -118,6 +118,11 @@ of emoji. A text that comes another way (a model, the name of a file) goes throu
 - Copies take room, so a company has a limit of offers (`offers`), an offer one of people, and all copies of a company
   `OFFER_RESUMES_MAX_BYTES`.
 - Whoever changes an offer holds `lockCompany`.
+- Clients get an offer only through `OpenOffers`, on each request: closed, over, blocked and empty ones are the same 404, a draft is
+  for managers of the company. Pages and PDFs go the way of shared resumes (`OpenResume`): both have the same queues and
+  limits, and what is made is counted to the owner of the company, as its other managers may leave.
+- "Download all" is a ZIP written while it is sent (`archiveOf`): never store one. `SharedPrintQueue.cleanUp` deletes the PDFs of offers that
+  are over and of earlier versions.
 
 ## Settings of a template
 
@@ -129,7 +134,8 @@ of emoji. A text that comes another way (a model, the name of a file) goes throu
 
 - `src/resume-links`: `ResumeLinksService` is for the owner, `SharedResumesService` for readers. Managers of a company answer for the
   links to all its profiles together: take the filter from `ProfileAccess.links`. The routes under
-  `/api/shared-resumes/:code` work without an account, as only the counts of the site do besides them, so they are limited by IP address.
+  `/api/shared-resumes/:code` and `/api/shared-offers/:code` work without an account, as only the counts of the site do besides
+  them, so they are limited by IP address.
 - Readers get the profile as it was last saved, so every way to change `ProfileData.content` changes what they see: the
   workplace must warn the owner before it. What the owner hides is cut from it by `withoutHidden` before the renderer sees
   it: a new part goes into `HIDEABLE_PARTS` and there.

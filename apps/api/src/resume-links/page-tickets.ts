@@ -7,7 +7,9 @@ const LEASE_SECONDS = 20;
 
 export type Ticket = {
   id: string;
-  linkId: string;
+  /** One of the two: what the page is of. */
+  linkId?: string;
+  offerPersonId?: string;
   /** The version of the page the reader waits for. */
   page: string;
 };
@@ -25,7 +27,7 @@ export class PageTickets {
    * which of the two; undefined when the link is gone.
    */
   async enter(
-    { id, linkId, page }: Ticket,
+    { id, linkId, offerPersonId, page }: Ticket,
     request: string,
     keptMs: number,
   ): Promise<'new' | 'known' | undefined> {
@@ -41,7 +43,15 @@ export class PageTickets {
     try {
       const { createdAt } = await this.prisma.pageTicket.upsert({
         where: { id },
-        create: { id, linkId, page, request, createdAt: now, keptUntil },
+        create: {
+          id,
+          linkId,
+          offerPersonId,
+          page,
+          request,
+          createdAt: now,
+          keptUntil,
+        },
         update: { page, request, keptUntil },
         select: { createdAt: true },
       });

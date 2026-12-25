@@ -4,27 +4,11 @@ A client asks an outsourcing company for people for a project. The company answe
 link, with a few resumes that the client opens one by one or downloads together. Such offers usually hold 1–10 people,
 and say for each the role, the level, when they can start, how much of their time is free and, often, the rate.
 
-The offers of managers are done: `apps/api/AGENTS.md`, Offers to clients. What is left is the page of the client, its files
-and the interface of the workplace.
+The api is done, for managers and for clients: `apps/api/AGENTS.md`, Offers to clients. What is left:
 
-- **The page of the client** needs no account: the name of the company, the text about the project, a card for each
+- **The page of the client** on the site: the name of the company, the text about the project, a card for each
   person, "Open the resume", "Download the PDF" and "Download all". It works on a phone and is not indexed.
-- **An offer keeps the resumes as they were when it was sent:** the company is told that a profile is newer and may update
-  the offer. This differs from the links of individuals, which show the saved profile.
-- **Anonymized by default** (`apps/api/AGENTS.md`, Anonymous resumes): in the page, the PDF, their file
-  names and the archive. What is hidden is cut in `api` before anything is rendered.
-- **`clientName` is internal:** the page does not show it. Rates are hidden unless the company turns them on.
-- **Closing works at once.** An offer has an end, 30 days by default. Closed, expired and unknown ones answer the same 404.
-
-## Files and the cache
-
-- Pages and PDFs go through the code of shared resumes: `SharedPages`, a queue of prints that makes one version once for
-  all readers, `no-store` for browsers and proxies.
-- **"Download all" is one ZIP**, streamed from the PDFs already made and never stored: a stored archive would double the
-  space and could outlive a closed offer.
-- A PDF is kept for 7 days after it was made, or until its offer closes, and is made again when asked for.
-- PDFs of offers share the room of all files (`apps/api/AGENTS.md`, Queues): add their type to `makeRoom`, and raise
-  `OWNER_FILES_MAX_BYTES` for a company, whose people make many.
+- **The workplace:** making an offer, choosing its people, opening and closing it, renewing the resume of a changed profile.
 
 ## Later
 

@@ -6,7 +6,7 @@ import type { ClaimedPrint } from '../prints/print-queue';
 import type { PrintedPdf } from '../prints/renderer-client';
 import { PrismaService } from '../prisma.service';
 import { UsersService } from '../users/users.service';
-import { type OpenLink, OpenLinks } from './open-links';
+import type { OpenResume } from './open-resume';
 
 /** The privacy policy promises it. */
 export const SHARED_PDF_KEPT_MS = 7 * 24 * 60 * 60 * 1000;
@@ -28,7 +28,7 @@ const USUAL_PRINT_MS = 1_500;
 const TYPE = JobType.SHARED_PRINT;
 
 /**
- * PDFs for the readers of links: one job for a version of a link, whoever asks,
+ * PDFs for the readers of links and offers: one job for a version, whoever asks,
  * and its PDF is kept for the next readers. One is printed at a time in all
  * containers, so strangers leave the renderer to users. The job goes with its
  * link.
@@ -44,7 +44,6 @@ export class SharedPrintQueue extends JobQueue {
   constructor(
     prisma: PrismaService,
     private readonly users: UsersService,
-    private readonly links: OpenLinks,
     entitlements: Entitlements,
   ) {
     super(prisma, entitlements, {
@@ -75,21 +74,21 @@ export class SharedPrintQueue extends JobQueue {
    * Adds the print unless another reader just has. Refuses with
    * `LimitReachedException` of the owner, or `LinkChanged`.
    */
-  async add(link: OpenLink, request: unknown): Promise<void> {
-    const { id: linkId, ownerId, page } = link;
+  async add(resume: OpenResume, request: unknown): Promise<void> {
+    const { of, ownerId, page } = resume;
     await this.prisma.$transaction(
       async (tx) => {
         // Also makes readers who come together wait for each other
         await this.users.lockActive(tx, ownerId, { evenStopped: true });
         // Before its jobs, as closing the link locks them in this order too
-        await this.links.lockVersion(tx, link);
+        await resume.lock(tx);
         const job = await tx.job.findUnique({
           where: { page },
           select: { status: true, finishedAt: true },
         });
         if (job && !isOldFailure(job)) return;
         // Earlier versions, which no reader gets any more, and the old failure
-        await tx.job.deleteMany({ where: { linkId, type: TYPE } });
+        await tx.job.deleteMany({ where: { ...of, type: TYPE } });
         const use = await this.entitlements.spend(
           tx,
           // The owner's `limitsId` is not known here, so not their plan: every
@@ -100,7 +99,7 @@ export class SharedPrintQueue extends JobQueue {
         await tx.job.create({
           data: {
             createdById: ownerId,
-            linkId,
+            ...of,
             page,
             type: TYPE,
             fileName: '',
@@ -193,7 +192,10 @@ export class SharedPrintQueue extends JobQueue {
     else await this.finishFailed(run, final ? 'REFUSED' : 'FAILED');
   }
 
-  /** Also deletes the PDFs of earlier versions: they may show what was removed. */
+  /**
+   * Also deletes the PDFs of earlier versions, which may show what was removed,
+   * and those of offers that are over.
+   */
   override async cleanUp(): Promise<number> {
     await this.prisma.$executeRaw`
       DELETE FROM "Job" "job"
@@ -204,6 +206,16 @@ export class SharedPrintQueue extends JobQueue {
         AND "job"."page" <> concat_ws(' ', "link"."id",
           floor(extract(epoch FROM "link"."updatedAt") * 1000)::bigint,
           floor(extract(epoch FROM "profile"."updatedAt") * 1000)::bigint)`;
+    await this.prisma.$executeRaw`
+      DELETE FROM "Job" "job"
+      USING "OfferPerson" "person", "Offer" "offer"
+      WHERE "job"."type" = 'SHARED_PRINT'
+        AND "person"."id" = "job"."offerPersonId"
+        AND "offer"."id" = "person"."offerId"
+        AND ("job"."page" <> concat_ws(' ', "person"."id", "person"."version")
+          OR "offer"."status" = 'CLOSED'
+          OR ("offer"."status" = 'OPEN'
+            AND "offer"."expiresAt" <= (now() AT TIME ZONE 'UTC')))`;
     return super.cleanUp();
   }
 }

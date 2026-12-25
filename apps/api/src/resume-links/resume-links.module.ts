@@ -47,5 +47,6 @@ export const PAGES_PER_MINUTE = 300;
     SharedPrintQueue,
     SharedPrintWorker,
   ],
+  exports: [SharedResumesService, SharedPdfsService, SharedPages],
 })
 export class ResumeLinksModule {}

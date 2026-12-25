@@ -14,6 +14,9 @@ export const ALL_FILES_MAX_BYTES = 5 * 1024 * MB;
 /** The same for one owner, so that nobody pushes out the files of the others. */
 export const OWNER_FILES_MAX_BYTES = 100 * MB;
 
+/** The same for the owner of a company, who has the PDFs of all its offers. */
+export const COMPANY_FILES_MAX_BYTES = 300 * MB;
+
 /** Long enough to fetch a PDF after hearing that it is there. */
 export const JUST_USED_SECONDS = 5 * 60;
 
@@ -37,16 +40,30 @@ export async function makeRoom(
   prisma: PrismaService,
   ownerId: string,
   bytes: number,
-  { owner, all } = { owner: OWNER_FILES_MAX_BYTES, all: ALL_FILES_MAX_BYTES },
+  limits?: { owner: number; all: number },
 ): Promise<void> {
   const ofOwner = Prisma.sql`"createdById" = ${ownerId}`;
   try {
+    const { owner, all } = limits ?? {
+      owner: await ownerLimit(prisma, ownerId),
+      all: ALL_FILES_MAX_BYTES,
+    };
     await deleteUnused(prisma, ofOwner, owner - bytes);
     await deleteUnused(prisma, Prisma.sql`TRUE`, all - bytes);
   } catch (error) {
     new Logger(makeRoom.name).error('Could not delete unused PDFs', error);
     reportError(error, { operation: 'make-room-for-files' });
   }
+}
+
+async function ownerLimit(
+  prisma: PrismaService,
+  userId: string,
+): Promise<number> {
+  const owned = await prisma.organizationManager.count({
+    where: { userId, role: 'OWNER' },
+  });
+  return owned > 0 ? COMPANY_FILES_MAX_BYTES : OWNER_FILES_MAX_BYTES;
 }
 
 const UNUSED = Prisma.sql`"type" IN ('PRINT', 'SHARED_PRINT')
