@@ -291,7 +291,7 @@ export class AdminService {
             priceCents: number;
             createdAt: string;
             plan: 'PLUS' | 'AI' | 'COMPANY_25' | 'COMPANY_100' | 'COMPANY_300';
-            source: 'PROFILES' | 'PARSES' | 'PRINTS' | 'ACCOUNT';
+            source: 'PROFILES' | 'PARSES' | 'PRINTS' | 'ACCOUNT' | 'EMPLOYEES' | 'MANAGERS';
             name: string;
             email: string;
         }>;

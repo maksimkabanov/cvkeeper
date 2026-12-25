@@ -459,7 +459,21 @@ export class AuthService {
         plans: Array<{
             plan: 'PLUS' | 'AI' | 'COMPANY_25' | 'COMPANY_100' | 'COMPANY_300';
             /**
-             * A month with VAT, in euro cents
+             * A month in euro cents: with VAT for a person, without it for a company
+             */
+            priceCents: number;
+            /**
+             * The user has asked for it
+             */
+            requested: boolean;
+        }>;
+        /**
+         * Of use only to people of a company
+         */
+        companyPlans: Array<{
+            plan: 'PLUS' | 'AI' | 'COMPANY_25' | 'COMPANY_100' | 'COMPANY_300';
+            /**
+             * A month in euro cents: with VAT for a person, without it for a company
              */
             priceCents: number;
             /**
@@ -489,13 +503,27 @@ export class AuthService {
             /**
              * The limit that led to the plans, or the account page
              */
-            source: 'PROFILES' | 'PARSES' | 'PRINTS' | 'ACCOUNT';
+            source: 'PROFILES' | 'PARSES' | 'PRINTS' | 'ACCOUNT' | 'EMPLOYEES' | 'MANAGERS';
         },
     ): CancelablePromise<{
         plans: Array<{
             plan: 'PLUS' | 'AI' | 'COMPANY_25' | 'COMPANY_100' | 'COMPANY_300';
             /**
-             * A month with VAT, in euro cents
+             * A month in euro cents: with VAT for a person, without it for a company
+             */
+            priceCents: number;
+            /**
+             * The user has asked for it
+             */
+            requested: boolean;
+        }>;
+        /**
+         * Of use only to people of a company
+         */
+        companyPlans: Array<{
+            plan: 'PLUS' | 'AI' | 'COMPANY_25' | 'COMPANY_100' | 'COMPANY_300';
+            /**
+             * A month in euro cents: with VAT for a person, without it for a company
              */
             priceCents: number;
             /**
@@ -511,6 +539,8 @@ export class AuthService {
             mediaType: 'application/json',
             errors: {
                 401: `Not signed in`,
+                409: `A plan of a company, and the account has none`,
+                503: `Not kept; try again`,
             },
         });
     }
