@@ -983,6 +983,51 @@
         "gone": "Cette offre ou cette personne n’existe plus. Rechargez la page.",
         "invalid": "Vérifiez l’e-mail et les dates."
       }
+    },
+    "revision": {
+      "title": "Modifications proposées",
+      "description": "Acceptez-les toutes ou gardez votre version. D’ici là, le PDF, les liens et les offres montrent votre version.",
+      "mark": "Examiner les modifications",
+      "waits": "Le salarié propose des modifications de ce profil",
+      "review": "Examiner",
+      "versions": {
+        "base": "Quand le salarié a commencé",
+        "company": "Votre version actuelle",
+        "employee": "Proposition du salarié"
+      },
+      "kinds": {
+        "added": "Nouveau",
+        "removed": "Supprimé",
+        "changed": "Modifié"
+      },
+      "undoes": {
+        "changed": "Vous l’avez modifié après que le salarié a commencé. Si vous acceptez, l’ancien texte revient.",
+        "added": "Vous l’avez supprimé après que le salarié a commencé. Si vous acceptez, il revient.",
+        "removed": "Vous l’avez ajouté après que le salarié a commencé. Si vous acceptez, il sera supprimé."
+      },
+      "reordered": "L’ordre est différent.",
+      "companyChanged": "Votre version a changé depuis que le salarié a commencé. Là où c’est utile, les trois versions sont affichées.",
+      "same": "Les deux versions sont maintenant identiques.",
+      "accept": "Tout accepter",
+      "keep": "Garder la nôtre",
+      "acceptTitle": "Accepter toutes les modifications ?",
+      "acceptUndoes": "Certaines de vos modifications plus récentes seront perdues : elles sont signalées en jaune.",
+      "acceptReaders": "Ce CV est partagé par un lien. Ses lecteurs verront aussitôt les modifications.",
+      "accepted": "Les modifications sont maintenant dans le profil.",
+      "kept": "Votre version est conservée. Le salarié en sera informé.",
+      "changed": "Quelque chose a changé entre-temps, ou un autre gestionnaire a décidé. Veuillez vérifier à nouveau.",
+      "nothing": "Aucune modification proposée n’attend de décision",
+      "openProfile": "Ouvrir le profil"
+    },
+    "bell": {
+      "title": "Notifications",
+      "unread": "Nouvelles notifications : {count}",
+      "empty": "Rien de nouveau pour l’instant.",
+      "types": {
+        "REVISION_PROPOSED": "{name} propose des modifications d’un profil",
+        "REVISION_ACCEPTED": "L’entreprise a accepté vos modifications",
+        "REVISION_REJECTED": "L’entreprise a gardé sa version de votre profil"
+      }
     }
   },
   "print": {
