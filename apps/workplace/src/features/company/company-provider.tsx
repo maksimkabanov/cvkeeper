@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { CompanyService, EmployeesService } from "@repo/api-client";
+import { useAuth } from "../../components/auth-guard";
 import { byName } from "./employees";
 import {
+  accessOf,
   CompanyContext,
   type Checking,
   type Company,
@@ -40,6 +42,8 @@ export function CompanyProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const manages = status?.enabled === true && Boolean(status.company?.role);
+  const { ofCompany } = useAuth();
+  const { mayEdit, onlyReads } = accessOf(ofCompany, status);
   const [employees, setEmployees] = useState<EmployeeList>();
   const [employeesFailed, setEmployeesFailed] = useState(false);
   const latestList = useRef(0);
@@ -72,12 +76,14 @@ export function CompanyProvider({ children }: { children: ReactNode }) {
       setCompany,
       reload,
       manages,
+      mayEdit,
+      onlyReads,
       employees: manages ? employees : undefined,
       employeesFailed,
       loadEmployees,
       changeEmployees,
     }),
-    [status, checking, setCompany, reload, manages, employees, employeesFailed, loadEmployees, changeEmployees],
+    [status, checking, setCompany, reload, manages, mayEdit, onlyReads, employees, employeesFailed, loadEmployees, changeEmployees],
   );
   return <CompanyContext.Provider value={value}>{children}</CompanyContext.Provider>;
 }

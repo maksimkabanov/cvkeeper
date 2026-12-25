@@ -41,7 +41,12 @@ export const openInvitation = () => ({
 });
 
 /**
- * Of a transaction under `lockCompanyOf`: the one before it may be waiting for
- * `api`, which has 10 seconds to answer.
+ * Empties an invitation that nobody can accept any more. The row stays until
+ * the cleanup, as the daily limits count it.
  */
-export const TURN_TIMEOUT_MS = 30 * 1000;
+export const forgottenInvitation = () => ({
+  companyName: '',
+  name: '',
+  email: '',
+  revokedAt: new Date(),
+});

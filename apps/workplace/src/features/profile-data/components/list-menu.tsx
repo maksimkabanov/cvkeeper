@@ -15,7 +15,8 @@ export function ListMenu({
   /** Left out while there is nothing to arrange. */
   arrangement: Arrangement | undefined;
   onArrange: (value: Arrangement) => void;
-  onReplace: () => void;
+  /** Left out for who may not change the profiles. */
+  onReplace?: () => void;
 }) {
   const { tr } = useProfileT();
   const { manages } = useCompany();
@@ -65,12 +66,14 @@ export function ListMenu({
                 </Menu.RadioItem>
               ))}
             </Menu.RadioGroup>
-            <Menu.Divider />
           </>
         )}
-        <Menu.Item leftSection={<Replace size={14} />} onClick={onReplace}>
-          {tr("profileReplace.title")}
-        </Menu.Item>
+        {arrangement && onReplace && <Menu.Divider />}
+        {onReplace && (
+          <Menu.Item leftSection={<Replace size={14} />} onClick={onReplace}>
+            {tr("profileReplace.title")}
+          </Menu.Item>
+        )}
       </Menu.Dropdown>
     </Menu>
   );

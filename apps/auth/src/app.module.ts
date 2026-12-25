@@ -11,6 +11,7 @@ import { CompanyAccountsController } from './company/company-accounts.controller
 import { CompanyAccountsService } from './company/company-accounts.service';
 import { CompanyInvitationsController } from './company/company-invitations.controller';
 import { CompanyInvitationsService } from './company/company-invitations.service';
+import { CompanyTurnsService } from './company/company-turns.service';
 import { CaptchaService } from './captcha/captcha.service';
 import { CleanupService } from './cleanup/cleanup.service';
 import { FeedbackService } from './feedback/feedback.service';
@@ -48,6 +49,7 @@ import { TokenService } from './tokens/token.service';
     AccountDeliveryService,
     CompanyAccountsService,
     CompanyInvitationsService,
+    CompanyTurnsService,
     AdminGuard,
     AdminService,
     StepsService,

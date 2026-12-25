@@ -8,6 +8,7 @@ import * as bcrypt from 'bcrypt';
 import {
   assertNotDeactivated,
   assertOwnAccount,
+  forgottenInvitation,
 } from '../company/company-account';
 import { EmailCodePurpose } from '../email-codes/email-code.service';
 import { hashEmail } from '../email-hash';
@@ -27,14 +28,6 @@ import { AccountDeliveryService } from './account-delivery.service';
 
 /** Of the transaction, as the owner of a company takes all its accounts along. */
 const DELETION_TIMEOUT_MS = 30 * 1000;
-
-/** What is left of an invitation once its company or account is deleted. */
-const forgottenInvitation = () => ({
-  companyName: '',
-  name: '',
-  email: '',
-  revokedAt: new Date(),
-});
 
 @Injectable()
 export class AccountService {
@@ -83,17 +76,19 @@ export class AccountService {
     void this.deliverAll(deleted);
   }
 
-  /**
-   * Deletes an account of a company for its owner. Waits for the api, if it
-   * answers, so that the list of employees shows it.
-   */
-  async deleteCompanyAccount(userId: string): Promise<void> {
-    await this.prisma.$transaction(async (tx) => {
-      const user = await lockActiveUser(tx, userId);
-      // Deleted by a parallel request, which has left the order
-      if (user) await this.erase(tx, [user]);
-    });
-    await this.delivery.deliver(userId);
+  /** Deletes an account of a company, in a turn of it; `deliverDeletion` comes after. */
+  async eraseCompanyAccount(
+    tx: Prisma.TransactionClient,
+    userId: string,
+  ): Promise<void> {
+    const user = await lockActiveUser(tx, userId);
+    // Deleted by a parallel request, which has left the order
+    if (user) await this.erase(tx, [user]);
+  }
+
+  /** Waits for the api, if it answers, so that the list of employees shows it. */
+  deliverDeletion(userId: string): Promise<void> {
+    return this.delivery.deliver(userId);
   }
 
   /** The accounts that go with their company when its owner's does. */

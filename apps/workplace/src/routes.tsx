@@ -1,6 +1,7 @@
 import { lazy, Suspense } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { Center, Loader } from "@mantine/core";
+import { EditorRoutes, KnownRole } from "./features/company/company-gate";
 import { INVITATION_ROUTE } from "./features/plans/model/invitation";
 import { loadPage } from "./features/lazy-pages/load-page";
 
@@ -44,10 +45,19 @@ export function WorkplaceRoutes({ isAdmin }: { isAdmin: boolean }) {
       }
     >
       <Routes>
-        <Route path="profiles" element={<ProfilesPage />} />
-        <Route path="profiles/replace" element={<ProfileReplacePage />} />
-        <Route path="profiles/:id" element={<ProfileEditorPage />} />
-        <Route path="profiles/:id/tailor" element={<ProfileTailorPage />} />
+        <Route
+          path="profiles"
+          element={
+            <KnownRole>
+              <ProfilesPage />
+            </KnownRole>
+          }
+        />
+        <Route element={<EditorRoutes />}>
+          <Route path="profiles/replace" element={<ProfileReplacePage />} />
+          <Route path="profiles/:id" element={<ProfileEditorPage />} />
+          <Route path="profiles/:id/tailor" element={<ProfileTailorPage />} />
+        </Route>
         <Route path="templates" element={<TemplatesPage />} />
         <Route path="employees" element={<EmployeesPage />} />
         <Route path="account" element={<AccountPage />} />

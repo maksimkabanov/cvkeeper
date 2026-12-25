@@ -787,6 +787,22 @@
     },
     "employee": "Employé",
     "profileTitle": "CV",
+    "sharing": {
+      "changed": "Ce profil a changé entre-temps. Regardez-le à nouveau.",
+      "share": "Montrer à {name}…",
+      "stop": "Masquer à {name}",
+      "title": "Montrer le profil à l’employé ?",
+      "text": "{name} verra le profil en entier, avec son titre, son projet et toutes les modifications à venir, et pourra l’imprimer et le télécharger, mais pas le modifier.",
+      "noAccount": "Le profil sera visible dès que cette personne aura un compte de votre entreprise.",
+      "confirm": "Montrer",
+      "done": "{name} peut maintenant voir ce profil.",
+      "stopped": "{name} ne voit plus ce profil.",
+      "mark": "Visible par l’employé"
+    },
+    "reader": {
+      "description": "Les profils que votre entreprise partage avec vous. Elle seule peut les modifier.",
+      "empty": "Votre entreprise n’a pas encore partagé de profil avec vous."
+    },
     "employees": {
       "title": "Employés",
       "used": "Ajoutés : {count} sur {limit}",

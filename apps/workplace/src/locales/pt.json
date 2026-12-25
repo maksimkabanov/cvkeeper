@@ -787,6 +787,22 @@
     },
     "employee": "Funcionário",
     "profileTitle": "Currículo",
+    "sharing": {
+      "changed": "Este perfil mudou nesse meio-tempo. Veja-o de novo.",
+      "share": "Mostrar para {name}…",
+      "stop": "Ocultar de {name}",
+      "title": "Mostrar o perfil ao funcionário?",
+      "text": "{name} verá o perfil inteiro, com título, projeto e todas as alterações futuras, e poderá imprimi-lo e baixá-lo, mas não alterá-lo.",
+      "noAccount": "O perfil ficará visível quando essa pessoa tiver uma conta da sua empresa.",
+      "confirm": "Mostrar",
+      "done": "{name} já pode ver este perfil.",
+      "stopped": "{name} não vê mais este perfil.",
+      "mark": "Visível para o funcionário"
+    },
+    "reader": {
+      "description": "Perfis que sua empresa compartilha com você. Só a empresa pode alterá-los.",
+      "empty": "Sua empresa ainda não compartilhou nenhum perfil com você."
+    },
     "employees": {
       "title": "Funcionários",
       "used": "Adicionados: {count} de {limit}",
