@@ -24,6 +24,9 @@ const TemplatesPage = lazy(() =>
 const EmployeesPage = lazy(() =>
   loadPage(() => import("./pages/employees").then((page) => ({ default: page.EmployeesPage }))),
 );
+const OffersPage = lazy(() =>
+  loadPage(() => import("./pages/offers").then((page) => ({ default: page.OffersPage }))),
+);
 const AccountPage = lazy(() =>
   loadPage(() => import("./pages/account").then((page) => ({ default: page.AccountPage }))),
 );
@@ -60,6 +63,8 @@ export function WorkplaceRoutes({ isAdmin }: { isAdmin: boolean }) {
         </Route>
         <Route path="templates" element={<TemplatesPage />} />
         <Route path="employees" element={<EmployeesPage />} />
+        <Route path="offers" element={<OffersPage />} />
+        <Route path="offers/:id" element={<OffersPage />} />
         <Route path="account" element={<AccountPage />} />
         <Route path={INVITATION_ROUTE} element={<InvitationPage />} />
         {/* The app starts with the profiles */}
