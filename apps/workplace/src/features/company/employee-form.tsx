@@ -1,13 +1,13 @@
 import { useState, type FormEvent } from "react";
 import { Alert, Button, Group, Stack, TextInput } from "@mantine/core";
 import { EmployeesService } from "@repo/api-client";
+import { EMPLOYEE_NAME_MAX_LENGTH } from "./employees";
 import { usePlanOffer } from "../plans/offer-context";
 import { limitReachedOf, statusOf } from "../profile-data/api";
 import { useProfileT } from "../profile-data/i18n";
 import type { Employee } from "./use-company";
 
 /** As the api allows. */
-const NAME_MAX_LENGTH = 200;
 const EMAIL_MAX_LENGTH = 254;
 
 type Props = {
@@ -62,7 +62,7 @@ export function EmployeeForm({ employee, busy, onBusy, onCancel, onSaved }: Prop
           name="employee-name"
           // Of somebody else, so the browser has nothing to offer
           autoComplete="off"
-          maxLength={NAME_MAX_LENGTH}
+          maxLength={EMPLOYEE_NAME_MAX_LENGTH}
           value={fullName}
           onChange={(event) => setFullName(event.currentTarget.value)}
           readOnly={busy}

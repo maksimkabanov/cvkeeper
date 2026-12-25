@@ -16,7 +16,7 @@ Batch:         id, ownerId, type, status, total, done, failed, createdAt
 
 ## File storage
 
-Holds only print results (PDF, ZIP), uploaded files waiting to be parsed (in the job itself until batches come), and
+Holds only print results (PDF, ZIP), uploaded files waiting to be parsed (in the job itself today), and
 company fonts (item 9).
 
 ```
@@ -36,7 +36,8 @@ StoredFile: id, ownerId, kind (PRINT_PDF | PRINT_ZIP | UPLOAD_PENDING | FONT), n
 
 - One page in the workplace for print and upload batches: type, status, progress `done/total`, per-item errors, time,
   and a cancel button (queued jobs are dropped, a running one finishes).
-- Batch statuses: `QUEUED → RUNNING → NEEDS_REVIEW (company uploads only) → DONE | PARTIAL | FAILED`.
+- Batch statuses: `QUEUED → RUNNING → DONE | PARTIAL | FAILED`. Uploads of a company are no batch: its managers share one
+  list of files (`features/company/uploads` of the workplace).
 - Progress by polling (every 2–3 s while a batch is active); SSE only if polling becomes a load problem.
 - A counter of active tasks in the header.
 - File manager: the account's result files with download and delete, and storage used against the quota.

@@ -77,6 +77,11 @@ holds only what is easy to break without noticing; how a feature works is in the
 - The search of people (`features/company/people`) keeps what was asked in the address of its page, so "back" from a profile leads to the
   same people. A new part of the search goes through `readSearch` and `writeSearch`, which drop what the api would refuse.
   Only the profile that fits best of each person can be chosen for an offer.
+- Many resumes of a company (`features/company/uploads`) are one list for all its managers, kept by the api: another manager
+  may decide on a file at any time (404: load the list again). Files go one request each, so a refused one stops no other
+  (`sender.ts`). Whose resume it is, is only suggested (`same-person.ts`, names in Latin and Cyrillic letters): with
+  several candidates nobody is, and nothing is saved before the manager confirms. The email of a resume never becomes the
+  work email of an employee.
 - Offers to clients (`features/company/offers`) hold copies of profiles: a change of a profile reaches the client only by
   `renewResume`, which the page offers when `profileChanged`. Each change answers with the whole offer (`useOffer`), and
   they are sent one after another. The page of the client is of the site: a draft is previewed there under `#draft`.

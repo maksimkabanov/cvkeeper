@@ -1,11 +1,19 @@
-import type { ReactNode } from "react";
+import type { MouseEvent, ReactNode } from "react";
 import { FileButton } from "@mantine/core";
 
-type PickFileProps = {
+type PickFilesProps = {
   /** Types and extensions, as `accept` of an input. */
   accept: string;
-  onPick: (file: File) => void;
+  onPick: (files: File[]) => void;
   children: (props: { onClick: () => void }) => ReactNode;
+};
+
+type PickFileProps = Omit<PickFilesProps, "onPick"> & { onPick: (file: File) => void };
+
+const forgetLast = {
+  onClick: (event: MouseEvent<HTMLInputElement>) => {
+    event.currentTarget.value = "";
+  },
 };
 
 /**
@@ -14,15 +22,16 @@ type PickFileProps = {
  */
 export function PickFile({ accept, onPick, children }: PickFileProps) {
   return (
-    <FileButton
-      accept={accept}
-      onChange={(file) => file && onPick(file)}
-      inputProps={{
-        onClick: (event) => {
-          event.currentTarget.value = "";
-        },
-      }}
-    >
+    <FileButton accept={accept} onChange={(file) => file && onPick(file)} inputProps={forgetLast}>
+      {children}
+    </FileButton>
+  );
+}
+
+/** The same for many files at once. */
+export function PickFiles({ accept, onPick, children }: PickFilesProps) {
+  return (
+    <FileButton multiple accept={accept} onChange={(files) => files.length > 0 && onPick(files)} inputProps={forgetLast}>
       {children}
     </FileButton>
   );

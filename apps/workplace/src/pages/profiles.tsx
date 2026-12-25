@@ -38,6 +38,7 @@ import { EmployeeSelect } from "../features/company/employee-select";
 import { namesakeOf } from "../features/company/employees";
 import { reviewPath } from "../features/company/revision-notice";
 import { ShareWithEmployee, type Sharing } from "../features/company/share-with-employee";
+import { UPLOADS_ROUTE } from "../features/company/uploads/route";
 import { useCompany } from "../features/company/use-company";
 import { useEmployeeFilter } from "../features/company/use-employee-filter";
 import { usePageTitle } from "../features/page-title/use-page-title";
@@ -552,6 +553,7 @@ export function ProfilesPage() {
                 pdf={pdfAction?.pending ? undefined : pdfAction}
                 onBlank={() => void onNew()}
                 onJson={(file) => void onImport(file)}
+                onMany={manages ? () => navigate(UPLOADS_ROUTE) : undefined}
               />
             )}
             {/* Stays while the server arranges the list anew */}

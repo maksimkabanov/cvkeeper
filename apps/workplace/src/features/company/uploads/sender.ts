@@ -1,0 +1,109 @@
+import { statusOf } from "../../profile-data/api";
+import { pdfProblemOf, type PdfProblem } from "../../profile-data/model/pdf-problem";
+
+export type SendProblem = PdfProblem | { key: "type" } | { key: "full" };
+
+export type Outgoing = {
+  key: number;
+  file: File;
+  state: "waiting" | "sending" | "refused";
+  problem?: SendProblem;
+};
+
+/** How many files are sent at a time. */
+const AT_ONCE = 3;
+
+/** Problems of the file itself: it would be refused again. */
+const LASTING = ["type", "tooLarge", "NOT_A_PDF", "NOT_A_RESUME"];
+
+/** Problems every other PDF would have too; a JSON file is not read by a model. */
+const OF_ALL_PDFS = ["limit", "attempts", "serviceLimit"];
+
+export const canRetry = ({ problem }: Outgoing) => problem !== undefined && !LASTING.includes(problem.key);
+
+export function fileKind({ name, type }: Pick<File, "name" | "type">): "pdf" | "json" | undefined {
+  if (type === "application/pdf" || /\.pdf$/i.test(name)) return "pdf";
+  if (type === "application/json" || /\.json$/i.test(name)) return "json";
+  return undefined;
+}
+
+/** Why a file is not worth sending. */
+function problemOf(file: File, max: { pdf: number; json: number }): SendProblem | undefined {
+  const kind = fileKind(file);
+  if (!kind) return { key: "type" };
+  return file.size > max[kind] ? { key: "tooLarge" } : undefined;
+}
+
+/**
+ * Sends files one request each, a few at a time, so that a refused one does not stop the others. What is sent leaves
+ * the list: the api has it from then on.
+ */
+export function createSender(options: {
+  send: (file: File) => Promise<unknown>;
+  onChange: (files: Outgoing[]) => void;
+  /** The api has taken a file, or refused one. */
+  onAnswer: () => void;
+}) {
+  let files: Outgoing[] = [];
+  let lastKey = 0;
+  let stopped = false;
+
+  const publish = (next: Outgoing[]) => {
+    files = next;
+    if (!stopped) options.onChange(files);
+  };
+  const change = (concerns: (item: Outgoing) => boolean, state: Outgoing["state"], problem?: SendProblem) =>
+    publish(files.map((item) => (concerns(item) ? { key: item.key, file: item.file, state, problem } : item)));
+
+  const sendOne = async ({ key, file }: Outgoing) => {
+    change((item) => item.key === key, "sending");
+    try {
+      await options.send(file);
+      publish(files.filter((item) => item.key !== key));
+    } catch (error) {
+      const problem: SendProblem = statusOf(error) === 409 ? { key: "full" } : pdfProblemOf(error);
+      const others = (item: Outgoing) =>
+        item.state === "waiting" &&
+        (problem.key === "full" || (OF_ALL_PDFS.includes(problem.key) && fileKind(item.file) === "pdf"));
+      change((item) => item.key === key || others(item), "refused", problem);
+    }
+    if (!stopped) options.onAnswer();
+    pump();
+  };
+
+  const pump = () => {
+    while (!stopped && files.filter(({ state }) => state === "sending").length < AT_ONCE) {
+      const next = files.find(({ state }) => state === "waiting");
+      if (!next) return;
+      void sendOne(next);
+    }
+  };
+
+  return {
+    add(added: File[], max: { pdf: number; json: number }) {
+      publish([
+        ...files,
+        ...added.map((file): Outgoing => {
+          const problem = problemOf(file, max);
+          return { key: ++lastKey, file, state: problem ? "refused" : "waiting", problem };
+        }),
+      ]);
+      pump();
+    },
+    retry() {
+      change((item) => item.state === "refused" && canRetry(item), "waiting");
+      pump();
+    },
+    dismiss(key: number) {
+      publish(files.filter((item) => item.key !== key || item.state === "sending"));
+    },
+    /** Sends until the returned function is called: when the page is left, what is not on its way yet is not sent. */
+    start() {
+      stopped = false;
+      pump();
+      return () => {
+        stopped = true;
+      };
+    },
+  };
+}
