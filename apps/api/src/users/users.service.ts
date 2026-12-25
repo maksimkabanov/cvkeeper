@@ -141,6 +141,7 @@ export class UsersService {
       // What is left after the profiles took theirs; last, as those who delete
       // a profile lock it first
       await tx.profileRevision.deleteMany({ where: { authorUserId: userId } });
+      await tx.notification.deleteMany({ where: { userId } });
     });
   }
 

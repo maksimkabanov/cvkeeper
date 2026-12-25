@@ -6,6 +6,7 @@ import { ClientErrorsModule } from './client-errors/client-errors.module';
 import { DiskSpaceWatch } from './health/disk-space';
 import { CompaniesModule } from './companies/companies.module';
 import { HealthController } from './health/health.controller';
+import { NotificationsModule } from './notifications/notifications.module';
 import { OffersModule } from './offers/offers.module';
 import { PrismaModule } from './prisma.module';
 import { PreferencesModule } from './preferences/preferences.module';
@@ -30,6 +31,7 @@ import { UsersModule } from './users/users.module';
     ResumeLinksModule,
     OffersModule,
     RevisionsModule,
+    NotificationsModule,
     ResumeImportModule,
     PrintsModule,
     TailoringModule,

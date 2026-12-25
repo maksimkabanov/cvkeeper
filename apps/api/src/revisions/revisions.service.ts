@@ -7,7 +7,8 @@ import {
 } from '@nestjs/common';
 import { lockCompany, membershipOf } from '../access/membership';
 import { ProfileAccess } from '../access/profile-access';
-import { Prisma, RevisionStatus } from '../generated/client';
+import { NotificationType, Prisma, RevisionStatus } from '../generated/client';
+import { notify } from '../notifications/notify';
 import { PrismaService } from '../prisma.service';
 import { toJson } from '../profile-data/profile-data.service';
 import { UsersService } from '../users/users.service';
@@ -72,13 +73,13 @@ export class RevisionsService {
     return { revision };
   }
 
-  /** Stores the version of the employee. */
+  /** Stores the version of the employee and tells the managers of a new one. */
   propose(
     profileId: string,
     userId: string,
     { content, updatedAt }: ProposeRevisionDto,
   ): Promise<RevisionAnswerDto> {
-    return this.inCompany(userId, profileId, async (tx) => {
+    return this.inCompany(userId, profileId, async (tx, organizationId) => {
       const profile = await tx.profileData.findFirst({
         where: { ...(await this.access.proposable(userId, tx)), id: profileId },
         select: { content: true, updatedAt: true },
@@ -111,6 +112,18 @@ export class RevisionsService {
         update: pending ? text : anew,
         select: SHOWN,
       });
+      if (!pending) {
+        const managers = await tx.organizationManager.findMany({
+          where: { organizationId },
+          select: { userId: true },
+        });
+        await notify(
+          tx,
+          NotificationType.REVISION_PROPOSED,
+          profileId,
+          managers.map((manager) => manager.userId),
+        );
+      }
       return { revision };
     });
   }
@@ -129,6 +142,7 @@ export class RevisionsService {
       if (count === 0) {
         throw conflict('NO_PENDING_REVISION', 'There is nothing to take back');
       }
+      await notify(tx, NotificationType.REVISION_PROPOSED, profileId, []);
     });
   }
 
@@ -156,6 +170,7 @@ export class RevisionsService {
           id: true,
           content: true,
           updatedAt: true,
+          authorUserId: true,
         },
       });
       if (!revision) {
@@ -184,6 +199,21 @@ export class RevisionsService {
           decidedAt: new Date(),
         },
       });
+      const { authorUserId } = revision;
+      const { REVISION_ACCEPTED, REVISION_REJECTED } = NotificationType;
+      await notify(tx, NotificationType.REVISION_PROPOSED, profileId, []);
+      await notify(
+        tx,
+        REVISION_ACCEPTED,
+        profileId,
+        accepted ? [authorUserId] : [],
+      );
+      await notify(
+        tx,
+        REVISION_REJECTED,
+        profileId,
+        accepted ? [] : [authorUserId],
+      );
     });
   }
 
@@ -194,7 +224,10 @@ export class RevisionsService {
   private inCompany<T>(
     userId: string,
     profileId: string,
-    change: (tx: Prisma.TransactionClient) => Promise<T>,
+    change: (
+      tx: Prisma.TransactionClient,
+      organizationId: string,
+    ) => Promise<T>,
   ): Promise<T> {
     return this.prisma.$transaction(async (tx) => {
       await this.users.lockActive(tx, userId);
@@ -204,7 +237,7 @@ export class RevisionsService {
       await lockCompany(tx, organizationId);
       await tx.$queryRaw`
         SELECT 1 FROM "ProfileData" WHERE "id" = ${profileId} FOR KEY SHARE`;
-      return change(tx);
+      return change(tx, organizationId);
     });
   }
 

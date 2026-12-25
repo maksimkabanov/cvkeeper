@@ -44,6 +44,7 @@ model User {
   resumeLinks   ResumeLink[]
   offers        Offer[]
   revisions     ProfileRevision[]
+  notifications Notification[]
 }
 
 /// A company. An individual has none.
@@ -230,6 +231,7 @@ model ProfileData {
   jobs          Job[]
   offered       OfferPerson[]
   revision      ProfileRevision?
+  notifications Notification[]
 
   /// Lists are paged newest first: `updatedAt desc, id desc` of one user.
   @@index([createdById, updatedAt(sort: Desc), id(sort: Desc)])
@@ -268,6 +270,33 @@ model ProfileRevision {
   author      User        @relation(fields: [authorUserId], references: [id], onDelete: Restrict)
 
   @@index([authorUserId])
+}
+
+enum NotificationType {
+  /// To the managers: an employee proposes changes.
+  REVISION_PROPOSED
+  /// To the employee: what the company decided.
+  REVISION_ACCEPTED
+  REVISION_REJECTED
+}
+
+/// What the bell of the workplace shows, see src/notifications. Holds no names:
+/// they are read from the profile.
+model Notification {
+  id            String           @id @default(cuid())
+  userId        String
+  type          NotificationType
+  profileDataId String
+  createdAt     DateTime         @default(now())
+  readAt        DateTime?
+
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  profileData ProfileData @relation(fields: [profileDataId], references: [id], onDelete: Cascade)
+
+  /// A new one of the same kind takes the place of the old, which keeps the table small.
+  @@unique([userId, type, profileDataId])
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([profileDataId])
 }
 
 enum LinkAccess {
