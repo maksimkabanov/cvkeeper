@@ -99,6 +99,7 @@ export class ParseQueue extends JobQueue {
     super(prisma, entitlements, {
       type: TYPE,
       metric: 'parses',
+      attemptMetric: 'parseAttempts',
       attemptsMax: ATTEMPTS_MAX,
       retryDelayMs: RETRY_DELAY_MS,
       waitMaxMs: WAIT_MAX_MS,

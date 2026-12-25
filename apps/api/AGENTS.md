@@ -263,6 +263,8 @@ The rules and their reasons are in `docs/roadmap/requests-to-a-language-model.md
   never a whole resume that `api` already has. Check in code what the schema cannot.
 - Describe a profile to the model as JSON Resume v1.0.0 plus our additions (see Profiles); do not send its types.
 - Texts of users and files go into the user message as data, never into the system prompt.
+- Wrap every call of the API in `tellingUnpaid` (`src/language-model`) and end its job with `failUnpaid` on `UnpaidModelError`: the
+  owner gets a report that names the reason, and nobody loses an attempt while the model is not paid for.
 - `src/tailoring`: `profileForModel` lists the sections a model may see, so a new field with personal data must be cut
   there. An edit reaches the user only through `checkAnswer`: a new kind of edit needs its checks there first.
   After changing the prompt, the schema or the model run `pnpm --filter api compare:tailoring` (the real, paid API) and read

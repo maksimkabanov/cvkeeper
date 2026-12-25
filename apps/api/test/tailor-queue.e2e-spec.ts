@@ -12,6 +12,7 @@ import {
   SERVICE_LIMITS_ID,
 } from '../src/entitlements/entitlements.service';
 import { FREE_PLAN } from '../src/entitlements/plans';
+import { UnpaidModelError } from '../src/language-model/unpaid';
 import { PrismaService } from '../src/prisma.service';
 import type { TailoringStatusDto } from '../src/tailoring/dto/tailoring.dto';
 import { ResumeTailor, TailoringError } from '../src/tailoring/resume-tailor';
@@ -222,6 +223,26 @@ describe('the queue of vacancies (e2e)', () => {
     expect((await person.status()).refusal).toMatchObject({
       metric: 'aiAttempts',
     });
+  });
+
+  it('takes nothing from anybody while the model is not paid for', async () => {
+    tailor.tailor.mockRejectedValue(new UnpaidModelError());
+    const person = await newPerson();
+    for (let i = 0; i <= FREE_PLAN.aiAttempts.limit; i += 1) {
+      await person.ask().expect(202);
+      await worker.runNext();
+    }
+
+    const status = await person.status();
+    expect(status).toMatchObject({
+      remaining: LIMIT,
+      job: { status: 'FAILED', problem: 'FAILED' },
+    });
+    expect(status.refusal).toBeUndefined();
+    const service = await prisma.usageCounter.findFirstOrThrow({
+      where: { userId: SERVICE_LIMITS_ID, metric: 'aiAttempts' },
+    });
+    expect(service.value).toBe(0);
   });
 
   it('stops at the cap of the whole service, without counting it', async () => {

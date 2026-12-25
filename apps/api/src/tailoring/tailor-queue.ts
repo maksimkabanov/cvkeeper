@@ -78,6 +78,7 @@ export class TailorQueue extends JobQueue {
     super(prisma, entitlements, {
       type: TYPE,
       metric: 'aiActions',
+      attemptMetric: 'aiAttempts',
       attemptsMax: ATTEMPTS_MAX,
       retryDelayMs: RETRY_DELAY_MS,
       waitMaxMs: DAY_MS,

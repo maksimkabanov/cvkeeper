@@ -1,4 +1,5 @@
 import Anthropic from '@anthropic-ai/sdk';
+import { UnpaidModelError } from '../language-model/unpaid';
 import {
   ClaudeResumeExtractor,
   INPUT_TOKENS_MAX,
@@ -128,7 +129,7 @@ describe('ClaudeResumeExtractor', () => {
       problem: 'UNREADABLE',
     });
 
-    countTokens.mockRejectedValueOnce(error(402));
+    countTokens.mockRejectedValueOnce(error(500));
     await expect(extractor.read(PDF)).rejects.toBeInstanceOf(
       Anthropic.APIError,
     );
@@ -137,5 +138,20 @@ describe('ClaudeResumeExtractor', () => {
     await expect(extractor.read(PDF)).rejects.toBeInstanceOf(
       Anthropic.BadRequestError,
     );
+  });
+
+  it('does not blame the file for the spend limit, also a 400', async () => {
+    const message =
+      'You have reached your specified workspace API usage limits.';
+    countTokens.mockRejectedValue(
+      Anthropic.APIError.generate(
+        400,
+        { error: { type: 'invalid_request_error', message } },
+        undefined,
+        new Headers(),
+      ),
+    );
+
+    await expect(extractor.read(PDF)).rejects.toBeInstanceOf(UnpaidModelError);
   });
 });

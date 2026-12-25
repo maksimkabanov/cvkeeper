@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { reportError } from '@repo/error-reporting';
 import { QueueWorker } from '../jobs/queue-worker';
+import { UnpaidModelError } from '../language-model/unpaid';
 import {
   ATTEMPTS_MAX,
   ClaimedJob,
@@ -50,7 +51,8 @@ export class ParseWorker extends QueueWorker {
         await this.queue.fail(job, error.problem);
       } else {
         this.logFailure(error);
-        if (job.attempts < ATTEMPTS_MAX) await this.queue.retry(job);
+        if (error instanceof UnpaidModelError) await this.queue.failUnpaid(job);
+        else if (job.attempts < ATTEMPTS_MAX) await this.queue.retry(job);
         else await this.queue.fail(job, 'FAILED');
       }
       return undefined;

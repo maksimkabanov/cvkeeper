@@ -17,6 +17,8 @@ export type QueueRules = {
   type: JobType;
   /** The limit a job is paid with; a failed job gives its use back, see `failuresCount`. */
   metric: FlowMetric;
+  /** The limit of attempts, of the user and of the whole service, see `failUnpaid`. */
+  attemptMetric?: FlowMetric;
   /** How often a job is run when it is not to blame for the failure. */
   attemptsMax: number;
   /** The pause before the next attempt. */
@@ -152,11 +154,26 @@ export abstract class JobQueue {
     return this.finish(run, { status: JobStatus.FAILED, problem }, only);
   }
 
+  /**
+   * Ends a job that the model refused because we have not paid. It cost nothing
+   * and nobody abused anything, so the attempts are given back too, or the
+   * limits would stay used up after the owner has paid.
+   */
+  failUnpaid(run: Run): Promise<boolean> {
+    return this.finish(
+      run,
+      { status: JobStatus.FAILED, problem: 'FAILED' },
+      undefined,
+      this.rules.attemptMetric,
+    );
+  }
+
   /** Ends a job once: false when the run had lost it or it was over. */
   private finish(
     { id, attempts }: Pick<Run, 'id'> & Partial<Run>,
     outcome: Prisma.JobUpdateManyMutationInput,
     only?: Prisma.JobWhereInput,
+    unusedAttempt?: FlowMetric,
   ): Promise<boolean> {
     return this.prisma.$transaction(async (tx) => {
       const { count } = await tx.job.updateMany({
@@ -181,11 +198,16 @@ export abstract class JobQueue {
             where: { id },
             select: { createdById: true, limitsId: true, usePeriodStart: true },
           });
-        await this.entitlements.giveBack(tx, {
+        const use = {
           limitsId: limitsId ?? createdById,
           metric: this.rules.metric,
           periodStart: usePeriodStart,
-        });
+        };
+        if (unusedAttempt) {
+          await this.entitlements.giveBackUnpaid(tx, use, unusedAttempt);
+        } else {
+          await this.entitlements.giveBack(tx, use);
+        }
       }
       return true;
     });

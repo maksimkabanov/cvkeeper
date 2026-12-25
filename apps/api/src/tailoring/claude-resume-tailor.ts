@@ -1,5 +1,6 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { Logger } from '@nestjs/common';
+import { tellingUnpaid } from '../language-model/unpaid';
 import {
   ResumeTailor,
   type Tailoring,
@@ -37,7 +38,11 @@ export class ClaudeResumeTailor extends ResumeTailor {
     return this.client !== undefined;
   }
 
-  async tailor(input: TailoringInput): Promise<Tailoring> {
+  tailor(input: TailoringInput): Promise<Tailoring> {
+    return tellingUnpaid(() => this.ask(input));
+  }
+
+  private async ask(input: TailoringInput): Promise<Tailoring> {
     if (!this.client) throw new Error('No API key for the model');
     const { messages } = this.client;
     const options = {
