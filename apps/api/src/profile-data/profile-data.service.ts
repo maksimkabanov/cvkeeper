@@ -398,9 +398,9 @@ export class ProfileDataService {
             });
             if (written.length > 0) {
               // The words of one employee are not for the next one
-              await tx.profileRevision.deleteMany({
-                where: { profileDataId: id },
-              });
+              const ofProfile = { where: { profileDataId: id } };
+              await tx.profileRevision.deleteMany(ofProfile);
+              await tx.notification.deleteMany(ofProfile);
             }
             return written;
           })

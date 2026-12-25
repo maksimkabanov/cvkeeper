@@ -2506,6 +2506,63 @@
         ]
       }
     },
+    "/api/notifications": {
+      "get": {
+        "operationId": "NotificationsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationListDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "What the user of a company was told lately",
+        "tags": [
+          "notifications"
+        ]
+      }
+    },
+    "/api/notifications/read": {
+      "post": {
+        "operationId": "NotificationsController_markRead",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReadNotificationsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Marked; unknown ids are ignored"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Mark notifications of the user as read",
+        "tags": [
+          "notifications"
+        ]
+      }
+    },
     "/api/resume-import": {
       "get": {
         "operationId": "ResumeImportController_status",
@@ -5850,6 +5907,96 @@
           "decision",
           "revisionUpdatedAt",
           "profileUpdatedAt"
+        ]
+      },
+      "NotificationType": {
+        "type": "string",
+        "enum": [
+          "REVISION_PROPOSED",
+          "REVISION_ACCEPTED",
+          "REVISION_REJECTED"
+        ]
+      },
+      "NotificationProfileDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "employeeName": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "employeeName"
+        ]
+      },
+      "NotificationDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NotificationType"
+              }
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "read": {
+            "type": "boolean"
+          },
+          "profile": {
+            "$ref": "#/components/schemas/NotificationProfileDto"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "createdAt",
+          "read",
+          "profile"
+        ]
+      },
+      "NotificationListDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "description": "The latest 50, newest first",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NotificationDto"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "ReadNotificationsDto": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "ids"
         ]
       },
       "ParseJobDto": {

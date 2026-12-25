@@ -197,6 +197,7 @@ function createInMemoryPrisma() {
     organizationManager: { deleteMany: () => Promise.resolve({ count: 0 }) },
     employee: { deleteMany: () => Promise.resolve({ count: 0 }) },
     profileRevision: { deleteMany: () => Promise.resolve({ count: 0 }) },
+    notification: { deleteMany: () => Promise.resolve({ count: 0 }) },
     usageCounter: { deleteMany: () => Promise.resolve({ count: 0 }) },
     user: {
       /** Nobody belongs to a company: test/companies.e2e-spec.ts. */

@@ -10,6 +10,7 @@ import { AccountPlansRelations as _AccountPlansRelations } from './account_plans
 import { SiteCountRelations as _SiteCountRelations } from './site_count_relations';
 import { ProfileDataRelations as _ProfileDataRelations } from './profile_data_relations';
 import { ProfileRevisionRelations as _ProfileRevisionRelations } from './profile_revision_relations';
+import { NotificationRelations as _NotificationRelations } from './notification_relations';
 import { ResumeLinkRelations as _ResumeLinkRelations } from './resume_link_relations';
 import { OfferRelations as _OfferRelations } from './offer_relations';
 import { OfferPersonRelations as _OfferPersonRelations } from './offer_person_relations';
@@ -27,6 +28,7 @@ import { AccountPlans as _AccountPlans } from './account_plans';
 import { SiteCount as _SiteCount } from './site_count';
 import { ProfileData as _ProfileData } from './profile_data';
 import { ProfileRevision as _ProfileRevision } from './profile_revision';
+import { Notification as _Notification } from './notification';
 import { ResumeLink as _ResumeLink } from './resume_link';
 import { Offer as _Offer } from './offer';
 import { OfferPerson as _OfferPerson } from './offer_person';
@@ -46,6 +48,7 @@ export namespace PrismaModel {
   export class SiteCountRelations extends _SiteCountRelations {}
   export class ProfileDataRelations extends _ProfileDataRelations {}
   export class ProfileRevisionRelations extends _ProfileRevisionRelations {}
+  export class NotificationRelations extends _NotificationRelations {}
   export class ResumeLinkRelations extends _ResumeLinkRelations {}
   export class OfferRelations extends _OfferRelations {}
   export class OfferPersonRelations extends _OfferPersonRelations {}
@@ -63,6 +66,7 @@ export namespace PrismaModel {
   export class SiteCount extends _SiteCount {}
   export class ProfileData extends _ProfileData {}
   export class ProfileRevision extends _ProfileRevision {}
+  export class Notification extends _Notification {}
   export class ResumeLink extends _ResumeLink {}
   export class Offer extends _Offer {}
   export class OfferPerson extends _OfferPerson {}
@@ -82,6 +86,7 @@ export namespace PrismaModel {
     SiteCountRelations,
     ProfileDataRelations,
     ProfileRevisionRelations,
+    NotificationRelations,
     ResumeLinkRelations,
     OfferRelations,
     OfferPersonRelations,
@@ -99,6 +104,7 @@ export namespace PrismaModel {
     SiteCount,
     ProfileData,
     ProfileRevision,
+    Notification,
     ResumeLink,
     Offer,
     OfferPerson,

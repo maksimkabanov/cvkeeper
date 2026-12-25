@@ -6,6 +6,7 @@ import request from 'supertest';
 import { AppModule } from '../src/app.module';
 import { configureApp } from '../src/configure-app';
 import type { ProfileData } from '../src/generated/client';
+import type { NotificationListDto } from '../src/notifications/notifications.dto';
 import { PrismaService } from '../src/prisma.service';
 import type { RevisionAnswerDto } from '../src/revisions/revisions.dto';
 import { UsersService } from '../src/users/users.service';
@@ -43,6 +44,10 @@ describe('revisions of employees (e2e)', () => {
     return {
       userId,
       send,
+      told: async () => {
+        const { body } = await send('get', '/api/notifications').expect(200);
+        return (body as NotificationListDto).items;
+      },
     };
   };
   type Person = Awaited<ReturnType<typeof newPerson>>;
@@ -155,7 +160,7 @@ describe('revisions of employees (e2e)', () => {
   });
 
   it('change the profile only when a manager accepts them', async () => {
-    const { ada, manager, owner, profile, propose, decide, revision } =
+    const { ada, manager, owner, id, profile, propose, decide, revision } =
       await newTeam();
     const before = await profile();
 
@@ -170,6 +175,16 @@ describe('revisions of employees (e2e)', () => {
     };
     expect(await revision(ada)).toMatchObject(waiting);
     expect(await revision(manager)).toMatchObject(waiting);
+    for (const person of [owner, manager]) {
+      expect(await person.told()).toMatchObject([
+        {
+          type: 'REVISION_PROPOSED',
+          read: false,
+          profile: { id, title: 'CV', employeeName: 'Ada' },
+        },
+      ]);
+    }
+    expect(await ada.told()).toEqual([]);
 
     expect((await decide(manager, 'ACCEPTED')).status).toBe(204);
 
@@ -180,6 +195,9 @@ describe('revisions of employees (e2e)', () => {
       content: null,
       base: null,
     });
+    // Nobody is sent to decide what is decided
+    expect(await owner.told()).toEqual([]);
+    expect(await ada.told()).toMatchObject([{ type: 'REVISION_ACCEPTED' }]);
   });
 
   it('leave the profile as it is when refused, and stay with the employee', async () => {
@@ -194,9 +212,11 @@ describe('revisions of employees (e2e)', () => {
       status: 'REJECTED',
       content: EMPLOYEE_VERSION,
     });
+    expect(await ada.told()).toMatchObject([{ type: 'REVISION_REJECTED' }]);
 
     expect((await propose()).status).toBe(200);
     expect(await revision(owner)).toMatchObject({ status: 'PENDING' });
+    expect(await owner.told()).toHaveLength(1);
   });
 
   it('are one of a profile, changed until the decision', async () => {
@@ -204,6 +224,10 @@ describe('revisions of employees (e2e)', () => {
       await newTeam();
     await propose();
     const first = await revision(owner);
+    const [told] = await owner.told();
+    await owner
+      .send('post', '/api/notifications/read', { ids: [told.id] })
+      .expect(204);
 
     // From the version of the company, though a later one of hers waits
     expect((await propose()).status).toBe(409);
@@ -214,6 +238,8 @@ describe('revisions of employees (e2e)', () => {
       base: COMPANY_VERSION,
       baseUpdatedAt: (await profile()).updatedAt.toISOString(),
     });
+    // Nor does each save of hers call the managers again
+    expect(await owner.told()).toEqual([{ ...told, read: true }]);
     expect(
       await prisma.profileRevision.count({
         where: { profileData: { organizationId } },
@@ -267,7 +293,7 @@ describe('revisions of employees (e2e)', () => {
   );
 
   it('are decided once by two managers at the same moment', async () => {
-    const { owner, manager, path, profile, propose, decision } =
+    const { owner, manager, ada, path, profile, propose, decision } =
       await newTeam();
     await propose();
     const url = `${path}/revision/decision`;
@@ -286,6 +312,9 @@ describe('revisions of employees (e2e)', () => {
     expect((await profile()).content).toEqual(
       accepted ? EMPLOYEE_VERSION : COMPANY_VERSION,
     );
+    expect(await ada.told()).toMatchObject([
+      { type: accepted ? 'REVISION_ACCEPTED' : 'REVISION_REJECTED' },
+    ]);
   });
 
   it('may be taken back until they are accepted', async () => {
@@ -295,6 +324,7 @@ describe('revisions of employees (e2e)', () => {
     await ada.send('delete', `${path}/revision`).expect(204);
 
     expect(await revision(ada)).toBeNull();
+    expect(await owner.told()).toEqual([]);
     await ada.send('delete', `${path}/revision`).expect(409);
     await propose();
     await decide(owner, 'ACCEPTED');
@@ -371,6 +401,7 @@ describe('revisions of employees (e2e)', () => {
 
     expect(await revision(bob)).toBeNull();
     expect(await revision(owner)).toBeNull();
+    expect(await owner.told()).toEqual([]);
     await ada.send('get', path).expect(404);
     const { body } = await bob.send('get', path).expect(200);
     expect(body).toMatchObject({ employeeAccess: 'READ' });
@@ -386,8 +417,10 @@ describe('revisions of employees (e2e)', () => {
       if (deleted === 'profile') await owner.send('delete', path).expect(200);
       else await app.get(UsersService).deleteUserData(ada.userId);
 
+      expect(await owner.told()).toEqual([]);
       const where = { profileDataId: id };
       expect(await prisma.profileRevision.count({ where })).toBe(0);
+      expect(await prisma.notification.count({ where })).toBe(0);
     },
   );
 
@@ -406,11 +439,34 @@ describe('revisions of employees (e2e)', () => {
     expect(await listed()).toMatchObject([{ hasRevision: false }]);
   });
 
+  it('are told only to who still may see the profile', async () => {
+    const { ada, manager, id, propose, owner, decide } = await newTeam();
+    await propose();
+    await prisma.organizationManager.delete({
+      where: { userId: manager.userId },
+    });
+    expect(await manager.told()).toEqual([]);
+
+    await decide(owner, 'REJECTED');
+    const [told] = await ada.told();
+    // Nobody marks what others were told
+    await owner
+      .send('post', '/api/notifications/read', { ids: [told.id] })
+      .expect(204);
+    expect(await ada.told()).toMatchObject([{ read: false }]);
+    await prisma.profileData.update({
+      where: { id },
+      data: { visibility: 'INTERNAL' },
+    });
+    expect(await ada.told()).toEqual([]);
+  });
+
   it('are off with the companies', async () => {
     const { ada, path } = await newTeam();
     process.env.COMPANIES_ENABLED = 'false';
     try {
       await ada.send('get', `${path}/revision`).expect(404);
+      await ada.send('get', '/api/notifications').expect(404);
     } finally {
       process.env.COMPANIES_ENABLED = 'true';
     }

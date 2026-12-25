@@ -99,8 +99,13 @@ of emoji. A text that comes another way (a model, the name of a file) goes throu
 - `base` is a copy, as a profile keeps no earlier versions. It and an accepted text are emptied by the decision, so
   a profile takes at most three times its size.
 - A decision names the versions the manager has seen, of the revision and of the profile. Take `lockCompany`, then the row of the
-  profile, then its revision: whoever deletes a profile locks these in the same order.
-- A profile given to another employee loses the revision.
+  profile, then its revision and notifications: whoever deletes a profile locks these in the same order.
+- A profile given to another employee loses the revision and the notifications.
+
+## Notifications
+
+- `src/notifications`: `notify` replaces what was told of the same kind about the same profile, so the table needs no
+  clean-up. A row holds no text and no name. The list leaves out what the user may no longer see (`ProfileAccess.readable`).
 
 ## Anonymous resumes
 
