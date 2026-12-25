@@ -60,6 +60,7 @@ model Organization {
   managers    OrganizationManager[]
   employees   Employee[]
   profileData ProfileData[]
+  jobs        Job[]
   brand       OrganizationBrand?
   clientNames ClientName[]
   offers      Offer[]
@@ -520,20 +521,27 @@ model Job {
   /// Of a TAILOR: its profile, whose texts go with it when it is deleted.
   profileDataId  String?
   createdById    String
+  /// Of a PARSE from an upload of many files: the company, whose managers
+  /// decide together what becomes of it. Empty in every other job.
+  organizationId String?
   createdAt      DateTime  @default(now())
+  /// Of a PARSE: when a worker last took it, which tells whose turn is next.
+  startedAt      DateTime?
   finishedAt     DateTime?
   /// Of a PRINT or a SHARED_PRINT: about when its PDF was last asked for;
   /// empty until a while after it was made. See src/jobs/job-files.ts.
   usedAt         DateTime?
 
-  createdBy   User         @relation(fields: [createdById], references: [id], onDelete: Restrict)
-  link        ResumeLink?  @relation(fields: [linkId], references: [id], onDelete: Cascade)
-  offerPerson OfferPerson? @relation(fields: [offerPersonId], references: [id], onDelete: Cascade)
-  profile     ProfileData? @relation(fields: [profileDataId], references: [id], onDelete: Cascade)
+  createdBy    User          @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  organization Organization? @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  link         ResumeLink?   @relation(fields: [linkId], references: [id], onDelete: Cascade)
+  offerPerson  OfferPerson?  @relation(fields: [offerPersonId], references: [id], onDelete: Cascade)
+  profile      ProfileData?  @relation(fields: [profileDataId], references: [id], onDelete: Cascade)
 
   /// The queue is served oldest first.
   @@index([status, createdAt, id])
   @@index([createdById])
+  @@index([organizationId])
   @@index([linkId])
   @@index([offerPersonId])
   @@index([profileDataId])

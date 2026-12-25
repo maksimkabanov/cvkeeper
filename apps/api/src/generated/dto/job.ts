@@ -59,8 +59,14 @@ export class Job {
   @ApiProperty({ type: String })
   createdById: string;
 
+  @ApiPropertyOptional({ type: String })
+  organizationId?: string;
+
   @ApiProperty({ type: Date })
   createdAt: Date;
+
+  @ApiPropertyOptional({ type: Date })
+  startedAt?: Date;
 
   @ApiPropertyOptional({ type: Date })
   finishedAt?: Date;

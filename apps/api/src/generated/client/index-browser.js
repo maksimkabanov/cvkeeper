@@ -321,7 +321,9 @@ exports.Prisma.JobScalarFieldEnum = {
   page: 'page',
   profileDataId: 'profileDataId',
   createdById: 'createdById',
+  organizationId: 'organizationId',
   createdAt: 'createdAt',
+  startedAt: 'startedAt',
   finishedAt: 'finishedAt',
   usedAt: 'usedAt'
 };

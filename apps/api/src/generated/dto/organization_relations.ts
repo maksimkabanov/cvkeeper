@@ -2,6 +2,7 @@ import { User } from './user';
 import { OrganizationManager } from './organization_manager';
 import { Employee } from './employee';
 import { ProfileData } from './profile_data';
+import { Job } from './job';
 import { OrganizationBrand } from './organization_brand';
 import { ClientName } from './client_name';
 import { Offer } from './offer';
@@ -19,6 +20,9 @@ export class OrganizationRelations {
 
   @ApiProperty({ isArray: true, type: () => ProfileData })
   profileData: ProfileData[];
+
+  @ApiProperty({ isArray: true, type: () => Job })
+  jobs: Job[];
 
   @ApiPropertyOptional({ type: () => OrganizationBrand })
   brand?: OrganizationBrand;
