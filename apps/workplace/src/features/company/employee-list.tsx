@@ -27,8 +27,7 @@ import {
   Trash2,
   UserCheck,
   UserMinus,
-  UserX,
-} from "lucide-react";
+  UserX, UserSearch } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { AuthService, EmployeesService, ProfileDataService } from "@repo/api-client";
 import { usePageTitle } from "../page-title/use-page-title";
@@ -307,7 +306,20 @@ export function EmployeeList() {
             </Text>
           )}
         </div>
-        {items && items.length > 0 && addButton}
+        {items && items.length > 0 && (
+          <Group gap="xs" className="max-md:w-full">
+            <Button
+              component={Link}
+              to="/employees/search"
+              variant="default"
+              leftSection={<UserSearch size={16} />}
+              className="max-md:w-full"
+            >
+              {tr("company.search.open")}
+            </Button>
+            {addButton}
+          </Group>
+        )}
       </Group>
 
       {!items ? (
