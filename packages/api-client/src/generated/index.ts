@@ -16,6 +16,7 @@ export { EmployeesService } from './services/EmployeesService';
 export { HealthService } from './services/HealthService';
 export { NotificationsService } from './services/NotificationsService';
 export { OffersService } from './services/OffersService';
+export { PeopleService } from './services/PeopleService';
 export { PlanService } from './services/PlanService';
 export { PreferencesService } from './services/PreferencesService';
 export { PrintsService } from './services/PrintsService';

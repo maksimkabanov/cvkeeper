@@ -82,6 +82,14 @@ export type SiteCount = $Result.DefaultSelection<Prisma.$SiteCountPayload>
  */
 export type ProfileData = $Result.DefaultSelection<Prisma.$ProfileDataPayload>
 /**
+ * Model SearchedProfile
+ * The document of a profile of a company without its photo, for the search of
+ * people (src/people): with the photos it would read a hundred times more.
+ * A trigger of Postgres ("keepSearchedProfile" in the migrations) writes it
+ * with every change of `ProfileData.content`: never write it from the code.
+ */
+export type SearchedProfile = $Result.DefaultSelection<Prisma.$SearchedProfilePayload>
+/**
  * Model ProfileRevision
  * What an employee proposes to change in a shared profile, see src/revisions.
  * Only the last one of a profile is kept: the next takes its place.
@@ -473,6 +481,16 @@ export class PrismaClient<
     * ```
     */
   get profileData(): Prisma.ProfileDataDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.searchedProfile`: Exposes CRUD operations for the **SearchedProfile** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more SearchedProfiles
+    * const searchedProfiles = await prisma.searchedProfile.findMany()
+    * ```
+    */
+  get searchedProfile(): Prisma.SearchedProfileDelegate<ExtArgs, ClientOptions>;
 
   /**
    * `prisma.profileRevision`: Exposes CRUD operations for the **ProfileRevision** model.
@@ -1001,6 +1019,7 @@ export namespace Prisma {
     AccountPlans: 'AccountPlans',
     SiteCount: 'SiteCount',
     ProfileData: 'ProfileData',
+    SearchedProfile: 'SearchedProfile',
     ProfileRevision: 'ProfileRevision',
     Notification: 'Notification',
     ResumeLink: 'ResumeLink',
@@ -1023,7 +1042,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "organization" | "organizationBrand" | "clientName" | "employee" | "organizationManager" | "userPreferences" | "usageCounter" | "accountPlans" | "siteCount" | "profileData" | "profileRevision" | "notification" | "resumeLink" | "offer" | "offerPerson" | "pageTicket" | "job"
+      modelProps: "user" | "organization" | "organizationBrand" | "clientName" | "employee" | "organizationManager" | "userPreferences" | "usageCounter" | "accountPlans" | "siteCount" | "profileData" | "searchedProfile" | "profileRevision" | "notification" | "resumeLink" | "offer" | "offerPerson" | "pageTicket" | "job"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -1841,6 +1860,80 @@ export namespace Prisma {
           }
         }
       }
+      SearchedProfile: {
+        payload: Prisma.$SearchedProfilePayload<ExtArgs>
+        fields: Prisma.SearchedProfileFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.SearchedProfileFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SearchedProfilePayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.SearchedProfileFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SearchedProfilePayload>
+          }
+          findFirst: {
+            args: Prisma.SearchedProfileFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SearchedProfilePayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.SearchedProfileFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SearchedProfilePayload>
+          }
+          findMany: {
+            args: Prisma.SearchedProfileFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SearchedProfilePayload>[]
+          }
+          create: {
+            args: Prisma.SearchedProfileCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SearchedProfilePayload>
+          }
+          createMany: {
+            args: Prisma.SearchedProfileCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.SearchedProfileCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SearchedProfilePayload>[]
+          }
+          delete: {
+            args: Prisma.SearchedProfileDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SearchedProfilePayload>
+          }
+          update: {
+            args: Prisma.SearchedProfileUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SearchedProfilePayload>
+          }
+          deleteMany: {
+            args: Prisma.SearchedProfileDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.SearchedProfileUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.SearchedProfileUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SearchedProfilePayload>[]
+          }
+          upsert: {
+            args: Prisma.SearchedProfileUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SearchedProfilePayload>
+          }
+          aggregate: {
+            args: Prisma.SearchedProfileAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateSearchedProfile>
+          }
+          groupBy: {
+            args: Prisma.SearchedProfileGroupByArgs<ExtArgs>
+            result: $Utils.Optional<SearchedProfileGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.SearchedProfileCountArgs<ExtArgs>
+            result: $Utils.Optional<SearchedProfileCountAggregateOutputType> | number
+          }
+        }
+      }
       ProfileRevision: {
         payload: Prisma.$ProfileRevisionPayload<ExtArgs>
         fields: Prisma.ProfileRevisionFieldRefs
@@ -2493,6 +2586,7 @@ export namespace Prisma {
     accountPlans?: AccountPlansOmit
     siteCount?: SiteCountOmit
     profileData?: ProfileDataOmit
+    searchedProfile?: SearchedProfileOmit
     profileRevision?: ProfileRevisionOmit
     notification?: NotificationOmit
     resumeLink?: ResumeLinkOmit
@@ -14200,6 +14294,7 @@ export namespace Prisma {
     offered?: boolean | ProfileData$offeredArgs<ExtArgs>
     revision?: boolean | ProfileData$revisionArgs<ExtArgs>
     notifications?: boolean | ProfileData$notificationsArgs<ExtArgs>
+    searched?: boolean | ProfileData$searchedArgs<ExtArgs>
     _count?: boolean | ProfileDataCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["profileData"]>
 
@@ -14261,6 +14356,7 @@ export namespace Prisma {
     offered?: boolean | ProfileData$offeredArgs<ExtArgs>
     revision?: boolean | ProfileData$revisionArgs<ExtArgs>
     notifications?: boolean | ProfileData$notificationsArgs<ExtArgs>
+    searched?: boolean | ProfileData$searchedArgs<ExtArgs>
     _count?: boolean | ProfileDataCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type ProfileDataIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -14285,6 +14381,7 @@ export namespace Prisma {
       offered: Prisma.$OfferPersonPayload<ExtArgs>[]
       revision: Prisma.$ProfileRevisionPayload<ExtArgs> | null
       notifications: Prisma.$NotificationPayload<ExtArgs>[]
+      searched: Prisma.$SearchedProfilePayload<ExtArgs> | null
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -14718,6 +14815,7 @@ export namespace Prisma {
     offered<T extends ProfileData$offeredArgs<ExtArgs> = {}>(args?: Subset<T, ProfileData$offeredArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$OfferPersonPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     revision<T extends ProfileData$revisionArgs<ExtArgs> = {}>(args?: Subset<T, ProfileData$revisionArgs<ExtArgs>>): Prisma__ProfileRevisionClient<$Result.GetResult<Prisma.$ProfileRevisionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     notifications<T extends ProfileData$notificationsArgs<ExtArgs> = {}>(args?: Subset<T, ProfileData$notificationsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$NotificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    searched<T extends ProfileData$searchedArgs<ExtArgs> = {}>(args?: Subset<T, ProfileData$searchedArgs<ExtArgs>>): Prisma__SearchedProfileClient<$Result.GetResult<Prisma.$SearchedProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -15312,6 +15410,25 @@ export namespace Prisma {
   }
 
   /**
+   * ProfileData.searched
+   */
+  export type ProfileData$searchedArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SearchedProfile
+     */
+    select?: SearchedProfileSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SearchedProfile
+     */
+    omit?: SearchedProfileOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SearchedProfileInclude<ExtArgs> | null
+    where?: SearchedProfileWhereInput
+  }
+
+  /**
    * ProfileData without action
    */
   export type ProfileDataDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -15327,6 +15444,1026 @@ export namespace Prisma {
      * Choose, which related nodes to fetch as well
      */
     include?: ProfileDataInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model SearchedProfile
+   */
+
+  export type AggregateSearchedProfile = {
+    _count: SearchedProfileCountAggregateOutputType | null
+    _min: SearchedProfileMinAggregateOutputType | null
+    _max: SearchedProfileMaxAggregateOutputType | null
+  }
+
+  export type SearchedProfileMinAggregateOutputType = {
+    profileDataId: string | null
+  }
+
+  export type SearchedProfileMaxAggregateOutputType = {
+    profileDataId: string | null
+  }
+
+  export type SearchedProfileCountAggregateOutputType = {
+    profileDataId: number
+    content: number
+    _all: number
+  }
+
+
+  export type SearchedProfileMinAggregateInputType = {
+    profileDataId?: true
+  }
+
+  export type SearchedProfileMaxAggregateInputType = {
+    profileDataId?: true
+  }
+
+  export type SearchedProfileCountAggregateInputType = {
+    profileDataId?: true
+    content?: true
+    _all?: true
+  }
+
+  export type SearchedProfileAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which SearchedProfile to aggregate.
+     */
+    where?: SearchedProfileWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SearchedProfiles to fetch.
+     */
+    orderBy?: SearchedProfileOrderByWithRelationInput | SearchedProfileOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: SearchedProfileWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SearchedProfiles from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SearchedProfiles.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned SearchedProfiles
+    **/
+    _count?: true | SearchedProfileCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: SearchedProfileMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: SearchedProfileMaxAggregateInputType
+  }
+
+  export type GetSearchedProfileAggregateType<T extends SearchedProfileAggregateArgs> = {
+        [P in keyof T & keyof AggregateSearchedProfile]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateSearchedProfile[P]>
+      : GetScalarType<T[P], AggregateSearchedProfile[P]>
+  }
+
+
+
+
+  export type SearchedProfileGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: SearchedProfileWhereInput
+    orderBy?: SearchedProfileOrderByWithAggregationInput | SearchedProfileOrderByWithAggregationInput[]
+    by: SearchedProfileScalarFieldEnum[] | SearchedProfileScalarFieldEnum
+    having?: SearchedProfileScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: SearchedProfileCountAggregateInputType | true
+    _min?: SearchedProfileMinAggregateInputType
+    _max?: SearchedProfileMaxAggregateInputType
+  }
+
+  export type SearchedProfileGroupByOutputType = {
+    profileDataId: string
+    content: JsonValue
+    _count: SearchedProfileCountAggregateOutputType | null
+    _min: SearchedProfileMinAggregateOutputType | null
+    _max: SearchedProfileMaxAggregateOutputType | null
+  }
+
+  type GetSearchedProfileGroupByPayload<T extends SearchedProfileGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<SearchedProfileGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof SearchedProfileGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], SearchedProfileGroupByOutputType[P]>
+            : GetScalarType<T[P], SearchedProfileGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type SearchedProfileSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    profileDataId?: boolean
+    content?: boolean
+    profileData?: boolean | ProfileDataDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["searchedProfile"]>
+
+  export type SearchedProfileSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    profileDataId?: boolean
+    content?: boolean
+    profileData?: boolean | ProfileDataDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["searchedProfile"]>
+
+  export type SearchedProfileSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    profileDataId?: boolean
+    content?: boolean
+    profileData?: boolean | ProfileDataDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["searchedProfile"]>
+
+  export type SearchedProfileSelectScalar = {
+    profileDataId?: boolean
+    content?: boolean
+  }
+
+  export type SearchedProfileOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"profileDataId" | "content", ExtArgs["result"]["searchedProfile"]>
+  export type SearchedProfileInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    profileData?: boolean | ProfileDataDefaultArgs<ExtArgs>
+  }
+  export type SearchedProfileIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    profileData?: boolean | ProfileDataDefaultArgs<ExtArgs>
+  }
+  export type SearchedProfileIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    profileData?: boolean | ProfileDataDefaultArgs<ExtArgs>
+  }
+
+  export type $SearchedProfilePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "SearchedProfile"
+    objects: {
+      profileData: Prisma.$ProfileDataPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      profileDataId: string
+      content: Prisma.JsonValue
+    }, ExtArgs["result"]["searchedProfile"]>
+    composites: {}
+  }
+
+  type SearchedProfileGetPayload<S extends boolean | null | undefined | SearchedProfileDefaultArgs> = $Result.GetResult<Prisma.$SearchedProfilePayload, S>
+
+  type SearchedProfileCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<SearchedProfileFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: SearchedProfileCountAggregateInputType | true
+    }
+
+  export interface SearchedProfileDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['SearchedProfile'], meta: { name: 'SearchedProfile' } }
+    /**
+     * Find zero or one SearchedProfile that matches the filter.
+     * @param {SearchedProfileFindUniqueArgs} args - Arguments to find a SearchedProfile
+     * @example
+     * // Get one SearchedProfile
+     * const searchedProfile = await prisma.searchedProfile.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends SearchedProfileFindUniqueArgs>(args: SelectSubset<T, SearchedProfileFindUniqueArgs<ExtArgs>>): Prisma__SearchedProfileClient<$Result.GetResult<Prisma.$SearchedProfilePayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one SearchedProfile that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {SearchedProfileFindUniqueOrThrowArgs} args - Arguments to find a SearchedProfile
+     * @example
+     * // Get one SearchedProfile
+     * const searchedProfile = await prisma.searchedProfile.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends SearchedProfileFindUniqueOrThrowArgs>(args: SelectSubset<T, SearchedProfileFindUniqueOrThrowArgs<ExtArgs>>): Prisma__SearchedProfileClient<$Result.GetResult<Prisma.$SearchedProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first SearchedProfile that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SearchedProfileFindFirstArgs} args - Arguments to find a SearchedProfile
+     * @example
+     * // Get one SearchedProfile
+     * const searchedProfile = await prisma.searchedProfile.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends SearchedProfileFindFirstArgs>(args?: SelectSubset<T, SearchedProfileFindFirstArgs<ExtArgs>>): Prisma__SearchedProfileClient<$Result.GetResult<Prisma.$SearchedProfilePayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first SearchedProfile that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SearchedProfileFindFirstOrThrowArgs} args - Arguments to find a SearchedProfile
+     * @example
+     * // Get one SearchedProfile
+     * const searchedProfile = await prisma.searchedProfile.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends SearchedProfileFindFirstOrThrowArgs>(args?: SelectSubset<T, SearchedProfileFindFirstOrThrowArgs<ExtArgs>>): Prisma__SearchedProfileClient<$Result.GetResult<Prisma.$SearchedProfilePayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more SearchedProfiles that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SearchedProfileFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all SearchedProfiles
+     * const searchedProfiles = await prisma.searchedProfile.findMany()
+     * 
+     * // Get first 10 SearchedProfiles
+     * const searchedProfiles = await prisma.searchedProfile.findMany({ take: 10 })
+     * 
+     * // Only select the `profileDataId`
+     * const searchedProfileWithProfileDataIdOnly = await prisma.searchedProfile.findMany({ select: { profileDataId: true } })
+     * 
+     */
+    findMany<T extends SearchedProfileFindManyArgs>(args?: SelectSubset<T, SearchedProfileFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SearchedProfilePayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a SearchedProfile.
+     * @param {SearchedProfileCreateArgs} args - Arguments to create a SearchedProfile.
+     * @example
+     * // Create one SearchedProfile
+     * const SearchedProfile = await prisma.searchedProfile.create({
+     *   data: {
+     *     // ... data to create a SearchedProfile
+     *   }
+     * })
+     * 
+     */
+    create<T extends SearchedProfileCreateArgs>(args: SelectSubset<T, SearchedProfileCreateArgs<ExtArgs>>): Prisma__SearchedProfileClient<$Result.GetResult<Prisma.$SearchedProfilePayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many SearchedProfiles.
+     * @param {SearchedProfileCreateManyArgs} args - Arguments to create many SearchedProfiles.
+     * @example
+     * // Create many SearchedProfiles
+     * const searchedProfile = await prisma.searchedProfile.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends SearchedProfileCreateManyArgs>(args?: SelectSubset<T, SearchedProfileCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many SearchedProfiles and returns the data saved in the database.
+     * @param {SearchedProfileCreateManyAndReturnArgs} args - Arguments to create many SearchedProfiles.
+     * @example
+     * // Create many SearchedProfiles
+     * const searchedProfile = await prisma.searchedProfile.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many SearchedProfiles and only return the `profileDataId`
+     * const searchedProfileWithProfileDataIdOnly = await prisma.searchedProfile.createManyAndReturn({
+     *   select: { profileDataId: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends SearchedProfileCreateManyAndReturnArgs>(args?: SelectSubset<T, SearchedProfileCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SearchedProfilePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a SearchedProfile.
+     * @param {SearchedProfileDeleteArgs} args - Arguments to delete one SearchedProfile.
+     * @example
+     * // Delete one SearchedProfile
+     * const SearchedProfile = await prisma.searchedProfile.delete({
+     *   where: {
+     *     // ... filter to delete one SearchedProfile
+     *   }
+     * })
+     * 
+     */
+    delete<T extends SearchedProfileDeleteArgs>(args: SelectSubset<T, SearchedProfileDeleteArgs<ExtArgs>>): Prisma__SearchedProfileClient<$Result.GetResult<Prisma.$SearchedProfilePayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one SearchedProfile.
+     * @param {SearchedProfileUpdateArgs} args - Arguments to update one SearchedProfile.
+     * @example
+     * // Update one SearchedProfile
+     * const searchedProfile = await prisma.searchedProfile.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends SearchedProfileUpdateArgs>(args: SelectSubset<T, SearchedProfileUpdateArgs<ExtArgs>>): Prisma__SearchedProfileClient<$Result.GetResult<Prisma.$SearchedProfilePayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more SearchedProfiles.
+     * @param {SearchedProfileDeleteManyArgs} args - Arguments to filter SearchedProfiles to delete.
+     * @example
+     * // Delete a few SearchedProfiles
+     * const { count } = await prisma.searchedProfile.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends SearchedProfileDeleteManyArgs>(args?: SelectSubset<T, SearchedProfileDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more SearchedProfiles.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SearchedProfileUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many SearchedProfiles
+     * const searchedProfile = await prisma.searchedProfile.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends SearchedProfileUpdateManyArgs>(args: SelectSubset<T, SearchedProfileUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more SearchedProfiles and returns the data updated in the database.
+     * @param {SearchedProfileUpdateManyAndReturnArgs} args - Arguments to update many SearchedProfiles.
+     * @example
+     * // Update many SearchedProfiles
+     * const searchedProfile = await prisma.searchedProfile.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more SearchedProfiles and only return the `profileDataId`
+     * const searchedProfileWithProfileDataIdOnly = await prisma.searchedProfile.updateManyAndReturn({
+     *   select: { profileDataId: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends SearchedProfileUpdateManyAndReturnArgs>(args: SelectSubset<T, SearchedProfileUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SearchedProfilePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one SearchedProfile.
+     * @param {SearchedProfileUpsertArgs} args - Arguments to update or create a SearchedProfile.
+     * @example
+     * // Update or create a SearchedProfile
+     * const searchedProfile = await prisma.searchedProfile.upsert({
+     *   create: {
+     *     // ... data to create a SearchedProfile
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the SearchedProfile we want to update
+     *   }
+     * })
+     */
+    upsert<T extends SearchedProfileUpsertArgs>(args: SelectSubset<T, SearchedProfileUpsertArgs<ExtArgs>>): Prisma__SearchedProfileClient<$Result.GetResult<Prisma.$SearchedProfilePayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of SearchedProfiles.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SearchedProfileCountArgs} args - Arguments to filter SearchedProfiles to count.
+     * @example
+     * // Count the number of SearchedProfiles
+     * const count = await prisma.searchedProfile.count({
+     *   where: {
+     *     // ... the filter for the SearchedProfiles we want to count
+     *   }
+     * })
+    **/
+    count<T extends SearchedProfileCountArgs>(
+      args?: Subset<T, SearchedProfileCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], SearchedProfileCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a SearchedProfile.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SearchedProfileAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends SearchedProfileAggregateArgs>(args: Subset<T, SearchedProfileAggregateArgs>): Prisma.PrismaPromise<GetSearchedProfileAggregateType<T>>
+
+    /**
+     * Group by SearchedProfile.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SearchedProfileGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends SearchedProfileGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: SearchedProfileGroupByArgs['orderBy'] }
+        : { orderBy?: SearchedProfileGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, SearchedProfileGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetSearchedProfileGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the SearchedProfile model
+   */
+  readonly fields: SearchedProfileFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for SearchedProfile.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__SearchedProfileClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    profileData<T extends ProfileDataDefaultArgs<ExtArgs> = {}>(args?: Subset<T, ProfileDataDefaultArgs<ExtArgs>>): Prisma__ProfileDataClient<$Result.GetResult<Prisma.$ProfileDataPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the SearchedProfile model
+   */
+  interface SearchedProfileFieldRefs {
+    readonly profileDataId: FieldRef<"SearchedProfile", 'String'>
+    readonly content: FieldRef<"SearchedProfile", 'Json'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * SearchedProfile findUnique
+   */
+  export type SearchedProfileFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SearchedProfile
+     */
+    select?: SearchedProfileSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SearchedProfile
+     */
+    omit?: SearchedProfileOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SearchedProfileInclude<ExtArgs> | null
+    /**
+     * Filter, which SearchedProfile to fetch.
+     */
+    where: SearchedProfileWhereUniqueInput
+  }
+
+  /**
+   * SearchedProfile findUniqueOrThrow
+   */
+  export type SearchedProfileFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SearchedProfile
+     */
+    select?: SearchedProfileSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SearchedProfile
+     */
+    omit?: SearchedProfileOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SearchedProfileInclude<ExtArgs> | null
+    /**
+     * Filter, which SearchedProfile to fetch.
+     */
+    where: SearchedProfileWhereUniqueInput
+  }
+
+  /**
+   * SearchedProfile findFirst
+   */
+  export type SearchedProfileFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SearchedProfile
+     */
+    select?: SearchedProfileSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SearchedProfile
+     */
+    omit?: SearchedProfileOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SearchedProfileInclude<ExtArgs> | null
+    /**
+     * Filter, which SearchedProfile to fetch.
+     */
+    where?: SearchedProfileWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SearchedProfiles to fetch.
+     */
+    orderBy?: SearchedProfileOrderByWithRelationInput | SearchedProfileOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for SearchedProfiles.
+     */
+    cursor?: SearchedProfileWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SearchedProfiles from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SearchedProfiles.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of SearchedProfiles.
+     */
+    distinct?: SearchedProfileScalarFieldEnum | SearchedProfileScalarFieldEnum[]
+  }
+
+  /**
+   * SearchedProfile findFirstOrThrow
+   */
+  export type SearchedProfileFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SearchedProfile
+     */
+    select?: SearchedProfileSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SearchedProfile
+     */
+    omit?: SearchedProfileOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SearchedProfileInclude<ExtArgs> | null
+    /**
+     * Filter, which SearchedProfile to fetch.
+     */
+    where?: SearchedProfileWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SearchedProfiles to fetch.
+     */
+    orderBy?: SearchedProfileOrderByWithRelationInput | SearchedProfileOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for SearchedProfiles.
+     */
+    cursor?: SearchedProfileWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SearchedProfiles from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SearchedProfiles.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of SearchedProfiles.
+     */
+    distinct?: SearchedProfileScalarFieldEnum | SearchedProfileScalarFieldEnum[]
+  }
+
+  /**
+   * SearchedProfile findMany
+   */
+  export type SearchedProfileFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SearchedProfile
+     */
+    select?: SearchedProfileSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SearchedProfile
+     */
+    omit?: SearchedProfileOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SearchedProfileInclude<ExtArgs> | null
+    /**
+     * Filter, which SearchedProfiles to fetch.
+     */
+    where?: SearchedProfileWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SearchedProfiles to fetch.
+     */
+    orderBy?: SearchedProfileOrderByWithRelationInput | SearchedProfileOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing SearchedProfiles.
+     */
+    cursor?: SearchedProfileWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SearchedProfiles from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SearchedProfiles.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of SearchedProfiles.
+     */
+    distinct?: SearchedProfileScalarFieldEnum | SearchedProfileScalarFieldEnum[]
+  }
+
+  /**
+   * SearchedProfile create
+   */
+  export type SearchedProfileCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SearchedProfile
+     */
+    select?: SearchedProfileSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SearchedProfile
+     */
+    omit?: SearchedProfileOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SearchedProfileInclude<ExtArgs> | null
+    /**
+     * The data needed to create a SearchedProfile.
+     */
+    data: XOR<SearchedProfileCreateInput, SearchedProfileUncheckedCreateInput>
+  }
+
+  /**
+   * SearchedProfile createMany
+   */
+  export type SearchedProfileCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many SearchedProfiles.
+     */
+    data: SearchedProfileCreateManyInput | SearchedProfileCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * SearchedProfile createManyAndReturn
+   */
+  export type SearchedProfileCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SearchedProfile
+     */
+    select?: SearchedProfileSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the SearchedProfile
+     */
+    omit?: SearchedProfileOmit<ExtArgs> | null
+    /**
+     * The data used to create many SearchedProfiles.
+     */
+    data: SearchedProfileCreateManyInput | SearchedProfileCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SearchedProfileIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * SearchedProfile update
+   */
+  export type SearchedProfileUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SearchedProfile
+     */
+    select?: SearchedProfileSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SearchedProfile
+     */
+    omit?: SearchedProfileOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SearchedProfileInclude<ExtArgs> | null
+    /**
+     * The data needed to update a SearchedProfile.
+     */
+    data: XOR<SearchedProfileUpdateInput, SearchedProfileUncheckedUpdateInput>
+    /**
+     * Choose, which SearchedProfile to update.
+     */
+    where: SearchedProfileWhereUniqueInput
+  }
+
+  /**
+   * SearchedProfile updateMany
+   */
+  export type SearchedProfileUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update SearchedProfiles.
+     */
+    data: XOR<SearchedProfileUpdateManyMutationInput, SearchedProfileUncheckedUpdateManyInput>
+    /**
+     * Filter which SearchedProfiles to update
+     */
+    where?: SearchedProfileWhereInput
+    /**
+     * Limit how many SearchedProfiles to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * SearchedProfile updateManyAndReturn
+   */
+  export type SearchedProfileUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SearchedProfile
+     */
+    select?: SearchedProfileSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the SearchedProfile
+     */
+    omit?: SearchedProfileOmit<ExtArgs> | null
+    /**
+     * The data used to update SearchedProfiles.
+     */
+    data: XOR<SearchedProfileUpdateManyMutationInput, SearchedProfileUncheckedUpdateManyInput>
+    /**
+     * Filter which SearchedProfiles to update
+     */
+    where?: SearchedProfileWhereInput
+    /**
+     * Limit how many SearchedProfiles to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SearchedProfileIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * SearchedProfile upsert
+   */
+  export type SearchedProfileUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SearchedProfile
+     */
+    select?: SearchedProfileSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SearchedProfile
+     */
+    omit?: SearchedProfileOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SearchedProfileInclude<ExtArgs> | null
+    /**
+     * The filter to search for the SearchedProfile to update in case it exists.
+     */
+    where: SearchedProfileWhereUniqueInput
+    /**
+     * In case the SearchedProfile found by the `where` argument doesn't exist, create a new SearchedProfile with this data.
+     */
+    create: XOR<SearchedProfileCreateInput, SearchedProfileUncheckedCreateInput>
+    /**
+     * In case the SearchedProfile was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<SearchedProfileUpdateInput, SearchedProfileUncheckedUpdateInput>
+  }
+
+  /**
+   * SearchedProfile delete
+   */
+  export type SearchedProfileDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SearchedProfile
+     */
+    select?: SearchedProfileSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SearchedProfile
+     */
+    omit?: SearchedProfileOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SearchedProfileInclude<ExtArgs> | null
+    /**
+     * Filter which SearchedProfile to delete.
+     */
+    where: SearchedProfileWhereUniqueInput
+  }
+
+  /**
+   * SearchedProfile deleteMany
+   */
+  export type SearchedProfileDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which SearchedProfiles to delete
+     */
+    where?: SearchedProfileWhereInput
+    /**
+     * Limit how many SearchedProfiles to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * SearchedProfile without action
+   */
+  export type SearchedProfileDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SearchedProfile
+     */
+    select?: SearchedProfileSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SearchedProfile
+     */
+    omit?: SearchedProfileOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SearchedProfileInclude<ExtArgs> | null
   }
 
 
@@ -24133,6 +25270,14 @@ export namespace Prisma {
   export type ProfileDataScalarFieldEnum = (typeof ProfileDataScalarFieldEnum)[keyof typeof ProfileDataScalarFieldEnum]
 
 
+  export const SearchedProfileScalarFieldEnum: {
+    profileDataId: 'profileDataId',
+    content: 'content'
+  };
+
+  export type SearchedProfileScalarFieldEnum = (typeof SearchedProfileScalarFieldEnum)[keyof typeof SearchedProfileScalarFieldEnum]
+
+
   export const ProfileRevisionScalarFieldEnum: {
     id: 'id',
     profileDataId: 'profileDataId',
@@ -25145,6 +26290,7 @@ export namespace Prisma {
     offered?: OfferPersonListRelationFilter
     revision?: XOR<ProfileRevisionNullableScalarRelationFilter, ProfileRevisionWhereInput> | null
     notifications?: NotificationListRelationFilter
+    searched?: XOR<SearchedProfileNullableScalarRelationFilter, SearchedProfileWhereInput> | null
   }
 
   export type ProfileDataOrderByWithRelationInput = {
@@ -25167,6 +26313,7 @@ export namespace Prisma {
     offered?: OfferPersonOrderByRelationAggregateInput
     revision?: ProfileRevisionOrderByWithRelationInput
     notifications?: NotificationOrderByRelationAggregateInput
+    searched?: SearchedProfileOrderByWithRelationInput
   }
 
   export type ProfileDataWhereUniqueInput = Prisma.AtLeast<{
@@ -25192,6 +26339,7 @@ export namespace Prisma {
     offered?: OfferPersonListRelationFilter
     revision?: XOR<ProfileRevisionNullableScalarRelationFilter, ProfileRevisionWhereInput> | null
     notifications?: NotificationListRelationFilter
+    searched?: XOR<SearchedProfileNullableScalarRelationFilter, SearchedProfileWhereInput> | null
   }, "id">
 
   export type ProfileDataOrderByWithAggregationInput = {
@@ -25226,6 +26374,46 @@ export namespace Prisma {
     employeeAccess?: EnumEmployeeAccessWithAggregatesFilter<"ProfileData"> | $Enums.EmployeeAccess
     createdAt?: DateTimeWithAggregatesFilter<"ProfileData"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"ProfileData"> | Date | string
+  }
+
+  export type SearchedProfileWhereInput = {
+    AND?: SearchedProfileWhereInput | SearchedProfileWhereInput[]
+    OR?: SearchedProfileWhereInput[]
+    NOT?: SearchedProfileWhereInput | SearchedProfileWhereInput[]
+    profileDataId?: StringFilter<"SearchedProfile"> | string
+    content?: JsonFilter<"SearchedProfile">
+    profileData?: XOR<ProfileDataScalarRelationFilter, ProfileDataWhereInput>
+  }
+
+  export type SearchedProfileOrderByWithRelationInput = {
+    profileDataId?: SortOrder
+    content?: SortOrder
+    profileData?: ProfileDataOrderByWithRelationInput
+  }
+
+  export type SearchedProfileWhereUniqueInput = Prisma.AtLeast<{
+    profileDataId?: string
+    AND?: SearchedProfileWhereInput | SearchedProfileWhereInput[]
+    OR?: SearchedProfileWhereInput[]
+    NOT?: SearchedProfileWhereInput | SearchedProfileWhereInput[]
+    content?: JsonFilter<"SearchedProfile">
+    profileData?: XOR<ProfileDataScalarRelationFilter, ProfileDataWhereInput>
+  }, "profileDataId">
+
+  export type SearchedProfileOrderByWithAggregationInput = {
+    profileDataId?: SortOrder
+    content?: SortOrder
+    _count?: SearchedProfileCountOrderByAggregateInput
+    _max?: SearchedProfileMaxOrderByAggregateInput
+    _min?: SearchedProfileMinOrderByAggregateInput
+  }
+
+  export type SearchedProfileScalarWhereWithAggregatesInput = {
+    AND?: SearchedProfileScalarWhereWithAggregatesInput | SearchedProfileScalarWhereWithAggregatesInput[]
+    OR?: SearchedProfileScalarWhereWithAggregatesInput[]
+    NOT?: SearchedProfileScalarWhereWithAggregatesInput | SearchedProfileScalarWhereWithAggregatesInput[]
+    profileDataId?: StringWithAggregatesFilter<"SearchedProfile"> | string
+    content?: JsonWithAggregatesFilter<"SearchedProfile">
   }
 
   export type ProfileRevisionWhereInput = {
@@ -26545,6 +27733,7 @@ export namespace Prisma {
     offered?: OfferPersonCreateNestedManyWithoutProfileDataInput
     revision?: ProfileRevisionCreateNestedOneWithoutProfileDataInput
     notifications?: NotificationCreateNestedManyWithoutProfileDataInput
+    searched?: SearchedProfileCreateNestedOneWithoutProfileDataInput
   }
 
   export type ProfileDataUncheckedCreateInput = {
@@ -26564,6 +27753,7 @@ export namespace Prisma {
     offered?: OfferPersonUncheckedCreateNestedManyWithoutProfileDataInput
     revision?: ProfileRevisionUncheckedCreateNestedOneWithoutProfileDataInput
     notifications?: NotificationUncheckedCreateNestedManyWithoutProfileDataInput
+    searched?: SearchedProfileUncheckedCreateNestedOneWithoutProfileDataInput
   }
 
   export type ProfileDataUpdateInput = {
@@ -26583,6 +27773,7 @@ export namespace Prisma {
     offered?: OfferPersonUpdateManyWithoutProfileDataNestedInput
     revision?: ProfileRevisionUpdateOneWithoutProfileDataNestedInput
     notifications?: NotificationUpdateManyWithoutProfileDataNestedInput
+    searched?: SearchedProfileUpdateOneWithoutProfileDataNestedInput
   }
 
   export type ProfileDataUncheckedUpdateInput = {
@@ -26602,6 +27793,7 @@ export namespace Prisma {
     offered?: OfferPersonUncheckedUpdateManyWithoutProfileDataNestedInput
     revision?: ProfileRevisionUncheckedUpdateOneWithoutProfileDataNestedInput
     notifications?: NotificationUncheckedUpdateManyWithoutProfileDataNestedInput
+    searched?: SearchedProfileUncheckedUpdateOneWithoutProfileDataNestedInput
   }
 
   export type ProfileDataCreateManyInput = {
@@ -26641,6 +27833,40 @@ export namespace Prisma {
     employeeAccess?: EnumEmployeeAccessFieldUpdateOperationsInput | $Enums.EmployeeAccess
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SearchedProfileCreateInput = {
+    content: JsonNullValueInput | InputJsonValue
+    profileData: ProfileDataCreateNestedOneWithoutSearchedInput
+  }
+
+  export type SearchedProfileUncheckedCreateInput = {
+    profileDataId: string
+    content: JsonNullValueInput | InputJsonValue
+  }
+
+  export type SearchedProfileUpdateInput = {
+    content?: JsonNullValueInput | InputJsonValue
+    profileData?: ProfileDataUpdateOneRequiredWithoutSearchedNestedInput
+  }
+
+  export type SearchedProfileUncheckedUpdateInput = {
+    profileDataId?: StringFieldUpdateOperationsInput | string
+    content?: JsonNullValueInput | InputJsonValue
+  }
+
+  export type SearchedProfileCreateManyInput = {
+    profileDataId: string
+    content: JsonNullValueInput | InputJsonValue
+  }
+
+  export type SearchedProfileUpdateManyMutationInput = {
+    content?: JsonNullValueInput | InputJsonValue
+  }
+
+  export type SearchedProfileUncheckedUpdateManyInput = {
+    profileDataId?: StringFieldUpdateOperationsInput | string
+    content?: JsonNullValueInput | InputJsonValue
   }
 
   export type ProfileRevisionCreateInput = {
@@ -28156,6 +29382,11 @@ export namespace Prisma {
     isNot?: ProfileRevisionWhereInput | null
   }
 
+  export type SearchedProfileNullableScalarRelationFilter = {
+    is?: SearchedProfileWhereInput | null
+    isNot?: SearchedProfileWhereInput | null
+  }
+
   export type OfferPersonOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
@@ -28220,16 +29451,29 @@ export namespace Prisma {
     _max?: NestedEnumEmployeeAccessFilter<$PrismaModel>
   }
 
+  export type ProfileDataScalarRelationFilter = {
+    is?: ProfileDataWhereInput
+    isNot?: ProfileDataWhereInput
+  }
+
+  export type SearchedProfileCountOrderByAggregateInput = {
+    profileDataId?: SortOrder
+    content?: SortOrder
+  }
+
+  export type SearchedProfileMaxOrderByAggregateInput = {
+    profileDataId?: SortOrder
+  }
+
+  export type SearchedProfileMinOrderByAggregateInput = {
+    profileDataId?: SortOrder
+  }
+
   export type EnumRevisionStatusFilter<$PrismaModel = never> = {
     equals?: $Enums.RevisionStatus | EnumRevisionStatusFieldRefInput<$PrismaModel>
     in?: $Enums.RevisionStatus[] | ListEnumRevisionStatusFieldRefInput<$PrismaModel>
     notIn?: $Enums.RevisionStatus[] | ListEnumRevisionStatusFieldRefInput<$PrismaModel>
     not?: NestedEnumRevisionStatusFilter<$PrismaModel> | $Enums.RevisionStatus
-  }
-
-  export type ProfileDataScalarRelationFilter = {
-    is?: ProfileDataWhereInput
-    isNot?: ProfileDataWhereInput
   }
 
   export type ProfileRevisionCountOrderByAggregateInput = {
@@ -29625,6 +30869,12 @@ export namespace Prisma {
     connect?: NotificationWhereUniqueInput | NotificationWhereUniqueInput[]
   }
 
+  export type SearchedProfileCreateNestedOneWithoutProfileDataInput = {
+    create?: XOR<SearchedProfileCreateWithoutProfileDataInput, SearchedProfileUncheckedCreateWithoutProfileDataInput>
+    connectOrCreate?: SearchedProfileCreateOrConnectWithoutProfileDataInput
+    connect?: SearchedProfileWhereUniqueInput
+  }
+
   export type ResumeLinkUncheckedCreateNestedManyWithoutProfileDataInput = {
     create?: XOR<ResumeLinkCreateWithoutProfileDataInput, ResumeLinkUncheckedCreateWithoutProfileDataInput> | ResumeLinkCreateWithoutProfileDataInput[] | ResumeLinkUncheckedCreateWithoutProfileDataInput[]
     connectOrCreate?: ResumeLinkCreateOrConnectWithoutProfileDataInput | ResumeLinkCreateOrConnectWithoutProfileDataInput[]
@@ -29657,6 +30907,12 @@ export namespace Prisma {
     connectOrCreate?: NotificationCreateOrConnectWithoutProfileDataInput | NotificationCreateOrConnectWithoutProfileDataInput[]
     createMany?: NotificationCreateManyProfileDataInputEnvelope
     connect?: NotificationWhereUniqueInput | NotificationWhereUniqueInput[]
+  }
+
+  export type SearchedProfileUncheckedCreateNestedOneWithoutProfileDataInput = {
+    create?: XOR<SearchedProfileCreateWithoutProfileDataInput, SearchedProfileUncheckedCreateWithoutProfileDataInput>
+    connectOrCreate?: SearchedProfileCreateOrConnectWithoutProfileDataInput
+    connect?: SearchedProfileWhereUniqueInput
   }
 
   export type EnumProfileVisibilityFieldUpdateOperationsInput = {
@@ -29761,6 +31017,16 @@ export namespace Prisma {
     deleteMany?: NotificationScalarWhereInput | NotificationScalarWhereInput[]
   }
 
+  export type SearchedProfileUpdateOneWithoutProfileDataNestedInput = {
+    create?: XOR<SearchedProfileCreateWithoutProfileDataInput, SearchedProfileUncheckedCreateWithoutProfileDataInput>
+    connectOrCreate?: SearchedProfileCreateOrConnectWithoutProfileDataInput
+    upsert?: SearchedProfileUpsertWithoutProfileDataInput
+    disconnect?: SearchedProfileWhereInput | boolean
+    delete?: SearchedProfileWhereInput | boolean
+    connect?: SearchedProfileWhereUniqueInput
+    update?: XOR<XOR<SearchedProfileUpdateToOneWithWhereWithoutProfileDataInput, SearchedProfileUpdateWithoutProfileDataInput>, SearchedProfileUncheckedUpdateWithoutProfileDataInput>
+  }
+
   export type ResumeLinkUncheckedUpdateManyWithoutProfileDataNestedInput = {
     create?: XOR<ResumeLinkCreateWithoutProfileDataInput, ResumeLinkUncheckedCreateWithoutProfileDataInput> | ResumeLinkCreateWithoutProfileDataInput[] | ResumeLinkUncheckedCreateWithoutProfileDataInput[]
     connectOrCreate?: ResumeLinkCreateOrConnectWithoutProfileDataInput | ResumeLinkCreateOrConnectWithoutProfileDataInput[]
@@ -29825,6 +31091,30 @@ export namespace Prisma {
     update?: NotificationUpdateWithWhereUniqueWithoutProfileDataInput | NotificationUpdateWithWhereUniqueWithoutProfileDataInput[]
     updateMany?: NotificationUpdateManyWithWhereWithoutProfileDataInput | NotificationUpdateManyWithWhereWithoutProfileDataInput[]
     deleteMany?: NotificationScalarWhereInput | NotificationScalarWhereInput[]
+  }
+
+  export type SearchedProfileUncheckedUpdateOneWithoutProfileDataNestedInput = {
+    create?: XOR<SearchedProfileCreateWithoutProfileDataInput, SearchedProfileUncheckedCreateWithoutProfileDataInput>
+    connectOrCreate?: SearchedProfileCreateOrConnectWithoutProfileDataInput
+    upsert?: SearchedProfileUpsertWithoutProfileDataInput
+    disconnect?: SearchedProfileWhereInput | boolean
+    delete?: SearchedProfileWhereInput | boolean
+    connect?: SearchedProfileWhereUniqueInput
+    update?: XOR<XOR<SearchedProfileUpdateToOneWithWhereWithoutProfileDataInput, SearchedProfileUpdateWithoutProfileDataInput>, SearchedProfileUncheckedUpdateWithoutProfileDataInput>
+  }
+
+  export type ProfileDataCreateNestedOneWithoutSearchedInput = {
+    create?: XOR<ProfileDataCreateWithoutSearchedInput, ProfileDataUncheckedCreateWithoutSearchedInput>
+    connectOrCreate?: ProfileDataCreateOrConnectWithoutSearchedInput
+    connect?: ProfileDataWhereUniqueInput
+  }
+
+  export type ProfileDataUpdateOneRequiredWithoutSearchedNestedInput = {
+    create?: XOR<ProfileDataCreateWithoutSearchedInput, ProfileDataUncheckedCreateWithoutSearchedInput>
+    connectOrCreate?: ProfileDataCreateOrConnectWithoutSearchedInput
+    upsert?: ProfileDataUpsertWithoutSearchedInput
+    connect?: ProfileDataWhereUniqueInput
+    update?: XOR<XOR<ProfileDataUpdateToOneWithWhereWithoutSearchedInput, ProfileDataUpdateWithoutSearchedInput>, ProfileDataUncheckedUpdateWithoutSearchedInput>
   }
 
   export type ProfileDataCreateNestedOneWithoutRevisionInput = {
@@ -30827,6 +32117,7 @@ export namespace Prisma {
     offered?: OfferPersonCreateNestedManyWithoutProfileDataInput
     revision?: ProfileRevisionCreateNestedOneWithoutProfileDataInput
     notifications?: NotificationCreateNestedManyWithoutProfileDataInput
+    searched?: SearchedProfileCreateNestedOneWithoutProfileDataInput
   }
 
   export type ProfileDataUncheckedCreateWithoutCreatedByInput = {
@@ -30845,6 +32136,7 @@ export namespace Prisma {
     offered?: OfferPersonUncheckedCreateNestedManyWithoutProfileDataInput
     revision?: ProfileRevisionUncheckedCreateNestedOneWithoutProfileDataInput
     notifications?: NotificationUncheckedCreateNestedManyWithoutProfileDataInput
+    searched?: SearchedProfileUncheckedCreateNestedOneWithoutProfileDataInput
   }
 
   export type ProfileDataCreateOrConnectWithoutCreatedByInput = {
@@ -31523,6 +32815,7 @@ export namespace Prisma {
     offered?: OfferPersonCreateNestedManyWithoutProfileDataInput
     revision?: ProfileRevisionCreateNestedOneWithoutProfileDataInput
     notifications?: NotificationCreateNestedManyWithoutProfileDataInput
+    searched?: SearchedProfileCreateNestedOneWithoutProfileDataInput
   }
 
   export type ProfileDataUncheckedCreateWithoutOrganizationInput = {
@@ -31541,6 +32834,7 @@ export namespace Prisma {
     offered?: OfferPersonUncheckedCreateNestedManyWithoutProfileDataInput
     revision?: ProfileRevisionUncheckedCreateNestedOneWithoutProfileDataInput
     notifications?: NotificationUncheckedCreateNestedManyWithoutProfileDataInput
+    searched?: SearchedProfileUncheckedCreateNestedOneWithoutProfileDataInput
   }
 
   export type ProfileDataCreateOrConnectWithoutOrganizationInput = {
@@ -32030,6 +33324,7 @@ export namespace Prisma {
     offered?: OfferPersonCreateNestedManyWithoutProfileDataInput
     revision?: ProfileRevisionCreateNestedOneWithoutProfileDataInput
     notifications?: NotificationCreateNestedManyWithoutProfileDataInput
+    searched?: SearchedProfileCreateNestedOneWithoutProfileDataInput
   }
 
   export type ProfileDataUncheckedCreateWithoutEmployeeInput = {
@@ -32048,6 +33343,7 @@ export namespace Prisma {
     offered?: OfferPersonUncheckedCreateNestedManyWithoutProfileDataInput
     revision?: ProfileRevisionUncheckedCreateNestedOneWithoutProfileDataInput
     notifications?: NotificationUncheckedCreateNestedManyWithoutProfileDataInput
+    searched?: SearchedProfileUncheckedCreateNestedOneWithoutProfileDataInput
   }
 
   export type ProfileDataCreateOrConnectWithoutEmployeeInput = {
@@ -32690,6 +33986,19 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type SearchedProfileCreateWithoutProfileDataInput = {
+    content: JsonNullValueInput | InputJsonValue
+  }
+
+  export type SearchedProfileUncheckedCreateWithoutProfileDataInput = {
+    content: JsonNullValueInput | InputJsonValue
+  }
+
+  export type SearchedProfileCreateOrConnectWithoutProfileDataInput = {
+    where: SearchedProfileWhereUniqueInput
+    create: XOR<SearchedProfileCreateWithoutProfileDataInput, SearchedProfileUncheckedCreateWithoutProfileDataInput>
+  }
+
   export type UserUpsertWithoutProfileDataInput = {
     update: XOR<UserUpdateWithoutProfileDataInput, UserUncheckedUpdateWithoutProfileDataInput>
     create: XOR<UserCreateWithoutProfileDataInput, UserUncheckedCreateWithoutProfileDataInput>
@@ -32922,6 +34231,117 @@ export namespace Prisma {
     data: XOR<NotificationUpdateManyMutationInput, NotificationUncheckedUpdateManyWithoutProfileDataInput>
   }
 
+  export type SearchedProfileUpsertWithoutProfileDataInput = {
+    update: XOR<SearchedProfileUpdateWithoutProfileDataInput, SearchedProfileUncheckedUpdateWithoutProfileDataInput>
+    create: XOR<SearchedProfileCreateWithoutProfileDataInput, SearchedProfileUncheckedCreateWithoutProfileDataInput>
+    where?: SearchedProfileWhereInput
+  }
+
+  export type SearchedProfileUpdateToOneWithWhereWithoutProfileDataInput = {
+    where?: SearchedProfileWhereInput
+    data: XOR<SearchedProfileUpdateWithoutProfileDataInput, SearchedProfileUncheckedUpdateWithoutProfileDataInput>
+  }
+
+  export type SearchedProfileUpdateWithoutProfileDataInput = {
+    content?: JsonNullValueInput | InputJsonValue
+  }
+
+  export type SearchedProfileUncheckedUpdateWithoutProfileDataInput = {
+    content?: JsonNullValueInput | InputJsonValue
+  }
+
+  export type ProfileDataCreateWithoutSearchedInput = {
+    id?: string
+    title: string
+    project?: string
+    content: JsonNullValueInput | InputJsonValue
+    visibility?: $Enums.ProfileVisibility
+    employeeAccess?: $Enums.EmployeeAccess
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    createdBy: UserCreateNestedOneWithoutProfileDataInput
+    organization?: OrganizationCreateNestedOneWithoutProfileDataInput
+    employee?: EmployeeCreateNestedOneWithoutProfileDataInput
+    links?: ResumeLinkCreateNestedManyWithoutProfileDataInput
+    jobs?: JobCreateNestedManyWithoutProfileInput
+    offered?: OfferPersonCreateNestedManyWithoutProfileDataInput
+    revision?: ProfileRevisionCreateNestedOneWithoutProfileDataInput
+    notifications?: NotificationCreateNestedManyWithoutProfileDataInput
+  }
+
+  export type ProfileDataUncheckedCreateWithoutSearchedInput = {
+    id?: string
+    title: string
+    project?: string
+    content: JsonNullValueInput | InputJsonValue
+    createdById: string
+    organizationId?: string | null
+    employeeId?: string | null
+    visibility?: $Enums.ProfileVisibility
+    employeeAccess?: $Enums.EmployeeAccess
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    links?: ResumeLinkUncheckedCreateNestedManyWithoutProfileDataInput
+    jobs?: JobUncheckedCreateNestedManyWithoutProfileInput
+    offered?: OfferPersonUncheckedCreateNestedManyWithoutProfileDataInput
+    revision?: ProfileRevisionUncheckedCreateNestedOneWithoutProfileDataInput
+    notifications?: NotificationUncheckedCreateNestedManyWithoutProfileDataInput
+  }
+
+  export type ProfileDataCreateOrConnectWithoutSearchedInput = {
+    where: ProfileDataWhereUniqueInput
+    create: XOR<ProfileDataCreateWithoutSearchedInput, ProfileDataUncheckedCreateWithoutSearchedInput>
+  }
+
+  export type ProfileDataUpsertWithoutSearchedInput = {
+    update: XOR<ProfileDataUpdateWithoutSearchedInput, ProfileDataUncheckedUpdateWithoutSearchedInput>
+    create: XOR<ProfileDataCreateWithoutSearchedInput, ProfileDataUncheckedCreateWithoutSearchedInput>
+    where?: ProfileDataWhereInput
+  }
+
+  export type ProfileDataUpdateToOneWithWhereWithoutSearchedInput = {
+    where?: ProfileDataWhereInput
+    data: XOR<ProfileDataUpdateWithoutSearchedInput, ProfileDataUncheckedUpdateWithoutSearchedInput>
+  }
+
+  export type ProfileDataUpdateWithoutSearchedInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    project?: StringFieldUpdateOperationsInput | string
+    content?: JsonNullValueInput | InputJsonValue
+    visibility?: EnumProfileVisibilityFieldUpdateOperationsInput | $Enums.ProfileVisibility
+    employeeAccess?: EnumEmployeeAccessFieldUpdateOperationsInput | $Enums.EmployeeAccess
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdBy?: UserUpdateOneRequiredWithoutProfileDataNestedInput
+    organization?: OrganizationUpdateOneWithoutProfileDataNestedInput
+    employee?: EmployeeUpdateOneWithoutProfileDataNestedInput
+    links?: ResumeLinkUpdateManyWithoutProfileDataNestedInput
+    jobs?: JobUpdateManyWithoutProfileNestedInput
+    offered?: OfferPersonUpdateManyWithoutProfileDataNestedInput
+    revision?: ProfileRevisionUpdateOneWithoutProfileDataNestedInput
+    notifications?: NotificationUpdateManyWithoutProfileDataNestedInput
+  }
+
+  export type ProfileDataUncheckedUpdateWithoutSearchedInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    project?: StringFieldUpdateOperationsInput | string
+    content?: JsonNullValueInput | InputJsonValue
+    createdById?: StringFieldUpdateOperationsInput | string
+    organizationId?: NullableStringFieldUpdateOperationsInput | string | null
+    employeeId?: NullableStringFieldUpdateOperationsInput | string | null
+    visibility?: EnumProfileVisibilityFieldUpdateOperationsInput | $Enums.ProfileVisibility
+    employeeAccess?: EnumEmployeeAccessFieldUpdateOperationsInput | $Enums.EmployeeAccess
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    links?: ResumeLinkUncheckedUpdateManyWithoutProfileDataNestedInput
+    jobs?: JobUncheckedUpdateManyWithoutProfileNestedInput
+    offered?: OfferPersonUncheckedUpdateManyWithoutProfileDataNestedInput
+    revision?: ProfileRevisionUncheckedUpdateOneWithoutProfileDataNestedInput
+    notifications?: NotificationUncheckedUpdateManyWithoutProfileDataNestedInput
+  }
+
   export type ProfileDataCreateWithoutRevisionInput = {
     id?: string
     title: string
@@ -32938,6 +34358,7 @@ export namespace Prisma {
     jobs?: JobCreateNestedManyWithoutProfileInput
     offered?: OfferPersonCreateNestedManyWithoutProfileDataInput
     notifications?: NotificationCreateNestedManyWithoutProfileDataInput
+    searched?: SearchedProfileCreateNestedOneWithoutProfileDataInput
   }
 
   export type ProfileDataUncheckedCreateWithoutRevisionInput = {
@@ -32956,6 +34377,7 @@ export namespace Prisma {
     jobs?: JobUncheckedCreateNestedManyWithoutProfileInput
     offered?: OfferPersonUncheckedCreateNestedManyWithoutProfileDataInput
     notifications?: NotificationUncheckedCreateNestedManyWithoutProfileDataInput
+    searched?: SearchedProfileUncheckedCreateNestedOneWithoutProfileDataInput
   }
 
   export type ProfileDataCreateOrConnectWithoutRevisionInput = {
@@ -33029,6 +34451,7 @@ export namespace Prisma {
     jobs?: JobUpdateManyWithoutProfileNestedInput
     offered?: OfferPersonUpdateManyWithoutProfileDataNestedInput
     notifications?: NotificationUpdateManyWithoutProfileDataNestedInput
+    searched?: SearchedProfileUpdateOneWithoutProfileDataNestedInput
   }
 
   export type ProfileDataUncheckedUpdateWithoutRevisionInput = {
@@ -33047,6 +34470,7 @@ export namespace Prisma {
     jobs?: JobUncheckedUpdateManyWithoutProfileNestedInput
     offered?: OfferPersonUncheckedUpdateManyWithoutProfileDataNestedInput
     notifications?: NotificationUncheckedUpdateManyWithoutProfileDataNestedInput
+    searched?: SearchedProfileUncheckedUpdateOneWithoutProfileDataNestedInput
   }
 
   export type UserUpsertWithoutRevisionsInput = {
@@ -33149,6 +34573,7 @@ export namespace Prisma {
     jobs?: JobCreateNestedManyWithoutProfileInput
     offered?: OfferPersonCreateNestedManyWithoutProfileDataInput
     revision?: ProfileRevisionCreateNestedOneWithoutProfileDataInput
+    searched?: SearchedProfileCreateNestedOneWithoutProfileDataInput
   }
 
   export type ProfileDataUncheckedCreateWithoutNotificationsInput = {
@@ -33167,6 +34592,7 @@ export namespace Prisma {
     jobs?: JobUncheckedCreateNestedManyWithoutProfileInput
     offered?: OfferPersonUncheckedCreateNestedManyWithoutProfileDataInput
     revision?: ProfileRevisionUncheckedCreateNestedOneWithoutProfileDataInput
+    searched?: SearchedProfileUncheckedCreateNestedOneWithoutProfileDataInput
   }
 
   export type ProfileDataCreateOrConnectWithoutNotificationsInput = {
@@ -33246,6 +34672,7 @@ export namespace Prisma {
     jobs?: JobUpdateManyWithoutProfileNestedInput
     offered?: OfferPersonUpdateManyWithoutProfileDataNestedInput
     revision?: ProfileRevisionUpdateOneWithoutProfileDataNestedInput
+    searched?: SearchedProfileUpdateOneWithoutProfileDataNestedInput
   }
 
   export type ProfileDataUncheckedUpdateWithoutNotificationsInput = {
@@ -33264,6 +34691,7 @@ export namespace Prisma {
     jobs?: JobUncheckedUpdateManyWithoutProfileNestedInput
     offered?: OfferPersonUncheckedUpdateManyWithoutProfileDataNestedInput
     revision?: ProfileRevisionUncheckedUpdateOneWithoutProfileDataNestedInput
+    searched?: SearchedProfileUncheckedUpdateOneWithoutProfileDataNestedInput
   }
 
   export type UserCreateWithoutResumeLinksInput = {
@@ -33321,6 +34749,7 @@ export namespace Prisma {
     offered?: OfferPersonCreateNestedManyWithoutProfileDataInput
     revision?: ProfileRevisionCreateNestedOneWithoutProfileDataInput
     notifications?: NotificationCreateNestedManyWithoutProfileDataInput
+    searched?: SearchedProfileCreateNestedOneWithoutProfileDataInput
   }
 
   export type ProfileDataUncheckedCreateWithoutLinksInput = {
@@ -33339,6 +34768,7 @@ export namespace Prisma {
     offered?: OfferPersonUncheckedCreateNestedManyWithoutProfileDataInput
     revision?: ProfileRevisionUncheckedCreateNestedOneWithoutProfileDataInput
     notifications?: NotificationUncheckedCreateNestedManyWithoutProfileDataInput
+    searched?: SearchedProfileUncheckedCreateNestedOneWithoutProfileDataInput
   }
 
   export type ProfileDataCreateOrConnectWithoutLinksInput = {
@@ -33506,6 +34936,7 @@ export namespace Prisma {
     offered?: OfferPersonUpdateManyWithoutProfileDataNestedInput
     revision?: ProfileRevisionUpdateOneWithoutProfileDataNestedInput
     notifications?: NotificationUpdateManyWithoutProfileDataNestedInput
+    searched?: SearchedProfileUpdateOneWithoutProfileDataNestedInput
   }
 
   export type ProfileDataUncheckedUpdateWithoutLinksInput = {
@@ -33524,6 +34955,7 @@ export namespace Prisma {
     offered?: OfferPersonUncheckedUpdateManyWithoutProfileDataNestedInput
     revision?: ProfileRevisionUncheckedUpdateOneWithoutProfileDataNestedInput
     notifications?: NotificationUncheckedUpdateManyWithoutProfileDataNestedInput
+    searched?: SearchedProfileUncheckedUpdateOneWithoutProfileDataNestedInput
   }
 
   export type PageTicketUpsertWithWhereUniqueWithoutLinkInput = {
@@ -33847,6 +35279,7 @@ export namespace Prisma {
     jobs?: JobCreateNestedManyWithoutProfileInput
     revision?: ProfileRevisionCreateNestedOneWithoutProfileDataInput
     notifications?: NotificationCreateNestedManyWithoutProfileDataInput
+    searched?: SearchedProfileCreateNestedOneWithoutProfileDataInput
   }
 
   export type ProfileDataUncheckedCreateWithoutOfferedInput = {
@@ -33865,6 +35298,7 @@ export namespace Prisma {
     jobs?: JobUncheckedCreateNestedManyWithoutProfileInput
     revision?: ProfileRevisionUncheckedCreateNestedOneWithoutProfileDataInput
     notifications?: NotificationUncheckedCreateNestedManyWithoutProfileDataInput
+    searched?: SearchedProfileUncheckedCreateNestedOneWithoutProfileDataInput
   }
 
   export type ProfileDataCreateOrConnectWithoutOfferedInput = {
@@ -34038,6 +35472,7 @@ export namespace Prisma {
     jobs?: JobUpdateManyWithoutProfileNestedInput
     revision?: ProfileRevisionUpdateOneWithoutProfileDataNestedInput
     notifications?: NotificationUpdateManyWithoutProfileDataNestedInput
+    searched?: SearchedProfileUpdateOneWithoutProfileDataNestedInput
   }
 
   export type ProfileDataUncheckedUpdateWithoutOfferedInput = {
@@ -34056,6 +35491,7 @@ export namespace Prisma {
     jobs?: JobUncheckedUpdateManyWithoutProfileNestedInput
     revision?: ProfileRevisionUncheckedUpdateOneWithoutProfileDataNestedInput
     notifications?: NotificationUncheckedUpdateManyWithoutProfileDataNestedInput
+    searched?: SearchedProfileUncheckedUpdateOneWithoutProfileDataNestedInput
   }
 
   export type PageTicketUpsertWithWhereUniqueWithoutOfferPersonInput = {
@@ -34391,6 +35827,7 @@ export namespace Prisma {
     offered?: OfferPersonCreateNestedManyWithoutProfileDataInput
     revision?: ProfileRevisionCreateNestedOneWithoutProfileDataInput
     notifications?: NotificationCreateNestedManyWithoutProfileDataInput
+    searched?: SearchedProfileCreateNestedOneWithoutProfileDataInput
   }
 
   export type ProfileDataUncheckedCreateWithoutJobsInput = {
@@ -34409,6 +35846,7 @@ export namespace Prisma {
     offered?: OfferPersonUncheckedCreateNestedManyWithoutProfileDataInput
     revision?: ProfileRevisionUncheckedCreateNestedOneWithoutProfileDataInput
     notifications?: NotificationUncheckedCreateNestedManyWithoutProfileDataInput
+    searched?: SearchedProfileUncheckedCreateNestedOneWithoutProfileDataInput
   }
 
   export type ProfileDataCreateOrConnectWithoutJobsInput = {
@@ -34578,6 +36016,7 @@ export namespace Prisma {
     offered?: OfferPersonUpdateManyWithoutProfileDataNestedInput
     revision?: ProfileRevisionUpdateOneWithoutProfileDataNestedInput
     notifications?: NotificationUpdateManyWithoutProfileDataNestedInput
+    searched?: SearchedProfileUpdateOneWithoutProfileDataNestedInput
   }
 
   export type ProfileDataUncheckedUpdateWithoutJobsInput = {
@@ -34596,6 +36035,7 @@ export namespace Prisma {
     offered?: OfferPersonUncheckedUpdateManyWithoutProfileDataNestedInput
     revision?: ProfileRevisionUncheckedUpdateOneWithoutProfileDataNestedInput
     notifications?: NotificationUncheckedUpdateManyWithoutProfileDataNestedInput
+    searched?: SearchedProfileUncheckedUpdateOneWithoutProfileDataNestedInput
   }
 
   export type ProfileDataCreateManyCreatedByInput = {
@@ -34705,6 +36145,7 @@ export namespace Prisma {
     offered?: OfferPersonUpdateManyWithoutProfileDataNestedInput
     revision?: ProfileRevisionUpdateOneWithoutProfileDataNestedInput
     notifications?: NotificationUpdateManyWithoutProfileDataNestedInput
+    searched?: SearchedProfileUpdateOneWithoutProfileDataNestedInput
   }
 
   export type ProfileDataUncheckedUpdateWithoutCreatedByInput = {
@@ -34723,6 +36164,7 @@ export namespace Prisma {
     offered?: OfferPersonUncheckedUpdateManyWithoutProfileDataNestedInput
     revision?: ProfileRevisionUncheckedUpdateOneWithoutProfileDataNestedInput
     notifications?: NotificationUncheckedUpdateManyWithoutProfileDataNestedInput
+    searched?: SearchedProfileUncheckedUpdateOneWithoutProfileDataNestedInput
   }
 
   export type ProfileDataUncheckedUpdateManyWithoutCreatedByInput = {
@@ -35136,6 +36578,7 @@ export namespace Prisma {
     offered?: OfferPersonUpdateManyWithoutProfileDataNestedInput
     revision?: ProfileRevisionUpdateOneWithoutProfileDataNestedInput
     notifications?: NotificationUpdateManyWithoutProfileDataNestedInput
+    searched?: SearchedProfileUpdateOneWithoutProfileDataNestedInput
   }
 
   export type ProfileDataUncheckedUpdateWithoutOrganizationInput = {
@@ -35154,6 +36597,7 @@ export namespace Prisma {
     offered?: OfferPersonUncheckedUpdateManyWithoutProfileDataNestedInput
     revision?: ProfileRevisionUncheckedUpdateOneWithoutProfileDataNestedInput
     notifications?: NotificationUncheckedUpdateManyWithoutProfileDataNestedInput
+    searched?: SearchedProfileUncheckedUpdateOneWithoutProfileDataNestedInput
   }
 
   export type ProfileDataUncheckedUpdateManyWithoutOrganizationInput = {
@@ -35275,6 +36719,7 @@ export namespace Prisma {
     offered?: OfferPersonUpdateManyWithoutProfileDataNestedInput
     revision?: ProfileRevisionUpdateOneWithoutProfileDataNestedInput
     notifications?: NotificationUpdateManyWithoutProfileDataNestedInput
+    searched?: SearchedProfileUpdateOneWithoutProfileDataNestedInput
   }
 
   export type ProfileDataUncheckedUpdateWithoutEmployeeInput = {
@@ -35293,6 +36738,7 @@ export namespace Prisma {
     offered?: OfferPersonUncheckedUpdateManyWithoutProfileDataNestedInput
     revision?: ProfileRevisionUncheckedUpdateOneWithoutProfileDataNestedInput
     notifications?: NotificationUncheckedUpdateManyWithoutProfileDataNestedInput
+    searched?: SearchedProfileUncheckedUpdateOneWithoutProfileDataNestedInput
   }
 
   export type ProfileDataUncheckedUpdateManyWithoutEmployeeInput = {

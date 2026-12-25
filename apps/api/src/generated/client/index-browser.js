@@ -210,6 +210,11 @@ exports.Prisma.ProfileDataScalarFieldEnum = {
   updatedAt: 'updatedAt'
 };
 
+exports.Prisma.SearchedProfileScalarFieldEnum = {
+  profileDataId: 'profileDataId',
+  content: 'content'
+};
+
 exports.Prisma.ProfileRevisionScalarFieldEnum = {
   id: 'id',
   profileDataId: 'profileDataId',
@@ -414,6 +419,7 @@ exports.Prisma.ModelName = {
   AccountPlans: 'AccountPlans',
   SiteCount: 'SiteCount',
   ProfileData: 'ProfileData',
+  SearchedProfile: 'SearchedProfile',
   ProfileRevision: 'ProfileRevision',
   Notification: 'Notification',
   ResumeLink: 'ResumeLink',
