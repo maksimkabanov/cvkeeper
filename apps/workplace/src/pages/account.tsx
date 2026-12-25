@@ -12,6 +12,7 @@ import {
 import { notifications } from "@mantine/notifications";
 import { LogOut } from "lucide-react";
 import { AuthService } from "@repo/api-client";
+import { useAuth } from "../components/auth-guard";
 import { LanguagePicker } from "../components/language-picker";
 import { Modal } from "../features/windows/windows";
 import { useSignOut } from "../components/use-sign-out";
@@ -36,6 +37,7 @@ export function AccountPage() {
   const { tr } = useProfileT();
   usePageTitle(tr("account.title"));
   const signOut = useSignOut();
+  const { ofCompany } = useAuth();
   const [me, setMe] = useState<Me>();
   const [confirming, setConfirming] = useState(false);
   const { status, checking, setCompany, reload } = useCompany();
@@ -103,34 +105,45 @@ export function AccountPage() {
 
       <CompanySection status={status} onChanged={setCompany} onOutdated={reload} />
 
-      <Paper withBorder radius="lg" p="md">
-        <ChangeEmailForm
-          email={me?.email}
-          onChanged={(email) => setMe((known) => known && { ...known, email })}
-        />
-      </Paper>
+      {ofCompany ? (
+        <Paper withBorder radius="lg" p="md">
+          <Stack gap="sm">
+            <Title order={2} size="h4">{tr("account.ofCompany.title")}</Title>
+            <Text size="sm">{tr("account.ofCompany.text")}</Text>
+          </Stack>
+        </Paper>
+      ) : (
+        <Paper withBorder radius="lg" p="md">
+          <ChangeEmailForm
+            email={me?.email}
+            onChanged={(email) => setMe((known) => known && { ...known, email })}
+          />
+        </Paper>
+      )}
 
       <Paper withBorder radius="lg" p="md">
         <ChangePasswordForm email={me?.email} />
       </Paper>
 
-      <Paper withBorder radius="lg" p="md">
-        <Stack gap="sm" align="flex-start">
-          <Title order={2} size="h4">{tr("account.delete.title")}</Title>
-          <Text size="sm">{tr(ownsCompany ? "company.deleteDescription" : "account.delete.description")}</Text>
-          <Button
-            color="red"
-            variant="light"
-            onClick={() => {
-              // Another tab may have made a company, which goes with the account
-              reload();
-              setConfirming(true);
-            }}
-          >
-            {tr("account.delete.open")}
-          </Button>
-        </Stack>
-      </Paper>
+      {!ofCompany && (
+        <Paper withBorder radius="lg" p="md">
+          <Stack gap="sm" align="flex-start">
+            <Title order={2} size="h4">{tr("account.delete.title")}</Title>
+            <Text size="sm">{tr(ownsCompany ? "company.deleteDescription" : "account.delete.description")}</Text>
+            <Button
+              color="red"
+              variant="light"
+              onClick={() => {
+                // Another tab may have made a company, which goes with the account
+                reload();
+                setConfirming(true);
+              }}
+            >
+              {tr("account.delete.open")}
+            </Button>
+          </Stack>
+        </Paper>
+      )}
 
       <Modal
         opened={confirming}

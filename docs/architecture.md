@@ -133,8 +133,8 @@ separately and share components and translations through packages.
 **One source of truth for limits.** Field lengths, formats and list sizes are declared once, on the DTOs of `api`. They
 travel through OpenAPI into the generated client and into the validation of the form.
 
-**Data belongs to a user directly.** There is no organization around an individual. A company will be an entity of its
-own that a user may belong to, added when the first company needs it (see the [roadmap](roadmap.md)).
+**Data belongs to a user directly.** There is no organization around an individual. A company is an entity of its
+own: an account belongs to one or to none, and in a company the profiles are the company's.
 
 ## Security and privacy
 

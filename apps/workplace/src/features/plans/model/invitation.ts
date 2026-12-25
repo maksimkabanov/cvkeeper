@@ -31,7 +31,7 @@ export const INVITATION_FEATURES: Record<PlanCode, readonly string[]> = {
 };
 
 /** Why an invitation cannot be accepted: keys under `plans.invitation`, each with a `…Text` that explains it. */
-export type InvitationProblem = "unknown" | "closed" | "used" | "nothing";
+export type InvitationProblem = "unknown" | "closed" | "used" | "nothing" | "company";
 
 /** `undefined` for a failure that may pass: it is worth another try. */
 export function invitationProblemOf(error: unknown): InvitationProblem | undefined {
