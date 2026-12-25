@@ -23,6 +23,7 @@ export { RenderService } from './services/RenderService';
 export { RenderTemplatesService } from './services/RenderTemplatesService';
 export { ResumeImportService } from './services/ResumeImportService';
 export { ResumeLinksService } from './services/ResumeLinksService';
+export { RevisionsService } from './services/RevisionsService';
 export { SharedOffersService } from './services/SharedOffersService';
 export { SharedResumesService } from './services/SharedResumesService';
 export { SiteCountsService } from './services/SiteCountsService';

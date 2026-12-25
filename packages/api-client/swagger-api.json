@@ -2334,6 +2334,178 @@
         ]
       }
     },
+    "/api/profile-data/{id}/revision": {
+      "get": {
+        "description": "The employee gets their last revision, managers of the company only one that waits for a decision.",
+        "operationId": "RevisionsController_find",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RevisionAnswerDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Profile data not found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "What the employee proposes to change in a record",
+        "tags": [
+          "revisions"
+        ]
+      },
+      "put": {
+        "description": "The record stays as it is until a manager accepts them.",
+        "operationId": "RevisionsController_propose",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProposeRevisionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RevisionAnswerDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The user may only read it"
+          },
+          "404": {
+            "description": "Profile data not found"
+          },
+          "409": {
+            "description": "Changed since it was loaded (`VERSION_CHANGED`), or nothing waits for a decision (`NO_PENDING_REVISION`)"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Propose changes of a record shared with the user",
+        "tags": [
+          "revisions"
+        ]
+      },
+      "delete": {
+        "operationId": "RevisionsController_withdraw",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Taken back"
+          },
+          "409": {
+            "description": "Changed since it was loaded (`VERSION_CHANGED`), or nothing waits for a decision (`NO_PENDING_REVISION`)"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Take back a revision that is not accepted",
+        "tags": [
+          "revisions"
+        ]
+      }
+    },
+    "/api/profile-data/{id}/revision/decision": {
+      "post": {
+        "operationId": "RevisionsController_decide",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecideRevisionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Decided"
+          },
+          "403": {
+            "description": "Only managers decide"
+          },
+          "404": {
+            "description": "Profile data not found"
+          },
+          "409": {
+            "description": "Changed since it was loaded (`VERSION_CHANGED`), or nothing waits for a decision (`NO_PENDING_REVISION`)"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Accept the whole revision or keep the record as it is",
+        "tags": [
+          "revisions"
+        ]
+      }
+    },
     "/api/resume-import": {
       "get": {
         "operationId": "ResumeImportController_status",
@@ -3409,6 +3581,14 @@
         ],
         "description": "Whether the employee whose resume it is reads it in their account; INTERNAL when not given"
       },
+      "EmployeeAccess": {
+        "type": "string",
+        "enum": [
+          "READ",
+          "EDIT"
+        ],
+        "description": "EDIT lets the employee who sees it propose changes; READ when not given"
+      },
       "CreateProfileDataDto": {
         "type": "object",
         "properties": {
@@ -3449,6 +3629,14 @@
                 "$ref": "#/components/schemas/ProfileVisibility"
               }
             ]
+          },
+          "employeeAccess": {
+            "description": "EDIT lets the employee who sees it propose changes; READ when not given",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EmployeeAccess"
+              }
+            ]
           }
         },
         "required": [
@@ -3487,6 +3675,13 @@
               }
             ]
           },
+          "employeeAccess": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EmployeeAccess"
+              }
+            ]
+          },
           "createdAt": {
             "format": "date-time",
             "type": "string"
@@ -3503,6 +3698,7 @@
           "content",
           "createdById",
           "visibility",
+          "employeeAccess",
           "createdAt",
           "updatedAt"
         ]
@@ -3663,6 +3859,18 @@
               }
             ]
           },
+          "employeeAccess": {
+            "description": "What that employee may do with it while they see it",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EmployeeAccess"
+              }
+            ]
+          },
+          "hasRevision": {
+            "type": "boolean",
+            "description": "The employee proposes changes that wait for a decision"
+          },
           "name": {
             "type": "string",
             "nullable": true,
@@ -3710,6 +3918,8 @@
           "updatedAt",
           "employee",
           "visibility",
+          "employeeAccess",
+          "hasRevision",
           "name",
           "label",
           "imageUrl",
@@ -3777,6 +3987,14 @@
             "allOf": [
               {
                 "$ref": "#/components/schemas/ProfileVisibility"
+              }
+            ]
+          },
+          "employeeAccess": {
+            "description": "EDIT lets the employee who sees it propose changes. Needs employeeId in the same request; another employee starts with READ",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EmployeeAccess"
               }
             ]
           },
@@ -5502,6 +5720,136 @@
           "expiresAt",
           "company",
           "people"
+        ]
+      },
+      "RevisionStatus": {
+        "type": "string",
+        "enum": [
+          "PENDING",
+          "ACCEPTED",
+          "REJECTED"
+        ]
+      },
+      "RevisionDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RevisionStatus"
+              }
+            ]
+          },
+          "content": {
+            "nullable": true,
+            "description": "The document of the employee; null once accepted",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/JsonResumeDto"
+              }
+            ]
+          },
+          "base": {
+            "nullable": true,
+            "description": "The document of the record the employee started from; null after the decision",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/JsonResumeDto"
+              }
+            ]
+          },
+          "baseUpdatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "`updatedAt` of that record: another one now means that the company has changed it since"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "decidedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "required": [
+          "status",
+          "content",
+          "base",
+          "baseUpdatedAt",
+          "updatedAt",
+          "decidedAt"
+        ]
+      },
+      "RevisionAnswerDto": {
+        "type": "object",
+        "properties": {
+          "revision": {
+            "nullable": true,
+            "description": "Null when there is none for this user",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RevisionDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "revision"
+        ]
+      },
+      "ProposeRevisionDto": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "description": "The whole JSON Resume document as the employee wants it. Replaces their revision that waits for a decision",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/JsonResumeDto"
+              }
+            ]
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "`updatedAt` of what the edit started from: of the revision that waits for a decision, or of the record when none does. Changed since then: 409"
+          }
+        },
+        "required": [
+          "content",
+          "updatedAt"
+        ]
+      },
+      "DecideRevisionDto": {
+        "type": "object",
+        "properties": {
+          "decision": {
+            "type": "string",
+            "enum": [
+              "ACCEPTED",
+              "REJECTED"
+            ],
+            "description": "ACCEPTED puts the whole document of the employee into the record, REJECTED leaves the record as it is"
+          },
+          "revisionUpdatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "`updatedAt` of the revision that was read"
+          },
+          "profileUpdatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "`updatedAt` of the record it was compared with. A refusal does not look at it"
+          }
+        },
+        "required": [
+          "decision",
+          "revisionUpdatedAt",
+          "profileUpdatedAt"
         ]
       },
       "ParseJobDto": {

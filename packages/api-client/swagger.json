@@ -596,6 +596,19 @@
                         "description": "Whether the employee whose resume it is reads it in their account; INTERNAL when not given"
                       }
                     ]
+                  },
+                  "employeeAccess": {
+                    "description": "EDIT lets the employee who sees it propose changes; READ when not given",
+                    "allOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "READ",
+                          "EDIT"
+                        ],
+                        "description": "EDIT lets the employee who sees it propose changes; READ when not given"
+                      }
+                    ]
                   }
                 },
                 "required": [
@@ -647,6 +660,18 @@
                         }
                       ]
                     },
+                    "employeeAccess": {
+                      "allOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "READ",
+                            "EDIT"
+                          ],
+                          "description": "EDIT lets the employee who sees it propose changes; READ when not given"
+                        }
+                      ]
+                    },
                     "createdAt": {
                       "format": "date-time",
                       "type": "string"
@@ -663,6 +688,7 @@
                     "content",
                     "createdById",
                     "visibility",
+                    "employeeAccess",
                     "createdAt",
                     "updatedAt"
                   ]
@@ -881,6 +907,23 @@
                               }
                             ]
                           },
+                          "employeeAccess": {
+                            "description": "What that employee may do with it while they see it",
+                            "allOf": [
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "READ",
+                                  "EDIT"
+                                ],
+                                "description": "EDIT lets the employee who sees it propose changes; READ when not given"
+                              }
+                            ]
+                          },
+                          "hasRevision": {
+                            "type": "boolean",
+                            "description": "The employee proposes changes that wait for a decision"
+                          },
                           "name": {
                             "type": "string",
                             "nullable": true,
@@ -977,6 +1020,8 @@
                           "updatedAt",
                           "employee",
                           "visibility",
+                          "employeeAccess",
+                          "hasRevision",
                           "name",
                           "label",
                           "imageUrl",
@@ -1125,6 +1170,18 @@
                         }
                       ]
                     },
+                    "employeeAccess": {
+                      "allOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "READ",
+                            "EDIT"
+                          ],
+                          "description": "EDIT lets the employee who sees it propose changes; READ when not given"
+                        }
+                      ]
+                    },
                     "createdAt": {
                       "format": "date-time",
                       "type": "string"
@@ -1141,6 +1198,7 @@
                     "content",
                     "createdById",
                     "visibility",
+                    "employeeAccess",
                     "createdAt",
                     "updatedAt"
                   ]
@@ -1747,6 +1805,19 @@
                       }
                     ]
                   },
+                  "employeeAccess": {
+                    "description": "EDIT lets the employee who sees it propose changes. Needs employeeId in the same request; another employee starts with READ",
+                    "allOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "READ",
+                          "EDIT"
+                        ],
+                        "description": "EDIT lets the employee who sees it propose changes; READ when not given"
+                      }
+                    ]
+                  },
                   "updatedAt": {
                     "type": "string",
                     "format": "date-time",
@@ -1798,6 +1869,18 @@
                         }
                       ]
                     },
+                    "employeeAccess": {
+                      "allOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "READ",
+                            "EDIT"
+                          ],
+                          "description": "EDIT lets the employee who sees it propose changes; READ when not given"
+                        }
+                      ]
+                    },
                     "createdAt": {
                       "format": "date-time",
                       "type": "string"
@@ -1814,6 +1897,7 @@
                     "content",
                     "createdById",
                     "visibility",
+                    "employeeAccess",
                     "createdAt",
                     "updatedAt"
                   ]
@@ -2227,6 +2311,18 @@
                         }
                       ]
                     },
+                    "employeeAccess": {
+                      "allOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "READ",
+                            "EDIT"
+                          ],
+                          "description": "EDIT lets the employee who sees it propose changes; READ when not given"
+                        }
+                      ]
+                    },
                     "createdAt": {
                       "format": "date-time",
                       "type": "string"
@@ -2243,6 +2339,7 @@
                     "content",
                     "createdById",
                     "visibility",
+                    "employeeAccess",
                     "createdAt",
                     "updatedAt"
                   ]
@@ -7961,6 +8058,2979 @@
         "summary": "The PDFs of all people of an offer in one ZIP, once they are made",
         "tags": [
           "shared-offers"
+        ]
+      }
+    },
+    "/api/profile-data/{id}/revision": {
+      "get": {
+        "description": "The employee gets their last revision, managers of the company only one that waits for a decision.",
+        "operationId": "RevisionsController_find",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "revision": {
+                      "nullable": true,
+                      "description": "Null when there is none for this user",
+                      "type": "object",
+                      "allOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "status": {
+                              "allOf": [
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "PENDING",
+                                    "ACCEPTED",
+                                    "REJECTED"
+                                  ]
+                                }
+                              ]
+                            },
+                            "content": {
+                              "nullable": true,
+                              "description": "The document of the employee; null once accepted",
+                              "type": "object",
+                              "allOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "$schema": {
+                                      "type": "string",
+                                      "format": "uri",
+                                      "maxLength": 2048,
+                                      "description": "Link to the version of the schema that can validate the resume"
+                                    },
+                                    "basics": {
+                                      "type": "object",
+                                      "properties": {
+                                        "name": {
+                                          "type": "string",
+                                          "maxLength": 200
+                                        },
+                                        "label": {
+                                          "type": "string",
+                                          "maxLength": 200,
+                                          "description": "e.g. Web Developer"
+                                        },
+                                        "image": {
+                                          "type": "string",
+                                          "format": "uri",
+                                          "maxLength": 300000,
+                                          "pattern": "^(https?://|data:image/(png|jpeg);base64,)",
+                                          "description": "Photo: an http(s) URL of a JPEG or PNG image, or the image itself as a base64 data URL"
+                                        },
+                                        "email": {
+                                          "type": "string",
+                                          "format": "email",
+                                          "maxLength": 254
+                                        },
+                                        "phone": {
+                                          "type": "string",
+                                          "maxLength": 50
+                                        },
+                                        "url": {
+                                          "type": "string",
+                                          "format": "uri",
+                                          "maxLength": 2048,
+                                          "description": "Personal website or blog"
+                                        },
+                                        "summary": {
+                                          "type": "string",
+                                          "maxLength": 5000
+                                        },
+                                        "location": {
+                                          "type": "object",
+                                          "properties": {
+                                            "address": {
+                                              "type": "string",
+                                              "maxLength": 500,
+                                              "description": "Street address, may span several lines"
+                                            },
+                                            "postalCode": {
+                                              "type": "string",
+                                              "maxLength": 20
+                                            },
+                                            "city": {
+                                              "type": "string",
+                                              "maxLength": 200
+                                            },
+                                            "countryCode": {
+                                              "type": "string",
+                                              "description": "ISO 3166-1 alpha-2 code, e.g. US, ES",
+                                              "example": "US"
+                                            },
+                                            "region": {
+                                              "type": "string",
+                                              "maxLength": 200,
+                                              "description": "State, province or region"
+                                            }
+                                          }
+                                        },
+                                        "profiles": {
+                                          "maxItems": 20,
+                                          "type": "array",
+                                          "items": {
+                                            "type": "object",
+                                            "properties": {
+                                              "network": {
+                                                "type": "string",
+                                                "maxLength": 200,
+                                                "description": "e.g. Twitter, GitHub"
+                                              },
+                                              "username": {
+                                                "type": "string",
+                                                "maxLength": 200
+                                              },
+                                              "url": {
+                                                "type": "string",
+                                                "format": "uri",
+                                                "maxLength": 2048
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "work": {
+                                      "maxItems": 50,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "id": {
+                                            "type": "string",
+                                            "maxLength": 40,
+                                            "pattern": "^[A-Za-z0-9_-]+$",
+                                            "description": "cvkeeper extension: id of this entry, unique in the document; projects refer to it by workId"
+                                          },
+                                          "name": {
+                                            "type": "string",
+                                            "maxLength": 200,
+                                            "description": "Company name"
+                                          },
+                                          "location": {
+                                            "type": "string",
+                                            "maxLength": 200
+                                          },
+                                          "description": {
+                                            "type": "string",
+                                            "maxLength": 5000
+                                          },
+                                          "position": {
+                                            "type": "string",
+                                            "maxLength": 200
+                                          },
+                                          "url": {
+                                            "type": "string",
+                                            "format": "uri",
+                                            "maxLength": 2048
+                                          },
+                                          "startDate": {
+                                            "type": "string",
+                                            "pattern": "^([1-2][0-9]{3}-[0-1][0-9]-[0-3][0-9]|[1-2][0-9]{3}-[0-1][0-9]|[1-2][0-9]{3})$",
+                                            "example": "2024-05"
+                                          },
+                                          "endDate": {
+                                            "type": "string",
+                                            "pattern": "^([1-2][0-9]{3}-[0-1][0-9]-[0-3][0-9]|[1-2][0-9]{3}-[0-1][0-9]|[1-2][0-9]{3})$",
+                                            "example": "2024-05"
+                                          },
+                                          "summary": {
+                                            "type": "string",
+                                            "maxLength": 5000
+                                          },
+                                          "highlights": {
+                                            "maxItems": 30,
+                                            "type": "array",
+                                            "items": {
+                                              "type": "string",
+                                              "maxLength": 1000
+                                            }
+                                          },
+                                          "keywords": {
+                                            "maxItems": 50,
+                                            "description": "cvkeeper extension: technologies used at this place of work, e.g. React, TypeScript",
+                                            "type": "array",
+                                            "items": {
+                                              "type": "string",
+                                              "maxLength": 100
+                                            }
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "volunteer": {
+                                      "maxItems": 50,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "organization": {
+                                            "type": "string",
+                                            "maxLength": 200
+                                          },
+                                          "position": {
+                                            "type": "string",
+                                            "maxLength": 200
+                                          },
+                                          "url": {
+                                            "type": "string",
+                                            "format": "uri",
+                                            "maxLength": 2048
+                                          },
+                                          "startDate": {
+                                            "type": "string",
+                                            "pattern": "^([1-2][0-9]{3}-[0-1][0-9]-[0-3][0-9]|[1-2][0-9]{3}-[0-1][0-9]|[1-2][0-9]{3})$",
+                                            "example": "2024-05"
+                                          },
+                                          "endDate": {
+                                            "type": "string",
+                                            "pattern": "^([1-2][0-9]{3}-[0-1][0-9]-[0-3][0-9]|[1-2][0-9]{3}-[0-1][0-9]|[1-2][0-9]{3})$",
+                                            "example": "2024-05"
+                                          },
+                                          "summary": {
+                                            "type": "string",
+                                            "maxLength": 5000
+                                          },
+                                          "highlights": {
+                                            "maxItems": 30,
+                                            "type": "array",
+                                            "items": {
+                                              "type": "string",
+                                              "maxLength": 1000
+                                            }
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "education": {
+                                      "maxItems": 50,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "institution": {
+                                            "type": "string",
+                                            "maxLength": 200
+                                          },
+                                          "url": {
+                                            "type": "string",
+                                            "format": "uri",
+                                            "maxLength": 2048
+                                          },
+                                          "area": {
+                                            "type": "string",
+                                            "maxLength": 200,
+                                            "description": "e.g. Arts, Computer Science"
+                                          },
+                                          "studyType": {
+                                            "type": "string",
+                                            "maxLength": 200,
+                                            "description": "e.g. Bachelor"
+                                          },
+                                          "startDate": {
+                                            "type": "string",
+                                            "pattern": "^([1-2][0-9]{3}-[0-1][0-9]-[0-3][0-9]|[1-2][0-9]{3}-[0-1][0-9]|[1-2][0-9]{3})$",
+                                            "example": "2024-05"
+                                          },
+                                          "endDate": {
+                                            "type": "string",
+                                            "pattern": "^([1-2][0-9]{3}-[0-1][0-9]-[0-3][0-9]|[1-2][0-9]{3}-[0-1][0-9]|[1-2][0-9]{3})$",
+                                            "example": "2024-05"
+                                          },
+                                          "score": {
+                                            "type": "string",
+                                            "maxLength": 200,
+                                            "description": "Grade point average, e.g. 3.67/4.0"
+                                          },
+                                          "courses": {
+                                            "maxItems": 50,
+                                            "type": "array",
+                                            "items": {
+                                              "type": "string",
+                                              "maxLength": 100
+                                            }
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "awards": {
+                                      "maxItems": 50,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "title": {
+                                            "type": "string",
+                                            "maxLength": 200
+                                          },
+                                          "date": {
+                                            "type": "string",
+                                            "pattern": "^([1-2][0-9]{3}-[0-1][0-9]-[0-3][0-9]|[1-2][0-9]{3}-[0-1][0-9]|[1-2][0-9]{3})$",
+                                            "example": "2024-05"
+                                          },
+                                          "awarder": {
+                                            "type": "string",
+                                            "maxLength": 200
+                                          },
+                                          "summary": {
+                                            "type": "string",
+                                            "maxLength": 5000
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "certificates": {
+                                      "maxItems": 50,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "name": {
+                                            "type": "string",
+                                            "maxLength": 200
+                                          },
+                                          "date": {
+                                            "type": "string",
+                                            "pattern": "^([1-2][0-9]{3}-[0-1][0-9]-[0-3][0-9]|[1-2][0-9]{3}-[0-1][0-9]|[1-2][0-9]{3})$",
+                                            "example": "2024-05"
+                                          },
+                                          "url": {
+                                            "type": "string",
+                                            "format": "uri",
+                                            "maxLength": 2048
+                                          },
+                                          "issuer": {
+                                            "type": "string",
+                                            "maxLength": 200
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "publications": {
+                                      "maxItems": 50,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "name": {
+                                            "type": "string",
+                                            "maxLength": 200
+                                          },
+                                          "publisher": {
+                                            "type": "string",
+                                            "maxLength": 200
+                                          },
+                                          "releaseDate": {
+                                            "type": "string",
+                                            "pattern": "^([1-2][0-9]{3}-[0-1][0-9]-[0-3][0-9]|[1-2][0-9]{3}-[0-1][0-9]|[1-2][0-9]{3})$",
+                                            "example": "2024-05"
+                                          },
+                                          "url": {
+                                            "type": "string",
+                                            "format": "uri",
+                                            "maxLength": 2048
+                                          },
+                                          "summary": {
+                                            "type": "string",
+                                            "maxLength": 5000
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "skills": {
+                                      "maxItems": 50,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "name": {
+                                            "type": "string",
+                                            "maxLength": 200,
+                                            "description": "e.g. Web Development"
+                                          },
+                                          "level": {
+                                            "type": "string",
+                                            "maxLength": 200,
+                                            "description": "e.g. Master"
+                                          },
+                                          "keywords": {
+                                            "maxItems": 50,
+                                            "type": "array",
+                                            "items": {
+                                              "type": "string",
+                                              "maxLength": 100
+                                            }
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "languages": {
+                                      "maxItems": 50,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "language": {
+                                            "type": "string",
+                                            "maxLength": 200,
+                                            "description": "e.g. English, Spanish"
+                                          },
+                                          "fluency": {
+                                            "type": "string",
+                                            "maxLength": 200,
+                                            "description": "e.g. Fluent, Beginner"
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "interests": {
+                                      "maxItems": 50,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "name": {
+                                            "type": "string",
+                                            "maxLength": 200
+                                          },
+                                          "keywords": {
+                                            "maxItems": 50,
+                                            "type": "array",
+                                            "items": {
+                                              "type": "string",
+                                              "maxLength": 100
+                                            }
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "references": {
+                                      "maxItems": 50,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "name": {
+                                            "type": "string",
+                                            "maxLength": 200
+                                          },
+                                          "reference": {
+                                            "type": "string",
+                                            "maxLength": 5000
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "projects": {
+                                      "maxItems": 50,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "name": {
+                                            "type": "string",
+                                            "maxLength": 200
+                                          },
+                                          "description": {
+                                            "type": "string",
+                                            "maxLength": 5000
+                                          },
+                                          "highlights": {
+                                            "maxItems": 30,
+                                            "type": "array",
+                                            "items": {
+                                              "type": "string",
+                                              "maxLength": 1000
+                                            }
+                                          },
+                                          "keywords": {
+                                            "maxItems": 50,
+                                            "type": "array",
+                                            "items": {
+                                              "type": "string",
+                                              "maxLength": 100
+                                            }
+                                          },
+                                          "startDate": {
+                                            "type": "string",
+                                            "pattern": "^([1-2][0-9]{3}-[0-1][0-9]-[0-3][0-9]|[1-2][0-9]{3}-[0-1][0-9]|[1-2][0-9]{3})$",
+                                            "example": "2024-05"
+                                          },
+                                          "endDate": {
+                                            "type": "string",
+                                            "pattern": "^([1-2][0-9]{3}-[0-1][0-9]-[0-3][0-9]|[1-2][0-9]{3}-[0-1][0-9]|[1-2][0-9]{3})$",
+                                            "example": "2024-05"
+                                          },
+                                          "url": {
+                                            "type": "string",
+                                            "format": "uri",
+                                            "maxLength": 2048
+                                          },
+                                          "roles": {
+                                            "maxItems": 50,
+                                            "type": "array",
+                                            "items": {
+                                              "type": "string",
+                                              "maxLength": 100
+                                            }
+                                          },
+                                          "entity": {
+                                            "type": "string",
+                                            "maxLength": 200,
+                                            "description": "Relevant company or entity affiliation"
+                                          },
+                                          "type": {
+                                            "type": "string",
+                                            "maxLength": 200,
+                                            "description": "e.g. volunteering, presentation, talk, application"
+                                          },
+                                          "workId": {
+                                            "type": "string",
+                                            "maxLength": 40,
+                                            "pattern": "^[A-Za-z0-9_-]+$",
+                                            "description": "cvkeeper extension: id of the work entry this project was done at"
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "meta": {
+                                      "type": "object",
+                                      "properties": {
+                                        "canonical": {
+                                          "type": "string",
+                                          "format": "uri",
+                                          "maxLength": 2048,
+                                          "description": "URL (as per RFC 3986) to latest version of this document"
+                                        },
+                                        "version": {
+                                          "type": "string",
+                                          "maxLength": 50,
+                                          "description": "A version field which follows semver, e.g. v1.0.0"
+                                        },
+                                        "lastModified": {
+                                          "type": "string",
+                                          "description": "Last modification time, ISO 8601",
+                                          "example": "2024-05-12T10:00:00"
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            "base": {
+                              "nullable": true,
+                              "description": "The document of the record the employee started from; null after the decision",
+                              "type": "object",
+                              "allOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "$schema": {
+                                      "type": "string",
+                                      "format": "uri",
+                                      "maxLength": 2048,
+                                      "description": "Link to the version of the schema that can validate the resume"
+                                    },
+                                    "basics": {
+                                      "type": "object",
+                                      "properties": {
+                                        "name": {
+                                          "type": "string",
+                                          "maxLength": 200
+                                        },
+                                        "label": {
+                                          "type": "string",
+                                          "maxLength": 200,
+                                          "description": "e.g. Web Developer"
+                                        },
+                                        "image": {
+                                          "type": "string",
+                                          "format": "uri",
+                                          "maxLength": 300000,
+                                          "pattern": "^(https?://|data:image/(png|jpeg);base64,)",
+                                          "description": "Photo: an http(s) URL of a JPEG or PNG image, or the image itself as a base64 data URL"
+                                        },
+                                        "email": {
+                                          "type": "string",
+                                          "format": "email",
+                                          "maxLength": 254
+                                        },
+                                        "phone": {
+                                          "type": "string",
+                                          "maxLength": 50
+                                        },
+                                        "url": {
+                                          "type": "string",
+                                          "format": "uri",
+                                          "maxLength": 2048,
+                                          "description": "Personal website or blog"
+                                        },
+                                        "summary": {
+                                          "type": "string",
+                                          "maxLength": 5000
+                                        },
+                                        "location": {
+                                          "type": "object",
+                                          "properties": {
+                                            "address": {
+                                              "type": "string",
+                                              "maxLength": 500,
+                                              "description": "Street address, may span several lines"
+                                            },
+                                            "postalCode": {
+                                              "type": "string",
+                                              "maxLength": 20
+                                            },
+                                            "city": {
+                                              "type": "string",
+                                              "maxLength": 200
+                                            },
+                                            "countryCode": {
+                                              "type": "string",
+                                              "description": "ISO 3166-1 alpha-2 code, e.g. US, ES",
+                                              "example": "US"
+                                            },
+                                            "region": {
+                                              "type": "string",
+                                              "maxLength": 200,
+                                              "description": "State, province or region"
+                                            }
+                                          }
+                                        },
+                                        "profiles": {
+                                          "maxItems": 20,
+                                          "type": "array",
+                                          "items": {
+                                            "type": "object",
+                                            "properties": {
+                                              "network": {
+                                                "type": "string",
+                                                "maxLength": 200,
+                                                "description": "e.g. Twitter, GitHub"
+                                              },
+                                              "username": {
+                                                "type": "string",
+                                                "maxLength": 200
+                                              },
+                                              "url": {
+                                                "type": "string",
+                                                "format": "uri",
+                                                "maxLength": 2048
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "work": {
+                                      "maxItems": 50,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "id": {
+                                            "type": "string",
+                                            "maxLength": 40,
+                                            "pattern": "^[A-Za-z0-9_-]+$",
+                                            "description": "cvkeeper extension: id of this entry, unique in the document; projects refer to it by workId"
+                                          },
+                                          "name": {
+                                            "type": "string",
+                                            "maxLength": 200,
+                                            "description": "Company name"
+                                          },
+                                          "location": {
+                                            "type": "string",
+                                            "maxLength": 200
+                                          },
+                                          "description": {
+                                            "type": "string",
+                                            "maxLength": 5000
+                                          },
+                                          "position": {
+                                            "type": "string",
+                                            "maxLength": 200
+                                          },
+                                          "url": {
+                                            "type": "string",
+                                            "format": "uri",
+                                            "maxLength": 2048
+                                          },
+                                          "startDate": {
+                                            "type": "string",
+                                            "pattern": "^([1-2][0-9]{3}-[0-1][0-9]-[0-3][0-9]|[1-2][0-9]{3}-[0-1][0-9]|[1-2][0-9]{3})$",
+                                            "example": "2024-05"
+                                          },
+                                          "endDate": {
+                                            "type": "string",
+                                            "pattern": "^([1-2][0-9]{3}-[0-1][0-9]-[0-3][0-9]|[1-2][0-9]{3}-[0-1][0-9]|[1-2][0-9]{3})$",
+                                            "example": "2024-05"
+                                          },
+                                          "summary": {
+                                            "type": "string",
+                                            "maxLength": 5000
+                                          },
+                                          "highlights": {
+                                            "maxItems": 30,
+                                            "type": "array",
+                                            "items": {
+                                              "type": "string",
+                                              "maxLength": 1000
+                                            }
+                                          },
+                                          "keywords": {
+                                            "maxItems": 50,
+                                            "description": "cvkeeper extension: technologies used at this place of work, e.g. React, TypeScript",
+                                            "type": "array",
+                                            "items": {
+                                              "type": "string",
+                                              "maxLength": 100
+                                            }
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "volunteer": {
+                                      "maxItems": 50,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "organization": {
+                                            "type": "string",
+                                            "maxLength": 200
+                                          },
+                                          "position": {
+                                            "type": "string",
+                                            "maxLength": 200
+                                          },
+                                          "url": {
+                                            "type": "string",
+                                            "format": "uri",
+                                            "maxLength": 2048
+                                          },
+                                          "startDate": {
+                                            "type": "string",
+                                            "pattern": "^([1-2][0-9]{3}-[0-1][0-9]-[0-3][0-9]|[1-2][0-9]{3}-[0-1][0-9]|[1-2][0-9]{3})$",
+                                            "example": "2024-05"
+                                          },
+                                          "endDate": {
+                                            "type": "string",
+                                            "pattern": "^([1-2][0-9]{3}-[0-1][0-9]-[0-3][0-9]|[1-2][0-9]{3}-[0-1][0-9]|[1-2][0-9]{3})$",
+                                            "example": "2024-05"
+                                          },
+                                          "summary": {
+                                            "type": "string",
+                                            "maxLength": 5000
+                                          },
+                                          "highlights": {
+                                            "maxItems": 30,
+                                            "type": "array",
+                                            "items": {
+                                              "type": "string",
+                                              "maxLength": 1000
+                                            }
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "education": {
+                                      "maxItems": 50,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "institution": {
+                                            "type": "string",
+                                            "maxLength": 200
+                                          },
+                                          "url": {
+                                            "type": "string",
+                                            "format": "uri",
+                                            "maxLength": 2048
+                                          },
+                                          "area": {
+                                            "type": "string",
+                                            "maxLength": 200,
+                                            "description": "e.g. Arts, Computer Science"
+                                          },
+                                          "studyType": {
+                                            "type": "string",
+                                            "maxLength": 200,
+                                            "description": "e.g. Bachelor"
+                                          },
+                                          "startDate": {
+                                            "type": "string",
+                                            "pattern": "^([1-2][0-9]{3}-[0-1][0-9]-[0-3][0-9]|[1-2][0-9]{3}-[0-1][0-9]|[1-2][0-9]{3})$",
+                                            "example": "2024-05"
+                                          },
+                                          "endDate": {
+                                            "type": "string",
+                                            "pattern": "^([1-2][0-9]{3}-[0-1][0-9]-[0-3][0-9]|[1-2][0-9]{3}-[0-1][0-9]|[1-2][0-9]{3})$",
+                                            "example": "2024-05"
+                                          },
+                                          "score": {
+                                            "type": "string",
+                                            "maxLength": 200,
+                                            "description": "Grade point average, e.g. 3.67/4.0"
+                                          },
+                                          "courses": {
+                                            "maxItems": 50,
+                                            "type": "array",
+                                            "items": {
+                                              "type": "string",
+                                              "maxLength": 100
+                                            }
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "awards": {
+                                      "maxItems": 50,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "title": {
+                                            "type": "string",
+                                            "maxLength": 200
+                                          },
+                                          "date": {
+                                            "type": "string",
+                                            "pattern": "^([1-2][0-9]{3}-[0-1][0-9]-[0-3][0-9]|[1-2][0-9]{3}-[0-1][0-9]|[1-2][0-9]{3})$",
+                                            "example": "2024-05"
+                                          },
+                                          "awarder": {
+                                            "type": "string",
+                                            "maxLength": 200
+                                          },
+                                          "summary": {
+                                            "type": "string",
+                                            "maxLength": 5000
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "certificates": {
+                                      "maxItems": 50,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "name": {
+                                            "type": "string",
+                                            "maxLength": 200
+                                          },
+                                          "date": {
+                                            "type": "string",
+                                            "pattern": "^([1-2][0-9]{3}-[0-1][0-9]-[0-3][0-9]|[1-2][0-9]{3}-[0-1][0-9]|[1-2][0-9]{3})$",
+                                            "example": "2024-05"
+                                          },
+                                          "url": {
+                                            "type": "string",
+                                            "format": "uri",
+                                            "maxLength": 2048
+                                          },
+                                          "issuer": {
+                                            "type": "string",
+                                            "maxLength": 200
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "publications": {
+                                      "maxItems": 50,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "name": {
+                                            "type": "string",
+                                            "maxLength": 200
+                                          },
+                                          "publisher": {
+                                            "type": "string",
+                                            "maxLength": 200
+                                          },
+                                          "releaseDate": {
+                                            "type": "string",
+                                            "pattern": "^([1-2][0-9]{3}-[0-1][0-9]-[0-3][0-9]|[1-2][0-9]{3}-[0-1][0-9]|[1-2][0-9]{3})$",
+                                            "example": "2024-05"
+                                          },
+                                          "url": {
+                                            "type": "string",
+                                            "format": "uri",
+                                            "maxLength": 2048
+                                          },
+                                          "summary": {
+                                            "type": "string",
+                                            "maxLength": 5000
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "skills": {
+                                      "maxItems": 50,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "name": {
+                                            "type": "string",
+                                            "maxLength": 200,
+                                            "description": "e.g. Web Development"
+                                          },
+                                          "level": {
+                                            "type": "string",
+                                            "maxLength": 200,
+                                            "description": "e.g. Master"
+                                          },
+                                          "keywords": {
+                                            "maxItems": 50,
+                                            "type": "array",
+                                            "items": {
+                                              "type": "string",
+                                              "maxLength": 100
+                                            }
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "languages": {
+                                      "maxItems": 50,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "language": {
+                                            "type": "string",
+                                            "maxLength": 200,
+                                            "description": "e.g. English, Spanish"
+                                          },
+                                          "fluency": {
+                                            "type": "string",
+                                            "maxLength": 200,
+                                            "description": "e.g. Fluent, Beginner"
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "interests": {
+                                      "maxItems": 50,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "name": {
+                                            "type": "string",
+                                            "maxLength": 200
+                                          },
+                                          "keywords": {
+                                            "maxItems": 50,
+                                            "type": "array",
+                                            "items": {
+                                              "type": "string",
+                                              "maxLength": 100
+                                            }
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "references": {
+                                      "maxItems": 50,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "name": {
+                                            "type": "string",
+                                            "maxLength": 200
+                                          },
+                                          "reference": {
+                                            "type": "string",
+                                            "maxLength": 5000
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "projects": {
+                                      "maxItems": 50,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "name": {
+                                            "type": "string",
+                                            "maxLength": 200
+                                          },
+                                          "description": {
+                                            "type": "string",
+                                            "maxLength": 5000
+                                          },
+                                          "highlights": {
+                                            "maxItems": 30,
+                                            "type": "array",
+                                            "items": {
+                                              "type": "string",
+                                              "maxLength": 1000
+                                            }
+                                          },
+                                          "keywords": {
+                                            "maxItems": 50,
+                                            "type": "array",
+                                            "items": {
+                                              "type": "string",
+                                              "maxLength": 100
+                                            }
+                                          },
+                                          "startDate": {
+                                            "type": "string",
+                                            "pattern": "^([1-2][0-9]{3}-[0-1][0-9]-[0-3][0-9]|[1-2][0-9]{3}-[0-1][0-9]|[1-2][0-9]{3})$",
+                                            "example": "2024-05"
+                                          },
+                                          "endDate": {
+                                            "type": "string",
+                                            "pattern": "^([1-2][0-9]{3}-[0-1][0-9]-[0-3][0-9]|[1-2][0-9]{3}-[0-1][0-9]|[1-2][0-9]{3})$",
+                                            "example": "2024-05"
+                                          },
+                                          "url": {
+                                            "type": "string",
+                                            "format": "uri",
+                                            "maxLength": 2048
+                                          },
+                                          "roles": {
+                                            "maxItems": 50,
+                                            "type": "array",
+                                            "items": {
+                                              "type": "string",
+                                              "maxLength": 100
+                                            }
+                                          },
+                                          "entity": {
+                                            "type": "string",
+                                            "maxLength": 200,
+                                            "description": "Relevant company or entity affiliation"
+                                          },
+                                          "type": {
+                                            "type": "string",
+                                            "maxLength": 200,
+                                            "description": "e.g. volunteering, presentation, talk, application"
+                                          },
+                                          "workId": {
+                                            "type": "string",
+                                            "maxLength": 40,
+                                            "pattern": "^[A-Za-z0-9_-]+$",
+                                            "description": "cvkeeper extension: id of the work entry this project was done at"
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "meta": {
+                                      "type": "object",
+                                      "properties": {
+                                        "canonical": {
+                                          "type": "string",
+                                          "format": "uri",
+                                          "maxLength": 2048,
+                                          "description": "URL (as per RFC 3986) to latest version of this document"
+                                        },
+                                        "version": {
+                                          "type": "string",
+                                          "maxLength": 50,
+                                          "description": "A version field which follows semver, e.g. v1.0.0"
+                                        },
+                                        "lastModified": {
+                                          "type": "string",
+                                          "description": "Last modification time, ISO 8601",
+                                          "example": "2024-05-12T10:00:00"
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            "baseUpdatedAt": {
+                              "type": "string",
+                              "format": "date-time",
+                              "description": "`updatedAt` of that record: another one now means that the company has changed it since"
+                            },
+                            "updatedAt": {
+                              "type": "string",
+                              "format": "date-time"
+                            },
+                            "decidedAt": {
+                              "type": "string",
+                              "format": "date-time",
+                              "nullable": true
+                            }
+                          },
+                          "required": [
+                            "status",
+                            "content",
+                            "base",
+                            "baseUpdatedAt",
+                            "updatedAt",
+                            "decidedAt"
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "revision"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Profile data not found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "What the employee proposes to change in a record",
+        "tags": [
+          "revisions"
+        ]
+      },
+      "put": {
+        "description": "The record stays as it is until a manager accepts them.",
+        "operationId": "RevisionsController_propose",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "content": {
+                    "description": "The whole JSON Resume document as the employee wants it. Replaces their revision that waits for a decision",
+                    "allOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "$schema": {
+                            "type": "string",
+                            "format": "uri",
+                            "maxLength": 2048,
+                            "description": "Link to the version of the schema that can validate the resume"
+                          },
+                          "basics": {
+                            "type": "object",
+                            "properties": {
+                              "name": {
+                                "type": "string",
+                                "maxLength": 200
+                              },
+                              "label": {
+                                "type": "string",
+                                "maxLength": 200,
+                                "description": "e.g. Web Developer"
+                              },
+                              "image": {
+                                "type": "string",
+                                "format": "uri",
+                                "maxLength": 300000,
+                                "pattern": "^(https?://|data:image/(png|jpeg);base64,)",
+                                "description": "Photo: an http(s) URL of a JPEG or PNG image, or the image itself as a base64 data URL"
+                              },
+                              "email": {
+                                "type": "string",
+                                "format": "email",
+                                "maxLength": 254
+                              },
+                              "phone": {
+                                "type": "string",
+                                "maxLength": 50
+                              },
+                              "url": {
+                                "type": "string",
+                                "format": "uri",
+                                "maxLength": 2048,
+                                "description": "Personal website or blog"
+                              },
+                              "summary": {
+                                "type": "string",
+                                "maxLength": 5000
+                              },
+                              "location": {
+                                "type": "object",
+                                "properties": {
+                                  "address": {
+                                    "type": "string",
+                                    "maxLength": 500,
+                                    "description": "Street address, may span several lines"
+                                  },
+                                  "postalCode": {
+                                    "type": "string",
+                                    "maxLength": 20
+                                  },
+                                  "city": {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  },
+                                  "countryCode": {
+                                    "type": "string",
+                                    "description": "ISO 3166-1 alpha-2 code, e.g. US, ES",
+                                    "example": "US"
+                                  },
+                                  "region": {
+                                    "type": "string",
+                                    "maxLength": 200,
+                                    "description": "State, province or region"
+                                  }
+                                }
+                              },
+                              "profiles": {
+                                "maxItems": 20,
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "network": {
+                                      "type": "string",
+                                      "maxLength": 200,
+                                      "description": "e.g. Twitter, GitHub"
+                                    },
+                                    "username": {
+                                      "type": "string",
+                                      "maxLength": 200
+                                    },
+                                    "url": {
+                                      "type": "string",
+                                      "format": "uri",
+                                      "maxLength": 2048
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "work": {
+                            "maxItems": 50,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "maxLength": 40,
+                                  "pattern": "^[A-Za-z0-9_-]+$",
+                                  "description": "cvkeeper extension: id of this entry, unique in the document; projects refer to it by workId"
+                                },
+                                "name": {
+                                  "type": "string",
+                                  "maxLength": 200,
+                                  "description": "Company name"
+                                },
+                                "location": {
+                                  "type": "string",
+                                  "maxLength": 200
+                                },
+                                "description": {
+                                  "type": "string",
+                                  "maxLength": 5000
+                                },
+                                "position": {
+                                  "type": "string",
+                                  "maxLength": 200
+                                },
+                                "url": {
+                                  "type": "string",
+                                  "format": "uri",
+                                  "maxLength": 2048
+                                },
+                                "startDate": {
+                                  "type": "string",
+                                  "pattern": "^([1-2][0-9]{3}-[0-1][0-9]-[0-3][0-9]|[1-2][0-9]{3}-[0-1][0-9]|[1-2][0-9]{3})$",
+                                  "example": "2024-05"
+                                },
+                                "endDate": {
+                                  "type": "string",
+                                  "pattern": "^([1-2][0-9]{3}-[0-1][0-9]-[0-3][0-9]|[1-2][0-9]{3}-[0-1][0-9]|[1-2][0-9]{3})$",
+                                  "example": "2024-05"
+                                },
+                                "summary": {
+                                  "type": "string",
+                                  "maxLength": 5000
+                                },
+                                "highlights": {
+                                  "maxItems": 30,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "maxLength": 1000
+                                  }
+                                },
+                                "keywords": {
+                                  "maxItems": 50,
+                                  "description": "cvkeeper extension: technologies used at this place of work, e.g. React, TypeScript",
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "maxLength": 100
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "volunteer": {
+                            "maxItems": 50,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "organization": {
+                                  "type": "string",
+                                  "maxLength": 200
+                                },
+                                "position": {
+                                  "type": "string",
+                                  "maxLength": 200
+                                },
+                                "url": {
+                                  "type": "string",
+                                  "format": "uri",
+                                  "maxLength": 2048
+                                },
+                                "startDate": {
+                                  "type": "string",
+                                  "pattern": "^([1-2][0-9]{3}-[0-1][0-9]-[0-3][0-9]|[1-2][0-9]{3}-[0-1][0-9]|[1-2][0-9]{3})$",
+                                  "example": "2024-05"
+                                },
+                                "endDate": {
+                                  "type": "string",
+                                  "pattern": "^([1-2][0-9]{3}-[0-1][0-9]-[0-3][0-9]|[1-2][0-9]{3}-[0-1][0-9]|[1-2][0-9]{3})$",
+                                  "example": "2024-05"
+                                },
+                                "summary": {
+                                  "type": "string",
+                                  "maxLength": 5000
+                                },
+                                "highlights": {
+                                  "maxItems": 30,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "maxLength": 1000
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "education": {
+                            "maxItems": 50,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "institution": {
+                                  "type": "string",
+                                  "maxLength": 200
+                                },
+                                "url": {
+                                  "type": "string",
+                                  "format": "uri",
+                                  "maxLength": 2048
+                                },
+                                "area": {
+                                  "type": "string",
+                                  "maxLength": 200,
+                                  "description": "e.g. Arts, Computer Science"
+                                },
+                                "studyType": {
+                                  "type": "string",
+                                  "maxLength": 200,
+                                  "description": "e.g. Bachelor"
+                                },
+                                "startDate": {
+                                  "type": "string",
+                                  "pattern": "^([1-2][0-9]{3}-[0-1][0-9]-[0-3][0-9]|[1-2][0-9]{3}-[0-1][0-9]|[1-2][0-9]{3})$",
+                                  "example": "2024-05"
+                                },
+                                "endDate": {
+                                  "type": "string",
+                                  "pattern": "^([1-2][0-9]{3}-[0-1][0-9]-[0-3][0-9]|[1-2][0-9]{3}-[0-1][0-9]|[1-2][0-9]{3})$",
+                                  "example": "2024-05"
+                                },
+                                "score": {
+                                  "type": "string",
+                                  "maxLength": 200,
+                                  "description": "Grade point average, e.g. 3.67/4.0"
+                                },
+                                "courses": {
+                                  "maxItems": 50,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "maxLength": 100
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "awards": {
+                            "maxItems": 50,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "title": {
+                                  "type": "string",
+                                  "maxLength": 200
+                                },
+                                "date": {
+                                  "type": "string",
+                                  "pattern": "^([1-2][0-9]{3}-[0-1][0-9]-[0-3][0-9]|[1-2][0-9]{3}-[0-1][0-9]|[1-2][0-9]{3})$",
+                                  "example": "2024-05"
+                                },
+                                "awarder": {
+                                  "type": "string",
+                                  "maxLength": 200
+                                },
+                                "summary": {
+                                  "type": "string",
+                                  "maxLength": 5000
+                                }
+                              }
+                            }
+                          },
+                          "certificates": {
+                            "maxItems": 50,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "name": {
+                                  "type": "string",
+                                  "maxLength": 200
+                                },
+                                "date": {
+                                  "type": "string",
+                                  "pattern": "^([1-2][0-9]{3}-[0-1][0-9]-[0-3][0-9]|[1-2][0-9]{3}-[0-1][0-9]|[1-2][0-9]{3})$",
+                                  "example": "2024-05"
+                                },
+                                "url": {
+                                  "type": "string",
+                                  "format": "uri",
+                                  "maxLength": 2048
+                                },
+                                "issuer": {
+                                  "type": "string",
+                                  "maxLength": 200
+                                }
+                              }
+                            }
+                          },
+                          "publications": {
+                            "maxItems": 50,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "name": {
+                                  "type": "string",
+                                  "maxLength": 200
+                                },
+                                "publisher": {
+                                  "type": "string",
+                                  "maxLength": 200
+                                },
+                                "releaseDate": {
+                                  "type": "string",
+                                  "pattern": "^([1-2][0-9]{3}-[0-1][0-9]-[0-3][0-9]|[1-2][0-9]{3}-[0-1][0-9]|[1-2][0-9]{3})$",
+                                  "example": "2024-05"
+                                },
+                                "url": {
+                                  "type": "string",
+                                  "format": "uri",
+                                  "maxLength": 2048
+                                },
+                                "summary": {
+                                  "type": "string",
+                                  "maxLength": 5000
+                                }
+                              }
+                            }
+                          },
+                          "skills": {
+                            "maxItems": 50,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "name": {
+                                  "type": "string",
+                                  "maxLength": 200,
+                                  "description": "e.g. Web Development"
+                                },
+                                "level": {
+                                  "type": "string",
+                                  "maxLength": 200,
+                                  "description": "e.g. Master"
+                                },
+                                "keywords": {
+                                  "maxItems": 50,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "maxLength": 100
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "languages": {
+                            "maxItems": 50,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "language": {
+                                  "type": "string",
+                                  "maxLength": 200,
+                                  "description": "e.g. English, Spanish"
+                                },
+                                "fluency": {
+                                  "type": "string",
+                                  "maxLength": 200,
+                                  "description": "e.g. Fluent, Beginner"
+                                }
+                              }
+                            }
+                          },
+                          "interests": {
+                            "maxItems": 50,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "name": {
+                                  "type": "string",
+                                  "maxLength": 200
+                                },
+                                "keywords": {
+                                  "maxItems": 50,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "maxLength": 100
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "references": {
+                            "maxItems": 50,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "name": {
+                                  "type": "string",
+                                  "maxLength": 200
+                                },
+                                "reference": {
+                                  "type": "string",
+                                  "maxLength": 5000
+                                }
+                              }
+                            }
+                          },
+                          "projects": {
+                            "maxItems": 50,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "name": {
+                                  "type": "string",
+                                  "maxLength": 200
+                                },
+                                "description": {
+                                  "type": "string",
+                                  "maxLength": 5000
+                                },
+                                "highlights": {
+                                  "maxItems": 30,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "maxLength": 1000
+                                  }
+                                },
+                                "keywords": {
+                                  "maxItems": 50,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "maxLength": 100
+                                  }
+                                },
+                                "startDate": {
+                                  "type": "string",
+                                  "pattern": "^([1-2][0-9]{3}-[0-1][0-9]-[0-3][0-9]|[1-2][0-9]{3}-[0-1][0-9]|[1-2][0-9]{3})$",
+                                  "example": "2024-05"
+                                },
+                                "endDate": {
+                                  "type": "string",
+                                  "pattern": "^([1-2][0-9]{3}-[0-1][0-9]-[0-3][0-9]|[1-2][0-9]{3}-[0-1][0-9]|[1-2][0-9]{3})$",
+                                  "example": "2024-05"
+                                },
+                                "url": {
+                                  "type": "string",
+                                  "format": "uri",
+                                  "maxLength": 2048
+                                },
+                                "roles": {
+                                  "maxItems": 50,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "maxLength": 100
+                                  }
+                                },
+                                "entity": {
+                                  "type": "string",
+                                  "maxLength": 200,
+                                  "description": "Relevant company or entity affiliation"
+                                },
+                                "type": {
+                                  "type": "string",
+                                  "maxLength": 200,
+                                  "description": "e.g. volunteering, presentation, talk, application"
+                                },
+                                "workId": {
+                                  "type": "string",
+                                  "maxLength": 40,
+                                  "pattern": "^[A-Za-z0-9_-]+$",
+                                  "description": "cvkeeper extension: id of the work entry this project was done at"
+                                }
+                              }
+                            }
+                          },
+                          "meta": {
+                            "type": "object",
+                            "properties": {
+                              "canonical": {
+                                "type": "string",
+                                "format": "uri",
+                                "maxLength": 2048,
+                                "description": "URL (as per RFC 3986) to latest version of this document"
+                              },
+                              "version": {
+                                "type": "string",
+                                "maxLength": 50,
+                                "description": "A version field which follows semver, e.g. v1.0.0"
+                              },
+                              "lastModified": {
+                                "type": "string",
+                                "description": "Last modification time, ISO 8601",
+                                "example": "2024-05-12T10:00:00"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "updatedAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "`updatedAt` of what the edit started from: of the revision that waits for a decision, or of the record when none does. Changed since then: 409"
+                  }
+                },
+                "required": [
+                  "content",
+                  "updatedAt"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "revision": {
+                      "nullable": true,
+                      "description": "Null when there is none for this user",
+                      "type": "object",
+                      "allOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "status": {
+                              "allOf": [
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "PENDING",
+                                    "ACCEPTED",
+                                    "REJECTED"
+                                  ]
+                                }
+                              ]
+                            },
+                            "content": {
+                              "nullable": true,
+                              "description": "The document of the employee; null once accepted",
+                              "type": "object",
+                              "allOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "$schema": {
+                                      "type": "string",
+                                      "format": "uri",
+                                      "maxLength": 2048,
+                                      "description": "Link to the version of the schema that can validate the resume"
+                                    },
+                                    "basics": {
+                                      "type": "object",
+                                      "properties": {
+                                        "name": {
+                                          "type": "string",
+                                          "maxLength": 200
+                                        },
+                                        "label": {
+                                          "type": "string",
+                                          "maxLength": 200,
+                                          "description": "e.g. Web Developer"
+                                        },
+                                        "image": {
+                                          "type": "string",
+                                          "format": "uri",
+                                          "maxLength": 300000,
+                                          "pattern": "^(https?://|data:image/(png|jpeg);base64,)",
+                                          "description": "Photo: an http(s) URL of a JPEG or PNG image, or the image itself as a base64 data URL"
+                                        },
+                                        "email": {
+                                          "type": "string",
+                                          "format": "email",
+                                          "maxLength": 254
+                                        },
+                                        "phone": {
+                                          "type": "string",
+                                          "maxLength": 50
+                                        },
+                                        "url": {
+                                          "type": "string",
+                                          "format": "uri",
+                                          "maxLength": 2048,
+                                          "description": "Personal website or blog"
+                                        },
+                                        "summary": {
+                                          "type": "string",
+                                          "maxLength": 5000
+                                        },
+                                        "location": {
+                                          "type": "object",
+                                          "properties": {
+                                            "address": {
+                                              "type": "string",
+                                              "maxLength": 500,
+                                              "description": "Street address, may span several lines"
+                                            },
+                                            "postalCode": {
+                                              "type": "string",
+                                              "maxLength": 20
+                                            },
+                                            "city": {
+                                              "type": "string",
+                                              "maxLength": 200
+                                            },
+                                            "countryCode": {
+                                              "type": "string",
+                                              "description": "ISO 3166-1 alpha-2 code, e.g. US, ES",
+                                              "example": "US"
+                                            },
+                                            "region": {
+                                              "type": "string",
+                                              "maxLength": 200,
+                                              "description": "State, province or region"
+                                            }
+                                          }
+                                        },
+                                        "profiles": {
+                                          "maxItems": 20,
+                                          "type": "array",
+                                          "items": {
+                                            "type": "object",
+                                            "properties": {
+                                              "network": {
+                                                "type": "string",
+                                                "maxLength": 200,
+                                                "description": "e.g. Twitter, GitHub"
+                                              },
+                                              "username": {
+                                                "type": "string",
+                                                "maxLength": 200
+                                              },
+                                              "url": {
+                                                "type": "string",
+                                                "format": "uri",
+                                                "maxLength": 2048
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "work": {
+                                      "maxItems": 50,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "id": {
+                                            "type": "string",
+                                            "maxLength": 40,
+                                            "pattern": "^[A-Za-z0-9_-]+$",
+                                            "description": "cvkeeper extension: id of this entry, unique in the document; projects refer to it by workId"
+                                          },
+                                          "name": {
+                                            "type": "string",
+                                            "maxLength": 200,
+                                            "description": "Company name"
+                                          },
+                                          "location": {
+                                            "type": "string",
+                                            "maxLength": 200
+                                          },
+                                          "description": {
+                                            "type": "string",
+                                            "maxLength": 5000
+                                          },
+                                          "position": {
+                                            "type": "string",
+                                            "maxLength": 200
+                                          },
+                                          "url": {
+                                            "type": "string",
+                                            "format": "uri",
+                                            "maxLength": 2048
+                                          },
+                                          "startDate": {
+                                            "type": "string",
+                                            "pattern": "^([1-2][0-9]{3}-[0-1][0-9]-[0-3][0-9]|[1-2][0-9]{3}-[0-1][0-9]|[1-2][0-9]{3})$",
+                                            "example": "2024-05"
+                                          },
+                                          "endDate": {
+                                            "type": "string",
+                                            "pattern": "^([1-2][0-9]{3}-[0-1][0-9]-[0-3][0-9]|[1-2][0-9]{3}-[0-1][0-9]|[1-2][0-9]{3})$",
+                                            "example": "2024-05"
+                                          },
+                                          "summary": {
+                                            "type": "string",
+                                            "maxLength": 5000
+                                          },
+                                          "highlights": {
+                                            "maxItems": 30,
+                                            "type": "array",
+                                            "items": {
+                                              "type": "string",
+                                              "maxLength": 1000
+                                            }
+                                          },
+                                          "keywords": {
+                                            "maxItems": 50,
+                                            "description": "cvkeeper extension: technologies used at this place of work, e.g. React, TypeScript",
+                                            "type": "array",
+                                            "items": {
+                                              "type": "string",
+                                              "maxLength": 100
+                                            }
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "volunteer": {
+                                      "maxItems": 50,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "organization": {
+                                            "type": "string",
+                                            "maxLength": 200
+                                          },
+                                          "position": {
+                                            "type": "string",
+                                            "maxLength": 200
+                                          },
+                                          "url": {
+                                            "type": "string",
+                                            "format": "uri",
+                                            "maxLength": 2048
+                                          },
+                                          "startDate": {
+                                            "type": "string",
+                                            "pattern": "^([1-2][0-9]{3}-[0-1][0-9]-[0-3][0-9]|[1-2][0-9]{3}-[0-1][0-9]|[1-2][0-9]{3})$",
+                                            "example": "2024-05"
+                                          },
+                                          "endDate": {
+                                            "type": "string",
+                                            "pattern": "^([1-2][0-9]{3}-[0-1][0-9]-[0-3][0-9]|[1-2][0-9]{3}-[0-1][0-9]|[1-2][0-9]{3})$",
+                                            "example": "2024-05"
+                                          },
+                                          "summary": {
+                                            "type": "string",
+                                            "maxLength": 5000
+                                          },
+                                          "highlights": {
+                                            "maxItems": 30,
+                                            "type": "array",
+                                            "items": {
+                                              "type": "string",
+                                              "maxLength": 1000
+                                            }
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "education": {
+                                      "maxItems": 50,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "institution": {
+                                            "type": "string",
+                                            "maxLength": 200
+                                          },
+                                          "url": {
+                                            "type": "string",
+                                            "format": "uri",
+                                            "maxLength": 2048
+                                          },
+                                          "area": {
+                                            "type": "string",
+                                            "maxLength": 200,
+                                            "description": "e.g. Arts, Computer Science"
+                                          },
+                                          "studyType": {
+                                            "type": "string",
+                                            "maxLength": 200,
+                                            "description": "e.g. Bachelor"
+                                          },
+                                          "startDate": {
+                                            "type": "string",
+                                            "pattern": "^([1-2][0-9]{3}-[0-1][0-9]-[0-3][0-9]|[1-2][0-9]{3}-[0-1][0-9]|[1-2][0-9]{3})$",
+                                            "example": "2024-05"
+                                          },
+                                          "endDate": {
+                                            "type": "string",
+                                            "pattern": "^([1-2][0-9]{3}-[0-1][0-9]-[0-3][0-9]|[1-2][0-9]{3}-[0-1][0-9]|[1-2][0-9]{3})$",
+                                            "example": "2024-05"
+                                          },
+                                          "score": {
+                                            "type": "string",
+                                            "maxLength": 200,
+                                            "description": "Grade point average, e.g. 3.67/4.0"
+                                          },
+                                          "courses": {
+                                            "maxItems": 50,
+                                            "type": "array",
+                                            "items": {
+                                              "type": "string",
+                                              "maxLength": 100
+                                            }
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "awards": {
+                                      "maxItems": 50,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "title": {
+                                            "type": "string",
+                                            "maxLength": 200
+                                          },
+                                          "date": {
+                                            "type": "string",
+                                            "pattern": "^([1-2][0-9]{3}-[0-1][0-9]-[0-3][0-9]|[1-2][0-9]{3}-[0-1][0-9]|[1-2][0-9]{3})$",
+                                            "example": "2024-05"
+                                          },
+                                          "awarder": {
+                                            "type": "string",
+                                            "maxLength": 200
+                                          },
+                                          "summary": {
+                                            "type": "string",
+                                            "maxLength": 5000
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "certificates": {
+                                      "maxItems": 50,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "name": {
+                                            "type": "string",
+                                            "maxLength": 200
+                                          },
+                                          "date": {
+                                            "type": "string",
+                                            "pattern": "^([1-2][0-9]{3}-[0-1][0-9]-[0-3][0-9]|[1-2][0-9]{3}-[0-1][0-9]|[1-2][0-9]{3})$",
+                                            "example": "2024-05"
+                                          },
+                                          "url": {
+                                            "type": "string",
+                                            "format": "uri",
+                                            "maxLength": 2048
+                                          },
+                                          "issuer": {
+                                            "type": "string",
+                                            "maxLength": 200
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "publications": {
+                                      "maxItems": 50,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "name": {
+                                            "type": "string",
+                                            "maxLength": 200
+                                          },
+                                          "publisher": {
+                                            "type": "string",
+                                            "maxLength": 200
+                                          },
+                                          "releaseDate": {
+                                            "type": "string",
+                                            "pattern": "^([1-2][0-9]{3}-[0-1][0-9]-[0-3][0-9]|[1-2][0-9]{3}-[0-1][0-9]|[1-2][0-9]{3})$",
+                                            "example": "2024-05"
+                                          },
+                                          "url": {
+                                            "type": "string",
+                                            "format": "uri",
+                                            "maxLength": 2048
+                                          },
+                                          "summary": {
+                                            "type": "string",
+                                            "maxLength": 5000
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "skills": {
+                                      "maxItems": 50,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "name": {
+                                            "type": "string",
+                                            "maxLength": 200,
+                                            "description": "e.g. Web Development"
+                                          },
+                                          "level": {
+                                            "type": "string",
+                                            "maxLength": 200,
+                                            "description": "e.g. Master"
+                                          },
+                                          "keywords": {
+                                            "maxItems": 50,
+                                            "type": "array",
+                                            "items": {
+                                              "type": "string",
+                                              "maxLength": 100
+                                            }
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "languages": {
+                                      "maxItems": 50,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "language": {
+                                            "type": "string",
+                                            "maxLength": 200,
+                                            "description": "e.g. English, Spanish"
+                                          },
+                                          "fluency": {
+                                            "type": "string",
+                                            "maxLength": 200,
+                                            "description": "e.g. Fluent, Beginner"
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "interests": {
+                                      "maxItems": 50,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "name": {
+                                            "type": "string",
+                                            "maxLength": 200
+                                          },
+                                          "keywords": {
+                                            "maxItems": 50,
+                                            "type": "array",
+                                            "items": {
+                                              "type": "string",
+                                              "maxLength": 100
+                                            }
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "references": {
+                                      "maxItems": 50,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "name": {
+                                            "type": "string",
+                                            "maxLength": 200
+                                          },
+                                          "reference": {
+                                            "type": "string",
+                                            "maxLength": 5000
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "projects": {
+                                      "maxItems": 50,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "name": {
+                                            "type": "string",
+                                            "maxLength": 200
+                                          },
+                                          "description": {
+                                            "type": "string",
+                                            "maxLength": 5000
+                                          },
+                                          "highlights": {
+                                            "maxItems": 30,
+                                            "type": "array",
+                                            "items": {
+                                              "type": "string",
+                                              "maxLength": 1000
+                                            }
+                                          },
+                                          "keywords": {
+                                            "maxItems": 50,
+                                            "type": "array",
+                                            "items": {
+                                              "type": "string",
+                                              "maxLength": 100
+                                            }
+                                          },
+                                          "startDate": {
+                                            "type": "string",
+                                            "pattern": "^([1-2][0-9]{3}-[0-1][0-9]-[0-3][0-9]|[1-2][0-9]{3}-[0-1][0-9]|[1-2][0-9]{3})$",
+                                            "example": "2024-05"
+                                          },
+                                          "endDate": {
+                                            "type": "string",
+                                            "pattern": "^([1-2][0-9]{3}-[0-1][0-9]-[0-3][0-9]|[1-2][0-9]{3}-[0-1][0-9]|[1-2][0-9]{3})$",
+                                            "example": "2024-05"
+                                          },
+                                          "url": {
+                                            "type": "string",
+                                            "format": "uri",
+                                            "maxLength": 2048
+                                          },
+                                          "roles": {
+                                            "maxItems": 50,
+                                            "type": "array",
+                                            "items": {
+                                              "type": "string",
+                                              "maxLength": 100
+                                            }
+                                          },
+                                          "entity": {
+                                            "type": "string",
+                                            "maxLength": 200,
+                                            "description": "Relevant company or entity affiliation"
+                                          },
+                                          "type": {
+                                            "type": "string",
+                                            "maxLength": 200,
+                                            "description": "e.g. volunteering, presentation, talk, application"
+                                          },
+                                          "workId": {
+                                            "type": "string",
+                                            "maxLength": 40,
+                                            "pattern": "^[A-Za-z0-9_-]+$",
+                                            "description": "cvkeeper extension: id of the work entry this project was done at"
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "meta": {
+                                      "type": "object",
+                                      "properties": {
+                                        "canonical": {
+                                          "type": "string",
+                                          "format": "uri",
+                                          "maxLength": 2048,
+                                          "description": "URL (as per RFC 3986) to latest version of this document"
+                                        },
+                                        "version": {
+                                          "type": "string",
+                                          "maxLength": 50,
+                                          "description": "A version field which follows semver, e.g. v1.0.0"
+                                        },
+                                        "lastModified": {
+                                          "type": "string",
+                                          "description": "Last modification time, ISO 8601",
+                                          "example": "2024-05-12T10:00:00"
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            "base": {
+                              "nullable": true,
+                              "description": "The document of the record the employee started from; null after the decision",
+                              "type": "object",
+                              "allOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "$schema": {
+                                      "type": "string",
+                                      "format": "uri",
+                                      "maxLength": 2048,
+                                      "description": "Link to the version of the schema that can validate the resume"
+                                    },
+                                    "basics": {
+                                      "type": "object",
+                                      "properties": {
+                                        "name": {
+                                          "type": "string",
+                                          "maxLength": 200
+                                        },
+                                        "label": {
+                                          "type": "string",
+                                          "maxLength": 200,
+                                          "description": "e.g. Web Developer"
+                                        },
+                                        "image": {
+                                          "type": "string",
+                                          "format": "uri",
+                                          "maxLength": 300000,
+                                          "pattern": "^(https?://|data:image/(png|jpeg);base64,)",
+                                          "description": "Photo: an http(s) URL of a JPEG or PNG image, or the image itself as a base64 data URL"
+                                        },
+                                        "email": {
+                                          "type": "string",
+                                          "format": "email",
+                                          "maxLength": 254
+                                        },
+                                        "phone": {
+                                          "type": "string",
+                                          "maxLength": 50
+                                        },
+                                        "url": {
+                                          "type": "string",
+                                          "format": "uri",
+                                          "maxLength": 2048,
+                                          "description": "Personal website or blog"
+                                        },
+                                        "summary": {
+                                          "type": "string",
+                                          "maxLength": 5000
+                                        },
+                                        "location": {
+                                          "type": "object",
+                                          "properties": {
+                                            "address": {
+                                              "type": "string",
+                                              "maxLength": 500,
+                                              "description": "Street address, may span several lines"
+                                            },
+                                            "postalCode": {
+                                              "type": "string",
+                                              "maxLength": 20
+                                            },
+                                            "city": {
+                                              "type": "string",
+                                              "maxLength": 200
+                                            },
+                                            "countryCode": {
+                                              "type": "string",
+                                              "description": "ISO 3166-1 alpha-2 code, e.g. US, ES",
+                                              "example": "US"
+                                            },
+                                            "region": {
+                                              "type": "string",
+                                              "maxLength": 200,
+                                              "description": "State, province or region"
+                                            }
+                                          }
+                                        },
+                                        "profiles": {
+                                          "maxItems": 20,
+                                          "type": "array",
+                                          "items": {
+                                            "type": "object",
+                                            "properties": {
+                                              "network": {
+                                                "type": "string",
+                                                "maxLength": 200,
+                                                "description": "e.g. Twitter, GitHub"
+                                              },
+                                              "username": {
+                                                "type": "string",
+                                                "maxLength": 200
+                                              },
+                                              "url": {
+                                                "type": "string",
+                                                "format": "uri",
+                                                "maxLength": 2048
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "work": {
+                                      "maxItems": 50,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "id": {
+                                            "type": "string",
+                                            "maxLength": 40,
+                                            "pattern": "^[A-Za-z0-9_-]+$",
+                                            "description": "cvkeeper extension: id of this entry, unique in the document; projects refer to it by workId"
+                                          },
+                                          "name": {
+                                            "type": "string",
+                                            "maxLength": 200,
+                                            "description": "Company name"
+                                          },
+                                          "location": {
+                                            "type": "string",
+                                            "maxLength": 200
+                                          },
+                                          "description": {
+                                            "type": "string",
+                                            "maxLength": 5000
+                                          },
+                                          "position": {
+                                            "type": "string",
+                                            "maxLength": 200
+                                          },
+                                          "url": {
+                                            "type": "string",
+                                            "format": "uri",
+                                            "maxLength": 2048
+                                          },
+                                          "startDate": {
+                                            "type": "string",
+                                            "pattern": "^([1-2][0-9]{3}-[0-1][0-9]-[0-3][0-9]|[1-2][0-9]{3}-[0-1][0-9]|[1-2][0-9]{3})$",
+                                            "example": "2024-05"
+                                          },
+                                          "endDate": {
+                                            "type": "string",
+                                            "pattern": "^([1-2][0-9]{3}-[0-1][0-9]-[0-3][0-9]|[1-2][0-9]{3}-[0-1][0-9]|[1-2][0-9]{3})$",
+                                            "example": "2024-05"
+                                          },
+                                          "summary": {
+                                            "type": "string",
+                                            "maxLength": 5000
+                                          },
+                                          "highlights": {
+                                            "maxItems": 30,
+                                            "type": "array",
+                                            "items": {
+                                              "type": "string",
+                                              "maxLength": 1000
+                                            }
+                                          },
+                                          "keywords": {
+                                            "maxItems": 50,
+                                            "description": "cvkeeper extension: technologies used at this place of work, e.g. React, TypeScript",
+                                            "type": "array",
+                                            "items": {
+                                              "type": "string",
+                                              "maxLength": 100
+                                            }
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "volunteer": {
+                                      "maxItems": 50,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "organization": {
+                                            "type": "string",
+                                            "maxLength": 200
+                                          },
+                                          "position": {
+                                            "type": "string",
+                                            "maxLength": 200
+                                          },
+                                          "url": {
+                                            "type": "string",
+                                            "format": "uri",
+                                            "maxLength": 2048
+                                          },
+                                          "startDate": {
+                                            "type": "string",
+                                            "pattern": "^([1-2][0-9]{3}-[0-1][0-9]-[0-3][0-9]|[1-2][0-9]{3}-[0-1][0-9]|[1-2][0-9]{3})$",
+                                            "example": "2024-05"
+                                          },
+                                          "endDate": {
+                                            "type": "string",
+                                            "pattern": "^([1-2][0-9]{3}-[0-1][0-9]-[0-3][0-9]|[1-2][0-9]{3}-[0-1][0-9]|[1-2][0-9]{3})$",
+                                            "example": "2024-05"
+                                          },
+                                          "summary": {
+                                            "type": "string",
+                                            "maxLength": 5000
+                                          },
+                                          "highlights": {
+                                            "maxItems": 30,
+                                            "type": "array",
+                                            "items": {
+                                              "type": "string",
+                                              "maxLength": 1000
+                                            }
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "education": {
+                                      "maxItems": 50,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "institution": {
+                                            "type": "string",
+                                            "maxLength": 200
+                                          },
+                                          "url": {
+                                            "type": "string",
+                                            "format": "uri",
+                                            "maxLength": 2048
+                                          },
+                                          "area": {
+                                            "type": "string",
+                                            "maxLength": 200,
+                                            "description": "e.g. Arts, Computer Science"
+                                          },
+                                          "studyType": {
+                                            "type": "string",
+                                            "maxLength": 200,
+                                            "description": "e.g. Bachelor"
+                                          },
+                                          "startDate": {
+                                            "type": "string",
+                                            "pattern": "^([1-2][0-9]{3}-[0-1][0-9]-[0-3][0-9]|[1-2][0-9]{3}-[0-1][0-9]|[1-2][0-9]{3})$",
+                                            "example": "2024-05"
+                                          },
+                                          "endDate": {
+                                            "type": "string",
+                                            "pattern": "^([1-2][0-9]{3}-[0-1][0-9]-[0-3][0-9]|[1-2][0-9]{3}-[0-1][0-9]|[1-2][0-9]{3})$",
+                                            "example": "2024-05"
+                                          },
+                                          "score": {
+                                            "type": "string",
+                                            "maxLength": 200,
+                                            "description": "Grade point average, e.g. 3.67/4.0"
+                                          },
+                                          "courses": {
+                                            "maxItems": 50,
+                                            "type": "array",
+                                            "items": {
+                                              "type": "string",
+                                              "maxLength": 100
+                                            }
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "awards": {
+                                      "maxItems": 50,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "title": {
+                                            "type": "string",
+                                            "maxLength": 200
+                                          },
+                                          "date": {
+                                            "type": "string",
+                                            "pattern": "^([1-2][0-9]{3}-[0-1][0-9]-[0-3][0-9]|[1-2][0-9]{3}-[0-1][0-9]|[1-2][0-9]{3})$",
+                                            "example": "2024-05"
+                                          },
+                                          "awarder": {
+                                            "type": "string",
+                                            "maxLength": 200
+                                          },
+                                          "summary": {
+                                            "type": "string",
+                                            "maxLength": 5000
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "certificates": {
+                                      "maxItems": 50,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "name": {
+                                            "type": "string",
+                                            "maxLength": 200
+                                          },
+                                          "date": {
+                                            "type": "string",
+                                            "pattern": "^([1-2][0-9]{3}-[0-1][0-9]-[0-3][0-9]|[1-2][0-9]{3}-[0-1][0-9]|[1-2][0-9]{3})$",
+                                            "example": "2024-05"
+                                          },
+                                          "url": {
+                                            "type": "string",
+                                            "format": "uri",
+                                            "maxLength": 2048
+                                          },
+                                          "issuer": {
+                                            "type": "string",
+                                            "maxLength": 200
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "publications": {
+                                      "maxItems": 50,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "name": {
+                                            "type": "string",
+                                            "maxLength": 200
+                                          },
+                                          "publisher": {
+                                            "type": "string",
+                                            "maxLength": 200
+                                          },
+                                          "releaseDate": {
+                                            "type": "string",
+                                            "pattern": "^([1-2][0-9]{3}-[0-1][0-9]-[0-3][0-9]|[1-2][0-9]{3}-[0-1][0-9]|[1-2][0-9]{3})$",
+                                            "example": "2024-05"
+                                          },
+                                          "url": {
+                                            "type": "string",
+                                            "format": "uri",
+                                            "maxLength": 2048
+                                          },
+                                          "summary": {
+                                            "type": "string",
+                                            "maxLength": 5000
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "skills": {
+                                      "maxItems": 50,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "name": {
+                                            "type": "string",
+                                            "maxLength": 200,
+                                            "description": "e.g. Web Development"
+                                          },
+                                          "level": {
+                                            "type": "string",
+                                            "maxLength": 200,
+                                            "description": "e.g. Master"
+                                          },
+                                          "keywords": {
+                                            "maxItems": 50,
+                                            "type": "array",
+                                            "items": {
+                                              "type": "string",
+                                              "maxLength": 100
+                                            }
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "languages": {
+                                      "maxItems": 50,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "language": {
+                                            "type": "string",
+                                            "maxLength": 200,
+                                            "description": "e.g. English, Spanish"
+                                          },
+                                          "fluency": {
+                                            "type": "string",
+                                            "maxLength": 200,
+                                            "description": "e.g. Fluent, Beginner"
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "interests": {
+                                      "maxItems": 50,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "name": {
+                                            "type": "string",
+                                            "maxLength": 200
+                                          },
+                                          "keywords": {
+                                            "maxItems": 50,
+                                            "type": "array",
+                                            "items": {
+                                              "type": "string",
+                                              "maxLength": 100
+                                            }
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "references": {
+                                      "maxItems": 50,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "name": {
+                                            "type": "string",
+                                            "maxLength": 200
+                                          },
+                                          "reference": {
+                                            "type": "string",
+                                            "maxLength": 5000
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "projects": {
+                                      "maxItems": 50,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "name": {
+                                            "type": "string",
+                                            "maxLength": 200
+                                          },
+                                          "description": {
+                                            "type": "string",
+                                            "maxLength": 5000
+                                          },
+                                          "highlights": {
+                                            "maxItems": 30,
+                                            "type": "array",
+                                            "items": {
+                                              "type": "string",
+                                              "maxLength": 1000
+                                            }
+                                          },
+                                          "keywords": {
+                                            "maxItems": 50,
+                                            "type": "array",
+                                            "items": {
+                                              "type": "string",
+                                              "maxLength": 100
+                                            }
+                                          },
+                                          "startDate": {
+                                            "type": "string",
+                                            "pattern": "^([1-2][0-9]{3}-[0-1][0-9]-[0-3][0-9]|[1-2][0-9]{3}-[0-1][0-9]|[1-2][0-9]{3})$",
+                                            "example": "2024-05"
+                                          },
+                                          "endDate": {
+                                            "type": "string",
+                                            "pattern": "^([1-2][0-9]{3}-[0-1][0-9]-[0-3][0-9]|[1-2][0-9]{3}-[0-1][0-9]|[1-2][0-9]{3})$",
+                                            "example": "2024-05"
+                                          },
+                                          "url": {
+                                            "type": "string",
+                                            "format": "uri",
+                                            "maxLength": 2048
+                                          },
+                                          "roles": {
+                                            "maxItems": 50,
+                                            "type": "array",
+                                            "items": {
+                                              "type": "string",
+                                              "maxLength": 100
+                                            }
+                                          },
+                                          "entity": {
+                                            "type": "string",
+                                            "maxLength": 200,
+                                            "description": "Relevant company or entity affiliation"
+                                          },
+                                          "type": {
+                                            "type": "string",
+                                            "maxLength": 200,
+                                            "description": "e.g. volunteering, presentation, talk, application"
+                                          },
+                                          "workId": {
+                                            "type": "string",
+                                            "maxLength": 40,
+                                            "pattern": "^[A-Za-z0-9_-]+$",
+                                            "description": "cvkeeper extension: id of the work entry this project was done at"
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "meta": {
+                                      "type": "object",
+                                      "properties": {
+                                        "canonical": {
+                                          "type": "string",
+                                          "format": "uri",
+                                          "maxLength": 2048,
+                                          "description": "URL (as per RFC 3986) to latest version of this document"
+                                        },
+                                        "version": {
+                                          "type": "string",
+                                          "maxLength": 50,
+                                          "description": "A version field which follows semver, e.g. v1.0.0"
+                                        },
+                                        "lastModified": {
+                                          "type": "string",
+                                          "description": "Last modification time, ISO 8601",
+                                          "example": "2024-05-12T10:00:00"
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            "baseUpdatedAt": {
+                              "type": "string",
+                              "format": "date-time",
+                              "description": "`updatedAt` of that record: another one now means that the company has changed it since"
+                            },
+                            "updatedAt": {
+                              "type": "string",
+                              "format": "date-time"
+                            },
+                            "decidedAt": {
+                              "type": "string",
+                              "format": "date-time",
+                              "nullable": true
+                            }
+                          },
+                          "required": [
+                            "status",
+                            "content",
+                            "base",
+                            "baseUpdatedAt",
+                            "updatedAt",
+                            "decidedAt"
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "revision"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The user may only read it"
+          },
+          "404": {
+            "description": "Profile data not found"
+          },
+          "409": {
+            "description": "Changed since it was loaded (`VERSION_CHANGED`), or nothing waits for a decision (`NO_PENDING_REVISION`)"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Propose changes of a record shared with the user",
+        "tags": [
+          "revisions"
+        ]
+      },
+      "delete": {
+        "operationId": "RevisionsController_withdraw",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Taken back"
+          },
+          "409": {
+            "description": "Changed since it was loaded (`VERSION_CHANGED`), or nothing waits for a decision (`NO_PENDING_REVISION`)"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Take back a revision that is not accepted",
+        "tags": [
+          "revisions"
+        ]
+      }
+    },
+    "/api/profile-data/{id}/revision/decision": {
+      "post": {
+        "operationId": "RevisionsController_decide",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "decision": {
+                    "type": "string",
+                    "enum": [
+                      "ACCEPTED",
+                      "REJECTED"
+                    ],
+                    "description": "ACCEPTED puts the whole document of the employee into the record, REJECTED leaves the record as it is"
+                  },
+                  "revisionUpdatedAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "`updatedAt` of the revision that was read"
+                  },
+                  "profileUpdatedAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "`updatedAt` of the record it was compared with. A refusal does not look at it"
+                  }
+                },
+                "required": [
+                  "decision",
+                  "revisionUpdatedAt",
+                  "profileUpdatedAt"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Decided"
+          },
+          "403": {
+            "description": "Only managers decide"
+          },
+          "404": {
+            "description": "Profile data not found"
+          },
+          "409": {
+            "description": "Changed since it was loaded (`VERSION_CHANGED`), or nothing waits for a decision (`NO_PENDING_REVISION`)"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Accept the whole revision or keep the record as it is",
+        "tags": [
+          "revisions"
         ]
       }
     },

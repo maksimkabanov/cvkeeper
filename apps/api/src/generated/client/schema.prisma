@@ -43,6 +43,7 @@ model User {
   preferences  UserPreferences?
   resumeLinks  ResumeLink[]
   offers       Offer[]
+  revisions    ProfileRevision[]
 }
 
 /// A company. An individual has none.
@@ -197,6 +198,12 @@ enum ProfileVisibility {
   SHARED_WITH_EMPLOYEE
 }
 
+enum EmployeeAccess {
+  READ
+  /// Proposes changes, which the company accepts or not.
+  EDIT
+}
+
 model ProfileData {
   id             String            @id @default(cuid())
   title          String
@@ -211,20 +218,56 @@ model ProfileData {
   employeeId     String?
   /// Whether that employee sees it in their account.
   visibility     ProfileVisibility @default(INTERNAL)
+  /// What the employee may do with it while they see it.
+  employeeAccess EmployeeAccess    @default(READ)
   createdAt      DateTime          @default(now())
   updatedAt      DateTime          @updatedAt
 
-  createdBy    User          @relation(fields: [createdById], references: [id], onDelete: Restrict)
-  organization Organization? @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  employee     Employee?     @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  createdBy    User             @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  organization Organization?    @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  employee     Employee?        @relation(fields: [employeeId], references: [id], onDelete: Cascade)
   links        ResumeLink[]
   jobs         Job[]
   offered      OfferPerson[]
+  revision     ProfileRevision?
 
   /// Lists are paged newest first: `updatedAt desc, id desc` of one user.
   @@index([createdById, updatedAt(sort: Desc), id(sort: Desc)])
   @@index([organizationId, updatedAt(sort: Desc), id(sort: Desc)])
   @@index([employeeId])
+}
+
+enum RevisionStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+}
+
+/// What an employee proposes to change in a shared profile, see src/revisions.
+/// Only the last one of a profile is kept: the next takes its place.
+model ProfileRevision {
+  id            String         @id @default(cuid())
+  profileDataId String         @unique
+  authorUserId  String
+  status        RevisionStatus @default(PENDING)
+  /// The version of the profile the employee started from, and its document,
+  /// which the profile itself does not keep. The document goes with the decision.
+  baseUpdatedAt DateTime
+  base          Json?          @db.JsonB
+  /// The whole document as the employee wants it. Kept after a refusal, so that
+  /// they can go on with it; empty once accepted.
+  content       Json?          @db.JsonB
+  /// Who of the managers decided.
+  decidedById   String?
+  decidedAt     DateTime?
+  createdAt     DateTime       @default(now())
+  /// Of the text, not of the decision: a manager decides on what they have seen.
+  updatedAt     DateTime       @default(now())
+
+  profileData ProfileData @relation(fields: [profileDataId], references: [id], onDelete: Cascade)
+  author      User        @relation(fields: [authorUserId], references: [id], onDelete: Restrict)
+
+  @@index([authorUserId])
 }
 
 enum LinkAccess {

@@ -4,6 +4,7 @@ import { Employee } from './employee';
 import { ResumeLink } from './resume_link';
 import { Job } from './job';
 import { OfferPerson } from './offer_person';
+import { ProfileRevision } from './profile_revision';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class ProfileDataRelations {
@@ -24,4 +25,7 @@ export class ProfileDataRelations {
 
   @ApiProperty({ isArray: true, type: () => OfferPerson })
   offered: OfferPerson[];
+
+  @ApiPropertyOptional({ type: () => ProfileRevision })
+  revision?: ProfileRevision;
 }
