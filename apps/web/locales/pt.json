@@ -11,8 +11,8 @@
       "description": "Cinco modelos de currículo com texto legível no PDF: Clássico, Destaque, Simples, Cronológico e Faixa. Mude a cor, a foto e o idioma sem mexer no conteúdo."
     },
     "about": {
-      "title": "Por que o cvkeeper: um criador de currículos que separa seus dados do design",
-      "description": "Como um currículo guardado como dados difere de um documento no Word ou no Google Docs, para quem o cvkeeper serve, quanto custa e o que ele ainda não faz."
+      "title": "Por que o cvkeeper: um perfil e um currículo adaptado a cada vaga",
+      "description": "Como o cvkeeper guarda sua experiência em um só lugar e adapta o currículo a uma vaga, o que a IA faz e não faz, para quem ele serve, quanto custa e o que ainda não faz."
     },
     "faq": {
       "title": "Perguntas e respostas",
@@ -170,6 +170,25 @@
       ],
       "note": "No aplicativo, cada versão se chama perfil."
     },
+    "tailoring": {
+      "title": "Encontrou uma vaga? Veja o que mudar",
+      "text": "Cole o texto dela: a IA compara com o seu currículo e sugere alterações. Você aceita ou rejeita cada uma.",
+      "points": [
+        "Ela destaca o que você tem, mas passaria despercebido",
+        "Ao lado de cada alteração, você vê de que parte do currículo ela vem",
+        "O que falta vira uma pergunta, não uma invenção"
+      ],
+      "limit": "3 vagas em 30 dias",
+      "mock": {
+        "asksFor": "A vaga pede: páginas web mais rápidas",
+        "before": "Trabalhei no catálogo da loja virtual",
+        "after": "Acelerei o catálogo da loja virtual: as páginas abrem em 1,2 s em vez de 3,4 s",
+        "evidence": "Do seu currículo: projeto “Catálogo”, carregamento reduzido de 3,4 para 1,2 s",
+        "accept": "Aceitar",
+        "edit": "Editar",
+        "reject": "Rejeitar"
+      }
+    },
     "pdf": {
       "title": "Comece com o currículo que você já tem",
       "text": "Não é preciso digitar tudo de novo. A IA lê o arquivo e preenche os campos, em geral em 10–20 segundos.",
@@ -288,16 +307,16 @@
     }
   },
   "about": {
-    "title": "Um currículo são dados. O layout pode esperar.",
-    "intro": "O cvkeeper é um criador de currículos online e gratuito. Você guarda sua experiência em um perfil, faz uma versão para cada vaga e baixa um PDF. O design é escolhido à parte, então mudar um nunca estraga o outro.",
+    "title": "Guarde sua experiência uma vez. Envie a cada empresa a versão dela.",
+    "intro": "O cvkeeper é um criador de currículos online e gratuito. Você guarda sua experiência em um perfil, adapta uma cópia a cada vaga, com IA ou à mão, e baixa um PDF. O design é escolhido à parte, então mudar um nunca estraga o outro.",
     "contents": "Nesta página",
     "blocks": [
       {
         "id": "problem",
         "title": "O problema de um currículo em um documento",
         "paragraphs": [
-          "Talvez você conheça esta pasta: Curriculo_final.pdf, Curriculo_final_2.pdf, Curriculo_lider_NOVO.pdf. Em um editor de texto, o conteúdo e o layout são uma coisa só: adicione uma linha, e a segunda página se desloca. Quer outro visual? Copie tudo à mão.",
-          "Depois de um ano há cinco arquivos, e ninguém lembra qual é o atual. O tempo vai para recuos e quebras de página, e não para o que você fez."
+          "Um único currículo raramente serve para todas as vagas. Uma empresa procura React, outra quer experiência com pagamentos; você tem as duas coisas, mas uma delas está na segunda página. Aí surgem as cópias: Curriculo_final.pdf, Curriculo_final_2.pdf, Curriculo_lider_NOVO.pdf.",
+          "Em um editor de texto, é preciso refazer o layout de cada cópia, porque o conteúdo e o layout são uma coisa só: adicione uma linha, e a segunda página se desloca. Depois de um ano há cinco arquivos, e ninguém lembra qual é o atual."
         ]
       },
       {
@@ -312,8 +331,18 @@
         "id": "tailoring",
         "title": "Como adaptar um currículo a uma vaga",
         "paragraphs": [
-          "Copie o perfil e altere a cópia: suba os projetos certos, reescreva o resumo, tire o que não importa para essa vaga. O original continua como estava.",
-          "Os perfis podem ser agrupados por vaga. Quando uma frase precisa mudar em várias versões, a função Localizar e substituir mostra cada mudança antes de salvar."
+          "Cole o texto da vaga, e a IA o compara com o seu perfil. Ela procura o que você tem, mas passaria despercebido, e sugere alterações: uma frase mais clara sobre um projeto, uma palavra-chave, outro resumo. Ao lado de cada alteração, você vê o que a vaga pede e de que parte do perfil ela vem.",
+          "Você aceita, edita ou rejeita cada alteração e salva o resultado como cópia, então o perfil principal continua como estava. A leitura de uma vaga costuma levar de 10 a 20 segundos, e 3 vagas em 30 dias são grátis.",
+          "Também dá para fazer à mão: copie o perfil, suba os projetos certos e tire o que não importa para essa vaga. Os perfis podem ser agrupados por vaga. Quando uma frase precisa mudar em vários deles, a função Localizar e substituir mostra cada mudança antes de salvar."
+        ]
+      },
+      {
+        "id": "ai",
+        "title": "O que a IA faz aqui e o que não faz",
+        "paragraphs": [
+          "A IA ajuda em duas coisas, e só quando você pede: lê um PDF que você envia e sugere alterações para uma vaga. As duas são feitas pelo Claude, um modelo da Anthropic.",
+          "Ao adaptar um perfil, ela não mexe em empresas, cargos, datas nem formação. Uma alteração com um número ou uma tecnologia que não está na parte do perfil em que se baseia é descartada antes de você vê-la. O que a vaga pede e o seu perfil não tem vira uma pergunta: se você já fez isso, conte onde, com as suas palavras.",
+          "Mesmo assim, a IA pode dizer mais do que aconteceu: “ajudei” pode virar “liderei”. Por isso, leia cada alteração e aceite só o que for verdade. Para adaptar um perfil, não enviamos os campos com seu nome, contatos, foto e links, mas o que você escreveu em outros textos é enviado. A Anthropic não treina seus modelos com esses dados."
         ]
       },
       {
@@ -353,7 +382,12 @@
         {
           "label": "Uma versão para uma vaga",
           "document": "Mais um arquivo com nome parecido",
-          "cvkeeper": "Uma cópia do perfil, agrupada por vaga"
+          "cvkeeper": "Uma cópia adaptada do perfil, agrupada por vaga"
+        },
+        {
+          "label": "O que mudar para uma vaga",
+          "document": "Comparar com o currículo por conta própria",
+          "cvkeeper": "A IA mostra o que passaria despercebido e o que falta"
         },
         {
           "label": "A mesma correção em todas as versões",
@@ -384,6 +418,7 @@
           "title": "Uma boa escolha se você",
           "items": [
             "se candidata a cargos diferentes e precisa de várias versões",
+            "quer ver o que mudar para uma vaga e decidir por conta própria",
             "tem muitos projetos, inclusive para vários clientes dentro de uma mesma empresa",
             "se candidata em mais de um idioma",
             "quer um PDF bem-arrumado sem cuidar do layout"
@@ -392,6 +427,7 @@
         {
           "title": "Não é a melhor escolha se você",
           "items": [
+            "quer que inventem a sua experiência: a IA trabalha só com o que você contou",
             "precisa de um design único: há cinco modelos e quatro fontes, e não é possível adicionar os seus",
             "quer o texto traduzido: só os títulos e as datas são",
             "precisa de um arquivo do Word: o cvkeeper gera PDFs"
@@ -404,6 +440,10 @@
       {
         "title": "Só prometemos o que funciona",
         "text": "Este site descreve o produto como ele é hoje. As novidades aparecem aqui quando você já pode usá-las."
+      },
+      {
+        "title": "A IA sugere, você decide",
+        "text": "Nenhuma alteração entra no seu perfil até você aceitá-la e salvá-la."
       },
       {
         "title": "A prévia é o resultado",
@@ -423,7 +463,11 @@
         },
         {
           "label": "Limites gratuitos",
-          "value": "10 perfis, 5 links para currículos, 20 PDFs e 3 importações de PDF em 30 dias"
+          "value": "10 perfis, 5 links para currículos; em 30 dias, 20 PDFs, 3 importações de PDF e adaptação a 3 vagas"
+        },
+        {
+          "label": "IA",
+          "value": "Claude, da Anthropic: lê um PDF e sugere alterações para uma vaga"
         },
         {
           "label": "Modelos",
@@ -455,14 +499,14 @@
     "business": {
       "title": "Como o cvkeeper ganha dinheiro",
       "paragraphs": [
-        "Hoje o cvkeeper é gratuito, e nada está à venda ainda. Há planos pagos previstos: o Plus por € 3,99 ao mês, com limites maiores, e o Plus com IA por € 11,99 ao mês, que também vai ajudar a adaptar um currículo a uma vaga. Os preços incluem o IVA.",
+        "Hoje o cvkeeper é gratuito, e nada está à venda ainda. Há planos pagos previstos: o Plus por € 3,99 ao mês, com limites maiores, e o Plus com IA por € 11,99 ao mês, que acrescenta a adaptação a 100 vagas em 30 dias. Os preços incluem o IVA.",
         "O dinheiro deve vir de quem precisa de mais, e não dos dados das pessoas. Não vendemos currículos, não os mostramos a recrutadores e não colocamos anúncios ao lado deles."
       ]
     },
     "contact": {
       "title": "Quem faz o cvkeeper",
       "paragraphs": [
-        "O cvkeeper é criado e mantido por {owner}. O produto evolui em pequenos passos, e o que está descrito aqui já funciona, exceto onde se diz “previsto”.",
+        "O cvkeeper é criado e mantido por {owner}. O produto evolui em pequenos passos, e o que as pessoas nos escrevem muda a ordem deles. O que está descrito aqui já funciona, exceto onde se diz “previsto”.",
         "Perguntas, ideias, parceria ou investimento: {email}."
       ]
     }
@@ -473,7 +517,7 @@
     "items": [
       {
         "question": "É grátis?",
-        "answer": "Sim. Hoje todos os recursos são gratuitos, e não é preciso cartão. Uma conta pode ter até 10 perfis e baixar 20 PDFs em 30 dias. Há planos pagos previstos, mas ainda não à venda: o Plus por € 3,99 ao mês (até 50 perfis, 30 importações de PDF por mês e 20 PDFs por dia) e o Plus com IA por € 11,99 (também com adaptação a uma vaga, edições e cartas de apresentação), IVA incluído. Você pode pedir um deles na página Conta; nada é cobrado, e avisaremos por e-mail quando o plano abrir."
+        "answer": "Sim. Hoje todos os recursos são gratuitos, e não é preciso cartão. Uma conta pode ter até 10 perfis e, em 30 dias, baixar 20 PDFs e adaptar o currículo a 3 vagas. Há planos pagos previstos, mas ainda não à venda: o Plus por € 3,99 ao mês (até 50 perfis, 30 importações de PDF por mês e 20 PDFs por dia) e o Plus com IA por € 11,99 (também com adaptação a 100 vagas em 30 dias), IVA incluído. Você pode pedir um deles na página Conta; nada é cobrado, e avisaremos por e-mail quando o plano abrir."
       },
       {
         "question": "Qual é a diferença entre um perfil e um currículo?",
@@ -485,7 +529,11 @@
       },
       {
         "question": "Como adapto um currículo a uma vaga?",
-        "answer": "Duplique o perfil, altere a cópia e imprima. O original continua como estava. Se a mesma correção for necessária em vários perfis, use Localizar e substituir."
+        "answer": "Escolha “Adaptar a uma vaga” no menu de um perfil e cole o texto da vaga. A IA sugere alterações: aceite as que forem verdadeiras e salve-as como cópia, assim o original continua como estava. Três vagas em 30 dias são grátis. Você também pode duplicar o perfil e alterar a cópia à mão. Se a mesma correção for necessária em vários perfis, use Localizar e substituir."
+      },
+      {
+        "question": "A IA pode inventar uma experiência que eu não tenho?",
+        "answer": "Ela é instruída a não fazer isso, e alterações com um número ou uma tecnologia que o seu perfil não confirma são descartadas antes de você vê-las. O que falta aparece como pergunta, não é incluído. Ainda assim, uma frase pode dizer mais do que aconteceu, então leia cada alteração antes de aceitar."
       },
       {
         "question": "Posso importar o currículo que já tenho?",
