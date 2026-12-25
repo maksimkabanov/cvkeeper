@@ -2,18 +2,17 @@
 
 ## Queue
 
-The queue works for one file and for single prints (`apps/api/AGENTS.md`, Queues), one job of a type per user at a time.
-Left: batches, `QueueState`, file storage and the Tasks screen.
+The queue works for resume files, also many of a company, and for single prints (`apps/api/AGENTS.md`, Queues). Left:
+batches of prints with fair turns, file storage and the Tasks screen.
 
 ```
 Job:           + batchId?, resultFileId?, status CANCELED
 Batch:         id, ownerId, type, status, total, done, failed, createdAt
-QueueState:    ownerId, type, lastServedAt
 ```
 
-- **Fair share across accounts:** the next job comes from the account served longest ago
-  (`QueueState.lastServedAt`), oldest job first within it, and an account has at most one running job of a
-  type at a time. A company with 100 queued prints does not delay one person's single print.
+- **Fair share across accounts:** the next job comes from the account served longest ago, oldest job first within it,
+  and an account may not take all places of a queue. Resume files do so already (`ParseQueue.claim`, `Job.startedAt`);
+  prints still go oldest first. A company with 100 queued prints does not delay one person's single print.
 
 ## File storage
 

@@ -225,6 +225,124 @@ describe('the queue of resume files (e2e)', () => {
     });
   });
 
+  describe('taking turns', () => {
+    /** Files that wait, of a company when it is named. */
+    const wait = async (owner: string, files: number, company = false) => {
+      await prisma.user.createMany({
+        data: [{ id: owner }],
+        skipDuplicates: true,
+      });
+      if (company) {
+        await prisma.organization.create({
+          data: { id: owner, name: owner, limitsId: owner },
+        });
+      }
+      for (let i = 0; i < files; i += 1) {
+        await prisma.job.create({
+          data: {
+            type: 'PARSE',
+            fileName: `${owner} ${i + 1}`,
+            file: PDF,
+            usePeriodStart: new Date(),
+            createdById: owner,
+            ...(company && { organizationId: owner }),
+          },
+        });
+      }
+    };
+    const nameOf = async (run: Awaited<ReturnType<typeof queue.claim>>) =>
+      (await prisma.job.findUniqueOrThrow({ where: { id: run!.id } })).fileName;
+
+    it('reads no more than two files of a company at once, whatever waits', async () => {
+      const company = newUser();
+      await wait(company, 3, true);
+
+      const taken = await Promise.all([
+        queue.claim(),
+        queue.claim(),
+        queue.claim(),
+      ]);
+      expect(taken.filter(Boolean)).toHaveLength(2);
+
+      const person = newUser();
+      await wait(person, 1);
+      expect(await nameOf(await queue.claim())).toBe(`${person} 1`);
+      await expect(queue.claim()).resolves.toBeUndefined();
+
+      await queue.succeed(taken.find(Boolean)!, {});
+      expect(await nameOf(await queue.claim())).toBe(`${company} 3`);
+    });
+
+    it('serves who was served longest ago, not who came first', async () => {
+      const [first, second, person] = [newUser(), newUser(), newUser()];
+      await wait(first, 3, true);
+      await wait(second, 2, true);
+      await wait(person, 1);
+
+      const order: string[] = [];
+      for (let i = 0; i < 6; i += 1) {
+        const run = await queue.claim();
+        order.push(await nameOf(run));
+        await queue.succeed(run!, {});
+      }
+
+      expect(order).toEqual([
+        `${first} 1`,
+        `${second} 1`,
+        `${person} 1`,
+        `${first} 2`,
+        `${second} 2`,
+        `${first} 3`,
+      ]);
+    });
+
+    it('gives a company its turn while new people keep coming', async () => {
+      const company = newUser();
+      await wait(company, 2, true);
+      await queue.succeed((await queue.claim())!, {});
+
+      const [person, late] = [newUser(), newUser()];
+      await wait(person, 1);
+      await wait(late, 1);
+
+      const order: string[] = [];
+      for (let i = 0; i < 3; i += 1)
+        order.push(await nameOf(await queue.claim()));
+      expect(order).toEqual([`${company} 2`, `${person} 1`, `${late} 1`]);
+    });
+
+    it('does not count the whole line of a company to the wait of a person', async () => {
+      await wait(newUser(), 30, true);
+      const person = as(newUser());
+
+      await person.upload().expect(202);
+
+      // One round of 20 seconds: a place is free beside the company
+      expect((await person.status()).job?.secondsLeft).toBe(20);
+    });
+
+    it('keeps the files of a company out of the import of the one who sent them', async () => {
+      const userId = newUser();
+      await wait(userId, 1, true);
+      const run = await queue.claim();
+      await queue.succeed(run!, { basics: { name: 'Jane' } });
+
+      const sender = as(userId);
+      expect((await sender.status()).job).toBeUndefined();
+      await sender.draft(run!.id).expect(404);
+      await sender.dismiss(run!.id).expect(404);
+      await sender.upload().expect(202);
+
+      // They are of the company, so they stay when the sender leaves
+      await apps[0].get(UsersService).deleteUserData(userId);
+      expect(await prisma.job.findMany({ select: { id: true } })).toEqual([
+        { id: run!.id },
+      ]);
+      await prisma.organization.delete({ where: { id: userId } });
+      expect(await prisma.job.count()).toBe(0);
+    });
+  });
+
   it('hands the file of a dead worker to another one', async () => {
     const person = as(newUser());
     await person.upload().expect(202);

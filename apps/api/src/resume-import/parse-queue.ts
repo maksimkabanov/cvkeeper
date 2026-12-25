@@ -3,9 +3,9 @@ import type { Account } from '@repo/common-auth';
 import { Entitlements } from '../entitlements/entitlements.service';
 import { ServiceLimitReachedException } from '../entitlements/limit-reached';
 import type { FlowLimit } from '../entitlements/plans';
-import { JobStatus, JobType, type Prisma } from '../generated/client';
+import { JobStatus, JobType, Prisma } from '../generated/client';
 import { makeRoom } from '../jobs/job-files';
-import { ACTIVE, JobQueue, type Run } from '../jobs/job-queue';
+import { JobQueue, type Run } from '../jobs/job-queue';
 import { PrismaService } from '../prisma.service';
 import { UsersService } from '../users/users.service';
 import type { ParseJobDto } from './dto/resume-import.dto';
@@ -13,6 +13,12 @@ import type { ParseProblem } from './resume-extractor';
 
 /** Files read at the same time by one process: each is held in memory. */
 export const CONCURRENT_READS = 3;
+
+/**
+ * Files of one owner read at the same time by all processes. Below
+ * `CONCURRENT_READS`, so a company with many files leaves a place for the others.
+ */
+export const OWNER_READS = 2;
 
 /**
  * Files sent to the model in a day, of all users together. The limits of a
@@ -43,9 +49,31 @@ const TYPE = JobType.PARSE;
 
 export type ClaimedJob = Run & { file: Uint8Array };
 
+/** Whose turn it is: a company takes turns as one, whoever sent its files. */
+const OWNER = Prisma.sql`COALESCE("organizationId", "createdById")`;
+
+/** The files of one owner that are not read yet; `reading` of them are being read. */
+type Waiting = { files: number; reading: number };
+
 /**
- * The queue of files to read. A user has one reading at a time, so serving
- * the oldest first is fair to everyone.
+ * About how many rounds of reading `mine` files of one owner take, when others
+ * came earlier. Everybody gets their turns, so of a long line of somebody else
+ * only as many files count as there are of mine, or as are being read already.
+ */
+export function roundsLeft(mine: number, others: Waiting[]): number {
+  const before = others.reduce(
+    (sum, { files, reading }) => sum + Math.max(reading, Math.min(files, mine)),
+    0,
+  );
+  return Math.max(
+    Math.ceil(mine / OWNER_READS),
+    Math.ceil((mine + before) / CONCURRENT_READS),
+  );
+}
+
+/**
+ * The queue of files to read. A person has one reading at a time, a company
+ * many: owners take turns, see `claim`.
  */
 @Injectable()
 export class ParseQueue extends JobQueue {
@@ -77,7 +105,7 @@ export class ParseQueue extends JobQueue {
     await this.prisma.$transaction(
       async (tx) => {
         await this.users.lockActive(tx, userId);
-        const mine = { createdById: userId, type: TYPE };
+        const mine = { createdById: userId, organizationId: null, type: TYPE };
         // A failed reading gives way to the next one, a draft does not
         await tx.job.deleteMany({
           where: { ...mine, status: JobStatus.FAILED },
@@ -112,10 +140,10 @@ export class ParseQueue extends JobQueue {
     );
   }
 
-  /** The user's last reading. */
+  /** The user's last reading, not of the files of their company. */
   async current(userId: string): Promise<ParseJobDto | undefined> {
     const job = await this.prisma.job.findFirst({
-      where: { createdById: userId, type: TYPE },
+      where: { createdById: userId, organizationId: null, type: TYPE },
       orderBy: { createdAt: 'desc' },
       select: {
         id: true,
@@ -133,7 +161,10 @@ export class ParseQueue extends JobQueue {
       fileName,
       ...(problem !== null && { problem: problem as ParseProblem }),
       ...((status === JobStatus.QUEUED || status === JobStatus.RUNNING) && {
-        secondsLeft: await this.secondsLeft({ id, status, createdAt }),
+        secondsLeft:
+          status === JobStatus.RUNNING
+            ? this.secondsOf(1)
+            : await this.secondsLeft(userId, 1, { id, createdAt }),
       }),
     };
   }
@@ -143,64 +174,80 @@ export class ParseQueue extends JobQueue {
     this.readMs += (ms - this.readMs) / 5;
   }
 
-  /** About how long until a file is read. */
-  private async secondsLeft({
-    id,
-    status,
-    createdAt,
-  }: {
-    id: string;
-    status: JobStatus;
-    createdAt: Date;
-  }): Promise<number> {
-    const ahead =
-      status === JobStatus.RUNNING
-        ? 0
-        : await this.prisma.job.count({
-            where: {
-              type: TYPE,
-              status: { in: ACTIVE },
-              OR: [
-                { createdAt: { lt: createdAt } },
-                { createdAt, id: { lt: id } },
-              ],
-            },
-          });
-    const turns = Math.floor(ahead / CONCURRENT_READS) + 1;
-    return Math.ceil((turns * this.readMs) / 1000);
+  private secondsOf(rounds: number): number {
+    return Math.ceil((rounds * this.readMs) / 1000);
+  }
+
+  /** About how long until the `files` of an owner are read, up to the `last`. */
+  private async secondsLeft(
+    ownerId: string,
+    files: number,
+    last: { id: string; createdAt: Date },
+  ): Promise<number> {
+    const others = await this.prisma.$queryRaw<Waiting[]>`
+      SELECT count(*)::int AS "files",
+        (count(*) FILTER (WHERE "status" = 'RUNNING'))::int AS "reading"
+      FROM "Job"
+      WHERE "type" = 'PARSE' AND "status" IN ('QUEUED', 'RUNNING')
+        AND ${OWNER} <> ${ownerId}
+        AND ("createdAt", "id") < (${last.createdAt}::timestamp, ${last.id})
+      GROUP BY ${OWNER}`;
+    return this.secondsOf(roundsLeft(files, others));
   }
 
   async result(userId: string, id: string) {
     return this.prisma.job.findFirst({
-      where: { id, createdById: userId, type: TYPE, status: JobStatus.DONE },
+      where: {
+        id,
+        createdById: userId,
+        organizationId: null,
+        type: TYPE,
+        status: JobStatus.DONE,
+      },
       select: { fileName: true, result: true },
     });
   }
 
   /**
-   * Takes the oldest file that waits, or whose reader died and let the lease
-   * run out. `SKIP LOCKED` lets parallel workers take different ones.
+   * Takes a file that waits, or whose reader died and let the lease run out: of
+   * the owner served longest ago, their oldest one. Who was never served counts
+   * from their first file, so new people do not keep the others waiting. An owner with `OWNER_READS`
+   * files being read waits. Workers choose one after another, or two of them
+   * would give the same owner two turns.
    */
   async claim(): Promise<ClaimedJob | undefined> {
-    const [job] = await this.prisma.$queryRaw<ClaimedJob[]>`
-      UPDATE "Job"
-      SET "status" = 'RUNNING',
-          "attempts" = "attempts" + 1,
-          "lockedUntil" = (now() AT TIME ZONE 'UTC')
-            + ${LEASE_SECONDS}::int * interval '1 second'
-      WHERE "id" = (
-        SELECT "id" FROM "Job"
-        WHERE "type" = 'PARSE'
-          AND "status" IN ('QUEUED', 'RUNNING')
-          AND "attempts" < ${ATTEMPTS_MAX}::int
-          AND ("lockedUntil" IS NULL
-            OR "lockedUntil" < (now() AT TIME ZONE 'UTC'))
-        ORDER BY "createdAt", "id"
-        LIMIT 1
-        FOR UPDATE SKIP LOCKED
-      )
-      RETURNING "id", "attempts", "file"`;
-    return job;
+    const now = Prisma.sql`(now() AT TIME ZONE 'UTC')`;
+    return this.prisma.$transaction(async (tx) => {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended('claim:PARSE', 0))`;
+      const [job] = await tx.$queryRaw<ClaimedJob[]>`
+        WITH "owners" AS (
+          SELECT ${OWNER} AS "ownerId",
+            COALESCE(max("startedAt"), min("createdAt")) AS "since",
+            count(*) FILTER (
+              WHERE "status" = 'RUNNING' AND "lockedUntil" >= ${now}
+            ) AS "running"
+          FROM "Job" WHERE "type" = 'PARSE'
+          GROUP BY 1
+        )
+        UPDATE "Job"
+        SET "status" = 'RUNNING',
+            "attempts" = "attempts" + 1,
+            "startedAt" = clock_timestamp() AT TIME ZONE 'UTC',
+            "lockedUntil" = ${now} + ${LEASE_SECONDS}::int * interval '1 second'
+        WHERE "id" = (
+          SELECT "id" FROM "Job" JOIN "owners" ON "ownerId" = ${OWNER}
+          WHERE "type" = 'PARSE'
+            AND "status" IN ('QUEUED', 'RUNNING')
+            AND "attempts" < ${ATTEMPTS_MAX}::int
+            AND ("lockedUntil" IS NULL OR "lockedUntil" < ${now})
+            AND "running" < ${OWNER_READS}::int
+          ORDER BY "since", "createdAt", "id"
+          LIMIT 1
+          FOR UPDATE OF "Job" SKIP LOCKED
+        )
+        RETURNING "id", "attempts", "file"`;
+      return job;
+    });
   }
 
   /** Stores the draft. False when the run had lost the job. */
