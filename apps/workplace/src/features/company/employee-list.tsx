@@ -1,19 +1,47 @@
 import { useEffect, useRef, useState } from "react";
-import { ActionIcon, Alert, Button, Card, Center, Group, Loader, Menu, Stack, Text, TextInput, Title } from "@mantine/core";
+import {
+  ActionIcon,
+  Alert,
+  Badge,
+  Button,
+  Card,
+  Center,
+  Group,
+  Loader,
+  Menu,
+  Stack,
+  Text,
+  TextInput,
+  Title,
+} from "@mantine/core";
 import { modals } from "@mantine/modals";
 import { notifications } from "@mantine/notifications";
-import { FilePlus, MoreHorizontal, Pencil, Plus, Search, Trash2 } from "lucide-react";
+import {
+  FilePlus,
+  MailPlus,
+  MailX,
+  MoreHorizontal,
+  Pencil,
+  Plus,
+  Search,
+  Trash2,
+  UserCheck,
+  UserMinus,
+  UserX,
+} from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
-import { EmployeesService, ProfileDataService } from "@repo/api-client";
+import { AuthService, EmployeesService, ProfileDataService } from "@repo/api-client";
 import { usePageTitle } from "../page-title/use-page-title";
 import { usePlanOffer } from "../plans/offer-context";
-import { profileLimitOf, statusOf } from "../profile-data/api";
+import { limitReachedOf, profileLimitOf, statusOf } from "../profile-data/api";
 import { useProfileT } from "../profile-data/i18n";
 import { freeTitle } from "../profile-data/model/names";
 import { useResumeLinks } from "../resume-links/links-context";
 import { Modal } from "../windows/windows";
+import { useEmployeeAccounts, type EmployeeAccount } from "./employee-accounts";
 import { EmployeeForm } from "./employee-form";
 import { findEmployees } from "./employees";
+import { InviteForm } from "./invite-form";
 import { useCompany, type Employee } from "./use-company";
 import { profilesOf } from "./use-employee-filter";
 
@@ -34,6 +62,9 @@ export function EmployeeList() {
   /** Changes with every opening: the window still holds the last form while it closes. */
   const [visit, setVisit] = useState(0);
   const [busy, setBusy] = useState(false);
+  const accounts = useEmployeeAccounts();
+  const [invited, setInvited] = useState<{ employee: Employee; account: EmployeeAccount }>();
+  const [inviting, setInviting] = useState(false);
 
   // The provider asks for them once; the numbers of profiles may have changed since
   const known = useRef(list !== undefined);
@@ -75,7 +106,10 @@ export function EmployeeList() {
         employeeId,
       );
       const { id } = await ProfileDataService.profileDataControllerCreate({
-        title: freeTitle(tr("company.profileTitle"), items.map(({ title }) => title)),
+        title: freeTitle(
+          tr("company.profileTitle"),
+          items.map(({ title }) => title),
+        ),
         content: { basics: { name: fullName } },
         employeeId,
       });
@@ -89,10 +123,101 @@ export function EmployeeList() {
     }
   };
 
-  const remove = async ({ id, fullName }: Employee) => {
+  const openInvite = (employee: Employee) => {
+    setInvited({ employee, account: accounts.of(employee) ?? { state: "none" } });
+    setVisit((count) => count + 1);
+    setInviting(true);
+  };
+
+  const onInvited = (email: string) => {
+    setInviting(false);
+    void accounts.reload();
+    notifications.show({ color: "green", message: tr("company.accounts.sent", { email }) });
+  };
+
+  /** Does what concerns the account of an employee, and shows how things are after it. */
+  const act = async (action: () => Promise<unknown>, done: string, { fullName }: Employee) => {
     try {
-      await EmployeesService.employeesControllerRemove(id);
+      await action();
+      notifications.show({ color: "green", message: tr(done, { name: fullName }) });
     } catch (error) {
+      const limit = limitReachedOf(error, "managers");
+      if (limit === undefined) fail();
+      else notifications.show({ color: "yellow", message: tr("company.accounts.managersLimit", { limit }) });
+    }
+    // Somebody else may have changed them, also when it failed
+    await Promise.all([accounts.reload(), loadEmployees()]);
+  };
+
+  const ask = (employee: Employee, texts: "stop" | "manager", confirm: string, onConfirm: () => void) =>
+    modals.openConfirmModal({
+      title: tr(`company.accounts.${texts}Title`),
+      children: (
+        <Text size="sm" className="wrap-anywhere">
+          {tr(`company.accounts.${texts}Text`, { name: employee.fullName })}
+        </Text>
+      ),
+      labels: { confirm: tr(confirm), cancel: tr("company.cancel") },
+      confirmProps: texts === "stop" ? { color: "red" } : undefined,
+      onConfirm,
+    });
+
+  const accountActions = (employee: Employee): AccountActions => ({
+    onInvite: () => openInvite(employee),
+    onCancelInvitation: () =>
+      void act(
+        () => AuthService.companyInvitationsControllerCancel(employee.id),
+        "company.accounts.cancelled",
+        employee,
+      ),
+    onStop: () =>
+      ask(
+        employee,
+        "stop",
+        "company.accounts.stopConfirm",
+        () =>
+          void act(
+            () => AuthService.companyAccountsControllerDeactivate(employee.id),
+            "company.accounts.stopDone",
+            employee,
+          ),
+      ),
+    onManager: () =>
+      employee.manages
+        ? void act(
+            () => EmployeesService.employeesControllerRemoveManager(employee.id),
+            "company.accounts.managerRemoved",
+            employee,
+          )
+        : ask(
+            employee,
+            "manager",
+            "company.accounts.managerConfirm",
+            () =>
+              void act(
+                () => EmployeesService.employeesControllerAddManager(employee.id),
+                "company.accounts.managerDone",
+                employee,
+              ),
+          ),
+  });
+
+  const remove = async (employee: Employee) => {
+    const { id, fullName, hasAccount } = employee;
+    try {
+      // `api` knows nothing of the invitation, which holds the name and the email
+      if (accounts.of(employee)?.state === "invited") {
+        await AuthService.companyInvitationsControllerCancel(id);
+      }
+      // `auth` deletes the account, and with it the employee
+      if (hasAccount) await AuthService.companyAccountsControllerDelete(id);
+      else await EmployeesService.employeesControllerRemove(id);
+    } catch (error) {
+      // They have accepted an invitation meanwhile
+      if (statusOf(error) === 409) {
+        void loadEmployees();
+        void accounts.reload();
+      }
       // Somebody else has deleted them
       if (statusOf(error) !== 404) return fail();
     }
@@ -107,15 +232,21 @@ export function EmployeeList() {
     if (!latest) return fail();
     const employee = latest.items.find((item) => item.id === id);
     if (!employee) return notifications.show({ color: "yellow", message: tr("company.employees.gone") });
-    const { fullName: name, profiles } = employee;
+    const { fullName: name, profiles, hasAccount } = employee;
+    if (hasAccount && !accounts.owns) {
+      return notifications.show({ color: "yellow", message: tr("company.accounts.askOwner") });
+    }
     modals.openConfirmModal({
       title: tr("company.employees.deleteTitle"),
       children: (
-        <Text size="sm" className="wrap-anywhere">
-          {profiles > 0
-            ? tr("company.employees.deleteWithProfiles", { name, count: profiles })
-            : tr("company.employees.deleteText", { name })}
-        </Text>
+        <Stack gap="sm" className="wrap-anywhere">
+          <Text size="sm">
+            {profiles > 0
+              ? tr("company.employees.deleteWithProfiles", { name, count: profiles })
+              : tr("company.employees.deleteText", { name })}
+          </Text>
+          {hasAccount && <Text size="sm">{tr("company.accounts.deleteText")}</Text>}
+        </Stack>
       ),
       labels: { confirm: tr("profiles.delete"), cancel: tr("company.cancel") },
       confirmProps: { color: "red" },
@@ -148,9 +279,28 @@ export function EmployeeList() {
           onSaved={onSaved}
         />
       </Modal>
+      <Modal
+        opened={inviting}
+        onClose={() => !busy && setInviting(false)}
+        withCloseButton={!busy}
+        title={tr("company.accounts.inviteTitle")}
+      >
+        {invited && (
+          <InviteForm
+            key={visit}
+            {...invited}
+            busy={busy}
+            onBusy={setBusy}
+            onCancel={() => setInviting(false)}
+            onSent={onInvited}
+          />
+        )}
+      </Modal>
       <Group justify="space-between" align="flex-end" gap="md">
         <div>
-          <Title order={1} size="h2">{tr("company.employees.title")}</Title>
+          <Title order={1} size="h2">
+            {tr("company.employees.title")}
+          </Title>
           {list && (
             <Text c="dimmed" mt={4}>
               {tr("company.employees.used", { count: list.items.length, limit: list.limit })}
@@ -191,6 +341,13 @@ export function EmployeeList() {
             value={search}
             onChange={(event) => setSearch(event.currentTarget.value)}
           />
+          {accounts.failed && (
+            <Alert color="red" title={tr("company.accounts.loadFailed")}>
+              <Button size="xs" variant="light" color="red" onClick={() => void accounts.reload()}>
+                {tr("profiles.retry")}
+              </Button>
+            </Alert>
+          )}
           {found?.length === 0 ? (
             <Text c="dimmed" role="status">
               {tr("company.employees.notFound")}
@@ -201,6 +358,8 @@ export function EmployeeList() {
                 <EmployeeRow
                   key={employee.id}
                   employee={employee}
+                  account={accounts.of(employee)}
+                  accountActions={accountActions(employee)}
                   onNewProfile={() => void startProfile(employee)}
                   onEdit={() => openForm(employee)}
                   onDelete={() => void onDelete(employee)}
@@ -214,19 +373,36 @@ export function EmployeeList() {
   );
 }
 
+type AccountActions = {
+  onInvite: () => void;
+  onCancelInvitation: () => void;
+  onStop: () => void;
+  /** Lets them work on the profiles of the company, or no longer. */
+  onManager: () => void;
+};
+
 function EmployeeRow({
   employee,
+  account,
+  accountActions: { onInvite, onCancelInvitation, onStop, onManager },
   onNewProfile,
   onEdit,
   onDelete,
 }: {
   employee: Employee;
+  /** Only the owner sees it. */
+  account: EmployeeAccount | undefined;
+  accountActions: AccountActions;
   onNewProfile: () => void;
   onEdit: () => void;
   onDelete: () => void;
 }) {
-  const { tr } = useProfileT();
-  const { fullName, email, profiles } = employee;
+  const { tr, locale } = useProfileT();
+  const { fullName, email, profiles, manages } = employee;
+  const state = account?.state ?? "none";
+  const until =
+    account?.invitedUntil &&
+    new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(new Date(account.invitedUntil));
   return (
     <li className="flex items-center gap-3 pr-4 transition-colors hover:bg-muted">
       <Link to={profilesOf(employee.id)} className="min-w-0 flex-1 rounded-md py-3 pl-4">
@@ -236,6 +412,20 @@ function EmployeeRow({
         <Text size="sm" c="dimmed" className="wrap-anywhere">
           {[tr("company.employees.profiles", { count: profiles }), email].filter(Boolean).join(" · ")}
         </Text>
+        {(manages || state !== "none") && (
+          <Group gap={6} mt={6}>
+            {manages && (
+              <Badge variant="light" tt="none">
+                {tr("company.accounts.manager")}
+              </Badge>
+            )}
+            {state !== "none" && (
+              <Badge variant="outline" color="gray" tt="none">
+                {tr(`company.accounts.state.${state}`, { date: until ?? "" })}
+              </Badge>
+            )}
+          </Group>
+        )}
       </Link>
       <Menu position="bottom-end" withinPortal shadow="md">
         <Menu.Target>
@@ -255,6 +445,33 @@ function EmployeeRow({
           <Menu.Item leftSection={<Pencil size={14} />} onClick={onEdit}>
             {tr("company.employees.edit")}
           </Menu.Item>
+          {account && (
+            <>
+              <Menu.Divider />
+              {state === "active" ? (
+                <>
+                  <Menu.Item
+                    leftSection={manages ? <UserMinus size={14} /> : <UserCheck size={14} />}
+                    onClick={onManager}
+                  >
+                    {tr(manages ? "company.accounts.removeManager" : "company.accounts.makeManager")}
+                  </Menu.Item>
+                  <Menu.Item leftSection={<UserX size={14} />} onClick={onStop}>
+                    {tr("company.accounts.stop")}
+                  </Menu.Item>
+                </>
+              ) : (
+                <Menu.Item leftSection={<MailPlus size={14} />} onClick={onInvite}>
+                  {tr(state === "invited" ? "company.accounts.inviteAgain" : "company.accounts.invite")}
+                </Menu.Item>
+              )}
+              {state === "invited" && (
+                <Menu.Item leftSection={<MailX size={14} />} onClick={onCancelInvitation}>
+                  {tr("company.accounts.cancelInvitation")}
+                </Menu.Item>
+              )}
+            </>
+          )}
           <Menu.Divider />
           <Menu.Item color="red" leftSection={<Trash2 size={14} />} onClick={onDelete}>
             {tr("profiles.delete")}

@@ -40,13 +40,13 @@ export type InvitationProblem =
   | "nothing"
   | "companiesOnly"
   | "ownerOnly"
-  | "individualsOnly";
+  | "company";
 
 const REFUSALS: Record<string, InvitationProblem> = {
   NOTHING_TO_ADD: "nothing",
   COMPANIES_ONLY: "companiesOnly",
   OWNER_ONLY: "ownerOnly",
-  INDIVIDUALS_ONLY: "individualsOnly",
+  INDIVIDUALS_ONLY: "company",
 };
 
 /** `undefined` for a failure that may pass: it is worth another try. */

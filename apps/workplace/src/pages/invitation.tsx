@@ -3,8 +3,11 @@ import { Link, useParams } from "react-router-dom";
 import { Alert, Button, Center, Group, List, Loader, Paper, Stack, Text, Title } from "@mantine/core";
 import { Check } from "lucide-react";
 import { AuthService } from "@repo/api-client";
+import { useAuth } from "../components/auth-guard";
 import { isCompanyPlan } from "../features/plans/model/company-plans";
 import { AUTH_PATHS } from "../features/account/auth-pages";
+import { CompanyGate } from "../features/company/company-gate";
+import { useCompany } from "../features/company/use-company";
 import { usePageTitle } from "../features/page-title/use-page-title";
 import {
   durationText,
@@ -19,7 +22,17 @@ import { homeAddress } from "../language";
 type AcceptedPlans = Awaited<ReturnType<typeof AuthService.planInvitationsControllerAcceptPlanInvitation>>;
 
 /** What an invitation offers, with `children` to accept it, or why it is of no use, with `wayOut`. */
-function InvitationCard({ code, wayOut, children }: { code: string; wayOut: ReactNode; children: ReactNode }) {
+function InvitationCard({
+  code,
+  ofCompany = false,
+  wayOut,
+  children,
+}: {
+  code: string;
+  ofCompany?: boolean;
+  wayOut: ReactNode;
+  children: ReactNode;
+}) {
   const { tr } = useProfileT();
   const [invitation, setInvitation] = useState<Invitation>();
   const [failure, setFailure] = useState<{ problem?: InvitationProblem }>();
@@ -49,6 +62,8 @@ function InvitationCard({ code, wayOut, children }: { code: string; wayOut: Reac
       </Center>
     );
   }
+  // The limits are those of the company, and no plan of a person raises them
+  if (ofCompany && !isCompanyPlan(invitation.plan)) return <ProblemCard problem="company">{wayOut}</ProblemCard>;
   if (!invitation.open) return <ProblemCard problem="closed">{wayOut}</ProblemCard>;
   return <OfferCard invitation={invitation}>{children}</OfferCard>;
 }
@@ -143,10 +158,21 @@ export function InvitationWelcome({ code }: { code: string }) {
   );
 }
 
-/** For a signed-in user, who accepts it here. */
+/** For a signed-in user, who accepts it here, once it is known whether their limits are those of a company. */
 export function InvitationPage() {
+  const { status } = useCompany();
+  return (
+    <CompanyGate allowed={status !== undefined} otherwise="/profiles">
+      <AcceptInvitation />
+    </CompanyGate>
+  );
+}
+
+function AcceptInvitation() {
   const { code = "" } = useParams();
   const { tr } = useProfileT();
+  const { ofCompany } = useAuth();
+  const { status } = useCompany();
   const [busy, setBusy] = useState(false);
   const [accepted, setAccepted] = useState<AcceptedPlans>();
   const [failure, setFailure] = useState<{ problem?: InvitationProblem }>();
@@ -178,7 +204,7 @@ export function InvitationPage() {
       {failure?.problem ? (
         <ProblemCard problem={failure.problem}>{goOn}</ProblemCard>
       ) : (
-        <InvitationCard code={code} wayOut={goOn}>
+        <InvitationCard code={code} ofCompany={ofCompany || Boolean(status?.company)} wayOut={goOn}>
           {failure && <Alert color="red">{tr("plans.invitation.acceptFailed")}</Alert>}
           <Group>
             <Button loading={busy} onClick={() => void accept()}>
