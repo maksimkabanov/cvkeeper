@@ -163,15 +163,21 @@ model AccountDeletion {
   requestedAt DateTime @default(now())
 }
 
-/// Plans above Free, from the least to the best. An account gets one from an
-/// admin or an invitation (see src/plans); none is on sale yet, people can only ask for one.
+/// Plans above Free, those of a person and those of a company, each from the least
+/// to the best. An account gets one from an admin or an invitation (see
+/// src/plans); none is on sale yet, people can only ask for one.
 enum PlanCode {
   PLUS
   AI
+  COMPANY_25
+  COMPANY_100
+  COMPANY_300
 }
 
 /// A plan an account has besides Free. Of several the best counts, so one that
 /// ends sooner leaves the other in place (see src/plans/account-plans.service.ts).
+/// Plans of a company stand under the `limitsId` of its owner, beside those the
+/// owner had alone, which count for nothing there.
 model AccountPlan {
   /// Whose it is: `limitsIdOf` the user, so a new account of the email of a
   /// deleted one has it too.
@@ -239,6 +245,10 @@ enum PlanRequestSource {
   PRINTS
   /// Opened from the account page.
   ACCOUNT
+  /// The limit of employees of a company was reached.
+  EMPLOYEES
+  /// The limit of managers of a company was reached.
+  MANAGERS
 }
 
 /// Someone wants a paid plan and waits for an email about it (see src/plans).
@@ -246,7 +256,8 @@ model PlanRequest {
   id         String            @id @default(cuid())
   userId     String
   plan       PlanCode
-  /// A month with VAT, in euro cents, as shown when the person asked.
+  /// A month in euro cents, as shown when the person asked: with VAT for a plan
+  /// of a person, without it for one of a company.
   priceCents Int
   source     PlanRequestSource
   createdAt  DateTime          @default(now())

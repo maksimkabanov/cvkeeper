@@ -91,16 +91,18 @@ holds only what is easy to break without noticing; how a feature works is in the
 
 ## Limits and plans
 
-- A refusal for a limit that a paid plan raises (`profiles`, `parses`, `prints`) opens the plans with `usePlanOffer`
+- A refusal for a limit that a paid plan raises (`profiles`, `parses`, `prints`, `employees`, `managers`) opens the plans with `usePlanOffer`
   (`features/plans`), with the reason. Limits that protect the service (attempts a day, all files of the day, prints an
   hour) stay plain messages: no plan lifts them.
 - The account page (`AccountPlan`) shows the plan, its end and what is left, as `GET /api/plan` answers; the numbers of the
   limits come from there, never from the code. The window with the plans offers none the user already has (`hasPlan`).
-- The limits of a company (`company` of `GET /api/plan`) are raised by no plan of a person: never offer one there, nor while
-  it is not known whose limits they are.
+- The limits of a company (`company` of `GET /api/plan`) are raised only by plans of companies, whose prices are without VAT:
+  never show plans of the other kind, nor any while it is not known whose limits they are. An employee who only reads is offered none.
 - An invitation to a plan (`pages/invitation.tsx`) opens at its own address also for a visitor, before the forms, which lead
-  back to it by `state.from`. It lists what the plan gives today (`INVITATION_FEATURES`), not what is promised for the day
+  back to it by `state.from`. It lists what the plan gives today (`invitationFeatures`), not what is promised for the day
   it is sold.
+- What plans of companies allow, for who has none yet, is in `features/plans/model/company-plans.ts`: the numbers of
+  `COMPANY_PLANS` of the api, changed together with them.
 - What is left of `prints` is shown only when it runs low (`allowanceLevel`), so it does not put people off trying; of
   `parses`, which are few, always.
 

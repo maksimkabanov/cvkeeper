@@ -20,6 +20,16 @@ export class GivePlanDto {
   duration?: DurationDto;
 }
 
+export class TakePlanQueryDto {
+  @ApiProperty({
+    enum: PlanCode,
+    enumName: 'PlanCode',
+    description: 'The plan the admin saw: tells one of a company from others',
+  })
+  @IsEnum(PlanCode)
+  plan!: PlanCode;
+}
+
 /** A plan an account has now. */
 export class AccountPlanDto {
   @ApiProperty({ enum: PlanCode, enumName: 'PlanCode' })

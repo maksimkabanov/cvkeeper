@@ -97,15 +97,25 @@ export class AdminService {
             sharingBlockedAt?: string;
             createdAt: string;
             /**
-             * The plans it has now, the best first: that one counts, the next takes over when it ends. Empty: Free.
+             * The plans it has now, or its company when it owns one, the best first: that one counts, the next takes over when it ends. Empty: Free.
              */
             plans: Array<{
-                plan: 'PLUS' | 'AI';
+                plan: 'PLUS' | 'AI' | 'COMPANY_25' | 'COMPANY_100' | 'COMPANY_300';
                 /**
                  * null when it has no end
                  */
                 endsAt: string | null;
             }>;
+            /**
+             * Absent for an individual; null when the api did not answer: `plans` may be of both kinds then
+             */
+            company?: {
+                name: string;
+                /**
+                 * Only the owner is given a plan for it
+                 */
+                owner: boolean;
+            } | null;
         }>;
         /**
          * Pass as `cursor` for the next page; null on the last one
@@ -197,7 +207,7 @@ export class AdminService {
     }
     /**
      * Give an account a plan, free of charge
-     * In place of any plan it had. Nothing is charged at its end.
+     * In place of any plan it had. Nothing is charged at its end. The owner of a company gets a plan for the company.
      * @param id
      * @param requestBody
      * @returns any
@@ -206,7 +216,7 @@ export class AdminService {
     public static adminControllerGivePlan(
         id: string,
         requestBody: {
-            plan: 'PLUS' | 'AI';
+            plan: 'PLUS' | 'AI' | 'COMPANY_25' | 'COMPANY_100' | 'COMPANY_300';
             /**
              * From now on; without it the plan has no end
              */
@@ -216,7 +226,7 @@ export class AdminService {
             };
         },
     ): CancelablePromise<Array<{
-        plan: 'PLUS' | 'AI';
+        plan: 'PLUS' | 'AI' | 'COMPANY_25' | 'COMPANY_100' | 'COMPANY_300';
         /**
          * null when it has no end
          */
@@ -233,6 +243,7 @@ export class AdminService {
             errors: {
                 403: `The account is not an admin`,
                 404: `No such account`,
+                503: `Not given; try again`,
             },
         });
     }
@@ -240,11 +251,13 @@ export class AdminService {
      * Take the plan of an account away
      * It has Free then. Nothing is deleted: what is above the limits stays.
      * @param id
+     * @param plan The plan the admin saw: tells one of a company from others
      * @returns void
      * @throws ApiError
      */
     public static adminControllerTakePlanAway(
         id: string,
+        plan: 'PLUS' | 'AI' | 'COMPANY_25' | 'COMPANY_100' | 'COMPANY_300',
     ): CancelablePromise<void> {
         return __request(OpenAPI, {
             method: 'DELETE',
@@ -252,9 +265,13 @@ export class AdminService {
             path: {
                 'id': id,
             },
+            query: {
+                'plan': plan,
+            },
             errors: {
                 403: `The account is not an admin`,
                 404: `No such account`,
+                503: `Not taken; try again`,
             },
         });
     }
@@ -273,8 +290,8 @@ export class AdminService {
             id: string;
             priceCents: number;
             createdAt: string;
-            plan: 'PLUS' | 'AI';
-            source: 'PROFILES' | 'PARSES' | 'PRINTS' | 'ACCOUNT';
+            plan: 'PLUS' | 'AI' | 'COMPANY_25' | 'COMPANY_100' | 'COMPANY_300';
+            source: 'PROFILES' | 'PARSES' | 'PRINTS' | 'ACCOUNT' | 'EMPLOYEES' | 'MANAGERS';
             name: string;
             email: string;
         }>;
@@ -286,7 +303,7 @@ export class AdminService {
          * Requests of each plan, on every page together
          */
         totals: Array<{
-            plan: 'PLUS' | 'AI';
+            plan: 'PLUS' | 'AI' | 'COMPANY_25' | 'COMPANY_100' | 'COMPANY_300';
             count: number;
         }>;
     }> {
@@ -310,7 +327,7 @@ export class AdminService {
      */
     public static adminControllerAddPlanInvitation(
         requestBody: {
-            plan: 'PLUS' | 'AI';
+            plan: 'PLUS' | 'AI' | 'COMPANY_25' | 'COMPANY_100' | 'COMPANY_300';
             /**
              * How long each person gets the plan for
              */
@@ -330,7 +347,7 @@ export class AdminService {
     ): CancelablePromise<{
         id: string;
         code: string;
-        plan: 'PLUS' | 'AI';
+        plan: 'PLUS' | 'AI' | 'COMPANY_25' | 'COMPANY_100' | 'COMPANY_300';
         maxUses: number;
         uses: number;
         expiresAt: string;
@@ -365,7 +382,7 @@ export class AdminService {
         items: Array<{
             id: string;
             code: string;
-            plan: 'PLUS' | 'AI';
+            plan: 'PLUS' | 'AI' | 'COMPANY_25' | 'COMPANY_100' | 'COMPANY_300';
             maxUses: number;
             uses: number;
             expiresAt: string;

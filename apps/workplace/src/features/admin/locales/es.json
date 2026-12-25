@@ -57,7 +57,10 @@
       "blockText": "Los enlaces a currículums de {email} dejan de abrirse y no se pueden crear otros. Todo lo demás funciona como antes.",
       "blockDone": "{email} ya no puede compartir currículums",
       "allowDone": "{email} puede volver a compartir currículums",
-      "sharingFailed": "No se pudo cambiar. Inténtalo de nuevo."
+      "sharingFailed": "No se pudo cambiar. Inténtalo de nuevo.",
+      "ownerOf": "Propietario de {company}",
+      "accountOf": "Cuenta de {company}",
+      "companiesUnknown": "No se pudo averiguar qué cuentas tienen empresa. Recarga la página antes de cambiar planes."
     },
     "plans": {
       "title": "Plan de la cuenta",
@@ -76,7 +79,10 @@
       "take": "Quitar",
       "given": "{email} tiene el plan",
       "taken": "{email} vuelve al plan gratuito",
-      "failed": "No se pudo cambiar el plan. Inténtalo de nuevo."
+      "failed": "No se pudo cambiar el plan. Inténtalo de nuevo.",
+      "companyText": "La empresa {company} de {email} recibe el plan gratis desde ahora, en lugar del que tiene. No se cobra nada cuando termina.",
+      "ofCompany": "Plan de la empresa",
+      "wrongKind": "Este plan no corresponde a la cuenta: las empresas y las personas tienen planes distintos. Recarga la página."
     },
     "invitations": {
       "title": "Enlaces de invitación",
@@ -102,7 +108,8 @@
       "stopText": "Nadie más podrá aceptarlo. Quien ya lo hizo conserva el plan.",
       "stopFailed": "No se pudo detener el enlace. Inténtalo de nuevo.",
       "empty": "Aún no hay enlaces",
-      "loadFailed": "No se pudieron cargar los enlaces"
+      "loadFailed": "No se pudieron cargar los enlaces",
+      "companyText": "Solo puede aceptarlo el propietario de una empresa, para toda la empresa."
     },
     "planRequests": {
       "title": "Solicitudes de planes",
@@ -116,7 +123,9 @@
         "PROFILES": "Límite de perfiles",
         "PARSES": "Límite de reconocimiento",
         "PRINTS": "Límite de PDF",
-        "ACCOUNT": "Página de la cuenta"
+        "ACCOUNT": "Página de la cuenta",
+        "EMPLOYEES": "Límite de empleados",
+        "MANAGERS": "Límite de gestores"
       }
     },
     "feedback": {

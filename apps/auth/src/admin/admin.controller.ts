@@ -21,7 +21,11 @@ import {
   MarkFeedbackDto,
 } from '../feedback/feedback.dto';
 import { FeedbackService } from '../feedback/feedback.service';
-import { AccountPlanDto, GivePlanDto } from '../plans/account-plans.dto';
+import {
+  AccountPlanDto,
+  GivePlanDto,
+  TakePlanQueryDto,
+} from '../plans/account-plans.dto';
 import { AccountPlansService } from '../plans/account-plans.service';
 import {
   AddPlanInvitationDto,
@@ -29,6 +33,7 @@ import {
   PlanInvitationsPageDto,
 } from '../plans/plan-invitations.dto';
 import { PlanInvitationsService } from '../plans/plan-invitations.service';
+import { WrongPlanKindDto } from '../plans/plan-kind';
 import { PlanRequestsPageDto } from '../plans/plan-requests.dto';
 import { PlanRequestsService } from '../plans/plan-requests.service';
 import { AdminPageQueryDto, UsersPageDto, UsersQueryDto } from './admin.dto';
@@ -120,11 +125,14 @@ export class AdminController {
   @ApiBody({ type: GivePlanDto })
   @ApiOperation({
     summary: 'Give an account a plan, free of charge',
-    description: 'In place of any plan it had. Nothing is charged at its end.',
+    description:
+      'In place of any plan it had. Nothing is charged at its end. The owner of a company gets a plan for the company.',
   })
   @ApiResponse({ status: 200, type: [AccountPlanDto] })
   @ApiResponse({ status: 403, description: 'The account is not an admin' })
   @ApiResponse({ status: 404, description: 'No such account' })
+  @ApiResponse({ status: 409, type: WrongPlanKindDto })
+  @ApiResponse({ status: 503, description: 'Not given; try again' })
   givePlan(
     @Param('id') id: string,
     @Body() dto: GivePlanDto,
@@ -142,8 +150,13 @@ export class AdminController {
   @ApiResponse({ status: 204, description: 'Taken away' })
   @ApiResponse({ status: 403, description: 'The account is not an admin' })
   @ApiResponse({ status: 404, description: 'No such account' })
-  takePlanAway(@Param('id') id: string): Promise<void> {
-    return this.plans.takeAway(id);
+  @ApiResponse({ status: 409, type: WrongPlanKindDto })
+  @ApiResponse({ status: 503, description: 'Not taken; try again' })
+  takePlanAway(
+    @Param('id') id: string,
+    @Query() { plan }: TakePlanQueryDto,
+  ): Promise<void> {
+    return this.plans.takeAway(id, plan);
   }
 
   @Get('plan-requests')

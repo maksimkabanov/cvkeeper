@@ -5,7 +5,9 @@ import {
 } from '@repo/common-auth';
 
 import { InternalApiService } from '../internal-api.service';
+import { CompanyMembershipsService } from '../company/company-memberships.service';
 import { AccountPlansService } from '../plans/account-plans.service';
+import { isCompanyPlan } from '../plans/plans';
 import { PrismaService } from '../prisma.service';
 import { findActiveUser, limitsIdOf } from '../users';
 import { AdminUserDto, UsersPageDto, UsersQueryDto } from './admin.dto';
@@ -18,6 +20,7 @@ export class AdminService {
     private readonly prisma: PrismaService,
     private readonly api: InternalApiService,
     private readonly plans: AccountPlansService,
+    private readonly memberships: CompanyMembershipsService,
   ) {}
 
   /**
@@ -56,12 +59,26 @@ export class AdminService {
       this.prisma.user.count({ where: matching }),
     ]);
     const { items, nextCursor } = toPage(rows, limit);
-    const plans = await this.plans.plansOf(items.map(limitsIdOf));
+    const [plans, companies] = await Promise.all([
+      this.plans.plansOf(items.map(limitsIdOf)),
+      this.memberships.ofMany(items.map(({ id }) => id)),
+    ]);
     return {
-      items: items.map(({ limitsId, ...user }) => ({
-        ...user,
-        plans: plans.get(limitsIdOf({ id: user.id, limitsId })) ?? [],
-      })) as AdminUserDto[],
+      items: items.map(({ limitsId, ...user }) => {
+        const held = plans.get(limitsIdOf({ id: user.id, limitsId })) ?? [];
+        const found = companies?.get(user.id);
+        return {
+          ...user,
+          // Those of the other kind count for nothing now
+          plans: companies
+            ? held.filter(({ plan }) => isCompanyPlan(plan) === Boolean(found))
+            : held,
+          ...(!companies && { company: null }),
+          ...(found && {
+            company: { name: found.company, owner: found.owner },
+          }),
+        };
+      }) as AdminUserDto[],
       nextCursor,
       total,
     };

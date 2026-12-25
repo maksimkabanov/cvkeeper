@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Alert, Button, Group, Stack, TextInput } from "@mantine/core";
 import { EmployeesService } from "@repo/api-client";
+import { usePlanOffer } from "../plans/offer-context";
 import { limitReachedOf, statusOf } from "../profile-data/api";
 import { useProfileT } from "../profile-data/i18n";
 import type { Employee } from "./use-company";
@@ -21,13 +22,12 @@ type Props = {
 /** Adds an employee or changes the name and the email of one. */
 export function EmployeeForm({ employee, busy, onBusy, onCancel, onSaved }: Props) {
   const { tr } = useProfileT();
+  const { offerPlans } = usePlanOffer();
   const [fullName, setFullName] = useState(employee?.fullName ?? "");
   const [email, setEmail] = useState(employee?.email ?? "");
   const [problem, setProblem] = useState<string>();
 
   const problemOf = (error: unknown) => {
-    const limit = limitReachedOf(error, "employees");
-    if (limit !== undefined) return tr("company.employees.limitReached", { limit });
     if (statusOf(error) === 404) return tr("company.employees.gone");
     return tr(statusOf(error) === 400 ? "company.employees.invalid" : "profiles.errorGeneric");
   };
@@ -45,7 +45,9 @@ export function EmployeeForm({ employee, busy, onBusy, onCancel, onSaved }: Prop
           : await EmployeesService.employeesControllerCreate(sent),
       );
     } catch (error) {
-      setProblem(problemOf(error));
+      const limit = limitReachedOf(error, "employees");
+      if (limit === undefined) setProblem(problemOf(error));
+      else offerPlans("EMPLOYEES", tr("company.employees.limitReached", { limit }));
     } finally {
       onBusy(false);
     }

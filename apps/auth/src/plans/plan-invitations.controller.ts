@@ -42,7 +42,7 @@ export class PlanInvitationsController {
   @ApiOperation({
     summary: 'Accept an invitation to a plan',
     description:
-      'Once per person. Its time is added to what the account has: no plan gets shorter or lower.',
+      'Once per person. Its time is added to what the account has: no plan gets shorter or lower. A plan of a company is accepted by its owner.',
   })
   @ApiResponse({
     status: 200,
@@ -53,6 +53,7 @@ export class PlanInvitationsController {
   @ApiResponse({ status: 404, description: 'No such invitation' })
   @ApiResponse({ status: 409, type: InvitationRefusedDto })
   @ApiResponse({ status: 410, description: 'The invitation is closed' })
+  @ApiResponse({ status: 503, description: 'Not accepted; try again' })
   acceptPlanInvitation(
     @CurrentUserId() userId: string,
     @Param('code') code: string,

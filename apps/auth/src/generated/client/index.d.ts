@@ -64,6 +64,8 @@ export type AccountDeletion = $Result.DefaultSelection<Prisma.$AccountDeletionPa
  * Model AccountPlan
  * A plan an account has besides Free. Of several the best counts, so one that
  * ends sooner leaves the other in place (see src/plans/account-plans.service.ts).
+ * Plans of a company stand under the `limitsId` of its owner, beside those the
+ * owner had alone, which count for nothing there.
  */
 export type AccountPlan = $Result.DefaultSelection<Prisma.$AccountPlanPayload>
 /**
@@ -109,7 +111,10 @@ export type Role = (typeof Role)[keyof typeof Role]
 
 export const PlanCode: {
   PLUS: 'PLUS',
-  AI: 'AI'
+  AI: 'AI',
+  COMPANY_25: 'COMPANY_25',
+  COMPANY_100: 'COMPANY_100',
+  COMPANY_300: 'COMPANY_300'
 };
 
 export type PlanCode = (typeof PlanCode)[keyof typeof PlanCode]
@@ -127,7 +132,9 @@ export const PlanRequestSource: {
   PROFILES: 'PROFILES',
   PARSES: 'PARSES',
   PRINTS: 'PRINTS',
-  ACCOUNT: 'ACCOUNT'
+  ACCOUNT: 'ACCOUNT',
+  EMPLOYEES: 'EMPLOYEES',
+  MANAGERS: 'MANAGERS'
 };
 
 export type PlanRequestSource = (typeof PlanRequestSource)[keyof typeof PlanRequestSource]
@@ -13774,7 +13781,8 @@ export namespace Prisma {
       userId: string
       plan: $Enums.PlanCode
       /**
-       * A month with VAT, in euro cents, as shown when the person asked.
+       * A month in euro cents, as shown when the person asked: with VAT for a plan
+       * of a person, without it for one of a company.
        */
       priceCents: number
       source: $Enums.PlanRequestSource

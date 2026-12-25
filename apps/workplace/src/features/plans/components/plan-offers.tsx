@@ -4,15 +4,15 @@ import { Check } from "lucide-react";
 import { AuthService, PlanService } from "@repo/api-client";
 import { useProfileT } from "../../profile-data/i18n";
 import { hasPlan, offerView, type HeldPlan } from "../model/held-plan";
-import { PLAN_FEATURES, priceText, type PlanCode, type PlanOffer, type PlanSource } from "../model/offer";
+import { planFeatures, priceText, type Offers, type PlanCode, type PlanSource } from "../model/offer";
 
 /** How long to wait for an answer before offering another try; a late answer is still shown. */
 const PATIENCE_MS = 10_000;
 
-/** The paid plans, none on sale yet: a person may only ask to be told when one is. */
+/** The paid plans for the account, or for its company, none on sale yet: one may only ask to be told when one is. */
 export function PlanOffers({ source, reason }: { source: PlanSource; reason?: string }) {
   const { tr, locale } = useProfileT();
-  const [plans, setPlans] = useState<PlanOffer[]>();
+  const [plans, setPlans] = useState<Offers>();
   const [held, setHeld] = useState<Pick<HeldPlan, "plan" | "company">>();
   const [failed, setFailed] = useState(false);
   const [sending, setSending] = useState<PlanCode>();
@@ -22,7 +22,7 @@ export function PlanOffers({ source, reason }: { source: PlanSource; reason?: st
     const fail = () => setFailed(true);
     setFailed(false);
     // The first answer stays: that of a slow earlier try must not undo a request for a plan
-    AuthService.authControllerPlanOffers().then((offers) => setPlans((known) => known ?? offers.plans), fail);
+    AuthService.authControllerPlanOffers().then((offers) => setPlans((known) => known ?? offers), fail);
     PlanService.planControllerPlan().then((plan) => setHeld((known) => known ?? plan), fail);
   }, []);
   useEffect(load, [load]);
@@ -38,22 +38,13 @@ export function PlanOffers({ source, reason }: { source: PlanSource; reason?: st
     setSending(plan);
     setSendFailed(false);
     try {
-      setPlans((await AuthService.authControllerRequestPlan({ plan, source })).plans);
+      setPlans(await AuthService.authControllerRequestPlan({ plan, source }));
     } catch {
       setSendFailed(true);
     } finally {
       setSending(undefined);
     }
   };
-
-  if (view === "company") {
-    return (
-      <Stack gap="md">
-        {reason && <Alert color="yellow">{reason}</Alert>}
-        <Text size="sm">{tr("company.noPlans")}</Text>
-      </Stack>
-    );
-  }
 
   return (
     <Stack gap="md">
@@ -70,8 +61,8 @@ export function PlanOffers({ source, reason }: { source: PlanSource; reason?: st
           <Loader />
         </Center>
       ) : (
-        <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md">
-          {plans.map(({ plan, priceCents, requested }) => (
+        <SimpleGrid cols={{ base: 1, sm: held.company ? 3 : 2 }} spacing="md">
+          {(held.company ? plans.companyPlans : plans.plans).map(({ plan, priceCents, requested }) => (
             <Card key={plan} withBorder radius="lg" padding="md">
               <Stack gap="sm" h="100%">
                 <div>
@@ -80,12 +71,12 @@ export function PlanOffers({ source, reason }: { source: PlanSource; reason?: st
                     {tr("plans.price", { price: priceText(priceCents, locale) })}
                   </Text>
                   <Text size="xs" c="dimmed">
-                    {tr("plans.vat")}
+                    {tr(held.company ? "plans.withoutVat" : "plans.vat")}
                   </Text>
                 </div>
                 <List size="sm" spacing={6} icon={<Check size={14} aria-hidden />}>
-                  {PLAN_FEATURES[plan].map((feature) => (
-                    <List.Item key={feature}>{tr(`plans.${plan}.features.${feature}`)}</List.Item>
+                  {planFeatures(plan, locale).map(({ key, values }) => (
+                    <List.Item key={key}>{tr(key, values)}</List.Item>
                   ))}
                 </List>
                 {hasPlan(held.plan, plan) ? (
@@ -112,6 +103,7 @@ export function PlanOffers({ source, reason }: { source: PlanSource; reason?: st
         </SimpleGrid>
       )}
       {sendFailed && <Alert color="red">{tr("plans.requestFailed")}</Alert>}
+      {view === "plans" && held?.company && <Text size="sm">{tr("plans.companyMore")}</Text>}
       {view === "plans" && (
         <Text size="xs" c="dimmed">
           {tr("plans.note")}{" "}

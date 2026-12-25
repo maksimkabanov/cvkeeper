@@ -15,4 +15,4 @@ an admin or by an invitation link (`apps/auth/src/plans`). Paying becomes a thir
 - An AI action is one changed resume or one cover letter; editing five resumes takes five. Its cost is measured (item 27)
   before the plan is sold. Cover letters are promised in the texts of the plan but not built.
 - `SERVICE_READS` (200 files a day for everyone) must grow with the number of plans sold.
-- Plans of companies are in the code with estimated prices, given to nobody (item 6).
+- Plans of companies have estimated prices; an admin gives them for free, and requests for them are collected (item 6).

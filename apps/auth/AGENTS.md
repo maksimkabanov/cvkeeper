@@ -28,9 +28,8 @@ per concern, in a folder of its own. Limits and lifetimes are constants next to 
   in its transaction (`lockActiveUser`) and refuses when what the request proved no longer holds (`lockUnchangedUser`):
   a check before the transaction misses a parallel change. After a change pass `createSession` the row it returned.
   Tested in `test/session-end.e2e-spec.ts`.
-- A token for one purpose between services carries an `aud` claim (`ACCOUNT_DELETION_AUDIENCE`, `LIMITS_RESET_AUDIENCE`,
-  `SHARING_BLOCK_AUDIENCE`, `ACCOUNT_PLANS_AUDIENCE`, `PRODUCT_STEPS_AUDIENCE`, `COMPANY_ACCOUNT_AUDIENCE` in `@repo/common-auth`); access tokens have none, and `CommonJwtStrategy` rejects a token that
-  has one.
+- A token for one purpose between services carries an `aud` claim (the constants `..._AUDIENCE` of `@repo/common-auth`);
+  access tokens have none, and `CommonJwtStrategy` rejects a token that has one.
 - "Remember me" is stored with the refresh token and carried over whenever a session is renewed.
 
 ## Accounts
@@ -112,6 +111,12 @@ A new such service needs all of this, and a line in "How the services talk" of `
 - `AccountPlansService` is the only place that changes who has which plan, always after `startChange`: it writes the order
   for the api in the same transaction, and `PlansDeliveryService` repeats it until the api confirms. The api enforces the
   limits.
+- A company has the `limitsId` of its owner, so its plans (`COMPANY_PLANS` of `plans.ts`) and those the owner had alone stand side by
+  side there. A change touches one kind only (`planCodes`), and the api reads the kind that fits. `assertPlanFits` refuses
+  (409) a plan of the other kind; only the owner gets one for the company.
+- Anyone of a company may ask for a plan of it (`PlanRequest`), at the price without VAT; only its owner gets one.
+- Who has a company only the api knows: ask `CompanyMembershipsService`, before a transaction. Without an answer nothing is
+  given (503), and the list of the admin says that it does not know.
 - An account has at most one row of each plan, by `limitsId`. The best one that has not ended counts, and the next takes
   over at its end, so ending a plan needs no job. What the admin sets replaces all of them.
 - An invitation (`PlanInvitationsService`) only adds: `extend` starts its time after this plan and every better one, and
