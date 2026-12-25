@@ -91,6 +91,17 @@ of emoji. A text that comes another way (a model, the name of a file) goes throu
   them into individuals. Who locks several users locks them before the company. Deleting an employee deletes the profiles of them;
   what they made of others as a manager stays with the company.
 
+## Revisions of employees
+
+- `src/revisions`: an employee with `employeeAccess` `EDIT` never changes `ProfileData`; what they save is the one
+  `ProfileRevision` of the profile, and only `decide` puts it into the profile, whole. Nothing that prints or shows a profile
+  may read a revision.
+- `base` is a copy, as a profile keeps no earlier versions. It and an accepted text are emptied by the decision, so
+  a profile takes at most three times its size.
+- A decision names the versions the manager has seen, of the revision and of the profile. Take `lockCompany`, then the row of the
+  profile, then its revision: whoever deletes a profile locks these in the same order.
+- A profile given to another employee loses the revision.
+
 ## Anonymous resumes
 
 - `src/anonymous-resumes`: for managers of a company, resumes that do not name the person. `anonymize` is the only place that

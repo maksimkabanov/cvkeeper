@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { Prisma, ProfileVisibility } from '../generated/client';
+import { EmployeeAccess, Prisma, ProfileVisibility } from '../generated/client';
 import { PrismaService } from '../prisma.service';
 import { membershipOf } from './membership';
 
@@ -65,6 +65,20 @@ export class ProfileAccess {
     if (!membership) return { createdById: userId };
     const { organizationId, role } = membership;
     return role ? { organizationId } : NOTHING;
+  }
+
+  /**
+   * What an employee may propose changes of, see src/revisions. Nothing for who
+   * may change profiles at once.
+   */
+  async proposable(
+    userId: string,
+    db: Pick<Prisma.TransactionClient, 'user'>,
+  ): Promise<ProfileScope & { employeeAccess?: EmployeeAccess }> {
+    const scope = await this.readable(userId, db);
+    return 'employee' in scope
+      ? { ...scope, employeeAccess: EmployeeAccess.EDIT }
+      : NOTHING;
   }
 
   /**

@@ -2,17 +2,16 @@ import { ApiProperty, ApiPropertyOptional, PickType } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import {
   IsEnum,
-  IsISO8601,
   IsNotEmpty,
   IsObject,
   IsOptional,
   IsString,
-  Matches,
   MaxLength,
   ValidateIf,
   ValidateNested,
 } from 'class-validator';
-import { ProfileVisibility } from '../../generated/client';
+import { EmployeeAccess, ProfileVisibility } from '../../generated/client';
+import { IsVersion } from './is-version';
 import { JsonResumeDto } from './json-resume.dto';
 
 export const PROFILE_DATA_TITLE_MAX_LENGTH = 200;
@@ -73,6 +72,16 @@ export class CreateProfileDataDto {
   @ValidateIf((_object: object, value: unknown) => value !== undefined)
   @IsEnum(ProfileVisibility)
   visibility?: ProfileVisibility;
+
+  @ApiPropertyOptional({
+    enum: EmployeeAccess,
+    enumName: 'EmployeeAccess',
+    description:
+      'EDIT lets the employee who sees it propose changes; READ when not given',
+  })
+  @ValidateIf((_object: object, value: unknown) => value !== undefined)
+  @IsEnum(EmployeeAccess)
+  employeeAccess?: EmployeeAccess;
 }
 
 export class UpdateProfileDataDto {
@@ -133,18 +142,23 @@ export class UpdateProfileDataDto {
   visibility?: ProfileVisibility;
 
   @ApiPropertyOptional({
+    enum: EmployeeAccess,
+    enumName: 'EmployeeAccess',
+    description:
+      'EDIT lets the employee who sees it propose changes. Needs employeeId in the same request; another employee starts with READ',
+  })
+  @ValidateIf((_object: object, value: unknown) => value !== undefined)
+  @IsEnum(EmployeeAccess)
+  employeeAccess?: EmployeeAccess;
+
+  @ApiPropertyOptional({
     type: 'string',
     format: 'date-time',
     description:
       '`updatedAt` of the record the change started from: a record changed since then gets 409 and stays as it is. Without it the change is stored over whatever is there.',
   })
   @ValidateIf((_object: object, value: unknown) => value !== undefined)
-  @IsString()
-  @IsISO8601({ strict: true })
-  // ISO 8601 has forms `Date` cannot read, such as 2026-W01
-  @Matches(/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d{1,3})?Z$/, {
-    message: 'updatedAt must be a time in UTC as the api returns it',
-  })
+  @IsVersion()
   updatedAt?: string;
 }
 
