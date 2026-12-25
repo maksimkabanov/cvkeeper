@@ -1084,7 +1084,13 @@
       "onlyListed": "solo en la lista de habilidades",
       "noDates": "sin fechas",
       "notCounted": "sin fecha de inicio, no cuenta",
-      "now": "actualidad"
+      "now": "actualidad",
+      "choose": "Elegir para una oferta: {name}",
+      "chosen": "Elegidos: {count}",
+      "clear": "Quitar",
+      "toOffer": "Añadir a una oferta",
+      "whichOffer": "¿A qué oferta?",
+      "offerEmpty": "Aún no hay ofertas. Crea la primera."
     }
   },
   "print": {

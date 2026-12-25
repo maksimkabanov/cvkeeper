@@ -1084,7 +1084,13 @@
       "onlyListed": "seulement dans la liste des compétences",
       "noDates": "sans dates",
       "notCounted": "sans date de début, non compté",
-      "now": "aujourd’hui"
+      "now": "aujourd’hui",
+      "choose": "Choisir pour une offre : {name}",
+      "chosen": "Choisis : {count}",
+      "clear": "Effacer",
+      "toOffer": "Ajouter à une offre",
+      "whichOffer": "À quelle offre ?",
+      "offerEmpty": "Aucune offre pour l’instant. Créez la première."
     }
   },
   "print": {
