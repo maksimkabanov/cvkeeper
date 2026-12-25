@@ -186,7 +186,7 @@ The setup of a machine, the whole stack in Docker and the tests of single packag
   it running, other arguments go to Playwright. Once per machine: `pnpm --filter e2e exec playwright install
   chromium-headless-shell`. CI runs them on every pull request. Add one only for a path whose failure would stop people
   from using the product; everything else is a unit test.
-- Generate Prisma Client: `pnpm --filter api db:generate` / `pnpm --filter auth db:generate`
+- Generate Prisma Client: `pnpm --filter api db:generate` / `pnpm --filter auth db:generate` (needs neither a database nor `DATABASE_URL`)
 - Apply all migrations to the Postgres in each app's `DATABASE_URL`: `pnpm db:migrate` (`prisma migrate deploy` in every app that has migrations); see what is applied: `pnpm db:status`
 - Prisma migrations live in `apps/<app>/migrations/`; without a database, write the SQL by hand and check it with `npx prisma migrate diff --from-schema <old schema> --to-schema schema.prisma --script` in the app folder
 - Regenerate the API client after changing controllers or DTOs: `pnpm api:generate`
