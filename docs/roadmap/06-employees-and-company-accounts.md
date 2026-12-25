@@ -5,8 +5,8 @@ for its employees, whose names lead in the lists of profiles; accounts of a comp
 and deletes; managers; profiles shown to their employee, who reads, prints and downloads them, and changes to them proposed by the
 employee and decided on by a manager; notifications of these in the app. The rules are in the `AGENTS.md` of
 `api`, `auth` and `workplace`. A company has a plan of its own, which an admin gives by hand or by a link; its people see it and its
-end, and are led to the larger ones at a limit. **Next:** clearer suggestions for uploaded resumes, then notifications by
-email.
+end, and are led to the larger ones at a limit. **Next:** clearer suggestions for uploaded resumes, the import of
+employees from CSV, then notifications by email.
 
 Managers see, change and close the links to all profiles of the company, and are warned of the readers of each other's.
 
@@ -60,6 +60,11 @@ becomes a company account only when its user creates a company.
     is asked to check, as two people may share it;
   - when the employee already has profiles, the row asks visibly whether to add a profile or to replace one. Adding
     stays the default: replacing overwrites a document, so it is never chosen for the manager.
+- **Import of employees from CSV** (decided on 2026-12-25): names and work emails, which most HR services can export.
+  - Before anything is saved, a preview shows who is new, who is there already and who does not fit into the plan.
+  - People are matched by the rules of uploaded resumes: by the email, else by the name, which the manager checks.
+  - It only adds employees: nobody is deleted for missing from the file, and no invitation is sent.
+  - Imported before the resumes, the emails make the suggestions for uploaded files exact.
 
 - **Plans of companies** are sized by the number of employees and written down already, limits in `COMPANY_PLANS` of `api`,
   prices in `COMPANY_PLANS` of `auth`: up to 25 employees €29 a month, up to 100 €89, up to 300 €219, without VAT. Limits
