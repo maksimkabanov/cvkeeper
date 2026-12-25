@@ -12,9 +12,24 @@ export class CompanyAccountDto {
   active!: boolean;
 }
 
+/** An invitation nobody has accepted yet, and that still can be. */
+export class OpenInvitationDto {
+  @ApiProperty({ description: 'The employee it is for, as in `api`' })
+  employeeId!: string;
+
+  @ApiProperty()
+  email!: string;
+
+  @ApiProperty()
+  expiresAt!: Date;
+}
+
 export class CompanyAccountsDto {
   @ApiProperty({ type: () => [CompanyAccountDto] })
   accounts!: CompanyAccountDto[];
+
+  @ApiProperty({ type: () => [OpenInvitationDto] })
+  invitations!: OpenInvitationDto[];
 }
 
 /** Body of the 403 for what only the company may do with its account. */

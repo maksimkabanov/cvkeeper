@@ -51,15 +51,14 @@ import { type MailLanguage, RequestLanguage } from './mail/mail-language';
 import { AddFeedbackDto } from './feedback/feedback.dto';
 import { FeedbackService } from './feedback/feedback.service';
 import { JwtRefreshGuard } from './jwt-refresh.strategy';
-import { authCookieOptions } from './auth-cookies';
+import { authCookieOptions, sendSession } from './auth-cookies';
 import { CredentialRateLimit, MailRateLimit } from './rate-limits';
-import { ACCESS_TOKEN_TTL_MS, refreshTokenTtlMs } from './token-lifetimes';
 import { AddPlanRequestDto, PlanOffersDto } from './plans/plan-requests.dto';
 import { PlanRequestsService } from './plans/plan-requests.service';
 import { PasswordResetService } from './password-reset/password-reset.service';
 import { SignInService } from './sign-in/sign-in.service';
 import { TokenService } from './tokens/token.service';
-import { type AuthSession, type CurrentAccount } from './types';
+import { type CurrentAccount } from './types';
 
 @ApiTags('auth')
 @ApiExtraModels(EmailNotVerifiedDto, AccountDeactivatedDto)
@@ -75,32 +74,6 @@ export class AuthController {
     private readonly planRequests: PlanRequestsService,
     private readonly feedback: FeedbackService,
   ) {}
-
-  /**
-   * Sets the auth cookies and returns the response body. The tokens travel
-   * only in httpOnly cookies, never in the body, so page scripts cannot read
-   * them. With "remember me" the cookies are persistent; otherwise they are
-   * session cookies (no maxAge), which the browser drops when it closes.
-   */
-  private sendSession(
-    res: express.Response,
-    { tokens, user, persistent }: AuthSession,
-  ): LoginResult {
-    const base = authCookieOptions();
-
-    res.cookie(
-      'access_token',
-      tokens.accessToken,
-      persistent ? { ...base, maxAge: ACCESS_TOKEN_TTL_MS } : base,
-    );
-    res.cookie(
-      'refresh_token',
-      tokens.refreshToken,
-      persistent ? { ...base, maxAge: refreshTokenTtlMs(true) } : base,
-    );
-
-    return { user };
-  }
 
   @Post('login')
   @CredentialRateLimit()
@@ -139,7 +112,7 @@ export class AuthController {
     @RequestLanguage() language: MailLanguage,
   ) {
     const session = await this.signIn.login(loginDto, language);
-    return this.sendSession(res, session);
+    return sendSession(res, session);
   }
 
   @Get('captcha')
@@ -192,7 +165,7 @@ export class AuthController {
     @Body() dto: VerifyEmailDto,
   ) {
     const session = await this.signIn.verifyEmail(dto);
-    return this.sendSession(res, session);
+    return sendSession(res, session);
   }
 
   @Post('resend-verification')
@@ -309,7 +282,7 @@ export class AuthController {
       dto.newPassword,
       cookies?.refresh_token,
     );
-    return this.sendSession(res, session);
+    return sendSession(res, session);
   }
 
   @Post('change-email')
@@ -403,7 +376,7 @@ export class AuthController {
       language,
       cookies?.refresh_token,
     );
-    return this.sendSession(res, session);
+    return sendSession(res, session);
   }
 
   @Post('delete-account')
@@ -451,7 +424,7 @@ export class AuthController {
     @CurrentUser('refreshToken') refreshToken: string,
   ) {
     const session = await this.tokenService.refresh(userId, refreshToken);
-    return this.sendSession(res, session);
+    return sendSession(res, session);
   }
 
   @UseGuards(CommonJwtAuthGuard)

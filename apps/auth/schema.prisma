@@ -71,6 +71,39 @@ model Company {
   ownerId String @unique
 }
 
+/// A one-time link that makes an account of a company for an employee, or lets
+/// a stopped one in again (see src/company/company-invitations.service.ts).
+/// Deleted a day after `expiresAt`, whatever became of it: the limits count rows.
+model CompanyInvitation {
+  id          String    @id @default(cuid())
+  /// SHA-256 of the secret of the link.
+  /// @DtoHide
+  codeHash    String    @unique
+  companyId   String
+  /// Of the day it was sent, to show to the person. Empty, as the name and the
+  /// email, once the company or the account it made is deleted.
+  companyName String
+  employeeId  String
+  name        String
+  email       String
+  /// `limitsIdOf` the owner, and an HMAC of the email (`hashEmail`): the limits
+  /// count by these, so deleting the account does not start them anew.
+  limitsId    String
+  /// @DtoHide
+  emailHash   String
+  expiresAt   DateTime
+  acceptedAt  DateTime?
+  /// Cancelled, or replaced by a newer one.
+  revokedAt   DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([companyId])
+  @@index([limitsId, createdAt])
+  @@index([employeeId])
+  @@index([emailHash])
+  @@index([createdAt])
+}
+
 enum Role {
   USER
   /// Sees the admin pages: the list of accounts.

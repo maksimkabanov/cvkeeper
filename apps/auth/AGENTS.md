@@ -61,6 +61,13 @@ per concern, in a folder of its own. Limits and lifetimes are constants next to 
   `assertOwnAccount` (403 `COMPANY_ACCOUNT`).
 - A deactivated account keeps everything but its sessions. `login` tells it after the password (403 `ACCOUNT_DEACTIVATED`), and
   a new way to start or renew a session calls `assertNotDeactivated`. `api` is told first, as it stops the access tokens too.
+- An account of a company is made only by accepting an invitation (`src/company/company-invitations.service.ts`): `api`
+  connects it with the employee first, then it is made here, under the id of the employee, so a failure leaves nothing that holds
+  the email and the same link goes on. Whatever tells `api` of an account does it under `lockCompanyOf`, or two orders for one
+  account may arrive in the wrong order. The link proves the email, so the owner never sees it.
+- The 409 for an email that is in use never says whose account it is.
+- What an invitation stores, and for how long, is in the privacy policy. Rows stay until a day after the link ends, as the limits
+  count them; `erase` empties those of a deleted account or company.
 - The account of an owner takes the other accounts of the company along, in one transaction with an order for each. Whoever adds
   an account to a company locks the owner and then the company first (`lockCompanyOf`), or it may be left behind.
 
@@ -152,7 +159,8 @@ A new such service needs all of this, and a line in "How the services talk" of `
 - No code in the subject: it shows on locked screens.
 - Pictures are links to files of the site at fixed addresses (`/apple-icon.png`), never attachments, and an email must
   read well without them.
-- The HTML does not escape its texts: never put anything a user wrote into it.
+- The HTML does not escape its texts: never put anything a user wrote into it, the name of a company included.
+- A link that opens the workplace is made by `workplaceUrl`, so that each stack leads to itself (`SITE_URL`).
 
 ## Nothing reveals an account
 

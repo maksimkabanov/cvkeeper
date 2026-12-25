@@ -224,6 +224,16 @@ export function createFakePrisma() {
       ['email'],
     ),
     company: table((data) => ({ id: id('company'), ...data }), ['ownerId']),
+    companyInvitation: table(
+      (data) => ({
+        id: id('company-invitation'),
+        acceptedAt: null,
+        revokedAt: null,
+        createdAt: now(),
+        ...data,
+      }),
+      ['codeHash'],
+    ),
     emailCode: table((data) => ({
       id: id('code'),
       attempts: 0,

@@ -3,6 +3,13 @@ import type { MailLanguage } from './mail-language';
 /** Public address of the site. The same as `SITE_URL` of `apps/web/lib/site.ts`. */
 export const SITE_URL = 'https://cvkeeper.maxkab.com';
 
+/**
+ * Where the links of an email that open the workplace lead: each stack has its
+ * own accounts, so staging links to staging.
+ */
+export const workplaceUrl = (path: string): string =>
+  `${(process.env.SITE_URL?.trim() || SITE_URL).replace(/\/+$/, '')}/workplace${path}`;
+
 /** Pictures are links to files of the site, never attachments. */
 const LOGO_URL = `${SITE_URL}/apple-icon.png`;
 
@@ -13,6 +20,7 @@ const FONT =
 export type EmailBlock =
   | { type: 'text' | 'note'; text: string }
   | { type: 'code'; code: string }
+  | { type: 'button'; text: string; url: string }
   | { type: 'link'; before: string; text: string; url: string };
 
 function block(part: EmailBlock): string {
@@ -23,6 +31,8 @@ function block(part: EmailBlock): string {
       return `<p class="muted" style="margin:0 0 16px;font-size:14px;line-height:21px;color:#51615e;">${part.text}</p>`;
     case 'link':
       return `<p class="muted" style="margin:0 0 16px;font-size:14px;line-height:21px;color:#51615e;">${part.before} <a class="accent" href="${part.url}" style="color:#0f766e;">${part.text}</a>.</p>`;
+    case 'button':
+      return `<p style="margin:0 0 20px;"><a href="${part.url}" style="display:inline-block;padding:12px 20px;border-radius:10px;background:#0f766e;color:#ffffff;font-size:16px;line-height:24px;font-weight:600;text-decoration:none;">${part.text}</a></p>`;
     case 'code':
       // The digits stay one piece of text, spaced with CSS alone, or mail
       // programs would not find the code to autofill it
@@ -89,6 +99,7 @@ ${blocks.map(block).join('\n')}
 export function layoutText(blocks: EmailBlock[]): string {
   const paragraphs = blocks.map((part) => {
     if (part.type === 'code') return part.code;
+    if (part.type === 'button') return `${part.text}: ${part.url}`;
     if (part.type === 'link') return `${part.before} ${part.text}: ${part.url}`;
     return part.text;
   });

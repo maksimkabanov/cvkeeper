@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import type { CompanyAccountOrder } from '@repo/common-auth';
 import { lockCompany } from '../access/membership';
+import { ManagerRole } from '../generated/client';
 import { PrismaService } from '../prisma.service';
 import { lockUser } from '../users/users.service';
 
@@ -8,6 +9,28 @@ import { lockUser } from '../users/users.service';
 @Injectable()
 export class CompanyAccountsService {
   constructor(private readonly prisma: PrismaService) {}
+
+  /** What an invitation of the owner to the employee names; else 404. */
+  async invited(ownerId: string, employeeId: string) {
+    const employee = await this.prisma.employee.findFirst({
+      where: {
+        id: employeeId,
+        organization: {
+          managers: { some: { userId: ownerId, role: ManagerRole.OWNER } },
+        },
+      },
+      select: { fullName: true, userId: true, organization: true },
+    });
+    if (!employee) throw new NotFoundException();
+    const { fullName, userId, organization } = employee;
+    return {
+      organizationId: organization.id,
+      companyName: organization.name,
+      fullName,
+      // `auth` may have failed to make its part of the account
+      connected: userId !== null,
+    };
+  }
 
   /**
    * Connects the account with its employee and company. 404 when either is gone,
@@ -61,7 +84,7 @@ export class CompanyAccountsService {
       // Never connected: there is nothing to stop
       if (count === 0) return;
       await tx.organizationManager.deleteMany({
-        where: { userId, role: 'MANAGER' },
+        where: { userId, role: ManagerRole.MANAGER },
       });
     });
   }

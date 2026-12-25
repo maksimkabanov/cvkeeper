@@ -4,7 +4,7 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 import {
-  COMPANY_ACCOUNT_AUDIENCE,
+  ACCOUNT_DELETION_AUDIENCE,
   type CompanyAccountClaims,
 } from '@repo/common-auth';
 import { reportError } from '@repo/error-reporting';
@@ -12,8 +12,15 @@ import { reportError } from '@repo/error-reporting';
 import { AccountService } from '../account/account.service';
 import { InternalApiService } from '../internal-api.service';
 import { PrismaService } from '../prisma.service';
-import { activeOrNull, type ActiveUser, lockActiveUser } from '../users';
-import { CompanyAccountDto } from './company-accounts.dto';
+import {
+  activeOrNull,
+  type ActiveUser,
+  lockActiveUser,
+  lockCompanyOf,
+} from '../users';
+import { TURN_TIMEOUT_MS, openInvitation } from './company-account';
+import { askInvited, stopInApi } from './company-api';
+import { CompanyAccountsDto } from './company-accounts.dto';
 
 /** What the owner of a company does with the accounts of its employees. */
 @Injectable()
@@ -25,56 +32,89 @@ export class CompanyAccountsService {
   ) {}
 
   /** Empty for anybody who owns no company with accounts. */
-  async list(ownerId: string): Promise<CompanyAccountDto[]> {
+  async list(ownerId: string): Promise<CompanyAccountsDto> {
     const company = await this.prisma.company.findUnique({
       where: { ownerId },
     });
-    if (!company) return [];
+    if (!company) return { accounts: [], invitations: [] };
     const users = await this.prisma.user.findMany({
       where: { companyId: company.id, deletedAt: null },
     });
-    return users.flatMap(({ employeeId, email, deactivatedAt }) =>
-      employeeId && email
-        ? [{ employeeId, email, active: deactivatedAt === null }]
-        : [],
-    );
+    const invitations = await this.prisma.companyInvitation.findMany({
+      where: { companyId: company.id, ...openInvitation() },
+      select: { employeeId: true, email: true, expiresAt: true },
+    });
+    return {
+      accounts: users.flatMap(({ employeeId, email, deactivatedAt }) =>
+        employeeId && email
+          ? [{ employeeId, email, active: deactivatedAt === null }]
+          : [],
+      ),
+      invitations,
+    };
   }
 
   /**
    * Ends every session of the account and lets nobody sign in to it. The api is
    * told first, as it stops the access tokens too: when it does not answer,
-   * nothing has changed for the owner, who tries again.
+   * nothing has changed for the owner, who tries again. An invitation that would
+   * let the person in again is cancelled.
    */
   async deactivate(ownerId: string, employeeId: string): Promise<void> {
     const { id, claims } = await this.accountOf(ownerId, employeeId);
-    try {
-      await this.api.delete(
-        '/internal/company-account',
-        { subject: id, audience: COMPANY_ACCOUNT_AUDIENCE },
-        claims,
-      );
-    } catch (error) {
-      reportError(error, { operation: 'stop-company-account' });
-      throw new ServiceUnavailableException('Try again later');
-    }
-    const now = new Date();
-    await this.prisma.$transaction(async (tx) => {
-      const user = await lockActiveUser(tx, id);
-      if (!user) throw notFound();
-      if (!user.deactivatedAt) {
-        await tx.user.update({ where: { id }, data: { deactivatedAt: now } });
-      }
-      await tx.refreshToken.updateMany({
-        where: { userId: id, revokedAt: null },
-        data: { revokedAt: now },
-      });
-    });
+    await this.prisma.$transaction(
+      async (tx) => {
+        // In turn with an invitation that lets the person in
+        await lockActiveUser(tx, ownerId);
+        await lockCompanyOf(tx, ownerId);
+        const user = await lockActiveUser(tx, id);
+        if (!user) throw notFound();
+        try {
+          await stopInApi(this.api, id, claims);
+        } catch (error) {
+          reportError(error, { operation: 'stop-company-account' });
+          throw new ServiceUnavailableException('Try again later');
+        }
+        const now = new Date();
+        if (!user.deactivatedAt) {
+          await tx.user.update({ where: { id }, data: { deactivatedAt: now } });
+        }
+        await tx.refreshToken.updateMany({
+          where: { userId: id, revokedAt: null },
+          data: { revokedAt: now },
+        });
+        await tx.companyInvitation.updateMany({
+          where: { employeeId, ...openInvitation() },
+          data: { revokedAt: now },
+        });
+      },
+      { timeout: TURN_TIMEOUT_MS },
+    );
   }
 
   /** Deletes the account; the api deletes the employee and their profiles. */
   async delete(ownerId: string, employeeId: string): Promise<void> {
+    const account = await this.prisma.user.count({ where: { employeeId } });
+    if (!account) return this.deleteUnfinished(ownerId, employeeId);
     const { id } = await this.accountOf(ownerId, employeeId);
     await this.account.deleteCompanyAccount(id);
+  }
+
+  /**
+   * An invitation that failed at the last step has left an account in `api`
+   * alone, under the id of the employee: `api` would not delete the employee
+   * without it.
+   */
+  private async deleteUnfinished(
+    ownerId: string,
+    employeeId: string,
+  ): Promise<void> {
+    const { connected } = await askInvited(this.api, ownerId, employeeId);
+    if (!connected) throw notFound();
+    await this.api.delete('/internal/user-data', {
+      subject: employeeId,
+      audience: ACCOUNT_DELETION_AUDIENCE,
+    });
   }
 
   /** The account of an employee of the company the user owns; else 404. */

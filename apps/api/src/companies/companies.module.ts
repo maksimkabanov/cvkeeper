@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { UsersModule } from '../users/users.module';
 import { EntitlementsModule } from '../entitlements/entitlements.module';
 import { CompanyAccountsController } from './company-accounts.controller';
+import { CompanyInvitationsController } from './company-invitations.controller';
 import { CompanyAccountsService } from './company-accounts.service';
 import { CompaniesController } from './companies.controller';
 import { CompaniesService } from './companies.service';
@@ -14,6 +15,7 @@ import { EmployeesService } from './employees.service';
     CompaniesController,
     EmployeesController,
     CompanyAccountsController,
+    CompanyInvitationsController,
   ],
   providers: [CompaniesService, EmployeesService, CompanyAccountsService],
 })
