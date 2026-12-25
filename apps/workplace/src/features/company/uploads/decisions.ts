@@ -38,7 +38,9 @@ export const newPerson = ({ name }: Named) => ({
 
 /** Whose resume a file seems to be. Files already decided on come first: they know people by two emails. */
 export function suggestPerson(resume: Named, employees: Employee[], confirmed: Confirmed[]) {
-  const known = confirmed.find((other) => samePerson(other, resume));
+  const known = confirmed.find(
+    (other) => samePerson(other, resume) && employees.some(({ id }) => id === other.employeeId),
+  );
   if (known) return { person: { employeeId: known.employeeId }, several: false };
   const [first, ...others] = employeesLike(employees, resume);
   if (!first) return { person: newPerson(resume), several: false };
@@ -75,4 +77,13 @@ export function decide(
     });
   }
   return decisions;
+}
+
+/**
+ * The decision as its row shows it, when several files are confirmed at once. Only a file shown as of the same new
+ * person as an earlier one goes to an employee `added` for these files: any other link would be a surprise.
+ */
+export function withAdded(shown: Decision, file: Named, added: Confirmed[]): Decision {
+  const known = shown.sameAs !== undefined && added.find((other) => samePerson(other, file));
+  return known ? { ...shown, person: { employeeId: known.employeeId } } : shown;
 }

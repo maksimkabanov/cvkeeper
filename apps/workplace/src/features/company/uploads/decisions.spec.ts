@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Employee } from "../use-company";
-import { decide, isReady, type Choice, type Upload } from "./decisions";
+import { decide, isReady, withAdded, type Choice, type Upload } from "./decisions";
 import { employeesLike, samePerson } from "./same-person";
 
 const employee = (id: string, fullName: string, email: string | null = null): Employee => ({
@@ -94,6 +94,11 @@ describe("decide", () => {
     expect(decide([file("b", "Bob Ray")], choices, [], made).get("b")?.person).toEqual({ newName: "Bob Ray" });
   });
 
+  it("does not suggest an employee deleted after an earlier file went to them", () => {
+    const made = [{ name: "Bob Ray", employeeId: "gone" }];
+    expect(decide([file("b", "Bob Ray")], {}, [ada], made).get("b")?.person).toEqual({ newName: "Bob Ray" });
+  });
+
   it("asks again when the chosen employee is gone, and replaces nothing of a new one", () => {
     const replaces = { id: "p", title: "CV", updatedAt: "" };
     const choices: Record<string, Choice> = {
@@ -103,5 +108,23 @@ describe("decide", () => {
     const decisions = decide([file("a"), file("b")], choices, [ada], []);
     expect(isReady(decisions.get("a")!)).toBe(false);
     expect(decisions.get("b")?.replaces).toBeUndefined();
+  });
+});
+
+describe("withAdded", () => {
+  const files = [file("a", "Bob Ray"), file("b", "Bob Ray"), file("c", "Bob Ray")];
+  const added = [{ name: "Bob Ray", employeeId: "new" }];
+
+  it("gives a file shown as of the same new person to the employee just added", () => {
+    const shown = decide(files, {}, [], []).get("b")!;
+    expect(withAdded(shown, files[1]!, added).person).toEqual({ employeeId: "new" });
+    expect(withAdded(shown, files[1]!, []).person).toEqual({ newName: "Bob Ray" });
+  });
+
+  it("adds a new employee where the row shows one, whoever got an earlier file of that name", () => {
+    const choices: Record<string, Choice> = { a: { person: { employeeId: "x" } }, b: { shared: true } };
+    const shown = decide(files, choices, [employee("x", "Robert Roe")], []);
+    expect(withAdded(shown.get("b")!, files[1]!, added).person).toEqual({ newName: "Bob Ray" });
+    expect(withAdded(shown.get("c")!, files[2]!, added).person).toEqual({ employeeId: "new" });
   });
 });
