@@ -1055,6 +1055,36 @@
         "overwrite": "Proposer ma version",
         "hint": "Charger la version enregistrée abandonne vos modifications non envoyées. Proposer envoie ce qui est à l’écran ; l’entreprise décide."
       }
+    },
+    "search": {
+      "open": "Chercher par compétences",
+      "heading": "Trouver des personnes pour un projet",
+      "description": "Recherche dans les profils de votre entreprise. Chaque personne affichée remplit tous vos critères.",
+      "skills": "Technologies",
+      "skill": "Technologie {number}",
+      "skillExample": "Par exemple Go",
+      "years": "Ans, min.",
+      "yearsOf": "Technologie {number} : nombre d’années minimum",
+      "yearsHint": "Les années sont comptées d’après les postes et projets dont la liste de technologies la mentionne.",
+      "addSkill": "Ajouter une technologie",
+      "removeSkill": "Retirer la technologie {number}",
+      "title": "Poste",
+      "text": "Mots présents dans le CV",
+      "language": "Langue",
+      "level": "Niveau minimum",
+      "anyLevel": "Tous",
+      "native": "Langue maternelle",
+      "empty": "Remplissez au moins un champ.",
+      "find": "Rechercher",
+      "failed": "La recherche a échoué. Réessayez.",
+      "nobody": "Personne ne remplit tous les critères. Retirez-en ou demandez moins d’années.",
+      "found": "Résultats : {count}",
+      "foundMany": "Résultats : {count}. Voici les {shown} premiers : ajoutez des critères pour en voir moins.",
+      "otherProfiles": "Autres profils qui conviennent :",
+      "onlyListed": "seulement dans la liste des compétences",
+      "noDates": "sans dates",
+      "notCounted": "sans date de début, non compté",
+      "now": "aujourd’hui"
     }
   },
   "print": {

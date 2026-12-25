@@ -74,6 +74,8 @@ holds only what is easy to break without noticing; how a feature works is in the
 - Whose resume a profile of a company is (`employee`) leads its name in every list, before the title: name a profile with
   `ProfileHeading` or `profileHeading`. A record has only the id of the employee: give `summaryOf` the known employees. Whatever
   copies a profile keeps its `employeeId`.
+- The search of people (`features/company/people`) keeps what was asked in the address of its page, so "back" from a profile leads to the
+  same people. A new part of the search goes through `readSearch` and `writeSearch`, which drop what the api would refuse.
 - Offers to clients (`features/company/offers`) hold copies of profiles: a change of a profile reaches the client only by
   `renewResume`, which the page offers when `profileChanged`. Each change answers with the whole offer (`useOffer`), and
   they are sent one after another. The page of the client is of the site: a draft is previewed there under `#draft`.

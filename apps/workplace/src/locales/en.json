@@ -1055,6 +1055,36 @@
         "overwrite": "Propose my version",
         "hint": "Loading the saved version drops your unsent changes. Proposing sends what is on your screen; the company decides on it."
       }
+    },
+    "search": {
+      "open": "Find by skills",
+      "heading": "Find people for a project",
+      "description": "Searches the profiles of your company. Everybody shown fits all you ask for.",
+      "skills": "Technologies",
+      "skill": "Technology {number}",
+      "skillExample": "For example Go",
+      "years": "Min. years",
+      "yearsOf": "Technology {number}: years, at least",
+      "yearsHint": "Years are counted from the jobs and projects whose list of technologies names it.",
+      "addSkill": "Add a technology",
+      "removeSkill": "Remove technology {number}",
+      "title": "Job title",
+      "text": "Any words in the resume",
+      "language": "Language",
+      "level": "Level, at least",
+      "anyLevel": "Any",
+      "native": "Native",
+      "empty": "Fill in at least one field.",
+      "find": "Find",
+      "failed": "Could not search. Please try again.",
+      "nobody": "Nobody fits all of it. Ask for less, or for fewer years.",
+      "found": "Found: {count}",
+      "foundMany": "Found: {count}. Here are the first {shown}: ask for more to see fewer.",
+      "otherProfiles": "Other profiles that fit:",
+      "onlyListed": "only in the list of skills",
+      "noDates": "no dates",
+      "notCounted": "no start date, not counted",
+      "now": "now"
     }
   },
   "print": {

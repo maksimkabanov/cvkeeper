@@ -1,0 +1,83 @@
+import { Card, Stack, Text } from "@mantine/core";
+import { Link } from "react-router-dom";
+import { useProfileT } from "../../profile-data/i18n";
+import { profileHeading } from "../../profile-data/model/names";
+import { dateOf, lengthOf, type FoundPerson, type FoundProfile, type FoundSkill } from "./search";
+
+/** The name of a profile and the parts below it, as the lists of a company show them. */
+const headingOf = (profile: FoundProfile, employee: FoundPerson["employee"]) =>
+  profileHeading({ ...profile, employee }, "COMPANY");
+
+/** Somebody who was found: the profile that fits best, why it does, and their other ones. */
+export function PersonCard({ person: { employee, profiles } }: { person: FoundPerson }) {
+  const { tr } = useProfileT();
+  const [best, ...others] = profiles;
+  const { main, details } = headingOf(best, employee);
+  return (
+    <Card withBorder radius="lg" padding="md" component="li">
+      <Stack gap="xs">
+        <div>
+          <Text component={Link} to={`/profiles/${best.id}`} fw={600} size="lg" className="wrap-anywhere hover:underline">
+            {main}
+          </Text>
+          <Text size="sm" c="dimmed" className="wrap-anywhere">
+            {[...details, best.project].filter(Boolean).join(" · ")}
+          </Text>
+        </div>
+        {best.language && (
+          <Text size="sm" className="wrap-anywhere">
+            {[best.language.language, best.language.fluency].filter(Boolean).join(": ")}
+          </Text>
+        )}
+        {best.skills.map((skill) => (
+          <SkillFound key={skill.name} skill={skill} />
+        ))}
+        {others.length > 0 && (
+          <Text size="sm" c="dimmed" className="wrap-anywhere">
+            {tr("company.search.otherProfiles")}{" "}
+            {others.map((profile, index) => (
+              <span key={profile.id}>
+                {index > 0 && ", "}
+                <Link to={`/profiles/${profile.id}`} className="underline">
+                  {[profile.title, profile.project].filter(Boolean).join(" · ")}
+                </Link>
+              </span>
+            ))}
+          </Text>
+        )}
+      </Stack>
+    </Card>
+  );
+}
+
+/** How long somebody worked with a technology. It opens to where the number comes from. */
+function SkillFound({ skill: { name, months, entries } }: { skill: FoundSkill }) {
+  const { tr, locale } = useProfileT();
+  if (entries.length === 0) {
+    return (
+      <Text size="sm" className="wrap-anywhere">
+        <b>{name}</b>: {tr("company.search.onlyListed")}
+      </Text>
+    );
+  }
+  return (
+    <details className="text-sm">
+      <summary className="cursor-pointer wrap-anywhere pointer-coarse:py-2">
+        <b>{name}</b>: {months > 0 ? lengthOf(months, locale) : tr("company.search.noDates")}
+      </summary>
+      <ul className="mt-1 space-y-1 border-l border-border pl-3">
+        {entries.map(({ section, name: place, position, startDate, endDate }, index) => (
+          <li key={index} className="wrap-anywhere">
+            {[position, place].filter(Boolean).join(", ") || tr(`profileEditor.sections.${section}.title`)}
+            <Text span size="sm" c="dimmed">
+              {" · "}
+              {startDate
+                ? `${dateOf(startDate, locale)} – ${endDate ? dateOf(endDate, locale) : tr("company.search.now")}`
+                : tr("company.search.notCounted")}
+            </Text>
+          </li>
+        ))}
+      </ul>
+    </details>
+  );
+}
