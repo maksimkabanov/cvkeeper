@@ -12,15 +12,11 @@ import { reportError } from '@repo/error-reporting';
 import { AccountService } from '../account/account.service';
 import { InternalApiService } from '../internal-api.service';
 import { PrismaService } from '../prisma.service';
-import {
-  activeOrNull,
-  type ActiveUser,
-  lockActiveUser,
-  lockCompanyOf,
-} from '../users';
-import { TURN_TIMEOUT_MS, openInvitation } from './company-account';
+import { activeOrNull, type ActiveUser, lockActiveUser } from '../users';
+import { forgottenInvitation, openInvitation } from './company-account';
 import { askInvited, stopInApi } from './company-api';
 import { CompanyAccountsDto } from './company-accounts.dto';
+import { CompanyTurnsService } from './company-turns.service';
 
 /** What the owner of a company does with the accounts of its employees. */
 @Injectable()
@@ -29,6 +25,7 @@ export class CompanyAccountsService {
     private readonly prisma: PrismaService,
     private readonly api: InternalApiService,
     private readonly account: AccountService,
+    private readonly turns: CompanyTurnsService,
   ) {}
 
   /** Empty for anybody who owns no company with accounts. */
@@ -62,58 +59,69 @@ export class CompanyAccountsService {
    */
   async deactivate(ownerId: string, employeeId: string): Promise<void> {
     const { id, claims } = await this.accountOf(ownerId, employeeId);
-    await this.prisma.$transaction(
-      async (tx) => {
-        // In turn with an invitation that lets the person in
-        await lockActiveUser(tx, ownerId);
-        await lockCompanyOf(tx, ownerId);
-        const user = await lockActiveUser(tx, id);
-        if (!user) throw notFound();
-        try {
-          await stopInApi(this.api, id, claims);
-        } catch (error) {
-          reportError(error, { operation: 'stop-company-account' });
-          throw new ServiceUnavailableException('Try again later');
-        }
-        const now = new Date();
-        if (!user.deactivatedAt) {
-          await tx.user.update({ where: { id }, data: { deactivatedAt: now } });
-        }
-        await tx.refreshToken.updateMany({
-          where: { userId: id, revokedAt: null },
-          data: { revokedAt: now },
-        });
-        await tx.companyInvitation.updateMany({
-          where: { employeeId, ...openInvitation() },
-          data: { revokedAt: now },
-        });
-      },
-      { timeout: TURN_TIMEOUT_MS },
-    );
+    await this.turns.take(ownerId, async ({ tx }) => {
+      const user = await lockActiveUser(tx, id);
+      if (!user) throw notFound();
+      try {
+        await stopInApi(this.api, id, claims);
+      } catch (error) {
+        reportError(error, { operation: 'stop-company-account' });
+        throw new ServiceUnavailableException('Try again later');
+      }
+      const now = new Date();
+      if (!user.deactivatedAt) {
+        await tx.user.update({ where: { id }, data: { deactivatedAt: now } });
+      }
+      await tx.refreshToken.updateMany({
+        where: { userId: id, revokedAt: null },
+        data: { revokedAt: now },
+      });
+      await tx.companyInvitation.updateMany({
+        where: { employeeId, ...openInvitation() },
+        data: { revokedAt: now },
+      });
+    });
   }
 
   /** Deletes the account; the api deletes the employee and their profiles. */
   async delete(ownerId: string, employeeId: string): Promise<void> {
     const account = await this.prisma.user.count({ where: { employeeId } });
-    if (!account) return this.deleteUnfinished(ownerId, employeeId);
+    if (!account && (await this.deleteUnfinished(ownerId, employeeId))) return;
     const { id } = await this.accountOf(ownerId, employeeId);
-    await this.account.deleteCompanyAccount(id);
+    await this.turns.take(ownerId, ({ tx }) =>
+      this.account.eraseCompanyAccount(tx, id),
+    );
+    await this.account.deliverDeletion(id);
   }
 
   /**
    * An invitation that failed at the last step has left an account in `api`
    * alone, under the id of the employee: `api` would not delete the employee
-   * without it.
+   * without it. False when the invitation has been accepted meanwhile.
    */
-  private async deleteUnfinished(
+  private deleteUnfinished(
     ownerId: string,
     employeeId: string,
-  ): Promise<void> {
-    const { connected } = await askInvited(this.api, ownerId, employeeId);
-    if (!connected) throw notFound();
-    await this.api.delete('/internal/user-data', {
-      subject: employeeId,
-      audience: ACCOUNT_DELETION_AUDIENCE,
+  ): Promise<boolean> {
+    return this.turns.take(ownerId, async ({ tx, owner }) => {
+      if (!owner) throw notFound();
+      if (await tx.user.count({ where: { employeeId } })) return false;
+      const { connected } = await askInvited(this.api, ownerId, employeeId);
+      if (!connected) throw notFound();
+      try {
+        await this.api.delete('/internal/user-data', {
+          subject: employeeId,
+          audience: ACCOUNT_DELETION_AUDIENCE,
+        });
+      } catch (error) {
+        reportError(error, { operation: 'delete-unfinished-account' });
+        throw new ServiceUnavailableException('Try again later');
+      }
+      await tx.companyInvitation.updateMany({
+        where: { employeeId },
+        data: forgottenInvitation(),
+      });
+      return true;
     });
   }
 

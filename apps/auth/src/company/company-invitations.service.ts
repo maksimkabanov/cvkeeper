@@ -31,12 +31,11 @@ import type { AuthSession } from '../types';
 import {
   type ActiveUser,
   asActive,
+  isDuplicate,
   limitsIdOf,
   lockActiveUser,
-  lockCompanyOf,
-  isDuplicate,
 } from '../users';
-import { TURN_TIMEOUT_MS, openInvitation } from './company-account';
+import { forgottenInvitation, openInvitation } from './company-account';
 import { askInvited, stopInApi } from './company-api';
 import {
   AcceptCompanyInvitationDto,
@@ -44,6 +43,7 @@ import {
   CompanyInvitationRefusedDto,
   SendCompanyInvitationDto,
 } from './company-invitations.dto';
+import { type CompanyTurn, CompanyTurnsService } from './company-turns.service';
 
 const MINUTE_MS = 60 * 1000;
 const DAY_MS = 24 * 60 * MINUTE_MS;
@@ -54,13 +54,15 @@ export const INVITATIONS_A_DAY = 50;
 export const INVITATIONS_TO_EMAIL_A_DAY = 3;
 export const INVITATIONS_OF_ALL_A_DAY = 500;
 
+const UNDO_TRIES = 10;
+const UNDO_PAUSE_MS = 30 * 1000;
+
 /**
  * Invitations to an account that belongs to a company. An account exists here
  * and in `api`, which share no transaction: `api` connects it with the employee
  * first, and only then is it made here, so a failure never leaves an account
  * that holds the email. Its id is that of the employee, for the next try to go
- * on with the same one. Everything about one company takes turns under
- * `lockCompanyOf`, the question to `api` included.
+ * on with the same one. All of it goes through `CompanyTurnsService`.
  */
 @Injectable()
 export class CompanyInvitationsService {
@@ -69,6 +71,7 @@ export class CompanyInvitationsService {
     private readonly api: InternalApiService,
     private readonly mail: CodeMailService,
     private readonly tokens: TokenService,
+    private readonly turns: CompanyTurnsService,
   ) {}
 
   /** Sends a new link; the last one of the employee stops working. */
@@ -83,21 +86,25 @@ export class CompanyInvitationsService {
       employeeId,
     );
     const code = randomBytes(24).toString('base64url');
-    await this.prisma.$transaction(
-      async (tx) => {
+    const taken = await this.turns.take(
+      ownerId,
+      async ({ tx, owner, company }) => {
         // The access token may outlive an account deleted on another device
-        const owner = await lockActiveUser(tx, ownerId);
         if (!owner) throw new UnauthorizedException('User not found');
-        if (!(await lockCompanyOf(tx, ownerId))) {
+        if (!company) {
           await tx.company.create({ data: { id: organizationId, ownerId } });
         }
         const now = new Date();
-        const limitsId = limitsIdOf(owner);
-        const emailHash = hashEmail(email);
-        await assertWithinLimits(tx, { limitsId, emailHash });
+        const limits = {
+          limitsId: limitsIdOf(owner),
+          emailHash: hashEmail(email),
+        };
+        await assertWithinLimits(tx, limits);
         const last = await tx.companyInvitation.count({
           where: {
             employeeId,
+            // Not those refused below: the owner corrects the email at once
+            email: { not: '' },
             createdAt: { gt: new Date(now.getTime() - MINUTE_MS) },
           },
         });
@@ -107,48 +114,48 @@ export class CompanyInvitationsService {
             HttpStatus.TOO_MANY_REQUESTS,
           );
         }
-        await assertCanJoin(tx, { employeeId, email });
+        const row = {
+          ...limits,
+          codeHash: hashOf(code),
+          companyId: organizationId,
+          employeeId,
+          expiresAt: new Date(now.getTime() + INVITATION_TTL_MS),
+        };
+        try {
+          await assertCanJoin(tx, { employeeId, email });
+        } catch (error) {
+          if (!(error instanceof EmailTakenException)) throw error;
+          // Counted too, or a company could ask of any number of emails whether they have an account
+          await tx.companyInvitation.create({
+            data: { ...row, ...forgottenInvitation() },
+          });
+          return error;
+        }
         await tx.companyInvitation.updateMany({
           where: { employeeId, ...openInvitation() },
           data: { revokedAt: now },
         });
         await tx.companyInvitation.create({
-          data: {
-            codeHash: hashOf(code),
-            companyId: organizationId,
-            companyName,
-            employeeId,
-            name: fullName,
-            email,
-            limitsId,
-            emailHash,
-            expiresAt: new Date(now.getTime() + INVITATION_TTL_MS),
-          },
+          data: { ...row, companyName, name: fullName, email },
         });
+        return undefined;
       },
-      { timeout: TURN_TIMEOUT_MS },
     );
+    if (taken) throw taken;
     this.mail.sendCompanyInvitation(email, code, language);
   }
 
   /** The link of the employee stops working. Safe to repeat. */
   async cancel(ownerId: string, employeeId: string): Promise<void> {
-    const company = await this.prisma.company.findUnique({
-      where: { ownerId },
+    if (!(await this.prisma.company.count({ where: { ownerId } }))) return;
+    // Whoever is accepting it now is let in first, and then seen in the list
+    await this.turns.take(ownerId, async ({ tx, company }) => {
+      if (!company) return;
+      await tx.companyInvitation.updateMany({
+        where: { companyId: company.id, employeeId, ...openInvitation() },
+        data: { revokedAt: new Date() },
+      });
     });
-    if (!company) return;
-    await this.prisma.$transaction(
-      async (tx) => {
-        // Whoever is accepting it now is let in first, and then seen in the list
-        await lockActiveUser(tx, ownerId);
-        await lockCompanyOf(tx, ownerId);
-        await tx.companyInvitation.updateMany({
-          where: { companyId: company.id, employeeId, ...openInvitation() },
-          data: { revokedAt: new Date() },
-        });
-      },
-      { timeout: TURN_TIMEOUT_MS },
-    );
   }
 
   /** What the link offers, to anyone who has it. */
@@ -167,70 +174,116 @@ export class CompanyInvitationsService {
     password,
     rememberMe = false,
   }: AcceptCompanyInvitationDto): Promise<AuthSession> {
-    await this.open(this.prisma, code);
+    const { companyId, employeeId } = await this.open(this.prisma, code);
+    const company = await this.prisma.company.findUnique({
+      where: { id: companyId },
+    });
+    if (!company) throw closed();
+    const { ownerId } = company;
     const passwordHash = await bcrypt.hash(password, 10);
-    const user = await this.prisma.$transaction(
-      (tx) => this.join(tx, code, passwordHash),
-      { timeout: TURN_TIMEOUT_MS },
-    );
-    return this.tokens.createSession(user, rememberMe);
+    /** The account `api` was asked to connect. */
+    let userId: string | undefined;
+    try {
+      const user = await this.turns.take(ownerId, (turn) =>
+        this.join(turn, code, passwordHash, (id) => (userId = id)),
+      );
+      return await this.tokens.createSession(user, rememberMe);
+    } catch (error) {
+      if (userId) {
+        await this.undo(ownerId, userId, {
+          organizationId: companyId,
+          employeeId,
+        });
+      }
+      // Somebody signed up with the email at the same moment
+      throw isDuplicate(error) ? new EmailTakenException() : error;
+    }
   }
 
+  /** `onConnect` gets the id of the account before `api` hears of it. */
   private async join(
-    tx: Prisma.TransactionClient,
+    { tx, owner, company }: CompanyTurn,
     code: string,
     passwordHash: string,
+    onConnect: (userId: string) => void,
   ): Promise<ActiveUser> {
-    const { id, companyId, employeeId, email, name } = await this.lockOpen(
-      tx,
-      code,
-    );
+    if (!owner || !company) throw closed();
+    const invitation = await this.open(tx, code);
+    const { id, companyId, employeeId, email, name } = invitation;
     const stopped = await assertCanJoin(tx, { employeeId, email });
+    // Its row before those of the invitations, as the deletion takes them
+    if (stopped && !(await lockActiveUser(tx, stopped.id))) throw closed();
     const userId = stopped?.id ?? employeeId;
-    const claims = { organizationId: companyId, employeeId };
-    await this.connect(userId, claims);
-    try {
-      const now = new Date();
-      await tx.companyInvitation.update({
-        where: { id },
-        data: { acceptedAt: now },
-      });
-      if (stopped) {
-        return asActive(
-          await tx.user.update({
-            where: { id: userId },
-            data: { passwordHash, deactivatedAt: null },
-          }),
-        );
-      }
-      // As in `SignInService.register`
-      const deleted = await tx.user.findFirst({
-        where: { emailHash: hashEmail(email), deletedAt: { not: null } },
-        orderBy: { deletedAt: 'desc' },
-      });
+    onConnect(userId);
+    await this.connect(userId, { organizationId: companyId, employeeId });
+
+    const now = new Date();
+    await tx.companyInvitation.update({
+      where: { id },
+      data: { acceptedAt: now },
+    });
+    if (stopped) {
       return asActive(
-        await tx.user.create({
-          data: {
-            id: userId,
-            email,
-            name,
-            passwordHash,
-            // The link came to this address
-            emailVerified: now,
-            companyId,
-            employeeId,
-            limitsId: deleted && limitsIdOf(deleted),
-            sharingBlockedAt: deleted?.sharingBlockedAt,
-          },
+        await tx.user.update({
+          where: { id: userId },
+          data: { passwordHash, deactivatedAt: null },
         }),
       );
+    }
+    // As in `SignInService.register`
+    const deleted = await tx.user.findFirst({
+      where: { emailHash: hashEmail(email), deletedAt: { not: null } },
+      orderBy: { deletedAt: 'desc' },
+    });
+    return asActive(
+      await tx.user.create({
+        data: {
+          id: userId,
+          email,
+          name,
+          passwordHash,
+          // The link came to this address
+          emailVerified: now,
+          companyId,
+          employeeId,
+          limitsId: deleted && limitsIdOf(deleted),
+          sharingBlockedAt: deleted?.sharingBlockedAt,
+        },
+      }),
+    );
+  }
+
+  /**
+   * Stops the account in `api` after a failure here, or one of `api` itself,
+   * which may have connected it all the same. In a turn of its own, as the next
+   * try may have let the person in by now. When it does not work out, it is
+   * repeated after the answer.
+   */
+  private async undo(
+    ownerId: string,
+    userId: string,
+    claims: CompanyAccountClaims,
+    triesLeft = UNDO_TRIES,
+  ): Promise<void> {
+    try {
+      await this.turns.take(ownerId, async ({ tx, company }) => {
+        // Deleting the owner has left orders that delete all of it
+        if (!company) return;
+        const user = await tx.user.findUnique({ where: { id: userId } });
+        if (user && !user.deactivatedAt) return;
+        await stopInApi(this.api, userId, claims);
+      });
     } catch (error) {
-      // Still in turn: the locks last until the transaction has ended
-      await stopInApi(this.api, userId, claims).catch((failure) =>
-        reportError(failure, { operation: 'stop-company-account' }),
-      );
-      // Somebody signed up with the email at the same moment
-      throw isDuplicate(error) ? emailTaken() : error;
+      // The employee is gone, and the account with them
+      if (error instanceof ApiAnswerError && error.status === 404) return;
+      if (triesLeft <= 1) {
+        reportError(error, { operation: 'stop-company-account' });
+        return;
+      }
+      setTimeout(
+        () => void this.undo(ownerId, userId, claims, triesLeft - 1),
+        UNDO_PAUSE_MS,
+      ).unref();
     }
   }
 
@@ -253,23 +306,6 @@ export class CompanyInvitationsService {
       reportError(error, { operation: 'open-company-account' });
       throw new ServiceUnavailableException('Try again later');
     }
-  }
-
-  /**
-   * The invitation of the link, still open, under the locks of whoever adds an
-   * account to a company (`lockCompanyOf`).
-   */
-  private async lockOpen(tx: Prisma.TransactionClient, code: string) {
-    const { companyId } = await this.open(tx, code);
-    const company = await tx.company.findUnique({ where: { id: companyId } });
-    if (
-      !company ||
-      !(await lockActiveUser(tx, company.ownerId)) ||
-      !(await lockCompanyOf(tx, company.ownerId))
-    ) {
-      throw closed();
-    }
-    return this.open(tx, code);
   }
 
   private async open(
@@ -297,13 +333,16 @@ async function assertCanJoin(
 ): Promise<User | null> {
   const account = await tx.user.findUnique({ where: { employeeId } });
   if (account && !account.deactivatedAt) {
-    throw refused('HAS_ACCOUNT', 'The employee has an account');
+    throw new RefusedException('HAS_ACCOUNT', 'The employee has an account');
   }
   if (account && account.email !== email) {
-    throw refused('OTHER_EMAIL', 'The account of the employee has another one');
+    throw new RefusedException(
+      'OTHER_EMAIL',
+      'The account of the employee has another one',
+    );
   }
   if (!account && (await tx.user.count({ where: { email } }))) {
-    throw emailTaken();
+    throw new EmailTakenException();
   }
   return account;
 }
@@ -342,16 +381,19 @@ const hashOf = (code: string) =>
 
 const closed = () => new GoneException('The invitation is closed');
 
-const refused = (
-  code: CompanyInvitationRefusedDto['code'],
-  message: string,
-) => {
-  const body: CompanyInvitationRefusedDto = {
-    statusCode: HttpStatus.CONFLICT,
-    message,
-    code,
-  };
-  return new ConflictException(body);
-};
+class RefusedException extends ConflictException {
+  constructor(code: CompanyInvitationRefusedDto['code'], message: string) {
+    const body: CompanyInvitationRefusedDto = {
+      statusCode: HttpStatus.CONFLICT,
+      message,
+      code,
+    };
+    super(body);
+  }
+}
 
-const emailTaken = () => refused('EMAIL_TAKEN', 'The email is in use');
+class EmailTakenException extends RefusedException {
+  constructor() {
+    super('EMAIL_TAKEN', 'The email is in use');
+  }
+}

@@ -1,4 +1,4 @@
-import type { Response } from 'supertest';
+import request, { type Response } from 'supertest';
 
 import { AccountPlansService } from '../src/plans/account-plans.service';
 import { PlanInvitationsService } from '../src/plans/plan-invitations.service';
@@ -25,6 +25,7 @@ describe('auth at the same moment (e2e)', () => {
               organizationId: `${RUN}-company-${count}`,
               companyName: 'Acme',
               fullName: RUN,
+              connected: true,
             })
           : new Response(null, { status: 204 }),
       ),
@@ -239,20 +240,30 @@ describe('auth at the same moment (e2e)', () => {
   });
 
   describe('an invitation to a company', () => {
-    const invite = async () => {
-      const cookies = await signUp(newEmail());
-      const email = newEmail();
-      const employeeId = `${RUN}-employee-${count}`;
+    const newGuest = async () => ({
+      cookies: await signUp(newEmail()),
+      email: newEmail(),
+      employeeId: `${RUN}-employee-${count}`,
+    });
+    const invite = async (guest?: Awaited<ReturnType<typeof newGuest>>) => {
+      const { cookies, email, employeeId } = guest ?? (await newGuest());
       await post(
         'company/invitations',
         { employeeId, email },
         { cookies },
       ).expect(204);
-      const [, code] = /\/join#([\w-]+)/.exec(mailTo(email)[0].text)!;
+      const [, code] = /\/join#([\w-]+)/.exec(mailTo(email).at(-1)!.text)!;
       const accept = () =>
         post('company-invitations/accept', { code, password: PASSWORD });
-      return { cookies, employeeId, accept };
+      return { cookies, email, employeeId, accept };
     };
+    const remove = (employeeId: string, cookies: string[]) =>
+      request(app().getHttpServer())
+        .delete(`/api/auth/company/accounts/${employeeId}`)
+        .set(
+          'Cookie',
+          cookies.map((cookie) => cookie.split(';')[0]),
+        );
 
     it('makes one account of many clicks', async () => {
       const { employeeId, accept } = await invite();
@@ -266,6 +277,70 @@ describe('auth at the same moment (e2e)', () => {
       expect(await prisma.user.findMany({ where: { employeeId } })).toEqual([
         expect.objectContaining({ deactivatedAt: null }),
       ]);
+    });
+
+    it('leaves no account of an employee deleted at the same moment', async () => {
+      for (let round = 0; round < AT_ONCE; round++) {
+        const { cookies, employeeId, accept } = await invite();
+
+        const [accepted, gone] = await Promise.all([
+          accept(),
+          remove(employeeId, cookies),
+        ]);
+
+        expect(gone.status).toBe(204);
+        expect([200, 401, 410]).toContain(accepted.status);
+        expect(await prisma.user.count({ where: { employeeId } })).toBe(0);
+        deleted.push(employeeId);
+      }
+    });
+
+    it('lets a stopped account in or deletes it, both at the same moment', async () => {
+      for (let round = 0; round < AT_ONCE; round++) {
+        const { cookies, employeeId, email, accept } = await invite();
+        await accept().expect(200);
+        const path = `company/accounts/${employeeId}/deactivate`;
+        await post(path, {}, { cookies }).expect(204);
+        await prisma.companyInvitation.updateMany({
+          where: { employeeId },
+          data: { createdAt: new Date(0) },
+        });
+        const again = await invite({ cookies, employeeId, email });
+
+        const [accepted, gone] = await Promise.all([
+          again.accept(),
+          remove(employeeId, cookies),
+        ]);
+
+        expect(gone.status).toBe(204);
+        expect([200, 401, 410]).toContain(accepted.status);
+        deleted.push(employeeId);
+      }
+    });
+
+    it('is refused for now while another change of the company hangs', async () => {
+      const { cookies, employeeId, accept } = await invite();
+      let release = () => {};
+      const released = new Promise<void>((resolve) => (release = resolve));
+      let holding: Promise<void> | undefined;
+      await new Promise<void>((locked) => {
+        holding = prisma.$transaction(
+          async (tx) => {
+            await tx.$queryRaw`SELECT "id" FROM "Company" WHERE "id" LIKE ${`${RUN}%`} FOR UPDATE`;
+            locked();
+            await released;
+          },
+          { timeout: 20_000 },
+        );
+      });
+
+      await accept().expect(503);
+
+      release();
+      await holding;
+      await accept().expect(200);
+      await remove(employeeId, cookies).expect(204);
+      deleted.push(employeeId);
     });
 
     it('leaves no account behind when the owner goes', async () => {

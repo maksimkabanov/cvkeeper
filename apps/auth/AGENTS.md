@@ -63,9 +63,11 @@ per concern, in a folder of its own. Limits and lifetimes are constants next to 
   a new way to start or renew a session calls `assertNotDeactivated`. `api` is told first, as it stops the access tokens too.
 - An account of a company is made only by accepting an invitation (`src/company/company-invitations.service.ts`): `api`
   connects it with the employee first, then it is made here, under the id of the employee, so a failure leaves nothing that holds
-  the email and the same link goes on. Whatever tells `api` of an account does it under `lockCompanyOf`, or two orders for one
-  account may arrive in the wrong order. The link proves the email, so the owner never sees it.
-- The 409 for an email that is in use never says whose account it is.
+  the email and the same link goes on. Whatever tells `api` of an account does it in a turn of the company
+  (`CompanyTurnsService`), or two orders for one account may arrive in the wrong order. After a failure it asks again in a new
+  turn how things are before it undoes anything. The link proves the email, so the owner never sees it.
+- The 409 for an email that is in use never says whose account it is, and counts as an invitation, or a company could find out of
+  any number of emails whether they have an account.
 - What an invitation stores, and for how long, is in the privacy policy. Rows stay until a day after the link ends, as the limits
   count them; `erase` empties those of a deleted account or company.
 - The account of an owner takes the other accounts of the company along, in one transaction with an order for each. Whoever adds
