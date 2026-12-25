@@ -53,6 +53,39 @@
     "retry": "Réessayer",
     "report": "Un problème avec cette page ? Envoyez son adresse à {email}."
   },
+  "offer": {
+    "title": "Offre",
+    "description": "Des profils proposés pour un projet, avec leurs CV.",
+    "loading": "Ouverture de l’offre…",
+    "busy": "Nous sommes très sollicités en ce moment. Patientez : le CV s’ouvrira tout seul.",
+    "missing": {
+      "title": "Cette offre n’est pas disponible",
+      "text": "Le lien contient une erreur ou l’offre est terminée. Contactez l’entreprise qui vous l’a envoyée."
+    },
+    "signIn": {
+      "title": "Connectez-vous pour voir cette offre",
+      "text": "L’entreprise ne la montre qu’aux utilisateurs connectés."
+    },
+    "failed": {
+      "title": "Impossible d’ouvrir l’offre",
+      "text": "Réessayez dans une minute."
+    },
+    "draft": "C’est un brouillon. Seuls les gestionnaires de votre entreprise le voient ; le client le verra quand vous ouvrirez l’offre.",
+    "validUntil": "Valable jusqu’au",
+    "contact": "Contact",
+    "availableNow": "Disponible dès maintenant",
+    "availableFrom": "Disponible à partir du {date}",
+    "allocation": "{percent} % d’un temps plein",
+    "open": "Ouvrir le CV",
+    "resumeOf": "Ouvrir le CV : {name}",
+    "back": "Retour à l’offre",
+    "archive": {
+      "download": "Télécharger tous les CV",
+      "busy": "Nous sommes très sollicités en ce moment. Patientez : le fichier se téléchargera tout seul.",
+      "limit": "La limite d’impression de cette entreprise est atteinte pour aujourd’hui. Revenez demain.",
+      "failed": "Impossible de créer le fichier. Réessayez plus tard."
+    }
+  },
   "nav": {
     "templates": "Modèles",
     "about": "Pourquoi cvkeeper",
@@ -540,6 +573,7 @@
         "items": [
           "Ce que nous conservons pour une entreprise : son nom, son logo et ses coordonnées, les formules qu’elle emploie à la place des noms de ses clients, la liste de ses salariés avec leur nom et leur e-mail professionnel, la personne dont chaque profil est le CV, et qui peut gérer les profils.",
           "Qui le voit : le propriétaire de l’entreprise et les gestionnaires qu’il choisit voient, modifient, impriment et partagent tous ses profils, et voient et ferment les liens créés par les autres vers ces profils. Tout autre salarié ne voit que ses propres profils que l’entreprise a partagés avec lui.",
+          "Offres aux clients : une entreprise peut réunir plusieurs CV sur une page et en envoyer le lien à un client. Nous conservons le texte de l’offre, son destinataire (visible de l’entreprise seule) et une copie de chaque CV tel qu’il était au moment de l’ajout. Les noms et les coordonnées sont masqués, sauf si l’entreprise décide de les montrer. L’offre se ferme à la date fixée par l’entreprise ou avant ; les CV cessent alors aussitôt de s’ouvrir. Les copies sont supprimées avec l’offre, le profil ou l’entreprise. Les PDF créés pour les clients sont conservés 7 jours au plus.",
           "Invitations : quand une entreprise vous invite, nous conservons votre nom, votre adresse e-mail, le nom de l’entreprise et la date, et le code du lien seulement sous forme de hash, puis nous les supprimons sous environ huit jours. Nous vous envoyons le lien par e-mail. Si votre adresse a déjà un compte, l’entreprise apprend seulement que l’adresse est utilisée, pas à qui est le compte.",
           "Un compte créé par une invitation appartient à l’entreprise. Elle a choisi son adresse e-mail, peut le désactiver à tout moment et peut le supprimer avec vos profils dans l’entreprise. Vous ne pouvez ni changer son adresse ni le supprimer vous-même : demandez-le à l’entreprise. N’acceptez pas une invitation envoyée à votre adresse personnelle si vous voulez garder cette adresse pour vous.",
           "Ce qui reste : les profils et les liens qu’un gestionnaire a créés pour l’entreprise lui restent quand le compte du gestionnaire est désactivé ; les liens sont fermés quand ce compte est supprimé. Quand le propriétaire supprime son compte, l’entreprise est supprimée avec tous ses profils et tous les comptes de ses salariés."

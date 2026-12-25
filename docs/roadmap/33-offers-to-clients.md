@@ -4,10 +4,8 @@ A client asks an outsourcing company for people for a project. The company answe
 link, with a few resumes that the client opens one by one or downloads together. Such offers usually hold 1–10 people,
 and say for each the role, the level, when they can start, how much of their time is free and, often, the rate.
 
-The api is done, for managers and for clients: `apps/api/AGENTS.md`, Offers to clients. What is left:
+The api and the page of the client are done: `apps/api/AGENTS.md`, Offers to clients, and `apps/web/AGENTS.md`, Pages behind a link. What is left:
 
-- **The page of the client** on the site: the name of the company, the text about the project, a card for each
-  person, "Open the resume", "Download the PDF" and "Download all". It works on a phone and is not indexed.
 - **The workplace:** making an offer, choosing its people, opening and closing it, renewing the resume of a changed profile.
 
 ## Later

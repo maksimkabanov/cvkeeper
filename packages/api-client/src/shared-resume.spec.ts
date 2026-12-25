@@ -1,6 +1,13 @@
 import axios, { AxiosError, AxiosHeaders } from 'axios';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { openSharedResume, sharedPdfAddress } from './shared-resume';
+import {
+  offerArchiveAddress,
+  offerPdfAddress,
+  openOfferResume,
+  openSharedResume,
+  readOffer,
+  sharedPdfAddress,
+} from './shared-resume';
 import { ASK_AHEAD_SCRIPT } from './shared-resume-ahead';
 
 const refusal = (status: number, data?: unknown, headers = {}) =>
@@ -179,5 +186,38 @@ describe('sharedPdfAddress', () => {
     expect(post).toHaveBeenCalledTimes(2);
     expect(onNotice.mock.calls).toEqual([[2]]);
     vi.useRealTimers();
+  });
+});
+
+describe('offers', () => {
+  const client = axios.create();
+  const waiting = { client, signal: new AbortController().signal, onNotice: () => {} };
+
+  it('are asked for again after a full minute', async () => {
+    vi.useFakeTimers();
+    const get = vi
+      .spyOn(client, 'get')
+      .mockRejectedValueOnce(refusal(429, undefined, { 'retry-after': '20' }))
+      .mockResolvedValueOnce({ data: { title: 'Team' } });
+    const offer = readOffer('abc', waiting);
+    await vi.runAllTimersAsync();
+    await expect(offer).resolves.toEqual({ title: 'Team' });
+    expect(get.mock.lastCall?.[0]).toBe('/api/shared-offers/abc');
+    vi.useRealTimers();
+  });
+
+  it('open the resume of the person asked for', async () => {
+    const get = vi.spyOn(client, 'get').mockResolvedValue(page);
+    await expect(openOfferResume('abc', 'p1', waiting)).resolves.toBe('<p>');
+    expect(get.mock.calls[0]?.[0]).toBe('/api/shared-offers/abc/people/p1');
+  });
+
+  it.each([
+    ['one PDF', () => offerPdfAddress('abc', 'p1', waiting), '/people/p1/pdf'],
+    ['all PDFs', () => offerArchiveAddress('abc', waiting), '/archive'],
+  ])('have %s made and tell its address', async (_what, addressOf, end) => {
+    const post = vi.spyOn(client, 'post').mockResolvedValue({ data: { ready: true } });
+    await expect(addressOf()).resolves.toBe(`/api/shared-offers/abc${end}`);
+    expect(post.mock.lastCall?.[0]).toBe(`/api/shared-offers/abc${end}`);
   });
 });
