@@ -457,7 +457,7 @@ export class AuthService {
      */
     public static authControllerPlanOffers(): CancelablePromise<{
         plans: Array<{
-            plan: 'PLUS' | 'AI';
+            plan: 'PLUS' | 'AI' | 'COMPANY_25' | 'COMPANY_100' | 'COMPANY_300';
             /**
              * A month with VAT, in euro cents
              */
@@ -485,7 +485,7 @@ export class AuthService {
      */
     public static authControllerRequestPlan(
         requestBody: {
-            plan: 'PLUS' | 'AI';
+            plan: 'PLUS' | 'AI' | 'COMPANY_25' | 'COMPANY_100' | 'COMPANY_300';
             /**
              * The limit that led to the plans, or the account page
              */
@@ -493,7 +493,7 @@ export class AuthService {
         },
     ): CancelablePromise<{
         plans: Array<{
-            plan: 'PLUS' | 'AI';
+            plan: 'PLUS' | 'AI' | 'COMPANY_25' | 'COMPANY_100' | 'COMPANY_300';
             /**
              * A month with VAT, in euro cents
              */
@@ -554,7 +554,7 @@ export class AuthService {
     public static planInvitationsControllerPlanInvitation(
         code: string,
     ): CancelablePromise<{
-        plan: 'PLUS' | 'AI';
+        plan: 'PLUS' | 'AI' | 'COMPANY_25' | 'COMPANY_100' | 'COMPANY_300';
         duration: {
             count: number;
             unit: 'DAY' | 'MONTH';
@@ -582,7 +582,7 @@ export class AuthService {
     }
     /**
      * Accept an invitation to a plan
-     * Once per person. Its time is added to what the account has: no plan gets shorter or lower.
+     * Once per person. Its time is added to what the account has: no plan gets shorter or lower. A plan of a company is accepted by its owner.
      * @param code
      * @returns any The plans the account has now
      * @throws ApiError
@@ -590,7 +590,7 @@ export class AuthService {
     public static planInvitationsControllerAcceptPlanInvitation(
         code: string,
     ): CancelablePromise<Array<{
-        plan: 'PLUS' | 'AI';
+        plan: 'PLUS' | 'AI' | 'COMPANY_25' | 'COMPANY_100' | 'COMPANY_300';
         /**
          * null when it has no end
          */
@@ -606,6 +606,7 @@ export class AuthService {
                 401: `Not signed in`,
                 404: `No such invitation`,
                 410: `The invitation is closed`,
+                503: `Not accepted; try again`,
             },
         });
     }
