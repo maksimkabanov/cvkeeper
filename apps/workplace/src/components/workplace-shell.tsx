@@ -2,6 +2,7 @@ import React, { type ComponentType, lazy, Suspense, useRef } from "react";
 import { cn } from "@repo/ui/lib/utils";
 import {
   FileText,
+  Handshake,
   User,
   Users,
   LayoutTemplate,
@@ -36,6 +37,7 @@ const navIcons = {
   profiles: User,
   templates: LayoutTemplate,
   employees: Users,
+  offers: Handshake,
 } as const;
 
 export function WorkplaceShell({ children }: WorkplaceShellProps) {
@@ -103,7 +105,10 @@ function WorkplaceLayout({ children }: WorkplaceShellProps) {
     },
     // Last, so nothing moves when it appears
     ...(manages
-      ? [{ route: "/employees", label: t("company.employees.title"), icon: navIcons.employees }]
+      ? [
+          { route: "/employees", label: t("company.employees.title"), icon: navIcons.employees },
+          { route: "/offers", label: t("company.offers.title"), icon: navIcons.offers },
+        ]
       : []),
   ];
 
@@ -143,7 +148,7 @@ function WorkplaceLayout({ children }: WorkplaceShellProps) {
         </div>
 
         {/* Phones: the sections side by side; wider screens: a column */}
-        <nav className={cn("grid gap-1 p-2 md:flex md:flex-col", manages ? "grid-cols-3" : "grid-cols-2", inEditor && "max-md:hidden")}>
+        <nav className={cn("grid gap-1 p-2 md:flex md:flex-col", manages ? "grid-cols-4" : "grid-cols-2", inEditor && "max-md:hidden")}>
           {navItems.map((item) => (
             <NavLink key={item.route} to={item.route} label={item.label} icon={item.icon} narrow={manages} />
           ))}

@@ -6,7 +6,7 @@ type NavLinkProps = {
   to: string;
   label: string;
   icon: LucideIcon;
-  /** One of three on phones: its text needs the room of the icon. */
+  /** One of four on phones: its text needs the room of the icon. */
   narrow?: boolean;
 };
 
@@ -20,7 +20,7 @@ export function NavLink({ to, label, icon: Icon, narrow = false }: NavLinkProps)
       aria-current={isActive ? "page" : undefined}
       className={cn(
         "flex min-w-0 items-center gap-2 rounded-lg px-3 py-2 text-sm transition-colors max-md:justify-center",
-        narrow && "max-md:px-1",
+        narrow && "max-md:px-1 max-md:text-xs",
         isActive
           ? "bg-primary text-primary-foreground"
           : "text-muted-foreground hover:bg-muted hover:text-foreground",

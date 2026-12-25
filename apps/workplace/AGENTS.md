@@ -67,6 +67,10 @@ holds only what is easy to break without noticing; how a feature works is in the
 - Whose resume a profile of a company is (`employee`) leads its name in every list, before the title: name a profile with
   `ProfileHeading` or `profileHeading`. A record has only the id of the employee: give `summaryOf` the known employees. Whatever
   copies a profile keeps its `employeeId`.
+- Offers to clients (`features/company/offers`) hold copies of profiles: a change of a profile reaches the client only by
+  `renewResume`, which the page offers when `profileChanged`. Each change answers with the whole offer (`useOffer`), and
+  they are sent one after another. The page of the client is of the site: a draft is previewed there under `#draft`.
+- What a new offer looks like is what the user printed last, as for a link.
 - The one exception is `company` of `GET /api/plan`: it is true only for an account that has a company, so its texts show
   even while companies are off. The limits are the company's then too, and hiding that would offer plans that do not help.
 
