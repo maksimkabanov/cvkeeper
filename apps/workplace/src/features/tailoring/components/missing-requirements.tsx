@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { Anchor, Button, Card, Group, NativeSelect, Stack, Text, Textarea, Title } from "@mantine/core";
 import { Plus } from "lucide-react";
@@ -5,6 +6,7 @@ import { useProfileT } from "../../profile-data/i18n";
 import type { JsonResume } from "../../profile-data/model/types";
 import { isComplete, placeOf, placesOf, type Answer, type Answers, type Place } from "../model/answers";
 import type { Requirement } from "../model/edits";
+import { isOffered } from "../model/wording";
 
 /** Tapped many times in a row on a phone. */
 const TOUCH = "pointer-coarse:h-10";
@@ -14,13 +16,18 @@ type Props = {
   content: JsonResume;
   requirements: Requirement[];
   answers: Answers;
+  /** What the model made of the answers, to take or to leave. */
+  worded: Answers;
   /** Without an answer the requirement is only listed again. */
   onAnswer: (id: string, answer?: Answer) => void;
   disabled: boolean;
+  /** Asks the model to word the answers. */
+  action: ReactNode;
 };
 
 /** What the vacancy asks for and the profile does not say: the person may know better. */
-export function MissingRequirements({ profileId, content, requirements, answers, onAnswer, disabled }: Props) {
+export function MissingRequirements(props: Props) {
+  const { profileId, content, requirements, answers, worded, onAnswer, disabled, action } = props;
   const { tr } = useProfileT();
   const places = placesOf(content);
 
@@ -45,10 +52,43 @@ export function MissingRequirements({ profileId, content, requirements, answers,
               onAnswer={(answer) => onAnswer(id, answer)}
               disabled={disabled}
             />
+            {isOffered(worded[id], answers[id]) && (
+              <Worded
+                answer={worded[id]}
+                place={placeOf(places, worded[id])?.label ?? ""}
+                disabled={disabled}
+                onTake={() => onAnswer(id, worded[id])}
+              />
+            )}
           </Card>
         ))}
+        {action}
       </Stack>
     </section>
+  );
+}
+
+type WordedProps = { answer: Answer; place: string; disabled: boolean; onTake: () => void };
+
+/** A text of the model for one requirement. */
+function Worded({ answer, place, disabled, onTake }: WordedProps) {
+  const { tr } = useProfileT();
+  return (
+    <Stack gap="xs" mt="sm" pt="sm" className="border-t border-border/60">
+      <div>
+        <Text size="xs" c="dimmed" className="[overflow-wrap:anywhere]">
+          {tr("tailor.wordedFor", { place })}
+        </Text>
+        <Text size="sm" className="[overflow-wrap:anywhere]">
+          {answer.text}
+        </Text>
+      </div>
+      <div>
+        <Button size="sm" className={TOUCH} disabled={disabled} onClick={onTake}>
+          {tr("tailor.useWorded")}
+        </Button>
+      </div>
+    </Stack>
   );
 }
 
