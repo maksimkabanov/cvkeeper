@@ -11,6 +11,7 @@ import {
   type RenderRequest,
 } from '../src/prints/renderer-client';
 import { PrismaService } from '../src/prisma.service';
+import { OpenLinks } from '../src/resume-links/open-links';
 import { SharedPdfsService } from '../src/resume-links/shared-pdfs.service';
 import { UsersService } from '../src/users/users.service';
 
@@ -270,7 +271,8 @@ describe('anonymous resumes (e2e)', () => {
     const { id, code } = body as { id: string; code: string };
     // Without the wait for the PDF, which no worker prints here
     const pdfs = app.get(SharedPdfsService);
-    await pdfs.prepare(code, undefined, AbortSignal.abort());
+    const look = () => app.get(OpenLinks).open(code, undefined);
+    await pdfs.prepare(look, AbortSignal.abort());
     const { file } = await prisma.job.findFirstOrThrow({
       where: { linkId: id },
     });

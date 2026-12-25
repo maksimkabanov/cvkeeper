@@ -337,8 +337,10 @@ model OfferPerson {
   /// by it.
   version       Int       @default(0)
 
-  offer       Offer       @relation(fields: [offerId], references: [id], onDelete: Cascade)
-  profileData ProfileData @relation(fields: [profileDataId], references: [id], onDelete: Cascade)
+  offer       Offer        @relation(fields: [offerId], references: [id], onDelete: Cascade)
+  profileData ProfileData  @relation(fields: [profileDataId], references: [id], onDelete: Cascade)
+  tickets     PageTicket[]
+  jobs        Job[]
 
   @@unique([offerId, profileDataId])
   @@index([profileDataId])
@@ -348,23 +350,27 @@ model OfferPerson {
 /// see src/resume-links/page-queue.ts. Gone once the reader has the page.
 model PageTicket {
   /// The link and the random id the browser tab of the reader made up.
-  id          String    @id
-  linkId      String
+  id            String    @id
+  /// One of the two: what the page is of.
+  linkId        String?
+  offerPersonId String?
   /// The version of the page the reader waits for: a page is made once for all.
-  page        String
+  page          String
   /// The last request with this ticket: an older one that ends late must not
   /// take the place from it.
-  request     String
-  createdAt   DateTime
+  request       String
+  createdAt     DateTime
   /// The reader has left for good when they have not asked again by then.
-  keptUntil   DateTime
+  keptUntil     DateTime
   /// The page is being made; when it passes, whoever made it has died.
-  lockedUntil DateTime?
+  lockedUntil   DateTime?
 
-  link ResumeLink @relation(fields: [linkId], references: [id], onDelete: Cascade)
+  link        ResumeLink?  @relation(fields: [linkId], references: [id], onDelete: Cascade)
+  offerPerson OfferPerson? @relation(fields: [offerPersonId], references: [id], onDelete: Cascade)
 
   @@index([createdAt, id])
   @@index([linkId])
+  @@index([offerPersonId])
 }
 
 enum JobType {
@@ -423,7 +429,9 @@ model Job {
   keptUntil      DateTime?
   /// Of a SHARED_PRINT: its link, which takes the PDF with it when it closes.
   linkId         String?
-  /// Of a SHARED_PRINT: the version of the link and its profile (`OpenLink`).
+  /// Of a SHARED_PRINT of an offer, instead of a link.
+  offerPersonId  String?
+  /// Of a SHARED_PRINT: the version of the resume (`OpenResume`).
   page           String?   @unique
   /// Of a TAILOR: its profile, whose texts go with it when it is deleted.
   profileDataId  String?
@@ -434,13 +442,15 @@ model Job {
   /// empty until a while after it was made. See src/jobs/job-files.ts.
   usedAt         DateTime?
 
-  createdBy User         @relation(fields: [createdById], references: [id], onDelete: Restrict)
-  link      ResumeLink?  @relation(fields: [linkId], references: [id], onDelete: Cascade)
-  profile   ProfileData? @relation(fields: [profileDataId], references: [id], onDelete: Cascade)
+  createdBy   User         @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  link        ResumeLink?  @relation(fields: [linkId], references: [id], onDelete: Cascade)
+  offerPerson OfferPerson? @relation(fields: [offerPersonId], references: [id], onDelete: Cascade)
+  profile     ProfileData? @relation(fields: [profileDataId], references: [id], onDelete: Cascade)
 
   /// The queue is served oldest first.
   @@index([status, createdAt, id])
   @@index([createdById])
   @@index([linkId])
+  @@index([offerPersonId])
   @@index([profileDataId])
 }

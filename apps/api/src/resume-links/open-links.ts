@@ -13,23 +13,15 @@ import type { ResumeSettingsDto } from '../resume-settings/resume-settings.dto';
 import type { RenderRequest } from '../prints/renderer-client';
 import { withoutHidden } from './hidden-parts';
 import { CODE } from './link-parts';
+import { LinkChanged, type OpenResume } from './open-resume';
 
 /** When the link and its profile were last changed. */
 type Version = { link: Date; profile: Date };
 
 /** An open link and the key of the page it has now. */
-export type OpenLink = {
-  id: string;
-  code: string;
-  ownerId: string;
-  version: Version;
-  /** Names the link and the versions of it and its profile (`SharedPrintQueue.cleanUp`). */
-  page: string;
-};
+export type OpenLink = OpenResume & { code: string; version: Version };
 
-/** The link or its profile was changed after its access was checked. */
-export class LinkChanged extends Error {}
-
+/** Read back in SQL by `SharedPrintQueue.cleanUp`. */
 const pageOf = (linkId: string, { link, profile }: Version) =>
   `${linkId} ${link.getTime()} ${profile.getTime()}`;
 
@@ -66,22 +58,23 @@ export class OpenLinks {
       link: link.updatedAt,
       profile: link.profileData.updatedAt,
     };
+    const { id } = link;
+    const page = pageOf(id, version);
     return {
-      id: link.id,
+      id,
       code,
       ownerId: link.createdById,
       version,
-      page: pageOf(link.id, version),
+      page,
+      of: { linkId: id },
+      lock: (tx) => this.lockVersion(tx, { id, page }),
+      request: () => this.request({ code, version }),
     };
   }
 
-  /**
-   * Refuses (`LinkChanged`) when the link is closed or has another version by
-   * now, and keeps it from being closed until the transaction ends.
-   */
-  async lockVersion(
+  private async lockVersion(
     tx: Prisma.TransactionClient,
-    { id, page }: OpenLink,
+    { id, page }: Pick<OpenLink, 'id' | 'page'>,
   ): Promise<void> {
     await tx.$queryRaw`SELECT 1 FROM "ResumeLink" WHERE "id" = ${id} FOR KEY SHARE`;
     const link = await tx.resumeLink.findUnique({
@@ -97,11 +90,10 @@ export class OpenLinks {
     if (now !== page) throw new LinkChanged();
   }
 
-  /**
-   * What the renderer needs for the version whose access was checked, never for
-   * a later one (`LinkChanged`), without what the owner hides.
-   */
-  async request({ code, version }: OpenLink): Promise<RenderRequest> {
+  private async request({
+    code,
+    version,
+  }: Pick<OpenLink, 'code' | 'version'>): Promise<RenderRequest> {
     const link = await this.readAtOnce(
       this.prisma.resumeLink.findUnique({
         where: {

@@ -163,6 +163,9 @@ export class OffersService {
           ...(settings !== undefined && { settings: settingsToJson(settings) }),
         },
       });
+      if (status === OfferStatus.CLOSED) {
+        await tx.job.deleteMany({ where: { offerPerson: { offerId: id } } });
+      }
     });
   }
 
@@ -312,6 +315,8 @@ export class OffersService {
     ) => Promise<void>,
   ): Promise<OfferDto> {
     return this.inCompany(account, async (tx, organizationId) => {
+      // Before its people, as a print for a client locks them (`OpenOffers`)
+      await tx.$queryRaw`SELECT 1 FROM "Offer" WHERE "id" = ${id} FOR NO KEY UPDATE`;
       const offer = await tx.offer.findFirst({
         where: { id, organizationId },
         select: { organizationId: true, expiresAt: true, status: true },

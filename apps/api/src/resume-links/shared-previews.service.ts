@@ -2,7 +2,8 @@ import { Injectable, ServiceUnavailableException } from '@nestjs/common';
 import { RendererClient, RendererRefusal } from '../prints/renderer-client';
 import type { SharedResumePreviewDto } from './dto/resume-link.dto';
 import { linkPreview } from './link-preview';
-import { LinkChanged, type OpenLink, OpenLinks } from './open-links';
+import { type OpenLink, OpenLinks } from './open-links';
+import { LinkChanged } from './open-resume';
 import { SharedCards, SharedPages } from './shared-pages';
 
 /**
@@ -30,7 +31,7 @@ export class SharedPreviewsService {
         return kept && (JSON.parse(kept) as SharedResumePreviewDto);
       },
       async (link) => {
-        const { data } = await this.links.request(link);
+        const { data } = await link.request();
         const preview = { ...linkPreview(data), card: cardAddress(link) };
         this.texts.keep(textsOf(link), JSON.stringify(preview));
       },
@@ -74,7 +75,7 @@ export class SharedPreviewsService {
   }
 
   private async draw(link: OpenLink): Promise<void> {
-    const request = await this.links.request(link);
+    const request = await link.request();
     try {
       this.cards.keep(link.page, await this.renderer.card(request));
     } catch (error) {

@@ -264,6 +264,7 @@ exports.Prisma.OfferPersonScalarFieldEnum = {
 exports.Prisma.PageTicketScalarFieldEnum = {
   id: 'id',
   linkId: 'linkId',
+  offerPersonId: 'offerPersonId',
   page: 'page',
   request: 'request',
   createdAt: 'createdAt',
@@ -287,6 +288,7 @@ exports.Prisma.JobScalarFieldEnum = {
   lockedUntil: 'lockedUntil',
   keptUntil: 'keptUntil',
   linkId: 'linkId',
+  offerPersonId: 'offerPersonId',
   page: 'page',
   profileDataId: 'profileDataId',
   createdById: 'createdById',

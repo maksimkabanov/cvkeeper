@@ -12,7 +12,8 @@ import { FREE_PLAN } from '../src/entitlements/plans';
 import { PrismaModule } from '../src/prisma.module';
 import { PrismaService } from '../src/prisma.service';
 import { RendererClient, RendererRefusal } from '../src/prints/renderer-client';
-import { LinkChanged, OpenLinks } from '../src/resume-links/open-links';
+import { OpenLinks } from '../src/resume-links/open-links';
+import { LinkChanged } from '../src/resume-links/open-resume';
 import { SharedPdfsService } from '../src/resume-links/shared-pdfs.service';
 import {
   FAILURE_KEPT_MS,
@@ -81,17 +82,21 @@ describe('the PDFs of shared resumes (e2e)', () => {
       where: { id },
       data: { content: { basics: { name } } },
     });
+  const look =
+    (code: string, reader: string | undefined = READER) =>
+    () =>
+      containers[0].get(OpenLinks).open(code, reader);
   const service = (container = 0) =>
     containers[container].get(SharedPdfsService);
   const prepare = (code: string, container = 0) =>
-    service(container).prepare(code, READER, new AbortController().signal);
+    service(container).prepare(look(code), new AbortController().signal);
   /** One look, as a reader who has left gets no more. */
   const glance = (code: string) =>
-    service().prepare(code, READER, AbortSignal.abort());
+    service().prepare(look(code), AbortSignal.abort());
   const work = (container = 0) =>
     containers[container].get(SharedPrintWorker).runNext();
   const text = async (code: string) =>
-    (await service().pdf(code, READER)).pdf.toString();
+    (await service().pdf(await look(code)())).pdf.toString();
 
   beforeEach(async () => {
     log = jest.spyOn(Logger.prototype, 'error').mockImplementation();
@@ -195,11 +200,13 @@ describe('the PDFs of shared resumes (e2e)', () => {
   it('checks on every request who may have the PDF', async () => {
     const members = await share({ access: 'SIGNED_IN' });
     const open = await share();
-    await service().prepare(members.code, 'reader', AbortSignal.abort());
+    await service().prepare(look(members.code, 'reader'), AbortSignal.abort());
     await glance(open.code);
     await work();
     await work();
-    expect(await service().pdf(members.code, 'reader')).toBeDefined();
+    expect(
+      await service().pdf(await look(members.code, 'reader')()),
+    ).toBeDefined();
 
     await expect(glance(members.code)).rejects.toBeInstanceOf(
       UnauthorizedException,
@@ -240,7 +247,7 @@ describe('the PDFs of shared resumes (e2e)', () => {
       await change(link.profileDataId, 'Jane Doe');
       const readers = [0, 1, 0, 1].map((container) =>
         service(container)
-          .prepare(link.code, READER, AbortSignal.abort())
+          .prepare(look(link.code), AbortSignal.abort())
           .catch((error: unknown) => error),
       );
       await prisma.resumeLink.delete({ where: { id: link.id } });
