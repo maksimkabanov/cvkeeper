@@ -41,11 +41,8 @@ export function AccountPlan() {
         <Loader size="sm" />
       ) : (
         <>
-          {held.company ? (
-            <Text size="sm">{tr("company.sharedLimits")}</Text>
-          ) : (
-            <Text fw={600}>{nameOf(held)}</Text>
-          )}
+          <Text fw={600}>{nameOf(held)}</Text>
+          {held.company && <Text size="sm">{tr("company.sharedLimits")}</Text>}
           {held.endsAt && (
             <Text size="sm">
               {held.next ? tr("plans.next", { plan: nameOf(held.next) }) : tr("plans.afterEnd")}

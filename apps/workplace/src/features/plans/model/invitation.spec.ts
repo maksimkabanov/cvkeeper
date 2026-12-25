@@ -35,6 +35,9 @@ describe("invitationProblemOf", () => {
     ["closed", failure(410)],
     ["used", failure(409, { code: "INVITATION_USED" })],
     ["nothing", failure(409, { code: "NOTHING_TO_ADD" })],
+    ["companiesOnly", failure(409, { code: "COMPANIES_ONLY" })],
+    ["ownerOnly", failure(409, { code: "OWNER_ONLY" })],
+    ["company", failure(409, { code: "INDIVIDUALS_ONLY" })],
     [undefined, failure(503)],
     [undefined, new Error("offline")],
   ])("names %s", (problem, error) => {

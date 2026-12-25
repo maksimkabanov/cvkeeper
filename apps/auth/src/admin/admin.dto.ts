@@ -57,6 +57,15 @@ export class UsersQueryDto extends AdminPageQueryDto {
   search?: string;
 }
 
+/** The company an account belongs to. */
+export class AdminUserCompanyDto {
+  @ApiProperty()
+  name!: string;
+
+  @ApiProperty({ description: 'Only the owner is given a plan for it' })
+  owner!: boolean;
+}
+
 /** What the admin sees of an account. */
 export class AdminUserDto extends PickType(User, [
   'id',
@@ -69,9 +78,17 @@ export class AdminUserDto extends PickType(User, [
   @ApiProperty({
     type: () => [AccountPlanDto],
     description:
-      'The plans it has now, the best first: that one counts, the next takes over when it ends. Empty: Free.',
+      'The plans it has now, or its company when it owns one, the best first: that one counts, the next takes over when it ends. Empty: Free.',
   })
   plans!: AccountPlanDto[];
+
+  @ApiPropertyOptional({
+    type: () => AdminUserCompanyDto,
+    nullable: true,
+    description:
+      'Absent for an individual; null when the api did not answer: `plans` may be of both kinds then',
+  })
+  company?: AdminUserCompanyDto | null;
 }
 
 export class UsersPageDto {

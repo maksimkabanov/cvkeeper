@@ -1,12 +1,13 @@
 import { ApiProperty, PickType } from '@nestjs/swagger';
-import { IsEnum } from 'class-validator';
+import { IsEnum, IsIn } from 'class-validator';
 
 import { PlanCode, PlanRequestSource } from '../generated/client';
 import { PlanRequest } from '../generated/dto/plan_request';
+import { planCodes } from './plans';
 
 export class AddPlanRequestDto {
   @ApiProperty({ enum: PlanCode, enumName: 'PlanCode' })
-  @IsEnum(PlanCode)
+  @IsIn(planCodes(false))
   plan!: PlanCode;
 
   @ApiProperty({

@@ -139,9 +139,17 @@
     "retry": "Reintentar",
     "limitReached": "Una cuenta puede tener hasta {limit} perfiles. Elimina uno que ya no necesites para añadir otro.",
     "start": {
-      "blank": { "title": "Perfil vacío", "text": "Rellena las secciones tú mismo." },
-      "json": { "title": "Desde JSON", "text": "Importa un archivo JSON Resume." },
-      "pdf": { "text": "La IA rellena un perfil a partir de tu PDF." }
+      "blank": {
+        "title": "Perfil vacío",
+        "text": "Rellena las secciones tú mismo."
+      },
+      "json": {
+        "title": "Desde JSON",
+        "text": "Importa un archivo JSON Resume."
+      },
+      "pdf": {
+        "text": "La IA rellena un perfil a partir de tu PDF."
+      }
     },
     "pdf": {
       "import": "Reconocer currículum",
@@ -1022,7 +1030,12 @@
       "nothing": "Ya tienes este plan o uno mejor",
       "nothingText": "No tiene fecha de fin, así que no hay nada que añadir. La invitación queda sin usar.",
       "loadFailed": "No se pudo cargar la invitación",
-      "acceptFailed": "No se pudo aceptar la invitación. Inténtalo de nuevo."
+      "acceptFailed": "No se pudo aceptar la invitación. Inténtalo de nuevo.",
+      "forCompany": "Este plan es para una empresa y lo acepta su propietario.",
+      "companiesOnly": "Este plan es para una empresa",
+      "companiesOnlyText": "Tu cuenta no tiene empresa. Crea una en la página Cuenta y vuelve a abrir este enlace. La invitación queda sin usar.",
+      "ownerOnly": "Solo el propietario puede aceptar esta invitación",
+      "ownerOnlyText": "El plan es para toda la empresa. Envía este enlace a su propietario."
     },
     "FREE": {
       "name": "Gratis"
@@ -1043,6 +1056,24 @@
         "letter": "Cartas de presentación",
         "actions": "100 acciones de IA al mes, hasta 20 al día: una acción es un currículum editado o una carta"
       }
+    },
+    "COMPANY_25": {
+      "name": "Empresa 25"
+    },
+    "COMPANY_100": {
+      "name": "Empresa 100"
+    },
+    "COMPANY_300": {
+      "name": "Empresa 300"
+    },
+    "companyFeatures": {
+      "employees": "Hasta {count} empleados",
+      "managers": "Gestores además del propietario: {count}",
+      "profiles": "Perfiles: {count}",
+      "links": "Enlaces abiertos a currículums: {count}",
+      "prints": "PDF al mes: {count}",
+      "parses": "Currículums reconocidos de PDF al mes: {count}",
+      "aiActions": "Acciones de IA al mes: {count}"
     }
   },
   "feedback": {

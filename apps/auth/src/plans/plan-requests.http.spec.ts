@@ -87,6 +87,7 @@ describe('Requests for paid plans', () => {
   it('refuses unknown plans and sources, and a price of the client', async () => {
     const user = await signedIn('wrong@example.com');
     await user.ask({ plan: 'GOLD', source: 'ACCOUNT' }).expect(400);
+    await user.ask({ plan: 'COMPANY_25', source: 'ACCOUNT' }).expect(400);
     await user.ask({ plan: 'PLUS', source: 'elsewhere' }).expect(400);
     await user
       .ask({ plan: 'PLUS', source: 'ACCOUNT', priceCents: 1 })

@@ -3,6 +3,9 @@ import { Alert, Button, Group, NativeSelect, NumberInput, Stack, Text } from "@m
 import { notifications } from "@mantine/notifications";
 import { AdminService } from "@repo/api-client";
 import { Modal } from "../../windows/windows";
+import { useCompany } from "../../company/use-company";
+import { COMPANY_PLAN_CODES, isCompanyPlan } from "../../plans/model/company-plans";
+import { PERSON_PLAN_CODES } from "../../plans/model/offer";
 import { useAdminT } from "../i18n";
 import { DurationField, type Duration } from "./duration-field";
 
@@ -17,6 +20,9 @@ type Props = { onMade: (invitation: AdminInvitation) => void; onClose: () => voi
 /** Makes a link that gives a plan for a time. */
 export function InvitationDialog({ onMade, onClose }: Props) {
   const { tr } = useAdminT();
+  // Nobody could accept one for a company where companies are off
+  const companies = useCompany().status?.enabled;
+  const codes: readonly PlanCode[] = [...PERSON_PLAN_CODES, ...(companies ? COMPANY_PLAN_CODES : [])];
   const [plan, setPlan] = useState<PlanCode>("PLUS");
   const [duration, setDuration] = useState<Duration>({ count: 1, unit: "MONTH" });
   const [maxUses, setMaxUses] = useState(1);
@@ -53,9 +59,10 @@ export function InvitationDialog({ onMade, onClose }: Props) {
             label={tr("admin.plans.plan")}
             data-autofocus
             value={plan}
-            data={(["PLUS", "AI"] as const).map((code) => ({ value: code, label: tr(`plans.${code}.name`) }))}
+            data={codes.map((code) => ({ value: code, label: tr(`plans.${code}.name`) }))}
             onChange={({ currentTarget }) => setPlan(currentTarget.value as PlanCode)}
           />
+          {isCompanyPlan(plan) && <Text size="sm">{tr("admin.invitations.companyText")}</Text>}
           <DurationField label={tr("admin.invitations.duration")} value={duration} onChange={setDuration} />
           <NumberInput
             label={tr("admin.invitations.maxUses")}

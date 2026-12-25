@@ -858,7 +858,7 @@
     },
     "/api/auth/admin/users/{id}/plan": {
       "put": {
-        "description": "In place of any plan it had. Nothing is charged at its end.",
+        "description": "In place of any plan it had. Nothing is charged at its end. The owner of a company gets a plan for the company.",
         "operationId": "AdminController_givePlan",
         "parameters": [
           {
@@ -899,6 +899,19 @@
           },
           "404": {
             "description": "No such account"
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WrongPlanKindDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Not given; try again"
           }
         },
         "summary": "Give an account a plan, free of charge",
@@ -917,6 +930,15 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "plan",
+            "required": true,
+            "in": "query",
+            "description": "The plan the admin saw: tells one of a company from others",
+            "schema": {
+              "$ref": "#/components/schemas/PlanCode"
+            }
           }
         ],
         "responses": {
@@ -928,6 +950,19 @@
           },
           "404": {
             "description": "No such account"
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WrongPlanKindDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Not taken; try again"
           }
         },
         "summary": "Take the plan of an account away",
@@ -1237,7 +1272,7 @@
     },
     "/api/auth/plan-invitations/{code}/accept": {
       "post": {
-        "description": "Once per person. Its time is added to what the account has: no plan gets shorter or lower.",
+        "description": "Once per person. Its time is added to what the account has: no plan gets shorter or lower. A plan of a company is accepted by its owner.",
         "operationId": "PlanInvitationsController_acceptPlanInvitation",
         "parameters": [
           {
@@ -1281,6 +1316,9 @@
           },
           "410": {
             "description": "The invitation is closed"
+          },
+          "503": {
+            "description": "Not accepted; try again"
           }
         },
         "summary": "Accept an invitation to a plan",
@@ -1972,7 +2010,10 @@
         "type": "string",
         "enum": [
           "PLUS",
-          "AI"
+          "AI",
+          "COMPANY_25",
+          "COMPANY_100",
+          "COMPANY_300"
         ]
       },
       "PlanOfferDto": {
@@ -2256,6 +2297,22 @@
           "endsAt"
         ]
       },
+      "AdminUserCompanyDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "owner": {
+            "type": "boolean",
+            "description": "Only the owner is given a plan for it"
+          }
+        },
+        "required": [
+          "name",
+          "owner"
+        ]
+      },
       "AdminUserDto": {
         "type": "object",
         "properties": {
@@ -2281,11 +2338,21 @@
             "type": "string"
           },
           "plans": {
-            "description": "The plans it has now, the best first: that one counts, the next takes over when it ends. Empty: Free.",
+            "description": "The plans it has now, or its company when it owns one, the best first: that one counts, the next takes over when it ends. Empty: Free.",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/AccountPlanDto"
             }
+          },
+          "company": {
+            "nullable": true,
+            "description": "Absent for an individual; null when the api did not answer: `plans` may be of both kinds then",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AdminUserCompanyDto"
+              }
+            ]
           }
         },
         "required": [
@@ -2369,6 +2436,32 @@
         },
         "required": [
           "plan"
+        ]
+      },
+      "WrongPlanKindDto": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "number",
+            "example": 409
+          },
+          "message": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string",
+            "enum": [
+              "COMPANIES_ONLY",
+              "OWNER_ONLY",
+              "INDIVIDUALS_ONLY"
+            ],
+            "description": "COMPANIES_ONLY: a plan of a company, and the account has none; OWNER_ONLY: only the owner of the company gets a plan for it; INDIVIDUALS_ONLY: a plan of a person, and the account belongs to a company"
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "code"
         ]
       },
       "AdminPlanRequestDto": {
@@ -2720,9 +2813,12 @@
             "type": "string",
             "enum": [
               "INVITATION_USED",
-              "NOTHING_TO_ADD"
+              "NOTHING_TO_ADD",
+              "COMPANIES_ONLY",
+              "OWNER_ONLY",
+              "INDIVIDUALS_ONLY"
             ],
-            "description": "INVITATION_USED: this person accepted it before; NOTHING_TO_ADD: they have this plan or a better one without an end"
+            "description": "INVITATION_USED: this person accepted it before; NOTHING_TO_ADD: they have this plan or a better one without an end; the others as in `WrongPlanKindDto`"
           }
         },
         "required": [

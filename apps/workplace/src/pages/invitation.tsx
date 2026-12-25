@@ -4,13 +4,14 @@ import { Alert, Button, Center, Group, List, Loader, Paper, Stack, Text, Title }
 import { Check } from "lucide-react";
 import { AuthService } from "@repo/api-client";
 import { useAuth } from "../components/auth-guard";
+import { isCompanyPlan } from "../features/plans/model/company-plans";
 import { AUTH_PATHS } from "../features/account/auth-pages";
 import { CompanyGate } from "../features/company/company-gate";
 import { useCompany } from "../features/company/use-company";
 import { usePageTitle } from "../features/page-title/use-page-title";
 import {
   durationText,
-  INVITATION_FEATURES,
+  invitationFeatures,
   invitationProblemOf,
   type Invitation,
   type InvitationProblem,
@@ -21,7 +22,17 @@ import { homeAddress } from "../language";
 type AcceptedPlans = Awaited<ReturnType<typeof AuthService.planInvitationsControllerAcceptPlanInvitation>>;
 
 /** What an invitation offers, with `children` to accept it, or why it is of no use, with `wayOut`. */
-function InvitationCard({ code, wayOut, children }: { code: string; wayOut: ReactNode; children: ReactNode }) {
+function InvitationCard({
+  code,
+  ofCompany = false,
+  wayOut,
+  children,
+}: {
+  code: string;
+  ofCompany?: boolean;
+  wayOut: ReactNode;
+  children: ReactNode;
+}) {
   const { tr } = useProfileT();
   const [invitation, setInvitation] = useState<Invitation>();
   const [failure, setFailure] = useState<{ problem?: InvitationProblem }>();
@@ -51,6 +62,8 @@ function InvitationCard({ code, wayOut, children }: { code: string; wayOut: Reac
       </Center>
     );
   }
+  // The limits are those of the company, and no plan of a person raises them
+  if (ofCompany && !isCompanyPlan(invitation.plan)) return <ProblemCard problem="company">{wayOut}</ProblemCard>;
   if (!invitation.open) return <ProblemCard problem="closed">{wayOut}</ProblemCard>;
   return <OfferCard invitation={invitation}>{children}</OfferCard>;
 }
@@ -69,10 +82,11 @@ function OfferCard({ invitation, children }: { invitation: Invitation; children:
           {tr("plans.invitation.text", { plan, duration: durationText(invitation.duration, locale) })}
         </Text>
         <List spacing="xs" center icon={<Check size={16} aria-hidden />}>
-          {INVITATION_FEATURES[invitation.plan].map((key) => (
-            <List.Item key={key}>{tr(key)}</List.Item>
+          {invitationFeatures(invitation.plan, locale).map(({ key, values }) => (
+            <List.Item key={key}>{tr(key, values)}</List.Item>
           ))}
         </List>
+        {isCompanyPlan(invitation.plan) && <Text size="sm">{tr("plans.invitation.forCompany")}</Text>}
         <Text size="sm">{tr("plans.invitation.free")}</Text>
         <Text size="sm" c="dimmed">{tr("plans.invitation.by", { date })}</Text>
         {children}
@@ -183,14 +197,6 @@ function AcceptInvitation() {
     </Group>
   );
 
-  // The limits are those of the company, and no plan of a person raises them
-  if (ofCompany || status?.company) {
-    return (
-      <Stack maw={560}>
-        <ProblemCard problem="company">{goOn}</ProblemCard>
-      </Stack>
-    );
-  }
   if (accepted) return <AcceptedCard plans={accepted}>{goOn}</AcceptedCard>;
 
   return (
@@ -198,7 +204,7 @@ function AcceptInvitation() {
       {failure?.problem ? (
         <ProblemCard problem={failure.problem}>{goOn}</ProblemCard>
       ) : (
-        <InvitationCard code={code} wayOut={goOn}>
+        <InvitationCard code={code} ofCompany={ofCompany || Boolean(status?.company)} wayOut={goOn}>
           {failure && <Alert color="red">{tr("plans.invitation.acceptFailed")}</Alert>}
           <Group>
             <Button loading={busy} onClick={() => void accept()}>

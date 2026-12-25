@@ -4,6 +4,7 @@ import { Check } from "lucide-react";
 import { AuthService, PlanService } from "@repo/api-client";
 import { useProfileT } from "../../profile-data/i18n";
 import { hasPlan, offerView, type HeldPlan } from "../model/held-plan";
+import { isCompanyPlan } from "../model/company-plans";
 import { PLAN_FEATURES, priceText, type PlanCode, type PlanOffer, type PlanSource } from "../model/offer";
 
 /** How long to wait for an answer before offering another try; a late answer is still shown. */
@@ -71,7 +72,7 @@ export function PlanOffers({ source, reason }: { source: PlanSource; reason?: st
         </Center>
       ) : (
         <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md">
-          {plans.map(({ plan, priceCents, requested }) => (
+          {plans.map(({ plan, priceCents, requested }) => isCompanyPlan(plan) ? null : (
             <Card key={plan} withBorder radius="lg" padding="md">
               <Stack gap="sm" h="100%">
                 <div>

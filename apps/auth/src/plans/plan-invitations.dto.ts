@@ -12,6 +12,7 @@ import {
 import { PlanCode } from '../generated/client';
 import { PlanInvitation } from '../generated/dto/plan_invitation';
 import { DurationDto } from './duration';
+import { WRONG_KINDS } from './plan-kind';
 
 export const INVITATION_USES_MAX = 10_000;
 
@@ -92,7 +93,7 @@ export class PlanInvitationDto {
   open!: boolean;
 }
 
-const REFUSALS = ['INVITATION_USED', 'NOTHING_TO_ADD'] as const;
+const REFUSALS = ['INVITATION_USED', 'NOTHING_TO_ADD', ...WRONG_KINDS] as const;
 
 /** Body of the 409 of an invitation, so clients can say why. */
 export class InvitationRefusedDto {
@@ -105,7 +106,7 @@ export class InvitationRefusedDto {
   @ApiProperty({
     enum: REFUSALS,
     description:
-      'INVITATION_USED: this person accepted it before; NOTHING_TO_ADD: they have this plan or a better one without an end',
+      'INVITATION_USED: this person accepted it before; NOTHING_TO_ADD: they have this plan or a better one without an end; the others as in `WrongPlanKindDto`',
   })
   code!: (typeof REFUSALS)[number];
 }

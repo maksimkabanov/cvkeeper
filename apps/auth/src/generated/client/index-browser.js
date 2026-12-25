@@ -268,7 +268,10 @@ exports.Role = exports.$Enums.Role = {
 
 exports.PlanCode = exports.$Enums.PlanCode = {
   PLUS: 'PLUS',
-  AI: 'AI'
+  AI: 'AI',
+  COMPANY_25: 'COMPANY_25',
+  COMPANY_100: 'COMPANY_100',
+  COMPANY_300: 'COMPANY_300'
 };
 
 exports.DurationUnit = exports.$Enums.DurationUnit = {

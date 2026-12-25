@@ -57,7 +57,10 @@
       "blockText": "Les liens vers les CV de {email} ne s’ouvrent plus et il n’est plus possible d’en créer. Tout le reste fonctionne comme avant.",
       "blockDone": "{email} ne peut plus partager de CV",
       "allowDone": "{email} peut de nouveau partager des CV",
-      "sharingFailed": "La modification a échoué. Réessayez."
+      "sharingFailed": "La modification a échoué. Réessayez.",
+      "ownerOf": "Propriétaire de {company}",
+      "accountOf": "Compte de {company}",
+      "companiesUnknown": "Impossible de savoir quels comptes ont une entreprise. Rechargez la page avant de modifier des formules."
     },
     "plans": {
       "title": "Formule du compte",
@@ -76,7 +79,10 @@
       "take": "Retirer",
       "given": "{email} a la formule",
       "taken": "{email} revient à la formule gratuite",
-      "failed": "Impossible de modifier la formule. Réessayez."
+      "failed": "Impossible de modifier la formule. Réessayez.",
+      "companyText": "L’entreprise {company} de {email} reçoit la formule gratuitement dès maintenant, à la place de l’actuelle. Rien n’est débité à la fin.",
+      "ofCompany": "Formule de l’entreprise",
+      "wrongKind": "Cette formule ne convient pas à ce compte : les entreprises et les particuliers ont des formules différentes. Rechargez la page."
     },
     "invitations": {
       "title": "Liens d’invitation",
@@ -102,7 +108,8 @@
       "stopText": "Plus personne ne pourra l’accepter. Ceux qui l’ont déjà fait gardent la formule.",
       "stopFailed": "Impossible d’arrêter le lien. Réessayez.",
       "empty": "Aucun lien pour l’instant",
-      "loadFailed": "Impossible de charger les liens"
+      "loadFailed": "Impossible de charger les liens",
+      "companyText": "Seul le propriétaire d’une entreprise peut l’accepter, pour toute l’entreprise."
     },
     "planRequests": {
       "title": "Demandes de formule",
