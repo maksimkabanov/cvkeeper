@@ -12,20 +12,20 @@ export class PlanService {
      * @throws ApiError
      */
     public static planControllerPlan(): CancelablePromise<{
-        plan: 'FREE' | 'PLUS' | 'AI';
+        plan: 'FREE' | 'PLUS' | 'AI' | 'COMPANY_25' | 'COMPANY_100' | 'COMPANY_300';
         /**
          * When it ends; absent when it has no end
          */
         endsAt?: string;
         /**
-         * Whether the limits are those of the company, which all its people share; `plan` is FREE then
+         * Whether the plan and the limits are those of the company, which all its people share
          */
         company: boolean;
         /**
          * The plan after `endsAt`; absent when that is FREE
          */
         next?: {
-            plan: 'FREE' | 'PLUS' | 'AI';
+            plan: 'FREE' | 'PLUS' | 'AI' | 'COMPANY_25' | 'COMPANY_100' | 'COMPANY_300';
             /**
              * When it ends; absent when it has no end
              */
@@ -81,6 +81,16 @@ export class PlanService {
                  * When the whole limit is available again, if any of it is used
                  */
                 renewsAt?: string;
+            };
+            /**
+             * Of a company only
+             */
+            employees?: {
+                limit: number;
+                /**
+                 * May be above the limit, after the end of a larger plan
+                 */
+                used: number;
             };
         };
     }> {

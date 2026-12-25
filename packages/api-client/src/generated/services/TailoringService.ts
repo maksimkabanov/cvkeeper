@@ -46,7 +46,7 @@ export class TailoringService {
             statusCode: number;
             message: string;
             code: 'LIMIT_REACHED';
-            metric: 'profiles' | 'links' | 'parses' | 'parseAttempts' | 'aiActions' | 'aiAttempts' | 'prints' | 'sharedPrints' | 'employees';
+            metric: 'profiles' | 'links' | 'parses' | 'parseAttempts' | 'aiActions' | 'aiAttempts' | 'prints' | 'sharedPrints' | 'employees' | 'managers';
             limit: number;
             /**
              * When a limit over time allows the next use
@@ -135,7 +135,7 @@ export class TailoringService {
             statusCode: number;
             message: string;
             code: 'LIMIT_REACHED';
-            metric: 'profiles' | 'links' | 'parses' | 'parseAttempts' | 'aiActions' | 'aiAttempts' | 'prints' | 'sharedPrints' | 'employees';
+            metric: 'profiles' | 'links' | 'parses' | 'parseAttempts' | 'aiActions' | 'aiAttempts' | 'prints' | 'sharedPrints' | 'employees' | 'managers';
             limit: number;
             /**
              * When a limit over time allows the next use

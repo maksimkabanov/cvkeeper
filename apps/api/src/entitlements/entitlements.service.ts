@@ -11,6 +11,7 @@ import {
   FlowLimit,
   FlowMetric,
   INDIVIDUAL_PLANS,
+  PlanCode,
   PlanLimits,
   StockMetric,
 } from './plans';
@@ -44,8 +45,10 @@ const lockCounters = (tx: Prisma.TransactionClient, limitsId: string) =>
 /** What tells the plan of an account. */
 type PlanTables = Pick<Prisma.TransactionClient, 'accountPlans' | 'user'>;
 
-/** What every company has until plans can be given to one (item 6). */
-const NEW_COMPANY_PLAN: CompanyLimits = COMPANY_PLANS.COMPANY_25;
+type CompanyTables = Pick<
+  Prisma.TransactionClient,
+  'organization' | 'accountPlans' | 'employee'
+>;
 
 /**
  * The one place that knows what a user may do. Features ask it instead of
@@ -63,13 +66,10 @@ export class Entitlements {
     account: Account,
     db: PlanTables = this.prisma,
   ): Promise<PlanLimits> {
-    if (await membershipOf(db, account.userId)) return NEW_COMPANY_PLAN;
-    return INDIVIDUAL_PLANS[(await this.plansOf(account, db)).plan];
-  }
-
-  /** Whether the limits are those of a company. */
-  async isOfCompany({ userId }: Pick<Account, 'userId'>): Promise<boolean> {
-    return (await membershipOf(this.prisma, userId)) !== undefined;
+    const membership = await membershipOf(db, account.userId);
+    return membership
+      ? this.companyLimits(membership.limitsId, db)
+      : INDIVIDUAL_PLANS[(await this.individualPlans(account, db)).plan];
   }
 
   /**
@@ -85,15 +85,41 @@ export class Entitlements {
   }
 
   /**
-   * The plan of a person the account has now, and what it has after that. A
-   * company does not use it.
+   * The plan the account has now, and what it has after that. People of a
+   * company have the plan of the company, whatever they had as individuals.
    */
   async plansOf(
+    account: Account,
+  ): Promise<HeldPlans<PlanCode> & { company: boolean }> {
+    const membership = await membershipOf(this.prisma, account.userId);
+    const held = membership
+      ? await this.companyPlans(membership.limitsId)
+      : await this.individualPlans(account);
+    return { company: membership !== undefined, ...held };
+  }
+
+  private async individualPlans(
     { limitsId }: Pick<Account, 'limitsId'>,
     db: Pick<Prisma.TransactionClient, 'accountPlans'> = this.prisma,
-  ): Promise<HeldPlans> {
+  ) {
     const row = await db.accountPlans.findUnique({ where: { limitsId } });
-    return heldPlans(row?.plans);
+    return heldPlans(row?.plans, INDIVIDUAL_PLANS);
+  }
+
+  /** By `Organization.limitsId`. */
+  private async companyPlans(
+    limitsId: string,
+    db: Pick<Prisma.TransactionClient, 'accountPlans'> = this.prisma,
+  ) {
+    const row = await db.accountPlans.findUnique({ where: { limitsId } });
+    return heldPlans(row?.plans, COMPANY_PLANS);
+  }
+
+  private async companyLimits(
+    limitsId: string,
+    db: Pick<Prisma.TransactionClient, 'accountPlans'>,
+  ): Promise<CompanyLimits> {
+    return COMPANY_PLANS[(await this.companyPlans(limitsId, db)).plan];
   }
 
   /**
@@ -172,9 +198,32 @@ export class Entitlements {
     if (refusal) throw refusal;
   }
 
-  /** How many employees a company may have. */
-  employeeLimit(): number {
-    return NEW_COMPANY_PLAN.employees;
+  /** How many employees a company has and may have. */
+  async employeesOf(
+    organizationId: string,
+    db: CompanyTables = this.prisma,
+  ): Promise<{ limit: number; used: number }> {
+    return {
+      limit: (await this.limitsOfCompany(organizationId, db)).employees,
+      used: await db.employee.count({ where: { organizationId } }),
+    };
+  }
+
+  private async limitsOfCompany(
+    id: string,
+    db: Pick<CompanyTables, 'organization' | 'accountPlans'>,
+  ): Promise<CompanyLimits> {
+    const { limitsId } = await db.organization.findUniqueOrThrow({
+      where: { id },
+      select: { limitsId: true },
+    });
+    return this.companyLimits(limitsId, db);
+  }
+
+  /** The same by an account; undefined for an individual. */
+  async employeesOfUser({ userId }: Pick<Account, 'userId'>) {
+    const membership = await membershipOf(this.prisma, userId);
+    return membership && this.employeesOf(membership.organizationId);
   }
 
   /** Refuses (403) one more employee of a company. Call under `lockCompany`. */
@@ -182,9 +231,20 @@ export class Entitlements {
     tx: Prisma.TransactionClient,
     organizationId: string,
   ): Promise<void> {
-    const limit = this.employeeLimit();
-    const used = await tx.employee.count({ where: { organizationId } });
+    const { limit, used } = await this.employeesOf(organizationId, tx);
     if (used >= limit) throw new LimitReachedException('employees', limit);
+  }
+
+  /** The same for one more manager besides the owner. */
+  async assertManagerRoom(
+    tx: Prisma.TransactionClient,
+    organizationId: string,
+  ): Promise<void> {
+    const { managers } = await this.limitsOfCompany(organizationId, tx);
+    const used = await tx.organizationManager.count({
+      where: { organizationId, role: 'MANAGER' },
+    });
+    if (used >= managers) throw new LimitReachedException('managers', managers);
   }
 
   private async lockCompanyOf(

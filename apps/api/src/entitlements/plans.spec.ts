@@ -1,27 +1,44 @@
 import { heldPlans } from './held-plans';
-import {
-  COMPANY_PLANS,
-  INDIVIDUAL_PLANS,
-  PLAN_CODES,
-  type PlanLimits,
-} from './plans';
+import { COMPANY_PLANS, INDIVIDUAL_PLANS, type PlanLimits } from './plans';
 
 /** Uses in 30 days, to compare limits of different periods. */
-const amounts = (limits: PlanLimits) =>
-  Object.values(limits).map((limit) =>
-    typeof limit === 'number' ? limit : (limit.limit * 30) / limit.days,
+const amounts = (limits: PlanLimits): Record<string, number> =>
+  Object.fromEntries(
+    Object.entries(limits).map(([metric, limit]) => [
+      metric,
+      typeof limit === 'number' ? limit : (limit.limit * 30) / limit.days,
+    ]),
   );
 
 describe('plans', () => {
-  it.each(PLAN_CODES.slice(1).map((code, index) => [code, PLAN_CODES[index]]))(
-    '%s allows nothing less than %s',
-    (better, worse) => {
-      const least = amounts(INDIVIDUAL_PLANS[worse]);
-      amounts(INDIVIDUAL_PLANS[better]).forEach((amount, index) =>
-        expect(amount).toBeGreaterThanOrEqual(least[index]),
+  /** Each plan of a family with the one before it. */
+  const steps = (family: Record<string, PlanLimits>) => {
+    const plans = Object.entries(family);
+    return plans
+      .slice(1)
+      .map(([code, better], index) => ({ code, better, worse: plans[index] }));
+  };
+
+  it.each([...steps(INDIVIDUAL_PLANS), ...steps(COMPANY_PLANS)])(
+    '$code allows nothing less than $worse.0',
+    ({ better, worse }) => {
+      const now = amounts(better);
+      // By name: the plans do not list the limits in one order
+      Object.entries(amounts(worse[1])).forEach(([metric, amount]) =>
+        expect(now[metric]).toBeGreaterThanOrEqual(amount),
       );
     },
   );
+
+  it('gives a company without a plan no more paid work than a person', () => {
+    const { parses, parseAttempts, aiActions, aiAttempts } = COMPANY_PLANS.FREE;
+    expect({ parses, parseAttempts, aiActions, aiAttempts }).toEqual({
+      parses: INDIVIDUAL_PLANS.FREE.parses,
+      parseAttempts: INDIVIDUAL_PLANS.FREE.parseAttempts,
+      aiActions: INDIVIDUAL_PLANS.FREE.aiActions,
+      aiAttempts: INDIVIDUAL_PLANS.FREE.aiAttempts,
+    });
+  });
 
   it('fits a company of 60 into the middle plan', () => {
     const { employees, profiles } = COMPANY_PLANS.COMPANY_100;
@@ -64,6 +81,21 @@ describe('heldPlans', () => {
       { plan: 'PLUS', endsAt: new Date(later) },
     ],
   ])('takes %s', (_, stored, expected) => {
-    expect(heldPlans(stored, now)).toEqual(expected);
+    expect(heldPlans(stored, INDIVIDUAL_PLANS, now)).toEqual(expected);
+  });
+
+  it('tells the plans of a company from those its owner had alone', () => {
+    const stored = [
+      ai(null),
+      { plan: 'COMPANY_25', endsAt: later },
+      { plan: 'COMPANY_100', endsAt: soon },
+    ];
+    expect(heldPlans(stored, COMPANY_PLANS, now)).toEqual({
+      plan: 'COMPANY_100',
+      endsAt: new Date(soon),
+      next: { plan: 'COMPANY_25', endsAt: new Date(later) },
+    });
+    expect(heldPlans([ai(null)], COMPANY_PLANS, now)).toEqual({ plan: 'FREE' });
+    expect(heldPlans(stored, INDIVIDUAL_PLANS, now)).toEqual({ plan: 'AI' });
   });
 });
