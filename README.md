@@ -5,11 +5,22 @@ A resume builder where the pages you see are the pages you print. Live at **[cvk
 [![CI](https://github.com/maksimkabanov/cvkeeper/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/maksimkabanov/cvkeeper/actions/workflows/ci.yml)
 
 Write about your experience once, pick a template and download a PDF, or send a link that always shows the last saved
-version. An existing resume can be imported from PDF. The interface and the resumes come in five languages.
+version. For every job, make a copy that shows what this company is looking for. An existing resume can be imported from PDF. The interface and the resumes come in five languages.
 
 | Profile editor | Template, settings and live preview |
 | --- | --- |
 | ![Profile editor showing the page of the resume](docs/images/editor.jpg) | ![Template and settings beside the page of the resume](docs/images/look.jpg) |
+
+## For companies
+
+A company that offers its people to clients keeps their resumes together, finds who fits a project, tailors up to 10
+resumes to a request at once and sends the client one link, without names if needed. Employees propose changes to their
+resumes, managers accept them.
+
+![The page for companies with an example of what a client opens](docs/images/companies.jpg)
+
+Companies join [by request](https://cvkeeper.maxkab.com/business). What they get, who may do what and the planned prices:
+[cvkeeper for companies](docs/companies.md).
 
 ## Highlights
 
@@ -57,10 +68,10 @@ flowchart LR
 
 | App | What it does |
 | --- | --- |
-| [`web`](apps/web/README.md) | Public site in five languages and the page of a shared resume |
+| [`web`](apps/web/README.md) | Public site in five languages, the page for companies, the pages of shared resumes and offers |
 | [`workplace`](apps/workplace/README.md) | The app behind sign-in: editor, templates, printing, sharing |
-| [`api`](apps/api/README.md) | Profiles, links to resumes, PDF import and the job queue |
-| [`auth`](apps/auth/README.md) | Accounts, email codes and tokens |
+| [`api`](apps/api/README.md) | Profiles, companies, links to resumes, offers, PDF import and the job queue |
+| [`auth`](apps/auth/README.md) | Accounts, email codes, tokens, plans and requests for them |
 | [`renderer`](apps/renderer/README.md) | Resume data in, HTML pages or a PDF out |
 | [`gateway`](apps/gateway/README.md) | The only entry point, routes by path |
 
@@ -87,6 +98,7 @@ The reasoning, security and known limits are in [Architecture](docs/architecture
 
 ## More
 
+- [cvkeeper for companies](docs/companies.md)
 - [Run it locally](docs/development.md)
 - [Make a change by hand](CONTRIBUTING.md)
 - [Production and operations](deploy/README.md)
