@@ -10,6 +10,10 @@
       "title": "How to tailor a resume to a vacancy, with an example",
       "description": "Six steps to fit a resume to a vacancy by hand, and an example of what AI suggests: the edits, where they come from and what it does not make up."
     },
+    "business": {
+      "title": "Resumes of your whole team, for companies",
+      "description": "Keep the resumes of your people in one place, find who fits a project, hide names and send a client one link. Companies join by request."
+    },
     "templates": {
       "title": "Resume templates",
       "description": "Five resume templates with readable PDF text: Classic, Highlight, Simple, Timeline and Banner. Change the colour, photo and language without touching the content."
@@ -93,6 +97,7 @@
   "nav": {
     "templates": "Templates",
     "tailoring": "For a vacancy",
+    "business": "For companies",
     "about": "Why cvkeeper",
     "faq": "FAQ",
     "signIn": "Sign in",
@@ -334,6 +339,171 @@
     },
     "limit": "Tailoring to 3 vacancies in 30 days is free. By hand, you can make as many versions as fit into 5 profiles."
   },
+  "business": {
+    "title": "Your people’s resumes,",
+    "titleAccent": "ready for the next client.",
+    "intro": "For companies that offer their people to clients. Keep every resume in one place, find who fits the project and send one link instead of ten files.",
+    "cta": "Request a plan",
+    "status": "Companies join by request for now. We answer by email.",
+    "offer": {
+      "label": "What your client opens",
+      "company": "Harbor Systems",
+      "title": "Backend team for a payment service",
+      "people": [
+        {
+          "code": "DEV-14",
+          "role": "Go developer, lead",
+          "fit": "6 years with Go, two payment projects"
+        },
+        {
+          "code": "DEV-08",
+          "role": "Backend developer",
+          "fit": "PostgreSQL under load, on-call experience"
+        },
+        {
+          "code": "QA-03",
+          "role": "Test automation engineer",
+          "fit": "Built API tests for a bank"
+        }
+      ],
+      "from": "Available from 1 February",
+      "download": "Download all",
+      "until": "Valid until 31 January"
+    },
+    "flow": {
+      "title": "From a folder of PDFs to an answer to the client",
+      "text": "The request came today, and the client compares you with others. Here is what you no longer do by hand.",
+      "steps": [
+        {
+          "title": "Upload the resumes you have",
+          "text": "Many PDFs at once. AI reads them into profiles, and you confirm whose each one is."
+        },
+        {
+          "title": "Find who fits",
+          "text": "Search by technology with years of experience, by job title, language or any word."
+        },
+        {
+          "title": "Fit them to the request",
+          "text": "AI suggests edits for up to 10 resumes at once. Only what a person has really done, and you accept each edit."
+        },
+        {
+          "title": "Send one link",
+          "text": "The client sees the people, when they are free and, if you like, the rates. All resumes download as one file."
+        }
+      ]
+    },
+    "names": {
+      "title": "The client sees the skills, not the name",
+      "text": "One switch takes out the name, photo, contacts, links and references. A code and your logo stand there instead.",
+      "points": [
+        "Client names from past projects become descriptions, such as “a large retail bank”",
+        "The original profile does not change",
+        "Every resume has the same look, whoever wrote it"
+      ],
+      "check": "Names inside free text are found only as they are spelled in their own fields, so look through the pages before you send them.",
+      "inside": "In your company",
+      "outside": "For the client",
+      "person": "Alex Morgan",
+      "role": "Senior Go developer",
+      "client": "Harbor Bank",
+      "clientHidden": "A large retail bank"
+    },
+    "team": {
+      "title": "Resumes stay current without reminders in chat",
+      "text": "People know best what they did last quarter. Let them write it, and keep the last word.",
+      "roles": [
+        {
+          "title": "The employee",
+          "text": "Sees the resumes you share with them and proposes changes."
+        },
+        {
+          "title": "The manager",
+          "text": "Sees what is different on the page and accepts it or not. Works with the resumes of the whole company."
+        },
+        {
+          "title": "The owner",
+          "text": "Invites people, chooses the managers and closes access when somebody leaves. The resumes stay with the company."
+        }
+      ]
+    },
+    "notYet": {
+      "title": "What is not there yet",
+      "text": "Better to know before you write to us:",
+      "items": [
+        "Import of employees from a table or an HR system: people are added by hand or with their resumes",
+        "Word files: resumes are read from PDF and leave as PDF",
+        "Templates of your own: there are five, with your colour and logo"
+      ]
+    },
+    "form": {
+      "title": "Request a plan",
+      "text": "Tell us about your team. We will write to you, set up access and help with the first resumes. A request is not an order and costs nothing.",
+      "trial": "The first companies get a month for free.",
+      "size": "How many employees do you have?",
+      "upTo": "Up to {count}",
+      "over": "More than 300",
+      "price": "{price} a month",
+      "byAgreement": "Let’s talk",
+      "priceNote": "Planned prices, without VAT. They may change before the start.",
+      "includes": {
+        "managers": "Managers: {count}",
+        "profiles": "Profiles: {count}",
+        "parses": "PDFs read a month: {count}",
+        "aiActions": "Tailored resumes a month: {count}"
+      },
+      "tasksTitle": "What do you need it for?",
+      "tasks": {
+        "ONE_STYLE": "All resumes in one style",
+        "CLIENT_OFFERS": "Offer people to clients",
+        "TAILORING": "Fit resumes to requests",
+        "RECRUITING": "Resumes of candidates",
+        "OTHER": "Something else"
+      },
+      "name": "Your name",
+      "email": "Work email",
+      "company": "Company",
+      "position": "Your role",
+      "website": "Company website",
+      "optional": "optional",
+      "comment": "Anything we should know",
+      "commentHint": "For example: where the resumes are now, how many you send a month, when you want to start.",
+      "submit": "Send the request",
+      "sending": "Sending…",
+      "privacy": "We use this only to answer you and delete it after a year.",
+      "privacyLink": "Privacy policy",
+      "done": "The request is with us",
+      "doneText": "We will write to {email}. If nothing comes in a few days, look in the spam folder or write to {contact}.",
+      "again": "Send another one",
+      "captcha": "We could not check that you are not a robot. Turn off the blocker for this page and try again.",
+      "tooMany": "Too many requests from your network. Try again in a minute.",
+      "failed": "The request was not sent. Try again, or write to {contact}."
+    },
+    "faq": {
+      "title": "Questions of companies",
+      "items": [
+        {
+          "question": "Why can’t we just sign up?",
+          "answer": "We open access to companies one by one, to help each with the start and to learn what is missing. For your own resume, you can create an account at any time."
+        },
+        {
+          "question": "Whose are the resumes?",
+          "answer": "The company’s. It decides what happens to them, and we process them on its behalf. If an account is closed, the resumes stay with the company until it deletes them."
+        },
+        {
+          "question": "Can our people keep a personal account?",
+          "answer": "Yes. An account made by an invitation of the company is separate. The company never sees a personal one."
+        },
+        {
+          "question": "What does AI get to see?",
+          "answer": "Only what you send it: the PDF you upload, or the texts of a profile and the request when you tailor it. For tailoring, the fields with the name, contacts, photo and links are left out. Anthropic, whose model it is, does not train on this data."
+        },
+        {
+          "question": "We recruit for others. Does it suit us?",
+          "answer": "The resumes of candidates can be kept in a company account, with the search and the links for clients. There are no stages of hiring or notes on candidates."
+        }
+      ]
+    }
+  },
   "templates": {
     "title": "Five templates, one set of data",
     "intro": "Change it whenever you like: your text stays where it is.",
@@ -457,6 +627,15 @@
         ]
       },
       {
+        "id": "companies",
+        "title": "cvkeeper for a company",
+        "paragraphs": [
+          "A company that offers its people to clients has the same problem many times over: dozens of resumes in different styles, and a request that needs three of them today. In a company account all of them are profiles in one place. Many PDFs can be uploaded at once, people are found by technology and years of experience, and one request can be compared with up to 10 profiles at a time.",
+          "A client gets one link with the chosen people, when they are free and, if the company wants, their rates. Names, photos and contacts can be hidden, and former clients replaced by descriptions. Employees see the resumes shared with them and propose changes; a manager decides on each.",
+          "Companies join by request for now, on the page “For companies”. Without a plan a company has up to 5 employees. Planned plans are for up to 25, 100 and 300 employees, at €29, €89 and €219 a month without VAT."
+        ]
+      },
+      {
         "id": "your-data",
         "title": "Your data can leave with you",
         "paragraphs": [
@@ -561,6 +740,10 @@
           "value": "5 profiles, 5 links to resumes; in 30 days 20 PDFs, 3 PDF imports and tailoring to 3 vacancies"
         },
         {
+          "label": "For companies",
+          "value": "By request: resumes of employees, search by skills, resumes without names, one link for a client"
+        },
+        {
           "label": "AI",
           "value": "Claude by Anthropic: reads a PDF and suggests edits for a vacancy"
         },
@@ -651,6 +834,10 @@
         "answer": "You can choose one of four fonts: Arial, Times New Roman, Roboto or Inter. You can also change the accent colour, photo, style of skills and language. Making your own template is not possible yet."
       },
       {
+        "question": "Is it for companies too?",
+        "answer": "Yes. A company keeps the resumes of its people together, finds who fits a project, hides names and sends a client one link to several resumes. Employees propose changes, and managers accept them. Companies join by request for now: choose “For companies” at the top of the site. Planned prices are €29 a month for up to 25 employees, €89 for up to 100 and €219 for up to 300, without VAT."
+      },
+      {
         "question": "How do I delete my data?",
         "answer": "Open Account in the app and choose Delete account. It removes the account with all profiles and resumes and cannot be undone, so export what you want to keep first. The privacy policy says how long backups are kept."
       }
@@ -686,6 +873,7 @@
           "Profiles and resumes: everything you enter or import, such as contacts, photo, work history and education, the settings of your resumes, and how you last arranged the list of profiles and printed. A PDF you import is stored only until it is read, and its name and the text read from it until you save them as a profile or delete them. When you ask to tailor a profile to a vacancy, the text of the vacancy, your wishes and a copy of the profile without your name, contacts, photo, links and references are stored only until the AI has answered; the suggested edits, what the vacancy asks for and the AI’s notes on wishes it could not follow, for up to 7 days. The same goes for your answers about requirements your profile lacks, if you ask the AI to word them, and for the texts it makes of them. When you print a resume, a copy of it is stored until it is printed, and the finished PDF for about an hour.",
           "Sign-in sessions and one-time email codes, as hashes with their dates. While you change your email, the new address is kept with its code.",
           "Requests for a paid plan, if you leave one: the plan, the price shown, the date and whether you came from a limit or from the Account page, and when we answered it with a plan.",
+          "Requests of companies for a plan, sent from the page “For companies”: your name, work email, company and what else you fill in (its website, your role, the size of the team, what you need and your comment), the price shown, the language of the page, the date and when we answered.",
           "Your plan, if we gave you one: which one and until when, and which invitations to a plan you accepted and when, and when you closed the message about your plan.",
           "Messages you send with the feedback button: the text, its kind, the date, the page you were on, the app version, the language, the window size and the browser type.",
           "Technical logs: the time, requested address, result and browser type of requests, and errors. IP addresses are used to limit sign-in attempts, how often shared resumes are opened, and how many visits one IP address may add to the counts below; our services hold them in memory for about a minute.",
@@ -733,6 +921,7 @@
         "items": [
           "To provide the service you signed up for: your account, storing your profiles, making previews and PDFs, reading a resume file you import, and suggesting edits for a vacancy when you ask for them (performance of a contract, Article 6(1)(b) GDPR).",
           "To email you about a paid plan you asked for, and to decide which plans to offer (steps at your request before a contract, Article 6(1)(b) GDPR, and our legitimate interest, Article 6(1)(f) GDPR).",
+          "To answer a request of a company for a plan and agree on it (steps at your request before a contract, Article 6(1)(b) GDPR, and our legitimate interest in answering companies, Article 6(1)(f) GDPR).",
           "To read your feedback, fix problems and answer you (our legitimate interest, Article 6(1)(f) GDPR).",
           "To keep the service secure and working: logs, limits on attempts and use, the bot check at sign-up and backups (our legitimate interest, Article 6(1)(f) GDPR).",
           "To see how many people find the service and where they stop, so that we can improve it: the counts of visits, and totals from the accounts, such as how many confirmed their email or made a profile (our legitimate interest, Article 6(1)(f) GDPR)."
@@ -747,7 +936,7 @@
         "items": [
           "Contabo: runs that server, so everything we store is on its disks. It also keeps daily copies of the whole server for 10 days to restore it after a failure; until they expire, they still hold data you have deleted, an imported or printed PDF included.",
           "Cloudflare: all traffic between your browser and our server passes through its network, which also protects the site from attacks. It also stores our backups in the European Union, encrypted so that it cannot read them.",
-          "Cloudflare Turnstile: when you open the sign-up form, it checks that you are not a bot. For this Cloudflare receives your IP address and technical details of your browser. We get only the result.",
+          "Cloudflare Turnstile: when you open the sign-up form or start to fill in a request of a company, it checks that you are not a bot. For this Cloudflare receives your IP address and technical details of your browser. We get only the result.",
           "Resend: delivers sign-up codes, so it receives your email address and the text of that email. Other emails go from our own mail server straight to yours.",
           "Sentry: receives technical reports of errors in our services and in the app in your browser, stored in the European Union: the kind of error, the place in our code, the kind of request or the page, and the app version. We leave out your name, email address, IP address and the contents of your resumes.",
           "Anthropic: its AI model Claude works for you only in two cases, and only when you ask for it. When you import a PDF, it reads the file and returns the text for your profile; Anthropic receives the whole file. When you tailor a profile to a vacancy, it suggests edits; Anthropic receives the text of the vacancy, your wishes and the text of the profile without the fields for your name, contacts, photo and links and without references. If you then ask it to word what you say about requirements your profile lacks, Anthropic receives these requirements, your answers and the texts of the jobs and projects they are about. What you wrote in other texts of the profile, such as a name in a job description, is sent as it is. In neither case does Anthropic receive your account details. It does not train its models on this data and deletes it within 30 days, or keeps it longer if the law or the enforcement of its usage policy requires that."
@@ -775,6 +964,7 @@
         "title": "How long we keep it",
         "paragraphs": [
           "We keep your data until you delete it or your account. You can delete the account on the Account page of the workspace; this removes your account, profiles, resumes, requests for paid plans and feedback right away, or within minutes if part of the service is down. To withdraw only a request for a paid plan or a feedback message, write to {email}. Sign-in sessions and email codes are deleted within about two days after they stop working. An imported PDF is deleted as soon as it is read, usually within minutes and at the latest after about a day; the text read from it, if you do not save it, after 7 days. When the managers of a company upload many files at once, what was read from each, JSON files included, is kept until one of them decides on it, for 7 days at most. The text of a vacancy, your wishes and the copy of the profile sent with them are deleted as soon as the AI has answered, usually within a minute and at the latest after about a day; the suggested edits, with the notes on your wishes, after 7 days, or earlier when you save them into the same profile, ask for new ones for it or delete it. Your answers about requirements the profile lacks and the texts the AI makes of them are deleted in the same way. The copy of a resume you print is deleted once it is printed, and the finished PDF after about an hour. A PDF made for the readers of your link is kept for up to 7 days for the next readers; it is deleted together with the link, and within minutes after you change the resume. None of these gets into our backups, only into the copies of the server Contabo keeps for 10 days. An account a company made for you is deleted by the company.",
+          "A request of a company for a plan is deleted a year after it was sent, or earlier if you write to {email}.",
           "After that, this remains:",
           "If you do not confirm your email after signing up, we delete the account within about eight days."
         ],

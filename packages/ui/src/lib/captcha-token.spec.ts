@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { CaptchaError, createTokenSource } from "./token-source";
+import { CaptchaError, createTokenSource } from "./captcha-token";
 
 describe("createTokenSource", () => {
   beforeEach(() => void vi.useFakeTimers());

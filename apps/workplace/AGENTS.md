@@ -186,7 +186,8 @@ holds only what is easy to break without noticing; how a feature works is in the
   sign-in form would tell a signed-in user that their session is gone.
 - A session that ends over an open page is the business of `AuthGuard` alone (`onSessionLost`): it asks to sign in over the
   page, which stays with its unsaved changes. A page does nothing about a 401 of its own.
-- `SignupCaptcha` is mounted only in the sign-up form: the privacy policy says Cloudflare's script loads nowhere else.
+- `Captcha` of `@repo/ui` is mounted only in the sign-up form and, on the site, in the request of a company once somebody
+  starts to fill it in: the privacy policy says Cloudflare's script loads nowhere else.
 
 ## Profiles
 
