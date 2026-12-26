@@ -35,6 +35,9 @@ export class Job {
   @ApiPropertyOptional({ type: String })
   limitsId?: string;
 
+  @ApiPropertyOptional({ type: String })
+  shareOfId?: string;
+
   @ApiProperty({ type: Number })
   attempts: number;
 

@@ -49,6 +49,10 @@ export class ResumeUploadsService {
              * When a limit over time allows the next use
              */
             availableAt?: string;
+            /**
+             * To an employee: what is used up is of the company, not their own share
+             */
+            ofCompany?: boolean;
         };
         /**
          * About how long until all the files are read, until they are

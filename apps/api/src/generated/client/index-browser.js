@@ -133,7 +133,8 @@ exports.Prisma.OrganizationScalarFieldEnum = {
   id: 'id',
   name: 'name',
   limitsId: 'limitsId',
-  createdAt: 'createdAt'
+  createdAt: 'createdAt',
+  employeeTailorings: 'employeeTailorings'
 };
 
 exports.Prisma.OrganizationBrandScalarFieldEnum = {
@@ -328,6 +329,7 @@ exports.Prisma.JobScalarFieldEnum = {
   problem: 'problem',
   usePeriodStart: 'usePeriodStart',
   limitsId: 'limitsId',
+  shareOfId: 'shareOfId',
   attempts: 'attempts',
   lockedUntil: 'lockedUntil',
   keptUntil: 'keptUntil',

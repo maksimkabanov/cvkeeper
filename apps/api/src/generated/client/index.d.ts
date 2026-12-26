@@ -4549,8 +4549,18 @@ export namespace Prisma {
 
   export type AggregateOrganization = {
     _count: OrganizationCountAggregateOutputType | null
+    _avg: OrganizationAvgAggregateOutputType | null
+    _sum: OrganizationSumAggregateOutputType | null
     _min: OrganizationMinAggregateOutputType | null
     _max: OrganizationMaxAggregateOutputType | null
+  }
+
+  export type OrganizationAvgAggregateOutputType = {
+    employeeTailorings: number | null
+  }
+
+  export type OrganizationSumAggregateOutputType = {
+    employeeTailorings: number | null
   }
 
   export type OrganizationMinAggregateOutputType = {
@@ -4558,6 +4568,7 @@ export namespace Prisma {
     name: string | null
     limitsId: string | null
     createdAt: Date | null
+    employeeTailorings: number | null
   }
 
   export type OrganizationMaxAggregateOutputType = {
@@ -4565,6 +4576,7 @@ export namespace Prisma {
     name: string | null
     limitsId: string | null
     createdAt: Date | null
+    employeeTailorings: number | null
   }
 
   export type OrganizationCountAggregateOutputType = {
@@ -4572,15 +4584,25 @@ export namespace Prisma {
     name: number
     limitsId: number
     createdAt: number
+    employeeTailorings: number
     _all: number
   }
 
+
+  export type OrganizationAvgAggregateInputType = {
+    employeeTailorings?: true
+  }
+
+  export type OrganizationSumAggregateInputType = {
+    employeeTailorings?: true
+  }
 
   export type OrganizationMinAggregateInputType = {
     id?: true
     name?: true
     limitsId?: true
     createdAt?: true
+    employeeTailorings?: true
   }
 
   export type OrganizationMaxAggregateInputType = {
@@ -4588,6 +4610,7 @@ export namespace Prisma {
     name?: true
     limitsId?: true
     createdAt?: true
+    employeeTailorings?: true
   }
 
   export type OrganizationCountAggregateInputType = {
@@ -4595,6 +4618,7 @@ export namespace Prisma {
     name?: true
     limitsId?: true
     createdAt?: true
+    employeeTailorings?: true
     _all?: true
   }
 
@@ -4636,6 +4660,18 @@ export namespace Prisma {
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
      * 
+     * Select which fields to average
+    **/
+    _avg?: OrganizationAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: OrganizationSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
      * Select which fields to find the minimum value
     **/
     _min?: OrganizationMinAggregateInputType
@@ -4666,6 +4702,8 @@ export namespace Prisma {
     take?: number
     skip?: number
     _count?: OrganizationCountAggregateInputType | true
+    _avg?: OrganizationAvgAggregateInputType
+    _sum?: OrganizationSumAggregateInputType
     _min?: OrganizationMinAggregateInputType
     _max?: OrganizationMaxAggregateInputType
   }
@@ -4675,7 +4713,10 @@ export namespace Prisma {
     name: string
     limitsId: string
     createdAt: Date
+    employeeTailorings: number
     _count: OrganizationCountAggregateOutputType | null
+    _avg: OrganizationAvgAggregateOutputType | null
+    _sum: OrganizationSumAggregateOutputType | null
     _min: OrganizationMinAggregateOutputType | null
     _max: OrganizationMaxAggregateOutputType | null
   }
@@ -4699,6 +4740,7 @@ export namespace Prisma {
     name?: boolean
     limitsId?: boolean
     createdAt?: boolean
+    employeeTailorings?: boolean
     users?: boolean | Organization$usersArgs<ExtArgs>
     managers?: boolean | Organization$managersArgs<ExtArgs>
     employees?: boolean | Organization$employeesArgs<ExtArgs>
@@ -4716,6 +4758,7 @@ export namespace Prisma {
     name?: boolean
     limitsId?: boolean
     createdAt?: boolean
+    employeeTailorings?: boolean
   }, ExtArgs["result"]["organization"]>
 
   export type OrganizationSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -4723,6 +4766,7 @@ export namespace Prisma {
     name?: boolean
     limitsId?: boolean
     createdAt?: boolean
+    employeeTailorings?: boolean
   }, ExtArgs["result"]["organization"]>
 
   export type OrganizationSelectScalar = {
@@ -4730,9 +4774,10 @@ export namespace Prisma {
     name?: boolean
     limitsId?: boolean
     createdAt?: boolean
+    employeeTailorings?: boolean
   }
 
-  export type OrganizationOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "limitsId" | "createdAt", ExtArgs["result"]["organization"]>
+  export type OrganizationOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "limitsId" | "createdAt" | "employeeTailorings", ExtArgs["result"]["organization"]>
   export type OrganizationInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     users?: boolean | Organization$usersArgs<ExtArgs>
     managers?: boolean | Organization$managersArgs<ExtArgs>
@@ -4770,6 +4815,11 @@ export namespace Prisma {
        */
       limitsId: string
       createdAt: Date
+      /**
+       * How many resumes each employee may tailor in EMPLOYEE_TAILORING_DAYS, paid
+       * by the company; 0 while its owner has not offered it.
+       */
+      employeeTailorings: number
     }, ExtArgs["result"]["organization"]>
     composites: {}
   }
@@ -5206,6 +5256,7 @@ export namespace Prisma {
     readonly name: FieldRef<"Organization", 'String'>
     readonly limitsId: FieldRef<"Organization", 'String'>
     readonly createdAt: FieldRef<"Organization", 'DateTime'>
+    readonly employeeTailorings: FieldRef<"Organization", 'Int'>
   }
     
 
@@ -25219,6 +25270,7 @@ export namespace Prisma {
     problem: string | null
     usePeriodStart: Date | null
     limitsId: string | null
+    shareOfId: string | null
     attempts: number | null
     lockedUntil: Date | null
     keptUntil: Date | null
@@ -25245,6 +25297,7 @@ export namespace Prisma {
     problem: string | null
     usePeriodStart: Date | null
     limitsId: string | null
+    shareOfId: string | null
     attempts: number | null
     lockedUntil: Date | null
     keptUntil: Date | null
@@ -25273,6 +25326,7 @@ export namespace Prisma {
     problem: number
     usePeriodStart: number
     limitsId: number
+    shareOfId: number
     attempts: number
     lockedUntil: number
     keptUntil: number
@@ -25309,6 +25363,7 @@ export namespace Prisma {
     problem?: true
     usePeriodStart?: true
     limitsId?: true
+    shareOfId?: true
     attempts?: true
     lockedUntil?: true
     keptUntil?: true
@@ -25335,6 +25390,7 @@ export namespace Prisma {
     problem?: true
     usePeriodStart?: true
     limitsId?: true
+    shareOfId?: true
     attempts?: true
     lockedUntil?: true
     keptUntil?: true
@@ -25363,6 +25419,7 @@ export namespace Prisma {
     problem?: true
     usePeriodStart?: true
     limitsId?: true
+    shareOfId?: true
     attempts?: true
     lockedUntil?: true
     keptUntil?: true
@@ -25478,6 +25535,7 @@ export namespace Prisma {
     problem: string | null
     usePeriodStart: Date
     limitsId: string | null
+    shareOfId: string | null
     attempts: number
     lockedUntil: Date | null
     keptUntil: Date | null
@@ -25525,6 +25583,7 @@ export namespace Prisma {
     problem?: boolean
     usePeriodStart?: boolean
     limitsId?: boolean
+    shareOfId?: boolean
     attempts?: boolean
     lockedUntil?: boolean
     keptUntil?: boolean
@@ -25560,6 +25619,7 @@ export namespace Prisma {
     problem?: boolean
     usePeriodStart?: boolean
     limitsId?: boolean
+    shareOfId?: boolean
     attempts?: boolean
     lockedUntil?: boolean
     keptUntil?: boolean
@@ -25594,6 +25654,7 @@ export namespace Prisma {
     problem?: boolean
     usePeriodStart?: boolean
     limitsId?: boolean
+    shareOfId?: boolean
     attempts?: boolean
     lockedUntil?: boolean
     keptUntil?: boolean
@@ -25628,6 +25689,7 @@ export namespace Prisma {
     problem?: boolean
     usePeriodStart?: boolean
     limitsId?: boolean
+    shareOfId?: boolean
     attempts?: boolean
     lockedUntil?: boolean
     keptUntil?: boolean
@@ -25644,7 +25706,7 @@ export namespace Prisma {
     usedAt?: boolean
   }
 
-  export type JobOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "type" | "status" | "fileName" | "file" | "input" | "result" | "pdf" | "problem" | "usePeriodStart" | "limitsId" | "attempts" | "lockedUntil" | "keptUntil" | "linkId" | "offerPersonId" | "page" | "profileDataId" | "tailoringId" | "createdById" | "organizationId" | "createdAt" | "startedAt" | "finishedAt" | "usedAt", ExtArgs["result"]["job"]>
+  export type JobOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "type" | "status" | "fileName" | "file" | "input" | "result" | "pdf" | "problem" | "usePeriodStart" | "limitsId" | "shareOfId" | "attempts" | "lockedUntil" | "keptUntil" | "linkId" | "offerPersonId" | "page" | "profileDataId" | "tailoringId" | "createdById" | "organizationId" | "createdAt" | "startedAt" | "finishedAt" | "usedAt", ExtArgs["result"]["job"]>
   export type JobInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     createdBy?: boolean | UserDefaultArgs<ExtArgs>
     organization?: boolean | Job$organizationArgs<ExtArgs>
@@ -25720,6 +25782,11 @@ export namespace Prisma {
        * of the previous release, which paid with `createdById`.
        */
       limitsId: string | null
+      /**
+       * The employee whose share of the company's uses it took too, see
+       * `Entitlements`. No relation: it only names a counter.
+       */
+      shareOfId: string | null
       /**
        * Also tells the runs of a job apart: a run that lost its lease to a later
        * one cannot store its answer.
@@ -26213,6 +26280,7 @@ export namespace Prisma {
     readonly problem: FieldRef<"Job", 'String'>
     readonly usePeriodStart: FieldRef<"Job", 'DateTime'>
     readonly limitsId: FieldRef<"Job", 'String'>
+    readonly shareOfId: FieldRef<"Job", 'String'>
     readonly attempts: FieldRef<"Job", 'Int'>
     readonly lockedUntil: FieldRef<"Job", 'DateTime'>
     readonly keptUntil: FieldRef<"Job", 'DateTime'>
@@ -26790,7 +26858,8 @@ export namespace Prisma {
     id: 'id',
     name: 'name',
     limitsId: 'limitsId',
-    createdAt: 'createdAt'
+    createdAt: 'createdAt',
+    employeeTailorings: 'employeeTailorings'
   };
 
   export type OrganizationScalarFieldEnum = (typeof OrganizationScalarFieldEnum)[keyof typeof OrganizationScalarFieldEnum]
@@ -27039,6 +27108,7 @@ export namespace Prisma {
     problem: 'problem',
     usePeriodStart: 'usePeriodStart',
     limitsId: 'limitsId',
+    shareOfId: 'shareOfId',
     attempts: 'attempts',
     lockedUntil: 'lockedUntil',
     keptUntil: 'keptUntil',
@@ -27140,6 +27210,20 @@ export namespace Prisma {
 
 
   /**
+   * Reference to a field of type 'Int'
+   */
+  export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int'>
+    
+
+
+  /**
+   * Reference to a field of type 'Int[]'
+   */
+  export type ListIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int[]'>
+    
+
+
+  /**
    * Reference to a field of type 'ManagerRole'
    */
   export type EnumManagerRoleFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ManagerRole'>
@@ -27171,20 +27255,6 @@ export namespace Prisma {
    * Reference to a field of type 'Boolean'
    */
   export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
-    
-
-
-  /**
-   * Reference to a field of type 'Int'
-   */
-  export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int'>
-    
-
-
-  /**
-   * Reference to a field of type 'Int[]'
-   */
-  export type ListIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int[]'>
     
 
 
@@ -27440,6 +27510,7 @@ export namespace Prisma {
     name?: StringFilter<"Organization"> | string
     limitsId?: StringFilter<"Organization"> | string
     createdAt?: DateTimeFilter<"Organization"> | Date | string
+    employeeTailorings?: IntFilter<"Organization"> | number
     users?: UserListRelationFilter
     managers?: OrganizationManagerListRelationFilter
     employees?: EmployeeListRelationFilter
@@ -27456,6 +27527,7 @@ export namespace Prisma {
     name?: SortOrder
     limitsId?: SortOrder
     createdAt?: SortOrder
+    employeeTailorings?: SortOrder
     users?: UserOrderByRelationAggregateInput
     managers?: OrganizationManagerOrderByRelationAggregateInput
     employees?: EmployeeOrderByRelationAggregateInput
@@ -27475,6 +27547,7 @@ export namespace Prisma {
     name?: StringFilter<"Organization"> | string
     limitsId?: StringFilter<"Organization"> | string
     createdAt?: DateTimeFilter<"Organization"> | Date | string
+    employeeTailorings?: IntFilter<"Organization"> | number
     users?: UserListRelationFilter
     managers?: OrganizationManagerListRelationFilter
     employees?: EmployeeListRelationFilter
@@ -27491,9 +27564,12 @@ export namespace Prisma {
     name?: SortOrder
     limitsId?: SortOrder
     createdAt?: SortOrder
+    employeeTailorings?: SortOrder
     _count?: OrganizationCountOrderByAggregateInput
+    _avg?: OrganizationAvgOrderByAggregateInput
     _max?: OrganizationMaxOrderByAggregateInput
     _min?: OrganizationMinOrderByAggregateInput
+    _sum?: OrganizationSumOrderByAggregateInput
   }
 
   export type OrganizationScalarWhereWithAggregatesInput = {
@@ -27504,6 +27580,7 @@ export namespace Prisma {
     name?: StringWithAggregatesFilter<"Organization"> | string
     limitsId?: StringWithAggregatesFilter<"Organization"> | string
     createdAt?: DateTimeWithAggregatesFilter<"Organization"> | Date | string
+    employeeTailorings?: IntWithAggregatesFilter<"Organization"> | number
   }
 
   export type OrganizationBrandWhereInput = {
@@ -28759,6 +28836,7 @@ export namespace Prisma {
     problem?: StringNullableFilter<"Job"> | string | null
     usePeriodStart?: DateTimeFilter<"Job"> | Date | string
     limitsId?: StringNullableFilter<"Job"> | string | null
+    shareOfId?: StringNullableFilter<"Job"> | string | null
     attempts?: IntFilter<"Job"> | number
     lockedUntil?: DateTimeNullableFilter<"Job"> | Date | string | null
     keptUntil?: DateTimeNullableFilter<"Job"> | Date | string | null
@@ -28794,6 +28872,7 @@ export namespace Prisma {
     problem?: SortOrderInput | SortOrder
     usePeriodStart?: SortOrder
     limitsId?: SortOrderInput | SortOrder
+    shareOfId?: SortOrderInput | SortOrder
     attempts?: SortOrder
     lockedUntil?: SortOrderInput | SortOrder
     keptUntil?: SortOrderInput | SortOrder
@@ -28834,6 +28913,7 @@ export namespace Prisma {
     problem?: StringNullableFilter<"Job"> | string | null
     usePeriodStart?: DateTimeFilter<"Job"> | Date | string
     limitsId?: StringNullableFilter<"Job"> | string | null
+    shareOfId?: StringNullableFilter<"Job"> | string | null
     attempts?: IntFilter<"Job"> | number
     lockedUntil?: DateTimeNullableFilter<"Job"> | Date | string | null
     keptUntil?: DateTimeNullableFilter<"Job"> | Date | string | null
@@ -28867,6 +28947,7 @@ export namespace Prisma {
     problem?: SortOrderInput | SortOrder
     usePeriodStart?: SortOrder
     limitsId?: SortOrderInput | SortOrder
+    shareOfId?: SortOrderInput | SortOrder
     attempts?: SortOrder
     lockedUntil?: SortOrderInput | SortOrder
     keptUntil?: SortOrderInput | SortOrder
@@ -28903,6 +28984,7 @@ export namespace Prisma {
     problem?: StringNullableWithAggregatesFilter<"Job"> | string | null
     usePeriodStart?: DateTimeWithAggregatesFilter<"Job"> | Date | string
     limitsId?: StringNullableWithAggregatesFilter<"Job"> | string | null
+    shareOfId?: StringNullableWithAggregatesFilter<"Job"> | string | null
     attempts?: IntWithAggregatesFilter<"Job"> | number
     lockedUntil?: DateTimeNullableWithAggregatesFilter<"Job"> | Date | string | null
     keptUntil?: DateTimeNullableWithAggregatesFilter<"Job"> | Date | string | null
@@ -29022,6 +29104,7 @@ export namespace Prisma {
     name: string
     limitsId: string
     createdAt?: Date | string
+    employeeTailorings?: number
     users?: UserCreateNestedManyWithoutOrganizationInput
     managers?: OrganizationManagerCreateNestedManyWithoutOrganizationInput
     employees?: EmployeeCreateNestedManyWithoutOrganizationInput
@@ -29038,6 +29121,7 @@ export namespace Prisma {
     name: string
     limitsId: string
     createdAt?: Date | string
+    employeeTailorings?: number
     users?: UserUncheckedCreateNestedManyWithoutOrganizationInput
     managers?: OrganizationManagerUncheckedCreateNestedManyWithoutOrganizationInput
     employees?: EmployeeUncheckedCreateNestedManyWithoutOrganizationInput
@@ -29054,6 +29138,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     limitsId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    employeeTailorings?: IntFieldUpdateOperationsInput | number
     users?: UserUpdateManyWithoutOrganizationNestedInput
     managers?: OrganizationManagerUpdateManyWithoutOrganizationNestedInput
     employees?: EmployeeUpdateManyWithoutOrganizationNestedInput
@@ -29070,6 +29155,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     limitsId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    employeeTailorings?: IntFieldUpdateOperationsInput | number
     users?: UserUncheckedUpdateManyWithoutOrganizationNestedInput
     managers?: OrganizationManagerUncheckedUpdateManyWithoutOrganizationNestedInput
     employees?: EmployeeUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -29086,6 +29172,7 @@ export namespace Prisma {
     name: string
     limitsId: string
     createdAt?: Date | string
+    employeeTailorings?: number
   }
 
   export type OrganizationUpdateManyMutationInput = {
@@ -29093,6 +29180,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     limitsId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    employeeTailorings?: IntFieldUpdateOperationsInput | number
   }
 
   export type OrganizationUncheckedUpdateManyInput = {
@@ -29100,6 +29188,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     limitsId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    employeeTailorings?: IntFieldUpdateOperationsInput | number
   }
 
   export type OrganizationBrandCreateInput = {
@@ -30404,6 +30493,7 @@ export namespace Prisma {
     problem?: string | null
     usePeriodStart: Date | string
     limitsId?: string | null
+    shareOfId?: string | null
     attempts?: number
     lockedUntil?: Date | string | null
     keptUntil?: Date | string | null
@@ -30433,6 +30523,7 @@ export namespace Prisma {
     problem?: string | null
     usePeriodStart: Date | string
     limitsId?: string | null
+    shareOfId?: string | null
     attempts?: number
     lockedUntil?: Date | string | null
     keptUntil?: Date | string | null
@@ -30462,6 +30553,7 @@ export namespace Prisma {
     problem?: NullableStringFieldUpdateOperationsInput | string | null
     usePeriodStart?: DateTimeFieldUpdateOperationsInput | Date | string
     limitsId?: NullableStringFieldUpdateOperationsInput | string | null
+    shareOfId?: NullableStringFieldUpdateOperationsInput | string | null
     attempts?: IntFieldUpdateOperationsInput | number
     lockedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     keptUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -30491,6 +30583,7 @@ export namespace Prisma {
     problem?: NullableStringFieldUpdateOperationsInput | string | null
     usePeriodStart?: DateTimeFieldUpdateOperationsInput | Date | string
     limitsId?: NullableStringFieldUpdateOperationsInput | string | null
+    shareOfId?: NullableStringFieldUpdateOperationsInput | string | null
     attempts?: IntFieldUpdateOperationsInput | number
     lockedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     keptUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -30520,6 +30613,7 @@ export namespace Prisma {
     problem?: string | null
     usePeriodStart: Date | string
     limitsId?: string | null
+    shareOfId?: string | null
     attempts?: number
     lockedUntil?: Date | string | null
     keptUntil?: Date | string | null
@@ -30548,6 +30642,7 @@ export namespace Prisma {
     problem?: NullableStringFieldUpdateOperationsInput | string | null
     usePeriodStart?: DateTimeFieldUpdateOperationsInput | Date | string
     limitsId?: NullableStringFieldUpdateOperationsInput | string | null
+    shareOfId?: NullableStringFieldUpdateOperationsInput | string | null
     attempts?: IntFieldUpdateOperationsInput | number
     lockedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     keptUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -30570,6 +30665,7 @@ export namespace Prisma {
     problem?: NullableStringFieldUpdateOperationsInput | string | null
     usePeriodStart?: DateTimeFieldUpdateOperationsInput | Date | string
     limitsId?: NullableStringFieldUpdateOperationsInput | string | null
+    shareOfId?: NullableStringFieldUpdateOperationsInput | string | null
     attempts?: IntFieldUpdateOperationsInput | number
     lockedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     keptUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -30814,6 +30910,17 @@ export namespace Prisma {
     _max?: NestedStringNullableFilter<$PrismaModel>
   }
 
+  export type IntFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel>
+    in?: number[] | ListIntFieldRefInput<$PrismaModel>
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel>
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntFilter<$PrismaModel> | number
+  }
+
   export type UserListRelationFilter = {
     every?: UserWhereInput
     some?: UserWhereInput
@@ -30874,6 +30981,11 @@ export namespace Prisma {
     name?: SortOrder
     limitsId?: SortOrder
     createdAt?: SortOrder
+    employeeTailorings?: SortOrder
+  }
+
+  export type OrganizationAvgOrderByAggregateInput = {
+    employeeTailorings?: SortOrder
   }
 
   export type OrganizationMaxOrderByAggregateInput = {
@@ -30881,6 +30993,7 @@ export namespace Prisma {
     name?: SortOrder
     limitsId?: SortOrder
     createdAt?: SortOrder
+    employeeTailorings?: SortOrder
   }
 
   export type OrganizationMinOrderByAggregateInput = {
@@ -30888,6 +31001,27 @@ export namespace Prisma {
     name?: SortOrder
     limitsId?: SortOrder
     createdAt?: SortOrder
+    employeeTailorings?: SortOrder
+  }
+
+  export type OrganizationSumOrderByAggregateInput = {
+    employeeTailorings?: SortOrder
+  }
+
+  export type IntWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel>
+    in?: number[] | ListIntFieldRefInput<$PrismaModel>
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel>
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntWithAggregatesFilter<$PrismaModel> | number
+    _count?: NestedIntFilter<$PrismaModel>
+    _avg?: NestedFloatFilter<$PrismaModel>
+    _sum?: NestedIntFilter<$PrismaModel>
+    _min?: NestedIntFilter<$PrismaModel>
+    _max?: NestedIntFilter<$PrismaModel>
   }
 
   export type OrganizationScalarRelationFilter = {
@@ -31113,17 +31247,6 @@ export namespace Prisma {
     not?: NestedIntNullableFilter<$PrismaModel> | number | null
   }
 
-  export type IntFilter<$PrismaModel = never> = {
-    equals?: number | IntFieldRefInput<$PrismaModel>
-    in?: number[] | ListIntFieldRefInput<$PrismaModel>
-    notIn?: number[] | ListIntFieldRefInput<$PrismaModel>
-    lt?: number | IntFieldRefInput<$PrismaModel>
-    lte?: number | IntFieldRefInput<$PrismaModel>
-    gt?: number | IntFieldRefInput<$PrismaModel>
-    gte?: number | IntFieldRefInput<$PrismaModel>
-    not?: NestedIntFilter<$PrismaModel> | number
-  }
-
   export type UsageCounterUserIdMetricCompoundUniqueInput = {
     userId: string
     metric: string
@@ -31177,22 +31300,6 @@ export namespace Prisma {
     _sum?: NestedIntNullableFilter<$PrismaModel>
     _min?: NestedIntNullableFilter<$PrismaModel>
     _max?: NestedIntNullableFilter<$PrismaModel>
-  }
-
-  export type IntWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: number | IntFieldRefInput<$PrismaModel>
-    in?: number[] | ListIntFieldRefInput<$PrismaModel>
-    notIn?: number[] | ListIntFieldRefInput<$PrismaModel>
-    lt?: number | IntFieldRefInput<$PrismaModel>
-    lte?: number | IntFieldRefInput<$PrismaModel>
-    gt?: number | IntFieldRefInput<$PrismaModel>
-    gte?: number | IntFieldRefInput<$PrismaModel>
-    not?: NestedIntWithAggregatesFilter<$PrismaModel> | number
-    _count?: NestedIntFilter<$PrismaModel>
-    _avg?: NestedFloatFilter<$PrismaModel>
-    _sum?: NestedIntFilter<$PrismaModel>
-    _min?: NestedIntFilter<$PrismaModel>
-    _max?: NestedIntFilter<$PrismaModel>
   }
   export type JsonFilter<$PrismaModel = never> =
     | PatchUndefined<
@@ -31917,6 +32024,7 @@ export namespace Prisma {
     problem?: SortOrder
     usePeriodStart?: SortOrder
     limitsId?: SortOrder
+    shareOfId?: SortOrder
     attempts?: SortOrder
     lockedUntil?: SortOrder
     keptUntil?: SortOrder
@@ -31947,6 +32055,7 @@ export namespace Prisma {
     problem?: SortOrder
     usePeriodStart?: SortOrder
     limitsId?: SortOrder
+    shareOfId?: SortOrder
     attempts?: SortOrder
     lockedUntil?: SortOrder
     keptUntil?: SortOrder
@@ -31973,6 +32082,7 @@ export namespace Prisma {
     problem?: SortOrder
     usePeriodStart?: SortOrder
     limitsId?: SortOrder
+    shareOfId?: SortOrder
     attempts?: SortOrder
     lockedUntil?: SortOrder
     keptUntil?: SortOrder
@@ -32527,6 +32637,14 @@ export namespace Prisma {
     connect?: ProfileDraftWhereUniqueInput | ProfileDraftWhereUniqueInput[]
   }
 
+  export type IntFieldUpdateOperationsInput = {
+    set?: number
+    increment?: number
+    decrement?: number
+    multiply?: number
+    divide?: number
+  }
+
   export type UserUpdateManyWithoutOrganizationNestedInput = {
     create?: XOR<UserCreateWithoutOrganizationInput, UserUncheckedCreateWithoutOrganizationInput> | UserCreateWithoutOrganizationInput[] | UserUncheckedCreateWithoutOrganizationInput[]
     connectOrCreate?: UserCreateOrConnectWithoutOrganizationInput | UserCreateOrConnectWithoutOrganizationInput[]
@@ -32965,14 +33083,6 @@ export namespace Prisma {
 
   export type NullableIntFieldUpdateOperationsInput = {
     set?: number | null
-    increment?: number
-    decrement?: number
-    multiply?: number
-    divide?: number
-  }
-
-  export type IntFieldUpdateOperationsInput = {
-    set?: number
     increment?: number
     decrement?: number
     multiply?: number
@@ -34054,6 +34164,33 @@ export namespace Prisma {
     _max?: NestedStringNullableFilter<$PrismaModel>
   }
 
+  export type NestedIntWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel>
+    in?: number[] | ListIntFieldRefInput<$PrismaModel>
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel>
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntWithAggregatesFilter<$PrismaModel> | number
+    _count?: NestedIntFilter<$PrismaModel>
+    _avg?: NestedFloatFilter<$PrismaModel>
+    _sum?: NestedIntFilter<$PrismaModel>
+    _min?: NestedIntFilter<$PrismaModel>
+    _max?: NestedIntFilter<$PrismaModel>
+  }
+
+  export type NestedFloatFilter<$PrismaModel = never> = {
+    equals?: number | FloatFieldRefInput<$PrismaModel>
+    in?: number[] | ListFloatFieldRefInput<$PrismaModel>
+    notIn?: number[] | ListFloatFieldRefInput<$PrismaModel>
+    lt?: number | FloatFieldRefInput<$PrismaModel>
+    lte?: number | FloatFieldRefInput<$PrismaModel>
+    gt?: number | FloatFieldRefInput<$PrismaModel>
+    gte?: number | FloatFieldRefInput<$PrismaModel>
+    not?: NestedFloatFilter<$PrismaModel> | number
+  }
+
   export type NestedEnumManagerRoleFilter<$PrismaModel = never> = {
     equals?: $Enums.ManagerRole | EnumManagerRoleFieldRefInput<$PrismaModel>
     in?: $Enums.ManagerRole[] | ListEnumManagerRoleFieldRefInput<$PrismaModel>
@@ -34132,33 +34269,6 @@ export namespace Prisma {
     gt?: number | FloatFieldRefInput<$PrismaModel>
     gte?: number | FloatFieldRefInput<$PrismaModel>
     not?: NestedFloatNullableFilter<$PrismaModel> | number | null
-  }
-
-  export type NestedIntWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: number | IntFieldRefInput<$PrismaModel>
-    in?: number[] | ListIntFieldRefInput<$PrismaModel>
-    notIn?: number[] | ListIntFieldRefInput<$PrismaModel>
-    lt?: number | IntFieldRefInput<$PrismaModel>
-    lte?: number | IntFieldRefInput<$PrismaModel>
-    gt?: number | IntFieldRefInput<$PrismaModel>
-    gte?: number | IntFieldRefInput<$PrismaModel>
-    not?: NestedIntWithAggregatesFilter<$PrismaModel> | number
-    _count?: NestedIntFilter<$PrismaModel>
-    _avg?: NestedFloatFilter<$PrismaModel>
-    _sum?: NestedIntFilter<$PrismaModel>
-    _min?: NestedIntFilter<$PrismaModel>
-    _max?: NestedIntFilter<$PrismaModel>
-  }
-
-  export type NestedFloatFilter<$PrismaModel = never> = {
-    equals?: number | FloatFieldRefInput<$PrismaModel>
-    in?: number[] | ListFloatFieldRefInput<$PrismaModel>
-    notIn?: number[] | ListFloatFieldRefInput<$PrismaModel>
-    lt?: number | FloatFieldRefInput<$PrismaModel>
-    lte?: number | FloatFieldRefInput<$PrismaModel>
-    gt?: number | FloatFieldRefInput<$PrismaModel>
-    gte?: number | FloatFieldRefInput<$PrismaModel>
-    not?: NestedFloatFilter<$PrismaModel> | number
   }
   export type NestedJsonFilter<$PrismaModel = never> =
     | PatchUndefined<
@@ -34372,6 +34482,7 @@ export namespace Prisma {
     name: string
     limitsId: string
     createdAt?: Date | string
+    employeeTailorings?: number
     managers?: OrganizationManagerCreateNestedManyWithoutOrganizationInput
     employees?: EmployeeCreateNestedManyWithoutOrganizationInput
     profileData?: ProfileDataCreateNestedManyWithoutOrganizationInput
@@ -34387,6 +34498,7 @@ export namespace Prisma {
     name: string
     limitsId: string
     createdAt?: Date | string
+    employeeTailorings?: number
     managers?: OrganizationManagerUncheckedCreateNestedManyWithoutOrganizationInput
     employees?: EmployeeUncheckedCreateNestedManyWithoutOrganizationInput
     profileData?: ProfileDataUncheckedCreateNestedManyWithoutOrganizationInput
@@ -34502,6 +34614,7 @@ export namespace Prisma {
     problem?: string | null
     usePeriodStart: Date | string
     limitsId?: string | null
+    shareOfId?: string | null
     attempts?: number
     lockedUntil?: Date | string | null
     keptUntil?: Date | string | null
@@ -34530,6 +34643,7 @@ export namespace Prisma {
     problem?: string | null
     usePeriodStart: Date | string
     limitsId?: string | null
+    shareOfId?: string | null
     attempts?: number
     lockedUntil?: Date | string | null
     keptUntil?: Date | string | null
@@ -34749,6 +34863,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     limitsId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    employeeTailorings?: IntFieldUpdateOperationsInput | number
     managers?: OrganizationManagerUpdateManyWithoutOrganizationNestedInput
     employees?: EmployeeUpdateManyWithoutOrganizationNestedInput
     profileData?: ProfileDataUpdateManyWithoutOrganizationNestedInput
@@ -34764,6 +34879,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     limitsId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    employeeTailorings?: IntFieldUpdateOperationsInput | number
     managers?: OrganizationManagerUncheckedUpdateManyWithoutOrganizationNestedInput
     employees?: EmployeeUncheckedUpdateManyWithoutOrganizationNestedInput
     profileData?: ProfileDataUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -34890,6 +35006,7 @@ export namespace Prisma {
     problem?: StringNullableFilter<"Job"> | string | null
     usePeriodStart?: DateTimeFilter<"Job"> | Date | string
     limitsId?: StringNullableFilter<"Job"> | string | null
+    shareOfId?: StringNullableFilter<"Job"> | string | null
     attempts?: IntFilter<"Job"> | number
     lockedUntil?: DateTimeNullableFilter<"Job"> | Date | string | null
     keptUntil?: DateTimeNullableFilter<"Job"> | Date | string | null
@@ -35222,6 +35339,7 @@ export namespace Prisma {
     problem?: string | null
     usePeriodStart: Date | string
     limitsId?: string | null
+    shareOfId?: string | null
     attempts?: number
     lockedUntil?: Date | string | null
     keptUntil?: Date | string | null
@@ -35250,6 +35368,7 @@ export namespace Prisma {
     problem?: string | null
     usePeriodStart: Date | string
     limitsId?: string | null
+    shareOfId?: string | null
     attempts?: number
     lockedUntil?: Date | string | null
     keptUntil?: Date | string | null
@@ -35623,6 +35742,7 @@ export namespace Prisma {
     name: string
     limitsId: string
     createdAt?: Date | string
+    employeeTailorings?: number
     users?: UserCreateNestedManyWithoutOrganizationInput
     managers?: OrganizationManagerCreateNestedManyWithoutOrganizationInput
     employees?: EmployeeCreateNestedManyWithoutOrganizationInput
@@ -35638,6 +35758,7 @@ export namespace Prisma {
     name: string
     limitsId: string
     createdAt?: Date | string
+    employeeTailorings?: number
     users?: UserUncheckedCreateNestedManyWithoutOrganizationInput
     managers?: OrganizationManagerUncheckedCreateNestedManyWithoutOrganizationInput
     employees?: EmployeeUncheckedCreateNestedManyWithoutOrganizationInput
@@ -35669,6 +35790,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     limitsId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    employeeTailorings?: IntFieldUpdateOperationsInput | number
     users?: UserUpdateManyWithoutOrganizationNestedInput
     managers?: OrganizationManagerUpdateManyWithoutOrganizationNestedInput
     employees?: EmployeeUpdateManyWithoutOrganizationNestedInput
@@ -35684,6 +35806,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     limitsId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    employeeTailorings?: IntFieldUpdateOperationsInput | number
     users?: UserUncheckedUpdateManyWithoutOrganizationNestedInput
     managers?: OrganizationManagerUncheckedUpdateManyWithoutOrganizationNestedInput
     employees?: EmployeeUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -35699,6 +35822,7 @@ export namespace Prisma {
     name: string
     limitsId: string
     createdAt?: Date | string
+    employeeTailorings?: number
     users?: UserCreateNestedManyWithoutOrganizationInput
     managers?: OrganizationManagerCreateNestedManyWithoutOrganizationInput
     employees?: EmployeeCreateNestedManyWithoutOrganizationInput
@@ -35714,6 +35838,7 @@ export namespace Prisma {
     name: string
     limitsId: string
     createdAt?: Date | string
+    employeeTailorings?: number
     users?: UserUncheckedCreateNestedManyWithoutOrganizationInput
     managers?: OrganizationManagerUncheckedCreateNestedManyWithoutOrganizationInput
     employees?: EmployeeUncheckedCreateNestedManyWithoutOrganizationInput
@@ -35745,6 +35870,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     limitsId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    employeeTailorings?: IntFieldUpdateOperationsInput | number
     users?: UserUpdateManyWithoutOrganizationNestedInput
     managers?: OrganizationManagerUpdateManyWithoutOrganizationNestedInput
     employees?: EmployeeUpdateManyWithoutOrganizationNestedInput
@@ -35760,6 +35886,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     limitsId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    employeeTailorings?: IntFieldUpdateOperationsInput | number
     users?: UserUncheckedUpdateManyWithoutOrganizationNestedInput
     managers?: OrganizationManagerUncheckedUpdateManyWithoutOrganizationNestedInput
     employees?: EmployeeUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -35775,6 +35902,7 @@ export namespace Prisma {
     name: string
     limitsId: string
     createdAt?: Date | string
+    employeeTailorings?: number
     users?: UserCreateNestedManyWithoutOrganizationInput
     managers?: OrganizationManagerCreateNestedManyWithoutOrganizationInput
     profileData?: ProfileDataCreateNestedManyWithoutOrganizationInput
@@ -35790,6 +35918,7 @@ export namespace Prisma {
     name: string
     limitsId: string
     createdAt?: Date | string
+    employeeTailorings?: number
     users?: UserUncheckedCreateNestedManyWithoutOrganizationInput
     managers?: OrganizationManagerUncheckedCreateNestedManyWithoutOrganizationInput
     profileData?: ProfileDataUncheckedCreateNestedManyWithoutOrganizationInput
@@ -35946,6 +36075,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     limitsId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    employeeTailorings?: IntFieldUpdateOperationsInput | number
     users?: UserUpdateManyWithoutOrganizationNestedInput
     managers?: OrganizationManagerUpdateManyWithoutOrganizationNestedInput
     profileData?: ProfileDataUpdateManyWithoutOrganizationNestedInput
@@ -35961,6 +36091,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     limitsId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    employeeTailorings?: IntFieldUpdateOperationsInput | number
     users?: UserUncheckedUpdateManyWithoutOrganizationNestedInput
     managers?: OrganizationManagerUncheckedUpdateManyWithoutOrganizationNestedInput
     profileData?: ProfileDataUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -36092,6 +36223,7 @@ export namespace Prisma {
     name: string
     limitsId: string
     createdAt?: Date | string
+    employeeTailorings?: number
     users?: UserCreateNestedManyWithoutOrganizationInput
     employees?: EmployeeCreateNestedManyWithoutOrganizationInput
     profileData?: ProfileDataCreateNestedManyWithoutOrganizationInput
@@ -36107,6 +36239,7 @@ export namespace Prisma {
     name: string
     limitsId: string
     createdAt?: Date | string
+    employeeTailorings?: number
     users?: UserUncheckedCreateNestedManyWithoutOrganizationInput
     employees?: EmployeeUncheckedCreateNestedManyWithoutOrganizationInput
     profileData?: ProfileDataUncheckedCreateNestedManyWithoutOrganizationInput
@@ -36183,6 +36316,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     limitsId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    employeeTailorings?: IntFieldUpdateOperationsInput | number
     users?: UserUpdateManyWithoutOrganizationNestedInput
     employees?: EmployeeUpdateManyWithoutOrganizationNestedInput
     profileData?: ProfileDataUpdateManyWithoutOrganizationNestedInput
@@ -36198,6 +36332,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     limitsId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    employeeTailorings?: IntFieldUpdateOperationsInput | number
     users?: UserUncheckedUpdateManyWithoutOrganizationNestedInput
     employees?: EmployeeUncheckedUpdateManyWithoutOrganizationNestedInput
     profileData?: ProfileDataUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -36336,6 +36471,7 @@ export namespace Prisma {
     name: string
     limitsId: string
     createdAt?: Date | string
+    employeeTailorings?: number
     users?: UserCreateNestedManyWithoutOrganizationInput
     managers?: OrganizationManagerCreateNestedManyWithoutOrganizationInput
     employees?: EmployeeCreateNestedManyWithoutOrganizationInput
@@ -36351,6 +36487,7 @@ export namespace Prisma {
     name: string
     limitsId: string
     createdAt?: Date | string
+    employeeTailorings?: number
     users?: UserUncheckedCreateNestedManyWithoutOrganizationInput
     managers?: OrganizationManagerUncheckedCreateNestedManyWithoutOrganizationInput
     employees?: EmployeeUncheckedCreateNestedManyWithoutOrganizationInput
@@ -36445,6 +36582,7 @@ export namespace Prisma {
     problem?: string | null
     usePeriodStart: Date | string
     limitsId?: string | null
+    shareOfId?: string | null
     attempts?: number
     lockedUntil?: Date | string | null
     keptUntil?: Date | string | null
@@ -36473,6 +36611,7 @@ export namespace Prisma {
     problem?: string | null
     usePeriodStart: Date | string
     limitsId?: string | null
+    shareOfId?: string | null
     attempts?: number
     lockedUntil?: Date | string | null
     keptUntil?: Date | string | null
@@ -36678,6 +36817,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     limitsId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    employeeTailorings?: IntFieldUpdateOperationsInput | number
     users?: UserUpdateManyWithoutOrganizationNestedInput
     managers?: OrganizationManagerUpdateManyWithoutOrganizationNestedInput
     employees?: EmployeeUpdateManyWithoutOrganizationNestedInput
@@ -36693,6 +36833,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     limitsId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    employeeTailorings?: IntFieldUpdateOperationsInput | number
     users?: UserUncheckedUpdateManyWithoutOrganizationNestedInput
     managers?: OrganizationManagerUncheckedUpdateManyWithoutOrganizationNestedInput
     employees?: EmployeeUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -37147,6 +37288,7 @@ export namespace Prisma {
     name: string
     limitsId: string
     createdAt?: Date | string
+    employeeTailorings?: number
     users?: UserCreateNestedManyWithoutOrganizationInput
     managers?: OrganizationManagerCreateNestedManyWithoutOrganizationInput
     employees?: EmployeeCreateNestedManyWithoutOrganizationInput
@@ -37162,6 +37304,7 @@ export namespace Prisma {
     name: string
     limitsId: string
     createdAt?: Date | string
+    employeeTailorings?: number
     users?: UserUncheckedCreateNestedManyWithoutOrganizationInput
     managers?: OrganizationManagerUncheckedCreateNestedManyWithoutOrganizationInput
     employees?: EmployeeUncheckedCreateNestedManyWithoutOrganizationInput
@@ -37246,6 +37389,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     limitsId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    employeeTailorings?: IntFieldUpdateOperationsInput | number
     users?: UserUpdateManyWithoutOrganizationNestedInput
     managers?: OrganizationManagerUpdateManyWithoutOrganizationNestedInput
     employees?: EmployeeUpdateManyWithoutOrganizationNestedInput
@@ -37261,6 +37405,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     limitsId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    employeeTailorings?: IntFieldUpdateOperationsInput | number
     users?: UserUncheckedUpdateManyWithoutOrganizationNestedInput
     managers?: OrganizationManagerUncheckedUpdateManyWithoutOrganizationNestedInput
     employees?: EmployeeUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -37690,6 +37835,7 @@ export namespace Prisma {
     problem?: string | null
     usePeriodStart: Date | string
     limitsId?: string | null
+    shareOfId?: string | null
     attempts?: number
     lockedUntil?: Date | string | null
     keptUntil?: Date | string | null
@@ -37718,6 +37864,7 @@ export namespace Prisma {
     problem?: string | null
     usePeriodStart: Date | string
     limitsId?: string | null
+    shareOfId?: string | null
     attempts?: number
     lockedUntil?: Date | string | null
     keptUntil?: Date | string | null
@@ -37889,6 +38036,7 @@ export namespace Prisma {
     name: string
     limitsId: string
     createdAt?: Date | string
+    employeeTailorings?: number
     users?: UserCreateNestedManyWithoutOrganizationInput
     managers?: OrganizationManagerCreateNestedManyWithoutOrganizationInput
     employees?: EmployeeCreateNestedManyWithoutOrganizationInput
@@ -37904,6 +38052,7 @@ export namespace Prisma {
     name: string
     limitsId: string
     createdAt?: Date | string
+    employeeTailorings?: number
     users?: UserUncheckedCreateNestedManyWithoutOrganizationInput
     managers?: OrganizationManagerUncheckedCreateNestedManyWithoutOrganizationInput
     employees?: EmployeeUncheckedCreateNestedManyWithoutOrganizationInput
@@ -38020,6 +38169,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     limitsId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    employeeTailorings?: IntFieldUpdateOperationsInput | number
     users?: UserUpdateManyWithoutOrganizationNestedInput
     managers?: OrganizationManagerUpdateManyWithoutOrganizationNestedInput
     employees?: EmployeeUpdateManyWithoutOrganizationNestedInput
@@ -38035,6 +38185,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     limitsId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    employeeTailorings?: IntFieldUpdateOperationsInput | number
     users?: UserUncheckedUpdateManyWithoutOrganizationNestedInput
     managers?: OrganizationManagerUncheckedUpdateManyWithoutOrganizationNestedInput
     employees?: EmployeeUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -38236,6 +38387,7 @@ export namespace Prisma {
     problem?: string | null
     usePeriodStart: Date | string
     limitsId?: string | null
+    shareOfId?: string | null
     attempts?: number
     lockedUntil?: Date | string | null
     keptUntil?: Date | string | null
@@ -38264,6 +38416,7 @@ export namespace Prisma {
     problem?: string | null
     usePeriodStart: Date | string
     limitsId?: string | null
+    shareOfId?: string | null
     attempts?: number
     lockedUntil?: Date | string | null
     keptUntil?: Date | string | null
@@ -38634,6 +38787,7 @@ export namespace Prisma {
     name: string
     limitsId: string
     createdAt?: Date | string
+    employeeTailorings?: number
     users?: UserCreateNestedManyWithoutOrganizationInput
     managers?: OrganizationManagerCreateNestedManyWithoutOrganizationInput
     employees?: EmployeeCreateNestedManyWithoutOrganizationInput
@@ -38649,6 +38803,7 @@ export namespace Prisma {
     name: string
     limitsId: string
     createdAt?: Date | string
+    employeeTailorings?: number
     users?: UserUncheckedCreateNestedManyWithoutOrganizationInput
     managers?: OrganizationManagerUncheckedCreateNestedManyWithoutOrganizationInput
     employees?: EmployeeUncheckedCreateNestedManyWithoutOrganizationInput
@@ -38797,6 +38952,7 @@ export namespace Prisma {
     problem?: string | null
     usePeriodStart: Date | string
     limitsId?: string | null
+    shareOfId?: string | null
     attempts?: number
     lockedUntil?: Date | string | null
     keptUntil?: Date | string | null
@@ -38825,6 +38981,7 @@ export namespace Prisma {
     problem?: string | null
     usePeriodStart: Date | string
     limitsId?: string | null
+    shareOfId?: string | null
     attempts?: number
     lockedUntil?: Date | string | null
     keptUntil?: Date | string | null
@@ -38858,6 +39015,7 @@ export namespace Prisma {
     problem?: string | null
     usePeriodStart: Date | string
     limitsId?: string | null
+    shareOfId?: string | null
     attempts?: number
     lockedUntil?: Date | string | null
     keptUntil?: Date | string | null
@@ -38886,6 +39044,7 @@ export namespace Prisma {
     problem?: string | null
     usePeriodStart: Date | string
     limitsId?: string | null
+    shareOfId?: string | null
     attempts?: number
     lockedUntil?: Date | string | null
     keptUntil?: Date | string | null
@@ -38968,6 +39127,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     limitsId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    employeeTailorings?: IntFieldUpdateOperationsInput | number
     users?: UserUpdateManyWithoutOrganizationNestedInput
     managers?: OrganizationManagerUpdateManyWithoutOrganizationNestedInput
     employees?: EmployeeUpdateManyWithoutOrganizationNestedInput
@@ -38983,6 +39143,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     limitsId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    employeeTailorings?: IntFieldUpdateOperationsInput | number
     users?: UserUncheckedUpdateManyWithoutOrganizationNestedInput
     managers?: OrganizationManagerUncheckedUpdateManyWithoutOrganizationNestedInput
     employees?: EmployeeUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -39155,6 +39316,7 @@ export namespace Prisma {
     problem?: NullableStringFieldUpdateOperationsInput | string | null
     usePeriodStart?: DateTimeFieldUpdateOperationsInput | Date | string
     limitsId?: NullableStringFieldUpdateOperationsInput | string | null
+    shareOfId?: NullableStringFieldUpdateOperationsInput | string | null
     attempts?: IntFieldUpdateOperationsInput | number
     lockedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     keptUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -39183,6 +39345,7 @@ export namespace Prisma {
     problem?: NullableStringFieldUpdateOperationsInput | string | null
     usePeriodStart?: DateTimeFieldUpdateOperationsInput | Date | string
     limitsId?: NullableStringFieldUpdateOperationsInput | string | null
+    shareOfId?: NullableStringFieldUpdateOperationsInput | string | null
     attempts?: IntFieldUpdateOperationsInput | number
     lockedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     keptUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -39222,6 +39385,7 @@ export namespace Prisma {
     problem?: NullableStringFieldUpdateOperationsInput | string | null
     usePeriodStart?: DateTimeFieldUpdateOperationsInput | Date | string
     limitsId?: NullableStringFieldUpdateOperationsInput | string | null
+    shareOfId?: NullableStringFieldUpdateOperationsInput | string | null
     attempts?: IntFieldUpdateOperationsInput | number
     lockedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     keptUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -39250,6 +39414,7 @@ export namespace Prisma {
     problem?: NullableStringFieldUpdateOperationsInput | string | null
     usePeriodStart?: DateTimeFieldUpdateOperationsInput | Date | string
     limitsId?: NullableStringFieldUpdateOperationsInput | string | null
+    shareOfId?: NullableStringFieldUpdateOperationsInput | string | null
     attempts?: IntFieldUpdateOperationsInput | number
     lockedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     keptUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -39291,6 +39456,7 @@ export namespace Prisma {
     problem?: string | null
     usePeriodStart: Date | string
     limitsId?: string | null
+    shareOfId?: string | null
     attempts?: number
     lockedUntil?: Date | string | null
     keptUntil?: Date | string | null
@@ -39424,6 +39590,7 @@ export namespace Prisma {
     problem?: NullableStringFieldUpdateOperationsInput | string | null
     usePeriodStart?: DateTimeFieldUpdateOperationsInput | Date | string
     limitsId?: NullableStringFieldUpdateOperationsInput | string | null
+    shareOfId?: NullableStringFieldUpdateOperationsInput | string | null
     attempts?: IntFieldUpdateOperationsInput | number
     lockedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     keptUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -39452,6 +39619,7 @@ export namespace Prisma {
     problem?: NullableStringFieldUpdateOperationsInput | string | null
     usePeriodStart?: DateTimeFieldUpdateOperationsInput | Date | string
     limitsId?: NullableStringFieldUpdateOperationsInput | string | null
+    shareOfId?: NullableStringFieldUpdateOperationsInput | string | null
     attempts?: IntFieldUpdateOperationsInput | number
     lockedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     keptUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -39480,6 +39648,7 @@ export namespace Prisma {
     problem?: NullableStringFieldUpdateOperationsInput | string | null
     usePeriodStart?: DateTimeFieldUpdateOperationsInput | Date | string
     limitsId?: NullableStringFieldUpdateOperationsInput | string | null
+    shareOfId?: NullableStringFieldUpdateOperationsInput | string | null
     attempts?: IntFieldUpdateOperationsInput | number
     lockedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     keptUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -39712,6 +39881,7 @@ export namespace Prisma {
     problem?: string | null
     usePeriodStart: Date | string
     limitsId?: string | null
+    shareOfId?: string | null
     attempts?: number
     lockedUntil?: Date | string | null
     keptUntil?: Date | string | null
@@ -39913,6 +40083,7 @@ export namespace Prisma {
     problem?: NullableStringFieldUpdateOperationsInput | string | null
     usePeriodStart?: DateTimeFieldUpdateOperationsInput | Date | string
     limitsId?: NullableStringFieldUpdateOperationsInput | string | null
+    shareOfId?: NullableStringFieldUpdateOperationsInput | string | null
     attempts?: IntFieldUpdateOperationsInput | number
     lockedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     keptUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -39941,6 +40112,7 @@ export namespace Prisma {
     problem?: NullableStringFieldUpdateOperationsInput | string | null
     usePeriodStart?: DateTimeFieldUpdateOperationsInput | Date | string
     limitsId?: NullableStringFieldUpdateOperationsInput | string | null
+    shareOfId?: NullableStringFieldUpdateOperationsInput | string | null
     attempts?: IntFieldUpdateOperationsInput | number
     lockedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     keptUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -39969,6 +40141,7 @@ export namespace Prisma {
     problem?: NullableStringFieldUpdateOperationsInput | string | null
     usePeriodStart?: DateTimeFieldUpdateOperationsInput | Date | string
     limitsId?: NullableStringFieldUpdateOperationsInput | string | null
+    shareOfId?: NullableStringFieldUpdateOperationsInput | string | null
     attempts?: IntFieldUpdateOperationsInput | number
     lockedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     keptUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -40246,6 +40419,7 @@ export namespace Prisma {
     problem?: string | null
     usePeriodStart: Date | string
     limitsId?: string | null
+    shareOfId?: string | null
     attempts?: number
     lockedUntil?: Date | string | null
     keptUntil?: Date | string | null
@@ -40344,6 +40518,7 @@ export namespace Prisma {
     problem?: NullableStringFieldUpdateOperationsInput | string | null
     usePeriodStart?: DateTimeFieldUpdateOperationsInput | Date | string
     limitsId?: NullableStringFieldUpdateOperationsInput | string | null
+    shareOfId?: NullableStringFieldUpdateOperationsInput | string | null
     attempts?: IntFieldUpdateOperationsInput | number
     lockedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     keptUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -40372,6 +40547,7 @@ export namespace Prisma {
     problem?: NullableStringFieldUpdateOperationsInput | string | null
     usePeriodStart?: DateTimeFieldUpdateOperationsInput | Date | string
     limitsId?: NullableStringFieldUpdateOperationsInput | string | null
+    shareOfId?: NullableStringFieldUpdateOperationsInput | string | null
     attempts?: IntFieldUpdateOperationsInput | number
     lockedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     keptUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -40400,6 +40576,7 @@ export namespace Prisma {
     problem?: NullableStringFieldUpdateOperationsInput | string | null
     usePeriodStart?: DateTimeFieldUpdateOperationsInput | Date | string
     limitsId?: NullableStringFieldUpdateOperationsInput | string | null
+    shareOfId?: NullableStringFieldUpdateOperationsInput | string | null
     attempts?: IntFieldUpdateOperationsInput | number
     lockedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     keptUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -40552,6 +40729,7 @@ export namespace Prisma {
     problem?: string | null
     usePeriodStart: Date | string
     limitsId?: string | null
+    shareOfId?: string | null
     attempts?: number
     lockedUntil?: Date | string | null
     keptUntil?: Date | string | null
@@ -40609,6 +40787,7 @@ export namespace Prisma {
     problem?: NullableStringFieldUpdateOperationsInput | string | null
     usePeriodStart?: DateTimeFieldUpdateOperationsInput | Date | string
     limitsId?: NullableStringFieldUpdateOperationsInput | string | null
+    shareOfId?: NullableStringFieldUpdateOperationsInput | string | null
     attempts?: IntFieldUpdateOperationsInput | number
     lockedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     keptUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -40637,6 +40816,7 @@ export namespace Prisma {
     problem?: NullableStringFieldUpdateOperationsInput | string | null
     usePeriodStart?: DateTimeFieldUpdateOperationsInput | Date | string
     limitsId?: NullableStringFieldUpdateOperationsInput | string | null
+    shareOfId?: NullableStringFieldUpdateOperationsInput | string | null
     attempts?: IntFieldUpdateOperationsInput | number
     lockedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     keptUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -40665,6 +40845,7 @@ export namespace Prisma {
     problem?: NullableStringFieldUpdateOperationsInput | string | null
     usePeriodStart?: DateTimeFieldUpdateOperationsInput | Date | string
     limitsId?: NullableStringFieldUpdateOperationsInput | string | null
+    shareOfId?: NullableStringFieldUpdateOperationsInput | string | null
     attempts?: IntFieldUpdateOperationsInput | number
     lockedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     keptUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -40770,6 +40951,7 @@ export namespace Prisma {
     problem?: string | null
     usePeriodStart: Date | string
     limitsId?: string | null
+    shareOfId?: string | null
     attempts?: number
     lockedUntil?: Date | string | null
     keptUntil?: Date | string | null
@@ -40827,6 +41009,7 @@ export namespace Prisma {
     problem?: NullableStringFieldUpdateOperationsInput | string | null
     usePeriodStart?: DateTimeFieldUpdateOperationsInput | Date | string
     limitsId?: NullableStringFieldUpdateOperationsInput | string | null
+    shareOfId?: NullableStringFieldUpdateOperationsInput | string | null
     attempts?: IntFieldUpdateOperationsInput | number
     lockedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     keptUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -40855,6 +41038,7 @@ export namespace Prisma {
     problem?: NullableStringFieldUpdateOperationsInput | string | null
     usePeriodStart?: DateTimeFieldUpdateOperationsInput | Date | string
     limitsId?: NullableStringFieldUpdateOperationsInput | string | null
+    shareOfId?: NullableStringFieldUpdateOperationsInput | string | null
     attempts?: IntFieldUpdateOperationsInput | number
     lockedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     keptUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -40883,6 +41067,7 @@ export namespace Prisma {
     problem?: NullableStringFieldUpdateOperationsInput | string | null
     usePeriodStart?: DateTimeFieldUpdateOperationsInput | Date | string
     limitsId?: NullableStringFieldUpdateOperationsInput | string | null
+    shareOfId?: NullableStringFieldUpdateOperationsInput | string | null
     attempts?: IntFieldUpdateOperationsInput | number
     lockedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     keptUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null

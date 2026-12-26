@@ -12,4 +12,7 @@ export class Organization {
 
   @ApiProperty({ type: Date })
   createdAt: Date;
+
+  @ApiProperty({ type: Number })
+  employeeTailorings: number;
 }

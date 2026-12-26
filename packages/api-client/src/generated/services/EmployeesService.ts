@@ -89,6 +89,99 @@ export class EmployeesService {
         });
     }
     /**
+     * How much employees may tailor, and have
+     * @returns any
+     * @throws ApiError
+     */
+    public static employeesControllerTailoring(): CancelablePromise<{
+        /**
+         * Whether the plan of the company includes it; the setting is kept without one
+         */
+        available: boolean;
+        /**
+         * As set by the owner; 0 while it is off
+         */
+        perEmployee: number;
+        /**
+         * What all employees together may use of the AI actions
+         */
+        together: {
+            limit: number;
+            days: number;
+            used: number;
+        };
+        /**
+         * Who has used it in their running period, and how often
+         */
+        employees: Array<{
+            /**
+             * The employee
+             */
+            id: string;
+            used: number;
+        }>;
+    }> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/company/employees/tailoring',
+            errors: {
+                403: `The user manages no company`,
+            },
+        });
+    }
+    /**
+     * Let employees tailor their profiles, or no longer
+     * The company pays with its AI actions. It works while the company has a paid plan.
+     * @param requestBody
+     * @returns any
+     * @throws ApiError
+     */
+    public static employeesControllerSetTailoring(
+        requestBody: {
+            /**
+             * How many resumes each employee may tailor in `days`; 0: none
+             */
+            perEmployee: number;
+        },
+    ): CancelablePromise<{
+        /**
+         * Whether the plan of the company includes it; the setting is kept without one
+         */
+        available: boolean;
+        /**
+         * As set by the owner; 0 while it is off
+         */
+        perEmployee: number;
+        /**
+         * What all employees together may use of the AI actions
+         */
+        together: {
+            limit: number;
+            days: number;
+            used: number;
+        };
+        /**
+         * Who has used it in their running period, and how often
+         */
+        employees: Array<{
+            /**
+             * The employee
+             */
+            id: string;
+            used: number;
+        }>;
+    }> {
+        return __request(OpenAPI, {
+            method: 'PUT',
+            url: '/api/company/employees/tailoring',
+            body: requestBody,
+            mediaType: 'application/json',
+            errors: {
+                403: `The user is not the owner`,
+            },
+        });
+    }
+    /**
      * Change the name or the email of an employee
      * @param id
      * @param requestBody
