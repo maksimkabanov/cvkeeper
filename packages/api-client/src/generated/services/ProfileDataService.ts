@@ -618,6 +618,10 @@ export class ProfileDataService {
                 };
             };
             /**
+             * Deletes the links to the record in the same change, so that no reader sees it. A refused change deletes none
+             */
+            closeLinks?: boolean;
+            /**
              * The employee of the company whose resume it is; null for nobody. Only for records of a company
              */
             employeeId?: string | null;
