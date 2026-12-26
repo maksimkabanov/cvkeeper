@@ -562,7 +562,7 @@
       "title": "Lo que todavía no hay",
       "text": "Mejor saberlo antes de escribirnos:",
       "items": [
-        "Importación de empleados desde una tabla (CSV) o un sistema de RR. HH.: está prevista; por ahora se añaden a mano o con su currículum",
+        "Conexión con un sistema de RR. HH.: las personas se añaden desde un archivo CSV, a mano o con su currículum",
         "Archivos de Word: los currículums se leen de PDF y se descargan en PDF",
         "Plantillas propias: hay cinco, con tu color y tu logotipo"
       ]
@@ -654,6 +654,18 @@
             "En cada archivo ves de quién parece ser: de un empleado que ya tienes o de uno nuevo, que se añade con él",
             "Si la persona ya tiene un perfil, elige entre añadir otro o reemplazarlo",
             "No se guarda nada hasta que confirmas. La IA puede equivocarse, así que revisa los perfiles después"
+          ]
+        },
+        {
+          "id": "employees",
+          "title": "Trae a tu equipo desde una tabla",
+          "text": [
+            "Guarda la lista de empleados de tu servicio de RR. HH. o de Excel como archivo CSV. Las columnas con nombres y correos de trabajo se encuentran solas, y añades a todo el equipo de una vez."
+          ],
+          "points": [
+            "Ves a todos antes de guardar: quién es nuevo, quién está ya y quién se parece a alguien que tienes",
+            "No se cambia, elimina ni invita a nadie",
+            "Con los correos de trabajo, los currículums que subas después encuentran mejor a su persona"
           ]
         },
         {

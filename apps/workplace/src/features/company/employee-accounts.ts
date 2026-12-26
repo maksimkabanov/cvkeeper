@@ -81,11 +81,8 @@ export function useEmployeeAccounts() {
     if (owns) void reload();
   }, [owns, reload]);
 
-  return {
-    owns,
-    failed,
-    reload,
-    /** Undefined until it is known, and for managers who are not the owner. */
-    of: ({ id }: Employee) => (accounts ? accountOf(id, accounts) : undefined),
-  };
+  /** Undefined until it is known, and for managers who are not the owner. */
+  const of = useCallback(({ id }: Employee) => (accounts ? accountOf(id, accounts) : undefined), [accounts]);
+
+  return { owns, failed, reload, of };
 }

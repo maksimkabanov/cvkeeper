@@ -562,7 +562,7 @@
       "title": "What is not there yet",
       "text": "Better to know before you write to us:",
       "items": [
-        "Import of employees from a table (CSV) or an HR system: it is planned; for now people are added by hand or with their resumes",
+        "Connection to an HR system: people come from a CSV file, by hand or with their resumes",
         "Word files: resumes are read from PDF and leave as PDF",
         "Templates of your own: there are five, with your colour and logo"
       ]
@@ -654,6 +654,18 @@
             "For each file you see whose resume it seems to be: of an employee you have, or of a new one, who is added with it",
             "If the person has a profile already, choose whether to add another or to replace it",
             "Nothing is saved before you confirm. AI can make mistakes, so look through the profiles afterwards"
+          ]
+        },
+        {
+          "id": "employees",
+          "title": "Bring your team from a table",
+          "text": [
+            "Save the list of employees from your HR service or Excel as a CSV file. The columns with names and work emails are found by themselves, and you add the whole team at once."
+          ],
+          "points": [
+            "You see everyone before anything is saved: who is new, who is there already and who looks like somebody you have",
+            "Nobody is changed, deleted or invited",
+            "With work emails, the resumes you upload later find their people more exactly"
           ]
         },
         {

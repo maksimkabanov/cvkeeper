@@ -2,7 +2,9 @@ import type { Employee } from "./use-company";
 
 const { compare } = new Intl.Collator("en", { numeric: true });
 
+/** As the api allows. */
 export const EMPLOYEE_NAME_MAX_LENGTH = 200;
+export const EMPLOYEE_EMAIL_MAX_LENGTH = 254;
 
 /** The order the api lists employees in. */
 export const byName = (a: Employee, b: Employee) =>

@@ -97,6 +97,9 @@ holds only what is easy to break without noticing; how a feature works is in the
   (`sender.ts`). Whose resume it is, is only suggested (`same-person.ts`, names in Latin and Cyrillic letters): with
   several candidates nobody is, and nothing is saved before the manager confirms. The email of a resume never becomes the
   work email of an employee.
+- The import of employees (`features/company/import`) reads the CSV file in the browser and sends only the people the manager
+  ticked, all in one request. The api leaves out known emails alone, so what is only alike (`similar`) must be shown and is
+  never ticked for the manager.
 - Offers to clients (`features/company/offers`) hold copies of profiles: a change of a profile reaches the client only by
   `renewResume`, which the page offers when `profileChanged`. Each change answers with the whole offer (`useOffer`), and
   they are sent one after another. The page of the client is of the site: a draft is previewed there under `#draft`.

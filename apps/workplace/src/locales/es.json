@@ -960,6 +960,46 @@
       "filter": "Perfiles del empleado",
       "noProfiles": "{name} aún no tiene perfiles. Empieza de una de estas formas:"
     },
+    "import": {
+      "open": "Importar de CSV",
+      "title": "Importar empleados de un CSV",
+      "description": "Añade personas desde una tabla. Las ves a todas antes de guardar. No se cambia, elimina ni invita a nadie.",
+      "choose": "Elegir un archivo",
+      "another": "Elegir otro archivo",
+      "hint": "O suéltalo aquí: un archivo CSV con nombres y, si los tienes, correos de trabajo. Excel y la mayoría de los servicios de RR. HH. pueden guardarlo. El archivo se queda en tu ordenador: solo se envían las personas que añades.",
+      "workbook": "Es un libro de Excel. En Excel elige Archivo, luego Guardar como y el formato CSV.",
+      "empty": "El archivo está vacío.",
+      "tooLong": "El archivo es demasiado largo: se pueden leer hasta {max} filas. Divídelo en partes.",
+      "unread": "No se pudo leer el archivo. Prueba a guardarlo otra vez como CSV.",
+      "refused": "Algunos nombres o correos no se aceptaron. No se ha añadido a nadie: revisa a las personas marcadas.",
+      "failed": "No se pudo añadir a las personas. Mira la lista otra vez: muestra quién está ya.",
+      "column": "columna {number}",
+      "nameColumn": "Nombre",
+      "nameColumnHint": "Varias columnas se unen en el orden en que las elijas",
+      "emailColumn": "Correo de trabajo",
+      "emailColumnHint": "Opcional",
+      "header": "La primera fila tiene encabezados",
+      "found": "Personas en el archivo: {count}",
+      "room": "Plazas libres en el plan: {count}",
+      "add": "Añadir: {count}",
+      "over": "No caben en el plan: {count}. Desmarca a alguien o elige un plan mayor.",
+      "plans": "Ver los planes",
+      "nobody": "No se encontraron personas. Elige la columna con el nombre.",
+      "row": "Fila {number}",
+      "state": {
+        "new": "Nuevo",
+        "known": "Ya está",
+        "similar": "Compruébalo",
+        "noName": "Sin nombre o demasiado largo",
+        "wrongEmail": "Correo incorrecto",
+        "over": "Sin plaza en el plan"
+      },
+      "like": {
+        "known": "El mismo correo que {name}",
+        "similar": "Se parece a {name}. Márcalo si es otra persona."
+      },
+      "done": "Empleados añadidos: {count}"
+    },
     "offers": {
       "title": "Ofertas",
       "add": "Nueva oferta",
