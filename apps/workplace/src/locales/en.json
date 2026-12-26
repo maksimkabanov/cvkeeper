@@ -110,6 +110,7 @@
     "deleteText": "“{title}” will be deleted for good. Export it first if you may need it.",
     "actions": "Actions",
     "choice": {
+      "pdfs": "Download PDFs",
       "menu": "For several profiles",
       "look": "Give one look",
       "lookNote": "All chosen profiles ({count}) get this template and its settings. The first of them is shown here. Each keeps its own language.",
@@ -647,6 +648,10 @@
   },
   "resumeEditor": {
     "downloadPdf": "Download PDF",
+    "pdfsTooFew": "You have chosen {count} profiles, but only {remaining} PDFs are left. Choose fewer.",
+    "pdfsMaking": "Making PDF {number} of {count}",
+    "pdfsStay": "They will download as one file. Please keep this tab open.",
+    "pdfsPartly": "Only {ready} of {count} PDFs are in the file.",
     "pdfFailed": "Could not create the PDF. Please try again.",
     "pdfLeft": "PDFs left: {remaining} of {limit}",
     "pdfLastLeft": "PDFs left: {remaining} of {limit}, renews on {date}",

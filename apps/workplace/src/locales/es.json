@@ -110,6 +110,7 @@
     "deleteText": "«{title}» se eliminará para siempre. Expórtalo antes si puedes necesitarlo.",
     "actions": "Acciones",
     "choice": {
+      "pdfs": "Descargar los PDF",
       "menu": "Para varios perfiles",
       "look": "Dar el mismo aspecto",
       "lookNote": "Todos los perfiles elegidos ({count}) reciben esta plantilla y sus ajustes. Aquí se muestra el primero. Cada uno conserva su idioma.",
@@ -647,6 +648,10 @@
   },
   "resumeEditor": {
     "downloadPdf": "Descargar PDF",
+    "pdfsTooFew": "Has elegido {count} perfiles, pero solo quedan {remaining} PDF. Elige menos.",
+    "pdfsMaking": "Creando el PDF {number} de {count}",
+    "pdfsStay": "Se descargarán en un solo archivo. No cierres esta pestaña.",
+    "pdfsPartly": "El archivo contiene solo {ready} de {count} PDF.",
     "pdfFailed": "No se pudo crear el PDF. Inténtalo de nuevo.",
     "pdfLeft": "PDF restantes: {remaining} de {limit}",
     "pdfLastLeft": "PDF restantes: {remaining} de {limit}, se renuevan el {date}",
