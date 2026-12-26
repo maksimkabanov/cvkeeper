@@ -11,8 +11,11 @@ export class Notification {
   @ApiProperty({ enum: NotificationType, enumName: 'NotificationType' })
   type: NotificationType;
 
-  @ApiProperty({ type: String })
-  profileDataId: string;
+  @ApiPropertyOptional({ type: String })
+  profileDataId?: string;
+
+  @ApiPropertyOptional({ type: String })
+  draftId?: string;
 
   @ApiProperty({ type: Date })
   createdAt: Date;

@@ -21,6 +21,7 @@ export { PlanService } from './services/PlanService';
 export { PreferencesService } from './services/PreferencesService';
 export { PrintsService } from './services/PrintsService';
 export { ProfileDataService } from './services/ProfileDataService';
+export { ProfileDraftsService } from './services/ProfileDraftsService';
 export { RenderService } from './services/RenderService';
 export { RenderTemplatesService } from './services/RenderTemplatesService';
 export { ResumeImportService } from './services/ResumeImportService';
