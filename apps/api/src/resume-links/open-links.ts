@@ -9,10 +9,9 @@ import {
   COMPANY_OF_RESUME,
 } from '../anonymous-resumes/company-resumes';
 import { PrismaService } from '../prisma.service';
-import type { ResumeSettingsDto } from '../resume-settings/resume-settings.dto';
 import type { RenderRequest } from '../prints/renderer-client';
 import { withoutHidden } from './hidden-parts';
-import { CODE } from './link-parts';
+import { CODE, LOOK, lookOf } from './link-parts';
 import { LinkChanged, type OpenResume } from './open-resume';
 
 /** When the link and its profile were last changed. */
@@ -105,11 +104,11 @@ export class OpenLinks {
           hidden: true,
           anonymous: true,
           alias: true,
-          templateId: true,
-          settings: true,
+          ...LOOK,
           profileData: {
             select: {
               content: true,
+              look: true,
               organization: { select: COMPANY_OF_RESUME },
             },
           },
@@ -117,19 +116,19 @@ export class OpenLinks {
       }),
     );
     if (!link) throw new LinkChanged();
-    const { templateId, settings, profileData } = link;
+    const { profileData } = link;
+    const { templateId, settings } = lookOf(link, profileData);
     if (!link.anonymous) {
       const data = withoutHidden(profileData.content, link.hidden);
       return { templateId, settings, data };
     }
     // Hides more by itself, and looks for the hidden contacts in the texts
-    const { language } = settings as ResumeSettingsDto;
     const resume = anonymousResume(
       profileData.content,
       profileData.organization,
       {
         alias: link.alias,
-        language,
+        language: settings.language,
       },
     );
     return {

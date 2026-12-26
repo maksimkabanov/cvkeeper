@@ -66,7 +66,7 @@ describe('revisions of employees (e2e)', () => {
 
   /** A company with two managers and Ada, who may propose changes of a profile. */
   const newTeam = async (
-    sharing: Partial<ProfileData> = {
+    sharing: Partial<Omit<ProfileData, 'content' | 'look'>> = {
       visibility: 'SHARED_WITH_EMPLOYEE',
       employeeAccess: 'EDIT',
     },

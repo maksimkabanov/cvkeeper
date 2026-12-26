@@ -25,7 +25,7 @@ The rules behind [`apps/api`](../apps/api/README.md), one by one.
   is given back; one whose container crashed is taken over by another. The PDF waits an hour for the user, or less when the files of all take more than 5 GB. The wait is
   told in seconds, not as a place. A print still waiting 15 seconds after its page was closed is given back too.
 - **Links to resumes.** A link shows the profile as it was last saved, so a saved edit reaches readers at once, at the
-  same address. The address holds 128 random bits. Anyone with it may read, or only
+  same address. So is what the resume looks like, which is saved with the profile, unless the link has a look of its own. The address holds 128 random bits. Anyone with it may read, or only
   signed-in users. The phone and the references are left out unless the owner shows them, and what is hidden is cut before
   the page is made. The page of a version is made once and kept in memory for five minutes; when many are to be
   made, readers wait for their turn in the database and are told how long it takes. The link is read on every request, so

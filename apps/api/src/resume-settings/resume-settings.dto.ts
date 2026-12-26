@@ -1,11 +1,14 @@
-import { ApiPropertyOptional } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { Type } from 'class-transformer';
 import {
   ArrayUnique,
   IsArray,
   IsBoolean,
   IsIn,
+  IsObject,
   IsOptional,
   Matches,
+  ValidateNested,
 } from 'class-validator';
 
 /** Id of a built-in template: its folder name in the renderer. */
@@ -115,4 +118,21 @@ export class ResumeSettingsDto {
   @IsOptional()
   @IsIn(RESUME_LANGUAGES)
   language?: ResumeLanguage;
+}
+
+/** What a resume looks like: a template and its settings. */
+export class ResumeLookDto {
+  @ApiProperty({
+    example: 'classic',
+    pattern: TEMPLATE_ID.source,
+    description: 'Id of a template from GET /api/render/templates',
+  })
+  @Matches(TEMPLATE_ID)
+  templateId: string;
+
+  @ApiProperty({ type: () => ResumeSettingsDto })
+  @IsObject()
+  @ValidateNested()
+  @Type(() => ResumeSettingsDto)
+  settings: ResumeSettingsDto;
 }

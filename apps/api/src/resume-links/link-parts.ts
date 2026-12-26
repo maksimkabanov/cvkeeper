@@ -5,7 +5,10 @@ import {
 } from '@nestjs/common';
 import type { Prisma } from '../generated/client';
 import { RendererClient, RendererRefusal } from '../prints/renderer-client';
-import type { ResumeSettingsDto } from '../resume-settings/resume-settings.dto';
+import type {
+  ResumeLookDto,
+  ResumeSettingsDto,
+} from '../resume-settings/resume-settings.dto';
 
 /** 128 random bits: the address is the only key to a page open to anyone. */
 export const newCode = () => randomBytes(16).toString('base64url');
@@ -16,6 +19,25 @@ export const CODE = /^[\w-]{22}$/;
 /** The validated settings as plain JSON with only the given fields. */
 export const settingsToJson = (settings: ResumeSettingsDto = {}) =>
   JSON.parse(JSON.stringify(settings)) as Prisma.InputJsonObject;
+
+/** What `lookOf` reads. */
+export const LOOK = {
+  followsProfile: true,
+  templateId: true,
+  settings: true,
+} satisfies Prisma.ResumeLinkSelect;
+
+/** The look readers get: that of the profile as it was saved, or the link's own. */
+export function lookOf(
+  link: Prisma.ResumeLinkGetPayload<{ select: typeof LOOK }>,
+  profile: { look: Prisma.JsonValue },
+): ResumeLookDto {
+  if (link.followsProfile && profile.look) {
+    return profile.look as unknown as ResumeLookDto;
+  }
+  const { templateId, settings } = link;
+  return { templateId, settings: settings as ResumeSettingsDto };
+}
 
 /**
  * Refuses a template the renderer does not know: the link would be sent out

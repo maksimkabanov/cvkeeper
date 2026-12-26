@@ -3,6 +3,7 @@ import { AccessModule } from '../src/access/access.module';
 import { EntitlementsModule } from '../src/entitlements/entitlements.module';
 import { PrismaModule } from '../src/prisma.module';
 import { PrismaService } from '../src/prisma.service';
+import { RendererClient } from '../src/prints/renderer-client';
 import { ProfileDataService } from '../src/profile-data/profile-data.service';
 import {
   PROFILE_GROUPS,
@@ -50,7 +51,7 @@ describe('the arranged list of profiles (e2e)', () => {
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({
       imports: [PrismaModule, AccessModule, EntitlementsModule, UsersModule],
-      providers: [ProfileDataService],
+      providers: [ProfileDataService, RendererClient],
     }).compile();
     await moduleRef.init();
     close = () => moduleRef.close();

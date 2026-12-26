@@ -217,6 +217,8 @@ model ProfileData {
   /// The vacancy or project the record is meant for; empty when not given.
   project        String            @default("")
   content        Json              @db.JsonB
+  /// The template and its settings, see ResumeLookDto; empty until one is saved.
+  look           Json?             @db.JsonB
   /// The user the record belongs to, unless it is of a company.
   createdById    String
   /// The company the record belongs to; empty in one of an individual.
@@ -389,25 +391,28 @@ enum LinkAccess {
 
 /// A resume shared by a link: the profile as it was last saved.
 model ResumeLink {
-  id            String     @id @default(cuid())
+  id             String     @id @default(cuid())
   /// The secret part of the address, see `newCode`.
-  code          String     @unique
+  code           String     @unique
   /// Deleting the profile closes its links.
-  profileDataId String
+  profileDataId  String
   /// What readers do not get, of HIDEABLE_PARTS.
-  hidden        String[]
+  hidden         String[]
   /// Readers get nothing that names the person, see src/anonymous-resumes. Only
   /// of a profile of a company.
-  anonymous     Boolean    @default(false)
+  anonymous      Boolean    @default(false)
   /// Of an anonymous one: stands instead of the name; empty for the initials.
-  alias         String     @default("")
-  access        LinkAccess
-  templateId    String
+  alias          String     @default("")
+  access         LinkAccess
+  /// Readers get the look of the profile, and `templateId` with `settings` only
+  /// while the profile has none, see `lookOf`.
+  followsProfile Boolean    @default(false)
+  templateId     String
   /// Render settings, see ResumeSettingsDto.
-  settings      Json       @default("{}") @db.JsonB
-  createdById   String
-  createdAt     DateTime   @default(now())
-  updatedAt     DateTime   @updatedAt
+  settings       Json       @default("{}") @db.JsonB
+  createdById    String
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
 
   createdBy   User         @relation(fields: [createdById], references: [id], onDelete: Restrict)
   profileData ProfileData  @relation(fields: [profileDataId], references: [id], onDelete: Cascade)

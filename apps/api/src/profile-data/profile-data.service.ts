@@ -5,6 +5,7 @@ import {
   HttpStatus,
   Injectable,
   NotFoundException,
+  ServiceUnavailableException,
 } from '@nestjs/common';
 import type { Account } from '@repo/common-auth';
 import { lockCompany, membershipOf } from '../access/membership';
@@ -20,6 +21,9 @@ import { tellEmployees } from '../notifications/notify';
 import { Page, PAGE_LIMIT_DEFAULT } from '../pagination/pagination';
 import { PrismaService } from '../prisma.service';
 import { storableText } from '../storable-text';
+import { RendererClient } from '../prints/renderer-client';
+import { assertTemplate } from '../resume-links/link-parts';
+import type { ResumeLookDto } from '../resume-settings/resume-settings.dto';
 import { UsersService } from '../users/users.service';
 import {
   CreateProfileDataDto,
@@ -70,7 +74,9 @@ export function copyTitle(title: string): string {
  * The validated DTO is a class instance whose absent fields are own
  * `undefined` properties; store it as plain JSON with only the given fields.
  */
-export function toJson(content: JsonResumeDto): Prisma.InputJsonObject {
+export function toJson(
+  content: JsonResumeDto | ResumeLookDto,
+): Prisma.InputJsonObject {
   return JSON.parse(JSON.stringify(content)) as Prisma.InputJsonObject;
 }
 
@@ -237,9 +243,24 @@ export class ProfileDataService {
     private readonly users: UsersService,
     private readonly entitlements: Entitlements,
     private readonly access: ProfileAccess,
+    private readonly renderer: RendererClient,
   ) {}
 
-  create(account: Account, dto: CreateProfileDataDto) {
+  /**
+   * Refuses (400) a look links could not be shown with. Only a clear answer
+   * counts: while the renderer is away the resume must still be saved.
+   */
+  private async assertLook(look: ResumeLookDto | undefined): Promise<void> {
+    if (!look) return;
+    try {
+      await assertTemplate(this.renderer, look.templateId);
+    } catch (error) {
+      if (!(error instanceof ServiceUnavailableException)) throw error;
+    }
+  }
+
+  async create(account: Account, dto: CreateProfileDataDto) {
+    await this.assertLook(dto.look);
     return this.prisma.$transaction((tx) => this.createIn(tx, account, dto));
   }
 
@@ -256,6 +277,7 @@ export class ProfileDataService {
       visibility: dto.visibility,
       employeeAccess: dto.employeeAccess,
       content: toJson(dto.content),
+      look: dto.look && toJson(dto.look),
     });
   }
 
@@ -446,6 +468,7 @@ export class ProfileDataService {
         'visibility and employeeAccess need the employeeId they are for',
       );
     }
+    await this.assertLook(dto.look);
     const change = async (tx: Prisma.TransactionClient) => {
       const membership = await membershipOf(tx, userId);
       // Before any row, as those who delete a company with its links do
@@ -565,6 +588,7 @@ export class ProfileDataService {
         ...(dto.title !== undefined && { title: dto.title }),
         ...(dto.project !== undefined && { project: dto.project }),
         ...(dto.content !== undefined && { content: toJson(dto.content) }),
+        ...(dto.look !== undefined && { look: toJson(dto.look) }),
         ...(dto.employeeId !== undefined && { employeeId: dto.employeeId }),
         visibility: dto.visibility,
         employeeAccess: dto.employeeAccess,
@@ -589,6 +613,7 @@ export class ProfileDataService {
         project: names.project,
         employeeId: source.employeeId,
         content: source.content ?? Prisma.JsonNull,
+        look: source.look ?? undefined,
       }),
     );
   }
