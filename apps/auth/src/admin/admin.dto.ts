@@ -1,6 +1,9 @@
 import { ApiProperty, ApiPropertyOptional, PickType } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import {
+  ArrayUnique,
+  IsArray,
+  IsEnum,
   IsInt,
   IsOptional,
   IsString,
@@ -9,6 +12,7 @@ import {
   Min,
 } from 'class-validator';
 
+import { Feature } from '../generated/client';
 import { User } from '../generated/dto/user';
 import { AccountPlanDto } from '../plans/account-plans.dto';
 
@@ -74,6 +78,7 @@ export class AdminUserDto extends PickType(User, [
   'emailVerified',
   'createdAt',
   'sharingBlockedAt',
+  'features',
 ] as const) {
   @ApiProperty({
     type: () => [AccountPlanDto],
@@ -89,6 +94,15 @@ export class AdminUserDto extends PickType(User, [
       'Absent for an individual; null when the api did not answer: `plans` may be of both kinds then',
   })
   company?: AdminUserCompanyDto | null;
+}
+
+/** Every rare tool the account is to have, in place of those it had. */
+export class SetFeaturesDto {
+  @ApiProperty({ enum: Feature, enumName: 'Feature', isArray: true })
+  @IsArray()
+  @ArrayUnique()
+  @IsEnum(Feature, { each: true })
+  features!: Feature[];
 }
 
 export class UsersPageDto {

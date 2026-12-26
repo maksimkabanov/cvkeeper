@@ -72,6 +72,7 @@ describe('GET /api/auth/admin/users', () => {
       'createdAt',
       'email',
       'emailVerified',
+      'features',
       'id',
       'name',
       'plans',
@@ -296,5 +297,78 @@ describe('/api/auth/admin/users/:id/sharing-block', () => {
     const admin = await as('boss@example.com');
     await admin.block('put', 'nobody').expect(404);
     expect(orders).toEqual([]);
+  });
+});
+
+type Answer = { features?: string[]; items: { features: string[] }[] };
+
+describe('PUT /api/auth/admin/users/:id/features', () => {
+  const auth = useAuthApp();
+  let userId: string;
+
+  beforeAll(async () => {
+    await auth.addUser('boss@example.com');
+    auth.fake.user.rows.find((row) => row.email === 'boss@example.com')!.role =
+      'ADMIN';
+    userId = (await auth.addUser('anna@example.com')).id;
+  });
+
+  const as = async (email: string) => {
+    const answer = await auth.login(email, PASSWORD).expect(200);
+    const cookies = cookiesOf(answer).map((cookie) => cookie.split(';')[0]);
+    const get = async (path: string) => {
+      const { body } = await request(auth.server())
+        .get(`/api/auth/${path}`)
+        .set('Cookie', cookies)
+        .expect(200);
+      return body as Answer;
+    };
+    const set = (features: unknown, id = userId) =>
+      request(auth.server())
+        .put(`/api/auth/admin/users/${id}/features`)
+        .set('Cookie', cookies)
+        .send({ features });
+    return { get, set };
+  };
+
+  it('gives a tool to the account and takes it away', async () => {
+    const admin = await as('boss@example.com');
+    const anna = await as('anna@example.com');
+    const shown = async () =>
+      (await admin.get('admin/users?search=anna')).items[0].features;
+    expect(await anna.get('me')).not.toHaveProperty('features');
+
+    await admin.set(['PROFILE_JSON']).expect(204);
+    expect(await shown()).toEqual(['PROFILE_JSON']);
+    expect((await anna.get('me')).features).toEqual(['PROFILE_JSON']);
+    // Being an admin gives none
+    expect(await admin.get('me')).not.toHaveProperty('features');
+
+    await admin.set([]).expect(204);
+    expect(await shown()).toEqual([]);
+    expect(await anna.get('me')).not.toHaveProperty('features');
+  });
+
+  it.each([
+    [['NONSENSE']],
+    [['PROFILE_JSON', 'PROFILE_JSON']],
+    ['PROFILE_JSON'],
+  ])('refuses %j', async (features) => {
+    const admin = await as('boss@example.com');
+    await admin.set(features).expect(400);
+  });
+
+  it('refuses everyone but an admin, and an unknown account', async () => {
+    const anna = await as('anna@example.com');
+    await anna.set(['PROFILE_JSON']).expect(403);
+    expect(await anna.get('me')).not.toHaveProperty('features');
+
+    const admin = await as('boss@example.com');
+    const deleted = await auth.fake.user.create({
+      data: { name: '', email: null, deletedAt: new Date() },
+    });
+    for (const id of ['nobody', deleted.id]) {
+      await admin.set(['PROFILE_JSON'], id).expect(404);
+    }
   });
 });

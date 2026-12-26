@@ -28,6 +28,7 @@ const user = {
   limitsId: null,
   emailChangedAt: null,
   sharingBlockedAt: null,
+  features: [],
   companyId: null,
   employeeId: null,
   deactivatedAt: null,

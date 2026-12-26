@@ -42,7 +42,12 @@ import {
   MarkBusinessRequestDto,
 } from '../business-requests/business-requests.dto';
 import { BusinessRequestsService } from '../business-requests/business-requests.service';
-import { AdminPageQueryDto, UsersPageDto, UsersQueryDto } from './admin.dto';
+import {
+  AdminPageQueryDto,
+  SetFeaturesDto,
+  UsersPageDto,
+  UsersQueryDto,
+} from './admin.dto';
 import { AdminGuard } from './admin.guard';
 import { AdminService } from './admin.service';
 import { StepsDto, StepsQueryDto } from './steps/steps.dto';
@@ -126,6 +131,23 @@ export class AdminController {
   @ApiResponse({ status: 404, description: 'No such account' })
   allowSharing(@Param('id') id: string): Promise<void> {
     return this.admin.setSharingBlocked(id, false);
+  }
+
+  @Put('users/:id/features')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiBody({ type: SetFeaturesDto })
+  @ApiOperation({
+    summary: 'Set which rare tools an account has',
+    description: 'In place of those it had. An empty list takes all away.',
+  })
+  @ApiResponse({ status: 204, description: 'Set' })
+  @ApiResponse({ status: 403, description: 'The account is not an admin' })
+  @ApiResponse({ status: 404, description: 'No such account' })
+  setFeatures(
+    @Param('id') id: string,
+    @Body() { features }: SetFeaturesDto,
+  ): Promise<void> {
+    return this.admin.setFeatures(id, features);
   }
 
   @Put('users/:id/plan')

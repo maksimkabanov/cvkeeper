@@ -127,6 +127,7 @@ export class AccountService {
           limitsId: limitsIdOf({ id, limitsId }),
           companyId: null,
           employeeId: null,
+          features: [],
         },
       });
     }
