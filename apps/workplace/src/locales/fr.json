@@ -1,7 +1,7 @@
 {
   "linkPreview": {
-    "title": "cvkeeper : un profil, un CV pour chaque offre",
-    "description": "Saisissez votre expérience une seule fois, copiez-la pour chaque poste, choisissez un modèle et téléchargez un PDF prêt à imprimer. Gratuit, basé sur le format ouvert JSON Resume.",
+    "title": "cvkeeper : créateur de CV gratuit, avec une version pour chaque offre",
+    "description": "Importez un ancien PDF ou saisissez votre expérience, faites une copie pour chaque offre, changez l’essentiel et téléchargez un PDF. Gratuit.",
     "imageAlt": "Deux pages de CV créées avec cvkeeper"
   },
   "common": {

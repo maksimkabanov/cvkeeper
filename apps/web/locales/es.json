@@ -231,7 +231,7 @@
         },
         {
           "title": "Llévatelo o bórralo",
-          "text": "Descarga un PDF o un archivo JSON Resume, un formato abierto para currículums. Un botón elimina la cuenta con todo lo que contiene."
+          "text": "Descarga tus currículums en PDF y todos tus datos en un solo archivo. Un botón elimina la cuenta con todo lo que contiene."
         },
         {
           "title": "No está en venta",
@@ -460,7 +460,7 @@
         "id": "your-data",
         "title": "Puedes llevarte tus datos",
         "paragraphs": [
-          "Los perfiles siguen JSON Resume, un estándar abierto para currículums. Cualquier perfil se puede exportar a un archivo y abrir en otra herramienta. No te retenemos con tus propios datos.",
+          "Todos tus perfiles se pueden descargar en un solo archivo en la página Cuenta, en un formato que otros programas pueden leer. No te retenemos con tus propios datos.",
           "La cuenta se borra con un botón, junto con todos los perfiles y currículums."
         ]
       }
@@ -578,11 +578,11 @@
         },
         {
           "label": "Importación",
-          "value": "PDF y JSON Resume"
+          "value": "PDF"
         },
         {
           "label": "Exportación",
-          "value": "PDF (A4) y JSON Resume"
+          "value": "PDF (A4); todos tus datos en un solo archivo"
         },
         {
           "label": "Compartir",
@@ -632,7 +632,7 @@
       },
       {
         "question": "¿Puedo importar el currículum que ya tengo?",
-        "answer": "Sí. Importa un PDF y la IA rellenará un perfil para que lo revises: tres archivos cada 30 días, de hasta unas 10 páginas cada uno. Un archivo JSON Resume se puede importar en cualquier momento. No leemos archivos de Word: guárdalos antes como PDF. ¿No tienes currículum, pero sí perfil de LinkedIn? En un ordenador, abre tu perfil, guárdalo como PDF desde su menú y sube ese archivo. LinkedIn solo incluye algunas de tus habilidades: añade las demás."
+        "answer": "Sí. Importa un PDF y la IA rellenará un perfil para que lo revises: tres archivos cada 30 días, de hasta unas 10 páginas cada uno. No leemos archivos de Word: guárdalos antes como PDF. ¿No tienes currículum, pero sí perfil de LinkedIn? En un ordenador, abre tu perfil, guárdalo como PDF desde su menú y sube ese archivo. LinkedIn solo incluye algunas de tus habilidades: añade las demás."
       },
       {
         "question": "¿Puedo editar el currículum en su propia página?",

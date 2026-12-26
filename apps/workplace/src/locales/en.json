@@ -1,7 +1,7 @@
 {
   "linkPreview": {
-    "title": "cvkeeper: one profile, a resume for every job",
-    "description": "Fill in your experience once, copy it for each role, pick a template and download a print-ready PDF. Free, built on the open JSON Resume format.",
+    "title": "cvkeeper: a free resume builder with a version for every job",
+    "description": "Upload an old PDF or type in your experience, make a copy for each job, change what matters and download a PDF. Free.",
     "imageAlt": "Two resume pages made with cvkeeper"
   },
   "common": {
