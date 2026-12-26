@@ -66,6 +66,7 @@
     "backToSignIn": "Back to sign in",
     "errorInvalidCode": "Invalid or expired code",
     "errorPasswordsDiffer": "Passwords do not match",
+    "errorPasswordTooLong": "This password is too long. Please choose a shorter one.",
     "legal": "By signing up you confirm that you are at least 16 and accept the {terms}. How we handle your data: {privacy}.",
     "termsLink": "terms of use",
     "privacyLink": "privacy policy"
