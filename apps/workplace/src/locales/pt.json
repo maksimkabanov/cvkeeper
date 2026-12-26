@@ -742,6 +742,12 @@
       "failed": "Não foi possível mudar a senha. Tente novamente.",
       "done": "Senha alterada."
     },
+    "data": {
+      "title": "Seus dados",
+      "description": "Um arquivo com todos os seus perfis em JSON, um formato que outros programas conseguem ler. Para um currículo pronto para enviar, baixe um PDF.",
+      "download": "Baixar meus dados",
+      "failed": "Não foi possível preparar o arquivo. Tente novamente."
+    },
     "delete": {
       "title": "Excluir conta",
       "description": "Exclui sua conta, todos os perfis e todos os currículos. Baixe antes o que quiser guardar: isto não pode ser desfeito.",
@@ -1124,13 +1130,14 @@
     "uploads": {
       "title": "Enviar currículos",
       "description": "Escolha vários arquivos de uma vez. Depois que forem lidos, você decide de quem é cada currículo.",
-      "menuText": "Vários arquivos PDF e JSON para os seus funcionários.",
+      "menuText": "Vários arquivos PDF para os seus funcionários.",
       "waiting": "Arquivos esperando por você: {count}",
       "choose": "Escolher arquivos",
-      "dropHint": "Ou solte-os aqui: arquivos PDF de até cerca de 10 páginas ou arquivos JSON Resume.",
+      "dropHint": "Ou solte-os aqui: arquivos PDF de até cerca de 10 páginas.",
       "onlyJson": "Ou solte-os aqui. No momento, só é possível ler arquivos JSON Resume.",
-      "privacy": "Os arquivos PDF são enviados à Anthropic, cuja IA os lê; os arquivos JSON, não. Excluímos cada PDF assim que é lido e guardamos o resultado até você decidir, por no máximo 7 dias.",
-      "wrongType": "Só é possível ler arquivos PDF e JSON. Salve o currículo como PDF e tente novamente.",
+      "off": "Não é possível ler arquivos no momento. Tente novamente mais tarde.",
+      "privacy": "Os arquivos são enviados à Anthropic, cuja IA os lê. Excluímos cada PDF assim que é lido e guardamos o resultado até você decidir, por no máximo 7 dias.",
+      "wrongType": "Só é possível ler arquivos PDF. Salve o currículo como PDF e tente novamente.",
       "full": "Há arquivos demais esperando aqui. Decida sobre alguns deles e tente novamente.",
       "sending": "Enviando arquivos: {count}",
       "stay": "Mantenha esta página aberta até que todos os arquivos sejam enviados.",

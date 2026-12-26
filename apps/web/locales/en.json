@@ -785,7 +785,7 @@
       {
         "title": "Your rights",
         "paragraphs": [
-          "You can ask us for access to your data, a copy of it, correction, deletion or restriction, and object to processing based on our legitimate interest. Much of this you can do yourself: edit your profiles, export them as JSON and delete your account.",
+          "You can ask us for access to your data, a copy of it, correction, deletion or restriction, and object to processing based on our legitimate interest. Much of this you can do yourself: edit your profiles, download them as one JSON file on the Account page and delete your account.",
           "For the rest, write to {email}. We answer within one month. You can also complain to the Spanish data protection authority (Agencia Española de Protección de Datos, www.aepd.es) or the authority of the country where you live."
         ],
         "items": []
@@ -866,7 +866,7 @@
       {
         "title": "Availability",
         "paragraphs": [
-          "We run the service with care, but it may have errors or be unavailable at times. Keep a copy of what matters to you: profiles can be exported as JSON and resumes as PDF. We may change or close the service; if we close it, we will email you in advance so you can export your data."
+          "We run the service with care, but it may have errors or be unavailable at times. Keep a copy of what matters to you: your profiles can be downloaded as JSON on the Account page, and resumes as PDF. We may change or close the service; if we close it, we will email you in advance so you can export your data."
         ],
         "items": []
       },

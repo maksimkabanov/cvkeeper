@@ -785,7 +785,7 @@
       {
         "title": "Seus direitos",
         "paragraphs": [
-          "Você pode nos pedir acesso aos seus dados, uma cópia deles, correção, exclusão ou limitação do tratamento, e se opor ao tratamento baseado no nosso interesse legítimo. Muito disso você mesmo pode fazer: editar seus perfis, exportá-los como JSON e excluir sua conta.",
+          "Você pode nos pedir acesso aos seus dados, uma cópia deles, correção, exclusão ou limitação do tratamento, e se opor ao tratamento baseado no nosso interesse legítimo. Muito disso você mesmo pode fazer: editar seus perfis, baixá-los em um arquivo JSON na página Conta e excluir sua conta.",
           "Para o restante, escreva para {email}. Respondemos em até um mês. Você também pode reclamar à autoridade espanhola de proteção de dados (Agencia Española de Protección de Datos, www.aepd.es) ou à autoridade do país onde mora."
         ],
         "items": []
@@ -866,7 +866,7 @@
       {
         "title": "Disponibilidade",
         "paragraphs": [
-          "Cuidamos bem do serviço, mas ele pode ter erros ou ficar indisponível às vezes. Guarde uma cópia do que importa para você: os perfis podem ser exportados como JSON e os currículos como PDF. Podemos mudar ou encerrar o serviço; se o encerrarmos, avisaremos por e-mail com antecedência para que você possa exportar seus dados."
+          "Cuidamos bem do serviço, mas ele pode ter erros ou ficar indisponível às vezes. Guarde uma cópia do que importa para você: os perfis podem ser baixados em JSON na página Conta e os currículos em PDF. Podemos mudar ou encerrar o serviço; se o encerrarmos, avisaremos por e-mail com antecedência para que você possa exportar seus dados."
         ],
         "items": []
       },

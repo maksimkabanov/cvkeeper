@@ -785,7 +785,7 @@
       {
         "title": "Tus derechos",
         "paragraphs": [
-          "Puedes pedirnos el acceso a tus datos, una copia, su rectificación, su supresión o la limitación del tratamiento, y oponerte al tratamiento basado en nuestro interés legítimo. Mucho de esto puedes hacerlo por tu cuenta: editar tus perfiles, exportarlos en JSON y eliminar tu cuenta.",
+          "Puedes pedirnos el acceso a tus datos, una copia, su rectificación, su supresión o la limitación del tratamiento, y oponerte al tratamiento basado en nuestro interés legítimo. Mucho de esto puedes hacerlo por tu cuenta: editar tus perfiles, descargarlos en un archivo JSON en la página Cuenta y eliminar tu cuenta.",
           "Para lo demás, escribe a {email}. Respondemos en el plazo de un mes. También puedes reclamar ante la Agencia Española de Protección de Datos (www.aepd.es) o ante la autoridad del país donde vives."
         ],
         "items": []
@@ -866,7 +866,7 @@
       {
         "title": "Disponibilidad",
         "paragraphs": [
-          "Cuidamos el servicio, pero puede tener errores o no estar disponible en algún momento. Guarda una copia de lo que te importe: los perfiles se pueden exportar en JSON y los currículums en PDF. Podemos cambiar o cerrar el servicio; si lo cerramos, te avisaremos antes por correo para que puedas exportar tus datos."
+          "Cuidamos el servicio, pero puede tener errores o no estar disponible en algún momento. Guarda una copia de lo que te importe: los perfiles se pueden descargar en JSON en la página Cuenta y los currículums en PDF. Podemos cambiar o cerrar el servicio; si lo cerramos, te avisaremos antes por correo para que puedas exportar tus datos."
         ],
         "items": []
       },

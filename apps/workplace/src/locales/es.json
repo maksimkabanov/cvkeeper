@@ -742,6 +742,12 @@
       "failed": "No se pudo cambiar la contraseña. Inténtalo de nuevo.",
       "done": "Contraseña cambiada."
     },
+    "data": {
+      "title": "Tus datos",
+      "description": "Un archivo con todos tus perfiles en JSON, un formato que otros programas pueden leer. Si necesitas un currículum para enviar, descarga un PDF.",
+      "download": "Descargar mis datos",
+      "failed": "No se pudo preparar el archivo. Inténtalo de nuevo."
+    },
     "delete": {
       "title": "Eliminar la cuenta",
       "description": "Elimina tu cuenta, todos los perfiles y todos los currículums. Descarga antes lo que quieras conservar: no se puede deshacer.",
@@ -1124,13 +1130,14 @@
     "uploads": {
       "title": "Subir currículums",
       "description": "Elige muchos archivos a la vez. Cuando se hayan leído, decides de quién es cada currículum.",
-      "menuText": "Muchos archivos PDF y JSON para tus empleados.",
+      "menuText": "Muchos archivos PDF para tus empleados.",
       "waiting": "Archivos que te esperan: {count}",
       "choose": "Elegir archivos",
-      "dropHint": "O suéltalos aquí: archivos PDF de unas 10 páginas como máximo o archivos JSON Resume.",
+      "dropHint": "O suéltalos aquí: archivos PDF de unas 10 páginas como máximo.",
       "onlyJson": "O suéltalos aquí. Ahora mismo solo se pueden leer archivos JSON Resume.",
-      "privacy": "Los archivos PDF se envían a Anthropic, cuya IA los lee; los JSON, no. Eliminamos cada PDF en cuanto se lee y guardamos el resultado hasta que decidas, como máximo 7 días.",
-      "wrongType": "Solo se pueden leer archivos PDF y JSON. Guarda el currículum como PDF e inténtalo de nuevo.",
+      "off": "Ahora mismo no se pueden leer archivos. Inténtalo más tarde.",
+      "privacy": "Los archivos se envían a Anthropic, cuya IA los lee. Eliminamos cada PDF en cuanto se lee y guardamos el resultado hasta que decidas, como máximo 7 días.",
+      "wrongType": "Solo se pueden leer archivos PDF. Guarda el currículum como PDF e inténtalo de nuevo.",
       "full": "Hay demasiados archivos esperando aquí. Decide sobre algunos e inténtalo de nuevo.",
       "sending": "Enviando archivos: {count}",
       "stay": "No cierres esta página hasta que se envíen todos los archivos.",

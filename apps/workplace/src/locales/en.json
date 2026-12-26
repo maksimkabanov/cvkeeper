@@ -742,6 +742,12 @@
       "failed": "Could not change the password. Please try again.",
       "done": "Password changed."
     },
+    "data": {
+      "title": "Your data",
+      "description": "One file with all your profiles, in JSON: a format other programs can read. For a resume to send, download a PDF.",
+      "download": "Download my data",
+      "failed": "Could not prepare the file. Please try again."
+    },
     "delete": {
       "title": "Delete account",
       "description": "Deletes your account, all profiles and all resumes. Download what you want to keep first: this cannot be undone.",
@@ -1124,13 +1130,14 @@
     "uploads": {
       "title": "Upload resumes",
       "description": "Choose many files at once. Once they are read, you decide whose resume each one is.",
-      "menuText": "Many PDF and JSON files for your employees.",
+      "menuText": "Many PDF files for your employees.",
       "waiting": "Files that wait for you: {count}",
       "choose": "Choose files",
-      "dropHint": "Or drop them here: PDF files of about 10 pages at most, or JSON Resume files.",
+      "dropHint": "Or drop them here: PDF files of about 10 pages at most.",
       "onlyJson": "Or drop them here. Only JSON Resume files can be read right now.",
-      "privacy": "PDF files are sent to Anthropic, whose AI reads them; JSON files are not. We delete a PDF once it is read, and keep the result until you decide, for up to 7 days.",
-      "wrongType": "Only PDF and JSON files can be read. Save the resume as a PDF and try again.",
+      "off": "Files cannot be read right now. Please try again later.",
+      "privacy": "The files are sent to Anthropic, whose AI reads them. We delete a PDF once it is read, and keep the result until you decide, for up to 7 days.",
+      "wrongType": "Only PDF files can be read. Save the resume as a PDF and try again.",
       "full": "Too many files wait here. Decide on some of them, then try again.",
       "sending": "Sending files: {count}",
       "stay": "Keep this page open until all files are sent.",

@@ -742,6 +742,12 @@
       "failed": "Impossible de changer le mot de passe. Veuillez réessayer.",
       "done": "Mot de passe changé."
     },
+    "data": {
+      "title": "Vos données",
+      "description": "Un fichier avec tous vos profils, en JSON, un format que d’autres programmes savent lire. Pour un CV à envoyer, téléchargez un PDF.",
+      "download": "Télécharger mes données",
+      "failed": "Impossible de préparer le fichier. Veuillez réessayer."
+    },
     "delete": {
       "title": "Supprimer le compte",
       "description": "Supprime votre compte, tous les profils et tous les CV. Téléchargez d’abord ce que vous voulez garder : cette action est irréversible.",
@@ -1124,13 +1130,14 @@
     "uploads": {
       "title": "Importer des CV",
       "description": "Choisissez plusieurs fichiers à la fois. Une fois qu’ils sont lus, vous décidez à qui appartient chaque CV.",
-      "menuText": "Plusieurs fichiers PDF et JSON pour vos employés.",
+      "menuText": "Plusieurs fichiers PDF pour vos employés.",
       "waiting": "Fichiers qui vous attendent : {count}",
       "choose": "Choisir des fichiers",
-      "dropHint": "Ou déposez-les ici : des PDF d’environ 10 pages au plus ou des fichiers JSON Resume.",
+      "dropHint": "Ou déposez-les ici : des PDF d’environ 10 pages au plus.",
       "onlyJson": "Ou déposez-les ici. Seuls les fichiers JSON Resume peuvent être lus pour le moment.",
-      "privacy": "Les fichiers PDF sont envoyés à Anthropic, dont l’IA les lit ; les fichiers JSON ne le sont pas. Nous supprimons chaque PDF dès qu’il est lu et gardons le résultat jusqu’à votre décision, 7 jours au plus.",
-      "wrongType": "Seuls les fichiers PDF et JSON peuvent être lus. Enregistrez le CV en PDF et réessayez.",
+      "off": "Les fichiers ne peuvent pas être lus pour le moment. Réessayez plus tard.",
+      "privacy": "Les fichiers sont envoyés à Anthropic, dont l’IA les lit. Nous supprimons chaque PDF dès qu’il est lu et gardons le résultat jusqu’à votre décision, 7 jours au plus.",
+      "wrongType": "Seuls les fichiers PDF peuvent être lus. Enregistrez le CV en PDF et réessayez.",
       "full": "Trop de fichiers attendent ici. Décidez pour certains d’entre eux, puis réessayez.",
       "sending": "Envoi des fichiers : {count}",
       "stay": "Gardez cette page ouverte jusqu’à l’envoi de tous les fichiers.",

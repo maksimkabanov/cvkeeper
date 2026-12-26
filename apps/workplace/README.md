@@ -5,7 +5,7 @@ The app behind sign-in: profiles, the editor, templates, printing, sharing and t
 
 ## Highlights
 
-- **Three ways to edit.** A form, JSON, or a click on the page of the resume itself. All change the same document.
+- **Two ways to edit.** A form, or a click on the page of the resume itself. Both change the same document.
 - **Live preview.** It shows the pages of the PDF and runs in an iframe without access to the app.
 - **Forgiving import.** Dates, links and field names from other tools are repaired where possible, and every change is listed.
 - **PDF import.** A file waits for its turn and the page shows about how long. The result is kept if the tab is closed.
