@@ -27,6 +27,9 @@ holds only what is easy to break without noticing; how a feature works is in the
   the state of the address. A new action goes into `CHOICES` with the most it takes; its page opened without ids leads back to the choice.
 - A plain list section of the profile editor is an entry of `LIST_SECTIONS` (`sections/definitions.ts`), not a new file.
   Their order there is the way through the editor: what every resume needs comes first. The page orders them by its template.
+- A new blank profile opens with the guide (`features/profile-guide`, `?guide=<step>`): the sections every resume needs, one
+  at a time, then the finished page. A step opens with a blank entry, which `withoutBlankEntries` keeps out of what is saved
+  and shown. It is only for profiles of one's own (`owns`), and "Show all sections" leaves it for the form.
 - The menu of sections (`section-nav.tsx`) lists the sections the resume has, then those to add. Blank entries do not make
   a section (`hasSection`). It has the same rows on phones, in a panel from the bottom, with "+" always in sight there.
 - What a page asks the api for again and again goes through `useAsking` (`features/waiting`), which rests while the tab is
@@ -284,7 +287,8 @@ holds only what is easy to break without noticing; how a feature works is in the
 ## Editing on the page
 
 The mode "Page" of the profile editor (`features/page-editor`, `?view=page`), which a profile opens with. One that says no more
-than whose it is (`hasSubstance`) opens with the form, as a blank page has nothing to click, and so does an address with only a `section`.
+than whose it is (`hasSubstance`) opens with the guide, as a blank page has nothing to click, or with the form where there is no
+guide. An address with only a `section` opens the form too.
 
 - No typing into the page itself (`contenteditable`): much of what it shows is computed (dates, durations, a language
   with its level), and a paragraph may be split between two pages.

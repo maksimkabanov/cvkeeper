@@ -1,7 +1,7 @@
 import { routeOf } from "../error-reports/describe-error";
 
 /** The parts of an address that tell what the page shows; the others may hold what was typed. */
-const SHOWN = ["view", "section"];
+const SHOWN = ["guide", "view", "section"];
 
 /**
  * The page feedback is about, as the api takes it: ids are `:id`, and of the

@@ -213,6 +213,18 @@ const LISTS = [
   "references",
 ] as const satisfies readonly (keyof JsonResume)[];
 
+/**
+ * The document without the entries nobody filled in, or a template would show a heading with nothing below it.
+ * The same object when there are none.
+ */
+export function withoutBlankEntries(content: JsonResume, sections: readonly (keyof JsonResume)[] = LISTS): JsonResume {
+  return sections.reduce((kept, section) => {
+    const list: EntryList = { path: [section] };
+    const blank = indexesOf(kept, list).filter((index) => isBlankEntry(kept, list, index));
+    return blank.reduceRight((rest, index) => removeEntry(rest, list, index), kept);
+  }, content);
+}
+
 /** Whether a resume says more than whose it is: before that its page is blank, with nothing to click. */
 export const hasSubstance = (content: JsonResume): boolean =>
   Boolean(content.basics?.label?.trim() || content.basics?.summary?.trim()) ||

@@ -41,6 +41,12 @@ test("the workplace has no barriers and is used from the keyboard", async ({ pag
 
   await createProfile(page, "Analyst");
   await page.getByLabel("Full name").fill("Ada Lovelace");
+  expect.soft(await barriersOf(page), "the guide of a new profile").toEqual([]);
+  await page.getByRole("button", { name: "Ready" }).click();
+  await expect(page.getByRole("heading", { name: "Here is your resume" })).toBeVisible();
+  expect.soft(await barriersOf(page), "the end of the guide").toEqual([]);
+  await page.getByRole("button", { name: "Show all sections" }).click();
+  await expect(page.getByLabel("Full name")).toBeVisible();
   expect.soft(await barriersOf(page), "the profile editor").toEqual([]);
 
   // On the page itself: an entry is reached, changed and left without a mouse

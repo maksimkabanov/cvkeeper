@@ -72,12 +72,14 @@ import {
 } from "../features/profile-data/components/sections";
 import { SectionNav } from "../features/profile-data/components/section-nav";
 import { useProfileT } from "../features/profile-data/i18n";
+import { ProfileGuide } from "../features/profile-guide/components/profile-guide";
+import { isGuideSection, isGuideStep, type GuideStep } from "../features/profile-guide/model/steps";
 import { cleanResume, sameJson, setAt } from "../features/profile-data/model/document";
 import {
   linkProjects,
   sectionOfIssue,
 } from "../features/profile-data/model/employer-projects";
-import { hasSection, hasSubstance, openEntry } from "../features/profile-data/model/entries";
+import { hasSection, hasSubstance, openEntry, withoutBlankEntries } from "../features/profile-data/model/entries";
 import { keptDraft } from "../features/profile-data/model/draft";
 import { freeTitle } from "../features/profile-data/model/names";
 import { projectSchema, titleSchema } from "../features/profile-data/model/schema";
@@ -109,6 +111,9 @@ import { useUnsavedChanges } from "../features/unsaved/use-unsaved-changes";
 /** How soon an employee sees a review begin or end. */
 const REVIEW_POLL_MS = 20_000;
 
+/** The document as it is saved and printed. */
+const toStore = (content: JsonResume) => withoutBlankEntries(cleanResume(content));
+
 /** What would be saved: compared with the last save to tell unsaved changes. */
 const snapshot = (
   title: string,
@@ -121,7 +126,7 @@ const snapshot = (
     title: title.trim(),
     project: project.trim(),
     employeeId,
-    content: cleanResume(content),
+    content: toStore(content),
     look: lookKey(look),
   });
 
@@ -170,6 +175,15 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
   /** The page shows the resume itself in place of the form. An address that names only a section is one of the form. */
   const view = searchParams.get("view") ?? (searchParams.has("section") ? "form" : undefined);
   const onPage = view === undefined ? startsOnPage : view === "page";
+  const guideParam = searchParams.get("guide");
+  /** The step of the guide through a first profile: a blank one of the user's own opens with it. */
+  const guide: GuideStep | undefined = !owns
+    ? undefined
+    : isGuideStep(guideParam)
+      ? guideParam
+      : view === undefined && !startsOnPage
+        ? "basics"
+        : undefined;
   const pageEditor = useRef<PageEditorHandle>(null);
 
   const [profile, setProfile] = useState<ProfileData>();
@@ -307,7 +321,7 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
   };
   /** What is on the screen, saved or not. */
   const printSource = useMemo(
-    () => (printOpened ? { title: title.trim(), content: cleanResume(content) } : undefined),
+    () => (printOpened ? { title: title.trim(), content: toStore(content) } : undefined),
     [printOpened, title, content],
   );
   /** The PDF of what is on the screen, saved or not. */
@@ -321,7 +335,7 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
   useEffect(() => {
     if (!pdfWanted || !look.chosen) return;
     setPdfWanted(false);
-    const source = { title: title.trim(), content: cleanResume(content) };
+    const source = { title: title.trim(), content: toStore(content) };
     void download(profilePdfName(source), { ...look.chosen.request, data: source.content });
   }, [pdfWanted, look.chosen, title, content, download]);
 
@@ -353,12 +367,12 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
    * Saves the form over the version `updatedAt`; a newer stored one opens the conflict dialog. `closeLinks` deletes the
    * links in the same change, or readers would see it. Tells whether it is saved.
    */
-  const store = async (updatedAt: string, closeLinks = false): Promise<boolean> => {
+  const store = async (updatedAt: string, { closeLinks = false, quiet = false } = {}): Promise<boolean> => {
     if (!profile) return false;
     const sent = {
       title: title.trim(),
       project: project.trim(),
-      content: cleanResume(content),
+      content: toStore(content),
       ...(manages && { employeeId }),
     };
     const sentLook = lookToSave();
@@ -371,8 +385,12 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
       // What was typed while the request ran stays, as an unsaved change
       setTitle((current) => (current === title ? sent.title : current));
       setProject((current) => (current === project ? sent.project : current));
-      setContent((current) => (current === content ? sent.content : current));
-      notifications.show({ color: "green", message: tr(proposes ? "company.propose.sent" : "profileEditor.saved") });
+      // So does an entry just opened, which has nothing to save yet
+      const allSent = sameJson(sent.content, cleanResume(content));
+      setContent((current) => (current === content && allSent ? sent.content : current));
+      if (!quiet) {
+        notifications.show({ color: "green", message: tr(proposes ? "company.propose.sent" : "profileEditor.saved") });
+      }
       return true;
     };
     setSaving(true);
@@ -421,7 +439,7 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
         (!sentLook || lookKey(lookOfProfile(stored)) === lookKey(sentLook))
       ) {
         // Saved before, but its links may still be open
-        if (closeLinks) return await store(stored.updatedAt, true);
+        if (closeLinks) return await store(stored.updatedAt, { closeLinks });
         return done(stored);
       }
       if (stored) {
@@ -464,10 +482,10 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
   };
   useAsking((offers ? offered : revision)?.status === "PENDING" && !saving, checkReview, REVIEW_POLL_MS);
 
-  /** Saves the form over `base`, after asking when readers of the profile would see the change. */
-  const saveOver = async (base: ProfileData) => {
+  /** Saves the form over `base`, `quiet` when nobody pressed "Save", after asking when readers of the profile would see the change. */
+  const saveOver = async (base: ProfileData, quiet = false) => {
     // The title and the project are private notes, and whose resume it is stays in the company: readers do not see them
-    const changed = !sameJson(cleanResume(base.content as JsonResume), cleanResume(content));
+    const changed = !sameJson(toStore(base.content as JsonResume), toStore(content));
     const restyled = lookKey(lookOfProfile(base)) !== lookKey(lookToSave());
     if ((changed || restyled) && owns && preferenceOf("warnAboutReaders")) {
       setSaving(true);
@@ -476,7 +494,7 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
       // A link with a look of its own keeps it
       if (links.some(({ followsProfile }) => changed || followsProfile)) return setShared(base);
     }
-    await store(base.updatedAt);
+    await store(base.updatedAt, { quiet });
   };
 
   /** Says why the form cannot be saved, and leads to what is to be fixed. */
@@ -493,18 +511,19 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
         message: tr("profileEditor.fixIssues", { count: issues.length }),
       });
       const place = sectionOfIssue(content, issue.path);
-      show("form", isSection(place) ? place : "basics");
+      if (guide && isGuideSection(place)) showGuide(place);
+      else show("form", isSection(place) ? place : "basics");
       setTarget(parsePath(issue.path));
     }
   };
 
   const busy = saving || savingAsNew || underReview || conflict !== undefined;
-  const save = async () => {
+  const save = async (quiet = false) => {
     // Not under a window: its question would open behind the one with the links
     if (!profile || !version || !dirty || busy || shared || sharing) return;
     if (!canSave) return printOpened ? undefined : explainRefusal();
     notifications.hide(REFUSED_NOTICE);
-    await saveOver({ ...profile, updatedAt: version });
+    await saveOver({ ...profile, updatedAt: version }, quiet);
   };
 
   // The page of templates leads here with one: it is shown as any other choice, to be saved
@@ -541,7 +560,7 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
 
   /** Deletes the links with the save: both or neither, as deleted links never come back. */
   const stopSharingAndSave = async (updatedAt: string) => {
-    if (await store(updatedAt, true)) reloadLinks();
+    if (await store(updatedAt, { closeLinks: true })) reloadLinks();
   };
 
   /** Saves the form as another profile and opens it; the stored version of this one stays as it was. */
@@ -559,7 +578,7 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
         try {
           const created = await ProfileDataService.profileDataControllerCreate({
             ...names,
-            content: cleanResume(content),
+            content: toStore(content),
             look: lookToSave(),
           });
           createdId = created.id;
@@ -651,6 +670,11 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
     );
   };
 
+  const showGuide = (step: GuideStep) => {
+    setTarget(undefined);
+    setSearchParams({ guide: step }, { replace: true });
+  };
+
   /** Goes on with `open`, which drops the open JSON editors, after asking about their text. */
   const leaveJson = (open: () => void) => {
     if (!jsonDirty) return open();
@@ -693,6 +717,28 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
       if (next.index !== undefined) setTarget([id, next.index]);
     });
   };
+
+  /** Opens a step of the guide, ready to type into, and saves what the last one was given. */
+  const goInGuide = (step: GuideStep) => {
+    if (guide && guide !== "ready" && issues.some(({ path }) => sectionOfIssue(content, path) === guide)) {
+      return explainRefusal();
+    }
+    leaveJson(() => {
+      if (canSave && !busy && !shared && !sharing) void save(true);
+      showGuide(step);
+      window.scrollTo({ top: 0 });
+      // An entry opened by a step that was skipped goes with it
+      const left = withoutBlankEntries(content);
+      if (step === "basics" || step === "ready" || hasSection(left, step)) return setContent(left);
+      const opened = openEntry(left, { path: [step] });
+      setContent(opened.content);
+      if (opened.index !== undefined) setTarget([step, opened.index]);
+    });
+  };
+  const latestGo = useRef(goInGuide);
+  useLayoutEffect(() => {
+    latestGo.current = goInGuide;
+  });
 
   if (loadError) {
     return (
@@ -1010,67 +1056,87 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
         </Alert>
       )}
 
-      <Group justify="space-between" gap="xs">
-        <SegmentedControl
-          value={onPage ? "page" : "form"}
-          onChange={(view) => leaveJson(() => show(view === "page" ? "page" : "form", section))}
-          data={[
-            { value: "page", label: tr("profileEditor.view.page") },
-            { value: "form", label: tr("profileEditor.view.form") },
-          ]}
-          aria-label={tr("profileEditor.view.label")}
-        />
-        {owns && <PdfAllowance allowance={allowance} />}
-      </Group>
+      <ResumeFormProvider
+        content={content}
+        change={change}
+        update={update}
+        issues={issues}
+        trackJsonDraft={trackJsonDraft}
+        target={target}
+        onReached={reached}
+        replaced={formVersion}
+      >
+        {guide ? (
+          <ProfileGuide
+            step={guide}
+            look={look}
+            onGo={(step) => {
+              // A tag or a date being typed belongs to the step
+              finishTyping();
+              latestGo.current(step);
+            }}
+            onAddMore={addTo}
+            onEditPage={() => show("page", "basics")}
+            onClose={() => openForm(guide === "ready" ? "basics" : guide)}
+            onDownload={downloadPdf}
+            downloading={printing}
+            onShare={() => share({ profileId: profile.id, unsaved: dirty })}
+          />
+        ) : (
+          <>
+            <Group justify="space-between" gap="xs">
+              <SegmentedControl
+                value={onPage ? "page" : "form"}
+                onChange={(view) => leaveJson(() => show(view === "page" ? "page" : "form", section))}
+                data={[
+                  { value: "page", label: tr("profileEditor.view.page") },
+                  { value: "form", label: tr("profileEditor.view.form") },
+                ]}
+                aria-label={tr("profileEditor.view.label")}
+              />
+              {owns && <PdfAllowance allowance={allowance} />}
+            </Group>
 
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-start">
-        <SectionNav
-          content={content}
-          section={section}
-          hasIssues={sectionHasIssues}
-          onSelect={selectSection}
-          onAdd={addTo}
-          previous={previous}
-          next={next}
-        />
+            <div className="flex flex-col gap-4 lg:flex-row lg:items-start">
+              <SectionNav
+                content={content}
+                section={section}
+                hasIssues={sectionHasIssues}
+                onSelect={selectSection}
+                onAdd={addTo}
+                previous={previous}
+                next={next}
+              />
 
-        <ResumeFormProvider
-          content={content}
-          change={change}
-          update={update}
-          issues={issues}
-          trackJsonDraft={trackJsonDraft}
-          target={target}
-          onReached={reached}
-          replaced={formVersion}
-        >
-          {onPage ? (
-            <div className={`min-w-0 flex-1 ${underReview ? "opacity-60" : ""}`} inert={underReview}>
-              <SectionErrorBoundary>
-                <PageEditor key={formVersion} ref={pageEditor} look={look} fixedLook={proposes} startAt={section} onAddSection={addTo} />
-              </SectionErrorBoundary>
-            </div>
-          ) : (
-            /* The selected section */
-            <Paper withBorder radius="lg" p={{ base: "md", sm: "lg" }} className={`min-w-0 flex-1 ${underReview ? "opacity-60" : ""}`} inert={underReview}>
-              <SectionForm key={`${section}-${formVersion}`} id={section} />
-              {next && (
-                <Group justify="flex-end" mt="lg">
-                  <Button
-                    variant="light"
-                    rightSection={<ArrowRight size={16} />}
-                    onClick={() => selectSection(next)}
-                  >
-                    {tr("profileEditor.sectionNav.next", {
-                      section: tr(`profileEditor.sections.${next}.title`),
-                    })}
-                  </Button>
-                </Group>
+              {onPage ? (
+                <div className={`min-w-0 flex-1 ${underReview ? "opacity-60" : ""}`} inert={underReview}>
+                  <SectionErrorBoundary>
+                    <PageEditor key={formVersion} ref={pageEditor} look={look} fixedLook={proposes} startAt={section} onAddSection={addTo} />
+                  </SectionErrorBoundary>
+                </div>
+              ) : (
+                /* The selected section */
+                <Paper withBorder radius="lg" p={{ base: "md", sm: "lg" }} className={`min-w-0 flex-1 ${underReview ? "opacity-60" : ""}`} inert={underReview}>
+                  <SectionForm key={`${section}-${formVersion}`} id={section} />
+                  {next && (
+                    <Group justify="flex-end" mt="lg">
+                      <Button
+                        variant="light"
+                        rightSection={<ArrowRight size={16} />}
+                        onClick={() => selectSection(next)}
+                      >
+                        {tr("profileEditor.sectionNav.next", {
+                          section: tr(`profileEditor.sections.${next}.title`),
+                        })}
+                      </Button>
+                    </Group>
+                  )}
+                </Paper>
               )}
-            </Paper>
-          )}
-        </ResumeFormProvider>
-      </div>
+            </div>
+          </>
+        )}
+      </ResumeFormProvider>
     </Stack>
   );
 }
