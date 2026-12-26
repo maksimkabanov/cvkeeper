@@ -960,6 +960,46 @@
       "filter": "Profiles of the employee",
       "noProfiles": "{name} has no profiles yet. Start with one of these:"
     },
+    "import": {
+      "open": "Import from CSV",
+      "title": "Import employees from CSV",
+      "description": "Adds people from a table. You see everyone before anything is saved. Nobody is changed, deleted or invited.",
+      "choose": "Choose a file",
+      "another": "Choose another file",
+      "hint": "Or drop it here: a CSV file with names and, if you have them, work emails. Most HR services and Excel can save one. The file stays on your computer: only the people you add are sent.",
+      "workbook": "This is an Excel workbook. In Excel choose File, then Save As, and the CSV format.",
+      "empty": "The file is empty.",
+      "tooLong": "The file is too long: up to {max} rows can be read. Split it into parts.",
+      "unread": "The file could not be read. Try to save it as CSV again.",
+      "refused": "Some names or emails were not accepted. Nobody is added: check the ticked people.",
+      "failed": "Could not add the people. Look at the list again: it shows who is there already.",
+      "column": "column {number}",
+      "nameColumn": "Name",
+      "nameColumnHint": "Several columns are joined in the order you choose them",
+      "emailColumn": "Work email",
+      "emailColumnHint": "Optional",
+      "header": "The first row holds headings",
+      "found": "People in the file: {count}",
+      "room": "Places left in the plan: {count}",
+      "add": "Add: {count}",
+      "over": "Do not fit into the plan: {count}. Leave somebody out or take a larger plan.",
+      "plans": "See the plans",
+      "nobody": "No people were found. Choose the column with the name.",
+      "row": "Row {number}",
+      "state": {
+        "new": "New",
+        "known": "Already there",
+        "similar": "Check it",
+        "noName": "No name, or a too long one",
+        "wrongEmail": "Wrong email",
+        "over": "No place in the plan"
+      },
+      "like": {
+        "known": "The same email as of {name}",
+        "similar": "Looks like {name}. Tick it if this is another person."
+      },
+      "done": "Employees added: {count}"
+    },
     "offers": {
       "title": "Offers",
       "add": "New offer",
