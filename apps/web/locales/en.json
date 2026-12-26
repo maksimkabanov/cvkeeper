@@ -231,7 +231,7 @@
         },
         {
           "title": "Take it or delete it",
-          "text": "Download a PDF or a JSON Resume file, an open format for resumes. One button deletes the account with everything in it."
+          "text": "Download your resumes as PDF and all your data as one file. One button deletes the account with everything in it."
         },
         {
           "title": "Not for sale",
@@ -460,7 +460,7 @@
         "id": "your-data",
         "title": "Your data can leave with you",
         "paragraphs": [
-          "Profiles follow JSON Resume, an open standard for resumes. Any profile can be exported to a file and opened in another tool. We do not hold you by your own data.",
+          "All your profiles can be downloaded as one file on the Account page, in a format other programs can read. We do not hold you by your own data.",
           "The account is deleted with one button, together with all profiles and resumes."
         ]
       }
@@ -578,11 +578,11 @@
         },
         {
           "label": "Import",
-          "value": "PDF and JSON Resume"
+          "value": "PDF"
         },
         {
           "label": "Export",
-          "value": "PDF (A4) and JSON Resume"
+          "value": "PDF (A4); all your data as one file"
         },
         {
           "label": "Sharing",
@@ -632,7 +632,7 @@
       },
       {
         "question": "Can I import the resume I already have?",
-        "answer": "Yes. Import a PDF, and AI fills in a profile from it for you to check: three files in 30 days, each up to about 10 pages. A JSON Resume file can be imported at any time. Word files are not read: save them as a PDF first. No resume, but a LinkedIn profile? On a computer, open your profile, save it as a PDF from its menu and upload that file. LinkedIn puts only a few of your skills in it, so add the rest."
+        "answer": "Yes. Import a PDF, and AI fills in a profile from it for you to check: three files in 30 days, each up to about 10 pages. Word files are not read: save them as a PDF first. No resume, but a LinkedIn profile? On a computer, open your profile, save it as a PDF from its menu and upload that file. LinkedIn puts only a few of your skills in it, so add the rest."
       },
       {
         "question": "Can I edit the resume right on its page?",

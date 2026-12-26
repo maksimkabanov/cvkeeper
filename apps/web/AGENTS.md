@@ -25,8 +25,9 @@ This version has breaking changes — APIs, conventions, and file structure may 
   and what you do. Then come the versions, tailoring to a vacancy, the start from an old PDF, the look, and price with
   data. A feature gets a place there only as an answer to a situation of the reader ("the recruiter asks for a change");
   the rest goes to `/about` and `/faq`.
-- Plain words on the home page: "version", not "profile" (a note there says that the app calls it so), and no "JSON
-  Resume" or "ATS" without an explanation.
+- Plain words on the home page: "version", not "profile" (a note there says that the app calls it so), and no "ATS"
+  without an explanation. No promo page names JSON Resume: only an admin is offered it (`apps/workplace/AGENTS.md`), and
+  the others download their data as one file.
 - The home page shows a few templates as pictures, without switches: the product is about versions, not templates. All of
   them, and their colours, are on `/templates`.
 - One way in: "Sign in" and "Create a resume" in the header of every page, and one large "Create a resume" in the hero.
