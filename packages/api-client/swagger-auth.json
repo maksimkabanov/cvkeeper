@@ -1091,6 +1091,16 @@
           },
           "403": {
             "description": "The account is not an admin"
+          },
+          "409": {
+            "description": "A plan of a company while companies are off",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WrongPlanKindDto"
+                }
+              }
+            }
           }
         },
         "summary": "Make a link that gives a plan for a time",

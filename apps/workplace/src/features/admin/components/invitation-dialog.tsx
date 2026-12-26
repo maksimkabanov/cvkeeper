@@ -3,14 +3,16 @@ import { Alert, Button, Group, NativeSelect, NumberInput, Stack, Text } from "@m
 import { notifications } from "@mantine/notifications";
 import { AdminService } from "@repo/api-client";
 import { Modal } from "../../windows/windows";
-import { useCompany } from "../../company/use-company";
 import { COMPANY_PLAN_CODES, isCompanyPlan } from "../../plans/model/company-plans";
 import { PERSON_PLAN_CODES } from "../../plans/model/offer";
+import { statusOf } from "../../profile-data/api";
 import { useAdminT } from "../i18n";
 import { DurationField, type Duration } from "./duration-field";
 
 export type AdminInvitation = Awaited<ReturnType<typeof AdminService.adminControllerAddPlanInvitation>>;
 type PlanCode = AdminInvitation["plan"];
+
+const PLAN_CODES: readonly PlanCode[] = [...PERSON_PLAN_CODES, ...COMPANY_PLAN_CODES];
 
 /** `INVITATION_USES_MAX` of auth. */
 const USES_MAX = 10_000;
@@ -20,24 +22,21 @@ type Props = { onMade: (invitation: AdminInvitation) => void; onClose: () => voi
 /** Makes a link that gives a plan for a time. */
 export function InvitationDialog({ onMade, onClose }: Props) {
   const { tr } = useAdminT();
-  // Nobody could accept one for a company where companies are off
-  const companies = useCompany().status?.enabled;
-  const codes: readonly PlanCode[] = [...PERSON_PLAN_CODES, ...(companies ? COMPANY_PLAN_CODES : [])];
   const [plan, setPlan] = useState<PlanCode>("PLUS");
   const [duration, setDuration] = useState<Duration>({ count: 1, unit: "MONTH" });
   const [maxUses, setMaxUses] = useState(1);
   const [openFor, setOpenFor] = useState<Duration>({ count: 1, unit: "MONTH" });
   const [busy, setBusy] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<"makeFailed" | "companiesOff">();
 
   const make = async (event: FormEvent) => {
     event.preventDefault();
     setBusy(true);
-    setFailed(false);
+    setFailed(undefined);
     try {
       onMade(await AdminService.adminControllerAddPlanInvitation({ plan, duration, maxUses, openFor }));
-    } catch {
-      setFailed(true);
+    } catch (error) {
+      setFailed(statusOf(error) === 409 ? "companiesOff" : "makeFailed");
       setBusy(false);
       return;
     }
@@ -59,7 +58,7 @@ export function InvitationDialog({ onMade, onClose }: Props) {
             label={tr("admin.plans.plan")}
             data-autofocus
             value={plan}
-            data={codes.map((code) => ({ value: code, label: tr(`plans.${code}.name`) }))}
+            data={PLAN_CODES.map((code) => ({ value: code, label: tr(`plans.${code}.name`) }))}
             onChange={({ currentTarget }) => setPlan(currentTarget.value as PlanCode)}
           />
           {isCompanyPlan(plan) && <Text size="sm">{tr("admin.invitations.companyText")}</Text>}
@@ -74,7 +73,7 @@ export function InvitationDialog({ onMade, onClose }: Props) {
             onChange={(count) => setMaxUses(Number(count))}
           />
           <DurationField label={tr("admin.invitations.openFor")} value={openFor} onChange={setOpenFor} />
-          {failed && <Alert color="red">{tr("admin.invitations.makeFailed")}</Alert>}
+          {failed && <Alert color="red">{tr(`admin.invitations.${failed}`)}</Alert>}
           <Group justify="flex-end">
             <Button
               type="submit"

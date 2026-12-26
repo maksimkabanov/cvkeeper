@@ -15653,6 +15653,10 @@
                         }
                       ]
                     },
+                    "attempts": {
+                      "type": "number",
+                      "description": "Requests the company may still make today, failed ones included"
+                    },
                     "items": {
                       "description": "The last requests of the user, newest first; one for each profile",
                       "type": "array",
@@ -15697,6 +15701,10 @@
                               "project": {
                                 "type": "string"
                               },
+                              "name": {
+                                "type": "string",
+                                "description": "The name in the resume; may be empty"
+                              },
                               "employee": {
                                 "nullable": true,
                                 "type": "object",
@@ -15723,6 +15731,7 @@
                               "id",
                               "title",
                               "project",
+                              "name",
                               "employee"
                             ]
                           },
@@ -15748,6 +15757,7 @@
                     "limit",
                     "days",
                     "remaining",
+                    "attempts",
                     "items"
                   ]
                 }
@@ -15910,6 +15920,10 @@
                         }
                       ]
                     },
+                    "attempts": {
+                      "type": "number",
+                      "description": "Requests the company may still make today, failed ones included"
+                    },
                     "items": {
                       "description": "The last requests of the user, newest first; one for each profile",
                       "type": "array",
@@ -15954,6 +15968,10 @@
                               "project": {
                                 "type": "string"
                               },
+                              "name": {
+                                "type": "string",
+                                "description": "The name in the resume; may be empty"
+                              },
                               "employee": {
                                 "nullable": true,
                                 "type": "object",
@@ -15980,6 +15998,7 @@
                               "id",
                               "title",
                               "project",
+                              "name",
                               "employee"
                             ]
                           },
@@ -16005,6 +16024,7 @@
                     "limit",
                     "days",
                     "remaining",
+                    "attempts",
                     "items"
                   ]
                 }
@@ -19454,6 +19474,39 @@
           },
           "403": {
             "description": "The account is not an admin"
+          },
+          "409": {
+            "description": "A plan of a company while companies are off",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "number",
+                      "example": 409
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "COMPANIES_ONLY",
+                        "OWNER_ONLY",
+                        "INDIVIDUALS_ONLY"
+                      ],
+                      "description": "COMPANIES_ONLY: a plan of a company, and the account has none; OWNER_ONLY: only the owner of the company gets a plan for it; INDIVIDUALS_ONLY: a plan of a person, and the account belongs to a company"
+                    }
+                  },
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "code"
+                  ]
+                }
+              }
+            }
           }
         },
         "summary": "Make a link that gives a plan for a time",

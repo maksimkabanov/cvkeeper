@@ -35,10 +35,11 @@ describe("VacancyForm", () => {
   });
 
   it.each([
-    ["within the limit", 3, false],
-    ["more than the uses left", 4, true],
-    ["nobody", 0, true],
-  ])("for many resumes, with %s chosen", (_name, count, refused) => {
+    ["within the limit", 3, 5, undefined],
+    ["more than the uses left", 4, 5, "You have chosen 4, but the uses left are 3."],
+    ["more than may be read today", 3, 2, "You have chosen 3, but today only 2 more can be read."],
+    ["nobody", 0, 5, ""],
+  ])("for many resumes, with %s chosen", (_name, count, attempts, refusal) => {
     const html = render(
       <VacancyForm
         value={{ vacancy: "Go developer", wishes: "" }}
@@ -46,11 +47,12 @@ describe("VacancyForm", () => {
         status={{ enabled: true, limit: 5, days: 30, remaining: 3 }}
         sending={false}
         onSend={() => {}}
-        many={{ field: null, count }}
+        many={{ field: null, count, attempts }}
       />,
     );
-    expect(/<button[^>]*type="submit"[^>]*>/.exec(html)?.[0].includes('disabled=""')).toBe(refused);
-    expect(html.includes("You have chosen 4, but the uses left are 3.")).toBe(count === 4);
+    expect(/<button[^>]*type="submit"[^>]*>/.exec(html)?.[0].includes('disabled=""')).toBe(refusal !== undefined);
+    if (refusal) expect(html).toContain(refusal);
+    else expect(html).not.toContain("You have chosen");
   });
 });
 

@@ -61,11 +61,12 @@ export class TailoringService {
   /** What a manager of a company has asked for lately, for whatever profile. */
   async recent(account: Account): Promise<TailoringsDto> {
     await managedBy(this.prisma, account.userId);
-    const [allowance, items] = await Promise.all([
+    const [allowance, { remaining: attempts }, items] = await Promise.all([
       this.allowance(account),
+      this.entitlements.allowance(account, 'aiAttempts'),
       this.queue.recent(account.userId),
     ]);
-    return { ...allowance, items };
+    return { ...allowance, attempts, items };
   }
 
   async addMany(

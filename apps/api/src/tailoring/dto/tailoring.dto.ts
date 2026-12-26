@@ -190,6 +190,9 @@ export class TailoredProfileDto {
   @ApiProperty()
   project: string;
 
+  @ApiProperty({ description: 'The name in the resume; may be empty' })
+  name: string;
+
   @ApiProperty({ type: () => ProfileEmployeeDto, nullable: true })
   employee: ProfileEmployeeDto | null;
 }
@@ -208,6 +211,12 @@ export class ProfileTailoringDto extends TailoringJobDto {
 }
 
 export class TailoringsDto extends TailoringAllowanceDto {
+  @ApiProperty({
+    description:
+      'Requests the company may still make today, failed ones included',
+  })
+  attempts: number;
+
   @ApiProperty({
     type: () => [ProfileTailoringDto],
     description:

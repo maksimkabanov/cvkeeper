@@ -354,7 +354,10 @@ describe('the queue of vacancies (e2e)', () => {
       const manager = await newManager();
       const ids = await manager.addProfiles(3);
       const { body } = await manager.askMany(ids).expect(202);
-      expect(body).toMatchObject({ remaining: FREE.aiActions.limit - 3 });
+      expect(body).toMatchObject({
+        remaining: FREE.aiActions.limit - 3,
+        attempts: FREE.aiAttempts.limit - 3,
+      });
       await manager.askMany(ids.slice(0, 1)).expect(409);
       for (const id of ids) {
         expect((await manager.status(id)).job).toMatchObject({
@@ -367,6 +370,7 @@ describe('the queue of vacancies (e2e)', () => {
       const { items } = await manager.recent();
       expect(items.map(({ profile }) => profile.id).sort()).toEqual(ids.sort());
       for (const { id, ...item } of items) {
+        expect(item.profile.name).toBe('Jane Doe');
         expect(item).toMatchObject({
           status: 'DONE',
           vacancy: 'Engineer',

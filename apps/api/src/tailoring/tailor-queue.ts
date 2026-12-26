@@ -298,6 +298,14 @@ export class TailorQueue extends JobQueue {
         },
       },
     });
+    // In SQL, as the documents with their photos are large
+    const ids = jobs.flatMap(({ profile }) => profile?.id ?? []);
+    const rows = await this.prisma.$queryRaw<
+      { id: string; name: string | null }[]
+    >`
+      SELECT "id", "content" #>> '{basics,name}' AS "name"
+      FROM "ProfileData" WHERE "id" = ANY(${ids})`;
+    const names = new Map(rows.map(({ id, name }) => [id, name]));
     return Promise.all(
       jobs.flatMap(({ profile, result, ...job }) => {
         if (!profile) return [];
@@ -305,7 +313,7 @@ export class TailorQueue extends JobQueue {
         return [
           this.stateOf(userId, job).then((state) => ({
             ...state,
-            profile,
+            profile: { ...profile, name: names.get(profile.id) ?? '' },
             ...(edits && {
               vacancy: edits.vacancy.title,
               edits: edits.edits.length,

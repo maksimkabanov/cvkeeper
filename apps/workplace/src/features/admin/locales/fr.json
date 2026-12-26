@@ -109,7 +109,8 @@
       "stopFailed": "Impossible d’arrêter le lien. Réessayez.",
       "empty": "Aucun lien pour l’instant",
       "loadFailed": "Impossible de charger les liens",
-      "companyText": "Seul le propriétaire d’une entreprise peut l’accepter, pour toute l’entreprise."
+      "companyText": "Il est destiné à toute une entreprise : son propriétaire l’accepte, ou une personne sans entreprise, qui en crée une grâce à lui.",
+      "companiesOff": "Les entreprises sont désactivées : personne ne pourrait accepter ce lien."
     },
     "planRequests": {
       "title": "Demandes de formule",

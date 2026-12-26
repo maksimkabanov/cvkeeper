@@ -183,6 +183,7 @@ function AcceptInvitation() {
     if (!status?.company && plans.some(({ plan }) => isCompanyPlan(plan))) {
       // The plan is of no use before there is a company, and it lets the person make one
       reload();
+      notifications.show({ color: "green", message: tr("plans.invitation.accepted") });
       if (here.current) navigate("/account", { replace: true, state: CREATE_COMPANY });
       return;
     }

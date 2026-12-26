@@ -196,6 +196,22 @@ describe('/api/auth/admin/users/:id/plan', () => {
     expect(orders.at(-1)!.plans).toEqual([alone]);
   });
 
+  it('shows a plan that waits for a company, and takes only it away', async () => {
+    const { id } = await auth.addUser('waiting@example.com');
+    await give(id, { plan: 'AI' }).expect(200);
+    const waiting = { plan: 'COMPANY_25', endsAt: null };
+    await auth.fake.accountPlan.create({ data: { limitsId: id, ...waiting } });
+    const alone = { plan: 'AI', endsAt: null };
+    const plans = await listed('waiting@example.com');
+    expect(plans).toHaveLength(2);
+    expect(plans).toEqual(expect.arrayContaining([alone, waiting]));
+
+    await take(id, 'COMPANY_25').expect(204);
+
+    expect(await listed('waiting@example.com')).toEqual([alone]);
+    expect(orders.at(-1)!.plans).toEqual([alone]);
+  });
+
   it.each([
     [
       'a plan of a company to a person',

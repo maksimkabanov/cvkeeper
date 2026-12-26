@@ -109,7 +109,8 @@
       "stopFailed": "Não foi possível interromper o link. Tente novamente.",
       "empty": "Ainda não há links",
       "loadFailed": "Não foi possível carregar os links",
-      "companyText": "Só o proprietário de uma empresa pode aceitá-lo, para toda a empresa."
+      "companyText": "É para uma empresa inteira: quem aceita é o proprietário ou alguém que ainda não tem empresa e cria uma com ele.",
+      "companiesOff": "As empresas estão desativadas: ninguém poderia aceitar este link."
     },
     "planRequests": {
       "title": "Pedidos de plano",

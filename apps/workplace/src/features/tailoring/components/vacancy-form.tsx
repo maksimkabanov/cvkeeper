@@ -21,8 +21,11 @@ type Props = {
   onSend: () => void;
   /** Goes back to the edits that are there. */
   onCancel?: () => void;
-  /** Whose resumes the vacancy is for, when there are many: the field to choose them, and how many are chosen. */
-  many?: { field: ReactNode; count: number };
+  /**
+   * Whose resumes the vacancy is for, when there are many: the field to choose them, how many are
+   * chosen, and how many more may be read today.
+   */
+  many?: { field: ReactNode; count: number; attempts: number };
   /** What the new edits replace; without it, those of the one profile. */
   replaces?: string;
 };
@@ -32,7 +35,8 @@ export function VacancyForm(props: Props) {
   const { value, onChange, status, failure, problem, refusal, sending, onSend, onCancel, many } = props;
   const { tr, locale } = useProfileT();
   const uses = many?.count ?? 1;
-  const tooMany = many !== undefined && !refusal && uses > status.remaining;
+  const room = Math.min(status.remaining, many?.attempts ?? Infinity);
+  const tooMany = many !== undefined && !refusal && uses > room;
   const ready = value.vacancy.trim() !== "" && uses > 0 && !tooMany && !refusal && status.enabled;
   const replaces = props.replaces ?? (onCancel && !many ? tr("tailor.replaces") : undefined);
   const dateText = (date: string) =>
@@ -83,7 +87,10 @@ export function VacancyForm(props: Props) {
         {refusal && refusal !== problem && <Alert color="yellow">{refusal}</Alert>}
         {tooMany && (
           <Alert color="yellow" role="status">
-            {tr("company.tailoring.tooMany", { count: uses, remaining: status.remaining })}
+            {tr(room < status.remaining ? "company.tailoring.tooManyToday" : "company.tailoring.tooMany", {
+              count: uses,
+              remaining: room,
+            })}
           </Alert>
         )}
         {replaces && <Alert color="gray">{replaces}</Alert>}

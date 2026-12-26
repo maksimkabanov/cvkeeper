@@ -1177,7 +1177,9 @@
       "reading": "Reading the vacancy",
       "edits": "Edits: {count}",
       "open": "Open",
-      "openFor": "Open the edits: {name}"
+      "openFor": "Open the edits: {name}",
+      "tooManyToday": "You have chosen {count}, but today only {remaining} more can be read. Choose fewer.",
+      "gone": "One of the chosen profiles is no longer there. Choose them again: the vacancy is still here."
     }
   },
   "print": {

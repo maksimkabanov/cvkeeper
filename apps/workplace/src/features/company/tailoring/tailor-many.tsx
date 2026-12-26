@@ -5,14 +5,15 @@ import { Link, Navigate } from "react-router-dom";
 import { TailoringService } from "@repo/api-client";
 import { usePageTitle } from "../../page-title/use-page-title";
 import { useProfileT } from "../../profile-data/i18n";
+import { statusOf } from "../../profile-data/api";
 import { requestSchema } from "../../profile-data/model/schema";
 import { VacancyForm, type Asked } from "../../tailoring/components/vacancy-form";
-import { limitProblemOf, tailoringProblemOf, type TailoringProblem } from "../../tailoring/model/tailoring-problem";
+import { limitProblemOf, tailoringProblemOf } from "../../tailoring/model/tailoring-problem";
 import { useProblemText } from "../../tailoring/use-problem-text";
 import { useUnsavedChanges } from "../../unsaved/use-unsaved-changes";
 import { isActive, useWaitNotice } from "../../waiting/use-wait-notice";
 import { ProfileChooser } from "../profile-chooser";
-import { TailoringRow, type Tailorings } from "./tailoring-row";
+import { nameOf, TailoringRow, type Tailorings } from "./tailoring-row";
 
 const POLL_MS = 2_000;
 const PROFILES_MAX = requestSchema("CreateTailoringsDto").properties?.profileIds?.maxItems ?? 1;
@@ -29,19 +30,26 @@ export function TailorMany() {
   const [asked, setAsked] = useState(NOTHING_ASKED);
   /** The form is open over the edits that are there. */
   const [askingAgain, setAskingAgain] = useState(false);
-  const [problem, setProblem] = useState<TailoringProblem>();
+  const [problem, setProblem] = useState<string>();
   const [sending, setSending] = useState(false);
+  /** The texts and the choice stay until the edits are there, for another try with what failed. */
+  const [sent, setSent] = useState(false);
+  /** Grows when the chosen may be gone, so that they are loaded again. */
+  const [chooser, setChooser] = useState(0);
   const latest = useRef(0);
+  /** The newest request whose answer is shown: a slow one still counts, an older one after it does not. */
+  const shown = useRef(0);
 
   const load = useCallback(async () => {
     const request = ++latest.current;
     try {
       const loaded = await TailoringService.companyTailoringsControllerRecent();
-      if (request !== latest.current) return;
+      if (request < shown.current) return;
+      shown.current = request;
       setList(loaded);
       setFailed(false);
     } catch {
-      if (request === latest.current) setFailed(true);
+      if (request > shown.current) setFailed(true);
     }
   }, []);
   useEffect(() => void load(), [load]);
@@ -56,26 +64,41 @@ export function TailorMany() {
   // The newest is served last
   const notice = useWaitNotice(useMemo(() => list?.items.find(isActive), [list]));
 
-  useUnsavedChanges(!sending && (asked.vacancy.trim() !== "" || asked.wishes.trim() !== ""));
+  useEffect(() => {
+    if (!sent || waiting || !list) return;
+    const done = new Set(list.items.flatMap(({ status, profile }) => (status === "DONE" ? [profile.id] : [])));
+    const left = chosen.filter((id) => !done.has(id));
+    setSent(false);
+    setChosen(left);
+    if (left.length === 0) setAsked(NOTHING_ASKED);
+  }, [sent, waiting, list, chosen]);
+
+  const asking = items.length === 0 || askingAgain;
+  useUnsavedChanges(asking && !sending && (asked.vacancy.trim() !== "" || asked.wishes.trim() !== ""));
 
   const send = async () => {
     setSending(true);
     setProblem(undefined);
     try {
-      const sent = await TailoringService.companyTailoringsControllerAdd({
+      const answer = await TailoringService.companyTailoringsControllerAdd({
         profileIds: chosen,
         vacancy: asked.vacancy.trim(),
         wishes: asked.wishes.trim(),
         language: locale,
       });
       // An answer asked for before must not bring back the old list
-      latest.current++;
-      setList(sent);
-      setAsked(NOTHING_ASKED);
-      setChosen([]);
+      shown.current = ++latest.current;
+      setList(answer);
+      setSent(true);
       setAskingAgain(false);
     } catch (error) {
-      setProblem(tailoringProblemOf(error));
+      if (statusOf(error) === 404) {
+        setChosen([]);
+        setChooser((count) => count + 1);
+        setProblem(tr("company.tailoring.gone"));
+      } else {
+        setProblem(problemText(tailoringProblemOf(error)));
+      }
       await load();
     } finally {
       setSending(false);
@@ -84,7 +107,7 @@ export function TailorMany() {
 
   const replaced = items
     .filter(({ status, profile }) => status === "DONE" && chosen.includes(profile.id))
-    .map(({ profile }) => profile.employee?.fullName ?? profile.title);
+    .map(({ profile }) => nameOf(profile));
 
   if (list && !list.enabled && items.length === 0) return <Navigate to="/profiles" replace />;
 
@@ -102,13 +125,13 @@ export function TailorMany() {
         </Center>
       );
     }
-    if (items.length === 0 || askingAgain) {
+    if (asking) {
       return (
         <VacancyForm
           value={asked}
           onChange={setAsked}
           status={list}
-          problem={problem && problemText(problem)}
+          problem={problem}
           refusal={list.refusal && problemText(limitProblemOf(list.refusal))}
           sending={sending}
           onSend={() => void send()}
@@ -118,6 +141,7 @@ export function TailorMany() {
           }
           many={{
             count: chosen.length,
+            attempts: list.attempts,
             field: (
               <div role="group" aria-labelledby="tailor-many-profiles">
                 <Input.Label component="div" size="md" id="tailor-many-profiles">
@@ -126,7 +150,7 @@ export function TailorMany() {
                 <Input.Description size="md" mb="xs">
                   {tr("company.tailoring.profilesHint", { max: PROFILES_MAX })}
                 </Input.Description>
-                <ProfileChooser chosen={chosen} onChange={setChosen} max={PROFILES_MAX} disabled={sending} />
+                <ProfileChooser key={chooser} chosen={chosen} onChange={setChosen} max={PROFILES_MAX} disabled={sending} />
               </div>
             ),
           }}

@@ -386,6 +386,7 @@ export class AdminService {
             mediaType: 'application/json',
             errors: {
                 403: `The account is not an admin`,
+                409: `A plan of a company while companies are off`,
             },
         });
     }
