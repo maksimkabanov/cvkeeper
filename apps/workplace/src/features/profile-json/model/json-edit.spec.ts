@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { applyPartJson, partToJson } from "./json-edit";
-import { schemaAt } from "./schema";
-import type { JsonResume, Path } from "./types";
+import { schemaAt } from "../../profile-data/model/schema";
+import type { JsonResume, Path } from "../../profile-data/model/types";
 
 const PHOTO = "data:image/png;base64,iVBORw0KGgo=";
 

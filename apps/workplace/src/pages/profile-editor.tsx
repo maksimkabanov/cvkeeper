@@ -26,10 +26,8 @@ import {
   ArrowRight,
   ChevronDown,
   CopyPlus,
-  Download,
   EyeOff,
   FileDown,
-  FileUp,
   MoreHorizontal,
   RotateCcw,
   Save,
@@ -63,7 +61,7 @@ import { SaveConflictDialog } from "../features/profile-data/components/save-con
 import { useAuth } from "../components/auth-guard";
 import { useNameLimit } from "../features/name-limit/name-limit-context";
 import { usePlanOffer } from "../features/plans/offer-context";
-import { useResumeImport } from "../features/profile-data/components/resume-import";
+import { useImportReport } from "../features/profile-data/components/resume-import";
 import { ResumeFormProvider } from "../features/profile-data/components/resume-form";
 import {
   SECTION_IDS,
@@ -83,8 +81,7 @@ import { hasSection, hasSubstance, openEntry, withoutBlankEntries } from "../fea
 import { keptDraft } from "../features/profile-data/model/draft";
 import { freeTitle } from "../features/profile-data/model/names";
 import { projectSchema, titleSchema } from "../features/profile-data/model/schema";
-import { withCompactPhoto } from "../features/profile-data/model/image";
-import { resumeFile } from "../features/profile-data/model/transfer";
+import { useJsonTools } from "../features/profile-json/use-json-tools";
 import {
   parsePath,
   type JsonResume,
@@ -143,11 +140,13 @@ export function ProfileEditorPage({ offered = false }: { offered?: boolean }) {
 
 /** `offers`: it is a new profile the user offers their company, not one of the company. */
 function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
-  const { tr } = useProfileT();
-  const { accountId, isAdmin } = useAuth();
+  const { tr, locale } = useProfileT();
+  const { accountId } = useAuth();
   const { saveFile } = useSaveFile();
   const navigate = useNavigate();
-  const importResume = useResumeImport();
+  const jsonTools = useJsonTools();
+  const jsonText = jsonTools?.jsonTexts(locale);
+  const showReport = useImportReport();
   const { offerPlans } = usePlanOffer();
   const { tellNameLimit } = useNameLimit();
   const { share, sharing, latestLinks, reload: reloadLinks } = useResumeLinks();
@@ -501,7 +500,7 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
   const explainRefusal = () => {
     const [issue] = issues;
     if (jsonDirty) {
-      notifications.show({ id: REFUSED_NOTICE, color: "yellow", message: tr("profileEditor.json.finishFirst") });
+      notifications.show({ id: REFUSED_NOTICE, color: "yellow", message: jsonText?.("editor.finishFirst") });
     } else if (titleMissing || titleTooLong) {
       titleInput.current?.focus();
     } else if (issue) {
@@ -643,23 +642,22 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
     });
 
   const onImport = async (file: File) => {
-    const imported = await importResume(file);
-    if (!imported) return;
+    const imported = await jsonTools?.readJsonFile(file, locale);
+    if (!imported || !jsonText) return;
     modals.openConfirmModal({
-      title: tr("profileEditor.import.replaceTitle"),
-      children: <Text size="sm">{tr("profileEditor.import.replaceText")}</Text>,
-      labels: { confirm: tr("profileEditor.import.replace"), cancel: tr("profiles.cancel") },
+      title: jsonText("import.replaceTitle"),
+      children: <Text size="sm">{jsonText("import.replaceText")}</Text>,
+      labels: { confirm: jsonText("import.replace"), cancel: tr("profiles.cancel") },
       onConfirm: () => {
         setContent(imported.content);
         restartForm();
-        imported.showReport();
+        showReport(imported);
       },
     });
   };
 
   const onExport = async () => {
-    const { fileName, text } = resumeFile(title || profile?.title || "", await withCompactPhoto(content));
-    saveFile({ name: fileName, blob: new Blob([text], { type: "application/json" }) });
+    if (jsonTools) saveFile(await jsonTools.exportedFile(title || profile?.title || "", content));
   };
 
   const show = (view: "form" | "page", next: SectionId) => {
@@ -677,11 +675,11 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
 
   /** Goes on with `open`, which drops the open JSON editors, after asking about their text. */
   const leaveJson = (open: () => void) => {
-    if (!jsonDirty) return open();
+    if (!jsonDirty || !jsonText) return open();
     modals.openConfirmModal({
-      title: tr("profileEditor.json.leaveTitle"),
-      children: <Text size="sm">{tr("profileEditor.json.leaveText")}</Text>,
-      labels: { confirm: tr("profileEditor.json.leave"), cancel: tr("profileEditor.json.stay") },
+      title: jsonText("editor.leaveTitle"),
+      children: <Text size="sm">{jsonText("editor.leaveText")}</Text>,
+      labels: { confirm: jsonText("editor.leave"), cancel: jsonText("editor.stay") },
       confirmProps: { color: "red" },
       onConfirm: open,
     });
@@ -908,7 +906,7 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
               )
             )}
             {/* Around the menu: a closed menu takes its items away, and the file chosen after that would be lost */}
-            <PickFile onPick={onImport} accept="application/json,.json">
+            <PickFile onPick={onImport} accept={jsonTools?.JSON_FILES ?? ""}>
               {({ onClick: pickJson }) => (
                 <Menu position="bottom-end" shadow="md">
                   <Menu.Target>
@@ -930,14 +928,10 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
                         {tr("company.anonymous.open")}
                       </Menu.Item>
                     )}
-                    {isAdmin && (
+                    {jsonTools && (
                       <>
-                        <Menu.Item leftSection={<FileUp size={14} />} onClick={pickJson}>
-                          {tr("profiles.import")}
-                        </Menu.Item>
-                        <Menu.Item leftSection={<Download size={14} />} onClick={onExport}>
-                          {tr("profiles.export")}
-                        </Menu.Item>
+                        <jsonTools.ImportItem onClick={pickJson} />
+                        <jsonTools.ExportItem onClick={() => void onExport()} />
                       </>
                     )}
                     <Menu.Item leftSection={<RotateCcw size={14} />} onClick={discard} disabled={!dirty}>
@@ -948,7 +942,7 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
               )}
             </PickFile>
             {owns && (
-              <Tooltip label={tr("profileEditor.json.finishFirst")} disabled={!jsonDirty}>
+              <Tooltip label={jsonText?.("editor.finishFirst")} disabled={!jsonDirty}>
                 <Button
                   variant="default"
                   size="sm"
@@ -966,7 +960,7 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
               <Tooltip
                 label={
                   jsonDirty
-                    ? tr("profileEditor.json.finishFirst")
+                    ? jsonText?.("editor.finishFirst")
                     : issues.length > 0
                       ? tr("profileEditor.fixIssues", { count: issues.length })
                       : "⌘/Ctrl + S"

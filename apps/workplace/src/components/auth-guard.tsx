@@ -66,6 +66,8 @@ export type AuthContextValue = {
   person: { name: string; email: string };
   /** Shows the admin switch and pages; every admin route of the server checks the access itself. */
   isAdmin: boolean;
+  /** Rare tools an admin gave the account, as JSON of a profile. They decide only what is shown. */
+  features: NonNullable<Account["features"]>;
   /** A company made the account for its employee, and only it changes the email or deletes the account. */
   ofCompany: boolean;
   /** Plans given to the account that the person was not told about when the app opened. */
@@ -502,6 +504,7 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
         accountId: account.id,
         person: { name: account.name, email: account.email },
         isAdmin: account.admin === true,
+        features: account.features ?? [],
         ofCompany: account.ofCompany === true,
         newPlans: account.newPlans,
         logout,

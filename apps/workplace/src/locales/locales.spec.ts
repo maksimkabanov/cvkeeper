@@ -2,6 +2,9 @@ import { describe, expect, it } from "vitest";
 import adminEn from "../features/admin/locales/en.json";
 import adminEs from "../features/admin/locales/es.json";
 import adminRu from "../features/admin/locales/ru.json";
+import jsonEn from "../features/profile-json/locales/en.json";
+import jsonEs from "../features/profile-json/locales/es.json";
+import jsonRu from "../features/profile-json/locales/ru.json";
 import en from "./en.json";
 import es from "./es.json";
 import ru from "./ru.json";
@@ -29,6 +32,7 @@ const blanksOf = (value: unknown, path = ""): string[] =>
 const dictionaries = {
   app: { en, es, ru },
   admin: { en: adminEn, es: adminEs, ru: adminRu },
+  "JSON tools": { en: jsonEn, es: jsonEs, ru: jsonRu },
 };
 
 describe.each(Object.entries(dictionaries))("translations of the %s", (_name, languages) => {

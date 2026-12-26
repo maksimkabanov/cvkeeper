@@ -1,16 +1,16 @@
 import { parser } from "@lezer/json";
 import type { SyntaxNode } from "@lezer/common";
-import { cleanResume, getAt, setAt } from "./document";
+import { cleanResume, getAt, setAt } from "../../profile-data/model/document";
 import {
   ownProjects,
   replaceOwnProjects,
   replaceProject,
   replaceWork,
   replaceWorkEntry,
-} from "./employer-projects";
-import { resolveSchema, schemaAt, type SchemaObject } from "./schema";
-import { parsePath, type JsonResume, type Path } from "./types";
-import { validatePart, type ResumeIssue } from "./validate";
+} from "../../profile-data/model/employer-projects";
+import { resolveSchema, schemaAt, type SchemaObject } from "../../profile-data/model/schema";
+import { parsePath, type JsonResume, type Path } from "../../profile-data/model/types";
+import { validatePart, type ResumeIssue } from "../../profile-data/model/validate";
 
 /**
  * Editing a part of the resume as JSON: a section (`["skills"]`) or one item

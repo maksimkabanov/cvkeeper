@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { Stack } from "@mantine/core";
 import { focusField } from "../focus-field";
-import { JsonModeButton, useJsonMode } from "../json-mode";
+import { useJsonMode } from "../json-mode";
 import { useTarget } from "../resume-form";
 import { BasicsForm } from "./basics-section";
 import { LIST_SECTIONS, type SectionId } from "./definitions";
@@ -29,7 +29,7 @@ export function SectionForm({ id }: { id: SectionId }) {
   }, [target, onReached, json.busy]);
   return (
     <Stack ref={root} gap="md">
-      <SectionHeader id={id} action={<JsonModeButton mode={json} size="md" />} />
+      <SectionHeader id={id} action={json.tools && <json.tools.JsonModeButton mode={json} size="md" />} />
       {json.render(<Fields id={id} />)}
     </Stack>
   );
