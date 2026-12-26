@@ -121,6 +121,8 @@ holds only what is easy to break without noticing; how a feature works is in the
 - An invitation to a plan (`pages/invitation.tsx`) opens at its own address also for a visitor, before the forms, which lead
   back to it by `state.from`. It lists what the plan gives today (`invitationFeatures`), not what is promised for the day
   it is sold.
+- `NewPlanProvider` tells once about a plan given by an admin or by an invitation (`newPlans` of `/api/auth/me`), when the app
+  opens or right after accepting. It shows only a plan that already counts in the api (`newPlanToShow`).
 - What plans of companies allow, for who has none yet, is in `features/plans/model/company-plans.ts`: the numbers of
   `COMPANY_PLANS` of the api, changed together with them.
 - What is left of `prints` is shown only when it runs low (`allowanceLevel`), so it does not put people off trying; of

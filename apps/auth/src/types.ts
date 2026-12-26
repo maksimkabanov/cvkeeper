@@ -1,3 +1,4 @@
+import type { AccountPlanDto } from './plans/account-plans.dto';
 import type { ActiveUser } from './users';
 
 /** What a client may see of the account. */
@@ -8,9 +9,14 @@ export type SafeUser = Pick<
 
 /**
  * The account of the session; `admin` is only in the answer to an admin,
- * `ofCompany` only to an employee whose company made the account.
+ * `ofCompany` only to an employee whose company made the account, `newPlans` only
+ * to who was not told of a plan yet.
  */
-export type CurrentAccount = SafeUser & { admin?: true; ofCompany?: true };
+export type CurrentAccount = SafeUser & {
+  admin?: true;
+  ofCompany?: true;
+  newPlans?: AccountPlanDto[];
+};
 
 export type AuthTokens = {
   accessToken: string;

@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useState, type ReactNode } from "react";
-import { Link, useParams } from "react-router-dom";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import { notifications } from "@mantine/notifications";
 import { Alert, Button, Center, Group, List, Loader, Paper, Stack, Text, Title } from "@mantine/core";
 import { Check } from "lucide-react";
 import { AuthService } from "@repo/api-client";
@@ -16,10 +17,13 @@ import {
   type Invitation,
   type InvitationProblem,
 } from "../features/plans/model/invitation";
+import { within } from "../features/preferences/preferences";
+import { useNewPlan } from "../features/plans/new-plan-context";
 import { useProfileT } from "../features/profile-data/i18n";
 import { homeAddress } from "../language";
 
-type AcceptedPlans = Awaited<ReturnType<typeof AuthService.planInvitationsControllerAcceptPlanInvitation>>;
+/** The plan is given already: its window is not worth a longer wait. */
+const WINDOW_TIMEOUT_MS = 5_000;
 
 /** What an invitation offers, with `children` to accept it, or why it is of no use, with `wayOut`. */
 function InvitationCard({
@@ -110,28 +114,6 @@ function ProblemCard({ problem, children }: { problem: InvitationProblem; childr
   );
 }
 
-function AcceptedCard({ plans, children }: { plans: AcceptedPlans; children: ReactNode }) {
-  const { tr, locale } = useProfileT();
-  const title = tr("plans.invitation.accepted");
-  usePageTitle(title);
-  const date = new Intl.DateTimeFormat(locale, { dateStyle: "long" });
-  return (
-    <Paper withBorder radius="lg" p="lg" maw={560}>
-      <Stack gap="md" role="status">
-        <Title order={1} size="h2">{title}</Title>
-        {plans.map(({ plan, endsAt }) => (
-          <Text key={plan} fw={600}>
-            {endsAt
-              ? tr("plans.until", { plan: tr(`plans.${plan}.name`), date: date.format(new Date(endsAt)) })
-              : tr(`plans.${plan}.name`)}
-          </Text>
-        ))}
-        {children}
-      </Stack>
-    </Paper>
-  );
-}
-
 /** For a visitor who is not signed in: the forms lead back to the invitation. */
 export function InvitationWelcome({ code }: { code: string }) {
   const { tr, locale } = useProfileT();
@@ -173,20 +155,32 @@ function AcceptInvitation() {
   const { tr } = useProfileT();
   const { ofCompany } = useAuth();
   const { status } = useCompany();
+  const { showNewPlan } = useNewPlan();
+  const navigate = useNavigate();
+  /** Who left the page while the answer was on its way is not taken from where they are. */
+  const here = useRef(false);
+  useEffect(() => {
+    here.current = true;
+    return () => {
+      here.current = false;
+    };
+  }, []);
   const [busy, setBusy] = useState(false);
-  const [accepted, setAccepted] = useState<AcceptedPlans>();
   const [failure, setFailure] = useState<{ problem?: InvitationProblem }>();
 
   const accept = async () => {
     setBusy(true);
     setFailure(undefined);
     try {
-      setAccepted(await AuthService.planInvitationsControllerAcceptPlanInvitation(code));
+      await AuthService.planInvitationsControllerAcceptPlanInvitation(code);
     } catch (error) {
       setFailure({ problem: invitationProblemOf(error) });
-    } finally {
       setBusy(false);
+      return;
     }
+    // The window tells about the plan; when it cannot now, at least that the plan is there
+    if (!(await within(showNewPlan(), WINDOW_TIMEOUT_MS))) notifications.show({ color: "green", message: tr("plans.invitation.accepted") });
+    if (here.current) navigate("/profiles", { replace: true });
   };
 
   const goOn = (
@@ -196,8 +190,6 @@ function AcceptInvitation() {
       </Button>
     </Group>
   );
-
-  if (accepted) return <AcceptedCard plans={accepted}>{goOn}</AcceptedCard>;
 
   return (
     <Stack maw={560}>

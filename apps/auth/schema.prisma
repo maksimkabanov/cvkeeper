@@ -185,6 +185,9 @@ model AccountPlan {
   plan     PlanCode
   /// Empty: without an end. The row stays after it.
   endsAt   DateTime?
+  /// When the person closed the window that tells about the plan. Empty: not yet.
+  /// A plan given or extended anew is a new row, so it is told about again.
+  seenAt   DateTime?
 
   @@id([limitsId, plan])
 }

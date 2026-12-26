@@ -17,6 +17,7 @@ import {
 import { EMAIL_CODE_PATTERN } from '../email-codes/email-code.service';
 import { NormalizeEmail } from '../email';
 import { User } from '../generated/dto/user';
+import { AccountPlanDto } from '../plans/account-plans.dto';
 import type { SafeUser } from '../types';
 
 // ==========================================
@@ -249,6 +250,13 @@ export class CurrentAccountDto extends OmitType(AccountDto, [
       'Only for an account a company made for an employee: its email cannot be changed, and only the company deletes it.',
   })
   ofCompany?: true;
+
+  @ApiPropertyOptional({
+    type: () => [AccountPlanDto],
+    description:
+      'Only when there are any: plans given to the account that the person was not told about yet, the best first. The owner of a company may have one of a person among them, which does not count.',
+  })
+  newPlans?: AccountPlanDto[];
 }
 
 export class LoginResult {

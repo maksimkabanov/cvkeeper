@@ -27,6 +27,7 @@ import { Role } from '../generated/client';
 import { normalizeEmail } from '../email';
 import { CodeMailService } from '../mail/code-mail.service';
 import type { MailLanguage } from '../mail/mail-language';
+import { AccountPlansService } from '../plans/account-plans.service';
 import { PrismaService } from '../prisma.service';
 import { cleanUser, TokenService } from '../tokens/token.service';
 import { AuthSession, CurrentAccount } from '../types';
@@ -47,6 +48,7 @@ export class SignInService {
     private readonly tokens: TokenService,
     private readonly emailCodes: EmailCodeService,
     private readonly codeMail: CodeMailService,
+    private readonly plans: AccountPlansService,
   ) {}
 
   // ==========================================
@@ -203,12 +205,14 @@ export class SignInService {
     const user = await findActiveUser(this.prisma, userId);
     if (!user) throw new NotFoundException('User not found');
     assertNotDeactivated(user);
+    const newPlans = await this.plans.newPlansOf(limitsIdOf(user));
 
     return {
       ...cleanUser(user),
       // Nothing at all for the others, so their answer does not hint at it
       ...(user.role === Role.ADMIN && { admin: true as const }),
       ...(user.companyId && { ofCompany: true as const }),
+      ...(newPlans.length > 0 && { newPlans }),
     };
   }
 }

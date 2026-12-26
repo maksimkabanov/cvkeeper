@@ -122,6 +122,8 @@ A new such service needs all of this, and a line in "How the services talk" of `
 - An invitation (`PlanInvitationsService`) only adds: `extend` starts its time after this plan and every better one, and
   moves what was left of a lower one behind it, so nothing gets shorter or lower. The row of the invitation is written last,
   as everyone who accepts waits for it. A person is known by `limitsId`, so `PlanInvitationUse` outlives the account.
+- A plan given or extended is a new row of `AccountPlan` with an empty `seenAt`: `GET /api/auth/me` names it in `newPlans`
+  until the person closes the window about it (`seen-plan`). A change that must not be announced keeps the row.
 - Prices are in `src/plans/plans.ts` only; the workplace reads them from `GET /api/auth/plan-requests`. The site's FAQ
   repeats them with what the plans promise (`plans` of the workplace's texts): change all of them together, in every
   language.
