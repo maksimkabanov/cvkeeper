@@ -18,6 +18,7 @@ export const SITE_PAGES = [
   "",
   "/templates",
   "/tailoring",
+  "/business",
   "/about",
   "/faq",
   "/privacy",
@@ -159,7 +160,7 @@ export async function sharedOfferMetadata(
 export async function siteMetadata(
   params: LocaleParams,
   page: SitePage,
-  name: "home" | "templates" | "tailoring" | "about" | "faq",
+  name: "home" | "templates" | "tailoring" | "business" | "about" | "faq",
 ): Promise<Metadata> {
   const locale = await localeOf(params);
   const t = getTranslations({ locale, namespace: `meta.${name}` });

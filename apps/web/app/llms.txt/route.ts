@@ -7,7 +7,7 @@ export const dynamic = "force-static";
 
 /** The site as one Markdown text for AI assistants (https://llmstxt.org), from the texts of the pages. */
 export function GET() {
-  const { about, faq, templates, tailoring, nav, footer } =
+  const { about, faq, templates, tailoring, business, nav, footer } =
     resources[defaultLocale];
   const link = (page: string, title: string, note: string) =>
     `- [${title}](${SITE_URL}/${defaultLocale}${page}): ${note}`;
@@ -50,6 +50,15 @@ export function GET() {
     tailoring.steps.items
       .map(({ title, text }, index) => `${index + 1}. ${title}. ${text}`)
       .join("\n"),
+    `## ${meta.business.title}`,
+    business.intro,
+    business.flow.steps
+      .map(({ title, text }, index) => `${index + 1}. ${title}. ${text}`)
+      .join("\n"),
+    ...business.faq.items.flatMap(({ question, answer }) => [
+      `### ${question}`,
+      answer,
+    ]),
     `## ${faq.title}`,
     ...faq.items.flatMap(({ question, answer }) => [`### ${question}`, answer]),
     "## Pages",
@@ -58,6 +67,7 @@ export function GET() {
       link("/about", nav.about, meta.about.description),
       link("/templates", nav.templates, meta.templates.description),
       link("/tailoring", tailoring.title, meta.tailoring.description),
+      link("/business", nav.business, meta.business.description),
       link("/faq", nav.faq, meta.faq.description),
       `- [${footer.privacy}](${SITE_URL}/${defaultLocale}/privacy)`,
       `- [${footer.terms}](${SITE_URL}/${defaultLocale}/terms)`,
