@@ -1,0 +1,74 @@
+# cvkeeper for companies
+
+A company that offers its people to clients answers the same request again and again: who fits, are their resumes up to
+date, can they be sent without names. cvkeeper keeps the resumes of the whole team in one place and turns them into one link
+for the client.
+
+![The page for companies: the title and an example of the page a client opens](images/companies.jpg)
+
+Companies join by request: the [page for companies](https://cvkeeper.maxkab.com/business) has a form, and access is given by
+hand. An individual never needs any of this and sees nothing of it.
+
+## From a folder of PDFs to an answer to the client
+
+1. **Upload.** Many PDF and JSON Resume files at once. A Claude model reads each PDF into a draft, and a manager decides whose it is:
+   of an employee, of a new one, or of nobody. Nothing becomes a profile before that.
+2. **Search.** By technology with years of experience, by job title, language or any word.
+3. **Tailor.** One vacancy or request against up to 10 profiles at once. The model suggests edits with evidence from the
+   resume, and a manager accepts or rejects each.
+4. **Offer.** One link with the chosen people, when they are free and, if wanted, their rates. The client opens each resume or
+   downloads all of them in one file. The link closes on a date.
+
+## Resumes without names
+
+One switch leaves out the name, photo, contacts, links, publications and references. The company's logo and contacts and
+a code of the person stand there instead, and the names of clients become descriptions such as "a large retail bank". The profile itself
+does not change. Names inside free text are found only as they are spelled in their own fields, so a person looks through the
+pages before sending them.
+
+## Who does what
+
+| Who | May |
+| --- | --- |
+| Owner | Everything a manager may; invite people, stop or delete their accounts, choose the managers, set the look of the company |
+| Manager | See, change, print and share all profiles of the company; decide on what employees propose; make offers |
+| Employee | See the profiles shared with them; if allowed, propose changes, offer new profiles and tailor to a vacancy |
+
+- An account made by an invitation belongs to the company. A personal account is never linked to it.
+- Profiles belong to the company and stay when a person leaves.
+- The company decides how the resumes are used (it is their controller), and cvkeeper processes them on its behalf.
+
+## Plans
+
+Planned prices a month, without VAT. They are estimates and may change; nothing is sold yet.
+
+| | Up to 25 employees | Up to 100 | Up to 300 |
+| --- | --- | --- | --- |
+| Price | €29 | €89 | €219 |
+| Managers | 3 | 10 | 25 |
+| Profiles | 150 | 600 | 1,800 |
+| PDFs read in 30 days | 100 | 300 | 900 |
+| Tailored resumes in 30 days | 200 | 600 | 1,500 |
+
+A company without a plan has up to 5 employees and small limits. The source of these numbers is `COMPANY_PLANS` in
+[`api`](../apps/api/src/entitlements/plans.ts) (limits) and in [`auth`](../apps/auth/src/plans/plans.ts) (prices).
+
+## What is not there yet
+
+- the import of employees from a table or an HR system;
+- Word files, both ways;
+- templates of a company's own;
+- stages of hiring and notes on candidates.
+
+What comes next is in the [roadmap](roadmap/06-employees-and-company-accounts.md).
+
+## In the code
+
+| Part | Where |
+| --- | --- |
+| Companies, employees, offers, uploads, search | [`apps/api`](../apps/api/README.md), rules in [How api behaves](api.md) |
+| Accounts of a company, invitations, plans, requests | [`apps/auth`](../apps/auth/README.md), rules in [How auth behaves](auth.md) |
+| The workspace of a company | [`apps/workplace`](../apps/workplace/README.md), `src/features/company` |
+| The page for companies and the page of an offer | [`apps/web`](../apps/web/README.md), `/business` and `/o/<code>` |
+
+`COMPANIES_ENABLED` of `api` opens companies to nobody, to those with a plan for one (`invited`) or to everyone.

@@ -30,7 +30,7 @@ export function SuggestedEdit({
         {labels && <span className="sr-only">{labels.before}: </span>}
         {before}
       </p>
-      <p className="mt-2 rounded-lg bg-primary/10 px-3 py-2 leading-relaxed font-medium">
+      <p className="mt-2 rounded-lg bg-marker/60 px-3 py-2 leading-relaxed font-medium">
         {labels && <span className="sr-only">{labels.after}: </span>}
         {after}
       </p>

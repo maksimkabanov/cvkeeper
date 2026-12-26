@@ -27,6 +27,8 @@ sequenceDiagram
 - **Codes cannot be guessed.** Six digits, 15 minutes, 5 attempts, and a daily limit per account.
 - **Time tells nothing.** The answers to a sign-in or a password reset take the same time whether the account exists or not.
 - **Mail has a fallback.** Codes that Resend does not take go through our own mail server.
+- **Accounts of companies.** An invitation makes an account that belongs to the company; its owner can stop or delete it.
+- **Requests of companies.** The form of the site asks for a plan without an account ([cvkeeper for companies](../../docs/companies.md)).
 - **Deletion reaches every service.** The order for `api` is written in the same transaction and repeated until confirmed.
 
 Each rule in detail, with the known limits: [How auth behaves](../../docs/auth.md).

@@ -21,17 +21,24 @@ export function TemplateExamples({ locale }: { locale: Locale }) {
   const { home, templates } = resources[locale];
 
   return (
-    <section className="mx-auto max-w-6xl border-t border-border px-4 py-10 sm:px-6 sm:py-14">
-      <h2 className="text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">
-        {home.look.title}
-      </h2>
-      <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted-foreground">
-        {home.look.text}
-      </p>
-      <ul className="mt-8 grid grid-cols-2 gap-5 rounded-3xl bg-mist p-5 sm:grid-cols-3 sm:gap-8 sm:p-8">
+    <section className="mx-auto grid max-w-6xl items-center gap-8 border-t border-border px-4 py-10 sm:px-6 sm:py-14 lg:grid-cols-[1fr_1.4fr] lg:gap-16">
+      <div>
+        <h2 className="text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">
+          {home.look.title}
+        </h2>
+        <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted-foreground">
+          {home.look.text}
+        </p>
+        <Link
+          href={getLocalizedHref("templates", locale)}
+          className="mt-6 inline-block font-medium text-primary underline underline-offset-4"
+        >
+          {home.look.all}
+        </Link>
+      </div>
+      <ul className="grid grid-cols-3 gap-3 sm:gap-6">
         {EXAMPLES.map(({ template, color }) => (
-          // Two fit side by side on a phone
-          <li key={template} className="last:hidden sm:last:block">
+          <li key={template}>
             <ResumeSheet
               image={templateShot(locale, template, color)}
               alt={home.hero.imageAlt.replace(
@@ -46,12 +53,6 @@ export function TemplateExamples({ locale }: { locale: Locale }) {
           </li>
         ))}
       </ul>
-      <Link
-        href={getLocalizedHref("templates", locale)}
-        className="mt-6 inline-block font-medium text-primary underline underline-offset-4"
-      >
-        {home.look.all}
-      </Link>
     </section>
   );
 }

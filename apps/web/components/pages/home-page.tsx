@@ -5,6 +5,7 @@ import { resources } from "../../lib/i18n";
 import { productJsonLd } from "../../lib/structured-data";
 import { FaqList } from "../faq-list";
 import { JsonLd } from "../json-ld";
+import { Business } from "../home/business";
 import { Hero } from "../home/hero";
 import { PdfImport } from "../home/pdf-import";
 import { Tailoring } from "../home/tailoring";
@@ -25,6 +26,7 @@ export function HomePage({ locale }: { locale: Locale }) {
       <Tailoring locale={locale} />
       <PdfImport locale={locale} />
       <TemplateExamples locale={locale} />
+      <Business locale={locale} />
 
       <section className="bg-pine text-white">
         <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">

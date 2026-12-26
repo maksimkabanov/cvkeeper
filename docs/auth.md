@@ -47,7 +47,11 @@ The rules behind [`apps/auth`](../apps/auth/README.md), one by one.
 - **Requests for paid plans.** No plan is on sale yet; a user may ask for one, from the window that opens at a limit or from
   the account page. The request keeps the price that was shown and what led to it, so demand is known before payments are
   built. It lives here and not in `api`, because only `auth` knows whom to write to. It changes no limit.
-- **Captcha.** Sign-up is checked with Cloudflare Turnstile. If Cloudflare is down, sign-up still works; a refused token
+- **Requests of companies.** Making a company is not open to everybody, so the site has a form: who asks, the size of the team and
+  what it is for. It needs no account, and is guarded by the captcha, a limit by IP address and 100 requests a day for all. An
+  admin gets an email that names nobody, answers by hand and gives the plan by a link. Nothing is sent to the address in the
+  request, as nobody has proved it is theirs. A request is deleted after a year.
+- **Captcha.** Sign-up and the request of a company are checked with Cloudflare Turnstile. If Cloudflare is down, both still work; a refused token
   never passes.
 
 ## Known limits

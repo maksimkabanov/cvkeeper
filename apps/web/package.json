@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint . --max-warnings 0",
     "capture:templates": "node scripts/capture-templates.mjs",
+    "draw:social": "node scripts/draw-social.mjs",
     "draw:icons": "node scripts/draw-icons.mjs"
   },
   "dependencies": {
