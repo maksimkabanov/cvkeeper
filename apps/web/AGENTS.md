@@ -41,6 +41,12 @@ This version has breaking changes — APIs, conventions, and file structure may 
   slogans; the home page has the short version. Its sections have addresses (`/about#ats`): the ids are the same in every
   language and must not change, as others link to them. Name what is only planned as planned, and no numbers we lack.
   Its limits must match `apps/api/src/entitlements/plans.ts`.
+- `/business` is for a company that offers its people to clients. Companies join by request, so its one action is the form
+  (`components/business/request-form.tsx`, `POST /api/auth/business-requests`), and the page says what is missing too. Prices
+  and limits are in `lib/company-plans.ts` and, in words, in `faq` and `about`: they must match `apps/api/src/entitlements/plans.ts` and
+  `COMPANY_PLANS` of `auth`. When companies can sign up by themselves, all these texts change.
+- The yellow of the highlighter (`marker`) means one thing: this was changed for the reader. Use it for nothing else but the
+  accent of a dark first screen.
 - `/tailoring` shows an example of what tailoring suggests, then advice that works without the product. The example keeps the
   rules of `api`: an edit has evidence in the resume, and what the resume lacks is asked, never added.
 - `/llms.txt` and the JSON-LD (`lib/structured-data.ts`) are made from the same texts: write no facts in them by hand.
@@ -111,4 +117,4 @@ This version has breaking changes — APIs, conventions, and file structure may 
   together and set `LEGAL_UPDATED`.
 - The privacy policy must stay true: a change that stores new personal data, sets a cookie, sends data to another company
   or changes how long data or backups are kept (`deploy/docker-compose.yml`) updates it in the same PR.
-- Both pages, `/faq` and `/about`, which name the address too, are sent with `Cache-Control: no-transform` (`next.config.mjs`), or Cloudflare hides the contact address.
+- Both pages, `/faq`, `/about` and `/business`, which name the address too, are sent with `Cache-Control: no-transform` (`next.config.mjs`), or Cloudflare hides the contact address.

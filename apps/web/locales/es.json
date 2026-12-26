@@ -10,6 +10,10 @@
       "title": "Cómo adaptar el currículum a una oferta, con un ejemplo",
       "description": "Seis pasos para adaptar el currículum a una oferta a mano y un ejemplo de lo que propone la IA: los cambios, de dónde salen y qué no se inventa."
     },
+    "business": {
+      "title": "Los currículums de todo tu equipo, para empresas",
+      "description": "Guarda los currículums de tu equipo en un solo lugar, encuentra quién encaja en un proyecto, oculta los nombres y envía al cliente un enlace. Acceso por solicitud."
+    },
     "templates": {
       "title": "Plantillas de currículum",
       "description": "Cinco plantillas de currículum con texto legible en el PDF: Clásica, Destacada, Sencilla, Cronológica y Cabecera. Cambia el color, la foto y el idioma sin tocar el contenido."
@@ -93,6 +97,7 @@
   "nav": {
     "templates": "Plantillas",
     "tailoring": "Para una oferta",
+    "business": "Para empresas",
     "about": "Por qué cvkeeper",
     "faq": "Preguntas",
     "signIn": "Entrar",
@@ -334,6 +339,171 @@
     },
     "limit": "Adaptar el currículum a 3 ofertas cada 30 días es gratis. A mano puedes hacer tantas versiones como quepan en 5 perfiles."
   },
+  "business": {
+    "title": "Los currículums de tu equipo,",
+    "titleAccent": "listos para el próximo cliente.",
+    "intro": "Para empresas que ofrecen a sus profesionales a clientes. Todos los currículums en un solo lugar, búsqueda de quién encaja en el proyecto y un enlace en vez de diez archivos.",
+    "cta": "Solicitar un plan",
+    "status": "Por ahora damos acceso a las empresas por solicitud. Respondemos por correo.",
+    "offer": {
+      "label": "Lo que abre tu cliente",
+      "company": "Harbor Systems",
+      "title": "Equipo de backend para un servicio de pagos",
+      "people": [
+        {
+          "code": "DEV-14",
+          "role": "Desarrollo Go, liderazgo",
+          "fit": "6 años con Go, dos proyectos de pagos"
+        },
+        {
+          "code": "DEV-08",
+          "role": "Desarrollo backend",
+          "fit": "PostgreSQL con mucha carga, experiencia en guardias"
+        },
+        {
+          "code": "QA-03",
+          "role": "Automatización de pruebas",
+          "fit": "Creó las pruebas de API de un banco"
+        }
+      ],
+      "from": "Disponibles desde el 1 de febrero",
+      "download": "Descargar todo",
+      "until": "Válida hasta el 31 de enero"
+    },
+    "flow": {
+      "title": "De una carpeta de PDF a una respuesta para el cliente",
+      "text": "La petición ha llegado hoy y el cliente te compara con otros. Esto es lo que ya no haces a mano.",
+      "steps": [
+        {
+          "title": "Sube los currículums que tienes",
+          "text": "Muchos PDF a la vez. La IA los convierte en perfiles y tú confirmas de quién es cada uno."
+        },
+        {
+          "title": "Encuentra quién encaja",
+          "text": "Busca por tecnología y años de experiencia, por puesto, idioma o cualquier palabra."
+        },
+        {
+          "title": "Adáptalos a la petición",
+          "text": "La IA sugiere cambios para hasta 10 currículums a la vez. Solo lo que la persona ha hecho de verdad, y tú aceptas cada cambio."
+        },
+        {
+          "title": "Envía un solo enlace",
+          "text": "El cliente ve a las personas, cuándo están disponibles y, si quieres, las tarifas. Todos los currículums se descargan en un archivo."
+        }
+      ]
+    },
+    "names": {
+      "title": "El cliente ve las habilidades, no el nombre",
+      "text": "Un interruptor quita el nombre, la foto, los contactos, los enlaces y las referencias. En su lugar aparecen un código y tu logotipo.",
+      "points": [
+        "Los nombres de clientes anteriores se sustituyen por una descripción, como «un gran banco minorista»",
+        "El perfil original no cambia",
+        "Todos los currículums tienen el mismo aspecto, los escriba quien los escriba"
+      ],
+      "check": "Los nombres dentro de los textos solo se encuentran si están escritos igual que en sus campos: revisa las páginas antes de enviarlas.",
+      "inside": "En tu empresa",
+      "outside": "Para el cliente",
+      "person": "Alex Morgan",
+      "role": "Desarrollo Go sénior",
+      "client": "Harbor Bank",
+      "clientHidden": "Un gran banco minorista"
+    },
+    "team": {
+      "title": "Currículums al día sin perseguir a nadie por el chat",
+      "text": "Cada persona sabe mejor que nadie qué hizo el último trimestre. Deja que lo escriba y quédate con la última palabra.",
+      "roles": [
+        {
+          "title": "El empleado",
+          "text": "Ve los currículums que compartes con él y propone cambios."
+        },
+        {
+          "title": "El gestor",
+          "text": "Ve en la página qué ha cambiado y lo acepta o no. Trabaja con los currículums de toda la empresa."
+        },
+        {
+          "title": "El propietario",
+          "text": "Invita a las personas, elige a los gestores y cierra el acceso cuando alguien se va. Los currículums se quedan en la empresa."
+        }
+      ]
+    },
+    "notYet": {
+      "title": "Lo que todavía no hay",
+      "text": "Mejor saberlo antes de escribirnos:",
+      "items": [
+        "Importación de empleados desde una tabla o un sistema de RR. HH.: se añaden a mano o con su currículum",
+        "Archivos de Word: los currículums se leen de PDF y se descargan en PDF",
+        "Plantillas propias: hay cinco, con tu color y tu logotipo"
+      ]
+    },
+    "form": {
+      "title": "Solicitar un plan",
+      "text": "Cuéntanos cómo es tu equipo. Te escribiremos, abriremos el acceso y ayudaremos con los primeros currículums. La solicitud no es un pedido y no cuesta nada.",
+      "trial": "Las primeras empresas tienen un mes gratis.",
+      "size": "¿Cuántos empleados tenéis?",
+      "upTo": "Hasta {count}",
+      "over": "Más de 300",
+      "price": "{price} al mes",
+      "byAgreement": "Hablemos",
+      "priceNote": "Precios previstos, sin IVA. Pueden cambiar antes del lanzamiento.",
+      "includes": {
+        "managers": "Gestores: {count}",
+        "profiles": "Perfiles: {count}",
+        "parses": "PDF leídos al mes: {count}",
+        "aiActions": "Currículums adaptados al mes: {count}"
+      },
+      "tasksTitle": "¿Para qué lo necesitas?",
+      "tasks": {
+        "ONE_STYLE": "Todos los currículums con un mismo estilo",
+        "CLIENT_OFFERS": "Ofrecer personas a clientes",
+        "TAILORING": "Adaptar currículums a peticiones",
+        "RECRUITING": "Currículums de candidatos",
+        "OTHER": "Otra cosa"
+      },
+      "name": "Tu nombre",
+      "email": "Correo de trabajo",
+      "company": "Empresa",
+      "position": "Tu puesto",
+      "website": "Web de la empresa",
+      "optional": "opcional",
+      "comment": "Algo que debamos saber",
+      "commentHint": "Por ejemplo: dónde están ahora los currículums, cuántos envías al mes, cuándo quieres empezar.",
+      "submit": "Enviar la solicitud",
+      "sending": "Enviando…",
+      "privacy": "Usamos estos datos solo para responderte y los eliminamos al cabo de un año.",
+      "privacyLink": "Política de privacidad",
+      "done": "Hemos recibido la solicitud",
+      "doneText": "Te escribiremos a {email}. Si en unos días no llega nada, mira en la carpeta de spam o escribe a {contact}.",
+      "again": "Enviar otra",
+      "captcha": "No hemos podido comprobar que no eres un robot. Desactiva el bloqueador en esta página e inténtalo de nuevo.",
+      "tooMany": "Demasiadas solicitudes desde tu red. Inténtalo dentro de un minuto.",
+      "failed": "La solicitud no se ha enviado. Inténtalo de nuevo o escribe a {contact}."
+    },
+    "faq": {
+      "title": "Preguntas de empresas",
+      "items": [
+        {
+          "question": "¿Por qué no podemos registrarnos directamente?",
+          "answer": "Abrimos el acceso a las empresas una a una, para ayudar a cada una a empezar y saber qué falta. Para tu propio currículum puedes crear una cuenta cuando quieras."
+        },
+        {
+          "question": "¿De quién son los currículums?",
+          "answer": "De la empresa. Ella decide qué se hace con ellos y nosotros los tratamos por encargo suyo. Si se cierra el acceso de un empleado, los currículums se quedan en la empresa hasta que los elimine."
+        },
+        {
+          "question": "¿Pueden los empleados tener una cuenta personal?",
+          "answer": "Sí. La cuenta creada por invitación de la empresa es independiente. La empresa nunca ve la personal."
+        },
+        {
+          "question": "¿Qué ve la IA?",
+          "answer": "Solo lo que le envías: el PDF que subes, o los textos de un perfil y la petición cuando lo adaptas. Al adaptar no se envían los campos con el nombre, los contactos, la foto y los enlaces. El modelo es de Anthropic, que no lo entrena con estos datos."
+        },
+        {
+          "question": "Seleccionamos personal para otros. ¿Nos sirve?",
+          "answer": "Puedes guardar los currículums de candidatos en una cuenta de empresa, con la búsqueda y los enlaces para clientes. No hay fases de selección ni notas sobre candidatos."
+        }
+      ]
+    }
+  },
   "templates": {
     "title": "Cinco plantillas, los mismos datos",
     "intro": "Cámbiala cuando quieras: tu texto sigue en su sitio.",
@@ -457,6 +627,15 @@
         ]
       },
       {
+        "id": "companies",
+        "title": "cvkeeper para una empresa",
+        "paragraphs": [
+          "Una empresa que ofrece a sus profesionales a clientes tiene el mismo problema multiplicado: decenas de currículums con estilos distintos y una petición que necesita tres de ellos hoy. En una cuenta de empresa todos son perfiles en un solo lugar. Se pueden subir muchos PDF a la vez, buscar personas por tecnología y años de experiencia y comparar una petición con hasta 10 perfiles.",
+          "El cliente recibe un enlace con las personas elegidas, cuándo están disponibles y, si la empresa quiere, sus tarifas. Se pueden ocultar nombres, fotos y contactos, y sustituir a los clientes anteriores por descripciones. Los empleados ven los currículums que se comparten con ellos y proponen cambios; un gestor decide sobre cada uno.",
+          "Por ahora las empresas entran por solicitud, en la página «Para empresas». Sin plan, una empresa puede tener hasta 5 empleados. Hay planes previstos para hasta 25, 100 y 300 empleados, por 29, 89 y 219 € al mes sin IVA."
+        ]
+      },
+      {
         "id": "your-data",
         "title": "Puedes llevarte tus datos",
         "paragraphs": [
@@ -561,6 +740,10 @@
           "value": "5 perfiles, 5 enlaces a currículums; cada 30 días, 20 PDF, 3 importaciones de PDF y adaptación a 3 ofertas"
         },
         {
+          "label": "Para empresas",
+          "value": "Por solicitud: currículums de empleados, búsqueda por habilidades, currículums sin nombre, un enlace para el cliente"
+        },
+        {
           "label": "IA",
           "value": "Claude, de Anthropic: lee un PDF y propone cambios para una oferta"
         },
@@ -651,6 +834,10 @@
         "answer": "Puedes elegir una de cuatro fuentes: Arial, Times New Roman, Roboto o Inter. También puedes cambiar el color de acento, la foto, el estilo de las habilidades y el idioma. Crear tu propia plantilla todavía no es posible."
       },
       {
+        "question": "¿Sirve también para empresas?",
+        "answer": "Sí. Una empresa guarda juntos los currículums de su equipo, encuentra quién encaja en un proyecto, oculta los nombres y envía al cliente un enlace con varios currículums. Los empleados proponen cambios y los gestores los aceptan. Por ahora damos acceso por solicitud: elige «Para empresas» en la parte superior del sitio. Los precios previstos son 29 € al mes hasta 25 empleados, 89 € hasta 100 y 219 € hasta 300, sin IVA."
+      },
+      {
         "question": "¿Cómo borro mis datos?",
         "answer": "Abre Cuenta en la aplicación y elige borrar la cuenta. Se elimina con todos los perfiles y currículums y no se puede deshacer, así que exporta antes lo que quieras conservar. La política de privacidad indica cuánto se guardan las copias de seguridad."
       }
@@ -686,6 +873,7 @@
           "Perfiles y currículums: todo lo que introduces o importas, como contactos, foto, experiencia laboral y formación, los ajustes de tus currículums, y cómo ordenaste la lista de perfiles e imprimiste por última vez. Un PDF que importes se guarda solo hasta que se lee, y su nombre y el texto leído, hasta que los guardes como perfil o los elimines. Cuando pides adaptar un perfil a una vacante, el texto de la vacante, tus preferencias y una copia del perfil sin tu nombre, contactos, foto, enlaces ni referencias se guardan solo hasta que la IA responde; los cambios propuestos, lo que pide la vacante y las notas de la IA sobre las preferencias que no pudo seguir, hasta 7 días. Lo mismo vale para tus respuestas sobre requisitos que faltan en tu perfil, si pides a la IA que las redacte, y para los textos que ella propone. Cuando imprimes un currículum, se guarda una copia hasta que se imprime, y el PDF terminado, alrededor de una hora.",
           "Sesiones y códigos de un solo uso enviados por correo, en forma de hash y con sus fechas. Mientras cambias tu email, la nueva dirección se guarda junto a su código.",
           "Solicitudes de un plan de pago, si dejas alguna: el plan, el precio mostrado, la fecha y si llegaste por un límite o desde la página Cuenta, y cuándo respondimos con un plan.",
+          "Solicitudes de un plan para empresas, enviadas desde la página «Para empresas»: tu nombre, correo de trabajo, empresa y lo demás que rellenes (su web, tu puesto, el tamaño del equipo, para qué lo necesitas y tu comentario), el precio mostrado, el idioma de la página, la fecha y cuándo respondimos.",
           "Tu plan, si te dimos uno: cuál y hasta cuándo, y qué invitaciones a un plan aceptaste y cuándo, y cuándo cerraste el mensaje sobre tu plan.",
           "Mensajes que envías con el botón de comentarios: el texto, su tipo, la fecha, la página en la que estabas, la versión de la aplicación, el idioma, el tamaño de la ventana y el tipo de navegador.",
           "Registros técnicos: la hora, la dirección solicitada, el resultado y el tipo de navegador de las peticiones, y los errores. Las direcciones IP sirven para limitar los intentos de acceso, la frecuencia con la que se abren los currículums compartidos y cuántas visitas puede sumar una misma dirección IP a los recuentos de abajo; nuestros servicios las mantienen en memoria alrededor de un minuto.",
@@ -733,6 +921,7 @@
         "items": [
           "Para prestar el servicio en el que te has registrado: tu cuenta, guardar tus perfiles, generar vistas previas y PDF, leer el archivo de currículum que importes y proponer cambios para una vacante cuando los pides (ejecución de un contrato, artículo 6.1.b del RGPD).",
           "Para escribirte sobre un plan de pago que hayas solicitado y decidir qué planes ofrecer (medidas previas a un contrato a petición tuya, artículo 6.1.b del RGPD, y nuestro interés legítimo, artículo 6.1.f del RGPD).",
+          "Para responder a la solicitud de un plan de una empresa y acordarlo (medidas previas a un contrato a petición tuya, artículo 6.1.b del RGPD, y nuestro interés legítimo en responder a las empresas, artículo 6.1.f del RGPD).",
           "Para leer tus comentarios, corregir problemas y responderte (nuestro interés legítimo, artículo 6.1.f del RGPD).",
           "Para que el servicio funcione y sea seguro: registros, límites de intentos y de uso, comprobación contra bots al registrarse y copias de seguridad (nuestro interés legítimo, artículo 6.1.f del RGPD).",
           "Para ver cuántas personas encuentran el servicio y en qué paso se detienen, y así mejorarlo: los recuentos de visitas y los totales de las cuentas, por ejemplo cuántas confirmaron su correo o crearon un perfil (nuestro interés legítimo, artículo 6.1.f del RGPD)."
@@ -747,7 +936,7 @@
         "items": [
           "Contabo: gestiona ese servidor, así que todo lo que guardamos está en sus discos. Además guarda copias diarias del servidor completo durante 10 días para restaurarlo tras un fallo; hasta que caducan, contienen los datos que hayas eliminado, también un PDF importado o impreso.",
           "Cloudflare: todo el tráfico entre tu navegador y nuestro servidor pasa por su red, que además protege el sitio de ataques. También guarda nuestras copias de seguridad en la Unión Europea, cifradas de modo que no puede leerlas.",
-          "Cloudflare Turnstile: cuando abres el formulario de registro, comprueba que no eres un bot. Para ello Cloudflare recibe tu dirección IP y datos técnicos de tu navegador. Nosotros solo recibimos el resultado.",
+          "Cloudflare Turnstile: cuando abres el formulario de registro o empiezas a rellenar la solicitud de una empresa, comprueba que no eres un bot. Para ello Cloudflare recibe tu dirección IP y datos técnicos de tu navegador. Nosotros solo recibimos el resultado.",
           "Resend: entrega los códigos de registro, por lo que recibe tu dirección y el texto de ese mensaje. Los demás correos salen de nuestro propio servidor de correo directamente al tuyo.",
           "Sentry: recibe informes técnicos de los errores de nuestros servicios y de la aplicación en tu navegador, guardados en la Unión Europea: el tipo de error, el lugar en nuestro código, el tipo de petición o de página y la versión de la aplicación. No incluimos tu nombre, tu correo, tu dirección IP ni el contenido de tus currículums.",
           "Anthropic: su modelo de IA Claude trabaja para ti solo en dos casos y solo cuando lo pides. Cuando importas un PDF, lee el archivo y devuelve el texto para tu perfil; Anthropic recibe el archivo completo. Cuando adaptas un perfil a una vacante, propone cambios; Anthropic recibe el texto de la vacante, tus preferencias y el texto del perfil sin los campos de nombre, contactos, foto y enlaces y sin las referencias. Si después le pides que redacte lo que cuentas sobre requisitos que faltan en tu perfil, Anthropic recibe esos requisitos, tus respuestas y los textos de los trabajos y proyectos a los que se refieren. Lo que hayas escrito en otros textos del perfil, por ejemplo un nombre en la descripción de un empleo, se envía tal cual. En ninguno de los dos casos recibe Anthropic los datos de tu cuenta. No entrena sus modelos con estos datos y los elimina en un plazo de 30 días, o los conserva más tiempo si lo exige la ley o el cumplimiento de su política de uso."
@@ -775,6 +964,7 @@
         "title": "Cuánto tiempo los conservamos",
         "paragraphs": [
           "Conservamos tus datos hasta que los elimines o elimines tu cuenta. Puedes eliminarla en la página Cuenta del espacio de trabajo: la cuenta, los perfiles, los currículums, las solicitudes de planes de pago y los comentarios se borran al momento, o en unos minutos si una parte del servicio no está disponible. Para retirar solo la solicitud de un plan o un comentario, escribe a {email}. Las sesiones y los códigos de correo se eliminan en unos dos días desde que dejan de funcionar. Un PDF importado se elimina en cuanto se lee, normalmente en unos minutos y como máximo en un día aproximadamente; el texto leído, si no lo guardas, a los 7 días. Cuando los gestores de una empresa suben muchos archivos a la vez, lo leído de cada uno, también de los JSON, se guarda hasta que uno de ellos decide sobre él, como máximo 7 días. El texto de una vacante, tus preferencias y la copia del perfil enviada con ellos se eliminan en cuanto la IA responde, normalmente en un minuto y como máximo en un día aproximadamente; los cambios propuestos, con las notas sobre tus preferencias, a los 7 días, o antes si los guardas en el mismo perfil, pides otros para él o lo eliminas. Tus respuestas sobre requisitos que faltan en el perfil y los textos que la IA redacta con ellas se eliminan del mismo modo. La copia del currículum que imprimes se elimina en cuanto se imprime, y el PDF terminado, al cabo de una hora aproximadamente. El PDF creado para los lectores de tu enlace se guarda hasta 7 días para los siguientes lectores; se elimina junto con el enlace y pocos minutos después de que cambies el currículum. Nada de esto llega a nuestras copias de seguridad, solo a las copias del servidor que Contabo guarda durante 10 días. La cuenta que una empresa ha creado para ti la elimina la empresa.",
+          "La solicitud de un plan para empresas se elimina un año después de enviarla, o antes si escribes a {email}.",
           "Después queda:",
           "Si no confirmas tu correo después de registrarte, eliminamos la cuenta en un plazo aproximado de ocho días."
         ],

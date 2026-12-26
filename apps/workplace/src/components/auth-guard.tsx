@@ -22,11 +22,8 @@ import {
   type ResetPasswordData,
 } from "@repo/ui/components/auth-card";
 import { useTranslation, type Locale } from "@repo/i18n";
-import {
-  SignupCaptcha,
-  type SignupCaptchaHandle,
-} from "../features/captcha/signup-captcha";
-import { CaptchaError } from "../features/captcha/token-source";
+import { Captcha, type CaptchaHandle } from "@repo/ui/components/captcha";
+import { CaptchaError } from "@repo/ui/lib/captcha-token";
 import {
   availableAtText,
   limitRefusalOf,
@@ -97,6 +94,8 @@ type Session = "checking" | "signedOut" | "signedIn" | "lost";
 /** After a sign-in an outage is waited out only so long, or the form would hang without a word. */
 const ACCOUNT_TIMEOUT_MS = 10_000;
 
+const loadSiteKey = async () => (await AuthService.authControllerCaptchaConfig()).siteKey;
+
 /** HTTP status of a failed API call, if it has one. */
 function statusOf(err: unknown): number | undefined {
   const e = err as { status?: number; response?: { status?: number } } | null;
@@ -157,7 +156,7 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
   const [unreachable, setUnreachable] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
-  const captcha = useRef<SignupCaptchaHandle>(null);
+  const captcha = useRef<CaptchaHandle>(null);
   const { t, locale, setLocale } = useTranslation();
 
   /** Loads the preferences and goes on in the language of the account, if it has one; if not, it keeps `formLanguage`. */
@@ -484,7 +483,7 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
                 state: { from: destinationOf(location), resume: sharedResume },
               })
             }
-            captcha={<SignupCaptcha ref={captcha} />}
+            captcha={<Captcha ref={captcha} locale={locale} loadSiteKey={loadSiteKey} />}
           />
         </main>
       </div>

@@ -5,14 +5,12 @@ import {
   useState,
   type Ref,
 } from "react";
-import { AuthService } from "@repo/api-client";
-import { useTranslation } from "@repo/i18n";
-import { createTokenSource } from "./token-source";
-import { loadTurnstile } from "./turnstile-script";
+import { createTokenSource } from "../lib/captcha-token";
+import { loadTurnstile } from "../lib/turnstile-script";
 
-export type SignupCaptchaHandle = {
+export type CaptchaHandle = {
   /**
-   * The token to send with the registration, `undefined` when the captcha is
+   * The token to send with the form, `undefined` when the captcha is
    * off. Rejects with `CaptchaError`.
    */
   getToken: () => Promise<string | undefined>;
@@ -25,8 +23,17 @@ export type SignupCaptchaHandle = {
  * to visitors it doubts. Mount it only where it is needed: that is what loads
  * the script.
  */
-export function SignupCaptcha({ ref }: { ref: Ref<SignupCaptchaHandle> }) {
-  const { locale } = useTranslation();
+export function Captcha({
+  ref,
+  locale,
+  loadSiteKey,
+}: {
+  ref: Ref<CaptchaHandle>;
+  /** Of the page around it. */
+  locale: string;
+  /** `null` when the captcha is off. Keep the same function between renders: a new one starts the check over. */
+  loadSiteKey: () => Promise<string | null | undefined>;
+}) {
   const container = useRef<HTMLDivElement>(null);
   const resetWidget = useRef<(() => void) | null>(null);
   const [source] = useState(() => createTokenSource());
@@ -52,7 +59,7 @@ export function SignupCaptcha({ ref }: { ref: Ref<SignupCaptchaHandle> }) {
     let remove: (() => void) | undefined;
 
     const start = async () => {
-      const { siteKey } = await AuthService.authControllerCaptchaConfig();
+      const siteKey = await loadSiteKey();
       if (unmounted) return;
       if (!siteKey) return source.ready(undefined);
 
@@ -85,7 +92,7 @@ export function SignupCaptcha({ ref }: { ref: Ref<SignupCaptchaHandle> }) {
       remove?.();
       source.reset();
     };
-  }, [source, locale, attempt]);
+  }, [source, locale, attempt, loadSiteKey]);
 
   // While nothing is shown, take no space between the fields of the form
   return <div ref={container} className={visible ? undefined : "mb-0!"} />;
