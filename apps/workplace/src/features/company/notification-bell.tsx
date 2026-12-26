@@ -5,6 +5,7 @@ import { Bell } from "lucide-react";
 import { NotificationsService } from "@repo/api-client";
 import { cn } from "@repo/ui/lib/utils";
 import { useProfileT } from "../profile-data/i18n";
+import { offeredPath, offeredReviewPath } from "./offered-profiles";
 import { reviewPath } from "./revision-notice";
 import { useCompany } from "./use-company";
 
@@ -13,8 +14,12 @@ export type Told = Awaited<ReturnType<typeof NotificationsService.notificationsC
 const POLL_MS = 60_000;
 
 /** The page where one goes on with it. */
-export const targetOf = ({ type, profile }: Told) =>
-  type === "REVISION_PROPOSED" ? reviewPath(profile.id) : `/profiles/${encodeURIComponent(profile.id)}`;
+export const targetOf = ({ type, profile }: Told) => {
+  if (type === "REVISION_PROPOSED") return reviewPath(profile.id);
+  if (type === "DRAFT_SENT") return offeredReviewPath(profile.id);
+  if (type === "DRAFT_REJECTED") return offeredPath(profile.id);
+  return `/profiles/${encodeURIComponent(profile.id)}`;
+};
 
 /** What the user of a company was told: asked for now and then while the tab is in sight. */
 function useNotifications() {

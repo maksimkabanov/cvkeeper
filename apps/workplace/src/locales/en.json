@@ -1070,7 +1070,10 @@
         "REVISION_ACCEPTED": "The company accepted your changes",
         "REVISION_REJECTED": "The company kept its version of your profile",
         "PROFILE_SHARED": "The company shared a profile with you",
-        "PROFILE_CHANGED": "The company changed your profile"
+        "PROFILE_CHANGED": "The company changed your profile",
+        "DRAFT_SENT": "{name} offers a new profile",
+        "DRAFT_ACCEPTED": "The company accepted the profile you offered",
+        "DRAFT_REJECTED": "The company did not accept the profile you offered"
       }
     },
     "propose": {
@@ -1191,6 +1194,53 @@
       "openFor": "Open the edits: {name}",
       "tooManyToday": "You have chosen {count}, but today only {remaining} more can be read. Choose fewer.",
       "gone": "One of the chosen profiles is no longer there. Choose them again: the vacancy is still here."
+    },
+    "offered": {
+      "title": "Profiles you offer the company",
+      "titleForManager": "New profiles from employees",
+      "description": "Prepare a new profile and send it. Nobody sees it before that. If the company accepts it, it becomes one of its profiles, and you can propose changes to it. You can have up to {limit} at a time.",
+      "full": "You have {limit} of them, the most you can have at a time. Delete one or wait until the company accepts one.",
+      "start": "Offer a new profile",
+      "titleHint": "For example, the role or the kind of project it is for.",
+      "from": "Start from",
+      "blank": "An empty profile",
+      "tooMany": "You have as many of them as you can have at a time.",
+      "loadFailed": "Offered profiles could not be loaded",
+      "delete": "Delete “{title}”",
+      "deleteTitle": "Delete this profile?",
+      "deleteText": "“{title}” will be deleted. This cannot be undone.",
+      "states": {
+        "DRAFT": "Not sent",
+        "PENDING": "Waiting for the company",
+        "REJECTED": "Not accepted"
+      },
+      "texts": {
+        "DRAFT": "Nobody but you sees it. Send it when it is ready: the managers of the company will decide on it.",
+        "PENDING": "The managers see it with every change you save, and decide on it. You can take it back until then.",
+        "REJECTED": "Nobody but you sees it now. You can change it and send it again."
+      },
+      "comment": "The company writes: {comment}",
+      "send": "Send to the company",
+      "sent": "Sent. We will tell you what the company decides.",
+      "withdraw": "Take back",
+      "withdrawn": "Nobody but you sees it now.",
+      "saveFirst": "Save your changes first.",
+      "changed": "The company has decided on it, or it was changed in another tab.",
+      "gone": "The company has accepted this profile meanwhile, or it was deleted in another tab. Your latest changes are not in it.",
+      "review": {
+        "title": "New profile from an employee",
+        "description": "If you accept it, it becomes a profile of the company. The employee sees it and can propose changes to it.",
+        "accept": "Accept",
+        "refuse": "Refuse",
+        "refuseTitle": "Refuse this profile?",
+        "comment": "Comment for the employee",
+        "commentHint": "Optional. The employee can change the profile and send it again.",
+        "accepted": "It is a profile of the company now.",
+        "refused": "Refused. The employee will be told.",
+        "changed": "The employee has changed it, or another manager has decided. Please look again.",
+        "nothing": "It has been decided on already, or the employee has taken it back",
+        "empty": "This profile is empty."
+      }
     }
   },
   "print": {

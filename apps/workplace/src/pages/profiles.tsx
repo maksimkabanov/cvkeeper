@@ -58,6 +58,7 @@ import { ListMenu } from "../features/profile-data/components/list-menu";
 import { NewProfileMenu } from "../features/profile-data/components/new-profile-menu";
 import { useArrangedProfiles } from "../features/profile-data/components/use-arranged-profiles";
 import { useProfileT } from "../features/profile-data/i18n";
+import { OfferedSection } from "../features/company/offered-section";
 import { groupsOf } from "../features/profile-data/model/arrange";
 import { freeTitle, profileHeading } from "../features/profile-data/model/names";
 import { asksForPdfImport, withoutPdfImport } from "../features/profile-data/model/pdf-request";
@@ -603,6 +604,9 @@ export function ProfilesPage() {
         />
       )}
 
+      {/* What waits for a decision comes first; what an employee offers, after what they have */}
+      {!onlyReads && !filter.employeeId && <OfferedSection profiles={[]} />}
+
       {failed ? (
         <Alert color="red" title={tr("profiles.loadFailed")}>
           <Button size="xs" variant="light" color="red" onClick={list.reload}>
@@ -685,6 +689,7 @@ export function ProfilesPage() {
           onLoadMore={list.loadMore}
         />
       )}
+      {onlyReads && profiles && <OfferedSection profiles={profiles} />}
     </Stack>
   );
 }

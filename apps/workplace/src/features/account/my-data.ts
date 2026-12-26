@@ -1,4 +1,4 @@
-import { ProfileDataService } from "@repo/api-client";
+import { ProfileDataService, ProfileDraftsService } from "@repo/api-client";
 import { statusOf } from "../profile-data/api";
 import { cleanResume } from "../profile-data/model/document";
 
@@ -36,5 +36,25 @@ export async function collectMyData(account: { name: string; email: string }, no
       if (statusOf(error) !== 404) throw error;
     }
   }
-  return { account: { name: account.name, email: account.email }, exportedAt: now.toISOString(), profiles };
+
+  const offeredProfiles = [];
+  // A 404 is of who has no such thing: companies are off, or it was decided on since the list was read
+  const known = <T>(request: () => PromiseLike<T>) =>
+    paced(request).catch((error: unknown) => {
+      if (statusOf(error) !== 404) throw error;
+      return undefined;
+    });
+  const offered = await known(() => ProfileDraftsService.profileDraftsControllerList());
+  for (const { id } of offered?.items ?? []) {
+    const record = await known(() => ProfileDraftsService.profileDraftsControllerFind(id));
+    if (!record) continue;
+    const { title, project, comment, updatedAt, content } = record;
+    offeredProfiles.push({ title, project, comment, updatedAt, resume: cleanResume(content) });
+  }
+  return {
+    account: { name: account.name, email: account.email },
+    exportedAt: now.toISOString(),
+    profiles,
+    ...(offeredProfiles.length > 0 && { offeredProfiles }),
+  };
 }

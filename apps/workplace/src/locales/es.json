@@ -1070,7 +1070,10 @@
         "REVISION_ACCEPTED": "La empresa ha aceptado tus cambios",
         "REVISION_REJECTED": "La empresa ha conservado su versión de tu perfil",
         "PROFILE_SHARED": "La empresa ha compartido un perfil contigo",
-        "PROFILE_CHANGED": "La empresa ha cambiado tu perfil"
+        "PROFILE_CHANGED": "La empresa ha cambiado tu perfil",
+        "DRAFT_SENT": "{name} ofrece un perfil nuevo",
+        "DRAFT_ACCEPTED": "La empresa aceptó el perfil que ofreciste",
+        "DRAFT_REJECTED": "La empresa no aceptó el perfil que ofreciste"
       }
     },
     "propose": {
@@ -1191,6 +1194,53 @@
       "openFor": "Abrir los cambios: {name}",
       "tooManyToday": "Has elegido {count}, pero hoy solo se pueden leer {remaining} más. Elige menos.",
       "gone": "Uno de los perfiles elegidos ya no existe. Elígelos de nuevo: la vacante sigue aquí."
+    },
+    "offered": {
+      "title": "Perfiles que ofreces a la empresa",
+      "titleForManager": "Perfiles nuevos de empleados",
+      "description": "Prepara un perfil nuevo y envíalo. Antes de eso nadie lo ve. Si la empresa lo acepta, pasa a ser uno de sus perfiles y podrás proponer cambios. Puedes tener hasta {limit} a la vez.",
+      "full": "Tienes {limit}, el máximo a la vez. Elimina uno o espera a que la empresa acepte alguno.",
+      "start": "Ofrecer un perfil nuevo",
+      "titleHint": "Por ejemplo, el puesto o el tipo de proyecto para el que es.",
+      "from": "Empezar desde",
+      "blank": "Un perfil vacío",
+      "tooMany": "Ya tienes el máximo que puedes tener a la vez.",
+      "loadFailed": "No se pudieron cargar los perfiles ofrecidos",
+      "delete": "Eliminar «{title}»",
+      "deleteTitle": "¿Eliminar este perfil?",
+      "deleteText": "Se eliminará «{title}». Esta acción no se puede deshacer.",
+      "states": {
+        "DRAFT": "Sin enviar",
+        "PENDING": "A la espera de la empresa",
+        "REJECTED": "No aceptado"
+      },
+      "texts": {
+        "DRAFT": "Solo tú lo ves. Envíalo cuando esté listo: los gestores de la empresa decidirán.",
+        "PENDING": "Los gestores lo ven con cada cambio que guardas y deciden. Hasta entonces puedes retirarlo.",
+        "REJECTED": "Ahora solo tú lo ves. Puedes cambiarlo y enviarlo de nuevo."
+      },
+      "comment": "La empresa escribe: {comment}",
+      "send": "Enviar a la empresa",
+      "sent": "Enviado. Te avisaremos de lo que decida la empresa.",
+      "withdraw": "Retirar",
+      "withdrawn": "Ahora solo tú lo ves.",
+      "saveFirst": "Guarda antes los cambios.",
+      "changed": "La empresa ya ha decidido, o el perfil se cambió en otra pestaña.",
+      "gone": "Mientras tanto, la empresa ha aceptado este perfil o se eliminó en otra pestaña. Tus últimos cambios no están en él.",
+      "review": {
+        "title": "Perfil nuevo de un empleado",
+        "description": "Si lo aceptas, pasa a ser un perfil de la empresa. El empleado lo ve y puede proponer cambios.",
+        "accept": "Aceptar",
+        "refuse": "Rechazar",
+        "refuseTitle": "¿Rechazar este perfil?",
+        "comment": "Comentario para el empleado",
+        "commentHint": "Opcional. El empleado puede cambiar el perfil y enviarlo de nuevo.",
+        "accepted": "Ya es un perfil de la empresa.",
+        "refused": "Rechazado. Avisaremos al empleado.",
+        "changed": "El empleado lo ha cambiado u otro gestor ya ha decidido. Vuelve a mirarlo.",
+        "nothing": "Ya se ha decidido, o el empleado lo ha retirado",
+        "empty": "Este perfil está vacío."
+      }
     }
   },
   "print": {

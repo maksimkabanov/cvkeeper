@@ -21,6 +21,9 @@ const ProfileTailorPage = lazy(() =>
 const TailorManyPage = lazy(() =>
   loadPage(() => import("./pages/tailor-many").then((page) => ({ default: page.TailorManyPage }))),
 );
+const OfferedReviewPage = lazy(() =>
+  loadPage(() => import("./pages/offered-review").then((page) => ({ default: page.OfferedReviewPage }))),
+);
 const ProfileReviewPage = lazy(() =>
   loadPage(() => import("./pages/profile-review").then((page) => ({ default: page.ProfileReviewPage }))),
 );
@@ -77,7 +80,17 @@ export function WorkplaceRoutes({ isAdmin }: { isAdmin: boolean }) {
             </KnownRole>
           }
         />
+        {/* A new profile an employee offers the company */}
+        <Route
+          path="profiles/offered/:id"
+          element={
+            <KnownRole>
+              <ProfileEditorPage offered />
+            </KnownRole>
+          }
+        />
         <Route element={<EditorRoutes />}>
+          <Route path="profiles/offered/:id/review" element={<OfferedReviewPage />} />
           <Route path="profiles/replace" element={<ProfileReplacePage />} />
           <Route path="profiles/tailor" element={<TailorManyPage />} />
           <Route path="profiles/:id/tailor" element={<ProfileTailorPage />} />

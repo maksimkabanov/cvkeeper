@@ -34,7 +34,7 @@ import {
   Save,
   Sparkles,
 } from "lucide-react";
-import { ProfileDataService } from "@repo/api-client";
+import { ProfileDataService, ProfileDraftsService } from "@repo/api-client";
 import { PickFile } from "../components/pick-file";
 import { useSaveFile } from "../features/downloads/save-file-context";
 import { SectionErrorBoundary } from "../features/error-reports/section-error-boundary";
@@ -42,6 +42,8 @@ import { PageEditor, type PageEditorHandle } from "../features/page-editor/compo
 import { TOOLBAR_ID } from "../features/page-editor/toolbar-height";
 import { EmployeeSelect } from "../features/company/employee-select";
 import { RevisionNotice } from "../features/company/revision-notice";
+import { OfferedNotice } from "../features/company/offered-notice";
+import { type OfferedProfile, recordOf, saveOffered } from "../features/company/offered-profiles";
 import { OwnRevisionNotice } from "../features/company/own-revision-notice";
 import { loadWorkingCopy, propose, type OwnRevision } from "../features/company/working-copy";
 import { useCompany } from "../features/company/use-company";
@@ -105,12 +107,13 @@ const isSection = (value: string | null): value is SectionId =>
   value !== null && (SECTION_IDS as string[]).includes(value);
 
 /** Another profile is another page: nothing of the last one stays in the form. */
-export function ProfileEditorPage() {
+export function ProfileEditorPage({ offered = false }: { offered?: boolean }) {
   const { id = "" } = useParams();
-  return <ProfileEditor key={id} id={id} />;
+  return <ProfileEditor key={id} id={id} offers={offered} />;
 }
 
-function ProfileEditor({ id }: { id: string }) {
+/** `offers`: it is a new profile the user offers their company, not one of the company. */
+function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
   const { tr } = useProfileT();
   const { accountId, isAdmin } = useAuth();
   const { saveFile } = useSaveFile();
@@ -120,11 +123,18 @@ function ProfileEditor({ id }: { id: string }) {
   const { tellNameLimit } = useNameLimit();
   const { share, sharing, latestLinks, reload: reloadLinks } = useResumeLinks();
   const { ask: askNames, dialog: nameDialog } = useNameDialog();
-  const { manages, mayEdit, employees } = useCompany();
+  const company = useCompany();
+  const { mayEdit } = company;
+  // One who offers a profile decides on nothing of the company in it
+  const manages = company.manages && !offers;
+  const employees = offers ? undefined : company.employees;
   /** An employee edits a copy: what they save waits for the company, and the profile stays as it is. */
-  const proposes = !mayEdit;
+  const proposes = !mayEdit && !offers;
+  /** It is the user's own to print, share and copy. */
+  const owns = !proposes && !offers;
+  const [offered, setOffered] = useState<OfferedProfile>();
   const [revision, setRevision] = useState<OwnRevision | null>(null);
-  const tailoring = useTailoringEnabled(mayEdit ? id : undefined);
+  const tailoring = useTailoringEnabled(mayEdit && !offers ? id : undefined);
   const [searchParams, setSearchParams] = useSearchParams();
   const section: SectionId = isSection(searchParams.get("section"))
     ? (searchParams.get("section") as SectionId)
@@ -179,11 +189,16 @@ function ProfileEditor({ id }: { id: string }) {
 
   /** The record as this user goes on with it. */
   const loadRecord = useCallback(async () => {
+    if (offers) {
+      const found = await ProfileDraftsService.profileDraftsControllerFind(id);
+      setOffered(found);
+      return recordOf(found);
+    }
     if (!proposes) return ProfileDataService.profileDataControllerFindOne(id);
     const copy = await loadWorkingCopy(id);
     setRevision(copy.revision);
     return copy.record;
-  }, [id, proposes]);
+  }, [id, proposes, offers]);
 
   useEffect(() => {
     let cancelled = false;
@@ -299,6 +314,11 @@ function ProfileEditor({ id }: { id: string }) {
     setSaving(true);
     setServerErrors([]);
     try {
+      if (offers) {
+        const stored = await saveOffered(id, sent, updatedAt);
+        setOffered(stored);
+        return done(recordOf(stored));
+      }
       if (proposes) {
         const copy = await propose(profile, sent.content, updatedAt);
         setRevision(copy.revision);
@@ -337,6 +357,10 @@ function ProfileEditor({ id }: { id: string }) {
         setConflict(stored);
         return false;
       }
+      if (offers && statusOf(error) === 404) {
+        notifications.show({ color: "yellow", message: tr("company.offered.gone") });
+        return false;
+      }
       const names = nameLimitOf(error);
       if (names !== undefined) {
         tellNameLimit(names, "save");
@@ -357,7 +381,7 @@ function ProfileEditor({ id }: { id: string }) {
   const saveOver = async (base: ProfileData) => {
     // The title and the project are private notes, and whose resume it is stays in the company: readers do not see them
     const changed = !sameJson(cleanResume(base.content as JsonResume), cleanResume(content));
-    if (changed && !proposes && preferenceOf("warnAboutReaders")) {
+    if (changed && owns && preferenceOf("warnAboutReaders")) {
       setSaving(true);
       const links = await latestLinks();
       setSaving(false);
@@ -468,8 +492,8 @@ function ProfileEditor({ id }: { id: string }) {
     try {
       accept(await loadRecord());
       restartForm();
-    } catch {
-      setLoadError("failed");
+    } catch (error) {
+      setLoadError(statusOf(error) === 404 ? "notFound" : "failed");
     }
   };
 
@@ -692,8 +716,8 @@ function ProfileEditor({ id }: { id: string }) {
                 )}
               </div>
             </div>
-            {/* An employee prints the version of the company, from the list */}
-            {!proposes && (
+            {/* An employee prints and shares only what the company has accepted */}
+            {owns && (
               <>
                 <SharedMark profileId={profile.id} unsaved={dirty} />
                 <ActionIcon
@@ -757,7 +781,7 @@ function ProfileEditor({ id }: { id: string }) {
                 </Menu>
               )}
             </PickFile>
-            {!proposes && (
+            {owns && (
               <Tooltip label={tr("profileEditor.json.finishFirst")} disabled={!jsonDirty}>
                 <Button
                   variant="default"
@@ -788,12 +812,12 @@ function ProfileEditor({ id }: { id: string }) {
                   disabled={!dirty || busy}
                   loading={saving}
                   // No icon on phones: the row has to fit in the toolbar (Mantine's `sm` is Tailwind's `md`)
-                  className={`${proposes ? "" : "rounded-r-none"} max-md:[&_[data-position=left]]:hidden`}
+                  className={`${owns ? "rounded-r-none" : ""} max-md:[&_[data-position=left]]:hidden`}
                 >
                   {tr(proposes ? "company.propose.send" : "profiles.save")}
                 </Button>
               </Tooltip>
-              {!proposes && <Menu position="bottom-end" shadow="md">
+              {owns && <Menu position="bottom-end" shadow="md">
                 <Menu.Target>
                   <ActionIcon
                     variant="filled"
@@ -818,6 +842,18 @@ function ProfileEditor({ id }: { id: string }) {
         </Group>
       </Paper>
 
+      {offered && (
+        <OfferedNotice
+          offered={offered}
+          unsaved={dirty}
+          disabled={busy}
+          onChanged={(next) => {
+            setOffered(next);
+            setProfile(recordOf(next));
+          }}
+          onOutdated={() => void reloadCopy()}
+        />
+      )}
       {proposes && (
         <OwnRevisionNotice
           profileId={profile.id}

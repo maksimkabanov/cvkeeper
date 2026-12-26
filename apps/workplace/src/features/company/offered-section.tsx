@@ -1,0 +1,205 @@
+import { useCallback, useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { ActionIcon, Alert, Anchor, Badge, Button, Card, Group, Select, SimpleGrid, Stack, Text, TextInput, Title } from "@mantine/core";
+import { modals } from "@mantine/modals";
+import { notifications } from "@mantine/notifications";
+import { Plus, Trash2 } from "lucide-react";
+import { ProfileDataService, ProfileDraftsService } from "@repo/api-client";
+import { statusOf } from "../profile-data/api";
+import { useProfileT } from "../profile-data/i18n";
+import { titleSchema } from "../profile-data/model/schema";
+import type { JsonResume, ProfileDataSummary } from "../profile-data/model/types";
+import { Modal } from "../windows/windows";
+import { type OfferedList, offeredPath, pathOfOffered } from "./offered-profiles";
+import { useCompany } from "./use-company";
+
+const COLORS = { DRAFT: "gray", PENDING: "blue", REJECTED: "yellow" } as const;
+
+/** New profiles employees offer the company: for a manager those to decide on, for an employee their own. */
+export function OfferedSection({ profiles }: { profiles: ProfileDataSummary[] }) {
+  const { status } = useCompany();
+  return status?.enabled && status.company ? <Offered profiles={profiles} /> : null;
+}
+
+function Offered({ profiles }: { profiles: ProfileDataSummary[] }) {
+  const { tr } = useProfileT();
+  const { status, onlyReads } = useCompany();
+  const role = status?.company?.role;
+  const [list, setList] = useState<OfferedList>();
+  const [failed, setFailed] = useState(false);
+  const [starting, setStarting] = useState(false);
+
+  const load = useCallback(() => {
+    setFailed(false);
+    ProfileDraftsService.profileDraftsControllerList().then(setList, () => setFailed(true));
+  }, []);
+  useEffect(load, [load]);
+
+  const remove = (id: string, title: string) =>
+    modals.openConfirmModal({
+      title: tr("company.offered.deleteTitle"),
+      children: (
+        <Text size="sm" className="wrap-anywhere">
+          {tr("company.offered.deleteText", { title })}
+        </Text>
+      ),
+      labels: { confirm: tr("profiles.delete"), cancel: tr("company.cancel") },
+      confirmProps: { color: "red" },
+      onConfirm: () =>
+        void ProfileDraftsService.profileDraftsControllerRemove(id)
+          .catch((error: unknown) => {
+            // Decided on or deleted already: the list tells
+            if (statusOf(error) !== 404) notifications.show({ color: "red", message: tr("profiles.errorGeneric") });
+          })
+          .then(load),
+    });
+
+  if (failed) {
+    return (
+      <Alert color="red" title={tr("company.offered.loadFailed")}>
+        <Button size="xs" variant="light" color="red" onClick={load}>
+          {tr("profiles.retry")}
+        </Button>
+      </Alert>
+    );
+  }
+  // A manager hears of it only when there is something to decide
+  if (!list || (!onlyReads && list.items.length === 0)) return null;
+  const full = list.items.length >= list.limit;
+
+  return (
+    <section>
+      <Group justify="space-between" align="flex-end" gap="sm" mb="sm">
+        <div className="min-w-0 flex-[1_1_18rem]">
+          <Title order={2} size="h4">
+            {tr(`company.offered.${onlyReads ? "title" : "titleForManager"}`)}
+          </Title>
+          {onlyReads && (
+            <Text size="sm" c="dimmed">
+              {tr(full ? "company.offered.full" : "company.offered.description", { limit: list.limit })}
+            </Text>
+          )}
+        </div>
+        {onlyReads && !full && (
+          <Button variant="default" leftSection={<Plus size={16} />} onClick={() => setStarting(true)}>
+            {tr("company.offered.start")}
+          </Button>
+        )}
+      </Group>
+      <SimpleGrid cols={{ base: 1, md: 2 }} spacing="md">
+        {list.items.map((item) => (
+          <Card key={item.id} withBorder radius="lg" padding="md">
+            <Group justify="space-between" align="flex-start" wrap="nowrap" gap="sm">
+              <div className="min-w-0 wrap-anywhere">
+                <Anchor component={Link} to={pathOfOffered(item, role)} fw={600}>
+                  {onlyReads ? item.title : `${item.employee.fullName} · ${item.title}`}
+                </Anchor>
+                {item.project && (
+                  <Text size="sm" c="dimmed">
+                    {item.project}
+                  </Text>
+                )}
+              </div>
+              {(onlyReads || item.status !== "PENDING") && (
+                <ActionIcon
+                  variant="subtle"
+                  color="gray"
+                  onClick={() => remove(item.id, item.title)}
+                  aria-label={tr("company.offered.delete", { title: item.title })}
+                >
+                  <Trash2 size={16} />
+                </ActionIcon>
+              )}
+            </Group>
+            {/* That it waits is why a manager sees it */}
+            {(onlyReads || item.status !== "PENDING") && (
+              <Badge color={COLORS[item.status]} variant="light" tt="none" mt="xs">
+                {tr(`company.offered.states.${item.status}`)}
+              </Badge>
+            )}
+          </Card>
+        ))}
+      </SimpleGrid>
+      <Modal opened={starting} onClose={() => setStarting(false)} title={tr("company.offered.start")}>
+        <StartForm profiles={profiles} onCancel={() => setStarting(false)} onOutdated={load} />
+      </Modal>
+    </section>
+  );
+}
+
+/** Starts one from a profile the company shares with the employee, or from an empty one. */
+function StartForm({
+  profiles,
+  onCancel,
+  onOutdated,
+}: {
+  profiles: ProfileDataSummary[];
+  onCancel: () => void;
+  onOutdated: () => void;
+}) {
+  const { tr } = useProfileT();
+  const navigate = useNavigate();
+  const [title, setTitle] = useState("");
+  const [from, setFrom] = useState(profiles[0]?.id ?? "");
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState<string>();
+
+  const start = async () => {
+    setBusy(true);
+    setProblem(undefined);
+    try {
+      const content = from ? (await ProfileDataService.profileDataControllerFindOne(from)).content : {};
+      const { id } = await ProfileDraftsService.profileDraftsControllerCreate({
+        title: title.trim(),
+        content: content as JsonResume,
+      });
+      navigate(offeredPath(id));
+    } catch (error) {
+      const full = statusOf(error) === 409;
+      setProblem(tr(full ? "company.offered.tooMany" : "profiles.errorGeneric"));
+      if (full) onOutdated();
+      setBusy(false);
+    }
+  };
+
+  return (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (title.trim() && !busy) void start();
+      }}
+    >
+      <Stack gap="sm">
+        <TextInput
+          data-autofocus
+          label={tr("profiles.titleLabel")}
+          description={tr("company.offered.titleHint")}
+          value={title}
+          onChange={(event) => setTitle(event.currentTarget.value)}
+          maxLength={titleSchema.maxLength}
+        />
+        {profiles.length > 0 && (
+          <Select
+            label={tr("company.offered.from")}
+            data={[
+              ...profiles.map((profile) => ({ value: profile.id, label: profile.title })),
+              { value: "", label: tr("company.offered.blank") },
+            ]}
+            value={from}
+            onChange={(value) => setFrom(value ?? "")}
+            allowDeselect={false}
+          />
+        )}
+        {problem && <Alert color="yellow">{problem}</Alert>}
+      </Stack>
+      <Group justify="flex-end" mt="md" gap="xs">
+        <Button variant="default" onClick={onCancel} disabled={busy}>
+          {tr("profiles.cancel")}
+        </Button>
+        <Button type="submit" disabled={!title.trim()} loading={busy}>
+          {tr("profiles.create")}
+        </Button>
+      </Group>
+    </form>
+  );
+}
