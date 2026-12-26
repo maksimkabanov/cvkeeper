@@ -877,7 +877,7 @@ export class ProfileDataService {
         });
     }
     /**
-     * Find a text in all profile data of the user
+     * Find a text in the chosen profile data of the user, or in all
      * Shows what POST .../replace would change; stores nothing. Only text is searched, not links, emails, phones, dates or ids.
      * @param requestBody
      * @returns any The matches by record
@@ -901,6 +901,10 @@ export class ProfileDataService {
              * Skip matches inside a longer word
              */
             wholeWords?: boolean;
+            /**
+             * Look only in these records; without it, in all. Those the user may not change are left out
+             */
+            profileIds?: Array<string>;
         },
     ): CancelablePromise<{
         /**

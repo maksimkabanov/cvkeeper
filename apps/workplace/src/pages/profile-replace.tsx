@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { Link } from "react-router-dom";
+import { Link, Navigate, useLocation } from "react-router-dom";
 import {
   Alert,
   Anchor,
@@ -23,6 +23,8 @@ import { useNameLimit } from "../features/name-limit/name-limit-context";
 import { nameLimitOf, statusOf } from "../features/profile-data/api";
 import { SECTION_IDS } from "../features/profile-data/components/sections";
 import { useProfileT } from "../features/profile-data/i18n";
+import { keepChoice } from "../features/profile-data/components/use-profile-choice";
+import { choicePath, chosenOf } from "../features/profile-data/model/choice";
 import {
   bySection,
   changeKey,
@@ -131,8 +133,15 @@ function ProfileMatches({
   );
 }
 
-/** Finds a text in all profiles, shows every match and replaces the chosen ones. */
+/** The profiles are chosen in the list first: without them it leads there. */
 export function ProfileReplacePage() {
+  const profileIds = chosenOf(useLocation().state);
+  if (profileIds.length === 0) return <Navigate to={choicePath("replace")} replace />;
+  return <ReplaceIn profileIds={profileIds} />;
+}
+
+/** Finds a text in the given profiles, shows every match and replaces the chosen ones. */
+function ReplaceIn({ profileIds }: { profileIds: string[] }) {
   const { tr } = useProfileT();
   usePageTitle(tr("profileReplace.title"));
   const [query, setQuery] = useState<ReplaceQuery>({
@@ -162,7 +171,10 @@ export function ProfileReplacePage() {
   /** Shows the matches, or says why it cannot. */
   const load = async (askedQuery: ReplaceQuery) => {
     try {
-      const preview = await ProfileDataService.profileDataControllerPreviewReplace(askedQuery);
+      const preview = await ProfileDataService.profileDataControllerPreviewReplace({
+        ...askedQuery,
+        profileIds,
+      });
       setSkipped(new Set());
       setFound({ query: askedQuery, preview });
     } catch {
@@ -246,6 +258,19 @@ export function ProfileReplacePage() {
         </Title>
         <Text c="dimmed" mt={4}>
           {tr("profileReplace.description")}
+        </Text>
+        <Text size="sm" mt="xs">
+          {tr("profiles.choice.chosen", { count: profileIds.length })}
+          {" · "}
+          <Anchor
+            component={Link}
+            to={choicePath("replace")}
+            onClick={() => keepChoice("replace", profileIds)}
+            size="sm"
+            underline="always"
+          >
+            {tr("profiles.choice.change")}
+          </Anchor>
         </Text>
       </div>
 

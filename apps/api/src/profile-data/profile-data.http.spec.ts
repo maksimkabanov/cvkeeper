@@ -229,7 +229,8 @@ function createInMemoryPrisma() {
     /**
      * The names of a user, or the profile data summary query, read from its parameters in order:
      * createdById, then the text pattern for title and project (with ILIKE), then the cursor's
-     * updatedAt and id, then the row count.
+     * updatedAt and id, then the row count. The search of find and replace has the ids of the chosen
+     * records in place of the pattern, and gets the documents.
      */
     $queryRaw: (
       query: { sql: string; values: unknown[] } | TemplateStringsArray,
@@ -244,6 +245,7 @@ function createInMemoryPrisma() {
       const rest = [...query.values];
       const createdById = rest.shift() as string;
       const take = rest.pop() as number;
+      const chosen = sql.includes('ANY(') ? (rest.shift() as string[]) : null;
       const pattern = sql.includes('ILIKE')
         ? (rest.splice(0, 2)[0] as string)
         : '';
@@ -254,15 +256,17 @@ function createInMemoryPrisma() {
       const needle = pattern.slice(1, -1).replace(/\\(.)/g, '$1').toLowerCase();
       return Promise.resolve(
         pageOf(
-          profiles.filter((row) =>
-            [row.title, row.project].some((text) =>
-              text.toLowerCase().includes(needle),
-            ),
+          profiles.filter(
+            (row) =>
+              (chosen?.includes(row.id) ?? true) &&
+              [row.title, row.project].some((text) =>
+                text.toLowerCase().includes(needle),
+              ),
           ),
           createdById,
           after,
           take,
-        ).map(summaryOf),
+        ).map((row) => (sql.includes('#-') ? { ...row } : summaryOf(row))),
       );
     },
     profileData: {
@@ -1301,11 +1305,23 @@ describe('profile-data HTTP API', () => {
       expect(await contentOf('user-a', second)).toEqual(withSkill);
     });
 
-    it('refuses a choice of profiles to search instead of searching all', async () => {
-      const id = await addProfile('user-a', withSkill);
+    it('looks only in the chosen profiles, and never in those of others', async () => {
+      const mine = await addProfile('user-a', withSkill);
+      await addProfile('user-a', withSkill);
+      const theirs = await addProfile('user-b', withSkill);
+
+      const found = await preview('user-a', {
+        ...text,
+        profileIds: [mine, theirs],
+      });
+      expect(found.profiles.map(({ id }) => id)).toEqual([mine]);
+    });
+
+    it('refuses an empty choice instead of looking in all profiles', async () => {
+      await addProfile('user-a', withSkill);
       await post('user-a', 'replace/preview', {
         ...text,
-        profileIds: [id],
+        profileIds: [],
       }).expect(400);
     });
 

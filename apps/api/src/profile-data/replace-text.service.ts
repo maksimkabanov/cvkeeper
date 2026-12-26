@@ -9,25 +9,35 @@ import { reportError } from '@repo/error-reporting';
 import { plainToInstance } from 'class-transformer';
 import { validate, ValidationError } from 'class-validator';
 import { lockCompany, membershipOf } from '../access/membership';
-import { ProfileAccess } from '../access/profile-access';
+import { ProfileAccess, scopeSql } from '../access/profile-access';
 import { Entitlements } from '../entitlements/entitlements.service';
 import { Prisma } from '../generated/client';
-import { afterCursor, Cursor, LIST_ORDER } from '../pagination/pagination';
 import { tellEmployees } from '../notifications/notify';
 import { PrismaService } from '../prisma.service';
 import { UsersService } from '../users/users.service';
 import { JsonResumeDto } from './dto/json-resume.dto';
 import {
   REPLACE_LIMITS,
+  ReplacePreviewDto,
   ReplacePreviewResultDto,
   ReplaceQueryDto,
   ReplaceResultDto,
   ReplaceTextDto,
 } from './dto/replace-text.dto';
+import { afterSql, type Arrangement, orderSql } from './profile-order';
 import { ReplaceOptions, replaceText, TextChange } from './replace-text';
 
-/** Documents read at once: each may hold a photo of up to 300 KB. */
+/** Documents read at once. */
 const READ_BATCH = 20;
+
+const NEWEST_FIRST: Arrangement = { sort: 'updated_desc' };
+
+type SearchedRow = {
+  id: string;
+  title: string;
+  updatedAt: Date;
+  content: unknown;
+};
 
 const optionsOf = (dto: ReplaceQueryDto): ReplaceOptions => ({
   find: dto.find,
@@ -102,26 +112,29 @@ export class ReplaceTextService {
   ) {}
 
   /**
-   * Every match in the records of the user, up to the limits of one
+   * Every match in the records of the user, or in the chosen ones, up to the limits of one
    * replacement. Stores nothing.
    */
   async preview(
     userId: string,
-    dto: ReplaceQueryDto,
+    dto: ReplacePreviewDto,
   ): Promise<ReplacePreviewResultDto> {
     const options = optionsOf(dto);
-    const scope = await this.access.editable(userId);
+    const scope = scopeSql(await this.access.editable(userId));
     const profiles: ReplacePreviewResultDto['profiles'] = [];
     let room: number = REPLACE_LIMITS.changes;
-    let after: Cursor | undefined;
+    let after: SearchedRow | undefined;
 
     for (;;) {
-      const rows = await this.prisma.profileData.findMany({
-        where: { ...scope, ...afterCursor(after) },
-        orderBy: LIST_ORDER,
-        take: READ_BATCH,
-        select: { id: true, title: true, updatedAt: true, content: true },
-      });
+      // Without the photo of up to 300 KB, which is never searched
+      const rows = await this.prisma.$queryRaw<SearchedRow[]>(Prisma.sql`
+        SELECT id, title, "updatedAt", content #- '{basics,image}' AS content
+        FROM "ProfileData"
+        WHERE ${scope}
+          ${dto.profileIds ? Prisma.sql`AND id = ANY(${dto.profileIds})` : Prisma.empty}
+          ${after ? Prisma.sql`AND ${afterSql(NEWEST_FIRST, { sortKey: after.updatedAt, id: after.id })}` : Prisma.empty}
+        ORDER BY ${orderSql(NEWEST_FIRST)}
+        LIMIT ${READ_BATCH}`);
       for (const { content, ...row } of rows) {
         const result = replaceText(content, options);
         if (result.changes.length === 0) continue;

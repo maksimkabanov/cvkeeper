@@ -22,6 +22,9 @@ holds only what is easy to break without noticing; how a feature works is in the
   and `ListMenu` for what concerns the whole list. A new action goes into one of them. The only extra button is the
   reading of a PDF while it goes on or waits to be saved. A company also has a field below that shows the profiles of one
   employee.
+- What is done with several profiles never starts with all of them: the action opens the choice in the list itself
+  (`useProfileChoice`, `?choose=`), with a box for each profile, each group and all, and then its own page with their ids in
+  the state of the address. A new action goes into `CHOICE_PAGES`; its page opened without ids leads back to the choice.
 - A plain list section of the profile editor is an entry of `LIST_SECTIONS` (`sections/definitions.ts`), not a new file.
 - The menu of sections (`section-nav.tsx`) lists the sections the resume has, then those to add. Blank entries do not make
   a section (`hasSection`). It has the same rows on phones, in a panel from the bottom, with "+" always in sight there.

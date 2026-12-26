@@ -22,6 +22,8 @@ export const REPLACE_LIMITS = {
   changes: 500,
   /** Records one preview shows and one replacement changes. */
   profiles: 100,
+  /** Records one preview looks through: more than any plan allows to have. */
+  searched: 2000,
   id: 50,
   path: 100,
 } as const;
@@ -62,6 +64,23 @@ export class ReplaceQueryDto {
   @IsOptional()
   @IsBoolean()
   wholeWords?: boolean;
+}
+
+export class ReplacePreviewDto extends ReplaceQueryDto {
+  @ApiPropertyOptional({
+    type: String,
+    isArray: true,
+    maxItems: REPLACE_LIMITS.searched,
+    description:
+      'Look only in these records; without it, in all. Those the user may not change are left out',
+  })
+  @IsOptional()
+  @IsArray()
+  @ArrayMinSize(1)
+  @ArrayMaxSize(REPLACE_LIMITS.searched)
+  @IsString({ each: true })
+  @MaxLength(REPLACE_LIMITS.id, { each: true })
+  profileIds?: string[];
 }
 
 export class ReplaceProfileDto {
