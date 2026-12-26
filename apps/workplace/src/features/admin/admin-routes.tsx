@@ -1,30 +1,10 @@
-import { Link, Navigate, Outlet, Route, Routes } from "react-router-dom";
-import { Button, Stack } from "@mantine/core";
-import { ArrowLeft } from "lucide-react";
-import AdminPage from "../../pages/admin";
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { ADMIN_SECTIONS } from "./admin-sections";
-import { useAdminT } from "./i18n";
+import { AdminShell } from "./admin-shell";
 
-function SectionLayout() {
-  const { tr } = useAdminT();
-
-  return (
-    <Stack gap="sm">
-      <Button
-        component={Link}
-        to="/admin"
-        variant="subtle"
-        color="gray"
-        w="fit-content"
-        ml={-12}
-        px={12}
-        leftSection={<ArrowLeft size={18} />}
-      >
-        {tr("admin.menu")}
-      </Button>
-      <Outlet />
-    </Stack>
-  );
+/** Keeps the state of the address, by which the switch takes the focus back. */
+function FirstSection() {
+  return <Navigate to={`/admin/${ADMIN_SECTIONS[0].path}`} state={useLocation().state} replace />;
 }
 
 /**
@@ -35,12 +15,14 @@ export default function AdminRoutes() {
   return (
     <Routes>
       <Route path="admin">
-        <Route index element={<AdminPage />} />
-        <Route element={<SectionLayout />}>
+        <Route element={<AdminShell />}>
           {ADMIN_SECTIONS.map(({ path, Page }) => (
             <Route key={path} path={path} element={<Page />} />
           ))}
         </Route>
+        {/* Outside of the shell, or it would load its counts twice */}
+        <Route index element={<FirstSection />} />
+        <Route path="*" element={<Navigate to="/admin" replace />} />
       </Route>
       <Route path="*" element={<Navigate to="/profiles" replace />} />
     </Routes>

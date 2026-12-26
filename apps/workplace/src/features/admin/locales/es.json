@@ -1,6 +1,7 @@
 {
   "admin": {
     "menu": "Administración",
+    "waiting": "Esperan respuesta: {count}",
     "steps": {
       "title": "Pasos de los nuevos usuarios",
       "visitsNote": "Las visitas no son personas: quien entra dos veces cuenta dos veces. Los días van en UTC y «—» significa que no se contaba o que es pronto para saberlo.",

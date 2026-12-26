@@ -35,11 +35,14 @@ holds only what is easy to break without noticing; how a feature works is in the
   it is needed, and after a change update the shown items with `update` instead of loading the list again.
 
 - Ordinary users must not notice that admin pages exist, and nothing they download may name an address or a text of them.
-  All of it is in lazy chunks only an admin downloads (`useAuth().isAdmin`): the link in the shell
-  (`features/admin/admin-link.tsx`), the pages with their routes (`admin-routes.tsx`), the texts (`features/admin/locales`,
-  read with `useAdminT`) and `AdminService` of the API client. Import none of these from the rest of the app. For the
-  others `/admin/...` acts as any unknown address (`routes.spec.tsx`). The server decides who sees the data; a 403
-  sends to the profiles. A new page goes into `ADMIN_SECTIONS` (`admin-sections.ts`).
+  All of it is in lazy chunks only an admin downloads (`useAuth().isAdmin`): the switch in the shell
+  (`features/admin/admin-switch.tsx`), the routes with a menu of their own in place of the user's (`admin-routes.tsx`,
+  `admin-shell.tsx`), each page, the texts (`features/admin/locales`, read with `useAdminT`) and `AdminService` of the API
+  client. Import none of these from the rest of the app. For the others `/admin/...` acts as any unknown address
+  (`routes.spec.tsx`). The server decides who sees the data; a 403 sends to the profiles. A new page goes into
+  `ADMIN_SECTIONS` (`admin-sections.ts`); one where something waits for an answer also into `waiting.ts`.
+- What both menus share is in `components/shell-frame.tsx`. What must outlive a change between them, such as a PDF being
+  made, belongs in `App.tsx`, not in `WorkplaceShell`.
 - JSON of a profile (import, export, the editor behind `</>`, files of a company) is offered only to an admin
   (`useAuth().isAdmin`): most people do not know the format. Do not name it in what others see. Everybody has "Download my data" on
   the account page (`features/account/my-data.ts`), which the privacy policy and the terms promise.

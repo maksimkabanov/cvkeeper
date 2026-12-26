@@ -6,6 +6,7 @@ import { useInfiniteList, type FetchPage } from "../features/lists/infinite-list
 import { LoadMore } from "../features/lists/load-more";
 import { PlanDialog } from "../features/admin/components/plan-dialog";
 import { useAdminT } from "../features/admin/i18n";
+import { totalOf, useTellWaiting } from "../features/admin/waiting";
 import { usePageTitle } from "../features/page-title/use-page-title";
 import { isCompanyPlan } from "../features/plans/model/company-plans";
 import { priceText } from "../features/plans/model/offer";
@@ -19,6 +20,7 @@ export default function AdminPlanRequestsPage() {
   const { tr, locale } = useAdminT();
   usePageTitle(tr("admin.planRequests.title"));
   const [totals, setTotals] = useState<RequestsPage["totals"]>();
+  useTellWaiting("plan-requests", totals && totalOf(totals));
   const [forbidden, setForbidden] = useState(false);
   /** The request being answered with a plan. */
   const [giving, setGiving] = useState<PlanRequest>();
