@@ -901,6 +901,47 @@
         ]
       }
     },
+    "/api/auth/admin/users/{id}/features": {
+      "put": {
+        "description": "In place of those it had. An empty list takes all away.",
+        "operationId": "AdminController_setFeatures",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetFeaturesDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Set"
+          },
+          "403": {
+            "description": "The account is not an admin"
+          },
+          "404": {
+            "description": "No such account"
+          }
+        },
+        "summary": "Set which rare tools an account has",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
     "/api/auth/admin/users/{id}/plan": {
       "put": {
         "description": "In place of any plan it had. Nothing is charged at its end. The owner of a company gets a plan for the company.",
@@ -2185,6 +2226,13 @@
           "password"
         ]
       },
+      "Feature": {
+        "type": "string",
+        "enum": [
+          "PROFILE_JSON"
+        ],
+        "description": "Only when there are any: rare tools the interface offers to this account."
+      },
       "PlanCode": {
         "type": "string",
         "enum": [
@@ -2254,6 +2302,13 @@
               true
             ],
             "description": "Only for an account a company made for an employee: its email cannot be changed, and only the company deletes it."
+          },
+          "features": {
+            "type": "array",
+            "description": "Only when there are any: rare tools the interface offers to this account.",
+            "items": {
+              "$ref": "#/components/schemas/Feature"
+            }
           },
           "newPlans": {
             "description": "Only when there are any: plans given to the account that the person was not told about yet, the best first. The owner of a company may have one of a person among them, which does not count.",
@@ -2627,6 +2682,12 @@
             "format": "date-time",
             "type": "string"
           },
+          "features": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Feature"
+            }
+          },
           "sharingBlockedAt": {
             "format": "date-time",
             "type": "string"
@@ -2656,6 +2717,7 @@
         "required": [
           "id",
           "name",
+          "features",
           "createdAt",
           "plans"
         ]
@@ -2683,6 +2745,20 @@
           "items",
           "nextCursor",
           "total"
+        ]
+      },
+      "SetFeaturesDto": {
+        "type": "object",
+        "properties": {
+          "features": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Feature"
+            }
+          }
+        },
+        "required": [
+          "features"
         ]
       },
       "DurationUnit": {

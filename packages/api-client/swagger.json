@@ -24200,6 +24200,17 @@
                       ],
                       "description": "Only for an account a company made for an employee: its email cannot be changed, and only the company deletes it."
                     },
+                    "features": {
+                      "type": "array",
+                      "description": "Only when there are any: rare tools the interface offers to this account.",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "PROFILE_JSON"
+                        ],
+                        "description": "Only when there are any: rare tools the interface offers to this account."
+                      }
+                    },
                     "newPlans": {
                       "description": "Only when there are any: plans given to the account that the person was not told about yet, the best first. The owner of a company may have one of a person among them, which does not count.",
                       "type": "array",
@@ -24936,6 +24947,16 @@
                             "format": "date-time",
                             "type": "string"
                           },
+                          "features": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "enum": [
+                                "PROFILE_JSON"
+                              ],
+                              "description": "Only when there are any: rare tools the interface offers to this account."
+                            }
+                          },
                           "sharingBlockedAt": {
                             "format": "date-time",
                             "type": "string"
@@ -25004,6 +25025,7 @@
                         "required": [
                           "id",
                           "name",
+                          "features",
                           "createdAt",
                           "plans"
                         ]
@@ -25124,6 +25146,62 @@
           }
         },
         "summary": "Allow an account to share resumes again",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/auth/admin/users/{id}/features": {
+      "put": {
+        "description": "In place of those it had. An empty list takes all away.",
+        "operationId": "AdminController_setFeatures",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "features": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "PROFILE_JSON"
+                      ],
+                      "description": "Only when there are any: rare tools the interface offers to this account."
+                    }
+                  }
+                },
+                "required": [
+                  "features"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Set"
+          },
+          "403": {
+            "description": "The account is not an admin"
+          },
+          "404": {
+            "description": "No such account"
+          }
+        },
+        "summary": "Set which rare tools an account has",
         "tags": [
           "admin"
         ]

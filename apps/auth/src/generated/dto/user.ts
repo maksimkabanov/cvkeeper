@@ -1,4 +1,4 @@
-import { Role } from '../client';
+import { Role, Feature } from '../client';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class User {
@@ -31,6 +31,9 @@ export class User {
 
   @ApiProperty({ enum: Role, enumName: 'Role' })
   role: Role = Role.USER;
+
+  @ApiProperty({ isArray: true, enum: Feature, enumName: 'Feature' })
+  features: Feature[] = [];
 
   @ApiPropertyOptional({ type: Date })
   sharingBlockedAt?: Date;

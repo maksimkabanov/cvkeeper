@@ -442,6 +442,10 @@ export class AuthService {
          */
         ofCompany?: boolean;
         /**
+         * Only when there are any: rare tools the interface offers to this account.
+         */
+        features?: Array<'PROFILE_JSON'>;
+        /**
          * Only when there are any: plans given to the account that the person was not told about yet, the best first. The owner of a company may have one of a person among them, which does not count.
          */
         newPlans?: Array<{
