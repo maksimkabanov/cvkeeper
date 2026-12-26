@@ -9,8 +9,12 @@ import { useProfileT } from "../../profile-data/i18n";
 import { summaryOf } from "../../profile-data/model/summary";
 import type { ProfileData } from "../../profile-data/model/types";
 import { useResumeLinks } from "../../resume-links/links-context";
+import { preferenceOf } from "../../preferences/preferences";
+import type { PrintChoice } from "../model/print-choice";
+import { lookOfProfile } from "../model/profile-look";
 import { PrintDialog, type PrintSource } from "./print-dialog";
 import { ProfilePicker } from "./profile-picker";
+import { useLook } from "./use-template-choice";
 
 /**
  * Printing of saved profiles over any page: the print dialog with a list to
@@ -29,6 +33,12 @@ export function useProfilePrint() {
   const [picked, setPicked] = useState<NamedProfile>();
   /** The lists have no documents: the profile to print is loaded whole. */
   const [loaded, setLoaded] = useState<{ record: ProfileData; source: PrintSource }>();
+  /** What was chosen here for the open profile; nothing is saved. */
+  const [chosenLook, setChosenLook] = useState<PrintChoice>();
+  const look = useLook(
+    chosenLook ?? (loaded && lookOfProfile(loaded.record)) ?? preferenceOf("print"),
+    setChosenLook,
+  );
   const [empty, setEmpty] = useState(false);
   const [failed, setFailed] = useState(false);
 
@@ -78,6 +88,7 @@ export function useProfilePrint() {
     if (!id) return;
     let current = true;
     setLoaded(undefined);
+    setChosenLook(undefined);
     ProfileDataService.profileDataControllerFindOne(id).then(
       (record) => {
         if (!current) return;
@@ -108,6 +119,7 @@ export function useProfilePrint() {
       opened={id !== null}
       source={id && loaded?.record.id === id ? loaded.source : undefined}
       onClose={close}
+      look={look}
       onShare={id && mayEdit ? (anonymous) => share({ profileId: id, anonymous }) : undefined}
       picker={
         <Paper withBorder radius="lg" p="md">

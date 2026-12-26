@@ -45,7 +45,7 @@ export function LinkCard({
       setBusy(false);
     }
   };
-  const change = ({ hidden, ...values }: Partial<LinkOptions & Look>) =>
+  const change = ({ hidden, ...values }: Partial<LinkOptions & Look & Pick<ResumeLink, "followsProfile">>) =>
     void run(async () =>
       onChange(
         await ResumeLinksService.resumeLinksControllerUpdate(link.id, {
@@ -102,15 +102,27 @@ export function LinkCard({
         <Group justify="space-between" gap="sm">
           <Group gap="xs">
             <Text size="sm" c="dimmed">
-              {tr("share.template", { template: templateName })}
+              {link.followsProfile ? tr("share.follows") : tr("share.template", { template: templateName })}
             </Text>
             <ChangeLookButton
               profileId={link.profileDataId}
               options={link}
               look={link}
+              follows={link.followsProfile}
               disabled={busy}
-              onApply={change}
+              onApply={(look) => change({ ...look, followsProfile: false })}
             />
+            {!link.followsProfile && (
+              <Button
+                size="xs"
+                variant="subtle"
+                className="pointer-coarse:min-h-10"
+                disabled={busy}
+                onClick={() => change({ followsProfile: true })}
+              >
+                {tr("share.follow")}
+              </Button>
+            )}
           </Group>
           {!deleting && (
             <Button

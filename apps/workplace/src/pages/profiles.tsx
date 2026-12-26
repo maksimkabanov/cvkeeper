@@ -24,6 +24,7 @@ import {
   Download,
   Eye,
   FileJson,
+  FileDown,
   FileText,
   MoreHorizontal,
   Pencil,
@@ -70,11 +71,13 @@ import { SharedMark } from "../features/resume-links/components/shared-mark";
 import { useResumeLinks } from "../features/resume-links/links-context";
 import { useTailoringEnabled } from "../features/tailoring/use-tailoring-enabled";
 import { useProfilePrint } from "../features/resumes/components/profile-print-dialog";
+import { useSavedPdf } from "../features/resumes/components/use-saved-pdf";
 
 function ProfileCard({
   profile,
   onOpen,
   onPrint,
+  pdf,
   onExport,
   onPropose,
   onTailor,
@@ -83,6 +86,8 @@ function ProfileCard({
   profile: ProfileDataSummary;
   onOpen: () => void;
   onPrint: () => void;
+  /** The PDF at once, for who has the editor to see it first; others look at it in the dialog. */
+  pdf?: { onDownload: () => void; loading: boolean; disabled: boolean };
   /** Only for an admin. */
   onExport?: () => void;
   /** For an employee the company lets propose changes. */
@@ -208,9 +213,23 @@ function ProfileCard({
             {tr("profiles.updated", { date: updated })}
           </Text>
         </div>
-        <Button size="xs" variant="default" leftSection={<Printer size={14} />} onClick={onPrint}>
-          {tr("print.open")}
-        </Button>
+        {pdf ? (
+          <Button
+            size="xs"
+            variant="default"
+            leftSection={<FileDown size={14} />}
+            onClick={pdf.onDownload}
+            loading={pdf.loading}
+            disabled={pdf.disabled}
+            className="shrink-0"
+          >
+            {tr("resumeEditor.downloadPdf")}
+          </Button>
+        ) : (
+          <Button size="xs" variant="default" leftSection={<Printer size={14} />} onClick={onPrint}>
+            {tr("print.open")}
+          </Button>
+        )}
       </Group>
     </Card>
   );
@@ -265,6 +284,7 @@ export function ProfilesPage() {
   const filter = useEmployeeFilter();
   const { list, arrangement, arrange, rearranged } = useArrangedProfiles(filter);
   const print = useProfilePrint();
+  const savedPdf = useSavedPdf();
   const { share, latestLinks, reload: reloadLinks } = useResumeLinks();
   const profiles = list.items;
   const tailoring = useTailoringEnabled(
@@ -532,6 +552,15 @@ export function ProfilesPage() {
           : undefined
       }
       onPrint={() => print.open(profile.id)}
+      pdf={
+        mayEdit
+          ? {
+              onDownload: () => void savedPdf.download(profile.id),
+              loading: savedPdf.current === profile.id,
+              disabled: savedPdf.busy,
+            }
+          : undefined
+      }
       onExport={isAdmin ? () => void onExport(profile) : undefined}
       edit={
         mayEdit

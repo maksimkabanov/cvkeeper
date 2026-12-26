@@ -2,14 +2,8 @@ import { useCallback, useEffect, useState } from "react";
 import { useProfileT } from "../../profile-data/i18n";
 import { preferenceOf, setPreference } from "../../preferences/preferences";
 import { templateCatalog } from "../api";
-import type { PrintChoice } from "../model/print-choice";
-import {
-  resolveSettings,
-  resumeLanguageOf,
-  settingsToSave,
-  type CatalogTemplate,
-  type ResumeSettings,
-} from "../model/settings";
+import { resolveChoice, type PrintChoice } from "../model/print-choice";
+import type { CatalogTemplate, ResumeSettings } from "../model/settings";
 
 /**
  * The template and settings the user printed with last, kept for the next
@@ -52,27 +46,11 @@ export function useLook(choice: PrintChoice, choose: (next: PrintChoice) => void
 
   useEffect(load, [load]);
 
-  // A stored template may be gone from the catalog.
-  const template = templates?.find((t) => t.id === choice.templateId) ?? templates?.[0];
-  const shown = template && resolveSettings(template, choice.settings, resumeLanguageOf(locale));
-
   return {
     failed,
     retry: load,
     /** Undefined until the catalog is loaded. */
-    chosen: templates &&
-      template &&
-      shown && {
-        templates,
-        template,
-        /** Every setting with the value the page shows. */
-        shown,
-        /** What the renderer takes. */
-        request: {
-          templateId: template.id,
-          settings: { ...settingsToSave(template, choice.settings), language: shown.language },
-        },
-      },
+    chosen: templates && resolveChoice(templates, choice, locale),
     chooseTemplate: (templateId: string) => choose({ ...choice, templateId }),
     chooseSetting: <K extends keyof ResumeSettings>(key: K, value: ResumeSettings[K]) =>
       choose({ ...choice, settings: { ...choice.settings, [key]: value } }),
