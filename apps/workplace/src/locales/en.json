@@ -110,6 +110,11 @@
     "deleteText": "“{title}” will be deleted for good. Export it first if you may need it.",
     "actions": "Actions",
     "choice": {
+      "menu": "For several profiles",
+      "look": "Give one look",
+      "lookNote": "All chosen profiles ({count}) get this template and its settings. The first of them is shown here. Each keeps its own language.",
+      "lookReaders": "Some of the chosen profiles are shared by a link. Everyone who opens these links will see the new look at once.",
+      "done": "Done. Profiles: {count}",
       "description": "Choose the profiles for “{action}”.",
       "all": "Select all",
       "chosen": "Chosen: {count}",
@@ -909,6 +914,10 @@
       "takenText": "The company needs another email for you. Or delete that account yourself if you do not need it, and open the link again."
     },
     "sharing": {
+      "many": "Access of employees",
+      "manyTitle": "What may employees do with their profiles?",
+      "manyNote": "Each employee sees only their own profiles, once they have an account of your company. Profiles without an employee stay as they are.",
+      "manyNone": "Nothing has changed: the chosen profiles have no employee, or another one by now.",
       "changed": "This profile has changed meanwhile. Please look at it again.",
       "title": "What may {name} do with this profile?",
       "noAccount": "They will see it once they have an account of your company.",

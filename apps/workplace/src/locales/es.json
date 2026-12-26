@@ -110,6 +110,11 @@
     "deleteText": "«{title}» se eliminará para siempre. Expórtalo antes si puedes necesitarlo.",
     "actions": "Acciones",
     "choice": {
+      "menu": "Para varios perfiles",
+      "look": "Dar el mismo aspecto",
+      "lookNote": "Todos los perfiles elegidos ({count}) reciben esta plantilla y sus ajustes. Aquí se muestra el primero. Cada uno conserva su idioma.",
+      "lookReaders": "Algunos de los perfiles elegidos están compartidos por enlace. Quien abra esos enlaces verá el nuevo aspecto enseguida.",
+      "done": "Listo. Perfiles: {count}",
       "description": "Elige los perfiles para «{action}».",
       "all": "Seleccionar todo",
       "chosen": "Elegidos: {count}",
@@ -909,6 +914,10 @@
       "takenText": "La empresa necesita otro correo tuyo. O elimina tú esa cuenta, si no la necesitas, y vuelve a abrir el enlace."
     },
     "sharing": {
+      "many": "Acceso de los empleados",
+      "manyTitle": "¿Qué pueden hacer los empleados con sus perfiles?",
+      "manyNote": "Cada empleado ve solo sus propios perfiles, cuando tenga una cuenta de tu empresa. Los perfiles sin empleado no cambian.",
+      "manyNone": "No ha cambiado nada: los perfiles elegidos no tienen empleado o ahora tienen otro.",
       "changed": "Este perfil ha cambiado mientras tanto. Vuelve a mirarlo.",
       "title": "¿Qué puede hacer {name} con este perfil?",
       "noAccount": "Lo verá cuando tenga una cuenta de tu empresa.",

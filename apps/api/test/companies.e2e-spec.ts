@@ -1088,6 +1088,58 @@ describe('companies (e2e)', () => {
       await ada.send('get', path).expect(404);
     });
 
+    it('get many profiles at once, each only their own', async () => {
+      const { owner, ada, employeeId, organizationId } = await newTeam();
+      const add = async (title: string, employee?: string) =>
+        (
+          (
+            await owner
+              .send('post', PROFILES, {
+                title,
+                content: {},
+                employeeId: employee,
+              })
+              .expect(201)
+          ).body as { id: string }
+        ).id;
+      const colleague = await newEmployee(organizationId);
+      const passedOn = await add("Chosen as a colleague's", employeeId);
+      const profiles = [
+        { id: await add('Hers', employeeId), employeeId },
+        { id: await add('Of a colleague', colleague), employeeId: colleague },
+        { id: await add('Of nobody'), employeeId },
+        // Given to Ada after the manager had chosen it
+        { id: passedOn, employeeId: colleague },
+      ];
+      const share = (person: typeof ada, visibility: string) =>
+        person.send('post', `${PROFILES}/sharing`, {
+          profiles,
+          visibility,
+          employeeAccess: 'READ',
+        });
+      const told = async () => {
+        const { body } = await ada.send('get', '/api/notifications');
+        return (body as { items: { type: string }[] }).items.length;
+      };
+
+      await share(ada, 'SHARED_WITH_EMPLOYEE').expect(403);
+      await share(await newOwner(), 'SHARED_WITH_EMPLOYEE').expect(404);
+      await share(owner, 'SHARED_WITH_EMPLOYEE').expect(200, { profiles: 2 });
+      expect(await ada.titles()).toEqual(['Hers']);
+      expect(await told()).toBe(1);
+      await expect(
+        prisma.profileData.count({
+          where: {
+            id: { in: [profiles[2].id, passedOn] },
+            visibility: 'INTERNAL',
+          },
+        }),
+      ).resolves.toBe(2);
+
+      await share(owner, 'INTERNAL').expect(200, { profiles: 2 });
+      expect(await ada.titles()).toEqual([]);
+    });
+
     it('do not get what was shared with a colleague', async () => {
       const { owner, ada, employeeId, organizationId } = await newTeam();
       const { body } = await owner

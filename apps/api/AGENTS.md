@@ -60,7 +60,7 @@ of emoji. A text that comes another way (a model, the name of a file) goes throu
 - `PATCH` checks `updatedAt`, writes and returns in one statement: never read the record back separately. Keep the column
   at `TIMESTAMP(3)`, as it is compared exactly. A client that sends `content` must send `updatedAt`.
 - `look` (the template and its settings) belongs to the profile and is saved with it; links that follow it show it to readers.
-  It is null until one is saved, a template the renderer does not know is refused, and a change of it alone is told to no employee.
+  One look for many (`ChosenProfilesService`) leaves each its language. It is null until one is saved, a template the renderer does not know is refused, and a change of it alone is told to no employee.
 - `project` is the user's own note: never part of the resume, never copied to a duplicate.
 - A new text field of the document goes into one of the lists of `replace-text.ts`, or into the unsearched fields of
   `replace-text.spec.ts`.
