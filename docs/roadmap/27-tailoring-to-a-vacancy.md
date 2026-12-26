@@ -59,7 +59,7 @@ the profile. `GET /api/tailorings/:id` gives the edits, `DELETE` forgets them.
 A manager of a company may send one vacancy for up to 10 profiles: `POST /api/company/tailorings` with `profileIds` instead of
 `profileId` and `updatedAt`. Each profile uses one AI action, on the free plan too, and all are taken or none. `GET` lists the
 last requests with how each goes; the edits of each are decided on its own page.
-The menu of the list of profiles leads to `/profiles/tailor`, where the form says how many are chosen and how many uses are left.
+The menu of the list of profiles starts the choice of them, also by groups, and then `/profiles/tailor`, where the form says how many are chosen and how many uses are left.
 
 `api` reads the profile itself and sends the model three marked blocks: the profile (compact JSON Resume without name,
 contacts, photo, links and references), the vacancy and the wishes.

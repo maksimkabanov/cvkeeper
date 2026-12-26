@@ -24,7 +24,7 @@ holds only what is easy to break without noticing; how a feature works is in the
   employee.
 - What is done with several profiles never starts with all of them: the action opens the choice in the list itself
   (`useProfileChoice`, `?choose=`), with a box for each profile, each group and all, and then its own page with their ids in
-  the state of the address. A new action goes into `CHOICE_PAGES`; its page opened without ids leads back to the choice.
+  the state of the address. A new action goes into `CHOICES` with the most it takes; its page opened without ids leads back to the choice.
 - A plain list section of the profile editor is an entry of `LIST_SECTIONS` (`sections/definitions.ts`), not a new file.
 - The menu of sections (`section-nav.tsx`) lists the sections the resume has, then those to add. Blank entries do not make
   a section (`hasSection`). It has the same rows on phones, in a panel from the bottom, with "+" always in sight there.
@@ -225,7 +225,7 @@ holds only what is easy to break without noticing; how a feature works is in the
   or a project, or a keyword of a skill. A place is known by what its entry says, so an answer never lands in another one.
   The model may word them once for each vacancy (`model/wording.ts`): its text is offered beside the person's, never put in by itself.
 - Every way to the page asks `useTailoringEnabled` first; the page itself leads to the editor while it is switched off.
-- A manager of a company sends one vacancy for many profiles on `/profiles/tailor` (`features/company/tailoring`): the same form,
+- A manager of a company sends one vacancy for many profiles on `/profiles/tailor` (`features/company/tailoring`): the profiles are chosen in the list, then the same form,
   then a list that leads to the page of each profile, where its edits are decided.
 - The form says what is sent to the model: change that text with `profileForModel` of `api` and the privacy policy.
 

@@ -17,9 +17,7 @@ export function ChosenPeople({ profileDataIds, onClear }: { profileDataIds: stri
   const [opened, setOpened] = useState(false);
   return (
     <>
-      <Modal opened={opened} onClose={() => setOpened(false)} title={tr("company.search.whichOffer")}>
-        <OfferChoice profileDataIds={profileDataIds} />
-      </Modal>
+      <ToOffer opened={opened} onClose={() => setOpened(false)} profileDataIds={profileDataIds} />
       {/* The feedback button has the corner */}
       <div className="sticky bottom-0 z-10 border-t border-border/60 bg-background py-3 pr-14">
         <Group justify="space-between" gap="xs">
@@ -35,6 +33,24 @@ export function ChosenPeople({ profileDataIds, onClear }: { profileDataIds: stri
         </Group>
       </div>
     </>
+  );
+}
+
+/** The window that asks which offer the profiles go into. */
+export function ToOffer({
+  opened,
+  onClose,
+  profileDataIds,
+}: {
+  opened: boolean;
+  onClose: () => void;
+  profileDataIds: string[];
+}) {
+  const { tr } = useProfileT();
+  return (
+    <Modal opened={opened} onClose={onClose} title={tr("company.search.whichOffer")}>
+      <OfferChoice profileDataIds={profileDataIds} />
+    </Modal>
   );
 }
 

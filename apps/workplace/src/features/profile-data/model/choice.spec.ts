@@ -12,7 +12,7 @@ describe("the address of a choice", () => {
     expect(withChoice(search, undefined).toString()).toBe("employee=e1");
   });
 
-  it.each(["", "choose=delete", "choose=toString"])("has no action in %j", (search) => {
+  it.each(["", "choose=delete-all", "choose=toString"])("has no action in %j", (search) => {
     expect(choiceActionOf(new URLSearchParams(search))).toBeUndefined();
   });
 });

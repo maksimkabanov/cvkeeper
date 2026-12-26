@@ -42,6 +42,7 @@ import { EmployeeSelect } from "../features/company/employee-select";
 import { namesakeOf } from "../features/company/employees";
 import { reviewPath } from "../features/company/revision-notice";
 import { ShareWithEmployee, type Sharing } from "../features/company/share-with-employee";
+import { ToOffer } from "../features/company/people/chosen-people";
 import { TAILOR_MANY_ROUTE } from "../features/company/tailoring/route";
 import { UPLOADS_ROUTE } from "../features/company/uploads/route";
 import { useCompany } from "../features/company/use-company";
@@ -64,7 +65,7 @@ import { useArrangedProfiles } from "../features/profile-data/components/use-arr
 import { useProfileT } from "../features/profile-data/i18n";
 import { OfferedSection } from "../features/company/offered-section";
 import { groupKeyOf, groupsOf } from "../features/profile-data/model/arrange";
-import { boxOf, hasWholeGroup, type ChoiceAction } from "../features/profile-data/model/choice";
+import { boxOf, choiceOf, hasWholeGroup, type ChoiceAction } from "../features/profile-data/model/choice";
 import { freeTitle, profileHeading } from "../features/profile-data/model/names";
 import { asksForPdfImport, withoutPdfImport } from "../features/profile-data/model/pdf-request";
 import { profileTeaser, summaryOf } from "../features/profile-data/model/summary";
@@ -274,9 +275,6 @@ function StartOption({
   );
 }
 
-/** What the list calls an action while its profiles are chosen. */
-const CHOICE_TITLES = { replace: "profileReplace.title" } as const satisfies Record<ChoiceAction, string>;
-
 export function ProfilesPage() {
   const { tr } = useProfileT();
   const { saveFile } = useSaveFile();
@@ -348,11 +346,16 @@ export function ProfilesPage() {
   const titleFor = (employeeId: string | null) => freeTitle(defaultTitle, titlesOf(employeeId));
   const chosen = filter.employeeId ?? null;
 
-  const choice = useProfileChoice({ allowed: mayEdit, loadUntil: list.loadUntil, onFail: fail });
+  const choice = useProfileChoice({
+    allowed: (action) => (choiceOf(action).company ? manages : mayEdit),
+    loadUntil: list.loadUntil,
+    onFail: fail,
+  });
+  const [offering, setOffering] = useState(false);
   /** Nothing to choose from one profile. */
   const startChoice = (action: ChoiceAction) => {
     const only = profiles?.length === 1 && !list.hasMore && !filter.employeeId ? profiles[0] : undefined;
-    if (only) choice.goOn(action, new Set([only.id]));
+    if (only && choiceOf(action).page) choice.goOn(action, new Set([only.id]));
     else choice.start(action);
   };
 
@@ -592,10 +595,18 @@ export function ProfilesPage() {
   );
   const { group } = arrangement;
   const choosing = choice.action !== undefined;
+  const { title: choiceTitle, page: choicePage, max: choiceMax } = choice.action ? choiceOf(choice.action) : {};
+  /** Not where it would only choose too many. */
+  const allFit = choiceMax === undefined || (!list.hasMore && (profiles?.length ?? 0) <= choiceMax);
 
   return (
     <Stack gap="lg" maw={1100}>
       {nameDialog}
+      <ToOffer
+        opened={offering && choice.action === "offer"}
+        onClose={() => setOffering(false)}
+        profileDataIds={[...choice.chosen]}
+      />
       {print.dialog}
       {pdf.dialog}
       {sharingOf?.employee && (
@@ -612,10 +623,15 @@ export function ProfilesPage() {
           <Title order={1} size="h2">{tr("workplace.profiles.title")}</Title>
           {/* On phones it gives way to the profiles once there are some */}
           <Text c="dimmed" mt={4} className={choosing || onlyReads || profiles?.length === 0 ? undefined : "max-md:hidden"}>
-            {choice.action
-              ? tr("profiles.choice.description", { action: tr(CHOICE_TITLES[choice.action]) })
+            {choiceTitle
+              ? tr("profiles.choice.description", { action: tr(choiceTitle) })
               : tr(onlyReads ? "company.reader.description" : "workplace.profiles.description")}
           </Text>
+          {choice.action === "tailor" && (
+            <Anchor component={Link} to={TAILOR_MANY_ROUTE} size="sm" underline="always">
+              {tr("company.tailoring.recent")}
+            </Anchor>
+          )}
         </div>
         {/* An empty list offers the same ways to start in its panel */}
         {profiles?.length !== 0 && (
@@ -646,7 +662,8 @@ export function ProfilesPage() {
                 arrangement={profiles?.length === 1 ? undefined : arrangement}
                 onArrange={arrange}
                 onReplace={mayEdit && !choosing ? () => startChoice("replace") : undefined}
-                onTailor={manages && tailoring && !choosing ? () => navigate(TAILOR_MANY_ROUTE) : undefined}
+                onTailor={manages && tailoring && !choosing ? () => startChoice("tailor") : undefined}
+                onOffer={manages && !choosing ? () => startChoice("offer") : undefined}
               />
             )}
           </Group>
@@ -722,7 +739,7 @@ export function ProfilesPage() {
         </Card>
       ) : (
         <Stack gap="xl">
-          {choosing && (
+          {choosing && allFit && (
             <Checkbox
               label={tr("profiles.choice.all")}
               {...boxOf(choice.chosen, profiles, !list.hasMore)}
@@ -795,9 +812,12 @@ export function ProfilesPage() {
       {choice.action && (
         <ChoiceBar
           count={choice.chosen.size}
+          max={choiceMax}
           busy={choice.filling}
           onCancel={choice.cancel}
-          onNext={() => choice.action && choice.goOn(choice.action, choice.chosen)}
+          onNext={() =>
+            choicePage ? choice.action && choice.goOn(choice.action, choice.chosen) : setOffering(true)
+          }
         />
       )}
     </Stack>

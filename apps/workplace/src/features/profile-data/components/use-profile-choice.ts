@@ -2,8 +2,8 @@ import { useRef, useState } from "react";
 import type { LoadedUntil } from "../../lists/infinite-list";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import {
-  CHOICE_PAGES,
   choiceActionOf,
+  choiceOf,
   choiceState,
   withChoice,
   withProfiles,
@@ -27,13 +27,14 @@ export function useProfileChoice({
   loadUntil,
   onFail,
 }: {
-  allowed: boolean;
+  allowed: (action: ChoiceAction) => boolean;
   loadUntil: (enough: (profiles: ProfileDataSummary[]) => boolean) => Promise<LoadedUntil<ProfileDataSummary>>;
   onFail: () => void;
 }) {
   const navigate = useNavigate();
   const [search, setSearch] = useSearchParams();
-  const action = allowed ? choiceActionOf(search) : undefined;
+  const asked = choiceActionOf(search);
+  const action = asked && allowed(asked) ? asked : undefined;
   const [chosen, setChosen] = useState(() => (kept && kept.action === action ? kept.chosen : NONE));
   /** Pages of the list are loaded to choose all of a group. */
   const [filling, setFilling] = useState(false);
@@ -48,7 +49,8 @@ export function useProfileChoice({
 
   const goOn = (next: ChoiceAction, ids: ReadonlySet<string>) => {
     keepChoice(next, ids);
-    navigate(CHOICE_PAGES[next], { state: choiceState(ids) });
+    const { page } = choiceOf(next);
+    if (page) navigate(page, { state: choiceState(ids) });
   };
 
   return {
@@ -67,10 +69,10 @@ export function useProfileChoice({
     choose: (ids: string[], on: boolean) => setChosen((before) => withProfiles(before, ids, on)),
     /** Chooses those of the profiles that `belongs` names, once `enough` of the list is loaded. */
     fill: async (belongs: (profile: ProfileDataSummary) => boolean, enough: (profiles: ProfileDataSummary[]) => boolean) => {
-      const asked = current.current;
+      const number = current.current;
       setFilling(true);
       const loaded = await loadUntil(enough);
-      if (asked !== current.current) return;
+      if (number !== current.current) return;
       setFilling(false);
       if (loaded === "failed") return onFail();
       // Another order or another employee was chosen meanwhile

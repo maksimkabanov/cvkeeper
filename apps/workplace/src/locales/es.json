@@ -113,6 +113,7 @@
       "description": "Elige los perfiles para «{action}».",
       "all": "Seleccionar todo",
       "chosen": "Elegidos: {count}",
+      "max": "Como máximo {max} a la vez: quita algunos",
       "next": "Continuar",
       "change": "Cambiar"
     },
@@ -1199,6 +1200,7 @@
       "profilesHint": "Hasta {max} a la vez. Cada uno gasta un uso del límite.",
       "tooMany": "Has elegido {count}, pero los usos restantes son {remaining}. Elige menos.",
       "replaces": "Los nuevos cambios sustituirán a los que ya tienes para: {names}.",
+      "recent": "Los últimos cambios",
       "reading": "Leyendo la vacante",
       "edits": "Cambios: {count}",
       "open": "Abrir",
