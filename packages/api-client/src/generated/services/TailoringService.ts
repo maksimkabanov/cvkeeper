@@ -85,11 +85,6 @@ export class TailoringService {
      */
     public static tailoringControllerAdd(
         requestBody: {
-            profileId: string;
-            /**
-             * `updatedAt` of the profile as the client shows it: one saved since then gets 409
-             */
-            updatedAt: string;
             /**
              * The whole text of the vacancy
              */
@@ -102,6 +97,11 @@ export class TailoringService {
              * The language of the interface, for the reasons and the notes
              */
             language: 'en' | 'es' | 'fr' | 'pt' | 'ru';
+            profileId: string;
+            /**
+             * `updatedAt` of the profile as the client shows it: one saved since then gets 409
+             */
+            updatedAt: string;
         },
     ): CancelablePromise<{
         /**
@@ -421,6 +421,202 @@ export class TailoringService {
                 403: `Failed too often today`,
                 404: `No edits with this id`,
                 409: `The profile was saved since, or it was asked for already`,
+                503: `Switched off, or the requests of the day are used up (\`SERVICE_LIMIT_REACHED\`)`,
+            },
+        });
+    }
+    /**
+     * What a manager has asked for lately, for all profiles
+     * @returns any
+     * @throws ApiError
+     */
+    public static companyTailoringsControllerRecent(): CancelablePromise<{
+        /**
+         * False when tailoring is switched off
+         */
+        enabled: boolean;
+        /**
+         * Uses the user has in a period
+         */
+        limit: number;
+        /**
+         * Length of the period in days
+         */
+        days: number;
+        /**
+         * Uses the user still has now
+         */
+        remaining: number;
+        /**
+         * When the whole limit is available again, if any of it is used
+         */
+        renewsAt?: string;
+        /**
+         * When the next use is possible, if none is now
+         */
+        availableAt?: string;
+        /**
+         * The limit that would refuse a vacancy now, if one would
+         */
+        refusal?: {
+            statusCode: number;
+            message: string;
+            code: 'LIMIT_REACHED';
+            metric: 'profiles' | 'links' | 'parses' | 'parseAttempts' | 'aiActions' | 'aiAttempts' | 'prints' | 'sharedPrints' | 'employees' | 'managers' | 'offers' | 'names';
+            limit: number;
+            /**
+             * When a limit over time allows the next use
+             */
+            availableAt?: string;
+        };
+        /**
+         * The last requests of the user, newest first; one for each profile
+         */
+        items: Array<{
+            id: string;
+            status: 'QUEUED' | 'RUNNING' | 'DONE' | 'FAILED';
+            /**
+             * About how long until the edits are there, until they are
+             */
+            secondsLeft?: number;
+            /**
+             * Why there are no edits; FAILED when the text is not to blame
+             */
+            problem?: 'NOT_A_VACANCY' | 'TOO_LONG' | 'REFUSED' | 'FAILED';
+            profile: {
+                id: string;
+                title: string;
+                project: string | null;
+                employee: {
+                    id: string;
+                    fullName: string;
+                } | null;
+            };
+            /**
+             * The title of the vacancy, once it is read; may be empty
+             */
+            vacancy?: string;
+            /**
+             * How many edits there are
+             */
+            edits?: number;
+        }>;
+    }> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/company/tailorings',
+            errors: {
+                403: `The user manages no company`,
+            },
+        });
+    }
+    /**
+     * Ask for edits of many profiles of a company for one vacancy
+     * All of them or none. Earlier edits of the user for these profiles are gone
+     * @param requestBody
+     * @returns any
+     * @throws ApiError
+     */
+    public static companyTailoringsControllerAdd(
+        requestBody: {
+            /**
+             * The whole text of the vacancy
+             */
+            vacancy: string;
+            /**
+             * What to stress, the tone, the length; may be empty
+             */
+            wishes: string;
+            /**
+             * The language of the interface, for the reasons and the notes
+             */
+            language: 'en' | 'es' | 'fr' | 'pt' | 'ru';
+            /**
+             * Each uses one request of the plan
+             */
+            profileIds: Array<string>;
+        },
+    ): CancelablePromise<{
+        /**
+         * False when tailoring is switched off
+         */
+        enabled: boolean;
+        /**
+         * Uses the user has in a period
+         */
+        limit: number;
+        /**
+         * Length of the period in days
+         */
+        days: number;
+        /**
+         * Uses the user still has now
+         */
+        remaining: number;
+        /**
+         * When the whole limit is available again, if any of it is used
+         */
+        renewsAt?: string;
+        /**
+         * When the next use is possible, if none is now
+         */
+        availableAt?: string;
+        /**
+         * The limit that would refuse a vacancy now, if one would
+         */
+        refusal?: {
+            statusCode: number;
+            message: string;
+            code: 'LIMIT_REACHED';
+            metric: 'profiles' | 'links' | 'parses' | 'parseAttempts' | 'aiActions' | 'aiAttempts' | 'prints' | 'sharedPrints' | 'employees' | 'managers' | 'offers' | 'names';
+            limit: number;
+            /**
+             * When a limit over time allows the next use
+             */
+            availableAt?: string;
+        };
+        /**
+         * The last requests of the user, newest first; one for each profile
+         */
+        items: Array<{
+            id: string;
+            status: 'QUEUED' | 'RUNNING' | 'DONE' | 'FAILED';
+            /**
+             * About how long until the edits are there, until they are
+             */
+            secondsLeft?: number;
+            /**
+             * Why there are no edits; FAILED when the text is not to blame
+             */
+            problem?: 'NOT_A_VACANCY' | 'TOO_LONG' | 'REFUSED' | 'FAILED';
+            profile: {
+                id: string;
+                title: string;
+                project: string | null;
+                employee: {
+                    id: string;
+                    fullName: string;
+                } | null;
+            };
+            /**
+             * The title of the vacancy, once it is read; may be empty
+             */
+            vacancy?: string;
+            /**
+             * How many edits there are
+             */
+            edits?: number;
+        }>;
+    }> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/company/tailorings',
+            body: requestBody,
+            mediaType: 'application/json',
+            errors: {
+                403: `A limit of the company has no room for all of them, or the user manages no company`,
+                404: `One of the profiles is not there`,
+                409: `Another vacancy of the user is being read`,
                 503: `Switched off, or the requests of the day are used up (\`SERVICE_LIMIT_REACHED\`)`,
             },
         });

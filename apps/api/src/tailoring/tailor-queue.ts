@@ -1,5 +1,6 @@
 import { ConflictException, HttpStatus, Injectable } from '@nestjs/common';
 import type { Account } from '@repo/common-auth';
+import { managedBy } from '../access/membership';
 import { ProfileAccess } from '../access/profile-access';
 import { Entitlements } from '../entitlements/entitlements.service';
 import { ServiceLimitReachedException } from '../entitlements/limit-reached';
@@ -12,6 +13,8 @@ import { storable } from '../storable-text';
 import { UsersService } from '../users/users.service';
 import type {
   CreateTailoringDto,
+  CreateTailoringsDto,
+  ProfileTailoringDto,
   TailoringConflictDto,
   TailoringJobDto,
 } from './dto/tailoring.dto';
@@ -28,6 +31,15 @@ export const CONCURRENT_TAILORINGS = 3;
 /** Requests of all users together in a day: caps the bill, as `SERVICE_READS`. */
 export const SERVICE_TAILORINGS: FlowLimit = { limit: 200, days: 1 };
 
+/**
+ * Up to which of them many resumes at once are taken: the rest of the day is
+ * for people, as with `COMPANY_SERVICE_READS`.
+ */
+export const COMPANY_SERVICE_TAILORINGS: FlowLimit = {
+  ...SERVICE_TAILORINGS,
+  limit: 150,
+};
+
 /** How often a vacancy is tried when the model, not the text, is to blame. */
 export const ATTEMPTS_MAX = 2;
 
@@ -42,6 +54,9 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** The edits cost the user one of a few uses, so they wait for them a while. */
 export const RESULT_KEPT_MS = 7 * DAY_MS;
+
+/** Of the last requests of a user a page shows so many. */
+const RECENT_MAX = 30;
 
 const TYPE = JobType.TAILOR;
 
@@ -61,9 +76,29 @@ const conflict = (code: TailoringConflictDto['code'], message: string) => {
   return new ConflictException(body);
 };
 
+/** The texts of a request besides the profile. */
+type Texts = Pick<CreateTailoringDto, 'vacancy' | 'wishes' | 'language'>;
+
+type JobRow = {
+  id: string;
+  status: JobStatus;
+  problem: string | null;
+  createdAt: Date;
+};
+
+const JOB = {
+  id: true,
+  status: true,
+  problem: true,
+  createdAt: true,
+} satisfies Prisma.JobSelect;
+
+/** Many requests at once wait for a connection instead of failing. */
+const TRANSACTION = { maxWait: 15_000, timeout: 15_000 };
+
 /**
- * The queue of vacancies. A user has one at a time in it, so serving the oldest
- * first is fair to everyone. The edits stay with their profile until the next
+ * The queue of vacancies. A user has one at a time in it, a manager of a company
+ * one for many profiles: users take turns, see `claimOldest`. The edits stay with their profile until the next
  * ones for it.
  */
 @Injectable()
@@ -91,9 +126,21 @@ export class TailorQueue extends JobQueue {
    * Stores the texts and counts the use in one transaction. False when the user
    * has no such profile.
    */
-  async add(account: Account, dto: CreateTailoringDto): Promise<boolean> {
+  add(account: Account, dto: CreateTailoringDto): Promise<boolean> {
+    return this.unlessDeleted(() => this.addJob(account, dto));
+  }
+
+  /**
+   * The same for many profiles of a company at once, each as it is saved now: all
+   * of them or none. False when one of them is not there.
+   */
+  addMany(account: Account, dto: CreateTailoringsDto): Promise<boolean> {
+    return this.unlessDeleted(() => this.addJobs(account, dto));
+  }
+
+  private async unlessDeleted(add: () => Promise<boolean>): Promise<boolean> {
     try {
-      return await this.addJob(account, dto);
+      return await add();
     } catch (error) {
       // The profile was deleted between the check and the insert
       if (
@@ -108,62 +155,106 @@ export class TailorQueue extends JobQueue {
 
   private addJob(
     account: Account,
-    { profileId, updatedAt, vacancy, wishes, language }: CreateTailoringDto,
+    { profileId, updatedAt, ...texts }: CreateTailoringDto,
   ): Promise<boolean> {
     const { userId } = account;
-    return this.prisma.$transaction(
-      async (tx) => {
-        await this.users.lockActive(tx, userId);
-        const profile = await tx.profileData.findFirst({
-          where: { ...(await this.access.editable(userId, tx)), id: profileId },
-          select: { content: true, updatedAt: true },
-        });
-        if (!profile) return false;
-        if (profile.updatedAt.getTime() !== new Date(updatedAt).getTime()) {
-          throw conflict('PROFILE_CHANGED', 'The profile was changed since');
-        }
-        const mine = { createdById: userId, type: TYPE };
-        if (
-          await tx.job.count({ where: { ...mine, status: { in: ACTIVE } } })
-        ) {
-          throw conflict('TAILORING_RUNNING', 'Another vacancy is being read');
-        }
-        const use = await this.entitlements.spend(tx, account, 'aiActions');
-        await this.entitlements.spend(tx, account, 'aiAttempts');
-        // Last, so a refused user takes nothing from the others
-        const { refusedUntil } = await this.entitlements.spendServiceWide(
+    return this.prisma.$transaction(async (tx) => {
+      await this.users.lockActive(tx, userId);
+      const profile = await tx.profileData.findFirst({
+        where: { ...(await this.access.editable(userId, tx)), id: profileId },
+        select: { id: true, content: true, updatedAt: true },
+      });
+      if (!profile) return false;
+      if (profile.updatedAt.getTime() !== new Date(updatedAt).getTime()) {
+        throw conflict('PROFILE_CHANGED', 'The profile was changed since');
+      }
+      await this.assertNoneRuns(tx, userId);
+      await this.store(tx, account, profile, texts, SERVICE_TAILORINGS);
+      return true;
+    }, TRANSACTION);
+  }
+
+  private addJobs(
+    account: Account,
+    { profileIds, ...texts }: CreateTailoringsDto,
+  ): Promise<boolean> {
+    const { userId } = account;
+    return this.prisma.$transaction(async (tx) => {
+      await this.users.lockActive(tx, userId);
+      await managedBy(tx, userId);
+      const profiles = await tx.profileData.findMany({
+        where: {
+          AND: [
+            await this.access.editable(userId, tx),
+            { id: { in: profileIds } },
+          ],
+        },
+        select: { id: true, content: true, updatedAt: true },
+      });
+      if (profiles.length !== profileIds.length) return false;
+      await this.assertNoneRuns(tx, userId);
+      for (const profile of profiles) {
+        await this.store(
           tx,
-          'aiAttempts',
-          SERVICE_TAILORINGS,
+          account,
+          profile,
+          texts,
+          COMPANY_SERVICE_TAILORINGS,
         );
-        if (refusedUntil) throw new ServiceLimitReachedException(refusedUntil);
-        await tx.job.deleteMany({
-          where: { ...mine, profileDataId: profileId, status: { in: OVER } },
-        });
-        const input: ClaimedTailoring['input'] = {
-          // Neither the photo nor the contacts have to be stored once more
-          profile: profileForModel(profile.content),
-          vacancy,
-          wishes,
-          language,
-          profileUpdatedAt: profile.updatedAt.toISOString(),
-        };
-        await tx.job.create({
-          data: {
-            ...mine,
-            fileName: '',
-            profileDataId: profileId,
-            input: input as Prisma.InputJsonObject,
-            usePeriodStart: use.periodStart,
-            limitsId: use.limitsId,
-          },
-          select: { id: true },
-        });
-        return true;
-      },
-      // Many requests at once wait for a connection instead of failing
-      { maxWait: 15_000, timeout: 15_000 },
+      }
+      return true;
+    }, TRANSACTION);
+  }
+
+  private async assertNoneRuns(
+    tx: Prisma.TransactionClient,
+    createdById: string,
+  ): Promise<void> {
+    const where = { createdById, type: TYPE, status: { in: ACTIVE } };
+    if (await tx.job.count({ where })) {
+      throw conflict('TAILORING_RUNNING', 'Another vacancy is being read');
+    }
+  }
+
+  /** Counts one use and stores the texts in place of the last edits. */
+  private async store(
+    tx: Prisma.TransactionClient,
+    account: Account,
+    profile: { id: string; content: Prisma.JsonValue; updatedAt: Date },
+    texts: Texts,
+    ofService: FlowLimit,
+  ): Promise<void> {
+    const mine = {
+      createdById: account.userId,
+      type: TYPE,
+      profileDataId: profile.id,
+    };
+    const use = await this.entitlements.spend(tx, account, 'aiActions');
+    await this.entitlements.spend(tx, account, 'aiAttempts');
+    // Last, so a refused user takes nothing from the others
+    const { refusedUntil } = await this.entitlements.spendServiceWide(
+      tx,
+      'aiAttempts',
+      ofService,
     );
+    if (refusedUntil) throw new ServiceLimitReachedException(refusedUntil);
+    await tx.job.deleteMany({ where: { ...mine, status: { in: OVER } } });
+    const input: ClaimedTailoring['input'] = {
+      // Neither the photo nor the contacts have to be stored once more
+      profile: profileForModel(profile.content),
+      ...texts,
+      profileUpdatedAt: profile.updatedAt.toISOString(),
+    };
+    await tx.job.create({
+      data: {
+        ...mine,
+        fileName: '',
+        input: input as Prisma.InputJsonObject,
+        usePeriodStart: use.periodStart,
+        limitsId: use.limitsId,
+      },
+      select: { id: true },
+    });
   }
 
   /** The last request for a profile the user may still change. */
@@ -179,10 +270,56 @@ export class TailorQueue extends JobQueue {
         profile: await this.access.editable(userId),
       },
       orderBy: { createdAt: 'desc' },
-      select: { id: true, status: true, problem: true, createdAt: true },
+      select: JOB,
     });
-    if (!job) return undefined;
-    const { id, status, problem, createdAt } = job;
+    return job ? this.stateOf(userId, job) : undefined;
+  }
+
+  /** The last requests of a user for profiles they may still change, newest first. */
+  async recent(userId: string): Promise<ProfileTailoringDto[]> {
+    const jobs = await this.prisma.job.findMany({
+      where: {
+        createdById: userId,
+        type: TYPE,
+        profile: await this.access.editable(userId),
+      },
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      take: RECENT_MAX,
+      select: {
+        ...JOB,
+        result: true,
+        profile: {
+          select: {
+            id: true,
+            title: true,
+            project: true,
+            employee: { select: { id: true, fullName: true } },
+          },
+        },
+      },
+    });
+    return Promise.all(
+      jobs.flatMap(({ profile, result, ...job }) => {
+        if (!profile) return [];
+        const edits = result as StoredTailoring | null;
+        return [
+          this.stateOf(userId, job).then((state) => ({
+            ...state,
+            profile,
+            ...(edits && {
+              vacancy: edits.vacancy.title,
+              edits: edits.edits.length,
+            }),
+          })),
+        ];
+      }),
+    );
+  }
+
+  private async stateOf(
+    createdById: string,
+    { id, status, problem, createdAt }: JobRow,
+  ): Promise<TailoringJobDto> {
     return {
       id,
       status,
@@ -190,7 +327,12 @@ export class TailorQueue extends JobQueue {
         problem: problem as TailoringProblem | 'FAILED',
       }),
       ...((status === JobStatus.QUEUED || status === JobStatus.RUNNING) && {
-        secondsLeft: await this.secondsLeft({ id, status, createdAt }),
+        secondsLeft: await this.secondsLeft({
+          id,
+          status,
+          createdAt,
+          createdById,
+        }),
       }),
     };
   }
@@ -204,15 +346,12 @@ export class TailorQueue extends JobQueue {
     id,
     status,
     createdAt,
-  }: {
-    id: string;
-    status: JobStatus;
-    createdAt: Date;
-  }): Promise<number> {
+    createdById,
+  }: Omit<JobRow, 'problem'> & { createdById: string }): Promise<number> {
     const ahead =
       status === JobStatus.RUNNING
         ? 0
-        : await jobsAhead(this.prisma, TYPE, { id, createdAt });
+        : await jobsAhead(this.prisma, TYPE, { id, createdAt, createdById });
     const turns = Math.floor(ahead / CONCURRENT_TAILORINGS) + 1;
     return Math.ceil((turns * this.usualMs) / 1000);
   }

@@ -279,6 +279,9 @@ The rules and their reasons are in `docs/roadmap/requests-to-a-language-model.md
 - A vacancy goes through the queue: `TailorQueue` holds the state, `TailorWorker` asks the model (see Queues). The texts
   (`Job.input`) are deleted when the job ends, the edits after `RESULT_KEPT_MS`, with their profile, or when the next ones
   for it are asked for. `src/tailoring` logs nothing of a vacancy, a profile or an edit.
+- A manager of a company asks for up to `TAILORINGS_MAX` profiles at once (`/api/company/tailorings`): one job and one AI action for
+  each, all or none, up to `COMPANY_SERVICE_TAILORINGS` of the day. `claimOldest` lets users take turns, so many jobs of one user
+  hold up nobody.
 - `WordingQueue` words what a person says about requirements their profile lacks: one job for each tailoring (`Job.tailoringId`),
   paid by it, so it spends only the cap of the service, and `aiAttempts` when asked for again after a failure. A text reaches
   the user only through `checkWording`.

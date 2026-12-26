@@ -9,7 +9,11 @@ import { AppModule } from '../app.module';
 import { configureApp } from '../configure-app';
 import { FREE_PLAN } from '../entitlements/plans';
 import { PrismaService } from '../prisma.service';
-import { VACANCY_MAX_LENGTH, WISHES_MAX_LENGTH } from './dto/tailoring.dto';
+import {
+  TAILORINGS_MAX,
+  VACANCY_MAX_LENGTH,
+  WISHES_MAX_LENGTH,
+} from './dto/tailoring.dto';
 import { ResumeTailor } from './resume-tailor';
 import { TailorQueue } from './tailor-queue';
 import { createResumeTailor } from './tailoring.module';
@@ -35,6 +39,7 @@ describe('tailoring HTTP API', () => {
   const tailor = { enabled: true };
   const queue = {
     add: jest.fn(),
+    addMany: jest.fn(),
     current: jest.fn(),
     result: jest.fn(),
     dismiss: jest.fn(),
@@ -121,6 +126,39 @@ describe('tailoring HTTP API', () => {
       .send({ ...BODY, ...change })
       .expect(400);
     expect(queue.add).not.toHaveBeenCalled();
+  });
+
+  describe('for many profiles', () => {
+    const MANY = { ...BODY, profileId: undefined, updatedAt: undefined };
+    const ask = (profileIds: unknown) =>
+      request(app.getHttpServer())
+        .post('/api/company/tailorings')
+        .set('Authorization', `Bearer ${token}`)
+        .send({ ...MANY, profileIds });
+
+    afterEach(() => delete process.env.COMPANIES_ENABLED);
+
+    it.each([
+      ['none', []],
+      ['the same one twice', ['pd-1', 'pd-1']],
+      ['no list', 'pd-1'],
+      [
+        'too many',
+        Array.from({ length: TAILORINGS_MAX + 1 }, (_, index) => `pd-${index}`),
+      ],
+    ])('refuses %s', async (_name, profileIds) => {
+      process.env.COMPANIES_ENABLED = 'true';
+      await ask(profileIds).expect(400);
+      expect(queue.addMany).not.toHaveBeenCalled();
+    });
+
+    it('takes nothing while companies or tailoring are off', async () => {
+      await ask(['pd-1']).expect(404);
+      process.env.COMPANIES_ENABLED = 'true';
+      tailor.enabled = false;
+      await ask(['pd-1']).expect(503);
+      expect(queue.addMany).not.toHaveBeenCalled();
+    });
   });
 
   it('answers 404 for a profile the user does not have', async () => {

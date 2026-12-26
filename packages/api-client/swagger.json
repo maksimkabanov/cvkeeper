@@ -14556,14 +14556,6 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "profileId": {
-                    "type": "string"
-                  },
-                  "updatedAt": {
-                    "type": "string",
-                    "format": "date-time",
-                    "description": "`updatedAt` of the profile as the client shows it: one saved since then gets 409"
-                  },
                   "vacancy": {
                     "type": "string",
                     "maxLength": 20000,
@@ -14584,14 +14576,22 @@
                       "ru"
                     ],
                     "description": "The language of the interface, for the reasons and the notes"
+                  },
+                  "profileId": {
+                    "type": "string"
+                  },
+                  "updatedAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "`updatedAt` of the profile as the client shows it: one saved since then gets 409"
                   }
                 },
                 "required": [
-                  "profileId",
-                  "updatedAt",
                   "vacancy",
                   "wishes",
-                  "language"
+                  "language",
+                  "profileId",
+                  "updatedAt"
                 ]
               }
             }
@@ -15554,6 +15554,601 @@
           }
         ],
         "summary": "Word what the user says about requirements the profile lacks",
+        "tags": [
+          "Tailoring"
+        ]
+      }
+    },
+    "/api/company/tailorings": {
+      "get": {
+        "operationId": "CompanyTailoringsController_recent",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "enabled": {
+                      "type": "boolean",
+                      "description": "False when tailoring is switched off"
+                    },
+                    "limit": {
+                      "type": "number",
+                      "description": "Uses the user has in a period"
+                    },
+                    "days": {
+                      "type": "number",
+                      "description": "Length of the period in days"
+                    },
+                    "remaining": {
+                      "type": "number",
+                      "description": "Uses the user still has now"
+                    },
+                    "renewsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "When the whole limit is available again, if any of it is used"
+                    },
+                    "availableAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "When the next use is possible, if none is now"
+                    },
+                    "refusal": {
+                      "description": "The limit that would refuse a vacancy now, if one would",
+                      "allOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "statusCode": {
+                              "type": "number",
+                              "example": 403
+                            },
+                            "message": {
+                              "type": "string"
+                            },
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "LIMIT_REACHED"
+                              ]
+                            },
+                            "metric": {
+                              "type": "string",
+                              "enum": [
+                                "profiles",
+                                "links",
+                                "parses",
+                                "parseAttempts",
+                                "aiActions",
+                                "aiAttempts",
+                                "prints",
+                                "sharedPrints",
+                                "employees",
+                                "managers",
+                                "offers",
+                                "names"
+                              ]
+                            },
+                            "limit": {
+                              "type": "number",
+                              "example": 10
+                            },
+                            "availableAt": {
+                              "type": "string",
+                              "format": "date-time",
+                              "description": "When a limit over time allows the next use"
+                            }
+                          },
+                          "required": [
+                            "statusCode",
+                            "message",
+                            "code",
+                            "metric",
+                            "limit"
+                          ]
+                        }
+                      ]
+                    },
+                    "items": {
+                      "description": "The last requests of the user, newest first; one for each profile",
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "QUEUED",
+                              "RUNNING",
+                              "DONE",
+                              "FAILED"
+                            ]
+                          },
+                          "secondsLeft": {
+                            "type": "number",
+                            "description": "About how long until the edits are there, until they are"
+                          },
+                          "problem": {
+                            "type": "string",
+                            "enum": [
+                              "NOT_A_VACANCY",
+                              "TOO_LONG",
+                              "REFUSED",
+                              "FAILED"
+                            ],
+                            "description": "Why there are no edits; FAILED when the text is not to blame"
+                          },
+                          "profile": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "title": {
+                                "type": "string"
+                              },
+                              "project": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "employee": {
+                                "nullable": true,
+                                "type": "object",
+                                "allOf": [
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "id": {
+                                        "type": "string"
+                                      },
+                                      "fullName": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "id",
+                                      "fullName"
+                                    ]
+                                  }
+                                ]
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "title",
+                              "project",
+                              "employee"
+                            ]
+                          },
+                          "vacancy": {
+                            "type": "string",
+                            "description": "The title of the vacancy, once it is read; may be empty"
+                          },
+                          "edits": {
+                            "type": "number",
+                            "description": "How many edits there are"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "status",
+                          "profile"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "enabled",
+                    "limit",
+                    "days",
+                    "remaining",
+                    "items"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The user manages no company"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "What a manager has asked for lately, for all profiles",
+        "tags": [
+          "Tailoring"
+        ]
+      },
+      "post": {
+        "description": "All of them or none. Earlier edits of the user for these profiles are gone",
+        "operationId": "CompanyTailoringsController_add",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "vacancy": {
+                    "type": "string",
+                    "maxLength": 20000,
+                    "description": "The whole text of the vacancy"
+                  },
+                  "wishes": {
+                    "type": "string",
+                    "maxLength": 1000,
+                    "description": "What to stress, the tone, the length; may be empty"
+                  },
+                  "language": {
+                    "type": "string",
+                    "enum": [
+                      "en",
+                      "es",
+                      "fr",
+                      "pt",
+                      "ru"
+                    ],
+                    "description": "The language of the interface, for the reasons and the notes"
+                  },
+                  "profileIds": {
+                    "minItems": 1,
+                    "maxItems": 10,
+                    "description": "Each uses one request of the plan",
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": [
+                  "vacancy",
+                  "wishes",
+                  "language",
+                  "profileIds"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "enabled": {
+                      "type": "boolean",
+                      "description": "False when tailoring is switched off"
+                    },
+                    "limit": {
+                      "type": "number",
+                      "description": "Uses the user has in a period"
+                    },
+                    "days": {
+                      "type": "number",
+                      "description": "Length of the period in days"
+                    },
+                    "remaining": {
+                      "type": "number",
+                      "description": "Uses the user still has now"
+                    },
+                    "renewsAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "When the whole limit is available again, if any of it is used"
+                    },
+                    "availableAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "When the next use is possible, if none is now"
+                    },
+                    "refusal": {
+                      "description": "The limit that would refuse a vacancy now, if one would",
+                      "allOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "statusCode": {
+                              "type": "number",
+                              "example": 403
+                            },
+                            "message": {
+                              "type": "string"
+                            },
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "LIMIT_REACHED"
+                              ]
+                            },
+                            "metric": {
+                              "type": "string",
+                              "enum": [
+                                "profiles",
+                                "links",
+                                "parses",
+                                "parseAttempts",
+                                "aiActions",
+                                "aiAttempts",
+                                "prints",
+                                "sharedPrints",
+                                "employees",
+                                "managers",
+                                "offers",
+                                "names"
+                              ]
+                            },
+                            "limit": {
+                              "type": "number",
+                              "example": 10
+                            },
+                            "availableAt": {
+                              "type": "string",
+                              "format": "date-time",
+                              "description": "When a limit over time allows the next use"
+                            }
+                          },
+                          "required": [
+                            "statusCode",
+                            "message",
+                            "code",
+                            "metric",
+                            "limit"
+                          ]
+                        }
+                      ]
+                    },
+                    "items": {
+                      "description": "The last requests of the user, newest first; one for each profile",
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "QUEUED",
+                              "RUNNING",
+                              "DONE",
+                              "FAILED"
+                            ]
+                          },
+                          "secondsLeft": {
+                            "type": "number",
+                            "description": "About how long until the edits are there, until they are"
+                          },
+                          "problem": {
+                            "type": "string",
+                            "enum": [
+                              "NOT_A_VACANCY",
+                              "TOO_LONG",
+                              "REFUSED",
+                              "FAILED"
+                            ],
+                            "description": "Why there are no edits; FAILED when the text is not to blame"
+                          },
+                          "profile": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "title": {
+                                "type": "string"
+                              },
+                              "project": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "employee": {
+                                "nullable": true,
+                                "type": "object",
+                                "allOf": [
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "id": {
+                                        "type": "string"
+                                      },
+                                      "fullName": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "id",
+                                      "fullName"
+                                    ]
+                                  }
+                                ]
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "title",
+                              "project",
+                              "employee"
+                            ]
+                          },
+                          "vacancy": {
+                            "type": "string",
+                            "description": "The title of the vacancy, once it is read; may be empty"
+                          },
+                          "edits": {
+                            "type": "number",
+                            "description": "How many edits there are"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "status",
+                          "profile"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "enabled",
+                    "limit",
+                    "days",
+                    "remaining",
+                    "items"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "A limit of the company has no room for all of them, or the user manages no company",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "number",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "LIMIT_REACHED"
+                      ]
+                    },
+                    "metric": {
+                      "type": "string",
+                      "enum": [
+                        "profiles",
+                        "links",
+                        "parses",
+                        "parseAttempts",
+                        "aiActions",
+                        "aiAttempts",
+                        "prints",
+                        "sharedPrints",
+                        "employees",
+                        "managers",
+                        "offers",
+                        "names"
+                      ]
+                    },
+                    "limit": {
+                      "type": "number",
+                      "example": 10
+                    },
+                    "availableAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "When a limit over time allows the next use"
+                    }
+                  },
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "code",
+                    "metric",
+                    "limit"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "One of the profiles is not there"
+          },
+          "409": {
+            "description": "Another vacancy of the user is being read",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "number",
+                      "example": 409
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "PROFILE_CHANGED",
+                        "TAILORING_RUNNING",
+                        "ANSWERS_WORDED"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "code"
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Switched off, or the requests of the day are used up (`SERVICE_LIMIT_REACHED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "number",
+                      "example": 503
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "SERVICE_LIMIT_REACHED"
+                      ]
+                    },
+                    "availableAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "When the next request is taken"
+                    }
+                  },
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "code",
+                    "availableAt"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Ask for edits of many profiles of a company for one vacancy",
         "tags": [
           "Tailoring"
         ]

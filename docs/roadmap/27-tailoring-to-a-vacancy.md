@@ -56,6 +56,10 @@ POST /api/tailorings
 It answers with the status, as `GET /api/tailorings?profileId=` does: the limit, what is left of it and the last job of
 the profile. `GET /api/tailorings/:id` gives the edits, `DELETE` forgets them.
 
+A manager of a company may send one vacancy for up to 10 profiles: `POST /api/company/tailorings` with `profileIds` instead of
+`profileId` and `updatedAt`. Each profile uses one AI action, on the free plan too, and all are taken or none. `GET` lists the
+last requests with how each goes; the edits of each are decided on its own page. The page for this in the workplace is not built yet.
+
 `api` reads the profile itself and sends the model three marked blocks: the profile (compact JSON Resume without name,
 contacts, photo, links and references), the vacancy and the wishes.
 
@@ -103,7 +107,7 @@ claims ("led", "designed") cannot be found by code: the card shows the evidence 
 ## How it is built
 
 - A `TAILOR` job in the queue of item 4. Its texts (`Job.input`) are deleted when the job ends. The edits are kept for
-  7 days, or until the next ones for the same profile. One running job per user, as for parsing.
+  7 days, or until the next ones for the same profile. One running request per user, as for parsing.
 - The edits are applied in the workplace to the version they were made for (`updatedAt`). If the profile changed
   meanwhile, edits whose old text is still there remain and the others are marked as outdated.
 - The vacancy itself is not stored as a record; that comes with tracking which resume went where (later ideas).
