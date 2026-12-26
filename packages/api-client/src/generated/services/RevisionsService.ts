@@ -397,6 +397,10 @@ export class RevisionsService {
             baseUpdatedAt: string;
             updatedAt: string;
             decidedAt: string | null;
+            /**
+             * While a manager reviews it: the employee cannot change it, at most until then
+             */
+            reviewedUntil: string | null;
         } | null;
     }> {
         return __request(OpenAPI, {
@@ -993,6 +997,10 @@ export class RevisionsService {
             baseUpdatedAt: string;
             updatedAt: string;
             decidedAt: string | null;
+            /**
+             * While a manager reviews it: the employee cannot change it, at most until then
+             */
+            reviewedUntil: string | null;
         } | null;
     }> {
         return __request(OpenAPI, {
@@ -1027,6 +1035,60 @@ export class RevisionsService {
             },
             errors: {
                 409: `Changed since it was loaded (\`VERSION_CHANGED\`), or nothing waits for a decision (\`NO_PENDING_REVISION\`)`,
+            },
+        });
+    }
+    /**
+     * Keep the revision as it is while a manager reviews it
+     * For a few minutes: ask again while it is on the screen.
+     * @param id
+     * @param requestBody
+     * @returns any
+     * @throws ApiError
+     */
+    public static revisionsControllerStartReview(
+        id: string,
+        requestBody: {
+            /**
+             * `updatedAt` of the text on the screen. Changed since: 409
+             */
+            updatedAt: string;
+        },
+    ): CancelablePromise<{
+        /**
+         * Until then the employee cannot change it. Ask again before, while it is read
+         */
+        reviewedUntil: string;
+    }> {
+        return __request(OpenAPI, {
+            method: 'PUT',
+            url: '/api/profile-data/{id}/revision/review',
+            path: {
+                'id': id,
+            },
+            body: requestBody,
+            mediaType: 'application/json',
+            errors: {
+                403: `Only managers review`,
+                404: `Profile data not found`,
+                409: `Changed since it was loaded (\`VERSION_CHANGED\`), or nothing waits for a decision (\`NO_PENDING_REVISION\`)`,
+            },
+        });
+    }
+    /**
+     * Let the employee change it again
+     * @param id
+     * @returns void
+     * @throws ApiError
+     */
+    public static revisionsControllerStopReview(
+        id: string,
+    ): CancelablePromise<void> {
+        return __request(OpenAPI, {
+            method: 'DELETE',
+            url: '/api/profile-data/{id}/revision/review',
+            path: {
+                'id': id,
             },
         });
     }

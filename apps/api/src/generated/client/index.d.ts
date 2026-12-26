@@ -3000,6 +3000,7 @@ export namespace Prisma {
     jobs: number
     offered: number
     notifications: number
+    basedDrafts: number
   }
 
   export type ProfileDataCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -3007,6 +3008,7 @@ export namespace Prisma {
     jobs?: boolean | ProfileDataCountOutputTypeCountJobsArgs
     offered?: boolean | ProfileDataCountOutputTypeCountOfferedArgs
     notifications?: boolean | ProfileDataCountOutputTypeCountNotificationsArgs
+    basedDrafts?: boolean | ProfileDataCountOutputTypeCountBasedDraftsArgs
   }
 
   // Custom InputTypes
@@ -3046,6 +3048,13 @@ export namespace Prisma {
    */
   export type ProfileDataCountOutputTypeCountNotificationsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: NotificationWhereInput
+  }
+
+  /**
+   * ProfileDataCountOutputType without action
+   */
+  export type ProfileDataCountOutputTypeCountBasedDraftsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: ProfileDraftWhereInput
   }
 
 
@@ -14600,6 +14609,7 @@ export namespace Prisma {
     revision?: boolean | ProfileData$revisionArgs<ExtArgs>
     notifications?: boolean | ProfileData$notificationsArgs<ExtArgs>
     searched?: boolean | ProfileData$searchedArgs<ExtArgs>
+    basedDrafts?: boolean | ProfileData$basedDraftsArgs<ExtArgs>
     _count?: boolean | ProfileDataCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["profileData"]>
 
@@ -14662,6 +14672,7 @@ export namespace Prisma {
     revision?: boolean | ProfileData$revisionArgs<ExtArgs>
     notifications?: boolean | ProfileData$notificationsArgs<ExtArgs>
     searched?: boolean | ProfileData$searchedArgs<ExtArgs>
+    basedDrafts?: boolean | ProfileData$basedDraftsArgs<ExtArgs>
     _count?: boolean | ProfileDataCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type ProfileDataIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -14687,6 +14698,7 @@ export namespace Prisma {
       revision: Prisma.$ProfileRevisionPayload<ExtArgs> | null
       notifications: Prisma.$NotificationPayload<ExtArgs>[]
       searched: Prisma.$SearchedProfilePayload<ExtArgs> | null
+      basedDrafts: Prisma.$ProfileDraftPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -15121,6 +15133,7 @@ export namespace Prisma {
     revision<T extends ProfileData$revisionArgs<ExtArgs> = {}>(args?: Subset<T, ProfileData$revisionArgs<ExtArgs>>): Prisma__ProfileRevisionClient<$Result.GetResult<Prisma.$ProfileRevisionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     notifications<T extends ProfileData$notificationsArgs<ExtArgs> = {}>(args?: Subset<T, ProfileData$notificationsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$NotificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     searched<T extends ProfileData$searchedArgs<ExtArgs> = {}>(args?: Subset<T, ProfileData$searchedArgs<ExtArgs>>): Prisma__SearchedProfileClient<$Result.GetResult<Prisma.$SearchedProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    basedDrafts<T extends ProfileData$basedDraftsArgs<ExtArgs> = {}>(args?: Subset<T, ProfileData$basedDraftsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ProfileDraftPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -15731,6 +15744,30 @@ export namespace Prisma {
      */
     include?: SearchedProfileInclude<ExtArgs> | null
     where?: SearchedProfileWhereInput
+  }
+
+  /**
+   * ProfileData.basedDrafts
+   */
+  export type ProfileData$basedDraftsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ProfileDraft
+     */
+    select?: ProfileDraftSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ProfileDraft
+     */
+    omit?: ProfileDraftOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ProfileDraftInclude<ExtArgs> | null
+    where?: ProfileDraftWhereInput
+    orderBy?: ProfileDraftOrderByWithRelationInput | ProfileDraftOrderByWithRelationInput[]
+    cursor?: ProfileDraftWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: ProfileDraftScalarFieldEnum | ProfileDraftScalarFieldEnum[]
   }
 
   /**
@@ -16788,6 +16825,8 @@ export namespace Prisma {
     authorUserId: string | null
     status: $Enums.RevisionStatus | null
     baseUpdatedAt: Date | null
+    reviewedById: string | null
+    reviewedUntil: Date | null
     decidedById: string | null
     decidedAt: Date | null
     createdAt: Date | null
@@ -16800,6 +16839,8 @@ export namespace Prisma {
     authorUserId: string | null
     status: $Enums.RevisionStatus | null
     baseUpdatedAt: Date | null
+    reviewedById: string | null
+    reviewedUntil: Date | null
     decidedById: string | null
     decidedAt: Date | null
     createdAt: Date | null
@@ -16814,6 +16855,8 @@ export namespace Prisma {
     baseUpdatedAt: number
     base: number
     content: number
+    reviewedById: number
+    reviewedUntil: number
     decidedById: number
     decidedAt: number
     createdAt: number
@@ -16828,6 +16871,8 @@ export namespace Prisma {
     authorUserId?: true
     status?: true
     baseUpdatedAt?: true
+    reviewedById?: true
+    reviewedUntil?: true
     decidedById?: true
     decidedAt?: true
     createdAt?: true
@@ -16840,6 +16885,8 @@ export namespace Prisma {
     authorUserId?: true
     status?: true
     baseUpdatedAt?: true
+    reviewedById?: true
+    reviewedUntil?: true
     decidedById?: true
     decidedAt?: true
     createdAt?: true
@@ -16854,6 +16901,8 @@ export namespace Prisma {
     baseUpdatedAt?: true
     base?: true
     content?: true
+    reviewedById?: true
+    reviewedUntil?: true
     decidedById?: true
     decidedAt?: true
     createdAt?: true
@@ -16941,6 +16990,8 @@ export namespace Prisma {
     baseUpdatedAt: Date
     base: JsonValue | null
     content: JsonValue | null
+    reviewedById: string | null
+    reviewedUntil: Date | null
     decidedById: string | null
     decidedAt: Date | null
     createdAt: Date
@@ -16972,6 +17023,8 @@ export namespace Prisma {
     baseUpdatedAt?: boolean
     base?: boolean
     content?: boolean
+    reviewedById?: boolean
+    reviewedUntil?: boolean
     decidedById?: boolean
     decidedAt?: boolean
     createdAt?: boolean
@@ -16988,6 +17041,8 @@ export namespace Prisma {
     baseUpdatedAt?: boolean
     base?: boolean
     content?: boolean
+    reviewedById?: boolean
+    reviewedUntil?: boolean
     decidedById?: boolean
     decidedAt?: boolean
     createdAt?: boolean
@@ -17004,6 +17059,8 @@ export namespace Prisma {
     baseUpdatedAt?: boolean
     base?: boolean
     content?: boolean
+    reviewedById?: boolean
+    reviewedUntil?: boolean
     decidedById?: boolean
     decidedAt?: boolean
     createdAt?: boolean
@@ -17020,13 +17077,15 @@ export namespace Prisma {
     baseUpdatedAt?: boolean
     base?: boolean
     content?: boolean
+    reviewedById?: boolean
+    reviewedUntil?: boolean
     decidedById?: boolean
     decidedAt?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type ProfileRevisionOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "profileDataId" | "authorUserId" | "status" | "baseUpdatedAt" | "base" | "content" | "decidedById" | "decidedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["profileRevision"]>
+  export type ProfileRevisionOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "profileDataId" | "authorUserId" | "status" | "baseUpdatedAt" | "base" | "content" | "reviewedById" | "reviewedUntil" | "decidedById" | "decidedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["profileRevision"]>
   export type ProfileRevisionInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     profileData?: boolean | ProfileDataDefaultArgs<ExtArgs>
     author?: boolean | UserDefaultArgs<ExtArgs>
@@ -17062,6 +17121,12 @@ export namespace Prisma {
        * they can go on with it; empty once accepted.
        */
       content: Prisma.JsonValue | null
+      /**
+       * Which manager reads it now, and until when the employee cannot change it,
+       * see src/reviews.
+       */
+      reviewedById: string | null
+      reviewedUntil: Date | null
       /**
        * Who of the managers decided.
        */
@@ -17504,6 +17569,8 @@ export namespace Prisma {
     readonly baseUpdatedAt: FieldRef<"ProfileRevision", 'DateTime'>
     readonly base: FieldRef<"ProfileRevision", 'Json'>
     readonly content: FieldRef<"ProfileRevision", 'Json'>
+    readonly reviewedById: FieldRef<"ProfileRevision", 'String'>
+    readonly reviewedUntil: FieldRef<"ProfileRevision", 'DateTime'>
     readonly decidedById: FieldRef<"ProfileRevision", 'String'>
     readonly decidedAt: FieldRef<"ProfileRevision", 'DateTime'>
     readonly createdAt: FieldRef<"ProfileRevision", 'DateTime'>
@@ -17944,6 +18011,9 @@ export namespace Prisma {
     title: string | null
     project: string | null
     status: $Enums.DraftStatus | null
+    reviewedById: string | null
+    reviewedUntil: Date | null
+    basedOnId: string | null
     comment: string | null
     sentAt: Date | null
     createdAt: Date | null
@@ -17957,6 +18027,9 @@ export namespace Prisma {
     title: string | null
     project: string | null
     status: $Enums.DraftStatus | null
+    reviewedById: string | null
+    reviewedUntil: Date | null
+    basedOnId: string | null
     comment: string | null
     sentAt: Date | null
     createdAt: Date | null
@@ -17971,6 +18044,9 @@ export namespace Prisma {
     project: number
     content: number
     status: number
+    reviewedById: number
+    reviewedUntil: number
+    basedOnId: number
     comment: number
     sentAt: number
     createdAt: number
@@ -17986,6 +18062,9 @@ export namespace Prisma {
     title?: true
     project?: true
     status?: true
+    reviewedById?: true
+    reviewedUntil?: true
+    basedOnId?: true
     comment?: true
     sentAt?: true
     createdAt?: true
@@ -17999,6 +18078,9 @@ export namespace Prisma {
     title?: true
     project?: true
     status?: true
+    reviewedById?: true
+    reviewedUntil?: true
+    basedOnId?: true
     comment?: true
     sentAt?: true
     createdAt?: true
@@ -18013,6 +18095,9 @@ export namespace Prisma {
     project?: true
     content?: true
     status?: true
+    reviewedById?: true
+    reviewedUntil?: true
+    basedOnId?: true
     comment?: true
     sentAt?: true
     createdAt?: true
@@ -18100,6 +18185,9 @@ export namespace Prisma {
     project: string
     content: JsonValue
     status: $Enums.DraftStatus
+    reviewedById: string | null
+    reviewedUntil: Date | null
+    basedOnId: string | null
     comment: string
     sentAt: Date | null
     createdAt: Date
@@ -18131,12 +18219,16 @@ export namespace Prisma {
     project?: boolean
     content?: boolean
     status?: boolean
+    reviewedById?: boolean
+    reviewedUntil?: boolean
+    basedOnId?: boolean
     comment?: boolean
     sentAt?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     organization?: boolean | OrganizationDefaultArgs<ExtArgs>
     employee?: boolean | EmployeeDefaultArgs<ExtArgs>
+    basedOn?: boolean | ProfileDraft$basedOnArgs<ExtArgs>
     notifications?: boolean | ProfileDraft$notificationsArgs<ExtArgs>
     _count?: boolean | ProfileDraftCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["profileDraft"]>
@@ -18149,12 +18241,16 @@ export namespace Prisma {
     project?: boolean
     content?: boolean
     status?: boolean
+    reviewedById?: boolean
+    reviewedUntil?: boolean
+    basedOnId?: boolean
     comment?: boolean
     sentAt?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     organization?: boolean | OrganizationDefaultArgs<ExtArgs>
     employee?: boolean | EmployeeDefaultArgs<ExtArgs>
+    basedOn?: boolean | ProfileDraft$basedOnArgs<ExtArgs>
   }, ExtArgs["result"]["profileDraft"]>
 
   export type ProfileDraftSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -18165,12 +18261,16 @@ export namespace Prisma {
     project?: boolean
     content?: boolean
     status?: boolean
+    reviewedById?: boolean
+    reviewedUntil?: boolean
+    basedOnId?: boolean
     comment?: boolean
     sentAt?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     organization?: boolean | OrganizationDefaultArgs<ExtArgs>
     employee?: boolean | EmployeeDefaultArgs<ExtArgs>
+    basedOn?: boolean | ProfileDraft$basedOnArgs<ExtArgs>
   }, ExtArgs["result"]["profileDraft"]>
 
   export type ProfileDraftSelectScalar = {
@@ -18181,26 +18281,32 @@ export namespace Prisma {
     project?: boolean
     content?: boolean
     status?: boolean
+    reviewedById?: boolean
+    reviewedUntil?: boolean
+    basedOnId?: boolean
     comment?: boolean
     sentAt?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type ProfileDraftOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "organizationId" | "employeeId" | "title" | "project" | "content" | "status" | "comment" | "sentAt" | "createdAt" | "updatedAt", ExtArgs["result"]["profileDraft"]>
+  export type ProfileDraftOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "organizationId" | "employeeId" | "title" | "project" | "content" | "status" | "reviewedById" | "reviewedUntil" | "basedOnId" | "comment" | "sentAt" | "createdAt" | "updatedAt", ExtArgs["result"]["profileDraft"]>
   export type ProfileDraftInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     organization?: boolean | OrganizationDefaultArgs<ExtArgs>
     employee?: boolean | EmployeeDefaultArgs<ExtArgs>
+    basedOn?: boolean | ProfileDraft$basedOnArgs<ExtArgs>
     notifications?: boolean | ProfileDraft$notificationsArgs<ExtArgs>
     _count?: boolean | ProfileDraftCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type ProfileDraftIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     organization?: boolean | OrganizationDefaultArgs<ExtArgs>
     employee?: boolean | EmployeeDefaultArgs<ExtArgs>
+    basedOn?: boolean | ProfileDraft$basedOnArgs<ExtArgs>
   }
   export type ProfileDraftIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     organization?: boolean | OrganizationDefaultArgs<ExtArgs>
     employee?: boolean | EmployeeDefaultArgs<ExtArgs>
+    basedOn?: boolean | ProfileDraft$basedOnArgs<ExtArgs>
   }
 
   export type $ProfileDraftPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -18208,6 +18314,7 @@ export namespace Prisma {
     objects: {
       organization: Prisma.$OrganizationPayload<ExtArgs>
       employee: Prisma.$EmployeePayload<ExtArgs>
+      basedOn: Prisma.$ProfileDataPayload<ExtArgs> | null
       notifications: Prisma.$NotificationPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
@@ -18221,6 +18328,16 @@ export namespace Prisma {
       project: string
       content: Prisma.JsonValue
       status: $Enums.DraftStatus
+      /**
+       * Which manager reads it now, and until when the employee cannot change it,
+       * see src/reviews.
+       */
+      reviewedById: string | null
+      reviewedUntil: Date | null
+      /**
+       * The profile it started as a copy of, to show what is different.
+       */
+      basedOnId: string | null
       /**
        * Why the company refused it, in the words of a manager.
        */
@@ -18628,6 +18745,7 @@ export namespace Prisma {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     organization<T extends OrganizationDefaultArgs<ExtArgs> = {}>(args?: Subset<T, OrganizationDefaultArgs<ExtArgs>>): Prisma__OrganizationClient<$Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     employee<T extends EmployeeDefaultArgs<ExtArgs> = {}>(args?: Subset<T, EmployeeDefaultArgs<ExtArgs>>): Prisma__EmployeeClient<$Result.GetResult<Prisma.$EmployeePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    basedOn<T extends ProfileDraft$basedOnArgs<ExtArgs> = {}>(args?: Subset<T, ProfileDraft$basedOnArgs<ExtArgs>>): Prisma__ProfileDataClient<$Result.GetResult<Prisma.$ProfileDataPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     notifications<T extends ProfileDraft$notificationsArgs<ExtArgs> = {}>(args?: Subset<T, ProfileDraft$notificationsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$NotificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -18665,6 +18783,9 @@ export namespace Prisma {
     readonly project: FieldRef<"ProfileDraft", 'String'>
     readonly content: FieldRef<"ProfileDraft", 'Json'>
     readonly status: FieldRef<"ProfileDraft", 'DraftStatus'>
+    readonly reviewedById: FieldRef<"ProfileDraft", 'String'>
+    readonly reviewedUntil: FieldRef<"ProfileDraft", 'DateTime'>
+    readonly basedOnId: FieldRef<"ProfileDraft", 'String'>
     readonly comment: FieldRef<"ProfileDraft", 'String'>
     readonly sentAt: FieldRef<"ProfileDraft", 'DateTime'>
     readonly createdAt: FieldRef<"ProfileDraft", 'DateTime'>
@@ -19067,6 +19188,25 @@ export namespace Prisma {
      * Limit how many ProfileDrafts to delete.
      */
     limit?: number
+  }
+
+  /**
+   * ProfileDraft.basedOn
+   */
+  export type ProfileDraft$basedOnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ProfileData
+     */
+    select?: ProfileDataSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ProfileData
+     */
+    omit?: ProfileDataOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ProfileDataInclude<ExtArgs> | null
+    where?: ProfileDataWhereInput
   }
 
   /**
@@ -26982,6 +27122,8 @@ export namespace Prisma {
     baseUpdatedAt: 'baseUpdatedAt',
     base: 'base',
     content: 'content',
+    reviewedById: 'reviewedById',
+    reviewedUntil: 'reviewedUntil',
     decidedById: 'decidedById',
     decidedAt: 'decidedAt',
     createdAt: 'createdAt',
@@ -26999,6 +27141,9 @@ export namespace Prisma {
     project: 'project',
     content: 'content',
     status: 'status',
+    reviewedById: 'reviewedById',
+    reviewedUntil: 'reviewedUntil',
+    basedOnId: 'basedOnId',
     comment: 'comment',
     sentAt: 'sentAt',
     createdAt: 'createdAt',
@@ -28039,6 +28184,7 @@ export namespace Prisma {
     revision?: XOR<ProfileRevisionNullableScalarRelationFilter, ProfileRevisionWhereInput> | null
     notifications?: NotificationListRelationFilter
     searched?: XOR<SearchedProfileNullableScalarRelationFilter, SearchedProfileWhereInput> | null
+    basedDrafts?: ProfileDraftListRelationFilter
   }
 
   export type ProfileDataOrderByWithRelationInput = {
@@ -28062,6 +28208,7 @@ export namespace Prisma {
     revision?: ProfileRevisionOrderByWithRelationInput
     notifications?: NotificationOrderByRelationAggregateInput
     searched?: SearchedProfileOrderByWithRelationInput
+    basedDrafts?: ProfileDraftOrderByRelationAggregateInput
   }
 
   export type ProfileDataWhereUniqueInput = Prisma.AtLeast<{
@@ -28088,6 +28235,7 @@ export namespace Prisma {
     revision?: XOR<ProfileRevisionNullableScalarRelationFilter, ProfileRevisionWhereInput> | null
     notifications?: NotificationListRelationFilter
     searched?: XOR<SearchedProfileNullableScalarRelationFilter, SearchedProfileWhereInput> | null
+    basedDrafts?: ProfileDraftListRelationFilter
   }, "id">
 
   export type ProfileDataOrderByWithAggregationInput = {
@@ -28175,6 +28323,8 @@ export namespace Prisma {
     baseUpdatedAt?: DateTimeFilter<"ProfileRevision"> | Date | string
     base?: JsonNullableFilter<"ProfileRevision">
     content?: JsonNullableFilter<"ProfileRevision">
+    reviewedById?: StringNullableFilter<"ProfileRevision"> | string | null
+    reviewedUntil?: DateTimeNullableFilter<"ProfileRevision"> | Date | string | null
     decidedById?: StringNullableFilter<"ProfileRevision"> | string | null
     decidedAt?: DateTimeNullableFilter<"ProfileRevision"> | Date | string | null
     createdAt?: DateTimeFilter<"ProfileRevision"> | Date | string
@@ -28191,6 +28341,8 @@ export namespace Prisma {
     baseUpdatedAt?: SortOrder
     base?: SortOrderInput | SortOrder
     content?: SortOrderInput | SortOrder
+    reviewedById?: SortOrderInput | SortOrder
+    reviewedUntil?: SortOrderInput | SortOrder
     decidedById?: SortOrderInput | SortOrder
     decidedAt?: SortOrderInput | SortOrder
     createdAt?: SortOrder
@@ -28210,6 +28362,8 @@ export namespace Prisma {
     baseUpdatedAt?: DateTimeFilter<"ProfileRevision"> | Date | string
     base?: JsonNullableFilter<"ProfileRevision">
     content?: JsonNullableFilter<"ProfileRevision">
+    reviewedById?: StringNullableFilter<"ProfileRevision"> | string | null
+    reviewedUntil?: DateTimeNullableFilter<"ProfileRevision"> | Date | string | null
     decidedById?: StringNullableFilter<"ProfileRevision"> | string | null
     decidedAt?: DateTimeNullableFilter<"ProfileRevision"> | Date | string | null
     createdAt?: DateTimeFilter<"ProfileRevision"> | Date | string
@@ -28226,6 +28380,8 @@ export namespace Prisma {
     baseUpdatedAt?: SortOrder
     base?: SortOrderInput | SortOrder
     content?: SortOrderInput | SortOrder
+    reviewedById?: SortOrderInput | SortOrder
+    reviewedUntil?: SortOrderInput | SortOrder
     decidedById?: SortOrderInput | SortOrder
     decidedAt?: SortOrderInput | SortOrder
     createdAt?: SortOrder
@@ -28246,6 +28402,8 @@ export namespace Prisma {
     baseUpdatedAt?: DateTimeWithAggregatesFilter<"ProfileRevision"> | Date | string
     base?: JsonNullableWithAggregatesFilter<"ProfileRevision">
     content?: JsonNullableWithAggregatesFilter<"ProfileRevision">
+    reviewedById?: StringNullableWithAggregatesFilter<"ProfileRevision"> | string | null
+    reviewedUntil?: DateTimeNullableWithAggregatesFilter<"ProfileRevision"> | Date | string | null
     decidedById?: StringNullableWithAggregatesFilter<"ProfileRevision"> | string | null
     decidedAt?: DateTimeNullableWithAggregatesFilter<"ProfileRevision"> | Date | string | null
     createdAt?: DateTimeWithAggregatesFilter<"ProfileRevision"> | Date | string
@@ -28263,12 +28421,16 @@ export namespace Prisma {
     project?: StringFilter<"ProfileDraft"> | string
     content?: JsonFilter<"ProfileDraft">
     status?: EnumDraftStatusFilter<"ProfileDraft"> | $Enums.DraftStatus
+    reviewedById?: StringNullableFilter<"ProfileDraft"> | string | null
+    reviewedUntil?: DateTimeNullableFilter<"ProfileDraft"> | Date | string | null
+    basedOnId?: StringNullableFilter<"ProfileDraft"> | string | null
     comment?: StringFilter<"ProfileDraft"> | string
     sentAt?: DateTimeNullableFilter<"ProfileDraft"> | Date | string | null
     createdAt?: DateTimeFilter<"ProfileDraft"> | Date | string
     updatedAt?: DateTimeFilter<"ProfileDraft"> | Date | string
     organization?: XOR<OrganizationScalarRelationFilter, OrganizationWhereInput>
     employee?: XOR<EmployeeScalarRelationFilter, EmployeeWhereInput>
+    basedOn?: XOR<ProfileDataNullableScalarRelationFilter, ProfileDataWhereInput> | null
     notifications?: NotificationListRelationFilter
   }
 
@@ -28280,12 +28442,16 @@ export namespace Prisma {
     project?: SortOrder
     content?: SortOrder
     status?: SortOrder
+    reviewedById?: SortOrderInput | SortOrder
+    reviewedUntil?: SortOrderInput | SortOrder
+    basedOnId?: SortOrderInput | SortOrder
     comment?: SortOrder
     sentAt?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     organization?: OrganizationOrderByWithRelationInput
     employee?: EmployeeOrderByWithRelationInput
+    basedOn?: ProfileDataOrderByWithRelationInput
     notifications?: NotificationOrderByRelationAggregateInput
   }
 
@@ -28300,12 +28466,16 @@ export namespace Prisma {
     project?: StringFilter<"ProfileDraft"> | string
     content?: JsonFilter<"ProfileDraft">
     status?: EnumDraftStatusFilter<"ProfileDraft"> | $Enums.DraftStatus
+    reviewedById?: StringNullableFilter<"ProfileDraft"> | string | null
+    reviewedUntil?: DateTimeNullableFilter<"ProfileDraft"> | Date | string | null
+    basedOnId?: StringNullableFilter<"ProfileDraft"> | string | null
     comment?: StringFilter<"ProfileDraft"> | string
     sentAt?: DateTimeNullableFilter<"ProfileDraft"> | Date | string | null
     createdAt?: DateTimeFilter<"ProfileDraft"> | Date | string
     updatedAt?: DateTimeFilter<"ProfileDraft"> | Date | string
     organization?: XOR<OrganizationScalarRelationFilter, OrganizationWhereInput>
     employee?: XOR<EmployeeScalarRelationFilter, EmployeeWhereInput>
+    basedOn?: XOR<ProfileDataNullableScalarRelationFilter, ProfileDataWhereInput> | null
     notifications?: NotificationListRelationFilter
   }, "id">
 
@@ -28317,6 +28487,9 @@ export namespace Prisma {
     project?: SortOrder
     content?: SortOrder
     status?: SortOrder
+    reviewedById?: SortOrderInput | SortOrder
+    reviewedUntil?: SortOrderInput | SortOrder
+    basedOnId?: SortOrderInput | SortOrder
     comment?: SortOrder
     sentAt?: SortOrderInput | SortOrder
     createdAt?: SortOrder
@@ -28337,6 +28510,9 @@ export namespace Prisma {
     project?: StringWithAggregatesFilter<"ProfileDraft"> | string
     content?: JsonWithAggregatesFilter<"ProfileDraft">
     status?: EnumDraftStatusWithAggregatesFilter<"ProfileDraft"> | $Enums.DraftStatus
+    reviewedById?: StringNullableWithAggregatesFilter<"ProfileDraft"> | string | null
+    reviewedUntil?: DateTimeNullableWithAggregatesFilter<"ProfileDraft"> | Date | string | null
+    basedOnId?: StringNullableWithAggregatesFilter<"ProfileDraft"> | string | null
     comment?: StringWithAggregatesFilter<"ProfileDraft"> | string
     sentAt?: DateTimeNullableWithAggregatesFilter<"ProfileDraft"> | Date | string | null
     createdAt?: DateTimeWithAggregatesFilter<"ProfileDraft"> | Date | string
@@ -29630,6 +29806,7 @@ export namespace Prisma {
     revision?: ProfileRevisionCreateNestedOneWithoutProfileDataInput
     notifications?: NotificationCreateNestedManyWithoutProfileDataInput
     searched?: SearchedProfileCreateNestedOneWithoutProfileDataInput
+    basedDrafts?: ProfileDraftCreateNestedManyWithoutBasedOnInput
   }
 
   export type ProfileDataUncheckedCreateInput = {
@@ -29650,6 +29827,7 @@ export namespace Prisma {
     revision?: ProfileRevisionUncheckedCreateNestedOneWithoutProfileDataInput
     notifications?: NotificationUncheckedCreateNestedManyWithoutProfileDataInput
     searched?: SearchedProfileUncheckedCreateNestedOneWithoutProfileDataInput
+    basedDrafts?: ProfileDraftUncheckedCreateNestedManyWithoutBasedOnInput
   }
 
   export type ProfileDataUpdateInput = {
@@ -29670,6 +29848,7 @@ export namespace Prisma {
     revision?: ProfileRevisionUpdateOneWithoutProfileDataNestedInput
     notifications?: NotificationUpdateManyWithoutProfileDataNestedInput
     searched?: SearchedProfileUpdateOneWithoutProfileDataNestedInput
+    basedDrafts?: ProfileDraftUpdateManyWithoutBasedOnNestedInput
   }
 
   export type ProfileDataUncheckedUpdateInput = {
@@ -29690,6 +29869,7 @@ export namespace Prisma {
     revision?: ProfileRevisionUncheckedUpdateOneWithoutProfileDataNestedInput
     notifications?: NotificationUncheckedUpdateManyWithoutProfileDataNestedInput
     searched?: SearchedProfileUncheckedUpdateOneWithoutProfileDataNestedInput
+    basedDrafts?: ProfileDraftUncheckedUpdateManyWithoutBasedOnNestedInput
   }
 
   export type ProfileDataCreateManyInput = {
@@ -29771,6 +29951,8 @@ export namespace Prisma {
     baseUpdatedAt: Date | string
     base?: NullableJsonNullValueInput | InputJsonValue
     content?: NullableJsonNullValueInput | InputJsonValue
+    reviewedById?: string | null
+    reviewedUntil?: Date | string | null
     decidedById?: string | null
     decidedAt?: Date | string | null
     createdAt?: Date | string
@@ -29787,6 +29969,8 @@ export namespace Prisma {
     baseUpdatedAt: Date | string
     base?: NullableJsonNullValueInput | InputJsonValue
     content?: NullableJsonNullValueInput | InputJsonValue
+    reviewedById?: string | null
+    reviewedUntil?: Date | string | null
     decidedById?: string | null
     decidedAt?: Date | string | null
     createdAt?: Date | string
@@ -29799,6 +29983,8 @@ export namespace Prisma {
     baseUpdatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     base?: NullableJsonNullValueInput | InputJsonValue
     content?: NullableJsonNullValueInput | InputJsonValue
+    reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     decidedById?: NullableStringFieldUpdateOperationsInput | string | null
     decidedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -29815,6 +30001,8 @@ export namespace Prisma {
     baseUpdatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     base?: NullableJsonNullValueInput | InputJsonValue
     content?: NullableJsonNullValueInput | InputJsonValue
+    reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     decidedById?: NullableStringFieldUpdateOperationsInput | string | null
     decidedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -29829,6 +30017,8 @@ export namespace Prisma {
     baseUpdatedAt: Date | string
     base?: NullableJsonNullValueInput | InputJsonValue
     content?: NullableJsonNullValueInput | InputJsonValue
+    reviewedById?: string | null
+    reviewedUntil?: Date | string | null
     decidedById?: string | null
     decidedAt?: Date | string | null
     createdAt?: Date | string
@@ -29841,6 +30031,8 @@ export namespace Prisma {
     baseUpdatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     base?: NullableJsonNullValueInput | InputJsonValue
     content?: NullableJsonNullValueInput | InputJsonValue
+    reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     decidedById?: NullableStringFieldUpdateOperationsInput | string | null
     decidedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -29855,6 +30047,8 @@ export namespace Prisma {
     baseUpdatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     base?: NullableJsonNullValueInput | InputJsonValue
     content?: NullableJsonNullValueInput | InputJsonValue
+    reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     decidedById?: NullableStringFieldUpdateOperationsInput | string | null
     decidedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -29867,12 +30061,15 @@ export namespace Prisma {
     project?: string
     content: JsonNullValueInput | InputJsonValue
     status?: $Enums.DraftStatus
+    reviewedById?: string | null
+    reviewedUntil?: Date | string | null
     comment?: string
     sentAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     organization: OrganizationCreateNestedOneWithoutDraftsInput
     employee: EmployeeCreateNestedOneWithoutDraftsInput
+    basedOn?: ProfileDataCreateNestedOneWithoutBasedDraftsInput
     notifications?: NotificationCreateNestedManyWithoutDraftInput
   }
 
@@ -29884,6 +30081,9 @@ export namespace Prisma {
     project?: string
     content: JsonNullValueInput | InputJsonValue
     status?: $Enums.DraftStatus
+    reviewedById?: string | null
+    reviewedUntil?: Date | string | null
+    basedOnId?: string | null
     comment?: string
     sentAt?: Date | string | null
     createdAt?: Date | string
@@ -29897,12 +30097,15 @@ export namespace Prisma {
     project?: StringFieldUpdateOperationsInput | string
     content?: JsonNullValueInput | InputJsonValue
     status?: EnumDraftStatusFieldUpdateOperationsInput | $Enums.DraftStatus
+    reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     comment?: StringFieldUpdateOperationsInput | string
     sentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     organization?: OrganizationUpdateOneRequiredWithoutDraftsNestedInput
     employee?: EmployeeUpdateOneRequiredWithoutDraftsNestedInput
+    basedOn?: ProfileDataUpdateOneWithoutBasedDraftsNestedInput
     notifications?: NotificationUpdateManyWithoutDraftNestedInput
   }
 
@@ -29914,6 +30117,9 @@ export namespace Prisma {
     project?: StringFieldUpdateOperationsInput | string
     content?: JsonNullValueInput | InputJsonValue
     status?: EnumDraftStatusFieldUpdateOperationsInput | $Enums.DraftStatus
+    reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    basedOnId?: NullableStringFieldUpdateOperationsInput | string | null
     comment?: StringFieldUpdateOperationsInput | string
     sentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -29929,6 +30135,9 @@ export namespace Prisma {
     project?: string
     content: JsonNullValueInput | InputJsonValue
     status?: $Enums.DraftStatus
+    reviewedById?: string | null
+    reviewedUntil?: Date | string | null
+    basedOnId?: string | null
     comment?: string
     sentAt?: Date | string | null
     createdAt?: Date | string
@@ -29941,6 +30150,8 @@ export namespace Prisma {
     project?: StringFieldUpdateOperationsInput | string
     content?: JsonNullValueInput | InputJsonValue
     status?: EnumDraftStatusFieldUpdateOperationsInput | $Enums.DraftStatus
+    reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     comment?: StringFieldUpdateOperationsInput | string
     sentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -29955,6 +30166,9 @@ export namespace Prisma {
     project?: StringFieldUpdateOperationsInput | string
     content?: JsonNullValueInput | InputJsonValue
     status?: EnumDraftStatusFieldUpdateOperationsInput | $Enums.DraftStatus
+    reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    basedOnId?: NullableStringFieldUpdateOperationsInput | string | null
     comment?: StringFieldUpdateOperationsInput | string
     sentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -31537,6 +31751,8 @@ export namespace Prisma {
     baseUpdatedAt?: SortOrder
     base?: SortOrder
     content?: SortOrder
+    reviewedById?: SortOrder
+    reviewedUntil?: SortOrder
     decidedById?: SortOrder
     decidedAt?: SortOrder
     createdAt?: SortOrder
@@ -31549,6 +31765,8 @@ export namespace Prisma {
     authorUserId?: SortOrder
     status?: SortOrder
     baseUpdatedAt?: SortOrder
+    reviewedById?: SortOrder
+    reviewedUntil?: SortOrder
     decidedById?: SortOrder
     decidedAt?: SortOrder
     createdAt?: SortOrder
@@ -31561,6 +31779,8 @@ export namespace Prisma {
     authorUserId?: SortOrder
     status?: SortOrder
     baseUpdatedAt?: SortOrder
+    reviewedById?: SortOrder
+    reviewedUntil?: SortOrder
     decidedById?: SortOrder
     decidedAt?: SortOrder
     createdAt?: SortOrder
@@ -31589,6 +31809,11 @@ export namespace Prisma {
     isNot?: EmployeeWhereInput
   }
 
+  export type ProfileDataNullableScalarRelationFilter = {
+    is?: ProfileDataWhereInput | null
+    isNot?: ProfileDataWhereInput | null
+  }
+
   export type ProfileDraftCountOrderByAggregateInput = {
     id?: SortOrder
     organizationId?: SortOrder
@@ -31597,6 +31822,9 @@ export namespace Prisma {
     project?: SortOrder
     content?: SortOrder
     status?: SortOrder
+    reviewedById?: SortOrder
+    reviewedUntil?: SortOrder
+    basedOnId?: SortOrder
     comment?: SortOrder
     sentAt?: SortOrder
     createdAt?: SortOrder
@@ -31610,6 +31838,9 @@ export namespace Prisma {
     title?: SortOrder
     project?: SortOrder
     status?: SortOrder
+    reviewedById?: SortOrder
+    reviewedUntil?: SortOrder
+    basedOnId?: SortOrder
     comment?: SortOrder
     sentAt?: SortOrder
     createdAt?: SortOrder
@@ -31623,6 +31854,9 @@ export namespace Prisma {
     title?: SortOrder
     project?: SortOrder
     status?: SortOrder
+    reviewedById?: SortOrder
+    reviewedUntil?: SortOrder
+    basedOnId?: SortOrder
     comment?: SortOrder
     sentAt?: SortOrder
     createdAt?: SortOrder
@@ -31644,11 +31878,6 @@ export namespace Prisma {
     in?: $Enums.NotificationType[] | ListEnumNotificationTypeFieldRefInput<$PrismaModel>
     notIn?: $Enums.NotificationType[] | ListEnumNotificationTypeFieldRefInput<$PrismaModel>
     not?: NestedEnumNotificationTypeFilter<$PrismaModel> | $Enums.NotificationType
-  }
-
-  export type ProfileDataNullableScalarRelationFilter = {
-    is?: ProfileDataWhereInput | null
-    isNot?: ProfileDataWhereInput | null
   }
 
   export type ProfileDraftNullableScalarRelationFilter = {
@@ -33147,6 +33376,13 @@ export namespace Prisma {
     connect?: SearchedProfileWhereUniqueInput
   }
 
+  export type ProfileDraftCreateNestedManyWithoutBasedOnInput = {
+    create?: XOR<ProfileDraftCreateWithoutBasedOnInput, ProfileDraftUncheckedCreateWithoutBasedOnInput> | ProfileDraftCreateWithoutBasedOnInput[] | ProfileDraftUncheckedCreateWithoutBasedOnInput[]
+    connectOrCreate?: ProfileDraftCreateOrConnectWithoutBasedOnInput | ProfileDraftCreateOrConnectWithoutBasedOnInput[]
+    createMany?: ProfileDraftCreateManyBasedOnInputEnvelope
+    connect?: ProfileDraftWhereUniqueInput | ProfileDraftWhereUniqueInput[]
+  }
+
   export type ResumeLinkUncheckedCreateNestedManyWithoutProfileDataInput = {
     create?: XOR<ResumeLinkCreateWithoutProfileDataInput, ResumeLinkUncheckedCreateWithoutProfileDataInput> | ResumeLinkCreateWithoutProfileDataInput[] | ResumeLinkUncheckedCreateWithoutProfileDataInput[]
     connectOrCreate?: ResumeLinkCreateOrConnectWithoutProfileDataInput | ResumeLinkCreateOrConnectWithoutProfileDataInput[]
@@ -33185,6 +33421,13 @@ export namespace Prisma {
     create?: XOR<SearchedProfileCreateWithoutProfileDataInput, SearchedProfileUncheckedCreateWithoutProfileDataInput>
     connectOrCreate?: SearchedProfileCreateOrConnectWithoutProfileDataInput
     connect?: SearchedProfileWhereUniqueInput
+  }
+
+  export type ProfileDraftUncheckedCreateNestedManyWithoutBasedOnInput = {
+    create?: XOR<ProfileDraftCreateWithoutBasedOnInput, ProfileDraftUncheckedCreateWithoutBasedOnInput> | ProfileDraftCreateWithoutBasedOnInput[] | ProfileDraftUncheckedCreateWithoutBasedOnInput[]
+    connectOrCreate?: ProfileDraftCreateOrConnectWithoutBasedOnInput | ProfileDraftCreateOrConnectWithoutBasedOnInput[]
+    createMany?: ProfileDraftCreateManyBasedOnInputEnvelope
+    connect?: ProfileDraftWhereUniqueInput | ProfileDraftWhereUniqueInput[]
   }
 
   export type EnumProfileVisibilityFieldUpdateOperationsInput = {
@@ -33299,6 +33542,20 @@ export namespace Prisma {
     update?: XOR<XOR<SearchedProfileUpdateToOneWithWhereWithoutProfileDataInput, SearchedProfileUpdateWithoutProfileDataInput>, SearchedProfileUncheckedUpdateWithoutProfileDataInput>
   }
 
+  export type ProfileDraftUpdateManyWithoutBasedOnNestedInput = {
+    create?: XOR<ProfileDraftCreateWithoutBasedOnInput, ProfileDraftUncheckedCreateWithoutBasedOnInput> | ProfileDraftCreateWithoutBasedOnInput[] | ProfileDraftUncheckedCreateWithoutBasedOnInput[]
+    connectOrCreate?: ProfileDraftCreateOrConnectWithoutBasedOnInput | ProfileDraftCreateOrConnectWithoutBasedOnInput[]
+    upsert?: ProfileDraftUpsertWithWhereUniqueWithoutBasedOnInput | ProfileDraftUpsertWithWhereUniqueWithoutBasedOnInput[]
+    createMany?: ProfileDraftCreateManyBasedOnInputEnvelope
+    set?: ProfileDraftWhereUniqueInput | ProfileDraftWhereUniqueInput[]
+    disconnect?: ProfileDraftWhereUniqueInput | ProfileDraftWhereUniqueInput[]
+    delete?: ProfileDraftWhereUniqueInput | ProfileDraftWhereUniqueInput[]
+    connect?: ProfileDraftWhereUniqueInput | ProfileDraftWhereUniqueInput[]
+    update?: ProfileDraftUpdateWithWhereUniqueWithoutBasedOnInput | ProfileDraftUpdateWithWhereUniqueWithoutBasedOnInput[]
+    updateMany?: ProfileDraftUpdateManyWithWhereWithoutBasedOnInput | ProfileDraftUpdateManyWithWhereWithoutBasedOnInput[]
+    deleteMany?: ProfileDraftScalarWhereInput | ProfileDraftScalarWhereInput[]
+  }
+
   export type ResumeLinkUncheckedUpdateManyWithoutProfileDataNestedInput = {
     create?: XOR<ResumeLinkCreateWithoutProfileDataInput, ResumeLinkUncheckedCreateWithoutProfileDataInput> | ResumeLinkCreateWithoutProfileDataInput[] | ResumeLinkUncheckedCreateWithoutProfileDataInput[]
     connectOrCreate?: ResumeLinkCreateOrConnectWithoutProfileDataInput | ResumeLinkCreateOrConnectWithoutProfileDataInput[]
@@ -33375,6 +33632,20 @@ export namespace Prisma {
     update?: XOR<XOR<SearchedProfileUpdateToOneWithWhereWithoutProfileDataInput, SearchedProfileUpdateWithoutProfileDataInput>, SearchedProfileUncheckedUpdateWithoutProfileDataInput>
   }
 
+  export type ProfileDraftUncheckedUpdateManyWithoutBasedOnNestedInput = {
+    create?: XOR<ProfileDraftCreateWithoutBasedOnInput, ProfileDraftUncheckedCreateWithoutBasedOnInput> | ProfileDraftCreateWithoutBasedOnInput[] | ProfileDraftUncheckedCreateWithoutBasedOnInput[]
+    connectOrCreate?: ProfileDraftCreateOrConnectWithoutBasedOnInput | ProfileDraftCreateOrConnectWithoutBasedOnInput[]
+    upsert?: ProfileDraftUpsertWithWhereUniqueWithoutBasedOnInput | ProfileDraftUpsertWithWhereUniqueWithoutBasedOnInput[]
+    createMany?: ProfileDraftCreateManyBasedOnInputEnvelope
+    set?: ProfileDraftWhereUniqueInput | ProfileDraftWhereUniqueInput[]
+    disconnect?: ProfileDraftWhereUniqueInput | ProfileDraftWhereUniqueInput[]
+    delete?: ProfileDraftWhereUniqueInput | ProfileDraftWhereUniqueInput[]
+    connect?: ProfileDraftWhereUniqueInput | ProfileDraftWhereUniqueInput[]
+    update?: ProfileDraftUpdateWithWhereUniqueWithoutBasedOnInput | ProfileDraftUpdateWithWhereUniqueWithoutBasedOnInput[]
+    updateMany?: ProfileDraftUpdateManyWithWhereWithoutBasedOnInput | ProfileDraftUpdateManyWithWhereWithoutBasedOnInput[]
+    deleteMany?: ProfileDraftScalarWhereInput | ProfileDraftScalarWhereInput[]
+  }
+
   export type ProfileDataCreateNestedOneWithoutSearchedInput = {
     create?: XOR<ProfileDataCreateWithoutSearchedInput, ProfileDataUncheckedCreateWithoutSearchedInput>
     connectOrCreate?: ProfileDataCreateOrConnectWithoutSearchedInput
@@ -33433,6 +33704,12 @@ export namespace Prisma {
     connect?: EmployeeWhereUniqueInput
   }
 
+  export type ProfileDataCreateNestedOneWithoutBasedDraftsInput = {
+    create?: XOR<ProfileDataCreateWithoutBasedDraftsInput, ProfileDataUncheckedCreateWithoutBasedDraftsInput>
+    connectOrCreate?: ProfileDataCreateOrConnectWithoutBasedDraftsInput
+    connect?: ProfileDataWhereUniqueInput
+  }
+
   export type NotificationCreateNestedManyWithoutDraftInput = {
     create?: XOR<NotificationCreateWithoutDraftInput, NotificationUncheckedCreateWithoutDraftInput> | NotificationCreateWithoutDraftInput[] | NotificationUncheckedCreateWithoutDraftInput[]
     connectOrCreate?: NotificationCreateOrConnectWithoutDraftInput | NotificationCreateOrConnectWithoutDraftInput[]
@@ -33465,6 +33742,16 @@ export namespace Prisma {
     upsert?: EmployeeUpsertWithoutDraftsInput
     connect?: EmployeeWhereUniqueInput
     update?: XOR<XOR<EmployeeUpdateToOneWithWhereWithoutDraftsInput, EmployeeUpdateWithoutDraftsInput>, EmployeeUncheckedUpdateWithoutDraftsInput>
+  }
+
+  export type ProfileDataUpdateOneWithoutBasedDraftsNestedInput = {
+    create?: XOR<ProfileDataCreateWithoutBasedDraftsInput, ProfileDataUncheckedCreateWithoutBasedDraftsInput>
+    connectOrCreate?: ProfileDataCreateOrConnectWithoutBasedDraftsInput
+    upsert?: ProfileDataUpsertWithoutBasedDraftsInput
+    disconnect?: ProfileDataWhereInput | boolean
+    delete?: ProfileDataWhereInput | boolean
+    connect?: ProfileDataWhereUniqueInput
+    update?: XOR<XOR<ProfileDataUpdateToOneWithWhereWithoutBasedDraftsInput, ProfileDataUpdateWithoutBasedDraftsInput>, ProfileDataUncheckedUpdateWithoutBasedDraftsInput>
   }
 
   export type NotificationUpdateManyWithoutDraftNestedInput = {
@@ -34571,6 +34858,7 @@ export namespace Prisma {
     revision?: ProfileRevisionCreateNestedOneWithoutProfileDataInput
     notifications?: NotificationCreateNestedManyWithoutProfileDataInput
     searched?: SearchedProfileCreateNestedOneWithoutProfileDataInput
+    basedDrafts?: ProfileDraftCreateNestedManyWithoutBasedOnInput
   }
 
   export type ProfileDataUncheckedCreateWithoutCreatedByInput = {
@@ -34590,6 +34878,7 @@ export namespace Prisma {
     revision?: ProfileRevisionUncheckedCreateNestedOneWithoutProfileDataInput
     notifications?: NotificationUncheckedCreateNestedManyWithoutProfileDataInput
     searched?: SearchedProfileUncheckedCreateNestedOneWithoutProfileDataInput
+    basedDrafts?: ProfileDraftUncheckedCreateNestedManyWithoutBasedOnInput
   }
 
   export type ProfileDataCreateOrConnectWithoutCreatedByInput = {
@@ -34789,6 +35078,8 @@ export namespace Prisma {
     baseUpdatedAt: Date | string
     base?: NullableJsonNullValueInput | InputJsonValue
     content?: NullableJsonNullValueInput | InputJsonValue
+    reviewedById?: string | null
+    reviewedUntil?: Date | string | null
     decidedById?: string | null
     decidedAt?: Date | string | null
     createdAt?: Date | string
@@ -34803,6 +35094,8 @@ export namespace Prisma {
     baseUpdatedAt: Date | string
     base?: NullableJsonNullValueInput | InputJsonValue
     content?: NullableJsonNullValueInput | InputJsonValue
+    reviewedById?: string | null
+    reviewedUntil?: Date | string | null
     decidedById?: string | null
     decidedAt?: Date | string | null
     createdAt?: Date | string
@@ -35150,6 +35443,8 @@ export namespace Prisma {
     baseUpdatedAt?: DateTimeFilter<"ProfileRevision"> | Date | string
     base?: JsonNullableFilter<"ProfileRevision">
     content?: JsonNullableFilter<"ProfileRevision">
+    reviewedById?: StringNullableFilter<"ProfileRevision"> | string | null
+    reviewedUntil?: DateTimeNullableFilter<"ProfileRevision"> | Date | string | null
     decidedById?: StringNullableFilter<"ProfileRevision"> | string | null
     decidedAt?: DateTimeNullableFilter<"ProfileRevision"> | Date | string | null
     createdAt?: DateTimeFilter<"ProfileRevision"> | Date | string
@@ -35296,6 +35591,7 @@ export namespace Prisma {
     revision?: ProfileRevisionCreateNestedOneWithoutProfileDataInput
     notifications?: NotificationCreateNestedManyWithoutProfileDataInput
     searched?: SearchedProfileCreateNestedOneWithoutProfileDataInput
+    basedDrafts?: ProfileDraftCreateNestedManyWithoutBasedOnInput
   }
 
   export type ProfileDataUncheckedCreateWithoutOrganizationInput = {
@@ -35315,6 +35611,7 @@ export namespace Prisma {
     revision?: ProfileRevisionUncheckedCreateNestedOneWithoutProfileDataInput
     notifications?: NotificationUncheckedCreateNestedManyWithoutProfileDataInput
     searched?: SearchedProfileUncheckedCreateNestedOneWithoutProfileDataInput
+    basedDrafts?: ProfileDraftUncheckedCreateNestedManyWithoutBasedOnInput
   }
 
   export type ProfileDataCreateOrConnectWithoutOrganizationInput = {
@@ -35492,11 +35789,14 @@ export namespace Prisma {
     project?: string
     content: JsonNullValueInput | InputJsonValue
     status?: $Enums.DraftStatus
+    reviewedById?: string | null
+    reviewedUntil?: Date | string | null
     comment?: string
     sentAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     employee: EmployeeCreateNestedOneWithoutDraftsInput
+    basedOn?: ProfileDataCreateNestedOneWithoutBasedDraftsInput
     notifications?: NotificationCreateNestedManyWithoutDraftInput
   }
 
@@ -35507,6 +35807,9 @@ export namespace Prisma {
     project?: string
     content: JsonNullValueInput | InputJsonValue
     status?: $Enums.DraftStatus
+    reviewedById?: string | null
+    reviewedUntil?: Date | string | null
+    basedOnId?: string | null
     comment?: string
     sentAt?: Date | string | null
     createdAt?: Date | string
@@ -35731,6 +36034,9 @@ export namespace Prisma {
     project?: StringFilter<"ProfileDraft"> | string
     content?: JsonFilter<"ProfileDraft">
     status?: EnumDraftStatusFilter<"ProfileDraft"> | $Enums.DraftStatus
+    reviewedById?: StringNullableFilter<"ProfileDraft"> | string | null
+    reviewedUntil?: DateTimeNullableFilter<"ProfileDraft"> | Date | string | null
+    basedOnId?: StringNullableFilter<"ProfileDraft"> | string | null
     comment?: StringFilter<"ProfileDraft"> | string
     sentAt?: DateTimeNullableFilter<"ProfileDraft"> | Date | string | null
     createdAt?: DateTimeFilter<"ProfileDraft"> | Date | string
@@ -35990,6 +36296,7 @@ export namespace Prisma {
     revision?: ProfileRevisionCreateNestedOneWithoutProfileDataInput
     notifications?: NotificationCreateNestedManyWithoutProfileDataInput
     searched?: SearchedProfileCreateNestedOneWithoutProfileDataInput
+    basedDrafts?: ProfileDraftCreateNestedManyWithoutBasedOnInput
   }
 
   export type ProfileDataUncheckedCreateWithoutEmployeeInput = {
@@ -36009,6 +36316,7 @@ export namespace Prisma {
     revision?: ProfileRevisionUncheckedCreateNestedOneWithoutProfileDataInput
     notifications?: NotificationUncheckedCreateNestedManyWithoutProfileDataInput
     searched?: SearchedProfileUncheckedCreateNestedOneWithoutProfileDataInput
+    basedDrafts?: ProfileDraftUncheckedCreateNestedManyWithoutBasedOnInput
   }
 
   export type ProfileDataCreateOrConnectWithoutEmployeeInput = {
@@ -36027,11 +36335,14 @@ export namespace Prisma {
     project?: string
     content: JsonNullValueInput | InputJsonValue
     status?: $Enums.DraftStatus
+    reviewedById?: string | null
+    reviewedUntil?: Date | string | null
     comment?: string
     sentAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     organization: OrganizationCreateNestedOneWithoutDraftsInput
+    basedOn?: ProfileDataCreateNestedOneWithoutBasedDraftsInput
     notifications?: NotificationCreateNestedManyWithoutDraftInput
   }
 
@@ -36042,6 +36353,9 @@ export namespace Prisma {
     project?: string
     content: JsonNullValueInput | InputJsonValue
     status?: $Enums.DraftStatus
+    reviewedById?: string | null
+    reviewedUntil?: Date | string | null
+    basedOnId?: string | null
     comment?: string
     sentAt?: Date | string | null
     createdAt?: Date | string
@@ -36690,6 +37004,8 @@ export namespace Prisma {
     baseUpdatedAt: Date | string
     base?: NullableJsonNullValueInput | InputJsonValue
     content?: NullableJsonNullValueInput | InputJsonValue
+    reviewedById?: string | null
+    reviewedUntil?: Date | string | null
     decidedById?: string | null
     decidedAt?: Date | string | null
     createdAt?: Date | string
@@ -36704,6 +37020,8 @@ export namespace Prisma {
     baseUpdatedAt: Date | string
     base?: NullableJsonNullValueInput | InputJsonValue
     content?: NullableJsonNullValueInput | InputJsonValue
+    reviewedById?: string | null
+    reviewedUntil?: Date | string | null
     decidedById?: string | null
     decidedAt?: Date | string | null
     createdAt?: Date | string
@@ -36754,6 +37072,50 @@ export namespace Prisma {
   export type SearchedProfileCreateOrConnectWithoutProfileDataInput = {
     where: SearchedProfileWhereUniqueInput
     create: XOR<SearchedProfileCreateWithoutProfileDataInput, SearchedProfileUncheckedCreateWithoutProfileDataInput>
+  }
+
+  export type ProfileDraftCreateWithoutBasedOnInput = {
+    id?: string
+    title: string
+    project?: string
+    content: JsonNullValueInput | InputJsonValue
+    status?: $Enums.DraftStatus
+    reviewedById?: string | null
+    reviewedUntil?: Date | string | null
+    comment?: string
+    sentAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    organization: OrganizationCreateNestedOneWithoutDraftsInput
+    employee: EmployeeCreateNestedOneWithoutDraftsInput
+    notifications?: NotificationCreateNestedManyWithoutDraftInput
+  }
+
+  export type ProfileDraftUncheckedCreateWithoutBasedOnInput = {
+    id?: string
+    organizationId: string
+    employeeId: string
+    title: string
+    project?: string
+    content: JsonNullValueInput | InputJsonValue
+    status?: $Enums.DraftStatus
+    reviewedById?: string | null
+    reviewedUntil?: Date | string | null
+    comment?: string
+    sentAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    notifications?: NotificationUncheckedCreateNestedManyWithoutDraftInput
+  }
+
+  export type ProfileDraftCreateOrConnectWithoutBasedOnInput = {
+    where: ProfileDraftWhereUniqueInput
+    create: XOR<ProfileDraftCreateWithoutBasedOnInput, ProfileDraftUncheckedCreateWithoutBasedOnInput>
+  }
+
+  export type ProfileDraftCreateManyBasedOnInputEnvelope = {
+    data: ProfileDraftCreateManyBasedOnInput | ProfileDraftCreateManyBasedOnInput[]
+    skipDuplicates?: boolean
   }
 
   export type UserUpsertWithoutProfileDataInput = {
@@ -36960,6 +37322,8 @@ export namespace Prisma {
     baseUpdatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     base?: NullableJsonNullValueInput | InputJsonValue
     content?: NullableJsonNullValueInput | InputJsonValue
+    reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     decidedById?: NullableStringFieldUpdateOperationsInput | string | null
     decidedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -36974,6 +37338,8 @@ export namespace Prisma {
     baseUpdatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     base?: NullableJsonNullValueInput | InputJsonValue
     content?: NullableJsonNullValueInput | InputJsonValue
+    reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     decidedById?: NullableStringFieldUpdateOperationsInput | string | null
     decidedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -37015,6 +37381,22 @@ export namespace Prisma {
     content?: JsonNullValueInput | InputJsonValue
   }
 
+  export type ProfileDraftUpsertWithWhereUniqueWithoutBasedOnInput = {
+    where: ProfileDraftWhereUniqueInput
+    update: XOR<ProfileDraftUpdateWithoutBasedOnInput, ProfileDraftUncheckedUpdateWithoutBasedOnInput>
+    create: XOR<ProfileDraftCreateWithoutBasedOnInput, ProfileDraftUncheckedCreateWithoutBasedOnInput>
+  }
+
+  export type ProfileDraftUpdateWithWhereUniqueWithoutBasedOnInput = {
+    where: ProfileDraftWhereUniqueInput
+    data: XOR<ProfileDraftUpdateWithoutBasedOnInput, ProfileDraftUncheckedUpdateWithoutBasedOnInput>
+  }
+
+  export type ProfileDraftUpdateManyWithWhereWithoutBasedOnInput = {
+    where: ProfileDraftScalarWhereInput
+    data: XOR<ProfileDraftUpdateManyMutationInput, ProfileDraftUncheckedUpdateManyWithoutBasedOnInput>
+  }
+
   export type ProfileDataCreateWithoutSearchedInput = {
     id?: string
     title: string
@@ -37032,6 +37414,7 @@ export namespace Prisma {
     offered?: OfferPersonCreateNestedManyWithoutProfileDataInput
     revision?: ProfileRevisionCreateNestedOneWithoutProfileDataInput
     notifications?: NotificationCreateNestedManyWithoutProfileDataInput
+    basedDrafts?: ProfileDraftCreateNestedManyWithoutBasedOnInput
   }
 
   export type ProfileDataUncheckedCreateWithoutSearchedInput = {
@@ -37051,6 +37434,7 @@ export namespace Prisma {
     offered?: OfferPersonUncheckedCreateNestedManyWithoutProfileDataInput
     revision?: ProfileRevisionUncheckedCreateNestedOneWithoutProfileDataInput
     notifications?: NotificationUncheckedCreateNestedManyWithoutProfileDataInput
+    basedDrafts?: ProfileDraftUncheckedCreateNestedManyWithoutBasedOnInput
   }
 
   export type ProfileDataCreateOrConnectWithoutSearchedInput = {
@@ -37086,6 +37470,7 @@ export namespace Prisma {
     offered?: OfferPersonUpdateManyWithoutProfileDataNestedInput
     revision?: ProfileRevisionUpdateOneWithoutProfileDataNestedInput
     notifications?: NotificationUpdateManyWithoutProfileDataNestedInput
+    basedDrafts?: ProfileDraftUpdateManyWithoutBasedOnNestedInput
   }
 
   export type ProfileDataUncheckedUpdateWithoutSearchedInput = {
@@ -37105,6 +37490,7 @@ export namespace Prisma {
     offered?: OfferPersonUncheckedUpdateManyWithoutProfileDataNestedInput
     revision?: ProfileRevisionUncheckedUpdateOneWithoutProfileDataNestedInput
     notifications?: NotificationUncheckedUpdateManyWithoutProfileDataNestedInput
+    basedDrafts?: ProfileDraftUncheckedUpdateManyWithoutBasedOnNestedInput
   }
 
   export type ProfileDataCreateWithoutRevisionInput = {
@@ -37124,6 +37510,7 @@ export namespace Prisma {
     offered?: OfferPersonCreateNestedManyWithoutProfileDataInput
     notifications?: NotificationCreateNestedManyWithoutProfileDataInput
     searched?: SearchedProfileCreateNestedOneWithoutProfileDataInput
+    basedDrafts?: ProfileDraftCreateNestedManyWithoutBasedOnInput
   }
 
   export type ProfileDataUncheckedCreateWithoutRevisionInput = {
@@ -37143,6 +37530,7 @@ export namespace Prisma {
     offered?: OfferPersonUncheckedCreateNestedManyWithoutProfileDataInput
     notifications?: NotificationUncheckedCreateNestedManyWithoutProfileDataInput
     searched?: SearchedProfileUncheckedCreateNestedOneWithoutProfileDataInput
+    basedDrafts?: ProfileDraftUncheckedCreateNestedManyWithoutBasedOnInput
   }
 
   export type ProfileDataCreateOrConnectWithoutRevisionInput = {
@@ -37217,6 +37605,7 @@ export namespace Prisma {
     offered?: OfferPersonUpdateManyWithoutProfileDataNestedInput
     notifications?: NotificationUpdateManyWithoutProfileDataNestedInput
     searched?: SearchedProfileUpdateOneWithoutProfileDataNestedInput
+    basedDrafts?: ProfileDraftUpdateManyWithoutBasedOnNestedInput
   }
 
   export type ProfileDataUncheckedUpdateWithoutRevisionInput = {
@@ -37236,6 +37625,7 @@ export namespace Prisma {
     offered?: OfferPersonUncheckedUpdateManyWithoutProfileDataNestedInput
     notifications?: NotificationUncheckedUpdateManyWithoutProfileDataNestedInput
     searched?: SearchedProfileUncheckedUpdateOneWithoutProfileDataNestedInput
+    basedDrafts?: ProfileDraftUncheckedUpdateManyWithoutBasedOnNestedInput
   }
 
   export type UserUpsertWithoutRevisionsInput = {
@@ -37345,6 +37735,51 @@ export namespace Prisma {
     create: XOR<EmployeeCreateWithoutDraftsInput, EmployeeUncheckedCreateWithoutDraftsInput>
   }
 
+  export type ProfileDataCreateWithoutBasedDraftsInput = {
+    id?: string
+    title: string
+    project?: string
+    content: JsonNullValueInput | InputJsonValue
+    visibility?: $Enums.ProfileVisibility
+    employeeAccess?: $Enums.EmployeeAccess
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    createdBy: UserCreateNestedOneWithoutProfileDataInput
+    organization?: OrganizationCreateNestedOneWithoutProfileDataInput
+    employee?: EmployeeCreateNestedOneWithoutProfileDataInput
+    links?: ResumeLinkCreateNestedManyWithoutProfileDataInput
+    jobs?: JobCreateNestedManyWithoutProfileInput
+    offered?: OfferPersonCreateNestedManyWithoutProfileDataInput
+    revision?: ProfileRevisionCreateNestedOneWithoutProfileDataInput
+    notifications?: NotificationCreateNestedManyWithoutProfileDataInput
+    searched?: SearchedProfileCreateNestedOneWithoutProfileDataInput
+  }
+
+  export type ProfileDataUncheckedCreateWithoutBasedDraftsInput = {
+    id?: string
+    title: string
+    project?: string
+    content: JsonNullValueInput | InputJsonValue
+    createdById: string
+    organizationId?: string | null
+    employeeId?: string | null
+    visibility?: $Enums.ProfileVisibility
+    employeeAccess?: $Enums.EmployeeAccess
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    links?: ResumeLinkUncheckedCreateNestedManyWithoutProfileDataInput
+    jobs?: JobUncheckedCreateNestedManyWithoutProfileInput
+    offered?: OfferPersonUncheckedCreateNestedManyWithoutProfileDataInput
+    revision?: ProfileRevisionUncheckedCreateNestedOneWithoutProfileDataInput
+    notifications?: NotificationUncheckedCreateNestedManyWithoutProfileDataInput
+    searched?: SearchedProfileUncheckedCreateNestedOneWithoutProfileDataInput
+  }
+
+  export type ProfileDataCreateOrConnectWithoutBasedDraftsInput = {
+    where: ProfileDataWhereUniqueInput
+    create: XOR<ProfileDataCreateWithoutBasedDraftsInput, ProfileDataUncheckedCreateWithoutBasedDraftsInput>
+  }
+
   export type NotificationCreateWithoutDraftInput = {
     id?: string
     type: $Enums.NotificationType
@@ -37447,6 +37882,57 @@ export namespace Prisma {
     profileData?: ProfileDataUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
+  export type ProfileDataUpsertWithoutBasedDraftsInput = {
+    update: XOR<ProfileDataUpdateWithoutBasedDraftsInput, ProfileDataUncheckedUpdateWithoutBasedDraftsInput>
+    create: XOR<ProfileDataCreateWithoutBasedDraftsInput, ProfileDataUncheckedCreateWithoutBasedDraftsInput>
+    where?: ProfileDataWhereInput
+  }
+
+  export type ProfileDataUpdateToOneWithWhereWithoutBasedDraftsInput = {
+    where?: ProfileDataWhereInput
+    data: XOR<ProfileDataUpdateWithoutBasedDraftsInput, ProfileDataUncheckedUpdateWithoutBasedDraftsInput>
+  }
+
+  export type ProfileDataUpdateWithoutBasedDraftsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    project?: StringFieldUpdateOperationsInput | string
+    content?: JsonNullValueInput | InputJsonValue
+    visibility?: EnumProfileVisibilityFieldUpdateOperationsInput | $Enums.ProfileVisibility
+    employeeAccess?: EnumEmployeeAccessFieldUpdateOperationsInput | $Enums.EmployeeAccess
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdBy?: UserUpdateOneRequiredWithoutProfileDataNestedInput
+    organization?: OrganizationUpdateOneWithoutProfileDataNestedInput
+    employee?: EmployeeUpdateOneWithoutProfileDataNestedInput
+    links?: ResumeLinkUpdateManyWithoutProfileDataNestedInput
+    jobs?: JobUpdateManyWithoutProfileNestedInput
+    offered?: OfferPersonUpdateManyWithoutProfileDataNestedInput
+    revision?: ProfileRevisionUpdateOneWithoutProfileDataNestedInput
+    notifications?: NotificationUpdateManyWithoutProfileDataNestedInput
+    searched?: SearchedProfileUpdateOneWithoutProfileDataNestedInput
+  }
+
+  export type ProfileDataUncheckedUpdateWithoutBasedDraftsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    project?: StringFieldUpdateOperationsInput | string
+    content?: JsonNullValueInput | InputJsonValue
+    createdById?: StringFieldUpdateOperationsInput | string
+    organizationId?: NullableStringFieldUpdateOperationsInput | string | null
+    employeeId?: NullableStringFieldUpdateOperationsInput | string | null
+    visibility?: EnumProfileVisibilityFieldUpdateOperationsInput | $Enums.ProfileVisibility
+    employeeAccess?: EnumEmployeeAccessFieldUpdateOperationsInput | $Enums.EmployeeAccess
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    links?: ResumeLinkUncheckedUpdateManyWithoutProfileDataNestedInput
+    jobs?: JobUncheckedUpdateManyWithoutProfileNestedInput
+    offered?: OfferPersonUncheckedUpdateManyWithoutProfileDataNestedInput
+    revision?: ProfileRevisionUncheckedUpdateOneWithoutProfileDataNestedInput
+    notifications?: NotificationUncheckedUpdateManyWithoutProfileDataNestedInput
+    searched?: SearchedProfileUncheckedUpdateOneWithoutProfileDataNestedInput
+  }
+
   export type NotificationUpsertWithWhereUniqueWithoutDraftInput = {
     where: NotificationWhereUniqueInput
     update: XOR<NotificationUpdateWithoutDraftInput, NotificationUncheckedUpdateWithoutDraftInput>
@@ -37519,6 +38005,7 @@ export namespace Prisma {
     offered?: OfferPersonCreateNestedManyWithoutProfileDataInput
     revision?: ProfileRevisionCreateNestedOneWithoutProfileDataInput
     searched?: SearchedProfileCreateNestedOneWithoutProfileDataInput
+    basedDrafts?: ProfileDraftCreateNestedManyWithoutBasedOnInput
   }
 
   export type ProfileDataUncheckedCreateWithoutNotificationsInput = {
@@ -37538,6 +38025,7 @@ export namespace Prisma {
     offered?: OfferPersonUncheckedCreateNestedManyWithoutProfileDataInput
     revision?: ProfileRevisionUncheckedCreateNestedOneWithoutProfileDataInput
     searched?: SearchedProfileUncheckedCreateNestedOneWithoutProfileDataInput
+    basedDrafts?: ProfileDraftUncheckedCreateNestedManyWithoutBasedOnInput
   }
 
   export type ProfileDataCreateOrConnectWithoutNotificationsInput = {
@@ -37551,12 +38039,15 @@ export namespace Prisma {
     project?: string
     content: JsonNullValueInput | InputJsonValue
     status?: $Enums.DraftStatus
+    reviewedById?: string | null
+    reviewedUntil?: Date | string | null
     comment?: string
     sentAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     organization: OrganizationCreateNestedOneWithoutDraftsInput
     employee: EmployeeCreateNestedOneWithoutDraftsInput
+    basedOn?: ProfileDataCreateNestedOneWithoutBasedDraftsInput
   }
 
   export type ProfileDraftUncheckedCreateWithoutNotificationsInput = {
@@ -37567,6 +38058,9 @@ export namespace Prisma {
     project?: string
     content: JsonNullValueInput | InputJsonValue
     status?: $Enums.DraftStatus
+    reviewedById?: string | null
+    reviewedUntil?: Date | string | null
+    basedOnId?: string | null
     comment?: string
     sentAt?: Date | string | null
     createdAt?: Date | string
@@ -37651,6 +38145,7 @@ export namespace Prisma {
     offered?: OfferPersonUpdateManyWithoutProfileDataNestedInput
     revision?: ProfileRevisionUpdateOneWithoutProfileDataNestedInput
     searched?: SearchedProfileUpdateOneWithoutProfileDataNestedInput
+    basedDrafts?: ProfileDraftUpdateManyWithoutBasedOnNestedInput
   }
 
   export type ProfileDataUncheckedUpdateWithoutNotificationsInput = {
@@ -37670,6 +38165,7 @@ export namespace Prisma {
     offered?: OfferPersonUncheckedUpdateManyWithoutProfileDataNestedInput
     revision?: ProfileRevisionUncheckedUpdateOneWithoutProfileDataNestedInput
     searched?: SearchedProfileUncheckedUpdateOneWithoutProfileDataNestedInput
+    basedDrafts?: ProfileDraftUncheckedUpdateManyWithoutBasedOnNestedInput
   }
 
   export type ProfileDraftUpsertWithoutNotificationsInput = {
@@ -37689,12 +38185,15 @@ export namespace Prisma {
     project?: StringFieldUpdateOperationsInput | string
     content?: JsonNullValueInput | InputJsonValue
     status?: EnumDraftStatusFieldUpdateOperationsInput | $Enums.DraftStatus
+    reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     comment?: StringFieldUpdateOperationsInput | string
     sentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     organization?: OrganizationUpdateOneRequiredWithoutDraftsNestedInput
     employee?: EmployeeUpdateOneRequiredWithoutDraftsNestedInput
+    basedOn?: ProfileDataUpdateOneWithoutBasedDraftsNestedInput
   }
 
   export type ProfileDraftUncheckedUpdateWithoutNotificationsInput = {
@@ -37705,6 +38204,9 @@ export namespace Prisma {
     project?: StringFieldUpdateOperationsInput | string
     content?: JsonNullValueInput | InputJsonValue
     status?: EnumDraftStatusFieldUpdateOperationsInput | $Enums.DraftStatus
+    reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    basedOnId?: NullableStringFieldUpdateOperationsInput | string | null
     comment?: StringFieldUpdateOperationsInput | string
     sentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -37767,6 +38269,7 @@ export namespace Prisma {
     revision?: ProfileRevisionCreateNestedOneWithoutProfileDataInput
     notifications?: NotificationCreateNestedManyWithoutProfileDataInput
     searched?: SearchedProfileCreateNestedOneWithoutProfileDataInput
+    basedDrafts?: ProfileDraftCreateNestedManyWithoutBasedOnInput
   }
 
   export type ProfileDataUncheckedCreateWithoutLinksInput = {
@@ -37786,6 +38289,7 @@ export namespace Prisma {
     revision?: ProfileRevisionUncheckedCreateNestedOneWithoutProfileDataInput
     notifications?: NotificationUncheckedCreateNestedManyWithoutProfileDataInput
     searched?: SearchedProfileUncheckedCreateNestedOneWithoutProfileDataInput
+    basedDrafts?: ProfileDraftUncheckedCreateNestedManyWithoutBasedOnInput
   }
 
   export type ProfileDataCreateOrConnectWithoutLinksInput = {
@@ -37964,6 +38468,7 @@ export namespace Prisma {
     revision?: ProfileRevisionUpdateOneWithoutProfileDataNestedInput
     notifications?: NotificationUpdateManyWithoutProfileDataNestedInput
     searched?: SearchedProfileUpdateOneWithoutProfileDataNestedInput
+    basedDrafts?: ProfileDraftUpdateManyWithoutBasedOnNestedInput
   }
 
   export type ProfileDataUncheckedUpdateWithoutLinksInput = {
@@ -37983,6 +38488,7 @@ export namespace Prisma {
     revision?: ProfileRevisionUncheckedUpdateOneWithoutProfileDataNestedInput
     notifications?: NotificationUncheckedUpdateManyWithoutProfileDataNestedInput
     searched?: SearchedProfileUncheckedUpdateOneWithoutProfileDataNestedInput
+    basedDrafts?: ProfileDraftUncheckedUpdateManyWithoutBasedOnNestedInput
   }
 
   export type PageTicketUpsertWithWhereUniqueWithoutLinkInput = {
@@ -38319,6 +38825,7 @@ export namespace Prisma {
     revision?: ProfileRevisionCreateNestedOneWithoutProfileDataInput
     notifications?: NotificationCreateNestedManyWithoutProfileDataInput
     searched?: SearchedProfileCreateNestedOneWithoutProfileDataInput
+    basedDrafts?: ProfileDraftCreateNestedManyWithoutBasedOnInput
   }
 
   export type ProfileDataUncheckedCreateWithoutOfferedInput = {
@@ -38338,6 +38845,7 @@ export namespace Prisma {
     revision?: ProfileRevisionUncheckedCreateNestedOneWithoutProfileDataInput
     notifications?: NotificationUncheckedCreateNestedManyWithoutProfileDataInput
     searched?: SearchedProfileUncheckedCreateNestedOneWithoutProfileDataInput
+    basedDrafts?: ProfileDraftUncheckedCreateNestedManyWithoutBasedOnInput
   }
 
   export type ProfileDataCreateOrConnectWithoutOfferedInput = {
@@ -38522,6 +39030,7 @@ export namespace Prisma {
     revision?: ProfileRevisionUpdateOneWithoutProfileDataNestedInput
     notifications?: NotificationUpdateManyWithoutProfileDataNestedInput
     searched?: SearchedProfileUpdateOneWithoutProfileDataNestedInput
+    basedDrafts?: ProfileDraftUpdateManyWithoutBasedOnNestedInput
   }
 
   export type ProfileDataUncheckedUpdateWithoutOfferedInput = {
@@ -38541,6 +39050,7 @@ export namespace Prisma {
     revision?: ProfileRevisionUncheckedUpdateOneWithoutProfileDataNestedInput
     notifications?: NotificationUncheckedUpdateManyWithoutProfileDataNestedInput
     searched?: SearchedProfileUncheckedUpdateOneWithoutProfileDataNestedInput
+    basedDrafts?: ProfileDraftUncheckedUpdateManyWithoutBasedOnNestedInput
   }
 
   export type PageTicketUpsertWithWhereUniqueWithoutOfferPersonInput = {
@@ -38914,6 +39424,7 @@ export namespace Prisma {
     revision?: ProfileRevisionCreateNestedOneWithoutProfileDataInput
     notifications?: NotificationCreateNestedManyWithoutProfileDataInput
     searched?: SearchedProfileCreateNestedOneWithoutProfileDataInput
+    basedDrafts?: ProfileDraftCreateNestedManyWithoutBasedOnInput
   }
 
   export type ProfileDataUncheckedCreateWithoutJobsInput = {
@@ -38933,6 +39444,7 @@ export namespace Prisma {
     revision?: ProfileRevisionUncheckedCreateNestedOneWithoutProfileDataInput
     notifications?: NotificationUncheckedCreateNestedManyWithoutProfileDataInput
     searched?: SearchedProfileUncheckedCreateNestedOneWithoutProfileDataInput
+    basedDrafts?: ProfileDraftUncheckedCreateNestedManyWithoutBasedOnInput
   }
 
   export type ProfileDataCreateOrConnectWithoutJobsInput = {
@@ -39272,6 +39784,7 @@ export namespace Prisma {
     revision?: ProfileRevisionUpdateOneWithoutProfileDataNestedInput
     notifications?: NotificationUpdateManyWithoutProfileDataNestedInput
     searched?: SearchedProfileUpdateOneWithoutProfileDataNestedInput
+    basedDrafts?: ProfileDraftUpdateManyWithoutBasedOnNestedInput
   }
 
   export type ProfileDataUncheckedUpdateWithoutJobsInput = {
@@ -39291,6 +39804,7 @@ export namespace Prisma {
     revision?: ProfileRevisionUncheckedUpdateOneWithoutProfileDataNestedInput
     notifications?: NotificationUncheckedUpdateManyWithoutProfileDataNestedInput
     searched?: SearchedProfileUncheckedUpdateOneWithoutProfileDataNestedInput
+    basedDrafts?: ProfileDraftUncheckedUpdateManyWithoutBasedOnNestedInput
   }
 
   export type JobUpsertWithoutWordingInput = {
@@ -39512,6 +40026,8 @@ export namespace Prisma {
     baseUpdatedAt: Date | string
     base?: NullableJsonNullValueInput | InputJsonValue
     content?: NullableJsonNullValueInput | InputJsonValue
+    reviewedById?: string | null
+    reviewedUntil?: Date | string | null
     decidedById?: string | null
     decidedAt?: Date | string | null
     createdAt?: Date | string
@@ -39544,6 +40060,7 @@ export namespace Prisma {
     revision?: ProfileRevisionUpdateOneWithoutProfileDataNestedInput
     notifications?: NotificationUpdateManyWithoutProfileDataNestedInput
     searched?: SearchedProfileUpdateOneWithoutProfileDataNestedInput
+    basedDrafts?: ProfileDraftUpdateManyWithoutBasedOnNestedInput
   }
 
   export type ProfileDataUncheckedUpdateWithoutCreatedByInput = {
@@ -39563,6 +40080,7 @@ export namespace Prisma {
     revision?: ProfileRevisionUncheckedUpdateOneWithoutProfileDataNestedInput
     notifications?: NotificationUncheckedUpdateManyWithoutProfileDataNestedInput
     searched?: SearchedProfileUncheckedUpdateOneWithoutProfileDataNestedInput
+    basedDrafts?: ProfileDraftUncheckedUpdateManyWithoutBasedOnNestedInput
   }
 
   export type ProfileDataUncheckedUpdateManyWithoutCreatedByInput = {
@@ -39775,6 +40293,8 @@ export namespace Prisma {
     baseUpdatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     base?: NullableJsonNullValueInput | InputJsonValue
     content?: NullableJsonNullValueInput | InputJsonValue
+    reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     decidedById?: NullableStringFieldUpdateOperationsInput | string | null
     decidedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -39789,6 +40309,8 @@ export namespace Prisma {
     baseUpdatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     base?: NullableJsonNullValueInput | InputJsonValue
     content?: NullableJsonNullValueInput | InputJsonValue
+    reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     decidedById?: NullableStringFieldUpdateOperationsInput | string | null
     decidedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -39802,6 +40324,8 @@ export namespace Prisma {
     baseUpdatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     base?: NullableJsonNullValueInput | InputJsonValue
     content?: NullableJsonNullValueInput | InputJsonValue
+    reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     decidedById?: NullableStringFieldUpdateOperationsInput | string | null
     decidedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -39929,6 +40453,9 @@ export namespace Prisma {
     project?: string
     content: JsonNullValueInput | InputJsonValue
     status?: $Enums.DraftStatus
+    reviewedById?: string | null
+    reviewedUntil?: Date | string | null
+    basedOnId?: string | null
     comment?: string
     sentAt?: Date | string | null
     createdAt?: Date | string
@@ -40037,6 +40564,7 @@ export namespace Prisma {
     revision?: ProfileRevisionUpdateOneWithoutProfileDataNestedInput
     notifications?: NotificationUpdateManyWithoutProfileDataNestedInput
     searched?: SearchedProfileUpdateOneWithoutProfileDataNestedInput
+    basedDrafts?: ProfileDraftUpdateManyWithoutBasedOnNestedInput
   }
 
   export type ProfileDataUncheckedUpdateWithoutOrganizationInput = {
@@ -40056,6 +40584,7 @@ export namespace Prisma {
     revision?: ProfileRevisionUncheckedUpdateOneWithoutProfileDataNestedInput
     notifications?: NotificationUncheckedUpdateManyWithoutProfileDataNestedInput
     searched?: SearchedProfileUncheckedUpdateOneWithoutProfileDataNestedInput
+    basedDrafts?: ProfileDraftUncheckedUpdateManyWithoutBasedOnNestedInput
   }
 
   export type ProfileDataUncheckedUpdateManyWithoutOrganizationInput = {
@@ -40240,11 +40769,14 @@ export namespace Prisma {
     project?: StringFieldUpdateOperationsInput | string
     content?: JsonNullValueInput | InputJsonValue
     status?: EnumDraftStatusFieldUpdateOperationsInput | $Enums.DraftStatus
+    reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     comment?: StringFieldUpdateOperationsInput | string
     sentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     employee?: EmployeeUpdateOneRequiredWithoutDraftsNestedInput
+    basedOn?: ProfileDataUpdateOneWithoutBasedDraftsNestedInput
     notifications?: NotificationUpdateManyWithoutDraftNestedInput
   }
 
@@ -40255,6 +40787,9 @@ export namespace Prisma {
     project?: StringFieldUpdateOperationsInput | string
     content?: JsonNullValueInput | InputJsonValue
     status?: EnumDraftStatusFieldUpdateOperationsInput | $Enums.DraftStatus
+    reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    basedOnId?: NullableStringFieldUpdateOperationsInput | string | null
     comment?: StringFieldUpdateOperationsInput | string
     sentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -40269,6 +40804,9 @@ export namespace Prisma {
     project?: StringFieldUpdateOperationsInput | string
     content?: JsonNullValueInput | InputJsonValue
     status?: EnumDraftStatusFieldUpdateOperationsInput | $Enums.DraftStatus
+    reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    basedOnId?: NullableStringFieldUpdateOperationsInput | string | null
     comment?: StringFieldUpdateOperationsInput | string
     sentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -40295,6 +40833,9 @@ export namespace Prisma {
     project?: string
     content: JsonNullValueInput | InputJsonValue
     status?: $Enums.DraftStatus
+    reviewedById?: string | null
+    reviewedUntil?: Date | string | null
+    basedOnId?: string | null
     comment?: string
     sentAt?: Date | string | null
     createdAt?: Date | string
@@ -40318,6 +40859,7 @@ export namespace Prisma {
     revision?: ProfileRevisionUpdateOneWithoutProfileDataNestedInput
     notifications?: NotificationUpdateManyWithoutProfileDataNestedInput
     searched?: SearchedProfileUpdateOneWithoutProfileDataNestedInput
+    basedDrafts?: ProfileDraftUpdateManyWithoutBasedOnNestedInput
   }
 
   export type ProfileDataUncheckedUpdateWithoutEmployeeInput = {
@@ -40337,6 +40879,7 @@ export namespace Prisma {
     revision?: ProfileRevisionUncheckedUpdateOneWithoutProfileDataNestedInput
     notifications?: NotificationUncheckedUpdateManyWithoutProfileDataNestedInput
     searched?: SearchedProfileUncheckedUpdateOneWithoutProfileDataNestedInput
+    basedDrafts?: ProfileDraftUncheckedUpdateManyWithoutBasedOnNestedInput
   }
 
   export type ProfileDataUncheckedUpdateManyWithoutEmployeeInput = {
@@ -40358,11 +40901,14 @@ export namespace Prisma {
     project?: StringFieldUpdateOperationsInput | string
     content?: JsonNullValueInput | InputJsonValue
     status?: EnumDraftStatusFieldUpdateOperationsInput | $Enums.DraftStatus
+    reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     comment?: StringFieldUpdateOperationsInput | string
     sentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     organization?: OrganizationUpdateOneRequiredWithoutDraftsNestedInput
+    basedOn?: ProfileDataUpdateOneWithoutBasedDraftsNestedInput
     notifications?: NotificationUpdateManyWithoutDraftNestedInput
   }
 
@@ -40373,6 +40919,9 @@ export namespace Prisma {
     project?: StringFieldUpdateOperationsInput | string
     content?: JsonNullValueInput | InputJsonValue
     status?: EnumDraftStatusFieldUpdateOperationsInput | $Enums.DraftStatus
+    reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    basedOnId?: NullableStringFieldUpdateOperationsInput | string | null
     comment?: StringFieldUpdateOperationsInput | string
     sentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -40387,6 +40936,9 @@ export namespace Prisma {
     project?: StringFieldUpdateOperationsInput | string
     content?: JsonNullValueInput | InputJsonValue
     status?: EnumDraftStatusFieldUpdateOperationsInput | $Enums.DraftStatus
+    reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    basedOnId?: NullableStringFieldUpdateOperationsInput | string | null
     comment?: StringFieldUpdateOperationsInput | string
     sentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -40458,6 +41010,22 @@ export namespace Prisma {
     draftId?: string | null
     createdAt?: Date | string
     readAt?: Date | string | null
+  }
+
+  export type ProfileDraftCreateManyBasedOnInput = {
+    id?: string
+    organizationId: string
+    employeeId: string
+    title: string
+    project?: string
+    content: JsonNullValueInput | InputJsonValue
+    status?: $Enums.DraftStatus
+    reviewedById?: string | null
+    reviewedUntil?: Date | string | null
+    comment?: string
+    sentAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
   }
 
   export type ResumeLinkUpdateWithoutProfileDataInput = {
@@ -40669,6 +41237,56 @@ export namespace Prisma {
     draftId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     readAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type ProfileDraftUpdateWithoutBasedOnInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    project?: StringFieldUpdateOperationsInput | string
+    content?: JsonNullValueInput | InputJsonValue
+    status?: EnumDraftStatusFieldUpdateOperationsInput | $Enums.DraftStatus
+    reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    comment?: StringFieldUpdateOperationsInput | string
+    sentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    organization?: OrganizationUpdateOneRequiredWithoutDraftsNestedInput
+    employee?: EmployeeUpdateOneRequiredWithoutDraftsNestedInput
+    notifications?: NotificationUpdateManyWithoutDraftNestedInput
+  }
+
+  export type ProfileDraftUncheckedUpdateWithoutBasedOnInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    organizationId?: StringFieldUpdateOperationsInput | string
+    employeeId?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    project?: StringFieldUpdateOperationsInput | string
+    content?: JsonNullValueInput | InputJsonValue
+    status?: EnumDraftStatusFieldUpdateOperationsInput | $Enums.DraftStatus
+    reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    comment?: StringFieldUpdateOperationsInput | string
+    sentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    notifications?: NotificationUncheckedUpdateManyWithoutDraftNestedInput
+  }
+
+  export type ProfileDraftUncheckedUpdateManyWithoutBasedOnInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    organizationId?: StringFieldUpdateOperationsInput | string
+    employeeId?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    project?: StringFieldUpdateOperationsInput | string
+    content?: JsonNullValueInput | InputJsonValue
+    status?: EnumDraftStatusFieldUpdateOperationsInput | $Enums.DraftStatus
+    reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    comment?: StringFieldUpdateOperationsInput | string
+    sentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type NotificationCreateManyDraftInput = {

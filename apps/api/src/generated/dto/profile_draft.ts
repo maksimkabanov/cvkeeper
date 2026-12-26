@@ -23,6 +23,15 @@ export class ProfileDraft {
   @ApiProperty({ enum: DraftStatus, enumName: 'DraftStatus' })
   status: DraftStatus = DraftStatus.DRAFT;
 
+  @ApiPropertyOptional({ type: String })
+  reviewedById?: string;
+
+  @ApiPropertyOptional({ type: Date })
+  reviewedUntil?: Date;
+
+  @ApiPropertyOptional({ type: String })
+  basedOnId?: string;
+
   @ApiProperty({ type: String })
   comment: string;
 

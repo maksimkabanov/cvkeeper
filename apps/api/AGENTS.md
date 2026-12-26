@@ -109,6 +109,10 @@ of emoji. A text that comes another way (a model, the name of a file) goes throu
 - A decision names the versions the manager has seen, of the revision and of the profile. Take `lockCompany`, then the row of the
   profile, then its revision and notifications: whoever deletes a profile locks these in the same order.
 - A profile given to another employee loses the revision and the notifications.
+- While a manager reviews a revision or a sent draft, the employee cannot change or take it back (409 `UNDER_REVIEW`):
+  `src/reviews/review-lease.ts`. It is a lease of a few minutes that the page renews, never a lock without an end, and it holds
+  back only the employee: several managers may read at once (then none of them lets go for the others), and a decision does not ask for it. Whatever an employee does to
+  either calls `assertNotHeld` under `lockCompany`, and every new text or decision sets `NO_LEASE`.
 
 ## Profiles employees offer
 

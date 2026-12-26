@@ -8,6 +8,7 @@ import {
   Param,
   Patch,
   Post,
+  Put,
   UseGuards,
 } from '@nestjs/common';
 import {
@@ -24,6 +25,7 @@ import {
 } from '@repo/common-auth';
 import { CompaniesGuard } from '../companies/companies.guard';
 import { LimitReachedDto } from '../entitlements/limit-reached';
+import { ReviewLeaseDto, StartReviewDto } from '../reviews/review-lease';
 import {
   CreateDraftDto,
   DecideDraftDto,
@@ -148,6 +150,33 @@ export class ProfileDraftsController {
     @Body() dto: SendDraftDto,
   ): Promise<DraftDto> {
     return this.drafts.withdraw(id, userId, dto);
+  }
+
+  @Put(':id/review')
+  @ApiOperation({
+    summary: 'Keep a sent draft as it is while a manager reviews it',
+    description: 'For a few minutes: ask again while it is on the screen.',
+  })
+  @ApiResponse({ status: 200, type: ReviewLeaseDto })
+  @ApiResponse({ status: 403, description: 'Only managers review' })
+  @ApiResponse(CONFLICT)
+  startReview(
+    @CurrentUserId() userId: string,
+    @Param('id') id: string,
+    @Body() dto: StartReviewDto,
+  ): Promise<ReviewLeaseDto> {
+    return this.drafts.startReview(id, userId, dto);
+  }
+
+  @Delete(':id/review')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'Let the employee change it again' })
+  @ApiResponse({ status: 204, description: 'Let go' })
+  stopReview(
+    @CurrentUserId() userId: string,
+    @Param('id') id: string,
+  ): Promise<void> {
+    return this.drafts.stopReview(id, userId);
   }
 
   @Post(':id/decision')

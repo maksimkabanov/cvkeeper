@@ -87,6 +87,15 @@ export class RevisionDto {
 
   @ApiProperty({ type: 'string', format: 'date-time', nullable: true })
   decidedAt: Date | null;
+
+  @ApiProperty({
+    type: 'string',
+    format: 'date-time',
+    nullable: true,
+    description:
+      'While a manager reviews it: the employee cannot change it, at most until then',
+  })
+  reviewedUntil: Date | null;
 }
 
 export class RevisionAnswerDto {

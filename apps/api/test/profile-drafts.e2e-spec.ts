@@ -24,7 +24,7 @@ const NEW = {
   content: { basics: { name: 'Ada' } },
 };
 
-type Method = 'get' | 'post' | 'patch' | 'delete';
+type Method = 'get' | 'post' | 'put' | 'patch' | 'delete';
 
 /** Against a real Postgres: locks, keys and who sees what are its work. */
 describe('profiles employees offer (e2e)', () => {
@@ -263,6 +263,73 @@ describe('profiles employees offer (e2e)', () => {
     expect(await ada.drafts()).toEqual([NEW.title]);
     expect(await bob.drafts()).toEqual([]);
     await ada.send('delete', path).expect(204);
+  });
+
+  it('stay as they are while a manager reviews them', async () => {
+    const { ada, owner, path, version, offer, decide } = await newTeam();
+    const review = `${path}/review`;
+    await owner.send('put', review, await version()).expect(409);
+    await offer();
+    const seen = await version();
+    await ada.send('put', review, seen).expect(403);
+    await owner.send('put', review, seen).expect(200);
+
+    const { body } = await ada.send('get', path).expect(200);
+    expect((body as DraftDto).reviewedUntil).toEqual(expect.any(String));
+    for (const answer of [
+      await ada.send('patch', path, { title: 'Later', ...seen }),
+      await ada.send('post', `${path}/withdraw`, seen),
+      await ada.send('delete', path),
+    ]) {
+      expect(answer.status).toBe(409);
+      expect(answer.body).toMatchObject({ code: 'UNDER_REVIEW' });
+    }
+
+    await owner.send('delete', review).expect(204);
+    // Nor does one that ran out by itself come back with the answer
+    await prisma.profileDraft.updateMany({
+      where: { id: path.split('/').at(-1) },
+      data: { reviewedUntil: new Date(Date.now() - 1) },
+    });
+    const { body: saved } = await ada
+      .send('patch', path, { title: 'Later', ...seen })
+      .expect(200);
+    expect((saved as DraftDto).reviewedUntil).toBeNull();
+
+    await owner.send('put', review, await version()).expect(200);
+    expect((await decide(owner, 'REJECTED')).status).toBe(200);
+    await ada
+      .send('patch', path, { title: 'Last', ...(await version()) })
+      .expect(200);
+  });
+
+  it('name the shared profile they started from, and no other', async () => {
+    const { ada, bob, organizationId, owner } = await newTeam();
+    const newProfile = (employeeId: string) =>
+      prisma.profileData.create({
+        data: {
+          title: 'CV',
+          content: {},
+          createdById: owner.userId,
+          organizationId,
+          employeeId,
+          visibility: 'SHARED_WITH_EMPLOYEE',
+        },
+      });
+    const own = await newProfile(ada.employeeId);
+    const other = await newProfile(bob.employeeId);
+
+    await ada.send('post', DRAFTS, { ...NEW, basedOnId: other.id }).expect(404);
+    const { body } = await ada
+      .send('post', DRAFTS, { ...NEW, basedOnId: own.id })
+      .expect(201);
+    const { id, basedOnId } = body as DraftDto;
+    expect(basedOnId).toBe(own.id);
+
+    await prisma.profileData.delete({ where: { id: own.id } });
+    expect((await ada.send('get', `${DRAFTS}/${id}`)).body).toMatchObject({
+      basedOnId: null,
+    });
   });
 
   it('are decided once by two managers at the same moment', async () => {
