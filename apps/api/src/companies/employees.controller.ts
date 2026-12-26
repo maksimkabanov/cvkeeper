@@ -21,7 +21,9 @@ import { CommonJwtAuthGuard, CurrentUserId } from '@repo/common-auth';
 import { LimitReachedDto } from '../entitlements/limit-reached';
 import { CompaniesGuard } from './companies.guard';
 import {
+  AddedEmployeesDto,
   CreateEmployeeDto,
+  CreateEmployeesDto,
   EmployeeDto,
   EmployeeListDto,
   EmployeeTailoringDto,
@@ -82,6 +84,27 @@ export class EmployeesController {
     @Body() dto: CreateEmployeeDto,
   ): Promise<EmployeeDto> {
     return this.employees.create(userId, dto);
+  }
+
+  @Post('batch')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Add the employees of a list, all or none',
+    description:
+      'Who has the email of an employee already is left out. People without an email are always added, as names may repeat. Nobody is changed, deleted or invited.',
+  })
+  @ApiResponse({ status: 200, type: AddedEmployeesDto })
+  @ApiResponse({
+    status: 403,
+    description:
+      'The user manages no company, or they are more than it may have: nobody is added',
+    type: LimitReachedDto,
+  })
+  addMany(
+    @CurrentUserId() userId: string,
+    @Body() { employees }: CreateEmployeesDto,
+  ): Promise<AddedEmployeesDto> {
+    return this.employees.addMany(userId, employees);
   }
 
   @Patch(':id')

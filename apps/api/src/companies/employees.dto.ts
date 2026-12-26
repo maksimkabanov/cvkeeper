@@ -1,6 +1,9 @@
 import { ApiProperty, ApiPropertyOptional, PartialType } from '@nestjs/swagger';
-import { Transform } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import {
+  ArrayMaxSize,
+  ArrayNotEmpty,
+  IsArray,
   IsEmail,
   IsInt,
   IsNotEmpty,
@@ -10,11 +13,14 @@ import {
   MaxLength,
   Min,
   ValidateIf,
+  ValidateNested,
 } from 'class-validator';
-import { EMPLOYEE_TAILORINGS_MAX } from '../entitlements/plans';
+import { COMPANY_PLANS, EMPLOYEE_TAILORINGS_MAX } from '../entitlements/plans';
 
 export const EMPLOYEE_NAME_MAX_LENGTH = 200;
 export const EMPLOYEE_EMAIL_MAX_LENGTH = 254;
+/** As many as the largest company may have. */
+export const EMPLOYEES_AT_ONCE_MAX = COMPANY_PLANS.COMPANY_300.employees;
 
 const trimmed = ({ value }: { value: unknown }) =>
   typeof value === 'string' ? value.trim() : value;
@@ -41,6 +47,27 @@ export class CreateEmployeeDto {
   @IsEmail()
   @MaxLength(EMPLOYEE_EMAIL_MAX_LENGTH)
   email?: string | null;
+}
+
+export class CreateEmployeesDto {
+  @ApiProperty({
+    type: () => [CreateEmployeeDto],
+    minItems: 1,
+    maxItems: EMPLOYEES_AT_ONCE_MAX,
+  })
+  @IsArray()
+  @ArrayNotEmpty()
+  @ArrayMaxSize(EMPLOYEES_AT_ONCE_MAX)
+  @ValidateNested({ each: true })
+  @Type(() => CreateEmployeeDto)
+  employees: CreateEmployeeDto[];
+}
+
+export class AddedEmployeesDto {
+  @ApiProperty({
+    description: 'How many were added: the others have an email already known',
+  })
+  added: number;
 }
 
 export class UpdateEmployeeDto extends PartialType(CreateEmployeeDto, {
