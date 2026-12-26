@@ -317,19 +317,20 @@ export function ProfilesPage() {
     return reason;
   };
 
-  const store = async ({ title, project, employeeId }: ProfileNames, content: JsonResume) => {
+  const store = async ({ title, project, employeeId }: ProfileNames, content: JsonResume, search = "") => {
     const created = await ProfileDataService.profileDataControllerCreate({
       title,
       project,
       content,
       employeeId,
     });
-    navigate(`/profiles/${created.id}`);
+    navigate({ pathname: `/profiles/${created.id}`, search });
   };
 
   const create = async (names: ProfileNames, content: JsonResume = {}) => {
     try {
-      await store(names, content);
+      // From scratch: the guide leads through it, also after a reload
+      await store(names, content, "?guide=basics");
       return true;
     } catch (error) {
       failToAdd(error);

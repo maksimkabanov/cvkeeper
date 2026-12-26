@@ -15,6 +15,7 @@ import {
   placeOf,
   removeEntry,
   restoreEntry,
+  withoutBlankEntries,
 } from "./entries";
 
 const content = {
@@ -206,5 +207,18 @@ describe("hasSubstance", () => {
     ["a job", { work: [{ name: "Acme" }] }, true],
   ])("of a resume with %s", (_, content, expected) => {
     expect(hasSubstance(content)).toBe(expected);
+  });
+});
+
+describe("withoutBlankEntries", () => {
+  it("takes out what nobody filled in, but no job that has projects", () => {
+    const filled = { work: [{ id: "a" }], projects: [{ name: "Acme 1", workId: "a" }], skills: [{ name: "Go" }] };
+    expect(
+      withoutBlankEntries({ ...filled, work: [{ id: "b" }, { id: "a" }, { id: "c", name: " " }], education: [{}] }),
+    ).toEqual({ ...filled, education: undefined });
+  });
+
+  it("gives back the same document when every entry says something", () => {
+    expect(withoutBlankEntries(content)).toBe(content);
   });
 });

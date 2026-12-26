@@ -19,6 +19,7 @@ test("a profile is made, saved and downloaded as a PDF", async ({ page }) => {
   await expect(name).toHaveValue("Ada Lovelace");
 
   // On the page itself, with a form over it, and back
+  await page.getByRole("button", { name: "Show all sections" }).click();
   await page.getByText("Page", { exact: true }).click();
   const shown = page.locator("main iframe").contentFrame().getByText("Ada Lovelace").first();
   const form = page.getByRole("dialog").getByLabel("Full name");
