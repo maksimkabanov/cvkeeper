@@ -137,7 +137,8 @@ separately and share components and translations through packages.
 travel through OpenAPI into the generated client and into the validation of the form.
 
 **Data belongs to a user directly.** There is no organization around an individual. A company is an entity of its
-own: an account belongs to one or to none, and in a company the profiles are the company's.
+own: an account belongs to one or to none, and in a company the profiles are the company's. What companies get is in
+[cvkeeper for companies](companies.md).
 
 ## Security and privacy
 
