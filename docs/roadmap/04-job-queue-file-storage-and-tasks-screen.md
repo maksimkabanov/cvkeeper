@@ -4,6 +4,8 @@
 
 The queue works for resume files, also many of a company, and for single prints (`apps/api/AGENTS.md`, Queues). Left:
 batches of prints with fair turns, file storage and the Tasks screen.
+Today the page itself prints up to 20 chosen profiles and zips them (`apps/workplace/AGENTS.md`), so a batch in the api is
+needed only for more of them, or to let people leave the page.
 
 ```
 Job:           + batchId?, resultFileId?, status CANCELED

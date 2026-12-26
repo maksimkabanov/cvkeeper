@@ -11,6 +11,10 @@ export type PrintProblem = {
   nameLimit?: number;
 };
 
+/** The next print would be refused too: a limit, or the api takes none now. */
+export const refusesNext = (error: unknown): boolean =>
+  axios.isAxiosError(error) && [401, 403, 429, 503].includes(error.response?.status ?? 0);
+
 /**
  * Tells the limit of the account (403), too many prints in a short time (429)
  * a full queue (503) and a resume the renderer does not take from other

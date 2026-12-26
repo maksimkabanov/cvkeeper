@@ -76,6 +76,7 @@ import { SharedMark } from "../features/resume-links/components/shared-mark";
 import { useResumeLinks } from "../features/resume-links/links-context";
 import { useTailoringEnabled } from "../features/tailoring/use-tailoring-enabled";
 import { useProfilePrint } from "../features/resumes/components/profile-print-dialog";
+import { isInAppBrowser } from "../features/downloads/model/in-app-browser";
 import { useSavedPdf } from "../features/resumes/components/use-saved-pdf";
 
 function ProfileCard({
@@ -347,7 +348,10 @@ export function ProfilesPage() {
   const chosen = filter.employeeId ?? null;
 
   const choice = useProfileChoice({
-    allowed: (action) => (choiceOf(action).company ? manages : mayEdit),
+    allowed: (action) => {
+      const { company, readers } = choiceOf(action);
+      return company ? manages : mayEdit || readers === true;
+    },
     loadUntil: list.loadUntil,
     onFail: fail,
   });
@@ -361,11 +365,18 @@ export function ProfilesPage() {
   const single = profiles?.length === 1 && !list.hasMore && !filter.employeeId;
   const actions: ChoiceAction[] = [
     ...(mayEdit ? (["replace"] as const) : []),
+    // The browser of an app could not save the file
+    ...(!single && !isInAppBrowser(navigator.userAgent) ? (["pdfs"] as const) : []),
     // One profile gets its look in the editor
     ...(mayEdit && !single ? (["look"] as const) : []),
     ...(manages && tailoring ? (["tailor"] as const) : []),
     ...(manages ? (["sharing", "offer"] as const) : []),
   ];
+  /** From the choice on, for the actions without a page. */
+  const goOnHere = () => {
+    if (choice.action === "pdfs") void savedPdf.downloadAll([...choice.chosen], choice.cancel);
+    else setGoingOn(true);
+  };
   /** Nothing to choose from one profile. */
   const startChoice = (action: ChoiceAction) => {
     const only = single ? profiles[0] : undefined;
@@ -847,10 +858,10 @@ export function ProfilesPage() {
         <ChoiceBar
           count={choice.chosen.size}
           max={choiceMax}
-          busy={choice.filling || sending}
+          busy={choice.filling || sending || (choice.action === "pdfs" && savedPdf.busy)}
           onCancel={choice.cancel}
           onNext={() =>
-            choicePage ? choice.action && choice.goOn(choice.action, choice.chosen) : setGoingOn(true)
+            choicePage ? choice.action && choice.goOn(choice.action, choice.chosen) : goOnHere()
           }
         />
       )}
