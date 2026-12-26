@@ -3,6 +3,7 @@ import { Transform, Type } from 'class-transformer';
 import {
   ArrayMaxSize,
   IsArray,
+  IsBoolean,
   IsEmail,
   IsIn,
   IsNotEmpty,
@@ -37,7 +38,7 @@ export const Trimmed = () =>
   );
 const isFilled = (_object: object, value: unknown) => value !== '';
 
-/** What stands above the anonymous resumes of a company. */
+/** What stands above the resumes of a company. */
 export class CompanyBrandDto {
   @ApiPropertyOptional({
     type: String,
@@ -68,6 +69,14 @@ export class CompanyBrandDto {
   @IsString()
   @MaxLength(50)
   phone: string;
+
+  @ApiPropertyOptional({
+    description:
+      'Above the resumes that name the person too, not only above the anonymous; stays as it is when left out',
+  })
+  @IsOptional()
+  @IsBoolean()
+  onNamedResumes?: boolean;
 }
 
 export class ClientNameDto {
@@ -142,6 +151,14 @@ export class ResumeBrandDto {
 
   @ApiPropertyOptional()
   phone?: string;
+}
+
+export class NamedResumeBrandDto {
+  @ApiPropertyOptional({
+    type: () => ResumeBrandDto,
+    description: 'Goes to the renderer as it is',
+  })
+  brand?: ResumeBrandDto;
 }
 
 /** `data` and `brand` go to the renderer as they are. */

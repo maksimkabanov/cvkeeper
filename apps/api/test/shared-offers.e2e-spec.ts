@@ -253,6 +253,7 @@ describe('offers for clients (e2e)', () => {
         website: 'studio.example',
         email: '',
         phone: '',
+        onNamedResumes: false,
       })
       .expect(204);
     expect((await pageOf(code, ids[0])).brand).toEqual({

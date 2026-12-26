@@ -142,7 +142,8 @@ exports.Prisma.OrganizationBrandScalarFieldEnum = {
   logo: 'logo',
   website: 'website',
   email: 'email',
-  phone: 'phone'
+  phone: 'phone',
+  onNamedResumes: 'onNamedResumes'
 };
 
 exports.Prisma.ClientNameScalarFieldEnum = {

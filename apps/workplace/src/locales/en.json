@@ -861,7 +861,9 @@
     "deleteWarning": "Your account, the company and all its profiles and resumes will be deleted for good. They cannot be restored.",
     "brand": {
       "title": "Logo and contacts",
-      "text": "They stand above the anonymous resumes of your company, on paper and behind links.",
+      "text": "They stand above the resumes of your company that do not name the person, on paper and behind links.",
+      "onNamed": "Also above resumes with names",
+      "onNamedHint": "The person's own contacts stay below, in the header of the resume. Links you have shared change too.",
       "logo": "Logo",
       "upload": "Upload a logo",
       "replace": "Replace",

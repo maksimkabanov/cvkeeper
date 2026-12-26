@@ -861,7 +861,9 @@
     "deleteWarning": "Tu cuenta, la empresa y todos sus perfiles y currículums se eliminarán para siempre. No se podrán recuperar.",
     "brand": {
       "title": "Logotipo y contactos",
-      "text": "Aparecen encima de los currículums anónimos de tu empresa, en papel y en los enlaces.",
+      "text": "Aparecen encima de los currículums de tu empresa que no nombran a la persona, en papel y en los enlaces.",
+      "onNamed": "También encima de los currículums con nombre",
+      "onNamedHint": "Los contactos de la persona siguen debajo, en el encabezado del currículum. Los enlaces ya compartidos también cambian.",
       "logo": "Logotipo",
       "upload": "Subir un logotipo",
       "replace": "Cambiar",

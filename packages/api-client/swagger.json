@@ -5390,6 +5390,10 @@
                       "type": "string",
                       "maxLength": 50,
                       "description": "May be empty"
+                    },
+                    "onNamedResumes": {
+                      "type": "boolean",
+                      "description": "Above the resumes that name the person too, not only above the anonymous; stays as it is when left out"
                     }
                   },
                   "required": [
@@ -5402,7 +5406,7 @@
             }
           },
           "403": {
-            "description": "The user manages no company"
+            "description": "The user manages no company, where only managers are let in"
           },
           "404": {
             "description": "Companies are off"
@@ -5448,6 +5452,10 @@
                     "type": "string",
                     "maxLength": 50,
                     "description": "May be empty"
+                  },
+                  "onNamedResumes": {
+                    "type": "boolean",
+                    "description": "Above the resumes that name the person too, not only above the anonymous; stays as it is when left out"
                   }
                 },
                 "required": [
@@ -5464,7 +5472,7 @@
             "description": "Stored"
           },
           "403": {
-            "description": "The user manages no company"
+            "description": "The user manages no company, where only managers are let in"
           },
           "404": {
             "description": "Companies are off"
@@ -5476,6 +5484,70 @@
           }
         ],
         "summary": "Replace the logo and the contacts as a whole",
+        "tags": [
+          "company-resumes"
+        ]
+      }
+    },
+    "/api/company/named-resume-brand": {
+      "get": {
+        "description": "For everybody in the company, to preview and print; empty when nothing does.",
+        "operationId": "AnonymousResumesController_namedBrand",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "brand": {
+                      "description": "Goes to the renderer as it is",
+                      "allOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "type": "string"
+                            },
+                            "logo": {
+                              "type": "string"
+                            },
+                            "website": {
+                              "type": "string"
+                            },
+                            "email": {
+                              "type": "string"
+                            },
+                            "phone": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "name"
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The user manages no company, where only managers are let in"
+          },
+          "404": {
+            "description": "Companies are off"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "What stands above a resume that names the person",
         "tags": [
           "company-resumes"
         ]
@@ -5530,7 +5602,7 @@
             "description": "Stored"
           },
           "403": {
-            "description": "The user manages no company"
+            "description": "The user manages no company, where only managers are let in"
           },
           "404": {
             "description": "Companies are off"
@@ -5655,7 +5727,7 @@
             }
           },
           "403": {
-            "description": "The user manages no company"
+            "description": "The user manages no company, where only managers are let in"
           },
           "404": {
             "description": "Companies are off"
