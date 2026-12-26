@@ -454,13 +454,16 @@ export class Entitlements {
     return membership && this.employeesOf(membership.organizationId);
   }
 
-  /** Refuses (403) one more employee of a company. Call under `lockCompany`. */
+  /** Refuses (403) more employees than a company may have. Call under `lockCompany`. */
   async assertEmployeeRoom(
     tx: Prisma.TransactionClient,
     organizationId: string,
+    added = 1,
   ): Promise<void> {
     const { limit, used } = await this.employeesOf(organizationId, tx);
-    if (used >= limit) throw new LimitReachedException('employees', limit);
+    if (used + added > limit) {
+      throw new LimitReachedException('employees', limit);
+    }
   }
 
   /** The same for one more manager besides the owner. */

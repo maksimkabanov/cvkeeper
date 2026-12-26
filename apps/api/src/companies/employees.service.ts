@@ -16,6 +16,7 @@ import { ManagerRole, type Prisma } from '../generated/client';
 import { PrismaService } from '../prisma.service';
 import { lockUser, UsersService } from '../users/users.service';
 import {
+  AddedEmployeesDto,
   CreateEmployeeDto,
   EmployeeDto,
   EmployeeListDto,
@@ -97,6 +98,41 @@ export class EmployeesService {
         select: SHOWN,
       }),
     );
+  }
+
+  /**
+   * Adds the people of a list, all or none. Who has the email of an employee, or
+   * of somebody earlier in the list, is left out: another manager may have added
+   * them meanwhile. Without an email everybody is added, as two people may share a
+   * name: who sends the list has compared the names.
+   */
+  addMany(
+    userId: string,
+    people: CreateEmployeeDto[],
+  ): Promise<AddedEmployeesDto> {
+    return this.prisma.$transaction(async (tx) => {
+      await this.users.lockActive(tx, userId);
+      const organizationId = await lockManaged(tx, userId);
+      const known = await tx.employee.findMany({
+        where: { organizationId, email: { not: null } },
+        select: { email: true },
+      });
+      const emails = new Set(known.map(({ email }) => email?.toLowerCase()));
+      const data = people.flatMap(({ fullName, email }) => {
+        const key = email?.toLowerCase();
+        if (key && emails.has(key)) return [];
+        if (key) emails.add(key);
+        return [{ fullName, email, organizationId }];
+      });
+      if (data.length === 0) return { added: 0 };
+      await this.entitlements.assertEmployeeRoom(
+        tx,
+        organizationId,
+        data.length,
+      );
+      const { count } = await tx.employee.createMany({ data });
+      return { added: count };
+    });
   }
 
   async update(

@@ -994,6 +994,54 @@
         ]
       }
     },
+    "/api/company/employees/batch": {
+      "post": {
+        "description": "Who has the email of an employee already is left out. People without an email are always added, as names may repeat. Nobody is changed, deleted or invited.",
+        "operationId": "EmployeesController_addMany",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateEmployeesDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AddedEmployeesDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The user manages no company, or they are more than it may have: nobody is added",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LimitReachedDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Add the employees of a list, all or none",
+        "tags": [
+          "employees"
+        ]
+      }
+    },
     "/api/company/employees/{id}": {
       "patch": {
         "operationId": "EmployeesController_update",
@@ -6001,6 +6049,34 @@
         },
         "required": [
           "fullName"
+        ]
+      },
+      "CreateEmployeesDto": {
+        "type": "object",
+        "properties": {
+          "employees": {
+            "minItems": 1,
+            "maxItems": 300,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CreateEmployeeDto"
+            }
+          }
+        },
+        "required": [
+          "employees"
+        ]
+      },
+      "AddedEmployeesDto": {
+        "type": "object",
+        "properties": {
+          "added": {
+            "type": "number",
+            "description": "How many were added: the others have an email already known"
+          }
+        },
+        "required": [
+          "added"
         ]
       },
       "UpdateEmployeeDto": {

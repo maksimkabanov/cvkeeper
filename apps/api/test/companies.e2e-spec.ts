@@ -575,6 +575,75 @@ describe('companies (e2e)', () => {
       });
     });
 
+    describe('added as a list', () => {
+      const LIST = `${EMPLOYEES}/batch`;
+      const namesOf = async (owner: Awaited<ReturnType<typeof newOwner>>) => {
+        const { body } = await owner.send('get', EMPLOYEES).expect(200);
+        return (body as EmployeeListDto).items.map(({ fullName }) => fullName);
+      };
+
+      it('leave out known emails, also when the list is sent again', async () => {
+        const owner = await newOwner();
+        await owner
+          .send('post', EMPLOYEES, { fullName: 'Ada', email: 'Ada@acme.co' })
+          .expect(201);
+        const employees = [
+          { fullName: 'Ada Lovelace', email: 'ada@acme.co' },
+          { fullName: ' Bob ', email: 'bob@acme.co' },
+          { fullName: 'Bob again', email: 'BOB@acme.co' },
+        ];
+
+        const first = await owner.send('post', LIST, { employees }).expect(200);
+        const again = await owner.send('post', LIST, { employees }).expect(200);
+
+        expect(first.body).toEqual({ added: 1 });
+        expect(again.body).toEqual({ added: 0 });
+        expect(await namesOf(owner)).toEqual(['Ada', 'Bob']);
+      });
+
+      it('add nobody when they do not all fit into the plan', async () => {
+        const owner = await newOwner();
+        const { employees: limit } = COMPANY_PLANS.COMPANY_25;
+        const people = (count: number) => ({
+          employees: Array.from({ length: count }, (_, i) => ({
+            fullName: `Person ${i}`,
+          })),
+        });
+
+        const refused = await owner
+          .send('post', LIST, people(limit + 1))
+          .expect(403);
+        expect(refused.body).toMatchObject({ metric: 'employees', limit });
+        expect(await namesOf(owner)).toEqual([]);
+
+        // Two managers at once, with room for one list
+        const answers = await Promise.all([
+          owner.send('post', LIST, people(limit)),
+          owner.send('post', LIST, people(limit)),
+        ]);
+        expect(answers.map(({ status }) => status).sort()).toEqual([200, 403]);
+        expect(await namesOf(owner)).toHaveLength(limit);
+      });
+
+      it.each([
+        ['nobody', []],
+        ['a person without a name', [{ fullName: ' ' }]],
+        ['a wrong email', [{ fullName: 'Ada' }, { fullName: 'B', email: 'b' }]],
+      ])('refuse %s', async (_what, employees) => {
+        const owner = await newOwner();
+        await owner.send('post', LIST, { employees }).expect(400);
+        expect(await namesOf(owner)).toEqual([]);
+      });
+
+      it('are not for who manages no company', async () => {
+        const { organizationId } = await newOwner();
+        const reader = await newColleague(organizationId, false);
+        const list = { employees: [{ fullName: 'Ada' }] };
+        await reader.send('post', LIST, list).expect(403);
+        await (await newPerson()).send('post', LIST, list).expect(403);
+      });
+    });
+
     it('have profiles, which are found by them and go with them', async () => {
       const owner = await newOwner();
       const ada = await add(owner, 'Ada Lovelace');

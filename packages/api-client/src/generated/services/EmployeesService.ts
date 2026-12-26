@@ -182,6 +182,39 @@ export class EmployeesService {
         });
     }
     /**
+     * Add the employees of a list, all or none
+     * Who has the email of an employee already is left out. People without an email are always added, as names may repeat. Nobody is changed, deleted or invited.
+     * @param requestBody
+     * @returns any
+     * @throws ApiError
+     */
+    public static employeesControllerAddMany(
+        requestBody: {
+            employees: Array<{
+                fullName: string;
+                /**
+                 * The work email; null for none
+                 */
+                email?: string | null;
+            }>;
+        },
+    ): CancelablePromise<{
+        /**
+         * How many were added: the others have an email already known
+         */
+        added: number;
+    }> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/company/employees/batch',
+            body: requestBody,
+            mediaType: 'application/json',
+            errors: {
+                403: `The user manages no company, or they are more than it may have: nobody is added`,
+            },
+        });
+    }
+    /**
      * Change the name or the email of an employee
      * @param id
      * @param requestBody
