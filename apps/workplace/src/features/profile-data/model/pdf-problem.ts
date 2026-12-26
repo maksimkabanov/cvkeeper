@@ -18,6 +18,7 @@ export type PdfProblem = {
     | "limit"
     | "attempts"
     | "profiles"
+    | "names"
     | "busy"
     | "serviceLimit"
     | "failed";

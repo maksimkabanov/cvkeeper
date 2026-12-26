@@ -755,9 +755,17 @@
       "done": "Tu cuenta ha sido eliminada."
     }
   },
+  "nameLimit": {
+    "title": "Una cuenta personal es para una sola persona",
+    "save": "No se guardó nada: los perfiles de una cuenta personal pueden tener hasta {limit} nombres distintos, suficientes para escribir el nombre de una persona en varios idiomas. Lo que escribiste sigue aquí.",
+    "print": "No se creó el PDF: ningún perfil guardado tiene este nombre, y una cuenta personal puede tener hasta {limit} nombres distintos. Si acabas de cambiar el nombre, guarda primero el perfil.",
+    "company": "Los currículums de empleados y candidatos deben estar en una cuenta de empresa. Puedes crear una empresa en la página Cuenta. Si quieres conservar esta cuenta para ti, regístrate para la empresa con otro correo.",
+    "account": "Ir a la página Cuenta",
+    "close": "Cerrar"
+  },
   "company": {
     "title": "Empresa",
-    "offer": "¿Tu equipo gestiona los currículums de sus empleados? Convierte esta cuenta en la de tu empresa.",
+    "offer": "¿Tu equipo gestiona los currículums de empleados o candidatos? Convierte esta cuenta en la de tu empresa.",
     "open": "Crear una empresa…",
     "createTitle": "Crear una empresa",
     "name": "Nombre de la empresa",
@@ -1203,9 +1211,7 @@
       "stop": "Eliminar sus enlaces y guardar",
       "hint": "Las direcciones eliminadas dejan de funcionar para siempre.",
       "never": "No volver a preguntar",
-      "neverHint": "Puedes volver a activar la pregunta en la página de la cuenta.",
-      "stopFailed": "No se han podido eliminar todos los enlaces, así que el perfil no se ha guardado. Inténtalo de nuevo.",
-      "onlyStopped": "Los enlaces se han eliminado, pero el perfil aún no se ha guardado."
+      "neverHint": "Puedes volver a activar la pregunta en la página de la cuenta."
     },
     "replace": {
       "title": "Los lectores verán este cambio",

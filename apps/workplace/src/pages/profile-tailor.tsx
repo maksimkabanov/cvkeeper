@@ -9,7 +9,8 @@ import { ProfileDataService, TailoringService } from "@repo/api-client";
 import { usePageTitle } from "../features/page-title/use-page-title";
 import { usePlanOffer } from "../features/plans/offer-context";
 import { preferenceOf } from "../features/preferences/preferences";
-import { profileLimitOf, statusOf, validationMessages } from "../features/profile-data/api";
+import { useNameLimit } from "../features/name-limit/name-limit-context";
+import { nameLimitOf, profileLimitOf, statusOf, validationMessages } from "../features/profile-data/api";
 import { useNameDialog } from "../features/profile-data/components/name-dialog";
 import { useProfileT } from "../features/profile-data/i18n";
 import { cleanResume } from "../features/profile-data/model/document";
@@ -57,6 +58,7 @@ function ProfileTailor({ id }: { id: string }) {
   usePageTitle(tr("tailor.title"));
   const navigate = useNavigate();
   const { offerPlans } = usePlanOffer();
+  const { tellNameLimit } = useNameLimit();
   const { latestLinks } = useResumeLinks();
   const { ask: askNames, dialog: nameDialog } = useNameDialog();
   const [profile, setProfile] = useState<ProfileData>();
@@ -250,6 +252,8 @@ function ProfileTailor({ id }: { id: string }) {
           createdId = created.id;
           return undefined;
         } catch (error) {
+          const nameLimit = nameLimitOf(error);
+          if (nameLimit !== undefined) return tellNameLimit(nameLimit, "save");
           const limit = profileLimitOf(error);
           if (limit === undefined) return validationMessages(error).join("\n") || tr("profileEditor.saveFailed");
           const reason = tr("tailor.copyLimit", { limit });
@@ -273,7 +277,10 @@ function ProfileTailor({ id }: { id: string }) {
       });
     } catch (error) {
       setBusy(undefined);
-      if (statusOf(error) === 409) {
+      const nameLimit = nameLimitOf(error);
+      if (nameLimit !== undefined) {
+        tellNameLimit(nameLimit, "save");
+      } else if (statusOf(error) === 409) {
         // The cards show which edits still fit the version that is stored now
         await loadProfile().catch(() => {});
         notifications.show({ color: "yellow", message: tr("tailor.changed") });

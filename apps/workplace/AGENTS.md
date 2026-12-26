@@ -113,6 +113,10 @@ holds only what is easy to break without noticing; how a feature works is in the
 - A refusal for a limit that a paid plan raises (`profiles`, `parses`, `prints`, `employees`, `managers`) opens the plans with `usePlanOffer`
   (`features/plans`), with the reason. Limits that protect the service (attempts a day, all files of the day, prints an
   hour) stay plain messages: no plan lifts them.
+- The limit of different names (`names`) is no limit of a plan: `useNameLimit` (`features/name-limit`) tells that a personal
+  account is for one person and leads to company accounts. Whatever saves the content of a profile or prints it handles
+  `nameLimitOf`, and keeps what the user has typed.
+- Links are deleted with a save only by `closeLinks` of the `PATCH`: a request of its own would lose them for a save that is refused.
 - The account page (`AccountPlan`) shows the plan, its end and what is left, as `GET /api/plan` answers; the numbers of the
   limits come from there, never from the code. The window with the plans offers none the user already has (`hasPlan`),
   and the page names the requests that wait (`openRequests`).

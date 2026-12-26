@@ -755,9 +755,17 @@
       "done": "Your account has been deleted."
     }
   },
+  "nameLimit": {
+    "title": "A personal account is for one person",
+    "save": "Nothing was saved: a personal account can have up to {limit} different names in its profiles, enough to spell one person’s name in several languages. What you typed is still here.",
+    "print": "The PDF was not created: no saved profile has this name, and a personal account can have up to {limit} different names. If you have just changed the name, save the profile first.",
+    "company": "Resumes of employees and candidates belong in a company account. You can create a company on the Account page. If you want to keep this account for yourself, sign up for the company with another email.",
+    "account": "Go to the Account page",
+    "close": "Close"
+  },
   "company": {
     "title": "Company",
-    "offer": "Does your team keep resumes of its employees? Turn this account into one of your company.",
+    "offer": "Does your team keep resumes of its employees or candidates? Turn this account into one of your company.",
     "open": "Create a company…",
     "createTitle": "Create a company",
     "name": "Company name",
@@ -1203,9 +1211,7 @@
       "stop": "Delete its links and save",
       "hint": "Deleted addresses stop working for good.",
       "never": "Do not ask again",
-      "neverHint": "You can turn the question on again on the Account page.",
-      "stopFailed": "Could not delete all the links, so the profile was not saved. Please try again.",
-      "onlyStopped": "The links are deleted, but the profile is not saved yet."
+      "neverHint": "You can turn the question on again on the Account page."
     },
     "replace": {
       "title": "Readers will see this change",

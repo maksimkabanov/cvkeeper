@@ -755,9 +755,17 @@
       "done": "Sua conta foi excluída."
     }
   },
+  "nameLimit": {
+    "title": "Uma conta pessoal é para uma só pessoa",
+    "save": "Nada foi salvo: os perfis de uma conta pessoal podem ter até {limit} nomes diferentes, o bastante para escrever o nome de uma pessoa em vários idiomas. O que você digitou continua aqui.",
+    "print": "O PDF não foi criado: nenhum perfil salvo tem este nome, e uma conta pessoal pode ter até {limit} nomes diferentes. Se você acabou de mudar o nome, salve o perfil primeiro.",
+    "company": "Currículos de funcionários e candidatos devem ficar em uma conta de empresa. Você pode criar uma empresa na página Conta. Se quiser manter esta conta para você, cadastre-se para a empresa com outro e-mail.",
+    "account": "Ir para a página Conta",
+    "close": "Fechar"
+  },
   "company": {
     "title": "Empresa",
-    "offer": "Sua equipe mantém os currículos dos funcionários? Transforme esta conta na conta da sua empresa.",
+    "offer": "Sua equipe mantém currículos de funcionários ou candidatos? Transforme esta conta na conta da sua empresa.",
     "open": "Criar uma empresa…",
     "createTitle": "Criar uma empresa",
     "name": "Nome da empresa",
@@ -1203,9 +1211,7 @@
       "stop": "Excluir os links dele e salvar",
       "hint": "Os endereços excluídos param de funcionar para sempre.",
       "never": "Não perguntar de novo",
-      "neverHint": "Você pode reativar a pergunta na página da conta.",
-      "stopFailed": "Não foi possível excluir todos os links, então o perfil não foi salvo. Tente de novo.",
-      "onlyStopped": "Os links foram excluídos, mas o perfil ainda não foi salvo."
+      "neverHint": "Você pode reativar a pergunta na página da conta."
     },
     "replace": {
       "title": "Os leitores verão esta alteração",

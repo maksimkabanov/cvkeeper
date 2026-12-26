@@ -97,6 +97,7 @@ services. The frontend is ready for it (`apps/workplace/AGENTS.md`, Audiences).
 - A new audience gets NestJS modules in `api`, not a service of its own.
 - A separate app makes sense when a part gets a public portal, a team with its own releases or a very different
   interface. Recruiting (candidates, pipeline, consent to data processing) is the likeliest; nothing is planned for it.
+  Until then recruiters keep resumes in a company account, not in a personal one (item 6).
 
 ### Companies are built in `main`, behind a flag
 

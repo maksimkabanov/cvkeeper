@@ -27,8 +27,11 @@ becomes a company account only when its user creates a company.
   confirms (decided on 2026-12-24).
 - **Working on other people's resumes is a permission,** not another kind of account. The company gives it to some of its
   employees and can take it back; the employee's account and own profiles stay as they are.
-- **Recruiters (HR) are not part of this.** They are a separate audience with a process of their own, not tied to an
-  outsourcing company, and may use personal accounts (see [One app for every audience](../roadmap.md#one-app-for-every-audience)).
+- **A personal account is for one person** (decided on 2026-12-26). Its profiles may have at most 3 different names, enough for
+  the spellings of one name in several languages; case and extra spaces do not count. The limit works while companies are
+  on, is the same in every plan, and takes nothing from an account that has more names already.
+- **Recruiters (HR) use company accounts too** (decided on 2026-12-26), as the resumes they keep are of other people. A process of
+  their own (candidates, a pipeline) is not part of this item (see [One app for every audience](../roadmap.md#one-app-for-every-audience)).
 - **An invitation is a one-time link** sent to the employee's email. It does one of two things:
   - creates a new account for that email, with a password the employee chooses;
   - reactivates the deactivated account this same company already has for that email.

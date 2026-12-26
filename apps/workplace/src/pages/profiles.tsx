@@ -43,7 +43,8 @@ import { useCompany } from "../features/company/use-company";
 import { useEmployeeFilter } from "../features/company/use-employee-filter";
 import { usePageTitle } from "../features/page-title/use-page-title";
 import { useSaveFile } from "../features/downloads/save-file-context";
-import { profileLimitOf, statusOf } from "../features/profile-data/api";
+import { useNameLimit } from "../features/name-limit/name-limit-context";
+import { nameLimitOf, profileLimitOf, statusOf } from "../features/profile-data/api";
 import { useNameDialog, type ProfileNames } from "../features/profile-data/components/name-dialog";
 import { ProfileHeading } from "../features/profile-data/components/profile-heading";
 import { usePdfImport } from "../features/profile-data/components/pdf-import";
@@ -246,6 +247,7 @@ export function ProfilesPage() {
   const { ask: askNames, dialog: nameDialog } = useNameDialog();
   const importResume = useResumeImport();
   const { offerPlans } = usePlanOffer();
+  const { tellNameLimit } = useNameLimit();
   const { manages, mayEdit, onlyReads, employees } = useCompany();
   const filter = useEmployeeFilter();
   const { list, arrangement, arrange, rearranged } = useArrangedProfiles(filter);
@@ -259,11 +261,18 @@ export function ProfilesPage() {
   const fail = () =>
     notifications.show({ color: "red", message: tr("profiles.errorGeneric") });
 
-  /** A profile was not added: the account is at its limit, or it failed. */
-  const failToAdd = (error: unknown) => {
+  /** A profile was not added: the account is at a limit, or it failed. Tells it and returns the reason. */
+  const failToAdd = (error: unknown): string => {
+    const names = nameLimitOf(error);
+    if (names !== undefined) return tellNameLimit(names, "save");
     const limit = profileLimitOf(error);
-    if (limit === undefined) return fail();
-    offerPlans("PROFILES", tr("profiles.limitReached", { limit }));
+    if (limit === undefined) {
+      fail();
+      return tr("profiles.errorGeneric");
+    }
+    const reason = tr("profiles.limitReached", { limit });
+    offerPlans("PROFILES", reason);
+    return reason;
   };
 
   const store = async ({ title, project, employeeId }: ProfileNames, content: JsonResume) => {
@@ -356,9 +365,17 @@ export function ProfilesPage() {
       title: titleForImport(file.name, defaultTitle),
       project: "",
       employeeId: chosen ?? namesakeOf(employees?.items ?? [], imported.content.basics?.name)?.id ?? null,
+      // In the open dialog, so that a refusal does not cost the user the names and the choice of the file
+      submit: async (names) => {
+        try {
+          await store(names, imported.content);
+          return undefined;
+        } catch (error) {
+          return failToAdd(error);
+        }
+      },
     });
-    if (!names) return;
-    if (await create(names, imported.content)) imported.showReport();
+    if (names) imported.showReport();
   };
 
   const onRename = async (profile: ProfileDataSummary) => {

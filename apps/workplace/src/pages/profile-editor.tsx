@@ -47,6 +47,7 @@ import { loadWorkingCopy, propose, type OwnRevision } from "../features/company/
 import { useCompany } from "../features/company/use-company";
 import { usePageTitle } from "../features/page-title/use-page-title";
 import {
+  nameLimitOf,
   profileLimitOf,
   statusOf,
   validationMessages,
@@ -55,6 +56,7 @@ import { finishTyping } from "../features/profile-data/components/finish-typing"
 import { useNameDialog } from "../features/profile-data/components/name-dialog";
 import { SaveConflictDialog } from "../features/profile-data/components/save-conflict-dialog";
 import { useAuth } from "../components/auth-guard";
+import { useNameLimit } from "../features/name-limit/name-limit-context";
 import { usePlanOffer } from "../features/plans/offer-context";
 import { useResumeImport } from "../features/profile-data/components/resume-import";
 import { ResumeFormProvider } from "../features/profile-data/components/resume-form";
@@ -115,7 +117,8 @@ function ProfileEditor({ id }: { id: string }) {
   const navigate = useNavigate();
   const importResume = useResumeImport();
   const { offerPlans } = usePlanOffer();
-  const { share, sharing, latestLinks, deleteLinksOf } = useResumeLinks();
+  const { tellNameLimit } = useNameLimit();
+  const { share, sharing, latestLinks, reload: reloadLinks } = useResumeLinks();
   const { ask: askNames, dialog: nameDialog } = useNameDialog();
   const { manages, mayEdit, employees } = useCompany();
   /** An employee edits a copy: what they save waits for the company, and the profile stays as it is. */
@@ -270,8 +273,11 @@ function ProfileEditor({ id }: { id: string }) {
   }, [version, changed, accountId, id, title, project, employeeId, content]);
   useDraft(draft);
 
-  /** Saves the form over the version `updatedAt`; a newer stored one opens the conflict dialog. Tells whether it is saved. */
-  const store = async (updatedAt: string): Promise<boolean> => {
+  /**
+   * Saves the form over the version `updatedAt`; a newer stored one opens the conflict dialog. `closeLinks` deletes the
+   * links in the same change, or readers would see it. Tells whether it is saved.
+   */
+  const store = async (updatedAt: string, closeLinks = false): Promise<boolean> => {
     if (!profile) return false;
     const sent = {
       title: title.trim(),
@@ -298,7 +304,13 @@ function ProfileEditor({ id }: { id: string }) {
         setRevision(copy.revision);
         return done(copy.record);
       }
-      return done(await ProfileDataService.profileDataControllerUpdate(profile.id, { ...sent, updatedAt }));
+      return done(
+        await ProfileDataService.profileDataControllerUpdate(profile.id, {
+          ...sent,
+          updatedAt,
+          ...(closeLinks && { closeLinks }),
+        }),
+      );
     } catch (error) {
       const stored =
         statusOf(error) === 409
@@ -317,10 +329,17 @@ function ProfileEditor({ id }: { id: string }) {
           sent,
         )
       ) {
+        // Saved before, but its links may still be open
+        if (closeLinks) return await store(stored.updatedAt, true);
         return done(stored);
       }
       if (stored) {
         setConflict(stored);
+        return false;
+      }
+      const names = nameLimitOf(error);
+      if (names !== undefined) {
+        tellNameLimit(names, "save");
         return false;
       }
       const messages = validationMessages(error);
@@ -386,25 +405,9 @@ function ProfileEditor({ id }: { id: string }) {
     void latestSave.current();
   };
 
-  /** Deletes the links before saving, or readers would see the change. */
-  const stopSharingAndSave = async (base: ProfileData) => {
-    setSaving(true);
-    try {
-      // Links are deleted for good: not for a save that would be refused
-      const stored = await ProfileDataService.profileDataControllerFindOne(base.id);
-      if (stored.updatedAt !== base.updatedAt) {
-        setSaving(false);
-        return setConflict(stored);
-      }
-      await deleteLinksOf(base.id);
-    } catch {
-      setSaving(false);
-      notifications.show({ color: "red", message: tr("share.save.stopFailed") });
-      return;
-    }
-    if (!(await store(base.updatedAt))) {
-      notifications.show({ color: "yellow", message: tr("share.save.onlyStopped") });
-    }
+  /** Deletes the links with the save: both or neither, as deleted links never come back. */
+  const stopSharingAndSave = async (updatedAt: string) => {
+    if (await store(updatedAt, true)) reloadLinks();
   };
 
   /** Saves the form as another profile and opens it; the stored version of this one stays as it was. */
@@ -427,6 +430,8 @@ function ProfileEditor({ id }: { id: string }) {
           createdId = created.id;
           return undefined;
         } catch (error) {
+          const nameLimit = nameLimitOf(error);
+          if (nameLimit !== undefined) return tellNameLimit(nameLimit, "save");
           const limit = profileLimitOf(error);
           if (limit !== undefined) {
             const reason = tr("profileEditor.saveAsNewLimit", { limit });
@@ -611,7 +616,7 @@ function ProfileEditor({ id }: { id: string }) {
         opened={shared !== undefined}
         onSave={() => shared && void store(shared.updatedAt)}
         onSaveAsNew={() => void saveAsNew()}
-        onStopSharing={() => shared && void stopSharingAndSave(shared)}
+        onStopSharing={() => shared && void stopSharingAndSave(shared.updatedAt)}
         onClose={() => setShared(undefined)}
       />
       {/* In sight the title is a field, which is no heading to a screen reader */}
