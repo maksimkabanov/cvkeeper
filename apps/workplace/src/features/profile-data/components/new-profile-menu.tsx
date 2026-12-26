@@ -5,7 +5,7 @@ import { PickFile } from "../../../components/pick-file";
 import { useProfileT } from "../i18n";
 import type { PdfImportAction } from "./pdf-import";
 
-/** The one button that adds a profile: blank, from a file of JSON or from a PDF. */
+/** The one button that adds a profile: blank, from a PDF or, for an admin, from a file of JSON. */
 export function NewProfileMenu({
   pdf,
   onBlank,
@@ -15,7 +15,8 @@ export function NewProfileMenu({
   /** Left out while a PDF cannot be read, or one is being read. */
   pdf: PdfImportAction | undefined;
   onBlank: () => void;
-  onJson: (file: File) => void;
+  /** Left out for who is not offered files of JSON. */
+  onJson?: (file: File) => void;
   /** Many files at once, for who works on the profiles of a company. */
   onMany?: () => void;
 }) {
@@ -32,7 +33,7 @@ export function NewProfileMenu({
   );
   return (
     // Around the menu: a closed menu takes its items away, and the file chosen after that would be lost
-    <PickFile onPick={onJson} accept="application/json,.json">
+    <PickFile onPick={(file) => onJson?.(file)} accept="application/json,.json">
       {({ onClick: pickJson }) => (
         <Menu position="bottom-end" withinPortal shadow="md">
           <Menu.Target>
@@ -53,12 +54,13 @@ export function NewProfileMenu({
               onBlank,
             )}
             {pdf && item(pdf.label, tr("profiles.start.pdf.text"), pdf.icon, pdf.open)}
-            {item(
-              tr("profiles.start.json.title"),
-              tr("profiles.start.json.text"),
-              <FileJson size={18} />,
-              pickJson,
-            )}
+            {onJson &&
+              item(
+                tr("profiles.start.json.title"),
+                tr("profiles.start.json.text"),
+                <FileJson size={18} />,
+                pickJson,
+              )}
             {onMany &&
               item(tr("company.uploads.title"), tr("company.uploads.menuText"), <Files size={18} />, onMany)}
           </Menu.Dropdown>

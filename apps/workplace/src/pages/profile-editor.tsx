@@ -112,7 +112,7 @@ export function ProfileEditorPage() {
 
 function ProfileEditor({ id }: { id: string }) {
   const { tr } = useProfileT();
-  const { accountId } = useAuth();
+  const { accountId, isAdmin } = useAuth();
   const { saveFile } = useSaveFile();
   const navigate = useNavigate();
   const importResume = useResumeImport();
@@ -740,12 +740,16 @@ function ProfileEditor({ id }: { id: string }) {
                         {tr("tailor.title")}
                       </Menu.Item>
                     )}
-                    <Menu.Item leftSection={<FileUp size={14} />} onClick={pickJson}>
-                      {tr("profiles.import")}
-                    </Menu.Item>
-                    <Menu.Item leftSection={<Download size={14} />} onClick={onExport}>
-                      {tr("profiles.export")}
-                    </Menu.Item>
+                    {isAdmin && (
+                      <>
+                        <Menu.Item leftSection={<FileUp size={14} />} onClick={pickJson}>
+                          {tr("profiles.import")}
+                        </Menu.Item>
+                        <Menu.Item leftSection={<Download size={14} />} onClick={onExport}>
+                          {tr("profiles.export")}
+                        </Menu.Item>
+                      </>
+                    )}
                     <Menu.Item leftSection={<RotateCcw size={14} />} onClick={discard} disabled={!dirty}>
                       {tr("profileEditor.discard")}
                     </Menu.Item>

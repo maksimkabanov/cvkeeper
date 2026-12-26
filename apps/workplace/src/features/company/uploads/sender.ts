@@ -27,11 +27,15 @@ export function fileKind({ name, type }: Pick<File, "name" | "type">): "pdf" | "
   return undefined;
 }
 
+/** How many bytes a file of each kind may have; without `json` such files are not taken. */
+type MaxBytes = { pdf: number; json?: number };
+
 /** Why a file is not worth sending. */
-function problemOf(file: File, max: { pdf: number; json: number }): SendProblem | undefined {
+function problemOf(file: File, max: MaxBytes): SendProblem | undefined {
   const kind = fileKind(file);
-  if (!kind) return { key: "type" };
-  return file.size > max[kind] ? { key: "tooLarge" } : undefined;
+  const maxBytes = kind && max[kind];
+  if (maxBytes === undefined) return { key: "type" };
+  return file.size > maxBytes ? { key: "tooLarge" } : undefined;
 }
 
 /**
@@ -80,7 +84,7 @@ export function createSender(options: {
   };
 
   return {
-    add(added: File[], max: { pdf: number; json: number }) {
+    add(added: File[], max: MaxBytes) {
       publish([
         ...files,
         ...added.map((file): Outgoing => {

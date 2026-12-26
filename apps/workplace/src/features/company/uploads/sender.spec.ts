@@ -41,6 +41,13 @@ describe("createSender", () => {
     ]);
   });
 
+  it("refuses JSON where it is not taken", () => {
+    const { sender, requests, shown } = setUp();
+    sender.add([named("a.json"), named("b.pdf")], { pdf: 100 });
+    expect(requests.map(({ name }) => name)).toEqual(["b.pdf"]);
+    expect(shown()[0]).toEqual(["a.json", "refused", "type"]);
+  });
+
   it("does not try the other PDFs after a limit, but goes on with JSON", async () => {
     const { sender, requests, shown } = setUp();
     sender.add(["1.pdf", "2.pdf", "3.pdf", "4.pdf", "5.json"].map((name) => named(name)), max);

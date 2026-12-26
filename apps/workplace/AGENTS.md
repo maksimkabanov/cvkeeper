@@ -34,6 +34,9 @@ holds only what is easy to break without noticing; how a feature works is in the
   read with `useAdminT`) and `AdminService` of the API client. Import none of these from the rest of the app. For the
   others `/admin/...` acts as any unknown address (`routes.spec.tsx`). The server decides who sees the data; a 403
   sends to the profiles. A new page goes into `ADMIN_SECTIONS` (`admin-sections.ts`).
+- JSON of a profile (import, export, the editor behind `</>`, files of a company) is offered only to an admin
+  (`useAuth().isAdmin`): most people do not know the format. Do not name it in what others see. Everybody has "Download my data" on
+  the account page (`features/account/my-data.ts`), which the privacy policy and the terms promise.
 - Chunks are named by their hash alone (`vite.config.ts`): the main bundle lists them, and a name would tell what is inside.
 - The feedback button (`features/feedback`) sits over the bottom right corner of every page: keep controls out of it (the
   sticky bar of `profile-replace.tsx` leaves it room). `feedbackPageOf` sends the page without ids and without anything

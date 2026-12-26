@@ -24,6 +24,7 @@ import {
   Download,
   Eye,
   FileJson,
+  FileText,
   MoreHorizontal,
   Pencil,
   Plus,
@@ -33,6 +34,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { ProfileDataService } from "@repo/api-client";
+import { useAuth } from "../components/auth-guard";
 import { PickFile } from "../components/pick-file";
 import { EmployeeSelect } from "../features/company/employee-select";
 import { namesakeOf } from "../features/company/employees";
@@ -79,7 +81,8 @@ function ProfileCard({
   profile: ProfileDataSummary;
   onOpen: () => void;
   onPrint: () => void;
-  onExport: () => void;
+  /** Only for an admin. */
+  onExport?: () => void;
   /** For an employee the company lets propose changes. */
   onPropose?: () => void;
   /** Left out for who may only read it. */
@@ -115,13 +118,13 @@ function ProfileCard({
             <Avatar src={profile.imageUrl} size={44} radius="md" className="shrink-0" />
           ) : (
             <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-              <FileJson className="size-5" />
+              <FileText className="size-5" />
             </div>
           )}
           <ProfileHeading profile={profile} size="lg" />
         </button>
         <SharedMark profileId={profile.id} />
-        <Menu position="bottom-end" withinPortal shadow="md">
+        {(edit || onPropose || onExport) && <Menu position="bottom-end" withinPortal shadow="md">
           <Menu.Target>
             <ActionIcon
               variant="subtle"
@@ -148,9 +151,11 @@ function ProfileCard({
                 {tr("company.propose.open")}
               </Menu.Item>
             )}
-            <Menu.Item leftSection={<Download size={14} />} onClick={onExport}>
-              {tr("profiles.export")}
-            </Menu.Item>
+            {onExport && (
+              <Menu.Item leftSection={<Download size={14} />} onClick={onExport}>
+                {tr("profiles.export")}
+              </Menu.Item>
+            )}
             {edit && (
               <>
                 <Menu.Item leftSection={<Share2 size={14} />} onClick={edit.onShare}>
@@ -173,7 +178,7 @@ function ProfileCard({
               </>
             )}
           </Menu.Dropdown>
-        </Menu>
+        </Menu>}
       </Group>
 
       <Text size="sm" mt="md" lineClamp={2} c={teaser ? undefined : "dimmed"} className="wrap-anywhere">
@@ -243,6 +248,7 @@ function StartOption({
 export function ProfilesPage() {
   const { tr } = useProfileT();
   const { saveFile } = useSaveFile();
+  const { isAdmin } = useAuth();
   usePageTitle(tr("workplace.profiles.title"));
   const navigate = useNavigate();
   const { ask: askNames, dialog: nameDialog } = useNameDialog();
@@ -512,7 +518,7 @@ export function ProfilesPage() {
         onlyReads && profile.employeeAccess === "EDIT" ? () => navigate(`/profiles/${profile.id}`) : undefined
       }
       onPrint={() => print.open(profile.id)}
-      onExport={() => void onExport(profile)}
+      onExport={isAdmin ? () => void onExport(profile) : undefined}
       edit={
         mayEdit
           ? {
@@ -570,7 +576,7 @@ export function ProfilesPage() {
               <NewProfileMenu
                 pdf={pdfAction?.pending ? undefined : pdfAction}
                 onBlank={() => void onNew()}
-                onJson={(file) => void onImport(file)}
+                onJson={isAdmin ? (file) => void onImport(file) : undefined}
                 onMany={manages ? () => navigate(UPLOADS_ROUTE) : undefined}
               />
             )}
@@ -619,23 +625,25 @@ export function ProfilesPage() {
                 ? tr("company.employees.noProfiles", { name: filter.employee.fullName })
                 : tr("workplace.profiles.empty")}
             </Text>
-            <SimpleGrid cols={{ base: 1, md: pdfAction ? 3 : 2 }} spacing="md">
+            <SimpleGrid cols={{ base: 1, md: 1 + (isAdmin ? 1 : 0) + (pdfAction ? 1 : 0) }} spacing="md">
               <StartOption
                 icon={<Plus size={18} />}
                 title={tr("profiles.start.blank.title")}
                 text={tr("profiles.start.blank.text")}
                 onClick={() => void onNew()}
               />
-              <PickFile onPick={onImport} accept="application/json,.json">
-                {(props) => (
-                  <StartOption
-                    {...props}
-                    icon={<FileJson size={18} />}
-                    title={tr("profiles.start.json.title")}
-                    text={tr("profiles.start.json.text")}
-                  />
-                )}
-              </PickFile>
+              {isAdmin && (
+                <PickFile onPick={onImport} accept="application/json,.json">
+                  {(props) => (
+                    <StartOption
+                      {...props}
+                      icon={<FileJson size={18} />}
+                      title={tr("profiles.start.json.title")}
+                      text={tr("profiles.start.json.text")}
+                    />
+                  )}
+                </PickFile>
+              )}
               {pdfAction && (
                 <StartOption
                   icon={pdfAction.icon}

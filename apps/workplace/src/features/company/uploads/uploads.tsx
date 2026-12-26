@@ -5,6 +5,7 @@ import { notifications } from "@mantine/notifications";
 import { ArrowLeft, Upload as UploadIcon, X } from "lucide-react";
 import { Link } from "react-router-dom";
 import { ApiError, ResumeUploadsService } from "@repo/api-client";
+import { useAuth } from "../../../components/auth-guard";
 import { PickFiles } from "../../../components/pick-file";
 import { usePageTitle } from "../../page-title/use-page-title";
 import { usePlanOffer } from "../../plans/offer-context";
@@ -34,6 +35,7 @@ export function Uploads() {
   const { tr, locale } = useProfileT();
   usePageTitle(tr("company.uploads.title"));
   const { employees, employeesFailed, loadEmployees, changeEmployees } = useCompany();
+  const { isAdmin } = useAuth();
   const { latestLinks } = useResumeLinks();
   const { offerPlans } = usePlanOffer();
   const showReport = useImportReport();
@@ -79,7 +81,10 @@ export function Uploads() {
     if (stopped !== undefined) offer.current();
   }, [stopped !== undefined]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const add = (files: File[]) => list && sender.add(files, { pdf: list.maxPdfBytes, json: list.maxJsonBytes });
+  // Files of JSON are for an admin only
+  const takesFiles = list !== undefined && (list.readsPdf || isAdmin);
+  const add = (files: File[]) =>
+    takesFiles && sender.add(files, { pdf: list.maxPdfBytes, json: isAdmin ? list.maxJsonBytes : undefined });
 
   const onChange = useCallback((id: string, change: Choice) => {
     setChoices((all) => ({ ...all, [id]: { ...all[id], ...change } }));
@@ -329,15 +334,15 @@ export function Uploads() {
         <>
           <Card withBorder radius="lg" padding="lg" className={dragged ? "border-dashed bg-muted" : "border-dashed"} {...drop}>
             <Stack gap="sm" align="flex-start">
-              <PickFiles accept="application/pdf,.pdf,application/json,.json" onPick={add}>
+              <PickFiles accept={`application/pdf,.pdf${isAdmin ? ",application/json,.json" : ""}`} onPick={add}>
                 {(props) => (
-                  <Button {...props} leftSection={<UploadIcon size={16} />} className="max-md:w-full">
+                  <Button {...props} disabled={!takesFiles} leftSection={<UploadIcon size={16} />} className="max-md:w-full">
                     {tr("company.uploads.choose")}
                   </Button>
                 )}
               </PickFiles>
               <Text size="sm">
-                {tr(list.readsPdf ? "company.uploads.dropHint" : "company.uploads.onlyJson")}{" "}
+                {tr(list.readsPdf ? "company.uploads.dropHint" : isAdmin ? "company.uploads.onlyJson" : "company.uploads.off")}{" "}
                 {list.readsPdf && tr("profiles.pdf.remaining", { remaining: list.remaining, limit: list.limit })}
               </Text>
               {refusal && !stopped && <Alert color="yellow">{problemText(refusal)}</Alert>}

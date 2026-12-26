@@ -9,6 +9,7 @@ import {
 import { ActionIcon, Tooltip } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { CodeXml } from "lucide-react";
+import { useAuth } from "../../../components/auth-guard";
 import type { Path } from "../model/types";
 import { useProfileT } from "../i18n";
 import { SectionErrorBoundary } from "../../error-reports/section-error-boundary";
@@ -20,10 +21,11 @@ const JsonScopeContext = createContext<() => () => void>(() => () => undefined);
 
 /**
  * Switches a section or a card between its form and a JSON editor. The
- * editor is loaded when first asked for.
+ * editor is loaded when first asked for. Only an admin is offered it.
  */
 export function useJsonMode(path: Path) {
   const { tr } = useProfileT();
+  const { isAdmin } = useAuth();
   const reportToParent = useContext(JsonScopeContext);
   const [Editor, setEditor] = useState<typeof JsonEditor | null>(null);
   const [loading, setLoading] = useState(false);
@@ -57,6 +59,7 @@ export function useJsonMode(path: Path) {
   };
 
   return {
+    offered: isAdmin,
     open: (): void => void open(),
     loading,
     /** Whether an editor is open here or in a card inside. */
@@ -80,6 +83,7 @@ export type JsonMode = ReturnType<typeof useJsonMode>;
 export function JsonModeButton({ mode, size = "sm" }: { mode: JsonMode; size?: "sm" | "md" }) {
   const { tr } = useProfileT();
   const label = tr("profileEditor.json.edit");
+  if (!mode.offered) return null;
   return (
     <Tooltip label={label} openDelay={400} withArrow>
       <ActionIcon

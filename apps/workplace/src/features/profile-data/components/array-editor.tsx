@@ -541,7 +541,7 @@ function ItemControls({
               {label}
             </Menu.Item>
           ))}
-          {json && (
+          {json?.offered && (
             <>
               <Menu.Divider />
               <Menu.Item

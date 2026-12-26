@@ -19,6 +19,7 @@ import { Modal } from "../features/windows/windows";
 import { useSignOut } from "../components/use-sign-out";
 import { AccountEmailField } from "../features/account/account-email-field";
 import { ChangeEmailForm } from "../features/account/change-email-form";
+import { DownloadMyData } from "../features/account/download-my-data";
 import { DeleteAccountForm } from "../features/account/delete-account-form";
 import { passwordProblemOf } from "../features/account/password-problem";
 import { CompanySection } from "../features/company/company-section";
@@ -39,7 +40,7 @@ const PASSWORD_MIN_LENGTH = 6;
 const PLAN_ASK_MS = 5_000;
 const PLAN_ASKS_MAX = 60;
 
-/** Who is signed in, the interface language, the plan, the company, the email, the password and deleting the account. */
+/** Who is signed in, the interface language, the plan, the company, the email, the password, a copy of the data and deleting the account. */
 export function AccountPage() {
   const { tr } = useProfileT();
   usePageTitle(tr("account.title"));
@@ -152,6 +153,10 @@ export function AccountPage() {
 
       <Paper withBorder radius="lg" p="md">
         <ChangePasswordForm email={me?.email} />
+      </Paper>
+
+      <Paper withBorder radius="lg" p="md">
+        <DownloadMyData />
       </Paper>
 
       {!ofCompany && (
