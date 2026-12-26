@@ -59,7 +59,10 @@ test("the workplace has no barriers and is used from the keyboard", async ({ pag
   expect.soft(await barriersOf(page), "the page of the profile editor").toEqual([]);
 
   await page.getByRole("button", { name: "Template and settings" }).click();
-  await expect(page.getByRole("dialog").getByRole("radio").first()).toBeVisible();
+  const look = page.getByRole("dialog", { name: "Template and settings" });
+  await expect(look.getByRole("radio").first()).toBeVisible();
+  // While it fades in, its texts are pale
+  await expect(look).toHaveCSS("opacity", "1");
   expect.soft(await barriersOf(page), "the look of the resume").toEqual([]);
 
   await page.goto("/workplace/templates");
