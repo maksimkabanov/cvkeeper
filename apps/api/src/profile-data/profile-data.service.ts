@@ -8,7 +8,11 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 import type { Account } from '@repo/common-auth';
-import { lockCompany, membershipOf } from '../access/membership';
+import {
+  lockCompany,
+  type Membership,
+  membershipOf,
+} from '../access/membership';
 import { hidesNotes, ProfileAccess, scopeSql } from '../access/profile-access';
 import { Entitlements } from '../entitlements/entitlements.service';
 import {
@@ -236,6 +240,19 @@ export function toSummary(row: SummaryRow): ProfileDataSummaryDto {
   };
 }
 
+/** What a profile without a look of its own starts with. */
+async function companyLook(
+  tx: Prisma.TransactionClient,
+  membership: Membership | undefined,
+) {
+  if (!membership) return undefined;
+  const company = await tx.organization.findUnique({
+    where: { id: membership.organizationId },
+    select: { look: true },
+  });
+  return company?.look ?? undefined;
+}
+
 @Injectable()
 export class ProfileDataService {
   constructor(
@@ -301,10 +318,12 @@ export class ProfileDataService {
     if (data.employeeId) {
       await this.assertEmployee(tx, createdById, data.employeeId);
     }
+    const look = data.look ?? (await companyLook(tx, membership));
     const created = await this.entitlements.withinNames(tx, account, () =>
       tx.profileData.create({
         data: {
           ...data,
+          ...(look && { look }),
           createdById,
           ...(membership && { organizationId: membership.organizationId }),
         },

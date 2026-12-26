@@ -1,15 +1,16 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { Alert, Button, Group, Input, Loader, Stack, Text, TextInput, Title } from "@mantine/core";
+import { Alert, Button, Group, Input, Loader, Stack, Switch, Text, TextInput, Title } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { ImageUp, Trash2 } from "lucide-react";
 import { CompanyResumesService } from "@repo/api-client";
 import { PickFile } from "../../components/pick-file";
 import { useProfileT } from "../profile-data/i18n";
+import { useCompany } from "./use-company";
 import { LOGO_ACCEPT, logoToDataUrl } from "./logo";
 
 type Brand = Awaited<ReturnType<typeof CompanyResumesService.anonymousResumesControllerBrand>>;
 
-/** The logo and the contacts above the anonymous resumes of the company. */
+/** The logo and the contacts above the resumes of the company. */
 export function BrandForm({ companyName }: { companyName: string }) {
   const { tr } = useProfileT();
   const [brand, setBrand] = useState<Brand>();
@@ -41,6 +42,7 @@ export function BrandForm({ companyName }: { companyName: string }) {
 
 function Fields({ initial, companyName }: { initial: Brand; companyName: string }) {
   const { tr } = useProfileT();
+  const { reloadNamedBrand } = useCompany();
   const [saved, setSaved] = useState(initial);
   const [brand, setBrand] = useState(initial);
   const [busy, setBusy] = useState(false);
@@ -63,6 +65,7 @@ function Fields({ initial, companyName }: { initial: Brand; companyName: string 
     try {
       await CompanyResumesService.anonymousResumesControllerSetBrand(brand);
       setSaved(brand);
+      reloadNamedBrand();
       notifications.show({ color: "green", message: tr("company.brand.saved") });
     } catch {
       setProblem("saveFailed");
@@ -124,6 +127,13 @@ function Fields({ initial, companyName }: { initial: Brand; companyName: string 
           maxLength={50}
           value={brand.phone}
           onChange={(event) => change({ phone: event.currentTarget.value })}
+        />
+        <Switch
+          name="company-on-named"
+          label={tr("company.brand.onNamed")}
+          description={tr("company.brand.onNamedHint")}
+          checked={brand.onNamedResumes ?? false}
+          onChange={(event) => change({ onNamedResumes: event.currentTarget.checked })}
         />
         {problem && <Alert color="red">{tr(`company.brand.${problem}`)}</Alert>}
         <Group>

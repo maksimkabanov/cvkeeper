@@ -58,6 +58,9 @@ model Organization {
   /// How many resumes each employee may tailor in EMPLOYEE_TAILORING_DAYS, paid
   /// by the company; 0 while its owner has not offered it.
   employeeTailorings Int      @default(0)
+  /// The template and its settings a new profile starts with, see ResumeLookDto;
+  /// empty while its owner has chosen none.
+  look               Json?    @db.JsonB
 
   users       User[]
   managers    OrganizationManager[]
@@ -70,7 +73,7 @@ model Organization {
   drafts      ProfileDraft[]
 }
 
-/// What a company puts above its anonymous resumes, see src/anonymous-resumes.
+/// What a company puts above its resumes, see src/anonymous-resumes.
 /// Apart from `Organization`, as the logo is large.
 model OrganizationBrand {
   organizationId String  @id
@@ -79,6 +82,8 @@ model OrganizationBrand {
   website        String  @default("")
   email          String  @default("")
   phone          String  @default("")
+  /// Above the resumes that name the person too, not only above the anonymous.
+  onNamedResumes Boolean @default(false)
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 }

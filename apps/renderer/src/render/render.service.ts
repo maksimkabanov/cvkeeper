@@ -60,6 +60,13 @@ export const escapeHtml = (value: string) =>
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
 
+/** Goes onto every page but the first, see `addFooters` of the paginator. */
+const footer = (names: (string | undefined)[]) =>
+  `<div class="pg-footer" hidden><span class="pg-footer-name">${escapeHtml(
+    names.filter(Boolean).join(' · '),
+  )}</span><span class="pg-footer-number"></span></div>
+`;
+
 @Injectable()
 export class RenderService {
   constructor(private readonly library: TemplateLibrary) {}
@@ -113,6 +120,7 @@ export class RenderService {
     if (request.brand) view.brand = buildBrand(request.brand);
     const title = view.basics.name || template.locales[settings.language].name;
 
+    const showFooter = request.settings?.showFooter ?? Boolean(request.brand);
     const layout =
       (settings.smartPageBreaks ? '' : ' data-pg-flow') +
       (shared ? ' data-pg-narrow' : '');
@@ -131,7 +139,7 @@ ${shared ? SHARED_HEAD : ''}<meta name="viewport" content="width=device-width, i
 </head>
 <body>
 <div class="pg-page pg-measure"${layout}><div class="pg-body">${template.render(view)}</div></div>
-<script>${inline(paginator(), 'script')}</script>
+${showFooter ? footer([request.brand?.name, view.basics.name]) : ''}<script>${inline(paginator(), 'script')}</script>
 </body>
 </html>
 `;

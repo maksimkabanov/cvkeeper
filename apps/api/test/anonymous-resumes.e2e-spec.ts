@@ -20,7 +20,13 @@ const NAMES = '/api/company/client-names';
 const ANONYMOUS = '/api/company/anonymous-resume';
 const LINKS = '/api/resume-links';
 
-const EMPTY_BRAND = { website: '', email: '', phone: '' };
+const EMPTY_BRAND = {
+  website: '',
+  email: '',
+  phone: '',
+  onNamedResumes: false,
+};
+const NAMED = '/api/company/named-resume-brand';
 const LOGO = 'data:image/png;base64,iVBORw0KGgo=';
 const CONTENT = {
   basics: { name: 'Jane Doe', email: 'jane@doe.example' },
@@ -257,6 +263,40 @@ describe('anonymous resumes (e2e)', () => {
       name: 'Atelier',
       logo: LOGO,
     });
+  });
+
+  it('stands above resumes with names only when the company wants it', async () => {
+    const owner = await newOwner();
+    const colleague = await newPerson(owner.organizationId);
+    const stranger = await newPerson();
+    const profile = await addProfile(owner);
+    const { body } = await owner
+      .send('post', LINKS, newLink(profile))
+      .expect(201);
+    const { code } = body as { code: string };
+    const logo = { ...EMPTY_BRAND, logo: LOGO };
+
+    await owner.send('put', BRAND, logo).expect(204);
+    expect(await shownBy(code)).not.toHaveProperty('brand');
+    await colleague.send('get', NAMED).expect(200, {});
+
+    await owner
+      .send('put', BRAND, { ...logo, onNamedResumes: true })
+      .expect(204);
+    // As the workplace of the previous release sends it
+    const old = { logo: LOGO, website: '', email: '', phone: '' };
+    await owner.send('put', BRAND, old).expect(204);
+    const brand = { name: 'Studio', logo: LOGO };
+    const shown = await shownBy(code);
+    expect(shown.brand).toEqual(brand);
+    expect(shown.data).toMatchObject(CONTENT);
+    await colleague.send('get', NAMED).expect(200, { brand });
+    await stranger.send('get', NAMED).expect(200, {});
+
+    await owner.send('patch', '/api/company', { name: 'Atelier' }).expect(204);
+    expect((await shownBy(code)).brand).toEqual({ ...brand, name: 'Atelier' });
+    await owner.send('put', BRAND, logo).expect(204);
+    expect(await shownBy(code)).not.toHaveProperty('brand');
   });
 
   it('prints for readers what the page shows', async () => {

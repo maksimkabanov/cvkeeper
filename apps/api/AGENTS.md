@@ -155,8 +155,15 @@ of emoji. A text that comes another way (a model, the name of a file) goes throu
   name in a text is found only as it is written in its own field, so the interface must tell the user to look at the result.
 - The logo is a `data:` URL in `OrganizationBrand`, at most `LOGO_MAX_LENGTH`: with a resume it must fit the renderer's
   limit of a body. Read it only where it is shown.
-- Pages and PDFs of a link are kept by its version: whatever changes what anonymous resumes of a company show calls
-  `renewAnonymousResumes` in the same transaction.
+- Pages and PDFs of a link are kept by its version: whatever changes what resumes of a company show calls
+  `renewResumes` in the same transaction.
+- With `onNamedResumes` the brand stands above the resumes that name the person too (`brandOfNamed`). The workplace adds it to
+  previews and prints by itself (`namedBrand` of `useCompany`), as these take the whole request from it.
+
+## Look of a company
+
+- `Organization.look` (`company-look.service.ts`) is copied into a new profile that comes without a look (`insert`), however it is
+  made. Profiles there are change only when the owner applies it; a change of it alone reaches nobody.
 
 ## Offers to clients
 

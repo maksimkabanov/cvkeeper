@@ -5,6 +5,7 @@ import { isFileGone } from "../../downloads/model/handover";
 import { zip, type ZippedFile } from "../../downloads/model/zip";
 import { useSaveFile } from "../../downloads/save-file-context";
 import { reportError } from "../../error-reports/report-error";
+import { useCompany } from "../../company/use-company";
 import { useNameLimit } from "../../name-limit/name-limit-context";
 import { usePlanOffer } from "../../plans/offer-context";
 import { useProfileT } from "../../profile-data/i18n";
@@ -31,6 +32,7 @@ export function PrintsProvider({ children }: { children: ReactNode }) {
   const { offerPlans } = usePlanOffer();
   const { tellNameLimit } = useNameLimit();
   const { saveFile } = useSaveFile();
+  const { latestNamedBrand } = useCompany();
   const [printing, setPrinting] = useState(false);
   const busy = useRef(false);
 
@@ -53,6 +55,10 @@ export function PrintsProvider({ children }: { children: ReactNode }) {
     if (availableAt) offerPlans("PRINTS", message);
     else notifications.show({ color: "red", message });
   };
+
+  /** An anonymous resume comes with the company above it, any other gets what the company has chosen for them. */
+  const start = async (request: PrintRequest) =>
+    addPrint({ ...request, brand: request.brand ?? (await latestNamedBrand()) });
 
   /** Waits for a print, telling about how long it takes, and gives the PDF to the user. */
   const finish = async (print: RunningPrint, job?: PrintJob) => {
@@ -134,7 +140,7 @@ export function PrintsProvider({ children }: { children: ReactNode }) {
         show(index);
         try {
           const { fileName, request } = await load();
-          const job = await addPrint(request);
+          const job = await start(request);
           const { pdf } = await printedResume(job.id, job, () => undefined);
           files.push({ name: fileName, data: new Uint8Array(await pdf.arrayBuffer()) });
         } catch (error) {
@@ -170,15 +176,15 @@ export function PrintsProvider({ children }: { children: ReactNode }) {
   };
 
   // The latest functions, as the language may change while the page is open
-  const run = useRef({ finish, finishAll, oneAtATime });
+  const run = useRef({ start, finish, finishAll, oneAtATime });
   useEffect(() => {
-    run.current = { finish, finishAll, oneAtATime };
+    run.current = { start, finish, finishAll, oneAtATime };
   });
 
   const print = useCallback(
     (fileName: string, request: PrintRequest) =>
       run.current.oneAtATime(async () => {
-        const job = await addPrint(request);
+        const job = await run.current.start(request);
         await run.current.finish({ id: job.id, fileName }, job);
       }),
     [],

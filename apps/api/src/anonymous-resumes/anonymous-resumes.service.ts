@@ -13,11 +13,13 @@ import type {
   AnonymousResumeDto,
   ClientNameDto,
   CompanyBrandDto,
+  NamedResumeBrandDto,
 } from './anonymous-resumes.dto';
 import {
   anonymousResume,
+  brandOfNamed,
   COMPANY_OF_RESUME,
-  renewAnonymousResumes,
+  renewResumes,
 } from './company-resumes';
 
 /** All are looked for in every text of a resume. */
@@ -37,21 +39,51 @@ export class AnonymousResumesService {
       where: { organizationId },
       select: COMPANY_OF_RESUME.brand.select,
     });
-    const { logo, website = '', email = '', phone = '' } = brand ?? {};
-    return { ...(logo && { logo }), website, email, phone };
+    const {
+      logo,
+      website = '',
+      email = '',
+      phone = '',
+      onNamedResumes = false,
+    } = brand ?? {};
+    return { ...(logo && { logo }), website, email, phone, onNamedResumes };
+  }
+
+  /** What the preview and the print of a resume that names the person show. */
+  async namedBrand(userId: string): Promise<NamedResumeBrandDto> {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { organization: { select: COMPANY_OF_RESUME } },
+    });
+    const brand = brandOfNamed(user?.organization);
+    return brand ? { brand } : {};
   }
 
   async setBrand(
     userId: string,
-    { logo, website, email, phone }: CompanyBrandDto,
+    { logo, website, email, phone, onNamedResumes }: CompanyBrandDto,
   ): Promise<void> {
     await this.change(userId, async (tx, organizationId) => {
-      const brand = { logo: logo ?? null, website, email, phone };
-      await tx.organizationBrand.upsert({
+      const brand = {
+        logo: logo ?? null,
+        website,
+        email,
+        phone,
+        onNamedResumes,
+      };
+      const before = await tx.organizationBrand.findUnique({
+        where: { organizationId },
+        select: { onNamedResumes: true },
+      });
+      const after = await tx.organizationBrand.upsert({
         where: { organizationId },
         create: { organizationId, ...brand },
         update: brand,
+        select: { onNamedResumes: true },
       });
+      return after.onNamedResumes || before?.onNamedResumes
+        ? 'all'
+        : 'anonymous';
     });
   }
 
@@ -77,6 +109,7 @@ export class AnonymousResumesService {
           `A company has at most ${CLIENT_NAMES_MAX} names of clients`,
         );
       }
+      return 'anonymous';
     });
   }
 
@@ -94,21 +127,21 @@ export class AnonymousResumesService {
     return { ...resume, brand: resume.brand ?? { name: company.name } };
   }
 
-  /** Changes what all anonymous resumes of the company show. */
+  /** `change` tells which resumes of the company look different after it. */
   private change(
     userId: string,
     change: (
       tx: Prisma.TransactionClient,
       organizationId: string,
-    ) => Promise<void>,
+    ) => Promise<'all' | 'anonymous'>,
   ): Promise<void> {
     return this.prisma.$transaction(async (tx) => {
       await this.users.lockActive(tx, userId);
       await lockCompany(tx, await managedCompany(tx, userId));
       // Again: the company may have been deleted before the lock
       const organizationId = await managedCompany(tx, userId);
-      await change(tx, organizationId);
-      await renewAnonymousResumes(tx, organizationId);
+      const which = await change(tx, organizationId);
+      await renewResumes(tx, organizationId, which);
     });
   }
 }

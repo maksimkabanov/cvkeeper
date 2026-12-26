@@ -10,7 +10,7 @@ import {
   offers,
   templateText,
   type CatalogTemplate,
-  type ResumeSettings,
+  type ShownSettings,
 } from "../model/settings";
 
 /**
@@ -63,7 +63,7 @@ export function LookButton({
   onClick,
 }: {
   template: CatalogTemplate;
-  shown: Required<ResumeSettings>;
+  shown: ShownSettings;
   locale: string;
   onClick: () => void;
 }) {

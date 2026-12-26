@@ -1,5 +1,6 @@
 import { DomHost } from "./dom-host";
 import { editMarks } from "./edit-marks";
+import { addFooters } from "./footer";
 import { paginate } from "./paginate";
 
 /**
@@ -13,7 +14,8 @@ const UNPAGED_BELOW = 640;
  * content out on pages, fits them to the window width, and tells the
  * embedding page how many pages there are and how tall the document is:
  * `{ type: "cvkeeper:paginated", pages, height }`, for a page rendered for
- * editing with `marks`, see `editMarks`.
+ * editing with `marks`, see `editMarks`. A `.pg-footer` in the document goes
+ * onto every page but the first.
  *
  * With `data-pg-narrow` on `.pg-measure` a phone gets the content as one column
  * of the window's width instead, and turning the phone may bring the pages back.
@@ -45,6 +47,7 @@ async function run(): Promise<void> {
     const flow = measure.hasAttribute("data-pg-flow");
     const host = new DomHost(source, pages, flow);
     count = paginate(host, host.children(source), { flow });
+    addFooters(pages);
     // The unpaged view is the source itself, so it stays where one may be needed
     if (!narrow) measure.remove();
   };

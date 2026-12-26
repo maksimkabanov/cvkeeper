@@ -622,6 +622,10 @@
                                 "default": true,
                                 "description": "Keep paragraphs, entries and headings together across pages; when off, the content runs on to the next page like plain text"
                               },
+                              "showFooter": {
+                                "type": "boolean",
+                                "description": "Name the company and the person under every page but the first, with its number; by default only when a company stands above the resume"
+                              },
                               "font": {
                                 "type": "string",
                                 "enum": [
@@ -817,6 +821,10 @@
                                   "type": "boolean",
                                   "default": true,
                                   "description": "Keep paragraphs, entries and headings together across pages; when off, the content runs on to the next page like plain text"
+                                },
+                                "showFooter": {
+                                  "type": "boolean",
+                                  "description": "Name the company and the person under every page but the first, with its number; by default only when a company stands above the resume"
                                 },
                                 "font": {
                                   "type": "string",
@@ -1428,6 +1436,10 @@
                                   "type": "boolean",
                                   "default": true,
                                   "description": "Keep paragraphs, entries and headings together across pages; when off, the content runs on to the next page like plain text"
+                                },
+                                "showFooter": {
+                                  "type": "boolean",
+                                  "description": "Name the company and the person under every page but the first, with its number; by default only when a company stands above the resume"
                                 },
                                 "font": {
                                   "type": "string",
@@ -2120,6 +2132,10 @@
                                 "default": true,
                                 "description": "Keep paragraphs, entries and headings together across pages; when off, the content runs on to the next page like plain text"
                               },
+                              "showFooter": {
+                                "type": "boolean",
+                                "description": "Name the company and the person under every page but the first, with its number; by default only when a company stands above the resume"
+                              },
                               "font": {
                                 "type": "string",
                                 "enum": [
@@ -2320,6 +2336,10 @@
                                   "type": "boolean",
                                   "default": true,
                                   "description": "Keep paragraphs, entries and headings together across pages; when off, the content runs on to the next page like plain text"
+                                },
+                                "showFooter": {
+                                  "type": "boolean",
+                                  "description": "Name the company and the person under every page but the first, with its number; by default only when a company stands above the resume"
                                 },
                                 "font": {
                                   "type": "string",
@@ -2910,6 +2930,10 @@
                                 "default": true,
                                 "description": "Keep paragraphs, entries and headings together across pages; when off, the content runs on to the next page like plain text"
                               },
+                              "showFooter": {
+                                "type": "boolean",
+                                "description": "Name the company and the person under every page but the first, with its number; by default only when a company stands above the resume"
+                              },
                               "font": {
                                 "type": "string",
                                 "enum": [
@@ -3261,6 +3285,10 @@
                                   "default": true,
                                   "description": "Keep paragraphs, entries and headings together across pages; when off, the content runs on to the next page like plain text"
                                 },
+                                "showFooter": {
+                                  "type": "boolean",
+                                  "description": "Name the company and the person under every page but the first, with its number; by default only when a company stands above the resume"
+                                },
                                 "font": {
                                   "type": "string",
                                   "enum": [
@@ -3402,6 +3430,332 @@
         "summary": "Duplicate a profile data record",
         "tags": [
           "profile-data"
+        ]
+      }
+    },
+    "/api/company/look": {
+      "get": {
+        "description": "For its managers.",
+        "operationId": "CompanyLookController_find",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "look": {
+                      "nullable": true,
+                      "description": "What a new profile of the company starts with; null while nothing is chosen",
+                      "type": "object",
+                      "allOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "templateId": {
+                              "type": "string",
+                              "example": "classic",
+                              "pattern": "^[a-z0-9-]{1,64}$",
+                              "description": "Id of a template from GET /api/render/templates"
+                            },
+                            "settings": {
+                              "type": "object",
+                              "properties": {
+                                "tagStyle": {
+                                  "type": "string",
+                                  "enum": [
+                                    "plain",
+                                    "pill"
+                                  ]
+                                },
+                                "accentColor": {
+                                  "type": "string",
+                                  "example": "#1f2937",
+                                  "pattern": "^#[0-9a-fA-F]{6}$"
+                                },
+                                "showPhoto": {
+                                  "type": "boolean"
+                                },
+                                "showSkillLevel": {
+                                  "type": "boolean",
+                                  "description": "Show the level of each skill after its name"
+                                },
+                                "showDuration": {
+                                  "type": "boolean",
+                                  "description": "Show how long each job and separate project lasted after its dates"
+                                },
+                                "smartPageBreaks": {
+                                  "type": "boolean",
+                                  "default": true,
+                                  "description": "Keep paragraphs, entries and headings together across pages; when off, the content runs on to the next page like plain text"
+                                },
+                                "showFooter": {
+                                  "type": "boolean",
+                                  "description": "Name the company and the person under every page but the first, with its number; by default only when a company stands above the resume"
+                                },
+                                "font": {
+                                  "type": "string",
+                                  "enum": [
+                                    "arial",
+                                    "times",
+                                    "roboto",
+                                    "inter"
+                                  ],
+                                  "description": "Font of the whole page"
+                                },
+                                "sectionOrder": {
+                                  "type": "array",
+                                  "description": "Sections from top to bottom; those left out follow in the default order",
+                                  "items": {
+                                    "type": "string",
+                                    "enum": [
+                                      "summary",
+                                      "skills",
+                                      "work",
+                                      "projects",
+                                      "education",
+                                      "volunteer",
+                                      "certificates",
+                                      "awards",
+                                      "publications",
+                                      "interests",
+                                      "references",
+                                      "languages"
+                                    ]
+                                  }
+                                },
+                                "language": {
+                                  "type": "string",
+                                  "enum": [
+                                    "en",
+                                    "es",
+                                    "ru"
+                                  ],
+                                  "description": "Language of headings, dates and durations"
+                                }
+                              }
+                            }
+                          },
+                          "required": [
+                            "templateId",
+                            "settings"
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "look"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The user may not do this"
+          },
+          "404": {
+            "description": "Companies are off"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The look new profiles of the company start with",
+        "tags": [
+          "company-look"
+        ]
+      },
+      "put": {
+        "description": "For its owner. Profiles there are stay as they are.",
+        "operationId": "CompanyLookController_set",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "look": {
+                    "nullable": true,
+                    "description": "What a new profile of the company starts with; null while nothing is chosen",
+                    "type": "object",
+                    "allOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "templateId": {
+                            "type": "string",
+                            "example": "classic",
+                            "pattern": "^[a-z0-9-]{1,64}$",
+                            "description": "Id of a template from GET /api/render/templates"
+                          },
+                          "settings": {
+                            "type": "object",
+                            "properties": {
+                              "tagStyle": {
+                                "type": "string",
+                                "enum": [
+                                  "plain",
+                                  "pill"
+                                ]
+                              },
+                              "accentColor": {
+                                "type": "string",
+                                "example": "#1f2937",
+                                "pattern": "^#[0-9a-fA-F]{6}$"
+                              },
+                              "showPhoto": {
+                                "type": "boolean"
+                              },
+                              "showSkillLevel": {
+                                "type": "boolean",
+                                "description": "Show the level of each skill after its name"
+                              },
+                              "showDuration": {
+                                "type": "boolean",
+                                "description": "Show how long each job and separate project lasted after its dates"
+                              },
+                              "smartPageBreaks": {
+                                "type": "boolean",
+                                "default": true,
+                                "description": "Keep paragraphs, entries and headings together across pages; when off, the content runs on to the next page like plain text"
+                              },
+                              "showFooter": {
+                                "type": "boolean",
+                                "description": "Name the company and the person under every page but the first, with its number; by default only when a company stands above the resume"
+                              },
+                              "font": {
+                                "type": "string",
+                                "enum": [
+                                  "arial",
+                                  "times",
+                                  "roboto",
+                                  "inter"
+                                ],
+                                "description": "Font of the whole page"
+                              },
+                              "sectionOrder": {
+                                "type": "array",
+                                "description": "Sections from top to bottom; those left out follow in the default order",
+                                "items": {
+                                  "type": "string",
+                                  "enum": [
+                                    "summary",
+                                    "skills",
+                                    "work",
+                                    "projects",
+                                    "education",
+                                    "volunteer",
+                                    "certificates",
+                                    "awards",
+                                    "publications",
+                                    "interests",
+                                    "references",
+                                    "languages"
+                                  ]
+                                }
+                              },
+                              "language": {
+                                "type": "string",
+                                "enum": [
+                                  "en",
+                                  "es",
+                                  "ru"
+                                ],
+                                "description": "Language of headings, dates and durations"
+                              }
+                            }
+                          }
+                        },
+                        "required": [
+                          "templateId",
+                          "settings"
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "look"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Stored"
+          },
+          "400": {
+            "description": "Invalid look, or there is no such template"
+          },
+          "403": {
+            "description": "The user may not do this"
+          },
+          "404": {
+            "description": "Companies are off"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Choose the look of the company, or none",
+        "tags": [
+          "company-look"
+        ]
+      }
+    },
+    "/api/company/look/apply": {
+      "post": {
+        "description": "For its owner. Each keeps its language. Readers of links that follow the profiles see it at once.",
+        "operationId": "CompanyLookController_apply",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "profiles": {
+                      "type": "number",
+                      "description": "Records that are as asked now, also those that were before"
+                    }
+                  },
+                  "required": [
+                    "profiles"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The company has no look"
+          },
+          "403": {
+            "description": "The user may not do this"
+          },
+          "404": {
+            "description": "Companies are off"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Give the look to all profiles of the company",
+        "tags": [
+          "company-look"
         ]
       }
     },
@@ -5390,6 +5744,10 @@
                       "type": "string",
                       "maxLength": 50,
                       "description": "May be empty"
+                    },
+                    "onNamedResumes": {
+                      "type": "boolean",
+                      "description": "Above the resumes that name the person too, not only above the anonymous; stays as it is when left out"
                     }
                   },
                   "required": [
@@ -5402,7 +5760,7 @@
             }
           },
           "403": {
-            "description": "The user manages no company"
+            "description": "The user manages no company, where only managers are let in"
           },
           "404": {
             "description": "Companies are off"
@@ -5448,6 +5806,10 @@
                     "type": "string",
                     "maxLength": 50,
                     "description": "May be empty"
+                  },
+                  "onNamedResumes": {
+                    "type": "boolean",
+                    "description": "Above the resumes that name the person too, not only above the anonymous; stays as it is when left out"
                   }
                 },
                 "required": [
@@ -5464,7 +5826,7 @@
             "description": "Stored"
           },
           "403": {
-            "description": "The user manages no company"
+            "description": "The user manages no company, where only managers are let in"
           },
           "404": {
             "description": "Companies are off"
@@ -5476,6 +5838,70 @@
           }
         ],
         "summary": "Replace the logo and the contacts as a whole",
+        "tags": [
+          "company-resumes"
+        ]
+      }
+    },
+    "/api/company/named-resume-brand": {
+      "get": {
+        "description": "For everybody in the company, to preview and print; empty when nothing does.",
+        "operationId": "AnonymousResumesController_namedBrand",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "brand": {
+                      "description": "Goes to the renderer as it is",
+                      "allOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "type": "string"
+                            },
+                            "logo": {
+                              "type": "string"
+                            },
+                            "website": {
+                              "type": "string"
+                            },
+                            "email": {
+                              "type": "string"
+                            },
+                            "phone": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "name"
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The user manages no company, where only managers are let in"
+          },
+          "404": {
+            "description": "Companies are off"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "What stands above a resume that names the person",
         "tags": [
           "company-resumes"
         ]
@@ -5530,7 +5956,7 @@
             "description": "Stored"
           },
           "403": {
-            "description": "The user manages no company"
+            "description": "The user manages no company, where only managers are let in"
           },
           "404": {
             "description": "Companies are off"
@@ -5655,7 +6081,7 @@
             }
           },
           "403": {
-            "description": "The user manages no company"
+            "description": "The user manages no company, where only managers are let in"
           },
           "404": {
             "description": "Companies are off"
@@ -5724,6 +6150,10 @@
                         "type": "boolean",
                         "default": true,
                         "description": "Keep paragraphs, entries and headings together across pages; when off, the content runs on to the next page like plain text"
+                      },
+                      "showFooter": {
+                        "type": "boolean",
+                        "description": "Name the company and the person under every page but the first, with its number; by default only when a company stands above the resume"
                       },
                       "font": {
                         "type": "string",
@@ -5904,6 +6334,10 @@
                           "type": "boolean",
                           "default": true,
                           "description": "Keep paragraphs, entries and headings together across pages; when off, the content runs on to the next page like plain text"
+                        },
+                        "showFooter": {
+                          "type": "boolean",
+                          "description": "Name the company and the person under every page but the first, with its number; by default only when a company stands above the resume"
                         },
                         "font": {
                           "type": "string",
@@ -6181,6 +6615,10 @@
                                 "default": true,
                                 "description": "Keep paragraphs, entries and headings together across pages; when off, the content runs on to the next page like plain text"
                               },
+                              "showFooter": {
+                                "type": "boolean",
+                                "description": "Name the company and the person under every page but the first, with its number; by default only when a company stands above the resume"
+                              },
                               "font": {
                                 "type": "string",
                                 "enum": [
@@ -6350,6 +6788,10 @@
                             "type": "boolean",
                             "default": true,
                             "description": "Keep paragraphs, entries and headings together across pages; when off, the content runs on to the next page like plain text"
+                          },
+                          "showFooter": {
+                            "type": "boolean",
+                            "description": "Name the company and the person under every page but the first, with its number; by default only when a company stands above the resume"
                           },
                           "font": {
                             "type": "string",
@@ -6547,6 +6989,10 @@
                           "type": "boolean",
                           "default": true,
                           "description": "Keep paragraphs, entries and headings together across pages; when off, the content runs on to the next page like plain text"
+                        },
+                        "showFooter": {
+                          "type": "boolean",
+                          "description": "Name the company and the person under every page but the first, with its number; by default only when a company stands above the resume"
                         },
                         "font": {
                           "type": "string",
@@ -7200,6 +7646,10 @@
                             "default": true,
                             "description": "Keep paragraphs, entries and headings together across pages; when off, the content runs on to the next page like plain text"
                           },
+                          "showFooter": {
+                            "type": "boolean",
+                            "description": "Name the company and the person under every page but the first, with its number; by default only when a company stands above the resume"
+                          },
                           "font": {
                             "type": "string",
                             "enum": [
@@ -7355,6 +7805,10 @@
                           "type": "boolean",
                           "default": true,
                           "description": "Keep paragraphs, entries and headings together across pages; when off, the content runs on to the next page like plain text"
+                        },
+                        "showFooter": {
+                          "type": "boolean",
+                          "description": "Name the company and the person under every page but the first, with its number; by default only when a company stands above the resume"
                         },
                         "font": {
                           "type": "string",
@@ -7688,6 +8142,10 @@
                           "default": true,
                           "description": "Keep paragraphs, entries and headings together across pages; when off, the content runs on to the next page like plain text"
                         },
+                        "showFooter": {
+                          "type": "boolean",
+                          "description": "Name the company and the person under every page but the first, with its number; by default only when a company stands above the resume"
+                        },
                         "font": {
                           "type": "string",
                           "enum": [
@@ -7942,6 +8400,10 @@
                             "default": true,
                             "description": "Keep paragraphs, entries and headings together across pages; when off, the content runs on to the next page like plain text"
                           },
+                          "showFooter": {
+                            "type": "boolean",
+                            "description": "Name the company and the person under every page but the first, with its number; by default only when a company stands above the resume"
+                          },
                           "font": {
                             "type": "string",
                             "enum": [
@@ -8109,6 +8571,10 @@
                           "type": "boolean",
                           "default": true,
                           "description": "Keep paragraphs, entries and headings together across pages; when off, the content runs on to the next page like plain text"
+                        },
+                        "showFooter": {
+                          "type": "boolean",
+                          "description": "Name the company and the person under every page but the first, with its number; by default only when a company stands above the resume"
                         },
                         "font": {
                           "type": "string",
@@ -8442,6 +8908,10 @@
                           "type": "boolean",
                           "default": true,
                           "description": "Keep paragraphs, entries and headings together across pages; when off, the content runs on to the next page like plain text"
+                        },
+                        "showFooter": {
+                          "type": "boolean",
+                          "description": "Name the company and the person under every page but the first, with its number; by default only when a company stands above the resume"
                         },
                         "font": {
                           "type": "string",
@@ -8783,6 +9253,10 @@
                           "default": true,
                           "description": "Keep paragraphs, entries and headings together across pages; when off, the content runs on to the next page like plain text"
                         },
+                        "showFooter": {
+                          "type": "boolean",
+                          "description": "Name the company and the person under every page but the first, with its number; by default only when a company stands above the resume"
+                        },
                         "font": {
                           "type": "string",
                           "enum": [
@@ -9061,6 +9535,10 @@
                           "type": "boolean",
                           "default": true,
                           "description": "Keep paragraphs, entries and headings together across pages; when off, the content runs on to the next page like plain text"
+                        },
+                        "showFooter": {
+                          "type": "boolean",
+                          "description": "Name the company and the person under every page but the first, with its number; by default only when a company stands above the resume"
                         },
                         "font": {
                           "type": "string",
@@ -22750,6 +23228,10 @@
                                   "default": true,
                                   "description": "Keep paragraphs, entries and headings together across pages; when off, the content runs on to the next page like plain text"
                                 },
+                                "showFooter": {
+                                  "type": "boolean",
+                                  "description": "Name the company and the person under every page but the first, with its number; by default only when a company stands above the resume"
+                                },
                                 "font": {
                                   "type": "string",
                                   "enum": [
@@ -22912,6 +23394,10 @@
                             "type": "boolean",
                             "default": true,
                             "description": "Keep paragraphs, entries and headings together across pages; when off, the content runs on to the next page like plain text"
+                          },
+                          "showFooter": {
+                            "type": "boolean",
+                            "description": "Name the company and the person under every page but the first, with its number; by default only when a company stands above the resume"
                           },
                           "font": {
                             "type": "string",
@@ -27761,6 +28247,10 @@
                         "default": true,
                         "description": "Keep paragraphs, entries and headings together across pages; when off, the content runs on to the next page like plain text"
                       },
+                      "showFooter": {
+                        "type": "boolean",
+                        "description": "Name the company and the person under every page but the first, with its number; by default only when a company stands above the resume"
+                      },
                       "font": {
                         "type": "string",
                         "enum": [
@@ -27957,6 +28447,10 @@
                         "type": "boolean",
                         "default": true,
                         "description": "Keep paragraphs, entries and headings together across pages; when off, the content runs on to the next page like plain text"
+                      },
+                      "showFooter": {
+                        "type": "boolean",
+                        "description": "Name the company and the person under every page but the first, with its number; by default only when a company stands above the resume"
                       },
                       "font": {
                         "type": "string",

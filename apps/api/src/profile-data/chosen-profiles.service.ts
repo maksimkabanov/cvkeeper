@@ -1,9 +1,14 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { lockManaged } from '../access/membership';
 import { ProfileAccess } from '../access/profile-access';
-import { NotificationType, ProfileVisibility } from '../generated/client';
+import {
+  NotificationType,
+  type Prisma,
+  ProfileVisibility,
+} from '../generated/client';
 import { tellEmployees } from '../notifications/notify';
 import { PrismaService } from '../prisma.service';
+import type { ResumeLookDto } from '../resume-settings/resume-settings.dto';
 import type {
   ChangedProfilesDto,
   ChangeLooksDto,
@@ -21,40 +26,18 @@ export class ChosenProfilesService {
     private readonly profiles: ProfileDataService,
   ) {}
 
-  /**
-   * Gives all of them one look. Each keeps the language its readers get: its
-   * own, or while it has no look that of a link which follows it (`lookOf`).
-   */
+  /** Gives all of them one look, see `giveLook`. */
   async changeLooks(
     userId: string,
     { profileIds, look }: ChangeLooksDto,
   ): Promise<ChangedProfilesDto> {
     await this.profiles.assertLook(look);
-    const { language = null, ...settings } = look.settings;
-    const { templateId } = look;
     return this.prisma.$transaction(async (tx) => {
       const scope = await this.access.editable(userId, tx);
       const ids = (await lockProfiles(tx, scope, profileIds)).map(
         ({ id }) => id,
       );
-      await tx.$executeRaw`
-        UPDATE "ProfileData" p SET look = given.look, "updatedAt" = ${new Date()}
-        FROM (
-          SELECT id, jsonb_build_object(
-            'templateId', ${templateId}::text,
-            'settings', ${JSON.stringify(settings)}::jsonb || jsonb_strip_nulls(
-              jsonb_build_object('language', CASE
-                WHEN look IS NOT NULL THEN look #>> '{settings,language}'
-                ELSE COALESCE((
-                  SELECT l.settings ->> 'language' FROM "ResumeLink" l
-                  WHERE l."profileDataId" = own.id AND l."followsProfile"
-                  ORDER BY l."updatedAt" DESC LIMIT 1
-                ), ${language}::text)
-              END))
-          ) AS look
-          FROM "ProfileData" own WHERE id = ANY(${ids})
-        ) given
-        WHERE p.id = given.id AND p.look IS DISTINCT FROM given.look`;
+      await giveLook(tx, ids, look);
       return changed(ids.length);
     }, SAVE_WAIT);
   }
@@ -97,6 +80,35 @@ export class ChosenProfilesService {
       return changed(chosen.length);
     }, SAVE_WAIT);
   }
+}
+
+/**
+ * Each keeps the language its readers get: its own, or while it has no look
+ * that of a link which follows it (`lookOf`). Lock the profiles first.
+ */
+export async function giveLook(
+  tx: Prisma.TransactionClient,
+  ids: string[],
+  { templateId, settings: { language, ...settings } }: ResumeLookDto,
+): Promise<void> {
+  await tx.$executeRaw`
+    UPDATE "ProfileData" p SET look = given.look, "updatedAt" = ${new Date()}
+    FROM (
+      SELECT id, jsonb_build_object(
+        'templateId', ${templateId}::text,
+        'settings', ${JSON.stringify(settings)}::jsonb || jsonb_strip_nulls(
+          jsonb_build_object('language', CASE
+            WHEN look IS NOT NULL THEN look #>> '{settings,language}'
+            ELSE COALESCE((
+              SELECT l.settings ->> 'language' FROM "ResumeLink" l
+              WHERE l."profileDataId" = own.id AND l."followsProfile"
+              ORDER BY l."updatedAt" DESC LIMIT 1
+            ), ${language ?? null}::text)
+          END))
+      ) AS look
+      FROM "ProfileData" own WHERE id = ANY(${ids})
+    ) given
+    WHERE p.id = given.id AND p.look IS DISTINCT FROM given.look`;
 }
 
 function changed(profiles: number): ChangedProfilesDto {

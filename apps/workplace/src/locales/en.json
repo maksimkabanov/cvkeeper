@@ -726,6 +726,8 @@
     "showDurationHint": "For example, Apr 2021 - Mar 2023 · 2 years. Needs dates with months",
     "smartPageBreaks": "Smart page breaks",
     "smartPageBreaksHint": "Paragraphs, jobs and headings are not split between pages. Turn off to let the text simply run on to the next page",
+    "showFooter": "Page footer",
+    "showFooterHint": "The name and the page number under every page but the first",
     "sectionOrder": "Order of sections",
     "sectionOrderChanged": "Changed",
     "sectionOrderReset": "Reset",
@@ -862,7 +864,9 @@
     "deleteWarning": "Your account, the company and all its profiles and resumes will be deleted for good. They cannot be restored.",
     "brand": {
       "title": "Logo and contacts",
-      "text": "They stand above the anonymous resumes of your company, on paper and behind links.",
+      "text": "They stand above the resumes of your company that do not name the person, on paper and behind links.",
+      "onNamed": "Also above resumes with names",
+      "onNamedHint": "The person's own contacts stay below, in the header of the resume. Links you have shared change too.",
       "logo": "Logo",
       "upload": "Upload a logo",
       "replace": "Replace",
@@ -875,6 +879,17 @@
       "saved": "Saved.",
       "saveFailed": "Could not save. Check the website and the email and try again.",
       "loadFailed": "Could not load the logo and contacts"
+    },
+    "look": {
+      "title": "Look of the company",
+      "text": "New and uploaded profiles start with this template and its settings, and so do new offers. A manager can still change the look of a single profile.",
+      "choose": "Choose the look",
+      "change": "Change",
+      "apply": "Give it to all profiles",
+      "applyText": "All profiles of the company get this look, each in its own language; those that have none yet get the language of this look. Everyone who opens links to them will see it at once. Links and offers with a look of their own stay as they are.",
+      "remove": "Stop using it",
+      "failed": "Could not save. Please try again.",
+      "loadFailed": "Could not load the look of the company"
     },
     "anonymous": {
       "open": "Hide the names",

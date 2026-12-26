@@ -51,6 +51,12 @@ export const LANGUAGE_NAMES: Record<ResumeLanguage, string> = {
   ru: "Русский",
 };
 
+/**
+ * Every setting with the value the page shows. `showFooter` only when it was set: without it the page has a footer when a
+ * company stands above the resume, which the settings do not know.
+ */
+export type ShownSettings = Required<Omit<ResumeSettings, "showFooter">> & Pick<ResumeSettings, "showFooter">;
+
 export type SettingKey = keyof ResumeSettings;
 
 /** Settings every template takes, whether it lists them or not. */
@@ -58,6 +64,7 @@ const UNIVERSAL: SettingKey[] = [
   "showSkillLevel",
   "showDuration",
   "smartPageBreaks",
+  "showFooter",
   "font",
   "sectionOrder",
   "language",
@@ -98,7 +105,7 @@ export function resolveSettings(
   template: CatalogTemplate,
   own: ResumeSettings,
   fallbackLanguage: ResumeLanguage,
-): Required<ResumeSettings> {
+): ShownSettings {
   const pick = <K extends keyof typeof BASE_DEFAULTS>(key: K) =>
     (offers(template, key)
       ? (own[key] ?? template.settings[key] ?? BASE_DEFAULTS[key])
@@ -110,6 +117,7 @@ export function resolveSettings(
     showSkillLevel: pick("showSkillLevel"),
     showDuration: pick("showDuration"),
     smartPageBreaks: pick("smartPageBreaks"),
+    ...(own.showFooter !== undefined && { showFooter: own.showFooter }),
     font: own.font ?? DEFAULT_FONT,
     sectionOrder: [...new Set([...(own.sectionOrder ?? []), ...RESUME_SECTIONS])],
     language: isResumeLanguage(own.language) ? own.language : fallbackLanguage,

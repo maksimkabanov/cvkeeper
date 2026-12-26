@@ -30,6 +30,14 @@ a code of the person stand there instead, and the names of clients become descri
 does not change. Names inside free text are found only as they are spelled in their own fields, so a person looks through the
 pages before sending them.
 
+The same logo and contacts can stand above the resumes with names too: a switch of the company, off at first.
+
+## One style
+
+The owner chooses the look of the company: a template, its colour, font and other settings. New and uploaded profiles start with
+it, and one button gives it to all the others. Under every page but the first stand the company, the person and the number of
+the page.
+
 ## Who does what
 
 | Who | May |

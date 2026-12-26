@@ -6,6 +6,7 @@ import {
 import { membershipOf } from '../access/membership';
 import {
   anonymousResume,
+  brandOfNamed,
   COMPANY_OF_RESUME,
 } from '../anonymous-resumes/company-resumes';
 import { LinkAccess, OfferStatus, Prisma } from '../generated/client';
@@ -213,7 +214,9 @@ export class OpenOffers {
     if (!person) throw new LinkChanged();
     const { templateId, settings, organization } = person.offer;
     if (!person.anonymous) {
-      return { templateId, settings, data: person.content as object };
+      const brand = brandOfNamed(organization);
+      const data = person.content as object;
+      return { templateId, settings, data, ...(brand && { brand }) };
     }
     const { language } = settings as ResumeSettingsDto;
     const { alias } = person;

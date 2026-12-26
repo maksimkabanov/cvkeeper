@@ -21,12 +21,16 @@ import {
   AnonymousResumeDto,
   ClientNamesDto,
   CompanyBrandDto,
+  NamedResumeBrandDto,
 } from './anonymous-resumes.dto';
 import { AnonymousResumesService } from './anonymous-resumes.service';
 
 @ApiTags('company-resumes')
 @ApiBearerAuth()
-@ApiResponse({ status: 403, description: 'The user manages no company' })
+@ApiResponse({
+  status: 403,
+  description: 'The user manages no company, where only managers are let in',
+})
 @ApiResponse({ status: 404, description: 'Companies are off' })
 @UseGuards(CommonJwtAuthGuard, CompaniesGuard)
 @Controller('api/company')
@@ -49,6 +53,17 @@ export class AnonymousResumesController {
     @Body() brand: CompanyBrandDto,
   ): Promise<void> {
     return this.resumes.setBrand(userId, brand);
+  }
+
+  @Get('named-resume-brand')
+  @ApiOperation({
+    summary: 'What stands above a resume that names the person',
+    description:
+      'For everybody in the company, to preview and print; empty when nothing does.',
+  })
+  @ApiResponse({ status: 200, type: NamedResumeBrandDto })
+  namedBrand(@CurrentUserId() userId: string): Promise<NamedResumeBrandDto> {
+    return this.resumes.namedBrand(userId);
   }
 
   @Put('client-names')

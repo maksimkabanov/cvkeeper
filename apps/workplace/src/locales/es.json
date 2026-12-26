@@ -726,6 +726,8 @@
     "showDurationHint": "Por ejemplo, abr 2021 - mar 2023 · 2 años. Requiere fechas con mes",
     "smartPageBreaks": "Saltos de página inteligentes",
     "smartPageBreaksHint": "Los párrafos, empleos y títulos no se dividen entre páginas. Desactívelo para que el texto simplemente continúe en la página siguiente",
+    "showFooter": "Pie de página",
+    "showFooterHint": "El nombre y el número de página en todas las páginas menos la primera",
     "sectionOrder": "Orden de las secciones",
     "sectionOrderChanged": "Modificado",
     "sectionOrderReset": "Restablecer",
@@ -862,7 +864,9 @@
     "deleteWarning": "Tu cuenta, la empresa y todos sus perfiles y currículums se eliminarán para siempre. No se podrán recuperar.",
     "brand": {
       "title": "Logotipo y contactos",
-      "text": "Aparecen encima de los currículums anónimos de tu empresa, en papel y en los enlaces.",
+      "text": "Aparecen encima de los currículums de tu empresa que no nombran a la persona, en papel y en los enlaces.",
+      "onNamed": "También encima de los currículums con nombre",
+      "onNamedHint": "Los contactos de la persona siguen debajo, en el encabezado del currículum. Los enlaces ya compartidos también cambian.",
       "logo": "Logotipo",
       "upload": "Subir un logotipo",
       "replace": "Cambiar",
@@ -875,6 +879,17 @@
       "saved": "Guardado.",
       "saveFailed": "No se pudo guardar. Revisa el sitio web y el correo e inténtalo de nuevo.",
       "loadFailed": "No se pudieron cargar el logotipo y los contactos"
+    },
+    "look": {
+      "title": "Aspecto de la empresa",
+      "text": "Los perfiles nuevos y subidos empiezan con esta plantilla y sus ajustes, y también las ofertas nuevas. Un gestor puede cambiar después el aspecto de un perfil concreto.",
+      "choose": "Elegir el aspecto",
+      "change": "Cambiar",
+      "apply": "Aplicar a todos los perfiles",
+      "applyText": "Todos los perfiles de la empresa tendrán este aspecto, cada uno en su idioma; los que aún no tienen idioma toman el de este aspecto. Quienes abran sus enlaces lo verán al instante. Los enlaces y las ofertas con un aspecto propio no cambian.",
+      "remove": "Dejar de usarlo",
+      "failed": "No se pudo guardar. Inténtalo de nuevo.",
+      "loadFailed": "No se pudo cargar el aspecto de la empresa"
     },
     "anonymous": {
       "open": "Ocultar los nombres",

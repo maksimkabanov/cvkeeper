@@ -1,4 +1,4 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class Organization {
   @ApiProperty({ type: String })
@@ -15,4 +15,7 @@ export class Organization {
 
   @ApiProperty({ type: Number })
   employeeTailorings: number;
+
+  @ApiPropertyOptional({ type: Object })
+  look?: object;
 }

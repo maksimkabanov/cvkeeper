@@ -15,4 +15,7 @@ export class OrganizationBrand {
 
   @ApiProperty({ type: String })
   phone: string;
+
+  @ApiProperty({ type: Boolean })
+  onNamedResumes: boolean;
 }

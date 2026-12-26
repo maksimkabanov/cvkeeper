@@ -3,10 +3,18 @@ import { ResumeLanguage } from '../resume-settings/resume-settings.dto';
 import { anonymize } from './anonymize';
 import type { ResumeBrandDto } from './anonymous-resumes.dto';
 
-/** What of a company an anonymous resume needs. */
+/** What of a company its resumes need. */
 export const COMPANY_OF_RESUME = {
   name: true,
-  brand: { select: { logo: true, website: true, email: true, phone: true } },
+  brand: {
+    select: {
+      logo: true,
+      website: true,
+      email: true,
+      phone: true,
+      onNamedResumes: true,
+    },
+  },
   clientNames: {
     select: { name: true, shownAs: true },
     orderBy: { key: 'asc' },
@@ -33,31 +41,46 @@ export function anonymousResume(
   };
 }
 
+/** What stands above a resume that names the person, when the company wants it there. */
+export const brandOfNamed = (
+  company: CompanyOfResume | null | undefined,
+): ResumeBrandDto | undefined =>
+  company?.brand?.onNamedResumes
+    ? brandOf(company.name, company.brand)
+    : undefined;
+
 /** The parts the company has filled in. */
-const brandOf = (
+function brandOf(
   name: string,
   brand: CompanyOfResume['brand'] | undefined,
-): ResumeBrandDto => ({
-  name,
-  ...Object.fromEntries(Object.entries(brand ?? {}).filter(([, part]) => part)),
-});
+): ResumeBrandDto {
+  const { logo, website, email, phone } = brand ?? {};
+  return {
+    name,
+    ...(logo && { logo }),
+    ...(website && { website }),
+    ...(email && { email }),
+    ...(phone && { phone }),
+  };
+}
 
 /**
- * Call in the transaction that changes what anonymous resumes of a company show
- * besides the profile: pages and PDFs are kept by the version of their link or
- * of the person in an offer.
+ * Call in the transaction that changes what resumes of a company show besides
+ * the profile: pages and PDFs are kept by the version of their link or of the
+ * person in an offer. `which` are those the change can be seen on.
  */
-export async function renewAnonymousResumes(
+export async function renewResumes(
   tx: Prisma.TransactionClient,
   organizationId: string,
+  which: 'all' | 'anonymous',
 ): Promise<void> {
+  const chosen = which === 'anonymous' ? { anonymous: true } : {};
   await tx.resumeLink.updateMany({
-    where: { anonymous: true, profileData: { organizationId } },
-    // Sets `updatedAt`
-    data: { anonymous: true },
+    where: { ...chosen, profileData: { organizationId } },
+    data: { updatedAt: new Date() },
   });
   await tx.offerPerson.updateMany({
-    where: { anonymous: true, offer: { organizationId } },
+    where: { ...chosen, offer: { organizationId } },
     data: { version: { increment: 1 } },
   });
 }
