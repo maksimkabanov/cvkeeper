@@ -197,3 +197,23 @@ export function openEntry(
   if (last !== undefined && isBlankEntry(content, list, last)) return { content, index: last };
   return canAdd(content, list) ? addEntry(content, list) : { content, index: undefined };
 }
+
+/** The sections with a list of entries. */
+const LISTS = [
+  "work",
+  "projects",
+  "skills",
+  "education",
+  "languages",
+  "volunteer",
+  "certificates",
+  "awards",
+  "publications",
+  "interests",
+  "references",
+] as const satisfies readonly (keyof JsonResume)[];
+
+/** Whether a resume says more than whose it is: before that its page is blank, with nothing to click. */
+export const hasSubstance = (content: JsonResume): boolean =>
+  Boolean(content.basics?.label?.trim() || content.basics?.summary?.trim()) ||
+  LISTS.some((section) => hasSection(content, section));

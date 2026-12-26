@@ -1,3 +1,4 @@
+import type { PrintChoice } from "../../resumes/model/print-choice";
 import type { JsonResume } from "./types";
 
 /** The unsaved changes of one profile. */
@@ -12,6 +13,8 @@ export type Draft = {
   /** Left out of drafts of the previous release. */
   employeeId?: string | null;
   content: JsonResume;
+  /** Left out when the profile has no look. */
+  look?: PrintChoice;
 };
 
 const KEY = "cvkeeper.draft";

@@ -58,10 +58,9 @@ test("the workplace has no barriers and is used from the keyboard", async ({ pag
   await expect(basics).toBeFocused();
   expect.soft(await barriersOf(page), "the page of the profile editor").toEqual([]);
 
-  await page.getByRole("button", { name: "Print", exact: true }).click();
-  const print = page.getByRole("dialog");
-  await expect(print.locator("iframe").contentFrame().getByText("Ada Lovelace").first()).toBeVisible();
-  expect.soft(await barriersOf(page), "the print dialog").toEqual([]);
+  await page.getByRole("button", { name: "Template and settings" }).click();
+  await expect(page.getByRole("dialog").getByRole("radio").first()).toBeVisible();
+  expect.soft(await barriersOf(page), "the look of the resume").toEqual([]);
 
   await page.goto("/workplace/templates");
   await expect(page.locator("iframe").contentFrame().getByRole("heading").first()).toBeVisible();

@@ -27,9 +27,10 @@ import {
   ChevronDown,
   CopyPlus,
   Download,
+  EyeOff,
+  FileDown,
   FileUp,
   MoreHorizontal,
-  Printer,
   RotateCcw,
   Save,
   Sparkles,
@@ -76,7 +77,7 @@ import {
   linkProjects,
   sectionOfIssue,
 } from "../features/profile-data/model/employer-projects";
-import { hasSection, openEntry } from "../features/profile-data/model/entries";
+import { hasSection, hasSubstance, openEntry } from "../features/profile-data/model/entries";
 import { keptDraft } from "../features/profile-data/model/draft";
 import { freeTitle } from "../features/profile-data/model/names";
 import { projectSchema, titleSchema } from "../features/profile-data/model/schema";
@@ -92,16 +93,34 @@ import { useDraft } from "../features/profile-data/use-draft";
 import { validateResume } from "../features/profile-data/model/validate";
 import { preferenceOf } from "../features/preferences/preferences";
 import { SaveSharedDialog } from "../features/resume-links/components/save-shared-dialog";
-import { SharedMark } from "../features/resume-links/components/shared-mark";
+import { ShareButton } from "../features/resume-links/components/share-button";
 import { openLinksOf } from "../features/resume-links/api";
 import { useResumeLinks } from "../features/resume-links/links-context";
+import { PdfAllowance } from "../features/resumes/components/pdf-allowance";
 import { PrintDialog } from "../features/resumes/components/print-dialog";
+import { usePdfDownload } from "../features/resumes/components/use-pdf-download";
+import { useProfileLook } from "../features/resumes/components/use-template-choice";
+import { profilePdfName } from "../features/resumes/model/file-name";
+import type { PrintChoice } from "../features/resumes/model/print-choice";
+import { lookKey, lookOfProfile, type ProfileLook } from "../features/resumes/model/profile-look";
 import { useTailoringEnabled } from "../features/tailoring/use-tailoring-enabled";
 import { useUnsavedChanges } from "../features/unsaved/use-unsaved-changes";
 
 /** What would be saved: compared with the last save to tell unsaved changes. */
-const snapshot = (title: string, project: string, employeeId: string | null, content: JsonResume) =>
-  JSON.stringify({ title: title.trim(), project: project.trim(), employeeId, content: cleanResume(content) });
+const snapshot = (
+  title: string,
+  project: string,
+  employeeId: string | null,
+  content: JsonResume,
+  look: PrintChoice | undefined,
+) =>
+  JSON.stringify({
+    title: title.trim(),
+    project: project.trim(),
+    employeeId,
+    content: cleanResume(content),
+    look: lookKey(look),
+  });
 
 const REFUSED_NOTICE = "profile-save-refused";
 
@@ -143,8 +162,11 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
   const section: SectionId = isSection(searchParams.get("section"))
     ? (searchParams.get("section") as SectionId)
     : "basics";
-  /** The page shows the resume itself in place of the form. */
-  const onPage = searchParams.get("view") === "page";
+  /** Whether it opens on the page: a blank one has nothing to click, so an empty profile starts with the form. */
+  const [startsOnPage, setStartsOnPage] = useState(true);
+  /** The page shows the resume itself in place of the form. An address that names only a section is one of the form. */
+  const view = searchParams.get("view") ?? (searchParams.has("section") ? "form" : undefined);
+  const onPage = view === undefined ? startsOnPage : view === "page";
   const pageEditor = useRef<PageEditorHandle>(null);
 
   const [profile, setProfile] = useState<ProfileData>();
@@ -155,6 +177,15 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
   /** Whose resume it is, in a company. */
   const [employeeId, setEmployeeId] = useState<string | null>(null);
   const [content, setContent] = useState<JsonResume>({});
+  /** What it looks like, saved with it; undefined until a look is chosen or saved. */
+  const [ownLook, setOwnLook] = useState<PrintChoice>();
+  const look = useProfileLook(ownLook, (next) => {
+    // A profile offered to a company has none yet
+    if (!offers) setOwnLook(next);
+  });
+  const { printing, allowance, download } = usePdfDownload();
+  /** The PDF is asked for: it is made of the text once what was being typed is in it. */
+  const [pdfWanted, setPdfWanted] = useState(false);
   const [saved, setSaved] = useState("");
   /** Version that changes brought back from a draft were made to, while there are any. */
   const [draftOf, setDraftOf] = useState<string>();
@@ -188,7 +219,9 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
     setProject(record.project);
     setEmployeeId(record.employeeId ?? null);
     setContent(recordContent);
-    setSaved(snapshot(record.title, record.project, record.employeeId ?? null, recordContent));
+    const recordLook = lookOfProfile(record);
+    setOwnLook(recordLook);
+    setSaved(snapshot(record.title, record.project, record.employeeId ?? null, recordContent, recordLook));
   }, []);
 
   /** The record as this user goes on with it. */
@@ -212,6 +245,7 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
         if (cancelled) return;
         accept(record);
         const draft = keptDraft(accountId, id);
+        setStartsOnPage(hasSubstance(draft?.content ?? (record.content as JsonResume)));
         if (!draft) return;
         setTitle(draft.title);
         setProject(draft.project);
@@ -219,9 +253,12 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
         const ofDraft = draft.employeeId === undefined ? ofRecord : draft.employeeId;
         setEmployeeId(ofDraft);
         setContent(draft.content);
+        const recordLook = lookOfProfile(record);
+        const ofDraftLook = draft.look ?? recordLook;
+        setOwnLook(ofDraftLook);
         setDraftOf(draft.updatedAt);
-        const stored = snapshot(record.title, record.project, ofRecord, record.content as JsonResume);
-        if (snapshot(draft.title, draft.project, ofDraft, draft.content) === stored) return;
+        const stored = snapshot(record.title, record.project, ofRecord, record.content as JsonResume, recordLook);
+        if (snapshot(draft.title, draft.project, ofDraft, draft.content, ofDraftLook) === stored) return;
         notifications.show({ color: "blue", message: latestTr.current("profileEditor.draftRestored") });
       } catch (error) {
         if (!cancelled) setLoadError(statusOf(error) === 404 ? "notFound" : "failed");
@@ -252,9 +289,9 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
     return () => setJsonDrafts((count) => count - 1);
   }, []);
 
-  // The print dialog is part of the address, so "back" closes it instead of
+  // The dialog for a resume without names is part of the address, so "back" closes it instead of
   // leaving the page with unsaved changes.
-  const printOpened = searchParams.has("print");
+  const printOpened = searchParams.has("print") && manages && owns;
   const openPrint = () => {
     const next = new URLSearchParams(searchParams);
     next.set("print", "");
@@ -270,12 +307,26 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
     () => (printOpened ? { title: title.trim(), content: cleanResume(content) } : undefined),
     [printOpened, title, content],
   );
+  /** The PDF of what is on the screen, saved or not. */
+  const downloadPdf = () => {
+    if (!look.chosen) return;
+    // A tag or a date being typed belongs to it
+    finishTyping();
+    setPdfWanted(true);
+  };
+
+  useEffect(() => {
+    if (!pdfWanted || !look.chosen) return;
+    setPdfWanted(false);
+    const source = { title: title.trim(), content: cleanResume(content) };
+    void download(profilePdfName(source), { ...look.chosen.request, data: source.content });
+  }, [pdfWanted, look.chosen, title, content, download]);
 
   const issues = useMemo(() => validateResume(content), [content]);
   const titleTooLong = title.length > (titleSchema.maxLength ?? Infinity);
   const titleMissing = title.trim() === "";
   const jsonDirty = jsonDrafts > 0;
-  const changed = profile !== undefined && snapshot(title, project, employeeId, content) !== saved;
+  const changed = profile !== undefined && snapshot(title, project, employeeId, content, ownLook) !== saved;
   const dirty = changed || (profile !== undefined && jsonDirty);
   const canStore = !underReview && !jsonDirty && issues.length === 0 && !saving && !savingAsNew && !conflict;
   const canSave = dirty && canStore && !titleMissing && !titleTooLong;
@@ -288,9 +339,12 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
   const version = draftOf ?? profile?.updatedAt;
   const draft = useMemo(() => {
     if (version === undefined) return undefined;
-    return changed ? { accountId, profileId: id, updatedAt: version, title, project, employeeId, content } : null;
-  }, [version, changed, accountId, id, title, project, employeeId, content]);
+    return changed ? { accountId, profileId: id, updatedAt: version, title, project, employeeId, content, look: ownLook } : null;
+  }, [version, changed, accountId, id, title, project, employeeId, content, ownLook]);
   useDraft(draft);
+
+  /** The look to save, as the page shows it: also of a profile that has none, or it would change with the next choice for another one. */
+  const lookToSave = (): ProfileLook | undefined => (owns ? look.chosen?.request : undefined);
 
   /**
    * Saves the form over the version `updatedAt`; a newer stored one opens the conflict dialog. `closeLinks` deletes the
@@ -304,9 +358,12 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
       content: cleanResume(content),
       ...(manages && { employeeId }),
     };
+    const sentLook = lookToSave();
     const done = (record: ProfileData) => {
       setProfile(record);
-      setSaved(snapshot(sent.title, sent.project, employeeId, sent.content));
+      const savedLook = sentLook ?? ownLook;
+      setSaved(snapshot(sent.title, sent.project, employeeId, sent.content, savedLook));
+      setOwnLook((current) => (current === ownLook ? savedLook : current));
       setDraftOf(undefined);
       // What was typed while the request ran stays, as an unsaved change
       setTitle((current) => (current === title ? sent.title : current));
@@ -331,6 +388,7 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
       return done(
         await ProfileDataService.profileDataControllerUpdate(profile.id, {
           ...sent,
+          look: sentLook,
           updatedAt,
           ...(closeLinks && { closeLinks }),
         }),
@@ -356,7 +414,8 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
             ...(manages && { employeeId: stored.employeeId ?? null }),
           },
           sent,
-        )
+        ) &&
+        (!sentLook || lookKey(lookOfProfile(stored)) === lookKey(sentLook))
       ) {
         // Saved before, but its links may still be open
         if (closeLinks) return await store(stored.updatedAt, true);
@@ -406,11 +465,13 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
   const saveOver = async (base: ProfileData) => {
     // The title and the project are private notes, and whose resume it is stays in the company: readers do not see them
     const changed = !sameJson(cleanResume(base.content as JsonResume), cleanResume(content));
-    if (changed && owns && preferenceOf("warnAboutReaders")) {
+    const restyled = lookKey(lookOfProfile(base)) !== lookKey(lookToSave());
+    if ((changed || restyled) && owns && preferenceOf("warnAboutReaders")) {
       setSaving(true);
-      const links = await latestLinks();
+      const links = openLinksOf(await latestLinks(), base.id);
       setSaving(false);
-      if (openLinksOf(links, base.id).length > 0) return setShared(base);
+      // A link with a look of its own keeps it
+      if (links.some(({ followsProfile }) => changed || followsProfile)) return setShared(base);
     }
     await store(base.updatedAt);
   };
@@ -475,6 +536,7 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
           const created = await ProfileDataService.profileDataControllerCreate({
             ...names,
             content: cleanResume(content),
+            look: lookToSave(),
           });
           createdId = created.id;
           return undefined;
@@ -493,7 +555,7 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
     });
     if (createdId === undefined) return setSavingAsNew(false);
     // Nothing is lost by leaving: the changes are in the new profile
-    flushSync(() => setSaved(snapshot(title, project, employeeId, content)));
+    flushSync(() => setSaved(snapshot(title, project, employeeId, content, ownLook)));
     notifications.show({ color: "green", message: tr("profileEditor.savedAsNew") });
     navigate({ pathname: `/profiles/${createdId}`, search: searchParams.toString() });
   };
@@ -560,7 +622,7 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
   const show = (view: "form" | "page", next: SectionId) => {
     setTarget(undefined);
     setSearchParams(
-      { ...(view === "page" && { view }), ...(next !== "basics" && { section: next }) },
+      { view, ...(next !== "basics" && { section: next }) },
       { replace: true },
     );
   };
@@ -653,6 +715,8 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
         source={printSource}
         onClose={closePrint}
         onShare={(anonymous) => share({ profileId: profile.id, unsaved: dirty, anonymous })}
+        look={look}
+        anonymousFirst
       />
       {nameDialog}
       <SaveConflictDialog
@@ -745,16 +809,17 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
             {/* An employee prints and shares only what the company has accepted */}
             {owns && (
               <>
-                <SharedMark profileId={profile.id} unsaved={dirty} />
+                <ShareButton profileId={profile.id} unsaved={dirty} />
                 <ActionIcon
                   variant="default"
                   size="lg"
-                  onClick={openPrint}
-                  disabled={jsonDirty}
-                  aria-label={tr("print.open")}
+                  onClick={downloadPdf}
+                  disabled={jsonDirty || !look.chosen}
+                  loading={printing}
+                  aria-label={tr("resumeEditor.downloadPdf")}
                   hiddenFrom="sm"
                 >
-                  <Printer size={16} />
+                  <FileDown size={16} />
                 </ActionIcon>
               </>
             )}
@@ -790,6 +855,11 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
                         {tr("tailor.title")}
                       </Menu.Item>
                     )}
+                    {owns && manages && (
+                      <Menu.Item leftSection={<EyeOff size={14} />} onClick={openPrint} disabled={jsonDirty}>
+                        {tr("company.anonymous.open")}
+                      </Menu.Item>
+                    )}
                     {isAdmin && (
                       <>
                         <Menu.Item leftSection={<FileUp size={14} />} onClick={pickJson}>
@@ -812,12 +882,13 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
                 <Button
                   variant="default"
                   size="sm"
-                  leftSection={<Printer size={15} />}
-                  onClick={openPrint}
-                  disabled={jsonDirty}
+                  leftSection={<FileDown size={15} />}
+                  onClick={downloadPdf}
+                  disabled={jsonDirty || !look.chosen}
+                  loading={printing}
                   visibleFrom="sm"
                 >
-                  {tr("print.open")}
+                  {tr("resumeEditor.downloadPdf")}
                 </Button>
               </Tooltip>
             )}
@@ -915,16 +986,18 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
         </Alert>
       )}
 
-      <SegmentedControl
-        value={onPage ? "page" : "form"}
-        onChange={(view) => leaveJson(() => show(view === "page" ? "page" : "form", section))}
-        data={[
-          { value: "form", label: tr("profileEditor.view.form") },
-          { value: "page", label: tr("profileEditor.view.page") },
-        ]}
-        aria-label={tr("profileEditor.view.label")}
-        className="self-start"
-      />
+      <Group justify="space-between" gap="xs">
+        <SegmentedControl
+          value={onPage ? "page" : "form"}
+          onChange={(view) => leaveJson(() => show(view === "page" ? "page" : "form", section))}
+          data={[
+            { value: "page", label: tr("profileEditor.view.page") },
+            { value: "form", label: tr("profileEditor.view.form") },
+          ]}
+          aria-label={tr("profileEditor.view.label")}
+        />
+        {owns && <PdfAllowance allowance={allowance} />}
+      </Group>
 
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start">
         <SectionNav
@@ -950,7 +1023,7 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
           {onPage ? (
             <div className={`min-w-0 flex-1 ${underReview ? "opacity-60" : ""}`} inert={underReview}>
               <SectionErrorBoundary>
-                <PageEditor key={formVersion} ref={pageEditor} active={!printOpened} startAt={section} onAddSection={addTo} />
+                <PageEditor key={formVersion} ref={pageEditor} look={look} fixedLook={proposes} startAt={section} onAddSection={addTo} />
               </SectionErrorBoundary>
             </div>
           ) : (

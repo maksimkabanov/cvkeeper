@@ -27,7 +27,7 @@ import { LookPanes } from "./look-panes";
 import { PdfAllowance, PreviewHint } from "./pdf-allowance";
 import { ResumePreview } from "./resume-preview";
 import { usePdfDownload } from "./use-pdf-download";
-import { useTemplateChoice } from "./use-template-choice";
+import { useTemplateChoice, type useLook } from "./use-template-choice";
 
 /** Profile data to print, saved or not; see `profilePdfName` for the name of the file. */
 export type PrintSource = { title: string; content: JsonResume };
@@ -39,6 +39,7 @@ export type PrintSource = { title: string; content: JsonResume };
  * `opened`; without a `source` yet it shows that the data is loading.
  * `onShare` leads from the chosen look to a link to the resume, anonymous when the pages are.
  * A manager of a company may print it without what names the person.
+ * `look` is that of the profile, when the page around it has one; `anonymousFirst` opens it with the names hidden.
  * `picker` chooses what to print, above the template; `nothingToPrint` takes
  * the place of the form when there is no data at all.
  */
@@ -47,6 +48,8 @@ export function PrintDialog({
   source,
   onClose,
   onShare,
+  look,
+  anonymousFirst,
   picker,
   nothingToPrint,
 }: {
@@ -54,6 +57,8 @@ export function PrintDialog({
   source: PrintSource | undefined;
   onClose: () => void;
   onShare?: (anonymous?: Anonymous) => void;
+  look?: ReturnType<typeof useLook>;
+  anonymousFirst?: boolean;
   picker?: ReactNode;
   nothingToPrint?: ReactNode;
 }) {
@@ -64,6 +69,8 @@ export function PrintDialog({
         <PrintForm
           source={source}
           onShare={onShare}
+          look={look}
+          anonymousFirst={anonymousFirst}
           picker={picker}
           nothingToPrint={nothingToPrint}
         />
@@ -75,20 +82,25 @@ export function PrintDialog({
 function PrintForm({
   source,
   onShare,
+  look: ofProfile,
+  anonymousFirst = false,
   picker,
   nothingToPrint,
 }: {
   source: PrintSource | undefined;
   onShare: ((anonymous?: Anonymous) => void) | undefined;
+  look: ReturnType<typeof useLook> | undefined;
+  anonymousFirst: boolean | undefined;
   picker: ReactNode;
   nothingToPrint: ReactNode;
 }) {
   const { tr } = useProfileT();
-  const look = useTemplateChoice();
+  const lastUsed = useTemplateChoice();
+  const look = ofProfile ?? lastUsed;
   const { chosen } = look;
   const { printing, allowance, download } = usePdfDownload();
   const { manages } = useCompany();
-  const [anonymous, setAnonymous] = useState<Anonymous>();
+  const [anonymous, setAnonymous] = useState<Anonymous | undefined>(anonymousFirst ? { alias: "" } : undefined);
   const {
     resume,
     latest,

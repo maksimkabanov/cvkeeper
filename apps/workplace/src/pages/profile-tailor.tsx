@@ -247,7 +247,7 @@ function ProfileTailor({ id }: { id: string }) {
           const content = cleanResume(applied.content);
           // The profile is the company's: an employee offers it another one
           const created = mayEdit
-            ? await ProfileDataService.profileDataControllerCreate({ ...names, content })
+            ? await ProfileDataService.profileDataControllerCreate({ ...names, content, look: profile.look ?? undefined })
             : await ProfileDraftsService.profileDraftsControllerCreate({
                 title: names.title,
                 project: names.project,
