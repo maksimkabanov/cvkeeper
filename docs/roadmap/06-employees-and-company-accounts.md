@@ -3,7 +3,7 @@
 **Done:** the access policy; a company an individual can make, with its owner, shared profiles, limits and links; the page
 for its employees, whose names lead in the lists of profiles; accounts of a company, which its owner makes by an invitation, stops
 and deletes; managers; profiles shown to their employee, who reads, prints and downloads them, and changes to them proposed by the
-employee and decided on by a manager; notifications of these in the app. The rules are in the `AGENTS.md` of
+employee and decided on by a manager; notifications in the app of these and of a profile the company shows its employee or changes. The rules are in the `AGENTS.md` of
 `api`, `auth` and `workplace`. A company has a plan of its own, which an admin gives by hand or by a link; its people see it and its
 end, and are led to the larger ones at a limit. **Next:** clearer suggestions for uploaded resumes, the import of
 employees from CSV, then notifications by email.

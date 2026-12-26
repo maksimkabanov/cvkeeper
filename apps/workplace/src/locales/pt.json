@@ -906,11 +906,13 @@
       "hidden": "Nada",
       "hiddenText": "O funcionário não vê o perfil.",
       "reads": "Ver",
-      "readsText": "O perfil inteiro, com o título, o projeto e todas as alterações futuras. Pode imprimir e baixar.",
+      "readsText": "O perfil inteiro, com o título e todas as alterações futuras, mas sem o projeto. Pode imprimir e baixar.",
       "proposes": "Ver e propor alterações",
       "proposesText": "O perfil, o PDF e os links só mudam quando um gerente aceita.",
       "doneProposes": "{name} pode ver este perfil e propor alterações.",
-      "markProposes": "O funcionário pode propor alterações"
+      "markProposes": "O funcionário pode propor alterações",
+      "tailorTitle": "O funcionário verá esta alteração",
+      "tailorText": "O funcionário vê este perfil e verá o novo texto na hora. Para não mostrar um texto feito para um cliente, salve-o como cópia."
     },
     "reader": {
       "description": "Perfis que a sua empresa compartilha com você. Em alguns você pode propor alterações; a empresa decide.",
@@ -1066,7 +1068,9 @@
       "types": {
         "REVISION_PROPOSED": "{name} propõe alterações em um perfil",
         "REVISION_ACCEPTED": "A empresa aceitou as suas alterações",
-        "REVISION_REJECTED": "A empresa manteve a versão dela do seu perfil"
+        "REVISION_REJECTED": "A empresa manteve a versão dela do seu perfil",
+        "PROFILE_SHARED": "A empresa compartilhou um perfil com você",
+        "PROFILE_CHANGED": "A empresa alterou o seu perfil"
       }
     },
     "propose": {

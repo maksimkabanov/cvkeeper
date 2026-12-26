@@ -906,11 +906,13 @@
       "hidden": "Nothing",
       "hiddenText": "The employee does not see the profile.",
       "reads": "See it",
-      "readsText": "The whole profile, with its title, project and every later change. They can print and download it.",
+      "readsText": "The whole profile, with its title and every later change, but not its project. They can print and download it.",
       "proposes": "See it and propose changes",
       "proposesText": "The profile, its PDF and links change only when a manager accepts.",
       "doneProposes": "{name} can see this profile and propose changes.",
-      "markProposes": "The employee may propose changes"
+      "markProposes": "The employee may propose changes",
+      "tailorTitle": "The employee will see this change",
+      "tailorText": "The employee sees this profile, and will see the new text at once. To keep the text for a client to yourself, save it as a copy."
     },
     "reader": {
       "description": "Profiles your company shares with you. Some of them you can propose changes to; the company decides.",
@@ -1066,7 +1068,9 @@
       "types": {
         "REVISION_PROPOSED": "{name} proposes changes to a profile",
         "REVISION_ACCEPTED": "The company accepted your changes",
-        "REVISION_REJECTED": "The company kept its version of your profile"
+        "REVISION_REJECTED": "The company kept its version of your profile",
+        "PROFILE_SHARED": "The company shared a profile with you",
+        "PROFILE_CHANGED": "The company changed your profile"
       }
     },
     "propose": {

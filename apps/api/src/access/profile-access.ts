@@ -98,13 +98,23 @@ export class ProfileAccess {
 
   /** `readable` for a query written in SQL over "ProfileData". */
   async readableSql(userId: string): Promise<Prisma.Sql> {
-    const scope = await this.readable(userId);
-    if ('employee' in scope) {
-      return Prisma.sql`visibility = 'SHARED_WITH_EMPLOYEE' AND "employeeId" = (
-        SELECT id FROM "Employee" WHERE "userId" = ${scope.employee.userId})`;
-    }
-    return 'organizationId' in scope
-      ? Prisma.sql`"organizationId" = ${scope.organizationId}`
-      : Prisma.sql`"createdById" = ${scope.createdById}`;
+    return scopeSql(await this.readable(userId));
   }
+}
+
+/**
+ * Whether the notes of the company stay hidden: `project` may name a client, so
+ * an employee does not get it with what is shared with them.
+ */
+export const hidesNotes = (scope: ProfileScope): scope is SharedScope =>
+  'employee' in scope;
+
+export function scopeSql(scope: ProfileScope): Prisma.Sql {
+  if (hidesNotes(scope)) {
+    return Prisma.sql`visibility = 'SHARED_WITH_EMPLOYEE' AND "employeeId" = (
+      SELECT id FROM "Employee" WHERE "userId" = ${scope.employee.userId})`;
+  }
+  return 'organizationId' in scope
+    ? Prisma.sql`"organizationId" = ${scope.organizationId}`
+    : Prisma.sql`"createdById" = ${scope.createdById}`;
 }

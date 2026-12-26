@@ -461,6 +461,108 @@ describe('revisions of employees (e2e)', () => {
     expect(await ada.told()).toEqual([]);
   });
 
+  describe('and what the company does with a profile', () => {
+    const SHARED = 'SHARED_WITH_EMPLOYEE';
+    type Team = Awaited<ReturnType<typeof newTeam>>;
+    const save = ({ manager, path }: Team, body: object) =>
+      manager.send('patch', path, body).expect(200);
+    const replace = async ({ manager, id, profile }: Team) =>
+      manager
+        .send('post', '/api/profile-data/replace', {
+          find: 'company',
+          replacement: 'firm',
+          profiles: [
+            {
+              id,
+              updatedAt: (await profile()).updatedAt,
+              paths: ['basics.name'],
+            },
+          ],
+        })
+        .expect(200);
+    const types = async (person: Person) =>
+      (await person.told()).map(({ type }) => type);
+
+    it.each<[string, Partial<ProfileData>, (team: Team) => unknown, string[]]>([
+      [
+        'a changed text',
+        { visibility: SHARED },
+        (team) => save(team, { content: EMPLOYEE_VERSION }),
+        ['PROFILE_CHANGED'],
+      ],
+      [
+        'a text changed twice',
+        { visibility: SHARED },
+        async (team) => {
+          await save(team, { content: EMPLOYEE_VERSION });
+          await save(team, { content: COMPANY_VERSION });
+        },
+        ['PROFILE_CHANGED'],
+      ],
+      ['a replaced word', { visibility: SHARED }, replace, ['PROFILE_CHANGED']],
+      [
+        'a profile shown to them',
+        {},
+        (team) =>
+          save(team, { employeeId: team.employeeId, visibility: SHARED }),
+        ['PROFILE_SHARED'],
+      ],
+      [
+        'the same text saved again',
+        { visibility: SHARED },
+        (team) => save(team, { content: COMPANY_VERSION, title: 'Other' }),
+        [],
+      ],
+      [
+        'a changed text of an internal profile',
+        {},
+        (team) => save(team, { content: EMPLOYEE_VERSION }),
+        [],
+      ],
+      ['a replaced word of an internal profile', {}, replace, []],
+      [
+        'an internal copy',
+        { visibility: SHARED },
+        ({ manager, path }) =>
+          manager.send('post', `${path}/duplicate`, {}).expect(201),
+        [],
+      ],
+    ])('tell the employee of %s only', async (_, sharing, act, expected) => {
+      const team = await newTeam(sharing);
+
+      await act(team);
+      // It could be shown to them later, with what was told before
+      await prisma.profileData.updateMany({
+        where: { organizationId: team.organizationId },
+        data: { visibility: SHARED },
+      });
+
+      expect(await types(team.ada)).toEqual(expected);
+      expect(await types(team.owner)).toEqual([]);
+    });
+
+    it('keep the project of the company from the employee', async () => {
+      const { ada, owner, path } = await newTeam({
+        visibility: SHARED,
+        project: 'Globex',
+      });
+      const list = async (person: Person, query = '') => {
+        const { body } = await person
+          .send('get', `/api/profile-data?${query}`)
+          .expect(200);
+        return (body as { items: { project: string }[] }).items.map(
+          ({ project }) => project,
+        );
+      };
+
+      expect(await list(owner, 'q=glob')).toEqual(['Globex']);
+      expect(await list(ada, 'group=project')).toEqual(['']);
+      expect(await list(ada, 'q=glob')).toEqual([]);
+      const { body } = await ada.send('get', path).expect(200);
+      expect(body).toMatchObject({ title: 'CV', project: '' });
+    });
+  });
+
   it('are off with the companies', async () => {
     const { ada, path } = await newTeam();
     process.env.COMPANIES_ENABLED = 'false';

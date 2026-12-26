@@ -8,9 +8,15 @@ import {
 } from '@nestjs/common';
 import type { Account } from '@repo/common-auth';
 import { lockCompany, membershipOf } from '../access/membership';
-import { ProfileAccess } from '../access/profile-access';
+import { hidesNotes, ProfileAccess, scopeSql } from '../access/profile-access';
 import { Entitlements } from '../entitlements/entitlements.service';
-import { EmployeeAccess, Prisma, ProfileVisibility } from '../generated/client';
+import {
+  EmployeeAccess,
+  NotificationType,
+  Prisma,
+  ProfileVisibility,
+} from '../generated/client';
+import { tellEmployees } from '../notifications/notify';
 import { Page, PAGE_LIMIT_DEFAULT } from '../pagination/pagination';
 import { PrismaService } from '../prisma.service';
 import { storableText } from '../storable-text';
@@ -159,6 +165,7 @@ export function summaryQuery(
   q: string | undefined,
   arrangement: Arrangement,
   employeeId?: string,
+  hideProject = false,
 ): Prisma.Sql {
   // Worked out once per row (OFFSET 0), though the order and the cursor use it
   const groups = arrangement.group
@@ -167,7 +174,7 @@ export function summaryQuery(
     : Prisma.empty;
   const image = Prisma.sql`content #>> '{basics,image}'`;
   return Prisma.sql`
-    SELECT id, title, project, "createdAt", "updatedAt",
+    SELECT id, title, ${hideProject ? Prisma.sql`'' AS project` : Prisma.sql`project`}, "createdAt", "updatedAt",
       visibility, "employeeAccess", ${HAS_REVISION} AS "hasRevision",
       "employeeId", ${EMPLOYEE_NAME} AS "employeeName",
       ${arrangement.group ? Prisma.sql`"groupKey",` : Prisma.empty}
@@ -183,7 +190,7 @@ export function summaryQuery(
     WHERE ${scope}
       ${
         q
-          ? Prisma.sql`AND (title ILIKE ${likePattern(q)} OR project ILIKE ${likePattern(q)}
+          ? Prisma.sql`AND (title ILIKE ${likePattern(q)} ${hideProject ? Prisma.empty : Prisma.sql`OR project ILIKE ${likePattern(q)}`}
         OR ${EMPLOYEE_NAME} ILIKE ${likePattern(q)})`
           : Prisma.empty
       }
@@ -272,7 +279,7 @@ export class ProfileDataService {
     if (data.employeeId) {
       await this.assertEmployee(tx, createdById, data.employeeId);
     }
-    return this.entitlements.withinNames(tx, account, () =>
+    const created = await this.entitlements.withinNames(tx, account, () =>
       tx.profileData.create({
         data: {
           ...data,
@@ -281,12 +288,17 @@ export class ProfileDataService {
         },
       }),
     );
+    if (membership) {
+      const { PROFILE_SHARED } = NotificationType;
+      await tellEmployees(tx, PROFILE_SHARED, [created.id], createdById);
+    }
+    return created;
   }
 
   /**
    * Puts another document into a profile of this employee, as a part of a larger
    * change. 409 when the profile has changed since `updatedAt`, is gone or of
-   * somebody else.
+   * somebody else. Call under `lockCompany`.
    */
   async replaceContent(
     tx: Prisma.TransactionClient,
@@ -310,6 +322,8 @@ export class ProfileDataService {
         code: 'VERSION_CHANGED',
       });
     }
+    const { PROFILE_CHANGED } = NotificationType;
+    await tellEmployees(tx, PROFILE_CHANGED, [profile.id], userId);
   }
 
   /**
@@ -341,20 +355,26 @@ export class ProfileDataService {
   ): Promise<Page<ProfileDataSummaryDto>> {
     const limit = query.limit ?? PAGE_LIMIT_DEFAULT;
     const { sort = PROFILE_SORTS[0], group, cursor } = query;
-    const arrangement = { sort, group };
+    const scope = await this.access.readable(userId);
+    const hideProject = hidesNotes(scope);
+    const arrangement = {
+      sort,
+      // A cursor would name the group
+      group: hideProject && group === 'project' ? undefined : group,
+    };
     const after =
       cursor === undefined ? undefined : decodePosition(arrangement, cursor);
     const q = query.q?.trim();
-    const scope = await this.access.readableSql(userId);
     const rows = await this.prisma.$queryRaw<SummaryRow[]>(
       // One row more tells whether there is a next page
       summaryQuery(
-        scope,
+        scopeSql(scope),
         limit + 1,
         after,
         q || undefined,
         arrangement,
         query.employeeId,
+        hideProject,
       ),
     );
     const shown = rows.slice(0, limit);
@@ -387,13 +407,14 @@ export class ProfileDataService {
   }
 
   async findOne(id: string, userId: string) {
+    const scope = await this.access.readable(userId);
     const profileData = await this.prisma.profileData.findFirst({
-      where: { ...(await this.access.readable(userId)), id },
+      where: { ...scope, id },
     });
 
     if (!profileData) throw notFound(id);
 
-    return profileData;
+    return hidesNotes(scope) ? { ...profileData, project: '' } : profileData;
   }
 
   /** The same for a change: 403 for who may only read the record. */
@@ -426,11 +447,10 @@ export class ProfileDataService {
       );
     }
     const change = async (tx: Prisma.TransactionClient) => {
-      if (dto.closeLinks) {
-        // Before any row, as those who delete a company with its links do
-        const membership = await membershipOf(tx, userId);
-        if (membership) await lockCompany(tx, membership.organizationId);
-      }
+      const membership = await membershipOf(tx, userId);
+      // Before any row, as those who delete a company with its links do
+      if (membership) await lockCompany(tx, membership.organizationId);
+      const before = membership && (await this.beforeChange(tx, id, dto));
       const written =
         employeeId !== undefined
           ? await this.assign(tx, id, userId, { ...dto, employeeId })
@@ -438,13 +458,28 @@ export class ProfileDataService {
       if (dto.closeLinks && written.length > 0) {
         await tx.resumeLink.deleteMany({ where: { profileDataId: id } });
       }
+      const [after] = written;
+      if (before && after) {
+        const seen =
+          before.visibility === ProfileVisibility.SHARED_WITH_EMPLOYEE &&
+          before.employeeId === after.employeeId;
+        const { PROFILE_SHARED, PROFILE_CHANGED } = NotificationType;
+        if (!seen) await tellEmployees(tx, PROFILE_SHARED, [id], userId);
+        else if (before.changes) {
+          await tellEmployees(tx, PROFILE_CHANGED, [id], userId);
+        }
+      }
       return written;
     };
+    // Its employee may have to be told
+    const ofCompany =
+      dto.content !== undefined &&
+      (await membershipOf(this.prisma, userId)) !== undefined;
     const mayRename =
       dto.content !== undefined &&
       (await this.entitlements.limitsNames(account));
     const [updated] =
-      mayRename || dto.closeLinks || employeeId !== undefined
+      mayRename || ofCompany || dto.closeLinks || employeeId !== undefined
         ? await this.prisma.$transaction(async (tx) => {
             if (!mayRename && !dto.closeLinks) return change(tx);
             await this.users.lockActive(tx, userId);
@@ -459,7 +494,30 @@ export class ProfileDataService {
     );
   }
 
-  /** `write` of a profile given to an employee, or taken from one. */
+  /** Who sees a profile, and whether the change is one of its document. */
+  private async beforeChange(
+    tx: Prisma.TransactionClient,
+    id: string,
+    { content }: UpdateProfileDataDto,
+  ) {
+    const changes = content
+      ? Prisma.sql`content IS DISTINCT FROM ${JSON.stringify(toJson(content))}::jsonb`
+      : Prisma.sql`false`;
+    const [before] = await tx.$queryRaw<
+      {
+        visibility: ProfileVisibility;
+        employeeId: string | null;
+        changes: boolean;
+      }[]
+    >`SELECT visibility, "employeeId", ${changes} AS changes
+      FROM "ProfileData" WHERE id = ${id}`;
+    return before as typeof before | undefined;
+  }
+
+  /**
+   * `write` of a profile given to an employee, or taken from one. Call under
+   * `lockCompany`.
+   */
   private async assign(
     tx: Prisma.TransactionClient,
     id: string,
@@ -467,8 +525,6 @@ export class ProfileDataService {
     dto: UpdateProfileDataDto & { employeeId: string | null },
   ) {
     const { employeeId } = dto;
-    const membership = await membershipOf(tx, userId);
-    if (membership) await lockCompany(tx, membership.organizationId);
     if (employeeId) await this.assertEmployee(tx, userId, employeeId);
     const before = await tx.profileData.findFirst({
       where: { ...(await this.access.editable(userId, tx)), id },
