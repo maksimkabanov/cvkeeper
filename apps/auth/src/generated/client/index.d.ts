@@ -13563,6 +13563,7 @@ export namespace Prisma {
     priceCents: number | null
     source: $Enums.PlanRequestSource | null
     createdAt: Date | null
+    closedAt: Date | null
   }
 
   export type PlanRequestMaxAggregateOutputType = {
@@ -13572,6 +13573,7 @@ export namespace Prisma {
     priceCents: number | null
     source: $Enums.PlanRequestSource | null
     createdAt: Date | null
+    closedAt: Date | null
   }
 
   export type PlanRequestCountAggregateOutputType = {
@@ -13581,6 +13583,7 @@ export namespace Prisma {
     priceCents: number
     source: number
     createdAt: number
+    closedAt: number
     _all: number
   }
 
@@ -13600,6 +13603,7 @@ export namespace Prisma {
     priceCents?: true
     source?: true
     createdAt?: true
+    closedAt?: true
   }
 
   export type PlanRequestMaxAggregateInputType = {
@@ -13609,6 +13613,7 @@ export namespace Prisma {
     priceCents?: true
     source?: true
     createdAt?: true
+    closedAt?: true
   }
 
   export type PlanRequestCountAggregateInputType = {
@@ -13618,6 +13623,7 @@ export namespace Prisma {
     priceCents?: true
     source?: true
     createdAt?: true
+    closedAt?: true
     _all?: true
   }
 
@@ -13714,6 +13720,7 @@ export namespace Prisma {
     priceCents: number
     source: $Enums.PlanRequestSource
     createdAt: Date
+    closedAt: Date | null
     _count: PlanRequestCountAggregateOutputType | null
     _avg: PlanRequestAvgAggregateOutputType | null
     _sum: PlanRequestSumAggregateOutputType | null
@@ -13742,6 +13749,7 @@ export namespace Prisma {
     priceCents?: boolean
     source?: boolean
     createdAt?: boolean
+    closedAt?: boolean
   }, ExtArgs["result"]["planRequest"]>
 
   export type PlanRequestSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -13751,6 +13759,7 @@ export namespace Prisma {
     priceCents?: boolean
     source?: boolean
     createdAt?: boolean
+    closedAt?: boolean
   }, ExtArgs["result"]["planRequest"]>
 
   export type PlanRequestSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -13760,6 +13769,7 @@ export namespace Prisma {
     priceCents?: boolean
     source?: boolean
     createdAt?: boolean
+    closedAt?: boolean
   }, ExtArgs["result"]["planRequest"]>
 
   export type PlanRequestSelectScalar = {
@@ -13769,9 +13779,10 @@ export namespace Prisma {
     priceCents?: boolean
     source?: boolean
     createdAt?: boolean
+    closedAt?: boolean
   }
 
-  export type PlanRequestOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "plan" | "priceCents" | "source" | "createdAt", ExtArgs["result"]["planRequest"]>
+  export type PlanRequestOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "plan" | "priceCents" | "source" | "createdAt" | "closedAt", ExtArgs["result"]["planRequest"]>
 
   export type $PlanRequestPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "PlanRequest"
@@ -13787,6 +13798,11 @@ export namespace Prisma {
       priceCents: number
       source: $Enums.PlanRequestSource
       createdAt: Date
+      /**
+       * When the account, or its company, got a plan by any way: the admin has
+       * nothing left to do. Empty again when the person asks once more.
+       */
+      closedAt: Date | null
     }, ExtArgs["result"]["planRequest"]>
     composites: {}
   }
@@ -14216,6 +14232,7 @@ export namespace Prisma {
     readonly priceCents: FieldRef<"PlanRequest", 'Int'>
     readonly source: FieldRef<"PlanRequest", 'PlanRequestSource'>
     readonly createdAt: FieldRef<"PlanRequest", 'DateTime'>
+    readonly closedAt: FieldRef<"PlanRequest", 'DateTime'>
   }
     
 
@@ -15844,7 +15861,8 @@ export namespace Prisma {
     plan: 'plan',
     priceCents: 'priceCents',
     source: 'source',
-    createdAt: 'createdAt'
+    createdAt: 'createdAt',
+    closedAt: 'closedAt'
   };
 
   export type PlanRequestScalarFieldEnum = (typeof PlanRequestScalarFieldEnum)[keyof typeof PlanRequestScalarFieldEnum]
@@ -16704,6 +16722,7 @@ export namespace Prisma {
     priceCents?: IntFilter<"PlanRequest"> | number
     source?: EnumPlanRequestSourceFilter<"PlanRequest"> | $Enums.PlanRequestSource
     createdAt?: DateTimeFilter<"PlanRequest"> | Date | string
+    closedAt?: DateTimeNullableFilter<"PlanRequest"> | Date | string | null
   }
 
   export type PlanRequestOrderByWithRelationInput = {
@@ -16713,6 +16732,7 @@ export namespace Prisma {
     priceCents?: SortOrder
     source?: SortOrder
     createdAt?: SortOrder
+    closedAt?: SortOrderInput | SortOrder
   }
 
   export type PlanRequestWhereUniqueInput = Prisma.AtLeast<{
@@ -16726,6 +16746,7 @@ export namespace Prisma {
     priceCents?: IntFilter<"PlanRequest"> | number
     source?: EnumPlanRequestSourceFilter<"PlanRequest"> | $Enums.PlanRequestSource
     createdAt?: DateTimeFilter<"PlanRequest"> | Date | string
+    closedAt?: DateTimeNullableFilter<"PlanRequest"> | Date | string | null
   }, "id" | "userId_plan">
 
   export type PlanRequestOrderByWithAggregationInput = {
@@ -16735,6 +16756,7 @@ export namespace Prisma {
     priceCents?: SortOrder
     source?: SortOrder
     createdAt?: SortOrder
+    closedAt?: SortOrderInput | SortOrder
     _count?: PlanRequestCountOrderByAggregateInput
     _avg?: PlanRequestAvgOrderByAggregateInput
     _max?: PlanRequestMaxOrderByAggregateInput
@@ -16752,6 +16774,7 @@ export namespace Prisma {
     priceCents?: IntWithAggregatesFilter<"PlanRequest"> | number
     source?: EnumPlanRequestSourceWithAggregatesFilter<"PlanRequest"> | $Enums.PlanRequestSource
     createdAt?: DateTimeWithAggregatesFilter<"PlanRequest"> | Date | string
+    closedAt?: DateTimeNullableWithAggregatesFilter<"PlanRequest"> | Date | string | null
   }
 
   export type FeedbackWhereInput = {
@@ -17571,6 +17594,7 @@ export namespace Prisma {
     priceCents: number
     source: $Enums.PlanRequestSource
     createdAt?: Date | string
+    closedAt?: Date | string | null
   }
 
   export type PlanRequestUncheckedCreateInput = {
@@ -17580,6 +17604,7 @@ export namespace Prisma {
     priceCents: number
     source: $Enums.PlanRequestSource
     createdAt?: Date | string
+    closedAt?: Date | string | null
   }
 
   export type PlanRequestUpdateInput = {
@@ -17589,6 +17614,7 @@ export namespace Prisma {
     priceCents?: IntFieldUpdateOperationsInput | number
     source?: EnumPlanRequestSourceFieldUpdateOperationsInput | $Enums.PlanRequestSource
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    closedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
   export type PlanRequestUncheckedUpdateInput = {
@@ -17598,6 +17624,7 @@ export namespace Prisma {
     priceCents?: IntFieldUpdateOperationsInput | number
     source?: EnumPlanRequestSourceFieldUpdateOperationsInput | $Enums.PlanRequestSource
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    closedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
   export type PlanRequestCreateManyInput = {
@@ -17607,6 +17634,7 @@ export namespace Prisma {
     priceCents: number
     source: $Enums.PlanRequestSource
     createdAt?: Date | string
+    closedAt?: Date | string | null
   }
 
   export type PlanRequestUpdateManyMutationInput = {
@@ -17616,6 +17644,7 @@ export namespace Prisma {
     priceCents?: IntFieldUpdateOperationsInput | number
     source?: EnumPlanRequestSourceFieldUpdateOperationsInput | $Enums.PlanRequestSource
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    closedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
   export type PlanRequestUncheckedUpdateManyInput = {
@@ -17625,6 +17654,7 @@ export namespace Prisma {
     priceCents?: IntFieldUpdateOperationsInput | number
     source?: EnumPlanRequestSourceFieldUpdateOperationsInput | $Enums.PlanRequestSource
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    closedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
   export type FeedbackCreateInput = {
@@ -18314,6 +18344,7 @@ export namespace Prisma {
     priceCents?: SortOrder
     source?: SortOrder
     createdAt?: SortOrder
+    closedAt?: SortOrder
   }
 
   export type PlanRequestAvgOrderByAggregateInput = {
@@ -18327,6 +18358,7 @@ export namespace Prisma {
     priceCents?: SortOrder
     source?: SortOrder
     createdAt?: SortOrder
+    closedAt?: SortOrder
   }
 
   export type PlanRequestMinOrderByAggregateInput = {
@@ -18336,6 +18368,7 @@ export namespace Prisma {
     priceCents?: SortOrder
     source?: SortOrder
     createdAt?: SortOrder
+    closedAt?: SortOrder
   }
 
   export type PlanRequestSumOrderByAggregateInput = {

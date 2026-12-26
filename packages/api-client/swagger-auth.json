@@ -1026,7 +1026,7 @@
             "description": "The account is not an admin"
           }
         },
-        "summary": "Requests for paid plans, newest first",
+        "summary": "Open requests for paid plans, newest first",
         "tags": [
           "admin"
         ]
@@ -2045,13 +2045,20 @@
           },
           "requested": {
             "type": "boolean",
-            "description": "The user has asked for it"
+            "description": "The user has asked for it and waits"
+          },
+          "requestedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "When they asked; null when they do not wait for it"
           }
         },
         "required": [
           "plan",
           "priceCents",
-          "requested"
+          "requested",
+          "requestedAt"
         ]
       },
       "PlanOffersDto": {
@@ -2487,6 +2494,27 @@
           "plan"
         ]
       },
+      "PlanHolderDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "company": {
+            "type": "string",
+            "nullable": true,
+            "description": "The company it owns, whose plan it is; null for an individual"
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "company"
+        ]
+      },
       "AdminPlanRequestDto": {
         "type": "object",
         "properties": {
@@ -2519,6 +2547,23 @@
           },
           "email": {
             "type": "string"
+          },
+          "plans": {
+            "description": "The plans the person, or their company, has now, the best first. Empty: Free.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AccountPlanDto"
+            }
+          },
+          "holder": {
+            "nullable": true,
+            "description": "Who to give the plan: the person, or the owner of their company; null when it is not known now",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PlanHolderDto"
+              }
+            ]
           }
         },
         "required": [
@@ -2528,7 +2573,9 @@
           "plan",
           "source",
           "name",
-          "email"
+          "email",
+          "plans",
+          "holder"
         ]
       },
       "PlanRequestTotalDto": {
@@ -2565,7 +2612,7 @@
             "description": "Pass as `cursor` for the next page; null on the last one"
           },
           "totals": {
-            "description": "Requests of each plan, on every page together",
+            "description": "Open requests of each plan, on every page together",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PlanRequestTotalDto"

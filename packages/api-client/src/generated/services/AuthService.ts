@@ -463,9 +463,13 @@ export class AuthService {
              */
             priceCents: number;
             /**
-             * The user has asked for it
+             * The user has asked for it and waits
              */
             requested: boolean;
+            /**
+             * When they asked; null when they do not wait for it
+             */
+            requestedAt: string | null;
         }>;
         /**
          * Of use only to people of a company
@@ -477,9 +481,13 @@ export class AuthService {
              */
             priceCents: number;
             /**
-             * The user has asked for it
+             * The user has asked for it and waits
              */
             requested: boolean;
+            /**
+             * When they asked; null when they do not wait for it
+             */
+            requestedAt: string | null;
         }>;
     }> {
         return __request(OpenAPI, {
@@ -513,9 +521,13 @@ export class AuthService {
              */
             priceCents: number;
             /**
-             * The user has asked for it
+             * The user has asked for it and waits
              */
             requested: boolean;
+            /**
+             * When they asked; null when they do not wait for it
+             */
+            requestedAt: string | null;
         }>;
         /**
          * Of use only to people of a company
@@ -527,9 +539,13 @@ export class AuthService {
              */
             priceCents: number;
             /**
-             * The user has asked for it
+             * The user has asked for it and waits
              */
             requested: boolean;
+            /**
+             * When they asked; null when they do not wait for it
+             */
+            requestedAt: string | null;
         }>;
     }> {
         return __request(OpenAPI, {

@@ -1,5 +1,5 @@
 import { PlanCode, PlanRequestSource } from '../client';
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class PlanRequest {
   @ApiProperty({ type: String })
@@ -19,4 +19,7 @@ export class PlanRequest {
 
   @ApiProperty({ type: Date })
   createdAt: Date;
+
+  @ApiPropertyOptional({ type: Date })
+  closedAt?: Date;
 }
