@@ -25,6 +25,7 @@ export function SiteFooter({ locale }: { locale: Locale }) {
         page("tailoring", t("nav.tailoring")),
         page("templates", t("nav.templates")),
         page("business", t("nav.business")),
+        page("business/features", t("business.features.nav")),
         page("about", t("nav.about")),
         page("faq", t("nav.faq")),
       ],

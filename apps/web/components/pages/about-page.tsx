@@ -3,12 +3,11 @@ import { type Locale } from "@repo/i18n";
 import { getLocalizedHref } from "@repo/ui/lib/utils";
 import { resources } from "../../lib/i18n";
 import { breadcrumbJsonLd, productJsonLd } from "../../lib/structured-data";
+import { Article, type ArticleSection } from "../article";
 import { Comparison } from "../comparison";
 import { ContactText } from "../contact-text";
 import { JsonLd } from "../json-ld";
 import { PageIntro } from "../page-intro";
-
-type Section = { id: string; title: string; content: React.ReactNode };
 
 function Paragraphs({ items }: { items: string[] }) {
   return items.map((text) => (
@@ -26,7 +25,7 @@ export function AboutPage({ locale }: { locale: Locale }) {
   const { about, nav } = resources[locale];
   const { compare, fit, business, facts, contact } = about;
 
-  const sections: Section[] = [
+  const sections: ArticleSection[] = [
     ...about.blocks.map(({ id, title, paragraphs }) => ({
       id,
       title,
@@ -111,40 +110,7 @@ export function AboutPage({ locale }: { locale: Locale }) {
       <JsonLd data={productJsonLd(locale)} />
       <JsonLd data={breadcrumbJsonLd(locale, "about")} />
       <PageIntro title={about.title}>{about.intro}</PageIntro>
-      <div className="mx-auto grid max-w-6xl grid-cols-1 gap-8 px-4 py-10 sm:px-6 sm:py-14 lg:grid-cols-[17rem_1fr] lg:gap-16">
-        <nav
-          aria-label={about.contents}
-          className="self-start rounded-2xl bg-mist p-5 lg:sticky lg:top-24"
-        >
-          <p className="text-sm font-semibold">{about.contents}</p>
-          <ol className="mt-3 space-y-2 text-sm leading-snug">
-            {sections.map(({ id, title }) => (
-              <li key={id}>
-                <a
-                  href={`#${id}`}
-                  className="text-muted-foreground transition-colors hover:text-primary"
-                >
-                  {title}
-                </a>
-              </li>
-            ))}
-          </ol>
-        </nav>
-        <article className="min-w-0 space-y-12">
-          {sections.map(({ id, title, content }) => (
-            <section
-              key={id}
-              id={id}
-              className="text-lg leading-relaxed text-muted-foreground"
-            >
-              <h2 className="text-2xl font-semibold tracking-[-0.02em] text-foreground sm:text-3xl">
-                {title}
-              </h2>
-              {content}
-            </section>
-          ))}
-        </article>
-      </div>
+      <Article contents={about.contents} sections={sections} />
     </>
   );
 }

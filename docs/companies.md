@@ -1,13 +1,14 @@
 # cvkeeper for companies
 
-A company that offers its people to clients answers the same request again and again: who fits, are their resumes up to
-date, can they be sent without names. cvkeeper keeps the resumes of the whole team in one place and turns them into one link
-for the client.
+A company that offers its people to clients gets their resumes in different styles, with names and contacts, and has to send
+them in one style and often without names. cvkeeper does that first. Then it helps with the rest: copies for each request,
+finding who fits, one link for the client and resumes that employees keep up to date.
 
 ![The page for companies: the title and an example of the page a client opens](images/companies.jpg)
 
 Companies join by request: the [page for companies](https://cvkeeper.maxkab.com/business) has a form, and access is given by
-hand. An individual never needs any of this and sees nothing of it.
+hand. Everything a company can do is on the [page of features](https://cvkeeper.maxkab.com/business/features).
+An individual never needs any of this and sees nothing of it.
 
 ## From a folder of PDFs to an answer to the client
 
@@ -15,7 +16,8 @@ hand. An individual never needs any of this and sees nothing of it.
    of an employee, of a new one, or of nobody. Nothing becomes a profile before that.
 2. **Search.** By technology with years of experience, by job title, language or any word.
 3. **Tailor.** One vacancy or request against up to 10 profiles at once. The model suggests edits with evidence from the
-   resume, and a manager accepts or rejects each.
+   resume, and a manager accepts or rejects each. The result is saved as a copy, and find and replace changes a word in
+   many copies at once.
 4. **Offer.** One link with the chosen people, when they are free and, if wanted, their rates. The client opens each resume or
    downloads all of them in one file. The link closes on a date.
 

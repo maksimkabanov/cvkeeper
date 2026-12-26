@@ -55,6 +55,13 @@ export function GET() {
     business.flow.steps
       .map(({ title, text }, index) => `${index + 1}. ${title}. ${text}`)
       .join("\n"),
+    ...business.features.sections.flatMap(({ title, text, points }) => [
+      `### ${title}`,
+      ...text,
+      points.map((point) => `- ${point}`).join("\n"),
+    ]),
+    `### ${business.notYet.title}`,
+    business.notYet.items.map((item) => `- ${item}`).join("\n"),
     ...business.faq.items.flatMap(({ question, answer }) => [
       `### ${question}`,
       answer,
@@ -68,6 +75,11 @@ export function GET() {
       link("/templates", nav.templates, meta.templates.description),
       link("/tailoring", tailoring.title, meta.tailoring.description),
       link("/business", nav.business, meta.business.description),
+      link(
+        "/business/features",
+        business.features.nav,
+        meta.businessFeatures.description,
+      ),
       link("/faq", nav.faq, meta.faq.description),
       `- [${footer.privacy}](${SITE_URL}/${defaultLocale}/privacy)`,
       `- [${footer.terms}](${SITE_URL}/${defaultLocale}/terms)`,

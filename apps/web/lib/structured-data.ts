@@ -23,6 +23,8 @@ export const productJsonLd = (locale: Locale) => ({
 export const breadcrumbJsonLd = (
   locale: Locale,
   page: "about" | "templates" | "tailoring" | "business" | "faq",
+  /** A page under it. */
+  child?: { name: string; path: string },
 ) => ({
   "@context": "https://schema.org",
   "@type": "BreadcrumbList",
@@ -32,6 +34,14 @@ export const breadcrumbJsonLd = (
       name: resources[locale].nav[page],
       item: `${SITE_URL}/${locale}/${page}`,
     },
+    ...(child
+      ? [
+          {
+            name: child.name,
+            item: `${SITE_URL}/${locale}/${page}/${child.path}`,
+          },
+        ]
+      : []),
   ].map((entry, index) => ({
     "@type": "ListItem",
     position: index + 1,
