@@ -1266,6 +1266,15 @@
     "loadFailed": "Não foi possível carregar os planos",
     "note": "Um pedido não é uma compra: não cobramos nada, e seus limites continuam os mesmos por enquanto. O preço e o conteúdo finais podem mudar antes do lançamento.",
     "companyMore": "Precisa de mais do que o maior plano? Escreva para nós pelo botão de feedback.",
+    "given": {
+      "title": "Você tem o {plan}",
+      "until": "Ele é seu de graça até {date}.",
+      "endless": "Ele é seu de graça, sem data para terminar.",
+      "after": "Ele começa quando o {plan} terminar.",
+      "company": "Ele vale para toda a sua empresa.",
+      "details": "Meu plano",
+      "start": "Ótimo"
+    },
     "invitation": {
       "title": "Um convite para o {plan}",
       "text": "{plan} grátis: {duration}.",

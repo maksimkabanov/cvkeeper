@@ -271,7 +271,7 @@ export function createFakePrisma() {
       ['userId', 'plan'],
     ),
     accountPlan: table(
-      (data) => ({ id: id('plan'), endsAt: null, ...data }),
+      (data) => ({ id: id('plan'), endsAt: null, seenAt: null, ...data }),
       ['limitsId', 'plan'],
     ),
     accountPlansOrder: table(

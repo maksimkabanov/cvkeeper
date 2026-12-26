@@ -570,6 +570,38 @@
         ]
       }
     },
+    "/api/auth/seen-plan": {
+      "post": {
+        "description": "`newPlans` of the account names it no more.",
+        "operationId": "AuthController_seenPlan",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SeenPlanDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Kept"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "404": {
+            "description": "The account is deleted"
+          }
+        },
+        "summary": "The person has read about a plan they were given",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
     "/api/auth/plan-requests": {
       "get": {
         "operationId": "AuthController_planOffers",
@@ -1972,6 +2004,38 @@
           "password"
         ]
       },
+      "PlanCode": {
+        "type": "string",
+        "enum": [
+          "PLUS",
+          "AI",
+          "COMPANY_25",
+          "COMPANY_100",
+          "COMPANY_300"
+        ]
+      },
+      "AccountPlanDto": {
+        "type": "object",
+        "properties": {
+          "plan": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PlanCode"
+              }
+            ]
+          },
+          "endsAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "null when it has no end"
+          }
+        },
+        "required": [
+          "plan",
+          "endsAt"
+        ]
+      },
       "CurrentAccountDto": {
         "type": "object",
         "properties": {
@@ -2009,6 +2073,13 @@
               true
             ],
             "description": "Only for an account a company made for an employee: its email cannot be changed, and only the company deletes it."
+          },
+          "newPlans": {
+            "description": "Only when there are any: plans given to the account that the person was not told about yet, the best first. The owner of a company may have one of a person among them, which does not count.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AccountPlanDto"
+            }
           }
         },
         "required": [
@@ -2019,14 +2090,26 @@
           "email"
         ]
       },
-      "PlanCode": {
-        "type": "string",
-        "enum": [
-          "PLUS",
-          "AI",
-          "COMPANY_25",
-          "COMPANY_100",
-          "COMPANY_300"
+      "SeenPlanDto": {
+        "type": "object",
+        "properties": {
+          "plan": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PlanCode"
+              }
+            ]
+          },
+          "endsAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "As it was shown: with another end it was given anew since, and the person does not know"
+          }
+        },
+        "required": [
+          "plan",
+          "endsAt"
         ]
       },
       "PlanOfferDto": {
@@ -2329,28 +2412,6 @@
         "required": [
           "rows",
           "sources"
-        ]
-      },
-      "AccountPlanDto": {
-        "type": "object",
-        "properties": {
-          "plan": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/PlanCode"
-              }
-            ]
-          },
-          "endsAt": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true,
-            "description": "null when it has no end"
-          }
-        },
-        "required": [
-          "plan",
-          "endsAt"
         ]
       },
       "AdminUserCompanyDto": {

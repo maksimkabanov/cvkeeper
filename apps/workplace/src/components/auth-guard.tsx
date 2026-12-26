@@ -69,6 +69,8 @@ type AuthContextValue = {
   isAdmin: boolean;
   /** A company made the account for its employee, and only it changes the email or deletes the account. */
   ofCompany: boolean;
+  /** Plans given to the account that the person was not told about when the app opened. */
+  newPlans?: Account["newPlans"];
   /** Ends the session on the server and returns to the sign-in card. */
   logout: () => Promise<void>;
   /**
@@ -498,6 +500,7 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
         accountId: account.id,
         isAdmin: account.admin === true,
         ofCompany: account.ofCompany === true,
+        newPlans: account.newPlans,
         logout,
         deleteAccount,
       }}

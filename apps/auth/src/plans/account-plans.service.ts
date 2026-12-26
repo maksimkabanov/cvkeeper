@@ -4,7 +4,7 @@ import { PlanCode, Prisma } from '../generated/client';
 import { CompanyMembershipsService } from '../company/company-memberships.service';
 import { PrismaService } from '../prisma.service';
 import { findActiveUser, limitsIdOf } from '../users';
-import { AccountPlanDto, GivePlanDto } from './account-plans.dto';
+import { AccountPlanDto, GivePlanDto, SeenPlanDto } from './account-plans.dto';
 import { addDuration, DurationDto } from './duration';
 import { PlansDeliveryService } from './plans-delivery.service';
 import { assertPlanFits } from './plan-kind';
@@ -42,6 +42,32 @@ export class AccountPlansService {
       plans.set(limitsId, [...(plans.get(limitsId) ?? []), { plan, endsAt }]);
     }
     return plans;
+  }
+
+  /** The plans of now the person was not told about yet, the best first. */
+  async newPlansOf(limitsId: string): Promise<AccountPlanDto[]> {
+    const rows = await this.prisma.accountPlan.findMany({
+      where: {
+        limitsId,
+        seenAt: null,
+        OR: [{ endsAt: null }, { endsAt: { gt: new Date() } }],
+      },
+    });
+    return rows
+      .sort((a, b) => rankOf(b.plan) - rankOf(a.plan))
+      .map(({ plan, endsAt }) => ({ plan, endsAt }));
+  }
+
+  /**
+   * The person has read about the plan. One with another end was given since, and
+   * stays new. Safe to repeat.
+   */
+  async markSeen(userId: string, { plan, endsAt }: SeenPlanDto): Promise<void> {
+    const limitsId = await this.limitsIdOfUser(userId);
+    await this.prisma.accountPlan.updateMany({
+      where: { limitsId, plan, endsAt, seenAt: null },
+      data: { seenAt: new Date() },
+    });
   }
 
   /**

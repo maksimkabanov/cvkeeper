@@ -1266,6 +1266,15 @@
     "loadFailed": "Impossible de charger les formules",
     "note": "Une demande n’est pas une commande : nous ne débitons rien, et vos limites restent les mêmes pour le moment. Le prix et le contenu définitifs peuvent changer avant le lancement.",
     "companyMore": "Il vous faut plus que la plus grande formule ? Écrivez-nous avec le bouton d’avis.",
+    "given": {
+      "title": "Vous avez {plan}",
+      "until": "Cette formule est à vous gratuitement jusqu’au {date}.",
+      "endless": "Cette formule est à vous gratuitement, sans date de fin.",
+      "after": "Elle prendra le relais à la fin de {plan}.",
+      "company": "Elle vaut pour toute votre entreprise.",
+      "details": "Ma formule",
+      "start": "Super"
+    },
     "invitation": {
       "title": "Une invitation à {plan}",
       "text": "{plan} gratuit : {duration}.",

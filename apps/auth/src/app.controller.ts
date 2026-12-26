@@ -53,6 +53,8 @@ import { FeedbackService } from './feedback/feedback.service';
 import { JwtRefreshGuard } from './jwt-refresh.strategy';
 import { authCookieOptions, sendSession } from './auth-cookies';
 import { CredentialRateLimit, MailRateLimit } from './rate-limits';
+import { SeenPlanDto } from './plans/account-plans.dto';
+import { AccountPlansService } from './plans/account-plans.service';
 import { AddPlanRequestDto, PlanOffersDto } from './plans/plan-requests.dto';
 import { WrongPlanKindDto } from './plans/plan-kind';
 import { PlanRequestsService } from './plans/plan-requests.service';
@@ -73,6 +75,7 @@ export class AuthController {
     private readonly emailChange: EmailChangeService,
     private readonly captcha: CaptchaService,
     private readonly planRequests: PlanRequestsService,
+    private readonly plans: AccountPlansService,
     private readonly feedback: FeedbackService,
   ) {}
 
@@ -435,6 +438,24 @@ export class AuthController {
   @ApiResponse({ status: 401, description: 'Not signed in' })
   me(@CurrentUserId() userId: string): Promise<CurrentAccount> {
     return this.signIn.me(userId);
+  }
+
+  @UseGuards(CommonJwtAuthGuard)
+  @Post('seen-plan')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiBody({ type: SeenPlanDto })
+  @ApiOperation({
+    summary: 'The person has read about a plan they were given',
+    description: '`newPlans` of the account names it no more.',
+  })
+  @ApiResponse({ status: 204, description: 'Kept' })
+  @ApiResponse({ status: 401, description: 'Not signed in' })
+  @ApiResponse({ status: 404, description: 'The account is deleted' })
+  seenPlan(
+    @CurrentUserId() userId: string,
+    @Body() dto: SeenPlanDto,
+  ): Promise<void> {
+    return this.plans.markSeen(userId, dto);
   }
 
   @UseGuards(CommonJwtAuthGuard)
