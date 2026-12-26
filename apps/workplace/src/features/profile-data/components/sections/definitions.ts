@@ -65,25 +65,10 @@ export const PROFILE_FIELDS: FieldDef[] = [
 ];
 
 /**
- * Sections that are lists, in the order of the editor's menu: the ones
- * most resumes have first, as most resume templates print them.
+ * Sections that are lists, in the order the editor leads through them: what every resume needs comes first.
+ * Where the page shows them is up to its template.
  */
 export const LIST_SECTIONS: ListSection[] = [
-  {
-    id: "skills",
-    icon: Wrench,
-    fields: [
-      { key: "name", kind: "text" },
-      { key: "level", kind: "text" },
-      { key: "keywords", kind: "tags" },
-    ],
-    heading: (item) => ({
-      title: join([item.name, item.level]),
-      subtitle: Array.isArray(item.keywords)
-        ? item.keywords.map(str).filter(Boolean).join(", ")
-        : undefined,
-    }),
-  },
   {
     id: "work",
     icon: Briefcase,
@@ -105,6 +90,39 @@ export const LIST_SECTIONS: ListSection[] = [
     }),
   },
   {
+    id: "education",
+    icon: GraduationCap,
+    fields: [
+      { key: "institution", kind: "text" },
+      { key: "url", kind: "text" },
+      { key: "area", kind: "text" },
+      { key: "studyType", kind: "text" },
+      { key: "startDate", kind: "date" },
+      { key: "endDate", kind: "date" },
+      { key: "score", kind: "text" },
+      { key: "courses", kind: "tags" },
+    ],
+    heading: (item, present) => ({
+      title: join([item.institution, join([item.studyType, item.area], ", ")]),
+      subtitle: period(item, present),
+    }),
+  },
+  {
+    id: "skills",
+    icon: Wrench,
+    fields: [
+      { key: "name", kind: "text" },
+      { key: "level", kind: "text" },
+      { key: "keywords", kind: "tags" },
+    ],
+    heading: (item) => ({
+      title: join([item.name, item.level]),
+      subtitle: Array.isArray(item.keywords)
+        ? item.keywords.map(str).filter(Boolean).join(", ")
+        : undefined,
+    }),
+  },
+  {
     id: "projects",
     icon: FolderGit2,
     fields: [
@@ -121,24 +139,6 @@ export const LIST_SECTIONS: ListSection[] = [
     ],
     heading: (item, present) => ({
       title: join([item.name, item.entity]),
-      subtitle: period(item, present),
-    }),
-  },
-  {
-    id: "education",
-    icon: GraduationCap,
-    fields: [
-      { key: "institution", kind: "text" },
-      { key: "url", kind: "text" },
-      { key: "area", kind: "text" },
-      { key: "studyType", kind: "text" },
-      { key: "startDate", kind: "date" },
-      { key: "endDate", kind: "date" },
-      { key: "score", kind: "text" },
-      { key: "courses", kind: "tags" },
-    ],
-    heading: (item, present) => ({
-      title: join([item.institution, join([item.studyType, item.area], ", ")]),
       subtitle: period(item, present),
     }),
   },

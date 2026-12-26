@@ -1055,7 +1055,7 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
             <Paper withBorder radius="lg" p={{ base: "md", sm: "lg" }} className={`min-w-0 flex-1 ${underReview ? "opacity-60" : ""}`} inert={underReview}>
               <SectionForm key={`${section}-${formVersion}`} id={section} />
               {next && (
-                <Group justify="flex-end" mt="lg" className="lg:hidden">
+                <Group justify="flex-end" mt="lg">
                   <Button
                     variant="light"
                     rightSection={<ArrowRight size={16} />}
