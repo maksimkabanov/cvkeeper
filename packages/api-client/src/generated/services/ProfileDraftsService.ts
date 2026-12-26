@@ -26,6 +26,10 @@ export class ProfileDraftsService {
              */
             comment: string;
             updatedAt: string;
+            /**
+             * While a manager reviews it: the employee cannot change it, at most until then
+             */
+            reviewedUntil: string | null;
             employee: {
                 id: string;
                 fullName: string;
@@ -243,6 +247,10 @@ export class ProfileDraftsService {
                     lastModified?: string;
                 };
             };
+            /**
+             * The profile shared with the user it is a copy of, to show managers what is different
+             */
+            basedOnId?: string;
         },
     ): CancelablePromise<{
         id: string;
@@ -254,6 +262,10 @@ export class ProfileDraftsService {
          */
         comment: string;
         updatedAt: string;
+        /**
+         * While a manager reviews it: the employee cannot change it, at most until then
+         */
+        reviewedUntil: string | null;
         employee: {
             id: string;
             fullName: string;
@@ -440,6 +452,10 @@ export class ProfileDraftsService {
                 lastModified?: string;
             };
         };
+        /**
+         * The profile it started as a copy of, if it is still there
+         */
+        basedOnId: string | null;
     }> {
         return __request(OpenAPI, {
             method: 'POST',
@@ -469,6 +485,10 @@ export class ProfileDraftsService {
          */
         comment: string;
         updatedAt: string;
+        /**
+         * While a manager reviews it: the employee cannot change it, at most until then
+         */
+        reviewedUntil: string | null;
         employee: {
             id: string;
             fullName: string;
@@ -655,6 +675,10 @@ export class ProfileDraftsService {
                 lastModified?: string;
             };
         };
+        /**
+         * The profile it started as a copy of, if it is still there
+         */
+        basedOnId: string | null;
     }> {
         return __request(OpenAPI, {
             method: 'GET',
@@ -886,6 +910,10 @@ export class ProfileDraftsService {
          */
         comment: string;
         updatedAt: string;
+        /**
+         * While a manager reviews it: the employee cannot change it, at most until then
+         */
+        reviewedUntil: string | null;
         employee: {
             id: string;
             fullName: string;
@@ -1072,6 +1100,10 @@ export class ProfileDraftsService {
                 lastModified?: string;
             };
         };
+        /**
+         * The profile it started as a copy of, if it is still there
+         */
+        basedOnId: string | null;
     }> {
         return __request(OpenAPI, {
             method: 'PATCH',
@@ -1134,6 +1166,10 @@ export class ProfileDraftsService {
          */
         comment: string;
         updatedAt: string;
+        /**
+         * While a manager reviews it: the employee cannot change it, at most until then
+         */
+        reviewedUntil: string | null;
         employee: {
             id: string;
             fullName: string;
@@ -1320,6 +1356,10 @@ export class ProfileDraftsService {
                 lastModified?: string;
             };
         };
+        /**
+         * The profile it started as a copy of, if it is still there
+         */
+        basedOnId: string | null;
     }> {
         return __request(OpenAPI, {
             method: 'POST',
@@ -1360,6 +1400,10 @@ export class ProfileDraftsService {
          */
         comment: string;
         updatedAt: string;
+        /**
+         * While a manager reviews it: the employee cannot change it, at most until then
+         */
+        reviewedUntil: string | null;
         employee: {
             id: string;
             fullName: string;
@@ -1546,6 +1590,10 @@ export class ProfileDraftsService {
                 lastModified?: string;
             };
         };
+        /**
+         * The profile it started as a copy of, if it is still there
+         */
+        basedOnId: string | null;
     }> {
         return __request(OpenAPI, {
             method: 'POST',
@@ -1558,6 +1606,58 @@ export class ProfileDraftsService {
             errors: {
                 403: `Not of a company`,
                 404: `No such draft for the user`,
+            },
+        });
+    }
+    /**
+     * Keep a sent draft as it is while a manager reviews it
+     * For a few minutes: ask again while it is on the screen.
+     * @param id
+     * @param requestBody
+     * @returns any
+     * @throws ApiError
+     */
+    public static profileDraftsControllerStartReview(
+        id: string,
+        requestBody: {
+            /**
+             * `updatedAt` of the text on the screen. Changed since: 409
+             */
+            updatedAt: string;
+        },
+    ): CancelablePromise<{
+        /**
+         * Until then the employee cannot change it. Ask again before, while it is read
+         */
+        reviewedUntil: string;
+    }> {
+        return __request(OpenAPI, {
+            method: 'PUT',
+            url: '/api/profile-drafts/{id}/review',
+            path: {
+                'id': id,
+            },
+            body: requestBody,
+            mediaType: 'application/json',
+            errors: {
+                403: `Only managers review`,
+            },
+        });
+    }
+    /**
+     * Let the employee change it again
+     * @param id
+     * @returns void
+     * @throws ApiError
+     */
+    public static profileDraftsControllerStopReview(
+        id: string,
+    ): CancelablePromise<void> {
+        return __request(OpenAPI, {
+            method: 'DELETE',
+            url: '/api/profile-drafts/{id}/review',
+            path: {
+                'id': id,
             },
         });
     }

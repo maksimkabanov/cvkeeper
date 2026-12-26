@@ -239,6 +239,7 @@ model ProfileData {
   revision      ProfileRevision?
   notifications Notification[]
   searched      SearchedProfile?
+  basedDrafts   ProfileDraft[]
 
   /// Lists are paged newest first: `updatedAt desc, id desc` of one user.
   @@index([createdById, updatedAt(sort: Desc), id(sort: Desc)])
@@ -277,6 +278,10 @@ model ProfileRevision {
   /// The whole document as the employee wants it. Kept after a refusal, so that
   /// they can go on with it; empty once accepted.
   content       Json?          @db.JsonB
+  /// Which manager reads it now, and until when the employee cannot change it,
+  /// see src/reviews.
+  reviewedById  String?
+  reviewedUntil DateTime?
   /// Who of the managers decided.
   decidedById   String?
   decidedAt     DateTime?
@@ -311,6 +316,12 @@ model ProfileDraft {
   project        String      @default("")
   content        Json        @db.JsonB
   status         DraftStatus @default(DRAFT)
+  /// Which manager reads it now, and until when the employee cannot change it,
+  /// see src/reviews.
+  reviewedById   String?
+  reviewedUntil  DateTime?
+  /// The profile it started as a copy of, to show what is different.
+  basedOnId      String?
   /// Why the company refused it, in the words of a manager.
   comment        String      @default("")
   sentAt         DateTime?
@@ -321,10 +332,12 @@ model ProfileDraft {
 
   organization  Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   employee      Employee       @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  basedOn       ProfileData?   @relation(fields: [basedOnId], references: [id], onDelete: SetNull)
   notifications Notification[]
 
   @@index([organizationId, status])
   @@index([employeeId])
+  @@index([basedOnId])
 }
 
 enum NotificationType {
