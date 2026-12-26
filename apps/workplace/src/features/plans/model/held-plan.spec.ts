@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { hasPlan, limitLines, offerView } from "./held-plan";
+import { hasPlan, limitLines, offerView, openRequests } from "./held-plan";
+import type { PlanCode } from "./offer";
 
 describe("hasPlan", () => {
   it.each([
@@ -12,6 +13,29 @@ describe("hasPlan", () => {
     ["COMPANY_100", "COMPANY_300", false],
   ] as const)("%s covers %s: %s", (held, plan, covered) => {
     expect(hasPlan(held, plan)).toBe(covered);
+  });
+});
+
+describe("openRequests", () => {
+  const offer = (plan: PlanCode, requestedAt: string | null) => ({
+    plan,
+    priceCents: 100,
+    requested: requestedAt !== null,
+    requestedAt,
+  });
+  const asked = "2026-12-26T10:00:00.000Z";
+  const offers = {
+    plans: [offer("PLUS", asked), offer("AI", asked)],
+    companyPlans: [offer("COMPANY_25", asked), offer("COMPANY_100", null)],
+  };
+
+  it.each([
+    ["FREE", false, ["PLUS", "AI"]],
+    ["PLUS", false, ["AI"]],
+    ["AI", false, []],
+    ["FREE", true, ["COMPANY_25"]],
+  ] as const)("with %s, of a company: %s, waits for %j", (plan, company, waiting) => {
+    expect(openRequests({ plan, company }, offers).map((request) => request.plan)).toEqual(waiting);
   });
 });
 

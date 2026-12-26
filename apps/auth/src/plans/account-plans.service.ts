@@ -60,6 +60,7 @@ export class AccountPlansService {
         where: { limitsId, plan: { in: planCodes(isCompanyPlan(plan)) } },
       });
       await tx.accountPlan.create({ data: { limitsId, plan, endsAt } });
+      await closeRequests(tx, limitsId, plan);
     });
     return [{ plan, endsAt }];
   }
@@ -112,6 +113,7 @@ export class AccountPlansService {
         data: { endsAt: new Date(endsAt.getTime() + left) },
       });
     }
+    await closeRequests(tx, limitsId, plan);
     return true;
   }
 
@@ -141,6 +143,37 @@ export class AccountPlansService {
     });
     await this.tell(limitsId);
   }
+}
+
+/**
+ * Closes every open request of who got the plan, whatever plan it was for. One
+ * of a company is for all its people, so theirs are closed too.
+ */
+async function closeRequests(
+  tx: Prisma.TransactionClient,
+  limitsId: string,
+  plan: PlanCode,
+): Promise<void> {
+  const holders = await tx.user.findMany({
+    where: { deletedAt: null, OR: [{ id: limitsId }, { limitsId }] },
+    select: { id: true },
+  });
+  const userIds = holders.map(({ id }) => id);
+  if (isCompanyPlan(plan)) {
+    const companies = await tx.company.findMany({
+      where: { ownerId: { in: userIds } },
+      select: { id: true },
+    });
+    const people = await tx.user.findMany({
+      where: { companyId: { in: companies.map(({ id }) => id) } },
+      select: { id: true },
+    });
+    userIds.push(...people.map(({ id }) => id));
+  }
+  await tx.planRequest.updateMany({
+    where: { userId: { in: userIds }, closedAt: null },
+    data: { closedAt: new Date() },
+  });
 }
 
 /**

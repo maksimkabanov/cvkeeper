@@ -32,7 +32,7 @@ const render = (company: Partial<CompanyContextValue>) => {
         <MemoryRouter>
           <CompanyContext.Provider value={value}>
             <LinksContext.Provider value={{ reload: vi.fn() } as unknown as ResumeLinksContext}>
-              <OfferContext.Provider value={{ offerPlans: vi.fn() }}>
+              <OfferContext.Provider value={{ offerPlans: vi.fn(), asked: 0 }}>
                 <EmployeesPage />
               </OfferContext.Provider>
             </LinksContext.Provider>

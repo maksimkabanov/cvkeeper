@@ -15,18 +15,22 @@ type PlanCode = GivenPlan["plan"];
 
 type Props = {
   user: { id: string; email?: string | null; plans: GivenPlan[]; company?: { name: string } | null };
+  /** The plan the person asked for, chosen at first when it fits the account. */
+  wanted?: PlanCode;
   /** The plans the account has after the change. */
   onChanged: (plans: GivenPlan[]) => void;
   onClose: () => void;
 };
 
 /** Gives an account, or the company it owns, a plan for free, in place of the one it has, or takes it away. */
-export function PlanDialog({ user, onChanged, onClose }: Props) {
+export function PlanDialog({ user, wanted, onChanged, onClose }: Props) {
   const { tr } = useAdminT();
   const { company } = user;
   const codes: readonly PlanCode[] = company ? COMPANY_PLAN_CODES : PERSON_PLAN_CODES;
   const held = user.plans[0]?.plan;
-  const [plan, setPlan] = useState<PlanCode>(held ?? codes[0]!);
+  const [plan, setPlan] = useState<PlanCode>(
+    wanted && codes.includes(wanted) ? wanted : (held ?? codes[0]!),
+  );
   const [duration, setDuration] = useState<Duration>({ count: 1, unit: "MONTH" });
   const [endless, setEndless] = useState(false);
   const [busy, setBusy] = useState<"give" | "take">();

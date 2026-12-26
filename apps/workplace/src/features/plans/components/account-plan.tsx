@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
-import { Alert, Button, Group, Loader, Stack, Table, Text, Title } from "@mantine/core";
-import { PlanService } from "@repo/api-client";
+import { Alert, Button, Group, List, Loader, Stack, Table, Text, Title } from "@mantine/core";
+import { AuthService, PlanService } from "@repo/api-client";
 import { useProfileT } from "../../profile-data/i18n";
-import { limitLines, type HeldPlan } from "../model/held-plan";
+import { limitLines, openRequests, type HeldPlan } from "../model/held-plan";
+import type { Offers } from "../model/offer";
 import { usePlanOffer } from "../offer-context";
 
 /** Nothing is above these. */
@@ -10,19 +11,34 @@ const BEST: readonly HeldPlan["plan"][] = ["AI", "COMPANY_300"];
 
 /**
  * The plan of the user, or of their company, on the account page: its end, what is left of the limits, and the way to the
- * others, except for an employee who only reads.
+ * others with what was asked for already, except for an employee who only reads.
  */
 export function AccountPlan({ onlyReads = false }: { onlyReads?: boolean }) {
   const { tr, locale } = useProfileT();
-  const { offerPlans } = usePlanOffer();
+  const { offerPlans, asked } = usePlanOffer();
   const [held, setHeld] = useState<HeldPlan>();
   const [failed, setFailed] = useState(false);
+  const [offers, setOffers] = useState<Offers>();
 
   const load = useCallback(() => {
     setFailed(false);
     PlanService.planControllerPlan().then(setHeld, () => setFailed(true));
   }, []);
   useEffect(load, [load]);
+  useEffect(() => {
+    if (onlyReads) return;
+    let current = true;
+    // Without it the page still works; it only does not name the requests
+    AuthService.authControllerPlanOffers().then(
+      (answer) => current && setOffers(answer),
+      () => undefined,
+    );
+    return () => {
+      current = false;
+    };
+  }, [onlyReads, asked]);
+
+  const requests = held && offers ? openRequests(held, offers) : [];
 
   const nameOf = ({ plan, endsAt }: Pick<HeldPlan, "plan" | "endsAt">) => {
     const name = tr(`plans.${plan}.name`);
@@ -66,9 +82,24 @@ export function AccountPlan({ onlyReads = false }: { onlyReads?: boolean }) {
       {held && !onlyReads && !BEST.includes(held.plan) && (
         <>
           <Text size="sm">{tr(held.company ? "plans.companyAccount" : "plans.account")}</Text>
+          {requests.length > 0 && (
+            <div>
+              <Text size="sm" fw={600}>{tr("plans.requests")}</Text>
+              <List size="sm">
+                {requests.map(({ plan, requestedAt }) => (
+                  <List.Item key={plan}>
+                    {tr("plans.requestOf", {
+                      plan: tr(`plans.${plan}.name`),
+                      date: new Intl.DateTimeFormat(locale, { dateStyle: "long" }).format(new Date(requestedAt)),
+                    })}
+                  </List.Item>
+                ))}
+              </List>
+            </div>
+          )}
           <Group>
             <Button variant="default" onClick={() => offerPlans("ACCOUNT")}>
-              {tr("plans.open")}
+              {tr("plans.upgrade")}
             </Button>
           </Group>
         </>

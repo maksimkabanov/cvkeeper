@@ -10,7 +10,15 @@ import { planFeatures, priceText, type Offers, type PlanCode, type PlanSource } 
 const PATIENCE_MS = 10_000;
 
 /** The paid plans for the account, or for its company, none on sale yet: one may only ask to be told when one is. */
-export function PlanOffers({ source, reason }: { source: PlanSource; reason?: string }) {
+export function PlanOffers({
+  source,
+  reason,
+  onAsked,
+}: {
+  source: PlanSource;
+  reason?: string;
+  onAsked: () => void;
+}) {
   const { tr, locale } = useProfileT();
   const [plans, setPlans] = useState<Offers>();
   const [held, setHeld] = useState<Pick<HeldPlan, "plan" | "company">>();
@@ -39,6 +47,7 @@ export function PlanOffers({ source, reason }: { source: PlanSource; reason?: st
     setSendFailed(false);
     try {
       setPlans(await AuthService.authControllerRequestPlan({ plan, source }));
+      onAsked();
     } catch {
       setSendFailed(true);
     } finally {

@@ -10,12 +10,12 @@ it("offers no plans before it is known whose limits these are", () => {
   const html = renderToString(
     <MantineProvider>
       <I18nProvider initialDictionary={en} loadDictionary={async () => en} initialLocale="en">
-        <OfferContext.Provider value={{ offerPlans: () => {} }}>
+        <OfferContext.Provider value={{ offerPlans: () => {}, asked: 0 }}>
           <AccountPlan />
         </OfferContext.Provider>
       </I18nProvider>
     </MantineProvider>,
   );
   expect(html).toContain(en.plans.yours);
-  expect(html).not.toContain(en.plans.open);
+  expect(html).not.toContain(en.plans.upgrade);
 });

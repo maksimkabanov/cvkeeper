@@ -265,6 +265,7 @@ export function createFakePrisma() {
       (data) => ({
         id: id('request'),
         createdAt: now(),
+        closedAt: null,
         ...data,
       }),
       ['userId', 'plan'],

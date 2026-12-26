@@ -1,6 +1,6 @@
 import type { PlanService } from "@repo/api-client";
 import { COMPANY_PLAN_CODES } from "./company-plans";
-import { PERSON_PLAN_CODES, type PlanCode } from "./offer";
+import { PERSON_PLAN_CODES, type Offers, type PlanCode } from "./offer";
 
 /** The plan the user has, as `GET /api/plan` answers. */
 export type HeldPlan = Awaited<ReturnType<typeof PlanService.planControllerPlan>>;
@@ -28,6 +28,15 @@ export function offerView({
   if (held && plans) return "plans";
   return failed ? "failed" : "loading";
 }
+
+/** What the account waits for: the plans of its kind it asked for and does not have yet. */
+export const openRequests = (
+  held: Pick<HeldPlan, "plan" | "company">,
+  offers: Offers,
+): { plan: PlanCode; requestedAt: string }[] =>
+  (held.company ? offers.companyPlans : offers.plans).flatMap(({ plan, requestedAt }) =>
+    requestedAt && !hasPlan(held.plan, plan) ? [{ plan, requestedAt }] : [],
+  );
 
 type Line = { key: string; values: Record<string, number> };
 

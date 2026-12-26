@@ -160,7 +160,7 @@ export class AdminController {
   }
 
   @Get('plan-requests')
-  @ApiOperation({ summary: 'Requests for paid plans, newest first' })
+  @ApiOperation({ summary: 'Open requests for paid plans, newest first' })
   @ApiResponse({ status: 200, type: PlanRequestsPageDto })
   @ApiResponse({ status: 403, description: 'The account is not an admin' })
   planRequestsPage(
