@@ -9,16 +9,6 @@
     "text": "Comprueba tu conexión a internet e inténtalo de nuevo.",
     "retry": "Reintentar"
   },
-  "fr": {
-    "title": "L’application ne s’est pas chargée",
-    "text": "Vérifiez votre connexion internet et réessayez.",
-    "retry": "Réessayer"
-  },
-  "pt": {
-    "title": "O aplicativo não carregou",
-    "text": "Verifique sua conexão com a internet e tente novamente.",
-    "retry": "Tentar novamente"
-  },
   "ru": {
     "title": "Приложение не загрузилось",
     "text": "Проверьте подключение к интернету и попробуйте ещё раз.",
