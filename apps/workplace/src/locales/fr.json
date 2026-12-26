@@ -1166,6 +1166,18 @@
       "madeTitle": "Enregistrés",
       "report": "Ce qui y a été modifié",
       "dismiss": "Retirer « {file} » de la liste"
+    },
+    "tailoring": {
+      "title": "Adapter plusieurs CV à une offre",
+      "description": "L’IA compare chaque profil à l’offre et propose des modifications. Rien ne change tant que vous ne les avez pas acceptées et enregistrées.",
+      "profiles": "Quels CV",
+      "profilesHint": "Jusqu’à {max} à la fois. Chacun compte pour une utilisation de votre limite.",
+      "tooMany": "Vous en avez choisi {count}, mais utilisations restantes : {remaining}. Choisissez-en moins.",
+      "replaces": "Les nouvelles modifications remplaceront celles que vous avez pour : {names}.",
+      "reading": "Lecture de l’offre",
+      "edits": "Modifications : {count}",
+      "open": "Ouvrir",
+      "openFor": "Ouvrir les modifications : {name}"
     }
   },
   "print": {

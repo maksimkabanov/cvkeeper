@@ -1166,6 +1166,18 @@
       "madeTitle": "Salvos",
       "report": "O que foi alterado nele",
       "dismiss": "Remover “{file}” da lista"
+    },
+    "tailoring": {
+      "title": "Adaptar vários currículos a uma vaga",
+      "description": "A IA compara cada perfil com a vaga e sugere alterações. Nada muda até você aceitá-las e salvá-las.",
+      "profiles": "Quais currículos",
+      "profilesHint": "Até {max} de uma vez. Cada um gasta um uso do limite.",
+      "tooMany": "Você escolheu {count}, mas os usos restantes são {remaining}. Escolha menos.",
+      "replaces": "As novas alterações vão substituir as que você já tem para: {names}.",
+      "reading": "Lendo a vaga",
+      "edits": "Alterações: {count}",
+      "open": "Abrir",
+      "openFor": "Abrir as alterações: {name}"
     }
   },
   "print": {
