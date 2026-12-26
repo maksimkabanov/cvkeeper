@@ -591,6 +591,115 @@
         ]
       }
     },
+    "/api/company/look": {
+      "get": {
+        "description": "For its managers.",
+        "operationId": "CompanyLookController_find",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompanyLookDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The user may not do this"
+          },
+          "404": {
+            "description": "Companies are off"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The look new profiles of the company start with",
+        "tags": [
+          "company-look"
+        ]
+      },
+      "put": {
+        "description": "For its owner. Profiles there are stay as they are.",
+        "operationId": "CompanyLookController_set",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompanyLookDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Stored"
+          },
+          "400": {
+            "description": "Invalid look, or there is no such template"
+          },
+          "403": {
+            "description": "The user may not do this"
+          },
+          "404": {
+            "description": "Companies are off"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Choose the look of the company, or none",
+        "tags": [
+          "company-look"
+        ]
+      }
+    },
+    "/api/company/look/apply": {
+      "post": {
+        "description": "For its owner. Each keeps its language. Readers of links that follow the profiles see it at once.",
+        "operationId": "CompanyLookController_apply",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChangedProfilesDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The company has no look"
+          },
+          "403": {
+            "description": "The user may not do this"
+          },
+          "404": {
+            "description": "Companies are off"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Give the look to all profiles of the company",
+        "tags": [
+          "company-look"
+        ]
+      }
+    },
     "/api/plan": {
       "get": {
         "operationId": "PlanController_plan",
@@ -5868,6 +5977,24 @@
             "maxLength": 200
           }
         }
+      },
+      "CompanyLookDto": {
+        "type": "object",
+        "properties": {
+          "look": {
+            "nullable": true,
+            "description": "What a new profile of the company starts with; null while nothing is chosen",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ResumeLookDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "look"
+        ]
       },
       "HeldPlanCode": {
         "type": "string",

@@ -6,6 +6,7 @@ import { statusOf } from "../profile-data/api";
 import { useProfileT } from "../profile-data/i18n";
 import { Modal } from "../windows/windows";
 import { BrandForm } from "./brand-form";
+import { CompanyLook } from "./company-look";
 import type { Company, CompanyStatus } from "./use-company";
 
 type Props = {
@@ -45,6 +46,7 @@ export function CompanySection({ status, onChanged, onOutdated, startsCreating =
           </>
         )}
         {company?.role && <BrandForm companyName={company.name} />}
+        {company?.role === "OWNER" && <CompanyLook />}
       </Stack>
       <Modal
         opened={creating && !company}

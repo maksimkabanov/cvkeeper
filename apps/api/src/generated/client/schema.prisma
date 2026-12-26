@@ -58,6 +58,9 @@ model Organization {
   /// How many resumes each employee may tailor in EMPLOYEE_TAILORING_DAYS, paid
   /// by the company; 0 while its owner has not offered it.
   employeeTailorings Int      @default(0)
+  /// The template and its settings a new profile starts with, see ResumeLookDto;
+  /// empty while its owner has chosen none.
+  look               Json?    @db.JsonB
 
   users       User[]
   managers    OrganizationManager[]

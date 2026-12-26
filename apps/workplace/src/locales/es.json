@@ -879,6 +879,17 @@
       "saveFailed": "No se pudo guardar. Revisa el sitio web y el correo e inténtalo de nuevo.",
       "loadFailed": "No se pudieron cargar el logotipo y los contactos"
     },
+    "look": {
+      "title": "Aspecto de la empresa",
+      "text": "Los perfiles nuevos y subidos empiezan con esta plantilla y sus ajustes, y también las ofertas nuevas. Un gestor puede cambiar después el aspecto de un perfil concreto.",
+      "choose": "Elegir el aspecto",
+      "change": "Cambiar",
+      "apply": "Aplicar a todos los perfiles",
+      "applyText": "Todos los perfiles de la empresa tendrán este aspecto, cada uno en su idioma; los que aún no tienen idioma toman el de este aspecto. Quienes abran sus enlaces lo verán al instante. Los enlaces y las ofertas con un aspecto propio no cambian.",
+      "remove": "Dejar de usarlo",
+      "failed": "No se pudo guardar. Inténtalo de nuevo.",
+      "loadFailed": "No se pudo cargar el aspecto de la empresa"
+    },
     "anonymous": {
       "open": "Ocultar los nombres",
       "switch": "No nombrar a la persona",

@@ -879,6 +879,17 @@
       "saveFailed": "Could not save. Check the website and the email and try again.",
       "loadFailed": "Could not load the logo and contacts"
     },
+    "look": {
+      "title": "Look of the company",
+      "text": "New and uploaded profiles start with this template and its settings, and so do new offers. A manager can still change the look of a single profile.",
+      "choose": "Choose the look",
+      "change": "Change",
+      "apply": "Give it to all profiles",
+      "applyText": "All profiles of the company get this look, each in its own language; those that have none yet get the language of this look. Everyone who opens links to them will see it at once. Links and offers with a look of their own stay as they are.",
+      "remove": "Stop using it",
+      "failed": "Could not save. Please try again.",
+      "loadFailed": "Could not load the look of the company"
+    },
     "anonymous": {
       "open": "Hide the names",
       "switch": "Do not name the person",

@@ -134,7 +134,8 @@ exports.Prisma.OrganizationScalarFieldEnum = {
   name: 'name',
   limitsId: 'limitsId',
   createdAt: 'createdAt',
-  employeeTailorings: 'employeeTailorings'
+  employeeTailorings: 'employeeTailorings',
+  look: 'look'
 };
 
 exports.Prisma.OrganizationBrandScalarFieldEnum = {

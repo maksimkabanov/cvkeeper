@@ -2,7 +2,7 @@ import { useCallback, useState, type FormEvent } from "react";
 import { Alert, Badge, Button, Card, Center, Group, Loader, Stack, Text, TextInput, Title } from "@mantine/core";
 import { Plus } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
-import { OffersService } from "@repo/api-client";
+import { CompanyLookService, OffersService } from "@repo/api-client";
 import { useInfiniteList } from "../../lists/infinite-list";
 import { LoadMore } from "../../lists/load-more";
 import { usePageTitle } from "../../page-title/use-page-title";
@@ -132,8 +132,9 @@ export function NewOffer({ onCancel, onCreated }: { onCancel: () => void; onCrea
     setBusy(true);
     setProblem(undefined);
     try {
+      const { look } = await CompanyLookService.companyLookControllerFind();
       const { id } = await OffersService.offersControllerCreate({
-        ...chosen.request,
+        ...(look ?? chosen.request),
         title: title.trim(),
         clientName: clientName.trim(),
       });

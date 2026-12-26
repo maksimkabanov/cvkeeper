@@ -160,6 +160,11 @@ of emoji. A text that comes another way (a model, the name of a file) goes throu
 - With `onNamedResumes` the brand stands above the resumes that name the person too (`brandOfNamed`). The workplace adds it to
   previews and prints by itself (`namedBrand` of `useCompany`), as these take the whole request from it.
 
+## Look of a company
+
+- `Organization.look` (`company-look.service.ts`) is copied into a new profile that comes without a look (`insert`), however it is
+  made. Profiles there are change only when the owner applies it; a change of it alone reaches nobody.
+
 ## Offers to clients
 
 - `src/offers`: a company offers people for a project on one page. An offer belongs to the company and stays when its maker leaves.
