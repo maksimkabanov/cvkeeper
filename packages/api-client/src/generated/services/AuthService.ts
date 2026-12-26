@@ -665,7 +665,7 @@ export class AuthService {
     }
     /**
      * Accept an invitation to a plan
-     * Once per person. Its time is added to what the account has: no plan gets shorter or lower. A plan of a company is accepted by its owner.
+     * Once per person. Its time is added to what the account has: no plan gets shorter or lower. A plan of a company is accepted by its owner, or by a person without a company, who may make one then.
      * @param code
      * @returns any The plans the account has now
      * @throws ApiError

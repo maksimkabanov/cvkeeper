@@ -1,7 +1,7 @@
 import { ForbiddenException, Injectable } from '@nestjs/common';
 import type { Account, AccountPlansOrder } from '@repo/common-auth';
 import { lockCompany, membershipOf } from '../access/membership';
-import { companiesEnabled } from '../companies/companies-enabled';
+import { companiesOpenTo } from '../companies/companies-enabled';
 import type { Prisma } from '../generated/client';
 import { PrismaService } from '../prisma.service';
 import { heldPlans, HeldPlans } from './held-plans';
@@ -108,6 +108,13 @@ export class Entitlements {
     return heldPlans(row?.plans, INDIVIDUAL_PLANS);
   }
 
+  /** Whether the account has a plan of a company now, with a company or not. */
+  async holdsCompanyPlan({
+    limitsId,
+  }: Pick<Account, 'limitsId'>): Promise<boolean> {
+    return (await this.companyPlans(limitsId)).plan !== 'FREE';
+  }
+
   /** By `Organization.limitsId`. */
   private async companyPlans(
     limitsId: string,
@@ -202,13 +209,15 @@ export class Entitlements {
 
   /**
    * Whether the account may keep only so many different names: an individual,
-   * once there are company accounts to move to.
+   * once everybody may make a company to move to.
    */
   async limitsNames(
     { userId }: Pick<Account, 'userId'>,
     db: Pick<Prisma.TransactionClient, 'user'> = this.prisma,
   ): Promise<boolean> {
-    return companiesEnabled() && !(await membershipOf(db, userId));
+    return (
+      companiesOpenTo() === 'everybody' && !(await membershipOf(db, userId))
+    );
   }
 
   /**

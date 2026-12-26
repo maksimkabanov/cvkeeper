@@ -92,17 +92,26 @@ export class PlanInvitationsService {
   }
 
   /**
-   * Gives the user, or the company they own, the plan. Answers with the plans of
+   * Gives the user, or the company they own or will make, the plan. Answers with the plans of
    * this kind they have now.
    */
   async accept(userId: string, code: string): Promise<AccountPlanDto[]> {
     const person = await findActiveUser(this.prisma, userId);
     if (!person) throw new UnauthorizedException('User not found');
     // Also before asking the api, so that its silence hides no better reason
-    await this.acceptable(this.prisma, code, limitsIdOf(person));
+    const offered = await this.acceptable(
+      this.prisma,
+      code,
+      limitsIdOf(person),
+    );
     // Before the transaction, as it asks another service. Who makes a company
     // meanwhile gets a plan of a person, which does it no harm
     const membership = await this.memberships.of(userId);
+    // An individual may make the company afterwards: the plan waits for it
+    const beforeCompany =
+      !membership &&
+      isCompanyPlan(offered.plan) &&
+      (await this.memberships.areOpen());
     const { limitsId, ofCompany } = await this.prisma.$transaction(
       async (tx) => {
         // The access token may outlive an account deleted on another device
@@ -113,7 +122,7 @@ export class PlanInvitationsService {
         const invitation = await this.acceptable(tx, code, limitsId);
         const { id, plan, maxUses } = invitation;
         const use = { invitationId: id, limitsId };
-        assertPlanFits(plan, membership);
+        if (!beforeCompany) assertPlanFits(plan, membership);
         // Whatever is thrown from here on takes the plan back
         if (
           !(await this.plans.extend(tx, limitsId, plan, durationOf(invitation)))

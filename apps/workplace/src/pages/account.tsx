@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
+import { useLocation } from "react-router-dom";
 import {
   Button,
   Group,
@@ -21,8 +22,10 @@ import { ChangeEmailForm } from "../features/account/change-email-form";
 import { DeleteAccountForm } from "../features/account/delete-account-form";
 import { passwordProblemOf } from "../features/account/password-problem";
 import { CompanySection } from "../features/company/company-section";
+import { asksForCompany } from "../features/company/create-company";
 import { useCompany } from "../features/company/use-company";
 import { AccountPlan } from "../features/plans/components/account-plan";
+import { useNewPlan } from "../features/plans/new-plan-context";
 import { usePageTitle } from "../features/page-title/use-page-title";
 import { preferenceOf, setPreference } from "../features/preferences/preferences";
 import { useProfileT } from "../features/profile-data/i18n";
@@ -43,6 +46,8 @@ export function AccountPage() {
   const { status, checking, setCompany, reload, onlyReads } = useCompany();
   // Another tab may have made a company since the app opened
   useEffect(reload, [reload]);
+  const { showNewPlan } = useNewPlan();
+  const { state } = useLocation();
   const ownsCompany = status?.company?.role === "OWNER";
   const [warns, setWarns] = useState(() => preferenceOf("warnAboutReaders"));
 
@@ -103,7 +108,16 @@ export function AccountPage() {
         <AccountPlan key={status?.company?.id} onlyReads={onlyReads} />
       </Paper>
 
-      <CompanySection status={status} onChanged={setCompany} onOutdated={reload} />
+      <CompanySection
+        status={status}
+        onChanged={(company) => {
+          setCompany(company);
+          // Its plan may have waited for the company
+          if (!status?.company) void showNewPlan();
+        }}
+        onOutdated={reload}
+        startsCreating={asksForCompany(state)}
+      />
 
       {ofCompany ? (
         <Paper withBorder radius="lg" p="md">

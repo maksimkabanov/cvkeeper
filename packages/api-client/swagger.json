@@ -2786,7 +2786,7 @@
                   "properties": {
                     "enabled": {
                       "type": "boolean",
-                      "description": "Whether companies are offered at all"
+                      "description": "Whether the account has a company or may make one"
                     },
                     "company": {
                       "description": "The company of the user; absent for an individual",
@@ -2909,7 +2909,7 @@
             }
           },
           "404": {
-            "description": "Companies are off"
+            "description": "Companies are off, or not open to this account"
           },
           "409": {
             "description": "The account has a company"
@@ -19337,7 +19337,7 @@
     },
     "/api/auth/plan-invitations/{code}/accept": {
       "post": {
-        "description": "Once per person. Its time is added to what the account has: no plan gets shorter or lower. A plan of a company is accepted by its owner.",
+        "description": "Once per person. Its time is added to what the account has: no plan gets shorter or lower. A plan of a company is accepted by its owner, or by a person without a company, who may make one then.",
         "operationId": "PlanInvitationsController_acceptPlanInvitation",
         "parameters": [
           {

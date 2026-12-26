@@ -42,7 +42,7 @@ export class PlanInvitationsController {
   @ApiOperation({
     summary: 'Accept an invitation to a plan',
     description:
-      'Once per person. Its time is added to what the account has: no plan gets shorter or lower. A plan of a company is accepted by its owner.',
+      'Once per person. Its time is added to what the account has: no plan gets shorter or lower. A plan of a company is accepted by its owner, or by a person without a company, who may make one then.',
   })
   @ApiResponse({
     status: 200,

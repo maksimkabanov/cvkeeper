@@ -19,6 +19,9 @@ export type CompanyMembership = {
   owner: boolean;
 };
 
+/** Whether an account without a company may make one once it has a plan for it. */
+export type CompaniesOpen = { open: boolean };
+
 @Injectable()
 export class CompanyMembershipsStrategy extends PassportStrategy(
   Strategy,

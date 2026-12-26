@@ -13,12 +13,14 @@ type Props = {
   onChanged: (company: Company) => void;
   /** The account turned out to have a company already, made in another tab. */
   onOutdated: () => void;
+  /** Opens the form for a new company at once, for who has just got a plan for it. */
+  startsCreating?: boolean;
 };
 
 /** The company of the user on the account page, or the way to make one; nothing while companies are off. */
-export function CompanySection({ status, onChanged, onOutdated }: Props) {
+export function CompanySection({ status, onChanged, onOutdated, startsCreating = false }: Props) {
   const { tr } = useProfileT();
-  const [creating, setCreating] = useState(false);
+  const [creating, setCreating] = useState(startsCreating);
   const [busy, setBusy] = useState(false);
   if (!status?.enabled) return null;
   const { company } = status;
@@ -45,7 +47,7 @@ export function CompanySection({ status, onChanged, onOutdated }: Props) {
         {company?.role && <BrandForm companyName={company.name} />}
       </Stack>
       <Modal
-        opened={creating}
+        opened={creating && !company}
         // It cannot be undone, so nobody leaves without learning how it ended
         onClose={() => !busy && setCreating(false)}
         withCloseButton={!busy}

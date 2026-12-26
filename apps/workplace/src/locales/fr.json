@@ -773,7 +773,7 @@
       "title": "Cette action est irréversible",
       "profiles": "Tous les profils de ce compte appartiendront à l’entreprise. Les liens vers les CV continueront de fonctionner.",
       "account": "Le compte restera définitivement à l’entreprise. Pour vos propres CV, inscrivez-vous avec une autre adresse e-mail.",
-      "plan": "L’entreprise commence avec les limites gratuites. La formule que vous avez vous-même ne s’y applique pas.",
+      "plan": "Une formule personnelle ne s’applique pas à l’entreprise.",
       "delete": "Si vous supprimez ce compte plus tard, l’entreprise sera supprimée avec tous ses profils."
     },
     "accept": "Je comprends que ce compte et ses profils appartiendront à l’entreprise",
@@ -1305,9 +1305,9 @@
       "nothingText": "Elle n’a pas de fin, il n’y a donc rien à ajouter. L’invitation reste inutilisée.",
       "loadFailed": "Impossible de charger l’invitation",
       "acceptFailed": "Impossible d’accepter l’invitation. Veuillez réessayer.",
-      "forCompany": "Cette formule est destinée à une entreprise, et c’est son propriétaire qui l’accepte.",
+      "forCompany": "Cette formule est destinée à une entreprise. Si vous n’en avez pas encore, vous la créerez juste après avoir accepté.",
       "companiesOnly": "Cette formule est destinée à une entreprise",
-      "companiesOnlyText": "Votre compte n’a pas d’entreprise. Créez-en une sur la page Compte, puis rouvrez ce lien. L’invitation reste inutilisée.",
+      "companiesOnlyText": "Les entreprises ne sont pas encore disponibles : cette formule ne vous servirait à rien. L’invitation reste inutilisée.",
       "ownerOnly": "Seul le propriétaire peut accepter cette invitation",
       "ownerOnlyText": "La formule vaut pour toute l’entreprise. Envoyez ce lien à son propriétaire."
     },

@@ -35,9 +35,10 @@ of emoji. A text that comes another way (a model, the name of a file) goes throu
   (`AccountPlans`, kept by `limitsId`); no job ends a plan, `heldPlans` looks at the clock. At the end nothing is deleted.
 - `COMPANY_PLANS` are the same for companies, all whose people have the plan of the company. Its owner has the same `limitsId`, so a
   row of `AccountPlans` may hold plans of both kinds: `heldPlans` reads one kind and leaves the other out.
-- `COMPANY_PLANS.FREE` is what a company has without a plan or after its end. Its paid calls stay those of a person on Free, or
-  anyone could make a company to get more.
-- The names of people in the profiles of an individual have a limit too (`names`), while `COMPANIES_ENABLED` is on: resumes of
+- `COMPANY_PLANS.FREE` is what a company has without a plan or after its end. Its paid calls are one for each of its 5 employees,
+  little more than a person has on Free: with more, anyone could make a company to get them.
+- The names of people in the profiles of an individual have a limit too (`names`), once everybody may make a company
+  (`COMPANIES_ENABLED=true`): resumes of
   many people belong to a company. It counts the different `basics.name` after a change (`withinNames`) and refuses only a new one,
   so an account above the limit goes on with its names. `assertMayPrintName` keeps prints of unsaved resumes to it.
 - Check a limit in the transaction that uses it, after `UsersService.lockActive`.
@@ -68,9 +69,11 @@ of emoji. A text that comes another way (a model, the name of a file) goes throu
 
 ## Companies
 
-- `src/companies`, off unless `COMPANIES_ENABLED=true`: on in staging, off in production. While it is off, `CompaniesGuard` answers
-  404: put it on every route for companies but `GET /api/company`, which tells the workplace whether they are on. The flag
-  guards only the routes and the limit of names: who sees a profile depends on the rows (`membershipOf`).
+- `src/companies`, off unless `COMPANIES_ENABLED` is `true` or `invited`: on in staging, off in production. `invited` lets only
+  an account with a plan of a company make one (`CompaniesService.mayCreate`); companies that exist work as ever. While it is
+  off, `CompaniesGuard` answers 404: put it on every route for companies but `GET /api/company`, which tells the workplace
+  whether the account has or may make one. The flag guards only the routes and the limit of names: who sees a profile depends on
+  the rows (`membershipOf`).
 - An account belongs to one company for good (`User.organizationId`), an individual to none. Only an account with a row in
   `OrganizationManager` works on the profiles of the company, and only the owner
   gives it (`EmployeesService.setManager`). The others read what is shared with them: profiles of their own `Employee` with

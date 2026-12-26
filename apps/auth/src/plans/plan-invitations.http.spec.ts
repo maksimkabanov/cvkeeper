@@ -27,6 +27,7 @@ describe('/api/auth/plan-invitations', () => {
   let away: boolean;
   /** What the api says of whoever is asked about. */
   let company: Omit<CompanyMembership, 'userId'> | undefined;
+  let companiesOpen: boolean;
 
   beforeAll(async () => {
     const { id } = await auth.addUser('boss@example.com');
@@ -37,9 +38,13 @@ describe('/api/auth/plan-invitations', () => {
   beforeEach(() => {
     jest.useFakeTimers({ doNotFake: ['nextTick', 'setImmediate'], now: NOW });
     company = undefined;
+    companiesOpen = false;
     away = false;
     // The api, which knows the companies and is told the plans
     jest.spyOn(globalThis, 'fetch').mockImplementation((url, init) => {
+      if ((url as string).endsWith('/internal/company-memberships/open')) {
+        return Promise.resolve(Response.json({ open: companiesOpen }));
+      }
       if (!(url as string).endsWith('/internal/company-memberships')) {
         return Promise.resolve(new Response(null, { status: 204 }));
       }
@@ -208,6 +213,18 @@ describe('/api/auth/plan-invitations', () => {
     expect(
       fake.accountPlan.rows.filter(({ limitsId }) => limitsId === id),
     ).toContainEqual(expect.objectContaining({ plan: 'AI', endsAt: null }));
+  });
+
+  it('gives the plan of a company to a person who may make one', async () => {
+    companiesOpen = true;
+    const { code } = await invite({ plan: 'COMPANY_25' });
+    const { id, accept } = await person();
+    expect((await accept(code).expect(200)).body).toEqual([
+      { plan: 'COMPANY_25', endsAt: '2027-01-24T12:00:00.000Z' },
+    ]);
+    expect(
+      fake.accountPlan.rows.filter(({ limitsId }) => limitsId === id),
+    ).toHaveLength(1);
   });
 
   it.each([

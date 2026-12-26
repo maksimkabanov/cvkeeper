@@ -773,7 +773,7 @@
       "title": "Isso não pode ser desfeito",
       "profiles": "Todos os perfis desta conta passarão a ser da empresa. Os links para currículos continuarão funcionando.",
       "account": "A conta será da empresa para sempre. Para seus próprios currículos, cadastre-se com outro e-mail.",
-      "plan": "A empresa começa com os limites gratuitos. O plano que você tem não vale para ela.",
+      "plan": "Um plano pessoal não vale para a empresa.",
       "delete": "Se você excluir esta conta depois, a empresa será excluída com todos os perfis."
     },
     "accept": "Entendo que esta conta e seus perfis serão da empresa",
@@ -1305,9 +1305,9 @@
       "nothingText": "Ele não tem data de término, então não há o que acrescentar. O convite continua sem uso.",
       "loadFailed": "Não foi possível carregar o convite",
       "acceptFailed": "Não foi possível aceitar o convite. Tente novamente.",
-      "forCompany": "Este plano é para uma empresa, e quem o aceita é o proprietário.",
+      "forCompany": "Este plano é para uma empresa. Se você ainda não tem uma, vai criá-la logo depois de aceitar.",
       "companiesOnly": "Este plano é para uma empresa",
-      "companiesOnlyText": "Sua conta não tem uma empresa. Crie uma na página Conta e abra este link de novo. O convite continua sem uso.",
+      "companiesOnlyText": "As empresas ainda não estão disponíveis, então este plano não teria uso. O convite continua sem uso.",
       "ownerOnly": "Só o proprietário pode aceitar este convite",
       "ownerOnlyText": "O plano é para toda a empresa. Envie este link ao proprietário."
     },

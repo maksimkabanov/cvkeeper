@@ -583,7 +583,7 @@
             }
           },
           "404": {
-            "description": "Companies are off"
+            "description": "Companies are off, or not open to this account"
           },
           "409": {
             "description": "The account has a company"
@@ -4858,7 +4858,7 @@
         "properties": {
           "enabled": {
             "type": "boolean",
-            "description": "Whether companies are offered at all"
+            "description": "Whether the account has a company or may make one"
           },
           "company": {
             "description": "The company of the user; absent for an individual",

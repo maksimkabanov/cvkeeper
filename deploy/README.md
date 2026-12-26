@@ -328,7 +328,8 @@ and shares nothing with production: its own checkout, database, keys and tunnel.
 - Every service has limits of CPU and memory, so staging cannot take the server from production.
 - Tailoring to a vacancy is on (`TAILORING_ENABLED`), but works only once `ANTHROPIC_API_KEY` is in `.env`: a key of
   a workspace of its own with a small spend limit, never the key of production, whose limit staging would use up.
-- Companies are on (`COMPANIES_ENABLED`). Leave it unset in production until they are ready (item 6 of `docs/roadmap.md`).
+- Companies are on (`COMPANIES_ENABLED`). Production leaves it unset, or sets `invited` to open them only to
+  those who accept an invitation to a plan of a company (item 6 of `docs/roadmap.md`).
 - Links in emails and the addresses the site gives to search engines name production: they are written in the code.
 
 Setup, once:

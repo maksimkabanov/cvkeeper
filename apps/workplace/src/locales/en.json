@@ -773,7 +773,7 @@
       "title": "This cannot be undone",
       "profiles": "All profiles of this account will belong to the company. Links to resumes keep working.",
       "account": "The account stays with the company for good. For resumes of your own, sign up with another email.",
-      "plan": "The company starts with the free limits. A plan you have yourself does not apply to it.",
+      "plan": "A personal plan does not apply to the company.",
       "delete": "Deleting this account later deletes the company with all its profiles."
     },
     "accept": "I understand that this account and its profiles will belong to the company",
@@ -1305,9 +1305,9 @@
       "nothingText": "It has no end, so there is nothing to add. The invitation stays unused.",
       "loadFailed": "Could not load the invitation",
       "acceptFailed": "Could not accept the invitation. Please try again.",
-      "forCompany": "This plan is for a company, and its owner accepts it.",
+      "forCompany": "This plan is for a company. If you have none yet, you create it right after you accept.",
       "companiesOnly": "This plan is for a company",
-      "companiesOnlyText": "Your account has no company. Create one on the Account page and open this link again. The invitation stays unused.",
+      "companiesOnlyText": "Companies are not open yet, so there is nothing to use this plan for. The invitation stays unused.",
       "ownerOnly": "Only the owner can accept this invitation",
       "ownerOnlyText": "The plan is for the whole company. Send this link to its owner."
     },

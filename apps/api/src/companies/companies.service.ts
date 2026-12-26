@@ -2,14 +2,16 @@ import {
   ConflictException,
   ForbiddenException,
   Injectable,
+  NotFoundException,
 } from '@nestjs/common';
 import type { Account } from '@repo/common-auth';
 import { lockCompany, membershipOf } from '../access/membership';
 import { renewAnonymousResumes } from '../anonymous-resumes/company-resumes';
+import { Entitlements } from '../entitlements/entitlements.service';
 import { ManagerRole } from '../generated/client';
 import { PrismaService } from '../prisma.service';
 import { UsersService } from '../users/users.service';
-import { companiesEnabled } from './companies-enabled';
+import { companiesEnabled, companiesOpenTo } from './companies-enabled';
 import { CompanyDto, CompanyStatusDto } from './companies.dto';
 
 @Injectable()
@@ -17,23 +19,32 @@ export class CompaniesService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly users: UsersService,
+    private readonly entitlements: Entitlements,
   ) {}
 
-  async status(userId: string): Promise<CompanyStatusDto> {
+  async status(account: Account): Promise<CompanyStatusDto> {
     if (!companiesEnabled()) return { enabled: false };
-    const membership = await membershipOf(this.prisma, userId);
-    if (!membership) return { enabled: true };
+    const membership = await membershipOf(this.prisma, account.userId);
+    if (!membership) return { enabled: await this.mayCreate(account) };
     const { id, name } = await this.prisma.organization.findUniqueOrThrow({
       where: { id: membership.organizationId },
     });
     return { enabled: true, company: { id, name, role: membership.role } };
   }
 
+  private async mayCreate(account: Account): Promise<boolean> {
+    const openTo = companiesOpenTo();
+    if (openTo !== 'invited') return openTo === 'everybody';
+    return this.entitlements.holdsCompanyPlan(account);
+  }
+
   /**
    * Makes a company the user owns. The account and its profiles belong to it
    * from then on; links to them stay open.
    */
-  create({ userId, limitsId }: Account, name: string): Promise<CompanyDto> {
+  async create(account: Account, name: string): Promise<CompanyDto> {
+    const { userId, limitsId } = account;
+    if (!(await this.mayCreate(account))) throw new NotFoundException();
     return this.prisma.$transaction(async (tx) => {
       // Also keeps a profile added at this moment from being left behind
       await this.users.lockActive(tx, userId);
