@@ -11,6 +11,7 @@ import { VacancyForm, type Asked } from "../../tailoring/components/vacancy-form
 import { limitProblemOf, tailoringProblemOf } from "../../tailoring/model/tailoring-problem";
 import { useProblemText } from "../../tailoring/use-problem-text";
 import { useUnsavedChanges } from "../../unsaved/use-unsaved-changes";
+import { useAsking } from "../../waiting/use-asking";
 import { isActive, useWaitNotice } from "../../waiting/use-wait-notice";
 import { ProfileChooser } from "../profile-chooser";
 import { TAILOR_MANY_ROUTE } from "./route";
@@ -60,11 +61,7 @@ export function TailorMany() {
 
   const items = list?.items ?? [];
   const waiting = items.some(isActive);
-  useEffect(() => {
-    if (!waiting) return;
-    const timer = setInterval(() => void load(), POLL_MS);
-    return () => clearInterval(timer);
-  }, [waiting, load]);
+  useAsking(waiting, load, POLL_MS);
   // The newest is served last
   const notice = useWaitNotice(useMemo(() => list?.items.find(isActive), [list]));
 

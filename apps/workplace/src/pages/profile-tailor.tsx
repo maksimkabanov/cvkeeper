@@ -44,6 +44,7 @@ import {
 import { answersToWord, wordedAnswers } from "../features/tailoring/model/wording";
 import { useProblemText } from "../features/tailoring/use-problem-text";
 import { useUnsavedChanges } from "../features/unsaved/use-unsaved-changes";
+import { useAsking } from "../features/waiting/use-asking";
 import { isActive, useWaitNotice } from "../features/waiting/use-wait-notice";
 
 const POLL_MS = 2_000;
@@ -107,12 +108,7 @@ function ProfileTailor({ id }: { id: string }) {
 
   useEffect(() => void load(), [load]);
 
-  useEffect(() => {
-    if (!active) return;
-    // Without an answer the next one tells
-    const timer = setInterval(() => void loadStatus().catch(() => {}), POLL_MS);
-    return () => clearInterval(timer);
-  }, [active, loadStatus]);
+  useAsking(active, loadStatus, POLL_MS);
 
   useEffect(() => {
     if (!doneId) return;
@@ -148,11 +144,7 @@ function ProfileTailor({ id }: { id: string }) {
     setReady((current) => (current?.jobId === jobId ? { jobId, tailoring: loaded } : current));
   }, []);
 
-  useEffect(() => {
-    if (!doneId || !wordingActive) return;
-    const timer = setInterval(() => void loadTailoring(doneId).catch(() => {}), POLL_MS);
-    return () => clearInterval(timer);
-  }, [doneId, wordingActive, loadTailoring]);
+  useAsking(wordingActive, async () => doneId && loadTailoring(doneId), POLL_MS);
 
   const changed = profile !== undefined && tailoring !== undefined && profile.updatedAt !== tailoring.profileUpdatedAt;
   const edited =

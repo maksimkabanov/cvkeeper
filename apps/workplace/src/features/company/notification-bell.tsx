@@ -7,6 +7,7 @@ import { cn } from "@repo/ui/lib/utils";
 import { useProfileT } from "../profile-data/i18n";
 import { offeredPath, offeredReviewPath } from "./offered-profiles";
 import { reviewPath } from "./revision-notice";
+import { useAsking } from "../waiting/use-asking";
 import { useCompany } from "./use-company";
 
 export type Told = Awaited<ReturnType<typeof NotificationsService.notificationsControllerList>>["items"][number];
@@ -27,27 +28,15 @@ function useNotifications() {
   /** An answer from before a change made here is out of date. */
   const latest = useRef(0);
 
-  const load = useCallback(() => {
+  const load = useCallback(async () => {
     const request = ++latest.current;
     // Without an answer the next one tells
-    NotificationsService.notificationsControllerList().then(
-      (list) => request === latest.current && setItems(list.items),
-      () => {},
-    );
+    const list = await NotificationsService.notificationsControllerList().catch(() => undefined);
+    if (list && request === latest.current) setItems(list.items);
   }, []);
 
-  useEffect(() => {
-    load();
-    const refresh = () => {
-      if (document.visibilityState === "visible") load();
-    };
-    const timer = setInterval(refresh, POLL_MS);
-    document.addEventListener("visibilitychange", refresh);
-    return () => {
-      clearInterval(timer);
-      document.removeEventListener("visibilitychange", refresh);
-    };
-  }, [load]);
+  useEffect(() => void load(), [load]);
+  useAsking(true, load, POLL_MS);
 
   const markRead = () => {
     const ids = items.filter(({ read }) => !read).map(({ id }) => id);

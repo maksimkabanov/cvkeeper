@@ -47,7 +47,7 @@ import { OfferedNotice } from "../features/company/offered-notice";
 import { type OfferedProfile, recordOf, saveOffered } from "../features/company/offered-profiles";
 import { OwnRevisionNotice } from "../features/company/own-revision-notice";
 import { loadWorkingCopy, propose, type OwnRevision } from "../features/company/working-copy";
-import { useWatchedReview } from "../features/company/use-watched-review";
+import { useAsking } from "../features/waiting/use-asking";
 import { useCompany } from "../features/company/use-company";
 import { usePageTitle } from "../features/page-title/use-page-title";
 import {
@@ -105,6 +105,9 @@ import type { PrintChoice } from "../features/resumes/model/print-choice";
 import { lookKey, lookOfProfile, type ProfileLook } from "../features/resumes/model/profile-look";
 import { useTailoringEnabled } from "../features/tailoring/use-tailoring-enabled";
 import { useUnsavedChanges } from "../features/unsaved/use-unsaved-changes";
+
+/** How soon an employee sees a review begin or end. */
+const REVIEW_POLL_MS = 20_000;
 
 /** What would be saved: compared with the last save to tell unsaved changes. */
 const snapshot = (
@@ -459,7 +462,7 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
     if (dirty || saving) return show();
     await reloadCopy();
   };
-  useWatchedReview((offers ? offered : revision)?.status === "PENDING" && !saving, checkReview);
+  useAsking((offers ? offered : revision)?.status === "PENDING" && !saving, checkReview, REVIEW_POLL_MS);
 
   /** Saves the form over `base`, after asking when readers of the profile would see the change. */
   const saveOver = async (base: ProfileData) => {
