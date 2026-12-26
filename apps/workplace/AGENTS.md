@@ -26,6 +26,7 @@ holds only what is easy to break without noticing; how a feature works is in the
   (`useProfileChoice`, `?choose=`), with a box for each profile, each group and all, and then its own page with their ids in
   the state of the address. A new action goes into `CHOICES` with the most it takes; its page opened without ids leads back to the choice.
 - A plain list section of the profile editor is an entry of `LIST_SECTIONS` (`sections/definitions.ts`), not a new file.
+  Their order there is the way through the editor: what every resume needs comes first. The page orders them by its template.
 - The menu of sections (`section-nav.tsx`) lists the sections the resume has, then those to add. Blank entries do not make
   a section (`hasSection`). It has the same rows on phones, in a panel from the bottom, with "+" always in sight there.
 - What a page asks the api for again and again goes through `useAsking` (`features/waiting`), which rests while the tab is

@@ -467,6 +467,7 @@
         "description": "Who you are and how to reach you.",
         "location": "Location",
         "profiles": "Online profiles",
+        "address": "Postal address",
         "addProfile": "Add profile",
         "labels": {
           "name": "Full name"

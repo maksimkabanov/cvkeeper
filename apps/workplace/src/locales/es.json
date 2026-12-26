@@ -467,6 +467,7 @@
         "description": "Quién eres y cómo contactarte.",
         "location": "Ubicación",
         "profiles": "Perfiles en línea",
+        "address": "Dirección postal",
         "addProfile": "Añadir perfil",
         "labels": {
           "name": "Nombre completo"
