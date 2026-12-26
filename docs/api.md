@@ -12,7 +12,7 @@ The rules behind [`apps/api`](../apps/api/README.md), one by one.
   instead of being dropped, so nobody loses data without noticing.
 - **Save conflicts.** `PATCH` takes the `updatedAt` the edit started from. The check, the write and the answer are one
   statement, so two saves of the same version cannot both pass; the second gets a 409.
-- **Limits.** One service, `Entitlements`, knows what a user may do, from the plan `auth` told it: 10 profiles on Free, 50
+- **Limits.** One service, `Entitlements`, knows what a user may do, from the plan `auth` told it: 5 profiles on Free, 50
   on Plus. A plan ends by the clock, without a job; what is above the limit then stays, only new things are refused. A check takes an advisory lock per user first, so parallel requests cannot
   pass a limit together. A limit over time counts from the first use, not from the start of a calendar week or month.
   An admin can start the limits over time of one user anew.

@@ -162,6 +162,8 @@ describe('companies (e2e)', () => {
 
     it('holds for profiles added and renamed at the same moment', async () => {
       const person = await newPerson();
+      // Room for all these profiles: the limit of names is the same in every plan
+      await setPlans(person.userId, [{ plan: 'PLUS', endsAt: null }]);
       const ids: string[] = [];
       for (let i = 0; i < 9; i += 1) {
         const { body } = await add(person, ' Ann  Lee').expect(201);

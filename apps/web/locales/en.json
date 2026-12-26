@@ -227,7 +227,7 @@
       "items": [
         {
           "title": "Free, no card needed",
-          "text": "Up to 10 versions, and 20 PDFs in 30 days."
+          "text": "Up to 5 versions, and 20 PDFs in 30 days."
         },
         {
           "title": "Take it or delete it",
@@ -332,7 +332,7 @@
       "text": "Employers, positions, dates and education. Change what you tell and in what order, not what happened. The AI of cvkeeper follows the same rule: it does not touch these fields.",
       "link": "What AI does here, and what it does not"
     },
-    "limit": "Tailoring to 3 vacancies in 30 days is free. By hand, you can make as many versions as fit into 10 profiles."
+    "limit": "Tailoring to 3 vacancies in 30 days is free. By hand, you can make as many versions as fit into 5 profiles."
   },
   "templates": {
     "title": "Five templates, one set of data",
@@ -558,7 +558,7 @@
         },
         {
           "label": "Free limits",
-          "value": "10 profiles, 5 links to resumes; in 30 days 20 PDFs, 3 PDF imports and tailoring to 3 vacancies"
+          "value": "5 profiles, 5 links to resumes; in 30 days 20 PDFs, 3 PDF imports and tailoring to 3 vacancies"
         },
         {
           "label": "AI",
@@ -612,7 +612,7 @@
     "items": [
       {
         "question": "Is it free?",
-        "answer": "Yes. Today every feature is free, and no card is needed. An account can have up to 10 profiles, and in 30 days it can download 20 PDFs and tailor a resume to 3 vacancies. Paid plans are planned but not on sale yet: Plus for €3.99 a month (up to 50 profiles, 30 PDF imports a month and 20 PDFs a day) and Plus with AI for €11.99 (also tailoring to 100 vacancies in 30 days), VAT included. You can ask for one on the Account page; it charges nothing, and we will email you when the plan opens."
+        "answer": "Yes. Today every feature is free, and no card is needed. An account can have up to 5 profiles, and in 30 days it can download 20 PDFs and tailor a resume to 3 vacancies. Paid plans are planned but not on sale yet: Plus for €3.99 a month (up to 50 profiles, 30 PDF imports a month and 20 PDFs a day) and Plus with AI for €11.99 (also tailoring to 100 vacancies in 30 days), VAT included. You can ask for one on the Account page; it charges nothing, and we will email you when the plan opens."
       },
       {
         "question": "What is the difference between a profile and a resume?",

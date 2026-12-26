@@ -227,7 +227,7 @@
       "items": [
         {
           "title": "Gratis y sin tarjeta",
-          "text": "Hasta 10 versiones, y 20 PDF cada 30 días."
+          "text": "Hasta 5 versiones, y 20 PDF cada 30 días."
         },
         {
           "title": "Llévatelo o bórralo",
@@ -332,7 +332,7 @@
       "text": "Empresas, puestos, fechas y estudios. Cambia lo que cuentas y en qué orden, no lo que pasó. La IA de cvkeeper sigue la misma regla: no toca esos campos.",
       "link": "Qué hace aquí la IA y qué no"
     },
-    "limit": "Adaptar el currículum a 3 ofertas cada 30 días es gratis. A mano puedes hacer tantas versiones como quepan en 10 perfiles."
+    "limit": "Adaptar el currículum a 3 ofertas cada 30 días es gratis. A mano puedes hacer tantas versiones como quepan en 5 perfiles."
   },
   "templates": {
     "title": "Cinco plantillas, los mismos datos",
@@ -558,7 +558,7 @@
         },
         {
           "label": "Límites gratuitos",
-          "value": "10 perfiles, 5 enlaces a currículums; cada 30 días, 20 PDF, 3 importaciones de PDF y adaptación a 3 ofertas"
+          "value": "5 perfiles, 5 enlaces a currículums; cada 30 días, 20 PDF, 3 importaciones de PDF y adaptación a 3 ofertas"
         },
         {
           "label": "IA",
@@ -612,7 +612,7 @@
     "items": [
       {
         "question": "¿Es gratis?",
-        "answer": "Sí. Hoy todas las funciones son gratuitas y no hace falta tarjeta. Una cuenta puede tener hasta 10 perfiles y, cada 30 días, descargar 20 PDF y adaptar el currículum a 3 ofertas. Preparamos planes de pago, pero aún no están a la venta: Plus por 3,99 € al mes (hasta 50 perfiles, 30 importaciones de PDF al mes y 20 PDF al día) y Plus con IA por 11,99 € (además, adaptación a 100 ofertas cada 30 días), IVA incluido. Puedes solicitar uno en la página Cuenta: no cobramos nada y te escribiremos cuando esté disponible."
+        "answer": "Sí. Hoy todas las funciones son gratuitas y no hace falta tarjeta. Una cuenta puede tener hasta 5 perfiles y, cada 30 días, descargar 20 PDF y adaptar el currículum a 3 ofertas. Preparamos planes de pago, pero aún no están a la venta: Plus por 3,99 € al mes (hasta 50 perfiles, 30 importaciones de PDF al mes y 20 PDF al día) y Plus con IA por 11,99 € (además, adaptación a 100 ofertas cada 30 días), IVA incluido. Puedes solicitar uno en la página Cuenta: no cobramos nada y te escribiremos cuando esté disponible."
       },
       {
         "question": "¿Qué diferencia hay entre un perfil y un currículum?",

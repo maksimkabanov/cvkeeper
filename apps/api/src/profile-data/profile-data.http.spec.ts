@@ -1137,12 +1137,15 @@ describe('profile-data HTTP API', () => {
       },
     );
 
-    it('above the limit stay in use, but get no new one', async () => {
-      const [id] = seed('A', 'B', 'C', 'D', 'E');
+    // Each of the two ways to add one takes the last room for profiles
+    it.each([
+      ['copied', (id: string) => send('post', `/${id}/duplicate`)],
+      ['used again', () => create('D')],
+    ])('above the limit may be %s, but get no new one', async (_, add) => {
+      const [id] = seed('A', 'B', 'C', 'D');
       await rename(id, 'A', { title: 'Mine' }).expect(200);
       await rename(id, 'B').expect(200);
-      await send('post', `/${id}/duplicate`).expect(201);
-      await create('E').expect(201);
+      await add(id).expect(201);
       await rename(id, 'F').expect(403);
     });
 

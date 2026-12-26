@@ -227,7 +227,7 @@
       "items": [
         {
           "title": "Gratuit, sans carte bancaire",
-          "text": "Jusqu’à 10 versions, et 20 PDF en 30 jours."
+          "text": "Jusqu’à 5 versions, et 20 PDF en 30 jours."
         },
         {
           "title": "Emportez-le ou supprimez-le",
@@ -332,7 +332,7 @@
       "text": "Les employeurs, les postes, les dates et la formation. Changez ce que vous racontez et dans quel ordre, pas ce qui s’est passé. L’IA de cvkeeper suit la même règle : elle ne touche pas à ces champs.",
       "link": "Ce que l’IA fait ici, et ce qu’elle ne fait pas"
     },
-    "limit": "L’adaptation à 3 offres en 30 jours est gratuite. À la main, vous pouvez faire autant de versions que 10 profils en contiennent."
+    "limit": "L’adaptation à 3 offres en 30 jours est gratuite. À la main, vous pouvez faire autant de versions que 5 profils en contiennent."
   },
   "templates": {
     "title": "Cinq modèles, les mêmes données",
@@ -558,7 +558,7 @@
         },
         {
           "label": "Limites gratuites",
-          "value": "10 profils, 5 liens vers des CV ; en 30 jours, 20 PDF, 3 imports de PDF et l’adaptation à 3 offres"
+          "value": "5 profils, 5 liens vers des CV ; en 30 jours, 20 PDF, 3 imports de PDF et l’adaptation à 3 offres"
         },
         {
           "label": "IA",
@@ -612,7 +612,7 @@
     "items": [
       {
         "question": "Est-ce gratuit ?",
-        "answer": "Oui. Aujourd’hui, toutes les fonctions sont gratuites, sans carte bancaire. Un compte peut avoir jusqu’à 10 profils et, en 30 jours, télécharger 20 PDF et adapter un CV à 3 offres. Des formules payantes sont prévues, mais pas encore en vente : Plus à 3,99 € par mois (jusqu’à 50 profils, 30 imports de PDF par mois et 20 PDF par jour) et Plus avec IA à 11,99 € (en plus : l’adaptation à 100 offres en 30 jours), TVA incluse. Vous pouvez en demander une sur la page Compte ; rien n’est débité, et nous vous écrirons à l’ouverture de la formule."
+        "answer": "Oui. Aujourd’hui, toutes les fonctions sont gratuites, sans carte bancaire. Un compte peut avoir jusqu’à 5 profils et, en 30 jours, télécharger 20 PDF et adapter un CV à 3 offres. Des formules payantes sont prévues, mais pas encore en vente : Plus à 3,99 € par mois (jusqu’à 50 profils, 30 imports de PDF par mois et 20 PDF par jour) et Plus avec IA à 11,99 € (en plus : l’adaptation à 100 offres en 30 jours), TVA incluse. Vous pouvez en demander une sur la page Compte ; rien n’est débité, et nous vous écrirons à l’ouverture de la formule."
       },
       {
         "question": "Quelle est la différence entre un profil et un CV ?",
