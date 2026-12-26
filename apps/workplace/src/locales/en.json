@@ -103,8 +103,6 @@
     "rename": "Rename",
     "duplicate": "Duplicate",
     "duplicated": "Created “{title}”",
-    "export": "Export JSON",
-    "import": "Import JSON",
     "delete": "Delete",
     "deleteTitle": "Delete profile?",
     "deleteText": "“{title}” will be deleted for good. Export it first if you may need it.",
@@ -156,10 +154,6 @@
       "blank": {
         "title": "Start from scratch",
         "text": "Step by step: contacts, work, education, skills."
-      },
-      "json": {
-        "title": "From JSON",
-        "text": "Import a JSON Resume file."
       },
       "pdf": {
         "text": "AI fills in the profile from your file, you check it.",
@@ -465,14 +459,8 @@
       "invalidId": "Use only letters, digits, _ and -"
     },
     "import": {
-      "failedTitle": "Cannot import this file",
-      "invalidJson": "The file is not valid JSON.",
-      "notObject": "The file must contain a JSON Resume object.",
       "removedTitle": "Left out: not part of JSON Resume ({count})",
       "removedText": "The editor and the API take only fields of the JSON Resume standard.",
-      "replaceTitle": "Replace the profile content?",
-      "replaceText": "The content of this profile will be replaced with the file. Nothing is saved until you press Save.",
-      "replace": "Replace",
       "reportTitle": "Imported with changes",
       "reportText": "Everything else was imported as it is.",
       "fixedTitle": "Fixed ({count})",
@@ -678,20 +666,6 @@
       "label": "Section",
       "previous": "Previous section",
       "next": "Next: {section}"
-    },
-    "json": {
-      "edit": "Edit as JSON",
-      "label": "JSON editor",
-      "syntax": "Not valid JSON: line {line}, column {column}",
-      "invalid": "Not saved: fix the errors",
-      "more": "And {count} more",
-      "photoHidden": "The uploaded photo is not shown here and stays as it is. Change it in the form.",
-      "loadFailed": "Could not load the JSON editor. Check the connection or reload the page.",
-      "finishFirst": "Save or cancel the JSON changes first",
-      "leaveTitle": "Leave without saving the JSON?",
-      "leaveText": "The changes you made in the JSON editor will be lost.",
-      "leave": "Leave",
-      "stay": "Stay"
     },
     "view": {
       "label": "How to edit",
@@ -1273,7 +1247,6 @@
       "waiting": "Files that wait for you: {count}",
       "choose": "Choose files",
       "dropHint": "Or drop them here: PDF files of about 10 pages at most.",
-      "onlyJson": "Or drop them here. Only JSON Resume files can be read right now.",
       "off": "Files cannot be read right now. Please try again later.",
       "privacy": "The files are sent to Anthropic, whose AI reads them. We delete a PDF once it is read, and keep the result until you decide, for up to 7 days.",
       "wrongType": "Only PDF files can be read. Save the resume as a PDF and try again.",

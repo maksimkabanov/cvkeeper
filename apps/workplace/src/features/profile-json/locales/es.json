@@ -1,0 +1,33 @@
+{
+  "menu": {
+    "start": "Desde JSON",
+    "startText": "Importa un archivo JSON Resume.",
+    "import": "Importar JSON",
+    "export": "Exportar JSON"
+  },
+  "editor": {
+    "edit": "Editar como JSON",
+    "label": "Editor JSON",
+    "syntax": "JSON no válido: línea {line}, columna {column}",
+    "invalid": "No se ha guardado: corrige los errores",
+    "more": "Y {count} más",
+    "photoHidden": "La foto subida no se muestra aquí y se queda como está. Cámbiala en el formulario.",
+    "loadFailed": "No se pudo cargar el editor JSON. Comprueba la conexión o recarga la página.",
+    "finishFirst": "Primero guarda o cancela los cambios del JSON",
+    "leaveTitle": "¿Salir sin guardar el JSON?",
+    "leaveText": "Se perderán los cambios hechos en el editor JSON.",
+    "leave": "Salir",
+    "stay": "Quedarse"
+  },
+  "import": {
+    "failedTitle": "No se puede importar este archivo",
+    "invalidJson": "El archivo no es un JSON válido.",
+    "notObject": "El archivo debe contener un objeto JSON Resume.",
+    "replaceTitle": "¿Reemplazar el contenido del perfil?",
+    "replaceText": "El contenido de este perfil se reemplazará con el archivo. No se guarda nada hasta que pulses Guardar.",
+    "replace": "Reemplazar"
+  },
+  "uploads": {
+    "onlyJson": "O suéltalos aquí. Ahora mismo solo se pueden leer archivos JSON Resume."
+  }
+}
