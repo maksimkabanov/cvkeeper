@@ -2,8 +2,7 @@ import { useCallback, type ReactNode } from "react";
 import { Code, List, ScrollArea, Stack, Text, Title } from "@mantine/core";
 import { modals } from "@mantine/modals";
 import type { Repair } from "../model/repair";
-import { foldPaths, parseResumeFile, type ImportedDocument } from "../model/transfer";
-import type { JsonResume } from "../model/types";
+import { foldPaths, type ImportedDocument } from "../model/transfer";
 import { useProfileT } from "../i18n";
 
 /** Long values are cut in the report, so one cannot fill the dialog. */
@@ -121,30 +120,5 @@ export function useImportReport() {
       });
     },
     [tr, repairText],
-  );
-}
-
-/**
- * Reads a JSON Resume file chosen by the user. A file that is not JSON is
- * refused; otherwise `showReport` shows the report of `useImportReport`.
- * Resolves to `null` when nothing can be imported.
- */
-export function useResumeImport() {
-  const { tr } = useProfileT();
-  const showReport = useImportReport();
-
-  return useCallback(
-    async (file: File): Promise<{ content: JsonResume; showReport: () => void } | null> => {
-      const result = parseResumeFile(await file.text());
-      if (result.status !== "ok") {
-        modals.open({
-          title: tr("profileEditor.import.failedTitle"),
-          children: <Text size="sm">{tr(`profileEditor.import.${result.status}`)}</Text>,
-        });
-        return null;
-      }
-      return { content: result.content, showReport: () => showReport(result) };
-    },
-    [tr, showReport],
   );
 }

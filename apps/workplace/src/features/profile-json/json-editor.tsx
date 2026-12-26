@@ -13,10 +13,11 @@ import {
 import { setDiagnostics, type Diagnostic } from "@codemirror/lint";
 import { EditorState } from "@codemirror/state";
 import { EditorView, keymap, lineNumbers } from "@codemirror/view";
-import { applyPartJson, hidesPhoto, partToJson, type JsonEditResult } from "../model/json-edit";
-import type { Path } from "../model/types";
-import { useProfileT } from "../i18n";
-import { useJsonDraft, useResumeDocument } from "./resume-form";
+import { applyPartJson, hidesPhoto, partToJson, type JsonEditResult } from "./model/json-edit";
+import type { Path } from "../profile-data/model/types";
+import { useProfileT } from "../profile-data/i18n";
+import { useJsonDraft, useResumeDocument } from "../profile-data/components/resume-form";
+import { useJsonTexts } from "./i18n";
 
 const theme = EditorView.theme({
   "&": {
@@ -43,28 +44,29 @@ type Failure = Exclude<JsonEditResult, { status: "ok" }>;
 /**
  * Edits the part of the resume at `path` as JSON, in place of its form.
  * Saving puts it into the document of the form, or shows what is wrong.
- * Loaded on demand (see `useJsonMode`), as it brings CodeMirror along.
+ * Loaded on demand (see `loadJsonEditor`), as it brings CodeMirror along.
  */
 export function JsonEditor({ path, onClose }: { path: Path; onClose: () => void }) {
   const { tr, issueText } = useProfileT();
+  const text = useJsonTexts();
   const { content, update } = useResumeDocument();
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<EditorView>(null);
   const [initial] = useState(() => partToJson(content, path));
-  const [label] = useState(() => tr("profileEditor.json.label"));
+  const [label] = useState(() => text("editor.label"));
   const [dirty, setDirty] = useState(false);
   const [failure, setFailure] = useState<Failure>();
   useJsonDraft(dirty);
 
   const syntaxText = ({ line, column }: { line: number; column: number }) =>
-    tr("profileEditor.json.syntax", { line, column });
+    text("editor.syntax", { line, column });
 
   const save = () => {
     const editor = view.current;
     if (!editor) return;
-    const text = editor.state.doc.toString();
-    if (text === initial) return onClose();
-    const result = applyPartJson(content, path, text);
+    const typed = editor.state.doc.toString();
+    if (typed === initial) return onClose();
+    const result = applyPartJson(content, path, typed);
     if (result.status === "ok") {
       update(() => result.content);
       onClose();
@@ -141,13 +143,13 @@ export function JsonEditor({ path, onClose }: { path: Path; onClose: () => void 
     <Stack gap="sm">
       {hidesPhoto(content, path) && (
         <Text size="xs" c="dimmed">
-          {tr("profileEditor.json.photoHidden")}
+          {text("editor.photoHidden")}
         </Text>
       )}
       {/* 16px below `sm`: iOS zooms the page in on focus of a smaller text */}
       <div ref={host} className="text-base sm:text-[13px]" />
       {failure && (
-        <Alert color="red" role="alert" title={tr("profileEditor.json.invalid")}>
+        <Alert color="red" role="alert" title={text("editor.invalid")}>
           {failure.status === "syntax" ? (
             <Text size="sm">{syntaxText(failure)}</Text>
           ) : (
@@ -166,7 +168,7 @@ export function JsonEditor({ path, onClose }: { path: Path; onClose: () => void 
               </List>
               {failure.problems.length > SHOWN_PROBLEMS && (
                 <Text size="sm" mt={4}>
-                  {tr("profileEditor.json.more", {
+                  {text("editor.more", {
                     count: failure.problems.length - SHOWN_PROBLEMS,
                   })}
                 </Text>

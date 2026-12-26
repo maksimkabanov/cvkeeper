@@ -22,9 +22,7 @@ import { modals } from "@mantine/modals";
 import { notifications } from "@mantine/notifications";
 import {
   Copy,
-  Download,
   Eye,
-  FileJson,
   FileDown,
   FileText,
   MoreHorizontal,
@@ -54,7 +52,7 @@ import { useNameDialog, type ProfileNames } from "../features/profile-data/compo
 import { ProfileHeading } from "../features/profile-data/components/profile-heading";
 import { usePdfImport } from "../features/profile-data/components/pdf-import";
 import { usePlanOffer } from "../features/plans/offer-context";
-import { useResumeImport } from "../features/profile-data/components/resume-import";
+import { useImportReport } from "../features/profile-data/components/resume-import";
 import { LoadMore } from "../features/lists/load-more";
 import { ListMenu } from "../features/profile-data/components/list-menu";
 import { ChoiceWindow } from "../features/profile-data/components/choice-window";
@@ -69,8 +67,8 @@ import { boxOf, choiceOf, hasWholeGroup, type ChoiceAction } from "../features/p
 import { freeTitle, profileHeading } from "../features/profile-data/model/names";
 import { asksForPdfImport, withoutPdfImport } from "../features/profile-data/model/pdf-request";
 import { profileTeaser, summaryOf } from "../features/profile-data/model/summary";
-import { withCompactPhoto } from "../features/profile-data/model/image";
-import { resumeFile, titleForImport } from "../features/profile-data/model/transfer";
+import { titleForImport } from "../features/profile-data/model/transfer";
+import { useJsonTools } from "../features/profile-json/use-json-tools";
 import type { JsonResume, ProfileDataSummary } from "../features/profile-data/model/types";
 import { SharedMark } from "../features/resume-links/components/shared-mark";
 import { useResumeLinks } from "../features/resume-links/links-context";
@@ -95,7 +93,7 @@ function ProfileCard({
   onPrint: () => void;
   /** The PDF at once, for who has the editor to see it first; others look at it in the dialog. */
   pdf?: { onDownload: () => void; loading: boolean; disabled: boolean };
-  /** Only for an admin. */
+  /** As JSON, for who has the tools for it. */
   onExport?: () => void;
   /** For an employee the company lets propose changes. */
   onPropose?: () => void;
@@ -112,6 +110,7 @@ function ProfileCard({
   };
 }) {
   const { tr, locale } = useProfileT();
+  const jsonTools = useJsonTools();
   const teaser = profileTeaser(profile);
   const { results } = useWaitingResults();
   const editsReady = results?.tailorings.some(({ status, profile: { id } }) => status === "DONE" && id === profile.id);
@@ -167,11 +166,7 @@ function ProfileCard({
                 {tr("company.propose.open")}
               </Menu.Item>
             )}
-            {onExport && (
-              <Menu.Item leftSection={<Download size={14} />} onClick={onExport}>
-                {tr("profiles.export")}
-              </Menu.Item>
-            )}
+            {onExport && jsonTools && <jsonTools.ExportItem onClick={onExport} />}
             {edit && (
               <>
                 <Menu.Item leftSection={<Share2 size={14} />} onClick={edit.onShare}>
@@ -285,13 +280,15 @@ function StartOption({
 }
 
 export function ProfilesPage() {
-  const { tr } = useProfileT();
+  const { tr, locale } = useProfileT();
   const { saveFile } = useSaveFile();
-  const { isAdmin, person } = useAuth();
+  const { person } = useAuth();
   usePageTitle(tr("workplace.profiles.title"));
   const navigate = useNavigate();
   const { ask: askNames, dialog: nameDialog } = useNameDialog();
-  const importResume = useResumeImport();
+  const jsonTools = useJsonTools();
+  const jsonText = jsonTools?.jsonTexts(locale);
+  const showReport = useImportReport();
   const { offerPlans } = usePlanOffer();
   const { tellNameLimit } = useNameLimit();
   const { manages, mayEdit, onlyReads, employees } = useCompany();
@@ -459,7 +456,7 @@ export function ProfilesPage() {
   };
 
   const onImport = async (file: File) => {
-    const imported = await importResume(file);
+    const imported = await jsonTools?.readJsonFile(file, locale);
     if (!imported) return;
     const names = await askNames({
       heading: tr("profiles.importTitle"),
@@ -477,7 +474,7 @@ export function ProfilesPage() {
         }
       },
     });
-    if (names) imported.showReport();
+    if (names) showReport(imported);
   };
 
   const onRename = async (profile: ProfileDataSummary) => {
@@ -590,13 +587,10 @@ export function ProfilesPage() {
 
   /** The list has no documents: the whole record is loaded to export it. */
   const onExport = async (profile: ProfileDataSummary) => {
+    if (!jsonTools) return;
     try {
       const record = await ProfileDataService.profileDataControllerFindOne(profile.id);
-      const { fileName, text } = resumeFile(
-        record.title,
-        await withCompactPhoto(record.content as JsonResume),
-      );
-      saveFile({ name: fileName, blob: new Blob([text], { type: "application/json" }) });
+      saveFile(await jsonTools.exportedFile(record.title, record.content as JsonResume));
     } catch {
       fail();
     }
@@ -627,7 +621,7 @@ export function ProfilesPage() {
             }
           : undefined
       }
-      onExport={isAdmin ? () => void onExport(profile) : undefined}
+      onExport={jsonTools ? () => void onExport(profile) : undefined}
       edit={
         mayEdit
           ? {
@@ -717,7 +711,7 @@ export function ProfilesPage() {
               <NewProfileMenu
                 pdf={pdfAction?.pending ? undefined : pdfAction}
                 onBlank={() => void onNew()}
-                onJson={isAdmin ? (file) => void onImport(file) : undefined}
+                onJson={(file) => void onImport(file)}
                 onMany={manages ? () => navigate(UPLOADS_ROUTE) : undefined}
               />
             )}
@@ -769,7 +763,7 @@ export function ProfilesPage() {
                 ? tr("company.employees.noProfiles", { name: filter.employee.fullName })
                 : tr("workplace.profiles.empty")}
             </Text>
-            <SimpleGrid cols={{ base: 1, md: 1 + (isAdmin ? 1 : 0) + (pdfAction ? 1 : 0) }} spacing="md">
+            <SimpleGrid cols={{ base: 1, md: 1 + (jsonTools ? 1 : 0) + (pdfAction ? 1 : 0) }} spacing="md">
               {pdfAction && (
                 <StartOption
                   icon={pdfAction.icon}
@@ -787,14 +781,14 @@ export function ProfilesPage() {
                 loading={starting}
                 onClick={() => void onNew()}
               />
-              {isAdmin && (
-                <PickFile onPick={onImport} accept="application/json,.json">
+              {jsonTools && jsonText && (
+                <PickFile onPick={onImport} accept={jsonTools.JSON_FILES}>
                   {(props) => (
                     <StartOption
                       {...props}
-                      icon={<FileJson size={18} />}
-                      title={tr("profiles.start.json.title")}
-                      text={tr("profiles.start.json.text")}
+                      icon={<jsonTools.JsonIcon size={18} />}
+                      title={jsonText("menu.start")}
+                      text={jsonText("menu.startText")}
                     />
                   )}
                 </PickFile>

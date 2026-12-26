@@ -35,7 +35,6 @@ import {
   ChevronsDown,
   ChevronsUp,
   ChevronUp,
-  CodeXml,
   GripVertical,
   MoreVertical,
   Plus,
@@ -47,7 +46,7 @@ import { schemaAt } from "../model/schema";
 import { isWithin, pathKey, type Path } from "../model/types";
 import { useDragAccessibility } from "../../sortable/use-drag-accessibility";
 import { useProfileT } from "../i18n";
-import { JsonModeButton, useJsonMode, type JsonMode } from "./json-mode";
+import { useJsonMode, type JsonMode } from "./json-mode";
 import { TEXT_INPUTS } from "./first-input";
 import { focusField } from "./focus-field";
 import { useHasIssuesBelow, useResumeField, useTarget } from "./resume-form";
@@ -374,7 +373,7 @@ function SortableItem({
       {!json.busy && actions}
       {heading && (
         <Box visibleFrom="sm">
-          <JsonModeButton mode={{ ...json, open: openJson }} />
+          {json.tools && <json.tools.JsonModeButton mode={{ ...json, open: openJson }} />}
         </Box>
       )}
       <ItemControls
@@ -541,18 +540,7 @@ function ItemControls({
               {label}
             </Menu.Item>
           ))}
-          {json?.offered && (
-            <>
-              <Menu.Divider />
-              <Menu.Item
-                leftSection={<CodeXml size={14} />}
-                onClick={json.open}
-                disabled={json.busy || json.loading}
-              >
-                {tr("profileEditor.json.edit")}
-              </Menu.Item>
-            </>
-          )}
+          {json?.tools && <json.tools.EditItem mode={json} />}
           <Menu.Divider />
           <Menu.Item color="red" leftSection={<Trash2 size={14} />} onClick={onRemove}>
             {removeLabel}

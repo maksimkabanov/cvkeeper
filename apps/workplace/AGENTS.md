@@ -50,9 +50,12 @@ holds only what is easy to break without noticing; how a feature works is in the
   `ADMIN_SECTIONS` (`admin-sections.ts`); one where something waits for an answer also into `waiting.ts`.
 - What both menus share is in `components/shell-frame.tsx`. What must outlive a change between them, such as a PDF being
   made, belongs in `App.tsx`, not in `WorkplaceShell`.
-- JSON of a profile (import, export, the editor behind `</>`, files of a company) is offered only to an admin
-  (`useAuth().isAdmin`): most people do not know the format. Do not name it in what others see. Everybody has "Download my data" on
-  the account page (`features/account/my-data.ts`), which the privacy policy and the terms promise.
+- Rare tools are given to single accounts by an admin (`useAuth().features`, "Admin" in `apps/auth/AGENTS.md`); being an admin
+  gives none. Such a tool is a lazy module of its own with its own texts, and who was not given it downloads nothing of it.
+- JSON of a profile (import, export, the editor behind `</>`, files of a company) is such a tool, as most people do not know the
+  format: `features/profile-json`, reached only through `useJsonTools`, which is undefined for the others. Do not name JSON in
+  what they see. Everybody has "Download my data" on the account page (`features/account/my-data.ts`), which the privacy
+  policy and the terms promise.
 - Chunks are named by their hash alone (`vite.config.ts`): the main bundle lists them, and a name would tell what is inside.
 - The feedback button (`features/feedback`) sits over the bottom right corner of every page: keep controls out of it (the
   sticky bar of `profile-replace.tsx` leaves it room). `feedbackPageOf` sends the page without ids and without anything
@@ -226,8 +229,8 @@ holds only what is easy to break without noticing; how a feature works is in the
   the API rejects repeated ids and links to nothing.
 - Import never rejects a file for its values: `model/repair.ts` fixes or leaves them out and reports every change. Names
   other tools give to a field go into `ALIASES` (`model/aliases.ts`).
-- `heic-to/csp` (never plain `heic-to`, which needs `unsafe-eval`), `components/json-editor.tsx` and `model/json-edit.ts`
-  are large: import them only dynamically (types aside), or they land in the main bundle.
+- `heic-to/csp` (never plain `heic-to`, which needs `unsafe-eval`) and `profile-json/json-editor.tsx` are large: import them only
+  dynamically (types aside), or they land in the main bundle.
 
 ## Tailoring to a vacancy
 

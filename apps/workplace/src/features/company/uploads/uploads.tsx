@@ -5,13 +5,13 @@ import { notifications } from "@mantine/notifications";
 import { ArrowLeft, Upload as UploadIcon, X } from "lucide-react";
 import { Link } from "react-router-dom";
 import { ApiError, ResumeUploadsService } from "@repo/api-client";
-import { useAuth } from "../../../components/auth-guard";
 import { PickFiles } from "../../../components/pick-file";
 import { usePageTitle } from "../../page-title/use-page-title";
 import { usePlanOffer } from "../../plans/offer-context";
 import { preferenceOf } from "../../preferences/preferences";
 import { limitReachedOf, profileLimitOf, statusOf } from "../../profile-data/api";
 import { useImportReport } from "../../profile-data/components/resume-import";
+import { useJsonTools } from "../../profile-json/use-json-tools";
 import { useProfileT } from "../../profile-data/i18n";
 import { jobProblemOf, limitProblemOf } from "../../profile-data/model/pdf-problem";
 import { importDocument, titleForImport, type ImportedDocument } from "../../profile-data/model/transfer";
@@ -35,7 +35,7 @@ export function Uploads() {
   const { tr, locale } = useProfileT();
   usePageTitle(tr("company.uploads.title"));
   const { employees, employeesFailed, loadEmployees, changeEmployees } = useCompany();
-  const { isAdmin } = useAuth();
+  const jsonTools = useJsonTools();
   const { latestLinks } = useResumeLinks();
   const { offerPlans } = usePlanOffer();
   const showReport = useImportReport();
@@ -81,10 +81,9 @@ export function Uploads() {
     if (stopped !== undefined) offer.current();
   }, [stopped !== undefined]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Files of JSON are for an admin only
-  const takesFiles = list !== undefined && (list.readsPdf || isAdmin);
+  const takesFiles = list !== undefined && (list.readsPdf || jsonTools !== undefined);
   const add = (files: File[]) =>
-    takesFiles && sender.add(files, { pdf: list.maxPdfBytes, json: isAdmin ? list.maxJsonBytes : undefined });
+    takesFiles && sender.add(files, { pdf: list.maxPdfBytes, json: jsonTools ? list.maxJsonBytes : undefined });
 
   const onChange = useCallback((id: string, change: Choice) => {
     setChoices((all) => ({ ...all, [id]: { ...all[id], ...change } }));
@@ -334,7 +333,7 @@ export function Uploads() {
         <>
           <Card withBorder radius="lg" padding="lg" className={dragged ? "border-dashed bg-muted" : "border-dashed"} {...drop}>
             <Stack gap="sm" align="flex-start">
-              <PickFiles accept={`application/pdf,.pdf${isAdmin ? ",application/json,.json" : ""}`} onPick={add}>
+              <PickFiles accept={`application/pdf,.pdf${jsonTools ? `,${jsonTools.JSON_FILES}` : ""}`} onPick={add}>
                 {(props) => (
                   <Button {...props} disabled={!takesFiles} leftSection={<UploadIcon size={16} />} className="max-md:w-full">
                     {tr("company.uploads.choose")}
@@ -342,7 +341,9 @@ export function Uploads() {
                 )}
               </PickFiles>
               <Text size="sm">
-                {tr(list.readsPdf ? "company.uploads.dropHint" : isAdmin ? "company.uploads.onlyJson" : "company.uploads.off")}{" "}
+                {!list.readsPdf && jsonTools
+                  ? jsonTools.jsonTexts(locale)("uploads.onlyJson")
+                  : tr(list.readsPdf ? "company.uploads.dropHint" : "company.uploads.off")}{" "}
                 {list.readsPdf && tr("profiles.pdf.remaining", { remaining: list.remaining, limit: list.limit })}
               </Text>
               {refusal && !stopped && <Alert color="yellow">{problemText(refusal)}</Alert>}

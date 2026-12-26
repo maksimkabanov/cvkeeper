@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { foldPaths, parseResumeFile, resumeFile, titleForImport } from "./transfer";
+import { parseResumeFile, resumeFile } from "../../profile-json/model/files";
+import { foldPaths, titleForImport } from "./transfer";
 
 describe("parseResumeFile", () => {
   it("rejects text that is not JSON or not an object", () => {

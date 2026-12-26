@@ -6,14 +6,11 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { ActionIcon, Tooltip } from "@mantine/core";
-import { notifications } from "@mantine/notifications";
-import { CodeXml } from "lucide-react";
-import { useAuth } from "../../../components/auth-guard";
 import type { Path } from "../model/types";
 import { useProfileT } from "../i18n";
 import { SectionErrorBoundary } from "../../error-reports/section-error-boundary";
-import type { JsonEditor } from "./json-editor";
+import type { JsonEditor } from "../../profile-json/json-editor";
+import { useJsonTools } from "../../profile-json/use-json-tools";
 import { useTarget } from "./resume-form";
 
 /** Tells the section or card around that a JSON editor opened; returns how to take it back. */
@@ -21,11 +18,12 @@ const JsonScopeContext = createContext<() => () => void>(() => () => undefined);
 
 /**
  * Switches a section or a card between its form and a JSON editor. The
- * editor is loaded when first asked for. Only an admin is offered it.
+ * editor is loaded when first asked for, and offered only to who has the tools
+ * for JSON.
  */
 export function useJsonMode(path: Path) {
-  const { tr } = useProfileT();
-  const { isAdmin } = useAuth();
+  const { locale } = useProfileT();
+  const tools = useJsonTools();
   const reportToParent = useContext(JsonScopeContext);
   const [Editor, setEditor] = useState<typeof JsonEditor | null>(null);
   const [loading, setLoading] = useState(false);
@@ -47,19 +45,16 @@ export function useJsonMode(path: Path) {
   }, []);
 
   const open = async () => {
+    if (!tools) return;
     setLoading(true);
-    try {
-      const module = await import("./json-editor");
-      setEditor(() => module.JsonEditor);
-    } catch {
-      notifications.show({ color: "red", message: tr("profileEditor.json.loadFailed") });
-    } finally {
-      setLoading(false);
-    }
+    const loaded = await tools.loadJsonEditor(locale);
+    if (loaded) setEditor(() => loaded);
+    setLoading(false);
   };
 
   return {
-    offered: isAdmin,
+    /** Undefined for who is not offered JSON. */
+    tools,
     open: (): void => void open(),
     loading,
     /** Whether an editor is open here or in a card inside. */
@@ -78,26 +73,3 @@ export function useJsonMode(path: Path) {
 }
 
 export type JsonMode = ReturnType<typeof useJsonMode>;
-
-/** The quiet `</>` button that opens the JSON editor. */
-export function JsonModeButton({ mode, size = "sm" }: { mode: JsonMode; size?: "sm" | "md" }) {
-  const { tr } = useProfileT();
-  const label = tr("profileEditor.json.edit");
-  if (!mode.offered) return null;
-  return (
-    <Tooltip label={label} openDelay={400} withArrow>
-      <ActionIcon
-        variant="subtle"
-        color="gray"
-        size={size}
-        onClick={mode.open}
-        loading={mode.loading}
-        disabled={mode.busy}
-        aria-label={label}
-        className="opacity-60 hover:opacity-100 focus-visible:opacity-100 data-disabled:bg-transparent data-disabled:opacity-30"
-      >
-        <CodeXml size={size === "md" ? 17 : 15} />
-      </ActionIcon>
-    </Tooltip>
-  );
-}
