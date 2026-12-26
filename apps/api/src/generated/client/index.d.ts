@@ -171,7 +171,12 @@ export type RevisionStatus = (typeof RevisionStatus)[keyof typeof RevisionStatus
 export const NotificationType: {
   REVISION_PROPOSED: 'REVISION_PROPOSED',
   REVISION_ACCEPTED: 'REVISION_ACCEPTED',
-  REVISION_REJECTED: 'REVISION_REJECTED'
+  REVISION_REJECTED: 'REVISION_REJECTED',
+  PROFILE_SHARED: 'PROFILE_SHARED',
+  PROFILE_CHANGED: 'PROFILE_CHANGED',
+  DRAFT_SENT: 'DRAFT_SENT',
+  DRAFT_ACCEPTED: 'DRAFT_ACCEPTED',
+  DRAFT_REJECTED: 'DRAFT_REJECTED'
 };
 
 export type NotificationType = (typeof NotificationType)[keyof typeof NotificationType]

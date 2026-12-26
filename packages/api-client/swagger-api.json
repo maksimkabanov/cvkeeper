@@ -6643,7 +6643,12 @@
         "enum": [
           "REVISION_PROPOSED",
           "REVISION_ACCEPTED",
-          "REVISION_REJECTED"
+          "REVISION_REJECTED",
+          "PROFILE_SHARED",
+          "PROFILE_CHANGED",
+          "DRAFT_SENT",
+          "DRAFT_ACCEPTED",
+          "DRAFT_REJECTED"
         ]
       },
       "NotificationProfileDto": {
