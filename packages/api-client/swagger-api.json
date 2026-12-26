@@ -2570,6 +2570,407 @@
         ]
       }
     },
+    "/api/profile-drafts": {
+      "get": {
+        "description": "An employee gets their own, a manager those that wait for a decision and any they started before they managed the company.",
+        "operationId": "ProfileDraftsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftListDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "New profiles offered to the company",
+        "tags": [
+          "profile-drafts"
+        ]
+      },
+      "post": {
+        "description": "Nobody else sees it until it is sent.",
+        "operationId": "ProfileDraftsController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateDraftDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not an employee, or a manager, who adds profiles at once"
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftConflictDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Start a profile to offer the company",
+        "tags": [
+          "profile-drafts"
+        ]
+      }
+    },
+    "/api/profile-drafts/{id}": {
+      "get": {
+        "operationId": "ProfileDraftsController_find",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such draft for the user"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "A draft with its document",
+        "tags": [
+          "profile-drafts"
+        ]
+      },
+      "patch": {
+        "description": "One that is sent stays sent, with the new text.",
+        "operationId": "ProfileDraftsController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateDraftDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not of a company"
+          },
+          "404": {
+            "description": "No such draft for the user"
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftConflictDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Change a draft of the user",
+        "tags": [
+          "profile-drafts"
+        ]
+      },
+      "delete": {
+        "operationId": "ProfileDraftsController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "403": {
+            "description": "Not of a company"
+          },
+          "404": {
+            "description": "No such draft for the user"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete a draft of the user, sent or not",
+        "tags": [
+          "profile-drafts"
+        ]
+      }
+    },
+    "/api/profile-drafts/{id}/send": {
+      "post": {
+        "description": "One that is sent already stays as it is.",
+        "operationId": "ProfileDraftsController_send",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendDraftDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not of a company"
+          },
+          "404": {
+            "description": "No such draft for the user"
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftConflictDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Offer the draft to the company",
+        "tags": [
+          "profile-drafts"
+        ]
+      }
+    },
+    "/api/profile-drafts/{id}/withdraw": {
+      "post": {
+        "operationId": "ProfileDraftsController_withdraw",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendDraftDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not of a company"
+          },
+          "404": {
+            "description": "No such draft for the user"
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftConflictDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Take back a draft nobody has decided on",
+        "tags": [
+          "profile-drafts"
+        ]
+      }
+    },
+    "/api/profile-drafts/{id}/decision": {
+      "post": {
+        "operationId": "ProfileDraftsController_decide",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecideDraftDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftDecidedDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not a manager, or the company has no room for a profile",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LimitReachedDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftConflictDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Make a profile of a draft, or refuse it",
+        "tags": [
+          "profile-drafts"
+        ]
+      }
+    },
     "/api/notifications": {
       "get": {
         "operationId": "NotificationsController_list",
@@ -6638,6 +7039,280 @@
           "profileUpdatedAt"
         ]
       },
+      "DraftStatus": {
+        "type": "string",
+        "enum": [
+          "DRAFT",
+          "PENDING",
+          "REJECTED"
+        ]
+      },
+      "DraftEmployeeDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "fullName": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "fullName"
+        ]
+      },
+      "DraftSummaryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "project": {
+            "type": "string"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DraftStatus"
+              }
+            ]
+          },
+          "comment": {
+            "type": "string",
+            "description": "Why the company refused it; may be empty"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "employee": {
+            "$ref": "#/components/schemas/DraftEmployeeDto"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "project",
+          "status",
+          "comment",
+          "updatedAt",
+          "employee"
+        ]
+      },
+      "DraftListDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "description": "Newest first: own ones, or for a manager those to decide on",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DraftSummaryDto"
+            }
+          },
+          "limit": {
+            "type": "number",
+            "description": "How many an employee may have at a time"
+          }
+        },
+        "required": [
+          "items",
+          "limit"
+        ]
+      },
+      "CreateDraftDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "Title of the profile data",
+            "example": "Software Engineer Resume Data",
+            "maxLength": 200
+          },
+          "project": {
+            "type": "string",
+            "description": "The vacancy or project the record is meant for; empty when there is none",
+            "example": "Acme, payments team",
+            "maxLength": 200
+          },
+          "content": {
+            "description": "A JSON Resume document (https://jsonresume.org/schema). Fields outside the specification are rejected.",
+            "example": {
+              "basics": {
+                "name": "John Doe"
+              }
+            },
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/JsonResumeDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "title",
+          "content"
+        ]
+      },
+      "DraftDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "project": {
+            "type": "string"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DraftStatus"
+              }
+            ]
+          },
+          "comment": {
+            "type": "string",
+            "description": "Why the company refused it; may be empty"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "employee": {
+            "$ref": "#/components/schemas/DraftEmployeeDto"
+          },
+          "content": {
+            "$ref": "#/components/schemas/JsonResumeDto"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "project",
+          "status",
+          "comment",
+          "updatedAt",
+          "employee",
+          "content"
+        ]
+      },
+      "DraftConflictDto": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "number"
+          },
+          "message": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string",
+            "enum": [
+              "VERSION_CHANGED",
+              "NOT_PENDING",
+              "TOO_MANY_DRAFTS"
+            ]
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "code"
+        ]
+      },
+      "UpdateDraftDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "Title of the profile data",
+            "example": "Updated Resume Data",
+            "maxLength": 200
+          },
+          "project": {
+            "type": "string",
+            "description": "The vacancy or project the record is meant for; empty when there is none",
+            "example": "Acme, payments team",
+            "maxLength": 200
+          },
+          "content": {
+            "description": "A JSON Resume document that replaces the stored one as a whole (no merge). Fields outside the specification are rejected.",
+            "example": {
+              "basics": {
+                "name": "John Doe Jr."
+              }
+            },
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/JsonResumeDto"
+              }
+            ]
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "`updatedAt` of the draft that was read. Changed since: 409"
+          }
+        },
+        "required": [
+          "updatedAt"
+        ]
+      },
+      "SendDraftDto": {
+        "type": "object",
+        "properties": {
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "`updatedAt` of the draft that was read. Changed since: 409"
+          }
+        },
+        "required": [
+          "updatedAt"
+        ]
+      },
+      "DecideDraftDto": {
+        "type": "object",
+        "properties": {
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "`updatedAt` of the draft that was read. Changed since: 409"
+          },
+          "decision": {
+            "type": "string",
+            "enum": [
+              "ACCEPTED",
+              "REJECTED"
+            ],
+            "description": "ACCEPTED makes it a profile of the company, which the employee sees and may propose changes of; REJECTED gives it back to the employee"
+          },
+          "comment": {
+            "type": "string",
+            "maxLength": 1000,
+            "description": "Of a refusal: why, for the employee"
+          }
+        },
+        "required": [
+          "updatedAt",
+          "decision"
+        ]
+      },
+      "DraftDecidedDto": {
+        "type": "object",
+        "properties": {
+          "profileId": {
+            "type": "string",
+            "description": "The profile made of an accepted one"
+          }
+        }
+      },
       "NotificationType": {
         "type": "string",
         "enum": [
@@ -6692,7 +7367,12 @@
             "type": "boolean"
           },
           "profile": {
-            "$ref": "#/components/schemas/NotificationProfileDto"
+            "description": "What it is about: a profile, or for `DRAFT_SENT` and `DRAFT_REJECTED` a draft of one",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NotificationProfileDto"
+              }
+            ]
           }
         },
         "required": [

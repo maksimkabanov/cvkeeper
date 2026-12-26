@@ -64,6 +64,7 @@ model Organization {
   brand       OrganizationBrand?
   clientNames ClientName[]
   offers      Offer[]
+  drafts      ProfileDraft[]
 }
 
 /// What a company puts above its anonymous resumes, see src/anonymous-resumes.
@@ -104,9 +105,10 @@ model Employee {
   userId         String?  @unique
   createdAt      DateTime @default(now())
 
-  organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  user         User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+  organization Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user         User?          @relation(fields: [userId], references: [id], onDelete: SetNull)
   profileData  ProfileData[]
+  drafts       ProfileDraft[]
 
   @@index([organizationId])
 }
@@ -285,6 +287,43 @@ model ProfileRevision {
   @@index([authorUserId])
 }
 
+enum DraftStatus {
+  /// Only the employee sees it.
+  DRAFT
+  /// Sent: the managers see it and decide.
+  PENDING
+  /// Refused, and the employee's alone again.
+  REJECTED
+}
+
+/// A new profile an employee offers the company, see src/profile-drafts. Kept
+/// apart from `ProfileData`, so that no list, search, link or offer of the
+/// company takes it for one of its profiles. Accepted, it becomes one and is gone.
+model ProfileDraft {
+  id             String      @id @default(cuid())
+  organizationId String
+  employeeId     String
+  title          String
+  /// What it is meant for; the company gets it as the `project`.
+  project        String      @default("")
+  content        Json        @db.JsonB
+  status         DraftStatus @default(DRAFT)
+  /// Why the company refused it, in the words of a manager.
+  comment        String      @default("")
+  sentAt         DateTime?
+  createdAt      DateTime    @default(now())
+  /// Of the text and of the status: nobody decides on, or sends, what they have
+  /// not seen.
+  updatedAt      DateTime    @default(now())
+
+  organization  Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  employee      Employee       @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  notifications Notification[]
+
+  @@index([organizationId, status])
+  @@index([employeeId])
+}
+
 enum NotificationType {
   /// To the managers: an employee proposes changes.
   REVISION_PROPOSED
@@ -307,17 +346,22 @@ model Notification {
   id            String           @id @default(cuid())
   userId        String
   type          NotificationType
-  profileDataId String
+  /// One of the two: what it is about.
+  profileDataId String?
+  draftId       String?
   createdAt     DateTime         @default(now())
   readAt        DateTime?
 
-  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
-  profileData ProfileData @relation(fields: [profileDataId], references: [id], onDelete: Cascade)
+  user        User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  profileData ProfileData?  @relation(fields: [profileDataId], references: [id], onDelete: Cascade)
+  draft       ProfileDraft? @relation(fields: [draftId], references: [id], onDelete: Cascade)
 
   /// A new one of the same kind takes the place of the old, which keeps the table small.
   @@unique([userId, type, profileDataId])
+  @@unique([userId, type, draftId])
   @@index([userId, createdAt(sort: Desc)])
   @@index([profileDataId])
+  @@index([draftId])
 }
 
 enum LinkAccess {

@@ -124,6 +124,16 @@ claims ("led", "designed") cannot be found by code: the card shows the evidence 
   jobs or projects they are about. `api` drops a text with a number or a name that neither the answer nor the entry has.
   The tests cannot tell an overstated text or a number written as a word: the person sees each before accepting it.
 
+## Employees of a company
+
+Decided on 2026-12-26. The company pays, so it decides:
+
+- It is off until the owner switches it on, and only on a paid plan. After the end of the plan it sleeps, and the setting stays.
+- The owner says how many times in 30 days each employee may use it. All employees together get at most half of the AI actions
+  of the company, so that managers are never left without.
+- Managers see how many each employee has used, and never the text of a vacancy. The employee is told both.
+- The result is saved only as a new profile offered to the company (item 6): a profile of the company does not change.
+
 ## Steps
 
 `api` (`apps/api/src/tailoring`), the page (`apps/workplace/src/features/tailoring`) and the privacy policy are done. The

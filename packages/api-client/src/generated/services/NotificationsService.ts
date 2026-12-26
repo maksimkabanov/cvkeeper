@@ -20,6 +20,9 @@ export class NotificationsService {
             type: 'REVISION_PROPOSED' | 'REVISION_ACCEPTED' | 'REVISION_REJECTED' | 'PROFILE_SHARED' | 'PROFILE_CHANGED' | 'DRAFT_SENT' | 'DRAFT_ACCEPTED' | 'DRAFT_REJECTED';
             createdAt: string;
             read: boolean;
+            /**
+             * What it is about: a profile, or for `DRAFT_SENT` and `DRAFT_REJECTED` a draft of one
+             */
             profile: {
                 id: string;
                 title: string;

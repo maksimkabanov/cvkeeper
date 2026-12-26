@@ -54,3 +54,16 @@ export async function tellEmployees(
   });
   await tx.notification.createMany({ data: told });
 }
+
+/** `notify` about a draft of a profile, see src/profile-drafts. */
+export async function notifyOfDraft(
+  tx: Prisma.TransactionClient,
+  type: 'DRAFT_SENT' | 'DRAFT_REJECTED',
+  draftId: string,
+  userIds: string[],
+): Promise<void> {
+  await tx.notification.deleteMany({ where: { type, draftId } });
+  await tx.notification.createMany({
+    data: userIds.map((userId) => ({ userId, type, draftId })),
+  });
+}

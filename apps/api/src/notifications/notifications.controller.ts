@@ -18,6 +18,7 @@ import { membershipOf } from '../access/membership';
 import { ProfileAccess } from '../access/profile-access';
 import { CompaniesGuard } from '../companies/companies.guard';
 import { NotificationType } from '../generated/client';
+import { visibleDrafts } from '../profile-drafts/visible-drafts';
 import { PrismaService } from '../prisma.service';
 import {
   NotificationListDto,
@@ -43,11 +44,16 @@ export class NotificationsController {
     const rows = await this.prisma.notification.findMany({
       where: {
         userId,
-        // Told while they could see the profile, which may be over
-        profileData: await this.access.readable(userId),
-        ...(!membership?.role && {
-          type: { not: NotificationType.REVISION_PROPOSED },
-        }),
+        // Told while they could see it, which may be over
+        OR: [
+          {
+            profileData: await this.access.readable(userId),
+            ...(!membership?.role && {
+              type: { not: NotificationType.REVISION_PROPOSED },
+            }),
+          },
+          ...(membership ? [{ draft: visibleDrafts(userId, membership) }] : []),
+        ],
       },
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       take: NOTIFICATIONS_SHOWN,
@@ -63,18 +69,27 @@ export class NotificationsController {
             employee: { select: { fullName: true } },
           },
         },
+        draft: {
+          select: {
+            id: true,
+            title: true,
+            employee: { select: { fullName: true } },
+          },
+        },
       },
     });
     return {
-      items: rows.map(({ readAt, profileData, ...row }) => ({
-        ...row,
-        read: readAt !== null,
-        profile: {
-          id: profileData.id,
-          title: profileData.title,
-          employeeName: profileData.employee?.fullName ?? null,
-        },
-      })),
+      items: rows.flatMap(({ readAt, profileData, draft, ...row }) => {
+        const about = profileData ?? draft;
+        if (!about) return [];
+        const { id, title, employee } = about;
+        const employeeName = employee?.fullName ?? null;
+        return {
+          ...row,
+          read: readAt !== null,
+          profile: { id, title, employeeName },
+        };
+      }),
     };
   }
 
