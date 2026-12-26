@@ -619,6 +619,7 @@
       "page": "Page"
     },
     "page": {
+      "photoLink": "La photo est un lien vers un autre site : elle n’apparaît ni dans le PDF ni chez les lecteurs d’un lien. Importez la photo elle-même pour qu’elle y soit aussi.",
       "hint": "Cliquez sur un texte, une date ou un mot-clé pour le modifier. Le PDF aura le même aspect. Les boutons à côté d’un élément permettent d’ajouter, de déplacer et de supprimer.",
       "template": "Modèle et réglages",
       "edit": "Modifier : {name}",
@@ -816,6 +817,7 @@
       "loadFailed": "Impossible de charger le logo et les coordonnées"
     },
     "anonymous": {
+      "open": "Masquer les noms",
       "switch": "Ne pas nommer la personne",
       "hint": "Retire le nom, la photo, les coordonnées, les liens, les publications et les références. Votre entreprise figure en haut du CV.",
       "alias": "À la place du nom",

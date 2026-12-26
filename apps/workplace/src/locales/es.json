@@ -619,6 +619,7 @@
       "page": "Página"
     },
     "page": {
+      "photoLink": "La foto es un enlace a otro sitio, así que no aparece en el PDF ni la ven los lectores de un enlace. Sube la foto para que también salga ahí.",
       "hint": "Haz clic en un texto, una fecha o una etiqueta para cambiarlo. El PDF se verá igual. Los botones junto a una entrada añaden, mueven y quitan.",
       "template": "Plantilla y ajustes",
       "edit": "Editar: {name}",
@@ -816,6 +817,7 @@
       "loadFailed": "No se pudieron cargar el logotipo y los contactos"
     },
     "anonymous": {
+      "open": "Ocultar los nombres",
       "switch": "No nombrar a la persona",
       "hint": "Omite el nombre, la foto, los contactos, los enlaces, las publicaciones y las referencias. Tu empresa aparece encima del currículum.",
       "alias": "En lugar del nombre",

@@ -619,6 +619,7 @@
       "page": "Page"
     },
     "page": {
+      "photoLink": "The photo is a link to another site, so the PDF and the readers of a link do not get it. Upload the photo itself to have it there too.",
       "hint": "Click a text, a date or a tag to change it. The PDF will look the same. Buttons beside an entry add, move and remove.",
       "template": "Template and settings",
       "edit": "Edit: {name}",
@@ -816,6 +817,7 @@
       "loadFailed": "Could not load the logo and contacts"
     },
     "anonymous": {
+      "open": "Hide the names",
       "switch": "Do not name the person",
       "hint": "Leaves out the name, photo, contacts, links, publications and references. Your company stands above the resume.",
       "alias": "Instead of the name",
