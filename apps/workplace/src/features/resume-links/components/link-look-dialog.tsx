@@ -9,6 +9,7 @@ import {
   ModalContent,
   ModalHeader,
   ModalTitle,
+  Text,
 } from "@mantine/core";
 import { ProfileDataService } from "@repo/api-client";
 import { CheckNames, ClientNames } from "../../company/client-names";
@@ -36,6 +37,9 @@ type Props = {
   follows: boolean;
   onApply: (look: Look) => void;
   onClose: () => void;
+  /** Where it is not the look of a link: what it is called, and what to know before applying it. */
+  title?: string;
+  note?: string;
 };
 
 /**
@@ -53,7 +57,7 @@ export function LinkLookDialog({ opened, ...props }: Props & { opened: boolean }
   );
 }
 
-function LookForm({ profileId, options, look: initial, follows, onApply, onClose }: Props) {
+function LookForm({ profileId, options, look: initial, follows, onApply, onClose, title, note }: Props) {
   const { tr } = useProfileT();
   const [choice, setChoice] = useState<PrintChoice>();
   const { content, look: saved, failed, retry } = useSavedProfile(profileId);
@@ -76,7 +80,7 @@ function LookForm({ profileId, options, look: initial, follows, onApply, onClose
     <div className="flex min-h-full flex-col lg:h-dvh">
       <ModalHeader className="shrink-0 gap-3 border-b border-border/60">
         <ModalTitle className="min-w-0 flex-1 truncate" fw={600}>
-          {tr("share.lookTitle")}
+          {title ?? tr("share.lookTitle")}
         </ModalTitle>
         <Group gap="xs" wrap="nowrap" className="shrink-0">
           <Button
@@ -98,6 +102,11 @@ function LookForm({ profileId, options, look: initial, follows, onApply, onClose
         drawerZIndex={DRAWER_Z_INDEX}
         options={resume && <ClientNames names={resume.names} onSaved={anonymizing.again} />}
       >
+        {note && (
+          <Text size="sm" mb="md">
+            {note}
+          </Text>
+        )}
         {options.anonymous && (
           <div className="mb-4">
             <CheckNames />

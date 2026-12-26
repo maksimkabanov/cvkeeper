@@ -66,6 +66,11 @@ export function useProfileChoice({
       clear();
       setSearch((address) => withChoice(address, undefined), { replace: true });
     },
+    /** Tells later whether this choice still goes on, and not another one. */
+    watch: () => {
+      const number = current.current;
+      return () => number === current.current;
+    },
     choose: (ids: string[], on: boolean) => setChosen((before) => withProfiles(before, ids, on)),
     /** Chooses those of the profiles that `belongs` names, once `enough` of the list is loaded. */
     fill: async (belongs: (profile: ProfileDataSummary) => boolean, enough: (profiles: ProfileDataSummary[]) => boolean) => {

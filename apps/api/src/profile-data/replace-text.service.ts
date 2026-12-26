@@ -13,6 +13,7 @@ import { ProfileAccess, scopeSql } from '../access/profile-access';
 import { Entitlements } from '../entitlements/entitlements.service';
 import { Prisma } from '../generated/client';
 import { tellEmployees } from '../notifications/notify';
+import { lockProfiles } from './lock-profiles';
 import { PrismaService } from '../prisma.service';
 import { UsersService } from '../users/users.service';
 import { JsonResumeDto } from './dto/json-resume.dto';
@@ -219,6 +220,11 @@ export class ReplaceTextService {
     await this.prisma.$transaction(
       async (tx) => {
         const write = async () => {
+          await lockProfiles(
+            tx,
+            scope,
+            updates.map(({ id }) => id),
+          );
           for (const { id, updatedAt, content } of updates) {
             // `updatedAt` again: the record may have changed since it was read.
             const { count } = await tx.profileData.updateMany({

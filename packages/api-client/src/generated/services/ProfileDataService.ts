@@ -1015,6 +1015,119 @@ export class ProfileDataService {
         });
     }
     /**
+     * Give the chosen profile data one look
+     * @param requestBody
+     * @returns any
+     * @throws ApiError
+     */
+    public static profileDataControllerChangeLooks(
+        requestBody: {
+            /**
+             * Those the user may not change, or that are gone, are left out
+             */
+            profileIds: Array<string>;
+            /**
+             * Replaces the look of each. A resume keeps the language it has; the one given here is for those without any
+             */
+            look: {
+                /**
+                 * Id of a template from GET /api/render/templates
+                 */
+                templateId: string;
+                settings: {
+                    tagStyle?: 'plain' | 'pill';
+                    accentColor?: string;
+                    showPhoto?: boolean;
+                    /**
+                     * Show the level of each skill after its name
+                     */
+                    showSkillLevel?: boolean;
+                    /**
+                     * Show how long each job and separate project lasted after its dates
+                     */
+                    showDuration?: boolean;
+                    /**
+                     * Keep paragraphs, entries and headings together across pages; when off, the content runs on to the next page like plain text
+                     */
+                    smartPageBreaks?: boolean;
+                    /**
+                     * Font of the whole page
+                     */
+                    font?: 'arial' | 'times' | 'roboto' | 'inter';
+                    /**
+                     * Sections from top to bottom; those left out follow in the default order
+                     */
+                    sectionOrder?: Array<'summary' | 'skills' | 'work' | 'projects' | 'education' | 'volunteer' | 'certificates' | 'awards' | 'publications' | 'interests' | 'references' | 'languages'>;
+                    /**
+                     * Language of headings, dates and durations
+                     */
+                    language?: 'en' | 'es' | 'ru';
+                };
+            };
+        },
+    ): CancelablePromise<{
+        /**
+         * Records that are as asked now, also those that were before
+         */
+        profiles: number;
+    }> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/profile-data/look',
+            body: requestBody,
+            mediaType: 'application/json',
+            errors: {
+                400: `Invalid look, or there is no such template`,
+                404: `None of them is there`,
+            },
+        });
+    }
+    /**
+     * Say what employees may do with the chosen profile data of them
+     * Each names the employee it is for, so that nobody else gets it
+     * @param requestBody
+     * @returns any
+     * @throws ApiError
+     */
+    public static profileDataControllerShare(
+        requestBody: {
+            /**
+             * Those that are gone, or have another employee by now, are left out
+             */
+            profiles: Array<{
+                id: string;
+                /**
+                 * Whose resume it was when it was chosen
+                 */
+                employeeId: string;
+            }>;
+            /**
+             * Whether the employee whose resume it is sees it
+             */
+            visibility: 'INTERNAL' | 'SHARED_WITH_EMPLOYEE';
+            /**
+             * EDIT lets the employee who sees it propose changes
+             */
+            employeeAccess: 'READ' | 'EDIT';
+        },
+    ): CancelablePromise<{
+        /**
+         * Records that are as asked now, also those that were before
+         */
+        profiles: number;
+    }> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/profile-data/sharing',
+            body: requestBody,
+            mediaType: 'application/json',
+            errors: {
+                403: `The user manages no company`,
+                404: `None of them is there, or all have another employee by now`,
+            },
+        });
+    }
+    /**
      * Duplicate a profile data record
      * Creates a copy. Without a title it is "<title> (copy)"; the project of the source is not copied.
      * @param id

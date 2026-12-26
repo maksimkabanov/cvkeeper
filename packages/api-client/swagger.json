@@ -2847,6 +2847,276 @@
         ]
       }
     },
+    "/api/profile-data/look": {
+      "post": {
+        "operationId": "ProfileDataController_changeLooks",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "profileIds": {
+                    "minItems": 1,
+                    "maxItems": 2000,
+                    "description": "Those the user may not change, or that are gone, are left out",
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "look": {
+                    "description": "Replaces the look of each. A resume keeps the language it has; the one given here is for those without any",
+                    "allOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "templateId": {
+                            "type": "string",
+                            "example": "classic",
+                            "pattern": "^[a-z0-9-]{1,64}$",
+                            "description": "Id of a template from GET /api/render/templates"
+                          },
+                          "settings": {
+                            "type": "object",
+                            "properties": {
+                              "tagStyle": {
+                                "type": "string",
+                                "enum": [
+                                  "plain",
+                                  "pill"
+                                ]
+                              },
+                              "accentColor": {
+                                "type": "string",
+                                "example": "#1f2937",
+                                "pattern": "^#[0-9a-fA-F]{6}$"
+                              },
+                              "showPhoto": {
+                                "type": "boolean"
+                              },
+                              "showSkillLevel": {
+                                "type": "boolean",
+                                "description": "Show the level of each skill after its name"
+                              },
+                              "showDuration": {
+                                "type": "boolean",
+                                "description": "Show how long each job and separate project lasted after its dates"
+                              },
+                              "smartPageBreaks": {
+                                "type": "boolean",
+                                "default": true,
+                                "description": "Keep paragraphs, entries and headings together across pages; when off, the content runs on to the next page like plain text"
+                              },
+                              "font": {
+                                "type": "string",
+                                "enum": [
+                                  "arial",
+                                  "times",
+                                  "roboto",
+                                  "inter"
+                                ],
+                                "description": "Font of the whole page"
+                              },
+                              "sectionOrder": {
+                                "type": "array",
+                                "description": "Sections from top to bottom; those left out follow in the default order",
+                                "items": {
+                                  "type": "string",
+                                  "enum": [
+                                    "summary",
+                                    "skills",
+                                    "work",
+                                    "projects",
+                                    "education",
+                                    "volunteer",
+                                    "certificates",
+                                    "awards",
+                                    "publications",
+                                    "interests",
+                                    "references",
+                                    "languages"
+                                  ]
+                                }
+                              },
+                              "language": {
+                                "type": "string",
+                                "enum": [
+                                  "en",
+                                  "es",
+                                  "ru"
+                                ],
+                                "description": "Language of headings, dates and durations"
+                              }
+                            }
+                          }
+                        },
+                        "required": [
+                          "templateId",
+                          "settings"
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "profileIds",
+                  "look"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "profiles": {
+                      "type": "number",
+                      "description": "Records that are as asked now, also those that were before"
+                    }
+                  },
+                  "required": [
+                    "profiles"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid look, or there is no such template"
+          },
+          "404": {
+            "description": "None of them is there"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Give the chosen profile data one look",
+        "tags": [
+          "profile-data"
+        ]
+      }
+    },
+    "/api/profile-data/sharing": {
+      "post": {
+        "description": "Each names the employee it is for, so that nobody else gets it",
+        "operationId": "ProfileDataController_share",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "profiles": {
+                    "minItems": 1,
+                    "maxItems": 2000,
+                    "description": "Those that are gone, or have another employee by now, are left out",
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "maxLength": 100
+                        },
+                        "employeeId": {
+                          "type": "string",
+                          "maxLength": 100,
+                          "description": "Whose resume it was when it was chosen"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "employeeId"
+                      ]
+                    }
+                  },
+                  "visibility": {
+                    "description": "Whether the employee whose resume it is sees it",
+                    "allOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "INTERNAL",
+                          "SHARED_WITH_EMPLOYEE"
+                        ],
+                        "description": "Whether the employee whose resume it is reads it in their account; INTERNAL when not given"
+                      }
+                    ]
+                  },
+                  "employeeAccess": {
+                    "description": "EDIT lets the employee who sees it propose changes",
+                    "allOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "READ",
+                          "EDIT"
+                        ],
+                        "description": "EDIT lets the employee who sees it propose changes; READ when not given"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "profiles",
+                  "visibility",
+                  "employeeAccess"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "profiles": {
+                      "type": "number",
+                      "description": "Records that are as asked now, also those that were before"
+                    }
+                  },
+                  "required": [
+                    "profiles"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The user manages no company"
+          },
+          "404": {
+            "description": "None of them is there, or all have another employee by now"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Say what employees may do with the chosen profile data of them",
+        "tags": [
+          "profile-data"
+        ]
+      }
+    },
     "/api/profile-data/{id}/duplicate": {
       "post": {
         "description": "Creates a copy. Without a title it is \"<title> (copy)\"; the project of the source is not copied.",
