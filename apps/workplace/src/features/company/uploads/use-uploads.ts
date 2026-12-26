@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ResumeUploadsService } from "@repo/api-client";
+import { useAsking } from "../../waiting/use-asking";
 import { isActive, useWaitNotice } from "../../waiting/use-wait-notice";
 import type { UploadList } from "./decisions";
 import { createSender, type Outgoing } from "./sender";
@@ -53,11 +54,7 @@ export function useUploads() {
 
   const waiting = list?.items.filter(isActive);
   const reading = Boolean(waiting?.length);
-  useEffect(() => {
-    if (!reading) return;
-    const timer = setInterval(() => void reload(), POLL_MS);
-    return () => clearInterval(timer);
-  }, [reading, reload]);
+  useAsking(reading, reload, POLL_MS);
 
   // More files make a new wait, which may be longer than what was told of the last one
   const newest = waiting?.slice(-1)[0]?.id;

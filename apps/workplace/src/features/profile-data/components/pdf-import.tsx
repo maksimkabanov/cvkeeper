@@ -13,6 +13,7 @@ import {
 import { notifications } from "@mantine/notifications";
 import { FileCheck, FileText, FileX } from "lucide-react";
 import { ResumeImportService } from "@repo/api-client";
+import { useAsking } from "../../waiting/use-asking";
 import { isActive, useWaitNotice } from "../../waiting/use-wait-notice";
 import { Modal } from "../../windows/windows";
 import { useNameLimit } from "../../name-limit/name-limit-context";
@@ -103,11 +104,7 @@ export function usePdfImport({
 
   useEffect(() => void loadStatus(), [loadStatus]);
 
-  useEffect(() => {
-    if (!active) return;
-    const timer = setInterval(() => void loadStatus(), POLL_MS);
-    return () => clearInterval(timer);
-  }, [active, loadStatus]);
+  useAsking(active, loadStatus, POLL_MS);
 
   const dismiss = async ({ id }: PdfJob) => {
     try {

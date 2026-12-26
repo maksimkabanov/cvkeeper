@@ -28,6 +28,8 @@ holds only what is easy to break without noticing; how a feature works is in the
 - A plain list section of the profile editor is an entry of `LIST_SECTIONS` (`sections/definitions.ts`), not a new file.
 - The menu of sections (`section-nav.tsx`) lists the sections the resume has, then those to add. Blank entries do not make
   a section (`hasSection`). It has the same rows on phones, in a panel from the bottom, with "+" always in sight there.
+- What a page asks the api for again and again goes through `useAsking` (`features/waiting`), which rests while the tab is
+  hidden. Only a print and a shared page must be asked for all the time, or they lose their place.
 - Lists of api records use `useInfiniteList` and `LoadMore`. Their items are summaries: load the whole record by id where
   it is needed, and after a change update the shown items with `update` instead of loading the list again.
 
