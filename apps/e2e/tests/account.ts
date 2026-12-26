@@ -70,10 +70,8 @@ export async function signOut(page: Page): Promise<void> {
   await expect(page.getByRole("button", { name: "Sign In" })).toBeVisible();
 }
 
-/** Makes an empty profile from the list of profiles; ends in its editor. */
+/** Starts a profile from scratch in the list of profiles; ends in its editor, with the title not saved yet. */
 export async function createProfile(page: Page, title: string): Promise<void> {
-  await page.getByRole("button", { name: "Blank profile" }).click();
-  const names = page.getByRole("dialog");
-  await names.getByLabel("Profile title").fill(title);
-  await names.getByRole("button", { name: "Create" }).click();
+  await page.getByRole("button", { name: "Start from scratch" }).click();
+  await page.getByLabel("Profile title").fill(title);
 }

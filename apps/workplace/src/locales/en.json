@@ -154,19 +154,20 @@
     "limitReached": "An account can have up to {limit} profiles. Delete one you no longer need to add another.",
     "start": {
       "blank": {
-        "title": "Blank profile",
-        "text": "Fill in the sections yourself."
+        "title": "Start from scratch",
+        "text": "Step by step: contacts, work, education, skills."
       },
       "json": {
         "title": "From JSON",
         "text": "Import a JSON Resume file."
       },
       "pdf": {
-        "text": "AI fills in a profile from your PDF."
+        "text": "AI fills in the profile from your file, you check it.",
+        "readyText": "Look it over and save it as a profile."
       }
     },
     "pdf": {
-      "import": "Recognize resume",
+      "import": "Upload a PDF resume",
       "title": "Recognize a resume",
       "text": "AI reads your resume and fills in a new profile. It can make mistakes, so check the result. The photo is not imported, and neither are links whose address is not written out.",
       "privacy": "The file is sent to Anthropic, whose AI reads it. We delete the file once it is read, and keep the result until you save it, for up to 7 days.",

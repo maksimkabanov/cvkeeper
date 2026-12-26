@@ -64,12 +64,18 @@ export function usePdfImport({
   employeeField?: ReactNode;
   /** Stores the profile and opens it; rejects when it was not stored. */
   onCreate: (title: string, content: JsonResume) => Promise<void>;
-}): { dialog: ReactNode; action?: PdfImportAction } {
+}): {
+  dialog: ReactNode;
+  action?: PdfImportAction;
+  /** Whether it is known if files can be read: until then nothing beside the action may take its place. */
+  settled: boolean;
+} {
   const { tr, locale } = useProfileT();
   const showReport = useImportReport();
   const { offerPlans } = usePlanOffer();
   const { tellNameLimit } = useNameLimit();
   const [status, setStatus] = useState<PdfImportStatus>();
+  const [settled, setSettled] = useState(false);
   const [opened, setOpened] = useState(false);
   const [checking, setChecking] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -99,6 +105,8 @@ export function usePdfImport({
       return loaded;
     } catch {
       // Without an answer the button stays as it was
+    } finally {
+      setSettled(true);
     }
   }, []);
 
@@ -168,7 +176,7 @@ export function usePdfImport({
     if (storeAtOnce) onAwaitedRead.current();
   }, [storeAtOnce]);
 
-  if (!status || (!status.enabled && !job)) return { dialog: null };
+  if (!status || (!status.enabled && !job)) return { dialog: null, settled };
 
   const problemText = ({ key, availableAt, limit }: PdfProblem) =>
     key === "profiles"
@@ -400,6 +408,7 @@ export function usePdfImport({
 
   return {
     dialog,
+    settled,
     action: {
       ...look,
       loading: checking,

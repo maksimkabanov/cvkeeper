@@ -279,7 +279,7 @@ function StartOption({
 export function ProfilesPage() {
   const { tr } = useProfileT();
   const { saveFile } = useSaveFile();
-  const { isAdmin } = useAuth();
+  const { isAdmin, person } = useAuth();
   usePageTitle(tr("workplace.profiles.title"));
   const navigate = useNavigate();
   const { ask: askNames, dialog: nameDialog } = useNameDialog();
@@ -426,7 +426,17 @@ export function ProfilesPage() {
     pdfAction.open();
   }, [pdfRequested, pdfAction, mayEdit, setSearch]);
 
+  /** A person starts at once, with what the sign-up has told; in a company one first chooses whose resume it is. */
+  const [starting, setStarting] = useState(false);
   const onNew = async () => {
+    if (starting) return;
+    if (!manages) {
+      setStarting(true);
+      const { name, email } = person;
+      await create({ title: titleFor(null), project: "" }, { basics: { name, email } });
+      setStarting(false);
+      return;
+    }
     const names = await askNames({
       heading: tr("profiles.newTitle"),
       confirm: tr("profiles.create"),
@@ -734,7 +744,7 @@ export function ProfilesPage() {
             {tr("profiles.retry")}
           </Button>
         </Alert>
-      ) : !profiles ? (
+      ) : !profiles || (profiles.length === 0 && mayEdit && !pdf.settled) ? (
         <Center py="xl">
           <Loader />
         </Center>
@@ -751,10 +761,21 @@ export function ProfilesPage() {
                 : tr("workplace.profiles.empty")}
             </Text>
             <SimpleGrid cols={{ base: 1, md: 1 + (isAdmin ? 1 : 0) + (pdfAction ? 1 : 0) }} spacing="md">
+              {pdfAction && (
+                <StartOption
+                  icon={pdfAction.icon}
+                  // Also tells how a reading goes
+                  title={pdfAction.label}
+                  text={tr(`profiles.start.pdf.${pdfAction.ready ? "readyText" : "text"}`)}
+                  loading={pdfAction.loading}
+                  onClick={pdfAction.open}
+                />
+              )}
               <StartOption
                 icon={<Plus size={18} />}
                 title={tr("profiles.start.blank.title")}
                 text={tr("profiles.start.blank.text")}
+                loading={starting}
                 onClick={() => void onNew()}
               />
               {isAdmin && (
@@ -768,16 +789,6 @@ export function ProfilesPage() {
                     />
                   )}
                 </PickFile>
-              )}
-              {pdfAction && (
-                <StartOption
-                  icon={pdfAction.icon}
-                  // Also tells how a reading goes
-                  title={pdfAction.label}
-                  text={tr("profiles.start.pdf.text")}
-                  loading={pdfAction.loading}
-                  onClick={pdfAction.open}
-                />
               )}
             </SimpleGrid>
           </Stack>

@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { expect } from "@playwright/test";
 import { test } from "./test";
-import { newAccount, signUp } from "./account";
+import { createProfile, newAccount, signUp } from "./account";
 
 test.use({
   viewport: { width: 375, height: 812 },
@@ -19,10 +19,7 @@ test("a PDF can be kept in the browser of an app, which ignores blob links", asy
   });
   await signUp(page, newAccount());
 
-  await page.getByRole("button", { name: "Blank profile" }).click();
-  const names = page.getByRole("dialog");
-  await names.getByLabel("Profile title").fill("Analyst");
-  await names.getByRole("button", { name: "Create" }).click();
+  await createProfile(page, "Analyst");
   await page.getByLabel("Full name").fill("Ada Lovelace");
 
   await page.getByRole("button", { name: "Download PDF" }).click();
