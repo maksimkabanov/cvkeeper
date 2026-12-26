@@ -150,6 +150,7 @@ function StartForm({
     try {
       const content = from ? (await ProfileDataService.profileDataControllerFindOne(from)).content : {};
       const { id } = await ProfileDraftsService.profileDraftsControllerCreate({
+        ...(from && { basedOnId: from }),
         title: title.trim(),
         content: content as JsonResume,
       });

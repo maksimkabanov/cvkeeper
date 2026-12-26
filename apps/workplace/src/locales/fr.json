@@ -1241,6 +1241,17 @@
         "nothing": "Il a déjà fait l’objet d’une décision, ou le salarié l’a retiré",
         "empty": "Ce profil est vide."
       }
+    },
+    "reviewing": {
+      "view": "Affichage",
+      "changes": "Ce qui change",
+      "whole": "CV complet",
+      "held": "Tant que cette page est ouverte, l’employé ne peut pas le modifier.",
+      "unseen": "Non visibles sur la page : {count}. Consultez la liste des modifications.",
+      "comparedWith": "Comparé à « {title} », dont l’employé est parti.",
+      "title": "L’entreprise est en train de l’examiner",
+      "text": "Vous ne pouvez pas le modifier tant qu’elle n’a pas décidé ou fermé la page. Inutile de recharger cette page.",
+      "unsent": "Vos dernières modifications ne sont pas envoyées. Elles restent à l’écran."
     }
   },
   "print": {

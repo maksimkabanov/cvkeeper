@@ -1241,6 +1241,17 @@
         "nothing": "Já houve uma decisão, ou o funcionário o retirou",
         "empty": "Este perfil está vazio."
       }
+    },
+    "reviewing": {
+      "view": "O que mostrar",
+      "changes": "O que mudou",
+      "whole": "Currículo completo",
+      "held": "Enquanto esta página estiver aberta, o funcionário não pode alterá-lo.",
+      "unseen": "Não visíveis na página: {count}. Veja a lista de alterações.",
+      "comparedWith": "Comparado com “{title}”, de onde o funcionário partiu.",
+      "title": "A empresa está analisando agora",
+      "text": "Você não pode alterá-lo até que decidam ou fechem a página. Não é preciso recarregar esta página.",
+      "unsent": "Suas últimas alterações não foram enviadas. Elas continuam nesta tela."
     }
   },
   "print": {

@@ -1,5 +1,6 @@
 import { cleanResume, sameJson } from "../profile-data/model/document";
 import { linkProjects } from "../profile-data/model/employer-projects";
+import type { JsonResume } from "../profile-data/model/types";
 
 type Entry = Record<string, unknown>;
 
@@ -34,6 +35,8 @@ export type EntryDiff = {
   kind: "changed" | "added" | "removed";
   /** The entry as the employee has it, or as the company has the one they removed. */
   entry: Entry;
+  /** Its place in `comparedResume` of the employee; none of a removed one. */
+  index?: number;
   /** Of an added or removed one: all it holds. */
   fields: FieldDiff[];
   /** The company has added, removed or changed it since the employee started: accepting undoes that. */
@@ -137,8 +140,11 @@ const inOrder = (indexes: number[]) => indexes.every((index, at) => at === 0 || 
 
 type Lists = Record<ListId, Entry[]>;
 
+/** The document as it is compared, without what is blank: `index` of a change counts the entries of this one. */
+export const comparedResume = (content: unknown): JsonResume => linkProjects(cleanResume(content)).content;
+
 function read(content: unknown): { basics: Entry; lists: Lists } {
-  const resume = linkProjects(cleanResume(content)).content;
+  const resume = comparedResume(content);
   const lists = Object.fromEntries(LISTS.map((id) => [id, resume[id] ?? []])) as unknown as Lists;
   return {
     basics: { ...resume.basics },
@@ -202,12 +208,12 @@ export function diffRevision(company: unknown, employee: unknown, base?: unknown
       const pair = pairs.find(([, own]) => own === index);
       if (!pair) {
         const fields = fieldsOf(id, undefined, entry);
-        entries.push({ kind: "added", entry, fields, undoes: baseOfTheirs.has(index) });
+        entries.push({ kind: "added", entry, index, fields, undoes: baseOfTheirs.has(index) });
         return;
       }
       const started = baseOfMine.get(pair[0]) ?? baseOfTheirs.get(index);
       const fields = fieldsOf(id, before[pair[0]], entry, started);
-      if (fields.length > 0) entries.push({ kind: "changed", entry, fields, undoes: fields.some(undoes) });
+      if (fields.length > 0) entries.push({ kind: "changed", entry, index, fields, undoes: fields.some(undoes) });
     });
     before.forEach((entry, index) => {
       if (pairs.some(([own]) => own === index)) return;

@@ -3,15 +3,17 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { Alert, Anchor, Button, Center, Group, Loader, Stack, Text, Textarea, Title } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { ArrowLeft } from "lucide-react";
-import { ProfileDraftsService } from "@repo/api-client";
+import { ProfileDataService, ProfileDraftsService } from "@repo/api-client";
 import type { OfferedProfile } from "../features/company/offered-profiles";
-import { RevisionChanges } from "../features/company/revision-changes";
+import { ReviewPanes } from "../features/company/review-panes";
 import { diffRevision } from "../features/company/revision-diff";
+import { useReviewHold } from "../features/company/use-review-hold";
 import { useNameLimit } from "../features/name-limit/name-limit-context";
 import { usePageTitle } from "../features/page-title/use-page-title";
 import { usePlanOffer } from "../features/plans/offer-context";
 import { nameLimitOf, profileLimitOf, statusOf } from "../features/profile-data/api";
 import { useProfileT } from "../features/profile-data/i18n";
+import type { ProfileData } from "../features/profile-data/model/types";
 import { Modal } from "../features/windows/windows";
 
 const COMMENT_MAX_LENGTH = 1000;
@@ -30,6 +32,8 @@ function OfferedReview({ id }: { id: string }) {
   const { offerPlans } = usePlanOffer();
   const { tellNameLimit } = useNameLimit();
   const [offered, setOffered] = useState<OfferedProfile>();
+  /** The profile it started as a copy of. */
+  const [original, setOriginal] = useState<ProfileData>();
   const [loadError, setLoadError] = useState<"decided" | "failed">();
   const [busy, setBusy] = useState<"ACCEPTED" | "REJECTED">();
   const [refusing, setRefusing] = useState(false);
@@ -38,15 +42,33 @@ function OfferedReview({ id }: { id: string }) {
   const load = useCallback(async () => {
     setLoadError(undefined);
     try {
-      setOffered(await ProfileDraftsService.profileDraftsControllerFind(id));
+      const found = await ProfileDraftsService.profileDraftsControllerFind(id);
+      const { basedOnId } = found;
+      // Without it the resume is shown alone
+      setOriginal(
+        basedOnId ? await ProfileDataService.profileDataControllerFindOne(basedOnId).catch(() => undefined) : undefined,
+      );
+      setOffered(found);
     } catch (error) {
       setLoadError(statusOf(error) === 404 ? "decided" : "failed");
     }
   }, [id]);
   useEffect(() => void load(), [load]);
 
-  // All of it is new to the company
-  const sections = useMemo(() => (offered ? diffRevision({}, offered.content) : []), [offered]);
+  const sections = useMemo(
+    () => (offered && original ? diffRevision(original.content, offered.content) : undefined),
+    [offered, original],
+  );
+  const empty = useMemo(() => offered && diffRevision({}, offered.content).length === 0, [offered]);
+
+  useReviewHold(offered?.updatedAt, {
+    start: (updatedAt) => ProfileDraftsService.profileDraftsControllerStartReview(id, { updatedAt }),
+    stop: () => ProfileDraftsService.profileDraftsControllerStopReview(id),
+    onOutdated: () => {
+      void load();
+      notifications.show({ color: "yellow", message: tr("company.offered.review.changed") });
+    },
+  });
 
   const decide = async (decision: "ACCEPTED" | "REJECTED") => {
     if (!offered) return;
@@ -95,7 +117,12 @@ function OfferedReview({ id }: { id: string }) {
     }
     return (
       <>
-        {sections.length > 0 ? <RevisionChanges sections={sections} /> : <Text>{tr("company.offered.review.empty")}</Text>}
+        {original && <Text size="sm">{tr("company.reviewing.comparedWith", { title: original.title })}</Text>}
+        {empty ? (
+          <Text>{tr("company.offered.review.empty")}</Text>
+        ) : (
+          <ReviewPanes content={offered.content} sections={sections} />
+        )}
         {/* Room on the right for the feedback button */}
         <div className="sticky bottom-0 border-t border-border/60 bg-background py-3 pr-12">
           <Group gap="xs">
@@ -112,7 +139,7 @@ function OfferedReview({ id }: { id: string }) {
   };
 
   return (
-    <Stack gap="lg" maw={900}>
+    <Stack gap="lg" maw={1400}>
       <Modal opened={refusing} onClose={() => setRefusing(false)} title={tr("company.offered.review.refuseTitle")}>
         <Stack gap="md">
           <Textarea
@@ -152,7 +179,7 @@ function OfferedReview({ id }: { id: string }) {
           </Text>
         )}
         <Text c="dimmed" mt={4}>
-          {tr("company.offered.review.description")}
+          {tr("company.offered.review.description")} {tr("company.reviewing.held")}
         </Text>
       </div>
       {body()}
