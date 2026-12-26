@@ -3,6 +3,7 @@ import { IsEnum } from 'class-validator';
 
 import { PlanCode, PlanRequestSource } from '../generated/client';
 import { PlanRequest } from '../generated/dto/plan_request';
+import { AccountPlanDto } from './account-plans.dto';
 
 export class AddPlanRequestDto {
   @ApiProperty({ enum: PlanCode, enumName: 'PlanCode' })
@@ -28,8 +29,16 @@ export class PlanOfferDto {
   })
   priceCents!: number;
 
-  @ApiProperty({ description: 'The user has asked for it' })
+  @ApiProperty({ description: 'The user has asked for it and waits' })
   requested!: boolean;
+
+  @ApiProperty({
+    type: String,
+    format: 'date-time',
+    nullable: true,
+    description: 'When they asked; null when they do not wait for it',
+  })
+  requestedAt!: Date | null;
 }
 
 export class PlanOffersDto {
@@ -41,6 +50,23 @@ export class PlanOffersDto {
     description: 'Of use only to people of a company',
   })
   companyPlans!: PlanOfferDto[];
+}
+
+/** The account that gets the plan asked for. */
+export class PlanHolderDto {
+  @ApiProperty()
+  id!: string;
+
+  @ApiProperty()
+  email!: string;
+
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description:
+      'The company it owns, whose plan it is; null for an individual',
+  })
+  company!: string | null;
 }
 
 /** A request as the admin sees it. */
@@ -60,6 +86,21 @@ export class AdminPlanRequestDto extends PickType(PlanRequest, [
 
   @ApiProperty()
   email!: string;
+
+  @ApiProperty({
+    type: () => [AccountPlanDto],
+    description:
+      'The plans the person, or their company, has now, the best first. Empty: Free.',
+  })
+  plans!: AccountPlanDto[];
+
+  @ApiProperty({
+    type: () => PlanHolderDto,
+    nullable: true,
+    description:
+      'Who to give the plan: the person, or the owner of their company; null when it is not known now',
+  })
+  holder!: PlanHolderDto | null;
 }
 
 export class PlanRequestTotalDto {
@@ -83,7 +124,7 @@ export class PlanRequestsPageDto {
 
   @ApiProperty({
     type: () => [PlanRequestTotalDto],
-    description: 'Requests of each plan, on every page together',
+    description: 'Open requests of each plan, on every page together',
   })
   totals!: PlanRequestTotalDto[];
 }

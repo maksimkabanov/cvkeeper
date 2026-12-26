@@ -230,7 +230,8 @@ exports.Prisma.PlanRequestScalarFieldEnum = {
   plan: 'plan',
   priceCents: 'priceCents',
   source: 'source',
-  createdAt: 'createdAt'
+  createdAt: 'createdAt',
+  closedAt: 'closedAt'
 };
 
 exports.Prisma.FeedbackScalarFieldEnum = {

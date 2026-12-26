@@ -276,7 +276,7 @@ export class AdminService {
         });
     }
     /**
-     * Requests for paid plans, newest first
+     * Open requests for paid plans, newest first
      * @param limit Most items to return
      * @param cursor `nextCursor` of the previous page; omit for the first page
      * @returns any
@@ -294,13 +294,34 @@ export class AdminService {
             source: 'PROFILES' | 'PARSES' | 'PRINTS' | 'ACCOUNT' | 'EMPLOYEES' | 'MANAGERS';
             name: string;
             email: string;
+            /**
+             * The plans the person, or their company, has now, the best first. Empty: Free.
+             */
+            plans: Array<{
+                plan: 'PLUS' | 'AI' | 'COMPANY_25' | 'COMPANY_100' | 'COMPANY_300';
+                /**
+                 * null when it has no end
+                 */
+                endsAt: string | null;
+            }>;
+            /**
+             * Who to give the plan: the person, or the owner of their company; null when it is not known now
+             */
+            holder: {
+                id: string;
+                email: string;
+                /**
+                 * The company it owns, whose plan it is; null for an individual
+                 */
+                company: string | null;
+            } | null;
         }>;
         /**
          * Pass as `cursor` for the next page; null on the last one
          */
         nextCursor: string | null;
         /**
-         * Requests of each plan, on every page together
+         * Open requests of each plan, on every page together
          */
         totals: Array<{
             plan: 'PLUS' | 'AI' | 'COMPANY_25' | 'COMPANY_100' | 'COMPANY_300';

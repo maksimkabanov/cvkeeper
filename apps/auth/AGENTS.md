@@ -125,7 +125,9 @@ A new such service needs all of this, and a line in "How the services talk" of `
 - Prices are in `src/plans/plans.ts` only; the workplace reads them from `GET /api/auth/plan-requests`. The site's FAQ
   repeats them with what the plans promise (`plans` of the workplace's texts): change all of them together, in every
   language.
-- A `PlanRequest` keeps the price of its day: never update it when a price changes.
+- A `PlanRequest` keeps the price of its day: never update it when a price changes. Any plan the account or its company
+  gets, by the admin or by an invitation, closes all their requests (`closeRequests`): `closedAt` hides them from the
+  admin and from the person. Asking again opens the row anew, with the price and the date of that day.
 
 ## Feedback
 

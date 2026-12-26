@@ -261,6 +261,9 @@ model PlanRequest {
   priceCents Int
   source     PlanRequestSource
   createdAt  DateTime          @default(now())
+  /// When the account, or its company, got a plan by any way: the admin has
+  /// nothing left to do. Empty again when the person asks once more.
+  closedAt   DateTime?
 
   @@unique([userId, plan])
   @@index([createdAt(sort: Desc), id(sort: Desc)])
