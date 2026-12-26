@@ -89,11 +89,19 @@ export function WorkplaceRoutes({ isAdmin }: { isAdmin: boolean }) {
             </KnownRole>
           }
         />
+        {/* Employees tailor a profile too, when the owner offers it and pays: the page asks */}
+        <Route
+          path="profiles/:id/tailor"
+          element={
+            <KnownRole>
+              <ProfileTailorPage />
+            </KnownRole>
+          }
+        />
         <Route element={<EditorRoutes />}>
           <Route path="profiles/offered/:id/review" element={<OfferedReviewPage />} />
           <Route path="profiles/replace" element={<ProfileReplacePage />} />
           <Route path="profiles/tailor" element={<TailorManyPage />} />
-          <Route path="profiles/:id/tailor" element={<ProfileTailorPage />} />
           <Route path="profiles/:id/review" element={<ProfileReviewPage />} />
         </Route>
         <Route path="templates" element={<TemplatesPage />} />

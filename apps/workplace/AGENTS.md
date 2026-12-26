@@ -67,6 +67,8 @@ holds only what is easy to break without noticing; how a feature works is in the
   in the editor may print, share or save elsewhere what the company has not accepted: hide such an action when `proposes`.
 - The same editor under `profiles/offered/:id` (`offers`) edits a new profile the employee offers the company
   (`features/company/offered-profiles.ts`). What only a profile of the company can do is offered there with `owns`.
+- An employee opens `profiles/:id/tailor` of a profile they may propose changes of when the owner offers it: the api says so
+  with `enabled`. There the result is saved only as an offered profile, and nothing offers them a plan (`mayEdit`).
 - A manager decides on the review page (`profiles/:id/review`) about the two versions on the screen: after a 409 show the
   latest ones, never resend. What accepting would undo of the company's later changes is marked (`undoes` of `revision-diff.ts`).
 - While such a page (also `profiles/offered/:id/review`) is open, `useReviewHold` keeps the employee from changing what is on

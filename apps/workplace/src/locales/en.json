@@ -284,7 +284,8 @@
       "attempts": "Too many attempts today. Try again after {date}.",
       "serviceLimit": "We have read as many vacancies as we can for today. Please try again after {date}.",
       "running": "Another vacancy is being read, maybe for another profile. Wait until it is done.",
-      "failed": "The edits could not be made now. Please try again later."
+      "failed": "The edits could not be made now. Please try again later.",
+      "companyLimit": "Your company has no uses left for now. The next vacancy can be read from {date}."
     }
   },
   "errorPage": {
@@ -1252,6 +1253,20 @@
       "title": "The company is reviewing it now",
       "text": "You cannot change it until they decide or close the page. You do not need to reload this page.",
       "unsent": "Your latest changes are not sent. They stay on this screen."
+    },
+    "employeeTailoring": {
+      "title": "Tailoring for employees",
+      "description": "Employees can tailor the profiles they may propose changes to. It uses the AI actions of the company: all employees together at most {limit} in {days} days. You see how often each of them did it, not for which vacancy.",
+      "perEmployee": "Uses for each employee in {days} days",
+      "off": "0 switches it off.",
+      "each": "Each employee: {count} in {days} days.",
+      "used": "Used by all employees: {used} of {limit}.",
+      "sleeps": "It does not work now: the company needs a paid plan. The setting is kept.",
+      "count": "Tailored: {count}",
+      "settingSaved": "Saved.",
+      "employeeHint": "Your company pays for this. It sees how often you use it, but not the vacancy or the edits. The result becomes a new profile that only you see until you send it to the company.",
+      "save": "Save as my new profile",
+      "saved": "Saved. Only you see it until you send it to the company."
     }
   },
   "print": {

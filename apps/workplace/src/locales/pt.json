@@ -284,7 +284,8 @@
       "attempts": "Tentativas demais hoje. Tente depois de {date}.",
       "serviceLimit": "Já lemos todas as vagas que podíamos por hoje. Tente depois de {date}.",
       "running": "Outra vaga está sendo lida, talvez para outro perfil. Aguarde até terminar.",
-      "failed": "Não foi possível preparar as alterações agora. Tente mais tarde."
+      "failed": "Não foi possível preparar as alterações agora. Tente mais tarde.",
+      "companyLimit": "Sua empresa não tem mais usos por enquanto. A próxima vaga poderá ser lida a partir de {date}."
     }
   },
   "errorPage": {
@@ -1252,6 +1253,20 @@
       "title": "A empresa está analisando agora",
       "text": "Você não pode alterá-lo até que decidam ou fechem a página. Não é preciso recarregar esta página.",
       "unsent": "Suas últimas alterações não foram enviadas. Elas continuam nesta tela."
+    },
+    "employeeTailoring": {
+      "title": "Adaptação para funcionários",
+      "description": "Os funcionários podem adaptar os perfis em que podem propor alterações. Isso usa as ações de IA da empresa: todos os funcionários juntos, no máximo {limit} em {days} dias. Você vê quantas vezes cada um usou, mas não para qual vaga.",
+      "perEmployee": "Usos por funcionário em {days} dias",
+      "off": "0 desativa.",
+      "each": "Cada funcionário: {count} em {days} dias.",
+      "used": "Usado por todos os funcionários: {used} de {limit}.",
+      "sleeps": "Não funciona agora: a empresa precisa de um plano pago. A configuração é mantida.",
+      "count": "Adaptações: {count}",
+      "settingSaved": "Salvo.",
+      "employeeHint": "Sua empresa paga por isso. Ela vê quantas vezes você usa, mas não a vaga nem as edições. O resultado vira um novo perfil que só você vê até enviá-lo à empresa.",
+      "save": "Salvar como meu novo perfil",
+      "saved": "Salvo. Só você vê até enviá-lo à empresa."
     }
   },
   "print": {

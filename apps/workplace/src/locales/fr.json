@@ -284,7 +284,8 @@
       "attempts": "Trop de tentatives aujourd’hui. Réessayez après le {date}.",
       "serviceLimit": "Nous avons lu autant d’offres que possible pour aujourd’hui. Réessayez après le {date}.",
       "running": "Une autre offre est en cours de lecture, peut-être pour un autre profil. Attendez qu’elle soit terminée.",
-      "failed": "Les modifications n’ont pas pu être préparées. Réessayez plus tard."
+      "failed": "Les modifications n’ont pas pu être préparées. Réessayez plus tard.",
+      "companyLimit": "Votre entreprise n’a plus d’utilisations pour le moment. La prochaine offre pourra être lue à partir du {date}."
     }
   },
   "errorPage": {
@@ -1252,6 +1253,20 @@
       "title": "L’entreprise est en train de l’examiner",
       "text": "Vous ne pouvez pas le modifier tant qu’elle n’a pas décidé ou fermé la page. Inutile de recharger cette page.",
       "unsent": "Vos dernières modifications ne sont pas envoyées. Elles restent à l’écran."
+    },
+    "employeeTailoring": {
+      "title": "Adaptation pour les employés",
+      "description": "Les employés peuvent adapter les profils auxquels ils peuvent proposer des modifications. Cela utilise les actions d’IA de l’entreprise : {limit} au maximum en {days} jours pour l’ensemble des employés. Vous voyez combien de fois chacun l’a fait, mais pas pour quelle offre.",
+      "perEmployee": "Utilisations par employé en {days} jours",
+      "off": "0 désactive cette option.",
+      "each": "Chaque employé : {count} en {days} jours.",
+      "used": "Utilisé par l’ensemble des employés : {used} sur {limit}.",
+      "sleeps": "Cela ne fonctionne pas actuellement : l’entreprise a besoin d’une offre payante. Le réglage est conservé.",
+      "count": "Adaptations : {count}",
+      "settingSaved": "Enregistré.",
+      "employeeHint": "C’est votre entreprise qui paie. Elle voit combien de fois vous l’utilisez, mais ni l’offre ni les modifications. Le résultat devient un nouveau profil que vous seul voyez tant que vous ne l’avez pas envoyé à l’entreprise.",
+      "save": "Enregistrer comme mon nouveau profil",
+      "saved": "Enregistré. Vous seul le voyez tant que vous ne l’avez pas envoyé à l’entreprise."
     }
   },
   "print": {
