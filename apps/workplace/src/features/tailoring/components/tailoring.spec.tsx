@@ -33,6 +33,25 @@ describe("VacancyForm", () => {
     expect(html).toContain(en.tailor.problems.NOT_A_VACANCY);
     expect(html.indexOf(en.tailor.problems.NOT_A_VACANCY)).toBeLessThan(html.indexOf(en.tailor.vacancy));
   });
+
+  it.each([
+    ["within the limit", 3, false],
+    ["more than the uses left", 4, true],
+    ["nobody", 0, true],
+  ])("for many resumes, with %s chosen", (_name, count, refused) => {
+    const html = render(
+      <VacancyForm
+        value={{ vacancy: "Go developer", wishes: "" }}
+        onChange={() => {}}
+        status={{ enabled: true, limit: 5, days: 30, remaining: 3 }}
+        sending={false}
+        onSend={() => {}}
+        many={{ field: null, count }}
+      />,
+    );
+    expect(/<button[^>]*type="submit"[^>]*>/.exec(html)?.[0].includes('disabled=""')).toBe(refused);
+    expect(html.includes("You have chosen 4, but the uses left are 3.")).toBe(count === 4);
+  });
 });
 
 const edit: Tailoring["edits"][number] = {

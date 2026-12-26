@@ -18,6 +18,9 @@ const ProfileEditorPage = lazy(() =>
 const ProfileTailorPage = lazy(() =>
   loadPage(() => import("./pages/profile-tailor").then((page) => ({ default: page.ProfileTailorPage }))),
 );
+const TailorManyPage = lazy(() =>
+  loadPage(() => import("./pages/tailor-many").then((page) => ({ default: page.TailorManyPage }))),
+);
 const ProfileReviewPage = lazy(() =>
   loadPage(() => import("./pages/profile-review").then((page) => ({ default: page.ProfileReviewPage }))),
 );
@@ -76,6 +79,7 @@ export function WorkplaceRoutes({ isAdmin }: { isAdmin: boolean }) {
         />
         <Route element={<EditorRoutes />}>
           <Route path="profiles/replace" element={<ProfileReplacePage />} />
+          <Route path="profiles/tailor" element={<TailorManyPage />} />
           <Route path="profiles/:id/tailor" element={<ProfileTailorPage />} />
           <Route path="profiles/:id/review" element={<ProfileReviewPage />} />
         </Route>

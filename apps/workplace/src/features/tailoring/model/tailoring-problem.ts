@@ -1,6 +1,8 @@
 import { ApiError, type TailoringService } from "@repo/api-client";
 
 export type TailoringStatus = Awaited<ReturnType<typeof TailoringService.tailoringControllerStatus>>;
+/** What is left of the limit, without the job of a profile. */
+export type TailoringAllowance = Omit<TailoringStatus, "job">;
 export type TailoringJob = NonNullable<TailoringStatus["job"]>;
 
 /** Why there are no edits: the key of a message under `tailor.problems`, and when to come back. */
@@ -18,7 +20,7 @@ const at = ({ availableAt }: Body) =>
   typeof availableAt === "string" ? { availableAt: new Date(availableAt) } : undefined;
 
 /** Why a job of the queue gave no edits. */
-export const jobProblemOf = (job: TailoringJob): TailoringProblem => ({
+export const jobProblemOf = (job: Pick<TailoringJob, "problem">): TailoringProblem => ({
   key: TEXT_PROBLEMS.find((problem) => problem === job.problem) ?? "failed",
 });
 

@@ -1,15 +1,16 @@
 import { Alert, Anchor, Button, Group, Stack, Text, Textarea } from "@mantine/core";
 import { Sparkles } from "lucide-react";
+import type { ReactNode } from "react";
 import { useProfileT } from "../../profile-data/i18n";
 import { vacancySchema, wishesSchema } from "../model/limits";
-import type { TailoringStatus } from "../model/tailoring-problem";
+import type { TailoringAllowance } from "../model/tailoring-problem";
 
 export type Asked = { vacancy: string; wishes: string };
 
 type Props = {
   value: Asked;
   onChange: (value: Asked) => void;
-  status: TailoringStatus;
+  status: TailoringAllowance;
   /** Why the last vacancy gave no edits. */
   failure?: string;
   /** Why this one could not be sent. */
@@ -20,13 +21,20 @@ type Props = {
   onSend: () => void;
   /** Goes back to the edits that are there. */
   onCancel?: () => void;
+  /** Whose resumes the vacancy is for, when there are many: the field to choose them, and how many are chosen. */
+  many?: { field: ReactNode; count: number };
+  /** What the new edits replace; without it, those of the one profile. */
+  replaces?: string;
 };
 
 /** The first step: the text of the vacancy and what the user wants besides. */
 export function VacancyForm(props: Props) {
-  const { value, onChange, status, failure, problem, refusal, sending, onSend, onCancel } = props;
+  const { value, onChange, status, failure, problem, refusal, sending, onSend, onCancel, many } = props;
   const { tr, locale } = useProfileT();
-  const ready = value.vacancy.trim() !== "" && !refusal && status.enabled;
+  const uses = many?.count ?? 1;
+  const tooMany = many !== undefined && !refusal && uses > status.remaining;
+  const ready = value.vacancy.trim() !== "" && uses > 0 && !tooMany && !refusal && status.enabled;
+  const replaces = props.replaces ?? (onCancel && !many ? tr("tailor.replaces") : undefined);
   const dateText = (date: string) =>
     new Intl.DateTimeFormat(locale, { dateStyle: "long", timeStyle: "short" }).format(new Date(date));
 
@@ -40,6 +48,7 @@ export function VacancyForm(props: Props) {
       <Stack gap="md">
         {/* The page is at its top after the wait, and the button is below the screen of a phone */}
         {failure && <Alert color="yellow">{failure}</Alert>}
+        {many?.field}
         <Textarea
           label={tr("tailor.vacancy")}
           description={tr("tailor.vacancyHint")}
@@ -72,9 +81,15 @@ export function VacancyForm(props: Props) {
         </Text>
         {problem && <Alert color="yellow">{problem}</Alert>}
         {refusal && refusal !== problem && <Alert color="yellow">{refusal}</Alert>}
-        {onCancel && <Alert color="gray">{tr("tailor.replaces")}</Alert>}
+        {tooMany && (
+          <Alert color="yellow" role="status">
+            {tr("company.tailoring.tooMany", { count: uses, remaining: status.remaining })}
+          </Alert>
+        )}
+        {replaces && <Alert color="gray">{replaces}</Alert>}
         <Group justify="space-between" gap="sm">
           <Text size="sm">
+            {many && `${tr("company.search.chosen", { count: uses })}. `}
             {tr("tailor.remaining", { remaining: status.remaining, limit: status.limit })}{" "}
             {status.renewsAt
               ? tr("tailor.renewsAt", { date: dateText(status.renewsAt) })

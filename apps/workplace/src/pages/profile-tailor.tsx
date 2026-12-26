@@ -40,6 +40,7 @@ import {
   type TailoringStatus,
 } from "../features/tailoring/model/tailoring-problem";
 import { answersToWord, wordedAnswers } from "../features/tailoring/model/wording";
+import { useProblemText } from "../features/tailoring/use-problem-text";
 import { useUnsavedChanges } from "../features/unsaved/use-unsaved-changes";
 import { isActive, useWaitNotice } from "../features/waiting/use-wait-notice";
 
@@ -58,6 +59,7 @@ function ProfileTailor({ id }: { id: string }) {
   usePageTitle(tr("tailor.title"));
   const navigate = useNavigate();
   const { offerPlans } = usePlanOffer();
+  const problemText = useProblemText();
   const { tellNameLimit } = useNameLimit();
   const { latestLinks } = useResumeLinks();
   const { ask: askNames, dialog: nameDialog } = useNameDialog();
@@ -164,13 +166,6 @@ function ProfileTailor({ id }: { id: string }) {
       : false;
 
   useUnsavedChanges(!active && (count > 0 || Object.keys(decisions).length > 0 || typing || asked.vacancy.trim() !== ""));
-
-  const problemText = ({ key, availableAt }: TailoringProblem) =>
-    tr(`tailor.problems.${key}`, {
-      date: availableAt
-        ? new Intl.DateTimeFormat(locale, { dateStyle: "long", timeStyle: "short" }).format(availableAt)
-        : "",
-    });
 
   const send = async () => {
     setBusy("send");

@@ -55,7 +55,7 @@ How it opens (decided on 2026-12-26):
 
 1. The first 2–3 companies come by an invitation to a plan, given for a month: it lets its holder make a company while
    everybody else sees nothing of companies (`COMPANIES_ENABLED=invited`).
-2. Tailoring several resumes to one vacancy at once ([item 27](roadmap/27-tailoring-to-a-vacancy.md)).
+2. Tailoring several resumes to one vacancy at once ([item 27](roadmap/27-tailoring-to-a-vacancy.md)): done.
 3. Everybody: a company without a plan stays free, with small limits.
 
 [Tailoring to a vacancy](roadmap/27-tailoring-to-a-vacancy.md) works for profiles of companies too. After the first

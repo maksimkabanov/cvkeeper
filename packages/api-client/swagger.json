@@ -15695,8 +15695,7 @@
                                 "type": "string"
                               },
                               "project": {
-                                "type": "string",
-                                "nullable": true
+                                "type": "string"
                               },
                               "employee": {
                                 "nullable": true,
@@ -15953,8 +15952,7 @@
                                 "type": "string"
                               },
                               "project": {
-                                "type": "string",
-                                "nullable": true
+                                "type": "string"
                               },
                               "employee": {
                                 "nullable": true,

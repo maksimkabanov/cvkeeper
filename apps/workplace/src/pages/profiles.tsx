@@ -38,6 +38,7 @@ import { EmployeeSelect } from "../features/company/employee-select";
 import { namesakeOf } from "../features/company/employees";
 import { reviewPath } from "../features/company/revision-notice";
 import { ShareWithEmployee, type Sharing } from "../features/company/share-with-employee";
+import { TAILOR_MANY_ROUTE } from "../features/company/tailoring/route";
 import { UPLOADS_ROUTE } from "../features/company/uploads/route";
 import { useCompany } from "../features/company/use-company";
 import { useEmployeeFilter } from "../features/company/use-employee-filter";
@@ -579,6 +580,7 @@ export function ProfilesPage() {
                 arrangement={profiles?.length === 1 ? undefined : arrangement}
                 onArrange={arrange}
                 onReplace={mayEdit ? () => navigate("/profiles/replace") : undefined}
+                onTailor={manages && tailoring ? () => navigate(TAILOR_MANY_ROUTE) : undefined}
               />
             )}
           </Group>

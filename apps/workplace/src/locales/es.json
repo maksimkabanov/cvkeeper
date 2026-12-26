@@ -1166,6 +1166,18 @@
       "madeTitle": "Guardados",
       "report": "Qué se cambió en él",
       "dismiss": "Quitar «{file}» de la lista"
+    },
+    "tailoring": {
+      "title": "Adaptar varios currículums a una vacante",
+      "description": "La IA compara cada perfil con la vacante y propone cambios. Nada cambia hasta que los aceptes y los guardes.",
+      "profiles": "Qué currículums",
+      "profilesHint": "Hasta {max} a la vez. Cada uno gasta un uso del límite.",
+      "tooMany": "Has elegido {count}, pero los usos restantes son {remaining}. Elige menos.",
+      "replaces": "Los nuevos cambios sustituirán a los que ya tienes para: {names}.",
+      "reading": "Leyendo la vacante",
+      "edits": "Cambios: {count}",
+      "open": "Abrir",
+      "openFor": "Abrir los cambios: {name}"
     }
   },
   "print": {

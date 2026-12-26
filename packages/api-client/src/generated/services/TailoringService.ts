@@ -486,7 +486,7 @@ export class TailoringService {
             profile: {
                 id: string;
                 title: string;
-                project: string | null;
+                project: string;
                 employee: {
                     id: string;
                     fullName: string;
@@ -592,7 +592,7 @@ export class TailoringService {
             profile: {
                 id: string;
                 title: string;
-                project: string | null;
+                project: string;
                 employee: {
                     id: string;
                     fullName: string;

@@ -1166,6 +1166,18 @@
       "madeTitle": "Saved",
       "report": "What was changed in it",
       "dismiss": "Remove “{file}” from the list"
+    },
+    "tailoring": {
+      "title": "Tailor several resumes to a vacancy",
+      "description": "AI compares each profile with the vacancy and suggests edits. Nothing changes until you accept and save them.",
+      "profiles": "Whose resumes",
+      "profilesHint": "Up to {max} at once. Each uses one of your limit.",
+      "tooMany": "You have chosen {count}, but the uses left are {remaining}. Choose fewer.",
+      "replaces": "New edits will replace the ones you have for: {names}.",
+      "reading": "Reading the vacancy",
+      "edits": "Edits: {count}",
+      "open": "Open",
+      "openFor": "Open the edits: {name}"
     }
   },
   "print": {
