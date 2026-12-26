@@ -7,6 +7,8 @@ export type PrintProblem = {
   values?: Record<string, number>;
   /** When the next PDF may be printed: the `{date}` of the message. */
   availableAt?: Date;
+  /** How many different names the account may have, when the resume has one more. */
+  nameLimit?: number;
 };
 
 /**
@@ -28,9 +30,13 @@ export function printProblemOf(error: unknown): PrintProblem {
     case 403: {
       const body = (response.data ?? {}) as {
         code?: unknown;
+        metric?: unknown;
         limit?: unknown;
         availableAt?: unknown;
       };
+      if (body.code === "LIMIT_REACHED" && body.metric === "names" && typeof body.limit === "number") {
+        return { key: "nameLimit.print", values: { limit: body.limit }, nameLimit: body.limit };
+      }
       return body.code === "LIMIT_REACHED" &&
         typeof body.limit === "number" &&
         typeof body.availableAt === "string"

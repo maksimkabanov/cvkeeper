@@ -244,6 +244,63 @@ describe('records of a user (e2e)', () => {
       );
     });
 
+    describe('closed with a save', () => {
+      const linksOf = async (owner: string) =>
+        (await links.findPage(accountOf(owner), {})).items.map(({ id }) => id);
+      const content = { basics: { name: 'Ann' } };
+
+      it('go together with it, and only those of the profile', async () => {
+        const other = await addLink();
+        const { profileDataId } = await addLink();
+
+        await profiles.update(profileDataId, accountOf(userId), {
+          content,
+          closeLinks: true,
+        });
+        expect(await linksOf(userId)).toEqual([other.id]);
+      });
+
+      it('stay when it is refused', async () => {
+        const { id, profileDataId } = await addLink();
+        const save = (owner: string, updatedAt?: string) =>
+          profiles.update(profileDataId, accountOf(owner), {
+            content,
+            closeLinks: true,
+            updatedAt,
+          });
+
+        await expect(save(userId, new Date(0).toISOString())).rejects.toThrow(
+          ConflictException,
+        );
+        await expect(save(`${userId}-stranger`)).rejects.toThrow(
+          NotFoundException,
+        );
+        expect(await linksOf(userId)).toEqual([id]);
+      });
+
+      it('stay when it brings one name too many', async () => {
+        for (const name of ['A', 'B', 'C']) {
+          await profiles.create(accountOf(userId), {
+            title: 'CV',
+            content: { basics: { name } },
+          });
+        }
+        const { id, profileDataId } = await addLink();
+        process.env.COMPANIES_ENABLED = 'true';
+        try {
+          await expect(
+            profiles.update(profileDataId, accountOf(userId), {
+              content,
+              closeLinks: true,
+            }),
+          ).rejects.toMatchObject({ response: { metric: 'names' } });
+        } finally {
+          delete process.env.COMPANIES_ENABLED;
+        }
+        expect(await linksOf(userId)).toEqual([id]);
+      });
+    });
+
     it('closes the links of a deleted profile', async () => {
       const { id, profileDataId } = await addLink();
 

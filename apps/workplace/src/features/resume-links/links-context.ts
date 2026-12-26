@@ -18,8 +18,6 @@ export type ResumeLinksContext = {
    * answer they are the ones known so far.
    */
   latestLinks: () => Promise<Links>;
-  /** Deletes all links of a profile; rejects when one of them may still be open. */
-  deleteLinksOf: (profileId: string) => Promise<void>;
   /** Asks for the links again, after a change that may have closed some. */
   reload: () => void;
   /** Opens the window with the links of a profile, where one is made too. */
