@@ -227,7 +227,7 @@
       "items": [
         {
           "title": "Grátis, sem cartão",
-          "text": "Até 10 versões, e 20 PDFs em 30 dias."
+          "text": "Até 5 versões, e 20 PDFs em 30 dias."
         },
         {
           "title": "Leve com você ou exclua",
@@ -332,7 +332,7 @@
       "text": "Empresas, cargos, datas e formação. Mude o que você conta e em que ordem, não o que aconteceu. A IA do cvkeeper segue a mesma regra: ela não mexe nesses campos.",
       "link": "O que a IA faz aqui e o que não faz"
     },
-    "limit": "Adaptar o currículo a 3 vagas em 30 dias é grátis. À mão, você pode fazer tantas versões quantas couberem em 10 perfis."
+    "limit": "Adaptar o currículo a 3 vagas em 30 dias é grátis. À mão, você pode fazer tantas versões quantas couberem em 5 perfis."
   },
   "templates": {
     "title": "Cinco modelos, os mesmos dados",
@@ -558,7 +558,7 @@
         },
         {
           "label": "Limites gratuitos",
-          "value": "10 perfis, 5 links para currículos; em 30 dias, 20 PDFs, 3 importações de PDF e adaptação a 3 vagas"
+          "value": "5 perfis, 5 links para currículos; em 30 dias, 20 PDFs, 3 importações de PDF e adaptação a 3 vagas"
         },
         {
           "label": "IA",
@@ -612,7 +612,7 @@
     "items": [
       {
         "question": "É grátis?",
-        "answer": "Sim. Hoje todos os recursos são gratuitos, e não é preciso cartão. Uma conta pode ter até 10 perfis e, em 30 dias, baixar 20 PDFs e adaptar o currículo a 3 vagas. Há planos pagos previstos, mas ainda não à venda: o Plus por € 3,99 ao mês (até 50 perfis, 30 importações de PDF por mês e 20 PDFs por dia) e o Plus com IA por € 11,99 (também com adaptação a 100 vagas em 30 dias), IVA incluído. Você pode pedir um deles na página Conta; nada é cobrado, e avisaremos por e-mail quando o plano abrir."
+        "answer": "Sim. Hoje todos os recursos são gratuitos, e não é preciso cartão. Uma conta pode ter até 5 perfis e, em 30 dias, baixar 20 PDFs e adaptar o currículo a 3 vagas. Há planos pagos previstos, mas ainda não à venda: o Plus por € 3,99 ao mês (até 50 perfis, 30 importações de PDF por mês e 20 PDFs por dia) e o Plus com IA por € 11,99 (também com adaptação a 100 vagas em 30 dias), IVA incluído. Você pode pedir um deles na página Conta; nada é cobrado, e avisaremos por e-mail quando o plano abrir."
       },
       {
         "question": "Qual é a diferença entre um perfil e um currículo?",

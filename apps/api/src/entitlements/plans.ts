@@ -43,7 +43,7 @@ const NAMES = 3;
 
 /** What every account has when it has nothing better. */
 export const FREE_PLAN: PlanLimits = {
-  profiles: 10,
+  profiles: 5,
   links: 5,
   parses: { limit: 3, days: 30 },
   parseAttempts: { limit: 3, days: 1 },
@@ -98,6 +98,8 @@ export const COMPANY_PLANS = {
     employees: 5,
     managers: 1,
     offers: 3,
+    // Two for each employee: one to show them, one for a client
+    profiles: 10,
     // One resume and one tailoring for each employee
     parses: { limit: 5, days: 30 },
     parseAttempts: { limit: 5, days: 1 },

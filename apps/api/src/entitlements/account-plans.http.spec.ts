@@ -113,7 +113,7 @@ describe('the plans of an account', () => {
       company: false,
       plan: 'FREE',
       limits: {
-        profiles: { limit: 10, used: 12 },
+        profiles: { limit: 5, used: 12 },
         links: { limit: 5, used: 1 },
         parses: { limit: 3, days: 30, remaining: 3 },
         prints: { limit: 20, days: 30, remaining: 20 },
@@ -139,7 +139,7 @@ describe('the plans of an account', () => {
     prisma.rows[0].plans[0].endsAt = new Date(Date.now() - 1).toISOString();
     expect(await shown()).toMatchObject({
       plan: 'FREE',
-      limits: { profiles: { limit: 10, used: 12 } },
+      limits: { profiles: { limit: 5, used: 12 } },
     });
   });
 

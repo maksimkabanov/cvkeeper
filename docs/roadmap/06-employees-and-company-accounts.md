@@ -74,7 +74,7 @@ becomes a company account only when its user creates a company.
   are of the whole company, about six profiles for an employee. They are estimates: check them with the first companies.
   Until they are sold, the people of a company leave requests for them.
 - **A company without a plan, or after its end,** keeps everything and has the limits of `COMPANY_PLANS.FREE`: 5 employees,
-  1 manager besides the owner, 5 files and 5 AI actions in 30 days, the rest as a person on Free (decided on 2026-12-26). That is one
+  1 manager besides the owner, 10 profiles, 5 files and 5 AI actions in 30 days, the rest as a person on Free (decided on 2026-12-26). That is one
   try for each employee, and too little to make a company only for more model calls.
 - **The plan an owner had alone sleeps** while the account belongs to a company, and its time goes on. The owner is warned of it
   before it is made.
