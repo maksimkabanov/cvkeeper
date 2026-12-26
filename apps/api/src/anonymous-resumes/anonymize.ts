@@ -17,8 +17,6 @@ export type AnonymizeOptions = {
 const SOME_CLIENT: Record<ResumeLanguage, string> = {
   en: 'a client',
   es: 'un cliente',
-  fr: 'un client',
-  pt: 'um cliente',
   ru: 'клиент',
 };
 

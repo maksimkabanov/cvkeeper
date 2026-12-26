@@ -7,9 +7,9 @@ describe('Language of the emails', () => {
   it.each([
     ['es', 'spanish', 'Tu código para restablecer la contraseña de CVKeeper'],
     [
-      'pt-BR,pt;q=0.9,en;q=0.8',
-      'brazilian',
-      'Seu código para redefinir a senha do CVKeeper',
+      'es-MX,es;q=0.9,en;q=0.8',
+      'mexican',
+      'Tu código para restablecer la contraseña de CVKeeper',
     ],
     ['de,ru;q=0.5', 'second', 'Ваш код для сброса пароля CVKeeper'],
     ['de', 'unknown', 'Your CVKeeper password reset code'],
@@ -34,7 +34,7 @@ describe('Language of the emails', () => {
     ).expect(201);
     subjects.push(subjectTo(email));
     passCooldown();
-    await post('resend-verification', { email }, { language: 'fr' }).expect(
+    await post('resend-verification', { email }, { language: 'en' }).expect(
       200,
     );
     subjects.push(subjectTo(email));
@@ -48,7 +48,7 @@ describe('Language of the emails', () => {
 
     expect(subjects).toEqual([
       'Ваш код подтверждения CVKeeper',
-      'Votre code de vérification CVKeeper',
+      'Your CVKeeper verification code',
       'Tu código de verificación de CVKeeper',
     ]);
   });
@@ -61,20 +61,20 @@ describe('Language of the emails', () => {
       'change-email',
       { newEmail: 'to@example.com', currentPassword: PASSWORD },
       undefined,
-      'pt',
+      'es',
     ).expect(200);
     await here(
       'confirm-email-change',
       { code: codeFor('to@example.com') },
       undefined,
-      'pt',
+      'es',
     ).expect(200);
 
     expect(subjectTo('to@example.com')).toBe(
-      'Seu código para trocar o e-mail do CVKeeper',
+      'Tu código para cambiar el email de CVKeeper',
     );
     expect(subjectTo('from@example.com')).toBe(
-      'O e-mail da sua conta do CVKeeper foi alterado',
+      'Se ha cambiado el email de tu cuenta de CVKeeper',
     );
   });
 });

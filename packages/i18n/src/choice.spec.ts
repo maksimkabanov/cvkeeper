@@ -21,7 +21,7 @@ describe("acceptedLanguages", () => {
 
 describe("preferredLocale", () => {
   it.each([
-    ["the first language we have", ["de-DE", "pt-PT", "en"], "pt"],
+    ["the first language we have", ["de-DE", "es-MX", "en"], "es"],
     ["a language in any case of letters", ["RU-ru"], "ru"],
     ["English without a language we have", ["de", "*"], "en"],
   ])("takes %s", (_, languages, locale) => {

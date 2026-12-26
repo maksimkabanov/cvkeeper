@@ -37,7 +37,7 @@
   margin-left: calc(-1 * var(--side));
 }
 .cv-row > :first-child { grid-column: 2; }
-/* Long dates, as in French, take a second line rather than run into the title. */
+/* Long dates take a second line rather than run into the title. */
 .cv-dates { grid-area: 1 / 1; padding-right: 3mm; white-space: normal; font-size: 9.5pt; color: #444b55; }
 .cv-org { font-weight: 500; }
 /*

@@ -7,8 +7,6 @@ import { locales, withLocale, type Locale } from "@repo/i18n";
 const LANGUAGE_NAMES: Record<Locale, string> = {
   en: "English",
   es: "Español",
-  fr: "Français",
-  pt: "Português",
   ru: "Русский",
 };
 

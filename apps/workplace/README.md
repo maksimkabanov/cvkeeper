@@ -28,7 +28,7 @@ disagree.
 
 ## Known limits
 
-- The dictionaries of all five languages are loaded at the start ([roadmap](../../docs/roadmap.md), item 18).
+- The dictionaries of all three languages are loaded at the start ([roadmap](../../docs/roadmap.md), item 18).
 - `profile-editor.tsx` holds loading, saving and layout together and is due to be split.
 
 ## Run and test

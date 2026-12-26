@@ -1,7 +1,7 @@
 # web
 
-The public site: home, templates, about, FAQ, legal pages and the page of a shared resume in English, Spanish, French,
-Portuguese and Russian. Next.js.
+The public site: home, templates, about, FAQ, legal pages and the page of a shared resume in English, Spanish and
+Russian. Next.js.
 
 ## Highlights
 

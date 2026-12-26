@@ -86,8 +86,8 @@ This repository (`cvkeeper`) is a Turborepo monorepo managed with `pnpm`.
 
 ### Languages
 
-- The interface and the resumes come in the same languages: `en`, `es`, `fr`, `pt` (Brazilian) and `ru`. A changed
-  text is translated into all of them in the same PR, once, when the English one is final.
+- The interface and the resumes come in the same languages: `en`, `es` and `ru`. A changed text is
+  translated into all of them in the same PR, once, when the English one is final.
 - To save tokens, read and edit only the keys that change, not whole dictionaries.
 - Check the layout in a browser in English only. The layout in the other languages is a separate task, done when asked
   for: name it as not checked in the PR.

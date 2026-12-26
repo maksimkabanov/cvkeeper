@@ -200,24 +200,24 @@ describe("the preferences", () => {
 
     it("picked on the sign-in form takes the place of the stored one", async () => {
       forgetPreferences();
-      setPreference("language", "fr");
+      setPreference("language", "es");
       await vi.advanceTimersByTimeAsync(SAVE_DELAY_MS);
       expect(update).not.toHaveBeenCalled();
 
       find.mockResolvedValue(RUSSIAN);
       await loadPreferences();
-      expect(preferenceOf("language")).toBe("fr");
+      expect(preferenceOf("language")).toBe("es");
       await vi.advanceTimersByTimeAsync(SAVE_DELAY_MS);
-      expect(update.mock.calls).toEqual([[{ language: "fr" }]]);
+      expect(update.mock.calls).toEqual([[{ language: "es" }]]);
     });
 
     it("picked while the load runs is kept too", async () => {
       forgetPreferences();
       find.mockResolvedValue(RUSSIAN);
       const loading = loadPreferences();
-      setPreference("language", "fr");
+      setPreference("language", "es");
       await loading;
-      expect(preferenceOf("language")).toBe("fr");
+      expect(preferenceOf("language")).toBe("es");
     });
 
     it.each([
@@ -226,15 +226,15 @@ describe("the preferences", () => {
     ])("picked %s a failed load is saved, as it wipes nothing", async (_when, before) => {
       forgetPreferences();
       find.mockRejectedValue(new Error("502"));
-      if (before) setPreference("language", "fr");
+      if (before) setPreference("language", "es");
       await loadPreferences();
-      if (!before) setPreference("language", "fr");
+      if (!before) setPreference("language", "es");
       await vi.advanceTimersByTimeAsync(SAVE_DELAY_MS);
-      expect(update.mock.calls).toEqual([[{ language: "fr" }]]);
+      expect(update.mock.calls).toEqual([[{ language: "es" }]]);
     });
 
     it("of one user never reaches the next one", async () => {
-      setPreference("language", "fr");
+      setPreference("language", "es");
       forgetPreferences();
       find.mockResolvedValue(RUSSIAN);
       await loadPreferences();

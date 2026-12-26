@@ -3,11 +3,9 @@ import { getNestedTranslation } from "@repo/i18n";
 import { format, useProfileT } from "../profile-data/i18n";
 import en from "./locales/en.json";
 import es from "./locales/es.json";
-import fr from "./locales/fr.json";
-import pt from "./locales/pt.json";
 import ru from "./locales/ru.json";
 
-const dictionaries = { en, es, fr, pt, ru };
+const dictionaries = { en, es, ru };
 
 /**
  * `useProfileT` that also knows the texts of the admin pages (`admin.*`). They are not in the dictionaries of the app,
