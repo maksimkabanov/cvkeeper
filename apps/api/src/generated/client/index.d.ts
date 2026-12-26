@@ -25454,6 +25454,7 @@ export namespace Prisma {
     startedAt: Date | null
     finishedAt: Date | null
     usedAt: Date | null
+    seenAt: Date | null
   }
 
   export type JobMaxAggregateOutputType = {
@@ -25481,6 +25482,7 @@ export namespace Prisma {
     startedAt: Date | null
     finishedAt: Date | null
     usedAt: Date | null
+    seenAt: Date | null
   }
 
   export type JobCountAggregateOutputType = {
@@ -25510,6 +25512,7 @@ export namespace Prisma {
     startedAt: number
     finishedAt: number
     usedAt: number
+    seenAt: number
     _all: number
   }
 
@@ -25547,6 +25550,7 @@ export namespace Prisma {
     startedAt?: true
     finishedAt?: true
     usedAt?: true
+    seenAt?: true
   }
 
   export type JobMaxAggregateInputType = {
@@ -25574,6 +25578,7 @@ export namespace Prisma {
     startedAt?: true
     finishedAt?: true
     usedAt?: true
+    seenAt?: true
   }
 
   export type JobCountAggregateInputType = {
@@ -25603,6 +25608,7 @@ export namespace Prisma {
     startedAt?: true
     finishedAt?: true
     usedAt?: true
+    seenAt?: true
     _all?: true
   }
 
@@ -25719,6 +25725,7 @@ export namespace Prisma {
     startedAt: Date | null
     finishedAt: Date | null
     usedAt: Date | null
+    seenAt: Date | null
     _count: JobCountAggregateOutputType | null
     _avg: JobAvgAggregateOutputType | null
     _sum: JobSumAggregateOutputType | null
@@ -25767,6 +25774,7 @@ export namespace Prisma {
     startedAt?: boolean
     finishedAt?: boolean
     usedAt?: boolean
+    seenAt?: boolean
     createdBy?: boolean | UserDefaultArgs<ExtArgs>
     organization?: boolean | Job$organizationArgs<ExtArgs>
     link?: boolean | Job$linkArgs<ExtArgs>
@@ -25803,6 +25811,7 @@ export namespace Prisma {
     startedAt?: boolean
     finishedAt?: boolean
     usedAt?: boolean
+    seenAt?: boolean
     createdBy?: boolean | UserDefaultArgs<ExtArgs>
     organization?: boolean | Job$organizationArgs<ExtArgs>
     link?: boolean | Job$linkArgs<ExtArgs>
@@ -25838,6 +25847,7 @@ export namespace Prisma {
     startedAt?: boolean
     finishedAt?: boolean
     usedAt?: boolean
+    seenAt?: boolean
     createdBy?: boolean | UserDefaultArgs<ExtArgs>
     organization?: boolean | Job$organizationArgs<ExtArgs>
     link?: boolean | Job$linkArgs<ExtArgs>
@@ -25873,9 +25883,10 @@ export namespace Prisma {
     startedAt?: boolean
     finishedAt?: boolean
     usedAt?: boolean
+    seenAt?: boolean
   }
 
-  export type JobOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "type" | "status" | "fileName" | "file" | "input" | "result" | "pdf" | "problem" | "usePeriodStart" | "limitsId" | "shareOfId" | "attempts" | "lockedUntil" | "keptUntil" | "linkId" | "offerPersonId" | "page" | "profileDataId" | "tailoringId" | "createdById" | "organizationId" | "createdAt" | "startedAt" | "finishedAt" | "usedAt", ExtArgs["result"]["job"]>
+  export type JobOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "type" | "status" | "fileName" | "file" | "input" | "result" | "pdf" | "problem" | "usePeriodStart" | "limitsId" | "shareOfId" | "attempts" | "lockedUntil" | "keptUntil" | "linkId" | "offerPersonId" | "page" | "profileDataId" | "tailoringId" | "createdById" | "organizationId" | "createdAt" | "startedAt" | "finishedAt" | "usedAt" | "seenAt", ExtArgs["result"]["job"]>
   export type JobInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     createdBy?: boolean | UserDefaultArgs<ExtArgs>
     organization?: boolean | Job$organizationArgs<ExtArgs>
@@ -26008,6 +26019,11 @@ export namespace Prisma {
        * empty until a while after it was made. See src/jobs/job-files.ts.
        */
       usedAt: Date | null
+      /**
+       * Of a TAILOR: when the user first saw how it ended. Until then the app
+       * tells about it on every page.
+       */
+      seenAt: Date | null
     }, ExtArgs["result"]["job"]>
     composites: {}
   }
@@ -26464,6 +26480,7 @@ export namespace Prisma {
     readonly startedAt: FieldRef<"Job", 'DateTime'>
     readonly finishedAt: FieldRef<"Job", 'DateTime'>
     readonly usedAt: FieldRef<"Job", 'DateTime'>
+    readonly seenAt: FieldRef<"Job", 'DateTime'>
   }
     
 
@@ -27298,7 +27315,8 @@ export namespace Prisma {
     createdAt: 'createdAt',
     startedAt: 'startedAt',
     finishedAt: 'finishedAt',
-    usedAt: 'usedAt'
+    usedAt: 'usedAt',
+    seenAt: 'seenAt'
   };
 
   export type JobScalarFieldEnum = (typeof JobScalarFieldEnum)[keyof typeof JobScalarFieldEnum]
@@ -29068,6 +29086,7 @@ export namespace Prisma {
     startedAt?: DateTimeNullableFilter<"Job"> | Date | string | null
     finishedAt?: DateTimeNullableFilter<"Job"> | Date | string | null
     usedAt?: DateTimeNullableFilter<"Job"> | Date | string | null
+    seenAt?: DateTimeNullableFilter<"Job"> | Date | string | null
     createdBy?: XOR<UserScalarRelationFilter, UserWhereInput>
     organization?: XOR<OrganizationNullableScalarRelationFilter, OrganizationWhereInput> | null
     link?: XOR<ResumeLinkNullableScalarRelationFilter, ResumeLinkWhereInput> | null
@@ -29104,6 +29123,7 @@ export namespace Prisma {
     startedAt?: SortOrderInput | SortOrder
     finishedAt?: SortOrderInput | SortOrder
     usedAt?: SortOrderInput | SortOrder
+    seenAt?: SortOrderInput | SortOrder
     createdBy?: UserOrderByWithRelationInput
     organization?: OrganizationOrderByWithRelationInput
     link?: ResumeLinkOrderByWithRelationInput
@@ -29143,6 +29163,7 @@ export namespace Prisma {
     startedAt?: DateTimeNullableFilter<"Job"> | Date | string | null
     finishedAt?: DateTimeNullableFilter<"Job"> | Date | string | null
     usedAt?: DateTimeNullableFilter<"Job"> | Date | string | null
+    seenAt?: DateTimeNullableFilter<"Job"> | Date | string | null
     createdBy?: XOR<UserScalarRelationFilter, UserWhereInput>
     organization?: XOR<OrganizationNullableScalarRelationFilter, OrganizationWhereInput> | null
     link?: XOR<ResumeLinkNullableScalarRelationFilter, ResumeLinkWhereInput> | null
@@ -29179,6 +29200,7 @@ export namespace Prisma {
     startedAt?: SortOrderInput | SortOrder
     finishedAt?: SortOrderInput | SortOrder
     usedAt?: SortOrderInput | SortOrder
+    seenAt?: SortOrderInput | SortOrder
     _count?: JobCountOrderByAggregateInput
     _avg?: JobAvgOrderByAggregateInput
     _max?: JobMaxOrderByAggregateInput
@@ -29216,6 +29238,7 @@ export namespace Prisma {
     startedAt?: DateTimeNullableWithAggregatesFilter<"Job"> | Date | string | null
     finishedAt?: DateTimeNullableWithAggregatesFilter<"Job"> | Date | string | null
     usedAt?: DateTimeNullableWithAggregatesFilter<"Job"> | Date | string | null
+    seenAt?: DateTimeNullableWithAggregatesFilter<"Job"> | Date | string | null
   }
 
   export type UserCreateInput = {
@@ -30771,6 +30794,7 @@ export namespace Prisma {
     startedAt?: Date | string | null
     finishedAt?: Date | string | null
     usedAt?: Date | string | null
+    seenAt?: Date | string | null
     createdBy: UserCreateNestedOneWithoutJobsInput
     organization?: OrganizationCreateNestedOneWithoutJobsInput
     link?: ResumeLinkCreateNestedOneWithoutJobsInput
@@ -30807,6 +30831,7 @@ export namespace Prisma {
     startedAt?: Date | string | null
     finishedAt?: Date | string | null
     usedAt?: Date | string | null
+    seenAt?: Date | string | null
     wording?: JobUncheckedCreateNestedOneWithoutTailoringInput
   }
 
@@ -30831,6 +30856,7 @@ export namespace Prisma {
     startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     usedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    seenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdBy?: UserUpdateOneRequiredWithoutJobsNestedInput
     organization?: OrganizationUpdateOneWithoutJobsNestedInput
     link?: ResumeLinkUpdateOneWithoutJobsNestedInput
@@ -30867,6 +30893,7 @@ export namespace Prisma {
     startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     usedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    seenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     wording?: JobUncheckedUpdateOneWithoutTailoringNestedInput
   }
 
@@ -30897,6 +30924,7 @@ export namespace Prisma {
     startedAt?: Date | string | null
     finishedAt?: Date | string | null
     usedAt?: Date | string | null
+    seenAt?: Date | string | null
   }
 
   export type JobUpdateManyMutationInput = {
@@ -30920,6 +30948,7 @@ export namespace Prisma {
     startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     usedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    seenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
   export type JobUncheckedUpdateManyInput = {
@@ -30949,6 +30978,7 @@ export namespace Prisma {
     startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     usedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    seenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
   export type StringFilter<$PrismaModel = never> = {
@@ -32327,6 +32357,7 @@ export namespace Prisma {
     startedAt?: SortOrder
     finishedAt?: SortOrder
     usedAt?: SortOrder
+    seenAt?: SortOrder
   }
 
   export type JobAvgOrderByAggregateInput = {
@@ -32358,6 +32389,7 @@ export namespace Prisma {
     startedAt?: SortOrder
     finishedAt?: SortOrder
     usedAt?: SortOrder
+    seenAt?: SortOrder
   }
 
   export type JobMinOrderByAggregateInput = {
@@ -32385,6 +32417,7 @@ export namespace Prisma {
     startedAt?: SortOrder
     finishedAt?: SortOrder
     usedAt?: SortOrder
+    seenAt?: SortOrder
   }
 
   export type JobSumOrderByAggregateInput = {
@@ -34973,6 +35006,7 @@ export namespace Prisma {
     startedAt?: Date | string | null
     finishedAt?: Date | string | null
     usedAt?: Date | string | null
+    seenAt?: Date | string | null
     organization?: OrganizationCreateNestedOneWithoutJobsInput
     link?: ResumeLinkCreateNestedOneWithoutJobsInput
     offerPerson?: OfferPersonCreateNestedOneWithoutJobsInput
@@ -35007,6 +35041,7 @@ export namespace Prisma {
     startedAt?: Date | string | null
     finishedAt?: Date | string | null
     usedAt?: Date | string | null
+    seenAt?: Date | string | null
     wording?: JobUncheckedCreateNestedOneWithoutTailoringInput
   }
 
@@ -35378,6 +35413,7 @@ export namespace Prisma {
     startedAt?: DateTimeNullableFilter<"Job"> | Date | string | null
     finishedAt?: DateTimeNullableFilter<"Job"> | Date | string | null
     usedAt?: DateTimeNullableFilter<"Job"> | Date | string | null
+    seenAt?: DateTimeNullableFilter<"Job"> | Date | string | null
   }
 
   export type UserPreferencesUpsertWithoutUserInput = {
@@ -35712,6 +35748,7 @@ export namespace Prisma {
     startedAt?: Date | string | null
     finishedAt?: Date | string | null
     usedAt?: Date | string | null
+    seenAt?: Date | string | null
     createdBy: UserCreateNestedOneWithoutJobsInput
     link?: ResumeLinkCreateNestedOneWithoutJobsInput
     offerPerson?: OfferPersonCreateNestedOneWithoutJobsInput
@@ -35746,6 +35783,7 @@ export namespace Prisma {
     startedAt?: Date | string | null
     finishedAt?: Date | string | null
     usedAt?: Date | string | null
+    seenAt?: Date | string | null
     wording?: JobUncheckedCreateNestedOneWithoutTailoringInput
   }
 
@@ -36976,6 +37014,7 @@ export namespace Prisma {
     startedAt?: Date | string | null
     finishedAt?: Date | string | null
     usedAt?: Date | string | null
+    seenAt?: Date | string | null
     createdBy: UserCreateNestedOneWithoutJobsInput
     organization?: OrganizationCreateNestedOneWithoutJobsInput
     link?: ResumeLinkCreateNestedOneWithoutJobsInput
@@ -37010,6 +37049,7 @@ export namespace Prisma {
     startedAt?: Date | string | null
     finishedAt?: Date | string | null
     usedAt?: Date | string | null
+    seenAt?: Date | string | null
     wording?: JobUncheckedCreateNestedOneWithoutTailoringInput
   }
 
@@ -38437,6 +38477,7 @@ export namespace Prisma {
     startedAt?: Date | string | null
     finishedAt?: Date | string | null
     usedAt?: Date | string | null
+    seenAt?: Date | string | null
     createdBy: UserCreateNestedOneWithoutJobsInput
     organization?: OrganizationCreateNestedOneWithoutJobsInput
     offerPerson?: OfferPersonCreateNestedOneWithoutJobsInput
@@ -38471,6 +38512,7 @@ export namespace Prisma {
     startedAt?: Date | string | null
     finishedAt?: Date | string | null
     usedAt?: Date | string | null
+    seenAt?: Date | string | null
     wording?: JobUncheckedCreateNestedOneWithoutTailoringInput
   }
 
@@ -38997,6 +39039,7 @@ export namespace Prisma {
     startedAt?: Date | string | null
     finishedAt?: Date | string | null
     usedAt?: Date | string | null
+    seenAt?: Date | string | null
     createdBy: UserCreateNestedOneWithoutJobsInput
     organization?: OrganizationCreateNestedOneWithoutJobsInput
     link?: ResumeLinkCreateNestedOneWithoutJobsInput
@@ -39031,6 +39074,7 @@ export namespace Prisma {
     startedAt?: Date | string | null
     finishedAt?: Date | string | null
     usedAt?: Date | string | null
+    seenAt?: Date | string | null
     wording?: JobUncheckedCreateNestedOneWithoutTailoringInput
   }
 
@@ -39576,6 +39620,7 @@ export namespace Prisma {
     startedAt?: Date | string | null
     finishedAt?: Date | string | null
     usedAt?: Date | string | null
+    seenAt?: Date | string | null
     createdBy: UserCreateNestedOneWithoutJobsInput
     organization?: OrganizationCreateNestedOneWithoutJobsInput
     link?: ResumeLinkCreateNestedOneWithoutJobsInput
@@ -39611,6 +39656,7 @@ export namespace Prisma {
     startedAt?: Date | string | null
     finishedAt?: Date | string | null
     usedAt?: Date | string | null
+    seenAt?: Date | string | null
   }
 
   export type JobCreateOrConnectWithoutWordingInput = {
@@ -39639,6 +39685,7 @@ export namespace Prisma {
     startedAt?: Date | string | null
     finishedAt?: Date | string | null
     usedAt?: Date | string | null
+    seenAt?: Date | string | null
     createdBy: UserCreateNestedOneWithoutJobsInput
     organization?: OrganizationCreateNestedOneWithoutJobsInput
     link?: ResumeLinkCreateNestedOneWithoutJobsInput
@@ -39673,6 +39720,7 @@ export namespace Prisma {
     startedAt?: Date | string | null
     finishedAt?: Date | string | null
     usedAt?: Date | string | null
+    seenAt?: Date | string | null
     wording?: JobUncheckedCreateNestedOneWithoutTailoringInput
   }
 
@@ -39946,6 +39994,7 @@ export namespace Prisma {
     startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     usedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    seenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdBy?: UserUpdateOneRequiredWithoutJobsNestedInput
     organization?: OrganizationUpdateOneWithoutJobsNestedInput
     link?: ResumeLinkUpdateOneWithoutJobsNestedInput
@@ -39981,6 +40030,7 @@ export namespace Prisma {
     startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     usedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    seenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
   export type JobUpsertWithoutTailoringInput = {
@@ -40015,6 +40065,7 @@ export namespace Prisma {
     startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     usedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    seenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdBy?: UserUpdateOneRequiredWithoutJobsNestedInput
     organization?: OrganizationUpdateOneWithoutJobsNestedInput
     link?: ResumeLinkUpdateOneWithoutJobsNestedInput
@@ -40049,6 +40100,7 @@ export namespace Prisma {
     startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     usedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    seenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     wording?: JobUncheckedUpdateOneWithoutTailoringNestedInput
   }
 
@@ -40092,6 +40144,7 @@ export namespace Prisma {
     startedAt?: Date | string | null
     finishedAt?: Date | string | null
     usedAt?: Date | string | null
+    seenAt?: Date | string | null
   }
 
   export type ResumeLinkCreateManyCreatedByInput = {
@@ -40229,6 +40282,7 @@ export namespace Prisma {
     startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     usedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    seenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     organization?: OrganizationUpdateOneWithoutJobsNestedInput
     link?: ResumeLinkUpdateOneWithoutJobsNestedInput
     offerPerson?: OfferPersonUpdateOneWithoutJobsNestedInput
@@ -40263,6 +40317,7 @@ export namespace Prisma {
     startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     usedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    seenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     wording?: JobUncheckedUpdateOneWithoutTailoringNestedInput
   }
 
@@ -40292,6 +40347,7 @@ export namespace Prisma {
     startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     usedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    seenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
   export type ResumeLinkUpdateWithoutCreatedByInput = {
@@ -40535,6 +40591,7 @@ export namespace Prisma {
     startedAt?: Date | string | null
     finishedAt?: Date | string | null
     usedAt?: Date | string | null
+    seenAt?: Date | string | null
   }
 
   export type ClientNameCreateManyOrganizationInput = {
@@ -40740,6 +40797,7 @@ export namespace Prisma {
     startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     usedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    seenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdBy?: UserUpdateOneRequiredWithoutJobsNestedInput
     link?: ResumeLinkUpdateOneWithoutJobsNestedInput
     offerPerson?: OfferPersonUpdateOneWithoutJobsNestedInput
@@ -40774,6 +40832,7 @@ export namespace Prisma {
     startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     usedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    seenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     wording?: JobUncheckedUpdateOneWithoutTailoringNestedInput
   }
 
@@ -40803,6 +40862,7 @@ export namespace Prisma {
     startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     usedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    seenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
   export type ClientNameUpdateWithoutOrganizationInput = {
@@ -41109,6 +41169,7 @@ export namespace Prisma {
     startedAt?: Date | string | null
     finishedAt?: Date | string | null
     usedAt?: Date | string | null
+    seenAt?: Date | string | null
   }
 
   export type OfferPersonCreateManyProfileDataInput = {
@@ -41222,6 +41283,7 @@ export namespace Prisma {
     startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     usedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    seenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdBy?: UserUpdateOneRequiredWithoutJobsNestedInput
     organization?: OrganizationUpdateOneWithoutJobsNestedInput
     link?: ResumeLinkUpdateOneWithoutJobsNestedInput
@@ -41256,6 +41318,7 @@ export namespace Prisma {
     startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     usedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    seenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     wording?: JobUncheckedUpdateOneWithoutTailoringNestedInput
   }
 
@@ -41285,6 +41348,7 @@ export namespace Prisma {
     startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     usedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    seenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
   export type OfferPersonUpdateWithoutProfileDataInput = {
@@ -41488,6 +41552,7 @@ export namespace Prisma {
     startedAt?: Date | string | null
     finishedAt?: Date | string | null
     usedAt?: Date | string | null
+    seenAt?: Date | string | null
   }
 
   export type PageTicketUpdateWithoutLinkInput = {
@@ -41541,6 +41606,7 @@ export namespace Prisma {
     startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     usedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    seenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdBy?: UserUpdateOneRequiredWithoutJobsNestedInput
     organization?: OrganizationUpdateOneWithoutJobsNestedInput
     offerPerson?: OfferPersonUpdateOneWithoutJobsNestedInput
@@ -41575,6 +41641,7 @@ export namespace Prisma {
     startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     usedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    seenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     wording?: JobUncheckedUpdateOneWithoutTailoringNestedInput
   }
 
@@ -41604,6 +41671,7 @@ export namespace Prisma {
     startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     usedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    seenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
   export type OfferPersonCreateManyOfferInput = {
@@ -41710,6 +41778,7 @@ export namespace Prisma {
     startedAt?: Date | string | null
     finishedAt?: Date | string | null
     usedAt?: Date | string | null
+    seenAt?: Date | string | null
   }
 
   export type PageTicketUpdateWithoutOfferPersonInput = {
@@ -41763,6 +41832,7 @@ export namespace Prisma {
     startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     usedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    seenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdBy?: UserUpdateOneRequiredWithoutJobsNestedInput
     organization?: OrganizationUpdateOneWithoutJobsNestedInput
     link?: ResumeLinkUpdateOneWithoutJobsNestedInput
@@ -41797,6 +41867,7 @@ export namespace Prisma {
     startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     usedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    seenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     wording?: JobUncheckedUpdateOneWithoutTailoringNestedInput
   }
 
@@ -41826,6 +41897,7 @@ export namespace Prisma {
     startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     usedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    seenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
 

@@ -4156,6 +4156,64 @@
         ]
       }
     },
+    "/api/waiting-results": {
+      "get": {
+        "operationId": "WaitingResultsController_find",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WaitingResultsDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "What is being done for the user, or is done and waits for them",
+        "tags": [
+          "Waiting results"
+        ]
+      }
+    },
+    "/api/waiting-results/seen": {
+      "post": {
+        "description": "The edits stay with their profiles. Unknown ids are ignored",
+        "operationId": "WaitingResultsController_see",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SeenResultsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Tell no more about requests for edits that are over",
+        "tags": [
+          "Waiting results"
+        ]
+      }
+    },
     "/api/preferences": {
       "get": {
         "operationId": "PreferencesController_find",
@@ -9097,6 +9155,141 @@
           "wishes",
           "language",
           "profileIds"
+        ]
+      },
+      "WaitingJobDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "QUEUED",
+              "RUNNING",
+              "DONE",
+              "FAILED"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "status"
+        ]
+      },
+      "WaitingProfileDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "employee": {
+            "type": "string",
+            "nullable": true,
+            "description": "The name of the employee of a company it belongs to"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "employee"
+        ]
+      },
+      "WaitingTailoringDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "QUEUED",
+              "RUNNING",
+              "DONE",
+              "FAILED"
+            ]
+          },
+          "profile": {
+            "$ref": "#/components/schemas/WaitingProfileDto"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "profile"
+        ]
+      },
+      "WaitingUploadsDto": {
+        "type": "object",
+        "properties": {
+          "reading": {
+            "type": "number",
+            "description": "Files that are not read yet"
+          },
+          "ready": {
+            "type": "number",
+            "description": "Files that wait for a decision"
+          },
+          "failed": {
+            "type": "number",
+            "description": "Files that could not be read"
+          }
+        },
+        "required": [
+          "reading",
+          "ready",
+          "failed"
+        ]
+      },
+      "WaitingResultsDto": {
+        "type": "object",
+        "properties": {
+          "import": {
+            "description": "The file of the user that is read, or waits to be saved",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WaitingJobDto"
+              }
+            ]
+          },
+          "tailorings": {
+            "description": "Requests for edits that go on, or whose end the user has not seen yet, newest first",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WaitingTailoringDto"
+            }
+          },
+          "uploads": {
+            "description": "The uploaded resume files of the company of a manager",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WaitingUploadsDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "tailorings"
+        ]
+      },
+      "SeenResultsDto": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "maxItems": 30,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "ids"
         ]
       },
       "ProfileListPreferencesDto": {

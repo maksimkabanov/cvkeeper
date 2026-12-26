@@ -79,4 +79,7 @@ export class Job {
 
   @ApiPropertyOptional({ type: Date })
   usedAt?: Date;
+
+  @ApiPropertyOptional({ type: Date })
+  seenAt?: Date;
 }
