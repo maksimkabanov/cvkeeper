@@ -470,6 +470,10 @@ export class TailoringService {
             availableAt?: string;
         };
         /**
+         * Requests the company may still make today, failed ones included
+         */
+        attempts: number;
+        /**
          * The last requests of the user, newest first; one for each profile
          */
         items: Array<{
@@ -487,6 +491,10 @@ export class TailoringService {
                 id: string;
                 title: string;
                 project: string;
+                /**
+                 * The name in the resume; may be empty
+                 */
+                name: string;
                 employee: {
                     id: string;
                     fullName: string;
@@ -576,6 +584,10 @@ export class TailoringService {
             availableAt?: string;
         };
         /**
+         * Requests the company may still make today, failed ones included
+         */
+        attempts: number;
+        /**
          * The last requests of the user, newest first; one for each profile
          */
         items: Array<{
@@ -593,6 +605,10 @@ export class TailoringService {
                 id: string;
                 title: string;
                 project: string;
+                /**
+                 * The name in the resume; may be empty
+                 */
+                name: string;
                 employee: {
                     id: string;
                     fullName: string;
