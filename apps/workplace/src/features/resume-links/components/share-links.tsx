@@ -16,7 +16,7 @@ import { LinkOptionsFields } from "./link-options";
 /** As the api has it for a link made without them. */
 const NEW_LINK: LinkOptions = { access: "ANYONE", hidden: ["phone", "references"], anonymous: false, alias: "" };
 
-/** The links of one profile and the form of a new one. It looks as the user printed last, unless they choose otherwise. */
+/** The links of one profile and the form of a new one. It looks as the page of the profile, unless they choose otherwise. */
 export function ShareLinks({
   profileId,
   unsaved = false,
@@ -58,6 +58,7 @@ export function ShareLinks({
       const link = await ResumeLinksService.resumeLinksControllerCreate({
         profileDataId: profileId,
         ...look,
+        followsProfile: picked === undefined,
         ...options,
       });
       onChange((items) => [link, ...items]);
@@ -125,15 +126,21 @@ export function ShareLinks({
             {look && (
               <Group gap="xs">
                 <Text size="sm" c="dimmed">
-                  {tr("share.template", { template: nameOf(look.templateId) })}
+                  {picked ? tr("share.template", { template: nameOf(look.templateId) }) : tr("share.follows")}
                 </Text>
                 <ChangeLookButton
                   profileId={profileId}
                   options={options}
                   look={look}
+                  follows={picked === undefined}
                   disabled={creating}
                   onApply={setPicked}
                 />
+                {picked && (
+                  <Button size="xs" variant="subtle" disabled={creating} onClick={() => setPicked(undefined)}>
+                    {tr("share.follow")}
+                  </Button>
+                )}
               </Group>
             )}
             {options.anonymous && <CheckNames />}

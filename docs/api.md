@@ -52,7 +52,7 @@ The rules behind [`apps/api`](../apps/api/README.md), one by one.
   request, all are taken or none, and users take turns in the queue. It is off unless `TAILORING_ENABLED=true`.
 - **Lists.** Paged by a cursor on `(updatedAt, id)` with a matching index. Summary fields are read out of the JSONB
   document in SQL; the document and the photo stay in the database.
-- **Preferences.** How the user arranges the list of profiles and printed last, the language and whether to ask before
+- **Preferences.** How the user arranges the list of profiles, the look they chose last (a new profile starts with it), the language and whether to ask before
   readers of a shared resume see a change are one row per user, so they are the same on every device. A change
   replaces one part and leaves the others; of two devices, the last change wins.
 - **PDFs of shared resumes.** A reader has no counter: an unchanged resume is printed once and its PDF is kept for the

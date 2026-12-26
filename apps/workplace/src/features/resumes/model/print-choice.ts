@@ -3,11 +3,34 @@ import {
   RESUME_SECTIONS,
   TAG_STYLES,
   isResumeLanguage,
+  resolveSettings,
+  resumeLanguageOf,
+  settingsToSave,
+  type CatalogTemplate,
   type ResumeSettings,
 } from "./settings";
 
 /** How the user printed last: the template and the settings they changed. */
 export type PrintChoice = { templateId?: string; settings: ResumeSettings };
+
+/** What a choice means with the templates of the catalog; undefined only for an empty catalog. */
+export function resolveChoice(templates: CatalogTemplate[], choice: PrintChoice, locale: string) {
+  // A stored template may be gone from the catalog.
+  const template = templates.find(({ id }) => id === choice.templateId) ?? templates[0];
+  if (!template) return undefined;
+  const shown = resolveSettings(template, choice.settings, resumeLanguageOf(locale));
+  return {
+    templates,
+    template,
+    /** Every setting with the value the page shows. */
+    shown,
+    /** What the renderer takes. */
+    request: {
+      templateId: template.id,
+      settings: { ...settingsToSave(template, choice.settings), language: shown.language },
+    },
+  };
+}
 
 const HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
 const FLAGS = ["showPhoto", "showSkillLevel", "showDuration", "smartPageBreaks"] as const;

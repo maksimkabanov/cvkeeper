@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { parsePrintChoice } from "./print-choice";
+import { parsePrintChoice, resolveChoice } from "./print-choice";
+import type { CatalogTemplate } from "./settings";
 
 describe("parsePrintChoice", () => {
   it("reads back a whole choice", () => {
@@ -47,5 +48,27 @@ describe("parsePrintChoice", () => {
       },
     };
     expect(parsePrintChoice(stored)).toEqual({ settings: { showPhoto: true } });
+  });
+});
+
+describe("resolveChoice", () => {
+  const text = { name: "", description: "" };
+  const locales = { en: text, es: text, fr: text, pt: text, ru: text };
+  const templates: CatalogTemplate[] = [
+    { id: "modern", locales, settings: {} },
+    { id: "classic", locales, settings: {} },
+  ];
+
+  it.each([
+    ["the chosen template", "classic", "classic"],
+    ["the first one in place of one that is gone", "gone", "modern"],
+    ["the first one when none is chosen", undefined, "modern"],
+  ])("takes %s, in the language of the interface", (_, templateId, expected) => {
+    const { request } = resolveChoice(templates, { templateId, settings: {} }, "es")!;
+    expect(request).toMatchObject({ templateId: expected, settings: { language: "es" } });
+  });
+
+  it("has nothing for an empty catalog", () => {
+    expect(resolveChoice([], { settings: {} }, "en")).toBeUndefined();
   });
 });

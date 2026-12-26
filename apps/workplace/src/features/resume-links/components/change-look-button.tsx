@@ -13,6 +13,7 @@ export function ChangeLookButton({
   profileId: string;
   options: LinkOptions;
   look: Look;
+  follows: boolean;
   onApply: (look: Look) => void;
   disabled?: boolean;
 }) {

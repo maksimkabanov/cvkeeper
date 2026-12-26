@@ -132,6 +132,7 @@ export function OfferDetails({
                 <ChangeLookButton
                   profileId={first.profileDataId}
                   options={{ access: offer.access, hidden: [], anonymous: first.anonymous, alias: first.alias }}
+                  follows={false}
                   look={offer}
                   disabled={busy}
                   onApply={(look) =>

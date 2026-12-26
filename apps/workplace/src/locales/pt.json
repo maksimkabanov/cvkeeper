@@ -79,7 +79,7 @@
     },
     "profiles": {
       "title": "Perfis de currículo",
-      "description": "Seus dados para os currículos. Preencha, clique em “Imprimir”, escolha um modelo e baixe o PDF.",
+      "description": "Seus dados para os currículos. Preencha, escolha um modelo e baixe o PDF.",
       "empty": "Você ainda não tem perfis. Comece com uma destas opções:",
       "new": "Novo perfil"
     },
@@ -684,7 +684,8 @@
     "previewFailed": "Não foi possível mostrar o exemplo.",
     "loadFailed": "Não foi possível carregar os modelos",
     "retry": "Tentar novamente",
-    "use": "Imprimir com este modelo"
+    "use": "Usar este modelo",
+    "openProfile": "Abrir o perfil"
   },
   "lists": {
     "loadMore": "Mostrar mais",
@@ -697,7 +698,7 @@
     "tooManyAttempts": "Muitas tentativas. Tente novamente mais tarde.",
     "language": {
       "title": "Idioma da interface",
-      "description": "O idioma do aplicativo. O idioma de um currículo é escolhido na hora de imprimir.",
+      "description": "O idioma do aplicativo. O idioma de um currículo é escolhido junto com o modelo.",
       "loadFailed": "O idioma não carregou. Verifique sua conexão e tente novamente ou recarregue a página."
     },
     "sharing": {
@@ -1297,6 +1298,8 @@
     "copied": "Copiado",
     "open": "Abrir",
     "template": "Modelo: {template}",
+    "follows": "Com a aparência da página do perfil",
+    "follow": "Mostrar como na página",
     "useLook": "Usar esta aparência",
     "lookTitle": "Aparência do link",
     "create": "Criar link",

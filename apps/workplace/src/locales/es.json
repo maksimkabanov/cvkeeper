@@ -79,7 +79,7 @@
     },
     "profiles": {
       "title": "Perfiles de CV",
-      "description": "Tus datos para el currículum. Rellénalos, pulsa «Imprimir», elige una plantilla y descarga el PDF.",
+      "description": "Tus datos para el currículum. Rellénalos, elige una plantilla y descarga el PDF.",
       "empty": "Aún no tienes perfiles. Empieza de una de estas formas:",
       "new": "Nuevo perfil"
     },
@@ -684,7 +684,8 @@
     "previewFailed": "No se pudo generar el ejemplo.",
     "loadFailed": "No se pudieron cargar las plantillas",
     "retry": "Reintentar",
-    "use": "Imprimir con esta plantilla"
+    "use": "Usar esta plantilla",
+    "openProfile": "Abrir el perfil"
   },
   "lists": {
     "loadMore": "Mostrar más",
@@ -697,7 +698,7 @@
     "tooManyAttempts": "Demasiados intentos. Inténtalo de nuevo más tarde.",
     "language": {
       "title": "Idioma de la interfaz",
-      "description": "El idioma de la aplicación. El del currículum se elige al imprimirlo.",
+      "description": "El idioma de la aplicación. El del currículum se elige con su plantilla.",
       "loadFailed": "El idioma no se ha cargado. Comprueba tu conexión e inténtalo de nuevo o recarga la página."
     },
     "sharing": {
@@ -1297,6 +1298,8 @@
     "copied": "Copiado",
     "open": "Abrir",
     "template": "Plantilla: {template}",
+    "follows": "Se ve como la página del perfil",
+    "follow": "Mostrar como en la página",
     "useLook": "Usar este aspecto",
     "lookTitle": "Aspecto del enlace",
     "create": "Crear enlace",

@@ -30,13 +30,12 @@ The steps of new users (admin pages) may change the order:
 | ----------- | ---------------- |
 | Many visitors, few accounts | Item 30 |
 | Accounts without a profile | The first minutes in the app: the empty list, the PDF import |
-| Profiles without a PDF | Printing and templates (items 22 and 3) |
+| Profiles without a PDF | Templates (item 3) |
 | Requests for a paid plan | Items 27 and 12 |
 | Nobody comes back in two weeks | Talk to those who tried, before building anything |
 
 ### Later: when people ask for it
 
-- [22. A print page of its own](roadmap/22-a-print-page-of-its-own.md)
 - [3. Template presets](roadmap/03-template-presets.md)
 - [12. Payments](roadmap/12-payments.md). A lawyer reviews the privacy policy and the terms before anything is sold.
 - [35. Skills and facts of a person](roadmap/35-skills-and-facts-of-a-person.md): a level for each technology, a table to compare

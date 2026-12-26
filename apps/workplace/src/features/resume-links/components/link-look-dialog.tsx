@@ -19,6 +19,7 @@ import { LookPanes } from "../../resumes/components/look-panes";
 import { ResumePreview } from "../../resumes/components/resume-preview";
 import { useLook } from "../../resumes/components/use-template-choice";
 import type { PrintChoice } from "../../resumes/model/print-choice";
+import { lookOfProfile } from "../../resumes/model/profile-look";
 import { ModalRoot } from "../../windows/windows";
 import { withoutHidden, type LinkOptions, type Look } from "../api";
 
@@ -31,6 +32,8 @@ type Props = {
   options: LinkOptions;
   /** What the choice starts from. */
   look: Look;
+  /** It starts from the look saved with the profile, once there is one. */
+  follows: boolean;
   onApply: (look: Look) => void;
   onClose: () => void;
 };
@@ -50,12 +53,13 @@ export function LinkLookDialog({ opened, ...props }: Props & { opened: boolean }
   );
 }
 
-function LookForm({ profileId, options, look: initial, onApply, onClose }: Props) {
+function LookForm({ profileId, options, look: initial, follows, onApply, onClose }: Props) {
   const { tr } = useProfileT();
-  const [choice, setChoice] = useState<PrintChoice>(initial);
-  const look = useLook(choice, setChoice);
-  const { chosen } = look;
-  const { content, failed, retry } = useSavedProfile(profileId);
+  const [choice, setChoice] = useState<PrintChoice>();
+  const { content, look: saved, failed, retry } = useSavedProfile(profileId);
+  const look = useLook(choice ?? (follows ? saved : undefined) ?? initial, setChoice);
+  // Not a look to choose from before it is known which one it is
+  const chosen = content && look.chosen;
   const anonymizing = useAnonymousResume(
     content,
     options.anonymous ? { alias: options.alias } : undefined,
@@ -89,7 +93,7 @@ function LookForm({ profileId, options, look: initial, onApply, onClose }: Props
         </Group>
       </ModalHeader>
       <LookPanes
-        look={look}
+        look={{ ...look, chosen: chosen || undefined }}
         content={shown && content}
         drawerZIndex={DRAWER_Z_INDEX}
         options={resume && <ClientNames names={resume.names} onSaved={anonymizing.again} />}
@@ -131,13 +135,13 @@ function LookForm({ profileId, options, look: initial, onApply, onClose }: Props
 
 /** Readers see the profile as it was saved, whatever is on the screen of the editor. */
 function useSavedProfile(id: string) {
-  const [content, setContent] = useState<JsonResume>();
+  const [saved, setSaved] = useState<{ content: JsonResume; look: PrintChoice | undefined }>();
   const [failed, setFailed] = useState(false);
   const load = useCallback(() => {
     let current = true;
     setFailed(false);
     ProfileDataService.profileDataControllerFindOne(id).then(
-      (record) => current && setContent(record.content),
+      (record) => current && setSaved({ content: record.content, look: lookOfProfile(record) }),
       () => current && setFailed(true),
     );
     return () => {
@@ -145,5 +149,5 @@ function useSavedProfile(id: string) {
     };
   }, [id]);
   useEffect(load, [load]);
-  return { content, failed, retry: () => void load() };
+  return { ...saved, failed, retry: () => void load() };
 }

@@ -95,7 +95,7 @@ holds only what is easy to break without noticing; how a feature works is in the
 - Offers to clients (`features/company/offers`) hold copies of profiles: a change of a profile reaches the client only by
   `renewResume`, which the page offers when `profileChanged`. Each change answers with the whole offer (`useOffer`), and
   they are sent one after another. The page of the client is of the site: a draft is previewed there under `#draft`.
-- What a new offer looks like is what the user printed last, as for a link.
+- A new offer starts with the look the user chose last: it shows several profiles, so it follows none of them.
 - The one exception is `company` of `GET /api/plan`: it is true only for an account that has a company, so its texts show
   even while companies are off. The limits are the company's then too, and hiding that would offer plans that do not help.
 
@@ -247,7 +247,8 @@ holds only what is easy to break without noticing; how a feature works is in the
   preference `print` is only the last choice, which a profile without a look starts with. An employee who proposes changes sees the
   look of the company and cannot change it; an offered profile has none to save.
 - "Download PDF" prints what is on the screen, saved or not, without a dialog. `PrintDialog` in the editor is only for managers
-  of a company, for resumes without names.
+  of a company, for resumes without names; elsewhere for employees who only read. The list downloads a saved profile with its own
+  look (`useSavedPdf`), and the page of templates opens a profile with `?template=`, which the editor shows as an unsaved choice.
 
 ## Links to resumes
 
@@ -256,12 +257,13 @@ holds only what is easy to break without noticing; how a feature works is in the
 - Neither a user stopped from sharing (403 with `SHARING_BLOCKED`) nor one at the limit of links is led to the offer of
   plans: no plan in it raises that limit.
 - Readers see the saved profile: where a form has unsaved changes, pass `unsaved` to `share`.
-- A link has a look of its own (`LinkLookDialog`): choosing it never changes the preference `print`, which only a new link
-  starts from. The provider of the links is in the main bundle, so that dialog is imported only dynamically.
+- A link shows the look saved with its profile (`followsProfile`) unless one is chosen for it (`LinkLookDialog`), which changes neither
+  the profile nor the preference `print`. Links made before looks were saved have their own. The provider of the links is in the main bundle, so that dialog is imported only dynamically.
 - The windows of links stand between the print dialog (200) and the lists that open from fields (300): above 300 a field
   would open its list behind the window.
 - Whatever changes the content of a saved profile asks first when the preference `warnAboutReaders` is on and
-  `openLinksOf` finds links in `latestLinks()`, as the editor and find and replace do. The title and the `project` are not shown to readers,
+  `openLinksOf` finds links in `latestLinks()`, as the editor and find and replace do. A change of the look alone concerns only
+  links that follow the profile. The title and the `project` are not shown to readers,
   so changing only them asks nothing.
 
 ## Editing on the page

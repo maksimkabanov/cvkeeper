@@ -9,7 +9,7 @@ version. An existing resume can be imported from PDF. The interface and the resu
 
 | Profile editor | Template, settings and live preview |
 | --- | --- |
-| ![Profile editor with the work section open](docs/images/editor.jpg) | ![Print dialog with a template and the preview](docs/images/print.jpg) |
+| ![Profile editor showing the page of the resume](docs/images/editor.jpg) | ![Template and settings beside the page of the resume](docs/images/look.jpg) |
 
 ## Highlights
 

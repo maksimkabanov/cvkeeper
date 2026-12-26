@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Alert, Button, Center, Loader, Paper, Stack, Text, Title } from "@mantine/core";
-import { Printer } from "lucide-react";
+import { LayoutTemplate } from "lucide-react";
+import { useCompany } from "../features/company/use-company";
 import { usePageTitle } from "../features/page-title/use-page-title";
 import { useProfileT } from "../features/profile-data/i18n";
 import { preferenceOf, setPreference } from "../features/preferences/preferences";
 import { sampleResume, templateCatalog } from "../features/resumes/api";
 import { useProfilePrint } from "../features/resumes/components/profile-print-dialog";
+import { useTemplateForProfile } from "../features/resumes/components/use-template-for-profile";
 import { ResumePreview } from "../features/resumes/components/resume-preview";
 import { TemplateChips, TemplatePicker } from "../features/resumes/components/template-picker";
 import { templateText, type CatalogTemplate } from "../features/resumes/model/settings";
@@ -22,6 +24,8 @@ export function TemplatesPage() {
   const { tr, locale } = useProfileT();
   usePageTitle(tr("templates.title"));
   const print = useProfilePrint();
+  const forProfile = useTemplateForProfile();
+  const { mayEdit } = useCompany();
   const [searchParams, setSearchParams] = useSearchParams();
   const [loaded, setLoaded] = useState<Loaded>();
   const [failed, setFailed] = useState(false);
@@ -45,9 +49,10 @@ export function TemplatesPage() {
     locale,
     onChange: (templateId: string) => setSearchParams({ template: templateId }, { replace: true }),
   };
-  const printWithIt = () => {
+  const applyIt = () => {
     if (!template) return;
-    // The print dialog opens with it.
+    if (mayEdit) return forProfile.open(template.id);
+    // Who only reads the profiles has no page of the editor: the print dialog opens with it.
     setPreference("print", { ...preferenceOf("print"), templateId: template.id });
     print.open();
   };
@@ -57,6 +62,7 @@ export function TemplatesPage() {
     // the list and the preview scroll on their own.
     <Stack gap="lg" className="lg:h-[calc(100dvh-3rem)]">
       {print.dialog}
+      {forProfile.dialog}
       <div className="shrink-0">
         <Title order={1} size="h2">{tr("templates.title")}</Title>
         <Text c="dimmed" mt={4} className="max-lg:hidden">
@@ -83,7 +89,7 @@ export function TemplatesPage() {
             <Paper withBorder radius="lg" p="md">
               <TemplatePicker {...picker} />
             </Paper>
-            <Button onClick={printWithIt} leftSection={<Printer size={16} />}>
+            <Button onClick={applyIt} leftSection={<LayoutTemplate size={16} />}>
               {tr("templates.use")}
             </Button>
           </Stack>
@@ -108,7 +114,7 @@ export function TemplatesPage() {
           </div>
           {/* In sight at any place of the example; the corner is for the feedback button */}
           <div className="sticky bottom-3 z-10 pr-14 lg:hidden">
-            <Button fullWidth h={42} px="sm" className="shadow-lg max-[22rem]:[&_[data-position=left]]:hidden" onClick={printWithIt} leftSection={<Printer size={16} />}>
+            <Button fullWidth h={42} px="sm" className="shadow-lg max-[22rem]:[&_[data-position=left]]:hidden" onClick={applyIt} leftSection={<LayoutTemplate size={16} />}>
               {tr("templates.use")}
             </Button>
           </div>
