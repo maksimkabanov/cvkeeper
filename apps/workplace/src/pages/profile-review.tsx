@@ -5,9 +5,10 @@ import { modals } from "@mantine/modals";
 import { notifications } from "@mantine/notifications";
 import { ArrowLeft } from "lucide-react";
 import { ProfileDataService, RevisionsService } from "@repo/api-client";
-import { RevisionChanges } from "../features/company/revision-changes";
+import { ReviewPanes } from "../features/company/review-panes";
 import { diffRevision, type SectionDiff } from "../features/company/revision-diff";
 import { useCompany } from "../features/company/use-company";
+import { useReviewHold } from "../features/company/use-review-hold";
 import { usePageTitle } from "../features/page-title/use-page-title";
 import { preferenceOf } from "../features/preferences/preferences";
 import { statusOf } from "../features/profile-data/api";
@@ -53,6 +54,15 @@ function ProfileReview({ id }: { id: string }) {
     }
   }, [id]);
   useEffect(() => void load(), [load]);
+
+  useReviewHold(loaded?.revision?.updatedAt, {
+    start: (updatedAt) => RevisionsService.revisionsControllerStartReview(id, { updatedAt }),
+    stop: () => RevisionsService.revisionsControllerStopReview(id),
+    onOutdated: () => {
+      void load();
+      notifications.show({ color: "yellow", message: tr("company.revision.changed") });
+    },
+  });
 
   const send = async (decision: Decision) => {
     if (!loaded?.revision) return;
@@ -135,11 +145,7 @@ function ProfileReview({ id }: { id: string }) {
     return (
       <>
         {loaded.companyChanged && <Alert color="yellow">{tr("company.revision.companyChanged")}</Alert>}
-        {loaded.sections.length > 0 ? (
-          <RevisionChanges sections={loaded.sections} />
-        ) : (
-          <Text>{tr("company.revision.same")}</Text>
-        )}
+        <ReviewPanes content={loaded.revision.content} sections={loaded.sections} />
         {/* Room on the right for the feedback button */}
         <div className="sticky bottom-0 border-t border-border/60 bg-background py-3 pr-12">
           <Group gap="xs">
@@ -161,7 +167,7 @@ function ProfileReview({ id }: { id: string }) {
   };
 
   return (
-    <Stack gap="lg" maw={900}>
+    <Stack gap="lg" maw={1400}>
       <div>
         <Anchor component={Link} to="/profiles" size="sm" c="dimmed">
           <span className="inline-flex items-center gap-1">
@@ -178,7 +184,7 @@ function ProfileReview({ id }: { id: string }) {
           </Text>
         )}
         <Text c="dimmed" mt={4}>
-          {tr("company.revision.description")}
+          {tr("company.revision.description")} {tr("company.reviewing.held")}
         </Text>
       </div>
       {body()}

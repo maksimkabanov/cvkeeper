@@ -69,6 +69,9 @@ holds only what is easy to break without noticing; how a feature works is in the
   (`features/company/offered-profiles.ts`). What only a profile of the company can do is offered there with `owns`.
 - A manager decides on the review page (`profiles/:id/review`) about the two versions on the screen: after a 409 show the
   latest ones, never resend. What accepting would undo of the company's later changes is marked (`undoes` of `revision-diff.ts`).
+- While such a page (also `profiles/offered/:id/review`) is open, `useReviewHold` keeps the employee from changing what is on
+  it, and their editor is `inert` with `underReview`. A page nobody touches lets go. The changes and the whole resume, with the
+  changes marked on it (`revision-marks.ts`), are in `ReviewPanes`: compare and render the same `comparedResume`, as the marks count its entries.
 - The bell (`notification-bell.tsx`) is only for accounts of a company. A new kind of notification needs a text in
   `company.bell.types` and an address in `targetOf`.
 - `auth` has the accounts of employees and shows them only to the owner (`useEmployeeAccounts`); the employees and who manages come

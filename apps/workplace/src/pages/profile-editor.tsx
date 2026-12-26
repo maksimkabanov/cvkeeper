@@ -46,9 +46,11 @@ import { OfferedNotice } from "../features/company/offered-notice";
 import { type OfferedProfile, recordOf, saveOffered } from "../features/company/offered-profiles";
 import { OwnRevisionNotice } from "../features/company/own-revision-notice";
 import { loadWorkingCopy, propose, type OwnRevision } from "../features/company/working-copy";
+import { useWatchedReview } from "../features/company/use-watched-review";
 import { useCompany } from "../features/company/use-company";
 import { usePageTitle } from "../features/page-title/use-page-title";
 import {
+  codeOf,
   nameLimitOf,
   profileLimitOf,
   statusOf,
@@ -134,6 +136,8 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
   const owns = !proposes && !offers;
   const [offered, setOffered] = useState<OfferedProfile>();
   const [revision, setRevision] = useState<OwnRevision | null>(null);
+  /** A manager has on the screen what the user sent: it stays as it is until they decide or leave. */
+  const underReview = Boolean((offers ? offered : proposes ? revision : undefined)?.reviewedUntil);
   const tailoring = useTailoringEnabled(mayEdit && !offers ? id : undefined);
   const [searchParams, setSearchParams] = useSearchParams();
   const section: SectionId = isSection(searchParams.get("section"))
@@ -273,7 +277,7 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
   const jsonDirty = jsonDrafts > 0;
   const changed = profile !== undefined && snapshot(title, project, employeeId, content) !== saved;
   const dirty = changed || (profile !== undefined && jsonDirty);
-  const canStore = !jsonDirty && issues.length === 0 && !saving && !savingAsNew && !conflict;
+  const canStore = !underReview && !jsonDirty && issues.length === 0 && !saving && !savingAsNew && !conflict;
   const canSave = dirty && canStore && !titleMissing && !titleTooLong;
 
   useUnsavedChanges(dirty);
@@ -332,6 +336,11 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
         }),
       );
     } catch (error) {
+      if (codeOf(error) === "UNDER_REVIEW") {
+        await checkReview().catch(() => undefined);
+        notifications.show({ color: "yellow", message: tr("company.reviewing.title") });
+        return false;
+      }
       const stored =
         statusOf(error) === 409
           ? await loadRecord().catch(() => undefined)
@@ -377,6 +386,22 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
     }
   };
 
+  /** What became of what the user sent; the text on the screen stays while it is not saved. */
+  const checkReview = async () => {
+    const before = offers ? offered : revision;
+    if (!before) return;
+    const [now, show] = offers
+      ? await ProfileDraftsService.profileDraftsControllerFind(id).then(
+          (found) => [found, () => setOffered(found)] as const,
+        )
+      : await loadWorkingCopy(id).then((copy) => [copy.revision, () => setRevision(copy.revision)] as const);
+    // The review began or ended; anything else is another text or a decision
+    if (now?.status === before.status && now.updatedAt === before.updatedAt) return show();
+    if (dirty || saving) return show();
+    await reloadCopy();
+  };
+  useWatchedReview((offers ? offered : revision)?.status === "PENDING" && !saving, checkReview);
+
   /** Saves the form over `base`, after asking when readers of the profile would see the change. */
   const saveOver = async (base: ProfileData) => {
     // The title and the project are private notes, and whose resume it is stays in the company: readers do not see them
@@ -409,7 +434,7 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
     }
   };
 
-  const busy = saving || savingAsNew || conflict !== undefined;
+  const busy = saving || savingAsNew || underReview || conflict !== undefined;
   const save = async () => {
     // Not under a window: its question would open behind the one with the links
     if (!profile || !version || !dirty || busy || shared || sharing) return;
@@ -572,6 +597,7 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
 
   /** Adds an entry to a section where the user is: on the page, or in the form. */
   const addTo = (id: SectionId) => {
+    if (underReview) return;
     if (onPage && pageEditor.current?.addTo(id)) return show("page", id);
     leaveJson(() => {
       const next = openEntry(content, { path: [id] });
@@ -680,7 +706,7 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
                 placeholder={tr("profiles.titleLabel")}
                 error={titleMissing ? tr("profileEditor.titleRequired") : undefined}
                 aria-label={tr("profiles.titleLabel")}
-                readOnly={proposes}
+                readOnly={proposes || underReview}
                 className="lg:min-w-0 lg:flex-1"
                 // The toolbar stays on the screen: no more of it than the text needs
                 styles={{ input: { height: 32, minHeight: 32 } }}
@@ -689,7 +715,7 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
                 <TextInput
                   // The names are of the company; an empty one says nothing to who cannot change it
                   display={proposes && !project ? "none" : undefined}
-                  readOnly={proposes}
+                  readOnly={proposes || underReview}
                   value={project}
                   onChange={(event) => setProject(event.currentTarget.value)}
                   maxLength={projectSchema.maxLength}
@@ -842,7 +868,13 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
         </Group>
       </Paper>
 
-      {offered && (
+      {underReview && (
+        <Alert color="blue" title={tr("company.reviewing.title")}>
+          <Text size="sm">{tr("company.reviewing.text")}</Text>
+          {dirty && <Text size="sm">{tr("company.reviewing.unsent")}</Text>}
+        </Alert>
+      )}
+      {offered && !underReview && (
         <OfferedNotice
           offered={offered}
           unsaved={dirty}
@@ -854,7 +886,7 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
           onOutdated={() => void reloadCopy()}
         />
       )}
-      {proposes && (
+      {proposes && !underReview && (
         <OwnRevisionNotice
           profileId={profile.id}
           revision={revision}
@@ -916,14 +948,14 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
           replaced={formVersion}
         >
           {onPage ? (
-            <div className="min-w-0 flex-1">
+            <div className={`min-w-0 flex-1 ${underReview ? "opacity-60" : ""}`} inert={underReview}>
               <SectionErrorBoundary>
                 <PageEditor key={formVersion} ref={pageEditor} active={!printOpened} startAt={section} onAddSection={addTo} />
               </SectionErrorBoundary>
             </div>
           ) : (
             /* The selected section */
-            <Paper withBorder radius="lg" p={{ base: "md", sm: "lg" }} className="min-w-0 flex-1">
+            <Paper withBorder radius="lg" p={{ base: "md", sm: "lg" }} className={`min-w-0 flex-1 ${underReview ? "opacity-60" : ""}`} inert={underReview}>
               <SectionForm key={`${section}-${formVersion}`} id={section} />
               {next && (
                 <Group justify="flex-end" mt="lg" className="lg:hidden">

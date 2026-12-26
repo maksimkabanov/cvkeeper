@@ -1241,6 +1241,17 @@
         "nothing": "It has been decided on already, or the employee has taken it back",
         "empty": "This profile is empty."
       }
+    },
+    "reviewing": {
+      "view": "What to show",
+      "changes": "What is different",
+      "whole": "Whole resume",
+      "held": "While this page is open, the employee cannot change it.",
+      "unseen": "Not visible on the page: {count}. See the list of changes.",
+      "comparedWith": "Compared with “{title}”, which the employee started from.",
+      "title": "The company is reviewing it now",
+      "text": "You cannot change it until they decide or close the page. You do not need to reload this page.",
+      "unsent": "Your latest changes are not sent. They stay on this screen."
     }
   },
   "print": {

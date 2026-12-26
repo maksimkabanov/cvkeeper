@@ -5,6 +5,11 @@ export function statusOf(error: unknown): number | undefined {
   return error instanceof ApiError ? error.status : undefined;
 }
 
+/** Which kind of refusal it is, when the api names it. */
+export function codeOf(error: unknown): unknown {
+  return error instanceof ApiError ? (error.body as { code?: unknown } | undefined)?.code : undefined;
+}
+
 /** How much of `metric` an account or a company may have, when the call failed for it. */
 export function limitReachedOf(error: unknown, metric: "profiles" | "names" | "employees" | "managers" | "offers"): number | undefined {
   if (!(error instanceof ApiError) || error.status !== 403) return undefined;
