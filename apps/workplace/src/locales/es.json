@@ -765,7 +765,7 @@
       "title": "Esto no se puede deshacer",
       "profiles": "Todos los perfiles de esta cuenta pasarán a ser de la empresa. Los enlaces a los currículums seguirán funcionando.",
       "account": "La cuenta será de la empresa para siempre. Para tus propios currículums, regístrate con otro correo.",
-      "plan": "La empresa empieza con los límites gratuitos. El plan que tengas tú no se le aplica.",
+      "plan": "Un plan personal no se aplica a la empresa.",
       "delete": "Si más adelante eliminas esta cuenta, se eliminará la empresa con todos sus perfiles."
     },
     "accept": "Entiendo que esta cuenta y sus perfiles serán de la empresa",
@@ -1299,9 +1299,9 @@
       "nothingText": "No tiene fecha de fin, así que no hay nada que añadir. La invitación queda sin usar.",
       "loadFailed": "No se pudo cargar la invitación",
       "acceptFailed": "No se pudo aceptar la invitación. Inténtalo de nuevo.",
-      "forCompany": "Este plan es para una empresa y lo acepta su propietario.",
+      "forCompany": "Este plan es para una empresa. Si aún no tienes una, la crearás justo después de aceptar.",
       "companiesOnly": "Este plan es para una empresa",
-      "companiesOnlyText": "Tu cuenta no tiene empresa. Crea una en la página Cuenta y vuelve a abrir este enlace. La invitación queda sin usar.",
+      "companiesOnlyText": "Las empresas aún no están disponibles, así que este plan no te serviría. La invitación queda sin usar.",
       "ownerOnly": "Solo el propietario puede aceptar esta invitación",
       "ownerOnlyText": "El plan es para toda la empresa. Envía este enlace a su propietario."
     },
