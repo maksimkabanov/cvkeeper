@@ -113,6 +113,7 @@
       "description": "Choose the profiles for “{action}”.",
       "all": "Select all",
       "chosen": "Chosen: {count}",
+      "max": "At most {max} at once: leave some out",
       "next": "Continue",
       "change": "Change"
     },
@@ -1199,6 +1200,7 @@
       "profilesHint": "Up to {max} at once. Each uses one of your limit.",
       "tooMany": "You have chosen {count}, but the uses left are {remaining}. Choose fewer.",
       "replaces": "New edits will replace the ones you have for: {names}.",
+      "recent": "The latest edits",
       "reading": "Reading the vacancy",
       "edits": "Edits: {count}",
       "open": "Open",
