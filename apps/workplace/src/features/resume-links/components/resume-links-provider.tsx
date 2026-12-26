@@ -1,8 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Alert, Button, Center, Loader } from "@mantine/core";
-import { ResumeLinksService } from "@repo/api-client";
 import { Modal } from "../../windows/windows";
-import { statusOf } from "../../profile-data/api";
 import { useProfileT } from "../../profile-data/i18n";
 import { resumeLinks, type Links, type ResumeLink } from "../api";
 import { LinksContext, type ShareRequest } from "../links-context";
@@ -69,27 +67,9 @@ export function ResumeLinksProvider({ children }: { children: ReactNode }) {
     });
     return (await Promise.race([load(), late])) ?? loaded ?? { items: [], blocked: false };
   }, [load, loaded]);
-  const deleteLinksOf = useCallback(
-    async (profileId: string) => {
-      // Asked for anew: one made on another device would stay open
-      const { items: links } = await resumeLinks();
-      for (const { id, profileDataId } of links) {
-        if (profileDataId !== profileId) continue;
-        try {
-          await ResumeLinksService.resumeLinksControllerRemove(id);
-        } catch (error) {
-          // Already deleted on another device
-          if (statusOf(error) !== 404) throw error;
-        }
-        update((items) => items.filter((link) => link.id !== id));
-      }
-    },
-    [update],
-  );
-
   const context = useMemo(
-    () => ({ linksOf, latestLinks, deleteLinksOf, reload, share, sharing: opened }),
-    [linksOf, latestLinks, deleteLinksOf, reload, share, opened],
+    () => ({ linksOf, latestLinks, reload, share, sharing: opened }),
+    [linksOf, latestLinks, reload, share, opened],
   );
 
   return (

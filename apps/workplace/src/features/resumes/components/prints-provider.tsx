@@ -4,6 +4,7 @@ import { nextNotice } from "@repo/api-client/wait-notice";
 import { isFileGone } from "../../downloads/model/handover";
 import { useSaveFile } from "../../downloads/save-file-context";
 import { reportError } from "../../error-reports/report-error";
+import { useNameLimit } from "../../name-limit/name-limit-context";
 import { usePlanOffer } from "../../plans/offer-context";
 import { useProfileT } from "../../profile-data/i18n";
 import type { PrintRequest } from "../api";
@@ -23,6 +24,7 @@ const TICK_MS = 1_000;
 export function PrintsProvider({ children }: { children: ReactNode }) {
   const { tr, locale } = useProfileT();
   const { offerPlans } = usePlanOffer();
+  const { tellNameLimit } = useNameLimit();
   const { saveFile } = useSaveFile();
   const [printing, setPrinting] = useState(false);
   const busy = useRef(false);
@@ -30,7 +32,11 @@ export function PrintsProvider({ children }: { children: ReactNode }) {
   const showProblem = (error: unknown) => {
     const failure = printFailureOf(error);
     if (failure) reportError(failure, "print");
-    const { key, values, availableAt } = printProblemOf(error);
+    const { key, values, availableAt, nameLimit } = printProblemOf(error);
+    if (nameLimit !== undefined) {
+      tellNameLimit(nameLimit, "print");
+      return;
+    }
     const date = availableAt
       ? new Intl.DateTimeFormat(locale, {
           dateStyle: "long",

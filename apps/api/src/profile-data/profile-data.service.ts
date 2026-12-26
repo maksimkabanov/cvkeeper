@@ -425,17 +425,28 @@ export class ProfileDataService {
         'visibility and employeeAccess need the employeeId they are for',
       );
     }
-    const change = (tx: Prisma.TransactionClient) =>
-      employeeId !== undefined
-        ? this.assign(tx, id, userId, { ...dto, employeeId })
-        : this.write(tx, id, userId, dto);
+    const change = async (tx: Prisma.TransactionClient) => {
+      if (dto.closeLinks) {
+        // Before any row, as those who delete a company with its links do
+        const membership = await membershipOf(tx, userId);
+        if (membership) await lockCompany(tx, membership.organizationId);
+      }
+      const written =
+        employeeId !== undefined
+          ? await this.assign(tx, id, userId, { ...dto, employeeId })
+          : await this.write(tx, id, userId, dto);
+      if (dto.closeLinks && written.length > 0) {
+        await tx.resumeLink.deleteMany({ where: { profileDataId: id } });
+      }
+      return written;
+    };
     const mayRename =
       dto.content !== undefined &&
       (await this.entitlements.limitsNames(account));
     const [updated] =
-      mayRename || employeeId !== undefined
+      mayRename || dto.closeLinks || employeeId !== undefined
         ? await this.prisma.$transaction(async (tx) => {
-            if (!mayRename) return change(tx);
+            if (!mayRename && !dto.closeLinks) return change(tx);
             await this.users.lockActive(tx, userId);
             return this.entitlements.withinNames(tx, account, () => change(tx));
           }, SAVE_WAIT)

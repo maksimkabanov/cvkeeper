@@ -43,6 +43,16 @@ describe("printProblemOf", () => {
     expect(printProblemOf(refusal(403)).key).toBe("resumeEditor.pdfFailed");
   });
 
+  it("tells the limit of names from the one of PDFs", () => {
+    const body = { code: "LIMIT_REACHED", metric: "names", limit: 3 };
+
+    expect(printProblemOf(refusal(403, {}, body))).toEqual({
+      key: "nameLimit.print",
+      values: { limit: 3 },
+      nameLimit: 3,
+    });
+  });
+
   it("tells a resume that cannot be printed from a print that failed", () => {
     expect(printProblemOf(new PrintFailedError("REFUSED")).key).toBe("resumeEditor.pdfRefused");
     expect(printProblemOf(new PrintFailedError()).key).toBe("resumeEditor.pdfFailed");

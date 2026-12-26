@@ -19,7 +19,8 @@ import { notifications } from "@mantine/notifications";
 import { ArrowLeft, Search } from "lucide-react";
 import { ProfileDataService } from "@repo/api-client";
 import { usePageTitle } from "../features/page-title/use-page-title";
-import { statusOf } from "../features/profile-data/api";
+import { useNameLimit } from "../features/name-limit/name-limit-context";
+import { nameLimitOf, statusOf } from "../features/profile-data/api";
 import { SECTION_IDS } from "../features/profile-data/components/sections";
 import { useProfileT } from "../features/profile-data/i18n";
 import {
@@ -141,6 +142,7 @@ export function ProfileReplacePage() {
     wholeWords: true,
   });
   const { latestLinks } = useResumeLinks();
+  const { tellNameLimit } = useNameLimit();
   /** The matches with the query they were found with. */
   const [found, setFound] = useState<{ query: ReplaceQuery; preview: ReplacePreview }>();
   const [skipped, setSkipped] = useState<Skipped>(new Set());
@@ -194,7 +196,10 @@ export function ProfileReplacePage() {
         message: tr("profileReplace.done", { changes: done.changes, profiles: done.profiles }),
       });
     } catch (error) {
-      if (statusOf(error) === 409) {
+      const names = nameLimitOf(error);
+      if (names !== undefined) {
+        tellNameLimit(names, "save");
+      } else if (statusOf(error) === 409) {
         notifications.show({ color: "yellow", message: tr("profileReplace.stale") });
         await load(found.query);
       } else {

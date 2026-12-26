@@ -755,9 +755,17 @@
       "done": "Votre compte a été supprimé."
     }
   },
+  "nameLimit": {
+    "title": "Un compte personnel est destiné à une seule personne",
+    "save": "Rien n’a été enregistré : les profils d’un compte personnel peuvent porter jusqu’à {limit} noms différents, de quoi écrire le nom d’une personne en plusieurs langues. Votre saisie est toujours là.",
+    "print": "Le PDF n’a pas été créé : aucun profil enregistré ne porte ce nom, et un compte personnel peut avoir jusqu’à {limit} noms différents. Si vous venez de changer le nom, enregistrez d’abord le profil.",
+    "company": "Les CV d’employés et de candidats ont leur place dans un compte d’entreprise. Vous pouvez créer une entreprise sur la page Compte. Pour garder ce compte pour vous, inscrivez-vous pour l’entreprise avec une autre adresse e-mail.",
+    "account": "Ouvrir la page Compte",
+    "close": "Fermer"
+  },
   "company": {
     "title": "Entreprise",
-    "offer": "Votre équipe gère les CV de ses employés ? Faites de ce compte celui de votre entreprise.",
+    "offer": "Votre équipe gère les CV d’employés ou de candidats ? Faites de ce compte celui de votre entreprise.",
     "open": "Créer une entreprise…",
     "createTitle": "Créer une entreprise",
     "name": "Nom de l’entreprise",
@@ -1203,9 +1211,7 @@
       "stop": "Supprimer ses liens et enregistrer",
       "hint": "Les adresses supprimées cessent définitivement de fonctionner.",
       "never": "Ne plus demander",
-      "neverHint": "Vous pouvez réactiver la question sur la page du compte.",
-      "stopFailed": "Impossible de supprimer tous les liens : le profil n’a pas été enregistré. Réessayez.",
-      "onlyStopped": "Les liens sont supprimés, mais le profil n’est pas encore enregistré."
+      "neverHint": "Vous pouvez réactiver la question sur la page du compte."
     },
     "replace": {
       "title": "Les lecteurs verront cette modification",

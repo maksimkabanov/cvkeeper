@@ -1788,6 +1788,10 @@
                       }
                     ]
                   },
+                  "closeLinks": {
+                    "type": "boolean",
+                    "description": "Deletes the links to the record in the same change, so that no reader sees it. A refused change deletes none"
+                  },
                   "employeeId": {
                     "type": "string",
                     "nullable": true,

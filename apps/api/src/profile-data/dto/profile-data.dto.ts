@@ -1,6 +1,7 @@
 import { ApiProperty, ApiPropertyOptional, PickType } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import {
+  IsBoolean,
   IsEnum,
   IsNotEmpty,
   IsObject,
@@ -118,6 +119,14 @@ export class UpdateProfileDataDto {
   @ValidateNested()
   @Type(() => JsonResumeDto)
   content?: JsonResumeDto;
+
+  @ApiPropertyOptional({
+    description:
+      'Deletes the links to the record in the same change, so that no reader sees it. A refused change deletes none',
+  })
+  @ValidateIf((_object: object, value: unknown) => value !== undefined)
+  @IsBoolean()
+  closeLinks?: boolean;
 
   @ApiPropertyOptional({
     type: String,

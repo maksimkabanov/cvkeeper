@@ -15,9 +15,10 @@ import { FileCheck, FileText, FileX } from "lucide-react";
 import { ResumeImportService } from "@repo/api-client";
 import { isActive, useWaitNotice } from "../../waiting/use-wait-notice";
 import { Modal } from "../../windows/windows";
+import { useNameLimit } from "../../name-limit/name-limit-context";
 import { sourceOfPdfProblem } from "../../plans/model/offer";
 import { usePlanOffer } from "../../plans/offer-context";
-import { profileLimitOf, statusOf } from "../api";
+import { nameLimitOf, profileLimitOf, statusOf } from "../api";
 import { useProfileT } from "../i18n";
 import {
   jobProblemOf,
@@ -66,6 +67,7 @@ export function usePdfImport({
   const { tr, locale } = useProfileT();
   const showReport = useImportReport();
   const { offerPlans } = usePlanOffer();
+  const { tellNameLimit } = useNameLimit();
   const [status, setStatus] = useState<PdfImportStatus>();
   const [opened, setOpened] = useState(false);
   const [checking, setChecking] = useState(false);
@@ -141,8 +143,13 @@ export function usePdfImport({
       await dismiss(ready);
     } catch (error) {
       const limit = profileLimitOf(error);
+      const names = nameLimitOf(error);
       // Gone when another tab has stored it: the new status shows that
-      if (statusOf(error) !== 404) {
+      if (names !== undefined) {
+        // The text of the file stays, to be saved from an account of a company
+        tellNameLimit(names, "save");
+        setProblem({ key: "names", limit: names });
+      } else if (statusOf(error) !== 404) {
         report(limit === undefined ? { key: "failed" } : { key: "profiles", limit });
       }
       await loadStatus();
@@ -169,7 +176,9 @@ export function usePdfImport({
   const problemText = ({ key, availableAt, limit }: PdfProblem) =>
     key === "profiles"
       ? tr("profiles.limitReached", { limit: limit ?? "" })
-      : tr(`profiles.pdf.problems.${key}`, {
+      : key === "names"
+        ? tr("nameLimit.save", { limit: limit ?? "" })
+        : tr(`profiles.pdf.problems.${key}`, {
           date: availableAt ? dateText(availableAt) : "",
           size: Math.floor(status.maxFileBytes / 1024 / 1024),
         });
@@ -323,7 +332,7 @@ export function usePdfImport({
           <Stack gap="md">
             {problem && (
               <Alert color="yellow">
-                {problem.key === "profiles" ? problemText(problem) : tr("profiles.pdf.notStored")}
+                {problem.key === "profiles" || problem.key === "names" ? problemText(problem) : tr("profiles.pdf.notStored")}
               </Alert>
             )}
             <Text size="sm" className="break-words">
