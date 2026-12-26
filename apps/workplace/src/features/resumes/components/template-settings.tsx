@@ -1,4 +1,5 @@
 import { ColorInput, SegmentedControl, Select, Stack, Switch, Text } from "@mantine/core";
+import { useCompany } from "../../company/use-company";
 import { useProfileT } from "../../profile-data/i18n";
 import type { JsonResume } from "../../profile-data/model/types";
 import {
@@ -11,6 +12,7 @@ import {
   type ResumeFont,
   type ResumeLanguage,
   type ResumeSettings,
+  type ShownSettings,
 } from "../model/settings";
 import { SectionOrder } from "./section-order";
 
@@ -21,15 +23,19 @@ export function TemplateSettings({
   template,
   shown,
   content,
+  anonymous = false,
   onChange,
 }: {
   template: CatalogTemplate;
-  shown: Required<ResumeSettings>;
+  shown: ShownSettings;
   /** The resume shown, for the sections it has. */
   content: JsonResume | undefined;
+  /** The company stands above it in any case. */
+  anonymous?: boolean;
   onChange: <K extends keyof ResumeSettings>(key: K, value: ResumeSettings[K]) => void;
 }) {
   const { tr } = useProfileT();
+  const { namedBrand } = useCompany();
   return (
     <Stack gap="sm">
       <Text fw={600} size="sm">
@@ -94,6 +100,12 @@ export function TemplateSettings({
         description={tr("resumeEditor.smartPageBreaksHint")}
         checked={shown.smartPageBreaks}
         onChange={(event) => onChange("smartPageBreaks", event.currentTarget.checked)}
+      />
+      <Switch
+        label={tr("resumeEditor.showFooter")}
+        description={tr("resumeEditor.showFooterHint")}
+        checked={shown.showFooter ?? (anonymous || namedBrand !== undefined)}
+        onChange={(event) => onChange("showFooter", event.currentTarget.checked)}
       />
       <Select
         label={tr("resumeEditor.language")}

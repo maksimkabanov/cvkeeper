@@ -35,7 +35,7 @@ Repository-wide rules are in the root `AGENTS.md`.
   only http(s)/mailto/tel links and https or PNG/JPEG `data:` photos. It also names the country of
   `basics.location.countryCode` in the resume language and makes a `tel:` link of the phone.
 - `src/render/settings.ts`: a setting the template does not offer in its `meta.json` gets the base default, whatever was
-  requested; `showSkillLevel`, `showDuration`, `smartPageBreaks`, `font`, `sectionOrder` and `language` apply to every template.
+  requested; `showSkillLevel`, `showDuration`, `smartPageBreaks`, `showFooter`, `font`, `sectionOrder` and `language` apply to every template.
 - `RenderService` inlines the CSS of the chosen font, `PAGE_CSS` and the browser script of `@repo/resume-paginator`, the
   accent colour as `--accent`, a CSP that allows no requests other than fonts and the photo, and the filled template
   inside `.pg-page.pg-measure > .pg-body`. The script then copies it onto pages and posts
@@ -136,6 +136,9 @@ What the owner hides (a phone, the references) must be cut from `data` by `api`:
   model does not expose them) and `meta`. A field added to the view model goes into `_shared`, so all templates show it.
 - `brand` of a request (a company: logo or name, contacts) stands above the header of every template (`{{> brand}}`), on the
   first page only. It is no part of the resume: no mark, not on the card.
+- The footer (`showFooter`; by default only under a resume with a `brand`) names the company, the person and the page on
+  every page but the first. The paginator puts it into the bottom margin (`footer.ts`), so it moves no page break: a
+  template needs a `--pg-margin-bottom` of at least 12 mm.
 - Every link is printed as text (`urlLabel`, the link without its scheme), not only put behind a name: on paper and to a
   parser a hidden link is lost. Entries show it on a line of its own (the `link` partial, `.cv-link`). Skill levels
   follow the name in brackets, `Frontend (Expert)`, as language fluency does, only with the `showSkillLevel` setting

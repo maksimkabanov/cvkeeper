@@ -83,6 +83,52 @@ describe('PrintService', () => {
     },
   );
 
+  it.each([
+    ['nothing without a company', {}, null],
+    ['the person when asked to', { settings: { showFooter: true } }, ''],
+    ['the company and the person', { brand: { name: '<Acme>' } }, '<Acme> · '],
+    [
+      'nothing when it is off',
+      { brand: { name: 'Acme' }, settings: { showFooter: false } },
+      null,
+    ],
+  ])('puts under the pages after the first %s', async (_what, more, start) => {
+    const rendering = new RenderService(new TemplateLibrary());
+    const context = await (await browser.get()).newContext();
+    try {
+      for (const templateId of TEMPLATE_IDS) {
+        const request = { templateId, data: SAMPLE_RESUME, ...more };
+        const page = await context.newPage();
+        await page.setContent(rendering.document(request).html);
+        await page.waitForFunction(
+          "document.documentElement.style.getPropertyValue('--pg-scale')",
+        );
+        const pages = await page.evaluate<
+          { texts: string[]; overlaps: boolean }[]
+        >(`
+          Array.from(document.querySelectorAll('.pg-page'), (each) => {
+            const footer = each.querySelector('.pg-footer');
+            return {
+              texts: Array.from(footer?.children ?? [], (part) => part.textContent),
+              overlaps: footer !== null && footer.getBoundingClientRect().top <
+                each.querySelector('.pg-body').getBoundingClientRect().bottom,
+            };
+          })`);
+        expect(pages.length).toBeGreaterThan(1);
+        expect(pages.map(({ texts }) => texts)).toEqual(
+          pages.map((_, index) =>
+            index === 0 || start === null
+              ? []
+              : [`${start}Alex Morgan`, `${index + 1} / ${pages.length}`],
+          ),
+        );
+        expect(pages.some(({ overlaps }) => overlaps)).toBe(false);
+      }
+    } finally {
+      await context.close();
+    }
+  });
+
   it('refuses an unknown template before printing', async () => {
     await expect(
       service.print({ templateId: 'missing', data: {} }),

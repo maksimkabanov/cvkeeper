@@ -99,6 +99,7 @@ function LookForm({ profileId, options, look: initial, follows, onApply, onClose
       <LookPanes
         look={{ ...look, chosen: chosen || undefined }}
         content={shown && content}
+        anonymous={options.anonymous}
         drawerZIndex={DRAWER_Z_INDEX}
         options={resume && <ClientNames names={resume.names} onSaved={anonymizing.again} />}
       >

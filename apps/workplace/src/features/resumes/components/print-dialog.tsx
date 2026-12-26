@@ -168,6 +168,7 @@ function PrintForm({
         <LookPanes
           look={look}
           content={source?.content}
+          anonymous={anonymous !== undefined}
           picker={picker}
           options={
             manages && (

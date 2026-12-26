@@ -232,6 +232,10 @@ export class ProfileDataService {
                      */
                     smartPageBreaks?: boolean;
                     /**
+                     * Name the company and the person under every page but the first, with its number; by default only when a company stands above the resume
+                     */
+                    showFooter?: boolean;
+                    /**
                      * Font of the whole page
                      */
                     font?: 'arial' | 'times' | 'roboto' | 'inter';
@@ -294,6 +298,10 @@ export class ProfileDataService {
                  * Keep paragraphs, entries and headings together across pages; when off, the content runs on to the next page like plain text
                  */
                 smartPageBreaks?: boolean;
+                /**
+                 * Name the company and the person under every page but the first, with its number; by default only when a company stands above the resume
+                 */
+                showFooter?: boolean;
                 /**
                  * Font of the whole page
                  */
@@ -502,6 +510,10 @@ export class ProfileDataService {
                  * Keep paragraphs, entries and headings together across pages; when off, the content runs on to the next page like plain text
                  */
                 smartPageBreaks?: boolean;
+                /**
+                 * Name the company and the person under every page but the first, with its number; by default only when a company stands above the resume
+                 */
+                showFooter?: boolean;
                 /**
                  * Font of the whole page
                  */
@@ -756,6 +768,10 @@ export class ProfileDataService {
                      */
                     smartPageBreaks?: boolean;
                     /**
+                     * Name the company and the person under every page but the first, with its number; by default only when a company stands above the resume
+                     */
+                    showFooter?: boolean;
+                    /**
                      * Font of the whole page
                      */
                     font?: 'arial' | 'times' | 'roboto' | 'inter';
@@ -826,6 +842,10 @@ export class ProfileDataService {
                  * Keep paragraphs, entries and headings together across pages; when off, the content runs on to the next page like plain text
                  */
                 smartPageBreaks?: boolean;
+                /**
+                 * Name the company and the person under every page but the first, with its number; by default only when a company stands above the resume
+                 */
+                showFooter?: boolean;
                 /**
                  * Font of the whole page
                  */
@@ -1051,6 +1071,10 @@ export class ProfileDataService {
                      */
                     smartPageBreaks?: boolean;
                     /**
+                     * Name the company and the person under every page but the first, with its number; by default only when a company stands above the resume
+                     */
+                    showFooter?: boolean;
+                    /**
                      * Font of the whole page
                      */
                     font?: 'arial' | 'times' | 'roboto' | 'inter';
@@ -1183,6 +1207,10 @@ export class ProfileDataService {
                  * Keep paragraphs, entries and headings together across pages; when off, the content runs on to the next page like plain text
                  */
                 smartPageBreaks?: boolean;
+                /**
+                 * Name the company and the person under every page but the first, with its number; by default only when a company stands above the resume
+                 */
+                showFooter?: boolean;
                 /**
                  * Font of the whole page
                  */

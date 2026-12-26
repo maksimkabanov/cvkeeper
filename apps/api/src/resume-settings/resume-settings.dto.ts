@@ -92,6 +92,14 @@ export class ResumeSettingsDto {
   smartPageBreaks?: boolean;
 
   @ApiPropertyOptional({
+    description:
+      'Name the company and the person under every page but the first, with its number; by default only when a company stands above the resume',
+  })
+  @IsOptional()
+  @IsBoolean()
+  showFooter?: boolean;
+
+  @ApiPropertyOptional({
     enum: RESUME_FONTS,
     description: 'Font of the whole page',
   })

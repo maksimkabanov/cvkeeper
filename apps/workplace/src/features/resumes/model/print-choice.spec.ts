@@ -11,6 +11,7 @@ describe("parsePrintChoice", () => {
         showSkillLevel: true,
         showDuration: true,
         smartPageBreaks: false,
+        showFooter: false,
         accentColor: "#0f766e",
         tagStyle: "pill" as const,
         font: "roboto" as const,
