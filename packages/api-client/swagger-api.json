@@ -444,6 +444,93 @@
         ]
       }
     },
+    "/api/profile-data/look": {
+      "post": {
+        "operationId": "ProfileDataController_changeLooks",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeLooksDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChangedProfilesDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid look, or there is no such template"
+          },
+          "404": {
+            "description": "None of them is there"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Give the chosen profile data one look",
+        "tags": [
+          "profile-data"
+        ]
+      }
+    },
+    "/api/profile-data/sharing": {
+      "post": {
+        "description": "Each names the employee it is for, so that nobody else gets it",
+        "operationId": "ProfileDataController_share",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShareProfilesDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChangedProfilesDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The user manages no company"
+          },
+          "404": {
+            "description": "None of them is there, or all have another employee by now"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Say what employees may do with the chosen profile data of them",
+        "tags": [
+          "profile-data"
+        ]
+      }
+    },
     "/api/profile-data/{id}/duplicate": {
       "post": {
         "description": "Creates a copy. Without a title it is \"<title> (copy)\"; the project of the source is not copied.",
@@ -5576,6 +5663,97 @@
         "required": [
           "profiles",
           "changes"
+        ]
+      },
+      "ChangeLooksDto": {
+        "type": "object",
+        "properties": {
+          "profileIds": {
+            "minItems": 1,
+            "maxItems": 2000,
+            "description": "Those the user may not change, or that are gone, are left out",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "look": {
+            "description": "Replaces the look of each. A resume keeps the language it has; the one given here is for those without any",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ResumeLookDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "profileIds",
+          "look"
+        ]
+      },
+      "ChangedProfilesDto": {
+        "type": "object",
+        "properties": {
+          "profiles": {
+            "type": "number",
+            "description": "Records that are as asked now, also those that were before"
+          }
+        },
+        "required": [
+          "profiles"
+        ]
+      },
+      "ProfileOfEmployeeDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "employeeId": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "Whose resume it was when it was chosen"
+          }
+        },
+        "required": [
+          "id",
+          "employeeId"
+        ]
+      },
+      "ShareProfilesDto": {
+        "type": "object",
+        "properties": {
+          "profiles": {
+            "minItems": 1,
+            "maxItems": 2000,
+            "description": "Those that are gone, or have another employee by now, are left out",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProfileOfEmployeeDto"
+            }
+          },
+          "visibility": {
+            "description": "Whether the employee whose resume it is sees it",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProfileVisibility"
+              }
+            ]
+          },
+          "employeeAccess": {
+            "description": "EDIT lets the employee who sees it propose changes",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EmployeeAccess"
+              }
+            ]
+          }
+        },
+        "required": [
+          "profiles",
+          "visibility",
+          "employeeAccess"
         ]
       },
       "DuplicateProfileDataDto": {
