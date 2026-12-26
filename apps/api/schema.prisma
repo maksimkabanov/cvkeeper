@@ -291,6 +291,14 @@ enum NotificationType {
   /// To the employee: what the company decided.
   REVISION_ACCEPTED
   REVISION_REJECTED
+  /// To the employee: they see a profile now, or its text has changed.
+  PROFILE_SHARED
+  PROFILE_CHANGED
+  /// To the managers: an employee offers the company a new profile.
+  DRAFT_SENT
+  /// To the employee: what the company decided on it.
+  DRAFT_ACCEPTED
+  DRAFT_REJECTED
 }
 
 /// What the bell of the workplace shows, see src/notifications. Holds no names:
