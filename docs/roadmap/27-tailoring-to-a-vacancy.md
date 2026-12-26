@@ -133,6 +133,7 @@ Decided on 2026-12-26. The company pays, so it decides:
   of the company, so that managers are never left without.
 - Managers see how many each employee has used, and never the text of a vacancy. The employee is told both.
 - The result is saved only as a new profile offered to the company (item 6): a profile of the company does not change.
+  Its project stays empty there, as it would name the vacancy.
 
 ## Steps
 

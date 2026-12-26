@@ -7,14 +7,14 @@ export type TailoringJob = NonNullable<TailoringStatus["job"]>;
 
 /** Why there are no edits: the key of a message under `tailor.problems`, and when to come back. */
 export type TailoringProblem = {
-  key: "NOT_A_VACANCY" | "TOO_LONG" | "REFUSED" | "limit" | "attempts" | "serviceLimit" | "running" | "failed";
+  key: "NOT_A_VACANCY" | "TOO_LONG" | "REFUSED" | "limit" | "attempts" | "companyLimit" | "serviceLimit" | "running" | "failed";
   availableAt?: Date;
 };
 
 const TEXT_PROBLEMS = ["NOT_A_VACANCY", "TOO_LONG", "REFUSED"] as const;
 const LIMITS = { aiActions: "limit", aiAttempts: "attempts" } as const;
 
-type Body = { code?: unknown; metric?: unknown; availableAt?: unknown };
+type Body = { code?: unknown; metric?: unknown; availableAt?: unknown; ofCompany?: unknown };
 
 const at = ({ availableAt }: Body) =>
   typeof availableAt === "string" ? { availableAt: new Date(availableAt) } : undefined;
@@ -26,7 +26,8 @@ export const jobProblemOf = (job: Pick<TailoringJob, "problem">): TailoringProbl
 
 /** Which limit refuses a vacancy. The messages name a time, so without one it is only a failure. */
 export function limitProblemOf(refusal: Body): TailoringProblem {
-  const key = LIMITS[refusal.metric as keyof typeof LIMITS];
+  // What an employee has left is their own, so another reason is named
+  const key = refusal.ofCompany === true ? "companyLimit" : LIMITS[refusal.metric as keyof typeof LIMITS];
   const time = at(refusal);
   return key && time ? { key, ...time } : { key: "failed" };
 }

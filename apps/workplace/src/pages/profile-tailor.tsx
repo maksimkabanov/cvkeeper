@@ -5,7 +5,9 @@ import { Alert, Anchor, Button, Center, Group, Loader, Paper, Stack, Text, Title
 import { modals } from "@mantine/modals";
 import { notifications } from "@mantine/notifications";
 import { ArrowLeft } from "lucide-react";
-import { ProfileDataService, TailoringService } from "@repo/api-client";
+import { ProfileDataService, ProfileDraftsService, TailoringService } from "@repo/api-client";
+import { offeredPath } from "../features/company/offered-profiles";
+import { useCompany } from "../features/company/use-company";
 import { usePageTitle } from "../features/page-title/use-page-title";
 import { usePlanOffer } from "../features/plans/offer-context";
 import { preferenceOf } from "../features/preferences/preferences";
@@ -63,6 +65,7 @@ function ProfileTailor({ id }: { id: string }) {
   const { tellNameLimit } = useNameLimit();
   const { latestLinks } = useResumeLinks();
   const { ask: askNames, dialog: nameDialog } = useNameDialog();
+  const { mayEdit } = useCompany();
   const [profile, setProfile] = useState<ProfileData>();
   const [status, setStatus] = useState<TailoringStatus>();
   const [loadError, setLoadError] = useState<"notFound" | "failed">();
@@ -218,35 +221,43 @@ function ProfileTailor({ id }: { id: string }) {
     }
   };
 
-  /** Nothing is lost by leaving: the edits are in the stored profile. */
-  const openEditor = (profileId: string) => {
+  /** Nothing is lost by leaving: the edits are stored in what opens. */
+  const leaveTo = (path: string) => {
     flushSync(() => {
       setDecisions({});
       setDrafts({});
       setAnswers({});
       setAsked(NOTHING_ASKED);
     });
-    navigate(`/profiles/${profileId}`);
+    navigate(path);
   };
 
   const saveCopy = async () => {
     if (!profile || !tailoring || !applied) return;
     let createdId: string | undefined;
     await askNames({
-      heading: tr("tailor.saveCopy"),
+      heading: tr(mayEdit ? "tailor.saveCopy" : "company.employeeTailoring.save"),
       confirm: tr("profiles.create"),
       title: freeTitle(profile.title, [profile.title]),
-      project: projectOf(tailoring.vacancy, projectSchema.maxLength),
+      // It names the vacancy, which the company is not to learn of from an employee's profile
+      project: mayEdit ? projectOf(tailoring.vacancy, projectSchema.maxLength) : "",
       employeeId: profile.employeeId ?? null,
       submit: async (names) => {
         try {
-          const created = await ProfileDataService.profileDataControllerCreate({
-            ...names,
-            content: cleanResume(applied.content),
-          });
+          const content = cleanResume(applied.content);
+          // The profile is the company's: an employee offers it another one
+          const created = mayEdit
+            ? await ProfileDataService.profileDataControllerCreate({ ...names, content })
+            : await ProfileDraftsService.profileDraftsControllerCreate({
+                title: names.title,
+                project: names.project,
+                content,
+                basedOnId: profile.id,
+              });
           createdId = created.id;
           return undefined;
         } catch (error) {
+          if (!mayEdit && statusOf(error) === 409) return tr("company.offered.tooMany");
           const nameLimit = nameLimitOf(error);
           if (nameLimit !== undefined) return tellNameLimit(nameLimit, "save");
           const limit = profileLimitOf(error);
@@ -258,8 +269,11 @@ function ProfileTailor({ id }: { id: string }) {
       },
     });
     if (createdId === undefined) return;
-    notifications.show({ color: "green", message: tr("tailor.saved") });
-    openEditor(createdId);
+    notifications.show({
+      color: "green",
+      message: tr(mayEdit ? "tailor.saved" : "company.employeeTailoring.saved"),
+    });
+    leaveTo(mayEdit ? `/profiles/${createdId}` : offeredPath(createdId));
   };
 
   const saveOver = async () => {
@@ -288,7 +302,7 @@ function ProfileTailor({ id }: { id: string }) {
     // Made for the version that is gone; they expire by themselves too
     if (doneId) await TailoringService.tailoringControllerDismiss(doneId).catch(() => {});
     notifications.show({ color: "green", message: tr("tailor.saved") });
-    openEditor(profile.id);
+    leaveTo(`/profiles/${profile.id}`);
   };
 
   /** Asks first when the employee or readers of the shared profile would see the change at once. */
@@ -422,17 +436,19 @@ function ProfileTailor({ id }: { id: string }) {
                 {/* Narrow enough for one line on a phone */}
                 <Group gap="xs">
                   <Button px="sm" onClick={() => void saveCopy()} disabled={count === 0 || typing || busy !== undefined}>
-                    {tr("tailor.saveCopy")}
+                    {tr(mayEdit ? "tailor.saveCopy" : "company.employeeTailoring.save")}
                   </Button>
-                  <Button
-                    px="sm"
-                    variant="default"
-                    onClick={() => void onSaveOver()}
-                    loading={busy === "save"}
-                    disabled={count === 0 || typing}
-                  >
-                    {tr("tailor.saveOver")}
-                  </Button>
+                  {mayEdit && (
+                    <Button
+                      px="sm"
+                      variant="default"
+                      onClick={() => void onSaveOver()}
+                      loading={busy === "save"}
+                      disabled={count === 0 || typing}
+                    >
+                      {tr("tailor.saveOver")}
+                    </Button>
+                  )}
                 </Group>
               </Group>
             </div>
@@ -474,6 +490,11 @@ function ProfileTailor({ id }: { id: string }) {
         <Text c="dimmed" mt={4}>
           {tr("tailor.description")}
         </Text>
+        {!mayEdit && (
+          <Text size="sm" mt={4}>
+            {tr("company.employeeTailoring.employeeHint")}
+          </Text>
+        )}
       </div>
       {step()}
     </Stack>

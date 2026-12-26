@@ -138,7 +138,7 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
   const [revision, setRevision] = useState<OwnRevision | null>(null);
   /** A manager has on the screen what the user sent: it stays as it is until they decide or leave. */
   const underReview = Boolean((offers ? offered : proposes ? revision : undefined)?.reviewedUntil);
-  const tailoring = useTailoringEnabled(mayEdit && !offers ? id : undefined);
+  const tailoring = useTailoringEnabled(offers ? undefined : id);
   const [searchParams, setSearchParams] = useSearchParams();
   const section: SectionId = isSection(searchParams.get("section"))
     ? (searchParams.get("section") as SectionId)

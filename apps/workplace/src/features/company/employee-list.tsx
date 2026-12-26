@@ -39,6 +39,7 @@ import { useResumeLinks } from "../resume-links/links-context";
 import { Modal } from "../windows/windows";
 import { useEmployeeAccounts, type EmployeeAccount } from "./employee-accounts";
 import { EmployeeForm } from "./employee-form";
+import { EmployeeTailoringCard, useEmployeeTailoring } from "./employee-tailoring";
 import { findEmployees } from "./employees";
 import { InviteForm } from "./invite-form";
 import { UploadsLink } from "./uploads/uploads-link";
@@ -63,6 +64,7 @@ export function EmployeeList() {
   const [visit, setVisit] = useState(0);
   const [busy, setBusy] = useState(false);
   const accounts = useEmployeeAccounts();
+  const { tailoring, setTailoring } = useEmployeeTailoring();
   const [invited, setInvited] = useState<{ employee: Employee; account: EmployeeAccount }>();
   const [inviting, setInviting] = useState(false);
 
@@ -350,6 +352,7 @@ export function EmployeeList() {
         </Card>
       ) : (
         <>
+          {tailoring && <EmployeeTailoringCard tailoring={tailoring} onChanged={setTailoring} />}
           <TextInput
             type="search"
             leftSection={<Search size={16} />}
@@ -376,6 +379,7 @@ export function EmployeeList() {
                   key={employee.id}
                   employee={employee}
                   account={accounts.of(employee)}
+                  tailored={tailoring?.employees.find(({ id }) => id === employee.id)?.used}
                   accountActions={accountActions(employee)}
                   onNewProfile={() => void startProfile(employee)}
                   onEdit={() => openForm(employee)}
@@ -401,6 +405,7 @@ type AccountActions = {
 function EmployeeRow({
   employee,
   account,
+  tailored,
   accountActions: { onInvite, onCancelInvitation, onStop, onManager },
   onNewProfile,
   onEdit,
@@ -409,6 +414,8 @@ function EmployeeRow({
   employee: Employee;
   /** Only the owner sees it. */
   account: EmployeeAccount | undefined;
+  /** How often they have tailored at the cost of the company in their running period. */
+  tailored: number | undefined;
   accountActions: AccountActions;
   onNewProfile: () => void;
   onEdit: () => void;
@@ -427,7 +434,13 @@ function EmployeeRow({
           {fullName}
         </Text>
         <Text size="sm" c="dimmed" className="wrap-anywhere">
-          {[tr("company.employees.profiles", { count: profiles }), email].filter(Boolean).join(" · ")}
+          {[
+            tr("company.employees.profiles", { count: profiles }),
+            tailored && tr("company.employeeTailoring.count", { count: tailored }),
+            email,
+          ]
+            .filter(Boolean)
+            .join(" · ")}
         </Text>
         {(manages || state !== "none") && (
           <Group gap={6} mt={6}>

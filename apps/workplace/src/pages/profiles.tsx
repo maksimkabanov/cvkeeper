@@ -77,6 +77,7 @@ function ProfileCard({
   onPrint,
   onExport,
   onPropose,
+  onTailor,
   edit,
 }: {
   profile: ProfileDataSummary;
@@ -86,11 +87,11 @@ function ProfileCard({
   onExport?: () => void;
   /** For an employee the company lets propose changes. */
   onPropose?: () => void;
+  /** Left out while tailoring is switched off, or not offered to an employee. */
+  onTailor?: () => void;
   /** Left out for who may only read it. */
   edit?: {
     onShare: () => void;
-    /** Left out while tailoring is switched off. */
-    onTailor?: () => void;
     onRename: () => void;
     onDuplicate: () => void;
     onDelete: () => void;
@@ -167,11 +168,15 @@ function ProfileCard({
                     {tr("company.sharing.open", { name: profile.employee?.fullName ?? "" })}
                   </Menu.Item>
                 )}
-                {edit.onTailor && (
-                  <Menu.Item leftSection={<Sparkles size={14} />} onClick={edit.onTailor}>
-                    {tr("tailor.title")}
-                  </Menu.Item>
-                )}
+              </>
+            )}
+            {onTailor && (
+              <Menu.Item leftSection={<Sparkles size={14} />} onClick={onTailor}>
+                {tr("tailor.title")}
+              </Menu.Item>
+            )}
+            {edit && (
+              <>
                 <Menu.Divider />
                 <Menu.Item color="red" leftSection={<Trash2 size={14} />} onClick={edit.onDelete}>
                   {tr("profiles.delete")}
@@ -262,7 +267,10 @@ export function ProfilesPage() {
   const print = useProfilePrint();
   const { share, latestLinks, reload: reloadLinks } = useResumeLinks();
   const profiles = list.items;
-  const tailoring = useTailoringEnabled(mayEdit ? profiles?.[0]?.id : undefined);
+  const tailoring = useTailoringEnabled(
+    // An employee only where they may propose changes
+    profiles?.find(({ employeeAccess }) => mayEdit || employeeAccess === "EDIT")?.id,
+  );
   // Only a failed first page replaces the list; a later one fails at its end.
   const failed = list.failed && profiles === undefined;
 
@@ -518,13 +526,17 @@ export function ProfilesPage() {
       onPropose={
         onlyReads && profile.employeeAccess === "EDIT" ? () => navigate(`/profiles/${profile.id}`) : undefined
       }
+      onTailor={
+        tailoring && (mayEdit || profile.employeeAccess === "EDIT")
+          ? () => navigate(`/profiles/${profile.id}/tailor`)
+          : undefined
+      }
       onPrint={() => print.open(profile.id)}
       onExport={isAdmin ? () => void onExport(profile) : undefined}
       edit={
         mayEdit
           ? {
               onShare: () => share({ profileId: profile.id }),
-              onTailor: tailoring ? () => navigate(`/profiles/${profile.id}/tailor`) : undefined,
               onRename: () => void onRename(profile),
               onDuplicate: () => void onDuplicate(profile),
               onDelete: () => void onDelete(profile),
