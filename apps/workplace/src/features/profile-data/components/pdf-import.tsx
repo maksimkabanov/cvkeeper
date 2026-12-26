@@ -12,8 +12,11 @@ import {
 } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { FileCheck, FileText, FileX } from "lucide-react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { ResumeImportService } from "@repo/api-client";
 import { useAsking } from "../../waiting/use-asking";
+import { asksForImport } from "../../waiting-results/model/results";
+import { useWaitingResults } from "../../waiting-results/waiting-results-context";
 import { isActive, useWaitNotice } from "../../waiting/use-wait-notice";
 import { Modal } from "../../windows/windows";
 import { useNameLimit } from "../../name-limit/name-limit-context";
@@ -72,6 +75,7 @@ export function usePdfImport({
 } {
   const { tr, locale } = useProfileT();
   const showReport = useImportReport();
+  const { reload: reloadWaiting } = useWaitingResults();
   const { offerPlans } = usePlanOffer();
   const { tellNameLimit } = useNameLimit();
   const [status, setStatus] = useState<PdfImportStatus>();
@@ -112,6 +116,15 @@ export function usePdfImport({
 
   useEffect(() => void loadStatus(), [loadStatus]);
 
+  // The menu and its notice lead to a reading, also from this page: it opens at once, and not again after a reload
+  const led = asksForImport(useLocation().state);
+  const navigate = useNavigate();
+  useEffect(() => {
+    if (!led) return;
+    navigate(".", { replace: true, state: null });
+    void loadStatus().then((loaded) => loaded?.job && setOpened(true));
+  }, [led, loadStatus, navigate]);
+
   useAsking(active, loadStatus, POLL_MS);
 
   const dismiss = async ({ id }: PdfJob) => {
@@ -120,7 +133,8 @@ export function usePdfImport({
     } catch {
       // Still there: it is offered again and expires by itself
     }
-    await loadStatus();
+    // The menu too: the new profile may be open already
+    await Promise.all([loadStatus(), reloadWaiting()]);
   };
 
   /** After a file is read: how many more may be. */

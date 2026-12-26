@@ -34,6 +34,10 @@ holds only what is easy to break without noticing; how a feature works is in the
   a section (`hasSection`). It has the same rows on phones, in a panel from the bottom, with "+" always in sight there.
 - What a page asks the api for again and again goes through `useAsking` (`features/waiting`), which rests while the tab is
   hidden. Only a print and a shared page must be asked for all the time, or they lose their place.
+- Whatever goes on after its page is closed (the reading of files, edits for a vacancy) is a line of the menu on every other page,
+  and tells there when it is over: `features/waiting-results`, `GET /api/waiting-results`. A new kind of such work goes
+  there, and its text names the place where the result waits, never only "here". Edits are told about until a page has
+  shown how they ended (`useSeen`).
 - Lists of api records use `useInfiniteList` and `LoadMore`. Their items are summaries: load the whole record by id where
   it is needed, and after a change update the shown items with `update` instead of loading the list again.
 

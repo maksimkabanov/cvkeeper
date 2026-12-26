@@ -21,6 +21,7 @@ import { ResumeUploadsModule } from './resume-uploads/resume-uploads.module';
 import { RevisionsModule } from './revisions/revisions.module';
 import { SiteCountsModule } from './site-counts/site-counts.module';
 import { TailoringModule } from './tailoring/tailoring.module';
+import { WaitingResultsModule } from './waiting-results/waiting-results.module';
 import { UsersModule } from './users/users.module';
 
 @Module({
@@ -41,6 +42,7 @@ import { UsersModule } from './users/users.module';
     ResumeUploadsModule,
     PrintsModule,
     TailoringModule,
+    WaitingResultsModule,
     PreferencesModule,
     ClientErrorsModule,
     SiteCountsModule,

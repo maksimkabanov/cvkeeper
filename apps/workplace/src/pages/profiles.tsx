@@ -74,6 +74,7 @@ import { resumeFile, titleForImport } from "../features/profile-data/model/trans
 import type { JsonResume, ProfileDataSummary } from "../features/profile-data/model/types";
 import { SharedMark } from "../features/resume-links/components/shared-mark";
 import { useResumeLinks } from "../features/resume-links/links-context";
+import { useWaitingResults } from "../features/waiting-results/waiting-results-context";
 import { useTailoringEnabled } from "../features/tailoring/use-tailoring-enabled";
 import { useProfilePrint } from "../features/resumes/components/profile-print-dialog";
 import { isInAppBrowser } from "../features/downloads/model/in-app-browser";
@@ -112,6 +113,8 @@ function ProfileCard({
 }) {
   const { tr, locale } = useProfileT();
   const teaser = profileTeaser(profile);
+  const { results } = useWaitingResults();
+  const editsReady = results?.tailorings.some(({ status, profile: { id } }) => status === "DONE" && id === profile.id);
   const visible = profile.visibility === "SHARED_WITH_EMPLOYEE";
   const proposes = profile.employeeAccess === "EDIT";
   const updated = new Intl.DateTimeFormat(locale, {
@@ -203,6 +206,11 @@ function ProfileCard({
       </Text>
       <Group justify="space-between" gap="sm" mt="auto" pt="sm">
         <div className="min-w-0">
+          {onTailor && editsReady && (
+            <Anchor component={Link} to={`/profiles/${profile.id}/tailor`} size="sm" fw={600} className="block pointer-coarse:py-2">
+              {tr("waitingResults.mark")}
+            </Anchor>
+          )}
           {edit?.onSharing && profile.hasRevision && (
             <Anchor component={Link} to={reviewPath(profile.id)} size="sm" fw={600} className="pointer-coarse:py-2">
               {tr("company.revision.mark")}

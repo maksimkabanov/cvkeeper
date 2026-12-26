@@ -611,6 +611,9 @@ model Job {
   /// Of a PRINT or a SHARED_PRINT: about when its PDF was last asked for;
   /// empty until a while after it was made. See src/jobs/job-files.ts.
   usedAt         DateTime?
+  /// Of a TAILOR: when the user first saw how it ended. Until then the app
+  /// tells about it on every page.
+  seenAt         DateTime?
 
   createdBy    User          @relation(fields: [createdById], references: [id], onDelete: Restrict)
   organization Organization? @relation(fields: [organizationId], references: [id], onDelete: Cascade)
