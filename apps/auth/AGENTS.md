@@ -133,10 +133,21 @@ A new such service needs all of this, and a line in "How the services talk" of `
   gets, by the admin or by an invitation, closes all their requests (`closeRequests`): `closedAt` hides them from the
   admin and from the person. Asking again opens the row anew, with the price and the date of that day.
 
+## Requests of companies
+
+- `src/business-requests`: the form of the site asks for a plan of a company without an account, as making a company is not open
+  to everybody. It is the one public route that stores what a stranger typed: the captcha, the limit by IP address and
+  `BUSINESS_REQUESTS_A_DAY` for everyone together keep floods out.
+- The email about a new one goes to us (`CONTACT_EMAIL`) and says nothing of who asked. None goes to the address in the
+  request: nobody has proved it is theirs, and we would mail whomever a stranger names.
+- The admin answers by email and gives the plan with a link (`PlanInvitationsService`). A request belongs to no account, so
+  deleting an account does not reach it: it goes after a year (`BUSINESS_REQUEST_TTL_MS`, in the privacy policy) or by hand.
+- The site repeats the prices and limits of `COMPANY_PLANS`: change them together.
+
 ## Feedback
 
 - Only signed-in users write (`src/feedback`), `FEEDBACK_A_DAY` messages a day: this is what keeps bots out. A public
-  route for it would need a captcha.
+  route for it would need a captcha, as the requests of companies have.
 - It never holds data of a resume: the page comes as a pattern without ids, and the DTO refuses anything else.
 - The daily limit counts rows, so deleting an account empties its feedback and the cleanup deletes the rows a day later.
   A row without a `text` is never shown. A new field that tells about the person is emptied there too.

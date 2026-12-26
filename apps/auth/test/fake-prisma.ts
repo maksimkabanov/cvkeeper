@@ -289,6 +289,12 @@ export function createFakePrisma() {
       (data) => ({ id: id('use'), usedAt: now(), ...data }),
       ['invitationId', 'limitsId'],
     ),
+    businessRequest: table((data) => ({
+      id: id('business-request'),
+      createdAt: now(),
+      answeredAt: null,
+      ...data,
+    })),
     feedback: table((data) => ({
       id: id('feedback'),
       createdAt: now(),

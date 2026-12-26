@@ -63,8 +63,8 @@ export class LimitReachedException extends HttpException {
 }
 
 /**
- * Body of the 503 when the service has sent all the email codes it may in a
- * day (the mail plan's limit). The same for every email: it reveals no
+ * Body of the 503 when the service has done all it may of something in a day,
+ * such as sending email codes (the mail plan's limit). The same for every email: it reveals no
  * account.
  */
 export class ServiceLimitReachedDto {
@@ -79,16 +79,16 @@ export class ServiceLimitReachedDto {
 
   @ApiProperty({
     format: 'date-time',
-    description: 'When they are sent again',
+    description: 'When it goes on',
   })
   availableAt: string;
 }
 
 export class ServiceLimitReachedException extends ServiceUnavailableException {
-  constructor(availableAt: Date, mail = 'email codes') {
+  constructor(availableAt: Date, what = 'sent all the email codes') {
     const body: ServiceLimitReachedDto = {
       statusCode: HttpStatus.SERVICE_UNAVAILABLE,
-      message: `The service has sent all the ${mail} it may today`,
+      message: `The service has ${what} it may today`,
       code: 'SERVICE_LIMIT_REACHED',
       availableAt: availableAt.toISOString(),
     };

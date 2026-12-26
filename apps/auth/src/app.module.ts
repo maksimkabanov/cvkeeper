@@ -13,6 +13,8 @@ import { CompanyInvitationsController } from './company/company-invitations.cont
 import { CompanyInvitationsService } from './company/company-invitations.service';
 import { CompanyTurnsService } from './company/company-turns.service';
 import { CompanyMembershipsService } from './company/company-memberships.service';
+import { BusinessRequestsController } from './business-requests/business-requests.controller';
+import { BusinessRequestsService } from './business-requests/business-requests.service';
 import { CaptchaService } from './captcha/captcha.service';
 import { CleanupService } from './cleanup/cleanup.service';
 import { FeedbackService } from './feedback/feedback.service';
@@ -41,6 +43,7 @@ import { TokenService } from './tokens/token.service';
     AuthController,
     AdminController,
     PlanInvitationsController,
+    BusinessRequestsController,
     CompanyAccountsController,
     CompanyInvitationsController,
     HealthController,
@@ -52,6 +55,7 @@ import { TokenService } from './tokens/token.service';
     CompanyInvitationsService,
     CompanyTurnsService,
     CompanyMembershipsService,
+    BusinessRequestsService,
     AdminGuard,
     AdminService,
     StepsService,

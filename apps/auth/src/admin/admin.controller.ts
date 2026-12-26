@@ -36,6 +36,12 @@ import { PlanInvitationsService } from '../plans/plan-invitations.service';
 import { WrongPlanKindDto } from '../plans/plan-kind';
 import { PlanRequestsPageDto } from '../plans/plan-requests.dto';
 import { PlanRequestsService } from '../plans/plan-requests.service';
+import {
+  BusinessRequestsPageDto,
+  BusinessRequestsQueryDto,
+  MarkBusinessRequestDto,
+} from '../business-requests/business-requests.dto';
+import { BusinessRequestsService } from '../business-requests/business-requests.service';
 import { AdminPageQueryDto, UsersPageDto, UsersQueryDto } from './admin.dto';
 import { AdminGuard } from './admin.guard';
 import { AdminService } from './admin.service';
@@ -55,6 +61,7 @@ export class AdminController {
     private readonly plans: AccountPlansService,
     private readonly invitations: PlanInvitationsService,
     private readonly planRequests: PlanRequestsService,
+    private readonly businessRequests: BusinessRequestsService,
     private readonly feedback: FeedbackService,
     private readonly steps: StepsService,
   ) {}
@@ -167,6 +174,41 @@ export class AdminController {
     @Query() query: AdminPageQueryDto,
   ): Promise<PlanRequestsPageDto> {
     return this.planRequests.page(query);
+  }
+
+  @Get('business-requests')
+  @ApiOperation({ summary: 'Companies that ask for a plan, newest first' })
+  @ApiResponse({ status: 200, type: BusinessRequestsPageDto })
+  @ApiResponse({ status: 403, description: 'The account is not an admin' })
+  businessRequestsPage(
+    @Query() query: BusinessRequestsQueryDto,
+  ): Promise<BusinessRequestsPageDto> {
+    return this.businessRequests.page(query);
+  }
+
+  @Patch('business-requests/:id')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiBody({ type: MarkBusinessRequestDto })
+  @ApiOperation({ summary: 'Mark a request as answered, or as waiting again' })
+  @ApiResponse({ status: 204, description: 'Marked' })
+  @ApiResponse({ status: 403, description: 'The account is not an admin' })
+  @ApiResponse({ status: 404, description: 'No such request' })
+  markBusinessRequest(
+    @Param('id') id: string,
+    @Body() { answered }: MarkBusinessRequestDto,
+  ): Promise<void> {
+    return this.businessRequests.mark(id, answered);
+  }
+
+  @Delete('business-requests/:id')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({
+    summary: 'Delete a request, as when the person asks for it',
+  })
+  @ApiResponse({ status: 204, description: 'Deleted' })
+  @ApiResponse({ status: 403, description: 'The account is not an admin' })
+  deleteBusinessRequest(@Param('id') id: string): Promise<void> {
+    return this.businessRequests.remove(id);
   }
 
   @Post('plan-invitations')

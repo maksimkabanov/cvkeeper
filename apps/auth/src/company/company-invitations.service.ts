@@ -373,7 +373,8 @@ async function assertWithinLimits(
     if (until) throw new LimitReachedException('invitations', limit, until);
   }
   const until = await fullUntil({}, INVITATIONS_OF_ALL_A_DAY);
-  if (until) throw new ServiceLimitReachedException(until, 'invitations');
+  if (until)
+    throw new ServiceLimitReachedException(until, 'sent all the invitations');
 }
 
 const hashOf = (code: string) =>
