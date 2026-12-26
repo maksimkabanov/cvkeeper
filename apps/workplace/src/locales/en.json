@@ -79,7 +79,7 @@
     },
     "profiles": {
       "title": "CV Profiles",
-      "description": "Your data for resumes. Fill it in, press “Print”, pick a template and download the PDF.",
+      "description": "Your data for resumes. Fill it in, pick a template and download the PDF.",
       "empty": "You have no profiles yet. Start with one of these:",
       "new": "New profile"
     },
@@ -684,7 +684,8 @@
     "previewFailed": "Could not render the example.",
     "loadFailed": "Could not load the templates",
     "retry": "Try again",
-    "use": "Print with this template"
+    "use": "Use this template",
+    "openProfile": "Open the profile"
   },
   "lists": {
     "loadMore": "Show more",
@@ -697,7 +698,7 @@
     "tooManyAttempts": "Too many attempts. Please try again later.",
     "language": {
       "title": "Interface language",
-      "description": "The language of the app. The language of a resume is chosen when you print it.",
+      "description": "The language of the app. The language of a resume is chosen with its template.",
       "loadFailed": "The language did not load. Check your connection and try again, or reload the page."
     },
     "sharing": {
@@ -1297,6 +1298,8 @@
     "copied": "Copied",
     "open": "Open",
     "template": "Template: {template}",
+    "follows": "Looks like the page of the profile",
+    "follow": "Show it as on the page",
     "useLook": "Use this look",
     "lookTitle": "Look of the link",
     "create": "Create a link",

@@ -636,11 +636,11 @@
       },
       {
         "question": "Posso editar o currículo direto na página dele?",
-        "answer": "Sim. Mude o editor de perfil para Página: o currículo aparece como será impresso. Clique em um texto, uma data ou uma etiqueta para mudar; os botões ao lado de cada item servem para adicionar, mover e remover. O formulário com todos os campos continua lá, e os dois alteram o mesmo perfil."
+        "answer": "Sim. Um perfil abre como página: o currículo aparece como será impresso. Clique em um texto, uma data ou uma etiqueta para mudar; os botões ao lado de cada item servem para adicionar, mover e remover. O formulário com todos os campos continua lá, e os dois alteram o mesmo perfil."
       },
       {
         "question": "Posso compartilhar o currículo por um link em vez de um arquivo?",
-        "answer": "Sim. Escolha Compartilhar ao imprimir um perfil ou no menu dele e envie o link. Ele abre como uma página e mostra o perfil como você o salvou pela última vez, então uma correção não exige um link novo. Os leitores podem baixá-lo em PDF, e isso não conta nos seus próprios PDFs. Você decide se qualquer pessoa pode abrir ou só usuários conectados, e se o e-mail, o telefone, a foto e as referências aparecem; no início, o telefone e as referências ficam ocultos. Você pode excluir um link a qualquer momento e ter até 5 ao mesmo tempo. Pedimos aos buscadores que não listem essas páginas."
+        "answer": "Sim. Escolha Compartilhar em um perfil aberto ou no menu dele e envie o link. Ele abre como uma página e mostra o perfil como você o salvou pela última vez, então uma correção não exige um link novo. Os leitores podem baixá-lo em PDF, e isso não conta nos seus próprios PDFs. Você decide se qualquer pessoa pode abrir ou só usuários conectados, e se o e-mail, o telefone, a foto e as referências aparecem; no início, o telefone e as referências ficam ocultos. Você pode excluir um link a qualquer momento e ter até 5 ao mesmo tempo. Pedimos aos buscadores que não listem essas páginas."
       },
       {
         "question": "Um sistema de recrutamento vai conseguir ler o PDF?",

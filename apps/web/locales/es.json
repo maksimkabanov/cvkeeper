@@ -636,11 +636,11 @@
       },
       {
         "question": "¿Puedo editar el currículum en su propia página?",
-        "answer": "Sí. Cambia el editor del perfil al modo Página: el currículum se ve tal como se imprimirá. Haz clic en un texto, una fecha o una etiqueta para cambiarlo; los botones junto a una entrada la añaden, mueven o quitan. El formulario con todos los campos sigue ahí, y ambos cambian el mismo perfil."
+        "answer": "Sí. Un perfil se abre como página: el currículum se ve tal como se imprimirá. Haz clic en un texto, una fecha o una etiqueta para cambiarlo; los botones junto a una entrada la añaden, mueven o quitan. El formulario con todos los campos sigue ahí, y ambos cambian el mismo perfil."
       },
       {
         "question": "¿Puedo compartir el currículum con un enlace en lugar de un archivo?",
-        "answer": "Sí. Elige Compartir al imprimir un perfil o en su menú y envía el enlace. Se abre como una página y muestra el perfil tal como lo guardaste por última vez, así que una corrección no necesita un enlace nuevo. Los lectores pueden descargarlo en PDF, y eso no gasta tus propios PDF. Tú decides si puede abrirlo cualquiera o solo usuarios con sesión iniciada, y si se ven el correo, el teléfono, la foto y las referencias; al principio, el teléfono y las referencias están ocultos. Puedes eliminar un enlace en cualquier momento y tener hasta 5 a la vez. Pedimos a los buscadores que no muestren estas páginas."
+        "answer": "Sí. Elige Compartir en un perfil abierto o en su menú y envía el enlace. Se abre como una página y muestra el perfil tal como lo guardaste por última vez, así que una corrección no necesita un enlace nuevo. Los lectores pueden descargarlo en PDF, y eso no gasta tus propios PDF. Tú decides si puede abrirlo cualquiera o solo usuarios con sesión iniciada, y si se ven el correo, el teléfono, la foto y las referencias; al principio, el teléfono y las referencias están ocultos. Puedes eliminar un enlace en cualquier momento y tener hasta 5 a la vez. Pedimos a los buscadores que no muestren estas páginas."
       },
       {
         "question": "¿Leerá el PDF un sistema de selección (ATS)?",

@@ -636,11 +636,11 @@
       },
       {
         "question": "Puis-je modifier le CV directement sur sa page ?",
-        "answer": "Oui. Passez l’éditeur de profil en mode Page : le CV s’affiche tel qu’il sera imprimé. Cliquez sur un texte, une date ou un mot-clé pour le modifier ; des boutons à côté de chaque élément permettent d’en ajouter, de le déplacer et de le supprimer. Le formulaire avec tous les champs reste disponible, et les deux modifient le même profil."
+        "answer": "Oui. Un profil s’ouvre sur sa page : le CV s’affiche tel qu’il sera imprimé. Cliquez sur un texte, une date ou un mot-clé pour le modifier ; des boutons à côté de chaque élément permettent d’en ajouter, de le déplacer et de le supprimer. Le formulaire avec tous les champs reste disponible, et les deux modifient le même profil."
       },
       {
         "question": "Puis-je partager un CV par un lien plutôt que par un fichier ?",
-        "answer": "Oui. Choisissez Partager au moment d’imprimer un profil ou dans son menu, puis envoyez le lien. Il s’ouvre comme une page et montre le profil tel que vous l’avez enregistré pour la dernière fois : une correction ne demande donc pas de nouveau lien. Les lecteurs peuvent le télécharger en PDF, sans que cela compte dans vos propres PDF. Vous décidez s’il s’ouvre pour tous ou seulement pour les utilisateurs connectés, et si l’e-mail, le téléphone, la photo et les références sont visibles ; au départ, le téléphone et les références sont masqués. Vous pouvez supprimer un lien à tout moment et en avoir jusqu’à 5 à la fois. Nous demandons aux moteurs de recherche de ne pas référencer ces pages."
+        "answer": "Oui. Choisissez Partager dans un profil ouvert ou dans son menu, puis envoyez le lien. Il s’ouvre comme une page et montre le profil tel que vous l’avez enregistré pour la dernière fois : une correction ne demande donc pas de nouveau lien. Les lecteurs peuvent le télécharger en PDF, sans que cela compte dans vos propres PDF. Vous décidez s’il s’ouvre pour tous ou seulement pour les utilisateurs connectés, et si l’e-mail, le téléphone, la photo et les références sont visibles ; au départ, le téléphone et les références sont masqués. Vous pouvez supprimer un lien à tout moment et en avoir jusqu’à 5 à la fois. Nous demandons aux moteurs de recherche de ne pas référencer ces pages."
       },
       {
         "question": "Un logiciel de recrutement pourra-t-il lire le PDF ?",

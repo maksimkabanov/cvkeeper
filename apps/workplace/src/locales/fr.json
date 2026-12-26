@@ -79,7 +79,7 @@
     },
     "profiles": {
       "title": "Profils de CV",
-      "description": "Vos données pour les CV. Remplissez-les, cliquez sur « Imprimer », choisissez un modèle et téléchargez le PDF.",
+      "description": "Vos données pour les CV. Remplissez-les, choisissez un modèle et téléchargez le PDF.",
       "empty": "Vous n’avez pas encore de profil. Commencez par l’une de ces options :",
       "new": "Nouveau profil"
     },
@@ -684,7 +684,8 @@
     "previewFailed": "Impossible d’afficher l’exemple.",
     "loadFailed": "Impossible de charger les modèles",
     "retry": "Réessayer",
-    "use": "Imprimer avec ce modèle"
+    "use": "Utiliser ce modèle",
+    "openProfile": "Ouvrir le profil"
   },
   "lists": {
     "loadMore": "Afficher plus",
@@ -697,7 +698,7 @@
     "tooManyAttempts": "Trop de tentatives. Réessayez plus tard.",
     "language": {
       "title": "Langue de l’interface",
-      "description": "La langue de l’application. La langue d’un CV se choisit au moment de l’imprimer.",
+      "description": "La langue de l’application. La langue d’un CV se choisit avec son modèle.",
       "loadFailed": "La langue ne s’est pas chargée. Vérifiez votre connexion et réessayez, ou rechargez la page."
     },
     "sharing": {
@@ -1297,6 +1298,8 @@
     "copied": "Copié",
     "open": "Ouvrir",
     "template": "Modèle : {template}",
+    "follows": "Même apparence que la page du profil",
+    "follow": "Afficher comme sur la page",
     "useLook": "Utiliser cette apparence",
     "lookTitle": "Apparence du lien",
     "create": "Créer un lien",
