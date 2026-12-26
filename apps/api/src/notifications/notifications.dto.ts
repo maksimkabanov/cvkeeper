@@ -27,7 +27,11 @@ export class NotificationDto {
   @ApiProperty()
   read: boolean;
 
-  @ApiProperty({ type: () => NotificationProfileDto })
+  @ApiProperty({
+    type: () => NotificationProfileDto,
+    description:
+      'What it is about: a profile, or for `DRAFT_SENT` and `DRAFT_REJECTED` a draft of one',
+  })
   profile: NotificationProfileDto;
 }
 

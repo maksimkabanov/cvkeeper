@@ -6,6 +6,7 @@ import { Job } from './job';
 import { OrganizationBrand } from './organization_brand';
 import { ClientName } from './client_name';
 import { Offer } from './offer';
+import { ProfileDraft } from './profile_draft';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class OrganizationRelations {
@@ -32,4 +33,7 @@ export class OrganizationRelations {
 
   @ApiProperty({ isArray: true, type: () => Offer })
   offers: Offer[];
+
+  @ApiProperty({ isArray: true, type: () => ProfileDraft })
+  drafts: ProfileDraft[];
 }

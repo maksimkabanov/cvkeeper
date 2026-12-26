@@ -11,6 +11,7 @@ import { SiteCountRelations as _SiteCountRelations } from './site_count_relation
 import { ProfileDataRelations as _ProfileDataRelations } from './profile_data_relations';
 import { SearchedProfileRelations as _SearchedProfileRelations } from './searched_profile_relations';
 import { ProfileRevisionRelations as _ProfileRevisionRelations } from './profile_revision_relations';
+import { ProfileDraftRelations as _ProfileDraftRelations } from './profile_draft_relations';
 import { NotificationRelations as _NotificationRelations } from './notification_relations';
 import { ResumeLinkRelations as _ResumeLinkRelations } from './resume_link_relations';
 import { OfferRelations as _OfferRelations } from './offer_relations';
@@ -30,6 +31,7 @@ import { SiteCount as _SiteCount } from './site_count';
 import { ProfileData as _ProfileData } from './profile_data';
 import { SearchedProfile as _SearchedProfile } from './searched_profile';
 import { ProfileRevision as _ProfileRevision } from './profile_revision';
+import { ProfileDraft as _ProfileDraft } from './profile_draft';
 import { Notification as _Notification } from './notification';
 import { ResumeLink as _ResumeLink } from './resume_link';
 import { Offer as _Offer } from './offer';
@@ -51,6 +53,7 @@ export namespace PrismaModel {
   export class ProfileDataRelations extends _ProfileDataRelations {}
   export class SearchedProfileRelations extends _SearchedProfileRelations {}
   export class ProfileRevisionRelations extends _ProfileRevisionRelations {}
+  export class ProfileDraftRelations extends _ProfileDraftRelations {}
   export class NotificationRelations extends _NotificationRelations {}
   export class ResumeLinkRelations extends _ResumeLinkRelations {}
   export class OfferRelations extends _OfferRelations {}
@@ -70,6 +73,7 @@ export namespace PrismaModel {
   export class ProfileData extends _ProfileData {}
   export class SearchedProfile extends _SearchedProfile {}
   export class ProfileRevision extends _ProfileRevision {}
+  export class ProfileDraft extends _ProfileDraft {}
   export class Notification extends _Notification {}
   export class ResumeLink extends _ResumeLink {}
   export class Offer extends _Offer {}
@@ -91,6 +95,7 @@ export namespace PrismaModel {
     ProfileDataRelations,
     SearchedProfileRelations,
     ProfileRevisionRelations,
+    ProfileDraftRelations,
     NotificationRelations,
     ResumeLinkRelations,
     OfferRelations,
@@ -110,6 +115,7 @@ export namespace PrismaModel {
     ProfileData,
     SearchedProfile,
     ProfileRevision,
+    ProfileDraft,
     Notification,
     ResumeLink,
     Offer,

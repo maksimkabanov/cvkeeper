@@ -229,11 +229,26 @@ exports.Prisma.ProfileRevisionScalarFieldEnum = {
   updatedAt: 'updatedAt'
 };
 
+exports.Prisma.ProfileDraftScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  employeeId: 'employeeId',
+  title: 'title',
+  project: 'project',
+  content: 'content',
+  status: 'status',
+  comment: 'comment',
+  sentAt: 'sentAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
 exports.Prisma.NotificationScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
   type: 'type',
   profileDataId: 'profileDataId',
+  draftId: 'draftId',
   createdAt: 'createdAt',
   readAt: 'readAt'
 };
@@ -379,6 +394,12 @@ exports.RevisionStatus = exports.$Enums.RevisionStatus = {
   REJECTED: 'REJECTED'
 };
 
+exports.DraftStatus = exports.$Enums.DraftStatus = {
+  DRAFT: 'DRAFT',
+  PENDING: 'PENDING',
+  REJECTED: 'REJECTED'
+};
+
 exports.NotificationType = exports.$Enums.NotificationType = {
   REVISION_PROPOSED: 'REVISION_PROPOSED',
   REVISION_ACCEPTED: 'REVISION_ACCEPTED',
@@ -430,6 +451,7 @@ exports.Prisma.ModelName = {
   ProfileData: 'ProfileData',
   SearchedProfile: 'SearchedProfile',
   ProfileRevision: 'ProfileRevision',
+  ProfileDraft: 'ProfileDraft',
   Notification: 'Notification',
   ResumeLink: 'ResumeLink',
   Offer: 'Offer',

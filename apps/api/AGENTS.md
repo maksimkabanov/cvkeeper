@@ -110,6 +110,14 @@ of emoji. A text that comes another way (a model, the name of a file) goes throu
   profile, then its revision and notifications: whoever deletes a profile locks these in the same order.
 - A profile given to another employee loses the revision and the notifications.
 
+## Profiles employees offer
+
+- `src/profile-drafts`: an employee may start up to `DRAFTS_MAX` new profiles and send them to the company. They live in
+  `ProfileDraft`, never in `ProfileData`, so that no list, search, link, offer or limit of the company meets one before a manager
+  accepts it. Accepted, it is an ordinary profile, made through `createIn` with its limits, and the draft is gone.
+- Whose drafts an account sees is asked of `visibleDrafts` only: managers see those sent, and the interface tells the employee
+  that nobody sees the others.
+
 ## Notifications
 
 - Every way to change the `content` of a profile of a company, or to share it, calls `tellEmployees` under `lockCompany`, in the
