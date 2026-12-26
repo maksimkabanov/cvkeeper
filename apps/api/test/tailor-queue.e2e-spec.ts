@@ -11,12 +11,16 @@ import {
   Entitlements,
   SERVICE_LIMITS_ID,
 } from '../src/entitlements/entitlements.service';
-import { FREE_PLAN } from '../src/entitlements/plans';
+import { COMPANY_PLANS, FREE_PLAN } from '../src/entitlements/plans';
 import { UnpaidModelError } from '../src/language-model/unpaid';
 import { PrismaService } from '../src/prisma.service';
-import type { TailoringStatusDto } from '../src/tailoring/dto/tailoring.dto';
+import type {
+  TailoringsDto,
+  TailoringStatusDto,
+} from '../src/tailoring/dto/tailoring.dto';
 import { ResumeTailor, TailoringError } from '../src/tailoring/resume-tailor';
 import {
+  COMPANY_SERVICE_TAILORINGS,
   RESULT_KEPT_MS,
   SERVICE_TAILORINGS,
   TailorQueue,
@@ -25,6 +29,7 @@ import { TailorWorker } from '../src/tailoring/tailor-worker';
 import { UsersService } from '../src/users/users.service';
 
 const URL = '/api/tailorings';
+const COMPANY_URL = '/api/company/tailorings';
 const PAST = new Date(Date.now() - 60_000);
 const LIMIT = FREE_PLAN.aiActions.limit;
 const CONTENT = {
@@ -71,6 +76,7 @@ describe('the queue of vacancies (e2e)', () => {
         .set('Authorization', `Bearer ${token}`);
     return {
       userId,
+      token,
       profile,
       addProfile,
       ask: ({ id, updatedAt } = profile) =>
@@ -91,6 +97,7 @@ describe('the queue of vacancies (e2e)', () => {
 
   beforeAll(async () => {
     process.env.JWT_PUBLIC_KEY = keys.publicKey;
+    process.env.COMPANIES_ENABLED = 'true';
     const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
       .overrideProvider(ResumeTailor)
       .useValue(tailor)
@@ -115,7 +122,10 @@ describe('the queue of vacancies (e2e)', () => {
 
   afterEach(() => log.mockRestore());
 
-  afterAll(() => app.close());
+  afterAll(async () => {
+    delete process.env.COMPANIES_ENABLED;
+    await app.close();
+  });
 
   it('keeps the edits for the owner of the profile, but not the texts', async () => {
     const person = await newPerson();
@@ -293,6 +303,153 @@ describe('the queue of vacancies (e2e)', () => {
 
     await expect(queue.succeed(run!, TAILORING)).resolves.toBe(false);
     expect(await prisma.job.count()).toBe(0);
+  });
+
+  describe('for many profiles of a company', () => {
+    const FREE = COMPANY_PLANS.FREE;
+
+    const newManager = async () => {
+      const person = await newPerson();
+      const as = (method: 'get' | 'post', path: string, body?: object) =>
+        request(app.getHttpServer())
+          [method](path)
+          .set('Authorization', `Bearer ${person.token}`)
+          .send(body);
+      const { body } = await as('post', '/api/company', {
+        name: 'Acme',
+        accepted: true,
+      }).expect(201);
+      const organizationId = (body as { id: string }).id;
+      const addProfiles = (count: number) =>
+        Promise.all(
+          Array.from({ length: count }, async (_, index) => {
+            const { id } = await prisma.profileData.create({
+              data: {
+                title: `CV ${index}`,
+                content: CONTENT,
+                createdById: person.userId,
+                organizationId,
+              },
+            });
+            return id;
+          }),
+        );
+      return {
+        ...person,
+        organizationId,
+        addProfiles,
+        askMany: (profileIds: string[]) =>
+          as('post', COMPANY_URL, {
+            profileIds,
+            vacancy: 'Backend developer',
+            wishes: '',
+            language: 'en',
+          }),
+        recent: async () =>
+          (await as('get', COMPANY_URL).expect(200)).body as TailoringsDto,
+      };
+    };
+
+    it('uses one action for each and shows the edits of all', async () => {
+      const manager = await newManager();
+      const ids = await manager.addProfiles(3);
+      const { body } = await manager.askMany(ids).expect(202);
+      expect(body).toMatchObject({ remaining: FREE.aiActions.limit - 3 });
+      await manager.askMany(ids.slice(0, 1)).expect(409);
+      for (const id of ids) {
+        expect((await manager.status(id)).job).toMatchObject({
+          status: 'QUEUED',
+        });
+      }
+
+      while (await worker.runNext());
+
+      const { items } = await manager.recent();
+      expect(items.map(({ profile }) => profile.id).sort()).toEqual(ids.sort());
+      for (const { id, ...item } of items) {
+        expect(item).toMatchObject({
+          status: 'DONE',
+          vacancy: 'Engineer',
+          edits: 0,
+        });
+        await manager.edits(id).expect(200);
+      }
+    });
+
+    it('takes none when one is refused', async () => {
+      const manager = await newManager();
+      const ids = await manager.addProfiles(FREE.aiActions.limit + 1);
+      const { profile } = await newPerson();
+
+      const { body } = await manager.askMany(ids).expect(403);
+      expect(body).toMatchObject({ metric: 'aiActions' });
+      await manager.askMany([ids[0], profile.id]).expect(404);
+      await prisma.usageCounter.create({
+        data: {
+          userId: SERVICE_LIMITS_ID,
+          metric: 'aiAttempts',
+          periodStart: new Date(),
+          value: COMPANY_SERVICE_TAILORINGS.limit - 1,
+        },
+      });
+      await manager.askMany(ids.slice(0, 2)).expect(503);
+
+      expect(await prisma.job.count()).toBe(0);
+      expect((await manager.recent()).remaining).toBe(FREE.aiActions.limit);
+    });
+
+    it('is for managers of a company only', async () => {
+      const { organizationId, addProfiles } = await newManager();
+      const [id] = await addProfiles(1);
+      const colleague = await newPerson();
+      await prisma.user.update({
+        where: { id: colleague.userId },
+        data: { organizationId },
+      });
+      for (const person of [colleague, await newPerson()]) {
+        const auth = `Bearer ${person.token}`;
+        const server = app.getHttpServer();
+        await request(server)
+          .get(COMPANY_URL)
+          .set('Authorization', auth)
+          .expect(403);
+        await request(server)
+          .post(COMPANY_URL)
+          .set('Authorization', auth)
+          .send({
+            profileIds: [id],
+            vacancy: 'Backend developer',
+            wishes: '',
+            language: 'en',
+          })
+          .expect(403);
+      }
+    });
+
+    it('lets a person who came later go before the rest of them', async () => {
+      const manager = await newManager();
+      // The answers of the other tests took no time
+      queue.tookMs(50_000);
+      const { body: many } = await manager
+        .askMany(await manager.addProfiles(5))
+        .expect(202);
+      const [last, ...others] = (many as TailoringsDto).items;
+      const first = others[others.length - 1];
+      const person = await newPerson();
+      const { body } = await person.ask().expect(202);
+      // One of the five comes first, not all of them
+      const { job } = body as TailoringStatusDto;
+      expect(job?.secondsLeft).toBe(first.secondsLeft);
+      expect(job?.secondsLeft).toBeLessThan(last.secondsLeft!);
+
+      await queue.claim();
+      const second = await queue.claim();
+
+      const { createdById } = await prisma.job.findUniqueOrThrow({
+        where: { id: second!.id },
+      });
+      expect(createdById).toBe(person.userId);
+    });
   });
 
   it('deletes edits nobody came for', async () => {

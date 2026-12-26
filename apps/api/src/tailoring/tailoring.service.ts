@@ -4,10 +4,15 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 import type { Account } from '@repo/common-auth';
+import { managedBy } from '../access/membership';
 import { Entitlements } from '../entitlements/entitlements.service';
+import { PrismaService } from '../prisma.service';
 import {
   CreateTailoringDto,
+  CreateTailoringsDto,
+  TailoringAllowanceDto,
   TailoringDto,
+  TailoringsDto,
   TailoringStatusDto,
   WordAnswersDto,
 } from './dto/tailoring.dto';
@@ -20,6 +25,7 @@ import { WordingWorker } from './wording-worker';
 @Injectable()
 export class TailoringService {
   constructor(
+    private readonly prisma: PrismaService,
     private readonly entitlements: Entitlements,
     private readonly tailor: ResumeTailor,
     private readonly queue: TailorQueue,
@@ -32,18 +38,48 @@ export class TailoringService {
     account: Account,
     profileId: string,
   ): Promise<TailoringStatusDto> {
-    const [allowance, refusal, job] = await Promise.all([
+    const [allowance, job] = await Promise.all([
+      this.allowance(account),
+      this.queue.current(account.userId, profileId),
+    ]);
+    return { ...allowance, ...(job && { job }) };
+  }
+
+  private async allowance(account: Account): Promise<TailoringAllowanceDto> {
+    const [allowance, refusal] = await Promise.all([
       this.entitlements.allowance(account, 'aiActions'),
       // What `TailorQueue.add` checks
       this.entitlements.refusalOf(account, ['aiActions', 'aiAttempts']),
-      this.queue.current(account.userId, profileId),
     ]);
     return {
       enabled: this.tailor.enabled,
       ...allowance,
       ...(refusal && { refusal }),
-      ...(job && { job }),
     };
+  }
+
+  /** What a manager of a company has asked for lately, for whatever profile. */
+  async recent(account: Account): Promise<TailoringsDto> {
+    await managedBy(this.prisma, account.userId);
+    const [allowance, items] = await Promise.all([
+      this.allowance(account),
+      this.queue.recent(account.userId),
+    ]);
+    return { ...allowance, items };
+  }
+
+  async addMany(
+    account: Account,
+    dto: CreateTailoringsDto,
+  ): Promise<TailoringsDto> {
+    if (!this.tailor.enabled) {
+      throw new ServiceUnavailableException('Tailoring is switched off');
+    }
+    if (!(await this.queue.addMany(account, dto))) {
+      throw new NotFoundException();
+    }
+    this.worker.wake();
+    return this.recent(account);
   }
 
   async add(

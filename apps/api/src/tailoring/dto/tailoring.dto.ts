@@ -17,6 +17,7 @@ import {
 import { LimitReachedDto } from '../../entitlements/limit-reached';
 import { JobStatus } from '../../generated/client';
 import { JSON_RESUME_LIMITS } from '../../profile-data/dto/json-resume.dto';
+import { ProfileEmployeeDto } from '../../profile-data/dto/profile-data-summary.dto';
 import {
   RESUME_LANGUAGES,
   type ResumeLanguage,
@@ -41,27 +42,7 @@ const PROBLEMS = [
   'FAILED',
 ] as const satisfies (TailoringProblem | 'FAILED')[];
 
-export class CreateTailoringDto {
-  @ApiProperty()
-  @IsString()
-  @IsNotEmpty()
-  @MaxLength(100)
-  profileId: string;
-
-  @ApiProperty({
-    type: 'string',
-    format: 'date-time',
-    description:
-      '`updatedAt` of the profile as the client shows it: one saved since then gets 409',
-  })
-  @IsString()
-  @IsISO8601({ strict: true })
-  // ISO 8601 has forms `Date` cannot read, such as 2026-W01
-  @Matches(/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d{1,3})?Z$/, {
-    message: 'updatedAt must be a time in UTC as the api returns it',
-  })
-  updatedAt: string;
-
+class TailoringTextsDto {
   @ApiProperty({
     maxLength: VACANCY_MAX_LENGTH,
     description: 'The whole text of the vacancy',
@@ -85,6 +66,48 @@ export class CreateTailoringDto {
   })
   @IsIn(RESUME_LANGUAGES)
   language: ResumeLanguage;
+}
+
+export class CreateTailoringDto extends TailoringTextsDto {
+  @ApiProperty()
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(100)
+  profileId: string;
+
+  @ApiProperty({
+    type: 'string',
+    format: 'date-time',
+    description:
+      '`updatedAt` of the profile as the client shows it: one saved since then gets 409',
+  })
+  @IsString()
+  @IsISO8601({ strict: true })
+  // ISO 8601 has forms `Date` cannot read, such as 2026-W01
+  @Matches(/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d{1,3})?Z$/, {
+    message: 'updatedAt must be a time in UTC as the api returns it',
+  })
+  updatedAt: string;
+}
+
+/** Profiles of a company one request may tailor. */
+export const TAILORINGS_MAX = 10;
+
+export class CreateTailoringsDto extends TailoringTextsDto {
+  @ApiProperty({
+    type: [String],
+    minItems: 1,
+    maxItems: TAILORINGS_MAX,
+    description: 'Each uses one request of the plan',
+  })
+  @IsArray()
+  @ArrayMinSize(1)
+  @ArrayMaxSize(TAILORINGS_MAX)
+  @ArrayUnique()
+  @IsString({ each: true })
+  @IsNotEmpty({ each: true })
+  @MaxLength(100, { each: true })
+  profileIds: string[];
 }
 
 export class TailoringQueryDto {
@@ -114,7 +137,7 @@ export class TailoringJobDto {
   problem?: (typeof PROBLEMS)[number];
 }
 
-export class TailoringStatusDto {
+export class TailoringAllowanceDto {
   @ApiProperty({ description: 'False when tailoring is switched off' })
   enabled: boolean;
 
@@ -147,12 +170,50 @@ export class TailoringStatusDto {
     description: 'The limit that would refuse a vacancy now, if one would',
   })
   refusal?: LimitReachedDto;
+}
 
+export class TailoringStatusDto extends TailoringAllowanceDto {
   @ApiPropertyOptional({
     type: () => TailoringJobDto,
     description: 'The last request for this profile, until it is dismissed',
   })
   job?: TailoringJobDto;
+}
+
+export class TailoredProfileDto {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  title: string;
+
+  @ApiProperty({ type: String, nullable: true })
+  project: string | null;
+
+  @ApiProperty({ type: () => ProfileEmployeeDto, nullable: true })
+  employee: ProfileEmployeeDto | null;
+}
+
+export class ProfileTailoringDto extends TailoringJobDto {
+  @ApiProperty({ type: () => TailoredProfileDto })
+  profile: TailoredProfileDto;
+
+  @ApiPropertyOptional({
+    description: 'The title of the vacancy, once it is read; may be empty',
+  })
+  vacancy?: string;
+
+  @ApiPropertyOptional({ description: 'How many edits there are' })
+  edits?: number;
+}
+
+export class TailoringsDto extends TailoringAllowanceDto {
+  @ApiProperty({
+    type: () => [ProfileTailoringDto],
+    description:
+      'The last requests of the user, newest first; one for each profile',
+  })
+  items: ProfileTailoringDto[];
 }
 
 export class RequirementDto implements Requirement {

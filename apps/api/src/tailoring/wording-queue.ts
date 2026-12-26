@@ -178,7 +178,13 @@ export class WordingQueue extends JobQueue {
   async of(tailoringId: string): Promise<TailoringWordingDto | undefined> {
     const job = await this.prisma.job.findUnique({
       where: { tailoringId },
-      select: { id: true, status: true, result: true, createdAt: true },
+      select: {
+        id: true,
+        status: true,
+        result: true,
+        createdAt: true,
+        createdById: true,
+      },
     });
     if (!job) return undefined;
     const { status } = job;
