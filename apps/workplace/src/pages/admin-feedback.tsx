@@ -6,6 +6,7 @@ import { AdminService } from "@repo/api-client";
 import { useInfiniteList, type FetchPage } from "../features/lists/infinite-list";
 import { LoadMore } from "../features/lists/load-more";
 import { useAdminT } from "../features/admin/i18n";
+import { useTellWaiting } from "../features/admin/waiting";
 import { usePageTitle } from "../features/page-title/use-page-title";
 import { statusOf } from "../features/profile-data/api";
 
@@ -22,6 +23,7 @@ export default function AdminFeedbackPage() {
   usePageTitle(tr("admin.feedback.title"));
   const [state, setState] = useState<State>("open");
   const [open, setOpen] = useState<number>();
+  useTellWaiting("feedback", open);
   const [marking, setMarking] = useState<string>();
   const [forbidden, setForbidden] = useState(false);
 

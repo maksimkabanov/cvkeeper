@@ -1,6 +1,6 @@
-import { lazy, Suspense } from "react";
+import { lazy, type ReactElement, Suspense } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
-import { Center, Loader } from "@mantine/core";
+import { PageLoader } from "./components/page-loader";
 import { EditorRoutes, KnownRole } from "./features/company/company-gate";
 import { INVITATION_ROUTE } from "./features/plans/model/invitation";
 import { loadPage } from "./features/lazy-pages/load-page";
@@ -52,75 +52,75 @@ const InvitationPage = lazy(() =>
   loadPage(() => import("./pages/invitation").then((page) => ({ default: page.InvitationPage }))),
 );
 
-/** One chunk with all the admin pages, which only an admin downloads. */
+/** The admin pages with a menu of their own, which only an admin downloads. */
 const AdminRoutes = lazy(() => loadPage(() => import("./features/admin/admin-routes")));
 
-/** The pages of the app. The server decides what an admin may see; `isAdmin` only keeps the pages out of sight. */
-export function WorkplaceRoutes({ isAdmin }: { isAdmin: boolean }) {
+/**
+ * The pages of the app, inside of `shell` with the menu of the user. The server decides what an admin may see; `isAdmin`
+ * only keeps the pages out of sight.
+ */
+export function WorkplaceRoutes({ isAdmin, shell }: { isAdmin: boolean; shell: ReactElement }) {
   return (
-    <Suspense
-      fallback={
-        <Center py="xl">
-          <Loader />
-        </Center>
-      }
-    >
+    <Suspense fallback={<PageLoader />}>
       <Routes>
-        <Route
-          path="profiles"
-          element={
-            <KnownRole>
-              <ProfilesPage />
-            </KnownRole>
-          }
-        />
-        {/* An employee may propose changes here, when the company lets them: the page itself asks */}
-        <Route
-          path="profiles/:id"
-          element={
-            <KnownRole>
-              <ProfileEditorPage />
-            </KnownRole>
-          }
-        />
-        {/* A new profile an employee offers the company */}
-        <Route
-          path="profiles/offered/:id"
-          element={
-            <KnownRole>
-              <ProfileEditorPage offered />
-            </KnownRole>
-          }
-        />
-        {/* Employees tailor a profile too, when the owner offers it and pays: the page asks */}
-        <Route
-          path="profiles/:id/tailor"
-          element={
-            <KnownRole>
-              <ProfileTailorPage />
-            </KnownRole>
-          }
-        />
-        <Route element={<EditorRoutes />}>
-          <Route path="profiles/offered/:id/review" element={<OfferedReviewPage />} />
-          <Route path="profiles/replace" element={<ProfileReplacePage />} />
-          <Route path="profiles/tailor" element={<TailorManyPage />} />
-          <Route path="profiles/:id/review" element={<ProfileReviewPage />} />
+        <Route element={shell}>
+          <Route
+            path="profiles"
+            element={
+              <KnownRole>
+                <ProfilesPage />
+              </KnownRole>
+            }
+          />
+          {/* An employee may propose changes here, when the company lets them: the page itself asks */}
+          <Route
+            path="profiles/:id"
+            element={
+              <KnownRole>
+                <ProfileEditorPage />
+              </KnownRole>
+            }
+          />
+          {/* A new profile an employee offers the company */}
+          <Route
+            path="profiles/offered/:id"
+            element={
+              <KnownRole>
+                <ProfileEditorPage offered />
+              </KnownRole>
+            }
+          />
+          {/* Employees tailor a profile too, when the owner offers it and pays: the page asks */}
+          <Route
+            path="profiles/:id/tailor"
+            element={
+              <KnownRole>
+                <ProfileTailorPage />
+              </KnownRole>
+            }
+          />
+          <Route element={<EditorRoutes />}>
+            <Route path="profiles/offered/:id/review" element={<OfferedReviewPage />} />
+            <Route path="profiles/replace" element={<ProfileReplacePage />} />
+            <Route path="profiles/tailor" element={<TailorManyPage />} />
+            <Route path="profiles/:id/review" element={<ProfileReviewPage />} />
+          </Route>
+          <Route path="templates" element={<TemplatesPage />} />
+          <Route path="employees" element={<EmployeesPage />} />
+          <Route path="employees/search" element={<PeopleSearchPage />} />
+          <Route path="employees/upload" element={<ResumeUploadsPage />} />
+          <Route path="employees/import" element={<ImportEmployeesPage />} />
+          <Route path="offers" element={<OffersPage />} />
+          <Route path="offers/:id" element={<OffersPage />} />
+          <Route path="account" element={<AccountPage />} />
+          <Route path={INVITATION_ROUTE} element={<InvitationPage />} />
+          {/* The app starts with the profiles */}
+          <Route index element={<Navigate to="/profiles" replace />} />
+          {!isAdmin && <Route path="*" element={<Navigate to="/profiles" replace />} />}
         </Route>
-        <Route path="templates" element={<TemplatesPage />} />
-        <Route path="employees" element={<EmployeesPage />} />
-        <Route path="employees/search" element={<PeopleSearchPage />} />
-        <Route path="employees/upload" element={<ResumeUploadsPage />} />
-        <Route path="employees/import" element={<ImportEmployeesPage />} />
-        <Route path="offers" element={<OffersPage />} />
-        <Route path="offers/:id" element={<OffersPage />} />
-        <Route path="account" element={<AccountPage />} />
-        <Route path={INVITATION_ROUTE} element={<InvitationPage />} />
-        {/* The app starts with the profiles */}
-        <Route index element={<Navigate to="/profiles" replace />} />
-        {/* Unknown paths lead there too. For an admin the chunk decides, so that no address of its pages is named here,
-            in what everyone downloads */}
-        <Route path="*" element={isAdmin ? <AdminRoutes /> : <Navigate to="/profiles" replace />} />
+        {/* Unknown paths lead to the profiles too. For an admin the chunk decides, so that no address of its pages is
+            named here, in what everyone downloads */}
+        {isAdmin && <Route path="*" element={<AdminRoutes />} />}
       </Routes>
     </Suspense>
   );

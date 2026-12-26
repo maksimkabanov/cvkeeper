@@ -20,6 +20,7 @@ import { notifications } from "@mantine/notifications";
 import { AdminService } from "@repo/api-client";
 import { InvitationDialog, type AdminInvitation } from "../features/admin/components/invitation-dialog";
 import { useAdminT } from "../features/admin/i18n";
+import { useTellWaiting } from "../features/admin/waiting";
 import { useInfiniteList, type FetchPage } from "../features/lists/infinite-list";
 import { LoadMore } from "../features/lists/load-more";
 import { usePageTitle } from "../features/page-title/use-page-title";
@@ -41,6 +42,7 @@ export default function AdminBusinessRequestsPage() {
   usePageTitle(tr("admin.businessRequests.title"));
   const [state, setState] = useState<State>("waiting");
   const [waiting, setWaiting] = useState<number>();
+  useTellWaiting("business-requests", waiting);
   const [busy, setBusy] = useState<string>();
   const [forbidden, setForbidden] = useState(false);
   /** The request a link to a plan is being made for. */
