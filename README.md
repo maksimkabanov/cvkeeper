@@ -14,11 +14,18 @@ version. An existing resume can be imported from PDF. The interface and the resu
 ## Highlights
 
 - **[Own page-break algorithm](packages/resume-paginator/README.md).** The preview and the PDF run the same code, so a page
-  ends in the same place on the screen and on paper.
+  ends in the same place on the screen and on paper. A heading never stays behind without its text:
+
+  ![The same resume twice: a heading left alone at the end of a page, and moved to the next page with its text](docs/images/page-breaks.jpg)
+
 - **[PDF import with the Claude API](apps/api/README.md).** The model answers in a fixed JSON format, and the user checks
   the result.
 - **[Isolated PDF rendering](apps/renderer/README.md).** Chromium runs in a service of its own, without a database and
   without network access while it prints.
+- **[Job queue in PostgreSQL](docs/architecture.md#decisions-and-their-price).** Workers take jobs with `SKIP LOCKED` and a
+  lease, so the job of a crashed worker is done again. A failed one is tried once more, then given back with a reason.
+- **[Backups that are watched](deploy/README.md#off-site-backups).** Encrypted copies leave the server daily, a monitor
+  writes when they stop, and a script proves that they can be restored.
 - **[Deploys without downtime](deploy/README.md#how-a-change-reaches-production).** A green `main` goes to staging by itself and
   to people by a command, one container at a time.
 
@@ -74,6 +81,7 @@ flowchart LR
 | Queue in PostgreSQL, no broker | One server, little traffic, one thing less to run | Workers poll the table |
 | Resume as one JSONB document | Always read and saved whole, in the JSON Resume standard | Search across resumes needs its own indexes |
 | Version check on every save | Two tabs never overwrite each other silently | The user settles a conflict |
+| Next.js for the site, Vite for the app | Public pages need static HTML, the editor behind a login does not | Two frontends to build |
 
 The reasoning, security and known limits are in [Architecture](docs/architecture.md).
 

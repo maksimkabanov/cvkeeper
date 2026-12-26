@@ -3,6 +3,8 @@
 Lays a rendered resume out on A4 pages in the browser. The preview and the PDF run the same code, so a page break on the
 screen is a page break on paper.
 
+![The same resume twice: a heading left alone at the end of a page, and moved to the next page with its text](../../docs/images/page-breaks.jpg)
+
 ## Why not CSS
 
 `break-inside: avoid` takes effect when the browser prints. A preview on the screen cannot show where the pages will end, and
