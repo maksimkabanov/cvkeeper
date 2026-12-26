@@ -5,7 +5,7 @@ import { sign } from 'jsonwebtoken';
 import request from 'supertest';
 import { AppModule } from '../src/app.module';
 import { configureApp } from '../src/configure-app';
-import { FREE_PLAN } from '../src/entitlements/plans';
+import { COMPANY_PLANS } from '../src/entitlements/plans';
 import { PrismaService } from '../src/prisma.service';
 import { COMPANY_SERVICE_READS } from '../src/resume-import/parse-queue';
 import { ParseWorker } from '../src/resume-import/parse-worker';
@@ -151,7 +151,7 @@ describe('resume files of a company (e2e)', () => {
       { fileName: 'ada.json', status: 'DONE', name: 'Ada' },
     ]);
     // Neither JSON nor a file nobody could read is counted
-    expect(remaining).toBe(FREE_PLAN.parses.limit - 1);
+    expect(remaining).toBe(COMPANY_PLANS.FREE.parses.limit - 1);
     expect(await prisma.job.count({ where: { file: { not: null } } })).toBe(0);
   });
 
@@ -273,7 +273,7 @@ describe('resume files of a company (e2e)', () => {
     it('leaves the file and adds nobody when a limit refuses the profile', async () => {
       const { id, manager, upload } = await withUpload();
       await prisma.profileData.createMany({
-        data: Array.from({ length: FREE_PLAN.profiles }, () => ({
+        data: Array.from({ length: COMPANY_PLANS.FREE.profiles }, () => ({
           title: 'CV',
           content: {},
           createdById: manager.userId,
@@ -324,7 +324,7 @@ describe('resume files of a company (e2e)', () => {
 
     expect(await manager.list()).toMatchObject({
       items: [],
-      remaining: FREE_PLAN.parses.limit,
+      remaining: COMPANY_PLANS.FREE.parses.limit,
     });
   });
 
@@ -341,7 +341,7 @@ describe('resume files of a company (e2e)', () => {
   describe('limits', () => {
     it('refuses a PDF over the plan, but no JSON', async () => {
       const { manager } = await newCompany();
-      for (let i = 0; i < FREE_PLAN.parses.limit; i += 1) {
+      for (let i = 0; i < COMPANY_PLANS.FREE.parses.limit; i += 1) {
         await manager.upload(PDF).expect(202);
       }
 
