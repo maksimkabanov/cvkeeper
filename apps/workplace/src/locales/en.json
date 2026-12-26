@@ -109,6 +109,13 @@
     "deleteTitle": "Delete profile?",
     "deleteText": "“{title}” will be deleted for good. Export it first if you may need it.",
     "actions": "Actions",
+    "choice": {
+      "description": "Choose the profiles for “{action}”.",
+      "all": "Select all",
+      "chosen": "Chosen: {count}",
+      "next": "Continue",
+      "change": "Change"
+    },
     "arrange": {
       "sortLabel": "Sort by",
       "sort": {
@@ -192,13 +199,13 @@
   },
   "profileReplace": {
     "title": "Find and replace",
-    "description": "Changes a word or phrase in all your profiles at once. You see every match before anything is replaced. Links, emails, phones and dates are not touched.",
+    "description": "Changes a word or phrase in the chosen profiles at once. You see every match before anything is replaced. Links, emails, phones and dates are not touched.",
     "find": "Find",
     "replacement": "Replace with",
     "wholeWords": "Whole words only",
     "matchCase": "Match case",
     "search": "Find",
-    "nothing": "No matches in your profiles",
+    "nothing": "No matches in the chosen profiles",
     "truncated": "There are more matches than fit here. Replace these, then search again.",
     "deletes": "The replacement is empty: the text found will be deleted.",
     "invalid": "Cannot be replaced: the new text would be too long",
