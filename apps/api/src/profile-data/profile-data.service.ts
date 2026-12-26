@@ -46,6 +46,12 @@ import {
 const notFound = (id: string) =>
   new NotFoundException(`ProfileData with ID ${id} not found`);
 
+/**
+ * A save may wait for the other changes of the user, up to a find and replace
+ * (`ReplaceTextService`), instead of failing.
+ */
+const SAVE_WAIT = { maxWait: 15_000, timeout: 25_000 };
+
 const COPY_SUFFIX = ' (copy)';
 
 /** Title of a duplicate: `<title> (copy)`, cut to fit the title limit. */
@@ -247,7 +253,7 @@ export class ProfileDataService {
   }
 
   /**
-   * Stores a new record unless its user is at the limit (403). New records of
+   * Stores a new record unless its user is at a limit (403). New records of
    * one user wait for each other, so parallel requests cannot pass the limit
    * together.
    */
@@ -266,13 +272,15 @@ export class ProfileDataService {
     if (data.employeeId) {
       await this.assertEmployee(tx, createdById, data.employeeId);
     }
-    return tx.profileData.create({
-      data: {
-        ...data,
-        createdById,
-        ...(membership && { organizationId: membership.organizationId }),
-      },
-    });
+    return this.entitlements.withinNames(tx, account, () =>
+      tx.profileData.create({
+        data: {
+          ...data,
+          createdById,
+          ...(membership && { organizationId: membership.organizationId }),
+        },
+      }),
+    );
   }
 
   /**
@@ -407,7 +415,8 @@ export class ProfileDataService {
    * gets the version it wrote, never a later one. What was shared with one
    * employee is not shared with the next one by itself.
    */
-  async update(id: string, userId: string, dto: UpdateProfileDataDto) {
+  async update(id: string, account: Account, dto: UpdateProfileDataDto) {
+    const { userId } = account;
     const { employeeId } = dto;
     // The profile may have been given to somebody else in the meantime
     const shares = dto.visibility ?? dto.employeeAccess;
@@ -416,32 +425,20 @@ export class ProfileDataService {
         'visibility and employeeAccess need the employeeId they are for',
       );
     }
-    const [updated] =
+    const change = (tx: Prisma.TransactionClient) =>
       employeeId !== undefined
+        ? this.assign(tx, id, userId, { ...dto, employeeId })
+        : this.write(tx, id, userId, dto);
+    const mayRename =
+      dto.content !== undefined &&
+      (await this.entitlements.limitsNames(account));
+    const [updated] =
+      mayRename || employeeId !== undefined
         ? await this.prisma.$transaction(async (tx) => {
-            const membership = await membershipOf(tx, userId);
-            if (membership) await lockCompany(tx, membership.organizationId);
-            if (employeeId) await this.assertEmployee(tx, userId, employeeId);
-            const before = await tx.profileData.findFirst({
-              where: { ...(await this.access.editable(userId, tx)), id },
-              select: { employeeId: true },
-            });
-            if (before?.employeeId === employeeId) {
-              return this.write(tx, id, userId, dto);
-            }
-            const written = await this.write(tx, id, userId, {
-              ...dto,
-              visibility: dto.visibility ?? ProfileVisibility.INTERNAL,
-              employeeAccess: dto.employeeAccess ?? EmployeeAccess.READ,
-            });
-            if (written.length > 0) {
-              // The words of one employee are not for the next one
-              const ofProfile = { where: { profileDataId: id } };
-              await tx.profileRevision.deleteMany(ofProfile);
-              await tx.notification.deleteMany(ofProfile);
-            }
-            return written;
-          })
+            if (!mayRename) return change(tx);
+            await this.users.lockActive(tx, userId);
+            return this.entitlements.withinNames(tx, account, () => change(tx));
+          }, SAVE_WAIT)
         : await this.write(this.prisma, id, userId, dto);
     if (updated) return updated;
 
@@ -449,6 +446,38 @@ export class ProfileDataService {
     throw new ConflictException(
       'This profile data was changed since it was loaded',
     );
+  }
+
+  /** `write` of a profile given to an employee, or taken from one. */
+  private async assign(
+    tx: Prisma.TransactionClient,
+    id: string,
+    userId: string,
+    dto: UpdateProfileDataDto & { employeeId: string | null },
+  ) {
+    const { employeeId } = dto;
+    const membership = await membershipOf(tx, userId);
+    if (membership) await lockCompany(tx, membership.organizationId);
+    if (employeeId) await this.assertEmployee(tx, userId, employeeId);
+    const before = await tx.profileData.findFirst({
+      where: { ...(await this.access.editable(userId, tx)), id },
+      select: { employeeId: true },
+    });
+    if (before?.employeeId === employeeId) {
+      return this.write(tx, id, userId, dto);
+    }
+    const written = await this.write(tx, id, userId, {
+      ...dto,
+      visibility: dto.visibility ?? ProfileVisibility.INTERNAL,
+      employeeAccess: dto.employeeAccess ?? EmployeeAccess.READ,
+    });
+    if (written.length > 0) {
+      // The words of one employee are not for the next one
+      const ofProfile = { where: { profileDataId: id } };
+      await tx.profileRevision.deleteMany(ofProfile);
+      await tx.notification.deleteMany(ofProfile);
+    }
+    return written;
   }
 
   private async write(

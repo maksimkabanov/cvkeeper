@@ -29,6 +29,18 @@ export type FlowMetric = {
 /** Metrics counted from the records a user has now. */
 export type StockMetric = Exclude<keyof PlanLimits, FlowMetric>;
 
+/** What a plan of a person allows; the names of a company have no limit. */
+export type IndividualLimits = PlanLimits & {
+  /**
+   * Different names of people in the profiles: one person may need several
+   * spellings, the resumes of many people belong to a company.
+   */
+  names: number;
+};
+
+/** The same in every plan, as no plan makes one person into many. */
+const NAMES = 3;
+
 /** What every account has when it has nothing better. */
 export const FREE_PLAN: PlanLimits = {
   profiles: 10,
@@ -60,10 +72,10 @@ const AI_PLAN: PlanLimits = {
  * nothing less, so of several the last one counts. `auth` has their prices.
  */
 export const INDIVIDUAL_PLANS = {
-  FREE: FREE_PLAN,
-  PLUS: PLUS_PLAN,
-  AI: AI_PLAN,
-} as const satisfies Record<string, PlanLimits>;
+  FREE: { ...FREE_PLAN, names: NAMES },
+  PLUS: { ...PLUS_PLAN, names: NAMES },
+  AI: { ...AI_PLAN, names: NAMES },
+} as const satisfies Record<string, IndividualLimits>;
 
 /** What a company may do, all its people together. */
 export type CompanyLimits = PlanLimits & {

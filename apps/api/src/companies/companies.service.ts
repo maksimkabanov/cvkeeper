@@ -9,11 +9,8 @@ import { renewAnonymousResumes } from '../anonymous-resumes/company-resumes';
 import { ManagerRole } from '../generated/client';
 import { PrismaService } from '../prisma.service';
 import { UsersService } from '../users/users.service';
+import { companiesEnabled } from './companies-enabled';
 import { CompanyDto, CompanyStatusDto } from './companies.dto';
-
-/** Off unless switched on, as companies are not ready for everybody. */
-export const companiesEnabled = (env: NodeJS.ProcessEnv = process.env) =>
-  env.COMPANIES_ENABLED === 'true';
 
 @Injectable()
 export class CompaniesService {

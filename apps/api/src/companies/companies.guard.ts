@@ -1,5 +1,5 @@
 import { CanActivate, Injectable, NotFoundException } from '@nestjs/common';
-import { companiesEnabled } from './companies.service';
+import { companiesEnabled } from './companies-enabled';
 
 /** While companies are off, their routes do not exist. */
 @Injectable()

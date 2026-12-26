@@ -3,12 +3,15 @@ import {
   ConflictException,
   Injectable,
 } from '@nestjs/common';
+import type { Account } from '@repo/common-auth';
 import { plainToInstance } from 'class-transformer';
 import { validate, ValidationError } from 'class-validator';
 import { ProfileAccess } from '../access/profile-access';
+import { Entitlements } from '../entitlements/entitlements.service';
 import { Prisma } from '../generated/client';
 import { afterCursor, Cursor, LIST_ORDER } from '../pagination/pagination';
 import { PrismaService } from '../prisma.service';
+import { UsersService } from '../users/users.service';
 import { JsonResumeDto } from './dto/json-resume.dto';
 import {
   REPLACE_LIMITS,
@@ -88,6 +91,8 @@ export class ReplaceTextService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly access: ProfileAccess,
+    private readonly users: UsersService,
+    private readonly entitlements: Entitlements,
   ) {}
 
   /**
@@ -135,12 +140,14 @@ export class ReplaceTextService {
 
   /**
    * Changes the chosen values of the chosen records, all or nothing: 409 when
-   * a record is gone or was changed since the preview.
+   * a record is gone or was changed since the preview, 403 when the account would
+   * have too many different names.
    */
   async replace(
-    userId: string,
+    account: Account,
     dto: ReplaceTextDto,
   ): Promise<ReplaceResultDto> {
+    const { userId } = account;
     const options = optionsOf(dto);
     const scope = await this.access.editable(userId);
     const rows = await this.prisma.profileData.findMany({
@@ -192,14 +199,25 @@ export class ReplaceTextService {
 
     await this.prisma.$transaction(
       async (tx) => {
-        for (const { id, updatedAt, content } of updates) {
-          // `updatedAt` again: the record may have changed since it was read.
-          const { count } = await tx.profileData.updateMany({
-            where: { ...scope, id, updatedAt },
-            data: { content },
-          });
-          if (count === 0) throw stale();
+        const write = async () => {
+          for (const { id, updatedAt, content } of updates) {
+            // `updatedAt` again: the record may have changed since it was read.
+            const { count } = await tx.profileData.updateMany({
+              where: { ...scope, id, updatedAt },
+              data: { content },
+            });
+            if (count === 0) throw stale();
+          }
+        };
+        const renames = dto.profiles.some(({ paths }) =>
+          paths.includes('basics.name'),
+        );
+        // Others need no lock, which holds up every save of the user
+        if (!renames || !(await this.entitlements.limitsNames(account, tx))) {
+          return write();
         }
+        await this.users.lockActive(tx, userId);
+        await this.entitlements.withinNames(tx, account, write);
       },
       { timeout: 20_000 },
     );

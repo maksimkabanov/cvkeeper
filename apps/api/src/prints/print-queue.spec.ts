@@ -24,7 +24,11 @@ describe('PrintQueue', () => {
     $transaction: (run: (tx: unknown) => Promise<unknown>) => run(prisma),
   };
   const users = { lockActive: jest.fn() };
-  const entitlements = { spend: jest.fn(), giveBack: jest.fn() };
+  const entitlements = {
+    assertMayPrintName: jest.fn(),
+    spend: jest.fn(),
+    giveBack: jest.fn(),
+  };
   const queue = new PrintQueue(
     prisma as unknown as PrismaService,
     users as unknown as UsersService,

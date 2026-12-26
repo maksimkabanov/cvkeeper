@@ -227,12 +227,21 @@ function createInMemoryPrisma() {
       },
     },
     /**
-     * The profile data summary query, read from its parameters in order:
+     * The names of a user, or the profile data summary query, read from its parameters in order:
      * createdById, then the text pattern for title and project (with ILIKE), then the cursor's
      * updatedAt and id, then the row count.
      */
-    $queryRaw: ({ sql, values }: { sql: string; values: unknown[] }) => {
-      const rest = [...values];
+    $queryRaw: (
+      query: { sql: string; values: unknown[] } | TemplateStringsArray,
+      ...ids: unknown[]
+    ) => {
+      if (!('sql' in query)) {
+        // The names in the profiles of a user, for their limit
+        const own = profiles.filter((row) => row.createdById === ids[0]);
+        return Promise.resolve(own.map(summaryOf));
+      }
+      const { sql } = query;
+      const rest = [...query.values];
       const createdById = rest.shift() as string;
       const take = rest.pop() as number;
       const pattern = sql.includes('ILIKE')
@@ -1055,6 +1064,126 @@ describe('profile-data HTTP API', () => {
         expect(list.items).toEqual([]);
       },
     );
+  });
+
+  describe('different names in the profiles of a person', () => {
+    beforeEach(() => {
+      process.env.COMPANIES_ENABLED = 'true';
+    });
+    afterEach(() => {
+      delete process.env.COMPANIES_ENABLED;
+    });
+
+    const send = (method: 'post' | 'patch', path: string, body?: object) =>
+      request(app.getHttpServer())
+        [method](`${PROFILES}${path}`)
+        .set(asUser('user-a'))
+        .send(body);
+    const named = (name?: string) => ({ basics: { name } });
+    const create = (name?: string) =>
+      send('post', '', { title: 'CV', content: named(name) });
+    const rename = (id: string, name: string, more: object = {}) =>
+      send('patch', `/${id}`, { content: named(name), ...more });
+    const seed = (...names: string[]) =>
+      names.map((name) => prisma.seedProfiles('user-a', 1, named(name))[0]);
+    const names = async () => {
+      const { body } = await request(app.getHttpServer())
+        .get(PROFILES)
+        .set(asUser('user-a'))
+        .expect(200);
+      return (body as { items: { name: string }[] }).items
+        .map(({ name }) => name)
+        .sort();
+    };
+    const REFUSAL = { code: 'LIMIT_REACHED', metric: 'names', limit: 3 };
+
+    it('are three, and a fourth is not stored', async () => {
+      for (const name of ['Ann', 'Анна', 'Anna'])
+        await create(name).expect(201);
+
+      const { body } = await create('Bob').expect(403);
+      expect(body).toMatchObject(REFUSAL);
+      expect(await names()).toEqual(['Ann', 'Anna', 'Анна']);
+    });
+
+    it.each([
+      ['in another case', 'ANN lee'],
+      ['with extra spaces', '  Ann \u00a0 Lee '],
+      ['that is empty', ''],
+      ['of spaces only', '  '],
+      ['that is missing', undefined],
+    ])('do not grow by a name %s', async (_, name) => {
+      seed('Ann Lee', 'B', 'C');
+      await create(name).expect(201);
+    });
+
+    it('count a changed name instead of the one before', async () => {
+      const [id] = seed('Ann', 'B', 'C');
+      await rename(id, 'Dan').expect(200);
+      await rename(id, 'Eve').expect(200);
+      await create('Ann').expect(403);
+    });
+
+    it.each([
+      ['', {}],
+      [' with an employee that nobody is', { employeeId: null }],
+    ])(
+      'count the one before too while another profile has it%s',
+      async (_, more) => {
+        const [id] = seed('Ann', 'Ann', 'B', 'C');
+        const { body } = await rename(id, 'Dan', more).expect(403);
+        expect(body).toMatchObject(REFUSAL);
+        expect(await names()).toEqual(['Ann', 'Ann', 'B', 'C']);
+      },
+    );
+
+    it('above the limit stay in use, but get no new one', async () => {
+      const [id] = seed('A', 'B', 'C', 'D', 'E');
+      await rename(id, 'A', { title: 'Mine' }).expect(200);
+      await rename(id, 'B').expect(200);
+      await send('post', `/${id}/duplicate`).expect(201);
+      await create('E').expect(201);
+      await rename(id, 'F').expect(403);
+    });
+
+    it('answer 404 and 409 as before for what cannot be written', async () => {
+      const [id] = seed('A', 'B', 'C');
+      seed('A');
+      await rename('missing', 'D').expect(404);
+      await rename(id, 'D', { updatedAt: new Date(0).toISOString() }).expect(
+        409,
+      );
+    });
+
+    it('are counted after find and replace, which changes all or nothing', async () => {
+      seed('Ann Lee', 'Ann Lee', 'B', 'C');
+      const text = { find: 'Lee', replacement: 'Poe' };
+      const { body } = await send('post', '/replace/preview', text).expect(200);
+      const chosen = (
+        body as { profiles: { id: string; updatedAt: string }[] }
+      ).profiles.map(({ id, updatedAt }) => ({
+        id,
+        updatedAt,
+        paths: ['basics.name'],
+      }));
+
+      const refused = await send('post', '/replace', {
+        ...text,
+        profiles: chosen.slice(0, 1),
+      }).expect(403);
+      expect(refused.body).toMatchObject(REFUSAL);
+      expect(await names()).toEqual(['Ann Lee', 'Ann Lee', 'B', 'C']);
+
+      await send('post', '/replace', { ...text, profiles: chosen }).expect(200);
+      expect(await names()).toEqual(['Ann Poe', 'Ann Poe', 'B', 'C']);
+    });
+
+    it('have no limit while there are no company accounts', async () => {
+      delete process.env.COMPANIES_ENABLED;
+      const [id] = seed('A', 'B', 'C', 'D');
+      await create('E').expect(201);
+      await rename(id, 'F').expect(200);
+    });
   });
 
   describe('find and replace', () => {
