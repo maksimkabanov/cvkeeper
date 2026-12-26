@@ -741,6 +741,10 @@
                       "type": "string",
                       "format": "date-time",
                       "description": "When a limit over time allows the next use"
+                    },
+                    "ofCompany": {
+                      "type": "boolean",
+                      "description": "To an employee: what is used up is of the company, not their own share"
                     }
                   },
                   "required": [
@@ -1955,6 +1959,10 @@
                       "type": "string",
                       "format": "date-time",
                       "description": "When a limit over time allows the next use"
+                    },
+                    "ofCompany": {
+                      "type": "boolean",
+                      "description": "To an employee: what is used up is of the company, not their own share"
                     }
                   },
                   "required": [
@@ -2325,6 +2333,10 @@
                       "type": "string",
                       "format": "date-time",
                       "description": "When a limit over time allows the next use"
+                    },
+                    "ofCompany": {
+                      "type": "boolean",
+                      "description": "To an employee: what is used up is of the company, not their own share"
                     }
                   },
                   "required": [
@@ -2513,6 +2525,10 @@
                       "type": "string",
                       "format": "date-time",
                       "description": "When a limit over time allows the next use"
+                    },
+                    "ofCompany": {
+                      "type": "boolean",
+                      "description": "To an employee: what is used up is of the company, not their own share"
                     }
                   },
                   "required": [
@@ -3175,6 +3191,10 @@
                       "type": "string",
                       "format": "date-time",
                       "description": "When a limit over time allows the next use"
+                    },
+                    "ofCompany": {
+                      "type": "boolean",
+                      "description": "To an employee: what is used up is of the company, not their own share"
                     }
                   },
                   "required": [
@@ -3195,6 +3215,206 @@
           }
         ],
         "summary": "Add an employee",
+        "tags": [
+          "employees"
+        ]
+      }
+    },
+    "/api/company/employees/tailoring": {
+      "get": {
+        "operationId": "EmployeesController_tailoring",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "available": {
+                      "type": "boolean",
+                      "description": "Whether the plan of the company includes it; the setting is kept without one"
+                    },
+                    "perEmployee": {
+                      "type": "number",
+                      "description": "As set by the owner; 0 while it is off"
+                    },
+                    "together": {
+                      "description": "What all employees together may use of the AI actions",
+                      "allOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "limit": {
+                              "type": "number"
+                            },
+                            "days": {
+                              "type": "number"
+                            },
+                            "used": {
+                              "type": "number"
+                            }
+                          },
+                          "required": [
+                            "limit",
+                            "days",
+                            "used"
+                          ]
+                        }
+                      ]
+                    },
+                    "employees": {
+                      "description": "Who has used it in their running period, and how often",
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "description": "The employee"
+                          },
+                          "used": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "used"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "available",
+                    "perEmployee",
+                    "together",
+                    "employees"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The user manages no company"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "How much employees may tailor, and have",
+        "tags": [
+          "employees"
+        ]
+      },
+      "put": {
+        "description": "The company pays with its AI actions. It works while the company has a paid plan.",
+        "operationId": "EmployeesController_setTailoring",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "perEmployee": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 20,
+                    "description": "How many resumes each employee may tailor in `days`; 0: none"
+                  }
+                },
+                "required": [
+                  "perEmployee"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "available": {
+                      "type": "boolean",
+                      "description": "Whether the plan of the company includes it; the setting is kept without one"
+                    },
+                    "perEmployee": {
+                      "type": "number",
+                      "description": "As set by the owner; 0 while it is off"
+                    },
+                    "together": {
+                      "description": "What all employees together may use of the AI actions",
+                      "allOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "limit": {
+                              "type": "number"
+                            },
+                            "days": {
+                              "type": "number"
+                            },
+                            "used": {
+                              "type": "number"
+                            }
+                          },
+                          "required": [
+                            "limit",
+                            "days",
+                            "used"
+                          ]
+                        }
+                      ]
+                    },
+                    "employees": {
+                      "description": "Who has used it in their running period, and how often",
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "description": "The employee"
+                          },
+                          "used": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "used"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "available",
+                    "perEmployee",
+                    "together",
+                    "employees"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The user is not the owner"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Let employees tailor their profiles, or no longer",
         "tags": [
           "employees"
         ]
@@ -3396,6 +3616,10 @@
                       "type": "string",
                       "format": "date-time",
                       "description": "When a limit over time allows the next use"
+                    },
+                    "ofCompany": {
+                      "type": "boolean",
+                      "description": "To an employee: what is used up is of the company, not their own share"
                     }
                   },
                   "required": [
@@ -4408,6 +4632,10 @@
                       "type": "string",
                       "format": "date-time",
                       "description": "When a limit over time allows the next use"
+                    },
+                    "ofCompany": {
+                      "type": "boolean",
+                      "description": "To an employee: what is used up is of the company, not their own share"
                     }
                   },
                   "required": [
@@ -5465,6 +5693,10 @@
                       "type": "string",
                       "format": "date-time",
                       "description": "When a limit over time allows the next use"
+                    },
+                    "ofCompany": {
+                      "type": "boolean",
+                      "description": "To an employee: what is used up is of the company, not their own share"
                     }
                   },
                   "required": [
@@ -5601,6 +5833,10 @@
                       "type": "string",
                       "format": "date-time",
                       "description": "When a limit over time allows the next use"
+                    },
+                    "ofCompany": {
+                      "type": "boolean",
+                      "description": "To an employee: what is used up is of the company, not their own share"
                     }
                   },
                   "required": [
@@ -6310,6 +6546,10 @@
                       "type": "string",
                       "format": "date-time",
                       "description": "When a limit over time allows the next use"
+                    },
+                    "ofCompany": {
+                      "type": "boolean",
+                      "description": "To an employee: what is used up is of the company, not their own share"
                     }
                   },
                   "required": [
@@ -16082,6 +16322,10 @@
                       "type": "string",
                       "format": "date-time",
                       "description": "When a limit over time allows the next use"
+                    },
+                    "ofCompany": {
+                      "type": "boolean",
+                      "description": "To an employee: what is used up is of the company, not their own share"
                     }
                   },
                   "required": [
@@ -16366,6 +16610,10 @@
                               "type": "string",
                               "format": "date-time",
                               "description": "When a limit over time allows the next use"
+                            },
+                            "ofCompany": {
+                              "type": "boolean",
+                              "description": "To an employee: what is used up is of the company, not their own share"
                             }
                           },
                           "required": [
@@ -16552,6 +16800,10 @@
                               "type": "string",
                               "format": "date-time",
                               "description": "When a limit over time allows the next use"
+                            },
+                            "ofCompany": {
+                              "type": "boolean",
+                              "description": "To an employee: what is used up is of the company, not their own share"
                             }
                           },
                           "required": [
@@ -16670,6 +16922,10 @@
                       "type": "string",
                       "format": "date-time",
                       "description": "When a limit over time allows the next use"
+                    },
+                    "ofCompany": {
+                      "type": "boolean",
+                      "description": "To an employee: what is used up is of the company, not their own share"
                     }
                   },
                   "required": [
@@ -17460,6 +17716,10 @@
                               "type": "string",
                               "format": "date-time",
                               "description": "When a limit over time allows the next use"
+                            },
+                            "ofCompany": {
+                              "type": "boolean",
+                              "description": "To an employee: what is used up is of the company, not their own share"
                             }
                           },
                           "required": [
@@ -17643,6 +17903,10 @@
                       "type": "string",
                       "format": "date-time",
                       "description": "When a limit over time allows the next use"
+                    },
+                    "ofCompany": {
+                      "type": "boolean",
+                      "description": "To an employee: what is used up is of the company, not their own share"
                     }
                   },
                   "required": [
@@ -19058,6 +19322,10 @@
                       "type": "string",
                       "format": "date-time",
                       "description": "When a limit over time allows the next use"
+                    },
+                    "ofCompany": {
+                      "type": "boolean",
+                      "description": "To an employee: what is used up is of the company, not their own share"
                     }
                   },
                   "required": [
@@ -19112,7 +19380,7 @@
                   "properties": {
                     "enabled": {
                       "type": "boolean",
-                      "description": "False when tailoring is switched off"
+                      "description": "False when tailoring is switched off, or the company of an employee does not offer it"
                     },
                     "limit": {
                       "type": "number",
@@ -19180,6 +19448,10 @@
                               "type": "string",
                               "format": "date-time",
                               "description": "When a limit over time allows the next use"
+                            },
+                            "ofCompany": {
+                              "type": "boolean",
+                              "description": "To an employee: what is used up is of the company, not their own share"
                             }
                           },
                           "required": [
@@ -19315,7 +19587,7 @@
                   "properties": {
                     "enabled": {
                       "type": "boolean",
-                      "description": "False when tailoring is switched off"
+                      "description": "False when tailoring is switched off, or the company of an employee does not offer it"
                     },
                     "limit": {
                       "type": "number",
@@ -19383,6 +19655,10 @@
                               "type": "string",
                               "format": "date-time",
                               "description": "When a limit over time allows the next use"
+                            },
+                            "ofCompany": {
+                              "type": "boolean",
+                              "description": "To an employee: what is used up is of the company, not their own share"
                             }
                           },
                           "required": [
@@ -19491,6 +19767,10 @@
                       "type": "string",
                       "format": "date-time",
                       "description": "When a limit over time allows the next use"
+                    },
+                    "ofCompany": {
+                      "type": "boolean",
+                      "description": "To an employee: what is used up is of the company, not their own share"
                     }
                   },
                   "required": [
@@ -20171,6 +20451,10 @@
                       "type": "string",
                       "format": "date-time",
                       "description": "When a limit over time allows the next use"
+                    },
+                    "ofCompany": {
+                      "type": "boolean",
+                      "description": "To an employee: what is used up is of the company, not their own share"
                     }
                   },
                   "required": [
@@ -20281,7 +20565,7 @@
                   "properties": {
                     "enabled": {
                       "type": "boolean",
-                      "description": "False when tailoring is switched off"
+                      "description": "False when tailoring is switched off, or the company of an employee does not offer it"
                     },
                     "limit": {
                       "type": "number",
@@ -20349,6 +20633,10 @@
                               "type": "string",
                               "format": "date-time",
                               "description": "When a limit over time allows the next use"
+                            },
+                            "ofCompany": {
+                              "type": "boolean",
+                              "description": "To an employee: what is used up is of the company, not their own share"
                             }
                           },
                           "required": [
@@ -20548,7 +20836,7 @@
                   "properties": {
                     "enabled": {
                       "type": "boolean",
-                      "description": "False when tailoring is switched off"
+                      "description": "False when tailoring is switched off, or the company of an employee does not offer it"
                     },
                     "limit": {
                       "type": "number",
@@ -20616,6 +20904,10 @@
                               "type": "string",
                               "format": "date-time",
                               "description": "When a limit over time allows the next use"
+                            },
+                            "ofCompany": {
+                              "type": "boolean",
+                              "description": "To an employee: what is used up is of the company, not their own share"
                             }
                           },
                           "required": [
@@ -20784,6 +21076,10 @@
                       "type": "string",
                       "format": "date-time",
                       "description": "When a limit over time allows the next use"
+                    },
+                    "ofCompany": {
+                      "type": "boolean",
+                      "description": "To an employee: what is used up is of the company, not their own share"
                     }
                   },
                   "required": [

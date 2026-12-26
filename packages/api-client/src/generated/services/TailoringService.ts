@@ -16,7 +16,7 @@ export class TailoringService {
         profileId: string,
     ): CancelablePromise<{
         /**
-         * False when tailoring is switched off
+         * False when tailoring is switched off, or the company of an employee does not offer it
          */
         enabled: boolean;
         /**
@@ -52,6 +52,10 @@ export class TailoringService {
              * When a limit over time allows the next use
              */
             availableAt?: string;
+            /**
+             * To an employee: what is used up is of the company, not their own share
+             */
+            ofCompany?: boolean;
         };
         /**
          * The last request for this profile, until it is dismissed
@@ -105,7 +109,7 @@ export class TailoringService {
         },
     ): CancelablePromise<{
         /**
-         * False when tailoring is switched off
+         * False when tailoring is switched off, or the company of an employee does not offer it
          */
         enabled: boolean;
         /**
@@ -141,6 +145,10 @@ export class TailoringService {
              * When a limit over time allows the next use
              */
             availableAt?: string;
+            /**
+             * To an employee: what is used up is of the company, not their own share
+             */
+            ofCompany?: boolean;
         };
         /**
          * The last request for this profile, until it is dismissed
@@ -432,7 +440,7 @@ export class TailoringService {
      */
     public static companyTailoringsControllerRecent(): CancelablePromise<{
         /**
-         * False when tailoring is switched off
+         * False when tailoring is switched off, or the company of an employee does not offer it
          */
         enabled: boolean;
         /**
@@ -468,6 +476,10 @@ export class TailoringService {
              * When a limit over time allows the next use
              */
             availableAt?: string;
+            /**
+             * To an employee: what is used up is of the company, not their own share
+             */
+            ofCompany?: boolean;
         };
         /**
          * Requests the company may still make today, failed ones included
@@ -546,7 +558,7 @@ export class TailoringService {
         },
     ): CancelablePromise<{
         /**
-         * False when tailoring is switched off
+         * False when tailoring is switched off, or the company of an employee does not offer it
          */
         enabled: boolean;
         /**
@@ -582,6 +594,10 @@ export class TailoringService {
              * When a limit over time allows the next use
              */
             availableAt?: string;
+            /**
+             * To an employee: what is used up is of the company, not their own share
+             */
+            ofCompany?: boolean;
         };
         /**
          * Requests the company may still make today, failed ones included

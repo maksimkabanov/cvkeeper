@@ -82,6 +82,19 @@ export class ProfileAccess {
   }
 
   /**
+   * What the user may tailor, if they may tailor at all (`Entitlements`): also
+   * what an employee may propose changes of, who saves the result as a draft of
+   * a new profile (src/profile-drafts).
+   */
+  async tailorable(
+    userId: string,
+    db: Pick<Prisma.TransactionClient, 'user'> = this.prisma,
+  ): Promise<ProfileScope> {
+    const own = await this.editable(userId, db);
+    return own === NOTHING ? this.proposable(userId, db) : own;
+  }
+
+  /**
    * The links the user may see, change and close. Managers of a company answer
    * together for what is shared of its profiles, so they have the links of each
    * other too, also those of someone who has left.

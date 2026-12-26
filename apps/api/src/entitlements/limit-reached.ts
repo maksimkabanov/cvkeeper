@@ -43,6 +43,12 @@ export class LimitReachedDto {
     description: 'When a limit over time allows the next use',
   })
   availableAt?: string;
+
+  @ApiPropertyOptional({
+    description:
+      'To an employee: what is used up is of the company, not their own share',
+  })
+  ofCompany?: boolean;
 }
 
 export class LimitReachedException extends ForbiddenException {
@@ -50,6 +56,7 @@ export class LimitReachedException extends ForbiddenException {
     metric: LimitReachedDto['metric'],
     limit: number,
     availableAt?: Date,
+    ofCompany = false,
   ) {
     const body: LimitReachedDto = {
       statusCode: HttpStatus.FORBIDDEN,
@@ -58,6 +65,7 @@ export class LimitReachedException extends ForbiddenException {
       metric,
       limit,
       ...(availableAt && { availableAt: availableAt.toISOString() }),
+      ...(ofCompany && { ofCompany }),
     };
     super(body);
   }

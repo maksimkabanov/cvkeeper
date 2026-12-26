@@ -53,6 +53,10 @@ export class ResumeImportService {
              * When a limit over time allows the next use
              */
             availableAt?: string;
+            /**
+             * To an employee: what is used up is of the company, not their own share
+             */
+            ofCompany?: boolean;
         };
         /**
          * The last reading, until its draft or failure is dismissed
@@ -134,6 +138,10 @@ export class ResumeImportService {
              * When a limit over time allows the next use
              */
             availableAt?: string;
+            /**
+             * To an employee: what is used up is of the company, not their own share
+             */
+            ofCompany?: boolean;
         };
         /**
          * The last reading, until its draft or failure is dismissed

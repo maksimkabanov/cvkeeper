@@ -49,12 +49,15 @@ model User {
 
 /// A company. An individual has none.
 model Organization {
-  id        String   @id @default(cuid())
-  name      String
+  id                 String   @id @default(cuid())
+  name               String
   /// The `limitsId` of its owner, under which the uses of all its people count: a
   /// new company of the same person goes on with them.
-  limitsId  String
-  createdAt DateTime @default(now())
+  limitsId           String
+  createdAt          DateTime @default(now())
+  /// How many resumes each employee may tailor in EMPLOYEE_TAILORING_DAYS, paid
+  /// by the company; 0 while its owner has not offered it.
+  employeeTailorings Int      @default(0)
 
   users       User[]
   managers    OrganizationManager[]
@@ -557,6 +560,9 @@ model Job {
   /// Whose counter paid for the job (`UsageCounter.userId`); empty in jobs
   /// of the previous release, which paid with `createdById`.
   limitsId       String?
+  /// The employee whose share of the company's uses it took too, see
+  /// `Entitlements`. No relation: it only names a counter.
+  shareOfId      String?
   /// Also tells the runs of a job apart: a run that lost its lease to a later
   /// one cannot store its answer.
   attempts       Int       @default(0)

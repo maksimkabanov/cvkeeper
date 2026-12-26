@@ -138,7 +138,10 @@ export class TailoringJobDto {
 }
 
 export class TailoringAllowanceDto {
-  @ApiProperty({ description: 'False when tailoring is switched off' })
+  @ApiProperty({
+    description:
+      'False when tailoring is switched off, or the company of an employee does not offer it',
+  })
   enabled: boolean;
 
   @ApiProperty({ description: 'Uses the user has in a period' })

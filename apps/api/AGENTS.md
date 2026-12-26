@@ -295,6 +295,11 @@ The rules and their reasons are in `docs/roadmap/requests-to-a-language-model.md
 - A manager of a company asks for up to `TAILORINGS_MAX` profiles at once (`/api/company/tailorings`): one job and one AI action for
   each, all or none, up to `COMPANY_SERVICE_TAILORINGS` of the day. `claimOldest` lets users take turns, so many jobs of one user
   hold up nobody.
+- An employee tailors a profile they may propose changes of (`ProfileAccess.tailorable`) when the owner offers it
+  (`Organization.employeeTailorings`) and the company has a paid plan: ask `Entitlements.mayTailor`. A use counts in three
+  counters, of the company, of all its employees (at most half) and of the employee, so `Job.shareOfId` must be stored with
+  whatever is paid by `spend`, or a failure gives only the first back. The profile never changes: the workplace saves the result
+  as a draft (`src/profile-drafts`). Managers see how often it was used, never a vacancy.
 - `WordingQueue` words what a person says about requirements their profile lacks: one job for each tailoring (`Job.tailoringId`),
   paid by it, so it spends only the cap of the service, and `aiAttempts` when asked for again after a failure. A text reaches
   the user only through `checkWording`.

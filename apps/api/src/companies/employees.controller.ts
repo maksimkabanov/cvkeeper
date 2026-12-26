@@ -24,6 +24,8 @@ import {
   CreateEmployeeDto,
   EmployeeDto,
   EmployeeListDto,
+  EmployeeTailoringDto,
+  SetEmployeeTailoringDto,
   UpdateEmployeeDto,
 } from './employees.dto';
 import { EmployeesService } from './employees.service';
@@ -41,6 +43,29 @@ export class EmployeesController {
   @ApiResponse({ status: 403, description: 'The user manages no company' })
   list(@CurrentUserId() userId: string): Promise<EmployeeListDto> {
     return this.employees.list(userId);
+  }
+
+  @Get('tailoring')
+  @ApiOperation({ summary: 'How much employees may tailor, and have' })
+  @ApiResponse({ status: 200, type: EmployeeTailoringDto })
+  @ApiResponse({ status: 403, description: 'The user manages no company' })
+  tailoring(@CurrentUserId() userId: string): Promise<EmployeeTailoringDto> {
+    return this.employees.tailoring(userId);
+  }
+
+  @Put('tailoring')
+  @ApiOperation({
+    summary: 'Let employees tailor their profiles, or no longer',
+    description:
+      'The company pays with its AI actions. It works while the company has a paid plan.',
+  })
+  @ApiResponse({ status: 200, type: EmployeeTailoringDto })
+  @ApiResponse({ status: 403, description: 'The user is not the owner' })
+  setTailoring(
+    @CurrentUserId() userId: string,
+    @Body() dto: SetEmployeeTailoringDto,
+  ): Promise<EmployeeTailoringDto> {
+    return this.employees.setTailoring(userId, dto);
   }
 
   @Post()

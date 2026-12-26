@@ -196,15 +196,21 @@ export abstract class JobQueue {
         outcome.status === JobStatus.FAILED &&
         (unusedAttempt || !this.rules.failuresCount)
       ) {
-        const { createdById, limitsId, usePeriodStart } =
+        const { createdById, limitsId, shareOfId, usePeriodStart } =
           await tx.job.findUniqueOrThrow({
             where: { id },
-            select: { createdById: true, limitsId: true, usePeriodStart: true },
+            select: {
+              createdById: true,
+              limitsId: true,
+              shareOfId: true,
+              usePeriodStart: true,
+            },
           });
         const use = {
           limitsId: limitsId ?? createdById,
           metric: this.rules.metric,
           periodStart: usePeriodStart,
+          ...(shareOfId && { shareOfId }),
         };
         if (unusedAttempt) {
           await this.entitlements.giveBackUnpaid(tx, use, unusedAttempt);

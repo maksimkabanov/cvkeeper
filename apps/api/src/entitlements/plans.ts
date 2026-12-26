@@ -146,6 +146,25 @@ export const COMPANY_PLANS = {
   },
 } as const satisfies Record<string, CompanyLimits>;
 
+/** The days in which `Organization.employeeTailorings` counts. */
+export const EMPLOYEE_TAILORING_DAYS = 30;
+/** The most an owner may let each employee tailor in them. */
+export const EMPLOYEE_TAILORINGS_MAX = 20;
+/** Tries of one employee, done or failed, so that nobody uses up the day of the company. */
+const EMPLOYEE_ATTEMPTS: FlowLimit = { limit: 5, days: 1 };
+
+/** What of the AI actions of a company its employees may use all together: managers are never left without. */
+export const forAllEmployees = ({ limit, days }: FlowLimit): FlowLimit => ({
+  limit: Math.floor(limit / 2),
+  days,
+});
+
+/** What of them one employee may use, of the `tailorings` the owner allows. */
+export const forEachEmployee = (tailorings: number) => ({
+  aiActions: { limit: tailorings, days: EMPLOYEE_TAILORING_DAYS },
+  aiAttempts: EMPLOYEE_ATTEMPTS,
+});
+
 export type PlanCode =
   keyof typeof INDIVIDUAL_PLANS | keyof typeof COMPANY_PLANS;
 /** Every code there is; `FREE` is the first of both kinds. */
