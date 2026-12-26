@@ -109,7 +109,8 @@
       "stopFailed": "No se pudo detener el enlace. Inténtalo de nuevo.",
       "empty": "Aún no hay enlaces",
       "loadFailed": "No se pudieron cargar los enlaces",
-      "companyText": "Solo puede aceptarlo el propietario de una empresa, para toda la empresa."
+      "companyText": "Es para toda una empresa: lo acepta su propietario o alguien que aún no tiene empresa y la crea con él.",
+      "companiesOff": "Las empresas están desactivadas: nadie podría aceptar este enlace."
     },
     "planRequests": {
       "title": "Solicitudes de planes",

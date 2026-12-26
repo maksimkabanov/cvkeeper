@@ -109,7 +109,8 @@
       "stopFailed": "Could not stop the link. Try again.",
       "empty": "No links yet",
       "loadFailed": "Could not load the links",
-      "companyText": "Only the owner of a company can accept it, for the whole company."
+      "companyText": "It is for a whole company: its owner accepts it, or somebody who has no company yet and makes one with it.",
+      "companiesOff": "Companies are off, so nobody could accept this link."
     },
     "planRequests": {
       "title": "Plan requests",

@@ -1177,7 +1177,9 @@
       "reading": "Lendo a vaga",
       "edits": "Alterações: {count}",
       "open": "Abrir",
-      "openFor": "Abrir as alterações: {name}"
+      "openFor": "Abrir as alterações: {name}",
+      "tooManyToday": "Você escolheu {count}, mas hoje só é possível ler mais {remaining}. Escolha menos.",
+      "gone": "Um dos perfis escolhidos não existe mais. Escolha-os de novo: a vaga continua aqui."
     }
   },
   "print": {

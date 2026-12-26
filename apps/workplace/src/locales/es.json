@@ -1177,7 +1177,9 @@
       "reading": "Leyendo la vacante",
       "edits": "Cambios: {count}",
       "open": "Abrir",
-      "openFor": "Abrir los cambios: {name}"
+      "openFor": "Abrir los cambios: {name}",
+      "tooManyToday": "Has elegido {count}, pero hoy solo se pueden leer {remaining} más. Elige menos.",
+      "gone": "Uno de los perfiles elegidos ya no existe. Elígelos de nuevo: la vacante sigue aquí."
     }
   },
   "print": {

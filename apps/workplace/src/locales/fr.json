@@ -1177,7 +1177,9 @@
       "reading": "Lecture de l’offre",
       "edits": "Modifications : {count}",
       "open": "Ouvrir",
-      "openFor": "Ouvrir les modifications : {name}"
+      "openFor": "Ouvrir les modifications : {name}",
+      "tooManyToday": "Vous en avez choisi {count}, mais seulement {remaining} de plus peuvent être lus aujourd’hui. Choisissez-en moins.",
+      "gone": "L’un des profils choisis n’existe plus. Choisissez-les à nouveau : l’offre est toujours là."
     }
   },
   "print": {
