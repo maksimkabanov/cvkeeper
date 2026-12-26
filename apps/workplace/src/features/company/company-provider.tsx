@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { CompanyService, EmployeesService } from "@repo/api-client";
+import { CompanyResumesService, CompanyService, EmployeesService } from "@repo/api-client";
 import { useAuth } from "../../components/auth-guard";
 import { byName } from "./employees";
 import {
@@ -10,6 +10,7 @@ import {
   type CompanyContextValue,
   type CompanyStatus,
   type EmployeeList,
+  type NamedBrand,
 } from "./use-company";
 
 /** Asks whether the user has a company, and for its employees when they manage it. */
@@ -69,6 +70,28 @@ export function CompanyProvider({ children }: { children: ReactNode }) {
     setEmployees((list) => list && { ...list, items: change(list.items).sort(byName) });
   }, []);
 
+  const [namedBrand, setNamedBrand] = useState<NamedBrand>();
+  const latestBrand = useRef(0);
+  // A resume without a logo shows the name
+  const companyKey = status?.company && `${status.company.id} ${status.company.name}`;
+  const loadNamedBrand = useCallback(async () => {
+    const request = ++latestBrand.current;
+    const { brand } = await CompanyResumesService.anonymousResumesControllerNamedBrand();
+    if (request === latestBrand.current) setNamedBrand(brand);
+    return brand;
+  }, []);
+  const reloadNamedBrand = useCallback(() => {
+    // A print asks again
+    loadNamedBrand().catch(() => undefined);
+  }, [loadNamedBrand]);
+  useEffect(() => {
+    if (companyKey) reloadNamedBrand();
+  }, [companyKey, reloadNamedBrand]);
+  const latestNamedBrand = useCallback(async () => {
+    const { company } = status ?? (await CompanyService.companiesControllerStatus());
+    return company ? loadNamedBrand() : undefined;
+  }, [status, loadNamedBrand]);
+
   const value = useMemo(
     () => ({
       status,
@@ -82,8 +105,11 @@ export function CompanyProvider({ children }: { children: ReactNode }) {
       employeesFailed,
       loadEmployees,
       changeEmployees,
+      namedBrand,
+      latestNamedBrand,
+      reloadNamedBrand,
     }),
-    [status, checking, setCompany, reload, manages, mayEdit, onlyReads, employees, employeesFailed, loadEmployees, changeEmployees],
+    [status, checking, setCompany, reload, manages, mayEdit, onlyReads, employees, employeesFailed, loadEmployees, changeEmployees, namedBrand, latestNamedBrand, reloadNamedBrand],
   );
   return <CompanyContext.Provider value={value}>{children}</CompanyContext.Provider>;
 }

@@ -6,7 +6,7 @@ import {
 } from '@nestjs/common';
 import type { Account } from '@repo/common-auth';
 import { lockCompany, membershipOf } from '../access/membership';
-import { renewAnonymousResumes } from '../anonymous-resumes/company-resumes';
+import { renewResumes } from '../anonymous-resumes/company-resumes';
 import { Entitlements } from '../entitlements/entitlements.service';
 import { ManagerRole } from '../generated/client';
 import { PrismaService } from '../prisma.service';
@@ -75,11 +75,13 @@ export class CompaniesService {
     const { organizationId } = membership;
     await this.prisma.$transaction(async (tx) => {
       await lockCompany(tx, organizationId);
-      await tx.organization.update({
+      const { brand } = await tx.organization.update({
         where: { id: organizationId },
         data: { name },
+        select: { brand: { select: { onNamedResumes: true } } },
       });
-      await renewAnonymousResumes(tx, organizationId);
+      const which = brand?.onNamedResumes ? 'all' : 'anonymous';
+      await renewResumes(tx, organizationId, which);
     });
   }
 }

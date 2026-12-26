@@ -6,6 +6,7 @@ import {
 import { LinkAccess, Prisma } from '../generated/client';
 import {
   anonymousResume,
+  brandOfNamed,
   COMPANY_OF_RESUME,
 } from '../anonymous-resumes/company-resumes';
 import { PrismaService } from '../prisma.service';
@@ -120,7 +121,8 @@ export class OpenLinks {
     const { templateId, settings } = lookOf(link, profileData);
     if (!link.anonymous) {
       const data = withoutHidden(profileData.content, link.hidden);
-      return { templateId, settings, data };
+      const brand = brandOfNamed(profileData.organization);
+      return { templateId, settings, data, ...(brand && { brand }) };
     }
     // Hides more by itself, and looks for the hidden contacts in the texts
     const resume = anonymousResume(

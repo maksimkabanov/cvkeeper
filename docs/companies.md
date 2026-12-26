@@ -30,6 +30,8 @@ a code of the person stand there instead, and the names of clients become descri
 does not change. Names inside free text are found only as they are spelled in their own fields, so a person looks through the
 pages before sending them.
 
+The same logo and contacts can stand above the resumes with names too: a switch of the company, off at first.
+
 ## Who does what
 
 | Who | May |

@@ -24,6 +24,9 @@ const render = (company: Partial<CompanyContextValue>) => {
     employeesFailed: false,
     loadEmployees: vi.fn(),
     changeEmployees: vi.fn(),
+    namedBrand: undefined,
+    latestNamedBrand: vi.fn(),
+    reloadNamedBrand: vi.fn(),
     ...company,
   };
   return renderToString(

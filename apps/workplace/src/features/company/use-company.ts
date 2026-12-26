@@ -1,9 +1,13 @@
 import { createContext, useContext } from "react";
-import type { CompanyService, EmployeesService } from "@repo/api-client";
+import type { CompanyResumesService, CompanyService, EmployeesService } from "@repo/api-client";
 
 export type CompanyStatus = Awaited<ReturnType<typeof CompanyService.companiesControllerStatus>>;
 export type Company = NonNullable<CompanyStatus["company"]>;
 export type EmployeeList = Awaited<ReturnType<typeof EmployeesService.employeesControllerList>>;
+/** The company as it stands above a resume that names the person. */
+export type NamedBrand = Awaited<
+  ReturnType<typeof CompanyResumesService.anonymousResumesControllerNamedBrand>
+>["brand"];
 export type Employee = EmployeeList["items"][number];
 
 /**
@@ -43,6 +47,12 @@ export type CompanyContextValue = {
   loadEmployees: () => Promise<EmployeeList | undefined>;
   /** Changes the known employees after a change the user made. */
   changeEmployees: (change: (items: Employee[]) => Employee[]) => void;
+  /** Undefined when nothing stands there, and until it is known. */
+  namedBrand: NamedBrand;
+  /** As it is now, for a print: a colleague may have changed it. Rejects when the api gives no answer. */
+  latestNamedBrand: () => Promise<NamedBrand>;
+  /** After a change the user made. */
+  reloadNamedBrand: () => void;
 };
 
 export const CompanyContext = createContext<CompanyContextValue | undefined>(undefined);

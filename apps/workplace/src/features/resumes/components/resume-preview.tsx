@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Alert, Center, Loader, Paper, Text } from "@mantine/core";
 import { RenderService } from "@repo/api-client";
+import { useCompany } from "../../company/use-company";
 import { parseMarks, type Mark } from "../../page-editor/model/marks";
 import type { PrintRequest } from "../api";
 import type { ResumeSettings } from "../model/settings";
@@ -51,7 +52,7 @@ export function ResumePreview({
   templateId: string;
   settings: ResumeSettings;
   data: object;
-  /** The company above an anonymous resume. */
+  /** The company above an anonymous resume; above any other stands what the company has chosen for them. */
   brand?: PrintRequest["brand"];
   title: string;
   failedText: string;
@@ -67,8 +68,9 @@ export function ResumePreview({
   const [loading, setLoading] = useState(false);
   const [failed, setFailed] = useState(false);
 
+  const { namedBrand } = useCompany();
   const editable = overlay !== undefined;
-  const request = JSON.stringify({ templateId, settings, data, brand, ...(editable && { editable }) });
+  const request = JSON.stringify({ templateId, settings, data, brand: brand ?? namedBrand, ...(editable && { editable }) });
 
   useEffect(() => {
     let current = true;
