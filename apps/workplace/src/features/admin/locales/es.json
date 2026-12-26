@@ -62,6 +62,21 @@
       "accountOf": "Cuenta de {company}",
       "companiesUnknown": "No se pudo averiguar qué cuentas tienen empresa. Recarga la página antes de cambiar planes."
     },
+    "features": {
+      "column": "Funciones",
+      "none": "Ninguna",
+      "change": "Cambiar",
+      "changeOf": "Cambiar las funciones de {email}",
+      "title": "Funciones especiales",
+      "text": "Herramientas que {email} recibe además de las que tienen todos. Aparecen al volver a cargar la página.",
+      "save": "Guardar",
+      "saved": "Las funciones de {email} se han cambiado",
+      "failed": "No se pudo guardar. Inténtalo de nuevo.",
+      "PROFILE_JSON": {
+        "name": "JSON del perfil",
+        "text": "Importar, exportar y editar un perfil en formato JSON"
+      }
+    },
     "plans": {
       "title": "Plan de la cuenta",
       "text": "{email} recibe el plan gratis desde ahora, en lugar del que tiene. No se cobra nada cuando termina.",

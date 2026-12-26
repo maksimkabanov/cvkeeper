@@ -62,6 +62,21 @@
       "accountOf": "Account of {company}",
       "companiesUnknown": "Could not find out which accounts have a company. Reload the page before you change plans."
     },
+    "features": {
+      "column": "Features",
+      "none": "None",
+      "change": "Change",
+      "changeOf": "Change the features of {email}",
+      "title": "Special features",
+      "text": "Tools that {email} gets besides what everybody has. They appear once the page is loaded again.",
+      "save": "Save",
+      "saved": "The features of {email} are changed",
+      "failed": "Could not save. Try again.",
+      "PROFILE_JSON": {
+        "name": "JSON of a profile",
+        "text": "Import, export and editing of a profile as JSON"
+      }
+    },
     "plans": {
       "title": "Plan of the account",
       "text": "{email} gets the plan for free from now on, in place of the one it has. Nothing is charged when it ends.",
