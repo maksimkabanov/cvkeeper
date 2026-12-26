@@ -725,6 +725,8 @@
     "showDurationHint": "Por ejemplo, abr 2021 - mar 2023 · 2 años. Requiere fechas con mes",
     "smartPageBreaks": "Saltos de página inteligentes",
     "smartPageBreaksHint": "Los párrafos, empleos y títulos no se dividen entre páginas. Desactívelo para que el texto simplemente continúe en la página siguiente",
+    "showFooter": "Pie de página",
+    "showFooterHint": "El nombre y el número de página en todas las páginas menos la primera",
     "sectionOrder": "Orden de las secciones",
     "sectionOrderChanged": "Modificado",
     "sectionOrderReset": "Restablecer",

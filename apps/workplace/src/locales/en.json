@@ -725,6 +725,8 @@
     "showDurationHint": "For example, Apr 2021 - Mar 2023 · 2 years. Needs dates with months",
     "smartPageBreaks": "Smart page breaks",
     "smartPageBreaksHint": "Paragraphs, jobs and headings are not split between pages. Turn off to let the text simply run on to the next page",
+    "showFooter": "Page footer",
+    "showFooterHint": "The name and the page number under every page but the first",
     "sectionOrder": "Order of sections",
     "sectionOrderChanged": "Changed",
     "sectionOrderReset": "Reset",
