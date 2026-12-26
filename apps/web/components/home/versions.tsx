@@ -1,44 +1,68 @@
-import { FileUser } from "lucide-react";
+import { ArrowRight, FileUser } from "lucide-react";
 import { type Locale } from "@repo/i18n";
 import { cn } from "@repo/ui/lib/utils";
 import { resources } from "../../lib/i18n";
 
 type Resume = { name: string; position: string; skills: string[] };
 
+/** Lines of the drawn resume by their lengths, and which of them each copy brings to the top. */
+const LINES = ["w-11/12", "w-3/4", "w-full", "w-2/3", "w-5/6"];
+const FIRST_LINES = [
+  [2, 3],
+  [1, 4],
+];
+
 /** The top of a resume in short. What a version changed against `base` is marked. */
-function ResumeCard({ resume, base }: { resume: Resume; base?: Resume }) {
+function ResumeCard({
+  resume,
+  base,
+  first = [],
+}: {
+  resume: Resume;
+  base?: Resume;
+  first?: number[];
+}) {
   const { name, position, skills } = resume;
-  const mark = "bg-primary/10 text-primary";
+  const lines = [
+    ...first,
+    ...LINES.keys().filter((line) => !first.includes(line)),
+  ];
 
   return (
     <div
-      className={cn(
-        "rounded-2xl border bg-white p-4 shadow-sm sm:p-5",
-        base ? "border-border" : "border-primary",
-      )}
+      className={cn("rounded-md bg-white p-5 shadow-sheet", !base && "sm:p-6")}
     >
       <p className="flex items-center gap-2 text-sm text-muted-foreground">
         <FileUser className="size-4 shrink-0 text-primary" />
         {name}
       </p>
       <p className="mt-2 text-lg font-semibold tracking-tight">
-        <span className={cn(base && `${mark} -mx-1 rounded px-1`)}>
-          {position}
-        </span>
+        <span className={cn(base && "marker")}>{position}</span>
       </p>
-      <p className="mt-2 flex flex-wrap gap-1.5 text-sm">
+      <p className="mt-2 flex flex-wrap gap-x-3 gap-y-1.5 text-sm">
         {skills.map((skill, index) => (
           <span
             key={skill}
             className={cn(
-              "rounded-md px-2 py-0.5",
-              base && skill !== base.skills[index] ? mark : "bg-mist",
+              base && skill !== base.skills[index] && "marker mx-0",
             )}
           >
             {skill}
           </span>
         ))}
       </p>
+      <div className="mt-4 space-y-2.5">
+        {lines.map((line) => (
+          <div
+            key={line}
+            className={cn(
+              "h-2 rounded-xs",
+              LINES[line],
+              first.includes(line) ? "bg-marker" : "bg-border",
+            )}
+          />
+        ))}
+      </div>
     </div>
   );
 }
@@ -60,14 +84,18 @@ export function Versions({ locale }: { locale: Locale }) {
       {/* A drawing of what the text says; decoration for a screen reader. */}
       <div
         aria-hidden
-        className="mt-8 grid items-center rounded-3xl bg-mist p-5 sm:p-8 md:grid-cols-[1fr_1.2fr]"
+        className="mt-8 grid items-center gap-5 rounded-3xl bg-mist p-5 sm:p-8 lg:grid-cols-[1fr_auto_1fr_1fr] lg:gap-7"
       >
         <ResumeCard resume={base} />
-        <div className="ml-6 space-y-4 border-l-2 border-primary/30 pt-4 pl-5 md:ml-10 md:py-2 md:pl-10">
-          {copies.map((copy) => (
-            <ResumeCard key={copy.name} resume={copy} base={base} />
-          ))}
-        </div>
+        <ArrowRight className="mx-auto size-6 rotate-90 text-primary lg:rotate-0" />
+        {copies.map((copy, index) => (
+          <ResumeCard
+            key={copy.name}
+            resume={copy}
+            base={base}
+            first={FIRST_LINES[index]}
+          />
+        ))}
       </div>
 
       <dl className="mt-8 grid gap-6 md:grid-cols-3 md:gap-10">

@@ -17,8 +17,10 @@ This version has breaking changes — APIs, conventions, and file structure may 
   browser, then the English one, and no shared cache may keep the answer. Its canonical address is the one with the
   locale. On such a page `usePathname()` differs between the build and the browser: what is drawn from it must be the
   same for both (`withLocale`).
-- The first screen of the home page must show that more follows: at 1440x800 and 375x812 the
-  steps under the hero are on screen without scrolling. Keep sections short: a heading, a sentence and a picture, and say
+- The first screen of the home page shows the idea instead of telling it: `LiveExample` is one resume that changes with the
+  job the visitor picks (`lib/version-example.ts` and `home.hero.example`: every version takes its facts from the same six).
+  It must also show that more follows: at 1440x800 the steps under it are on screen without scrolling, at 375x812 the
+  top of the example is. Keep sections short: a heading, a sentence and a picture, and say
   a thing once.
 - The home page is for someone who looks for a job now and has never heard of the product. Its one idea is versions: one
   resume and a copy of it for every job. The first screen says it and, in plain words, what this is (a resume builder)
@@ -28,8 +30,9 @@ This version has breaking changes — APIs, conventions, and file structure may 
 - Plain words on the home page: "version", not "profile" (a note there says that the app calls it so), and no "ATS"
   without an explanation. No promo page names JSON Resume: only an admin is offered it (`apps/workplace/AGENTS.md`), and
   the others download their data as one file.
-- The home page shows a few templates as pictures, without switches: the product is about versions, not templates. All of
-  them, and their colours, are on `/templates`.
+- The home page shows a few templates as small pictures near its end, never on the first screen: the product is about versions,
+  and pictures of templates there made it look like a gallery. All of them, and their colours, are on `/templates`.
+- For companies the home page has one short block that leads to `/business`.
 - One way in: "Sign in" and "Create a resume" in the header of every page, and one large "Create a resume" in the hero.
   Do not add more buttons to the sign-up, under this or another name.
 - Changing the language keeps the page and the place on it (`LanguageLinks`: the line at the very top and the footer).
@@ -52,8 +55,9 @@ This version has breaking changes — APIs, conventions, and file structure may 
 - `/llms.txt` and the JSON-LD (`lib/structured-data.ts`) are made from the same texts: write no facts in them by hand.
 - A new page goes into `SITE_PAGES` of `lib/site.ts` (sitemap and `hreflang`) and takes its metadata from `pageMetadata`.
 - Pictures of resumes are real pages: `pnpm --filter web capture:templates` draws them with the built renderer from
-  `locales/sample-resume/*.json` into `assets/` (the sharing pictures too, with the hero's title). Run it after
-  `pnpm build` when a template, a sample or the hero's title changes. `assets/templates/index.ts` is generated.
+  `locales/sample-resume/*.json` into `assets/`. Run it after `pnpm build` when a template or a sample changes.
+  `assets/templates/index.ts` is generated. The sharing pictures (`assets/social/`) are drawn from `home.hero` by
+  `pnpm --filter web draw:social`: run it when the title or the example changes.
 - Import pictures from `assets/`: there is no `public/` folder, and the Docker image would not copy one.
 - "Create a resume" links to `/workplace/register` (`signUpPath`) and "Sign in" to `/workplace/login` (`signInPath`): both
   send a signed-in user on to the profiles.

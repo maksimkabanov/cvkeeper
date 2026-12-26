@@ -46,6 +46,17 @@
   p {
     text-wrap: pretty;
   }
+  /* A line changed for this job, as if by a highlighter. */
+  .marker {
+    padding: 0.05em 0.3em;
+    margin-inline: -0.3em;
+    border-radius: 0.2em;
+    color: var(--pine);
+    background: linear-gradient(var(--marker), var(--marker)) no-repeat 0 0 /
+      100% 100%;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
   summary::-webkit-details-marker {
     display: none;
   }
@@ -56,15 +67,19 @@
     scroll-behavior: smooth;
   }
 
-  /* The sheets of the hero slide out of one stack: one profile, several resumes. */
-  .sheet-in {
-    animation: sheet-in 900ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  /* The highlighter runs over the changed lines, one after another, each time a version is shown. */
+  .marked .marker {
+    animation: marker-sweep 450ms ease-out backwards;
   }
-  @keyframes sheet-in {
+  .marked li:nth-child(1) .marker {
+    animation-delay: 200ms;
+  }
+  .marked li:nth-child(2) .marker {
+    animation-delay: 350ms;
+  }
+  @keyframes marker-sweep {
     from {
-      translate: var(--from-x, 0) 40px;
-      rotate: 0deg;
-      opacity: 0;
+      background-size: 0% 100%;
     }
   }
 

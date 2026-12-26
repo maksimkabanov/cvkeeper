@@ -26,7 +26,7 @@
       "title": "Questions et réponses",
       "description": "Comment fonctionnent les profils, les modèles, les fichiers PDF, l’import et l’export dans cvkeeper, et ce que deviennent vos données."
     },
-    "socialAlt": "Deux pages de CV créées avec cvkeeper"
+    "socialAlt": "Un CV et sa version pour une offre frontend, avec les changements surlignés"
   },
   "notFound": {
     "title": "Cette page n’existe pas",
@@ -111,7 +111,7 @@
     "hero": {
       "title": "Un seul CV.",
       "titleAccent": "Une version pour chaque offre.",
-      "subtitle": "Un créateur de CV : importez un ancien PDF ou saisissez votre expérience, faites une copie pour l’offre, changez l’essentiel et téléchargez le fichier prêt.",
+      "subtitle": "Un créateur de CV gratuit. Gardez toute votre expérience au même endroit et, pour chaque offre, faites une copie qui montre ce que cette entreprise recherche.",
       "account": "Vous avez déjà un compte ?",
       "steps": {
         "title": "Comment ça marche",
@@ -130,7 +130,58 @@
           }
         ]
       },
-      "imageAlt": "Le même CV avec le modèle {template}"
+      "imageAlt": "Le même CV avec le modèle {template}",
+      "example": {
+        "label": "Pour quelle offre est cette version ?",
+        "asks": "L’offre demande",
+        "person": "Alex Morgan",
+        "skillsTitle": "Compétences",
+        "experienceTitle": "Expérience",
+        "place": "Northwind Studio, 2019 – aujourd’hui",
+        "note": "La même personne, les mêmes faits. Chaque version met en premier ceux que l’offre demande.",
+        "jobs": [
+          {
+            "name": "Frontend",
+            "title": "Développement frontend",
+            "asks": [
+              "des pages rapides",
+              "l’accessibilité"
+            ]
+          },
+          {
+            "name": "Backend",
+            "title": "Développement backend",
+            "asks": [
+              "des API",
+              "de grandes bases de données"
+            ]
+          },
+          {
+            "name": "Lead",
+            "title": "Direction d’équipe",
+            "asks": [
+              "du mentorat",
+              "des livraisons autonomes"
+            ]
+          }
+        ],
+        "skills": [
+          "React",
+          "Accessibilité",
+          "Node.js",
+          "PostgreSQL",
+          "Mentorat",
+          "Planification"
+        ],
+        "facts": [
+          "Chargement des pages réduit de 3,4 à 1,2 s",
+          "Application rendue utilisable avec un lecteur d’écran",
+          "Création de l’API de trois applications mobiles",
+          "40 millions de lignes migrées vers PostgreSQL sans interruption",
+          "Mentorat de cinq développeurs",
+          "Livraisons séparées : quatre équipes publient seules"
+        ]
+      }
     },
     "versions": {
       "title": "Une autre offre ? Modifiez une copie, pas l’original",
@@ -223,9 +274,14 @@
       }
     },
     "look": {
-      "title": "Choisissez le style",
-      "text": "Cinq modèles, votre couleur et des titres en cinq langues. Le texte ne change pas.",
+      "title": "Cinq modèles pour toutes vos versions",
+      "text": "Votre couleur, votre photo et des titres en cinq langues. Le texte ne change pas.",
       "all": "Comparer les modèles"
+    },
+    "business": {
+      "title": "Vous proposez votre équipe à des clients ?",
+      "text": "Une entreprise garde ici les CV de toute son équipe, trouve qui convient à un projet et envoie au client un seul lien, sans les noms si besoin.",
+      "link": "Voir ce que cvkeeper fait pour les entreprises"
     },
     "data": {
       "title": "Gratuit, et vos données restent les vôtres",

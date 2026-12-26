@@ -1,6 +1,6 @@
 // Takes the pictures of resumes the site shows: the first page of every built-in template, in every language of the
 // site and every colour of the templates page, drawn by the real renderer from `locales/sample-resume/<locale>.json`. Writes them
-// and the module that imports them to `assets/templates/`, and the social sharing pictures to `assets/social/`.
+// and the module that imports them to `assets/templates/`.
 //
 // Run it after a template or a sample resume changes: `pnpm --filter web capture:templates`. It needs a built renderer
 // (`pnpm build`) and its Chromium (see the root AGENTS.md).
@@ -12,7 +12,6 @@ import { fileURLToPath } from "node:url";
 const WEB = join(dirname(fileURLToPath(import.meta.url)), "..");
 const RENDERER = join(WEB, "..", "renderer");
 const OUT = join(WEB, "assets", "templates");
-const SOCIAL = join(WEB, "assets", "social");
 
 // The renderer is an app, not a package: resolve its build and its dependencies from its own folder.
 const fromRenderer = createRequire(join(RENDERER, "package.json"));
@@ -131,13 +130,10 @@ async function firstPage(locale, templateId, accentColor) {
   }
 }
 
-for (const dir of [OUT, SOCIAL]) {
-  rmSync(dir, { recursive: true, force: true });
-  mkdirSync(dir, { recursive: true });
-}
+rmSync(OUT, { recursive: true, force: true });
+mkdirSync(OUT, { recursive: true });
 
 const shots = [];
-const pages = new Map();
 for (const locale of LOCALES) {
   for (const { meta } of library.list()) {
     // A template without the colour setting looks the same in every colour.
@@ -146,7 +142,6 @@ for (const locale of LOCALES) {
     for (const color of colors) {
       const name = `${locale}-${meta.id}-${color}`;
       const page = await firstPage(locale, meta.id, COLORS[color]);
-      pages.set(name, page);
       writeFileSync(
         join(OUT, `${name}.webp`),
         bytes(await encode(page, WIDTH, "image/webp", QUALITY)),
@@ -156,38 +151,6 @@ for (const locale of LOCALES) {
   }
 }
 
-// 1200 x 630, the size social networks and messengers show under a link.
-const geist = readFileSync(
-  createRequire(import.meta.url).resolve(
-    "@fontsource-variable/geist/files/geist-latin-wght-normal.woff2",
-  ),
-).toString("base64");
-const geistCyrillic = readFileSync(
-  createRequire(import.meta.url).resolve(
-    "@fontsource-variable/geist/files/geist-cyrillic-wght-normal.woff2",
-  ),
-).toString("base64");
-for (const locale of LOCALES) {
-  const { home } = readJson(WEB, "locales", `${locale}.json`);
-  await studio.setViewportSize({ width: 1200, height: 630 });
-  await studio.setContent(`<!DOCTYPE html><style>
-    @font-face { font-family: G; font-weight: 100 900; src: url(data:font/woff2;base64,${geistCyrillic}); unicode-range: U+0400-04FF; }
-    @font-face { font-family: G; font-weight: 100 900; src: url(data:font/woff2;base64,${geist}); unicode-range: U+0000-02FF, U+2000-206F; }
-    body { margin: 0; width: 1200px; height: 630px; overflow: hidden; position: relative; font-family: G; background: #f3f7f5; color: #10201e; }
-    .logo { position: absolute; left: 72px; top: 64px; font-size: 34px; font-weight: 650; letter-spacing: -0.03em; }
-    h1 { position: absolute; left: 72px; top: 150px; width: 600px; margin: 0; font-size: 72px; line-height: 1.04; letter-spacing: -0.045em; font-weight: 650; }
-    h1 span { color: #0f766e; }
-    img { position: absolute; width: 400px; border-radius: 6px; box-shadow: 0 30px 70px -20px #0b2b2866, 0 0 0 1px #0b2b2814; }
-  </style>
-  <div class="logo">cvkeeper</div><h1>${home.hero.title}<br><span>${home.hero.titleAccent}</span></h1>
-  <img src="${pages.get(`${locale}-classic-slate`)}" style="left:800px;top:120px;transform:rotate(7deg)">
-  <img src="${pages.get(`${locale}-highlight-teal`)}" style="left:700px;top:70px;transform:rotate(-3deg)">`);
-  await studio.evaluate(() => document.fonts.ready);
-  writeFileSync(
-    join(SOCIAL, `${locale}.jpg`),
-    await studio.screenshot({ type: "jpeg", quality: 88 }),
-  );
-}
 await browser.close();
 
 const variable = (name) =>
@@ -218,6 +181,4 @@ ${tree.join("\n")}
 } as const;
 `,
 );
-console.log(
-  `Wrote ${shots.length} pages and ${LOCALES.length} social pictures`,
-);
+console.log(`Wrote ${shots.length} pages`);

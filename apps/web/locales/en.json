@@ -26,7 +26,7 @@
       "title": "Questions and answers",
       "description": "How profiles, templates, PDF files, import and export work in cvkeeper, and what happens to your data."
     },
-    "socialAlt": "Two resume pages made with cvkeeper"
+    "socialAlt": "One resume and the version of it for a frontend job, with the changes highlighted"
   },
   "notFound": {
     "title": "This page does not exist",
@@ -111,7 +111,7 @@
     "hero": {
       "title": "One resume.",
       "titleAccent": "A version for every job.",
-      "subtitle": "A resume builder: upload an old PDF or type in your experience, make a copy for the job, change what matters and download the finished file.",
+      "subtitle": "A free resume builder. Keep all your experience in one place, and for every job make a copy that shows what this company is looking for.",
       "account": "Already have an account?",
       "steps": {
         "title": "How it works",
@@ -130,7 +130,58 @@
           }
         ]
       },
-      "imageAlt": "The same resume in the {template} template"
+      "imageAlt": "The same resume in the {template} template",
+      "example": {
+        "label": "Which job is this version for?",
+        "asks": "The vacancy asks for",
+        "person": "Alex Morgan",
+        "skillsTitle": "Skills",
+        "experienceTitle": "Experience",
+        "place": "Northwind Studio, 2019 – present",
+        "note": "Same person, same facts. Each version puts the ones this job needs first.",
+        "jobs": [
+          {
+            "name": "Frontend",
+            "title": "Frontend developer",
+            "asks": [
+              "fast pages",
+              "accessibility"
+            ]
+          },
+          {
+            "name": "Backend",
+            "title": "Backend developer",
+            "asks": [
+              "APIs",
+              "large databases"
+            ]
+          },
+          {
+            "name": "Team lead",
+            "title": "Team lead",
+            "asks": [
+              "mentoring",
+              "independent releases"
+            ]
+          }
+        ],
+        "skills": [
+          "React",
+          "Accessibility",
+          "Node.js",
+          "PostgreSQL",
+          "Mentoring",
+          "Planning"
+        ],
+        "facts": [
+          "Cut page load from 3.4 to 1.2 s",
+          "Made the app usable with a screen reader",
+          "Built the API behind three mobile apps",
+          "Moved 40 million rows to PostgreSQL without downtime",
+          "Mentored five developers",
+          "Split releases so that four teams ship on their own"
+        ]
+      }
     },
     "versions": {
       "title": "A different job? Change a copy, not the original",
@@ -223,9 +274,14 @@
       }
     },
     "look": {
-      "title": "Pick the look",
-      "text": "Five templates, your colour, headings in five languages. The text stays the same.",
+      "title": "Five templates for any version",
+      "text": "Your colour, your photo, headings in five languages. The text stays the same.",
       "all": "Compare the templates"
+    },
+    "business": {
+      "title": "Do you offer your people to clients?",
+      "text": "A company keeps the resumes of its whole team here, finds who fits a project and sends the client one link, without names if needed.",
+      "link": "See what it does for companies"
     },
     "data": {
       "title": "Free, and your data stays yours",
