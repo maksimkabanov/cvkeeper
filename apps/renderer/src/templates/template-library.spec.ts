@@ -49,8 +49,6 @@ describe('loadLocales', () => {
     expect(loadLocales(dir, 'demo')).toEqual({
       en: { name: 'Name en', description: 'Text' },
       es: { name: 'Name es', description: 'Text' },
-      fr: { name: 'Name fr', description: 'Text' },
-      pt: { name: 'Name pt', description: 'Text' },
       ru: { name: 'Name ru', description: 'Text' },
     });
   });

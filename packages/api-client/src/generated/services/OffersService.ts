@@ -125,7 +125,7 @@ export class OffersService {
                 /**
                  * Language of headings, dates and durations
                  */
-                language?: 'en' | 'es' | 'fr' | 'pt' | 'ru';
+                language?: 'en' | 'es' | 'ru';
             };
         },
     ): CancelablePromise<{
@@ -181,7 +181,7 @@ export class OffersService {
             /**
              * Language of headings, dates and durations
              */
-            language?: 'en' | 'es' | 'fr' | 'pt' | 'ru';
+            language?: 'en' | 'es' | 'ru';
         };
         /**
          * In their order
@@ -289,7 +289,7 @@ export class OffersService {
             /**
              * Language of headings, dates and durations
              */
-            language?: 'en' | 'es' | 'fr' | 'pt' | 'ru';
+            language?: 'en' | 'es' | 'ru';
         };
         /**
          * In their order
@@ -403,7 +403,7 @@ export class OffersService {
                 /**
                  * Language of headings, dates and durations
                  */
-                language?: 'en' | 'es' | 'fr' | 'pt' | 'ru';
+                language?: 'en' | 'es' | 'ru';
             };
             /**
              * Readers get an OPEN one until it ends. Opening one whose end has passed gives it 30 more days
@@ -467,7 +467,7 @@ export class OffersService {
             /**
              * Language of headings, dates and durations
              */
-            language?: 'en' | 'es' | 'fr' | 'pt' | 'ru';
+            language?: 'en' | 'es' | 'ru';
         };
         /**
          * In their order
@@ -608,7 +608,7 @@ export class OffersService {
             /**
              * Language of headings, dates and durations
              */
-            language?: 'en' | 'es' | 'fr' | 'pt' | 'ru';
+            language?: 'en' | 'es' | 'ru';
         };
         /**
          * In their order
@@ -751,7 +751,7 @@ export class OffersService {
             /**
              * Language of headings, dates and durations
              */
-            language?: 'en' | 'es' | 'fr' | 'pt' | 'ru';
+            language?: 'en' | 'es' | 'ru';
         };
         /**
          * In their order
@@ -865,7 +865,7 @@ export class OffersService {
             /**
              * Language of headings, dates and durations
              */
-            language?: 'en' | 'es' | 'fr' | 'pt' | 'ru';
+            language?: 'en' | 'es' | 'ru';
         };
         /**
          * In their order

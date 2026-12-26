@@ -34,7 +34,7 @@ function open(address: string, { sessionStorage = tabStorage(), languages = ["en
 
 describe("openInterface", () => {
   it("opens in the language of the browser", () => {
-    expect(open("/workplace", { languages: ["de", "fr-CA"] })).toEqual({ locale: "fr", address: undefined });
+    expect(open("/workplace", { languages: ["de", "es-MX"] })).toEqual({ locale: "es", address: undefined });
   });
 
   it("goes on in the language of the site, without it in the address, also after a reload", () => {
@@ -51,7 +51,7 @@ describe("openInterface", () => {
   });
 
   it("takes a language we do not have out of the address", () => {
-    expect(open("/de/workplace", { languages: ["pt-BR"] })).toEqual({ locale: "pt", address: "/workplace" });
+    expect(open("/de/workplace", { languages: ["es-MX"] })).toEqual({ locale: "es", address: "/workplace" });
   });
 
   it("ignores a language of the tab we do not have", () => {
@@ -64,7 +64,7 @@ describe("openInterface", () => {
     };
     const sessionStorage = { getItem: refuse, setItem: refuse };
     expect(open("/ru/workplace", { sessionStorage }).locale).toBe("ru");
-    expect(open("/workplace", { sessionStorage, languages: ["fr"] }).locale).toBe("fr");
+    expect(open("/workplace", { sessionStorage, languages: ["es"] }).locale).toBe("es");
   });
 });
 
@@ -105,7 +105,7 @@ describe("the language of the account", () => {
   it.each([
     ["is that of the form for an account without one", null, undefined, "ru", "ru", ["ru"]],
     ["is not changed by a form in another language", "ru", undefined, "en", "ru", []],
-    ["is the one picked on the form, not the one it opened in", null, "fr", "en", "fr", ["fr"]],
+    ["is the one picked on the form, not the one it opened in", null, "es", "en", "es", ["es"]],
   ] as const)("%s", async (_, kept, picked, form, language, saved) => {
     stored(kept);
     if (picked) chooseLanguage(picked);
@@ -157,9 +157,9 @@ describe("the language of the interface", () => {
     vi.stubGlobal("window", { sessionStorage });
     vi.stubGlobal("document", { documentElement: { lang: "en" } });
 
-    languageShown("fr");
+    languageShown("es");
 
-    expect(await sentLanguage()).toBe("fr");
-    expect(open("/workplace/login", { sessionStorage }).locale).toBe("fr");
+    expect(await sentLanguage()).toBe("es");
+    expect(open("/workplace/login", { sessionStorage }).locale).toBe("es");
   });
 });

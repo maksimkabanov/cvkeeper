@@ -1,13 +1,9 @@
 import { describe, expect, it } from "vitest";
 import adminEn from "../features/admin/locales/en.json";
 import adminEs from "../features/admin/locales/es.json";
-import adminFr from "../features/admin/locales/fr.json";
-import adminPt from "../features/admin/locales/pt.json";
 import adminRu from "../features/admin/locales/ru.json";
 import en from "./en.json";
 import es from "./es.json";
-import fr from "./fr.json";
-import pt from "./pt.json";
 import ru from "./ru.json";
 
 /** Every text of a dictionary by its path, as the placeholders it holds. */
@@ -31,8 +27,8 @@ const blanksOf = (value: unknown, path = ""): string[] =>
       );
 
 const dictionaries = {
-  app: { en, es, fr, pt, ru },
-  admin: { en: adminEn, es: adminEs, fr: adminFr, pt: adminPt, ru: adminRu },
+  app: { en, es, ru },
+  admin: { en: adminEn, es: adminEs, ru: adminRu },
 };
 
 describe.each(Object.entries(dictionaries))("translations of the %s", (_name, languages) => {

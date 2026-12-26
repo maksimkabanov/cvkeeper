@@ -2,7 +2,7 @@ import { createParamDecorator, ExecutionContext } from '@nestjs/common';
 import type { Request } from 'express';
 
 /** Languages of the emails, the same as of the interface; the first is the default. */
-export const MAIL_LANGUAGES = ['en', 'es', 'fr', 'pt', 'ru'] as const;
+export const MAIL_LANGUAGES = ['en', 'es', 'ru'] as const;
 export type MailLanguage = (typeof MAIL_LANGUAGES)[number];
 
 /**

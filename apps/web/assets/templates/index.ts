@@ -33,40 +33,6 @@ import esBannerTeal from "./es-banner-teal.webp";
 import esBannerIndigo from "./es-banner-indigo.webp";
 import esBannerRose from "./es-banner-rose.webp";
 import esBannerSlate from "./es-banner-slate.webp";
-import frClassicTeal from "./fr-classic-teal.webp";
-import frClassicIndigo from "./fr-classic-indigo.webp";
-import frClassicRose from "./fr-classic-rose.webp";
-import frClassicSlate from "./fr-classic-slate.webp";
-import frHighlightTeal from "./fr-highlight-teal.webp";
-import frHighlightIndigo from "./fr-highlight-indigo.webp";
-import frHighlightRose from "./fr-highlight-rose.webp";
-import frHighlightSlate from "./fr-highlight-slate.webp";
-import frSimplePlain from "./fr-simple-plain.webp";
-import frTimelineTeal from "./fr-timeline-teal.webp";
-import frTimelineIndigo from "./fr-timeline-indigo.webp";
-import frTimelineRose from "./fr-timeline-rose.webp";
-import frTimelineSlate from "./fr-timeline-slate.webp";
-import frBannerTeal from "./fr-banner-teal.webp";
-import frBannerIndigo from "./fr-banner-indigo.webp";
-import frBannerRose from "./fr-banner-rose.webp";
-import frBannerSlate from "./fr-banner-slate.webp";
-import ptClassicTeal from "./pt-classic-teal.webp";
-import ptClassicIndigo from "./pt-classic-indigo.webp";
-import ptClassicRose from "./pt-classic-rose.webp";
-import ptClassicSlate from "./pt-classic-slate.webp";
-import ptHighlightTeal from "./pt-highlight-teal.webp";
-import ptHighlightIndigo from "./pt-highlight-indigo.webp";
-import ptHighlightRose from "./pt-highlight-rose.webp";
-import ptHighlightSlate from "./pt-highlight-slate.webp";
-import ptSimplePlain from "./pt-simple-plain.webp";
-import ptTimelineTeal from "./pt-timeline-teal.webp";
-import ptTimelineIndigo from "./pt-timeline-indigo.webp";
-import ptTimelineRose from "./pt-timeline-rose.webp";
-import ptTimelineSlate from "./pt-timeline-slate.webp";
-import ptBannerTeal from "./pt-banner-teal.webp";
-import ptBannerIndigo from "./pt-banner-indigo.webp";
-import ptBannerRose from "./pt-banner-rose.webp";
-import ptBannerSlate from "./pt-banner-slate.webp";
 import ruClassicTeal from "./ru-classic-teal.webp";
 import ruClassicIndigo from "./ru-classic-indigo.webp";
 import ruClassicRose from "./ru-classic-rose.webp";
@@ -151,64 +117,6 @@ export const TEMPLATE_SHOTS = {
       indigo: esBannerIndigo,
       rose: esBannerRose,
       slate: esBannerSlate,
-    },
-  },
-  fr: {
-    classic: {
-      teal: frClassicTeal,
-      indigo: frClassicIndigo,
-      rose: frClassicRose,
-      slate: frClassicSlate,
-    },
-    highlight: {
-      teal: frHighlightTeal,
-      indigo: frHighlightIndigo,
-      rose: frHighlightRose,
-      slate: frHighlightSlate,
-    },
-    simple: {
-      plain: frSimplePlain,
-    },
-    timeline: {
-      teal: frTimelineTeal,
-      indigo: frTimelineIndigo,
-      rose: frTimelineRose,
-      slate: frTimelineSlate,
-    },
-    banner: {
-      teal: frBannerTeal,
-      indigo: frBannerIndigo,
-      rose: frBannerRose,
-      slate: frBannerSlate,
-    },
-  },
-  pt: {
-    classic: {
-      teal: ptClassicTeal,
-      indigo: ptClassicIndigo,
-      rose: ptClassicRose,
-      slate: ptClassicSlate,
-    },
-    highlight: {
-      teal: ptHighlightTeal,
-      indigo: ptHighlightIndigo,
-      rose: ptHighlightRose,
-      slate: ptHighlightSlate,
-    },
-    simple: {
-      plain: ptSimplePlain,
-    },
-    timeline: {
-      teal: ptTimelineTeal,
-      indigo: ptTimelineIndigo,
-      rose: ptTimelineRose,
-      slate: ptTimelineSlate,
-    },
-    banner: {
-      teal: ptBannerTeal,
-      indigo: ptBannerIndigo,
-      rose: ptBannerRose,
-      slate: ptBannerSlate,
     },
   },
   ru: {

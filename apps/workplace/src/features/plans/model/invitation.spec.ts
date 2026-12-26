@@ -20,7 +20,7 @@ describe("durationText", () => {
     ["en", 14, "DAY", "14 days"],
     ["ru", 3, "MONTH", "3 месяца"],
     ["ru", 5, "DAY", "5 дней"],
-    ["pt", 2, "MONTH", "2 meses"],
+    ["es", 2, "MONTH", "2 meses"],
   ] as const)("in %s: %i %s", (locale, count, unit, text) => {
     expect(durationText({ count, unit }, locale)).toBe(text);
   });

@@ -22,8 +22,6 @@ describe('dates', () => {
   it.each([
     ['2022-04', 'en', 'Apr 2022'],
     ['2022-04', 'es', 'abr 2022'],
-    ['2022-04', 'fr', 'avr. 2022'],
-    ['2022-04', 'pt', 'abr 2022'],
     ['2022-04', 'ru', 'апр 2022'],
     ['2011', 'en', '2011'],
   ] as const)('formats %s in %s', (date, language, expected) => {
@@ -83,8 +81,6 @@ describe('dates', () => {
     [181, 'en', '15 years 1 month'],
     [12, 'en', '1 year'],
     [24, 'es', '2 años'],
-    [13, 'fr', '1 an 1 mois'],
-    [26, 'pt', '2 anos 2 meses'],
     [41, 'ru', '3 года 5 месяцев'],
     [60, 'ru', '5 лет'],
     [0, 'en', null],

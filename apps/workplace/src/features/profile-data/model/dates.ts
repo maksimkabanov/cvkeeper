@@ -9,24 +9,21 @@ export type DateFix = {
   partial?: boolean;
 };
 
-/**
- * Month names by the first three letters, in the languages of the interface; by four where three are not enough: the
- * French `juin` and `juillet`.
- */
+/** Month names by the first three letters, in the languages of the interface. */
 const MONTHS: Record<string, number> = {};
 const NAMES = [
   ["jan", "янв", "ene"],
-  ["feb", "фев", "fev", "fév"],
+  ["feb", "фев"],
   ["mar", "мар"],
-  ["apr", "апр", "abr", "avr"],
-  ["may", "май", "мая", "mai"],
-  ["jun", "июн", "juin"],
-  ["jul", "июл", "juil"],
-  ["aug", "авг", "ago", "aoû", "aou"],
+  ["apr", "апр", "abr"],
+  ["may", "май", "мая"],
+  ["jun", "июн"],
+  ["jul", "июл"],
+  ["aug", "авг", "ago"],
   ["sep", "сен", "set"],
-  ["oct", "окт", "out"],
+  ["oct", "окт"],
   ["nov", "ноя"],
-  ["dec", "дек", "dic", "déc", "dez"],
+  ["dec", "дек", "dic"],
 ];
 NAMES.forEach((names, index) => names.forEach((name) => (MONTHS[name] = index + 1)));
 
@@ -37,7 +34,7 @@ const pad = (value: number) => String(value).padStart(2, "0");
 function monthOf(word: string): number | undefined {
   const letters = word.toLowerCase().replace(/\.$/, "");
   if (letters.length < 3) return undefined;
-  return MONTHS[letters.slice(0, 4)] ?? MONTHS[letters.slice(0, 3)];
+  return MONTHS[letters.slice(0, 3)];
 }
 
 /** A JSON Resume date from its parts, or `null` if the parts are not a date. */

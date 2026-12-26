@@ -40,7 +40,7 @@ A merge is a release: production takes it by itself a few minutes later. Look at
 | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
 | `schema.prisma` of `api` or `auth`  | [A migration](#a-change-of-the-database), then `pnpm --filter <app> db:generate`                                                |
 | A controller or a DTO               | `pnpm api:generate`, and commit what it changes                                                                               |
-| A text of the interface             | The same key in all five languages: `en`, `es`, `fr`, `pt`, `ru`                                                              |
+| A text of the interface             | The same key in all three languages: `en`, `es`, `ru`                                                                         |
 | A new environment variable          | `.env.example` of the app and all three compose files; `pnpm test:env` checks it ([Keys and secrets](AGENTS.md#keys-and-secrets)) |
 | What is stored about a user         | The privacy policy (`apps/web/locales`) and `LEGAL_UPDATED` in `apps/web/lib/legal.ts`                                        |
 | Backend logic                       | A unit test next to it, `*.spec.ts`                                                                                           |

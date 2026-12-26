@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 
 const WEB = join(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = join(WEB, "assets", "social");
-const LOCALES = ["en", "es", "fr", "pt", "ru"];
+const LOCALES = ["en", "es", "ru"];
 /** The first job of the example, as `lib/version-example.ts` orders it. */
 const FACTS = [0, 1, 2, 5];
 const SKILLS = [0, 1, 2, 3];

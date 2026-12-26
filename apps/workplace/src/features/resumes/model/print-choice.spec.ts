@@ -53,7 +53,7 @@ describe("parsePrintChoice", () => {
 
 describe("resolveChoice", () => {
   const text = { name: "", description: "" };
-  const locales = { en: text, es: text, fr: text, pt: text, ru: text };
+  const locales = { en: text, es: text, ru: text };
   const templates: CatalogTemplate[] = [
     { id: "modern", locales, settings: {} },
     { id: "classic", locales, settings: {} },

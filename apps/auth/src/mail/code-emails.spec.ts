@@ -6,8 +6,6 @@ import { MAIL_LANGUAGES } from './mail-language';
 const CODE_WORD = {
   en: 'code',
   es: 'código',
-  fr: 'code',
-  pt: 'código',
   ru: 'код',
 };
 

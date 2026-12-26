@@ -25,14 +25,6 @@ export class RenderTemplatesService {
                 name: string;
                 description: string;
             };
-            fr: {
-                name: string;
-                description: string;
-            };
-            pt: {
-                name: string;
-                description: string;
-            };
             ru: {
                 name: string;
                 description: string;

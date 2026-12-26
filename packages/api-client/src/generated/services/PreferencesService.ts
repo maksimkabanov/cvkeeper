@@ -54,13 +54,13 @@ export class PreferencesService {
                 /**
                  * Language of headings, dates and durations
                  */
-                language?: 'en' | 'es' | 'fr' | 'pt' | 'ru';
+                language?: 'en' | 'es' | 'ru';
             };
         } | null;
         /**
          * Language of the interface; null until the user has chosen
          */
-        language: 'en' | 'es' | 'fr' | 'pt' | 'ru' | null;
+        language: 'en' | 'es' | 'ru' | null;
         /**
          * Ask before a change that readers of a shared resume see; null until the user has chosen
          */
@@ -116,13 +116,13 @@ export class PreferencesService {
                     /**
                      * Language of headings, dates and durations
                      */
-                    language?: 'en' | 'es' | 'fr' | 'pt' | 'ru';
+                    language?: 'en' | 'es' | 'ru';
                 };
             };
             /**
              * Language of the interface
              */
-            language?: 'en' | 'es' | 'fr' | 'pt' | 'ru';
+            language?: 'en' | 'es' | 'ru';
             /**
              * Ask before a change that readers of a shared resume see
              */

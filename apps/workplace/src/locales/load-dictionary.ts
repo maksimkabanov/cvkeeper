@@ -4,8 +4,6 @@ import type { Dictionary, Locale } from "@repo/i18n";
 const DICTIONARIES: Record<Locale, () => Promise<{ default: Dictionary }>> = {
   en: () => import("./en.json"),
   es: () => import("./es.json"),
-  fr: () => import("./fr.json"),
-  pt: () => import("./pt.json"),
   ru: () => import("./ru.json"),
 };
 

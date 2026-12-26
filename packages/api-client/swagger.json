@@ -658,8 +658,6 @@
                                 "enum": [
                                   "en",
                                   "es",
-                                  "fr",
-                                  "pt",
                                   "ru"
                                 ],
                                 "description": "Language of headings, dates and durations"
@@ -856,8 +854,6 @@
                                   "enum": [
                                     "en",
                                     "es",
-                                    "fr",
-                                    "pt",
                                     "ru"
                                   ],
                                   "description": "Language of headings, dates and durations"
@@ -1469,8 +1465,6 @@
                                   "enum": [
                                     "en",
                                     "es",
-                                    "fr",
-                                    "pt",
                                     "ru"
                                   ],
                                   "description": "Language of headings, dates and durations"
@@ -2162,8 +2156,6 @@
                                 "enum": [
                                   "en",
                                   "es",
-                                  "fr",
-                                  "pt",
                                   "ru"
                                 ],
                                 "description": "Language of headings, dates and durations"
@@ -2365,8 +2357,6 @@
                                   "enum": [
                                     "en",
                                     "es",
-                                    "fr",
-                                    "pt",
                                     "ru"
                                   ],
                                   "description": "Language of headings, dates and durations"
@@ -3029,8 +3019,6 @@
                                   "enum": [
                                     "en",
                                     "es",
-                                    "fr",
-                                    "pt",
                                     "ru"
                                   ],
                                   "description": "Language of headings, dates and durations"
@@ -5170,8 +5158,6 @@
                     "enum": [
                       "en",
                       "es",
-                      "fr",
-                      "pt",
                       "ru"
                     ]
                   }
@@ -5359,8 +5345,6 @@
                         "enum": [
                           "en",
                           "es",
-                          "fr",
-                          "pt",
                           "ru"
                         ],
                         "description": "Language of headings, dates and durations"
@@ -5541,8 +5525,6 @@
                           "enum": [
                             "en",
                             "es",
-                            "fr",
-                            "pt",
                             "ru"
                           ],
                           "description": "Language of headings, dates and durations"
@@ -5819,8 +5801,6 @@
                                 "enum": [
                                   "en",
                                   "es",
-                                  "fr",
-                                  "pt",
                                   "ru"
                                 ],
                                 "description": "Language of headings, dates and durations"
@@ -5991,8 +5971,6 @@
                             "enum": [
                               "en",
                               "es",
-                              "fr",
-                              "pt",
                               "ru"
                             ],
                             "description": "Language of headings, dates and durations"
@@ -6190,8 +6168,6 @@
                           "enum": [
                             "en",
                             "es",
-                            "fr",
-                            "pt",
                             "ru"
                           ],
                           "description": "Language of headings, dates and durations"
@@ -6844,8 +6820,6 @@
                             "enum": [
                               "en",
                               "es",
-                              "fr",
-                              "pt",
                               "ru"
                             ],
                             "description": "Language of headings, dates and durations"
@@ -7002,8 +6976,6 @@
                           "enum": [
                             "en",
                             "es",
-                            "fr",
-                            "pt",
                             "ru"
                           ],
                           "description": "Language of headings, dates and durations"
@@ -7336,8 +7308,6 @@
                           "enum": [
                             "en",
                             "es",
-                            "fr",
-                            "pt",
                             "ru"
                           ],
                           "description": "Language of headings, dates and durations"
@@ -7592,8 +7562,6 @@
                             "enum": [
                               "en",
                               "es",
-                              "fr",
-                              "pt",
                               "ru"
                             ],
                             "description": "Language of headings, dates and durations"
@@ -7762,8 +7730,6 @@
                           "enum": [
                             "en",
                             "es",
-                            "fr",
-                            "pt",
                             "ru"
                           ],
                           "description": "Language of headings, dates and durations"
@@ -8097,8 +8063,6 @@
                           "enum": [
                             "en",
                             "es",
-                            "fr",
-                            "pt",
                             "ru"
                           ],
                           "description": "Language of headings, dates and durations"
@@ -8439,8 +8403,6 @@
                           "enum": [
                             "en",
                             "es",
-                            "fr",
-                            "pt",
                             "ru"
                           ],
                           "description": "Language of headings, dates and durations"
@@ -8720,8 +8682,6 @@
                           "enum": [
                             "en",
                             "es",
-                            "fr",
-                            "pt",
                             "ru"
                           ],
                           "description": "Language of headings, dates and durations"
@@ -20488,8 +20448,6 @@
                     "enum": [
                       "en",
                       "es",
-                      "fr",
-                      "pt",
                       "ru"
                     ],
                     "description": "The language of the interface, for the reasons and the notes"
@@ -21737,8 +21695,6 @@
                     "enum": [
                       "en",
                       "es",
-                      "fr",
-                      "pt",
                       "ru"
                     ],
                     "description": "The language of the interface, for the reasons and the notes"
@@ -22239,8 +22195,6 @@
                                   "enum": [
                                     "en",
                                     "es",
-                                    "fr",
-                                    "pt",
                                     "ru"
                                   ],
                                   "description": "Language of headings, dates and durations"
@@ -22259,8 +22213,6 @@
                       "enum": [
                         "en",
                         "es",
-                        "fr",
-                        "pt",
                         "ru"
                       ],
                       "nullable": true,
@@ -22406,8 +22358,6 @@
                             "enum": [
                               "en",
                               "es",
-                              "fr",
-                              "pt",
                               "ru"
                             ],
                             "description": "Language of headings, dates and durations"
@@ -22424,8 +22374,6 @@
                     "enum": [
                       "en",
                       "es",
-                      "fr",
-                      "pt",
                       "ru"
                     ],
                     "description": "Language of the interface"
@@ -27010,38 +26958,6 @@
                                   "description"
                                 ]
                               },
-                              "fr": {
-                                "type": "object",
-                                "properties": {
-                                  "name": {
-                                    "type": "string",
-                                    "example": "Classic"
-                                  },
-                                  "description": {
-                                    "type": "string"
-                                  }
-                                },
-                                "required": [
-                                  "name",
-                                  "description"
-                                ]
-                              },
-                              "pt": {
-                                "type": "object",
-                                "properties": {
-                                  "name": {
-                                    "type": "string",
-                                    "example": "Classic"
-                                  },
-                                  "description": {
-                                    "type": "string"
-                                  }
-                                },
-                                "required": [
-                                  "name",
-                                  "description"
-                                ]
-                              },
                               "ru": {
                                 "type": "object",
                                 "properties": {
@@ -27062,8 +26978,6 @@
                             "required": [
                               "en",
                               "es",
-                              "fr",
-                              "pt",
                               "ru"
                             ]
                           }
@@ -27212,8 +27126,6 @@
                         "enum": [
                           "en",
                           "es",
-                          "fr",
-                          "pt",
                           "ru"
                         ],
                         "default": "en"
@@ -27411,8 +27323,6 @@
                         "enum": [
                           "en",
                           "es",
-                          "fr",
-                          "pt",
                           "ru"
                         ],
                         "default": "en"

@@ -40,7 +40,7 @@ export class RenderService {
                  * Sections from top to bottom; those left out follow in the default order
                  */
                 sectionOrder?: Array<'summary' | 'skills' | 'work' | 'projects' | 'education' | 'volunteer' | 'certificates' | 'awards' | 'publications' | 'interests' | 'references' | 'languages'>;
-                language?: 'en' | 'es' | 'fr' | 'pt' | 'ru';
+                language?: 'en' | 'es' | 'ru';
             };
             /**
              * JSON Resume document, saved or not. Read leniently: fields of the wrong type are left out
@@ -121,7 +121,7 @@ export class RenderService {
                  * Sections from top to bottom; those left out follow in the default order
                  */
                 sectionOrder?: Array<'summary' | 'skills' | 'work' | 'projects' | 'education' | 'volunteer' | 'certificates' | 'awards' | 'publications' | 'interests' | 'references' | 'languages'>;
-                language?: 'en' | 'es' | 'fr' | 'pt' | 'ru';
+                language?: 'en' | 'es' | 'ru';
             };
             /**
              * JSON Resume document, saved or not. Read leniently: fields of the wrong type are left out

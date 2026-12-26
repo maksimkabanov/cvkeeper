@@ -5,7 +5,7 @@ A resume builder where the pages you see are the pages you print. Live at **[cvk
 [![CI](https://github.com/maksimkabanov/cvkeeper/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/maksimkabanov/cvkeeper/actions/workflows/ci.yml)
 
 Write about your experience once, pick a template and download a PDF, or send a link that always shows the last saved
-version. For every job, make a copy that shows what this company is looking for. An existing resume can be imported from PDF. The interface and the resumes come in five languages.
+version. For every job, make a copy that shows what this company is looking for. An existing resume can be imported from PDF. The interface and the resumes come in three languages.
 
 | Profile editor | Template, settings and live preview |
 | --- | --- |
@@ -68,7 +68,7 @@ flowchart LR
 
 | App | What it does |
 | --- | --- |
-| [`web`](apps/web/README.md) | Public site in five languages, the page for companies, the pages of shared resumes and offers |
+| [`web`](apps/web/README.md) | Public site in three languages, the page for companies, the pages of shared resumes and offers |
 | [`workplace`](apps/workplace/README.md) | The app behind sign-in: editor, templates, printing, sharing |
 | [`api`](apps/api/README.md) | Profiles, companies, links to resumes, offers, PDF import and the job queue |
 | [`auth`](apps/auth/README.md) | Accounts, email codes, tokens, plans and requests for them |

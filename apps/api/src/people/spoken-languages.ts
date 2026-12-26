@@ -14,7 +14,7 @@ export type LanguageLevel = (typeof LANGUAGE_LEVELS)[number];
 const plain = (text: string) =>
   text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
 
-/** Languages of resumes, whose names of languages are known. */
+/** Languages in which names of languages are known: more than the interface has, as people write them in any. */
 const NAMED_IN = ['en', 'es', 'fr', 'pt', 'ru'];
 
 const LETTERS = Array.from('abcdefghijklmnopqrstuvwxyz');

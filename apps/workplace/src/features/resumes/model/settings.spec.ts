@@ -14,8 +14,6 @@ import {
 const locales = {
   en: { name: "Classic", description: "Header band" },
   es: { name: "Clásica", description: "Banda superior" },
-  fr: { name: "Classique", description: "Bandeau" },
-  pt: { name: "Clássico", description: "Faixa" },
   ru: { name: "Классический", description: "Шапка" },
 };
 

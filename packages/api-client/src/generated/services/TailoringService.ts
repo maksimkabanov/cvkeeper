@@ -100,7 +100,7 @@ export class TailoringService {
             /**
              * The language of the interface, for the reasons and the notes
              */
-            language: 'en' | 'es' | 'fr' | 'pt' | 'ru';
+            language: 'en' | 'es' | 'ru';
             profileId: string;
             /**
              * `updatedAt` of the profile as the client shows it: one saved since then gets 409
@@ -550,7 +550,7 @@ export class TailoringService {
             /**
              * The language of the interface, for the reasons and the notes
              */
-            language: 'en' | 'es' | 'fr' | 'pt' | 'ru';
+            language: 'en' | 'es' | 'ru';
             /**
              * Each uses one request of the plan
              */

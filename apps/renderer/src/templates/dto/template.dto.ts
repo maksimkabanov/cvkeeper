@@ -43,12 +43,6 @@ export class TemplateLocalesDto implements Record<
   es: TemplateLocaleDto;
 
   @ApiProperty({ type: () => TemplateLocaleDto })
-  fr: TemplateLocaleDto;
-
-  @ApiProperty({ type: () => TemplateLocaleDto })
-  pt: TemplateLocaleDto;
-
-  @ApiProperty({ type: () => TemplateLocaleDto })
   ru: TemplateLocaleDto;
 }
 
